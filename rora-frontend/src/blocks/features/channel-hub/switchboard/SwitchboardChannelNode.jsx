@@ -37,6 +37,9 @@ import {
   makeIntent,
   INTENT,
 } from "./switchboardViewModel.js";
+// Track A / A2a — outreach draft preview mode (null for every live Verse).
+import { useDraftPreview } from "../../../../draftPreview/draftPreviewContext.js";
+import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 
 // Newest-last activity for the inline stream. `recent` is the contract field;
 // a wall page that predates it (or a channel with a single safe line) still
@@ -101,6 +104,7 @@ const SwitchboardChannelNode = forwardRef(function SwitchboardChannelNode(
 
   const stream = streamMessages(recent, latest);
   const streamKey = stream.map((message) => message.messageId).join("|");
+  const draftPreview = useDraftPreview();
 
   // Keep the newest line in view as the wall refreshes. `scrollTop` assignment
   // (not scrollIntoView) so a card deep in the wall can never scroll the wall
@@ -177,7 +181,9 @@ const SwitchboardChannelNode = forwardRef(function SwitchboardChannelNode(
               ))}
             </span>
           ) : (
-            <span className="sbw-node-quiet">Quiet</span>
+            draftPreview
+              ? <DraftPlaceholder as="span" compact kind="channel-hub-node">{draftPreview.copy.node}</DraftPlaceholder>
+              : <span className="sbw-node-quiet">Quiet</span>
           )}
         </span>
       </button>

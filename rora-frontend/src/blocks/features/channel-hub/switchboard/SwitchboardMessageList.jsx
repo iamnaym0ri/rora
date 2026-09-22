@@ -19,6 +19,9 @@ import { FileText } from "lucide-react";
 import MessageRow from "../../../../components/threadActions/MessageRow.jsx";
 import { AvatarTile } from "./switchboardBits.jsx";
 import { messageIsTombstone, formatActivityTime } from "./switchboardViewModel.js";
+// Track A / A2a — outreach draft preview mode (null for every live Verse).
+import { useDraftPreview } from "../../../../draftPreview/draftPreviewContext.js";
+import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 
 function MessageAttachment({
   messageId,
@@ -123,6 +126,7 @@ export default function SwitchboardMessageList({
   messageActions = null,
 }) {
   const list = Array.isArray(messages) ? messages : [];
+  const draftPreview = useDraftPreview();
   const [editingId, setEditingId] = useState(null);
   const [editDraft, setEditDraft] = useState("");
   const [deleteId, setDeleteId] = useState(null);
@@ -152,7 +156,9 @@ export default function SwitchboardMessageList({
   if (list.length === 0) {
     return (
       <div className="sbw-msglist sbw-msglist-empty">
-        <p className="sbw-stage-empty-line">{emptyLabel}</p>
+        {draftPreview
+          ? <DraftPlaceholder kind="channel-hub-channel">{draftPreview.copy.channel}</DraftPlaceholder>
+          : <p className="sbw-stage-empty-line">{emptyLabel}</p>}
       </div>
     );
   }

@@ -29,6 +29,9 @@ import {
   postingRestrictionLabel,
   INTENT,
 } from "../../switchboard/switchboardViewModel.js";
+// Track A / A2a — outreach draft preview mode (null for every live Verse).
+import { useDraftPreview } from "../../../../../draftPreview/draftPreviewContext.js";
+import DraftPlaceholder from "../../../../../draftPreview/DraftPlaceholder.jsx";
 
 const KIND_ICON = {
   announcement: Megaphone,
@@ -117,6 +120,15 @@ export function ChannelUnreadMark({ channel, verseId, roomId, onMarkRead }) {
  *
  * @param {"row"|"card"|"mini"|"chip"} variant
  */
+// Track A / A2a — in a draft preview a channel card's activity foot names what
+// it will hold. Its own component, so the hook never sits behind the locked
+// early return in ChannelNode. Renders nothing outside a preview.
+function DraftPreviewNodeFoot() {
+  const draftPreview = useDraftPreview();
+  if (!draftPreview) return null;
+  return <DraftPlaceholder as="span" compact kind="channel-hub-node">{draftPreview.copy.node}</DraftPlaceholder>;
+}
+
 export const ChannelNode = forwardRef(function ChannelNode(
   {
     channel,
@@ -187,6 +199,7 @@ export const ChannelNode = forwardRef(function ChannelNode(
 
         {variant !== "chip" && (
           <span className="chx-node-foot">
+            {variant === "card" ? <DraftPreviewNodeFoot /> : null}
             <ChannelPresenceHere presence={presence} />
             {activityAt && variant !== "row" && (
               <span className="chx-node-time">{formatActivityTime(activityAt, nowMs)}</span>

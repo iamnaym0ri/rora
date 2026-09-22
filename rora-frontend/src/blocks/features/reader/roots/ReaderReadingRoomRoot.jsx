@@ -31,6 +31,9 @@ import {
   ReaderTopicIndex, ReaderWorkRow, ReaderWorksIndex, ScopedFailure,
 } from "../parts/ReaderParts.jsx";
 import { READER_BAND, READING_ROOM_BAND_MIN, useReaderLayoutBand } from "../presentation/readerLayoutBands.js";
+// Track A / A2a — outreach draft preview mode (null for every live archive).
+import { useDraftPreview } from "../../../../draftPreview/draftPreviewContext.js";
+import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 
 export const READING_ROOM_FOCUS_RECOVERY = "#rd-main";
 
@@ -59,7 +62,10 @@ export default function ReaderReadingRoomRoot({
     worksState, resourcesState, archivedState, worksPending, fatal, activeMutationPending,
   } = derived;
   const { verseTitle, archiveTitle, archiveDescription, curator, notes } = identity;
-  const isFirstRun = nav.section === "archive" && nav.topic === "all"
+  // In a draft preview the room shows its whole prepared structure, with
+  // placeholders where content will go — never the reserved-desk first run.
+  const preview = useDraftPreview();
+  const isFirstRun = !preview && nav.section === "archive" && nav.topic === "all"
     && worksState === "empty" && works.length === 0;
   const suggestedTopics = topicPresets.slice(0, 3);
 
@@ -88,9 +94,9 @@ export default function ReaderReadingRoomRoot({
   const goTopic = (key) => { actions.setTopic(key); setSheetOpen(false); };
 
   const rooms = [
-    { key: "archive", folio: "01", count: countsKnown ? works.length : "—" },
-    { key: "saved", folio: "02", count: savedWorks.length },
-    { key: "references", folio: "03", count: referenceCountKnown ? resources.length : "—" },
+    { key: "archive", folio: "01", count: preview ? "" : countsKnown ? works.length : "—" },
+    { key: "saved", folio: "02", count: preview ? "" : savedWorks.length },
+    { key: "references", folio: "03", count: preview ? "" : referenceCountKnown ? resources.length : "—" },
     { key: "curator", folio: "04", count: "" },
     ...(capabilities.canManageWorks
       ? [{ key: "archived", folio: "05", count: archivedState === "loading" ? "—" : archivedWorks.length }]
@@ -112,7 +118,7 @@ export default function ReaderReadingRoomRoot({
             <span className="ct">{room.count}</span>
           </button>
         ))}
-        <button type="button" className={`ra-ix${!capabilities.canEditOwnProfile && !capabilities.canEditCuratorProfile ? " is-muted" : ""}`}
+        {!preview ? <button type="button" className={`ra-ix${!capabilities.canEditOwnProfile && !capabilities.canEditCuratorProfile ? " is-muted" : ""}`}
           disabled={!capabilities.canEditOwnProfile && !capabilities.canEditCuratorProfile}
           title={!capabilities.canEditOwnProfile && !capabilities.canEditCuratorProfile
             ? "Your Reader profile is the curator profile." : undefined}
@@ -124,7 +130,7 @@ export default function ReaderReadingRoomRoot({
           <i aria-hidden="true">{profileFolio}</i>
           <span className="lb">{capabilities.canEditCuratorProfile ? "Identity & profile" : "Your profile"}</span>
           <span className="ct" aria-hidden="true"><User size={12} /></span>
-        </button>
+        </button> : null}
       </nav>
       <div className="ra-itopics">
         <ReaderTopicIndex
@@ -152,7 +158,7 @@ export default function ReaderReadingRoomRoot({
             <PenLine size={14} strokeWidth={1.9} aria-hidden="true" /> New work
           </button>
         ) : null}
-        {!isFirstRun ? (
+        {!isFirstRun && !preview ? (
           <button type="button" className="rd-mastbtn" onClick={actions.shareArchive}>
             <Share2 size={13} strokeWidth={1.8} aria-hidden="true" /> Share
           </button>
@@ -167,8 +173,12 @@ export default function ReaderReadingRoomRoot({
     <div className="ra-sec">
       <h2>{label}</h2>
       <span className="ct">
-        {worksState === "loading" ? "loading" : `${filteredWorks.length} in view`}
-        {nav.topic !== "all" ? ` · ${topics.find((t) => t.topicKey === nav.topic)?.topic || nav.topic}` : ""}
+        {preview
+          ? (nav.topic !== "all" ? topics.find((t) => t.topicKey === nav.topic)?.topic || nav.topic : "All topics")
+          : <>
+            {worksState === "loading" ? "loading" : `${filteredWorks.length} in view`}
+            {nav.topic !== "all" ? ` · ${topics.find((t) => t.topicKey === nav.topic)?.topic || nav.topic}` : ""}
+          </>}
       </span>
       {worksState === "refreshing" ? (
         <span className="ct rf"><Loader2 size={12} className="rd-skel-spin" aria-hidden="true" /> refreshing</span>
@@ -217,10 +227,16 @@ export default function ReaderReadingRoomRoot({
         <h1>{archiveTitle}</h1>
         <p className="ra-desc">{archiveDescription}</p>
         <p className="ra-line">
-          <b>{curator.displayName}</b><span className="sep" aria-hidden="true" />
-          <span>{countsKnown ? `${stats.works} works loaded` : "Counting works…"}</span>
-          <span className="sep" aria-hidden="true" /><span>{countsKnown ? `${stats.topics} topics loaded` : "Counting topics…"}</span>
-          <span className="sep" aria-hidden="true" /><span>{referenceCountKnown ? `${stats.references} references loaded` : "Counting references…"}</span>
+          {preview ? <>
+            <b>Curator</b><span className="sep" aria-hidden="true" /><span>Works</span>
+            <span className="sep" aria-hidden="true" /><span>Topics</span>
+            <span className="sep" aria-hidden="true" /><span>References</span>
+          </> : <>
+            <b>{curator.displayName}</b><span className="sep" aria-hidden="true" />
+            <span>{countsKnown ? `${stats.works} works loaded` : "Counting works…"}</span>
+            <span className="sep" aria-hidden="true" /><span>{countsKnown ? `${stats.topics} topics loaded` : "Counting topics…"}</span>
+            <span className="sep" aria-hidden="true" /><span>{referenceCountKnown ? `${stats.references} references loaded` : "Counting references…"}</span>
+          </>}
           {capabilities.canEditArchiveIdentity ? (
             <button type="button" className="rd-alink ed" onClick={actions.openIdentityEditor}>
               <PenLine size={11} aria-hidden="true" /> Edit archive identity
@@ -257,9 +273,11 @@ export default function ReaderReadingRoomRoot({
       <section className="ra-block" data-role="featured">
         <div className="ra-sec">
           <h2>Featured</h2>
-          <span className="ct">{featured.length} of {countsKnown ? works.length : "—"}</span>
+          {!preview ? <span className="ct">{featured.length} of {countsKnown ? works.length : "—"}</span> : null}
         </div>
-        {featured.length === 0 ? (
+        {preview ? (
+          <DraftPlaceholder kind="reader-featured">{preview.copy.featured}</DraftPlaceholder>
+        ) : featured.length === 0 ? (
           <div className="rd-empty ra-featempty">
             <p>{capabilities.canManageWorks
               ? "Nothing is featured yet. Feature a work from the index below and it leads this shelf."
@@ -433,9 +451,9 @@ export default function ReaderReadingRoomRoot({
           {roomHeader("Your shelf", "Saved works",
             "Works you saved from this Reader. Archived or inaccessible work is omitted.")}
           <section className="ra-block">
-            <div className="ra-sec"><h2>Saved works</h2><span className="ct">{savedWorks.length} in view</span></div>
+            <div className="ra-sec"><h2>Saved works</h2>{!preview ? <span className="ct">{savedWorks.length} in view</span> : null}</div>
             <div className="rd-worklist" data-role="worklist">
-              {savedWorks.length
+              {preview ? <DraftPlaceholder kind="reader-saved">{preview.copy.saved}</DraftPlaceholder> : savedWorks.length
                 ? savedWorks.map((work) => <ReaderWorkRow key={work.id} work={work} ctx={workRowCtx} />)
                 : (
                   <div className="rd-empty">
@@ -523,7 +541,7 @@ export default function ReaderReadingRoomRoot({
                   <PenLine size={13} aria-hidden="true" /> New work
                 </button>
               ) : null}
-              {!isFirstRun ? <button type="button" className="rd-mastbtn sm" onClick={actions.shareArchive}>
+              {!isFirstRun && !preview ? <button type="button" className="rd-mastbtn sm" onClick={actions.shareArchive}>
                 <Share2 size={13} aria-hidden="true" /> Share
               </button> : null}
             </div>
@@ -565,7 +583,7 @@ export default function ReaderReadingRoomRoot({
             <button type="button" className="rd-mastbtn sm primary" onClick={() => actions.beginCompose(null)}>
               <PenLine size={14} aria-hidden="true" /><span className="lb">New</span>
             </button>
-          ) : !capabilities.canManageWorks && !isFirstRun ? (
+          ) : !capabilities.canManageWorks && !isFirstRun && !preview ? (
             <button type="button" className="rd-mastbtn sm" onClick={actions.shareArchive}>
               <Share2 size={14} aria-hidden="true" /><span className="lb">Share</span>
             </button>
@@ -587,9 +605,11 @@ export default function ReaderReadingRoomRoot({
                   <PenLine size={14} aria-hidden="true" /> New work
                 </button>
               ) : null}
-              <button type="button" className="rd-mastbtn" onClick={() => { actions.shareArchive(); setSheetOpen(false); }}>
-                <Share2 size={13} aria-hidden="true" /> Share
-              </button>
+              {!preview ? (
+                <button type="button" className="rd-mastbtn" onClick={() => { actions.shareArchive(); setSheetOpen(false); }}>
+                  <Share2 size={13} aria-hidden="true" /> Share
+                </button>
+              ) : null}
             </div>
             {indexBody}
           </div>

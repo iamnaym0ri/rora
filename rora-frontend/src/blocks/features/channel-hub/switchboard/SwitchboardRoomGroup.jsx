@@ -9,6 +9,8 @@
 import { ChevronDown } from "lucide-react";
 import SwitchboardChannelNode from "./SwitchboardChannelNode.jsx";
 import { channelIsReadable, formatCount } from "./switchboardViewModel.js";
+// Track A / A2a — outreach draft preview mode (null for every live Verse).
+import { useDraftPreview } from "../../../../draftPreview/draftPreviewContext.js";
 
 export default function SwitchboardRoomGroup({
   room,
@@ -25,6 +27,7 @@ export default function SwitchboardRoomGroup({
 }) {
   const channels = Array.isArray(room?.channels) ? room.channels : [];
   const readable = channels.filter(channelIsReadable);
+  const draftPreview = useDraftPreview();
   const unreadTotal = readable.reduce((s, c) => s + (c.unreadCount || 0), 0);
   const hereTotal = readable.reduce((s, c) => s + (c.presence?.activeCount || 0), 0);
   const headingId = `sbw-room-${room.id}`;
@@ -46,7 +49,7 @@ export default function SwitchboardRoomGroup({
             aria-hidden="true"
           />
           <h2 id={headingId} className="sbw-room-name">{room.name}</h2>
-          <span className="sbw-room-count" aria-hidden="true">{readable.length}</span>
+          {draftPreview ? null : <span className="sbw-room-count" aria-hidden="true">{readable.length}</span>}
         </button>
         <span className="sbw-room-totals">
           {unreadTotal > 0 && (

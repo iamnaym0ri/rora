@@ -302,6 +302,10 @@ function filteredCopy(model, onClear) {
 }
 
 function wallEmptyCopy(model, absence, onClear) {
+  // Track A / A2a — a draft preview describes the region; it reports no absence.
+  if (absence === "preview") {
+    return { label: "The wall", body: model.draftPreview.copy.wall, placeholderKind: "showcase-wall" };
+  }
   if (absence === "withheld") return withheldCopy(model, "The wall");
   if (absence === "filtered") return filteredCopy(model, onClear);
   if (model.canPublish) {
@@ -322,6 +326,9 @@ function wallEmptyCopy(model, absence, onClear) {
 }
 
 function roomEmptyCopy(model, absence, inRoom, onClear) {
+  if (absence === "preview") {
+    return { label: inRoom ? "This room" : "Works", body: model.draftPreview.copy.works, placeholderKind: "showcase-works" };
+  }
   if (absence === "withheld") return withheldCopy(model, inRoom ? "This room" : "Works");
   if (absence === "filtered") return filteredCopy(model, onClear);
   if (model.canPublish) {
@@ -340,6 +347,9 @@ function roomEmptyCopy(model, absence, inRoom, onClear) {
 }
 
 function seriesEmptyCopy(model) {
+  if (model.draftPreview) {
+    return { label: "Rooms", body: model.draftPreview.copy.series, placeholderKind: "showcase-series" };
+  }
   const canStart = model.canPublish && !model.works.length;
   return {
     label: "Rooms",
@@ -388,7 +398,7 @@ function PromenadeWall({ model, stacked }) {
             <div className="sp-artpane" data-empty="true"><PromenadeHall positions={2} /></div>
           </div>}
         <PromenadeVacant
-          note={absence === "withheld" ? "nothing on view to you" : "nothing hung yet"}
+          note={absence === "preview" ? "where members' work will hang" : absence === "withheld" ? "nothing on view to you" : "nothing hung yet"}
           slots={stacked ? 4 : 7}
         />
       </div>
@@ -550,7 +560,7 @@ function PromenadeSeries({ model }) {
           </div>
         ) : (
           <div className="sp-emptyroom">
-            <ShowcaseEmptyBoard className="sp-eb wide" state="empty" headingLevel={2} {...seriesEmptyCopy(model)} />
+            <ShowcaseEmptyBoard className="sp-eb wide" state={model.draftPreview ? "preview" : "empty"} headingLevel={2} {...seriesEmptyCopy(model)} />
             <PromenadeDoorway />
           </div>
         )}
@@ -616,7 +626,7 @@ export default function ShowcasePromenadeRoot({ model }) {
       {/* ── the lintel: the only standing chrome ───────────────────────────── */}
       <header className="sp-lintel">
         <button type="button" className="sp-rooms-button" aria-expanded={roomsOpen} onClick={openRooms}>
-          <DoorOpen size={17} /> Rooms<span className="n">{nav.length}</span>
+          <DoorOpen size={17} /> Rooms{model.draftPreview ? null : <span className="n">{nav.length}</span>}
         </button>
         <span className="sp-trail">
           {!phone ? <><b>{model.wallTitle}</b><span className="sep" aria-hidden="true" /></> : null}
