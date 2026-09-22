@@ -1,0 +1,133 @@
+{
+  "base": "http://api:5000",
+  "site": "https://mobile-trial.invalid",
+  "passed": 25,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "CSRF endpoint answers",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "CSRF cookie is issued",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CSRF cookie is SameSite=None",
+      "ok": true,
+      "detail": "path=/; secure; samesite=none"
+    },
+    {
+      "name": "CSRF cookie carries Secure alongside SameSite=None",
+      "ok": true,
+      "detail": "path=/; secure; samesite=none"
+    },
+    {
+      "name": "CSRF cookie stays readable by the client",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "iOS WebView origin is allowed on this tier",
+      "ok": true,
+      "detail": "allow-origin=capacitor://localhost"
+    },
+    {
+      "name": "capacitor://localhost is granted credentials",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Android WebView origin is allowed on this tier",
+      "ok": true,
+      "detail": "allow-origin=https://localhost"
+    },
+    {
+      "name": "https://localhost is granted credentials",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "an unknown origin receives no CORS grant",
+      "ok": true,
+      "detail": "allow-origin=none"
+    },
+    {
+      "name": "a null origin receives no CORS grant",
+      "ok": true,
+      "detail": "allow-origin=none"
+    },
+    {
+      "name": "/me refuses an anonymous caller",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "/me names why",
+      "ok": true,
+      "detail": "code=not_authenticated"
+    },
+    {
+      "name": "an unsafe write with no CSRF token is refused",
+      "ok": true,
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "the refusal is a CSRF refusal",
+      "ok": true,
+      "detail": "code=csrf_invalid"
+    },
+    {
+      "name": "deletion re-auth refuses an unauthenticated caller",
+      "ok": true,
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "a forged capability header still cannot read /me",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "and changes nothing about the answer",
+      "ok": true,
+      "detail": "code=not_authenticated"
+    },
+    {
+      "name": "an over-long client header is ignored, not fatal",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "an unimplemented handoff intent is refused",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "name": "and is named, not silently dropped",
+      "ok": true,
+      "detail": "code=mobile_intent_unsupported"
+    },
+    {
+      "name": "handoff responses are private and uncached",
+      "ok": true,
+      "detail": "private, no-store"
+    },
+    {
+      "name": "handoff responses send no referrer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a signup attempt from an unscreened app session is refused",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "name": "and is refused on eligibility, not on something else",
+      "ok": true,
+      "detail": "code=eligibility_required"
+    }
+  ]
+}
