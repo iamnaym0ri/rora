@@ -30,7 +30,10 @@ alter table public.feedback_submissions
   -- The Verse this feedback is about. Null for the global support path, which
   -- is unchanged. ON DELETE SET NULL: a submission is the reporter's own
   -- content and outlives any Verse it mentions.
-  add column if not exists verse_id bigint
+  -- `integer`, matching `verses.verse_id` exactly (A2a's table does the same).
+  -- A bigint here would still work, through a cross-type foreign key, but
+  -- there is no reason to carry one.
+  add column if not exists verse_id integer
     references public.verses(verse_id) on delete set null,
   -- The recipe the Verse was running WHEN THIS WAS WRITTEN. Not identity, and
   -- deliberately not a foreign key to a recipe registry: it is a historical
