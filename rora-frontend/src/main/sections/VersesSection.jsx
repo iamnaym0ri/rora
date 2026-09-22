@@ -61,6 +61,11 @@ import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileActionSheet, MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import { VERSE_RICH_DESCRIPTIONS } from "../contracts/verseMetadata.js";
 import { RECIPE_LABELS, recipeUserFacingLabel } from "../../commands/providers/recipeProviderRegistry.js";
+// Track A / A2a — operator-only outreach drafts. Shown only when the server
+// answers that this account may build them; every route re-checks.
+import { useOutreachCapability } from "../../draftPreview/outreach/outreachApi.js";
+import OutreachDraftsPanel from "../../draftPreview/outreach/OutreachDraftsPanel.jsx";
+import "../../draftPreview/outreach/outreach.css";
 
 // Shared with the verse preview overlay so both "before you enter" surfaces show
 // the same long-form copy (see verseMetadata.js).
@@ -604,6 +609,8 @@ export default function VersesSection({ versePriorityContext = null }) {
   const [tabletRecommendationsOpen, setTabletRecommendationsOpen] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
   const [creatorFlowOpen, setCreatorFlowOpen] = useState(false);
+  const outreachEnabled = useOutreachCapability();
+  const [outreachPanelOpen, setOutreachPanelOpen] = useState(false);
 
   // ── My Verses tab ──
   const [hubTab, setHubTab] = useState("discover"); // "myVerses" | "discover"
@@ -2658,7 +2665,13 @@ export default function VersesSection({ versePriorityContext = null }) {
           onClose={() => setPhoneActions(null)}
         />
 
-        {creatorFlowOpen ? <VerseGenerateFlow onClose={() => setCreatorFlowOpen(false)} /> : null}
+        {creatorFlowOpen ? (
+          <VerseGenerateFlow
+            onClose={() => setCreatorFlowOpen(false)}
+            onOpenOutreachDrafts={outreachEnabled ? () => setOutreachPanelOpen(true) : null}
+          />
+        ) : null}
+        {outreachEnabled && outreachPanelOpen ? <OutreachDraftsPanel onClose={() => setOutreachPanelOpen(false)} /> : null}
       </section>
     );
   }
@@ -2805,7 +2818,13 @@ export default function VersesSection({ versePriorityContext = null }) {
           )}
         </div>
 
-        {creatorFlowOpen ? <VerseGenerateFlow onClose={() => setCreatorFlowOpen(false)} /> : null}
+        {creatorFlowOpen ? (
+          <VerseGenerateFlow
+            onClose={() => setCreatorFlowOpen(false)}
+            onOpenOutreachDrafts={outreachEnabled ? () => setOutreachPanelOpen(true) : null}
+          />
+        ) : null}
+        {outreachEnabled && outreachPanelOpen ? <OutreachDraftsPanel onClose={() => setOutreachPanelOpen(false)} /> : null}
       </section>
     );
   }
@@ -2835,6 +2854,16 @@ export default function VersesSection({ versePriorityContext = null }) {
                 My Verses
               </button>
             </div>
+            {outreachEnabled ? (
+              <button
+                type="button"
+                className="main-verse-createBtn main-verse-outreachBtn"
+                data-testid="outreach-drafts-open"
+                onClick={() => setOutreachPanelOpen(true)}
+              >
+                <span>Outreach drafts</span>
+              </button>
+            ) : null}
             <button
               type="button"
               className="main-verse-createBtn"
@@ -3281,8 +3310,12 @@ export default function VersesSection({ versePriorityContext = null }) {
       ) : null}
 
       {creatorFlowOpen ? (
-        <VerseGenerateFlow onClose={() => setCreatorFlowOpen(false)} />
+        <VerseGenerateFlow
+          onClose={() => setCreatorFlowOpen(false)}
+          onOpenOutreachDrafts={outreachEnabled ? () => setOutreachPanelOpen(true) : null}
+        />
       ) : null}
+      {outreachEnabled && outreachPanelOpen ? <OutreachDraftsPanel onClose={() => setOutreachPanelOpen(false)} /> : null}
     </section>
   );
 }

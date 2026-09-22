@@ -10,6 +10,7 @@
 import * as verseActivityModel from "../models/verseActivityModel.js";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
 import * as presenceContract from "../contracts/presenceContract.js";
 import {
   groupProfileActivityEvents,
@@ -122,7 +123,12 @@ async function getActivityAccessContext(userId, viewerUserId = userId) {
       logger.error({ err: error, userId: profileUserId, context: "verseActivity.verses" }, "Verse activity instance lookup failed");
       return { validVerseIds: new Set(), visibleVerseIds: new Set(), predefinedKeys, verseById: new Map() };
     }
-    verseRows = data || [];
+    // Track A / A2a (R3) — LOAD-BEARING: an outreach draft is never a valid
+    // activity Verse for anyone, including the operator's own profile, so no
+    // "entered / posted in" row about it can surface to a friend.
+    verseRows = await outreachDraftGuard.filterRows(data || [], {
+      idKey: "verse_id", slugKey: "slug", ownerKey: "owner_user_id",
+    });
   }
 
   const verseById = new Map(verseRows.map((row) => [Number(row.verse_id), row]));

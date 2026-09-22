@@ -12,6 +12,10 @@ import {
   workImageOrientation, workImageSizing, workImageSrc, workImageUnavailableReason,
 } from "../showcaseImage.js";
 import { mediumYearLine } from "../showcaseWork.js";
+// Track A / A2a — outreach draft preview mode. A preview's model carries
+// `draftPreview: { copy }`; every live wall's model has none, so each preview
+// branch below is inert outside a preview.
+import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 
 export function showcaseDestinations(model) {
   const materialsPreview = model.resourcesError || model.resourcesLoading
@@ -142,6 +146,9 @@ export function showcaseAspectRatio(work) {
  * projected — this decides no permission and infers no privacy reason.
  */
 export function showcaseAbsence(model) {
+  // A draft preview is not an empty wall: its whole structure is shown, with
+  // each collection region as a placeholder.
+  if (model.draftPreview) return "preview";
   if (model.loading && !model.works.length) return "loading";
   if (model.works.length) return "present";
   if (model.seriesKey && model.seriesKey !== "all") return "filtered";
@@ -193,8 +200,22 @@ export function showcaseRefocus(selectors, frames = 4) {
 export function ShowcaseEmptyBoard({
   label = "", heading, headingLevel = 2, body, note = "",
   action = null, secondary = null, className = "", state = "empty", children = null,
+  placeholderKind = "showcase-works",
 }) {
   const Heading = headingLevel === 3 ? "h3" : "h2";
+  if (state === "preview") {
+    // The board's place and label stay; what the region will hold is a
+    // structural placeholder, never a heading about an absence.
+    return (
+      <div className={`sw-eb ${className}`.trim()} data-role="collection-preview" data-empty-state="preview">
+        <div className="say">
+          {label ? <p className="lbl">{label}</p> : null}
+          <DraftPlaceholder kind={placeholderKind}>{body}</DraftPlaceholder>
+        </div>
+        {children}
+      </div>
+    );
+  }
   return (
     <div className={`sw-eb ${className}`.trim()} data-role="collection-empty" data-empty-state={state}>
       <div className="say">
@@ -222,8 +243,15 @@ export function ShowcaseEmptyBoard({
   );
 }
 
-export function ShowcaseCollectionEmpty({ model, icon: Icon = Frame, title, body, action, headingLevel = 2 }) {
+export function ShowcaseCollectionEmpty({ model, icon: Icon = Frame, title, body, action, headingLevel = 2, previewKind = "works" }) {
   const Heading = headingLevel === 3 ? "h3" : "h2";
+  if (model.draftPreview) {
+    return (
+      <DraftPlaceholder kind={`showcase-${previewKind}`}>
+        {model.draftPreview.copy[previewKind] || model.draftPreview.copy.works}
+      </DraftPlaceholder>
+    );
+  }
   return (
     <div className="sw-empty" data-role="collection-empty">
       <div className="ei"><Icon size={22} strokeWidth={1.6} aria-hidden="true" /></div>
@@ -275,6 +303,23 @@ export function ShowcaseMaterialsDestination({ model, header = true }) {
 }
 
 export function ShowcaseAboutDestination({ model, headingLevel = 1 }) {
+  if (model.draftPreview) {
+    // The artist region as structure: its place and its role, no person.
+    const Heading = headingLevel === 2 ? "h2" : "h1";
+    return (
+      <div className="sw-about" data-role="artist-strip" data-draft-preview="true">
+        <header className="sw-about-hd">
+          <div className="por"><span className="fb" aria-hidden="true"><User size={30} strokeWidth={1.4} /></span></div>
+          <div className="idn">
+            <div className="kick">Artist</div>
+            <Heading className="nm" data-showcase-destination-heading tabIndex={-1}>Artist</Heading>
+            <p className="wall">{model.wallTitle}</p>
+          </div>
+        </header>
+        <DraftPlaceholder kind="showcase-artist">{model.draftPreview.copy.artist}</DraftPlaceholder>
+      </div>
+    );
+  }
   return <ShowcaseAbout
     headingLevel={headingLevel}
     artist={model.artist}

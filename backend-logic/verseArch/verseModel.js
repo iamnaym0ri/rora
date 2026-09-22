@@ -16,6 +16,7 @@ import { selectVerseBoundSubaccountIds } from "./services/channelHubChatAuthorit
 import { TERMINAL_STATUS_IN_LIST } from "./lifecycle/verseLifecycleStatus.js";
 import { emitLookIntoThreadChanged } from "../realtimeArch/realtimeEmit.js";
 import { effectiveBuilderSurface } from "./shared/verseOwnerSurface.js";
+import { outreachDraftGuard } from "./outreach/outreachDraftGuardInstance.js";
 import { randomUUID } from "node:crypto";
 import {
   activityPreviewFields,
@@ -3563,16 +3564,20 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
     if ((data || []).length < pageSize) break;
   }
   const q = String(query || "").trim().toLowerCase();
+  // Track A / A2a (R3) — outreach drafts never surface in discovery. Drafts are
+  // invite_only and the query above is public-only, so this is the explicit
+  // second barrier; filtered before the limit slice so the page stays full.
+  const listedRows = await outreachDraftGuard.filterRows(rows);
 
   const matches = (q
-    ? rows.filter((row) => {
+    ? listedRows.filter((row) => {
         const rowSurface = effectiveBuilderSurface(row);
         const name    = String(row.compiled_payload?.name || rowSurface.name || "").toLowerCase();
         const slug    = String(row.slug || "").toLowerCase();
         const tagline = String(rowSurface.tagline || "").toLowerCase();
         return name.includes(q) || slug.includes(q) || tagline.includes(q);
       })
-    : rows).slice(0, Math.max(1, Math.min(Number(limit) || 30, 500)));
+    : listedRows).slice(0, Math.max(1, Math.min(Number(limit) || 30, 500)));
 
   const verseIds = matches.map((row) => Number(row.verse_id)).filter((id) => Number.isFinite(id));
   const [membershipResult, postResult] = await Promise.all([

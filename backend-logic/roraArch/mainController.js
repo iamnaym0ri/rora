@@ -189,8 +189,29 @@ import { sanitizePostgrestValue } from "../shared/sanitizePostgrest.js";
 import { setVerseMuted } from "./services/verseMembershipPayloadService.js";
 import { containmentRouterGate } from "../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS } from "../verseSupportArch/verseAccessRegistry.js";
+import { outreachDraftGuard, verseIdInList } from "../verseArch/outreach/outreachDraftGuardInstance.js";
+import { isOutreachOperator } from "../verseArch/outreach/outreachDraftFlags.js";
 
 const router = express.Router();
+
+// Track A / A2a (R3) — a profile's public Verse count. Outreach drafts do not
+// inflate it: only an allowlisted operator can own a draft, so only an
+// operator's count is filtered, and seats with no `verse_id` (legacy
+// predefined seats) are always kept.
+async function countProfileVerseSeats(profileUserId) {
+  let query = supabase
+    .from("verse_sub_accounts")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", profileUserId)
+    .is("deactivated_at", null);
+  if (isOutreachOperator(profileUserId)) {
+    const draftExclusion = await outreachDraftGuard.exclusionForOwner(profileUserId);
+    if (draftExclusion.ids.length) {
+      query = query.or(`verse_id.is.null,verse_id.not.in.${verseIdInList(draftExclusion.ids)}`);
+    }
+  }
+  return query;
+}
 
 // ══ VERSE PLATFORM CONTAINMENT, ON THE MAIN PRODUCT SHELL ══════════════════
 //
@@ -577,11 +598,7 @@ async function buildPublicProfilePayload(profileUserId, {
   const effectivePrivacy = effectiveProfile.privacy_settings || {};
   const publicCanSee = (key) => isFieldVisible(key, viewerRelation, effectivePrivacy, { viewerUserId: null });
 
-  const { count: verseCount } = await supabase
-    .from("verse_sub_accounts")
-    .select("*", { count: "exact", head: true })
-    .eq("user_id", numericProfileUserId)
-    .is("deactivated_at", null);
+  const { count: verseCount } = await countProfileVerseSeats(numericProfileUserId);
 
   let friendsForAggregation = [];
   if (String(privacy.friend_list_visibility || "").trim().toLowerCase() === "public" && projectedFriendIds.length > 0) {
@@ -1772,7 +1789,7 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 1
       presenceData,
       verseRowsResult,
     ] = await Promise.all([
-      supabase.from("verse_sub_accounts").select("*", { count: "exact", head: true }).eq("user_id", profileUserId).is("deactivated_at", null),
+      countProfileVerseSeats(profileUserId),
       supabase.from("rora_posts").select("*", { count: "exact", head: true }).eq("user_id", profileUserId).is("verse_type", null),
       presence.getPresence(profileUserId, viewerUserId),
       supabase.from("verse_sub_accounts").select("versetype, last_active_at").eq("user_id", profileUserId).is("deactivated_at", null),
@@ -1907,11 +1924,7 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
       newVerseActivityData,
       newFriendsActivityData,
     ] = await Promise.all([
-      supabase
-        .from("verse_sub_accounts")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", profileUserId)
-        .is("deactivated_at", null),
+      countProfileVerseSeats(profileUserId),
       presence.getPresence(profileUserId, viewerUserId),
       presence.getPresenceBatch(projectedFriendIds, viewerUserId),
       connectors.getRecentActivity(profileUserId, 10),

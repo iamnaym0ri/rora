@@ -20,6 +20,7 @@ import {
 import { recordEventSafe } from "./verseEventService.js";
 import { invalidateSnapshotCache } from "./recommendationService.js";
 import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
+import { outreachDraftGuard, verseIdInList } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
 
 const PROFILE_VERSE_SELECT = `
   verse_id, slug, template_key, visibility, status, builder_config, is_predefined, created_at,
@@ -170,6 +171,18 @@ export async function fetchProfileVerseLibrary({
     query = query.in("publication.audience", allowedAudiences);
     countQuery = countQuery.in("publication.audience", allowedAudiences);
   }
+  // Track A / A2a (R3) — outreach drafts never appear in a profile library,
+  // not even the operator's own. LOAD-BEARING: an invite_only Verse publishes
+  // to the owner's friends by default, so privacy alone does not keep a draft
+  // off this list. Applied to the count too, so the public total stays true.
+  const draftExclusion = await outreachDraftGuard.exclusionForOwner(ownerId);
+  if (draftExclusion.all && Number(viewerUserId) !== ownerId) {
+    return { items: [], hasMore: false, nextCursor: null, totalCount: 0 };
+  }
+  if (draftExclusion.ids.length) {
+    query = query.not("verse_id", "in", verseIdInList(draftExclusion.ids));
+    countQuery = countQuery.not("verse_id", "in", verseIdInList(draftExclusion.ids));
+  }
   const beforeId = positiveInt(before);
   if (beforeId) query = query.lt("verse_id", beforeId);
 
@@ -256,6 +269,9 @@ async function loadPublishedProfileVerse(verseId, viewerUserId) {
     .maybeSingle();
   if (error) throw error;
   if (!verse || verse.status !== "active" || verse.is_predefined === true) return null;
+  // Track A / A2a (R3) — a draft's profile post cannot be opened, liked or
+  // commented on by anyone.
+  if (await outreachDraftGuard.hidesVerse({ verseId: verse.verse_id, slug: verse.slug, ownerId: verse.owner_user_id })) return null;
 
   const ownerId = Number(verse.owner_user_id);
   const publication = publicationOf(verse);
@@ -308,6 +324,8 @@ async function loadAccessibleVerse(verseId, viewerUserId) {
     .maybeSingle();
   if (error) throw error;
   if (!verse || verse.status !== "active" || verse.is_predefined === true) return null;
+  // Track A / A2a (R3) — a draft cannot be shared into a DM.
+  if (await outreachDraftGuard.hidesVerse({ verseId: verse.verse_id, slug: verse.slug, ownerId: verse.owner_user_id })) return null;
 
   const ownerId = Number(verse.owner_user_id);
   if (ownerId !== numericViewerId && await blockModel.isBlocked(ownerId, numericViewerId)) return null;

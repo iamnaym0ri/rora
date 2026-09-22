@@ -6,6 +6,7 @@ import * as blockModel from "../models/blockModel.js";
 import { emitVerseJoinRequested } from "./inboxService.js";
 import { refuseIfContained } from "../../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS, blockStatesFor } from "../../verseSupportArch/verseAccessRegistry.js";
+import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
 
 /**
  * Request-to-join for invite-only self-Verses.
@@ -63,6 +64,13 @@ export async function createJoinRequest(req, res) {
 
     const verse = await loadRequestableVerse(verseId);
     if (!verse || verse.status !== "active" || verse.is_predefined === true) {
+      return res.status(404).json({ error: "Verse not found" });
+    }
+    // Track A / A2a (R3) — LOAD-BEARING: an outreach draft is invite_only,
+    // which is exactly what makes a Verse requestable here. A draft is not a
+    // community anyone can ask to join, and it must not reach the operator's
+    // inbox, so it answers as if it did not exist.
+    if (await outreachDraftGuard.hidesVerse({ verseId, slug: verse.slug, ownerId: verse.owner_user_id })) {
       return res.status(404).json({ error: "Verse not found" });
     }
 

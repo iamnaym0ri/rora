@@ -300,6 +300,18 @@ export const VERSE_ACCESS_SURFACES = Object.freeze([
     covers: "The public slug landing page.",
   },
   {
+    // Track A / A2a — the outreach draft preview, read by secret token rather
+    // than by slug. A contained draft Verse answers the same uniform
+    // "no longer available" 404 as any unreadable token.
+    surface: "verse_outreach_draft_preview",
+    mount: "/verses",
+    file: "verseArch/outreach/outreachDraftRoutes.js",
+    site: "draftVerseContained",
+    accessClass: ACCESS_CLASS.PREVIEW,
+    gate: GATE_MECHANISM.CALL_SITE,
+    covers: "GET /verses/draft-preview/:token — one outreach draft, read-only, signed-out.",
+  },
+  {
     surface: "verse_invite_redemption",
     mount: "/verses",
     file: "verseArch/verseService.js",

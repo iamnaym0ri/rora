@@ -12,6 +12,9 @@ import SwitchboardSendPending from "./SwitchboardSendPending.jsx";
 import SwitchboardControl from "./SwitchboardControl.jsx";
 import { KindGlyph, PolicyChip } from "./switchboardBits.jsx";
 import { channelKindLabel, postingRestrictionLabel } from "./switchboardViewModel.js";
+// Track A / A2a — outreach draft preview mode (null for every live Verse).
+import { useDraftPreview } from "../../../../draftPreview/draftPreviewContext.js";
+import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 
 export default function SwitchboardStage({
   view = "floor",
@@ -26,6 +29,7 @@ export default function SwitchboardStage({
   onOpenCommand,
   nowMs = null,
 }) {
+  const draftPreview = useDraftPreview();
   if (view === "floor" || !stage) {
     // tabIndex -1 makes the floor a programmatic focus target: when an owner
     // refresh invalidates the open channel, the shell recovers focus here
@@ -38,7 +42,9 @@ export default function SwitchboardStage({
           <p className="sbw-floor-kicker">{quietStart ? "Switchboard · standing by" : "The Floor"}</p>
           <h2 className="sbw-floor-title">{domain?.name || "This Verse"}</h2>
           {domain?.descriptor && <p className="sbw-floor-descriptor">{domain.descriptor}</p>}
-          <p className="sbw-floor-guide">
+          {draftPreview ? (
+            <DraftPlaceholder kind="channel-hub-floor">{draftPreview.copy.floor}</DraftPlaceholder>
+          ) : <p className="sbw-floor-guide">
             <span className="sbw-floor-guide-wall">
               {quietStart
                 ? (ownerSetupControl
@@ -53,7 +59,7 @@ export default function SwitchboardStage({
                   : "The community structure is in place. No public conversation has begun yet.")
                 : "Pick a channel from the ribbon to open the conversation. The ribbon keeps the community within reach while you talk."}
             </span>
-          </p>
+          </p>}
           {ownerSetupControl && (
             <div className="sbw-floor-actions">
               <SwitchboardControl

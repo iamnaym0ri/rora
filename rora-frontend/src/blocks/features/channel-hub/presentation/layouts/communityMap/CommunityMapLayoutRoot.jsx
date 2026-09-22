@@ -53,6 +53,9 @@ import {
 } from "../channelHubLayoutParts.jsx";
 import { ChannelHubDomainIdentity, ChannelHubContextTriggers } from "../channelHubLayoutChrome.jsx";
 import { useModalSurface } from "../useModalSurface.js";
+// Track A / A2a — outreach draft preview mode (null for every live Verse).
+import { useDraftPreview } from "../../../../../../draftPreview/draftPreviewContext.js";
+import DraftPlaceholder from "../../../../../../draftPreview/DraftPlaceholder.jsx";
 
 const ISOLATION_ROOT = ".chx-shell";
 
@@ -110,6 +113,7 @@ export default function CommunityMapLayoutRoot({
   onMarkChannelRead,
   onOpenCommand,
 }) {
+  const draftPreview = useDraftPreview();
   const verseId = domain?.verseId;
   const {
     selectedChannelId,
@@ -252,10 +256,17 @@ export default function CommunityMapLayoutRoot({
       data-owner={ownerSetupControl ? "true" : "false"} aria-labelledby="chxm-first-title">
       <div className="chxm-first-copy">
         <p className="chx-sig">Community map · ground plan</p>
-        <h2 id="chxm-first-title">{ownerSetupControl ? "Mark the first gathering place" : "The ground is prepared and quiet"}</h2>
-        <p>{ownerSetupControl
-          ? "These rooms and channels are suggested structure. Accept, rename or ignore them before the first conversation."
-          : "The community has a visible shape, but no public conversation has begun."}</p>
+        {draftPreview ? (
+          <>
+            <h2 id="chxm-first-title" className="dp-sr">The ground</h2>
+            <DraftPlaceholder kind="channel-hub-floor">{draftPreview.copy.floor}</DraftPlaceholder>
+          </>
+        ) : <>
+          <h2 id="chxm-first-title">{ownerSetupControl ? "Mark the first gathering place" : "The ground is prepared and quiet"}</h2>
+          <p>{ownerSetupControl
+            ? "These rooms and channels are suggested structure. Accept, rename or ignore them before the first conversation."
+            : "The community has a visible shape, but no public conversation has begun."}</p>
+        </>}
         {ownerSetupControl ? (
           <SwitchboardControl
             control={ownerSetupControl}
@@ -338,7 +349,7 @@ export default function CommunityMapLayoutRoot({
                   <div className="chxm-signage">
                     <h2 id={headingId} className="chxm-signage-name">{room.name}</h2>
                     <p className="chxm-signage-meta chx-mono">
-                      <span>{readable.length} channels</span>
+                      <span>{draftPreview ? "channels" : `${readable.length} channels`}</span>
                       <span>{quietStart ? "suggested structure" : unread > 0 ? `${formatCount(unread)} unread` : "all read"}</span>
                       {here > 0 && <span>{here} here</span>}
                     </p>

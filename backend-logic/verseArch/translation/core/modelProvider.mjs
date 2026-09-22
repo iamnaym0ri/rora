@@ -43,6 +43,7 @@ import { executeInvocation } from "../../../intelligenceArch/execute.mjs";
 import { WORKLOAD, CALL_ROLE } from "../../../intelligenceArch/contract/workloads.mjs";
 import { IntelligenceError, INTELLIGENCE_ERROR } from "../../../intelligenceArch/contract/errors.mjs";
 import { textPart, imageUrlPart } from "../../../intelligenceArch/contract/content.mjs";
+import { isProviderConfigured, providerIds } from "../../../intelligenceArch/registry/providers.mjs";
 
 // Opus 5 is the default deliberately: these calls decide a Verse's whole
 // structure and write its framing, and a bad choice costs the owner a slow
@@ -81,13 +82,27 @@ export class ModelProviderError extends Error {
  * answers "generation is unavailable" immediately rather than creating nothing
  * and failing late.
  */
-export function isModelProviderConfigured() {
-  // Delegates to the adapter's own predicate. PHASE 2 note: this remains an
-  // ANTHROPIC-ONLY answer, because it is still the only routed provider and
-  // Phase 2 changes no behaviour. Phase 5 replaces it with a per-workload
-  // route health fold, which is what makes "configured" stop meaning
-  // "Anthropic has a key" for all three workloads at once.
-  return anthropicAdapter.configured(process.env);
+export function isModelProviderConfigured(env = process.env) {
+  // Track A / A2a (R8). This used to answer "does Anthropic have a key", which
+  // was the wrong question once Translation moved: routed Translation calls go
+  // through `invoke()`, and `legalInputBoundary.mjs` refuses every Translation
+  // provider except the one named in the current release notice. So an
+  // OpenAI-only deployment failed this early guard (503 before any work) while
+  // the real route was configured, and an Anthropic-only one passed it and then
+  // failed after the reroll discard and moderation had already run.
+  //
+  // The guard now asks the legal boundary itself — never restating or relaxing
+  // it — which registered providers Translation may use, and answers whether
+  // at least one of them has a credential. The routing policy and the Core's
+  // own boundary check remain the authority at call time.
+  return providerIds().some((providerId) => {
+    try {
+      assertLegalProviderBoundary(WORKLOAD.TRANSLATION, providerId);
+    } catch {
+      return false;
+    }
+    return isProviderConfigured(providerId, env);
+  });
 }
 
 export function activeModel() {

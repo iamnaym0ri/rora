@@ -33,6 +33,7 @@ import ProfileRouteEntry from './pages/ProfileRouteEntry.jsx';
 import OwnProfileRedirect from './main/components/OwnProfileRedirect.jsx';
 import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } from './main/MainContent.jsx';
 import MainFrontDoor from './main/components/MainFrontDoor.jsx';
+import LazyDraftPreviewRoute from './draftPreview/LazyDraftPreviewRoute.jsx';
 
 const removeMediaFallback = installMediaFallback({ document, backendUrl: import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_BASE_URL });
 if (import.meta.hot) import.meta.hot.dispose(removeMediaFallback);
@@ -83,6 +84,9 @@ createRoot(document.getElementById('root')).render(
                 manufactured Verse subaccount. The backend projection is the
                 authority and returns public content only. */}
             <Route path='/showcase/:verseSlug' element={<ShowcasePublicPage />} />
+            {/* Outreach draft preview (Track A / A2a). Public and signed-out by
+                design: a secret token grants a read-only view of ONE draft. */}
+            <Route path='/p/:token' element={<LazyDraftPreviewRoute />} />
             <Route path="/profile/:username" element={<ProfileRouteEntry />} />
             {/* Rora's front door. Sign-in, sign-up, OAuth and every "go home"
                 land on /app: the Verse Hub for someone whose first-run tour is

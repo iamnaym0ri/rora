@@ -35,6 +35,15 @@ import { discardVerse, DISCARD_ORIGIN } from "../lifecycle/verseLifecycleService
 import * as verseResourceService from "../resources/verseResourceService.js";
 import { updateVerseAdminConfig } from "../verseService.js";
 import { callHandler } from "./core/requestBridge.mjs";
+import { updatePublication as updateProfileVersePublication } from "../../roraArch/services/profileVerseLibraryService.js";
+import { isOutreachOperator, outreachDraftsEnabled } from "../outreach/outreachDraftFlags.js";
+import {
+  OUTREACH_RECIPES,
+  previewPath,
+  readDraftIdentity,
+  requestCarriesFiles,
+} from "../outreach/outreachDraftContract.js";
+import { outreachDraftService } from "../outreach/outreachDraftServiceInstance.js";
 
 export const VERSE_GENERATE_PATH = "/generate";
 
@@ -70,7 +79,56 @@ export const GENERATE_ERROR = Object.freeze({
   APPLY_FAILED: "apply_failed",
   SEEDING_FAILED: "seeding_failed",
   INTERNAL: "internal_error",
+  // Track A / A2a — outreach draft mode.
+  DRAFTS_FORBIDDEN: "outreach_drafts_forbidden",
+  DRAFT_IMAGES_NOT_ALLOWED: "draft_images_not_allowed",
+  DRAFT_STORE_UNAVAILABLE: "draft_store_unavailable",
+  DRAFT_RECORD_FAILED: "draft_record_failed",
 });
+
+// Track A / A2a — the outreach draft mode of this route.
+//
+// Active only when RORA_OUTREACH_DRAFTS_ENABLED is on AND the body asks for it.
+// With the flag off the `mode` field is ignored exactly as any unknown field
+// always was, so this route behaves as it did before draft mode existed.
+//
+// Draft mode is the same orchestration (planner → resolver →
+// createVerseInstance → Design Studio → the recipe's own steps) with four
+// differences: the caller must be an allowlisted operator; the inputs are the
+// community's public name, a picked recipe and a structural description; the
+// Verse is always `invite_only` at a neutral generated slug; and no image is
+// accepted, so the draft carries recipe-default visuals only (brief rule 5, and
+// no operator-owned media to strand at an A2b handover). Around the
+// orchestration, the draft record is reserved before any spend and bound after
+// creation — see `outreach/outreachDraftService.js` for the partial-failure
+// contract.
+export const OUTREACH_DRAFT_MODE = "outreach_draft";
+
+function isDraftModeRequest(body) {
+  return outreachDraftsEnabled() && body?.mode === OUTREACH_DRAFT_MODE;
+}
+
+/**
+ * A draft's profile publication is pinned to its owner alone. Defence in
+ * depth beside the exclusion guard: invite_only Verses publish to the owner's
+ * friends by default, and a pinned `self` audience keeps a draft off every
+ * friends surface even if the feature flag is later turned off. Best-effort —
+ * the guard is the enforced layer while the flag is on.
+ */
+async function pinDraftPublicationToOwner({ actor, verseId }) {
+  try {
+    const result = await callHandler(updateProfileVersePublication, {
+      user: actor,
+      params: { verseId: String(verseId) },
+      body: { audience: "self" },
+    });
+    return result.status >= 200 && result.status < 300;
+  } catch (error) {
+    logger.warn({ err: error, verseId, where: "translation.outreachDraft.publication" },
+      "Could not pin the outreach draft's profile publication to its owner");
+    return false;
+  }
+}
 
 // Which public error class each resolver step maps to. The blueprint asks these
 // to be distinguishable, because they mean different things to the person
@@ -341,7 +399,32 @@ router.post(
       return fail(res, 401, "unauthorized", "Authentication required.");
     }
 
-    const parsed = readIdentity(req.body);
+    // Track A / A2a — outreach draft mode. Its own gates, before anything else
+    // runs: operator only, no images, no reroll, and its own three inputs.
+    const draftMode = isDraftModeRequest(req.body);
+    let draftInput = null;
+    if (draftMode) {
+      if (!isOutreachOperator(actor.id)) {
+        return fail(res, 403, GENERATE_ERROR.DRAFTS_FORBIDDEN, "Outreach drafts are available to the operator only.");
+      }
+      if (requestCarriesFiles(req.files)) {
+        return fail(res, 400, GENERATE_ERROR.DRAFT_IMAGES_NOT_ALLOWED,
+          "Outreach drafts use recipe-default visuals only; images are not accepted.");
+      }
+      if (req.body?.replacesVerseId != null && req.body.replacesVerseId !== "") {
+        return fail(res, 400, GENERATE_ERROR.INVALID_REQUEST, "An outreach draft cannot replace another Verse.");
+      }
+      draftInput = readDraftIdentity(req.body);
+      if (draftInput.error) return fail(res, ...draftInput.error);
+    }
+
+    const parsed = draftMode
+      // Every draft is invite_only; its slug is reserved below, never chosen.
+      ? {
+        identity: { name: draftInput.communityName, slug: null, privacy: "invite_only" },
+        description: draftInput.description,
+      }
+      : readIdentity(req.body);
     if (parsed.error) return fail(res, ...parsed.error);
     const { identity, description } = parsed;
 
@@ -350,12 +433,29 @@ router.post(
     // lifecycle authority, so naming someone else's Verse changes nothing.
     // Failure to discard is logged and never blocks the new generation: the
     // person asked for a new Verse, not for a cleanup.
-    const replacesVerseId = Number(req.body?.replacesVerseId);
+    const replacesVerseId = draftMode ? NaN : Number(req.body?.replacesVerseId);
     const hasReplacement = Number.isFinite(replacesVerseId) && replacesVerseId > 0;
 
     // Declared out here so the outer catch can still close the run: a request
     // that dies unexpectedly must not leave an open run behind.
     let intelligenceRun = null;
+    // Draft mode: the reservation `{ draft, token }`, once made.
+    let reservation = null;
+    // Ends the reservation on any failure. `verseDiscarded` says whether a
+    // Verse this attempt made is already gone; if not, the service closes it
+    // (found by id, or by the reserved slug). Never throws.
+    const abandonDraft = async ({ verseId = null, verseDiscarded = false } = {}) => {
+      if (!reservation) return null;
+      const held = reservation;
+      reservation = null;
+      try {
+        return await outreachDraftService.abandonReservation({ draft: held.draft, verseId, verseDiscarded });
+      } catch (error) {
+        logger.error({ err: error, draftId: held.draft?.id, where: "translation.outreachDraft.abandon" },
+          "Could not end an outreach draft reservation; the expiry job will reconcile it");
+        return null;
+      }
+    };
 
     try {
       // Gate 0 — is generation configured at all? Answer before doing work.
@@ -367,7 +467,8 @@ router.post(
       // Gate 1 — slug availability. The cheapest certain failure, and the same
       // check `createVerseInstance` performs. Running it first means a taken
       // address costs nothing.
-      if (await verseModel.fetchVerseBySlug(identity.slug)) {
+      // Draft mode reserves a free neutral slug of its own below.
+      if (!draftMode && await verseModel.fetchVerseBySlug(identity.slug)) {
         return fail(res, 409, GENERATE_ERROR.SLUG_TAKEN,
           "That address is already taken. Choose another.");
       }
@@ -375,9 +476,14 @@ router.post(
       // Gate 2 — identity-text moderation, through the existing authority.
       // `createVerseInstance` will run this again on the full builder config;
       // running it here on the two human-authored fields avoids paying for a
-      // generation that creation would then refuse.
-      const moderationTrace = `${actor.id}:${identity.slug}`;
-      for (const [field, value] of [["name", identity.name], ["slug", identity.slug]]) {
+      // generation that creation would then refuse. In draft mode the name is
+      // the only human-authored identity field: the slug is generated, and is
+      // moderated anyway by creation.
+      const moderationTrace = `${actor.id}:${draftMode ? "outreach-draft" : identity.slug}`;
+      const moderatedFields = draftMode
+        ? [["name", identity.name]]
+        : [["name", identity.name], ["slug", identity.slug]];
+      for (const [field, value] of moderatedFields) {
         const verdict = await moderateVerseIdentityField({
           field,
           value,
@@ -431,6 +537,27 @@ router.post(
         }
       }
 
+      // Draft mode — reserve the record BEFORE any spend. From here on, any
+      // Verse born at the reserved slug is marked as a draft even if this
+      // request dies before it finishes; the expiry job reconciles it.
+      if (draftMode) {
+        if (!(await outreachDraftService.storeAvailable())) {
+          return fail(res, 503, GENERATE_ERROR.DRAFT_STORE_UNAVAILABLE,
+            "Outreach drafts are not available right now.");
+        }
+        const reserved = await outreachDraftService.reserveDraft({
+          operatorUserId: actor.id,
+          communityName: identity.name,
+          recipeKey: draftInput.recipeKey,
+        });
+        if (!reserved.ok) {
+          return fail(res, 503, GENERATE_ERROR.DRAFT_STORE_UNAVAILABLE,
+            "The outreach draft could not be reserved. Try again.");
+        }
+        reservation = reserved;
+        identity.slug = reserved.draft.verse_slug;
+      }
+
       // ONE RUN PER GENERATION.
       //
       // Without this every call opened its own implicit run, so a four-call
@@ -458,6 +585,7 @@ router.post(
         });
       } catch (error) {
         await completeIntelligenceRun(intelligenceRun, "rejected", planResult);
+        await abandonDraft();
         if (error instanceof ModelProviderError) {
           logger.warn(
             { code: error.code, userId: actor.id, where: "translation.generate" },
@@ -472,6 +600,7 @@ router.post(
         // Rejected, but the attempts were still paid for — a run that closes as
         // `rejected` is exactly how "cost per ACCEPTED Verse" stays honest.
         await completeIntelligenceRun(intelligenceRun, "rejected", planResult);
+        await abandonDraft();
         // A plan that will not validate is a generation failure the caller can
         // act on by rewording — it is not a server fault.
         logger.info(
@@ -513,9 +642,20 @@ router.post(
       });
 
       if (!resolved.ok) {
+        // Draft mode: end the reservation. A Verse the resolver could not
+        // discard is closed by the draft service instead, so a failed draft
+        // never leaves a community-named Verse behind.
+        const draftCleanup = await abandonDraft({
+          verseId: resolved.verseId,
+          verseDiscarded: resolved.discarded === true,
+        });
+        if (draftCleanup?.closure?.attempted && draftCleanup.closure.ok) resolved.discarded = true;
         if (resolved.code === "slug_taken") {
-          return fail(res, 409, GENERATE_ERROR.SLUG_TAKEN,
-            "That address is already taken. Choose another.");
+          // In draft mode nobody chose the address: the reserved slug was
+          // taken in the instant between reservation and creation.
+          return fail(res, 409, GENERATE_ERROR.SLUG_TAKEN, draftMode
+            ? "The draft's address was taken while it was being built. Try again."
+            : "That address is already taken. Choose another.");
         }
         if (resolved.code === "moderation_failed") {
           return fail(res, 400, GENERATE_ERROR.MODERATION_FAILED, resolved.message);
@@ -574,6 +714,7 @@ router.post(
           },
           "Verse generation visual application failed",
         );
+        await abandonDraft({ verseId: resolved.verseId, verseDiscarded: discarded.ok === true });
         await completeIntelligenceRun(intelligenceRun, "abandoned", planResult);
         return fail(res, 502, GENERATE_ERROR.APPLY_FAILED, visuals.error, {
           verseId: resolved.verseId,
@@ -581,10 +722,64 @@ router.post(
         });
       }
 
+      // Draft mode — bind the Verse to its reservation. If the record cannot
+      // be bound, the Verse is closed through the lifecycle authority rather
+      // than left as an unmarked, operator-owned Verse carrying a community's
+      // name.
+      let draftProjection = null;
+      if (reservation) {
+        const held = reservation;
+        const bound = await outreachDraftService.bindDraftVerse({
+          draft: held.draft,
+          verseId: resolved.verseId,
+        });
+        if (!bound.ok) {
+          reservation = null;
+          const closed = await outreachDraftService.closeUnboundVerse({
+            draft: held.draft,
+            verseId: resolved.verseId,
+          });
+          logger.error(
+            {
+              userId: actor.id,
+              verseId: resolved.verseId,
+              draftId: held.draft.id,
+              discarded: closed.discarded === true,
+              where: "translation.outreachDraft.bind",
+            },
+            closed.discarded
+              ? "Outreach draft built but not recorded — the Verse was closed"
+              : "Outreach draft built but not recorded and could NOT be closed — the expiry job will reconcile it",
+          );
+          await completeIntelligenceRun(intelligenceRun, "abandoned", planResult);
+          return fail(res, 502, GENERATE_ERROR.DRAFT_RECORD_FAILED,
+            closed.discarded
+              ? "The draft was built but could not be recorded, so it was removed. Try again."
+              : "The draft was built but could not be recorded. It will be removed automatically.",
+            { verseId: resolved.verseId, discarded: closed.discarded === true });
+        }
+        reservation = null;
+        await pinDraftPublicationToOwner({ actor, verseId: resolved.verseId });
+        // The raw token leaves the server exactly here, once, in the response
+        // body. It is never logged.
+        draftProjection = {
+          id: Number(bound.draft.id),
+          communityName: bound.draft.community_public_name,
+          recipeKey: bound.draft.recipe_key,
+          recipeLabel: OUTREACH_RECIPES[bound.draft.recipe_key] || planResult.adapter.label,
+          createdAt: bound.draft.created_at,
+          expiresAt: bound.draft.expires_at,
+          status: bound.draft.status,
+          tokenTail: bound.draft.preview_token_tail,
+          previewPath: previewPath(held.token),
+        };
+      }
+
       logger.info(
         {
           userId: actor.id,
           verseId: resolved.verseId,
+          outreachDraft: draftProjection ? true : undefined,
           layoutId: planResult.plan.structure.layoutId,
           presetKey: planResult.plan.presentation.presetKey,
           overrideCount: planResult.plan.presentation.overrides.length,
@@ -621,8 +816,12 @@ router.post(
         // Design Studio.
         adjustments: (resolved.summary?.presentation?.repairs || []).map(describeRepair),
         visuals: visuals.showcase || null,
+        ...(draftProjection ? { draft: draftProjection } : {}),
       });
     } catch (error) {
+      // Draft mode: an unexpected failure ends the reservation and closes any
+      // Verse found at its slug.
+      await abandonDraft();
       // `planResult` is block-scoped inside the try and is deliberately not
       // reached for here; an unexpected failure reports no counts rather than
       // guessed ones. The attempts themselves are already ledgered under this

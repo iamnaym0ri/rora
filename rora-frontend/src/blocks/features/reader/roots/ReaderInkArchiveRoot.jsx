@@ -28,6 +28,9 @@ import {
   ReaderNoteBoard, ReaderNotice, ReaderSetupPanel, ReaderTopicIndex, ReaderWorkRow,
   ReaderWorksIndex,
 } from "../parts/ReaderParts.jsx";
+// Track A / A2a — outreach draft preview mode (null for every live archive).
+import { useDraftPreview } from "../../../../draftPreview/draftPreviewContext.js";
+import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 
 // The four Reader sections, in their fixed reading order. `Curator` replaced
 // `About` everywhere in this pass; the legacy `section=about` URL still resolves
@@ -58,7 +61,10 @@ export default function ReaderInkArchiveRoot({
     worksState, resourcesState, archivedState, worksPending, fatal, activeMutationPending,
   } = derived;
   const { verseTitle, archiveTitle, archiveDescription, curator, notes } = identity;
-  const isFirstRun = nav.section === "archive" && nav.topic === "all"
+  // In a draft preview the archive shows its whole prepared structure, with
+  // placeholders where content will go — never the first-run leaf.
+  const preview = useDraftPreview();
+  const isFirstRun = !preview && nav.section === "archive" && nav.topic === "all"
     && worksState === "empty" && works.length === 0;
   const suggestedTopics = topicPresets.slice(0, 3);
 
@@ -82,12 +88,14 @@ export default function ReaderInkArchiveRoot({
             aria-current={nav.section === section.key ? "page" : undefined}
             onClick={() => actions.setSection(section.key)}>{section.label}</button>
         ))}
-        <button type="button" className={!capabilities.canEditOwnProfile ? "is-muted" : ""}
-          disabled={!capabilities.canEditOwnProfile}
-          title={!capabilities.canEditOwnProfile ? "Your Reader profile is the curator profile." : undefined}
-          onClick={() => actions.openProfile(server.runtime?.viewer?.subaccountId)}>
-          <User size={13} aria-hidden="true" /> Profile
-        </button>
+        {!preview ? (
+          <button type="button" className={!capabilities.canEditOwnProfile ? "is-muted" : ""}
+            disabled={!capabilities.canEditOwnProfile}
+            title={!capabilities.canEditOwnProfile ? "Your Reader profile is the curator profile." : undefined}
+            onClick={() => actions.openProfile(server.runtime?.viewer?.subaccountId)}>
+            <User size={13} aria-hidden="true" /> Profile
+          </button>
+        ) : null}
       </nav>
       <div className="rd-mast-acts">
         {capabilities.canManageWorks && !isFirstRun ? (
@@ -95,7 +103,7 @@ export default function ReaderInkArchiveRoot({
             <PenLine size={14} strokeWidth={1.9} aria-hidden="true" /> New work
           </button>
         ) : null}
-        {!isFirstRun ? (
+        {!isFirstRun && !preview ? (
           <button type="button" className="rd-mastbtn" onClick={actions.shareArchive}>
             <Share2 size={14} strokeWidth={1.8} aria-hidden="true" /> Share
           </button>
@@ -144,6 +152,19 @@ export default function ReaderInkArchiveRoot({
   // standing curatorial statement about the archive as a whole; a reader
   // narrowing the index to one topic has not withdrawn it.
   const renderFeatured = () => {
+    if (preview) {
+      return (
+        <section className="rd-block rd-featured-region" data-role="featured" aria-labelledby="rd-featured-title">
+          <div className="rd-sec major rd-feat-heading">
+            <h2 id="rd-featured-title">
+              <span className="mk" aria-hidden="true"><Star size={26} fill="currentColor" strokeWidth={1.3} /></span>
+              Featured
+            </h2>
+          </div>
+          <DraftPlaceholder kind="reader-featured">{preview.copy.featured}</DraftPlaceholder>
+        </section>
+      );
+    }
     if (!featured.length) return null;
     const shown = featured.slice(0, 4);
     return (
@@ -183,12 +204,21 @@ export default function ReaderInkArchiveRoot({
       <header className="rd-mast" data-role="masthead">
         <div className="lbl"><Library size={12} aria-hidden="true" /> {ui.recipeLabel || "Reader"} · {ui.surfaceLabel || "Archive"}</div>
         <h1>{archiveTitle}</h1><p className="desc">{archiveDescription}</p>
-        <p className="line">
-          <b>{curator.displayName}</b><span className="sep" aria-hidden="true" />
-          <span>{countsKnown ? `${stats.works} works loaded` : "Counting works…"}</span>
-          <span className="sep" aria-hidden="true" /><span>{countsKnown ? `${stats.topics} topics loaded` : "Counting topics…"}</span>
-          <span className="sep" aria-hidden="true" /><span>{referenceCountKnown ? `${stats.references} references loaded` : "Counting references…"}</span>
-        </p>
+        {preview ? (
+          // The archive's facets, named and uncounted.
+          <p className="line">
+            <b>Curator</b><span className="sep" aria-hidden="true" /><span>Works</span>
+            <span className="sep" aria-hidden="true" /><span>Topics</span>
+            <span className="sep" aria-hidden="true" /><span>References</span>
+          </p>
+        ) : (
+          <p className="line">
+            <b>{curator.displayName}</b><span className="sep" aria-hidden="true" />
+            <span>{countsKnown ? `${stats.works} works loaded` : "Counting works…"}</span>
+            <span className="sep" aria-hidden="true" /><span>{countsKnown ? `${stats.topics} topics loaded` : "Counting topics…"}</span>
+            <span className="sep" aria-hidden="true" /><span>{referenceCountKnown ? `${stats.references} references loaded` : "Counting references…"}</span>
+          </p>
+        )}
       </header>
       {isFirstRun ? (
         <section className="rd-first rd-ink-first" data-role="reader-first-run" data-owner={capabilities.canManageWorks ? "true" : "false"}
@@ -323,7 +353,8 @@ export default function ReaderInkArchiveRoot({
     <div className="rd-block">
       <div className="rd-sec"><h2>Saved works</h2></div>
       <div className="rd-worklist">
-        {savedWorks.length ? savedWorks.map((work) => <ReaderWorkRow key={work.id} work={work} ctx={workRowCtx} />)
+        {preview ? <DraftPlaceholder kind="reader-saved">{preview.copy.saved}</DraftPlaceholder>
+          : savedWorks.length ? savedWorks.map((work) => <ReaderWorkRow key={work.id} work={work} ctx={workRowCtx} />)
           : <div className="rd-empty"><div className="ei" aria-hidden="true"><Bookmark size={22} /></div>
             <h3>No saved works</h3><p>Save a work from the archive or reading view to keep it here.</p></div>}
       </div>

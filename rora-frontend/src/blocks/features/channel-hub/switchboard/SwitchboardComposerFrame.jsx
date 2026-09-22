@@ -16,6 +16,9 @@ import {
   channelComposerRequirement,
   channelComposerRequirementMet,
 } from "./channelComposerRequirements.js";
+// Track A / A2a — outreach draft preview mode (null for every live Verse).
+import { useDraftPreview } from "../../../../draftPreview/draftPreviewContext.js";
+import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 
 // The controller rejects a locally-invalid file by throwing before staging; the
 // composer surfaces that as a calm, honest local note rather than dropping it.
@@ -80,6 +83,7 @@ export default function SwitchboardComposerFrame({
   channelName = "",
   channelKind = "",
 }) {
+  const draftPreview = useDraftPreview();
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
   const composingRef = useRef(false);
@@ -190,6 +194,16 @@ export default function SwitchboardComposerFrame({
     : requirement.key === "image"
       ? requirement.hint
       : postingLabel || null;
+
+  if (draftPreview) {
+    // The composer's place in the stage, described — never a disabled control
+    // that reads as a fault.
+    return (
+      <div className="sbw-composer sbw-composer-locked" data-draft-preview="true">
+        <DraftPlaceholder kind="channel-hub-composer" compact>{draftPreview.copy.composer}</DraftPlaceholder>
+      </div>
+    );
+  }
 
   return (
     <div

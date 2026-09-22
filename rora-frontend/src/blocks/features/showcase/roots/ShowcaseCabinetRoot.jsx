@@ -33,6 +33,8 @@ import {
 } from "../presentation/ShowcaseLayoutParts.jsx";
 import { artistAvatarSrc } from "../showcaseImage.js";
 import { formatWorkDate } from "../showcaseWork.js";
+// Track A / A2a — outreach draft preview mode (`model.draftPreview`, absent live).
+import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 
 const RESOURCE_ICON = { text: FileText, link: Link2, pdf: FileIcon, file: FileIcon };
 
@@ -114,6 +116,10 @@ function firstRecordAction(model) {
 }
 
 function catalogueEmptyCopy(model, absence, onClear) {
+  // A draft preview describes the region; it reports no absence.
+  if (absence === "preview") {
+    return { label: "Catalogue", body: model.draftPreview.copy.works, placeholderKind: "showcase-works" };
+  }
   if (absence === "withheld") {
     const count = Number(model.stats.works) || 0;
     return {
@@ -149,6 +155,9 @@ function catalogueEmptyCopy(model, absence, onClear) {
 }
 
 function registerEmptyCopy(model) {
+  if (model.draftPreview) {
+    return { label: "Series register", body: model.draftPreview.copy.series, placeholderKind: "showcase-series" };
+  }
   return {
     label: "Series register",
     heading: "The register has no groups",
@@ -190,7 +199,8 @@ function CabinetIndex({ model, close = null }) {
   // deciding during the load draws the whole-column border and then takes it
   // away again the moment the first record lands.
   const settled = showcaseAbsence(model) !== "loading" && !model.resourcesLoading;
-  const registersEmpty = settled
+  const preview = model.draftPreview || null;
+  const registersEmpty = !preview && settled
     && !model.seriesFacets.length && !mediums.length && !years.length
     && (!materialsShown || materialsEmpty);
 
@@ -202,11 +212,11 @@ function CabinetIndex({ model, close = null }) {
         {registersEmpty ? <p className="sc-idxvoid">Index · empty</p> : null}
 
         <section>
-          <div className="grp">Series <span className="n">{model.seriesFacets.length} group{model.seriesFacets.length === 1 ? "" : "s"}</span></div>
+          <div className="grp">Series {preview ? null : <span className="n">{model.seriesFacets.length} group{model.seriesFacets.length === 1 ? "" : "s"}</span>}</div>
           <div className="sc-facetlist">
             <button type="button" className="sc-facet" aria-pressed={model.seriesKey === "all"}
               onClick={() => leave(() => model.selectSeries(null))}>
-              All works<span className="n">{model.stats.works}</span>
+              All works{preview ? null : <span className="n">{model.stats.works}</span>}
             </button>
             {model.seriesFacets.map((facet) => (
               <button key={facet.seriesKey} type="button" className="sc-facet"
@@ -216,9 +226,11 @@ function CabinetIndex({ model, close = null }) {
               </button>
             ))}
           </div>
-          {model.seriesFacets.length
-            ? <p className="sc-facetnote">A series is a name repeated on works — a facet, not a folder.</p>
-            : <IndexEmpty>No series recorded yet. Repeat one name across two records and a group opens here.</IndexEmpty>}
+          {preview
+            ? <DraftPlaceholder kind="showcase-series" compact>{preview.copy.series}</DraftPlaceholder>
+            : model.seriesFacets.length
+              ? <p className="sc-facetnote">A series is a name repeated on works — a facet, not a folder.</p>
+              : <IndexEmpty>No series recorded yet. Repeat one name across two records and a group opens here.</IndexEmpty>}
         </section>
 
         {/* The Medium and Year registers stay in the index even before anything is
@@ -233,7 +245,9 @@ function CabinetIndex({ model, close = null }) {
                 <div key={row.value} className="sc-index-row"><span>{row.value}</span><span className="n">{row.count}</span></div>
               ))}
             </div>
-          ) : <IndexEmpty>No medium recorded yet</IndexEmpty>}
+          ) : preview
+            ? <DraftPlaceholder kind="showcase-medium" compact>{preview.copy.medium}</DraftPlaceholder>
+            : <IndexEmpty>No medium recorded yet</IndexEmpty>}
         </section>
 
         <section>
@@ -244,7 +258,9 @@ function CabinetIndex({ model, close = null }) {
                 <span key={row.value} className="sc-yearchip">{row.value}<span className="ct">{row.count}</span></span>
               ))}
             </div>
-          ) : <IndexEmpty>No year recorded yet</IndexEmpty>}
+          ) : preview
+            ? <DraftPlaceholder kind="showcase-year" compact>{preview.copy.year}</DraftPlaceholder>
+            : <IndexEmpty>No year recorded yet</IndexEmpty>}
         </section>
 
         {materialsShown ? (
@@ -297,10 +313,12 @@ function CabinetIndex({ model, close = null }) {
             </span>
             <span className="tx">
               <span className="grp">Artist</span>
-              <span className="nm">{artistName || "Artist record"}</span>
+              <span className="nm">{preview ? "Artist" : artistName || "Artist record"}</span>
             </span>
           </div>
-          {model.artist?.bio ? <p>{model.artist.bio}</p> : <p className="absent">No biography recorded yet.</p>}
+          {preview
+            ? <DraftPlaceholder kind="showcase-artist" compact>{preview.copy.artist}</DraftPlaceholder>
+            : model.artist?.bio ? <p>{model.artist.bio}</p> : <p className="absent">No biography recorded yet.</p>}
           <button type="button" className="sw-alink sc-prov-artist" onClick={() => leave(() => model.goSection("about"))}>
             Provenance &amp; profile <ArrowRight size={11} />
           </button>
@@ -446,7 +464,7 @@ function CabinetCatalogue({ model, heading, blurb, includeLead, stacked = false,
           <>
             {/* the catalogue's own sort line survives an empty register, stating
                 the count it actually has rather than reserving a void */}
-            <div className="sc-sortline">
+            {absence === "preview" ? null : <div className="sc-sortline">
               <span>{absence === "filtered" ? "no records under this filter" : "no records"}</span>
               {/* The active facet stays NAMED here — that is the persistent
                   coordinate — but its clear does not: the board's own primary
@@ -459,7 +477,7 @@ function CabinetCatalogue({ model, heading, blurb, includeLead, stacked = false,
                   <span className="active">{model.activeSeriesFacet?.series || model.seriesLabel || "Ungrouped"}</span>
                 </>
               ) : <><span className="sep" /><span>nothing to filter</span></>}
-            </div>
+            </div>}
             <div className="sc-empty" data-empty={absence}>
               <ShowcaseEmptyBoard className="sc-eb" state={absence} headingLevel={3}
                 {...catalogueEmptyCopy(model, absence, clearFilter)} />
@@ -536,7 +554,7 @@ function CabinetSeries({ model }) {
         // A register with no groups keeps the register's rules and heading rather
         // than becoming a full-page void.
         <div className="sc-empty" data-empty="empty">
-          <ShowcaseEmptyBoard className="sc-eb" state="empty" headingLevel={3} {...registerEmptyCopy(model)} />
+          <ShowcaseEmptyBoard className="sc-eb" state={model.draftPreview ? "preview" : "empty"} headingLevel={3} {...registerEmptyCopy(model)} />
           <CabinetEmptyRegister rules={2} />
         </div>
       )}
@@ -637,10 +655,16 @@ export default function ShowcaseCabinetRoot({ model }) {
                 <span className="sep" />
               </>
             ) : null}
-            <span>{model.stats.works} works</span>
-            <span className="sep" />
-            <span>{model.stats.series} series</span>
-            {!model.isPublic ? <><span className="sep" /><span>{model.stats.materials} materials</span></> : null}
+            {model.draftPreview ? <>
+              <span>Works</span>
+              <span className="sep" />
+              <span>Series</span>
+            </> : <>
+              <span>{model.stats.works} works</span>
+              <span className="sep" />
+              <span>{model.stats.series} series</span>
+              {!model.isPublic ? <><span className="sep" /><span>{model.stats.materials} materials</span></> : null}
+            </>}
             {model.wallStatement ? <><span className="sep" /><span className="stmt">{model.wallStatement}</span></> : null}
           </div>
           <div className="sc-mast-actions">

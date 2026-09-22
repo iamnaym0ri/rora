@@ -33,6 +33,9 @@ import {
   ReaderWorksEmpty, ReaderWorksIndex, ScopedFailure, WorksSkeleton, readerAvatarSrc,
 } from "../parts/ReaderParts.jsx";
 import { BROADSHEET_BAND_MIN, READER_BAND, useReaderLayoutBand } from "../presentation/readerLayoutBands.js";
+// Track A / A2a — outreach draft preview mode (null for every live archive).
+import { useDraftPreview } from "../../../../draftPreview/draftPreviewContext.js";
+import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 
 export const BROADSHEET_FOCUS_RECOVERY = "#rd-main";
 
@@ -62,7 +65,10 @@ export default function ReaderBroadsheetRoot({
     worksPending, fatal, activeMutationPending,
   } = derived;
   const { verseTitle, archiveTitle, archiveDescription, curator, notes } = identity;
-  const isFirstRun = nav.section === "archive" && nav.topic === "all"
+  // In a draft preview the edition shows its whole prepared structure, with
+  // placeholders where content will go — never "edition zero".
+  const preview = useDraftPreview();
+  const isFirstRun = !preview && nav.section === "archive" && nav.topic === "all"
     && worksState === "empty" && works.length === 0;
   const suggestedTopics = topicPresets.slice(0, 3);
 
@@ -96,9 +102,9 @@ export default function ReaderBroadsheetRoot({
   ].slice(0, 3);
 
   const rooms = [
-    { key: "archive", folio: "01", count: countsKnown ? works.length : "—" },
-    { key: "saved", folio: "02", count: savedWorks.length },
-    { key: "references", folio: "03", count: referenceCountKnown ? resources.length : "—" },
+    { key: "archive", folio: "01", count: preview ? "" : countsKnown ? works.length : "—" },
+    { key: "saved", folio: "02", count: preview ? "" : savedWorks.length },
+    { key: "references", folio: "03", count: preview ? "" : referenceCountKnown ? resources.length : "—" },
     { key: "curator", folio: "04", count: "" },
     ...(capabilities.canManageWorks
       ? [{ key: "archived", folio: "05", count: archivedState === "loading" ? "—" : archivedWorks.length }]
@@ -109,6 +115,30 @@ export default function ReaderBroadsheetRoot({
   /* ── the lead stage ────────────────────────────────────────────────────── */
 
   const renderStage = () => {
+    if (preview) {
+      // The lead stage as structure: the folio, the lead column and the
+      // edition column keep their places; what they will hold is described.
+      return (
+        <section className="rb-stage" data-region="featured_work" data-draft-preview="true" aria-labelledby="rb-lead-title">
+          <div className="rb-folio" aria-hidden="true">
+            <span className="no">01</span>
+            <span className="lb">Featured<br />lead</span>
+          </div>
+          <div className="rb-lead">
+            <div className="rd-kick">Featured · lead work</div>
+            <h1 id="rb-lead-title" className="rd-sr">Lead work</h1>
+            <DraftPlaceholder kind="reader-lead" className="is-lead">{preview.copy.lead}</DraftPlaceholder>
+          </div>
+          <div className="rb-side">
+            <section>
+              <div className="rb-sh">Also in this edition</div>
+              <DraftPlaceholder kind="reader-edition" compact>{preview.copy.alsoInEdition}</DraftPlaceholder>
+            </section>
+            <ReaderNoteBoard notes={notes} canEditNotes={false} onEdit={actions.openIdentityEditor} />
+          </div>
+        </section>
+      );
+    }
     if (worksState === "failed") {
       return (
         <section className="rb-stage rb-stage-failed" aria-label="Featured publication">
@@ -281,8 +311,12 @@ export default function ReaderBroadsheetRoot({
       <div className="rb-cath">
         <h2>{heading}</h2>
         <span className="ct">
-          {state === "loading" ? "loading" : `${rows.length} works`}
-          {!archived && nav.topic !== "all" ? ` · ${topics.find((t) => t.topicKey === nav.topic)?.topic || nav.topic}` : ""}
+          {preview
+            ? (nav.topic !== "all" ? topics.find((t) => t.topicKey === nav.topic)?.topic || nav.topic : "All topics")
+            : <>
+              {state === "loading" ? "loading" : `${rows.length} works`}
+              {!archived && nav.topic !== "all" ? ` · ${topics.find((t) => t.topicKey === nav.topic)?.topic || nav.topic}` : ""}
+            </>}
         </span>
         {state === "refreshing" ? (
           <span className="ct rf"><Loader2 size={12} className="rd-skel-spin" aria-hidden="true" /> refreshing</span>
@@ -494,9 +528,11 @@ export default function ReaderBroadsheetRoot({
       return subPage("Your shelf", "Saved works",
         "Works you saved from this Reader. Archived or inaccessible work is omitted.",
         <div className="rd-worklist" data-role="worklist">
-          {savedWorks.length
-            ? catalogueRows(savedWorks)
-            : <ReaderWorksEmpty topic="all" canManage={capabilities.canManageWorks} savedShelf />}
+          {preview
+            ? <DraftPlaceholder kind="reader-saved">{preview.copy.saved}</DraftPlaceholder>
+            : savedWorks.length
+              ? catalogueRows(savedWorks)
+              : <ReaderWorksEmpty topic="all" canManage={capabilities.canManageWorks} savedShelf />}
         </div>);
     }
     if (nav.section === "archived") {
@@ -530,9 +566,13 @@ export default function ReaderBroadsheetRoot({
             <p className="d">{archiveDescription}</p>
           </div>
           <div className="rb-counts">
-            <span><b>{countsKnown ? stats.works : "—"}</b>works</span>
-            <span><b>{countsKnown ? stats.topics : "—"}</b>topics</span>
-            <span><b>{referenceCountKnown ? stats.references : "—"}</b>refs</span>
+            {preview ? <>
+              <span>works</span><span>topics</span><span>refs</span>
+            </> : <>
+              <span><b>{countsKnown ? stats.works : "—"}</b>works</span>
+              <span><b>{countsKnown ? stats.topics : "—"}</b>topics</span>
+              <span><b>{referenceCountKnown ? stats.references : "—"}</b>refs</span>
+            </>}
             {capabilities.canEditArchiveIdentity ? (
               <button type="button" className="rd-alink" onClick={actions.openIdentityEditor}>
                 <PenLine size={11} aria-hidden="true" /> Edit archive identity
@@ -599,7 +639,7 @@ export default function ReaderBroadsheetRoot({
               <PenLine size={13} aria-hidden="true" /> New work
             </button>
           ) : null}
-          {!phone && !isFirstRun ? (
+          {!phone && !isFirstRun && !preview ? (
             <button type="button" className="rd-mastbtn sm" onClick={actions.shareArchive}>
               <Share2 size={13} aria-hidden="true" /> Share
             </button>
@@ -639,7 +679,7 @@ export default function ReaderBroadsheetRoot({
                 <span className="ct">{room.count}</span>
               </button>
             ))}
-            <button type="button" className="rb-ixrow"
+            {!preview ? <button type="button" className="rb-ixrow"
               disabled={!capabilities.canEditOwnProfile && !capabilities.canEditCuratorProfile}
               onClick={() => {
                 setSheetOpen(false);
@@ -649,7 +689,7 @@ export default function ReaderBroadsheetRoot({
               <i aria-hidden="true">{profileFolio}</i>
               <span className="lb">{capabilities.canEditCuratorProfile ? "Identity & profile" : "Your profile"}</span>
               <span className="ct" aria-hidden="true"><User size={12} /></span>
-            </button>
+            </button> : null}
           </nav>
 
           <div className="rb-sh rb-sh-sp">Topics</div>

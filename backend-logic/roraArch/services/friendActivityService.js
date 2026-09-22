@@ -25,6 +25,7 @@ import {
 } from "../contracts/activityPrivacy.js";
 import { logger } from "../../shared/logger.js";
 import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
+import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
 
 const VERSE_FRIEND_ACTIVITY_TYPES = new Set([
   "friend_entered_verse",
@@ -202,7 +203,7 @@ export function emitEnteredVerse(userId, verseKey, extra = {}) {
     if (extra.recipeKey) payload.recipeKey = String(extra.recipeKey);
     if (extra.visibility) payload.visibility = String(extra.visibility);
   }
-  return emitFriendActivity(userId, "friend_entered_verse", payload);
+  return unlessOutreachDraft(userId, payload, () => emitFriendActivity(userId, "friend_entered_verse", payload));
 }
 
 /**
@@ -247,7 +248,7 @@ export function emitJoinedVerse(userId, verseKey, extra = {}) {
     if (extra.recipeKey) payload.recipeKey = String(extra.recipeKey);
     if (extra.visibility) payload.visibility = String(extra.visibility);
   }
-  return emitFriendActivity(userId, "friend_joined_verse", payload);
+  return unlessOutreachDraft(userId, payload, () => emitFriendActivity(userId, "friend_joined_verse", payload));
 }
 
 /**
@@ -256,7 +257,11 @@ export function emitJoinedVerse(userId, verseKey, extra = {}) {
  */
 export function emitCreatedVerse(userId, verse = {}) {
   const visibility = String(verse.visibility || "invite_only").trim().toLowerCase();
-  return emitFriendActivity(userId, "friend_created_verse", {
+  const coordinates = {
+    verseId: Number(verse.verseId || verse.verse_id) || null,
+    slug: String(verse.slug || "").trim() || null,
+  };
+  return unlessOutreachDraft(userId, coordinates, () => emitFriendActivity(userId, "friend_created_verse", {
     verseKey: String(verse.templateKey || verse.template_key || "aesthetic_club").trim().toLowerCase(),
     verseId: Number(verse.verseId || verse.verse_id) || null,
     slug: String(verse.slug || "").trim() || null,
@@ -266,7 +271,19 @@ export function emitCreatedVerse(userId, verse = {}) {
     visibility,
     isPredefined: false,
     profileAudience: visibility === "public" ? "public" : "friends",
-  });
+  }));
+}
+
+/**
+ * Track A / A2a (R3) — an outreach draft announces nothing to friends. Its
+ * creation, and the operator entering it, would otherwise fan out a
+ * "created / entered a Verse" row plus a realtime ping to every friend. The
+ * check is direct and uncached, because a draft is reserved moments before
+ * its Verse is created; with the feature flag off it makes no query.
+ */
+async function unlessOutreachDraft(userId, { verseId = null, slug = null } = {}, emit) {
+  if (await outreachDraftGuard.isDraftVerse({ verseId, slug, ownerId: userId })) return null;
+  return emit();
 }
 
 // ─── Read API ───────────────────────────────────────────────────────
@@ -429,7 +446,12 @@ async function filterVerseEventAccess(events, { viewerUserId, viewerFriendActorI
   ]);
   if (versesResult.error || membershipsResult.error) return (events || []).filter((event) => !verseEvents.includes(event));
 
-  const verseById = new Map((versesResult.data || []).map((row) => [Number(row.verse_id), row]));
+  // Track A / A2a (R3) — LOAD-BEARING: drop outreach drafts before any event
+  // is judged, so an event naming one finds no Verse and is withheld.
+  const listedVerseRows = await outreachDraftGuard.filterRows(versesResult.data || [], {
+    idKey: "verse_id", slugKey: null, ownerKey: "owner_user_id",
+  });
+  const verseById = new Map(listedVerseRows.map((row) => [Number(row.verse_id), row]));
   const membershipIds = new Set((membershipsResult.data || []).map((row) => Number(row.verse_id)));
   const ownerIds = [...new Set((versesResult.data || []).map((row) => Number(row.owner_user_id)).filter((id) => Number.isInteger(id) && id > 0))];
   let friendOwnerIds = new Set();

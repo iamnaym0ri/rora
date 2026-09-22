@@ -7,6 +7,7 @@
 import { supabase } from "../../shared/db.js";
 import * as socialModel from "./socialModel.js";
 import { logger } from "../../shared/logger.js";
+import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
 
 function relationMissing(error) {
   const msg = String(error?.message || "").toLowerCase();
@@ -181,13 +182,21 @@ export async function getJoinedMemberships(userId) {
       .eq("user_id", userId)
       .eq("status", "active"), "verse_id");
 
-    return (data || [])
+    const servable = (data || [])
       .filter((row) => {
         const sub = row.subaccount;
         if (!sub || row.verse?.status !== "active") return false;
         if (sub.deactivated_at || sub.purged_at) return false;
         return true;
-      })
+      });
+    // Track A / A2a (R3) — outreach drafts are listed in no Verse hub,
+    // including the operator's own: their drafts panel is where they live.
+    const listed = await outreachDraftGuard.filterRows(servable, {
+      idKey: "verse_id",
+      slugKey: (row) => row.verse?.slug,
+      ownerKey: (row) => row.verse?.owner_user_id,
+    });
+    return listed
       .map((row) => {
         const manifest = row.verse?.compiled_payload?.manifest || null;
         return {

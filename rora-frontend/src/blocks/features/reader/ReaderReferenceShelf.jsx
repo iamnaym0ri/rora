@@ -13,6 +13,9 @@ import {
   FileText, File, Link2, Newspaper, Image as ImageIcon, Plus, Lock, Users,
   Library, ExternalLink, Loader2, TriangleAlert,
 } from "lucide-react";
+// Track A / A2a — outreach draft preview mode (null outside a preview).
+import { useDraftPreview } from "../../../draftPreview/draftPreviewContext.js";
+import DraftPlaceholder from "../../../draftPreview/DraftPlaceholder.jsx";
 
 const TYPE_ICON = { pdf: FileText, file: File, link: Link2, text: Newspaper, image: ImageIcon };
 
@@ -95,6 +98,15 @@ export function ReferenceRailPreview({
 }) {
   const shown = resources.slice(0, limit);
   const known = state !== "loading" && state !== "failed";
+  const preview = useDraftPreview();
+  if (preview) {
+    return (
+      <div data-role="reference-rail" data-state="preview">
+        <div className="rd-sec"><h2>References</h2></div>
+        <DraftPlaceholder kind="reader-references" compact>{preview.copy.references}</DraftPlaceholder>
+      </div>
+    );
+  }
   return (
     <div data-role="reference-rail" data-state={state}>
       <div className="rd-sec">
@@ -156,6 +168,22 @@ export default function ReaderReferenceShelf({
     () => resources.filter((r) => matchesFilter(r, filter)),
     [resources, filter]
   );
+  const preview = useDraftPreview();
+  if (preview) {
+    // The shelf's own structure — its heading and its kinds — with the
+    // references themselves as a placeholder.
+    return (
+      <section className="rd-block" data-role="reference-shelf" data-state="preview">
+        <div className="rd-sec"><h2>Reference Shelf</h2></div>
+        <div className="rd-shelf-tabs" role="group" aria-label="Kinds of reference">
+          {FILTERS.map((f) => (
+            <span key={f.key} className={`rd-shelf-tab${f.key === "all" ? " on" : ""}`}>{f.label}</span>
+          ))}
+        </div>
+        <DraftPlaceholder kind="reader-references">{preview.copy.references}</DraftPlaceholder>
+      </section>
+    );
+  }
 
   return (
     <section className="rd-block" data-role="reference-shelf" data-state={state}>

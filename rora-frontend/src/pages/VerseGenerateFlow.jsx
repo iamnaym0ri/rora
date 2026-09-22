@@ -36,6 +36,12 @@ import {
 } from "./verseGenerateLogic.js";
 import "../index.css";
 import "../verse-generate.css";
+// Track A / A2a — operator-only outreach draft mode. The switch appears only
+// when the SERVER says this account may build drafts (flag on + allowlist).
+import { draftFormReady, useOutreachCapability } from "../draftPreview/outreach/outreachApi.js";
+import OutreachDraftForm from "../draftPreview/outreach/OutreachDraftForm.jsx";
+import OutreachDraftResult from "../draftPreview/outreach/OutreachDraftResult.jsx";
+import "../draftPreview/outreach/outreach.css";
 
 // Moved from the old Creator rather than reinvented: this is the exact slug
 // shape the backend pattern accepts, and the exact 40-character cap the builder
@@ -134,9 +140,16 @@ function useStage(active) {
   return stage;
 }
 
-export default function VerseGenerateFlow({ onClose }) {
+export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null }) {
   const navigate = useNavigate();
   useBodyScrollLock(true);
+  const outreachEnabled = useOutreachCapability();
+  const [mode, setMode] = useState("verse");
+  const draftMode = outreachEnabled && mode === "outreach";
+  const [draftName, setDraftName] = useState("");
+  const [draftRecipe, setDraftRecipe] = useState("");
+  const [draftDescription, setDraftDescription] = useState("");
+  const [draftResult, setDraftResult] = useState(null);
 
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -333,6 +346,47 @@ export default function VerseGenerateFlow({ onClose }) {
     }
   }, [backgroundVisual, description, findCreatedVerse, heroVisual, name, privacy, searchVisual, slug]);
 
+  // Outreach draft build. JSON only — draft mode never uploads an image.
+  const generateDraft = useCallback(async () => {
+    setGenerating(true);
+    setError("");
+    setGuidance(null);
+    try {
+      const response = await axios.post("/verses/generate", {
+        mode: "outreach_draft",
+        name: draftName.trim(),
+        recipeHint: draftRecipe,
+        description: draftDescription.trim(),
+      }, { timeout: GENERATE_TIMEOUT_MS });
+      if (response?.data?.draft?.previewPath) setDraftResult(response.data.draft);
+      else setError("The draft was built but its link did not arrive. Check Outreach drafts.");
+    } catch (err) {
+      const data = err?.response?.data;
+      const code = data?.code;
+      if (isDescriptionGuidance(code)) {
+        setGuidance({
+          code,
+          message: (code === "validation_failed" || code === "recipe_unresolved")
+            ? "That description did not give us enough to build from. Say how the community is organised and what it shares."
+            : assemblyErrorCopy(data?.error, "Tell us a little more about how the community works."),
+        });
+      } else if (code === "draft_record_failed") {
+        setError(assemblyErrorCopy(data?.error, "The draft could not be recorded. Try again."));
+      } else if (code === "rate_limited" || code === "generation_unavailable" || code === "draft_store_unavailable"
+        || code === "outreach_drafts_forbidden" || code === "recipe_required" || code === "moderation_failed") {
+        setError(assemblyErrorCopy(data?.error, "The draft could not be built right now."));
+      } else if (err?.roraServiceError?.mayHaveCompleted) {
+        // The server keeps building after a lost connection, and the draft's
+        // address is generated server-side, so the drafts list is where to look.
+        setError("We lost the connection before the draft was confirmed. Check Outreach drafts before building it again.");
+      } else {
+        setError(assemblyErrorCopy(data?.error, "We could not build this draft. Try again in a moment."));
+      }
+    } finally {
+      setGenerating(false);
+    }
+  }, [draftDescription, draftName, draftRecipe]);
+
   // The reroll address. `-2`, `-3`, … off the ORIGINAL base the person chose,
   // using the same "404 from /verses/resolve/:slug means free" contract the
   // form uses. The suffix always gets space inside the 40-character limit.
@@ -388,13 +442,17 @@ export default function VerseGenerateFlow({ onClose }) {
   const overlayMount = typeof document !== "undefined"
     ? (document.querySelector(".main-shell-root") || document.body)
     : null;
-  const overlayTitle = result
-    ? "Your Verse is assembled!"
-    : recovered
-      ? "Your Verse was created"
-      : generating
-        ? "Assembling your Verse"
-        : "Create your new Verse!";
+  const overlayTitle = draftResult
+    ? "Outreach draft ready"
+    : draftMode
+      ? (generating ? "Building the outreach draft" : "Build an outreach draft")
+      : result
+        ? "Your Verse is assembled!"
+        : recovered
+          ? "Your Verse was created"
+          : generating
+            ? "Assembling your Verse"
+            : "Create your new Verse!";
 
   const overlay = (
     <div className="vc-root vs-root vg-root" role="dialog" aria-modal="true" aria-labelledby="vg-overlay-title">
@@ -417,7 +475,36 @@ export default function VerseGenerateFlow({ onClose }) {
             </div>
           ) : null}
 
-          {result
+          {outreachEnabled && !generating && !result && !recovered && !draftResult ? (
+            <div className="od-modeSwitch" role="radiogroup" aria-label="What to build">
+              {[["verse", "A Verse"], ["outreach", "Outreach draft"]].map(([key, label]) => (
+                <button key={key} type="button" role="radio" aria-checked={mode === key}
+                  className={mode === key ? "is-on" : ""}
+                  onClick={() => { setMode(key); setError(""); setGuidance(null); }}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {draftResult ? (
+            <OutreachDraftResult
+              draft={draftResult}
+              onDone={onClose}
+              onOpenDrafts={onOpenOutreachDrafts ? () => { onClose?.(); onOpenOutreachDrafts(); } : null}
+            />
+          ) : draftMode && !generating ? (
+            <OutreachDraftForm
+              name={draftName}
+              setName={setDraftName}
+              recipeKey={draftRecipe}
+              setRecipeKey={setDraftRecipe}
+              description={draftDescription}
+              setDescription={(value) => { setDraftDescription(value); setGuidance(null); }}
+              canSubmit={draftFormReady({ name: draftName, recipeKey: draftRecipe, description: draftDescription })}
+              onSubmit={generateDraft}
+            />
+          ) : result
             ? (
               <ResultScreen
                 result={result}

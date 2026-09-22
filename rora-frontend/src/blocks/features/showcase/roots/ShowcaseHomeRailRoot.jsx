@@ -13,6 +13,8 @@ import {
   ShowcaseMaterialsDestination,
   ShowcaseStageGate,
 } from "../presentation/ShowcaseLayoutParts.jsx";
+// Track A / A2a — outreach draft preview mode (`model.draftPreview`, absent live).
+import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 
 function reelOrder(list) {
   const rows = Array.isArray(list) ? list : [];
@@ -53,7 +55,7 @@ function SeriesShelf({ model }) {
       body={model.canPublish
         ? "Give two works the same Series name and they will collect here."
         : "The artist has not grouped works into series yet."}
-      action="New work" headingLevel={3} />
+      action="New work" headingLevel={3} previewKind="series" />
   </div>;
   return <div className="sw-block" data-role="series-shelf">
     <div className="sw-sec collection tight"><h2 className="sw-collh">Series</h2></div>
@@ -138,7 +140,9 @@ function Wall({ model }) {
           onOpen={(work) => model.openWork(work, '[data-role="featured-open"]')}
           onEdit={(work) => model.openCompose(work, '[data-focus-key="featured-edit"]')}
           onShare={model.canShare ? model.shareWork : null}
-        /> : <div className="sw-empty" data-role="featured-empty">
+        /> : model.draftPreview ? (
+          <DraftPlaceholder kind="showcase-featured">{model.draftPreview.copy.featured}</DraftPlaceholder>
+        ) : <div className="sw-empty" data-role="featured-empty">
           <div className="ei"><Star size={22} /></div>
           <h3>{model.canFeature ? "Nothing is featured yet" : "No featured work"}</h3>
           <p>{model.canFeature
@@ -184,7 +188,7 @@ function Series({ model }) {
       <p className="stmt">A series groups works that belong together — a body of work, a show, a year.</p></header>
     <ShowcaseCollectionEmpty model={model} icon={Layers} title="No series yet"
       body={model.canPublish ? "Add a Series name when composing a work to group related pieces." : "The artist has not grouped works into series yet."}
-      action="New work" />
+      action="New work" previewKind="series" />
   </>;
   if (model.seriesKey === "all") return <>
     <header className="sw-mast"><div className="lbl"><Layers size={11} /> Series</div>
@@ -255,8 +259,8 @@ export default function ShowcaseHomeRailRoot({ model }) {
           {captionWork ? <><span className="ttl">{captionWork.title}</span>
             {mediumYearLine(captionWork) ? <><span className="sep" /><span className="mt">{mediumYearLine(captionWork)}</span></> : null}
             {captionWork.series ? <><span className="sep" /><span className="mt">{captionWork.series}</span></> : null}</>
-            : <span className="mt">A gallery wall awaiting its first work.</span>}
-          <span className="sp" /><span className="mt">{model.stats.works} works{model.isPublic ? "" : ` · ${model.stats.materials} ${model.materialsLabel.toLowerCase()}`}</span>
+            : <span className="mt">{model.draftPreview ? model.draftPreview.copy.caption : "A gallery wall awaiting its first work."}</span>}
+          <span className="sp" />{model.draftPreview ? null : <span className="mt">{model.stats.works} works{model.isPublic ? "" : ` · ${model.stats.materials} ${model.materialsLabel.toLowerCase()}`}</span>}
         </div>
       </div>
     </div>

@@ -63,6 +63,9 @@ import {
 } from "../channelHubLayoutParts.jsx";
 import { ChannelHubDomainIdentity, ChannelHubContextTriggers } from "../channelHubLayoutChrome.jsx";
 import { useModalSurface } from "../useModalSurface.js";
+// Track A / A2a — outreach draft preview mode (null for every live Verse).
+import { useDraftPreview } from "../../../../../../draftPreview/draftPreviewContext.js";
+import DraftPlaceholder from "../../../../../../draftPreview/DraftPlaceholder.jsx";
 
 const ISOLATION_ROOT = ".chx-shell";
 
@@ -107,6 +110,7 @@ function StageRailNavigator({
   suggestedStructure = false,
   floorControl = null,
 }) {
+  const draftPreview = useDraftPreview();
   const { rooms, collapsed, toggleRoom, registerNode, getTabIndex, onKeyNav, isEmpty, hasNextPage } = wallModel;
   return (
     <>
@@ -167,7 +171,7 @@ function StageRailNavigator({
                       ? `${formatCount(unread)} unread in ${room.name}`
                       : `${readable.length} channels in ${room.name}`}
                   >
-                    {unread > 0 ? `${formatCount(unread)}•` : `${readable.length}`}
+                    {draftPreview ? null : unread > 0 ? `${formatCount(unread)}•` : `${readable.length}`}
                   </span>
                 </button>
                 <div
@@ -245,6 +249,7 @@ export default function StageRailLayoutRoot({
   onMarkChannelRead,
   onOpenCommand,
 }) {
+  const draftPreview = useDraftPreview();
   const verseId = domain?.verseId;
   const {
     selectedChannelId,
@@ -512,10 +517,17 @@ export default function StageRailLayoutRoot({
                     </div>
                     <div className="chxr-first-copy">
                       <p className="chx-sig">Stage rail · line open</p>
-                      <h2 id="chxr-first-title">{ownerSetupControl ? "Route the first conversation" : "The line is open and quiet"}</h2>
-                      <p>{ownerSetupControl
-                        ? "The rail already carries the proposed rooms. Accept, rename or ignore them, then open the first channel."
-                        : "The community has a route and a stage, but no public conversation has begun."}</p>
+                      {draftPreview ? (
+                        <>
+                          <h2 id="chxr-first-title" className="dp-sr">The stage</h2>
+                          <DraftPlaceholder kind="channel-hub-floor">{draftPreview.copy.floor}</DraftPlaceholder>
+                        </>
+                      ) : <>
+                        <h2 id="chxr-first-title">{ownerSetupControl ? "Route the first conversation" : "The line is open and quiet"}</h2>
+                        <p>{ownerSetupControl
+                          ? "The rail already carries the proposed rooms. Accept, rename or ignore them, then open the first channel."
+                          : "The community has a route and a stage, but no public conversation has begun."}</p>
+                      </>}
                       {(wall?.rooms || []).length ? (
                         <div className="chxr-first-routes">
                           <span>Suggested rooms</span>

@@ -26,6 +26,10 @@ import {
 
 import { formatWorkDate, readingMinutes } from "../readerWork.js";
 import { readerPresenceCopy } from "../readerRuntimeModel.js";
+// Track A / A2a — outreach draft preview mode. `useDraftPreview()` is null for
+// every live archive, so each preview branch below is inert outside a preview.
+import { useDraftPreview } from "../../../../draftPreview/draftPreviewContext.js";
+import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 
 /* ── small helpers, shared by every root ─────────────────────────────────── */
 
@@ -205,6 +209,8 @@ export function ReaderFatal({ message, onRetry, retrying }) {
 export function ReaderTopicIndex({
   topics, totalCount, activeTopic, onSelect, orient = "row", label = "Filter loaded works by topic",
 }) {
+  // A preview names its topic shelves and counts nothing.
+  const counted = !useDraftPreview();
   if (!topics.length) return null;
   if (orient === "column") {
     return (
@@ -214,7 +220,7 @@ export function ReaderTopicIndex({
           <li>
             <button type="button" className={`rd-vtx${activeTopic === "all" ? " on" : ""}`}
               aria-pressed={activeTopic === "all"} onClick={() => onSelect("all")}>
-              <span className="lb">All works</span><span className="ct">{totalCount}</span>
+              <span className="lb">All works</span>{counted ? <span className="ct">{totalCount}</span> : null}
             </button>
           </li>
           {topics.map((topic) => (
@@ -222,7 +228,7 @@ export function ReaderTopicIndex({
               <button type="button" className={`rd-vtx${activeTopic === topic.topicKey ? " on" : ""}`}
                 aria-pressed={activeTopic === topic.topicKey} title={topic.topic}
                 onClick={() => onSelect(topic.topicKey)}>
-                <span className="lb">{topic.topic}</span><span className="ct">{topic.count}</span>
+                <span className="lb">{topic.topic}</span>{counted ? <span className="ct">{topic.count}</span> : null}
               </button>
             </li>
           ))}
@@ -235,7 +241,7 @@ export function ReaderTopicIndex({
       <div className="rd-topics-all">
         <button type="button" className={`rd-chip all${activeTopic === "all" ? " on" : ""}`}
           aria-pressed={activeTopic === "all"} onClick={() => onSelect("all")}>
-          <span className="lb">All</span> <span className="ct">{totalCount}</span>
+          <span className="lb">All</span>{counted ? <> <span className="ct">{totalCount}</span></> : null}
         </button>
       </div>
       <div className="rd-topics-scroll" data-role="topic-scroller">
@@ -243,7 +249,7 @@ export function ReaderTopicIndex({
           <button key={topic.topicKey} type="button" className={`rd-chip${activeTopic === topic.topicKey ? " on" : ""}`}
             aria-pressed={activeTopic === topic.topicKey} title={topic.topic}
             onClick={() => onSelect(topic.topicKey)}>
-            <span className="lb">{topic.topic}</span> <span className="ct">{topic.count}</span>
+            <span className="lb">{topic.topic}</span>{counted ? <> <span className="ct">{topic.count}</span></> : null}
           </button>
         ))}
       </div>
@@ -418,6 +424,16 @@ export function ReaderWorksIndex({
   nextCursor = null, paging = false, onLoadMore = null,
   skeletonRows = 3, renderRows = null, emptyKind = null, archived = false,
 }) {
+  const preview = useDraftPreview();
+  if (preview) {
+    return (
+      <DraftPlaceholder kind={emptyKind === "saved" ? "reader-saved" : "reader-works"}>
+        {emptyKind === "saved"
+          ? preview.copy.saved
+          : topic && topic !== "all" ? preview.copy.worksTopic : preview.copy.worksAll}
+      </DraftPlaceholder>
+    );
+  }
   if (state === "loading") return <WorksSkeleton rows={skeletonRows} />;
   if (state === "failed") {
     return (
@@ -489,6 +505,7 @@ export function ReaderFeaturedCard({ work, onOpen, preview = true }) {
 /* ── curator ─────────────────────────────────────────────────────────────── */
 
 export function ReaderStats({ stats, countsKnown, referenceCountKnown }) {
+  if (useDraftPreview()) return null;
   return (
     <div className="rd-stats" data-role="archive-stats" role="group" aria-label="Loaded archive counts">
       <div className="rd-stat"><div className="v">{countsKnown ? stats.works : "—"}</div><div className="k">Works loaded</div></div>
@@ -507,6 +524,19 @@ export function ReaderStats({ stats, countsKnown, referenceCountKnown }) {
 // leaving "E. Marchetti" to mean an unknown action.
 export function ReaderCuratorCard({ identity, capabilities, actions, stats, countsKnown, referenceCountKnown }) {
   const { curator, curatorBio } = identity;
+  const preview = useDraftPreview();
+  if (preview) {
+    // The curator region as structure: the role, and where the person goes.
+    return (
+      <div className="rd-author" data-role="curator-card" data-draft-preview="true">
+        <span className="av" aria-hidden="true"><User size={30} strokeWidth={1.4} /></span>
+        <div className="who">
+          <div className="role">Curator</div>
+          <DraftPlaceholder kind="reader-curator" compact>{preview.copy.curator}</DraftPlaceholder>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="rd-author" data-role="curator-card">
       <span className="av" aria-hidden="true">
@@ -551,6 +581,22 @@ export function ReaderCuratorPage({
 }) {
   const { curator, curatorBio, curatorLinks, curatorFavourites, archiveTitle } = identity;
   const Heading = headingLevel;
+  const preview = useDraftPreview();
+  if (preview) {
+    return (
+      <div className="rd-curator" data-role="curator-profile" data-draft-preview="true">
+        <span className="rd-cpfp" aria-hidden="true"><User size={40} strokeWidth={1.3} /></span>
+        <div className="rd-cid">
+          <div className="rd-crole">Curator</div>
+          <Heading>{preview.copy.curatorName}</Heading>
+          <p className="rd-chandle">{archiveTitle}</p>
+        </div>
+        <div className="rd-cbody">
+          <DraftPlaceholder kind="reader-curator">{preview.copy.curator}</DraftPlaceholder>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="rd-curator" data-role="curator-profile">
       <span className="rd-cpfp" aria-hidden="true">
@@ -618,10 +664,11 @@ export function ReaderCuratorPage({
 export function ReaderCuratorMini({ identity, onOpen }) {
   const { curator } = identity;
   const src = readerAvatarSrc(curator.avatar);
+  const preview = useDraftPreview();
   return (
     <button type="button" className="rd-curmini" onClick={onOpen}>
       <span className="av" aria-hidden="true">
-        {src ? <img src={src} alt="" /> : String(curator.displayName || "C").charAt(0).toUpperCase()}
+        {preview ? <User size={13} strokeWidth={1.8} /> : src ? <img src={src} alt="" /> : String(curator.displayName || "C").charAt(0).toUpperCase()}
       </span>
       <span className="who">
         <span className="r">Curator</span>
@@ -638,11 +685,14 @@ export function ReaderCuratorMini({ identity, onOpen }) {
 // on the board and set in the approved casual faces. The board keeps its own
 // minimum height so an empty board reads as quiet rather than broken.
 export function ReaderNoteBoard({ notes, canEditNotes, onEdit, bounded = null }) {
+  const preview = useDraftPreview();
   return (
     <aside className="rd-note-board" aria-label="Curator notes"
       style={bounded ? { minBlockSize: `${bounded}px`, maxBlockSize: `${bounded}px` } : undefined}>
       <div className="rd-sec rd-nb-head"><h2>Notes</h2></div>
-      {notes.length ? (
+      {preview ? (
+        <DraftPlaceholder kind="reader-notes" compact>{preview.copy.notes}</DraftPlaceholder>
+      ) : notes.length ? (
         <div className="rd-note-list">{notes.map((note) => <p key={note.id}>{note.text}</p>)}</div>
       ) : <p className="rd-muted rd-note-empty">No notes from the curator yet.</p>}
       {canEditNotes ? (
