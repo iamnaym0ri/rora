@@ -94,17 +94,23 @@ add a code, add the copy in the same change.
 `src/platform/mobileOAuth.js`:
 
 ```js
-await startMobileOAuth(provider, intent, next); // intent: 'login' | 'signup'
+await startMobileOAuth(provider, intent, next); // intent: 'login' | 'signup' | 'link'
 ```
 
 It opens the system browser (`ASWebAuthenticationSession` on iOS, Custom Tabs on Android) — never an
 embedded WebView, which Google blocks. The return arrives through `NativePlatformBridge` and
-resolves to one of two outcomes:
+resolves to one of three outcomes:
 
 - `{ outcome: 'login', userId, next }` — a session now exists. The bridge refreshes the account and
   navigates to `next`.
 - `{ outcome: 'signup', signupToken, provider, next: '/register/complete' }` — **no session**. The
   bridge navigates to the in-app complete-profile step carrying the token.
+- `{ outcome: 'link', result, provider, already }` — **no session change at all**. The bridge emits
+  a `rora:provider-linked` window event; Settings already listens and turns `result` into the same
+  sentence the web redirect flow uses.
+
+`intent: 'link'` is the inverse of the other two: it requires a signed-in app session and attaches a
+provider to it. The system browser stays anonymous throughout.
 
 **A signup requires the birthday screened first, in the app**, through the ordinary
 `POST /rora/main/auth/signup/eligibility` route. The server refuses a signup attempt from an
@@ -254,9 +260,9 @@ message or push notification as a test.
 
 ## 9. Known limits Phase 3 should design around, not fix
 
-- **Account linking from inside the app is not implemented.** `handleConnectCallback` requires an
-  already-authenticated browser session, and the app's browser leg is anonymous. Settings should not
-  offer "connect a provider" on native until that lands. The report specifies the remaining work.
+- **Account linking works on native** and Settings already routes to it. The Discord *profile
+  import* does not: it needs a scope only the web connect route requests, so the sign-in link is
+  made but the connector card still fills in from the web.
 - **No device verification exists.** Nothing below the WebView has been proven on a real phone.
   Treat WebView cookie, media byte and SSE behaviour as unverified until Phase 8.
 - **Apple is configuration-pending** on the backend, but its **button is genuine Phase 3 work**

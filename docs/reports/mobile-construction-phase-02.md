@@ -1,9 +1,8 @@
 # Mobile construction Phase 2 — authentication, account flows and app transport
 
 **Recommendation: ready for Fable, with specifically isolated limitations.** The account-state,
-transport, deletion, signup-handoff and compatibility work is implemented and locally verified.
-Account linking from inside the app is **not** implemented and is specified below with its exact
-remaining work. No provider is live, no device has been tested, and nothing is deployed.
+transport, deletion, signup-handoff, account-linking and compatibility work is implemented and
+locally verified. No provider is live, no device has been tested, and nothing is deployed.
 
 This is not store readiness, a deployment, or authorization to execute Phase 3.
 
@@ -131,7 +130,7 @@ phone. No row claims provider or device proof, because none exists.
 | Provider login (Google/Discord) via system browser | Phase 1, retained | Yes — real Redis | **No** | No |
 | **Provider signup (new account)** | **Yes, new** | Yes — real Redis + HTTP | **No** | No |
 | Two-factor challenge over the handoff | Fails closed (unchanged) | Yes — negative | **No** | No |
-| **Account linking from the app** | **No — see §7** | n/a | n/a | n/a |
+| **Account linking from the app** | **Yes, new** | Yes — real Redis + signed-in HTTP | **No** | No |
 | Forgot / reset password | Pre-existing, unchanged | Not re-tested | n/a | No |
 | Logout / account switch, late responses rejected | Phase 1, retained | Yes | n/a | No |
 | **Deletion initiation, password account** | Unchanged | Yes | n/a | No |
@@ -365,33 +364,65 @@ state against.
 
 ---
 
-## 7. What is NOT implemented
+## 7. Account linking
 
-**Account linking from inside the app.** `handleConnectCallback` requires an already-authenticated
-*browser* session and compares it to `oauthIntent.initiatingUserId`; the app's browser leg is
-anonymous by design, so a link attempt reaches `connect_session_lost`. Making it work needs a
-browser-side path that proves a provider identity **without** making an account decision or a
-session, and a redemption that performs the link from the app's own authenticated session using that
-proof. The pieces are in place — the outcome model added here is the seam it would use — but it
-touches `handleOAuthCallback`, and rushing a new branch through the most security-sensitive function
-in the codebase is exactly what this brief forbids. Settings should not offer provider connect on
-native until it lands.
+Implemented after the first pass of this report, which had deferred it.
 
-Not attempted, and out of scope: full offline sync, background execution, picker/camera work
-(Phase 4), wider interruption hardening (Phase 6), production push (Phase 5).
+The obstacle was real: `handleConnectCallback` requires an already-authenticated **browser** session
+and compares it to `oauthIntent.initiatingUserId`, while the app's browser leg is anonymous by
+design. The wrong fix would have been to sign the system browser in, creating a second live session
+just to perform a link.
 
----
+**What it does instead: the app is the authenticated party throughout.**
+
+1. A signed-in app starts an attempt with `intent: 'link'`. This is the exact inverse of login and
+   signup, which require that nobody is signed in. The account is recorded **at that moment**, from
+   the session, so nothing downstream can nominate a different one.
+2. The browser leg runs an ordinary provider round trip and forks in `handleOAuthCallback` **before
+   every account branch**, including the connect fork. It proves the provider identity and does
+   nothing else: no session, no identity lookup, no row. The fork is driven by the attempt record
+   carried request-scoped from `captureMobileTrialCallback`, never by the query string, so a crafted
+   `?intent` cannot turn a sign-in into a silent link.
+3. The app redeems on its own authenticated session. The recorded account must still be the one
+   signed in, the sealed proof is opened under AAD bound to the attempt id, and the link is
+   performed by the app's session.
+
+**The collision rules are not duplicated.** They moved into `linkProviderIdentity`, which the web
+redirect flow and the app's JSON flow both call, so both reach the same verdicts from the same
+lookups: pressing Connect twice is not an error, an identity held by someone else is never taken,
+and `UNIQUE (user_id, provider)` races resolve to a sentence rather than a 500. The web flow's
+observable behaviour is unchanged — the 88-check OAuth contract still passes, including the
+assertion that a connector write can never undo a durable link.
+
+**Proved, against real Redis and a signed-in HTTP session:** a link attempt from a signed-out app is
+refused with `mobile_login_required`; a signed-in app gets an attempt whose browser URL declares the
+link intent, uses the *configured* API origin rather than the request host, and carries the attempt
+id but never the account id; signing out strands the attempt; a link attempt cannot be completed as
+a login or a signup, and a login attempt cannot be completed as a link; a link without an account,
+or with a malformed one, is refused at creation; one consume wins among ten concurrent redemptions;
+and the three completion markers never accept each other's evidence.
+
+**One limitation, stated plainly.** The Discord *profile import* does not happen over the app path.
+It needs the `connections` scope that only the connect start route requests, and this path
+deliberately runs an ordinary provider round trip. The sign-in link itself is made and is durable;
+the connector card still fills in from the web. `import_result: 'unavailable'` already exists in the
+vocabulary for exactly this state.
+
+### Still not attempted
+
+Out of scope and unchanged: full offline sync, background execution, picker/camera work (Phase 4),
+wider interruption hardening (Phase 6), production push (Phase 5).
 
 ## 8. Verification
 
 | Check | Result |
 | --- | --- |
-| `mobileArch` suite vs **real Redis**, zero skips | **15/15** |
+| `mobileArch` suite vs **real Redis**, zero skips | **20/20** |
 | Account-state behavioural tests | **13/13** |
 | Native boundary tests (incl. `/p/:token` contract) | **11/11** |
 | Deletion re-auth contract | **7/7** |
 | Installed-client contract | **7/7** |
-| Live HTTP transport and boundary evidence | **25/25** |
+| Live HTTP transport and boundary evidence, incl. a signed-in link | **35/35** |
 | Backend `check:syntax` (extended with the new files) | Pass |
 | Frontend lint on every changed file | Pass |
 | Frontend lint across `src/` | 14 errors in **5 files, none of them touched here** — pre-existing |

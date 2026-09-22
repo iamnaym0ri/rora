@@ -35,6 +35,29 @@ export function completedPendingSignup(session, { provider, startedAt = 0 } = {}
     && Number.isFinite(marker.at) && marker.at >= startedAt);
 }
 
+/**
+ * The provider round trip proved an identity and did NOTHING else.
+ *
+ * The browser leg of a link is anonymous on purpose: the app is the
+ * authenticated party, and creating a second live session in the system
+ * browser to perform a link would be a worse trade than the problem it solves.
+ * So the same `!session.user` condition that marks a pending signup marks this
+ * too — if a session user exists, some other branch ran and this must hand the
+ * app nothing.
+ *
+ * The identity itself is never read from here. It rides the request from the
+ * callback to the capture wrapper, and the account it attaches to comes from
+ * the attempt record, not from anything the browser produced.
+ */
+export function completedLinkProof(session, { provider, startedAt = 0 } = {}) {
+  const marker = session?.oauthLast;
+  return Boolean(!session?.user?.id && !session?.pendingTwoFactor
+    && marker?.bucket === 'mobile_link_proof' && marker.intent === 'link'
+    && ['google', 'discord'].includes(marker.provider)
+    && (!provider || marker.provider === provider)
+    && Number.isFinite(marker.at) && marker.at >= startedAt);
+}
+
 export function redeemableBrowserSession(session, userId, now = Date.now()) {
   const expires = Date.parse(session?.cookie?.expires);
   return completedExistingLogin(session) && Number(session.user.id) === Number(userId)

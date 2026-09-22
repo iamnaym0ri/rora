@@ -1,7 +1,7 @@
 {
   "base": "http://api:5000",
   "site": "https://mobile-trial.invalid",
-  "passed": 25,
+  "passed": 35,
   "failed": 0,
   "checks": [
     {
@@ -128,6 +128,56 @@
       "name": "and is refused on eligibility, not on something else",
       "ok": true,
       "detail": "code=eligibility_required"
+    },
+    {
+      "name": "a link attempt from a signed-out app is refused",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "and says a login is what is missing",
+      "ok": true,
+      "detail": "code=mobile_login_required"
+    },
+    {
+      "name": "a synthetic account can sign in",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "the session is real",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a signed-in app can start a link attempt",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "the attempt is a 43-char token",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the browser leg is sent to the CONFIGURED provider start, not the request host",
+      "ok": true,
+      "detail": "https://api.rora-trial.test:8443/rora/main/auth/google/start"
+    },
+    {
+      "name": "and declares the link intent",
+      "ok": true,
+      "detail": "intent=link"
+    },
+    {
+      "name": "and carries the attempt, never the account",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a link cannot be redeemed after signing out",
+      "ok": true,
+      "detail": "HTTP 400"
     }
   ]
 }

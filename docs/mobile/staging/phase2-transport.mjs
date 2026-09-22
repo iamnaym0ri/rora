@@ -155,6 +155,109 @@ for (const [origin, expected, label] of [
   );
 }
 
+// ─── 8. Account linking, as a signed-in account ─────────────────────
+//
+// Uses a SYNTHETIC staging account from .local/accounts.json. Nothing here
+// touches a real account, and no credential is printed.
+{
+  const accounts = JSON.parse(
+    await (await import("node:fs/promises")).readFile(
+      new URL("./.local/accounts.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const account = Object.values(accounts)[0];
+
+  // A tiny cookie jar, so this section is a real logged-in browser.
+  const jar = new Map();
+  const remember = (response) => {
+    const raw = typeof response.headers.getSetCookie === "function"
+      ? response.headers.getSetCookie()
+      : [response.headers.get("set-cookie")].filter(Boolean);
+    for (const line of raw) {
+      const [pair] = line.split(";");
+      const index = pair.indexOf("=");
+      if (index > 0) jar.set(pair.slice(0, index).trim(), pair.slice(index + 1).trim());
+    }
+  };
+  const cookieHeader = () => [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
+  const authed = async (path, init = {}) => {
+    const csrf = jar.get("XSRF-TOKEN");
+    const response = await fetch(`${base}${path}`, {
+      redirect: "manual",
+      ...init,
+      headers: {
+        ...(init.body ? { "Content-Type": "application/json" } : {}),
+        ...(csrf ? { "X-CSRF-Token": csrf } : {}),
+        Cookie: cookieHeader(),
+        // The session cookie is Secure, and express-session will not issue one
+        // over a connection it believes is plaintext. The staging gateway
+        // terminates TLS and forwards this header; talking to the API directly
+        // has to stand in for it, or there is no session to test with.
+        "X-Forwarded-Proto": "https",
+        ...(init.headers || {}),
+      },
+    });
+    remember(response);
+    let body = null;
+    try { body = await response.json(); } catch { /* not every response is JSON */ }
+    return { response, body };
+  };
+
+  await authed("/rora/main/csrf");
+
+  // A link attempt from a SIGNED-OUT app must be refused before anything else.
+  const anonymous = await authed("/rora/main/mobile-trial/attempt", {
+    method: "POST",
+    body: JSON.stringify({ challenge: "A".repeat(43), state: "B".repeat(43), provider: "google", intent: "link" }),
+  });
+  check("a link attempt from a signed-out app is refused", anonymous.response.status === 401, `HTTP ${anonymous.response.status}`);
+  check("and says a login is what is missing", anonymous.body?.code === "mobile_login_required", `code=${anonymous.body?.code}`);
+
+  const login = await authed("/rora/main/login", {
+    method: "POST",
+    body: JSON.stringify({ identifier: account.username, password: account.password }),
+  });
+  check("a synthetic account can sign in", login.response.status === 200 && Boolean(login.body?.user?.id), `HTTP ${login.response.status}`);
+
+  if (login.body?.user?.id) {
+    const me = await authed("/rora/main/me");
+    check("the session is real", me.response.status === 200 && me.body?.user?.id === login.body.user.id);
+
+    const started = await authed("/rora/main/mobile-trial/attempt", {
+      method: "POST",
+      body: JSON.stringify({ challenge: "A".repeat(43), state: "B".repeat(43), provider: "google", intent: "link" }),
+    });
+    check("a signed-in app can start a link attempt", started.response.status === 200, `HTTP ${started.response.status}`);
+    check("the attempt is a 43-char token", /^[A-Za-z0-9_-]{43}$/.test(String(started.body?.attempt || "")));
+
+    const browserUrl = String(started.body?.browserUrl || "");
+    const params = browserUrl ? new URL(browserUrl).searchParams : new URLSearchParams();
+    // Deliberately NOT the host this request arrived on: the trial config pins
+    // the public API origin, so the URL handed to the system browser cannot be
+    // steered by a request header.
+    check(
+      "the browser leg is sent to the CONFIGURED provider start, not the request host",
+      /^https:\/\/[^/]+\/rora\/main\/auth\/google\/start$/.test(browserUrl.split("?")[0]),
+      browserUrl.split("?")[0] || "none",
+    );
+    check("and declares the link intent", params.get("intent") === "link", `intent=${params.get("intent")}`);
+    check(
+      "and carries the attempt, never the account",
+      params.get("mobile_attempt") === started.body?.attempt && !browserUrl.includes(`=${login.body.user.id}`),
+    );
+
+    // Signing out must strand the attempt: a link redeems into the account
+    // that asked, and there is no longer one.
+    await authed("/rora/main/logout", { method: "POST" });
+    const orphaned = await authed("/rora/main/mobile-trial/redeem", {
+      method: "POST",
+      body: JSON.stringify({ attempt: started.body.attempt, verifier: "C".repeat(43), state: "B".repeat(43), code: "D".repeat(43) }),
+    });
+    check("a link cannot be redeemed after signing out", orphaned.response.status >= 400, `HTTP ${orphaned.response.status}`);
+  }
+}
+
 console.log(`\n${results.length - failures}/${results.length} checks passed, ${failures} failed`);
 console.log(JSON.stringify({ base, site: SITE, passed: results.length - failures, failed: failures, checks: results }, null, 2));
 process.exit(failures ? 1 : 0);

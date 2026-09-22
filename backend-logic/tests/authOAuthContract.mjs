@@ -801,14 +801,23 @@ check("basic Discord links keep basic scopes; explicit import selects the extra 
 });
 
 check("linking writes the connector without being able to fail the link", () => {
+  // The link decision moved into `linkProviderIdentity` so the web redirect
+  // flow and the app's JSON flow share one set of collision rules. The
+  // invariant is unchanged and is what this pins: the connector write happens
+  // on the success path, and it sits inside a catch so its failure can never
+  // undo a link that is already durable.
   assert.ok(
-    /linkDiscordConnector\(userId, profile\.connectorSnapshot\)/.test(serviceSrc),
-    "connector write must be wired into the connect success path",
+    /linkDiscordConnector\(account, connectorSnapshot\)/.test(serviceSrc),
+    "connector write must be wired into the link success path",
   );
-  const block = serviceSrc.slice(serviceSrc.indexOf("if (profile.connectorSnapshot)"));
+  const block = serviceSrc.slice(serviceSrc.indexOf("const importConnector = async"));
   assert.ok(
     /try\s*\{[\s\S]{0,400}?catch/.test(block),
     "a connector write failure must never undo a successful account link",
+  );
+  assert.ok(
+    /return \{ outcome: LINK_OUTCOMES\.SUCCESS, importResult: await importConnector\(\) \}/.test(serviceSrc),
+    "the success outcome is decided before the connector write is attempted",
   );
 });
 

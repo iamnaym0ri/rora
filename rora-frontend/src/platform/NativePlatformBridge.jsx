@@ -30,6 +30,12 @@ export default function NativePlatformBridge() {
         if (parseOAuthReturn(url)) {
           const result = await finishMobileOAuth(url);
           if (stopped || !result) return;
+          // A link changes no session, so there is nothing to verify and
+          // nowhere to navigate. Tell the settings surface its providers moved.
+          if (result.outcome === 'link') {
+            window.dispatchEvent(new CustomEvent('rora:provider-linked', { detail: result }));
+            return;
+          }
           // A new account is not signed in yet: carry the pending token into
           // the in-app complete-profile step instead of asserting a session.
           if (result.outcome === 'signup') {

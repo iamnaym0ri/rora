@@ -19,11 +19,17 @@ export class HandoffError extends Error {
  * attempt can only finish as the outcome its intent asked for. `existing_login`
  * is the Phase 1 flow, unchanged: it alone yields a session.
  * `signup_continuation` yields no session at all — only a pending-signup token
- * whose own gates still have to pass in the app.
+ * whose own gates still have to pass in the app. `link_proof` yields neither:
+ * only a verified provider identity, to be attached by the already-signed-in
+ * app session to the account recorded when the attempt was created.
  */
-export const OUTCOMES = Object.freeze({ EXISTING_LOGIN: 'existing_login', SIGNUP: 'signup_continuation' });
-export const INTENTS = Object.freeze({ LOGIN: 'login', SIGNUP: 'signup' });
-const INTENT_OUTCOME = Object.freeze({ [INTENTS.LOGIN]: OUTCOMES.EXISTING_LOGIN, [INTENTS.SIGNUP]: OUTCOMES.SIGNUP });
+export const OUTCOMES = Object.freeze({ EXISTING_LOGIN: 'existing_login', SIGNUP: 'signup_continuation', LINK: 'link_proof' });
+export const INTENTS = Object.freeze({ LOGIN: 'login', SIGNUP: 'signup', LINK: 'link' });
+const INTENT_OUTCOME = Object.freeze({
+  [INTENTS.LOGIN]: OUTCOMES.EXISTING_LOGIN,
+  [INTENTS.SIGNUP]: OUTCOMES.SIGNUP,
+  [INTENTS.LINK]: OUTCOMES.LINK,
+});
 /** sha256 hex, the shape signupEligibilityService derives from a session id. */
 const ELIGIBILITY_KEY = /^[a-f0-9]{64}$/;
 // Compare-and-transition prevents two callbacks/redeems from consuming one attempt.
@@ -51,7 +57,7 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
       || !equal(record.state, state) || !equal(record.appSession, digest(sessionId))) throw new HandoffError();
   }
   return {
-    async create({ challenge, state, provider, sessionId, intent = INTENTS.LOGIN, eligibilityKey = null }) {
+    async create({ challenge, state, provider, sessionId, intent = INTENTS.LOGIN, eligibilityKey = null, linkUserId = null }) {
       if (!validToken(challenge) || !validToken(state) || !['google', 'discord'].includes(provider) || !sessionId) throw new HandoffError();
       if (!INTENT_OUTCOME[intent]) throw new HandoffError();
       // A signup attempt carries the app session's screened-birthday decision,
@@ -59,11 +65,17 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
       // arrive at the provider with no eligibility at all. Recorded here so the
       // browser leg cannot nominate a different one later.
       if (intent === INTENTS.SIGNUP && !ELIGIBILITY_KEY.test(String(eligibilityKey || ''))) throw new HandoffError();
+      // A link is the one intent that REQUIRES an authenticated app session.
+      // The account is recorded here, at the moment the signed-in app asked,
+      // so a browser leg cannot nominate a different one and an account switch
+      // before redemption invalidates the attempt.
+      if (intent === INTENTS.LINK && !(Number.isSafeInteger(linkUserId) && linkUserId > 0)) throw new HandoffError();
       const id = randomToken();
       const record = {
         challenge, state, provider, intent, phase: 'created',
         appSession: digest(sessionId),
         ...(intent === INTENTS.SIGNUP ? { eligibilityKey } : {}),
+        ...(intent === INTENTS.LINK ? { linkUserId } : {}),
         expiresAt: now() + ATTEMPT_TTL * 1000,
       };
       if (await redis.set(key(id), JSON.stringify(record), 'EX', ATTEMPT_TTL, 'NX') !== 'OK') throw new HandoffError();
@@ -78,6 +90,7 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
         id, provider, state: record.state, browserSession: next.browserSession,
         intent: record.intent || INTENTS.LOGIN,
         eligibilityKey: record.eligibilityKey || null,
+        linkUserId: record.linkUserId || null,
       };
     },
     async complete(context, payload) {
@@ -96,11 +109,18 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
         const { userId, encryptedSessionId } = payload;
         if (!Number.isSafeInteger(userId) || userId <= 0 || !encryptedSessionId) throw new HandoffError();
         settled = { userId, encryptedSessionId };
-      } else {
+      } else if (outcome === OUTCOMES.SIGNUP) {
         // No user id and no session: a pending signup is not an account yet.
         const { encryptedSignupToken } = payload;
         if (!encryptedSignupToken) throw new HandoffError();
         settled = { encryptedSignupToken };
+      } else {
+        // A proven provider identity and nothing else. No session was created
+        // in the browser, and the account this attaches to is the one recorded
+        // at create time, not anything the browser leg produced.
+        const { encryptedLinkProof } = payload;
+        if (!encryptedLinkProof) throw new HandoffError();
+        settled = { encryptedLinkProof };
       }
 
       const code = randomToken();
@@ -114,9 +134,13 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
       if (record.phase !== 'complete' || !validToken(proof.code) || !equal(record.codeHash, digest(proof.code))) throw new HandoffError();
       await swap(id, raw, null, 1);
       const outcome = record.outcome || OUTCOMES.EXISTING_LOGIN;
-      return outcome === OUTCOMES.EXISTING_LOGIN
-        ? { outcome, userId: record.userId, encryptedSessionId: record.encryptedSessionId }
-        : { outcome, provider: record.provider, encryptedSignupToken: record.encryptedSignupToken, eligibilityKey: record.eligibilityKey || null };
+      if (outcome === OUTCOMES.EXISTING_LOGIN) {
+        return { outcome, userId: record.userId, encryptedSessionId: record.encryptedSessionId };
+      }
+      if (outcome === OUTCOMES.LINK) {
+        return { outcome, provider: record.provider, encryptedLinkProof: record.encryptedLinkProof, linkUserId: record.linkUserId || null };
+      }
+      return { outcome, provider: record.provider, encryptedSignupToken: record.encryptedSignupToken, eligibilityKey: record.eligibilityKey || null };
     },
     async cancel(id, proof) {
       const { raw, record } = await read(id);

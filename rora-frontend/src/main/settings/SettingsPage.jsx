@@ -26,6 +26,8 @@ import SettingsVerseInstanceSelect from "./components/SettingsVerseInstanceSelec
 import SettingsUserAllowlist from "./components/SettingsUserAllowlist.jsx";
 import useMainSettings from "./hooks/useMainSettings.js";
 import { describeOAuthError, describeConnectSuccess } from "../utils/oauthErrorCopy.js";
+import { isNativeTrial } from "../../platform/native.js";
+import { startMobileOAuth } from "../../platform/mobileOAuth.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import {
   composeVerseTokens,
@@ -444,12 +446,60 @@ export default function SettingsPage() {
     );
   }, [user?.id, location.pathname, location.search, navigate, refreshUser, loadConnectedAccounts]);
 
-  const startProviderLink = useCallback((provider, importProfile = false) => {
+  const startProviderLink = useCallback(async (provider, importProfile = false) => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
     if (!cleanProvider) return;
     setConnectingProvider(cleanProvider);
+
+    // A bundled app cannot do what the web does here. `window.location.href`
+    // would navigate the WebView off the bundled document to the API origin,
+    // and the redirect back has nowhere to land. The system-browser handoff
+    // runs instead: same server decision, same sentences, different transport.
+    // It also cannot carry the Discord profile import, because that needs the
+    // `connections` scope the connect start route requests and this path does
+    // not - the sign-in link is what gets made here.
+    if (isNativeTrial()) {
+      try {
+        await startMobileOAuth(cleanProvider, "link");
+      } catch (error) {
+        setConnectingProvider("");
+        setLinkedAccountsNotice(error?.message || "Could not start the connection.");
+      }
+      return;
+    }
+
     window.location.href = buildBackendUrl(`/rora/main/auth/connect/${cleanProvider}/start${importProfile === true && cleanProvider === "discord" ? "?profile_import=1" : ""}`);
   }, []);
+
+  // The native link returns through the platform bridge rather than as a
+  // redirect, so the outcome arrives as an event. Every result is turned into
+  // the SAME sentence the redirect path uses.
+  useEffect(() => {
+    if (!isNativeTrial()) return undefined;
+    const onLinked = (event) => {
+      const detail = event.detail || {};
+      setConnectingProvider("");
+      if (detail.result === "connect_success" || detail.result === "connect_already_mine") {
+        const copy = describeConnectSuccess(detail.provider, detail.already === true);
+        setLinkedAccountsNotice(copy.message);
+        if (detail.already) toast(copy.title, { id: "connect-already" });
+        else { toast.success(copy.title, { id: "connect-success" }); setJustConnected(detail.provider); }
+        void loadConnectedAccounts();
+        if (typeof refreshUser === "function") void refreshUser({ clearOnError: false, source: "settings" });
+        return;
+      }
+      // The redirect flow reports a generic failure as the bucket
+      // `connect_error` but puts `connect_failed` in the URL, and the copy is
+      // keyed by the latter. Map that one case so both paths say the same
+      // thing; every other outcome is already its own key.
+      const code = detail.result === "connect_error" ? "connect_failed" : detail.result;
+      const copy = describeOAuthError(code, detail.provider);
+      setLinkedAccountsNotice(copy.message);
+      toast.error(copy.title, { id: "connect-failed" });
+    };
+    window.addEventListener("rora:provider-linked", onLinked);
+    return () => window.removeEventListener("rora:provider-linked", onLinked);
+  }, [loadConnectedAccounts, refreshUser]);
 
   const disconnectProviderLink = useCallback(async (provider, password) => {
     const cleanProvider = String(provider || "").trim().toLowerCase();

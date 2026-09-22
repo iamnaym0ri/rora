@@ -816,6 +816,34 @@ export async function handleOAuthCallback(req, res, profile) {
       debugRequested: oauthContext.debugRequested === true,
     }, "Processing OAuth callback");
 
+    // 0a. A link started from the bundled app.
+    //
+    // Forks before EVERY account branch, including the connect fork below,
+    // because none of them is right here: the app is the authenticated party
+    // and this browser must stay anonymous. All that happens is that the
+    // provider identity is proven and handed back on the request; no session is
+    // created, no identity is looked up, and no row is written. The decision is
+    // made later, by the app's own authenticated session, against the account
+    // recorded when the attempt was created.
+    //
+    // Driven by the ATTEMPT record (server-side, via captureMobileTrialCallback)
+    // and never by the query string, so a crafted ?intent cannot turn a sign-in
+    // into a silent link.
+    if (req.mobileTrialContext?.intent === "link") {
+      req.mobileLinkProof = { provider, providerUserId, email: email || null };
+      setOAuthTripwireSnapshot(req, {
+        trace,
+        provider,
+        intent: "link",
+        bucket: "mobile_link_proof",
+        matchedBy: "none",
+      });
+      // captureMobileTrialCallback replaces this target with the app's callback;
+      // the value only matters if that wrapper is somehow absent, in which case
+      // an anonymous browser lands on a signed-out page, which is correct.
+      return res.redirect(errorUrl);
+    }
+
     // 0. Account linking. The connect flow shares this callback (see
     // normalizeOAuthIntent) and is a different operation from signing in, so it
     // forks before any of the login branches can regenerate the session.
@@ -1230,6 +1258,104 @@ export async function oauthCompleteProfile(req, res) {
 // ═════════════════════════════════════════════════════════════════════
 
 /**
+ * The provider-link decision, shared by every surface that can make one.
+ *
+ * Extracted from `handleConnectCallback` so the web redirect flow and the
+ * bundled app's JSON flow reach the SAME verdicts from the same lookups. The
+ * collision rules are the product's, not a transport's: pressing Connect twice
+ * is not an error, an identity already held by someone else is never silently
+ * taken, and `UNIQUE (user_id, provider)` is caught here so a race becomes a
+ * sentence instead of a 500.
+ *
+ * It decides and writes. It does not redirect, render or touch a session — the
+ * caller owns how the outcome is told, and `userId` is whoever the CALLER has
+ * already authenticated. Nothing here trusts a provider round trip to say who
+ * the account is.
+ */
+export const LINK_OUTCOMES = Object.freeze({
+  SUCCESS: "connect_success",
+  ALREADY_MINE: "connect_already_mine",
+  TAKEN_BY_OTHER: "connect_taken_by_other_account",
+  OTHER_OF_SAME_PROVIDER: "connect_other_account_of_same_provider",
+  FAILED: "connect_error",
+});
+
+export async function linkProviderIdentity({
+  userId,
+  provider,
+  providerUserId,
+  email,
+  connectorSnapshot = null,
+  profileImport = false,
+  trace = "missing",
+}) {
+  const account = Number(userId) || 0;
+  if (!account) return { outcome: LINK_OUTCOMES.FAILED, importResult: null };
+
+  // Non-fatal by design: the link itself is durable once written. A failed
+  // connector write must not undo a successful link over a display concern.
+  const importConnector = async () => {
+    if (!profileImport || !connectorSnapshot) return null;
+    try {
+      await linkDiscordConnector(account, connectorSnapshot);
+      return connectorSnapshot.connectionsFetched === false ? "partial" : "saved";
+    } catch (error) {
+      logger.warn(
+        { code: error?.code, context: "authOnboarding.link.connector", trace },
+        "Provider linked; the profile connector row could not be written",
+      );
+      return null;
+    }
+  };
+
+  try {
+    const existing = await authModel.findOAuthIdentity(provider, providerUserId);
+
+    // Already linked to THIS account. Report the true state, not a failure.
+    if (existing && Number(existing.user_id) === account) {
+      return { outcome: LINK_OUTCOMES.ALREADY_MINE, importResult: await importConnector() };
+    }
+    // Linked to someone else. Never steal it, never imply fault.
+    if (existing) {
+      return { outcome: LINK_OUTCOMES.TAKEN_BY_OTHER, importResult: null };
+    }
+    // This account already holds a different identity from the same provider.
+    const userExisting = await authModel.findOAuthIdentityByUserId(account, provider);
+    if (userExisting) {
+      return { outcome: LINK_OUTCOMES.OTHER_OF_SAME_PROVIDER, importResult: null };
+    }
+
+    await authModel.createOAuthIdentity({ userId: account, provider, providerUserId, email });
+    return { outcome: LINK_OUTCOMES.SUCCESS, importResult: await importConnector() };
+  } catch (err) {
+    // A race between the lookups and the insert lands here as a unique
+    // violation. It is one of the two conflicts we already have copy for.
+    const code = String(err?.code || "");
+    const message = String(err?.message || "").toLowerCase();
+    if (code === "23505" || message.includes("duplicate") || message.includes("unique")) {
+      logger.warn(
+        { err, context: `authOnboarding.link.${provider}`, trace, userId: account },
+        "Provider link lost a race; resolving the conflict for the user",
+      );
+      try {
+        const raced = await authModel.findOAuthIdentity(provider, providerUserId);
+        if (raced && Number(raced.user_id) === account) {
+          return { outcome: LINK_OUTCOMES.ALREADY_MINE, importResult: null };
+        }
+        if (raced) return { outcome: LINK_OUTCOMES.TAKEN_BY_OTHER, importResult: null };
+      } catch { /* fall through to the same-provider conflict below */ }
+      return { outcome: LINK_OUTCOMES.OTHER_OF_SAME_PROVIDER, importResult: null };
+    }
+
+    logger.error(
+      { err, context: `authOnboarding.link.${provider}`, trace, userId: account },
+      "Provider link failed",
+    );
+    return { outcome: LINK_OUTCOMES.FAILED, importResult: null };
+  }
+}
+
+/**
  * Process account linking after an OAuth callback for a logged-in user.
  *
  * Reached from handleOAuthCallback when the stashed intent is `connect`.
@@ -1282,80 +1408,28 @@ export async function handleConnectCallback(req, res, profile, oauthContext = {}
     return finish({ error: "oauth_state_mismatch" }, "connect_account_changed");
   }
 
-  try {
-    const existing = await authModel.findOAuthIdentity(provider, providerUserId);
+  const result = await linkProviderIdentity({
+    userId,
+    provider,
+    providerUserId,
+    email,
+    connectorSnapshot: profile.connectorSnapshot,
+    profileImport: Boolean(oauthContext.profileImport),
+    trace,
+  });
+  if (result.importResult) importResult = result.importResult;
 
-    // Already linked to THIS account — pressing Connect twice is not an error,
-    // so report the true state rather than a failure.
-    if (existing && Number(existing.user_id) === userId) {
-      if (oauthContext.profileImport && profile.connectorSnapshot) {
-        try { await linkDiscordConnector(userId, profile.connectorSnapshot); importResult = profile.connectorSnapshot.connectionsFetched === false ? "partial" : "saved"; }
-        catch (error) { logger.warn({ code: error?.code, context: "connect.connectorRefresh" }, "Linked identity retained; profile refresh unavailable"); }
-      }
+  switch (result.outcome) {
+    case LINK_OUTCOMES.SUCCESS:
+      return await finish({ connected: provider }, "connect_success");
+    case LINK_OUTCOMES.ALREADY_MINE:
       return await finish({ connected: provider, already: "1" }, "connect_already_mine");
-    }
-
-    // Linked to someone else. Never silently steal it, and never imply the
-    // person did something wrong — tell them what has to happen instead.
-    if (existing) {
+    case LINK_OUTCOMES.TAKEN_BY_OTHER:
       return await finish({ error: "connect_taken_by_other_account" }, "connect_taken_by_other_account");
-    }
-
-    // This account already has a different provider account of the same kind.
-    // The DB would reject it anyway (UNIQUE (user_id, provider)); catching it
-    // here is what turns a 500 into a sentence.
-    const userExisting = await authModel.findOAuthIdentityByUserId(userId, provider);
-    if (userExisting) {
+    case LINK_OUTCOMES.OTHER_OF_SAME_PROVIDER:
       return await finish({ error: "connect_other_account_of_same_provider" }, "connect_other_account_of_same_provider");
-    }
-
-    await authModel.createOAuthIdentity({ userId, provider, providerUserId, email });
-
-    // Populate the profile connector card from the same round trip.
-    //
-    // Deliberately non-fatal: the link itself has already succeeded and is
-    // durable. If the connector write fails, the person can sign in with
-    // Discord — which is what they asked for — and the card fills in on the
-    // next link. Failing the whole flow here would undo a successful link over
-    // a display concern.
-    if (oauthContext.profileImport && profile.connectorSnapshot) {
-      try {
-        await linkDiscordConnector(userId, profile.connectorSnapshot);
-        importResult = profile.connectorSnapshot.connectionsFetched === false ? "partial" : "saved";
-      } catch (connectorErr) {
-        logger.error(
-          { err: connectorErr, userId, provider, trace, context: "authOnboarding.connect.connector" },
-          "Provider linked, but the profile connector row could not be written",
-        );
-      }
-    }
-
-    return await finish({ connected: provider }, "connect_success");
-  } catch (err) {
-    // A race between the two lookups above and the insert lands here as a
-    // unique violation. It is not an internal failure — it is one of the two
-    // conflicts we already have copy for, so resolve which and say it.
-    const code = String(err?.code || "");
-    const message = String(err?.message || "").toLowerCase();
-    if (code === "23505" || message.includes("duplicate") || message.includes("unique")) {
-      logger.warn(
-        { err, context: `authOnboarding.connect.${provider}`, trace, userId },
-        "Provider link lost a race; resolving the conflict for the user",
-      );
-      try {
-        const raced = await authModel.findOAuthIdentity(provider, providerUserId);
-        if (raced && Number(raced.user_id) === userId) {
-          return await finish({ connected: provider, already: "1" }, "connect_already_mine");
-        }
-        if (raced) {
-          return await finish({ error: "connect_taken_by_other_account" }, "connect_taken_by_other_account");
-        }
-      } catch { /* fall through to the generic failure below */ }
-      return await finish({ error: "connect_other_account_of_same_provider" }, "connect_other_account_of_same_provider");
-    }
-
-    logger.error({ err, context: `authOnboarding.connect.${provider}`, trace, userId }, "Provider link failed");
-    return await finish({ error: "connect_failed" }, "connect_error");
+    default:
+      return await finish({ error: "connect_failed" }, "connect_error");
   }
 }
 
