@@ -1,0 +1,255 @@
+/* Outreach draft preview (Track A / A2a) — the page frame, the disclosure
+ * banner, the unavailable page, and the structural placeholder.
+ *
+ * Dark and atmospheric by construction: every colour here is a literal, and
+ * the page root opts into the dark media-island token set
+ * (`data-rora-surface="media"`), so a visitor's light-theme preference cannot
+ * reach it. The recipe itself renders inside its own `.verse-surface`, which
+ * re-asserts the dark tokens exactly as a live Verse does. */
+
+.dp-root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #070708;
+  color: rgba(242, 240, 236, 0.92);
+  font-family: "Sora", "Space Grotesk", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* ── the disclosure banner ─────────────────────────────────────────────── */
+
+.dp-banner {
+  position: relative;
+  z-index: 30;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  padding-top: max(10px, env(safe-area-inset-top));
+  background:
+    linear-gradient(90deg, rgba(201, 162, 107, 0.10), rgba(201, 162, 107, 0) 38%),
+    linear-gradient(180deg, #111013, #0b0a0c);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+}
+.dp-banner::before {
+  /* one hairline of warm light along the top edge — the page's only accent */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(214, 178, 122, 0.55), rgba(214, 178, 122, 0) 60%);
+}
+.dp-banner-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.dp-wordmark {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  color: rgba(242, 240, 236, 0.96);
+}
+.dp-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid rgba(214, 178, 122, 0.42);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(226, 196, 148, 0.95);
+}
+.dp-banner-text {
+  margin: 0;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(236, 233, 227, 0.78);
+}
+.dp-banner-text b {
+  font-weight: 600;
+  color: rgba(246, 244, 240, 0.97);
+}
+
+@media (max-width: 640px) {
+  .dp-banner {
+    align-items: flex-start;
+    gap: 10px;
+    padding-top: max(9px, env(safe-area-inset-top));
+    padding-bottom: 9px;
+  }
+  .dp-banner-mark { flex-direction: column; align-items: flex-start; gap: 5px; padding-top: 2px; }
+  .dp-wordmark { font-size: 11px; letter-spacing: 0.28em; }
+  .dp-pill { height: 18px; font-size: 9px; padding: 0 6px; }
+  .dp-banner-text { font-size: 11.5px; line-height: 1.45; }
+}
+
+/* ── the stage the recipe renders into ─────────────────────────────────── */
+
+.dp-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+/* The live shell sizes `.verse-surface` to the viewport; here it fills the
+ * stage beneath the banner instead. Specificity is deliberately above the
+ * recipes' own `:has()` rules so the preview frame wins without editing them. */
+.dp-root .dp-stage > .verse-surface.dp-surface {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+}
+.dp-root .dp-stage > .verse-surface.dp-surface .layout-stack {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+}
+.dp-root .dp-stage > .verse-surface.dp-surface .sw {
+  min-height: 0;
+  max-height: 100%;
+}
+/* Channel Hub's shell fills its parent; give it a definite one. */
+.dp-root .dp-stage > .verse-surface.dp-surface > .dp-chub-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── loading and unavailable ───────────────────────────────────────────── */
+
+.dp-state {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 32px max(16px, env(safe-area-inset-left));
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(214, 178, 122, 0.07), rgba(0, 0, 0, 0) 60%),
+    radial-gradient(90% 60% at 50% 110%, rgba(90, 96, 140, 0.10), rgba(0, 0, 0, 0) 55%),
+    #070708;
+}
+.dp-state-card {
+  width: min(440px, 100%);
+  text-align: center;
+}
+.dp-state-card .dp-wordmark { display: inline-block; margin-bottom: 26px; }
+.dp-state-card h1 {
+  margin: 0 0 12px;
+  font-size: clamp(22px, 5.4vw, 28px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: rgba(246, 244, 240, 0.97);
+}
+.dp-state-card p {
+  margin: 0 auto;
+  max-width: 34ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(236, 233, 227, 0.62);
+}
+.dp-state-rule {
+  width: 44px;
+  height: 1px;
+  margin: 22px auto;
+  background: linear-gradient(90deg, rgba(214, 178, 122, 0), rgba(214, 178, 122, 0.6), rgba(214, 178, 122, 0));
+}
+.dp-state-link {
+  display: inline-block;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: rgba(226, 196, 148, 0.92);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(226, 196, 148, 0.3);
+  padding-bottom: 2px;
+}
+.dp-state-link:hover, .dp-state-link:focus-visible { color: #f0d9b0; border-bottom-color: rgba(240, 217, 176, 0.7); }
+.dp-loading {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(236, 233, 227, 0.5);
+  animation: dp-breathe 1.8s ease-in-out infinite;
+}
+@keyframes dp-breathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dp-loading { animation: none; } }
+
+/* ── the structural placeholder ─────────────────────────────────────────
+ * Inherits ink and type from the recipe region it sits in, and differs from
+ * content in shape: dashed, hatched, marked. Never a solid card. */
+
+.dp-ph {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 72px;
+  padding: 16px 18px;
+  border: 1px dashed color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(135deg,
+      color-mix(in srgb, currentColor 6%, transparent) 0 1px,
+      transparent 1px 10px);
+  color: color-mix(in srgb, currentColor 74%, transparent);
+  font-size: 13.5px;
+  font-style: normal;
+  font-weight: 450;
+  line-height: 1.5;
+  letter-spacing: 0.005em;
+  text-align: left;
+}
+.dp-ph.is-compact {
+  min-height: 0;
+  padding: 9px 11px;
+  gap: 8px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+/* A layout's lead region (the Broadsheet's opening work) keeps its scale. */
+.dp-ph.is-lead {
+  min-height: clamp(150px, 26vh, 260px);
+  align-items: flex-end;
+  padding: 22px 24px;
+  font-size: 15px;
+}
+.dp-ph-mark {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 1.5px dashed currentColor;
+  border-radius: 3px;
+  opacity: 0.75;
+}
+.dp-ph-text { min-width: 0; }
+
+/* Visually hidden, still announced — a region heading kept for assistive
+ * technology where the preview shows a placeholder in its place. */
+.dp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Where a preview placeholder stands in for a quiet-start heading, it keeps
+ * the heading's breathing room below the layout's kicker. */
+.chxr-first-copy > .dp-ph,
+.chxm-first-copy > .dp-ph { margin-top: 14px; }
