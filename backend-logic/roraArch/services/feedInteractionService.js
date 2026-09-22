@@ -1,3 +1,6 @@
+import { collectSharedPostMedia } from "../contracts/sharedPostMedia.js";
+import { accessiblePostReference } from "./mainPostAccess.js";
+import * as mainContent from "./mainContentService.js";
 /**
  * Feed Interaction Service (V2)
  *
@@ -52,20 +55,6 @@ async function resolveSubaccount(userId, verseType) {
 
   if (error || !data) return null;
   return data.id;
-}
-
-/**
- * Load lightweight post metadata for subaccount resolution and inbox events.
- */
-async function loadPostMeta(postId) {
-  const { data, error } = await supabase
-    .from("rora_posts")
-    .select("user_id, post_type, verse_type, verse_id")
-    .eq("id", postId)
-    .maybeSingle();
-
-  if (error || !data) return null;
-  return data;
 }
 
 function parseMaybeJson(value) {
@@ -168,64 +157,6 @@ async function recipientsCanViewSharedVersePost(postData, recipientUserIds = [])
   });
 }
 
-function isVideoShareUrl(url = "") {
-  return /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(String(url || "").trim());
-}
-
-function collectSharedPostMedia(value, assumedType = "") {
-  const parsed = parseMaybeJson(value);
-  if (!parsed) return [];
-  if (typeof parsed === "string") {
-    const url = parsed.trim();
-    if (!url) return [];
-    return [{ url, type: assumedType || (isVideoShareUrl(url) ? "video" : "image") }];
-  }
-  if (Array.isArray(parsed)) {
-    return parsed.flatMap((item) => collectSharedPostMedia(item, assumedType));
-  }
-  if (typeof parsed !== "object") return [];
-
-  const directUrl = firstNonEmptyString(
-    parsed.url,
-    parsed.src,
-    parsed.publicUrl,
-    parsed.public_url,
-    parsed.mediaUrl,
-    parsed.media_url,
-    parsed.image,
-    parsed.image_url,
-    parsed.href,
-    parsed.fileUrl,
-    parsed.file_url,
-    parsed.path
-  );
-  const nested = [
-    ...collectSharedPostMedia(parsed.visualMedia, "image"),
-    ...collectSharedPostMedia(parsed.mediaUrls, assumedType),
-    ...collectSharedPostMedia(parsed.media_urls, assumedType),
-    ...collectSharedPostMedia(parsed.previewImages, "image"),
-    ...collectSharedPostMedia(parsed.images, "image"),
-    ...(parsed.media === parsed ? [] : collectSharedPostMedia(parsed.media, assumedType)),
-    ...collectSharedPostMedia(parsed.items, assumedType),
-  ];
-
-  const own = directUrl
-    ? [{
-        ...parsed,
-        url: directUrl,
-        type: parsed.type || parsed.kind || parsed.mediaType || parsed.media_type || assumedType || (isVideoShareUrl(directUrl) ? "video" : "image"),
-      }]
-    : [];
-
-  const seen = new Set();
-  return [...own, ...nested].filter((item) => {
-    const url = String(item?.url || "").trim();
-    if (!url || seen.has(url)) return false;
-    seen.add(url);
-    return true;
-  });
-}
-
 function pickSharedPostText(postData, contentPreview) {
   const media = parseMaybeJson(postData?.media);
   const metadata = postData?.metadata && typeof postData.metadata === "object" ? postData.metadata : {};
@@ -264,8 +195,14 @@ export async function toggleLikeV2(req, res) {
     const postId = parseInt(req.params.postId);
     if (!postId) return res.status(400).json({ error: "Missing postId" });
 
-    const postMeta = await loadPostMeta(postId);
+    const postMeta = await accessiblePostReference(postId, userId);
     if (!postMeta) return res.status(404).json({ error: "Post not found" });
+
+    if (postMeta.verse_type == null) {
+      const send = res.json.bind(res);
+      res.json = value => send(typeof value?.liked === 'boolean' ? { ...value, subaccountId: null } : value);
+      return mainContent.toggleLike(req, res);
+    }
 
     const subaccountId = await resolveSubaccount(userId, postMeta.verse_type);
 
@@ -375,8 +312,21 @@ export async function createInteractionV2(req, res) {
       return res.status(400).json({ error: "Comment text required" });
     }
 
-    const postMeta = await loadPostMeta(postId);
+    const postMeta = await accessiblePostReference(postId, userId);
     if (!postMeta) return res.status(404).json({ error: "Post not found" });
+
+    if (postMeta.verse_type == null) {
+      req.body.parent_comment_id = parentCommentId;
+      const send = res.json.bind(res);
+      res.json = value => {
+        if (!value?.interaction) return send(value);
+        const item = value.interaction;
+        return send({ comment: { id: item.id, postId, text: item.text, createdAt: item.createdAt,
+          parentCommentId: item.parentCommentId, userId: item.user.userId, subaccountId: null,
+          username: item.user.username, pfp: item.user.pfp } });
+      };
+      return mainContent.createInteraction(req, res);
+    }
 
     const subaccountId = await resolveSubaccount(userId, postMeta.verse_type);
 
@@ -484,6 +434,9 @@ export async function getInteractionsV2(req, res) {
   try {
     const postId = parseInt(req.params.postId);
     if (!postId) return res.status(400).json({ error: "Missing postId" });
+
+    const parent = await accessiblePostReference(postId, req.session.user.id);
+    if (!parent) return res.status(404).json({ error: 'Post not found' });
 
     const { data: comments, error } = await supabase
       .from("rora_comments")
@@ -608,7 +561,7 @@ export async function shareContent(req, res) {
         return res.status(500).json({ error: "Failed to verify friendship" });
       }
       if (!friendship) return res.status(403).json({ error: "Not friends with recipient" });
-      thread = await findOrCreateDirectThread(userId, numericFriendId);
+      // Delay creation until the source and every recipient have been authorized.
     }
 
     // Load content data for DM embed
@@ -660,7 +613,7 @@ export async function shareContent(req, res) {
       // Post share — load post data from rora_posts
       const { data, error: postErr } = await supabase
         .from("rora_posts")
-        .select("id, user_id, text_content, media, metadata, post_type, verse_type, verse_id, verse_subaccount_id, like_count, comment_count")
+        .select("id, user_id, visibility, text_content, media, metadata, post_type, verse_type, verse_id, verse_subaccount_id, like_count, comment_count")
         .eq("id", numericContentId)
         .maybeSingle();
 
@@ -699,7 +652,9 @@ export async function shareContent(req, res) {
       sourceVerseData = verseRow;
     }
 
-    const recipientUserIds = await messageSignalModel.directRecipients(thread.id, userId);
+    const recipientUserIds = thread
+      ? await messageSignalModel.directRecipients(thread.id, userId)
+      : [numericFriendId];
     const gatedVerseId = Number(profileVerseData?.verse_id || sourceVerseData?.verse_id || 0);
     if (Number.isInteger(gatedVerseId) && gatedVerseId > 0) {
       const recipientAccess = await Promise.all(
@@ -718,6 +673,13 @@ export async function shareContent(req, res) {
         code: "share_recipient_post_access_denied",
       });
     }
+
+    if (postData?.verse_type == null && postData) {
+      for (const viewer of [userId, ...recipientUserIds]) {
+        if (!(await accessiblePostReference(postData.id, viewer))) return res.status(404).json({ error: 'Content not found' });
+      }
+    }
+    if (!thread) thread = await findOrCreateDirectThread(userId, numericFriendId);
 
     const trackerSnapshot = trackerData
       ? (trackerData.acc_settings?.aesthetic_tracker || trackerData.acc_settings?.aestheticTracker || null)
@@ -838,7 +800,9 @@ export async function shareContent(req, res) {
           navTarget: canonicalNavTarget,
         };
 
-    const messageBody = normalizedContentType === "verse"
+    const messageBody = postData && postData.verse_type == null
+      ? "Shared a post with you."
+      : normalizedContentType === "verse"
       ? contentPreview || `Shared ${sharedContentMeta.verseName} with you.`
       : normalizedContentType === "tracker"
       ? contentPreview || (trackerLabel ? `Shared an aesthetic: ${trackerLabel}` : "Shared an aesthetic tracker with you.")
@@ -852,7 +816,9 @@ export async function shareContent(req, res) {
       body: messageBody,
       meta: {
         type: "shared_content",
-        sharedContent: sharedContentMeta,
+        sharedContent: postData && postData.verse_type == null
+          ? { contentId: String(postData.id), contentType: "post", source: "main" }
+          : sharedContentMeta,
       },
     });
 
@@ -992,6 +958,10 @@ export async function trackExternalShare(req, res) {
     }
     if (!postRow?.id) {
       return res.status(404).json({ error: "Content not found" });
+    }
+
+    if (contentType === 'post' && !(await accessiblePostReference(numericContentId, null))) {
+      return res.status(404).json({ error: 'Content not found' });
     }
 
     await supabase.rpc("increment_share_count", {

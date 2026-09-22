@@ -1,0 +1,42 @@
+{
+  "environment": "isolated local HTTPS and synthetic Compose database only",
+  "observedAt": "2026-09-22T03:07:38.688Z",
+  "findings": [
+    {
+      "label": "persisted private post: owner allowed, member/outsider denied, anonymous remains authenticated-only",
+      "result": "PASS"
+    },
+    {
+      "label": "canonical/legacy/V2 parent interactions and share/save deny without side effects",
+      "result": "PASS"
+    },
+    {
+      "label": "persisted followers audience uses mutual acceptance; reverse-only relation never grants access",
+      "result": "PASS"
+    },
+    {
+      "label": "public behavior, public share, V2 response contract and strict persisted ownership",
+      "result": "PASS"
+    },
+    {
+      "label": "Main friends request persists the established followers value",
+      "result": "PASS"
+    },
+    {
+      "label": "moderation, deletion and parent ownership remain enforced in addition to audience",
+      "result": "PASS"
+    },
+    {
+      "label": "owned media uses current post audience; visibility changes advance cache generation",
+      "result": "PASS"
+    },
+    {
+      "label": "pagination filters private rows before limit/cursor and profile counts reflect audience",
+      "result": "PASS"
+    },
+    {
+      "label": "saved cards and historical DM/thread previews revalidate after public/private flips",
+      "result": "PASS"
+    }
+  ]
+}

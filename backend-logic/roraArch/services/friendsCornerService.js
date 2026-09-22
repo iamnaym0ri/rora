@@ -1,3 +1,5 @@
+import { mainPostAudience, restrictMainPostQuery } from "../contracts/mainPostAudience.js";
+import { filterPosts } from "../../moderationArch/moderationHooks.js";
 /**
  * Friends Corner Service
  *
@@ -260,6 +262,8 @@ export async function getFriendPosts(req, res) {
       .order("id", { ascending: false })
       .limit(limit + 1);
 
+    query = restrictMainPostQuery(query, await mainPostAudience(userId));
+
     // Composite cursor: "created_at|id"
     if (before) {
       const pipeIdx = before.indexOf("|");
@@ -278,7 +282,7 @@ export async function getFriendPosts(req, res) {
     if (error) throw error;
 
     const hasMore = (data || []).length > limit;
-    const trimmed = (data || []).slice(0, limit);
+    const trimmed = await filterPosts((data || []).slice(0, limit), userId);
     const posts = trimmed.map((p) => ({
       postId: p.id,
       text: p.text_content,

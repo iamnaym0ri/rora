@@ -1,3 +1,6 @@
+import { supabase } from "../../shared/db.js";
+import { canReadMainPost, mainPostAudience, persistedMainVisibility } from "../contracts/mainPostAudience.js";
+import { accessiblePostReference } from "./mainPostAccess.js";
 import { dispatchMediaInvalidation } from '../../mediaArch/mediaInvalidation.js';
 /**
  * Main Content Service
@@ -203,7 +206,7 @@ export async function createContent(req, res) {
       caption: caption || null,
       media: mediaPayload,
       hashtags: hashtagArray,
-      visibility: visibility || "public",
+      visibility: persistedMainVisibility(visibility),
       metadata,
       mentions: resolvedMentions,
     });
@@ -265,7 +268,7 @@ export async function listContent(req, res) {
     const authorUserId = req.query.authorUserId ? parseInt(req.query.authorUserId) : null;
     const type = req.query.type || null;
 
-    const { rows, hasMore } = await model.listContent({ limit, before, since, authorUserId, type });
+    const { rows, hasMore } = await model.listContent({ limit, before, since, authorUserId, type, viewerUserId: userId });
 
     if (rows.length === 0) {
       return res.json({ items: [], hasMore: false, nextCursor: null });
@@ -309,7 +312,7 @@ export async function getContent(req, res) {
     if (!postId) return res.status(400).json({ error: "Missing postId" });
 
     const row = await model.getContentById(postId);
-    if (!row) return res.status(404).json({ error: "Content not found" });
+    if (!canReadMainPost(row, await mainPostAudience(userId))) return res.status(404).json({ error: "Content not found" });
 
     const { userMap, profileMap } = await model.resolveAuthors([row.user_id]);
     const author = buildAuthorInfo(row.user_id, userMap, profileMap);
@@ -403,7 +406,7 @@ export async function toggleLike(req, res) {
     if (!postId) return res.status(400).json({ error: "Missing postId" });
 
     // Enforcement: check allowLikes
-    const postData = await model.getContentWithMeta(postId);
+    const postData = await accessiblePostReference(postId, userId);
     if (!postData) return res.status(404).json({ error: "Content not found" });
 
     const policy = resolveContentPolicy(postData.metadata);
@@ -451,6 +454,8 @@ export async function getInteractions(req, res) {
   try {
     const postId = parseInt(req.params.postId);
     if (!postId) return res.status(400).json({ error: "Missing postId" });
+    const parent = await accessiblePostReference(postId, req.session.user.id);
+    if (!parent) return res.status(404).json({ error: "Content not found" });
 
     const rows = await model.getInteractions(postId);
     if (rows.length === 0) return res.json({ interactions: [] });
@@ -491,7 +496,7 @@ export async function createInteraction(req, res) {
     }
 
     // Enforcement: check allowComments + replyPermission
-    const postData = await model.getContentWithMeta(postId);
+    const postData = await accessiblePostReference(postId, userId);
     if (!postData) return res.status(404).json({ error: "Content not found" });
 
     const policy = resolveContentPolicy(postData.metadata);
@@ -522,6 +527,13 @@ export async function createInteraction(req, res) {
           return res.status(403).json({ error: "Only mentioned users can reply to this tweet" });
         }
       }
+    }
+
+    if (parentCommentId) {
+      const { data: parent, error } = await supabase
+        .from('rora_comments').select('id').eq('id', parentCommentId).eq('post_id', postId).maybeSingle();
+      if (error) throw error;
+      if (!parent) return res.status(404).json({ error: 'Comment not found' });
     }
 
     const comment = await model.createInteraction({
@@ -593,7 +605,7 @@ async function mutateInteraction(req, res, operation) {
   }
 
   try {
-    const post = await model.getContentWithMeta(postId);
+    const post = await accessiblePostReference(postId, userId);
     if (!post) return res.status(404).json({ error: "Comment not found" });
 
     const mutation = await mutateOwnedComment({
@@ -655,6 +667,8 @@ export async function getLikeActors(req, res) {
   try {
     const postId = parseInt(req.params.postId);
     if (!postId) return res.status(400).json({ error: "Missing postId" });
+    const parent = await accessiblePostReference(postId, req.session.user.id);
+    if (!parent) return res.status(404).json({ error: "Content not found" });
 
     const likeRows = await model.getLikeActors(postId);
     if (likeRows.length === 0) return res.json({ likes: [] });

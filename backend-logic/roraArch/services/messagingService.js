@@ -1,3 +1,4 @@
+import { refreshSharedPostMessages, sharedPostId, accessiblePostReference } from "./mainPostAccess.js";
 import { requireMediaPurgeCheckpoint, runMediaRemovalTask, removeFencedMediaObject } from '../../mediaArch/mediaInvalidation.js';
 import * as messagingModel from "../models/messagingModel.js";
 import * as identityModel from "../models/identityModel.js";
@@ -295,6 +296,9 @@ async function cloneMainAttachmentForForward(attachment, { req, sourceThreadId, 
 }
 
 async function enrichThreadsWithUsers(userId, threads = []) {
+  const previews = await refreshSharedPostMessages(threads.map(t => t.lastMessage).filter(Boolean), userId);
+  const previewById = new Map(previews.map(m => [String(m.id), m]));
+  threads = threads.map(t => ({ ...t, lastMessage: t.lastMessage ? previewById.get(String(t.lastMessage.id)) : null }));
   const userIds = new Set([Number(userId)]);
   for (const thread of threads) {
     for (const participant of thread.participants || []) {
@@ -553,7 +557,7 @@ export async function getThread(req, res) {
     if (!payload) return res.status(404).json({ message: "Thread not found" });
 
     const [thread] = await enrichThreadsWithUsers(userId, [payload.thread]);
-    const filtered = await filterMainMessages(payload.messages, userId);
+    const filtered = await refreshSharedPostMessages(await filterMainMessages(payload.messages, userId), userId);
     return res.status(200).json({
       message: "Thread fetched",
       thread: projectMainThreadForResponse(thread),
@@ -909,6 +913,19 @@ export async function forwardMessage(req, res) {
     if (!source) return res.status(404).json({ message: "Message not found" });
 
     let targetThreadId = req.body.targetThreadId || null;
+    const postId = sharedPostId(source);
+    if (postId && !(await accessiblePostReference(postId, userId))) return res.status(404).json({ message: 'Content not found' });
+    const recipientIds = targetThreadId
+      ? await messageSignalModel.directRecipients(targetThreadId, userId)
+      : [Number(req.body.targetUserId)];
+    if (postId) {
+      for (const recipientId of recipientIds) {
+        if (!(await accessiblePostReference(postId, recipientId))) return res.status(404).json({ message: 'Content not found' });
+      }
+      const [current] = await refreshSharedPostMessages([source], userId);
+      Object.assign(source, current);
+    }
+
     if (targetThreadId) {
       const membership = await messagingModel.getThreadForUser(userId, targetThreadId, { limit: 1 });
       if (!membership) return res.status(404).json({ message: "Conversation not found" });

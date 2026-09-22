@@ -1,3 +1,4 @@
+import { filterPostReferences } from "./mainPostAccess.js";
 /**
  * Friend Activity Service — Card 3 Profile Display Bar
  *
@@ -353,6 +354,8 @@ export async function getFriendActivityStream(profileOwnerUserId, options = 20) 
     viewerUserId: Number.isInteger(viewerId) && viewerId > 0 ? viewerId : null,
     viewerFriendActorIds,
   });
+  events = await filterPostReferences(events, viewerId, event =>
+    event.event_type === 'friend_posted_main_content' ? event.payload?.postId || -1 : null);
   events = events.slice(0, limit);
   if (events.length === 0) return { recentActivity: [], totalFriendCount: ownerFriendIds.length };
 

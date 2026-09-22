@@ -78,6 +78,11 @@ function sendShareError(res, err, format = "json") {
 // ──────────────────────────────────────────────────────────────────────
 
 export const publicEntryRouter = express.Router();
+const noShareCache = (req, res, next) => {
+  res.set("Cache-Control", "private, no-store, max-age=0, must-revalidate");
+  next();
+};
+publicEntryRouter.use(noShareCache);
 
 // Express 5 / path-to-regexp v8 syntax: optional segments wrap in `{...}`,
 // not the legacy `:slug?` form (which throws "Unexpected ? at 16" on boot).
@@ -130,6 +135,7 @@ publicEntryRouter.get("/:type/:id{/:slug}", async (req, res) => {
 // ──────────────────────────────────────────────────────────────────────
 
 export const apiRouter = express.Router();
+apiRouter.use(noShareCache);
 
 apiRouter.get("/resolve/:type/:id", async (req, res) => {
   const { type, id } = req.params;

@@ -138,6 +138,7 @@ function shapeThreadSummary({
           id: lastMessage.id,
           senderId: Number(lastMessage.sender_id || lastMessage.senderId),
           body: lastMessage.body || "",
+          meta: lastMessage.meta || {},
           createdAt: lastMessage.created_at || lastMessage.createdAt || null,
         }
       : null,
@@ -182,7 +183,7 @@ async function listThreadsFromDb(userId) {
 
   const { data: sealedMessages, error: messageError } = await supabase
     .from("main_messages")
-    .select("id, thread_id, sender_id, body, body_enc, created_at")
+    .select("id, thread_id, sender_id, body, body_enc, meta, created_at")
     .in("thread_id", threadIds)
     .order("created_at", { ascending: false })
     .limit(3000);

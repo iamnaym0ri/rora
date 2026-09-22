@@ -7,6 +7,7 @@
  * list/read operations use direct queries for deterministic cursor control.
  */
 
+import { mainPostAudience, restrictMainPostQuery } from "../contracts/mainPostAudience.js";
 import { supabase } from "../../shared/db.js";
 import {
   getEffectiveProfileVisibilityMany,
@@ -60,13 +61,15 @@ export async function createContent({ userId, postType, textContent, caption, me
  * @param {string}  [opts.type]       - "post" or "tweet"
  * @returns {{ rows: Array, hasMore: boolean }}
  */
-export async function listContent({ limit = 20, before, since, authorUserId, type }) {
+export async function listContent({ limit = 20, before, since, authorUserId, type, viewerUserId }) {
   const cap = Math.max(1, Math.min(limit, 80));
 
   let query = supabase
     .from("rora_posts")
-    .select("id, user_id, post_type, text_content, media, hashtags, mentions, metadata, created_at, like_count, comment_count, share_count, view_count, save_count")
+    .select("id, user_id, verse_type, visibility, post_type, text_content, media, hashtags, mentions, metadata, created_at, like_count, comment_count, share_count, view_count, save_count")
     .is("verse_type", null);
+
+  query = restrictMainPostQuery(query, await mainPostAudience(viewerUserId));
 
   if (authorUserId) {
     query = query.eq("user_id", authorUserId);
@@ -113,7 +116,7 @@ export async function listContent({ limit = 20, before, since, authorUserId, typ
 export async function getContentById(postId) {
   const { data, error } = await supabase
     .from("rora_posts")
-    .select("id, user_id, post_type, text_content, media, hashtags, mentions, metadata, created_at, like_count, comment_count, share_count, view_count, save_count")
+    .select("id, user_id, verse_type, visibility, post_type, text_content, media, hashtags, mentions, metadata, created_at, like_count, comment_count, share_count, view_count, save_count")
     .eq("id", postId)
     .is("verse_type", null)
     .maybeSingle();
@@ -315,7 +318,7 @@ export async function areFriends(userIdA, userIdB) {
 export async function getContentWithMeta(postId) {
   const { data, error } = await supabase
     .from("rora_posts")
-    .select("id, user_id, post_type, metadata, mentions, verse_type")
+    .select("id, user_id, post_type, metadata, mentions, verse_type, visibility")
     .eq("id", postId)
     .maybeSingle();
 

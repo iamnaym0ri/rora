@@ -1,3 +1,4 @@
+import { filterPostReferences } from "./mainPostAccess.js";
 import * as inboxModel from "../models/inboxModel.js";
 import * as socialModel from "../models/socialModel.js";
 import * as identityModel from "../models/identityModel.js";
@@ -1287,13 +1288,22 @@ export async function getInbox(req, res) {
     const userId = req.user.id;
     const { limit = 50, cursor, filter, bucket } = req.query;
 
-    const result = await inboxModel.getInboxEvents(userId, {
-      limit: Math.min(Number(limit) || 50, 100),
-      cursor: cursor || null,
-      statusFilter: filter || "all",
-      bucketFilter: bucket || null,
-    });
-
+    const pageLimit = Math.max(1, Math.min(Number(limit) || 50, 100));
+    const visible = [];
+    let scanCursor = cursor || null;
+    while (visible.length <= pageLimit) {
+      const page = await inboxModel.getInboxEvents(userId, {
+        limit: 100, cursor: scanCursor, statusFilter: filter || "all", bucketFilter: bucket || null,
+      });
+      visible.push(...await filterPostReferences(page.events, userId, event =>
+        event.nav_target?.postId || event.navTarget?.postId || event.nav_target?.params?.postId || event.navTarget?.params?.postId ||
+        (['post', 'tweet', 'main_post', 'main_tweet'].includes(event.target_type || event.targetType) ? event.target_id || event.targetId : null)));
+      if (!page.hasMore || !page.nextCursor || page.nextCursor === scanCursor) break;
+      scanCursor = page.nextCursor;
+    }
+    const events = visible.slice(0, pageLimit);
+    const result = { events, hasMore: visible.length > pageLimit,
+      nextCursor: events.at(-1)?.created_at || null };
     return res.status(200).json({
       events: projectMediaDeep(result.events.map((event) => revealInviteForRecipient(event, userId, req))),
       hasMore: result.hasMore,

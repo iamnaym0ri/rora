@@ -1,3 +1,4 @@
+import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAudience.js";
 import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import express from "express";
@@ -192,6 +193,11 @@ import { containmentRouterGate } from "../verseSupportArch/verseContainmentGate.
 import { ACCESS_CLASS } from "../verseSupportArch/verseAccessRegistry.js";
 
 const router = express.Router();
+router.use((req, res, next) => {
+  res.set("Cache-Control", "private, no-store, max-age=0, must-revalidate");
+  res.vary("Cookie");
+  next();
+});
 
 // ══ VERSE PLATFORM CONTAINMENT, ON THE MAIN PRODUCT SHELL ══════════════════
 //
@@ -1778,7 +1784,7 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 1
       verseRowsResult,
     ] = await Promise.all([
       supabase.from("verse_sub_accounts").select("*", { count: "exact", head: true }).eq("user_id", profileUserId).is("deactivated_at", null),
-      supabase.from("rora_posts").select("*", { count: "exact", head: true }).eq("user_id", profileUserId).is("verse_type", null),
+      restrictMainPostQuery(supabase.from("rora_posts").select("id", { count: "exact", head: true }).eq("user_id", profileUserId), await mainPostAudience(viewerUserId)),
       presence.getPresence(profileUserId, viewerUserId),
       supabase.from("verse_sub_accounts").select("versetype, last_active_at").eq("user_id", profileUserId).is("deactivated_at", null),
     ]);
@@ -2046,6 +2052,7 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
 
     if (aggregated.savedContent) {
       const saved = await savedContent.getSavedContentForProfile(profileUserId, {
+        viewerUserId,
         limit: savedLimit,
         before: savedBefore,
       });

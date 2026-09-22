@@ -1,3 +1,4 @@
+import { mainPostAudience, restrictMainPostQuery } from "../roraArch/contracts/mainPostAudience.js";
 import { supabase } from "./db.js";
 import { moderateSharedContent } from "../moderationArch/moderationHooks.js";
 import { logger } from "./logger.js";
@@ -100,6 +101,8 @@ export async function allPostsWithUsersAndLikesPaginated(userId, { cursor = null
     .order("id", { ascending: false })
     .limit(safeLimit + 1); // fetch one extra to detect next page
 
+  query = restrictMainPostQuery(query, await mainPostAudience(userId), { includeVerse: true });
+
   // Apply cursor filter: posts older than cursor position
   if (cursor) {
     const sepIdx = cursor.lastIndexOf("|");
@@ -138,11 +141,12 @@ export async function allPostsWithUsersAndLikesPaginated(userId, { cursor = null
   )];
   const postIds = page.map((p) => p.id);
 
-  const [profilesResult, likesResult, likeCountsResult] = await Promise.all([
+  const [profilesResult, usersResult, likesResult, likeCountsResult] = await Promise.all([
     supabase
       .from("user_profiles")
-      .select("user_id, username, profile_picture, name, bio")
+      .select("user_id, profile_picture, bio")
       .in("user_id", userIds),
+    supabase.from("rora").select("id, username, name").in("id", userIds),
     userId
       ? supabase
           .from("rora_post_likes")
@@ -157,11 +161,13 @@ export async function allPostsWithUsersAndLikesPaginated(userId, { cursor = null
   ]);
 
   if (profilesResult.error) throw profilesResult.error;
+  if (usersResult.error) throw usersResult.error;
   if (likesResult.error) throw likesResult.error;
   if (likeCountsResult.error) throw likeCountsResult.error;
 
+  const users = new Map((usersResult.data || []).map(u => [Number(u.id), u]));
   const profileMap = Object.fromEntries(
-    (profilesResult.data || []).map((p) => [Number(p.user_id), p])
+    (profilesResult.data || []).map(p => [Number(p.user_id), { ...p, username: users.get(Number(p.user_id))?.username, name: users.get(Number(p.user_id))?.name }])
   );
   const likedPostIds = new Set(
     (likesResult.data || []).map((r) => r.post_id)

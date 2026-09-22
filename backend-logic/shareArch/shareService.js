@@ -1,3 +1,4 @@
+import { accessiblePostReference } from "../roraArch/services/mainPostAccess.js";
 /**
  * Share Service — Phase S1 + S2 + S3 + S6
  *
@@ -851,6 +852,7 @@ async function resolveShareTarget({ type, id }) {
         const status = rule.code === "post_not_found" ? 404 : 403;
         throw new ApiError(rule.code, rule.message, status);
       }
+      if (!(await accessiblePostReference(rawId, null))) throw new ApiError("post_not_found", "Post not found.", 404);
       return await buildMainPostPayload(row);
     }
     case SHARE_TYPES.VERSE_POST: {
