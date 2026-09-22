@@ -39,12 +39,20 @@ export const disableTwoFactorSchema = z.object({
   password,
 });
 
+// Exactly one proof of ownership, and which one is valid is decided against
+// the account row in the service, never here: an account with a password must
+// still present that password. This schema only refuses a request that carries
+// no proof at all.
 export const requestDeletionSchema = z.object({
-  password,
+  password: password.optional(),
+  reauthCode: sixDigitCode.optional(),
   reason: lifecycleReason,
   additionalInfo: z.string().trim().max(2000).optional().default(""),
   force: z.boolean().optional().default(false),
-});
+}).refine(
+  (value) => Boolean(value.password) || Boolean(value.reauthCode),
+  { message: "Your password is required.", path: ["password"] },
+);
 
 export const requestDeactivationSchema = z.object({
   password,

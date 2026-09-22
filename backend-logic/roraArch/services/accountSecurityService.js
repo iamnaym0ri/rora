@@ -35,6 +35,13 @@ import {
   buildPendingChallenge,
   checkPendingChallenge,
 } from "../contracts/twoFactor.js";
+import {
+  DELETION_REAUTH_PURPOSE,
+  DELETION_REAUTH_CODE_TTL_MS,
+  requiresEmailReauth,
+  buildDeletionChallenge,
+  checkDeletionChallenge,
+} from "../contracts/accountDeletionReauth.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
@@ -338,14 +345,14 @@ async function consumeCodeOrFail(email, purpose, code) {
   return { ok: true, status: 200, body: null };
 }
 
-async function issueCode(email, purpose) {
+async function issueCode(email, purpose, ttlMs = TWO_FACTOR_CODE_TTL_MS) {
   const code = generateVerificationCode();
   await authModel.expireActiveVerificationCodes(email, purpose);
   await authModel.createVerificationCode({
     email,
     purpose,
     codeHash: verificationCodeDigest({ purpose, email, code }),
-    expiresAt: new Date(Date.now() + TWO_FACTOR_CODE_TTL_MS).toISOString(),
+    expiresAt: new Date(Date.now() + ttlMs).toISOString(),
   });
   await sendVerificationEmail({ to: email, code, purpose });
 }
@@ -518,4 +525,95 @@ export async function verifyTwoFactorLogin(req, res) {
     logger.error({ err: error, context: "verifyTwoFactorLogin" }, "Two-factor login failed");
     return res.status(500).json({ message: "Could not complete sign-in." });
   }
+}
+
+
+// ─── Deletion re-authentication (accounts with no password) ──────────
+
+/**
+ * Step 1 — send a one-time code so an OAuth-only account can prove ownership.
+ *
+ * Refused for an account that HAS a password: that account already has a
+ * stronger proof, and offering a weaker second route would be a downgrade
+ * rather than a missing capability. See `contracts/accountDeletionReauth.js`.
+ */
+export async function startDeletionReauth(req, res) {
+  const userId = requireUserId(req, res);
+  if (!userId) return undefined;
+
+  const email = String(req.session?.user?.email || req.user?.email || "").trim().toLowerCase();
+  if (!email) {
+    return res.status(400).json({ message: "Your account has no email address.", code: "no_email" });
+  }
+
+  const { allowed } = await rateLimitKeyed({ key: `account_delete_reauth:${userId}`, windowSec: 900, limit: 5 });
+  if (!allowed) {
+    return res.status(429).json({ message: "Too many requests. Try again later.", code: "rate_limited" });
+  }
+
+  try {
+    const user = await identityModel.findUserByIdentifier(String(userId));
+    if (!user) {
+      return res.status(401).json({ message: "Please sign in again.", code: "session_user_missing" });
+    }
+    if (!requiresEmailReauth(user)) {
+      return res.status(400).json({
+        message: "Confirm your password to continue.",
+        code: "password_required",
+      });
+    }
+
+    // The code goes out BEFORE the challenge is recorded for the same reason
+    // 2FA enrolment does it in that order: a challenge whose code never
+    // arrived is a dead end that reports success.
+    await issueCode(email, DELETION_REAUTH_PURPOSE, DELETION_REAUTH_CODE_TTL_MS);
+    req.session.pendingDeletionReauth = buildDeletionChallenge({ userId, email });
+    await new Promise((resolve, reject) => req.session.save((err) => (err ? reject(err) : resolve())));
+
+    logger.info({ userId, context: "accountDeletion" }, "Deletion re-authentication code sent");
+    return res.status(200).json({ message: "We sent a confirmation code to your email." });
+  } catch (error) {
+    logger.error({ err: error, userId, context: "startDeletionReauth" }, "Failed to send deletion code");
+    return res.status(500).json({ message: "Could not send a confirmation code." });
+  }
+}
+
+/**
+ * Step 2 — check the submitted code against the session's own challenge.
+ *
+ * Returns the same `{ ok, status, body }` shape the other code checks use so
+ * the deletion handler can answer without knowing how the proof was made. The
+ * user id comes from the session; the body only ever supplies the code.
+ */
+export async function verifyDeletionReauth(req, code) {
+  const sessionUserId = Number(req.session?.user?.id || req.user?.id || 0);
+  const pending = req.session?.pendingDeletionReauth;
+  const challenge = checkDeletionChallenge(pending, sessionUserId);
+
+  if (!challenge.valid) {
+    return {
+      ok: false,
+      status: 400,
+      body: {
+        message: challenge.reason === "challenge_expired"
+          ? "That confirmation expired. Request a new code."
+          : "Request a confirmation code before deleting your account.",
+        code: challenge.reason,
+      },
+    };
+  }
+
+  const submitted = String(code || "").trim();
+  if (submitted.length !== 6) {
+    return { ok: false, status: 400, body: { message: "A 6-digit code is required.", code: "missing_fields" } };
+  }
+
+  const result = await consumeCodeOrFail(pending.email, DELETION_REAUTH_PURPOSE, submitted);
+  if (!result.ok) return result;
+
+  // Single use. The challenge is retired with the code it authorised, so a
+  // second deletion attempt has to start over.
+  delete req.session.pendingDeletionReauth;
+  await new Promise((resolve, reject) => req.session.save((err) => (err ? reject(err) : resolve())));
+  return { ok: true, status: 200, body: null };
 }

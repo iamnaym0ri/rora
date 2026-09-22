@@ -22,6 +22,8 @@ import {
   daysRemaining,
 } from "../contracts/accountDeletion.js";
 import { coarsenAddress } from "../contracts/sessionDevice.js";
+import { requiresEmailReauth } from "../contracts/accountDeletionReauth.js";
+import { verifyDeletionReauth } from "./accountSecurityService.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 
@@ -47,14 +49,20 @@ export async function getDeletionStatus(req, res) {
   if (!userId) return undefined;
 
   try {
-    const [eligibility, pending] = await Promise.all([
+    const [eligibility, pending, user] = await Promise.all([
       buildEligibility(userId),
       deletionModel.findPendingRequest(userId),
+      identityModel.findUserByIdentifier(String(userId)),
     ]);
 
     return res.status(200).json({
       holdDays: DELETION_HOLD_DAYS,
       canDelete: true,
+      // Additive. Tells the client which proof this account can actually give,
+      // so an OAuth-only account is offered the emailed code instead of a
+      // password field it can never satisfy. It is a hint for the form; the
+      // decision is re-made against the account row on the write.
+      proofMethod: requiresEmailReauth(user) ? "email_code" : "password",
       blockers: eligibility.blockers, // Retained for the separate deactivation/handover UI.
       willErase: [],
       willArchive: eligibility.owned,
@@ -76,18 +84,29 @@ export async function getDeletionStatus(req, res) {
 /**
  * Ask for deletion.
  *
- * Refused outright while any Verse blocks. The password is required because
- * this is the single most destructive thing an account can do, and an unlocked
- * browser should not be enough to start the clock.
+ * Refused outright while any Verse blocks. Fresh proof of ownership is required
+ * because this is the single most destructive thing an account can do, and an
+ * unlocked browser should not be enough to start the clock.
+ *
+ * Two proofs, and the account decides which one applies: a password where one
+ * exists, otherwise a one-time code sent to the account's own verified address
+ * (`contracts/accountDeletionReauth.js`). An account created through Google or
+ * Discord has no password row, so the password branch alone meant it could
+ * never start deletion at all.
  */
 export async function requestDeletion(req, res) {
   const userId = requireUserId(req, res);
   if (!userId) return undefined;
 
   const password = String(req.body?.password || "");
+  const reauthCode = String(req.body?.reauthCode || "").trim();
   const reason = String(req.body?.reason || "");
   const additionalInfo = String(req.body?.additionalInfo || "").trim();
-  if (!password) {
+  // An OAuth-only account has no password to present, so it proves ownership
+  // with a one-time code sent to its own verified address instead. Exactly one
+  // of the two proofs must be supplied; which one is valid for this account is
+  // decided below, against the account row, not against the request.
+  if (!password && !reauthCode) {
     return res.status(400).json({ message: "Your password is required.", code: "missing_fields" });
   }
 
@@ -107,11 +126,23 @@ export async function requestDeletion(req, res) {
     }
 
     const user = await identityModel.findUserByIdentifier(String(userId));
-    if (!user?.password) {
-      return res.status(400).json({ message: "This account has no password.", code: "password_login_unavailable" });
+    if (!user) {
+      return res.status(401).json({ message: "Please sign in again.", code: "session_user_missing" });
     }
-    if (!(await bcrypt.compare(password, user.password))) {
-      return res.status(401).json({ message: "Password is incorrect.", code: "invalid_credentials" });
+
+    if (requiresEmailReauth(user)) {
+      // No password exists on this account, so a password can never be the
+      // proof. Before this, that answered `password_login_unavailable` and an
+      // OAuth-only account could not begin deletion at all.
+      const proof = await verifyDeletionReauth(req, reauthCode);
+      if (!proof.ok) return res.status(proof.status).json(proof.body);
+    } else {
+      if (!password) {
+        return res.status(400).json({ message: "Your password is required.", code: "missing_fields" });
+      }
+      if (!(await bcrypt.compare(password, user.password))) {
+        return res.status(401).json({ message: "Password is incorrect.", code: "invalid_credentials" });
+      }
     }
 
     const request = await deletionModel.createRequest({

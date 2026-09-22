@@ -35371,6 +35371,35 @@ body.main-shell-viewport-lock {
   resize: vertical;
 }
 
+/* An account with no password confirms deletion with an emailed code. The
+   send button sits beside the field so the order of operations is obvious. */
+.main-settings-lifecycle-hint {
+  margin: 0;
+  color: var(--rora-type-a42);
+  font-size: .72rem;
+  line-height: 1.45;
+}
+
+.main-settings-lifecycle-coderow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.main-settings-lifecycle-coderow input {
+  flex: 1 1 auto;
+  min-width: 0;
+  letter-spacing: .32em;
+  font-variant-numeric: tabular-nums;
+}
+
+.main-settings-lifecycle-coderow button { flex: 0 0 auto; white-space: nowrap; }
+
+@media (max-width: 420px) {
+  .main-settings-lifecycle-coderow { flex-wrap: wrap; }
+  .main-settings-lifecycle-coderow button { width: 100%; }
+}
+
 .main-settings-lifecycle-modal footer {
   justify-content: flex-end;
   margin-top: 18px;

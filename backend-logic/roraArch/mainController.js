@@ -781,6 +781,9 @@ router.post(
 // Nothing is destroyed at request time. The hold is a real window in which the
 // owner — and the members of any Verse being erased — can act.
 router.get("/account/deletion", requireAuth, accountDeletion.getDeletionStatus);
+// An account with no password proves ownership with a one-time code to its own
+// verified address. Refused outright for an account that has a password.
+router.post("/account/deletion/reauth", requireAuth, accountSecurity.startDeletionReauth);
 router.post("/account/deletion", requireAuth, validate(requestDeletionSchema), accountDeletion.requestDeletion);
 router.delete("/account/deletion", requireAuth, accountDeletion.cancelDeletion);
 router.post("/account/deactivation", requireAuth, validate(requestDeactivationSchema), accountLifecycle.requestDeactivation);
