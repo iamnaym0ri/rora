@@ -52,10 +52,15 @@ function createBugForm(originArchitecture) {
   };
 }
 
-function createFeedbackForm(originArchitecture) {
+function createFeedbackForm(originArchitecture, verseContext = null) {
   return {
     originArchitecture,
-    verseType: "",
+    verseType: verseContext?.verseType || "",
+    // Track A / A2c — the Verse this note is about, when the person opened
+    // support from inside one. The server re-proves access before storing it,
+    // so this is a convenience, never an authorization.
+    verseId: verseContext?.verseId || null,
+    verseName: verseContext?.verseName || "",
     // No default. The form used to post `experience_feedback` for everything,
     // so the one field triage can filter on carried no information.
     category: "",
@@ -243,8 +248,13 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
     setModalStage("form");
   }, [submitting]);
 
-  const openFeedback = useCallback((nextOrigin = defaultOrigin) => {
-    setFeedbackForm(createFeedbackForm(nextOrigin));
+  // `openFeedback(origin)` keeps its old meaning exactly. A second argument
+  // attaches the Verse the caller is showing: `{ verseId, verseName, verseType }`.
+  const openFeedback = useCallback((nextOrigin = defaultOrigin, verseContext = null) => {
+    setFeedbackForm(createFeedbackForm(
+      verseContext?.verseId ? "verse" : nextOrigin,
+      verseContext,
+    ));
     setModalKind("feedback");
     setModalStage("form");
     setDesktopMenuOpen(false);
@@ -268,7 +278,7 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
       toast.error("Add a rating and a short note first.");
       return;
     }
-    if (feedbackForm.originArchitecture === "verse" && !feedbackForm.verseType) {
+    if (feedbackForm.originArchitecture === "verse" && !feedbackForm.verseId && !feedbackForm.verseType) {
       toast.error("Pick the verse first.");
       return;
     }
@@ -280,7 +290,11 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
         subject: buildFeedbackSubject(feedbackForm),
         body: buildFeedbackBody(feedbackForm),
         origin_architecture: feedbackForm.originArchitecture,
-        verse_type: feedbackForm.originArchitecture === "verse" ? feedbackForm.verseType : undefined,
+        verse_type: feedbackForm.originArchitecture === "verse" && feedbackForm.verseType
+          ? feedbackForm.verseType
+          : undefined,
+        // Sent only when support was opened from inside a Verse.
+        verse_id: feedbackForm.verseId || undefined,
       }, { withCredentials: true });
 
       setModalStage("success");

@@ -22,6 +22,11 @@ export async function submitFeedback({
   body,
   verseType = null,
   originArchitecture = null,
+  // Track A / A2c. Defaulted, so the second caller of this function
+  // (`accountLifecycleService.recordLifecycleFeedback`) is unaffected.
+  verseId = null,
+  recipeKey = null,
+  recipeInstanceId = null,
 }) {
   if (!category || !subject || !body) {
     throw Object.assign(new Error("Missing required fields: category, subject, body"), { status: 400 });
@@ -39,6 +44,12 @@ export async function submitFeedback({
       body,
       verse_type: verseType,
       origin_architecture: originArchitecture,
+      // Written only when the caller proved access to the Verse. The recipe
+      // pair is a SNAPSHOT: it is never refreshed, so a later recipe change
+      // cannot re-file old feedback.
+      verse_id: verseId,
+      recipe_key: recipeKey,
+      recipe_instance_id: recipeInstanceId,
     })
     .select()
     .single();

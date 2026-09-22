@@ -2,7 +2,13 @@ import { Bug, MessageSquareText, Signpost } from "lucide-react";
 import { startTutorial } from "../tutorial/tutorialStore.js";
 import { useMainSupport } from "./MainSupportContext.jsx";
 
-export default function SupportQuickActionButtons({ onAfterAction = null }) {
+/**
+ * `verseContext` (Track A / A2c) is `{ verseId, verseName, verseType }` when
+ * these buttons are rendered somewhere that knows which Verse is on screen.
+ * Feedback then arrives attached to that Verse. Everywhere else it is null and
+ * the global path is unchanged.
+ */
+export default function SupportQuickActionButtons({ onAfterAction = null, verseContext = null }) {
   const { openBugReport, openFeedback } = useMainSupport();
 
   function run(action) {
@@ -24,7 +30,7 @@ export default function SupportQuickActionButtons({ onAfterAction = null }) {
       <button
         type="button"
         className="main-circle-btn"
-        onClick={() => run(() => openFeedback())}
+        onClick={() => run(() => openFeedback(undefined, verseContext))}
         aria-label="Send feedback"
         title="Send feedback"
       >

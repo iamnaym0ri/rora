@@ -65,7 +65,10 @@ export function FeedbackPanel({
   onSubmit,
 }) {
   const verseOptions = getVerseSupportOptions();
-  const needsVerse = form.originArchitecture === "verse" && !form.verseType;
+  // Track A / A2c — support opened from inside a Verse already knows which
+  // one. The picker is then a statement, not a question.
+  const pinnedVerse = form.verseId ? (form.verseName || "this Verse") : null;
+  const needsVerse = form.originArchitecture === "verse" && !form.verseType && !form.verseId;
   const needsCategory = !form.category;
   const needsBody = !form.body.trim();
   const needsRating = !form.rating;
@@ -78,6 +81,9 @@ export function FeedbackPanel({
 
       <label className="main-support-field">
         <span>About</span>
+        {pinnedVerse ? (
+          <span className="main-support-pinned" data-role="support-verse-context">{pinnedVerse}</span>
+        ) : (
         <SupportOriginPicker
           value={form.originArchitecture}
           onChange={(nextOrigin) => setForm((current) => ({
@@ -87,9 +93,10 @@ export function FeedbackPanel({
           }))}
           disabled={submitting}
         />
+        )}
       </label>
 
-      {form.originArchitecture === "verse" ? (
+      {form.originArchitecture === "verse" && !pinnedVerse ? (
         <label className="main-support-field">
           <span>Which verse</span>
           <select
