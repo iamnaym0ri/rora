@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 // The orbit card — one Verse, seen from outside it.
 //
 // WHY THERE IS ONLY ONE OF THESE NOW. The five cards used to come from a
@@ -89,7 +90,7 @@ export default function VerseOrbitCard({
       </span>
 
       <span className="main-orbit-card-who">
-        <img src={identity.avatarUrl} alt="" className="main-orbit-card-avatar" />
+        <ProtectedImage src={identity.avatarUrl} alt="" className="main-orbit-card-avatar" />
         <span className="main-orbit-card-who-copy">
           <strong>{identity.displayName}</strong>
           <span className="main-orbit-card-handle">

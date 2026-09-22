@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // READER LAYOUT — "Broadsheet" (reader.layout.broadsheet.v1).
 //
 // Thesis: the publication leads. There is no navigation furniture on the first
@@ -178,7 +179,7 @@ export default function ReaderBroadsheetRoot({
             <span className="au">
               <span className="av" aria-hidden="true">
                 {readerAvatarSrc(curator.avatar)
-                  ? <img src={readerAvatarSrc(curator.avatar)} alt="" />
+                  ? <ProtectedImage src={readerAvatarSrc(curator.avatar)} alt="" />
                   : String(curator.displayName || "C").charAt(0).toUpperCase()}
               </span>
               {lead.author?.subaccountId ? (

@@ -1,3 +1,4 @@
+import useDismissLayer from "../../platform/useDismissLayer.js";
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { RefreshCw, Trash2, X } from "lucide-react";
 import { readLayoutViewport, toLayoutRect } from "../../displayScale/displayScale.js";
@@ -96,6 +97,8 @@ export default function MainInboxOverlay({
   const panelRef = useRef(null);
   const contentRef = useRef(null);
   const mobileDragRef = useRef(null);
+  // The phone sheet is a layer a hardware back press closes first.
+  useDismissLayer(Boolean(open) && mobileMode, onClose);
   const [position, setPosition] = useState(() => (
     mobileMode && typeof window !== "undefined"
       ? {

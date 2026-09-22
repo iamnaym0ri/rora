@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // Reader — the SHARED presentation primitive layer.
 //
 // Every element of the Reader's visual vocabulary that more than one layout root
@@ -79,7 +80,7 @@ export function ReaderAvatarEditor({ id, name, avatar, busy = false, disabled = 
   return (
     <div className="rd-avatar-editor">
       <span className="rd-avatar-preview" aria-hidden="true">
-        {src ? <img src={src} alt="" /> : String(name || "R").charAt(0).toUpperCase()}
+        {src ? <ProtectedImage src={src} alt="" /> : String(name || "R").charAt(0).toUpperCase()}
       </span>
       <div className="rd-avatar-copy">
         <span className="cl">Profile picture</span>
@@ -510,7 +511,7 @@ export function ReaderCuratorCard({ identity, capabilities, actions, stats, coun
   return (
     <div className="rd-author" data-role="curator-card">
       <span className="av" aria-hidden="true">
-        {readerAvatarSrc(curator.avatar) ? <img src={readerAvatarSrc(curator.avatar)} alt="" /> : String(curator.displayName || "C").charAt(0).toUpperCase()}
+        {readerAvatarSrc(curator.avatar) ? <ProtectedImage src={readerAvatarSrc(curator.avatar)} alt="" /> : String(curator.displayName || "C").charAt(0).toUpperCase()}
       </span>
       <div className="who">
         <div className="role">Curator</div>
@@ -555,7 +556,7 @@ export function ReaderCuratorPage({
     <div className="rd-curator" data-role="curator-profile">
       <span className="rd-cpfp" aria-hidden="true">
         {readerAvatarSrc(curator.avatar)
-          ? <img src={readerAvatarSrc(curator.avatar)} alt="" />
+          ? <ProtectedImage src={readerAvatarSrc(curator.avatar)} alt="" />
           : String(curator.displayName || "C").charAt(0).toUpperCase()}
       </span>
       <div className="rd-cid">
@@ -621,7 +622,7 @@ export function ReaderCuratorMini({ identity, onOpen }) {
   return (
     <button type="button" className="rd-curmini" onClick={onOpen}>
       <span className="av" aria-hidden="true">
-        {src ? <img src={src} alt="" /> : String(curator.displayName || "C").charAt(0).toUpperCase()}
+        {src ? <ProtectedImage src={src} alt="" /> : String(curator.displayName || "C").charAt(0).toUpperCase()}
       </span>
       <span className="who">
         <span className="r">Curator</span>

@@ -1,3 +1,4 @@
+import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { readLayoutViewport, toLayoutRect } from "../../../displayScale/displayScale.js";
@@ -138,6 +139,9 @@ export default function ConversationMenu({
 
 /** The confirmation a close has to pass. Closing is reversible; erasure is not. */
 export function CloseDmConfirm({ displayName, busy, onCancel, onConfirm, open = true, mobileMode = false }) {
+  // Hardware back cancels; it never confirms, and it waits while a close is
+  // already in flight. The phone sheet registers itself.
+  useDismissLayer(Boolean(open) && !mobileMode, () => { if (!busy) onCancel?.(); });
   const shortName = String(displayName || "this person").trim();
   if (!open && !mobileMode) return null;
 

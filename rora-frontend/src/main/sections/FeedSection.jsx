@@ -1,3 +1,6 @@
+import useDismissLayer from "../../platform/useDismissLayer.js";
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { createPortal } from "react-dom";
@@ -348,13 +351,18 @@ function MediaCell({ item, alt = "Verse media", maxHeightClass = "", onLoad, for
   }
 
   const forcedStyle = forceHeight ? { height: forceHeight, objectFit: "cover" } : undefined;
+  // Reserve the picture's box from the intrinsic size the payload recorded, so
+  // the stream does not jump as each card decodes. A forced height already
+  // fixes the box, so it wins.
+  const reserved = !forceHeight && item.width > 0 && item.height > 0 ? `${item.width} / ${item.height}` : undefined;
 
   if (isVideoMedia(item)) {
     return (
-      <video
+      <ProtectedVideo
         src={item.url}
         className={`main-media-asset ${maxHeightClass}`.trim()}
         style={forcedStyle}
+        aspectRatio={reserved}
         autoPlay
         muted
         loop
@@ -365,7 +373,17 @@ function MediaCell({ item, alt = "Verse media", maxHeightClass = "", onLoad, for
     );
   }
 
-  return <img src={item.url} alt={alt} className={`main-media-asset ${maxHeightClass}`.trim()} style={forcedStyle} loading="lazy" onLoad={onLoad} />;
+  return (
+    <ProtectedImage
+      src={item.url}
+      alt={alt}
+      className={`main-media-asset ${maxHeightClass}`.trim()}
+      style={forcedStyle}
+      aspectRatio={reserved}
+      loading="lazy"
+      onLoad={onLoad}
+    />
+  );
 }
 
 function FeedShareModal({
@@ -1811,6 +1829,9 @@ export default function FeedSection({ versePriorityContext = null }) {
     window.addEventListener("keydown", onEscape);
     return () => window.removeEventListener("keydown", onEscape);
   }, [closePostOverlay, postOverlayState]);
+  // Hardware back closes the focused post and lands back on the stream at the
+  // same scroll position; it never leaves the feed.
+  useDismissLayer(Boolean(postOverlayState), closePostOverlay);
 
   useEffect(() => {
     if (!postOverlayState) return;
@@ -2476,7 +2497,7 @@ export default function FeedSection({ versePriorityContext = null }) {
                   {overlayMediaItems.map((item, index) => (
                     <div key={`overlay-media-${postOverlayState?.postKey}-${index}`} className="main-feed-post-overlay-slide">
                       {isVideoMedia(item) ? (
-                        <video
+                        <ProtectedVideo
                           src={item.url}
                           controls
                           autoPlay={index === overlayActiveIndex}
@@ -2484,7 +2505,7 @@ export default function FeedSection({ versePriorityContext = null }) {
                           className="main-feed-post-overlay-media"
                         />
                       ) : (
-                        <img
+                        <ProtectedImage
                           src={item.url}
                           alt={postOverlayState.text || "Focused post"}
                           className="main-feed-post-overlay-media"

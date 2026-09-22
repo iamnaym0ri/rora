@@ -1,3 +1,4 @@
+import useDismissLayer from "../../../platform/useDismissLayer.js";
 // Reader's one overlay contract.
 //
 // Every Reader overlay (discard guard, destructive confirmation, archive
@@ -57,6 +58,9 @@ export default function ReaderDialog({
     if (closeDisabled || !dismissible) return;
     onClose?.();
   }, [closeDisabled, dismissible, onClose]);
+  // A hardware back press closes this dialog before it can navigate the
+  // archive away; a non-dismissible dialog swallows it, which is the point.
+  useDismissLayer(true, requestClose);
 
   // Declared FIRST so its cleanup also runs first: the archive must stop being
   // inert before the next effect tries to return focus into it, otherwise the

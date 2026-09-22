@@ -1,3 +1,4 @@
+import useDismissLayer from "../../../../../platform/useDismissLayer.js";
 // Channel Hub alternative layouts — the shared modal-surface discipline.
 //
 // One implementation of the rule both alternatives obey for every SUMMONED
@@ -33,6 +34,8 @@ import {
 export function useModalSurface({ active, surfaceRef, rootSelector, onDismiss }) {
   const dismissRef = useRef(onDismiss);
   dismissRef.current = onDismiss;
+  // Hardware back dismisses the summoned surface exactly as Escape does.
+  useDismissLayer(Boolean(active), () => dismissRef.current?.());
 
   // ONE effect, because the ORDER matters and separate effects cannot express
   // it: the trigger must be captured before focus moves in, and focus must go

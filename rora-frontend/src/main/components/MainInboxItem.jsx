@@ -1,3 +1,4 @@
+import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import {
   ArrowRightLeft,
   AtSign,
@@ -136,7 +137,7 @@ export default function MainInboxItem({
       ) : (
         <div className="main-inbox-row-avatarWrap">
           <span className="main-inbox-row-avatar">
-            {avatar ? <img src={avatar} alt={actorName} /> : actorInitial}
+            {avatar ? <ProtectedImage src={avatar} alt={actorName} /> : actorInitial}
           </span>
           <span className="main-inbox-row-icon">
             <Icon size={9} />

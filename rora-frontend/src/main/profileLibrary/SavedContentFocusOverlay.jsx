@@ -1,3 +1,6 @@
+import useDismissLayer from "../../platform/useDismissLayer.js";
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { readLayoutViewport } from "../../displayScale/displayScale.js";
@@ -115,7 +118,7 @@ function SavedFocusMedia({ mediaItems, title }) {
             aria-hidden={index !== activeIndex}
           >
             {media.kind === "video" ? (
-              <video
+              <ProtectedVideo
                 src={media.url}
                 controls
                 autoPlay={index === activeIndex}
@@ -124,7 +127,7 @@ function SavedFocusMedia({ mediaItems, title }) {
                 onLoadedMetadata={(event) => rememberMediaDimensions(index, event)}
               />
             ) : (
-              <img
+              <ProtectedImage
                 src={media.url}
                 alt={title}
                 className="main-feed-post-overlay-media"
@@ -205,6 +208,7 @@ export default function SavedContentFocusOverlay({
   }, [closing]);
 
   const requestClose = useCallback(() => finishAfterExit(onClose), [finishAfterExit, onClose]);
+  useDismissLayer(true, requestClose);
 
   useEffect(() => () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -382,7 +386,7 @@ export default function SavedContentFocusOverlay({
               <div className="main-profile-saved-focus-comment-list">
                 {comments.map((comment) => (
                   <article key={comment.id}>
-                    {comment.pfp ? <img src={comment.pfp} alt="" /> : <span>{comment.username.charAt(0).toUpperCase()}</span>}
+                    {comment.pfp ? <ProtectedImage src={comment.pfp} alt="" /> : <span>{comment.username.charAt(0).toUpperCase()}</span>}
                     <div><strong>@{comment.username}</strong><p>{comment.text}</p></div>
                   </article>
                 ))}

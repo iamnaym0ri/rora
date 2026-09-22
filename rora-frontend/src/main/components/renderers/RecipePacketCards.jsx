@@ -1,3 +1,5 @@
+import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -52,7 +54,7 @@ function RecipeAuthor({ packet, onOpenAuthorProfile }) {
       onClick={() => onOpenAuthorProfile?.(packet?.meta?.authorUserId)}
     >
       {packet?.content?.authorPfp ? (
-        <img src={packet.content.authorPfp} alt="" />
+        <ProtectedImage src={packet.content.authorPfp} alt="" />
       ) : (
         <span>{author.charAt(0).toUpperCase()}</span>
       )}
@@ -115,9 +117,9 @@ function MediaWell({ packet, className = "", onOpenOverlay, alt }) {
   return (
     <button type="button" className={`main-recipe-media ${className}`.trim()} onClick={activate}>
       {first.kind === "video" ? (
-        <video src={first.url} muted playsInline preload="metadata" />
+        <ProtectedVideo src={first.url} muted playsInline preload="metadata" />
       ) : (
-        <img src={first.url} alt={alt || "Verse work"} loading="lazy" />
+        <ProtectedImage src={first.url} alt={alt || "Verse work"} loading="lazy" width={first.width || undefined} height={first.height || undefined} />
       )}
       {media.length > 1 ? <span className="main-recipe-media-count">+{media.length - 1}</span> : null}
     </button>

@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import {
   ArrowUpRight,
   Bookmark,
@@ -61,7 +62,7 @@ function PacketHeader({ packet, meta, onOpenAuthorProfile }) {
         type="button"
         onClick={() => onOpenAuthorProfile?.(packet?.meta?.authorUserId)}
       >
-        <img
+        <ProtectedImage
           src={packet?.content?.authorPfp || meta?.iconUrl || resolveCardAsset(meta) || ""}
           alt={author}
           className="vf-avatar"
@@ -122,7 +123,7 @@ export function GenericMediaCard({ packet, meta, onSave, onShare, onEnterVerse, 
   return (
     <article className={`vf-card vf-media ${className}`.trim()}>
       <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={onOpenAuthorProfile} />
-      {media?.url ? <img className="vf-media-hero" src={media.url} alt={media.alt || "media"} /> : null}
+      {media?.url ? <ProtectedImage className="vf-media-hero" src={media.url} alt={media.alt || "media"} width={media.width || undefined} height={media.height || undefined} /> : null}
       {packet?.payload?.text ? <p className="vf-body">{packet.payload.text}</p> : null}
       <PacketActions packet={packet} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} />
     </article>
@@ -258,7 +259,7 @@ export function VerseHeroCard({ verse, meta, onEnter }) {
   const accent = meta?.accentColor || "#9ea6b6";
   return (
     <article className="vf-hero" style={{ "--vf-accent": accent }}>
-      {image ? <img src={image} alt={verse?.title || meta?.displayName || "Verse"} /> : null}
+      {image ? <ProtectedImage src={image} alt={verse?.title || meta?.displayName || "Verse"} /> : null}
       <div className="vf-hero-overlay">
         <p className="vf-hero-kicker">Joined Verse</p>
         <h2>{verse?.title || meta?.displayName || "Verse"}</h2>
@@ -398,7 +399,7 @@ export function CockpitSlotWidget({ slot, meta, user, inheritedAvatar = "", sele
         </div>
       </div>
       <div className="vf-cockpit-body">
-        <img src={avatar || DEFAULT_PFP_URL} alt={displayName || username || "subaccount"} className="vf-cockpit-avatar" />
+        <ProtectedImage src={avatar || DEFAULT_PFP_URL} alt={displayName || username || "subaccount"} className="vf-cockpit-avatar" />
         <div className="vf-cockpit-copy">
           <strong>{displayName || slot?.verseName || "Subaccount"}</strong>
           <span>
@@ -476,7 +477,7 @@ export function AestheticCockpitSlotWidget(props) {
         </div>
       </div>
       <div className="vf-cockpit-body">
-        <img src={avatar || DEFAULT_PFP_URL} alt={displayName || "subaccount"} className="vf-cockpit-avatar" />
+        <ProtectedImage src={avatar || DEFAULT_PFP_URL} alt={displayName || "subaccount"} className="vf-cockpit-avatar" />
         <div className="vf-cockpit-copy">
           <strong>{displayName}</strong>
           <span>

@@ -1,3 +1,4 @@
+import useDismissLayer from "../../platform/useDismissLayer.js";
 import InfoLink from "../../pages/legal/InfoLink.jsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, ShieldCheck, X } from "lucide-react";
@@ -40,6 +41,8 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     closeTimerRef.current = window.setTimeout(() => onClose?.(), MOBILE_SHEET_EXIT_MS);
   }, [isPhone, onClose]);
+  // The phone sheet registers itself; the centred dialog registers here.
+  useDismissLayer(!isPhone, () => onClose?.());
 
   useEffect(() => {
     setMobileSheetOpen(true);

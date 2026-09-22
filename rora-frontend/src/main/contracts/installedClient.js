@@ -32,6 +32,51 @@ export const SUPPORTED_RECIPE_FAMILIES = Object.freeze([
 
 export const CLIENT_HEADER = "X-Rora-Client";
 
+export const RECIPE_STATE = Object.freeze({
+  SUPPORTED: "supported",
+  UPDATE_REQUIRED: "update_required",
+});
+
+/** `editorial_journal.reader` → `editorial_journal`. */
+function recipeFamily(key) {
+  const dot = key.indexOf(".");
+  return dot > 0 ? key.slice(0, dot) : key;
+}
+
+/**
+ * Can THIS build render this recipe?
+ *
+ * The build is the authority on its own renderers, exactly as it is when it
+ * declares them in the header: a bundled app knows what it shipped. On the
+ * web nothing is declared and everything is supported — the web client ships
+ * with the server. A Verse with no recipe key (predefined, legacy) is always
+ * supported, mirroring the server contract.
+ *
+ * `serverVerdict`, when the server sends one (`compatibility` on the enter
+ * payload), wins: it is the same rule evaluated against the same declaration,
+ * and the server is the one withholding mutations.
+ */
+export function recipeCompatibilityForBuild(recipeKey, { declared = false, serverVerdict = null } = {}) {
+  const key = String(recipeKey || "").trim().toLowerCase();
+  if (serverVerdict && typeof serverVerdict === "object" && typeof serverVerdict.supported === "boolean") {
+    return Object.freeze({
+      recipeKey: key || null,
+      state: serverVerdict.supported ? RECIPE_STATE.SUPPORTED : RECIPE_STATE.UPDATE_REQUIRED,
+      supported: serverVerdict.supported,
+      mutationsAllowed: serverVerdict.mutationsAllowed === true && serverVerdict.supported,
+      source: "server",
+    });
+  }
+  const supported = !declared || !key || SUPPORTED_RECIPE_FAMILIES.includes(key) || SUPPORTED_RECIPE_FAMILIES.includes(recipeFamily(key));
+  return Object.freeze({
+    recipeKey: key || null,
+    state: supported ? RECIPE_STATE.SUPPORTED : RECIPE_STATE.UPDATE_REQUIRED,
+    supported,
+    mutationsAllowed: supported,
+    source: "build",
+  });
+}
+
 /**
  * Build the header value, or null when there is nothing worth declaring.
  *

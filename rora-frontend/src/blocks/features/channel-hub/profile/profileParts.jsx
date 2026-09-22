@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // Channel Hub Profile Overlay — presentation.
 //
 // PURE presentation. Every component here renders descriptors and emits
@@ -61,7 +62,7 @@ export function ProfileBannerBand({ availability, descriptor, children }) {
   return (
     <div className="chp-banner" data-availability={availability}>
       {availability === AVAILABILITY.AVAILABLE && descriptor ? (
-        <img
+        <ProtectedImage
           className="chp-banner-img"
           src={descriptor.src}
           alt=""
@@ -94,7 +95,7 @@ export function ProfileAvatar({ availability, descriptor, name, presence }) {
   return (
     <div className="chp-avatar" data-availability={availability}>
       {availability === AVAILABILITY.AVAILABLE && descriptor ? (
-        <img
+        <ProtectedImage
           className="chp-avatar-img"
           src={descriptor.src}
           alt=""

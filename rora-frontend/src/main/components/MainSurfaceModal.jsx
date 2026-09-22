@@ -1,3 +1,4 @@
+import useDismissLayer from "../../platform/useDismissLayer.js";
 import { useCallback, useRef, useState } from "react";
 import { XI } from "../../assets/svg.jsx";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
@@ -15,6 +16,7 @@ export default function MainSurfaceModal({
 }) {
   // Real-modal contract: lock the page behind the modal while it's open.
   useBodyScrollLock(!!open);
+  useDismissLayer(!!open, onClose);
 
   // Phone-only swipe-down-to-close. Drag is captured on the header grip zone so
   // it never fights the scrollable body. Harmless on desktop (a deliberate

@@ -1,3 +1,4 @@
+import useDismissLayer from "../platform/useDismissLayer.js";
 // Command Panel — panel-native confirmation and consent.
 //
 // Phase 0 built the BOUNDARY and deliberately kept `window.confirm` as the
@@ -94,6 +95,10 @@ export default function ConfirmDestructiveDialog() {
       if (trigger && trigger.isConnected) trigger.focus();
     });
   }, [request]);
+
+  // A hardware back press is a decline, never an accept, and never a route
+  // change underneath an open question.
+  useDismissLayer(Boolean(request), () => answer(false));
 
   // Focus the confirming button, and make the rest of the panel inert.
   useEffect(() => {

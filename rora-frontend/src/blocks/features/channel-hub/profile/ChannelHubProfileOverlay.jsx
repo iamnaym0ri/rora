@@ -1,3 +1,4 @@
+import useDismissLayer from "../../../../platform/useDismissLayer.js";
 // Channel Hub Profile Overlay — the canonical recipe-owned profile surface.
 //
 // Mounted as its own portal above the Channel Hub surface. It is NOT a route,
@@ -132,6 +133,9 @@ export default function ChannelHubProfileOverlay({
     }
     onClose?.();
   }, [isEditing, isDirty, edit, onClose]);
+  // Hardware back leaves the overlay with the same unsaved-change protection
+  // as every other exit.
+  useDismissLayer(true, () => requestLeave());
 
   const confirmDiscard = useCallback(() => {
     const target = discarding;

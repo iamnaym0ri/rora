@@ -1,3 +1,4 @@
+import useDismissLayer from "../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Ban, Check, EyeOff, ShieldAlert, X } from "lucide-react";
 import axios from "../../axios.jsx";
@@ -55,6 +56,8 @@ export default function BlockUserModal({ target, onClose, onResolved }) {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     closeTimerRef.current = window.setTimeout(() => onClose?.(), MOBILE_SHEET_EXIT_MS);
   }, [isPhone, onClose]);
+  // The phone sheet registers itself; the centred dialog registers here.
+  useDismissLayer(!isPhone, () => onClose?.());
 
   useEffect(() => {
     setMobileSheetOpen(true);

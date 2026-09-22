@@ -1,3 +1,4 @@
+import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
@@ -35,6 +36,8 @@ const ROLE_LABEL = { owner: "Owner", admin: "Admin", member: "Member" };
  * the next open rather than keeping a stale client-side capability.
  */
 export default function GroupManageModal({ open, threadId, viewerId, onClose, onLeft, onChanged, mobileMode = false }) {
+  // The phone sheet registers itself; the centred modal registers here.
+  useDismissLayer(Boolean(open) && !mobileMode, onClose);
   const fileRef = useRef(null);
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);

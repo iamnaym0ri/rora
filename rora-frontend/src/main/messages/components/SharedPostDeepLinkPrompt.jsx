@@ -1,3 +1,4 @@
+import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { X } from "lucide-react";
 import { getVerseMeta } from "../../utils/verseVisuals.js";
 
@@ -23,6 +24,7 @@ export default function SharedPostDeepLinkPrompt({
   onJoinAndOpen,
   onClose,
 }) {
+  useDismissLayer(Boolean(open), onClose);
   if (!open) return null;
 
   const verseDisplayName = resolveVerseDisplayName(verseType);

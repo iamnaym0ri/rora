@@ -1,3 +1,5 @@
+import useDismissLayer from "../platform/useDismissLayer.js";
+import ProtectedImage from "../components/media/ProtectedImage.jsx";
 import { VERSE_HUB_CHANGED } from "../api/verseHubInvalidation.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -593,6 +595,10 @@ function MainShellInner({ customStageContent = null }) {
   const [signingOut, setSigningOut] = useState(false);
   const { keyboardOpen } = useKeyboardInset({ enabled: isPhone, targetRef: shellRootRef });
   const mobileOverlayActive = isPhone && (mobileSearchSheetOpen || inboxOpen || verseSettingsOpen || mobileTopbarMenuOpen);
+  // The Verse-settings edge drawer is a hand-rolled overlay (not a sheet
+  // primitive), so it registers on the native back stack here. The search
+  // sheet, the inbox sheet and the menu register themselves.
+  useDismissLayer(isPhone && verseSettingsOpen, () => setVerseSettingsOpen(false));
   const [sectionTransition, setSectionTransition] = useState({
     active: false,
     direction: "forward",
@@ -2913,7 +2919,7 @@ function MainShellInner({ customStageContent = null }) {
                           }}
                         >
                           {avatar ? (
-                            <img src={avatar} alt="" />
+                            <ProtectedImage src={avatar} alt="" />
                           ) : (
                             <span className="main-mobile-search-avatar-fallback">
                               {String(username).charAt(0).toUpperCase()}
@@ -2930,7 +2936,7 @@ function MainShellInner({ customStageContent = null }) {
                     return (
                       <div key={`mobile-user-${row.id}`} className="main-mobile-search-user-row is-private">
                         {avatar ? (
-                          <img src={avatar} alt="" />
+                          <ProtectedImage src={avatar} alt="" />
                         ) : (
                           <span className="main-mobile-search-avatar-fallback">
                             {String(username).charAt(0).toUpperCase()}
@@ -3069,6 +3075,7 @@ function MainShellInner({ customStageContent = null }) {
               className={`main-dock-btn${activeSection === item.key ? " is-active" : ""}${item.key === "verses" ? " is-verse" : ""}`}
               data-tutorial-anchor={`nav-${item.key}`}
               aria-label={item.label}
+              aria-current={activeSection === item.key ? "page" : undefined}
               title={item.label}
               onClick={() => {
                 if (item.key === "profile") {

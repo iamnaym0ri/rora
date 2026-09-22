@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, GalleryHorizontal, Heart, MessageCircle } from "lucide-react";
 import { normalizeMedia } from "../lib/messageNormalize.js";
@@ -186,7 +187,7 @@ export default function SharedPostCard({ sharedContent, messageBody, createdAt, 
           onTouchEnd={isSlideshow ? handleTouchEnd : undefined}
           onTouchCancel={isSlideshow ? handleTouchCancel : undefined}
         >
-          <img
+          <ProtectedImage
             src={images[safeIndex]?.url}
             alt="Shared post"
             className="shared-post-card-img"

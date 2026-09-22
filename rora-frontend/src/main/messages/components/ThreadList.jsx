@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { Plus, ShieldOff } from "lucide-react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
 import { isImageMime, isImageUrl, messageMedia, threadAvatar, userLabel } from "../lib/messageNormalize.js";
@@ -107,7 +108,7 @@ export default function ThreadList({
               >
                 <div className="main-thread-row-body">
                   {avatar ? (
-                    <img src={avatar} alt={name} className="main-thread-avatar" />
+                    <ProtectedImage src={avatar} alt={name} className="main-thread-avatar" />
                   ) : (
                     <span className="main-thread-avatar is-fallback">{String(name || "U").charAt(0).toUpperCase()}</span>
                   )}

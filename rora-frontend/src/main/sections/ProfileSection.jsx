@@ -1,3 +1,7 @@
+import useDismissLayer from "../../platform/useDismissLayer.js";
+import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { createPortal } from "react-dom";
@@ -2564,6 +2568,10 @@ export default function ProfileSection() {
   }, [loadProfile, loading, location.state?.profilePreviewReturn, mode]);
 
   const backgroundImage = normalizeImageSource(profile?.banner?.backgroundImage);
+  // The banner paints as a CSS background on the shell, which a bundled
+  // WebView cannot load from the API origin directly; resolve it through the
+  // same protected-media path as every <img>. On the web this is the URL as-is.
+  const bannerMedia = useProtectedMedia(backgroundImage);
   const connectionsBackground = normalizeImageSource(profile?.banner?.bannerPicture);
   const counts = profile?.publicCounts || {};
   const profileEditPreview = useMemo(() => ({
@@ -3080,8 +3088,8 @@ export default function ProfileSection() {
   }, [contentPosts.length, focusedPostId, focusedPostSource, friendsPanelMode, inboxFocusIntent, orderedFocusedPosts.length, savedPosts.length, targetUserId]);
 
   useEffect(() => {
-    setProfileShellBackground(backgroundImage || null);
-  }, [backgroundImage, setProfileShellBackground]);
+    setProfileShellBackground(bannerMedia.url || null);
+  }, [bannerMedia.url, setProfileShellBackground]);
 
   useEffect(() => () => setProfileShellBackground(null), [setProfileShellBackground]);
 
@@ -3569,6 +3577,9 @@ export default function ProfileSection() {
     setPhonePostViewerOpen(false);
     setPhoneViewerPostKey(null);
   }, []);
+
+  // Hardware back closes the full-image viewer and returns to the same post.
+  useDismissLayer(Boolean(phonePostViewerOpen), closePhonePostViewer);
 
   const openPhoneFullImage = useCallback((postKey) => {
     const key = String(postKey || "");
@@ -4389,7 +4400,7 @@ export default function ProfileSection() {
   const renderCommentActorAvatar = (actor = {}) => {
     const name = actorDisplayName(actor);
     const avatar = actor?.profilePicture ? (
-      <img src={actor.profilePicture} alt={name} />
+      <ProtectedImage src={actor.profilePicture} alt={name} />
     ) : (
       <div className="main-profile-thread-avatar-fallback">
         {String(name || "U").charAt(0).toUpperCase()}
@@ -4426,7 +4437,7 @@ export default function ProfileSection() {
           >
             <span className="main-profile-friend-avatar-wrap">
               {friend.profilePicture ? (
-                <img src={friend.profilePicture} alt={username} />
+                <ProtectedImage src={friend.profilePicture} alt={username} />
               ) : (
                 <span className="main-profile-friend-avatar-fallback">
                   {String(displayName).charAt(0).toUpperCase()}
@@ -4548,7 +4559,7 @@ export default function ProfileSection() {
               <header className="main-profile-focused-post-head">
                 <div className="main-profile-focused-post-user">
                   {post.profilePicture ? (
-                    <img src={post.profilePicture} alt={actorDisplayName(postActor)} />
+                    <ProtectedImage src={post.profilePicture} alt={actorDisplayName(postActor)} />
                   ) : (
                     <div className="main-profile-focused-avatar-fallback">
                       {String(actorDisplayName(postActor) || "U").charAt(0).toUpperCase()}
@@ -4619,7 +4630,7 @@ export default function ProfileSection() {
                     {(mediaUrls.length > 1 ? mediaUrls : [activeMediaUrl]).map((url, index) => (
                       <div key={`focused-media-${postKey}-${index}`} className="main-profile-focused-media-slide">
                         {isVideoUrl(url) ? (
-                          <video
+                          <ProtectedVideo
                             src={url}
                             controls
                             preload="metadata"
@@ -4647,7 +4658,7 @@ export default function ProfileSection() {
                             }}
                           />
                         ) : (
-                          <img
+                          <ProtectedImage
                             src={url}
                             alt={post.text || "Focused post"}
                             className={`main-profile-focused-media-asset${isPhone ? " is-zoomable" : ""}`}
@@ -4879,7 +4890,7 @@ export default function ProfileSection() {
               {mediaUrls.map((url, index) => (
                 <div key={`phone-viewer-media-${postKey}-${index}`} className="main-profile-phone-post-slide">
                   {isVideoUrl(url) ? (
-                    <video
+                    <ProtectedVideo
                       src={url}
                       controls
                       preload="metadata"
@@ -4907,7 +4918,7 @@ export default function ProfileSection() {
                       }}
                     />
                   ) : (
-                    <img
+                    <ProtectedImage
                       src={url}
                       alt={post.text || "Post media"}
                       className="main-profile-phone-post-media"
@@ -5324,7 +5335,7 @@ export default function ProfileSection() {
           <header className="main-profile-header">
             <span className="main-profile-main-avatar-wrap">
               {profileAvatar ? (
-                <img src={profileAvatar} alt={profile.core?.username || "profile"} className="main-profile-pfp" />
+                <ProtectedImage src={profileAvatar} alt={profile.core?.username || "profile"} className="main-profile-pfp" />
               ) : (
                 <span className="main-profile-pfp-fallback" aria-label="Default avatar">
                   {String(profileDisplayName || "U").charAt(0).toUpperCase()}
@@ -5691,7 +5702,7 @@ export default function ProfileSection() {
                                       onContextMenu={canLongPressDelete ? onDeleteLongPressContextMenu : undefined}
                                     >
                                       {item.mediaUrl ? (
-                                        <img src={item.mediaUrl} alt={item.text || "post preview"} onLoad={syncProfileMediaAspect} />
+                                        <ProtectedImage src={item.mediaUrl} alt={item.text || "post preview"} onLoad={syncProfileMediaAspect} />
                                       ) : (
                                         <div className="main-profile-media-fallback">Preview unavailable</div>
                                       )}
@@ -5824,7 +5835,7 @@ export default function ProfileSection() {
                               <div className="main-profile-tweet-head">
                                 <div className="main-profile-tweet-user">
                                   {item.profilePicture ? (
-                                    <img src={item.profilePicture} alt={actorDisplayName(tweetActor)} />
+                                    <ProtectedImage src={item.profilePicture} alt={actorDisplayName(tweetActor)} />
                                   ) : (
                                     <div className="main-profile-tweet-avatar-fallback">{String(item.displayName || item.username || "U").charAt(0).toUpperCase()}</div>
                                   )}
@@ -5861,9 +5872,9 @@ export default function ProfileSection() {
                                       className="main-profile-tweet-media-item"
                                     >
                                       {isVideoUrl(url) ? (
-                                        <video src={url} controls preload="metadata" />
+                                        <ProtectedVideo src={url} controls preload="metadata" />
                                       ) : (
-                                        <img src={url} alt={item.text || "Tweet attachment"} loading="lazy" />
+                                        <ProtectedImage src={url} alt={item.text || "Tweet attachment"} loading="lazy" />
                                       )}
                                     </div>
                                   ))}
@@ -5974,7 +5985,7 @@ export default function ProfileSection() {
                                     }}
                                   >
                                     {item.mediaUrl ? (
-                                      <img src={item.mediaUrl} alt={item.text || "saved preview"} onLoad={syncProfileMediaAspect} />
+                                      <ProtectedImage src={item.mediaUrl} alt={item.text || "saved preview"} onLoad={syncProfileMediaAspect} />
                                     ) : (
                                       <div className="main-profile-media-fallback">Saved preview</div>
                                     )}
@@ -6076,7 +6087,7 @@ export default function ProfileSection() {
                             <div className="main-profile-tweet-head">
                               <div className="main-profile-tweet-user">
                                 {item.profilePicture ? (
-                                  <img src={item.profilePicture} alt={actorDisplayName(tweetActor)} />
+                                  <ProtectedImage src={item.profilePicture} alt={actorDisplayName(tweetActor)} />
                                 ) : (
                                   <div className="main-profile-tweet-avatar-fallback">{String(item.displayName || item.username || "U").charAt(0).toUpperCase()}</div>
                                 )}
@@ -6113,9 +6124,9 @@ export default function ProfileSection() {
                                     className="main-profile-tweet-media-item"
                                   >
                                     {isVideoUrl(url) ? (
-                                      <video src={url} controls preload="metadata" />
+                                      <ProtectedVideo src={url} controls preload="metadata" />
                                     ) : (
-                                      <img src={url} alt={item.text || "Tweet attachment"} loading="lazy" />
+                                      <ProtectedImage src={url} alt={item.text || "Tweet attachment"} loading="lazy" />
                                     )}
                                   </div>
                                 ))}
@@ -6329,7 +6340,7 @@ export default function ProfileSection() {
                       <header className="main-profile-focused-post-head">
                         <div className="main-profile-focused-post-user">
                           {post.profilePicture ? (
-                            <img src={post.profilePicture} alt={actorDisplayName(postActor)} />
+                            <ProtectedImage src={post.profilePicture} alt={actorDisplayName(postActor)} />
                           ) : (
                             <div className="main-profile-focused-avatar-fallback">
                               {String(actorDisplayName(postActor) || "U").charAt(0).toUpperCase()}
@@ -6395,7 +6406,7 @@ export default function ProfileSection() {
                             {(mediaUrls.length > 1 ? mediaUrls : [activeMediaUrl]).map((url, index) => (
                               <div key={`focused-media-${postKey}-${index}`} className="main-profile-focused-media-slide">
                                 {isVideoUrl(url) ? (
-                                  <video
+                                  <ProtectedVideo
                                     src={url}
                                     controls
                                     preload="metadata"
@@ -6423,7 +6434,7 @@ export default function ProfileSection() {
                                     }}
                                   />
                                 ) : (
-                                  <img
+                                  <ProtectedImage
                                     src={url}
                                     alt={post.text || "Focused post"}
                                     className="main-profile-focused-media-asset"
@@ -6929,7 +6940,7 @@ export default function ProfileSection() {
                   <div className="main-profile-edit-preview-top">
                     <span className="main-profile-edit-preview-avatar-wrap">
                       {profileEditPreview.pfp ? (
-                        <img src={profileEditPreview.pfp} alt={profile.core?.username || "profile"} className="main-profile-edit-preview-avatar" />
+                        <ProtectedImage src={profileEditPreview.pfp} alt={profile.core?.username || "profile"} className="main-profile-edit-preview-avatar" />
                       ) : (
                         <span className="main-profile-edit-preview-avatar-fallback">
                           {String(profileDisplayName || "U").charAt(0).toUpperCase()}

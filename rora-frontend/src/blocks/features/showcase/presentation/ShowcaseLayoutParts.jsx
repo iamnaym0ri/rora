@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 /* eslint-disable react-refresh/only-export-components -- this module is the deliberate shared presentation primitive seam. */
 import { useEffect, useState } from "react";
 import {
@@ -53,7 +54,7 @@ export function ShowcaseFeaturedHero({ work, canEdit, onOpen, onEdit, onShare })
     <div className="sw-feat" data-orient={workImageOrientation(work.image) || undefined}>
       <div className="pic"><div className="sw-art">
         {src
-          ? <img src={src} alt={work.title} {...workImageSizing(work.image)} />
+          ? <ProtectedImage src={src} alt={work.title} {...workImageSizing(work.image)} />
           : <div className="ph"><ImageIcon size={34} strokeWidth={1.3} />{unavailable ? <span className="sw-art-note">{unavailable}</span> : null}</div>}
       </div></div>
       <div className="scrim" />
@@ -87,7 +88,7 @@ export function ShowcaseArtwork({ work, alt = "", className = "", fit = "cover",
       data-fit={fit === "contain" ? "contain" : undefined}
     >
       {src
-        ? <img src={src} alt={alt} {...workImageSizing(work.image)} />
+        ? <ProtectedImage src={src} alt={alt} {...workImageSizing(work.image)} />
         : <span className="ph"><ImageIcon size={icon} strokeWidth={1.3} />{unavailable ? <span>{unavailable}</span> : null}</span>}
     </span>
   );

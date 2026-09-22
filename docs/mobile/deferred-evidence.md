@@ -39,3 +39,34 @@ rows are consolidated here rather than scattered across reports.
 | **Android compilation: toolchain absent** | No JDK and no Android SDK in the current environment, so `assembleDebug` could not run this pass. `npx cap sync` passes for android, ios and web. Restore the toolchain or build on a configured machine | Phase 8, Astra |
 | **iOS compilation / signing: unavailable** | Unchanged. No Mac | Phase 8, Astra |
 | **OAuth-only deactivation: open follow-up** | `requestDeactivationSchema` still requires a password, so an OAuth-only account cannot deactivate. Same shape as the deletion fix. Deliberately out of scope for this pass | Account lifecycle owner |
+
+
+## Track B, construction Phase 3 (2026-09-22)
+
+The standing operator instruction applies unchanged. Two lists, kept apart on purpose: software
+that is still unfinished and is carried to a named owner, and verification that only hardware,
+consoles or providers can give.
+
+### Carried software (an owner, not a device)
+
+| Item / state | Exact future action | Owner |
+| --- | --- | --- |
+| **Private video / authenticated Range in the bundled WebView: UNFINISHED** | `ProtectedVideo` renders an honest "not available in the app yet" state on native; `nativeMediaMode("video")` answers `unsupported`. Implement one of the two designs in `docs/mobile/phase4-handoff.md` §1.3 behind `useProtectedMedia({ kind: "video" })` | Astra, Phase 4 |
+| **Message attachment links open the raw API URL in the system browser (no session)** | Replace the anchor in `MessageView.jsx` with a credentialed save through `attachmentSave.js` and the OS share/save sheet | Astra, Phase 4 |
+| **Camera / photos / files / system share** | Adapters at the action locations in the handoff §1.4 and §2; reuse the Channel Hub chip contract | Astra, Phase 4 |
+| **Recipe compatibility verdict never attached server-side** | `recipeCompatibility()` exists but no Verse response carries it and no write route withholds mutations for an undeclared family. The client derives the verdict from its own declaration meanwhile | Verse service owner (audit mismatch from Phase 2) |
+| **Apple storage migration prerequisite** | `TRACK_B_2026-09-22_apple_revocation_token.sql` remains written and unapplied (sensitive: auth table). Before `VITE_AUTH_APPLE_ENABLED=true`, apply it with both strategies' sign-off; missing storage must not be treated as completed revocation | Auth/backend owner + shared-table reviewers |
+| **OAuth-only deactivation** | Unchanged follow-up | Account lifecycle owner |
+
+### Device and provider verification (Phase 8)
+
+| Item / state | Exact future action | Evidence owner |
+| --- | --- | --- |
+| iOS keyboard, safe areas, edge gestures | Open every composer (Main, messages, Reader, Showcase, Channel Hub) on an iPhone: the field, send/attach and validation stay visible over the keyboard; no double inset; no clipped top bar under the notch; swipe-back does not fight a horizontal scroller | Astra, fixes to Fable |
+| Android hardware back | One press closes: search sheet, menu, inbox, verse-settings drawer, post focus, full-image viewer, Reader/Showcase dialogs, Channel Hub context sheet / navigator / room map, profile overlay, Command Panel, Design Studio, confirm dialogs; a gate (legal, birthday, deletion, account state) ignores it; nothing open → one history step → minimize | Astra |
+| VoiceOver / TalkBack | Sheets announce as dialogs, focus lands inside on open and returns to the opener on close, the page behind is not reachable while a sheet is open, the dock announces the current destination, offline and restriction screens are read in order | Astra |
+| Warm offline strip | Background the app, cut the network, foreground: the screen stays, the strip appears, retry recovers without a sign-out | Astra |
+| Protected images on device | Feed, post focus, profile banner/avatar, messages attachments, Showcase plates, Reader/Channel Hub avatars load through the blob path in WKWebView and Android WebView; a sign-out or account switch clears them at once | Astra |
+| Apple sign-in / sign-up on device | With a real registration and the flag on: Login and Register show the Apple button first; the system-browser round trip returns into the app for login, signup (birthday first) and 2FA | Account holder + Astra |
+| Enlarged text / reduced motion | OS text at 125–150 % and Reduce Motion on: no clipped labels, no infinite animation, sheets and section changes settle immediately | Astra |
+| Frame rate / scroll | Long feed and long Channel Hub floor on a modest phone: no jank from image decode (aspect boxes are reserved where the payload has sizes) | Astra |

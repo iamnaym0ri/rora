@@ -1,3 +1,4 @@
+import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Check, Search, Users, X } from "lucide-react";
 import axios from "../../../axios.jsx";
@@ -19,6 +20,8 @@ const DESCRIPTION_MAX = 300;
  * approve a group chat with a friend is a step that answers nothing.
  */
 export default function GroupCreateModal({ open, contacts = [], onClose, onCreated, mobileMode = false }) {
+  // The phone sheet registers itself; the centred modal registers here.
+  useDismissLayer(Boolean(open) && !mobileMode, onClose);
   const fileRef = useRef(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");

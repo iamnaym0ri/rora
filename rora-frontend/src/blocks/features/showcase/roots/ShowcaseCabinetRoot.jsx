@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // CATALOGUE CABINET — showcase.layout.cabinet.v1
 //
 // Placement only. One runtime, one Composer, one detail instance, one discussion
@@ -292,7 +293,7 @@ function CabinetIndex({ model, close = null }) {
           <div className="who">
             <span className="av" aria-hidden="true">
               {avatarSrc
-                ? <img src={avatarSrc} alt="" />
+                ? <ProtectedImage src={avatarSrc} alt="" />
                 : (artistName.trim().charAt(0).toUpperCase() || "·")}
             </span>
             <span className="tx">

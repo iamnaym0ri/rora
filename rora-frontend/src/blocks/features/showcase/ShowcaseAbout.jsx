@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 // SHOWCASE — the About destination: a full-page artist profile.
 //
 // Every value here comes from the canonical Verse-scoped owner subaccount that
@@ -42,7 +43,7 @@ export default function ShowcaseAbout({
       <header className="sw-about-hd">
         <div className="por">
           {avatarSrc
-            ? <img src={avatarSrc} alt="" />
+            ? <ProtectedImage src={avatarSrc} alt="" />
             : <span className="fb" aria-hidden="true">{initialOf(name)}</span>}
         </div>
         <div className="idn">
