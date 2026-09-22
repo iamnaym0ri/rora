@@ -46,3 +46,45 @@ test('Android back dismisses nested surfaces before navigation and unregisters s
   assert.equal(dismissNativeTop(), false);
   assert.deepEqual(calls, ['inner', 'outer']);
 });
+
+// ─── Track A cross-track contract: the outreach preview link ─────────
+
+const SITE = 'https://mobile-trial.example';
+const TOKEN43 = 'A'.repeat(43);
+
+test('the outreach preview link opens in the app, read-only', () => {
+  assert.equal(
+    parseInternalDestination(`${SITE}/p/${TOKEN43}`, SITE),
+    `/p/${TOKEN43}`,
+  );
+  assert.equal(parseInternalDestination(`${SITE}/p/${TOKEN43}/`, SITE), `/p/${TOKEN43}/`);
+});
+
+test('a preview link is rejected unless the token is exactly the agreed shape', () => {
+  for (const token of ['A'.repeat(42), 'A'.repeat(44), '', 'has spaces', 'has/slash', `${'A'.repeat(42)}+`, `${'A'.repeat(42)}=`]) {
+    assert.equal(
+      parseInternalDestination(`${SITE}/p/${token}`, SITE),
+      null,
+      `token=${JSON.stringify(token)}`,
+    );
+  }
+});
+
+test('the privilege portal path on the API host is never a deep-link target', () => {
+  // Same /p/ shape, different host. The exact-origin rule is what separates
+  // them, so this stays correct even though both paths look alike.
+  assert.equal(parseInternalDestination(`https://api.rorasocial.com/p/${TOKEN43}`, SITE), null);
+  assert.equal(parseInternalDestination(`https://evil.example/p/${TOKEN43}`, SITE), null);
+});
+
+test('a preview link carries no consequential query state', () => {
+  const parsed = parseInternalDestination(
+    `${SITE}/p/${TOKEN43}?join=1&claim=yes&accept=true&invite=abc`,
+    SITE,
+  );
+  // `invite` survives the allowlist by design; join/claim/accept do not, and
+  // opening a link must never perform a mutation on its own regardless.
+  assert.equal(parsed.includes('join='), false);
+  assert.equal(parsed.includes('claim='), false);
+  assert.equal(parsed.includes('accept='), false);
+});

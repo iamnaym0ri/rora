@@ -29,7 +29,16 @@ export default function NativePlatformBridge() {
       try {
         if (parseOAuthReturn(url)) {
           const result = await finishMobileOAuth(url);
-          if (stopped) return;
+          if (stopped || !result) return;
+          // A new account is not signed in yet: carry the pending token into
+          // the in-app complete-profile step instead of asserting a session.
+          if (result.outcome === 'signup') {
+            current.current.navigate(
+              `/register/complete?token=${encodeURIComponent(result.signupToken)}&via=${encodeURIComponent(result.provider)}`,
+              { replace: true },
+            );
+            return;
+          }
           const user = await current.current.auth.refreshUser();
           if (!user || Number(user.id) !== Number(result.userId)) throw new Error('Sign-in could not be verified');
           current.current.navigate(result.next, { replace: true });

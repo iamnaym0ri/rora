@@ -6,6 +6,12 @@ const ROUTES = [
   /^\/main\/(?:feed|messages|verses|overview)\/?$/,
   /^\/main\/[^/]+\/preview\/?$/,
   /^\/(?:join|profile|showcase)\/[^/]+\/?$/,
+  // Track A's outreach preview (cross-track contract, A2a). Signed-out and
+  // read-only: the token buys a view of ONE draft and mutates nothing. The
+  // exact 43-char token shape is the same one the backend enforces. The
+  // privilege portal's unrelated /p/<token> lives on the API host, which the
+  // exact-origin check below rejects on its own.
+  /^\/p\/[A-Za-z0-9_-]{43}\/?$/,
   /^\/s\/(?:post|verse-post|board|profile|tracker)\/[^/]+(?:\/[^/]+)?\/?$/,
   /^\/verse\/[^/]+(?:\/[^/]+)*\/?$/,
 ];

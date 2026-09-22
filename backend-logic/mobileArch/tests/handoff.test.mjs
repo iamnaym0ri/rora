@@ -22,14 +22,14 @@ test('handoff binds both sessions, challenge, state and provider; expires and co
   await assert.rejects(store.begin(a.id, 'discord', 'browser'));
   const context = await store.begin(a.id, 'google', 'browser');
   await assert.rejects(store.begin(a.id, 'google', 'browser'));
-  await assert.rejects(store.complete({ ...context, browserSession: digest('other') }, { userId: 42, encryptedSessionId: 'sealed' }));
-  const result = await store.complete(context, { userId: 42, encryptedSessionId: 'sealed' });
-  await assert.rejects(store.complete(context, { userId: 99, encryptedSessionId: 'other' }));
+  await assert.rejects(store.complete({ ...context, browserSession: digest('other') }, { outcome: 'existing_login', userId: 42, encryptedSessionId: 'sealed' }));
+  const result = await store.complete(context, { outcome: 'existing_login', userId: 42, encryptedSessionId: 'sealed' });
+  await assert.rejects(store.complete(context, { outcome: 'existing_login', userId: 99, encryptedSessionId: 'other' }));
   const proof = { ...a.proof, code: result.code };
   for (const field of ['verifier', 'state', 'sessionId', 'code']) await assert.rejects(store.redeem(a.id, { ...proof, [field]: token() }));
   const race = await Promise.allSettled(Array.from({ length: 10 }, () => store.redeem(a.id, proof)));
   assert.equal(race.filter(r => r.status === 'fulfilled').length, 1);
-  assert.deepEqual(race.find(r => r.status === 'fulfilled').value, { userId: 42, encryptedSessionId: 'sealed' });
+  assert.deepEqual(race.find(r => r.status === 'fulfilled').value, { outcome: 'existing_login', userId: 42, encryptedSessionId: 'sealed' });
   await assert.rejects(store.redeem(a.id, proof));
   const cancelled = await attempt();
   await assert.rejects(store.cancel(cancelled.id, { ...cancelled.proof, sessionId: 'other' }));
@@ -41,7 +41,7 @@ test('handoff binds both sessions, challenge, state and provider; expires and co
   time = Date.now();
   const codeExpiry = await attempt();
   const c = await store.begin(codeExpiry.id, 'google', 'browser');
-  const r = await store.complete(c, { userId: 42, encryptedSessionId: 'sealed' });
+  const r = await store.complete(c, { outcome: 'existing_login', userId: 42, encryptedSessionId: 'sealed' });
   time += 120001;
   await assert.rejects(store.redeem(codeExpiry.id, { ...codeExpiry.proof, code: r.code }), { code: 'mobile_attempt_expired' });
   // Delete only this test's random keys, never FLUSHDB on a supplied Redis.
