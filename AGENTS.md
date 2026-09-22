@@ -7,8 +7,11 @@
 - Prefer small, reviewable diffs.
 - Reuse existing validation and rate-limit patterns already in the repo.
 - Preserve Supabase-based architecture and current service signatures.
-- For small and medium Supabase migrations, run SQL directly against the live production database using the backend `.env` credentials instead of creating new migration files.
-- Reserve new migration files for critical or otherwise high-impact database changes where keeping a durable repo migration record is necessary.
+- **Apply every migration you write, in the same piece of work.** Never leave a written migration sitting unapplied. An unapplied file is a lie about the schema: code ships expecting columns that do not exist, and contract tests that compare a manifest against the live catalog start failing for a reason nobody reading them can act on.
+- Keep a migration file when the change deserves a durable record a reviewer should read (a new table, a new constraint, anything with a rationale). For small changes, running the SQL directly against the live database with the backend `.env` credentials is still fine. Either way, the repo and the schema agree by the time you stop.
+- **Stop and ask before applying an extremely sensitive migration.** That means: anything destructive or irreversible (`DROP`, deleting rows, a type change that can lose values); anything that rewrites existing rows; anything touching legal, account-deletion, audit or auth semantics; anything changing RLS or grants on a table that already exists; and anything on a table another track has an open migration against. Write it, explain the risk, and let the owner decide.
+- Prove anything you are unsure of on a disposable Postgres first (`tests/helpers/disposablePostgres.mjs`). Constraints do not always mean what they read as: `array_length` of an empty array is NULL, and a CHECK treats NULL as passing.
+- After applying, verify against the live catalog — columns, constraints, indexes, RLS and grants — and say what you checked. Where the work has a report, write a receipt beside it.
 - For security, moderation, audit, and auth logic: verify before editing.
 
 ## Verification
