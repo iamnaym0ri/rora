@@ -2,9 +2,11 @@
 //
 //   node --test tests/accountCopyInventory.test.mjs
 //
-// The gate this feeds is the one that decides whether an account is erased.
-// Every test here is a way of asking "does an uncertain answer ever become
-// 'nothing retained'", and the answer has to be no.
+// This module is EVIDENCE for the person who signs the attestation, never the
+// attestation itself — Track A / A4R owns the supported writer, and the policy
+// behind the gate says not to populate it mechanically. So every test here asks
+// the same question: "can an uncertain answer ever read as nothing retained?"
+// The answer has to be no, because a reviewer will act on this.
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -12,7 +14,6 @@ import {
   ASSESSMENT_VERSION,
   CATEGORY_STATE,
   assessCopyInventory,
-  clearCleanCopyInventory,
 } from "../roraArch/services/accountCopyInventoryService.js";
 
 const CLAIM = { id: 99, claim_token: "11111111-2222-3333-4444-555555555555", cleanup_user_id: 7 };
@@ -105,55 +106,4 @@ test("unknown outranks retained, so an operator is told the worse problem first"
     db: stubDb({ counts: { ...CLEAN, safety_media_holds: 1, media_storage_fences: { error: { code: "57014" } } } }),
   });
   assert.equal(assessment.blockingReason, "open_fences_unknown");
-});
-
-test("no clearance is written unless the deployment opts in", async () => {
-  const inserted = [];
-  const result = await clearCleanCopyInventory(CLAIM, {
-    db: stubDb({ counts: CLEAN, inserted }), env: {},
-  });
-  assert.equal(result.cleared, false);
-  assert.equal(result.reason, "automatic_clearance_disabled");
-  assert.deepEqual(inserted, [], "the default deployment writes nothing at all");
-});
-
-test("an opted-in deployment clears a clean case, and the row says a machine did it", async () => {
-  const inserted = [];
-  const result = await clearCleanCopyInventory(CLAIM, {
-    db: stubDb({ counts: CLEAN, inserted }), env: { RORA_AUTOMATIC_COPY_CLEARANCE: "1" },
-  });
-
-  assert.equal(result.cleared, true);
-  assert.equal(inserted.length, 1);
-  const { table, row } = inserted[0];
-  assert.equal(table, "account_copy_reviews");
-  assert.equal(row.request_id, 99);
-  assert.equal(row.inventory_complete, true);
-  assert.equal(row.copy_actions_complete, true);
-  assert.deepEqual(row.exceptions, []);
-  // The whole point: it must be legible as a machine attestation, and must not
-  // read like an operator's case reference.
-  assert.match(row.evidence_reference, /^machine:copy-inventory-v1:/);
-  assert.ok(Date.parse(row.next_review_at) > Date.parse(row.reviewed_at),
-    "the table's own CHECK requires this, and a clearance attests to a moment");
-});
-
-test("an opted-in deployment still refuses anything that is not verifiably clean", async () => {
-  const inserted = [];
-  const result = await clearCleanCopyInventory(CLAIM, {
-    db: stubDb({ counts: { ...CLEAN, safety_media_holds: 1 }, inserted }),
-    env: { RORA_AUTOMATIC_COPY_CLEARANCE: "1" },
-  });
-  assert.equal(result.cleared, false);
-  assert.equal(result.reason, "safety_holds_retained");
-  assert.deepEqual(inserted, [], "a held account is never cleared");
-});
-
-test("an operator's existing attestation is never overwritten", async () => {
-  const result = await clearCleanCopyInventory(CLAIM, {
-    db: stubDb({ counts: CLEAN, insertError: { code: "23505", message: "duplicate key" } }),
-    env: { RORA_AUTOMATIC_COPY_CLEARANCE: "1" },
-  });
-  assert.equal(result.cleared, false);
-  assert.equal(result.reason, "review_already_recorded");
 });

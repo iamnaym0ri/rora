@@ -31,6 +31,13 @@ and `b0ba1d13` are implementation commits and neither is the tip. `55c9114b`
 contains both and descends from `242b412d`. Main is still `405e5778`, the same
 revision Phase 7 inspected, so the 22-path overlap analysis stands unchanged.
 
+**The original checkout moved during this pass, and it matters.** It began on
+`main` at `405e5778` and ended on `track-a/a4r-deletion-and-health` at
+`7c1ff7be`, branched from that same revision, carrying an unapplied Track A
+migration against `account_copy_reviews`. That is a live collision with D-1 and
+it changed what this pass shipped — see §2. Re-checking the checkout at the end
+rather than trusting the revision inspected at the start is what caught it.
+
 Execution authority was `docs/parking.md` in the original checkout,
 uncommitted. The committed `parking.md` at the repository root is an older
 brief — the same trap Phase 6 and Phase 7 each recorded, and it is now three for
@@ -186,33 +193,68 @@ new case pinning every step name this service records against the seeded five �
 the step name *was* the defect, so it is pinned rather than trusted.
 `accountLifecycle.contract.mjs` gained the same guard.
 
-### The manual review, D-1
+### The manual review, D-1 — and a live collision with Track A
 
-**Implemented, fail-closed, and off by default.**
+**Assessed, not automated. Track A owns this and is mid-flight on it.**
 
 `account_copy_reviews` is checked in three places and, until now, written by
-nothing: no worker, no CLI, no admin screen, no RPC. An operator had to hand-write
-the row over `psql`. Four test files insert it directly because that is the only
-way past the gate.
+nothing: no worker, no CLI, no admin screen, no RPC. An operator had to
+hand-write the row over `psql`. Four test files insert it directly because that
+is the only way past the gate.
 
-`accountCopyInventoryService.js` assesses whether an account is a *verifiably
-clean* case across five categories — owned media, legacy Verse-resource and
+This pass first implemented a flag-gated machine clearance for verifiably clean
+accounts — D-1's recommended option (b). **It has been withdrawn, and the
+withdrawal is the right outcome.** Re-checking the original checkout at the end
+of the pass, as the brief requires rather than trusting the revision inspected
+at the start, found it moved from `main` to `track-a/a4r-deletion-and-health`
+(`7c1ff7be`, branched from the same `405e5778`) carrying an untracked
+`TRACK_A_2026-09-23_account_copy_review_record.sql`. Track A is repairing this
+exact defect, and its migration:
+
+- adds the decision fields the 2026-09-06 release plan always named — a named
+  `reviewed_by_account_id`, an authorising `review_task_id`, an explicit
+  outcome — plus one function that is the only supported way to set them;
+- quotes the policy behind the gate in terms: **"Do not populate these booleans
+  mechanically to unblock the scheduler."**
+
+A machine clearance is a mechanical population however carefully it labels
+itself, and a second writer on a shared table another track has an open
+migration against is precisely what a coordination rule exists to prevent. So
+`runCleanupPrerequisites` is untouched and the gate is unchanged.
+
+What remains is `accountCopyInventoryService.js` as **read-only evidence**: it
+assesses whether an account is a case where there is plausibly nothing to
+inventory, across five categories — owned media, legacy Verse-resource and
 Channel-Hub copies (read through the cleanup's own claim-scoped RPC), live
 safety evidence holds, active copyright restrictions, and storage fences left
-mid-removal. Every uncertain answer keeps the manual path: a read that errors is
-`unknown`, never `empty`; an active hold is `retained`; one unknown or one
-retained category anywhere makes the account not clean; and `unknown` is
-reported ahead of `retained` so an operator is told the worse problem first.
+mid-removal. It shortens a reviewer's work and does none of it. Every uncertain
+answer fails closed: a read that errors is `unknown`, never `empty`; an active
+hold is `retained`; one unknown or one retained category anywhere makes the
+account not clean; and `unknown` is reported ahead of `retained` so the worse
+problem surfaces first. 6/6 tests, each asking whether an uncertain answer can
+read as "nothing retained".
 
-The clearance it writes names itself. `evidence_reference` is
-`machine:copy-inventory-v1:<digest of the assessment>` — it never claims a staff
-review, and it never overwrites an operator's row. **It is off unless the
-deployment sets `RORA_AUTOMATIC_COPY_CLEARANCE=1`**, because whether an automated
-check may discharge a retention obligation is the legal owner's call and not
-this pass's. With the flag unset the behaviour is byte-for-byte what it was.
+### What Track A needs to know, because their Part 0 conclusion is incomplete
 
-10/10 tests, each one a way of asking whether an uncertain answer can become
-"nothing retained".
+Their Part 0 reports that with the copy-review row inserted by hand "the same
+purge runs to completion". **That is true of the database function and false of
+the application path**, because of the defect in §2 that their analysis does not
+mention — no reference to Apple, revocation or `unknown_cleanup_step` appears in
+their plan.
+
+The consequence matters for their sequencing: **their migration alone does not
+make deletion work.** With a row written by a real operator through their new
+function, `purgeAccount` still raises at `revokeAppleForCleanup` before reaching
+the database phase, on every account, including deployments with no Apple
+configuration at all — `revokeAppleForUser` *returns* `not_configured` rather
+than throwing, so the unknown-step write is still attempted. Both repairs are
+needed, they do not conflict, and this one is in `appleRevocationService.js`
+on this branch.
+
+Their Part 0 also corrects the brief's framing in a way worth carrying: the
+claim is not refused. `claim_account_purge_v2` has no copy-review check, so a
+blocked deletion burns an attempt and writes a failed `retained_copies` step
+every sweep rather than waiting quietly.
 
 **Also fixed:** `runCleanupPrerequisites` flattened three distinct RPC failures
 into one code, so `last_error_code` read "review required" for a lost claim and
@@ -512,15 +554,18 @@ Phase 7.
 
 Only genuine decisions and external actions remain.
 
-1. **Legal owner — may a machine discharge the copy-inventory attestation?**
-   The assessment, its provenance format and its fail-closed behaviour are
-   implemented and tested; the flag is `RORA_AUTOMATIC_COPY_CLEARANCE=1` and is
-   off. Decide whether a verified-clean automated assessment satisfies the
-   retention obligation, and whether the five categories are the right five. If
-   yes, this is a deployment variable. If no, the manual path is intact and
-   unchanged, and the published thirty-day timeline must be revisited against a
-   process with no UI. Separately, D-4 stands: the in-effect Privacy Policy still
-   omits the AI processing.
+1. **Deletion owners — Track A / A4R and this branch hold two halves of one
+   repair, and neither alone is enough.** Track A's
+   `TRACK_A_2026-09-23_account_copy_review_record` migration gives the copy-review
+   attestation a supported writer; this branch fixes the `apple_revocation`
+   cleanup step that raises before the database phase is reached. Sequence them
+   together and re-run `accountLifecycleWorker.pgproof.mjs` afterwards. Track A's
+   Part 0 does not mention the second defect and concludes the purge completes
+   once the row exists, which holds for the SQL and not for `purgeAccount`.
+   No automatic clearance ships here: the policy behind the gate says not to
+   populate it mechanically, and the read-only assessment is offered as evidence
+   for the reviewer rather than a substitute for one. Separately, D-4 stands: the
+   in-effect Privacy Policy still omits the AI processing.
 2. **Product owner — D-3, the age rating, now that D-2 has an answer.** Marked
    content is real and readers honour it. What remains is (a) whether under-18
    accounts must be prevented from *seeing* marked content, which today nothing

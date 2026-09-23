@@ -1,51 +1,51 @@
 import { supabase } from "../../shared/db.js";
-import { logger } from "../../shared/logger.js";
 
 /**
- * THE COPY-INVENTORY ASSESSMENT.
+ * THE COPY-INVENTORY ASSESSMENT — EVIDENCE, NOT AN ATTESTATION.
  *
  * `account_copy_reviews` is the gate that stops a purge until somebody has
- * inventoried the copies of a person's data that the purge itself cannot
- * reach — CDN caches, backups, provider derivatives, historical migration
- * copies — and either removed them or recorded why they stay. Three separate
- * places check it (`runCleanupPrerequisites`, `assert_admin_erasure_ready_v1`,
- * `purge_account_database_v2`) and, until now, nothing in the product wrote
- * it. No worker, no CLI, no admin screen. An operator had to hand-write the
- * row over psql, so in practice no account ever completed deletion.
+ * inventoried the copies of a person's data the purge cannot reach — CDN
+ * caches, backups, provider derivatives, historical migration copies — and
+ * either removed them or recorded why they stay. Three places check it and,
+ * for a long time, nothing wrote it: no worker, no CLI, no admin screen, no
+ * RPC. An operator had to hand-write the row over psql, so in practice no
+ * account completed deletion.
  *
- * ─── WHAT THIS DOES, AND WHAT IT DELIBERATELY DOES NOT ─────────────────────
+ * ─── WHY THIS DOES NOT WRITE THE ROW ───────────────────────────────────────
  *
- * This assesses whether an account is a *verifiably clean* case: one where
- * every category below is readable and empty, so there is nothing to inventory
- * and nothing to action. It returns that assessment with the evidence it is
- * based on. It does not decide whether a machine may discharge the
- * attestation — `clearCleanCopyInventory` is off unless the deployment turns
- * it on, because whether an automated check satisfies a retention obligation
- * is a legal owner's call, not this module's.
+ * It did, briefly, behind a flag. That was wrong on two counts and the code is
+ * gone:
  *
- * It fails closed, everywhere and on purpose:
+ *   1. Track A / A4R owns this. Its `TRACK_A_2026-09-23_account_copy_review_record`
+ *      migration adds the decision fields the 2026-09-06 release plan always
+ *      named — a named `reviewed_by_account_id`, an authorising `review_task_id`,
+ *      an explicit outcome — and one function that is the only supported way to
+ *      set them. A second, competing writer on the same table is exactly the
+ *      thing a coordination rule exists to prevent.
+ *   2. The policy that gate implements says so outright. From the release plan
+ *      its template comes from: "Do not populate these booleans mechanically to
+ *      unblock the scheduler." A machine clearance is a mechanical population,
+ *      however carefully it names itself.
+ *
+ * So this module answers a narrower and more useful question: **is this account
+ * a case where there is plausibly nothing to inventory?** That is evidence a
+ * reviewer can act on — it shortens the work, it does not do it — and it is
+ * safe precisely because it decides nothing.
+ *
+ * It fails closed everywhere, so the evidence never overstates:
  *
  *   - a read that errors is `unknown`, never `empty`
  *   - a category this module does not know how to check is `unknown`
  *   - an active hold is `retained`, and retained is never clean
  *   - one unknown or one retained category makes the whole account not clean
+ *   - `unknown` is reported ahead of `retained`, so the worse problem surfaces
  *
  * "Unknown inventory, failed reads, unverified copies and active holds must
- * never become 'nothing retained'." Each of those is a distinct outcome here
- * and each of them keeps the manual path.
- *
- * The clearance it writes names itself. `evidence_reference` carries this
- * module's id and version and the assessment's own digest; it never claims a
- * staff review, and `reviewed_at` is the moment the machine looked rather
- * than a person's signature. An operator reading the row can tell at a glance
- * which kind of attestation it is.
+ * never become 'nothing retained'." Each is a distinct outcome here.
  */
 
 /** Bump when the categories or their predicates change; it lands in the evidence reference. */
 export const ASSESSMENT_VERSION = "copy-inventory-v1";
-
-/** How long a machine clearance stays valid. Short, because it attests to a moment. */
-const CLEARANCE_VALID_MS = 60 * 60 * 1000;
 
 export const CATEGORY_STATE = Object.freeze({
   EMPTY: "empty",
@@ -182,64 +182,4 @@ export async function assessCopyInventory(claim, { db = supabase } = {}) {
     clean,
     blockingReason: clean ? null : firstBlockingReason(categories),
   };
-}
-
-/**
- * Write a machine clearance for a verifiably clean case, if the deployment
- * permits one.
- *
- * Returns `{ cleared: false, reason }` in every case where it does not, and
- * the reason is specific enough to act on:
- *
- *   `automatic_clearance_disabled` — the deployment has not opted in. This is
- *      the default, and it is not a failure: the manual path is intact and
- *      the operator writes the row as before.
- *   `<category>_unknown` / `<category>_retained` — the assessment said so.
- *
- * It never updates an existing row. If an operator has already attested, that
- * attestation stands and this does nothing.
- */
-export async function clearCleanCopyInventory(claim, { db = supabase, env = process.env } = {}) {
-  if (String(env.RORA_AUTOMATIC_COPY_CLEARANCE || "") !== "1") {
-    return { cleared: false, reason: "automatic_clearance_disabled" };
-  }
-
-  const assessment = await assessCopyInventory(claim, { db });
-  if (!assessment.clean) {
-    logger.info(
-      { requestId: claim.id, reason: assessment.blockingReason, context: "copyInventory" },
-      "Copy inventory is not a verifiable clean case; the operator review stands",
-    );
-    return { cleared: false, reason: assessment.blockingReason, assessment };
-  }
-
-  const now = Date.now();
-  // The reference names the machine, its version and what it looked at. It is
-  // deliberately not shaped like an operator's case reference.
-  const digest = Buffer.from(JSON.stringify(assessment.categories)).toString("base64url").slice(0, 24);
-  const evidenceReference = `machine:${ASSESSMENT_VERSION}:${digest}`;
-
-  const { error } = await db.from("account_copy_reviews").insert({
-    request_id: claim.id,
-    inventory_complete: true,
-    copy_actions_complete: true,
-    evidence_reference: evidenceReference,
-    reviewed_at: new Date(now).toISOString(),
-    exceptions: [],
-    next_review_at: new Date(now + CLEARANCE_VALID_MS).toISOString(),
-  });
-
-  if (error) {
-    // A conflict means an operator's row is already there, which is the
-    // stronger attestation. Anything else keeps the manual path.
-    const reason = String(error.code) === "23505" ? "review_already_recorded" : "clearance_write_failed";
-    logger.info({ requestId: claim.id, reason, context: "copyInventory" }, "No machine clearance was written");
-    return { cleared: false, reason, assessment };
-  }
-
-  logger.info(
-    { requestId: claim.id, evidenceReference, context: "copyInventory" },
-    "Recorded a machine copy-inventory clearance for a verifiably clean account",
-  );
-  return { cleared: true, evidenceReference, assessment };
 }

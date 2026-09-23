@@ -18,13 +18,13 @@ export async function openCleanupSubjectAddress(userId, db = supabase) {
 
 export async function runCleanupPrerequisites(claim) {
   const userId = Number(claim.cleanup_user_id);
-  // A verifiably clean account may record its own clearance, if the deployment
-  // has opted in. Off by default, and it never overwrites an operator's row —
-  // so with the flag unset this is exactly the behaviour that was here before.
-  // See accountCopyInventoryService.js for what "clean" is allowed to mean and
-  // why every uncertain answer keeps the manual path.
-  const { clearCleanCopyInventory } = await import('./accountCopyInventoryService.js');
-  await clearCleanCopyInventory(claim).catch(() => null);
+  // The copy-review gate is UNCHANGED and deliberately so. Track A / A4R owns
+  // the supported way to write `account_copy_reviews` — a named reviewer, an
+  // authorising task and an explicit outcome — and the 2026-09-06 release plan
+  // it is built from says in terms: "do not populate these booleans
+  // mechanically to unblock the scheduler". An automated clearance is written
+  // and tested in accountCopyInventoryService.js as READ-ONLY evidence for the
+  // person making that decision; nothing here writes the attestation.
   const { data: review, error: reviewError } = await supabase.from('account_copy_reviews').select('*')
     .eq('request_id', claim.id).maybeSingle();
   // Includes historical Storage/local objects, provider/cached derivative and
