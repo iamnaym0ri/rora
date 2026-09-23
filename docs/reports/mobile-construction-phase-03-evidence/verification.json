@@ -55,7 +55,7 @@
     },
     {
       "check": "eslint src (this branch vs Phase 2 base)",
-      "result": "14 errors on both, in the same five untouched files (collectionAtlasBlock, exploreBlock, ownerSetupBlock, FeedSection, verseContext); no new error"
+      "result": "14 errors on both, the same 14 in the same five files; four of those files are untouched (collectionAtlasBlock, exploreBlock, ownerSetupBlock, verseContext) and FeedSection.jsx is modified by this phase but its four errors exist at the base under the same names; no new error"
     },
     {
       "check": "mobile-channel-hub-phase7.spec.ts 360x740 on this branch vs the Phase 2 base",
