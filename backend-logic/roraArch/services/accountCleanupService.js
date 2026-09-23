@@ -18,6 +18,13 @@ export async function openCleanupSubjectAddress(userId, db = supabase) {
 
 export async function runCleanupPrerequisites(claim) {
   const userId = Number(claim.cleanup_user_id);
+  // A verifiably clean account may record its own clearance, if the deployment
+  // has opted in. Off by default, and it never overwrites an operator's row —
+  // so with the flag unset this is exactly the behaviour that was here before.
+  // See accountCopyInventoryService.js for what "clean" is allowed to mean and
+  // why every uncertain answer keeps the manual path.
+  const { clearCleanCopyInventory } = await import('./accountCopyInventoryService.js');
+  await clearCleanCopyInventory(claim).catch(() => null);
   const { data: review, error: reviewError } = await supabase.from('account_copy_reviews').select('*')
     .eq('request_id', claim.id).maybeSingle();
   // Includes historical Storage/local objects, provider/cached derivative and
@@ -33,8 +40,18 @@ export async function runCleanupPrerequisites(claim) {
   catch (error) { await recordStep(claim.id, claim.claim_token, 'retained_copies', error.code); throw error; }
   const adminReview = await supabase.rpc('assert_admin_erasure_ready_v1', { p_request: claim.id, p_token: claim.claim_token, p_subject_email: subjectEmail });
   if (adminReview.error) {
-    await recordStep(claim.id, claim.claim_token, 'retained_copies', 'admin_records_review_required');
-    throw Object.assign(new Error('Staff records require erasure or a reviewed retention exception'), { code: 'admin_records_review_required' });
+    // The RPC raises three different things and they need different people:
+    // `purge_claim_lost` is another worker holding the claim and resolves
+    // itself, `admin_records_review_required` is a record nobody has looked at
+    // yet, and `admin_records_erasure_or_hold_required` is a record somebody
+    // looked at and neither cleared nor held. Flattening all three into one
+    // code left `last_error_code` saying "review required" for a lost claim,
+    // which sends an operator looking for work that does not exist.
+    const raised = String(adminReview.error.message || '');
+    const code = ['purge_claim_lost', 'admin_records_erasure_or_hold_required', 'admin_records_review_required']
+      .find((known) => raised.includes(known)) || 'admin_records_review_required';
+    await recordStep(claim.id, claim.claim_token, 'retained_copies', code);
+    throw Object.assign(new Error('Staff records require erasure or a reviewed retention exception'), { code });
   }
   await mediaRpc('request_media_removal_v1', { p_kind: 'account', p_id: String(claim.id) });
   let ownedCursor = null;

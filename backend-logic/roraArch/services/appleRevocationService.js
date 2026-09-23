@@ -186,17 +186,41 @@ export async function revokeAppleForUser(userId, { fetchImpl = fetch, db = supab
 /**
  * The cleanup step. Records what happened and rethrows anything unresolved so
  * the claim retries with the identity row still present.
+ *
+ * ─── WHY THIS DOES NOT RECORD A STEP OF ITS OWN ────────────────────────────
+ *
+ * It used to record one called `apple_revocation`, and that broke every purge
+ * on every account. `account_cleanup_steps` rows are seeded once, by
+ * `request_account_deletion_v2`, as exactly
+ * `['media','derived_data','database','sessions','retained_copies']`.
+ * `record_account_cleanup_step_v2` only ever UPDATEs — it never inserts — and
+ * raises `unknown_cleanup_step` when the UPDATE matches nothing. So naming a
+ * sixth step threw before Apple was even reached, the catch below recorded the
+ * same unknown step again and threw a second time, and `purgeAccount` returned
+ * `{ok:false}`. Nothing was erased, for anyone, whether or not they had ever
+ * used Sign in with Apple. `finish_account_purge_v2` also requires the
+ * succeeded count to be exactly 5, so a sixth step could not have completed a
+ * purge even if the row had existed.
+ *
+ * A success therefore records nothing and is logged. A failure is recorded
+ * against `retained_copies`, which is the step that attests every external
+ * copy was dealt with — and a refresh token Apple still honours is exactly
+ * that. Flipping it to `failed` drops the succeeded count below five, so the
+ * purge cannot complete on a revocation nobody performed.
+ *
+ * The outcome is never passed as the error code: the fourth argument of
+ * `recordStep` is `p_error_code`, and anything non-null there means `failed`.
+ * Passing `outcome` marked a successful revocation as a failure.
  */
 export async function revokeAppleForCleanup(claim, { recordStep, fetchImpl = fetch, db = supabase, secretProvider = null } = {}) {
   const userId = Number(claim.cleanup_user_id);
   try {
     const { outcome } = await revokeAppleForUser(userId, { fetchImpl, db, secretProvider });
-    if (recordStep) await recordStep(claim.id, claim.claim_token, "apple_revocation", outcome);
     logger.info({ requestId: claim.id, outcome, context: "appleRevocation" }, "Apple revocation step complete");
     return { outcome };
   } catch (error) {
     const code = String(error?.code || "apple_revocation_failed");
-    if (recordStep) await recordStep(claim.id, claim.claim_token, "apple_revocation", code);
+    if (recordStep) await recordStep(claim.id, claim.claim_token, "retained_copies", code);
     logger.error(
       { requestId: claim.id, code, context: "appleRevocation" },
       "Apple revocation unresolved; the purge will retry and nothing has been erased",

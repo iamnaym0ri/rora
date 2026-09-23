@@ -101,7 +101,12 @@ test("an unresolved provider is never recorded as a successful revocation", asyn
   });
 });
 
-test("the cleanup step records the outcome and lets the purge continue", async () => {
+// The five step names `request_account_deletion_v2` seeds into
+// `account_cleanup_steps`. `record_account_cleanup_step_v2` only UPDATEs, so a
+// step outside this set raises `unknown_cleanup_step` and the purge dies.
+const SEEDED_CLEANUP_STEPS = ["media", "derived_data", "database", "sessions", "retained_copies"];
+
+test("a successful revocation records no step, because a sixth step breaks every purge", async () => {
   await withAppleConfigured(async () => {
     const steps = [];
     const claim = { id: 99, claim_token: "tok", cleanup_user_id: 7 };
@@ -113,7 +118,11 @@ test("the cleanup step records the outcome and lets the purge continue", async (
     });
 
     assert.equal(result.outcome, APPLE_REVOCATION.NOTHING_TO_REVOKE);
-    assert.deepEqual(steps, [[99, "tok", "apple_revocation", APPLE_REVOCATION.NOTHING_TO_REVOKE]]);
+    // This used to record ["apple_revocation", outcome]. That step is never
+    // seeded, so the RPC raised `unknown_cleanup_step` and nothing was ever
+    // erased, for any account. It also put the outcome in the error-code slot,
+    // which marks a success as `failed`.
+    assert.deepEqual(steps, [], "a success is logged, not recorded as a step");
   });
 });
 
@@ -133,8 +142,35 @@ test("the cleanup step records the failure and rethrows, so the claim retries", 
       "an unresolved revocation must stop the purge",
     );
     assert.equal(steps.length, 1, "the attempt is recorded even when it fails");
-    assert.equal(steps[0][2], "apple_revocation");
+    assert.equal(steps[0][2], "retained_copies",
+      "a token Apple still honours is an external retained copy");
     assert.notEqual(steps[0][3], APPLE_REVOCATION.REVOKED, "a failure is never recorded as revoked");
+  });
+});
+
+test("every step this service records is one the database actually seeds", async () => {
+  // The regression that motivated the rewrite above: the step name is the whole
+  // defect, so pin it rather than trusting the two call sites to stay honest.
+  await withAppleConfigured(async () => {
+    const steps = [];
+    const claim = { id: 99, claim_token: "tok", cleanup_user_id: 7 };
+
+    await revokeAppleForCleanup(claim, {
+      db: stubDb({ row: null }), secretProvider,
+      fetchImpl: async () => ({ ok: true }),
+      recordStep: async (...args) => { steps.push(args); },
+    }).catch(() => {});
+
+    await revokeAppleForCleanup(claim, {
+      db: stubDb({ error: { code: "57014", message: "statement timeout" } }), secretProvider,
+      fetchImpl: async () => ({ ok: true }),
+      recordStep: async (...args) => { steps.push(args); },
+    }).catch(() => {});
+
+    for (const [, , step] of steps) {
+      assert.ok(SEEDED_CLEANUP_STEPS.includes(step),
+        `"${step}" is not seeded by request_account_deletion_v2; the purge would raise unknown_cleanup_step`);
+    }
   });
 });
 
