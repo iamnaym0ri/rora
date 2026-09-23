@@ -1,0 +1,18 @@
+
+Channel Hub security authority contract
+  ✓ numeric identifiers reject mixed coercion
+  ✓ policy defaults and unknown roles fail closed
+  ✓ sender/profile projections retain only Verse-bound subaccounts
+  ✓ owner, member, moderator, private member, and announcement owner positives
+  ✓ owner A and member A cannot use Verse B targets under Verse A
+  ✓ nonmember, inactive membership, and unknown role are denied
+  ✓ private-room outsider is denied while a private-room member succeeds
+  ✓ channel/room and room/Verse mismatches are content-minimizing 404s
+  ✓ members cannot read/write mod or owner channels; mod cannot use owner channel
+  ✓ sender subaccount Verse and actor mismatches fail before write
+  ✓ reply target must share the authoritative room and channel
+  ✓ presence cannot be authorized across instances
+  ✓ access requests skip only channel policy, never hierarchy or private-room identity
+  ✓ hierarchy resolves before membership and no denial reaches a write
+
+Channel Hub security authority contract — 14/14 passed

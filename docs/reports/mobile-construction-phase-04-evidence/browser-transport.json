@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "ProtectedVideo decodes synthetic WebM through credentialed cross-site CORS",
+    "seek requests new unbuffered bytes through production Range streamer",
+    "media requests use CORS and retain the HttpOnly fixture session",
+    "206 has exact Content-Range and byte fidelity",
+    "416 carries total length",
+    "revoked access refuses subsequent ranges before upstream read",
+    "interruption removes the media source",
+    "account reset removes media source",
+    "Main MediaGridPicker receives File through native shared picker",
+    "default bundled client declares its actual Android platform and capabilities",
+    "late picker result cannot attach after account change"
+  ],
+  "fixtureBytes": 2521911,
+  "rangeRequests": 5,
+  "scope": "Real Chromium / HTTPS / production storageObjectStream; synthetic access and storage, not installed device or live database"
+}

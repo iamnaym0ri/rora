@@ -115,6 +115,21 @@ not a production operations, backup, high-availability or deletion-readiness pro
 
 ## Construction continuity
 
-Phase 1 reuses the existing schema-only input (SHA-256 `f4d8606e63ef319c2650e5f6ece11bbd0c1a56cfe75e69e6fd2a544836627d53`), keys and volumes. It did not recapture production or run a migration. Only API/frontend binds now point at the Phase 1 worktree. When switching worktrees, set `TRIAL_BACKEND_NODE_MODULES` in the restricted `.local/compose.env` to that worktree’s installed backend directory; never use `down -v`. `prepare.mjs` is for a fresh local installation and deliberately refuses existing keys. Keep using the retained approved schema input.
+Phase 1 reuses the existing schema-only input (SHA-256 `f4d8606e63ef319c2650e5f6ece11bbd0c1a56cfe75e69e6fd2a544836627d53`), keys and volumes. It did not recapture production or run a migration. At Phase 1 the API/frontend binds pointed at that worktree. Current inspection
+on September 23, 2026 confirms API source/dependencies/shared/docs and gateway
+frontend/config/association binds point at **`rora-p2-auth-networking`**. Phase 4
+did not rebind them. When switching worktrees, set `TRIAL_BACKEND_NODE_MODULES` in the restricted `.local/compose.env` to that worktree’s installed backend directory; never use `down -v`. `prepare.mjs` is for a fresh local installation and deliberately refuses existing keys. Keep using the retained approved schema input.
 
 Media runtime remains closed until its operational dependencies are satisfied; see [local media design](../media-local-design.md). No fake CDN credentials, public buckets, or global authorization bypass were added.
+
+
+## Phase 4 media evidence boundary
+
+Phase 4 builds and Android compilation use its isolated checkout. Its
+`rora-frontend/tests/helpers/phase4-browser-proof.mjs` creates temporary loopback
+HTTPS fixture servers and mounts the production storage streamer with synthetic
+authority/storage; it proves browser streaming/seek/refusal, not the Compose
+database or a live provider. See [transport decision](../phase4-transport.md).
+The Compose media operational gate remains closed. Satisfy its actual provider
+requirements and bind an explicitly chosen implementation checkout before the
+Phase 8 integrated replay; never bypass the gate or erase shared volumes.

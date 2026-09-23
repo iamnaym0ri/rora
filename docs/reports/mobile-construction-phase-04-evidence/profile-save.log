@@ -1,0 +1,46 @@
+
+Channel Hub Profile save — authority
+  ✓ a valid self save writes once and bumps the revision
+  ✓ the save target is DERIVED — a request cannot address another member
+  ✓ an actor with no active membership cannot save
+  ✓ an owner of the Verse who is not this member writes nothing
+  ✓ a cross-Verse save is refused
+  ✓ editability is re-derived at save time, not trusted
+
+Channel Hub Profile save — strict validation, no partial writes
+  ✓ an unknown field is rejected and nothing is written
+  ✓ the identifier can never be written
+  ✓ an over-cap value is rejected, never truncated
+  ✓ a URL in the music note is rejected with a field error
+  ✓ markup is stripped rather than stored
+  ✓ an unsafe picture URL is refused
+  ✓ a client cannot declare a picture 'unavailable' — that is a server verdict
+  ✓ an out-of-range focal point is rejected, never clamped
+  ✓ picture removal actually CLEARS the stored value
+  ✓ new picture writes persist only a Resource Core descriptor
+
+Channel Hub Profile save — paint
+  ✓ a contrast-failing paint cannot be saved
+  ✓ a gradient whose stops pass but whose field fails cannot be saved
+  ✓ an out-of-range angle is rejected, never wrapped
+  ✓ a sanctioned paint saves, and null clears the override
+
+Channel Hub Profile save — concurrency and idempotency
+  ✓ a stale revision conflicts and never overwrites newer data
+  ✓ two concurrent saves produce exactly ONE winner
+  ✓ a retry reusing its key writes ONCE and returns the same revision
+  ✓ a different key after a successful save is a normal new write
+  ✓ a no-op save writes nothing but is not an error
+
+Channel Hub Profile save — public-safe errors
+  ✓ no error body leaks an internal
+
+26 passed, 0 failed
+[00:53:14.566] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "example.invalid"
+    requestTimeoutMs: 10000
+[00:53:14.625] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"

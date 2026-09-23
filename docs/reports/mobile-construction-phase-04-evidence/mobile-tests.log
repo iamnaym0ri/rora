@@ -1,0 +1,41 @@
+
+> rora-frontend@0.0.0 test:mobile
+> node --test src/platform/*.test.mjs scripts/mobile/*.test.mjs
+
+✔ connected builds need explicit isolated HTTPS origins; preparation stays inert (2.164683ms)
+✔ association resources bind exact identities and reject placeholders/production host (0.731094ms)
+✔ attachment destinations are exact API byte routes, never credentials, arbitrary API JSON or traversal (4.358366ms)
+✔ exports include cookies, refuse redirects, stream bounded chunks and validate actual response type/length (39.222294ms)
+✔ HTML, expired access, interrupted/oversize bodies and cancellation delete partial files (3.646572ms)
+✔ video interruption detaches bytes, resume restores seek position without autoplay; account reset prevents another load (0.492696ms)
+✔ cold/warm duplicate links are coalesced; OAuth is isolated and read-only preview uses canonical browser fallback (3.095376ms)
+✔ iOS opaque origin retains an authenticated link through login and registration without accepting other custom origins (2.749879ms)
+✔ camera cancellation and denial map to distinct normal outcomes without widening accepted files (7.560741ms)
+✔ Main picker enforces the existing six-file, 8 MiB and MIME upload contract before creating previews (9.463626ms)
+✔ a layer registered while open is dismissed once and leaves the stack clean (2.082984ms)
+✔ releasing an inner layer never disturbs an outer one (0.297397ms)
+✔ Escape is addressed to the TOPMOST aria-modal dialog, and bubbles to the document (0.494096ms)
+✔ with no modal open, the fallback reports nothing to address (0.328498ms)
+✔ OS links allow product destinations, strip credentials and never accept external routes (3.321974ms)
+✔ OAuth return accepts only the exact callback and unambiguous one-use proof (0.655594ms)
+✔ account change invalidates delayed work and clears every registered private resource (0.382997ms)
+✔ leaving an account retires module caches through a fresh trusted document (0.198998ms)
+✔ Android back dismisses nested surfaces before navigation and unregisters safely (0.818693ms)
+✔ the outreach preview link opens in the app, read-only (0.358697ms)
+✔ a preview link is rejected unless the token is exactly the agreed shape (0.388897ms)
+✔ the privilege portal path on the API host is never a deep-link target (0.168898ms)
+✔ a preview link carries no consequential query state (0.474296ms)
+✔ only URLs the API serves are gated; the document's own and external ones stay plain (1.686387ms)
+✔ a protected load hands back a revocable object URL and revokes exactly once (1.451489ms)
+✔ a refused byte route and a mislabelled object both fail closed, holding nothing (0.994192ms)
+✔ the controller releases what it holds on the next request and on release() (2.007185ms)
+✔ an account change revokes every held blob and drops a late response from the old account (0.912593ms)
+✔ release() aborts the in-flight fetch (7.650841ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 166.389103
