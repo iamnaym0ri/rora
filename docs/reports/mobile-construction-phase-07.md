@@ -351,6 +351,23 @@ repository-wide test or lint run is green.
   header carried a version; "Sign in with Apple" as the name of Guideline 4.8;
   the 24-hour UGC SLA as published guideline text; and a mandatory partial
   deletion in Play's policy.
+- **Audit mismatch found late, and not fixed here: the Main composer is not
+  mounted.** `src/main/composer/` has zero inbound references anywhere in
+  `src/`; `MainComposerOverlay` is the only consumer of `useComposerState` and
+  `useContentCreate`, and nothing renders it. It is tree-shaken out of the
+  shipped bundle — `draft:main-composer:1` does not appear in `dist-mobile`.
+  Phase 6 listed the Main composer as a connected durable-draft surface and
+  reported a "Real Main composer" browser proof; that proof exercised the
+  component, not the app. Mounting it or removing the dead control is a product
+  decision (D-8), not a Phase 7 repair, and the listing copy was written to
+  avoid claiming Main posting because of it.
+- **Inventory correction found while drafting the listing: Giphy.** The GIF
+  search is proxied server-side, which made it easy to assume the feature was —
+  but the picker renders thumbnails straight from `media*.giphy.com` and
+  choosing a GIF fetches its bytes from Giphy in the browser. It was missing
+  from the first draft of the inventory and is now in it and in D-9. Two unused
+  iOS photo-library purpose strings (D-11) and the iPad device family (D-10)
+  came out of the same pass.
 
 ## Shared-zone touches
 

@@ -125,7 +125,46 @@ comes from `LIVEKIT_URL`, so this is defence in depth rather than a live hole �
 but the disclosure needs the actual production value named, and the client
 should refuse an unexpected origin.
 
-**D-8 — Age assurance in regulated regions.**
+**D-8 — The Main composer is not mounted.**
+`src/main/composer/` — the overlay, its steps, its hooks — has **zero inbound
+references anywhere in `src/`**. `MainComposerOverlay` is the only consumer of
+`useComposerState` and `useContentCreate`; nothing renders it. `composerOpen` is
+set in `MainContext` and read by no renderer, and the "Create on Main" control
+at `OverviewSection.jsx:4410` leads nowhere. It is tree-shaken out of the
+shipped bundle entirely: `draft:main-composer:1` does not appear in
+`dist-mobile`.
+
+This matters twice over. A reviewer looking for "how do I post" on Main will not
+find it, and Phase 6 reported the Main composer as a connected durable-draft
+surface with a browser proof — that proof exercised the component, not the app.
+*Options:* (a) mount it, if it is finished; (b) remove the dead control and the
+dead directory, and say posting happens inside a Verse. **Decide before the
+listing copy is finalised** — the draft already avoids claiming Main posting for
+this reason.
+
+**D-9 — Giphy is a direct third-party flow.**
+The GIF search is proxied server-side, which makes it easy to assume the whole
+feature is. It is not: the picker renders thumbnails straight from
+`media*.giphy.com`, and choosing a GIF fetches its bytes from Giphy in the
+browser. Giphy sees the device's IP and User-Agent whenever the picker is
+opened. It is disclosed in the inventory; the in-effect Privacy Policy should
+name it. *Recommendation:* proxy the media through the existing gateway as the
+search already is, or disclose it explicitly. Same shape as D-5 and D-6.
+
+**D-10 — iPad.**
+`TARGETED_DEVICE_FAMILY = "1,2"` claims iPhone and iPad. Apple will require
+iPad screenshots and will review the app on an iPad, and no layout work has been
+done or tested for one. *Options:* (a) set it to `"1"` and ship iPhone-only;
+(b) keep iPad and budget the layout and screenshot work. **(a) is the
+recommendation** for a first submission.
+
+**D-11 — Two unused iOS purpose strings.**
+`NSPhotoLibraryUsageDescription` and `NSPhotoLibraryAddUsageDescription` are
+declared, and nothing in the app reads or writes the Photos library — capture is
+`CameraSource.Camera` with `saveToGallery: false`, and file selection uses the
+document picker. Remove them, or keep them deliberately for a planned path.
+
+**D-12 — Age assurance in regulated regions.**
 Apple requires an age check in Texas, Brazil, Australia, Singapore, Utah and
 Louisiana, through the Declared Age Range API. There is no web equivalent; it
 needs a native plugin bridge. *Options:* (a) build the bridge; (b) exclude

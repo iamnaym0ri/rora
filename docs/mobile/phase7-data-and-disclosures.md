@@ -30,7 +30,8 @@ tracking.
 | Verse impression and interaction events | Platform growth figures, rolled up nightly | Rora backend | Yes | Existing telemetry retention | `verseEvents.js` → `/rora/main/verses/event` |
 | Push installation id and provider token | Deliver notifications | Installation id to the Rora backend; **the provider token never leaves the backend** — it is sealed at rest and Rora, not the device, talks to APNs and FCM | Yes, while attached | 90-day attachment TTL; detached when deletion is requested; purged at deletion | `pushInstallationModel.js`, `DELETION_MANIFEST` |
 | Reports about other people | Safety | Rora backend | Kept with the reporter's identity removed after their account is deleted | Moderation retention | `content_reports`, `DISPOSITION.ANONYMISE` |
-| IP address and User-Agent | Unavoidable consequence of making requests | Rora backend; **and Google, on every cold launch**, because the app loads ten font families from `fonts.googleapis.com`/`fonts.gstatic.com`; and Pinterest's CDN for the default profile image | Not linked by Rora | Operational logs | `index.html`; `profileDefaults.js` |
+| GIF browsing and selection | Sending a GIF in a message | **Giphy's CDN, directly from the device.** The search itself is proxied by the Rora backend (`gifProxyService.js`), but the picker renders `<img src={gif.previewUrl}>` straight from `media*.giphy.com`, and choosing one fetches the bytes from Giphy in the browser before uploading them to Rora | Not linked by Rora; Giphy sees the device | Giphy's own | `GifPickerModal.jsx:184`, `gifProviderClient.js`, `mediaContract.js:272-278` |
+| IP address and User-Agent | Unavoidable consequence of making requests | Rora backend; **and Google, on every cold launch**, because the app loads ten font families from `fonts.googleapis.com`/`fonts.gstatic.com`; **and Giphy, whenever the GIF picker is opened or a GIF renders**; and Pinterest's CDN for the default profile image | Not linked by Rora | Operational logs | `index.html`; `GifPickerModal.jsx`; `profileDefaults.js` |
 
 ### Stays on the device
 
@@ -90,8 +91,18 @@ when the archive is built.
 | Microphone | Joining a call. Video is off by default | — |
 | Photos and files | **Never requested.** The OS document/photo picker grants access per selection; the app neither copies nor deletes the original | — |
 
-Declared and not used: nothing. `READ_MEDIA_*`, `WRITE_EXTERNAL_STORAGE`,
-location, contacts and calendar are absent from the manifest and from the plist.
+`READ_MEDIA_*`, `WRITE_EXTERNAL_STORAGE`, location, contacts and calendar are
+absent from the manifest and from the plist.
+
+**Two iOS purpose strings are declared for an API the app never calls.**
+`NSPhotoLibraryUsageDescription` and `NSPhotoLibraryAddUsageDescription` are in
+`Info.plist`, but `devicePicker.js` calls `Camera.getPhoto` only with
+`CameraSource.Camera` and `saveToGallery: false`, and file selection goes
+through the document picker, which needs no purpose string. Nothing reads or
+writes the Photos library. Apple does not reject for an unused string, but a
+purpose string for a permission that is never requested is the kind of thing a
+reviewer asks about. Either remove them, or keep them deliberately for a
+planned Photos path and say which — an owner decision, not a build one.
 
 ---
 
@@ -146,6 +157,11 @@ Rora collected — it receives a request.
 | App activity → App interactions | Yes | No | Required | Analytics, App functionality |
 | Device or other IDs → Device or other IDs | Yes | **Yes** — the push token reaches Apple or Google as the delivery provider | Required | App functionality |
 
+No row is added for Giphy, Google Fonts or the Pinterest CDN: those receive a
+request from the device, not user data Rora collected and passed on. They are
+disclosed in §1 and in the privacy policy because the device contacts them, and
+they are the reason D-5, D-6 and D-9 exist.
+
 **Security section:** data is encrypted in transit; users can request deletion
 both in-app and at the public web resource; Rora follows the Families policy
 where applicable. **Do not tick "data is not collected" on the strength of TLS** —
@@ -177,6 +193,11 @@ inventory did not say:
    `rora.main.verses.impressions.v1` is a dedupe cache in front of a POST to
    `/rora/main/verses/event`. That is why Product Interaction / App interactions
    appears in both drafts above.
+4. **Giphy.** The GIF search is proxied server-side, which is easy to mistake
+   for the whole story — but the picker's thumbnails and the chosen GIF's bytes
+   come straight from `media*.giphy.com` to the device. Found while drafting the
+   listing, not while drafting this inventory, which is its own lesson about
+   where an omission hides.
 
 No policy text, legal selection or activation flag was changed. If the owner
 accepts D-5 and D-6, the disclosures above lose two third-party rows.
