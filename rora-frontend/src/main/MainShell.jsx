@@ -22,6 +22,7 @@ import {
   Settings2,
   Signpost,
   SlidersHorizontal,
+  SquarePen,
   UserCircle2,
   X,
 } from "lucide-react";
@@ -58,6 +59,7 @@ import {
   rememberDeepLinkOrigin,
 } from "./utils/deepLinkReturn.js";
 import { MainSupportProvider, useMainSupport } from "./support/MainSupportContext.jsx";
+import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
 import useBodyScrollLock from "./mobile/useBodyScrollLock.js";
 import useKeyboardInset from "./mobile/useKeyboardInset.js";
 import useMobileViewport from "./mobile/useMobileViewport.js";
@@ -505,6 +507,8 @@ function MainShellInner({ customStageContent = null }) {
   const location = useLocation();
   const {
     activeSection,
+    composerOpen,
+    setComposerOpen,
     user,
     profileTargetUserId,
     openProfileByUsername,
@@ -594,7 +598,7 @@ function MainShellInner({ customStageContent = null }) {
   const { logout } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
   const { keyboardOpen } = useKeyboardInset({ enabled: isPhone, targetRef: shellRootRef });
-  const mobileOverlayActive = isPhone && (mobileSearchSheetOpen || inboxOpen || verseSettingsOpen || mobileTopbarMenuOpen);
+  const mobileOverlayActive = isPhone && (mobileSearchSheetOpen || inboxOpen || composerOpen || verseSettingsOpen || mobileTopbarMenuOpen);
   // The Verse-settings edge drawer is a hand-rolled overlay (not a sheet
   // primitive), so it registers on the native back stack here. The search
   // sheet, the inbox sheet and the menu register themselves.
@@ -1018,6 +1022,14 @@ function MainShellInner({ customStageContent = null }) {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [closeMobileSearchSheet, mobileSearchSheetOpen]);
+
+  // Opening the composer takes the surface over: the search UI and the inbox
+  // sheet would otherwise sit above it on a phone.
+  useEffect(() => {
+    if (!composerOpen) return;
+    clearSearchUi();
+    setInboxOpen(false);
+  }, [composerOpen, clearSearchUi]);
 
   useEffect(() => {
     setInboxOpen(false);
@@ -2441,6 +2453,22 @@ function MainShellInner({ customStageContent = null }) {
               </button>
             )
           ) : null}
+          {/* The entry to the Main composer. The tablet layouts hide this and
+              offer the same action from their actions pill instead, which is
+              why `.main-top-chrome[data-section=…] .main-top-create-btn` is
+              display:none inside the coarse-pointer media query. */}
+          {!isGuestProfileShareRoute && !isVersePreviewChrome ? (
+            <button
+              type="button"
+              className="main-top-create-btn"
+              onClick={() => setComposerOpen(true)}
+              aria-label="Create on Main"
+              title="Create on Main"
+            >
+              <SquarePen size={15} />
+              <span>Create</span>
+            </button>
+          ) : null}
           {isVersePreviewChrome ? null : showQuickAccess ? (
             useTabletQuickAccess ? (
               <div
@@ -3052,6 +3080,18 @@ function MainShellInner({ customStageContent = null }) {
           }
         }}
         onMarkAllRead={markAllInboxRead}
+      />
+
+      <MainComposerOverlay
+        open={composerOpen}
+        mobileMode={isPhone}
+        onClose={() => setComposerOpen(false)}
+        onPublished={() => {
+          void loadVerseSettings({ silent: true });
+        }}
+        onNavigateProfile={() => {
+          void openOwnProfile();
+        }}
       />
 
       <main
