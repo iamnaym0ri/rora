@@ -4,6 +4,14 @@ September 23, 2026. Executor: Claude Opus 5. Branch
 `track-b/p7-distribution-preparation`, worktree
 `/home/iamnaym0ri/projects/rora-p7-distribution-preparation`.
 
+> **A final closure pass followed this report and is the current state of the
+> branch:** [Phase 7 final closure](mobile-construction-phase-07-closure.md). It
+> mounts the Main composer (D-8), connects the author's content warning to the
+> reader (D-2), replaces the stock Capacitor branding on both platforms, bundles
+> the fonts, retires the Pinterest avatar — and fixes an account-deletion defect
+> this report did not find, which stopped **every** purge for **every** account.
+> Several statements below are corrected in place; each correction says so.
+
 **This is the whole of Phase 7 in one document.** It was seven files; they are
 now seven parts, because nobody reading a release decision wants to open seven
 tabs to find out whether the thing is ready. The content is unchanged — only
@@ -838,7 +846,7 @@ tracking.
 | Photos and videos the person chooses to share | The product | Rora backend and its media plane | Yes | Purged on deletion | Phase 4 transport |
 | Call audio and video | Real-time calls | **A LiveKit SFU, directly from the device**, not through the Rora backend | Yes, by room | Relayed; Rora stores none. The deployment's own retention is a configuration fact this app cannot see | `useLiveKitRoom.js`; server `LIVEKIT_URL` |
 | Verse impression and interaction events | Platform growth figures, rolled up nightly | Rora backend | Yes | Existing telemetry retention | `verseEvents.js` → `/rora/main/verses/event` |
-| Push installation id and provider token | Deliver notifications | Installation id to the Rora backend; **the provider token never leaves the backend** — it is sealed at rest and Rora, not the device, talks to APNs and FCM | Yes, while attached | 90-day attachment TTL; detached when deletion is requested; purged at deletion | `pushInstallationModel.js`, `DELETION_MANIFEST` |
+| Push installation id and provider token | Deliver notifications | The token is **minted by APNs or FCM** when the device registers, the client transmits it to the Rora backend, and the backend addresses the provider with it on every dispatch. It is sealed at rest, never stored client-side, and kept out of logs, analytics and this document's examples — but it demonstrably reaches Apple and Google, because that is the only way a notification is delivered. **Corrected in the final closure pass:** this row previously read "the provider token never leaves the backend", which contradicted the Data safety draft in §5 of this same Part ("the push token reaches Apple or Google as the delivery provider") and would have been the wrong answer on both store forms. "Server-private" means protected from inappropriate disclosure, not that the token never reaches the provider | Yes, while attached | 90-day attachment TTL; detached when deletion is requested; purged at deletion | `pushInstallationModel.js`, `DELETION_MANIFEST` |
 | Reports about other people | Safety | Rora backend | Kept with the reporter's identity removed after their account is deleted | Moderation retention | `content_reports`, `DISPOSITION.ANONYMISE` |
 | GIF browsing and selection | Sending a GIF in a message | **Giphy's CDN, directly from the device.** The search itself is proxied by the Rora backend (`gifProxyService.js`), but the picker renders `<img src={gif.previewUrl}>` straight from `media*.giphy.com`, and choosing one fetches the bytes from Giphy in the browser before uploading them to Rora | Not linked by Rora; Giphy sees the device | Giphy's own | `GifPickerModal.jsx:184`, `gifProviderClient.js`, `mediaContract.js:272-278` |
 | IP address and User-Agent | Unavoidable consequence of making requests | Rora backend; **and Google, on every cold launch**, because the app loads ten font families from `fonts.googleapis.com`/`fonts.gstatic.com`; **and Giphy, whenever the GIF picker is opened or a GIF renders**; and Pinterest's CDN for the default profile image | Not linked by Rora | Operational logs | `index.html`; `GifPickerModal.jsx`; `profileDefaults.js` |
@@ -1084,11 +1092,23 @@ no retained copies, leaving the manual path for the ones that have them;
 the common case complete on its own and keeps the gate where it matters.
 
 **D-2 — There is no content-filtering mechanism.**
+**PARTLY RESOLVED in the final closure pass: the author-applied warning is
+connected end to end. See that report's §3.**
 Both stores require filtering objectionable material from being posted. Rora's
 enforcement is entirely reactive: report, review, remove. A `feed.showSensitive`
 toggle and a blur renderer exist, but nothing ever marks anything sensitive —
 `verseService.js:5278` hardcodes `sensitive: false`, there is no column, and no
 composer control. The toggle is a control over a signal that does not exist.
+
+Two corrections: the path is `backend-logic/verseArch/verseService.js`, not
+`roraArch/`. And **there was already a composer control — two of them.**
+`postCuration.jsx:1393` and `AestheticPhoneComposer.jsx` have both offered
+"Mark as NSFW" for a long time, and both write `metadata.contentWarning` on the
+post. What was missing was the projection from that stored value to the
+`item.sensitive` the blur reads, so the author's mark was accepted, stored
+faithfully, and then ignored by every reader. Option (a) was therefore not
+"build the feature" but "join the two halves that were already built", which is
+what the closure pass did — with no column and no migration.
 *Options:* (a) ship an author-applied content warning: a `sensitive` column, a
 composer control, and the existing blur — small, honest, and makes the existing
 toggle mean something; (b) add automated screening on upload, which is a
@@ -1140,13 +1160,33 @@ but the disclosure needs the actual production value named, and the client
 should refuse an unexpected origin.
 
 **D-8 — The Main composer is not mounted.**
+**RESOLVED in the final closure pass: mounted. See that report's §1.**
 `src/main/composer/` — the overlay, its steps, its hooks — has **zero inbound
 references anywhere in `src/`**. `MainComposerOverlay` is the only consumer of
 `useComposerState` and `useContentCreate`; nothing renders it. `composerOpen` is
 set in `MainContext` and read by no renderer, and the "Create on Main" control
-at `OverviewSection.jsx:4410` leads nowhere. It is tree-shaken out of the
-shipped bundle entirely: `draft:main-composer:1` does not appear in
-`dist-mobile`.
+at `OverviewSection.jsx:4410` leads nowhere.
+
+Three corrections the closure pass had to make to this entry:
+
+- **There are two dead controls, not one.** `VersePreviewPage.jsx:898` carries a
+  second "Create on Main" button into the same void. Both sit in tablet action
+  pills, which is why the dead one was not obvious: their sibling
+  `setVerseSettingsOpen` *is* live.
+- **The tree-shaking evidence was invalid.** This entry offered "`draft:main-composer:1`
+  does not appear in `dist-mobile`" as proof. That key is built at runtime —
+  `useDurableDraft.js:10` is ``const key = scope ? `draft:${scope}` : null``  —
+  so the literal string can never appear in any bundle, mounted or not. The
+  conclusion was right and the evidence for it proved nothing, which is the same
+  category of error as the Phase 6 proof this entry criticises.
+- **Main posting was never retired.** `POST /rora/main/content/create` is mounted
+  at `mainController.js:1245` behind a complete 727-line service, and
+  `ProfileSection.jsx` reads, likes, comments on, edits comments on, deletes and
+  batch-deletes Main posts today. Users could delete Main posts they had no way
+  to create. The entry was severed by `dabb08a5` "rora main realignment v1",
+  which removed the render from `MainShell` and left `.main-top-create-btn`
+  styled in `main.css` — including its responsive and per-section rules — for a
+  button that no longer existed.
 
 This matters twice over. A reviewer looking for "how do I post" on Main will not
 find it, and Phase 6 reported the Main composer as a connected durable-draft
