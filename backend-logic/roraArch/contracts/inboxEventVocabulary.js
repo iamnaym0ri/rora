@@ -235,6 +235,10 @@ export const INBOX_EVENT_TYPES = {
   // succession fell to you — and you now hold responsibilities (invites,
   // roles, the group's own survival) you never asked for. There is no useful
   // preference for "don't tell me I am now in charge of something".
+  direct_message_received: {
+    bucket: "social", setting: "directMessages", label: "Message", icon: "MessageCircle",
+  },
+
   group_ownership_transferred: {
     bucket: "social",
     setting: null,

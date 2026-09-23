@@ -16,7 +16,7 @@ function harness(overrides = {}) {
       attachmentTag: () => TAG,
       refreshUser: async () => ({ id: 11 }),
       resolveTap: async (ref) => { calls.resolved.push(ref); return { destination: '/verse/quiet-room' }; },
-      navigate: async (path) => { calls.navigated.push(path); },
+      navigate: async (path) => { calls.navigated.push(path); return true; },
       holdPending: (ref) => { calls.held.push(ref); },
       notify: (message) => { calls.notices.push(message); },
       ...overrides,
@@ -105,7 +105,7 @@ test('a notification that is gone says so truthfully and discloses nothing', asy
   const h = harness({ resolveTap: async () => { throw notFound; } });
 
   assert.equal(await handlePushTap(push(), h.deps), 'unavailable');
-  assert.deepEqual(h.calls.navigated, ['/app'], 'lands somewhere useful');
+  assert.deepEqual(h.calls.navigated, [], 'terminal refusal does not dispatch');
   assert.equal(h.calls.notices.length, 1);
   // Expired, moderated away, deleted and never-yours all read the same.
   assert.ok(!/deleted|removed|moderat|expired|blocked/i.test(h.calls.notices[0]));
@@ -115,7 +115,7 @@ test('a notification that is gone says so truthfully and discloses nothing', asy
 
 test('the dedupe memory is bounded and never becomes a read-receipt store', async () => {
   __resetTapMemory();
-  for (let i = 0; i < 80; i += 1) rememberTap(String(i));
+  for (let i = 0; i < 80; i += 1) rememberTap(String(i), TAG);
   // Oldest entries fall out rather than the set growing without limit.
   const h = harness();
   const outcome = await handlePushTap({ data: { v: PUSH_PAYLOAD_VERSION, e: '0', a: TAG } }, h.deps);

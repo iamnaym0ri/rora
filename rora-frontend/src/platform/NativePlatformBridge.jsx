@@ -20,7 +20,8 @@ import { isNativeTrial, openExternal, trialSiteOrigin } from './native.js';
 import { parseInternalDestination } from './urlPolicy.js';
 import { cancelMobileOAuth, finishMobileOAuth } from './mobileOAuth.js';
 import { currentAttachment, syncPush } from './pushController.js';
-import { handlePushTap } from './pushTap.js';
+import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from './pushTap.js';
+import { nativeSessionBoundary } from './sessionBoundary.js';
 import { dismissNativeTop, escapeTopModal } from './backStack.js';
 import { suspendRealtime, resumeRealtime } from '../main/lib/roraRealtimeAdapter.js';
 
@@ -90,10 +91,14 @@ export default function NativePlatformBridge() {
           // granted permission is restored silently; someone who has not is
           // left alone. This is also what renews a bounded attachment, so a
           // device in regular use never ages out.
-          void syncPush().catch(() => {});
+          await syncPush().catch(() => {});
           // A tap that arrived before the session resolved, or whose resolve
           // failed, gets exactly one more chance per foreground.
-          if (pendingTap) { const held = pendingTap; pendingTap = null; void deliverTap(held); }
+          const tag = currentAttachment()?.attachmentTag;
+          if (tag && !stopped) {
+            retainTapBinding(tag);
+            for (const tap of pendingPushTaps(tag)) await deliverTap(tap);
+          }
         }
       } finally { resuming = false; }
     }
@@ -104,27 +109,31 @@ export default function NativePlatformBridge() {
     // a destination, so the destination is asked for from Rora after the
     // session is confirmed and only for the account that owns the event.
     // `pushTap.js` holds the rules; this stays the one place they run.
-    let pendingTap = null;
+    const releaseTapBoundary = nativeSessionBoundary.onReset(({ previousAccount, nextAccount }) => {
+      if (previousAccount || !nextAccount) clearTapReplay();
+    });
     async function deliverTap(notification) {
       const outcome = await handlePushTap(notification, {
+        capture: nativeSessionBoundary.capture, current: nativeSessionBoundary.current,
         attachmentTag: () => currentAttachment()?.attachmentTag || null,
         refreshUser: () => current.current.auth.refreshUser({ clearOnError: false }),
         resolveTap: async (eventRef) => {
-          const { data } = await axios.post('/rora/main/push/resolve', { eventId: eventRef });
+          const { data } = await axios.post('/rora/main/push/resolve', { eventId: eventRef, installationId: currentAttachment()?.installationId, tag: currentAttachment()?.attachmentTag });
           return data;
         },
         navigate: async (destination) => {
           // Re-validated against the same route allowlist every other entry
           // point uses. A destination from the server is still checked here.
           const path = parseInternalDestination(destination, trialSiteOrigin());
-          if (path && !stopped) await navigateProduct(path);
+          if (!path || stopped) return false;
+          // replace makes a repeated dispatch harmless across a crash between
+          // navigation and the journal write. Conversation fetch authorizes.
+          return dispatchProductDestination(path, { navigate: p => current.current.navigate(p, { replace: true }), openBrowser: openExternal, siteOrigin: trialSiteOrigin() });
         },
-        holdPending: () => { pendingTap = notification; },
         notify: (message) => { if (!stopped) toast(message); },
       });
       // Cleared only when the tap was actually dealt with. A failed attempt
       // must not permanently swallow a legitimate notification.
-      if (outcome !== 'pending' && outcome !== 'retry') pendingTap = null;
       return outcome;
     }
     void add(PushNotifications.addListener('pushNotificationActionPerformed', ({ notification }) => {
@@ -164,6 +173,7 @@ export default function NativePlatformBridge() {
     window.open = value => { const url = String(value); if (protectedAttachmentUrl(url, apiOrigin())) void exportNativeAttachment({ url }); else { const path = parseInternalDestination(url, trialSiteOrigin()); void (path ? navigateProduct(path) : openExternal(url)).catch(() => toast.error('This link cannot be opened.')); } return null; };
     return () => {
       stopped = true;
+      releaseTapBoundary();
       handles.forEach(handle => { void handle.remove(); });
       window.removeEventListener('online', online);
       window.removeEventListener('rora:oauth-return', oauthReturn);

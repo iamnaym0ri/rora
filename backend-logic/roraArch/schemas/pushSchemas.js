@@ -47,5 +47,7 @@ export const pushPreferencesSchema = z.object({
 
 /** A tap. The event reference is the opaque value the payload carried. */
 export const pushResolveSchema = z.object({
+  installationId: z.string().uuid().optional(),
+  tag: z.string().regex(/^[a-f0-9]{16,64}$/).optional(),
   eventId: z.union([z.string().regex(/^\d+$/), z.number().int().positive()]),
 });

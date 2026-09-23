@@ -49,7 +49,7 @@ function delivery(overrides = {}) {
 
 function event(overrides = {}) {
   return {
-    id: 9001, user_id: 11, event_type: "verse_member_joined",
+    id: 9001, user_id: 11, created_at: "2026-09-23T11:00:00Z", event_type: "verse_member_joined",
     status: "unread", nav_target: { route: "verse_enter", slug: "quiet-room", verseId: 77 },
     ...overrides,
   };
@@ -99,6 +99,12 @@ function harness({
         isPushStoreMissing: () => false,
       },
       authority: {
+        checkCurrentEvent: async (currentEvent) => {
+          if (currentEvent.event_type === "verse_removed") return { ok: true };
+          if (!versePreference.allowed) return { suppress: true, reason: versePreference.reason || 'verse_muted' };
+          if (!membership) return { suppress: true, reason: 'membership_ended' };
+          return { ok: true };
+        },
         getSettingsRow: async () => ({ settings }),
         isVerseNotificationEnabled: async () => versePreference,
         fetchActiveMembership: async () => membership,
@@ -222,9 +228,9 @@ test("a failed lookup retries instead of sending speculatively", async () => {
   assert.equal(settingsDown.calls.sent.length, 0, "an unknown preference must never be guessed as 'yes'");
 
   const membershipDown = harness();
-  membershipDown.deps.authority.fetchActiveMembership = async () => { throw new Error("verse read failed"); };
+  membershipDown.deps.authority.checkCurrentEvent = async () => { throw new Error("verse read failed"); };
   const second = await sendOne(delivery(), membershipDown.deps);
-  assert.equal(second.reason, "membership_unavailable");
+  assert.equal(second.reason, "authority_unavailable");
   assert.equal(membershipDown.calls.sent.length, 0);
 });
 

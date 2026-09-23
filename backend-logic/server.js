@@ -1,3 +1,4 @@
+import { assertMobileSchemaReady } from "./pushArch/mobileReleasePrerequisites.js";
 import { startAccountLifecycleScheduler } from "./roraArch/services/accountLifecycleScheduler.js";
 import {createMediaRuntimeBoundary,startMediaCleanupScheduler} from './mediaArch/mediaRuntime.js';
 import { legalReleaseBoundary } from "./middlewares/legalReleaseBoundary.js";
@@ -777,6 +778,8 @@ setInterval(() => {
     return { rowsAffected: null };
   });
 }, TRIPWIRE_CLEANUP_INTERVAL_MS);
+
+if (isProduction) await assertMobileSchemaReady();
 
 httpServer = app.listen(PORT, "0.0.0.0", () => {
   logger.info({ port: PORT }, "Server listening");

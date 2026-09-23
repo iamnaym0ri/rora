@@ -1,3 +1,4 @@
+import { checkCurrentEvent } from "./pushEligibility.js";
 /**
  * Registration, attachment, rotation, detachment and preferences.
  *
@@ -43,6 +44,7 @@ import { attachmentTag } from "./pushIdentity.js";
 import { pushProviderStatus } from "./providers/providerConfig.js";
 
 export const registrationDeps = Object.freeze({
+  checkCurrentEvent,
   installationModel: installationModelDefault,
   settingsModel: settingsModelDefault,
   deliveryModel: deliveryModelDefault,
@@ -289,13 +291,22 @@ export async function savePushPreferences({ userId, enabled, installationId, dev
  * bearer grant: a caller presenting someone else's gets exactly the answer
  * they would get for a number that was never an event.
  */
-export async function resolveTap({ userId, eventId }, deps = registrationDeps) {
+export async function resolveTap({ userId, eventId, installationId, tag }, deps = registrationDeps) {
   const { deliveryModel } = deps;
   try {
     const event = await deliveryModel.readEventForDelivery(String(eventId));
     if (!event || Number(event.user_id) !== userId) {
       return { status: 404, body: { code: "notification_unavailable", destination: "/app" } };
     }
+    if (installationId || tag) {
+      const installation = await deps.installationModel.findByInstallationId(installationId);
+      if (!installation || Number(installation.user_id)!==Number(userId) || installation.disabled_at
+        || Date.parse(installation.expires_at)<=deps.now() || attachmentTag({ installationId: installation.installation_id, revision: installation.attachment_revision })!==tag) {
+        return { status: 404, body: { code: 'notification_unavailable', destination: '/app' } };
+      }
+    }
+    const verdict = await deps.checkCurrentEvent(event, { now: deps.now(), mode: 'tap' });
+    if (!verdict.ok) return { status: verdict.retry ? 503 : 404, body: { code: 'notification_unavailable', destination: '/app' } };
     return {
       status: 200,
       body: {
@@ -308,10 +319,10 @@ export async function resolveTap({ userId, eventId }, deps = registrationDeps) {
     };
   } catch (error) {
     if (deliveryModel.isPushStoreMissing(error)) {
-      return { status: 200, body: { destination: "/app", eventId: String(eventId), status: null } };
+      return { status: 503, body: { code: "push_authority_unavailable" } };
     }
     logger.error({ err: error, context: "push.resolve", userId }, "Push tap could not be resolved");
-    return { status: 500, body: { code: "push_resolve_failed", destination: "/app" } };
+    return { status: 503, body: { code: "push_resolve_failed", destination: "/app" } };
   }
 }
 
@@ -341,4 +352,4 @@ export const updatePushPreferences = withUser((req, userId) => savePushPreferenc
   userId, enabled: req.body.enabled, installationId: req.body.installationId, deviceEnabled: req.body.deviceEnabled,
 }));
 
-export const resolvePushTap = withUser((req, userId) => resolveTap({ userId, eventId: req.body.eventId }));
+export const resolvePushTap = withUser((req, userId) => resolveTap({ userId, eventId: req.body.eventId, installationId: req.body.installationId, tag: req.body.tag }));

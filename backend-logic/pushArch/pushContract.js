@@ -164,6 +164,8 @@ export const PUSH_EVENT_POLICY = Object.freeze({
     push: true, title: "Verse ownership", body: "You've been asked to take over a Verse.",
   },
 
+  direct_message_received: { push: true, title: "New message", body: "You have a new message." },
+
   // ── Main group threads ────────────────────────────────────────────────
   group_ownership_transferred: {
     push: true, title: "Group ownership", body: "You're now the owner of a group.",
@@ -320,6 +322,9 @@ export function resolveTapDestination(navTarget) {
 
   if ((route === "verse_enter" || route === "verse_preview") && typeof slug === "string" && SLUG_PATTERN.test(slug)) {
     return `/verse/${slug}`;
+  }
+  if (route === "messages" && /^(?:[1-9][0-9]{0,18}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(String(navTarget?.threadId || ""))) {
+    return `/main/messages?threadId=${encodeURIComponent(navTarget.threadId)}`;
   }
   return "/app";
 }

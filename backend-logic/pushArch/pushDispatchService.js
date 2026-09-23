@@ -1,3 +1,4 @@
+import { checkCurrentEvent } from "./pushEligibility.js";
 /**
  * Enqueue, and then send.
  *
@@ -42,11 +43,9 @@
 import { supabase } from "../shared/db.js";
 import { logger } from "../shared/logger.js";
 import * as settingsModel from "../roraArch/models/settingsModel.js";
-import * as verseModel from "../verseArch/verseModel.js";
-import { isVerseNotificationEnabled } from "../roraArch/contracts/verseNotificationPreference.js";
 import { settingForEvent } from "../roraArch/contracts/inboxEventVocabulary.js";
 import {
-  FAILURE_CLASS, REQUIRES_VERSE_MEMBERSHIP, BASE_BACKOFF_SECONDS,
+  FAILURE_CLASS, BASE_BACKOFF_SECONDS,
   buildPushPayload, assertPayloadIsPrivacySafe, isPushableEvent,
   isRetryableFailure, retiresRegistration, ttlSecondsFor,
 } from "./pushContract.js";
@@ -70,9 +69,8 @@ export const defaultDeps = Object.freeze({
   sendApns,
   sendFcm,
   authority: {
+    checkCurrentEvent,
     getSettingsRow: (userId) => settingsModel.getSettingsRow(userId),
-    isVerseNotificationEnabled,
-    fetchActiveMembership: (verseId, userId) => verseModel.fetchActiveMembership(verseId, userId),
   },
   now: () => Date.now(),
 });
@@ -85,12 +83,6 @@ export function accountPushEnabled(settings) {
 export function accountCategoryEnabled(settings, category) {
   if (!category) return true; // ungated platform / moderation notices
   return settings?.notifications?.[category] !== false;
-}
-
-function verseIdFromEvent(event) {
-  const raw = event?.nav_target?.verseId;
-  const numeric = Number(raw);
-  return Number.isInteger(numeric) && numeric > 0 ? numeric : null;
 }
 
 /**
@@ -110,8 +102,13 @@ export async function enqueueForInboxEvent(event, deps = defaultDeps) {
     const installations = await deps.installationModel.listDispatchable(event.user_id, deps.db);
     if (!installations.length) return 0;
 
+    if (!event.created_at) {
+      event = await deps.deliveryModel.readEventForDelivery(event.id, deps.db);
+      if (!event) return 0;
+    }
     const category = settingForEvent(event.event_type);
-    const expiresAt = new Date(deps.now() + ttlSecondsFor(category) * 1000).toISOString();
+    const expiresAt = new Date(Date.parse(event.created_at) + ttlSecondsFor(category) * 1000).toISOString();
+    if (Date.parse(expiresAt) <= deps.now()) return 0;
 
     const rows = installations.map((installation) => ({
       event_id: event.id,
@@ -165,7 +162,7 @@ export async function evaluateEligibility({ delivery, installation, event }, dep
   }
   // Already dealt with in the app. A push now would be an interruption about
   // something the person has already seen.
-  if (["read", "resolved", "dismissed", "archived"].includes(String(event.status))) {
+  if (event.event_type !== "direct_message_received" && ["read", "resolved", "dismissed", "archived"].includes(String(event.status))) {
     return { suppress: true, reason: "already_seen" };
   }
 
@@ -179,31 +176,13 @@ export async function evaluateEligibility({ delivery, installation, event }, dep
   if (!accountPushEnabled(settings)) return { suppress: true, reason: "push_off" };
   if (!accountCategoryEnabled(settings, delivery.category)) return { suppress: true, reason: "category_off" };
 
-  const verseId = verseIdFromEvent(event);
-  if (verseId && delivery.category) {
-    // Fails open by design, exactly as the inbox gate does — see
-    // contracts/verseNotificationPreference.js.
-    const preference = await deps.authority.isVerseNotificationEnabled({
-      userId: delivery.user_id, verseId, category: delivery.category,
-    });
-    if (!preference.allowed) return { suppress: true, reason: preference.reason || "verse_muted" };
+  try {
+    return await deps.authority.checkCurrentEvent(event, { db: deps.db, now: deps.now(), mode: 'dispatch' });
+  } catch (error) {
+    logger.warn({ code: error?.code, context: 'push.eligibility' }, 'Current authority unavailable; retrying');
+    return { retry: true, reason: 'authority_unavailable' };
   }
 
-  // Membership can end between the notification and the phone. It is re-read
-  // only for the events whose destination is inside the Verse — never for
-  // `verse_removed`, whose recipient has just lost membership BY DEFINITION
-  // and for whom this notice is the only notice there will be.
-  if (verseId && REQUIRES_VERSE_MEMBERSHIP.has(event.event_type)) {
-    try {
-      const membership = await deps.authority.fetchActiveMembership(verseId, delivery.user_id);
-      if (!membership) return { suppress: true, reason: "membership_ended" };
-    } catch (error) {
-      logger.warn({ err: error, context: "push.eligibility" }, "Membership lookup failed; retrying rather than sending");
-      return { retry: true, reason: "membership_unavailable" };
-    }
-  }
-
-  return { ok: true };
 }
 
 /**

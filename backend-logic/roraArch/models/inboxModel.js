@@ -56,6 +56,7 @@ export async function createInboxEvent({
   bodyPreview = null,
   focusTarget = {},
   sourceDomain = "main",
+  createdAt = null,
 }) {
   // Fail loudly and locally on an unknown type. Without this the insert
   // reaches the DB, trips the event_type CHECK, and the 23514 disappears into
@@ -71,11 +72,15 @@ export async function createInboxEvent({
   if (idempotencyKey) {
     const { data: existing } = await supabase
       .from("inbox_events")
-      .select("id")
+      .select("*")
       .eq("idempotency_key", idempotencyKey)
       .maybeSingle();
 
-    if (existing) return existing;
+    if (existing) {
+      const { enqueueForInboxEvent } = await import('../../pushArch/pushDispatchService.js');
+      await enqueueForInboxEvent(existing);
+      return existing;
+    }
   }
 
   const bucket = classifyBucket(eventType);
@@ -84,6 +89,7 @@ export async function createInboxEvent({
   const { data, error } = await supabase
     .from("inbox_events")
     .insert({
+      ...(createdAt ? { created_at: createdAt } : {}),
       user_id: userId,
       actor_id: actorId,
       event_type: eventType,
@@ -115,6 +121,11 @@ export async function createInboxEvent({
     .select()
     .single();
 
+  if (error?.code === '23505' && eventType === 'direct_message_received' && idempotencyKey) {
+    const { data: existing, error: readError } = await supabase.from('inbox_events').select('*').eq('idempotency_key', idempotencyKey).maybeSingle();
+    if (readError) throw readError;
+    if (existing) return existing;
+  }
   if (error) throw error;
   // Realtime doorbell. One choke point for all ~19 emitters, placed after the
   // durable write so a notification is never announced before it exists, and

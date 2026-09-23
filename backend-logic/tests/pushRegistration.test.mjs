@@ -105,6 +105,7 @@ function deps({ store = fakeStore(), settings = {}, enabled = true, ready = true
   return {
     store, saved,
     deps: {
+      checkCurrentEvent: async () => ({ ok: true }),
       installationModel: store.model,
       settingsModel: {
         getSettingsRow: async () => ({ settings }),

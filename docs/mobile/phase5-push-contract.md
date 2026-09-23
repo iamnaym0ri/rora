@@ -1,3 +1,5 @@
+> **Phase 6 closure:** [current corrections](phase6-push-closure.md) supersede the memory-only tap/read-receipt equivalence, absent DM producer and fail-open push eligibility described below. Unapplied push tables are nonfatal only for guarded push paths; account deletion requires migration-before-code. Historical Phase 5 evidence follows unchanged.
+
 # Production push — the contract
 
 Track B, Phase 5. Written 2026-09-23 against branch `track-b/p5-production-push`.

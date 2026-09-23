@@ -137,7 +137,7 @@ export async function findEventsMissingDeliveries({ sinceIso, untilIso, limit = 
 export async function readEventForDelivery(eventId, db = supabase) {
   const { data, error } = await db
     .from("inbox_events")
-    .select("id, user_id, event_type, status, nav_target, created_at")
+    .select("id, user_id, actor_id, event_type, status, nav_target, action_payload, target_type, target_id, parent_type, parent_id, created_at")
     .eq("id", eventId).maybeSingle();
   if (error) throw error;
   return data || null;

@@ -1,3 +1,4 @@
+import { recoverDmNotifications } from "../pushArch/dmNotificationProducer.js";
 /**
  * The push dispatcher — Railway Cron service, or a resident loop.
  *
@@ -47,10 +48,11 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function pass() {
   // The sweep that closes the event-commit/enqueue gap. Cheap — it reads a
   // bounded window and the idempotency index absorbs anything already queued.
+  const dm = await recoverDmNotifications({ limit: batch });
   const reconciled = await reconcileMissedEvents();
-  if (reconcileOnly) return { reconciled };
+  if (reconcileOnly) return { dm, reconciled };
   const summary = await runDispatchPass({ worker, batch });
-  return { reconciled, ...summary };
+  return { dm, reconciled, ...summary };
 }
 
 try {
@@ -62,7 +64,7 @@ try {
       // Whether a provider is configured, never anything about the credential.
       providers: status.available,
     },
-    status.enabled ? "Push dispatcher starting" : "Push dispatcher starting with push disabled; it will claim nothing",
+    status.enabled ? "Push dispatcher starting" : "Push dispatcher starting with provider delivery disabled; DM inbox recovery remains active",
   );
 
   let failures = 0;

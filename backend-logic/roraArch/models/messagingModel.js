@@ -1,3 +1,5 @@
+import { logger } from "../../shared/logger.js";
+import { notifyCommittedMessage } from "../../pushArch/dmNotificationProducer.js";
 import { supabase } from "../../shared/db.js";
 import { readStore, writeStore } from "./runtimeStore.js";
 import {
@@ -732,13 +734,14 @@ async function addMessageInDb({ threadId, senderUserId, body, meta = {} }) {
     .eq("id", threadId);
 
   if (updateError && !shouldFallback(updateError)) {
-    throw updateError;
+    logger.warn({ code: updateError.code, context: "messaging.touchThread", threadId }, "Message committed; thread timestamp update failed");
   }
 
   // The one CONTENT flow. The row is shaped into the Rora application message
   // contract inside the emitter — no column name crosses the boundary — and
   // every subscriber to this thread topic has already been proved a participant.
   emitMainThreadMessage({ threadId, row: data });
+  notifyCommittedMessage(data.id);
   return data;
 }
 

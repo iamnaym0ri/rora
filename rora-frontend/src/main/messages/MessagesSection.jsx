@@ -910,7 +910,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   useEffect(() => {
     try {
-      const pending = sessionStorage.getItem("main.messages.openThreadId");
+      const pending = new URLSearchParams(window.location.search).get("threadId") || sessionStorage.getItem("main.messages.openThreadId");
       if (pending) {
         pendingThreadIdRef.current = pending;
         setPhoneThreadOpen(true);

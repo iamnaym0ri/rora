@@ -105,6 +105,7 @@ function cleanup() {
     sql(`delete from push_installations where user_id in (${ids}) or installation_id in (select installation_id from push_installations where user_id is null and app_namespace='com.rorasocial.proof');`);
     sql(`delete from push_installations where app_namespace='com.rorasocial.proof';`);
     sql(`delete from inbox_events where user_id in (${ids});`);
+    sql(`delete from notifications where user_id in (${ids}) or sender_id in (${ids});`);
     sql(`delete from rora_main_settings where user_id in (${ids});`);
     sql(`delete from rora where id in (${ids});`);
   } catch { /* a partial fixture is still worth clearing */ }
@@ -170,9 +171,11 @@ async function registerDevice(userId, token) {
  * correctly against a Verse that did not exist.
  */
 function writeEvent(userId, eventType = "friend_request_received", navTarget = '{"route":"profile","userId":1}') {
+  const actor = userId === USER_A ? USER_B : USER_A;
+  if (eventType === 'friend_request_received') sql(`insert into notifications(user_id,sender_id,type,message) values(${userId},${actor},'friend_request','proof');`);
   const id = sql(
-    `insert into inbox_events (user_id, event_type, status, message, bucket, nav_target)
-     values (${userId}, '${eventType}', 'unread', 'proof', 'requests', '${navTarget}'::jsonb)
+    `insert into inbox_events (user_id, actor_id, event_type, status, message, bucket, nav_target)
+     values (${userId}, ${actor}, '${eventType}', 'unread', 'proof', 'requests', '${navTarget}'::jsonb)
      returning id;`,
   );
   // Fail here rather than let a NaN become a null event_id three assertions
@@ -343,7 +346,7 @@ guard("a Verse notification whose membership has ended is suppressed at send", a
 
   assert.equal(summary.suppressed, 1, JSON.stringify(summary));
   assert.equal(h.sent.length, 0);
-  assert.equal(sql(`select terminal_reason from push_deliveries where event_id = ${eventId};`), "membership_ended");
+  assert.equal(sql(`select terminal_reason from push_deliveries where event_id = ${eventId};`), "verse_unavailable");
 });
 
 guard("the operator's health read reports the queue and names nobody", async () => {
