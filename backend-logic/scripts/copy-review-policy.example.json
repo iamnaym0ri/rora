@@ -1,0 +1,67 @@
+{
+  "_readme": [
+    "TEMPLATE for the standing attestation policy read by recordAccountCopyReview.mjs.",
+    "Copy it to a PRIVATE absolute path, chmod 600, and fill it in. The script refuses",
+    "a policy file that is missing, unreadable, or readable by group or other.",
+    "",
+    "This file holds only what is TRUE ON EVERY DELETION. The decision itself —",
+    "the outcome — may never appear here, and the script refuses a policy that",
+    "carries one. Its sha256 is stored with every signature, so editing this text",
+    "later cannot rewrite the meaning of an attestation already made.",
+    "",
+    "NOTHING HERE MAY NAME A PERSON. These words are copied into a row that",
+    "OUTLIVES the account: finish_account_purge_v2 clears the request's",
+    "identifying fields and the review row stays as the accountability record.",
+    "Name stores, actions and references. Never a name, address or handle."
+  ],
+
+  "storesCovered": [
+    "REPLACE ME — list every store the inventory actually covered, e.g.:",
+    "self-hosted Postgres recovery points (/var/backups/rora-recovery, daily, encrypted)",
+    "Supabase Storage objects on the data-plane host (STORAGE_BACKEND=file)",
+    "Cloudflare CDN cached media (edge TTL <= 3600s for versioned assets)",
+    "Railway service logs"
+  ],
+
+  "ownershipBasis": "REPLACE ME — how an object was bound to the departing person before it was acted on (e.g. 'owned_media_objects.owner_user_id and verse_resources.created_by_*, per the 2026-09-06 release plan; an identical hash or shared reference was never treated as sufficient').",
+
+  "backupRestoreControl": {
+    "control": "REPLACE ME — the control that stops a restore resurrecting the account (e.g. 'a restore reapplies erasures from the deletion/hold ledger obtained OUTSIDE the restored point, per the 2026-09-06 release plan').",
+
+    "verifiedRetentionWindowDays": null,
+
+    "_verifiedRetentionWindowDays_readme": [
+      "LEFT NULL DELIBERATELY. A4R R2b verified this read-only and the operator's",
+      "belief of 30 days is NOT what the configuration says.",
+      "",
+      "What the configuration says: keepDaily = 7.",
+      "  infra/vps/recovery-backup.config.example.json  -> \"keepDaily\": 7",
+      "  infra/vps/recovery-backup.py:76-93             -> the expiry rule",
+      "  docs/reports/protected-data-2026-09-13/evidence/closure-2026-09-14/",
+      "    recovery-retention.json                      -> a real run on the real",
+      "    host reporting keepDaily 7, timer enabled",
+      "",
+      "Where 30 probably came from: recovery-backup.py:81 bounds the SETTING at",
+      "1..30 (a maximum, not the value), and accountDeletion.js:9 sets",
+      "DELETION_HOLD_DAYS = 30 (the recovery hold, not backup retention).",
+      "",
+      "Why it is still null rather than 7:",
+      "  1. The live authority is /etc/rora-recovery/config.json on the VPS, which",
+      "     a read-only pass could not open. The newest proof is 2026-09-14.",
+      "  2. recovery-backup.py:86 never deletes the NEWEST point, so while the job",
+      "     fails the window grows without bound. 7 is the healthy case only.",
+      "  3. Unbounded copies exist that no retention number describes. See the A4R",
+      "     report. Until they are resolved, a number here would be decoration.",
+      "",
+      "Put a number here only after reading the live config and confirming the",
+      "timer has been succeeding. Until then the script refuses to compute a",
+      "default next review date and every run must name one explicitly."
+    ],
+
+    "verifiedBy": "REPLACE ME — what was read, by whom, and when (e.g. '/etc/rora-recovery/config.json and /var/lib/rora-recovery/status.json, read 2026-__-__')."
+  },
+
+  "thirdPartyCopies": "REPLACE ME — the standing position on copies held by anyone else (e.g. 'Cloudflare caches public media only and expires it within an hour; Railway holds logs whose retention is unverified; no processor holds a durable copy of member content'). Say what is unverified rather than implying it is none.",
+
+  "evidenceReference": "REPLACE ME — a pointer INTO the restricted operational store where the per-object copy-review rows live (the copy-review-template.csv workbook), e.g. 'restricted-ops://copy-review/2026'. A pointer, never the evidence itself."
+}

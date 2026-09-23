@@ -192,6 +192,37 @@ export async function deliverLifecycleNotices() {
   }
 }
 
+/**
+ * What the purge actually deleted, in the log, where it survives.
+ *
+ * `purge_account_database_v2` returns a per-table row report and `purgeUserData`
+ * hands it back. It used to be dropped on the floor, so the only way to answer
+ * "did that account's rows really leave table X?" was to count by hand before
+ * and after — which is exactly what nobody can do for a purge that already ran.
+ *
+ * COUNTS AND TABLE NAMES ONLY. Every value here is a table name, a column name
+ * or an integer. No column value from a deleted row is read, let alone logged.
+ *
+ * WHAT IT COVERS, stated so the number is not over-read: the manifest loop.
+ * The hand-written detachment and deletes that run before it inside the same
+ * transaction — the DM and comment detachments, `verse_resources`,
+ * `verse_search_history` and the rest — are not counted, so a manifest entry
+ * can honestly report 0 because earlier SQL in the same purge already cleared it.
+ */
+function logPurgeReport(userId, requestId, steps) {
+  const perTable = (Array.isArray(steps) ? steps : [])
+    .map((entry) => ({ table: entry?.table, column: entry?.column, rows: Number(entry?.rows) || 0 }));
+  logger.info({
+    userId, requestId,
+    manifestEntries: perTable.length,
+    rowsDeleted: perTable.reduce((total, entry) => total + entry.rows, 0),
+    clearedTables: perTable.filter((entry) => entry.rows > 0),
+    perTable,
+    covers: "manifest entries only; the detachment SQL that runs before them in the same transaction is not counted",
+    context: "purgeAccount.database",
+  }, "Account purge per-table report");
+}
+
 export async function purgeAccount(request, { dryRun = false } = {}) {
   if (dryRun) return { ok: true, dryRun: true, manifest: deletionModel.describeManifest() };
   const claim = await deletionModel.claimPurge(request.id);
@@ -201,7 +232,8 @@ export async function purgeAccount(request, { dryRun = false } = {}) {
   try {
     // Every external copy is dealt with before database pointers disappear.
     const { subjectEmail } = await runCleanupPrerequisites(claim);
-    await deletionModel.purgeUserData(userId, { requestId: claim.id, token: claim.claim_token, subjectEmail });
+    const { steps } = await deletionModel.purgeUserData(userId, { requestId: claim.id, token: claim.claim_token, subjectEmail });
+    logPurgeReport(userId, claim.id, steps);
     await deletionModel.recordStep(claim.id, claim.claim_token, "database");
     await sessionModel.deleteOtherSessionsForUser(userId);
     await deletionModel.recordStep(claim.id, claim.claim_token, "sessions");
