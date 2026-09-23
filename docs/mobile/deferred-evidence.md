@@ -1,6 +1,6 @@
 # Deferred setup and evidence register
 
-**Single current register, updated by Phase 5 on September 23, 2026.** Earlier reports remain historical evidence; the current states below supersede their unresolved-video, raw-attachment and unavailable-Android-toolchain entries. Construction and external validation are distinct. No Apple/Google seller account, Mac builder, physical iPhone/Android device, launch region or deadline has been supplied. Hardware/provider work is the Phase 8 gate and is not requested now.
+**Single current register, updated by Phase 6 on September 23, 2026.** Earlier reports remain historical evidence; the current states below supersede their unresolved-video, raw-attachment and unavailable-Android-toolchain entries. Construction and external validation are distinct. No Apple/Google seller account, Mac builder, physical iPhone/Android device, launch region or deadline has been supplied. Hardware/provider work is the Phase 8 gate and is not requested now.
 
 ## Phase 4 dispositions
 
@@ -23,16 +23,34 @@ These are future implementation/integration tasks, not claims that a device test
 | Work | Required action / owner |
 | --- | --- |
 | Production push | **BUILT in Phase 5.** Installation registry, account attachment with revisions, token rotation, preferences, durable outbox, bounded retries, both provider adapters and one tap owner are implemented and checked against the isolated fixture. See [the push contract](phase5-push-contract.md) and [configuration](phase5-push-configuration.md). Live sending remains OFF (`RORA_PUSH_ENABLED` unset) and no credential exists. What is left is below |
-| Broad lifecycle/durable drafts/reliable sends/performance | **Phase 6, Astra**: preserve the completed immediate transfer/player/picker cleanup, then implement broader interrupted-session/reconnect/draft requirements. No new durable draft store in Phase 4 |
+| Broad lifecycle/durable drafts/reliable sends/performance | **BUILT in Phase 6.** One Bridge coordinator, bounded realtime/session/push recovery, account/target-scoped authored drafts, real Main reliable creates, Channel Hub persistence, call cleanup and measured redundant-stream reduction. See [surface coverage](phase6-surface-matrix.md) and [contract](phase6-reliability-contract.md). Legacy mutations outside that explicit matrix are not automatically queued |
 | Distribution identities/SDK/privacy/store metadata | **Phase 7, Opus**: prepare final identifiers/version/build, SDK/native transitive inventory, purpose/privacy declarations, branding/icons/splash, listings and reviewer account plan. Trial app ID is provisional |
 | **Push producers that do not exist** | **Track A.** The launch packet names three initial categories; only *Verse activity* has a producer. **request-shipped** has none anywhere — `DRAFT_STATUS.CLAIMED` is a reserved placeholder for an A2b that has no branch and no commit, and the operator currently ships by pressing *Copy preview link*. **owner alerts** has data (`verseHealthService`, documented PURE READ) and no producer; nothing emits a notification on a health change, a founding marker or Verse-linked feedback. These are new producers, not adapters. See [phase6-handoff](phase6-handoff.md) §4 for the exact integration each needs |
-| **Direct-message push** | **Messaging owner.** The `directMessages` category exists and gates other things, but `messagingService` writes no `inbox_events` row — DMs only move the unread-summary counters. So DM push does not work because there is nothing to push. Making it work is a product decision about whether every message should buzz a phone, not a wiring task |
-| **Push migration must precede merge** | **Integration gate.** `push_deliveries` and `push_installations` are in the account-deletion manifest, and the purge RPC runs `DELETE FROM public.%I` per entry with no existence check. Applying `TRACK_B_2026-09-23_push_delivery.sql` is therefore a **prerequisite for merging this branch**, or account deletion raises `undefined_table` and `accountDeletionManifest.pgproof.mjs` fails. Applied to the isolated fixture in Phase 5; production application is the gate's |
-| Track A integration review | **Shared-file owners/strategies before integration**: reconcile seven Phase 4 overlaps and inherited Track B overlaps recorded in `mobile-construction-phase-04-evidence/provenance.json`. Main remains A2a/A2c `878d9c4fbed96ee0adeb2e96eff0326adaa17fd0`; no broad merge. Preview currently opens canonical browser page; mount Track A's renderer through its existing route when branches are integrated, preserving read-only restrictions |
+| **Direct-message push** | **FIXED in Phase 6.** Atomic message notification jobs recover the commit-to-inbox gap, use directMessages preferences/current access, preserve conversation unread authority and feed the existing outbox. Real direct/group handlers and isolated DB/fake-provider checks pass. No historical backfill. See [push closure](phase6-push-closure.md); physical/provider proof remains Phase 8 |
+| **Mobile migrations before code rollout** | **Integration gate.** Apply `TRACK_B_2026-09-23_push_delivery.sql`, then the complete `TRACK_B_2026-09-23_dm_notification_recovery.sql` before deployment or an auto-deploying merge, even with push disabled. The latter also contains the Main operation ledger. Run catalog-only `preflight:mobile` with required contract `phase6-actions-v1`. Deletion manifest entries remain mandatory. Isolated fixtures only have been migrated |
+| Track A integration review | **Shared-file owners/strategies before integration.** Main verified at `405e57789b63910f9aa2a7d01c3b1775dcb2947d`; seven Phase 6 and twenty-two cumulative mobile paths overlap. See Phase 6 report/evidence for bounded reconciliation. No broad merge or review approval. Preserve publishing/founding, audience and outreach guards. Preview stays canonical-browser fallback until the existing renderer is integrated |
 | OAuth-only deactivation | **Account-lifecycle owner, separate follow-up**: password-required deactivation still excludes OAuth-only accounts. Deletion fix does not imply this is complete |
 | Apple token migration | **Auth/shared-table reviewers**: `TRACK_B_2026-09-22_apple_revocation_token.sql` is written, unapplied. Obtain both strategies' required review before authorized application. Then storage readiness must pass before provider activation. No migration applied here |
 | CLI advisory | **Phase 7 maintenance owner**: retained three moderate advisories through CLI/xcode/uuid; no forced major/downgrade. Update only with supported fix and native sync validation |
-| Original September 20 packet missing | **Strategy/context owner**: current parent `p1.md` is a different A3a brief. Retain Phase 1–3 analyses and report hashes; reconcile any omitted original-only constraint if the original is recovered. Do not treat the replacement as mobile execution authority |
+| Original September 20/21 packet provenance | **Strategy/context owner.** Parent `p1.md` is now the Phase 5 brief; `p2.md` is an A3b Audience brief. Retain earlier analyses/hash records; reconcile historical-only constraints with that owner. These replacements are not recovered originals or mobile execution authority |
+
+## Phase 6 closure and software release gates
+
+Package A also fixes durable tap replay and strict current dispatch/tap authority.
+Its exact event-family matrix and fake-provider evidence are in the
+[closure record](phase6-push-closure.md). The Phase 5 statements equating local
+replay with inbox read receipts, and treating absent migrations as universally
+nonfatal, are superseded. No claim of provider recall after acceptance is made.
+
+The release scheduler must run the existing push dispatcher (including DM-job
+recovery while provider delivery is off), daily thirty-day operation-receipt
+cleanup, staged-media cleanup and account lifecycle workers. Preserve verifier
+keys over the receipt window. These are deployment configuration gates, not
+unwritten Phase 8 software. See [Phase 7 handoff](phase7-handoff.md).
+
+Inherited software issues remain separately owned: OAuth-only deactivation,
+the stale account-lifecycle source assertion, and four unused feed share
+variables. No claim that all repository-wide tests/lint are green is made.
 
 ## Phase 8 prerequisites and exact validation scenarios
 
@@ -57,3 +75,13 @@ These are future implementation/integration tasks, not claims that a device test
 | Remote media purge/cleanup dependencies | Use real isolated provider credentials/transforms; prove acknowledged purge/outbox generation and later byte/cache denial after audience/moderation/deletion. Accepted purge request is not proof of removal. Never bypass closed runtime with fake keys | Media/operations owner + Astra |
 | Phone accessibility/lifecycle/performance | Existing Phase 3 matrix: every composer above OS keyboard, safe areas, one-layer back, edge gestures, modal focus, VoiceOver/TalkBack, 125–150% text/reduced motion, long feeds, offline foreground, SSE reconnect, foreground calls. Fix–retest actual defects; no browser viewport/compiled APK performance claim | Astra; visual fixes to Fable |
 | Final listing/review materials | Reconcile real SDK/data/permission inventory and exported-file handling with privacy forms; final icons/screenshots/demo and store validation. Human legal/release approvals remain separate. No publication until explicitly authorized | Phase 7 preparation; Phase 8 release lead/account holder |
+
+## Additional Phase 6 device evidence
+
+| Scenario | Required evidence / owner |
+| --- | --- |
+| OS process termination during editing and send | Astra: actual iOS/Android process kill before a lifecycle callback, restore only the right account/target, meaningful text/reply/caret, missing-file/GIF reselection, corrupt/full storage notice, unknown future format preserved. Browser reload proof is not OS proof |
+| Lost response and interrupted upload | Astra: commit while losing the response, restart and reconcile the original identity; original files must match if retry needs upload. Account/access/recipe changes refuse safely without duplicate post/message/comment or DM event. Stop-waiting never claims server rollback |
+| Rapid suspension/reconnect and long outages | Astra: one active realtime stream, bounded reconnect and refresh, authoritative missed-event/list/unread rereads, no stale-account completion, no unsolicited permission prompt or replay of queued mutations |
+| Foreground call interruption | Astra: deny or delay mic/camera permission, leave/change account/background before grant or connection completion; all tracks stop, obsolete completion cannot reopen a room, foreground requires explicit rejoin. Record real audio-route/system interruption behavior |
+| Native storage and performance | Astra/release lead: verify platform sandbox/backup behavior and retention on real devices; measure launch/resume, long feeds, memory and keyboard interaction. Local bundle sizes and fake-SSE timings establish no phone frame-rate, battery or thermal result |

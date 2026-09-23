@@ -1,0 +1,29 @@
+{
+  "accountLifecycle": {
+    "failure": "outdated regex if (!eligibility.canDelete && !force)",
+    "files": [
+      {
+        "path": "backend-logic/tests/accountLifecycle.contract.mjs",
+        "unchangedFromCompletePhase5": true,
+        "sha256": "787cfb2284c94c026922341d55af60ac2019c80e74f220eced10aae1cd6ed2f1"
+      },
+      {
+        "path": "backend-logic/roraArch/services/accountDeletionService.js",
+        "unchangedFromCompletePhase5": true,
+        "sha256": "2d0b7b9701cf3c190577b6d62c35339d3c503896990fe537531c435e62bd9cc3"
+      }
+    ]
+  },
+  "feedLint": {
+    "baseline": "feed-lint-phase5-baseline.txt",
+    "current": "feed-lint-current.txt",
+    "sameFourUnusedVariables": [
+      "shareTargetsError",
+      "sharingFriendId",
+      "loadShareTargets",
+      "sharePacketToFriend"
+    ]
+  },
+  "settingsAppearanceTheme": "historical result only; not rerun",
+  "dependencyAdvisories": "inherited 3 moderate CLI/xcode/uuid advisories; no new package"
+}

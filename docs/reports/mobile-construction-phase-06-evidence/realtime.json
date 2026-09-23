@@ -1,0 +1,15 @@
+{
+  "fixture": "same semantic topic; 25 redundant foreground resumes; fake SSE, no network latency",
+  "before": {
+    "streamsConstructed": 26,
+    "resyncs": 26,
+    "subscriptionPosts": 0,
+    "elapsedMs": 0.545
+  },
+  "after": {
+    "streamsConstructed": 1,
+    "resyncs": 1,
+    "subscriptionPosts": 0,
+    "elapsedMs": 0.063
+  }
+}

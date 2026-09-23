@@ -1,0 +1,1 @@
+Legal artifact and bound-source integrity: PASS; activation unchanged.

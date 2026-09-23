@@ -30,7 +30,9 @@ exists, despite that report's wording. Its bound source hashes were current.
 - **A4 implemented:** catalog-only `mobile_release_prerequisites_v1`, CLI
   `npm run preflight:mobile`, enforced before the production server listens.
   Missing required objects block startup regardless of `RORA_PUSH_ENABLED`.
-  Both Phase 5 push and Phase 6 DM migrations must precede deployment or any
+  The final Phase 6 RPC requires `phase6-actions-v1` and also verifies the
+  operation ledger/triggers; the earlier closure-only signature is rejected.
+  Both Phase 5 push and the complete Phase 6 migration must precede deployment or any
   auto-deploying merge. They have only been applied to isolated fixtures.
 
 ## Eligibility matrix
@@ -76,6 +78,7 @@ These are local storage/process simulations, not physical process-death proof.
 
 Provider acceptance cannot guarantee device display, reading or recall. Recovery
 stops at the bounded expiry/attempt limit. Client send identity across request
-retries is connected in the following Phase 6 reliability commit; event retries
-already use the persisted message identity. No software carryover is reassigned
+retries is connected by the Phase 6 reliability implementation; event retries
+use the same persisted message identity. See the [final contract](phase6-reliability-contract.md)
+and [implementation report](../reports/mobile-construction-phase-06.md). No software carryover is reassigned
 to hardware evidence.
