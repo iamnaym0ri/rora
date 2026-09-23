@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: shared (Phase-3-owned fetch contract)
 // Policy: Feed renderer used by both predefined and self-verse runs. The fetch contract today double-keys on `verseId` AND `verseType` query params, which is the seat of feed double-keying.
@@ -1020,7 +1021,7 @@ function FeedCard({
       {(contentFamily === "image_dominant" || contentFamily === "video_long" || contentFamily === "video_short") && isMedia && primaryMediaUrl ? (
         <div className="fc-media">
           {isVideo ? (
-            <video
+            <ProtectedVideo
               className="fc-img"
               src={resolveMediaUrl(primaryMediaUrl, BASE_URL)}
               autoPlay={autoPlay}

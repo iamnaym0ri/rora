@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import { useEffect, useMemo, useState } from "react";
 
 function clampAspect(value) {
@@ -62,7 +63,7 @@ export default function ComposerMediaPreview({
           };
 
           const mediaNode = asset.kind === "video" ? (
-            <video
+            <ProtectedVideo
               src={asset.previewUrl}
               className="main-composer-media-inline-asset"
               style={{ objectFit: index === 0 ? "contain" : "cover" }}

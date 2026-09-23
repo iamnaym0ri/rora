@@ -1,3 +1,4 @@
+import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import useDismissLayer from "../../platform/useDismissLayer.js";
 import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
@@ -7008,7 +7009,7 @@ export default function ProfileSection() {
                               <span>Undo</span>
                             </button>
                           ) : null}
-                          <input
+                          <NativeFileInput
                             type="file"
                             accept="image/*"
                             className="main-profile-edit-file-input"
@@ -7049,7 +7050,7 @@ export default function ProfileSection() {
                         <p>Drop image here or click to upload</p>
                         <small>{profileEditFiles.pfp?.name || "PNG, JPG, WEBP"}</small>
                       </div>
-                      <input
+                      <NativeFileInput
                         type="file"
                         accept="image/*"
                         className="main-profile-edit-file-input"
@@ -7086,7 +7087,7 @@ export default function ProfileSection() {
                         <p>Drop image here or click to upload</p>
                         <small>{profileEditFiles.banner?.name || "PNG, JPG, WEBP"}</small>
                       </div>
-                      <input
+                      <NativeFileInput
                         type="file"
                         accept="image/*"
                         className="main-profile-edit-file-input"
@@ -7123,7 +7124,7 @@ export default function ProfileSection() {
                         <p>Drop image here or click to upload</p>
                         <small>{profileEditFiles.background?.name || "PNG, JPG, WEBP"}</small>
                       </div>
-                      <input
+                      <NativeFileInput
                         type="file"
                         accept="image/*"
                         className="main-profile-edit-file-input"

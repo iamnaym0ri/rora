@@ -1,3 +1,4 @@
+import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import { ImagePlay, Loader2, Paperclip, SendHorizontal, X as XIcon } from "lucide-react";
 import AttachmentPicker from "./AttachmentPicker.jsx";
 
@@ -82,7 +83,7 @@ export default function MessageComposer({
         >
           <Paperclip size={15} />
         </button>
-        <input
+        <NativeFileInput
           ref={fileInputRef}
           className="main-chat-attach-input"
           type="file"

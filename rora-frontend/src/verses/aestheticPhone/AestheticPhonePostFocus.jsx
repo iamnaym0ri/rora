@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 // AESTHETIC PHONE — Phase 3 full-screen Post Focus surface.
 // Blueprint: docs/parking3.md §AUTHORITATIVE BLUEPRINT REQUIREMENTS FOR POST FOCUS.
 // Owner: Verse runtime. Mounts ONLY inside the Aesthetic phone shell;
@@ -940,7 +941,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
                   onClick={() => setViewerOpen(true)}
                 >
                   {isVideo ? (
-                    <video src={src} muted loop playsInline preload="metadata" />
+                    <ProtectedVideo src={src} muted loop playsInline preload="metadata" />
                   ) : (
                     <img src={src} alt={post?.text || ""} loading="lazy" decoding="async" />
                   )}
@@ -1546,7 +1547,7 @@ function ImmersiveMediaViewer({ open, items, index, baseUrl, onClose, onIndexCha
           return (
             <div key={`av-pf-immersive-${idx}`} className="av-phone-postFocus__viewerSlide">
               {isVideo ? (
-                <video src={src} controls playsInline preload="metadata" autoPlay={idx === active} />
+                <ProtectedVideo src={src} controls playsInline preload="metadata" autoPlay={idx === active} />
               ) : (
                 <img src={src} alt="" draggable={false} />
               )}

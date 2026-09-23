@@ -1,3 +1,4 @@
+import NativeFileInput from "../../../../platform/NativeFileInput.jsx";
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // Channel Hub Profile Overlay — the editor.
 //
@@ -71,7 +72,7 @@ export function ProfileMediaControl({ label, kind, value, error, busy, disabled,
         {busy ? <span className="chpe-media-busy">Uploading…</span> : null}
       </div>
 
-      <input
+      <NativeFileInput
         ref={inputRef}
         type="file"
         accept="image/*"

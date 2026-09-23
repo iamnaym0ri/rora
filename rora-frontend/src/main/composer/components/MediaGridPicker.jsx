@@ -1,3 +1,5 @@
+import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
+import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import { useRef } from "react";
 import { Image, Trash2, Upload, Video } from "lucide-react";
 import { bytesToSize, toAcceptString } from "../lib/mediaUtils.js";
@@ -17,7 +19,7 @@ export default function MediaGridPicker({
   const fileRef = useRef(null);
   const flagged = new Set(Array.isArray(flaggedAssetIds) ? flaggedAssetIds : []);
   const isStrip = layout === "strip";
-  const helperText = helper || "Attach up to 10 images or videos.";
+  const helperText = helper || "Attach up to 6 images or videos, 8 MB each.";
 
   return (
     <section className="main-composer-media-picker">
@@ -40,7 +42,7 @@ export default function MediaGridPicker({
         <small>{helperText}</small>
       </div>
 
-      <input
+      <NativeFileInput
         ref={fileRef}
         type="file"
         hidden
@@ -61,7 +63,7 @@ export default function MediaGridPicker({
             >
               <div className="main-composer-media-strip-thumb">
                 {asset.kind === "video" ? (
-                  <video src={asset.previewUrl} muted playsInline preload="metadata" />
+                  <ProtectedVideo src={asset.previewUrl} muted playsInline preload="metadata" />
                 ) : (
                   <img src={asset.previewUrl} alt={asset.name} loading="lazy" />
                 )}
@@ -88,7 +90,7 @@ export default function MediaGridPicker({
             <article key={asset.id} className={`main-composer-media-cell${flagged.has(asset.id) ? " is-flagged" : ""}`}>
               <div className="main-composer-media-thumb">
                 {asset.kind === "video" ? (
-                  <video src={asset.previewUrl} muted playsInline preload="metadata" />
+                  <ProtectedVideo src={asset.previewUrl} muted playsInline preload="metadata" />
                 ) : (
                   <img src={asset.previewUrl} alt={asset.name} loading="lazy" />
                 )}

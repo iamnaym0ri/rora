@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createProtectedMediaController, isProtectedMediaUrl, nativeMediaMode } from "./nativeMedia.js";
+import { apiOrigin, createProtectedMediaController, isProtectedMediaUrl, nativeMediaMode } from "./nativeMedia.js";
 import { nativeSessionBoundary } from "./sessionBoundary.js";
 
 /**
@@ -9,13 +9,14 @@ import { nativeSessionBoundary } from "./sessionBoundary.js";
  *   native image on the API origin      → credentialed fetch, blob URL, revoked
  *                                          on unmount, on `src` change and on
  *                                          account change
- *   native video on the API origin      → `{ state: "unsupported" }` (Phase 4)
+ *   native video on the API origin      → credentialed CORS media streaming
  *
  * `retry()` re-requests after a failure. Reads are idempotent, so a retry can
  * never duplicate anything.
  */
 export function useProtectedMedia(src, { kind = "image" } = {}) {
-  const source = String(src || "");
+  const rawSource = String(src || "");
+  const source = isProtectedMediaUrl(rawSource) ? new URL(rawSource, apiOrigin()).href : rawSource;
   const mode = nativeMediaMode(kind);
   const gated = mode !== "direct" && isProtectedMediaUrl(source);
   const [attempt, setAttempt] = useState(0);
@@ -29,7 +30,7 @@ export function useProtectedMedia(src, { kind = "image" } = {}) {
   controllerRef.current = controller;
 
   useEffect(() => {
-    if (!gated) return undefined;
+    if (!gated || mode === "stream") return undefined;
     if (mode !== "blob" || !controller) {
       setResult({ state: "unsupported", url: "", source });
       return undefined;
@@ -47,7 +48,7 @@ export function useProtectedMedia(src, { kind = "image" } = {}) {
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
-  if (!gated) return { state: "ready", url: source, retry, gated: false };
+  if (!gated || mode === "stream") return { state: "ready", url: source, retry, gated, streaming: gated && mode === "stream" };
   // A source that changed since the last effect settled must not show the
   // previous source's bytes for a frame.
   if (result.source !== source) return { state: mode === "blob" ? "loading" : "unsupported", url: "", retry, gated: true };

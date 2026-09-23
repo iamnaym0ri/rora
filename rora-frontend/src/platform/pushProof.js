@@ -4,6 +4,7 @@ import axios from '../axios.jsx';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 let activeCleanup;
 export async function startPushProof(onMessage) {
+  if (import.meta.env?.VITE_MOBILE_PUSH_PROOF !== '1') throw new Error('Trial notifications are disabled.');
   if (activeCleanup) await activeCleanup();
   const version = nativeSessionBoundary.capture();
   let permission = await PushNotifications.checkPermissions();

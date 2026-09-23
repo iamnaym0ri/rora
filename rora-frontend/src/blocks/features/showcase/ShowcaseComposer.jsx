@@ -1,3 +1,4 @@
+import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 // SHOWCASE — Work Composer (gallery_showcase.showcase_wall).
 //
 // Publishes and edits a Work through the canonical Showcase routes:
@@ -217,7 +218,7 @@ export default function ShowcaseComposer({
               </>
             )}
           </label>
-          <input id="sw-compose-file" type="file" accept="image/*" onChange={onPickFile}
+          <NativeFileInput id="sw-compose-file" type="file" accept="image/*" onChange={onPickFile}
             style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }} />
           {previewSrc ? (
             <div style={{ marginTop: 8, textAlign: "center" }}>

@@ -1,3 +1,11 @@
+// WKWebView's capacitor://localhost URL has the string origin "null".
+// Construct only this trusted bundled origin from its parts; never treat every
+// opaque origin (file:, data:, another custom host) as the same application.
+export function navigationBaseUrl(location = typeof window === "undefined" ? null : window.location) {
+  if (location?.protocol === "capacitor:" && location?.hostname === "localhost" && !location?.port) return "capacitor://localhost";
+  return location?.origin || "";
+}
+
 const DISALLOWED_PROTOCOL_RE = /^(javascript|data|vbscript|file):/i;
 const ALLOWED_PROTOCOLS = new Set(["http:", "https:"]);
 
@@ -24,14 +32,15 @@ export function getSafeNavigationTarget(rawValue, options = {}) {
 
   let parsed;
   try {
-    parsed = new URL(raw, window.location.origin);
+    parsed = new URL(raw, navigationBaseUrl());
   } catch {
     return null;
   }
 
-  if (!ALLOWED_PROTOCOLS.has(parsed.protocol)) return null;
+  const bundledLocal = navigationBaseUrl() === "capacitor://localhost" && parsed.protocol === "capacitor:" && parsed.host === "localhost";
+  if ((!ALLOWED_PROTOCOLS.has(parsed.protocol) && !bundledLocal) || parsed.username || parsed.password) return null;
 
-  const sameOrigin = normalizeOrigin(parsed.origin) === normalizeOrigin(window.location.origin);
+  const sameOrigin = normalizeOrigin(bundledLocal ? "capacitor://localhost" : parsed.origin) === normalizeOrigin(navigationBaseUrl());
   const requireSameOrigin = options.requireSameOrigin === true;
   const allowExternal = options.allowExternal !== false;
   const allowedOrigins = parseAllowedOrigins(options.allowedOrigins || []);

@@ -10,6 +10,7 @@ test("only URLs the API serves are gated; the document's own and external ones s
   assert.equal(isProtectedMediaUrl(`${API}/verses/9/works/3/image`, API), true);
   assert.equal(isProtectedMediaUrl("/media/owned/xyz", API), true, "relative paths resolve against the API");
   assert.equal(isProtectedMediaUrl("//evil.test/x", API), false);
+  assert.equal(isProtectedMediaUrl("/icons/avatar.png", API), false, "bundled assets keep the document origin");
   assert.equal(isProtectedMediaUrl("https://cdn.example/a.png", API), false);
   assert.equal(isProtectedMediaUrl("blob:https://localhost/1", API), false);
   assert.equal(isProtectedMediaUrl("data:image/png;base64,AAAA", API), false);

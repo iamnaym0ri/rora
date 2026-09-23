@@ -1,3 +1,4 @@
+import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 // DISCOVERY LOOP — the media COMPOSER. Creates / edits a loop media post through
 // the EXISTING aesthetic post create/update endpoints behind the server-side
 // manifest guard.
@@ -189,7 +190,7 @@ export default function DiscoveryLoopComposer({
       <div className="dl-cgrid">
         <div>
           <label className={`dl-drop ${previewSrc ? "filled" : ""}`}>
-            <input type="file" accept="image/*,video/*" onChange={onPickFile} style={{ display: "none" }} />
+            <NativeFileInput type="file" accept="image/*,video/*" onChange={onPickFile} style={{ display: "none" }} />
             {previewSrc ? (
               <div className="art" style={{ backgroundImage: `url(${previewSrc})` }} />
             ) : (
@@ -203,7 +204,7 @@ export default function DiscoveryLoopComposer({
           {previewSrc ? (
             <div style={{ marginTop: 8, textAlign: "center" }}>
               <label className="dl-btn sm ghost" style={{ cursor: "pointer" }}>
-                <input type="file" accept="image/*,video/*" onChange={onPickFile} style={{ display: "none" }} />
+                <NativeFileInput type="file" accept="image/*,video/*" onChange={onPickFile} style={{ display: "none" }} />
                 <Ico name="image" size={13} /> Replace media
               </label>
             </div>

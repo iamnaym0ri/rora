@@ -28,7 +28,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 import AuthenticationServices
 
 class TrialBridgeViewController: CAPBridgeViewController {
-    override func capacitorDidLoad() { bridge?.registerPluginInstance(TrialAuthPlugin()) }
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(TrialAuthPlugin())
+        bridge?.registerPluginInstance(RoraDevicePlugin())
+    }
 }
 
 @objc(TrialAuthPlugin)
@@ -41,7 +44,7 @@ public class TrialAuthPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticationPr
     @objc func open(_ call: CAPPluginCall) {
         guard session == nil, let value = call.getString("url"), let url = URL(string: value),
               url.scheme == "https", url.user == nil, url.password == nil,
-              ["/rora/main/auth/google/start", "/rora/main/auth/discord/start"].contains(url.path) else {
+              ["/rora/main/auth/google/start", "/rora/main/auth/discord/start", "/rora/main/auth/apple/start"].contains(url.path) else {
             call.reject("Invalid or concurrent sign-in"); return
         }
         DispatchQueue.main.async {
@@ -59,5 +62,46 @@ public class TrialAuthPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticationPr
     }
     public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
         return bridge?.viewController?.view.window ?? UIWindow(frame: .zero)
+    }
+}
+
+
+// Fixed operations only; no caller-supplied filesystem path or destination.
+@objc(RoraDevicePlugin)
+public class RoraDevicePlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "RoraDevicePlugin"
+    public let jsName = "RoraDevice"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cleanupCaptures", returnType: CAPPluginReturnPromise)
+    ]
+    private func trusted(_ call: CAPPluginCall) -> Bool {
+        guard let url = bridge?.webView?.url, url.scheme == "capacitor", url.host == "localhost", url.port == nil else {
+            call.reject("Trusted app document required"); return false
+        }
+        return true
+    }
+    @objc func openSettings(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(call), let url = URL(string: UIApplication.openSettingsURLString) else { return }
+            UIApplication.shared.open(url, options: [:]) { opened in
+                if opened { call.resolve() } else { call.reject("Settings unavailable") }
+            }
+        }
+    }
+    @objc func cleanupCaptures(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(call) else { return }
+            do {
+                let root = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+                // Camera 8.0.2 writes photo-N.jpg here; library originals never live here.
+                for file in try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) {
+                    if file.lastPathComponent.range(of: "^photo-[0-9]+\\.jpg$", options: .regularExpression) != nil {
+                        try FileManager.default.removeItem(at: file)
+                    }
+                }
+                call.resolve()
+            } catch { call.reject("Capture cleanup incomplete") }
+        }
     }
 }

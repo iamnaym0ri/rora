@@ -392,12 +392,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const openReportSubject = useCallback((subject) => openReport(subject), [openReport]);
 
-  // Saving is a fetch → blob → download, so it can fail (CORS, offline) and
-  // fall back to a tab. Saying which happened is the difference between "it
-  // saved" and "why did that open a tab".
+  // A requested browser download or closed native sheet is not evidence that
+  // another app actually retained a copy.
   const reportAttachmentSave = useCallback((result) => {
-    if (result?.ok) toast.success(`Saved ${result.filename}`);
-    else if (result?.reason === "fallback_tab") toast("Opened in a new tab — save it from there.");
+    if (result?.ok && result.outcome !== "sheet_closed") toast.success(`Download requested: ${result.filename}`);
+    else if (result?.reason === "cancelled" || result?.outcome === "sheet_closed") return;
     else toast.error("Could not save that file.");
   }, []);
 

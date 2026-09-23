@@ -1,3 +1,4 @@
+import NativeFileInput from "../platform/NativeFileInput.jsx";
 // Translation Layer V1 — the describe-first Creator.
 //
 // Seven inputs: name, address, who can see it, three optional visual assets, and a
@@ -610,7 +611,7 @@ function VisualUploadButton({ label, visual, onSelect }) {
       <ImagePlus size={16} aria-hidden="true" />
       <span>{label}</span>
       <small>Optional</small>
-      <input
+      <NativeFileInput
         type="file"
         accept="image/jpeg,image/png,image/webp,image/gif"
         onChange={(event) => {

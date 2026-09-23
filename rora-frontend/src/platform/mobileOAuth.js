@@ -93,7 +93,7 @@ export async function finishMobileOAuth(value) {
   // exist until complete-profile succeeds, in this app session, so the caller
   // continues onboarding in the app rather than treating this as a login.
   if (data.outcome === 'signup_continuation') {
-    return { outcome: 'signup', signupToken: data.signupToken, provider: data.provider, next: '/register/complete' };
+    return { outcome: 'signup', signupToken: data.signupToken, provider: data.provider, next: attempt.next };
   }
   // The provider matched, but a second factor is outstanding. No session
   // exists yet; the app carries the challenge and must still present the code.

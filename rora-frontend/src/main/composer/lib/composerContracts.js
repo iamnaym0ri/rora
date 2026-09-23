@@ -11,7 +11,8 @@ export const CONTENT_TYPES = {
 
 export const LIMITS = {
   tweetMaxChars: 280,
-  maxMediaFiles: 10,
+  maxMediaFiles: 6,
+  maxMediaBytes: 8 * 1024 * 1024,
   postMinMedia: 1,
   maxHashtags: 16,
 };

@@ -329,3 +329,11 @@ img.rora-media-inline[data-media-state="ready"] {
     transition: none;
   }
 }
+
+/* Device operation controls: functional sheets reuse the app's theme/focus stack. */
+.rora-device-overlay { position: fixed; inset: 0; z-index: 2147483200; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 55%); }
+.rora-device-panel { width: min(100%, 420px); max-height: 85dvh; overflow: auto; border-radius: 16px; padding: 20px; background: var(--rora-surface, #182026); color: var(--rora-text, #fff); display: grid; gap: 12px; }
+.rora-device-panel h2 { font-size: 1.15rem; margin: 0; }
+.rora-device-panel p { overflow-wrap: anywhere; }
+.rora-device-panel button { min-height: 44px; padding: 10px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; }
+.rora-device-panel progress { width: 100%; }

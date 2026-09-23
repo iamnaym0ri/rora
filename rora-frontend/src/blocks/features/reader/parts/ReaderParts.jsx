@@ -1,3 +1,4 @@
+import NativeFileInput from "../../../../platform/NativeFileInput.jsx";
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // Reader — the SHARED presentation primitive layer.
 //
@@ -85,7 +86,7 @@ export function ReaderAvatarEditor({ id, name, avatar, busy = false, disabled = 
       <div className="rd-avatar-copy">
         <span className="cl">Profile picture</span>
         <p>{busy ? "Uploading…" : src ? "Use a new image or remove this one." : "Add an image for this Reader profile."}</p>
-        <input ref={inputRef} id={id} className="rd-avatar-input" type="file" accept="image/*"
+        <NativeFileInput ref={inputRef} id={id} className="rd-avatar-input" type="file" accept="image/*"
           disabled={disabled || busy} onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = "";

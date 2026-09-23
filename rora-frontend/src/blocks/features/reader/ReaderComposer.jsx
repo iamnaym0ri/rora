@@ -1,3 +1,4 @@
+import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 // Reader work editor — controlled presentation only. The recipe Runtime Model
 // owns the draft, dirty state, network calls, conflicts, and retry keys.
 
@@ -140,7 +141,7 @@ export default function ReaderComposer({
         <span className="cl" id={field("work-file-label")}>Work file <span className="opt">instead of pasting</span></span>
         <div className={`rd-workfile${draft.workFile ? " has-file" : ""}`}>
           <label className="rd-workfile-pick" htmlFor={field("work-file")}>
-            <input id={field("work-file")} type="file" accept={WORK_FILE_ACCEPT} disabled={busy}
+            <NativeFileInput id={field("work-file")} type="file" accept={WORK_FILE_ACCEPT} disabled={busy}
               aria-labelledby={field("work-file-label")} aria-describedby={field("work-file-hint")}
               onChange={chooseWorkFile} data-role="reader-work-file-input" />
             {draft.workFile ? <FileText size={20} strokeWidth={1.7} aria-hidden="true" />

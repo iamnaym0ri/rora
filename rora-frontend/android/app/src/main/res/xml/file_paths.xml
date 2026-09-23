@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- B2 shares canonical links only. No external-storage or cache-root grant. -->
+    <!-- Only deliberate exports and Camera 8.0.2 app-owned captures. -->
     <cache-path name="trial_shared_files" path="shared/" />
+    <external-files-path name="rora_camera_capture" path="Pictures/" />
 </paths>

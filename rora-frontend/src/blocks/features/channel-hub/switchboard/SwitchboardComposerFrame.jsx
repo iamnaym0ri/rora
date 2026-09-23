@@ -1,3 +1,4 @@
+import NativeFileInput from "../../../../platform/NativeFileInput.jsx";
 // Channel Hub Switchboard — composer frame (Phase 4A-R3A visual, R4B interaction).
 //
 // Presentation only. Every control and state is driven by the mapped reliable-
@@ -274,7 +275,7 @@ export default function SwitchboardComposerFrame({
             >
               <ImagePlay size={17} strokeWidth={1.9} aria-hidden="true" />
             </button>
-            <input
+            <NativeFileInput
               ref={fileInputRef}
               type="file"
               className="sbw-visually-hidden"

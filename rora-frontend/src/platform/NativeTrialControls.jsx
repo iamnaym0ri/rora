@@ -8,7 +8,7 @@ export default function NativeTrialControls() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => () => { void cleanup.current?.(); }, [auth.user?.id]);
-  if (!isNativeTrial() || !auth.user?.id) return null;
+  if (import.meta.env.VITE_MOBILE_PUSH_PROOF !== '1' || !isNativeTrial() || !auth.user?.id) return null;
   return <details style={{ position: 'fixed', bottom: 'env(safe-area-inset-bottom, 8px)', left: 8, zIndex: 10000, background: '#182026', color: '#fff', padding: 8, maxWidth: 280 }}>
     <summary>Trial notification check</summary>
     <button disabled={busy} onClick={async () => {

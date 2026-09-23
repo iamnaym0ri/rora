@@ -13,5 +13,7 @@ export async function shareCanonicalLink(url, title) {
 export async function openExternal(value) {
   const url = externalHttps(value);
   if (!url) throw new Error('Unsupported external link');
+  const api = import.meta.env?.VITE_BACKEND_URL || import.meta.env?.VITE_API_BASE_URL;
+  if (api && new URL(url).origin === new URL(api).origin) throw new Error('API links must open inside Rora');
   return Browser.open({ url });
 }

@@ -6,6 +6,7 @@
     <array><dict><key>CFBundleURLSchemes</key><array><string>roratrial</string></array></dict></array>
     <key>NSCameraUsageDescription</key><string>Use your camera when you choose to share a photo or join a video call.</string>
     <key>NSMicrophoneUsageDescription</key><string>Use your microphone when you join a call.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key><string>Save a photo only when you choose to export it.</string>
     <key>NSPhotoLibraryUsageDescription</key><string>Select a photo to share in Rora.</string>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>

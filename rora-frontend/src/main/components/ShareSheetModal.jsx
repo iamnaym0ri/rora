@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -828,7 +829,7 @@ export default function ShareSheetModal({
       </button>
 
       {isNativeTrial() ? <button type="button" className="main-share-sheet-copy-btn" disabled={!externalReady}
-        onClick={() => { void shareCanonicalLink(canonicalUrl, shareTitle).catch(() => toast.error('Sharing was cancelled or unavailable.')); }}>
+        onClick={() => { void shareCanonicalLink(canonicalUrl, shareTitle).catch(error => { if (!/cancel/i.test(error?.message || '')) toast.error('Sharing is unavailable. Try again.'); }); }}>
         <Share2 size={16} /><span>Share with another app</span>
       </button> : null}
 
@@ -1178,7 +1179,7 @@ export default function ShareSheetModal({
                   {previewMediaUrl ? (
                     <div className="main-share-sheet-post-preview-media-shell">
                       {isLikelyVideoUrl(previewMediaUrl) ? (
-                        <video
+                        <ProtectedVideo
                           src={previewMediaUrl}
                           className="main-share-sheet-post-preview-media"
                           controls

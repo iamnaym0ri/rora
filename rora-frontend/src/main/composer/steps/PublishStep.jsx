@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import PrivacySelector from "../components/PrivacySelector.jsx";
 import ComposerMediaPreview from "../components/ComposerMediaPreview.jsx";
 import MentionRichText from "../../components/MentionRichText.jsx";
@@ -18,7 +19,7 @@ function TweetAttachmentRow({ assets = [] }) {
       {assets.map((asset) => (
         <div key={asset.id} className="main-composer-tweet-attachment" role="listitem">
           {asset.kind === "video" ? (
-            <video src={asset.previewUrl} controls preload="metadata" />
+            <ProtectedVideo src={asset.previewUrl} controls preload="metadata" />
           ) : (
             <img src={asset.previewUrl} alt={asset.name || "Tweet attachment"} loading="lazy" />
           )}

@@ -1,3 +1,4 @@
+import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ACCENT_CHOICES } from "../../verses/aestheticAccentChoices.js";
 import { Compass, GalleryVertical } from "lucide-react";
@@ -616,7 +617,7 @@ function ProfileEditorField({
             <div className="vs-profEdit-mediaTitle">Banner</div>
             <div className="vs-profEdit-mediaActions">
               <label className="vs-profEdit-fileBtn">
-                <input
+                <NativeFileInput
                   type="file"
                   accept="image/*"
                   onChange={(e) => {
@@ -677,7 +678,7 @@ function ProfileEditorField({
             <div className="vs-profEdit-mediaTitle">Profile photo</div>
             <div className="vs-profEdit-mediaActions">
               <label className="vs-profEdit-fileBtn">
-                <input
+                <NativeFileInput
                   type="file"
                   accept="image/*"
                   onChange={(e) => {

@@ -1,3 +1,4 @@
+import NativeFileInput from "../../platform/NativeFileInput.jsx";
 // AESTHETIC PHONE — Phase 5 Messages.
 // Owner: Verse runtime (phone). Renders ONLY inside
 // `.rora-verse-runtime.is-phone[data-archetype="aesthetic"]`.
@@ -2001,7 +2002,7 @@ function AestheticPhoneChatDetail({
           </button>
         ) : null}
 
-        <input
+        <NativeFileInput
           ref={fileInputRef}
           type="file"
           multiple

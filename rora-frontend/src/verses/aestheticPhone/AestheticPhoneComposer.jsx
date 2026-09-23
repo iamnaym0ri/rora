@@ -1,3 +1,5 @@
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import NativeFileInput from "../../platform/NativeFileInput.jsx";
 // AESTHETIC PHONE — Phase 4 Composer (parking3.md §AUTHORITATIVE BLUEPRINT
 // REQUIREMENTS FOR COMPOSER).
 //
@@ -834,7 +836,7 @@ export default function AestheticPhoneComposer({ verseName }) {
                           aria-label={`Select media ${index + 1}`}
                         >
                           {m.kind === "video" ? (
-                            <video src={m.url} muted playsInline />
+                            <ProtectedVideo src={m.url} muted playsInline />
                           ) : (
                             <img src={m.url} alt={m.alt || ""} draggable={false} />
                           )}
@@ -898,7 +900,7 @@ export default function AestheticPhoneComposer({ verseName }) {
                 )}
               </div>
 
-              <input
+              <NativeFileInput
                 ref={fileInputRef}
                 type="file"
                 multiple

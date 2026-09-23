@@ -1,3 +1,4 @@
+import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Archive,
@@ -638,7 +639,7 @@ export default function CommandPanelResourcesSection({
             </label>
             <label className="v-command-panel-resource-field">
               <span>File</span>
-              <input
+              <NativeFileInput
                 type="file"
                 onChange={(e) => setFormField("file", e.target.files?.[0] || null)}
                 disabled={busy}

@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import axios from "axios";
 import { changesVerseHub, notifyVerseHubChanged } from "./api/verseHubInvalidation.js";
 import toast from "react-hot-toast";
@@ -12,7 +13,7 @@ import {
 // so its requests are byte-identical to before this existed.
 const installedClientHeader = import.meta.env?.VITE_MOBILE_TRIAL === '1'
   ? buildInstalledClientHeader({
-      platform: import.meta.env?.VITE_MOBILE_PLATFORM,
+      platform: import.meta.env?.VITE_MOBILE_PLATFORM || (Capacitor.isNativePlatform() ? Capacitor.getPlatform() : null),
       appVersion: import.meta.env?.VITE_MOBILE_APP_VERSION,
       build: import.meta.env?.VITE_MOBILE_APP_BUILD,
     })

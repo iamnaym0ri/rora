@@ -1,3 +1,12 @@
+import { withNextQuery } from '../main/utils/authNext.js';
+import { createLinkDeliveryGuard, dispatchProductDestination } from './linkDelivery.js';
+import NativeTransferHost from './NativeTransferHost.jsx';
+import { exportNativeAttachment, finishDeviceTransfer } from './deviceTransfers.js';
+import { initializeNativeFiles } from './nativeFiles.js';
+import { cleanupNativeCaptures } from './devicePicker.js';
+import { protectedAttachmentUrl } from './attachmentTransfer.js';
+import { apiOrigin } from './nativeMedia.js';
+import { setMediaActive } from "./mediaLifecycle.js";
 import { useEffect, useRef } from 'react';
 import { PushNotifications } from '@capacitor/push-notifications';
 import NativeTrialControls from './NativeTrialControls.jsx';
@@ -7,7 +16,7 @@ import { Browser } from '@capacitor/browser';
 import toast from 'react-hot-toast';
 import { useAuth } from '../useAuth.js';
 import { isNativeTrial, openExternal, trialSiteOrigin } from './native.js';
-import { parseInternalDestination, parseOAuthReturn } from './urlPolicy.js';
+import { parseInternalDestination } from './urlPolicy.js';
 import { cancelMobileOAuth, finishMobileOAuth } from './mobileOAuth.js';
 import { dismissNativeTop, escapeTopModal } from './backStack.js';
 import { suspendRealtime, resumeRealtime } from '../main/lib/roraRealtimeAdapter.js';
@@ -18,23 +27,30 @@ export default function NativePlatformBridge() {
   const location = useLocation();
   const current = useRef({ auth, navigate });
   useEffect(() => { current.current = { auth, navigate }; });
+  useEffect(() => () => { if (isNativeTrial()) finishDeviceTransfer(); }, [location.key]);
   useEffect(() => { if (isNativeTrial() && auth.user?.id) resumeRealtime(); }, [auth.user?.id]);
   useEffect(() => {
     if (!isNativeTrial()) return undefined;
+    void initializeNativeFiles().catch(() => toast.error('Temporary file storage is unavailable.'));
+    void cleanupNativeCaptures().catch(() => toast.error('Temporary photo cleanup will retry on next launch.'));
     let stopped = false;
     let resuming = false;
     const handles = [];
     const add = async promise => { try { const handle = await promise; if (stopped) await handle.remove(); else handles.push(handle); } catch { if (!stopped) toast.error('A phone integration could not start. Reopen the app.'); } };
+    const acceptDelivery = createLinkDeliveryGuard({ siteOrigin: trialSiteOrigin() });
+    const navigateProduct = path => dispatchProductDestination(path, { navigate: current.current.navigate, openBrowser: openExternal, siteOrigin: trialSiteOrigin() });
     async function receiveUrl(url) {
       try {
-        if (parseOAuthReturn(url)) {
+        const delivery = acceptDelivery(url);
+        if (!delivery) return;
+        if (delivery.kind === 'oauth') {
           const result = await finishMobileOAuth(url);
           if (stopped || !result) return;
           // A second factor is outstanding. Hand it to the sign-in screen with
           // the SAME signal the web redirect uses, so the existing code form
           // appears rather than a second one being built for native.
           if (result.outcome === 'two_factor') {
-            current.current.navigate('/login?error=oauth_two_factor_required', { replace: true });
+            current.current.navigate(withNextQuery('/login?error=oauth_two_factor_required', result.next), { replace: true });
             return;
           }
           // A link changes no session, so there is nothing to verify and
@@ -47,7 +63,7 @@ export default function NativePlatformBridge() {
           // the in-app complete-profile step instead of asserting a session.
           if (result.outcome === 'signup') {
             current.current.navigate(
-              `/register/complete?token=${encodeURIComponent(result.signupToken)}&via=${encodeURIComponent(result.provider)}`,
+              withNextQuery(`/register/complete?token=${encodeURIComponent(result.signupToken)}&via=${encodeURIComponent(result.provider)}`, result.next),
               { replace: true },
             );
             return;
@@ -57,8 +73,7 @@ export default function NativePlatformBridge() {
           current.current.navigate(result.next, { replace: true });
           return;
         }
-        const path = parseInternalDestination(url, trialSiteOrigin());
-        if (path && !stopped) current.current.navigate(path);
+        if (!stopped) await navigateProduct(delivery.path);
       } catch { if (!stopped) toast.error('Sign-in could not finish. Start again from the app.'); }
     }
     async function resume() {
@@ -74,12 +89,13 @@ export default function NativePlatformBridge() {
     void add(PushNotifications.addListener('pushNotificationActionPerformed', async ({ notification }) => {
       const path = parseInternalDestination(notification.data?.target, trialSiteOrigin());
       if (!path || stopped) return;
-      await current.current.auth.refreshUser();
-      if (!stopped) current.current.navigate(path);
+      await current.current.auth.refreshUser({ clearOnError: false });
+      if (!stopped) await navigateProduct(path);
     }));
+    void add(App.addListener('appRestoredResult', () => { void cleanupNativeCaptures().catch(() => {}); }));
     void add(App.addListener('appUrlOpen', ({ url }) => { void receiveUrl(url); }));
     void App.getLaunchUrl().then(result => { if (!stopped && result?.url) void receiveUrl(result.url); }).catch(() => {});
-    void add(App.addListener('appStateChange', ({ isActive }) => { if (isActive) void resume(); else suspendRealtime(); }));
+    void add(App.addListener('appStateChange', ({ isActive }) => { setMediaActive(isActive); if (isActive) void resume(); else suspendRealtime(); }));
     void add(App.addListener('backButton', () => {
       // One back press closes exactly one layer: the most recently opened
       // registered layer first; failing that, the topmost modal dialog that
@@ -95,15 +111,18 @@ export default function NativePlatformBridge() {
     window.addEventListener('online', online);
     const click = event => {
       const anchor = event.target.closest?.('a[href]');
-      if (!anchor || event.defaultPrevented || anchor.origin === window.location.origin) return;
+      if (!anchor || event.defaultPrevented) return;
+      const attachmentUrl = protectedAttachmentUrl(anchor.getAttribute('href'), apiOrigin());
+      if (attachmentUrl) { event.preventDefault(); void exportNativeAttachment({ url: attachmentUrl, name: anchor.download || anchor.textContent?.trim() }); return; }
+      if (anchor.protocol === window.location.protocol && anchor.host === window.location.host) return;
       event.preventDefault();
       const path = parseInternalDestination(anchor.href, trialSiteOrigin());
-      if (path) current.current.navigate(path);
+      if (path) void navigateProduct(path).catch(() => toast.error('This link cannot be opened.'));
       else void openExternal(anchor.href).catch(() => toast.error('This link cannot be opened.'));
     };
     document.addEventListener('click', click, true);
     const originalOpen = window.open;
-    window.open = value => { void openExternal(String(value)).catch(() => toast.error('This link cannot be opened.')); return null; };
+    window.open = value => { const url = String(value); if (protectedAttachmentUrl(url, apiOrigin())) void exportNativeAttachment({ url }); else { const path = parseInternalDestination(url, trialSiteOrigin()); void (path ? navigateProduct(path) : openExternal(url)).catch(() => toast.error('This link cannot be opened.')); } return null; };
     return () => {
       stopped = true;
       handles.forEach(handle => { void handle.remove(); });
@@ -113,5 +132,5 @@ export default function NativePlatformBridge() {
       window.open = originalOpen;
     };
   }, []);
-  return isNativeTrial() && location.pathname === '/settings' ? <NativeTrialControls /> : null;
+  return isNativeTrial() ? <><NativeTransferHost />{location.pathname === '/settings' ? <NativeTrialControls /> : null}</> : null;
 }

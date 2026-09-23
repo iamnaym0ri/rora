@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import { useEffect, useMemo, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
@@ -139,7 +140,7 @@ export default function VerseWatchBlock({
           <div className="v-watch-stage">
             <div className="v-watch-mediaFrame">
               {mediaUrls[0] ? (
-                <video
+                <ProtectedVideo
                   key={`${currentPostId}-${mediaUrls[0]}`}
                   className="v-watch-media"
                   src={resolveMediaUrl(mediaUrls[0], apiBase)}

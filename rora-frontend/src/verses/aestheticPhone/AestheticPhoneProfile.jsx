@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -1336,7 +1337,7 @@ function ProfilePostNativeCarousel({ post }) {
             return (
               <div key={`profile-post-media-${post?.id || "post"}-${index}`} className="av-phone-profile-post__slide">
                 {isVideo ? (
-                  <video src={entry.url} controls playsInline preload="metadata" />
+                  <ProtectedVideo src={entry.url} controls playsInline preload="metadata" />
                 ) : (
                   <img
                     src={entry.url}

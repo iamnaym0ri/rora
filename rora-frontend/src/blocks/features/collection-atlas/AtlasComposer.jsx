@@ -1,3 +1,4 @@
+import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 // COLLECTION ATLAS — the entry COMPOSER: a field-log form with progressive
 // disclosure. Creates / edits an atlas entry through the EXISTING aesthetic post
 // create/update endpoints behind the server-side manifest guard.
@@ -175,7 +176,7 @@ export default function AtlasComposer({
       <div className="ca-cgrid">
         <div>
           <label className={`ca-drop ${previewSrc ? "filled" : ""}`}>
-            <input type="file" accept="image/*" onChange={onPickFile} style={{ display: "none" }} />
+            <NativeFileInput type="file" accept="image/*" onChange={onPickFile} style={{ display: "none" }} />
             {previewSrc ? (
               <div className="art" style={{ backgroundImage: `url(${previewSrc})` }} />
             ) : (
@@ -189,7 +190,7 @@ export default function AtlasComposer({
           {previewSrc ? (
             <div style={{ marginTop: 8, textAlign: "center" }}>
               <label className="ca-ghostbtn" style={{ cursor: "pointer" }}>
-                <input type="file" accept="image/*" onChange={onPickFile} style={{ display: "none" }} />
+                <NativeFileInput type="file" accept="image/*" onChange={onPickFile} style={{ display: "none" }} />
                 <Ico name="image" size={13} /> Replace image
               </label>
             </div>

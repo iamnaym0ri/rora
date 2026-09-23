@@ -1,33 +1,12 @@
-/**
- * Save one attachment to the viewer's device.
- *
- * A bare `<a download>` does NOT work here. Message attachments are served
- * from the Supabase storage origin, and the `download` attribute is ignored
- * cross-origin — the browser navigates to the file instead, which for an image
- * means "opened it in a tab" rather than "saved it". So the bytes are fetched
- * into a blob first, which makes the anchor same-origin (`blob:`) and lets the
- * filename stick.
- *
- * The tab fallback matters: a CORS-blocked or offline fetch must still leave
- * the user somewhere they can save by hand, rather than failing silently.
- */
-
-function filenameFor(attachment) {
-  const named = String(attachment?.name || "").trim();
-  if (named && named !== "attachment") return named;
-
-  const raw = String(attachment?.url || "").split("?")[0];
-  const last = raw.split("/").pop() || "";
-  try {
-    return decodeURIComponent(last) || "attachment";
-  } catch {
-    return last || "attachment";
-  }
-}
+import { isNativeTrial } from '../../platform/native.js';
+import { apiOrigin } from '../../platform/nativeMedia.js';
+import { exportNativeAttachment } from '../../platform/deviceTransfers.js';
+import { protectedAttachmentUrl, transferAttachment } from '../../platform/attachmentTransfer.js';
 
 export function isSaveableAttachment(item) {
   const url = String(item?.url || "").trim();
   if (!url) return false;
+  if (isNativeTrial() && !protectedAttachmentUrl(url, apiOrigin())) return false;
   // A GIF picked from the provider is a hotlink to someone else's CDN, not a
   // file this account owns. Offering "save" for it would be offering to
   // download a third party's asset under our name.
@@ -65,33 +44,33 @@ export function publicMediaDownloadUrl(rawUrl) {
 }
 
 export async function saveAttachmentToDevice(attachment) {
-  const url = String(attachment?.url || "").trim();
-  if (!url) return { ok: false, reason: "no_url" };
-
-  const filename = filenameFor(attachment);
-
+  const raw = String(attachment?.url || '').trim();
+  if (!raw) return { ok: false, reason: 'no_url' };
+  if (isNativeTrial()) return exportNativeAttachment(attachment);
+  const protectedUrl = protectedAttachmentUrl(raw, apiOrigin());
+  // Preserve ordinary web downloads of local previews and external attachments,
+  // but only Rora byte routes receive credentials. Never fall back to sending a
+  // private API URL into an unauthenticated native browser.
+  let source;
+  try { source = new URL(raw); } catch { return { ok: false, reason: 'unsupported' }; }
+  if (!protectedUrl && (!['https:', 'http:', 'blob:', 'data:'].includes(source.protocol)
+    || source.username || source.password || (['http:', 'https:'].includes(source.protocol) && source.origin === apiOrigin()))) return { ok: false, reason: 'unsupported' };
+  const chunks = [];
   try {
-    const response = await fetch(url, { credentials: "omit", mode: "cors" });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const blob = await response.blob();
-    const objectUrl = URL.createObjectURL(blob);
-
-    const anchor = document.createElement("a");
-    anchor.href = objectUrl;
-    anchor.download = filename;
-    anchor.rel = "noopener";
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-
-    // Revoked on the next frame, not immediately: Safari cancels an in-flight
-    // download when the object URL is released in the same tick as the click.
+    const result = await transferAttachment({ url: protectedUrl || raw, credentials: protectedUrl ? 'include' : 'omit', name: attachment.name, maxBytes: 32 * 1024 * 1024,
+      sink: {
+        async begin() {}, async append(bytes) { chunks.push(bytes.slice()); },
+        async finish({ mime }) { return { blob: new Blob(chunks, { type: mime }) }; },
+        async remove() { chunks.length = 0; },
+      },
+    });
+    const objectUrl = URL.createObjectURL(result.blob);
+    const anchor = document.createElement('a');
+    anchor.href = objectUrl; anchor.download = result.filename; anchor.rel = 'noopener';
+    document.body.appendChild(anchor); anchor.click(); anchor.remove();
     setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
-    return { ok: true, filename };
-  } catch (error) {
-    window.open(publicMediaDownloadUrl(url), "_blank", "noopener,noreferrer");
-    return { ok: false, reason: "fallback_tab", error };
-  }
+    return { ok: true, outcome: 'download_requested', filename: result.filename };
+  } catch (error) { return { ok: false, reason: 'unavailable', error }; }
 }
 
 /** Copy plain text to the clipboard, with a selection-based fallback. */
