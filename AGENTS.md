@@ -21,3 +21,4 @@
 ## Reporting
 - Write detailed implementation reports under docs/reports/.
 - Distinguish clearly between fixed, partially fixed, deferred, and audit mismatch items.
+- **End every completion message with the path to the report**, as a full absolute path on its own line, plus any other document the work produced (a handoff, a contract, an evidence folder). Not "see the report", not a repo-relative fragment. The person reading the summary is usually not standing in the worktree it was written in — and when work runs in an isolated worktree, `docs/reports/…` resolves to a different file, or to nothing at all. A report nobody can open is a report nobody reads.
