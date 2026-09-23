@@ -8,10 +8,17 @@ This closes the construction defects
 found while closing them. It is an implementation pass, not a second reading of
 the same list.
 
-**The headline is not on that list.** Account deletion could not complete for
-any account, ever — not "needs a manual review" but a raised exception on every
-purge, for everyone, including accounts that had never touched Sign in with
-Apple. It is fixed and proved. §2.
+**The headline is not on that list.** On this branch — and on every Track B
+branch since Phase 2 — account deletion could not complete for any account,
+ever: not "needs a manual review" but a raised exception on every purge, for
+everyone, including accounts that had never touched Sign in with Apple. It is
+fixed and proved. §2.
+
+**It is not in production.** The call that causes it arrived at `d95af5df`,
+which is on the Track B line and has never reached `main`. This is a latent
+defect that would have shipped the day Track B merged, not an outage running
+now. Production deletion is blocked by a different defect, which Track A is
+repairing — see §2.
 
 Nothing here is merged, deployed, applied to a production database, published,
 submitted or activated. No legal text, selection or activation flag changed.
@@ -133,9 +140,11 @@ step components that the overlay itself does not import.
 
 ---
 
-## 2. Account deletion could not complete, for anyone
+## 2. Account deletion could not complete, for anyone — on this line
 
-**Fixed and proved on disposable PostgreSQL.** This was not on Phase 7's list.
+**Fixed and proved on disposable PostgreSQL.** This was not on Phase 7's list,
+and it is a Track B defect: the call arrived at `d95af5df` and has never been on
+`main`, so it would have shipped on merge rather than being live now.
 
 `purgeAccount` calls `revokeAppleForCleanup` unconditionally for every account
 (`accountDeletionService.js:246-247`). That recorded a cleanup step named
@@ -234,27 +243,40 @@ account not clean; and `unknown` is reported ahead of `retained` so the worse
 problem surfaces first. 6/6 tests, each asking whether an uncertain answer can
 read as "nothing retained".
 
-### What Track A needs to know, because their Part 0 conclusion is incomplete
+### What Track A needs to know — a correction this report owes them
+
+An earlier draft of this section said Track A's Part 0 conclusion was
+incomplete. **It is not, and the retraction is the point.**
 
 Their Part 0 reports that with the copy-review row inserted by hand "the same
-purge runs to completion". **That is true of the database function and false of
-the application path**, because of the defect in §2 that their analysis does not
-mention — no reference to Apple, revocation or `unknown_cleanup_step` appears in
-their plan.
+purge runs to completion". That is correct for `main`, which is their base and
+production's: `revokeAppleForCleanup` is not there. `git merge-base --is-ancestor
+d95af5df main` is false, and the call appears only on
+`track-b/p2-auth-networking` and its descendants. Their analysis was right about
+their branch, and checking that before asserting otherwise is the difference
+between a useful handoff and a wrong one.
 
-The consequence matters for their sequencing: **their migration alone does not
-make deletion work.** With a row written by a real operator through their new
-function, `purgeAccount` still raises at `revokeAppleForCleanup` before reaching
-the database phase, on every account, including deployments with no Apple
-configuration at all — `revokeAppleForUser` *returns* `not_configured` rather
-than throwing, so the unknown-step write is still attempted. Both repairs are
-needed, they do not conflict, and this one is in `appleRevocationService.js`
-on this branch.
+What they need is therefore a sequencing fact rather than a correction:
 
-Their Part 0 also corrects the brief's framing in a way worth carrying: the
-claim is not refused. `claim_account_purge_v2` has no copy-review check, so a
-blocked deletion burns an attempt and writes a failed `retained_copies` step
-every sweep rather than waiting quietly.
+- **Today**, production deletion is blocked by their defect alone — the
+  copy-review row has no writer. Their migration and CLI fix it, and the two
+  real accounts on the clock are theirs to release.
+- **On the day Track B merges**, this defect arrives with it, and their
+  conclusion stops holding: a purge will raise at `revokeAppleForCleanup` before
+  reaching the database phase, on every account, including deployments with no
+  Apple configuration at all — `revokeAppleForUser` *returns* `not_configured`
+  rather than throwing, so the unknown-step write is still attempted. The repair
+  is in `appleRevocationService.js` on this branch and does not touch
+  `accountDeletionService.js`, which they are editing.
+
+So the merge order is free, but **both must land before any deletion is
+released**, and `accountLifecycleWorker.pgproof.mjs` should be re-run after the
+second of them rather than the first.
+
+Their Part 0 also corrects the brief's framing in a way worth carrying:
+`claim_account_purge_v2` has no copy-review check, so a blocked deletion burns an
+attempt and writes a failed `retained_copies` step every sweep rather than
+waiting quietly.
 
 **Also fixed:** `runCleanupPrerequisites` flattened three distinct RPC failures
 into one code, so `last_error_code` read "review required" for a lost claim and
@@ -560,8 +582,10 @@ Only genuine decisions and external actions remain.
    attestation a supported writer; this branch fixes the `apple_revocation`
    cleanup step that raises before the database phase is reached. Sequence them
    together and re-run `accountLifecycleWorker.pgproof.mjs` afterwards. Track A's
-   Part 0 does not mention the second defect and concludes the purge completes
-   once the row exists, which holds for the SQL and not for `purgeAccount`.
+   Part 0 concludes the purge completes once the row exists, which is correct
+   for `main` — the Apple call is Track B's and has never been on `main`. It
+   stops being correct the day Track B merges, so both must land before any
+   deletion is released.
    No automatic clearance ships here: the policy behind the gate says not to
    populate it mechanically, and the read-only assessment is offered as evidence
    for the reviewer rather than a substitute for one. Separately, D-4 stands: the

@@ -125,6 +125,7 @@
     "trackAMoved": "the original checkout moved from main@405e5778 to track-a/a4r-deletion-and-health@7c1ff7be during this pass",
     "collision": "TRACK_A_2026-09-23_account_copy_review_record.sql, unapplied, adds the supported writer for account_copy_reviews",
     "resolution": "the flag-gated machine clearance was withdrawn; accountCopyInventoryService is read-only evidence and runCleanupPrerequisites is unchanged",
-    "handoff": "Track A's Part 0 does not mention the apple_revocation defect and concludes the purge completes once the copy-review row exists. That holds for purge_account_database_v2 and not for purgeAccount; both repairs are required and they do not conflict"
+    "handoff": "Track A's Part 0 conclusion that the purge completes once the copy-review row exists is CORRECT for main, their base. It stops holding the day Track B merges. Both repairs must land before any deletion is released; the merge order between them is free.",
+    "blastRadius": "revokeAppleForCleanup arrived at d95af5df, which is on the Track B line only; `git merge-base --is-ancestor d95af5df main` is false. The defect is latent and would ship on merge; it is not live in production."
   }
 }
