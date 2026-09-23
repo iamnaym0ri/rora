@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- The field the Rora mark sits on, taken from the mark's own artwork
+         (public/favi1.png) rather than chosen. Was the Capacitor template's
+         #FFFFFF, which put a black-on-white star on a white plate. -->
+    <color name="ic_launcher_background">#000000</color>
 </resources>

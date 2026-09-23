@@ -1,4 +1,23 @@
 /**
+ * SUPERSEDED by `brandAssets.mjs`. Do not run this to regenerate `ic_stat_rora`.
+ *
+ * This derived the notification silhouette from `mipmap-<density>/ic_launcher_foreground.png`
+ * on the reasoning below, and the reasoning was sound — but that file was the
+ * stock Capacitor launcher artwork, so what it actually produced, and what
+ * shipped, was a silhouette of the Capacitor logo tinted Rora rose. It looked
+ * finished in every way a file listing can show.
+ *
+ * Its two stated premises, "there is no vector of the Rora mark in this repo
+ * and no image library in the toolchain", were both true when it was written.
+ * Neither is now: `public/favi1.png` is the mark, and sharp is installed in the
+ * backend workspace. `brandAssets.mjs` generates every native asset — launcher,
+ * adaptive, monochrome, notification, splash, iOS — from that one source.
+ *
+ * Kept because the explanation of why a notification icon must be a silhouette,
+ * and of how Android treats the alpha channel, is worth having.
+ *
+ * ───────────────────────────────────────────────────────────────────────────
+ *
  * Generate the Android status-bar notification icon from the existing launcher
  * artwork.
  *

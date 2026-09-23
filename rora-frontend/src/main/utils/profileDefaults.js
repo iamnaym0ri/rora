@@ -1,6 +1,15 @@
+/**
+ * The fallback avatar, served from Rora's own origin.
+ *
+ * This was a hotlink to `i.pinimg.com`, so every profile rendered without a
+ * picture was a request to Pinterest's CDN carrying the device's IP and
+ * User-Agent — and the asset was never rights-cleared for the use. A root-
+ * relative path resolves against the site on the web and against the packaged
+ * bundle in the native app, so neither one leaves the origin.
+ */
 export const DEFAULT_PFP_URL =
   import.meta.env.VITE_DEFAULT_PFP_URL
-  || "https://i.pinimg.com/1200x/d9/9b/34/d99b34f5cdc46e1f8c1fa9166e17d341.jpg";
+  || "/brand/default-avatar.png";
 
 export function normalizeImageSource(value) {
   const source = String(value || "").trim();

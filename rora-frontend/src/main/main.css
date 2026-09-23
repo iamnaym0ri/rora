@@ -1,4 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Edu+AU+VIC+WA+NT+Pre:wght@400..700&family=IBM+Plex+Mono:wght@400;500&family=Montserrat:wght@300;400;500;600;700&family=Pacifico&family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap");
+/* The families this file used to @import are bundled and loaded from
+   index.html via /fonts/rora-fonts.css. An @import here also blocked
+   later than a <link> would, and it was the only loader for Sora,
+   which 34 rules in this codebase depend on. */
 
 :root {
   /* Type roles in Rora Main. Three faces do all the work:

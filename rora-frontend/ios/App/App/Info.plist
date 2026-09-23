@@ -6,8 +6,24 @@
     <array><dict><key>CFBundleURLSchemes</key><array><string>roratrial</string></array></dict></array>
     <key>NSCameraUsageDescription</key><string>Use your camera when you choose to share a photo or join a video call.</string>
     <key>NSMicrophoneUsageDescription</key><string>Use your microphone when you join a call.</string>
-    <key>NSPhotoLibraryAddUsageDescription</key><string>Save a photo only when you choose to export it.</string>
-    <key>NSPhotoLibraryUsageDescription</key><string>Select a photo to share in Rora.</string>
+    <!--
+      NSPhotoLibraryUsageDescription and NSPhotoLibraryAddUsageDescription were
+      declared here for an API this app never calls, and are removed.
+
+      The only capture is devicePicker.js:29, `Camera.getPhoto` with
+      `source: CameraSource.Camera` and `saveToGallery: false`, which reaches
+      the camera and never the Photos library. File selection goes through the
+      document picker, which needs no purpose string. Apple does not reject an
+      unused string, but a declared permission the app never requests is
+      something a reviewer asks about, and answering "we do not use it" while
+      declaring it is the wrong way round.
+
+      PUT THEM BACK, with wording that matches the actual call, if any of these
+      become true: `saveToGallery` is set to true anywhere; a `CameraSource` of
+      `Photos` or `Prompt` is used; `Camera.pickImages` is called; or a plugin
+      is added that reads or writes PhotoKit. Without the string iOS terminates
+      the app the moment that call is made, rather than failing gracefully.
+    -->
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
