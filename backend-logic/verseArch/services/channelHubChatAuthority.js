@@ -1,3 +1,4 @@
+import { assertRecipeCompatibility, RecipeCompatibilityError } from "../shared/recipeCompatibilityGate.js";
 // Channel Hub chat authority boundary.
 //
 // This module is deliberately dependency-injected: production supplies the
@@ -497,6 +498,7 @@ export function createChannelHubChatAuthority({ model }) {
         }
       }
 
+      if (normalizedAction === "write") assertRecipeCompatibility(verse.compiled_payload);
       return {
         verse,
         verseId,
@@ -509,7 +511,7 @@ export function createChannelHubChatAuthority({ model }) {
         replyTarget,
       };
     } catch (error) {
-      if (error instanceof ChannelHubChatAuthorityError) throw error;
+      if (error instanceof ChannelHubChatAuthorityError || error instanceof RecipeCompatibilityError) throw error;
       throw new ChannelHubChatAuthorityError(
         CHAT_AUTHORITY_CODES.AUTHORITY_UNAVAILABLE,
         503,

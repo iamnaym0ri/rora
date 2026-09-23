@@ -148,12 +148,8 @@ router.use("/", serviceOutletRoutes);
 // explicit prefixes, before the generic `/:id/...` handlers.
 router.use("/", verseRolesRoutes);
 
-// Installed-client compatibility: a build that DECLARED its renderers and
-// cannot render this Verse's persisted recipe is refused on recipe-specific
-// writes (reader, showcase, channel-hub, design-studio, config-core paths)
-// before any side effect, with the same verdict the entry payload carries.
-// Reads stay open so it can still navigate away. Clients that declare nothing
-// (the web, older builds) pass through untouched, with no lookup at all.
+// Request-local compatibility declaration only. No lookup or response here:
+// existing service authority checks run before the compatibility assertion.
 router.use(recipeCompatibilityGate());
 
 // Reader canonical runtime: bounded work reads and owner-only typed work

@@ -1,3 +1,4 @@
+import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Showcase Wall canonical runtime boundary (gallery_showcase.showcase_wall).
 //
 // This module is the ONE server authority for Showcase Works. It owns:
@@ -253,6 +254,7 @@ export async function resolveShowcaseRuntimeAuthority({ verseId, userId, require
       403,
     );
   }
+  assertRecipeCompatibility(verse.compiled_payload);
   return {
     verseId: numericVerseId,
     userId: numericUserId,

@@ -4,7 +4,7 @@
 // its renderers can render a persisted recipe. This module is where that
 // decision meets a request: every Verse entry carries the verdict, and a
 // recipe-specific write from a build that cannot render the recipe is refused
-// before it has any side effect.
+// after authoritative access and before it has any side effect.
 //
 // The rules it must keep:
 //   · recipe identity comes from PERSISTED server state (the compiled
@@ -23,7 +23,7 @@
 // Verse, reporting, resources and lifecycle actions are not recipe-specific.
 
 import { recipeCompatibility, RECIPE_STATE, UNKNOWN_CLIENT } from "../../roraArch/contracts/installedClient.js";
-import { logger } from "../../shared/logger.js";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 export const RECIPE_WRITE_REFUSED_STATUS = 409;
 
@@ -70,46 +70,48 @@ export function recipeWriteTarget(method, path) {
   return null;
 }
 
-/**
- * Express middleware. Mount once, before the recipe routers.
- *
- * A client that declared nothing passes through with no lookup at all, so the
- * web and older builds cost nothing here. A declared client that targets a
- * recipe write pays one payload read; a refusal answers 409 with the same
- * verdict shape the entry payload carries, and touches nothing.
- */
-/** The persisted payload for a Verse id, through the model (imported lazily so the pure parts load without a database). */
-async function loadPersistedPayload(verseId) {
-  const { fetchVersePayload } = await import("../verseModel.js");
-  return fetchVersePayload(verseId);
+/** Request scope only: no Verse lookup or compatibility response before access. */
+const requestClient = new AsyncLocalStorage();
+export class RecipeCompatibilityError extends Error {
+  constructor(verdict) {
+    super("This version of the app cannot edit this Verse. Update the app to continue.");
+    this.code = RECIPE_STATE.UPDATE_REQUIRED;
+    this.httpStatus = RECIPE_WRITE_REFUSED_STATUS;
+    this.compatibility = verdict;
+  }
 }
 
-export function recipeCompatibilityGate({ loadPayload = loadPersistedPayload } = {}) {
-  return async function gate(req, res, next) {
+// Call only AFTER the existing authoritative actor/target/permission checks,
+// before storage, moderation or mutation. Direct non-HTTP services are unchanged.
+export function assertRecipeCompatibility(payload, client = requestClient.getStore()) {
+  if (!client?.declared || client.capabilities === null) return;
+  const verdict = compatibilityFor(client, payload);
+  if (!verdict.supported) throw new RecipeCompatibilityError(verdict);
+}
+
+export async function assertPersistedRecipeCompatibility(verseId) {
+  const client = requestClient.getStore();
+  if (!client?.declared || client.capabilities === null) return;
+  const { fetchVersePayload } = await import("../verseModel.js");
+  // Lookup failure propagates; an unavailable identity never permits a write.
+  const payload = await fetchVersePayload(verseId);
+  if (!payload) throw new Error("Authorized recipe identity unavailable");
+  assertRecipeCompatibility(payload, client);
+}
+
+export function sendRecipeCompatibilityFailure(res, error) {
+  if (!(error instanceof RecipeCompatibilityError)) return false;
+  res.set("Cache-Control", "private, no-store");
+  res.status(RECIPE_WRITE_REFUSED_STATUS).json({
+    code: error.code, error: error.message, compatibility: error.compatibility,
+  });
+  return true;
+}
+
+export function recipeCompatibilityGate() {
+  return function gate(req, _res, next) {
     const client = req.installedClient || UNKNOWN_CLIENT;
-    if (!client.declared || client.capabilities === null) return next();
-
-    const verseId = recipeWriteTarget(req.method, req.path);
-    if (!verseId) return next();
-
-    let payload = null;
-    try {
-      payload = await loadPayload(verseId);
-    } catch (err) {
-      // An unreadable row is not a compatibility answer. Let the handler run
-      // its own authorization and produce its own 404/500 exactly as before.
-      logger.warn({ err, verseId, where: "recipeCompatibilityGate" }, "Verse payload unavailable; gate stands aside");
-      return next();
-    }
-
-    const verdict = compatibilityFor(client, payload);
-    if (verdict.supported) return next();
-
-    res.set("Cache-Control", "private, no-store");
-    return res.status(RECIPE_WRITE_REFUSED_STATUS).json({
-      code: RECIPE_STATE.UPDATE_REQUIRED,
-      error: "This version of the app cannot edit this Verse. Update the app to continue.",
-      compatibility: verdict,
-    });
+    if (!client.declared || client.capabilities === null || !recipeWriteTarget(req.method, req.path)) return next();
+    return requestClient.run(client, next);
   };
 }

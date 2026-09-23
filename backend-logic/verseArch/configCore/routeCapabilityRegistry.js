@@ -1,3 +1,4 @@
+import { assertPersistedRecipeCompatibility, sendRecipeCompatibilityFailure } from "../shared/recipeCompatibilityGate.js";
 // =====================================================================
 // Variant Layer — Route ↔ Capability Registry + requireCapability (Phase 2)
 // =====================================================================
@@ -137,10 +138,12 @@ export function requireCapability(capability, deps = {}) {
         // Owner-only: no delegation resolved in Phase 2.
         return res.status(403).json({ code: "forbidden", message: "Only the Verse owner may change configuration." });
       }
+      await assertPersistedRecipeCompatibility(verseId);
       // Stash the resolved, TRUSTED context for the controller/service.
       req.configCoreAuth = { verseId, actorUserId, capability, ownership: own };
       return next();
     } catch (err) {
+      if (sendRecipeCompatibilityFailure(res, err)) return;
       const mapped = err instanceof ConfigCoreError ? err : null;
       if (mapped) return res.status(mapped.httpStatus).json(mapped.toPublic());
       return next(err);

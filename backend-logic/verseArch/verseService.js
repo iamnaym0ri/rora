@@ -1,3 +1,4 @@
+import { assertRecipeCompatibility, sendRecipeCompatibilityFailure } from "./shared/recipeCompatibilityGate.js";
 import { filterContactContent, assertContactPersonas, assertContactUsers, assertDirectMessagePersonas } from "../roraArch/services/contactBoundary.js";
 import { versePreviewAccess, inviteAllowsPreview, invitationPreview, privatePreviewCache } from "./contracts/versePreviewAccess.js";
 import { dispatchMediaInvalidation } from '../mediaArch/mediaInvalidation.js';
@@ -10629,6 +10630,8 @@ export async function sendChatMessage(req, res) {
     if (replyToId && !(await filterContactContent([{id:replyToId}], userId, "verse_chat_message")).length)
       return res.status(403).json({error:"Contact is unavailable",code:"blocked_contact",traceId});
 
+    if (!sendIsPredefined) assertRecipeCompatibility(sendVerseRow?.compiled_payload, req.installedClient);
+
     trackerLog(traceId, "chat_routing", {
       endpoint: "sendChatMessage",
       userId,
@@ -10758,6 +10761,7 @@ export async function sendChatMessage(req, res) {
       },
     });
   } catch (err) {
+    if (sendRecipeCompatibilityFailure(res, err)) return;
     const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
     if (authorityResponse) return authorityResponse;
     logger.error({ err, context: 'sendChatMessage' }, 'Failed to send chat message');

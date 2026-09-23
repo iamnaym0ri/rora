@@ -1,3 +1,4 @@
+import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Reader canonical runtime boundary.
 //
 // This module owns Reader-specific authority, bounded work projections, and
@@ -316,6 +317,7 @@ export async function resolveReaderRuntimeAuthority({ verseId, userId, requireOw
       403,
     );
   }
+  assertRecipeCompatibility(verse.compiled_payload);
   return { verseId: numericVerseId, userId: numericUserId, verse, membership, actorSubaccount, instance, manifest, isOwner };
 }
 

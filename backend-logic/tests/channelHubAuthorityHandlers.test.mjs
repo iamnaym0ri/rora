@@ -167,6 +167,7 @@ function res() {
     headers: {},
     locals: {},
     setHeader(name, value) { this.headers[name] = value; },
+    set(name, value) { this.headers[name] = value; return this; },
     status(code) { this.statusCode = code; return this; },
     json(value) { this.body = value; return this; },
   };
@@ -528,5 +529,35 @@ describe("access-request scope and honest semantics", () => {
     }));
     expect(alreadyResolved.statusCode).toBe(404);
     expect(mocks.model.resolveVerseChannelAccessRequest).not.toHaveBeenCalled();
+  });
+});
+
+
+describe("Phase 4 legacy writer installed-client compatibility", () => {
+  test("Channel Hub self-Verse rejects an unsupported client after access; supported and predefined sends persist", async () => {
+    const { parseInstalledClient } = await import("../roraArch/contracts/installedClient.js");
+    const row = mocks.state.verses.get(1);
+    row.compiled_payload = { manifest: { recipe: { key: "chat_community.channel_hub" } } };
+    const request = (userId, caps) => ({
+      ...req({ userId, verseCtx: { userId, verseId: 1, verseType: "aesthetic_club" }, body: { channel_id: 1001, content: "mobile" } }),
+      installedClient: parseInstalledClient(`platform=ios; app=1; contract=1; caps=${caps}`),
+    });
+    const denied = await invoke(service.sendChatMessage, request(21, ""));
+    expect(denied.statusCode).toBe(403);
+    expect(denied.body.compatibility).toBeUndefined();
+    expect(mocks.model.sendRoomMessageByRoomId).not.toHaveBeenCalled();
+    const unsupported = await invoke(service.sendChatMessage, request(11, ""));
+    expect(unsupported.statusCode).toBe(409);
+    expect(unsupported.body.compatibility.recipeKey).toBe("chat_community.channel_hub");
+    expect(mocks.model.sendRoomMessageByRoomId).not.toHaveBeenCalled();
+    expect(mocks.moderateChat).not.toHaveBeenCalled();
+    const supported = await invoke(service.sendChatMessage, request(11, "chat_community"));
+    expect(supported.statusCode).toBe(200);
+    expect(mocks.model.sendRoomMessageByRoomId).toHaveBeenCalledTimes(1);
+    row.is_predefined = true;
+    row.compiled_payload = { manifest: { kind: "predefined" } };
+    const predefined = await invoke(service.sendChatMessage, request(11, ""));
+    expect(predefined.statusCode).toBe(200);
+    expect(mocks.model.sendRoomMessageByRoomId).toHaveBeenCalledTimes(2);
   });
 });

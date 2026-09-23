@@ -1,3 +1,4 @@
+import { assertPersistedRecipeCompatibility } from "../../shared/recipeCompatibilityGate.js";
 // Channel Hub member profile — the authoritative save.
 //
 // ONE canonical writer. The flow is fixed and every step is a gate:
@@ -133,10 +134,7 @@ function auditEventType({ changed, mediaChanged }) {
  * calling this endpoint therefore edits their own profile or nothing at all —
  * there is no shape of request that can address another member.
  */
-export async function saveChannelHubMemberProfile(
-  { verseId, actorUserId, patch, expectedRevision, idempotencyKey, traceId = null },
-  { model = channelHubProfileModel, resourceAuthority = profileResourceAuthority } = {},
-) {
+export async function resolveChannelHubProfileActor({ verseId, actorUserId }, model = channelHubProfileModel) {
   const numericVerseId = Number(verseId);
   if (!Number.isSafeInteger(numericVerseId) || numericVerseId <= 0) return fail(400, "Invalid verse id");
   if (!actorUserId) return fail(401, "Unauthorized");
@@ -170,6 +168,17 @@ export async function saveChannelHubMemberProfile(
     return fail(403, "Not permitted");
   }
 
+  return { ok: true, numericVerseId, verse, membership, subaccount };
+}
+
+export async function saveChannelHubMemberProfile(
+  { verseId, actorUserId, patch, expectedRevision, idempotencyKey, traceId = null },
+  { model = channelHubProfileModel, resourceAuthority = profileResourceAuthority } = {},
+) {
+  const actor = await resolveChannelHubProfileActor({ verseId, actorUserId }, model);
+  if (!actor.ok) return actor;
+  const { numericVerseId, verse, membership, subaccount } = actor;
+
   let identity;
   try {
     identity = await resolveChannelHubRuntimeIdentity(numericVerseId);
@@ -195,6 +204,7 @@ export async function saveChannelHubMemberProfile(
     return fail(403, "Editing is not permitted", { errorCode: "AUTHORITY_LOST" });
   }
 
+  await assertPersistedRecipeCompatibility(numericVerseId);
   const parsed = parseProfilePatch(patch, { editableFields });
   if (!parsed.ok) {
     const described = describeProfilePatchError(parsed.error);

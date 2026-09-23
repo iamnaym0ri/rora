@@ -1,3 +1,4 @@
+import { assertPersistedRecipeCompatibility, sendRecipeCompatibilityFailure } from "../../shared/recipeCompatibilityGate.js";
 // Channel Hub member profile — HTTP boundary.
 //
 // The handlers do three things and nothing else: derive the actor from the
@@ -8,7 +9,7 @@
 import { logger } from "../../../shared/logger.js";
 import { resolveChannelHubRuntimeIdentity } from "../../verseService.js";
 import { getChannelHubMemberProfile } from "./profileService.js";
-import { saveChannelHubMemberProfile } from "./profileSaveService.js";
+import { resolveChannelHubProfileActor, saveChannelHubMemberProfile } from "./profileSaveService.js";
 import { describeProfilePatchError, parseProfileSaveRequest } from "./profilePatchSchema.js";
 import { profileResourceAuthority } from "./profileResourceAuthority.js";
 
@@ -53,6 +54,7 @@ export async function getChannelHubProfileHandler(req, res) {
 
     return res.json({ ok: true, profile: result.projection, traceId });
   } catch (err) {
+    if (sendRecipeCompatibilityFailure(res, err)) return;
     logger.error({ err, where: "getChannelHubProfileHandler" }, "Channel Hub profile read failed");
     return sendSafeError(res, traceId, 500, "Failed to load profile");
   }
@@ -115,6 +117,7 @@ export async function patchChannelHubProfileHandler(req, res) {
       traceId,
     });
   } catch (err) {
+    if (sendRecipeCompatibilityFailure(res, err)) return;
     logger.error({ err, where: "patchChannelHubProfileHandler" }, "Channel Hub profile save failed");
     return sendSafeError(res, traceId, 500, "Couldn't save your profile.");
   }
@@ -131,11 +134,14 @@ export async function uploadChannelHubProfileMediaHandler(req, res) {
     if (!Number.isSafeInteger(verseId) || verseId <= 0) {
       return sendSafeError(res, traceId, 400, "Invalid verse id");
     }
+    const actor = await resolveChannelHubProfileActor({ verseId, actorUserId });
+    if (!actor.ok) return sendSafeError(res, traceId, actor.code, actor.error, actor.errorCode);
     const identity = await resolveChannelHubRuntimeIdentity(verseId);
     if (!identity.known) return sendSafeError(res, traceId, 503, "Profile policy unavailable");
     if (!identity.isChannelHub) {
       return sendSafeError(res, traceId, 409, "Channel Hub recipe identity unavailable", "CHANNEL_HUB_RECIPE_REQUIRED");
     }
+    await assertPersistedRecipeCompatibility(verseId);
     const slot = String(req.body?.slot || "").trim().toLowerCase();
     const idempotencyKey = String(req.body?.idempotencyKey || "").trim();
     const result = await profileResourceAuthority.upload({
@@ -150,6 +156,7 @@ export async function uploadChannelHubProfileMediaHandler(req, res) {
     }
     return res.json({ ok: true, replayed: result.replayed === true, descriptor: result.descriptor, traceId });
   } catch (err) {
+    if (sendRecipeCompatibilityFailure(res, err)) return;
     logger.error({ err, where: "uploadChannelHubProfileMediaHandler" }, "Channel Hub profile media upload failed");
     return sendSafeError(res, traceId, 500, "Couldn't upload that picture.");
   }
@@ -166,11 +173,14 @@ export async function discardChannelHubProfileMediaHandler(req, res) {
     if (!Number.isSafeInteger(verseId) || verseId <= 0) {
       return sendSafeError(res, traceId, 400, "Invalid verse id");
     }
+    const actor = await resolveChannelHubProfileActor({ verseId, actorUserId });
+    if (!actor.ok) return sendSafeError(res, traceId, actor.code, actor.error, actor.errorCode);
     const identity = await resolveChannelHubRuntimeIdentity(verseId);
     if (!identity.known) return sendSafeError(res, traceId, 503, "Profile policy unavailable");
     if (!identity.isChannelHub) {
       return sendSafeError(res, traceId, 409, "Channel Hub recipe identity unavailable", "CHANNEL_HUB_RECIPE_REQUIRED");
     }
+    await assertPersistedRecipeCompatibility(verseId);
     const result = await profileResourceAuthority.discard({
       verseId,
       actorUserId,
@@ -181,6 +191,7 @@ export async function discardChannelHubProfileMediaHandler(req, res) {
     }
     return res.json({ ok: true, discarded: true, cleanupStatus: result.cleanupStatus, traceId });
   } catch (err) {
+    if (sendRecipeCompatibilityFailure(res, err)) return;
     logger.error({ err, where: "discardChannelHubProfileMediaHandler" }, "Channel Hub profile media discard failed");
     return sendSafeError(res, traceId, 500, "Couldn't discard that picture.");
   }

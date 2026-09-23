@@ -1,3 +1,4 @@
+import { sendRecipeCompatibilityFailure } from "../shared/recipeCompatibilityGate.js";
 import express from "express";
 
 import requireAuth from "../../middlewares/requireAuth.js";
@@ -39,6 +40,7 @@ function rateLimit(prefix, windowSec, limit) {
 }
 
 function sendFailure(res, err, context) {
+  if (sendRecipeCompatibilityFailure(res, err)) return;
   if (err instanceof ReaderRuntimeError) {
     return res.status(err.httpStatus).json({
       ok: false,
