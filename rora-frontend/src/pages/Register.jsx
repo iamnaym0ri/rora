@@ -11,7 +11,7 @@ import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { validateUsername } from "../main/utils/usernamePolicy.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
-import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
+import { loadAuthProviderAvailability, visibleAuthProviders } from "../main/utils/authProviderAvailability.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
@@ -198,13 +198,17 @@ export default function Register() {
     backendOrigin: getBackendBaseUrl() || "(missing backend origin)",
     frontendOrigin: typeof window !== "undefined" ? String(window.location?.origin || "(unknown)") : "(unknown)",
   }), []);
-  const visibleProviders = useMemo(() => {
-    const providers = [];
-    if (AUTH_PROVIDER_FLAGS.apple) providers.push("apple");
-    if (AUTH_PROVIDER_FLAGS.google) providers.push("google");
-    if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
-    return providers;
+  // Two authorities, both required: the build flag says a provider MAY be
+  // shown; the server says it is ready (registered, and for Apple able to
+  // store the token it revokes at deletion). Until the server answers, only
+  // the providers live by default are offered; Apple leads once it is ready.
+  const [providerAvailability, setProviderAvailability] = useState(null);
+  useEffect(() => {
+    let live = true;
+    void loadAuthProviderAvailability().then((result) => { if (live) setProviderAvailability(result); });
+    return () => { live = false; };
   }, []);
+  const visibleProviders = useMemo(() => visibleAuthProviders(providerAvailability), [providerAvailability]);
 
   const resetErrors = () => {
     setConfirmationChecked(false);
@@ -509,7 +513,7 @@ export default function Register() {
           // the button beats telling someone their email is taken and leaving
           // them to guess which of three ways they originally used.
           const providers = Array.isArray(error?.response?.data?.providers)
-            ? error.response.data.providers.filter((p) => normalizeOAuthProvider(p) && AUTH_PROVIDER_FLAGS[p])
+            ? error.response.data.providers.filter((p) => visibleProviders.includes(normalizeOAuthProvider(p)))
             : [];
           setSuggestedProviders(providers);
           return;

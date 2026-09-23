@@ -70,7 +70,11 @@ export function parseInstalledClient(headerValue) {
     if (index <= 0) continue;
     const key = part.slice(0, index).trim().toLowerCase();
     const value = part.slice(index + 1).trim();
-    if (!key || !value || value.length > MAX_HEADER) continue;
+    if (!key || value.length > MAX_HEADER) continue;
+    // An empty `caps=` is a real declaration — "this build renders nothing" —
+    // and must stay distinct from a header that never mentioned capabilities.
+    // Every other key with no value is noise.
+    if (!value && key !== "caps") continue;
     if (!fields.has(key)) fields.set(key, value); // First wins; no override by repetition.
   }
   if (!fields.size) return UNKNOWN_CLIENT;

@@ -19,6 +19,7 @@ import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { isTwoFactorEnabled } from "../contracts/twoFactor.js";
 import { appleConfigured } from "../contracts/appleConfig.js";
+import { appleAvailability } from "../contracts/appleReadiness.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
 import { resolveEmail } from "../contracts/protectedFields.js";
 import { stampSessionDevice } from "../contracts/sessionDevice.js";
@@ -55,8 +56,10 @@ import { PRIV_TOPIC } from "../../moderationArch/privilege/privStreamContract.js
  * complete. The list is computed per request because configuration is
  * environment, not a build-time constant.
  */
-function connectableProviders() {
-  return appleConfigured() ? ["google", "discord", "apple"] : ["google", "discord"];
+async function connectableProviders() {
+  // Registration alone is not readiness: Apple also needs the storage its
+  // deletion-time revocation depends on (contracts/appleReadiness.js).
+  return (await appleAvailability()).ready ? ["google", "discord", "apple"] : ["google", "discord"];
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────
@@ -362,14 +365,14 @@ export async function getConnectStatus(req, res) {
   }
 
   try {
+    const available = await connectableProviders();
     const rows = await Promise.all(
-      connectableProviders().map((provider) =>
+      available.map((provider) =>
         authModel.findOAuthIdentityByUserId(userId, provider)
       )
     );
 
     const providers = {};
-    const available = connectableProviders();
     for (let index = 0; index < available.length; index += 1) {
       const provider = available[index];
       const row = rows[index] || null;

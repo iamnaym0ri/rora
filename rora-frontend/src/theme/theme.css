@@ -74,6 +74,8 @@
 :root[data-rora-theme="light"]:has(.main-shell-root.has-shell-background),
 :root[data-rora-theme="light"] :is(
   [data-rora-surface="media"],
+  .auth-shell,
+  .legal-gate-overlay,
   .main-hero-shell:not(:has(.is-empty-showcase)),
   .main-hero-box:not(.is-empty-showcase),
   .vf-hero,
@@ -265,6 +267,8 @@
 :root[data-rora-theme="light"]:has(.main-shell-root.has-shell-background),
 :root[data-rora-theme="light"] :is(
   [data-rora-surface="media"],
+  .auth-shell,
+  .legal-gate-overlay,
   .main-hero-shell:not(:has(.is-empty-showcase)),
   .main-hero-box:not(.is-empty-showcase),
   .vf-hero,
@@ -2868,6 +2872,8 @@
 
 :root[data-rora-theme="light"] :where(
   [data-rora-surface="media"],
+  .auth-shell,
+  .legal-gate-overlay,
   .main-hero-shell:not(:has(.is-empty-showcase)),
   .main-hero-box:not(.is-empty-showcase),
   .vf-hero,
@@ -2911,6 +2917,8 @@
 
 :where(:root[data-rora-theme="light"]) :where(
   [data-rora-surface="media"],
+  .auth-shell,
+  .legal-gate-overlay,
   .main-hero-shell:not(:has(.is-empty-showcase)),
   .main-hero-box:not(.is-empty-showcase),
   .vf-hero,
@@ -2940,6 +2948,8 @@
 
 :root[data-rora-theme="light"] :is(button, a, [role="button"]):where(
   [data-rora-surface="media"],
+  .auth-shell,
+  .legal-gate-overlay,
   .main-hero-shell:not(:has(.is-empty-showcase)),
   .main-hero-box:not(.is-empty-showcase),
   .vf-hero,

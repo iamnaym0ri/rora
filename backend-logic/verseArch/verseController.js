@@ -10,6 +10,7 @@ import * as verseService from "./verseService.js"
 import requireAuth from "../middlewares/requireAuth.js";
 import optionalAuth from "../middlewares/optionalAuth.js";
 import { attachVerseRuntimeContext } from "./shared/verseRuntimeContext.js";
+import { recipeCompatibilityGate } from "./shared/recipeCompatibilityGate.js";
 import { containmentRouterGate } from "../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS } from "../verseSupportArch/verseAccessRegistry.js";
 import { upload, uploadChat, uploadVerseGeneration } from "../middlewares/multer.js";
@@ -146,6 +147,14 @@ router.use("/", serviceOutletRoutes);
 // owner-exclusive for the same reason `set_role` is. Mounted with the other
 // explicit prefixes, before the generic `/:id/...` handlers.
 router.use("/", verseRolesRoutes);
+
+// Installed-client compatibility: a build that DECLARED its renderers and
+// cannot render this Verse's persisted recipe is refused on recipe-specific
+// writes (reader, showcase, channel-hub, design-studio, config-core paths)
+// before any side effect, with the same verdict the entry payload carries.
+// Reads stay open so it can still navigate away. Clients that declare nothing
+// (the web, older builds) pass through untouched, with no lookup at all.
+router.use(recipeCompatibilityGate());
 
 // Reader canonical runtime: bounded work reads and owner-only typed work
 // mutations. Mounted before generic/catch-all routes.

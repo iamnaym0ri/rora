@@ -163,6 +163,8 @@ import { getOAuthLinkContext, cancelOAuthAccountLink } from "./services/oauthAcc
 import passport from "./services/passportSetup.js";
 import { OAuthStateStore } from "./contracts/oauthStateStore.js";
 import { mobileTrialRouter, prepareMobileTrialOAuth, captureMobileTrialCallback } from "../mobileArch/mobileTrial.js";
+import { appleAvailability, requireAppleReady } from "./contracts/appleReadiness.js";
+import { authProvidersProjection } from "./contracts/authProviderAvailability.js";
 
 // Contract services (direct contract endpoints)
 import * as cockpit from "./contracts/subaccountCockpit.js";
@@ -934,6 +936,24 @@ router.get("/auth/signup/mode", async (_req, res) => {
   return res.status(200).json({ mode, waitlistUrl });
 });
 
+/**
+ * GET /auth/providers — which sign-in providers the SIGNED-OUT screens may
+ * offer. Public, no credentials, no configuration values: one boolean per
+ * provider. "Available" means the strategy is registered and, for Apple,
+ * that the token storage prerequisite is met. A frontend flag alone never
+ * advertises a provider; this is the other half of that promise.
+ */
+router.get("/auth/providers", async (_req, res) => {
+  res.set("Cache-Control", "no-store, max-age=0");
+  const registered = (provider) => typeof passport._strategy === "function" && Boolean(passport._strategy(provider));
+  const apple = await appleAvailability();
+  return res.status(200).json(authProvidersProjection({
+    google: registered("google"),
+    discord: registered("discord"),
+    apple: registered("apple") && apple.ready,
+  }));
+});
+
 router.post("/auth/signup/eligibility", rateLimit("signup-eligibility", 300, 10), screenSignupBirthday);
 
 // Email/password 3-step signup
@@ -1124,6 +1144,9 @@ router.get(
     }
     next();
   },
+  // Registration is not readiness: the token this round trip returns must
+  // have somewhere to live before Apple may be offered (contracts/appleReadiness.js).
+  requireAppleReady(oauthErrorBase, { appendQueryParams }),
   requireStrategy("apple", oauthErrorBase),
   beginOAuth("apple", "apple", { scope: OAUTH_SCOPES.login.apple }),
 );
@@ -1141,6 +1164,7 @@ router.get("/auth/apple/callback", ...appleCallbackHandlers);
 router.get(
   "/auth/connect/apple/start",
   requireAuthForRedirect,
+  requireAppleReady(oauthConnectBase, { appendQueryParams }),
   requireStrategy("apple", oauthConnectBase),
   beginOAuth("apple", "apple", { scope: OAUTH_SCOPES.connect.apple }, "connect"),
 );

@@ -15,6 +15,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { createRequire } from "module";
 import { supabase } from "../shared/db.js";
+import { compatibilityFor } from "./shared/recipeCompatibilityGate.js";
 
 const require = createRequire(import.meta.url);
 const templateCompiler = require("./templateCompiler/index.cjs");
@@ -8276,6 +8277,11 @@ export async function verse(req, res) {
     // STEP 9: Return response (same shape as before for frontend compat)
     return res.status(200).json({
       message: "Verse Payload Acquired!",
+      // The installed-client verdict: can THIS build render the persisted
+      // recipe? Derived from the row's compiled manifest and the header the
+      // client declared; a client that declared nothing is always supported.
+      // Additive — every existing field is exactly as before.
+      compatibility: compatibilityFor(req.installedClient, verseRow.compiled_payload),
       subAcc: projectMediaDeep(subAcc),
       verse: {
         ...entryProjection,

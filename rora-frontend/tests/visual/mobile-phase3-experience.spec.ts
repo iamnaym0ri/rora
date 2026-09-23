@@ -131,7 +131,7 @@ test.describe("mobile-phase3 sign-in", () => {
     await shoot(page, "login-390-dark");
   });
 
-  test("login in the light theme and with enlarged text", async ({ page }) => {
+  test("login in the light theme and with enlarged text stays readable", async ({ page }) => {
     await page.setViewportSize(PHONE);
     await withTheme(page, "light");
     await enlargeText(page);
@@ -139,8 +139,59 @@ test.describe("mobile-phase3 sign-in", () => {
     await page.goto("/login");
     await expect(page.locator(".auth-entry-oauth-btn.is-google")).toBeVisible({ timeout: 20_000 });
     await expect(page.locator("html")).toHaveAttribute("data-rora-theme", "light");
+    // The auth surface is a dark island in the light theme: its ink must be
+    // light on the galaxy, not the light theme's dark ink (the Phase 2 base
+    // rendered rgba(11,15,25,.89) here).
+    const ink = await page.evaluate(() => {
+      const luminance = (color: string) => {
+        const m = color.match(/rgba?\(([^)]+)\)/);
+        if (!m) return -1;
+        const [r, g, b] = m[1].split(",").map((v) => Number(v.trim()));
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      };
+      const heading = document.querySelector(".auth-entry-card h1, .auth-entry-card h2") as HTMLElement;
+      const label = document.querySelector(".auth-entry-field label") as HTMLElement;
+      return { heading: luminance(getComputedStyle(heading).color), label: luminance(getComputedStyle(label).color) };
+    });
+    expect(ink.heading).toBeGreaterThan(0.6);
+    expect(ink.label).toBeGreaterThan(0.6);
     await expectNoHorizontalOverflow(page, ".auth-shell");
     await shoot(page, "login-390-light-125pct");
+  });
+
+  test("the server's provider availability is honoured alongside the build flag", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await mockUnauthenticatedApi(page);
+    // Registered last so it wins: Google unavailable, Discord ready, Apple
+    // ready on the server but OFF in this build.
+    await page.route("**/rora/main/auth/providers", (route) => route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({ providers: { google: { available: false }, discord: { available: true }, apple: { available: true } } }),
+    }));
+    await page.goto("/login");
+    await expect(page.locator(".auth-entry-oauth-btn.is-discord")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator(".auth-entry-oauth-btn.is-google")).toHaveCount(0);
+    await expect(page.locator(".auth-entry-oauth-btn.is-apple")).toHaveCount(0);
+  });
+
+  test("an account-state gate is readable in the light theme too", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await withTheme(page, "light");
+    await mockUnauthenticatedApi(page);
+    await page.route("**/rora/main/me", (route) => route.fulfill({
+      status: 403, contentType: "application/json", body: JSON.stringify({ code: "account_banned" }),
+    }));
+    await page.goto("/settings");
+    const screen = page.locator("[data-account-status='banned']");
+    await expect(screen).toBeVisible({ timeout: 20_000 });
+    const lum = await page.evaluate(() => {
+      const h = document.querySelector("#account-state-title") as HTMLElement;
+      const m = getComputedStyle(h).color.match(/rgba?\(([^)]+)\)/);
+      const [r, g, b] = m![1].split(",").map((v) => Number(v.trim()));
+      return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    });
+    expect(lum).toBeGreaterThan(0.6);
+    await shoot(page, "account-banned-390-light");
   });
 
   test("register on a phone keeps the birthday step reachable", async ({ page }) => {

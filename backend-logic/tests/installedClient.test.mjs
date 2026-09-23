@@ -48,6 +48,19 @@ test("an unknown recipe is labelled, never coerced or stripped", () => {
   assert.equal(known.mutationsAllowed, true);
 });
 
+test("an explicit EMPTY declaration is distinct from no declaration, and supports nothing", () => {
+  const empty = parseInstalledClient("platform=ios; app=1.0.0; contract=1; caps=");
+  assert.equal(empty.declared, true);
+  assert.ok(empty.capabilities instanceof Set);
+  assert.equal(empty.capabilities.size, 0);
+  assert.equal(supportsRecipe(empty, "editorial_journal.reader"), false, "an empty set renders nothing");
+  assert.equal(supportsRecipe(empty, ""), true, "…but a Verse with no recipe key is always supported");
+
+  const silent = parseInstalledClient("platform=ios; app=1.0.0; contract=1");
+  assert.equal(silent.capabilities, null, "no mention of capabilities is no declaration");
+  assert.equal(supportsRecipe(silent, "editorial_journal.reader"), true, "and keeps the old behaviour");
+});
+
 test("a declared family covers its own recipes", () => {
   const client = parseInstalledClient("platform=android; caps=chat_community");
   assert.equal(supportsRecipe(client, "chat_community.channel_hub"), true);
