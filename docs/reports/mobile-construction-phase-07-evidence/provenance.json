@@ -1,0 +1,41 @@
+{
+  "phase": 7,
+  "recordedAt": "2026-09-23T21:10:08.760206+00:00",
+  "branch": "track-b/p7-distribution-preparation",
+  "worktree": "/home/iamnaym0ri/projects/rora-p7-distribution-preparation",
+  "authority": {
+    "file": "/home/iamnaym0ri/projects/rora/docs/parking3.md",
+    "state": "uncommitted in the original checkout at the time of reading",
+    "note": "The committed parking3.md at the repo root is an older Phase 4 brief; the execution authority was the original checkout's uncommitted file, as Phase 6 recorded for parking.md."
+  },
+  "anchors": {
+    "completePhase6Tip": "242b412d3986ea47620728a8f251367d673abc7f",
+    "phase5CompleteBase": "2ac5e6267aa16ddc619fbdc7e5ae81ed191e1cfe",
+    "phase6OpeningClosure": "e60a2972b619a331d73b81857d1828f87325b939",
+    "phase6FinalImplementation": "314f5d87748a841a7ec92ad25c5f1c24e29c4a2e",
+    "mainTrackAInspected": "405e57789b63910f9aa2a7d01c3b1775dcb2947d",
+    "preParallelComparison": "f83748693d7decb0c9b7fdd2a02265e07e8b241f",
+    "phase7OpeningFix": "8f8493aadaa38f36a9ae872dd2ccd6c2ceff79ae",
+    "phase7ReleasePreparation": "b0ba1d136a08e1ae125faacfbbf63b11ebdd608a"
+  },
+  "migrations": {
+    "backend-logic/scripts/sql/TRACK_B_2026-09-23_push_delivery.sql": "0184eb7b4ab0d328c0d459da5383aa6775f5026ef307bcc43396bb4f0208cb5c",
+    "backend-logic/scripts/sql/TRACK_B_2026-09-23_dm_notification_recovery.sql": "fbbc39495b34478e3b359119d2273baada2d19833f19891edd7666ace3ccc600",
+    "backend-logic/scripts/sql/TRACK_B_2026-09-23_push_fair_recovery.sql": "53146c8fc2967401205855a28c46029d5b38ce97b51261358a989e7a8d6b212f"
+  },
+  "dependencyLocks": {
+    "rora-frontend/package-lock.json": "3576d77ea9b05948450839c85776b336c4f5decf350de051d0fb7d708216f9e7",
+    "backend-logic/package-lock.json": "9e8bda3121120e79fcabc8e48bbfc78d612f3430ef2715f87b9e4e640405ad95"
+  },
+  "appliedTo": [
+    "disposable PostgreSQL fixtures",
+    "isolated rora-b2-trial stack"
+  ],
+  "notAppliedTo": [
+    "any production database"
+  ],
+  "limits": [
+    "No production migration, deployment, merge, publication, enrollment, provider activation or external message occurred.",
+    "No device ran this software. iOS has never been compiled."
+  ]
+}

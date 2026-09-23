@@ -4,8 +4,16 @@ Construction uses the selected bundled Capacitor architecture. Start with the
 [Phase 1 report](../reports/mobile-construction-phase-01.md), [Phase 2 handoff](phase2-handoff.md),
 and the single [deferred evidence register](deferred-evidence.md). The
 [B2 report](../reports/track-b-b2-device-trial-2026-09-21.md) is retained provenance. The app ID is the
-provisional `com.rorasocial.trial`, version 1.0 / build 1. No store/signing identity
-has been approved. The original checkout remains untouched.
+provisional `com.rorasocial.trial`. No store/signing identity has been approved.
+The original checkout remains untouched.
+
+Version and build are no longer hard-coded: `scripts/mobile/releaseProfile.mjs`
+resolves the whole identity and hands the same values to Vite, Gradle and
+Capacitor. The trial defaults to `1.0` / build `1`; a release channel must
+supply its own and is refused without them. For distribution see the
+[release manifest](phase7-release-manifest.md), the
+[store readiness matrix](phase7-store-readiness.md) and the
+[Phase 8 handoff](phase8-handoff.md).
 
 ## Reproduce builds
 
@@ -59,12 +67,26 @@ The provisional minimum is API 24, not a tested support promise.
 
 ```sh
 cd rora-frontend/android
-RORA_TRIAL_LINK_HOST=rora-trial.test ./gradlew assembleDebug assembleRelease --no-daemon
+RORA_TRIAL_LINK_HOST=rora-trial.test ./gradlew assembleDebug --no-daemon
 adb devices
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-`assembleRelease` produces an **unsigned** APK. A debug-signed copy of the
+For a release artifact use the release runner rather than calling Gradle
+directly — it resolves the profile once, builds the web bundle through the legal
+and private-data-plane guards, syncs, bundles, then opens the archive and checks
+it against the profile:
+
+```sh
+export JAVA_HOME=<Temurin JDK 21>  ANDROID_HOME=<SDK with API 36>
+npm --prefix rora-frontend run mobile:release:plan     # resolve and stop
+npm --prefix rora-frontend run mobile:release          # AAB, verified and hashed
+```
+
+`assembleRelease` and `bundleRelease` produce an **unsigned** artifact unless
+all four `RORA_ANDROID_*` keystore variables are supplied; there is deliberately
+no fall back to the debug key, and `RORA_REQUIRE_SIGNING=1` makes an unsigned
+artifact a build failure. A debug-signed copy of the
 optimized release variant may be used for profiling after networking works;
 it is not a store artifact. Never put release keystores in Git. Android backup
 and cleartext traffic are disabled. Only debug builds honor a tester-installed
