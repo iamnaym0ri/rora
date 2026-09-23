@@ -1,0 +1,323 @@
+/**
+ * Registration, attachment and detachment, against a fake store that records
+ * the exact conditional writes the real model performs.
+ *
+ * The fake enforces the two conditions the database enforces — a write matches
+ * only when the installation id AND the attachment revision match — so a test
+ * that passes here is testing the same rule the schema does, not a friendlier
+ * one. (`tests/pushDeliverySchema.pgproof.mjs` checks the schema itself on a
+ * real Postgres.)
+ *
+ * Run: node --test tests/pushRegistration.test.mjs
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  attachInstallation, detachInstallationFor, readPushState,
+  resolveTap, savePushPreferences, tokenLooksRight,
+} from "../pushArch/pushRegistrationService.js";
+import { attachmentTag } from "../pushArch/pushIdentity.js";
+
+const IOS_TOKEN = "a".repeat(64);
+const IOS_TOKEN_2 = "b".repeat(64);
+const ANDROID_TOKEN = "z".repeat(150);
+
+/** A store with the model's conditional-write semantics. */
+function fakeStore(seed = []) {
+  const rows = new Map(seed.map((row) => [row.installation_id, { ...row }]));
+  let minted = 0;
+  const hashToken = (token) => `h:${token}`;
+
+  return {
+    rows,
+    model: {
+      hashToken,
+      isPushStoreMissing: () => false,
+      async findByInstallationId(id) { return rows.get(id) ? { ...rows.get(id) } : null; },
+      async findLiveByTokenHash({ provider, appNamespace, environment, tokenHash }) {
+        for (const row of rows.values()) {
+          if (row.provider === provider && row.app_namespace === appNamespace &&
+              row.environment === environment && row.token_hash === tokenHash && !row.disabled_at) {
+            return { ...row };
+          }
+        }
+        return null;
+      },
+      async createAttachedInstallation({ platform, provider, appNamespace, environment, token, userId }) {
+        minted += 1;
+        const row = {
+          installation_id: `minted-${minted}`,
+          platform, provider, app_namespace: appNamespace, environment,
+          token_hash: hashToken(token), token_updated_at: new Date().toISOString(),
+          user_id: userId, attachment_revision: 1, notifications_enabled: true,
+          disabled_at: null, expires_at: new Date(Date.now() + 86400000).toISOString(),
+          last_seen_at: new Date().toISOString(),
+        };
+        rows.set(row.installation_id, row);
+        return { ...row };
+      },
+      async attachAccount({ installation, userId, token }) {
+        const row = rows.get(installation.installation_id);
+        // The condition the SQL enforces.
+        if (!row || row.attachment_revision !== installation.attachment_revision) return null;
+        row.user_id = userId;
+        row.attachment_revision += 1;
+        row.disabled_at = null;
+        if (token) { row.token_hash = hashToken(token); row.token_updated_at = new Date().toISOString(); }
+        return { ...row };
+      },
+      async replaceToken({ installation, token }) {
+        const row = rows.get(installation.installation_id);
+        if (!row || row.attachment_revision !== installation.attachment_revision) return null;
+        row.token_hash = hashToken(token);
+        row.token_updated_at = new Date().toISOString();
+        return { ...row };
+      },
+      async detachAccount({ installationId, expectedRevision }) {
+        const row = rows.get(installationId);
+        if (!row || row.attachment_revision !== expectedRevision || row.user_id == null) return null;
+        row.user_id = null;
+        row.attachment_revision += 1;
+        return { ...row };
+      },
+      async touchAttachment({ installationId, userId }) {
+        const row = rows.get(installationId);
+        if (!row || Number(row.user_id) !== userId) return null;
+        row.last_seen_at = new Date().toISOString();
+        return { ...row };
+      },
+      async listForUser(userId) {
+        return [...rows.values()].filter((row) => Number(row.user_id) === userId);
+      },
+      async setDevicePreference({ installationId, userId, notificationsEnabled }) {
+        const row = rows.get(installationId);
+        if (!row || Number(row.user_id) !== userId) return null;
+        row.notifications_enabled = notificationsEnabled;
+        return { ...row };
+      },
+    },
+  };
+}
+
+function deps({ store = fakeStore(), settings = {}, enabled = true, ready = true, event = null } = {}) {
+  const saved = [];
+  return {
+    store, saved,
+    deps: {
+      installationModel: store.model,
+      settingsModel: {
+        getSettingsRow: async () => ({ settings }),
+        upsertSettingsRow: async (_userId, next) => { saved.push(next); },
+      },
+      deliveryModel: {
+        readEventForDelivery: async () => event,
+        isPushStoreMissing: () => false,
+      },
+      providerStatus: () => ({
+        enabled,
+        environment: "development",
+        apns: { ready, reason: ready ? null : "apns_config_file_unset", appNamespace: "com.rorasocial.trial", topic: "com.rorasocial.trial" },
+        fcm: { ready, reason: ready ? null : "fcm_service_account_file_unset", appNamespace: "com.rorasocial.trial", projectId: "p" },
+        available: { ios: ready, android: ready },
+      }),
+      now: () => Date.now(),
+    },
+  };
+}
+
+test("a token of the wrong shape for its platform is refused", () => {
+  assert.equal(tokenLooksRight("ios", IOS_TOKEN), true);
+  // An FCM token posted as an iOS registration. The plugin's own docs say iOS
+  // carries an APNs token and Android an FCM one; crossing them is how a
+  // sender ends up posting hex to FCM.
+  assert.equal(tokenLooksRight("ios", ANDROID_TOKEN), false);
+  assert.equal(tokenLooksRight("android", "short"), false);
+  assert.equal(tokenLooksRight("android", ANDROID_TOKEN), true);
+});
+
+test("a first registration mints an installation the client did not choose", async () => {
+  const h = deps();
+  const result = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+
+  assert.equal(result.status, 201);
+  const view = result.body.registration;
+  assert.ok(view.installationId, "the server mints the id");
+  assert.equal(view.attachmentTag, attachmentTag({ installationId: view.installationId, revision: 1 }));
+  // The token never comes back, in any form.
+  const wire = JSON.stringify(result.body);
+  assert.ok(!wire.includes(IOS_TOKEN) && !wire.includes("token_hash") && !wire.includes("h:"), "no token material may be echoed");
+});
+
+test("registering again with the same token is idempotent and keeps the binding", async () => {
+  const h = deps();
+  const first = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  const id = first.body.registration.installationId;
+
+  const second = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN, installationId: id }, h.deps);
+
+  assert.equal(second.status, 200);
+  assert.equal(h.store.rows.size, 1, "an ordinary app launch must not mint a second device");
+  assert.equal(second.body.registration.attachmentTag, first.body.registration.attachmentTag,
+    "an unchanged binding keeps its tag, so queued work stays valid");
+});
+
+test("a rotated token keeps the binding, so queued work is not invalidated", async () => {
+  const h = deps();
+  const first = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  const id = first.body.registration.installationId;
+
+  const rotated = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN_2, installationId: id }, h.deps);
+
+  assert.equal(rotated.status, 200);
+  assert.equal(h.store.rows.size, 1, "a new token is not a new device");
+  assert.equal(h.store.rows.get(id).attachment_revision, 1, "a rotation is not a re-binding");
+  assert.equal(h.store.rows.get(id).token_hash, "h:" + IOS_TOKEN_2);
+});
+
+test("a reinstall presenting the same token adopts the existing row", async () => {
+  const h = deps();
+  await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  // New installation id the client no longer has; same token from the OS.
+  const again = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+
+  assert.equal(h.store.rows.size, 1, "a reinstall must not leave a duplicate registration behind");
+  assert.equal(again.status, 200);
+});
+
+test("an installation id belonging to another account cannot be taken over", async () => {
+  const h = deps();
+  const theirs = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  const theirId = theirs.body.registration.installationId;
+
+  // Account 22 presents account 11's installation id.
+  const attempt = await attachInstallation({
+    userId: 22, platform: "ios", token: IOS_TOKEN_2, installationId: theirId,
+  }, h.deps);
+
+  assert.equal(h.store.rows.get(theirId).user_id, 11, "the other account's binding must be untouched");
+  assert.notEqual(attempt.body.registration.installationId, theirId, "a new installation is minted instead");
+});
+
+test("account A → B on one device: B attaches, and A's binding is superseded", async () => {
+  const h = deps();
+  const a = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN }, h.deps);
+  const id = a.body.registration.installationId;
+
+  // A signs out.
+  const detached = await detachInstallationFor({ userId: 11, installationId: id }, h.deps);
+  assert.equal(detached.body.detached, true);
+  assert.equal(h.store.rows.get(id).user_id, null);
+  const revisionAfterDetach = h.store.rows.get(id).attachment_revision;
+
+  // B signs in on the same phone with the same OS token.
+  const b = await attachInstallation({ userId: 22, platform: "android", token: ANDROID_TOKEN, installationId: id }, h.deps);
+  assert.equal(h.store.rows.get(id).user_id, 22);
+  assert.ok(h.store.rows.get(id).attachment_revision > revisionAfterDetach, "attaching must bump the revision");
+  assert.notEqual(b.body.registration.attachmentTag, a.body.registration.attachmentTag,
+    "B's tag must differ from A's, so a push queued for A is recognisably not B's");
+});
+
+test("A's detach replayed after B attaches changes nothing", async () => {
+  const h = deps();
+  const a = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN }, h.deps);
+  const id = a.body.registration.installationId;
+  await detachInstallationFor({ userId: 11, installationId: id }, h.deps);
+  await attachInstallation({ userId: 22, platform: "android", token: ANDROID_TOKEN, installationId: id }, h.deps);
+
+  // The phone was offline during A's logout and only now delivers the detach.
+  const replay = await detachInstallationFor({ userId: 11, installationId: id }, h.deps);
+
+  assert.equal(replay.body.detached, false);
+  assert.equal(h.store.rows.get(id).user_id, 22, "B's live registration must survive A's replayed detach");
+});
+
+test("detaching someone else's installation answers exactly like detaching a missing one", async () => {
+  const h = deps();
+  const a = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  const id = a.body.registration.installationId;
+
+  const other = await detachInstallationFor({ userId: 99, installationId: id }, h.deps);
+  const missing = await detachInstallationFor({ userId: 99, installationId: "9f1c7c22-0000-4000-8000-0000000000ff" }, h.deps);
+
+  // Identical, so a caller cannot use detach as an oracle for guessing ids.
+  assert.deepEqual(other, missing);
+  assert.equal(h.store.rows.get(id).user_id, 11);
+});
+
+test("an unconfigured build says so honestly instead of pretending to register", async () => {
+  const disabled = deps({ enabled: false });
+  const off = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, disabled.deps);
+  assert.equal(off.status, 503);
+  assert.equal(off.body.reason, "push_disabled");
+  assert.equal(disabled.store.rows.size, 0, "nothing may be stored for a build that cannot send");
+
+  const unconfigured = deps({ ready: false });
+  const missing = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, unconfigured.deps);
+  assert.equal(missing.status, 503);
+  assert.equal(missing.body.reason, "provider_not_configured");
+  // No filesystem path, env var name or credential detail reaches the client.
+  assert.ok(!/file|env|key|\.json|\/[a-z]/i.test(missing.body.message));
+});
+
+test("push is off until asked for, and turning it off detaches nothing", async () => {
+  const h = deps({ settings: { notifications: {} } });
+  const a = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  const id = a.body.registration.installationId;
+
+  const before = await readPushState({ userId: 11 }, h.deps);
+  assert.equal(before.body.enabled, false, "an account that never asked must read as off");
+
+  const on = await savePushPreferences({ userId: 11, enabled: true }, h.deps);
+  assert.equal(on.status, 200);
+  assert.equal(h.saved[0].notifications.push.enabled, true);
+
+  await savePushPreferences({ userId: 11, enabled: false }, h.deps);
+  // Silencing notifications is not a request to be un-registered: keeping the
+  // registration is what lets it resume without a fresh OS permission prompt.
+  assert.equal(h.store.rows.get(id).user_id, 11);
+});
+
+test("a per-device switch is separate from the account switch", async () => {
+  const h = deps({ settings: { notifications: { push: { enabled: true } } } });
+  const a = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  const id = a.body.registration.installationId;
+
+  const result = await savePushPreferences({ userId: 11, installationId: id, deviceEnabled: false }, h.deps);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.enabled, true, "the account switch is untouched");
+  assert.equal(result.body.devices.find((d) => d.installationId === id).notificationsEnabled, false);
+
+  const foreign = await savePushPreferences({ userId: 99, installationId: id, deviceEnabled: false }, h.deps);
+  assert.equal(foreign.status, 404, "another account's device is not addressable");
+});
+
+test("push state names devices without naming tokens", async () => {
+  const h = deps({ settings: { notifications: { push: { enabled: true } } } });
+  await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  const state = await readPushState({ userId: 11 }, h.deps);
+
+  const wire = JSON.stringify(state.body);
+  assert.ok(!wire.includes(IOS_TOKEN) && !wire.includes("h:"), "no token material in a settings read");
+  assert.ok(!wire.includes("apns_config") && !wire.includes("fcm_service_account"), "no credential diagnostics either");
+  assert.deepEqual(Object.keys(state.body).sort(), ["available", "devices", "enabled", "environment"]);
+});
+
+test("a tap resolves only for the account the notification was written for", async () => {
+  const mine = deps({ event: { id: 9001, user_id: 11, status: "unread", nav_target: { route: "verse_enter", slug: "quiet-room" } } });
+  const ok = await resolveTap({ userId: 11, eventId: "9001" }, mine.deps);
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.destination, "/verse/quiet-room");
+  assert.equal(ok.body.status, "unread", "a tap reports status; it does not mark anything read");
+
+  // Someone else's event id. An event reference is not a bearer grant.
+  const theirs = await resolveTap({ userId: 22, eventId: "9001" }, mine.deps);
+  assert.equal(theirs.status, 404);
+  assert.equal(theirs.body.destination, "/app");
+
+  const gone = deps({ event: null });
+  const missing = await resolveTap({ userId: 11, eventId: "9001" }, gone.deps);
+  // A deleted notification and another account's notification answer
+  // identically, so neither discloses anything about the other.
+  assert.deepEqual(missing.body, theirs.body);
+});

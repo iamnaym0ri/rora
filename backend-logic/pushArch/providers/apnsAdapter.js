@@ -1,0 +1,227 @@
+/**
+ * APNs, over HTTP/2, with a token-based connection.
+ *
+ * ─── WHY THE JWT IS CACHED ─────────────────────────────────────────────────
+ *
+ * Apple answers `TooManyProviderTokenUpdates` (429) with the instruction
+ * "update the authentication token no more than once every 20 minutes", and
+ * separately rejects a token older than an hour as `ExpiredProviderToken`.
+ * A naive sender that signs a fresh JWT per notification therefore works
+ * perfectly for one message and gets throttled the moment there is traffic.
+ * The cache below refreshes on a 50-minute cadence: comfortably inside the
+ * hour, comfortably outside the twenty minutes.
+ *
+ * ─── WHY THE SESSION IS REUSED ─────────────────────────────────────────────
+ *
+ * A worker sends a batch. Opening an HTTP/2 connection per notification would
+ * pay a TLS handshake per push and, on iOS, `UnrelatedKeyIdInToken` exists
+ * precisely because Apple tracks the key a connection was opened with. One
+ * session per configuration, reconnected when it breaks.
+ *
+ * ─── WHAT AN AMBIGUOUS OUTCOME IS ──────────────────────────────────────────
+ *
+ * If the request times out after the bytes went out, Apple may have accepted
+ * it and we will never know. That is reported as `uncertain` rather than as a
+ * failure, so the caller retries under the same collapse id and the
+ * bookkeeping says plainly that the outcome was not observed.
+ *
+ * No live send happens until `RORA_PUSH_ENABLED` is on AND a real key file is
+ * present. Nothing in this file fabricates a credential or a success.
+ */
+import { createSign, randomUUID } from "node:crypto";
+import { connect } from "node:http2";
+import { logger } from "../../shared/logger.js";
+import { FAILURE_CLASS } from "../pushContract.js";
+import { classifyApnsResponse, parseRetryAfterSeconds } from "./providerClassification.js";
+
+const HOSTS = Object.freeze({
+  production: "https://api.push.apple.com",
+  development: "https://api.sandbox.push.apple.com",
+});
+
+const JWT_MAX_AGE_MS = 50 * 60 * 1000;
+const REQUEST_TIMEOUT_MS = 10_000;
+
+function base64url(value) {
+  return Buffer.from(JSON.stringify(value)).toString("base64url");
+}
+
+let signed = null;
+
+function providerToken({ teamId, keyId, privateKey }, now = Date.now()) {
+  if (signed && signed.keyId === keyId && now - signed.issuedAt < JWT_MAX_AGE_MS) return signed.value;
+  const issuedAt = Math.floor(now / 1000);
+  const body = `${base64url({ alg: "ES256", kid: keyId })}.${base64url({ iss: teamId, iat: issuedAt })}`;
+  const signature = createSign("SHA256")
+    .update(body)
+    .end()
+    .sign({ key: privateKey, dsaEncoding: "ieee-p1363" })
+    .toString("base64url");
+  signed = { keyId, issuedAt: now, value: `${body}.${signature}` };
+  return signed.value;
+}
+
+/** Exposed so a test can prove the cadence without waiting fifty minutes. */
+export function resetApnsTokenCache() { signed = null; }
+
+const sessions = new Map();
+
+function session(host) {
+  const existing = sessions.get(host);
+  if (existing && !existing.closed && !existing.destroyed) return existing;
+  const client = connect(host);
+  client.on("error", (error) => {
+    logger.warn({ context: "push.apns", err: error }, "APNs connection error; it will be reopened");
+    sessions.delete(host);
+  });
+  client.on("close", () => { sessions.delete(host); });
+  sessions.set(host, client);
+  return client;
+}
+
+export function closeApnsSessions() {
+  for (const [host, client] of sessions) {
+    try { client.close(); } catch { /* already gone */ }
+    sessions.delete(host);
+  }
+}
+
+/**
+ * Send one notification.
+ *
+ * @returns {Promise<{ accepted: boolean, uncertain: boolean, messageId: string|null,
+ *                     failureClass: string|null, code: string|null,
+ *                     retryAfterSeconds: number|null, providerTimestampMs: number|null }>}
+ */
+export async function sendApns({ token, payload, config, environment, now = Date.now(), endpoint = null }) {
+  // `endpoint` is a function PARAMETER, never configuration and never
+  // anything a stored row can set, so no deployment or database value can
+  // redirect notifications. The dispatcher never passes it; the contract test
+  // points it at a local HTTP/2 server so the adapter can be exercised
+  // against real status codes and real reason bodies.
+  const host = endpoint || HOSTS[environment] || HOSTS.development;
+  const messageId = randomUUID();
+
+  // `apns-expiration` is an ABSOLUTE unix time, not a duration. Zero would
+  // mean "deliver once, immediately or not at all", which is not what a TTL
+  // means here.
+  const expiration = Math.floor(now / 1000) + Math.max(1, Number(payload.ttlSeconds) || 0);
+
+  const body = JSON.stringify({
+    aps: {
+      alert: { title: payload.visible.title, body: payload.visible.body },
+      sound: "default",
+      "thread-id": payload.threadId,
+    },
+    // Rora's own data, exactly what pushContract built and validated.
+    r: payload.data,
+  });
+
+  let authorization;
+  try {
+    authorization = providerToken(config, now);
+  } catch (error) {
+    logger.error({ context: "push.apns", err: error }, "APNs provider token could not be signed");
+    return { accepted: false, uncertain: false, messageId: null, failureClass: FAILURE_CLASS.CONFIGURATION, code: "apns_sign_failed", retryAfterSeconds: null, providerTimestampMs: null };
+  }
+
+  return await new Promise((resolve) => {
+    let settled = false;
+    // True once the request body has actually gone out. Before that a failure
+    // is unambiguous; after it, a timeout cannot be distinguished from a slow
+    // acceptance.
+    let sent = false;
+    const finish = (result) => { if (!settled) { settled = true; resolve(result); } };
+
+    let request;
+    try {
+      request = session(host).request({
+        ":method": "POST",
+        ":path": `/3/device/${token}`,
+        authorization: `bearer ${authorization}`,
+        "apns-topic": config.topic,
+        "apns-push-type": "alert",
+        "apns-priority": "10",
+        "apns-id": messageId,
+        "apns-expiration": String(expiration),
+        "apns-collapse-id": payload.collapseId,
+        "content-type": "application/json",
+      });
+    } catch (error) {
+      logger.warn({ context: "push.apns", err: error }, "APNs request could not be opened");
+      return finish({ accepted: false, uncertain: false, messageId: null, failureClass: FAILURE_CLASS.TRANSIENT, code: "apns_connect_failed", retryAfterSeconds: null, providerTimestampMs: null });
+    }
+
+    let status = null;
+    let retryAfter = null;
+    const chunks = [];
+
+    request.setEncoding("utf8");
+    request.on("response", (headers) => {
+      status = Number(headers[":status"]);
+      retryAfter = parseRetryAfterSeconds(headers["retry-after"]);
+    });
+    request.on("data", (chunk) => { chunks.push(chunk); });
+    request.on("error", (error) => {
+      finish({
+        accepted: false,
+        uncertain: sent,
+        messageId: null,
+        failureClass: sent ? FAILURE_CLASS.UNCERTAIN : FAILURE_CLASS.TRANSIENT,
+        code: error?.code ? `apns_${String(error.code).toLowerCase()}` : "apns_stream_error",
+        retryAfterSeconds: null,
+        providerTimestampMs: null,
+      });
+    });
+    request.setTimeout(REQUEST_TIMEOUT_MS, () => {
+      request.destroy();
+      finish({
+        accepted: false, uncertain: sent, messageId: null,
+        failureClass: FAILURE_CLASS.UNCERTAIN, code: "apns_timeout",
+        retryAfterSeconds: null, providerTimestampMs: null,
+      });
+    });
+    // A peer that closes the stream without ever sending `:status` does NOT
+    // emit `error` — the stream simply ends. Reaching the end handler with no
+    // status means the request went out and nothing came back, which is an
+    // unobserved outcome, not a clean failure. Treating it as transient would
+    // quietly record "APNs said no" about a notification APNs may well have
+    // accepted.
+    request.on("close", () => {
+      finish({
+        accepted: false, uncertain: sent, messageId: null,
+        failureClass: sent ? FAILURE_CLASS.UNCERTAIN : FAILURE_CLASS.TRANSIENT,
+        code: "apns_stream_closed", retryAfterSeconds: null, providerTimestampMs: null,
+      });
+    });
+    request.on("end", () => {
+      if (status === null) {
+        return finish({
+          accepted: false, uncertain: sent, messageId: null,
+          failureClass: sent ? FAILURE_CLASS.UNCERTAIN : FAILURE_CLASS.TRANSIENT,
+          code: "apns_no_response", retryAfterSeconds: null, providerTimestampMs: null,
+        });
+      }
+      if (status === 200) {
+        return finish({ accepted: true, uncertain: false, messageId, failureClass: null, code: null, retryAfterSeconds: null, providerTimestampMs: null });
+      }
+      let parsed = null;
+      try { parsed = chunks.length ? JSON.parse(chunks.join("")) : null; } catch { parsed = null; }
+      const { failureClass, code } = classifyApnsResponse(status, parsed?.reason || null);
+      return finish({
+        accepted: false,
+        uncertain: false,
+        messageId: null,
+        failureClass,
+        code,
+        retryAfterSeconds: retryAfter,
+        // Present only on a 410, and the only way to tell whether Apple is
+        // talking about the token we currently hold.
+        providerTimestampMs: Number.isFinite(Number(parsed?.timestamp)) ? Number(parsed.timestamp) : null,
+      });
+    });
+
+    request.end(body);
+    sent = true;
+  });
+}

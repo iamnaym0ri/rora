@@ -26,6 +26,7 @@ import { requiresEmailReauth } from "../contracts/accountDeletionReauth.js";
 import { verifyDeletionReauth } from "./accountSecurityService.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
+import { detachAllForUser } from "../../pushArch/pushInstallationModel.js";
 
 function requireUserId(req, res) {
   const userId = Number(req.session?.user?.id ?? req.user?.id);
@@ -161,6 +162,12 @@ export async function requestDeletion(req, res) {
     // on a device the owner has forgotten about.
     await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID]).catch((sessionError) => {
       logger.warn({ err: sessionError, userId, context: "requestDeletion.sessions" }, "Deletion scheduled but other sessions could not be revoked");
+    });
+    // And stop notifying the devices those sessions were on. Detach rather
+    // than purge: the account can still be restored before the deadline, and
+    // the purge below erases these rows outright when it cannot.
+    await detachAllForUser(userId, "deletion_requested").catch((pushError) => {
+      logger.warn({ err: pushError, userId, context: "requestDeletion.push" }, "Deletion scheduled but push devices could not be detached");
     });
 
     logger.info({ userId, purgeAfter: request.purge_after, context: "requestDeletion" }, "Account deletion scheduled");

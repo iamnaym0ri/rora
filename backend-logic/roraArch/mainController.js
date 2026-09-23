@@ -45,6 +45,8 @@ import * as legalConsent from "./services/legalConsentService.js";
 import * as backerAds from "./services/backerAdsService.js";
 import * as verseHub from "./services/verseHubService.js";
 import * as inbox from "./services/inboxService.js";
+import * as push from "../pushArch/pushRegistrationService.js";
+import { detachAllForUser } from "../pushArch/pushInstallationModel.js";
 import * as onboarding from "./services/onboardingService.js";
 
 // Foundation services (redesign prep)
@@ -125,6 +127,9 @@ import { inboxReadSchema } from "./schemas/inboxReadSchema.js";
 import { inboxDismissSchema } from "./schemas/inboxDismissSchema.js";
 import { inboxDismissBatchSchema } from "./schemas/inboxDismissBatchSchema.js";
 import { inboxActionSchema } from "./schemas/inboxActionSchema.js";
+import {
+  pushRegisterSchema, pushDetachSchema, pushPreferencesSchema, pushResolveSchema,
+} from "./schemas/pushSchemas.js";
 import { updateSettingsSchema } from "./schemas/updateSettingsSchema.js";
 import { onboardingUpdateSchema } from "./schemas/onboardingSchema.js";
 import { changeUsernameSchema } from "./schemas/changeUsernameSchema.js";
@@ -837,6 +842,23 @@ router.get("/me", async (req, res) => {
 });
 
 router.post("/logout", (req, res) => {
+  // Signing out has to reach the push registry too. A device that stops
+  // holding a session keeps its provider token, and the server is the only
+  // party that can stop using it: `PushNotifications.unregister()` on the
+  // phone cannot run if the phone is offline, flat, or already in someone
+  // else's hands. Detaching here bounds that to the request itself.
+  //
+  // Detached, not deleted: the registration is what lets push resume on the
+  // next sign-in without asking the OS for permission again.
+  const userId = Number(req.session?.user?.id);
+  if (Number.isInteger(userId) && userId > 0) {
+    // Before session.destroy, and deliberately not awaited — a failure here
+    // must never keep someone signed in. The attachment's own expiry is the
+    // backstop if this write is lost.
+    detachAllForUser(userId, "logout").catch((error) => {
+      logger.warn({ err: error, context: "push.logout" }, "Push detach on logout failed; the attachment will expire on its own");
+    });
+  }
   req.session.destroy(() => {
     res.clearCookie("connect.sid");
     res.status(200).json({ message: "Successfully logged out :)" });
@@ -1199,6 +1221,21 @@ router.post("/inbox/read-all", requireAuth, rateLimit("inbox", 60, 30), inbox.ma
 router.post("/inbox/dismiss", requireAuth, rateLimit("inbox", 60, 30), validate(inboxDismissSchema), inbox.dismissInboxEvent);
 router.post("/inbox/dismiss-batch", requireAuth, rateLimit("inbox", 60, 30), validate(inboxDismissBatchSchema), inbox.dismissBatch);
 router.post("/inbox/action", requireAuth, rateLimit("inbox", 60, 30), validate(inboxActionSchema), inbox.handleInboxAction);
+
+// ─── Push notifications (Track B, Phase 5) ──────────────────────────
+// Push is a delivery CHANNEL for the inbox above, not a second notification
+// system: every one of these routes is about which devices an account can be
+// reached on, never about what it is told. The account comes from the session
+// on all five; no body field names a user. CSRF is the global double-submit
+// mount in server.js, which does not exempt /rora/main.
+router.post("/push/installations", requireAuth, rateLimit("push", 60, 20), validate(pushRegisterSchema), push.registerInstallation);
+router.post("/push/installations/detach", requireAuth, rateLimit("push", 60, 20), validate(pushDetachSchema), push.detachInstallation);
+router.get("/push/state", requireAuth, push.getPushState);
+router.post("/push/preferences", requireAuth, rateLimit("push", 60, 20), validate(pushPreferencesSchema), push.updatePushPreferences);
+// A tap resolves here, after authenticating. The payload carried an opaque
+// event reference and no destination, so this is where one is produced — and
+// only for the account the notification was actually written for.
+router.post("/push/resolve", requireAuth, rateLimit("push", 60, 60), validate(pushResolveSchema), push.resolvePushTap);
 
 // ─── Main Content V1 (Canonical) ────────────────────────────────────
 

@@ -1,0 +1,416 @@
+/**
+ * Enqueue and dispatch behaviour, against injected dependencies.
+ *
+ * These are the decisions that cannot be checked by reading: whether a
+ * notification queued for account A can reach account B, whether a preference
+ * changed after enqueue is honoured, whether a lookup that FAILED causes a
+ * retry rather than a speculative send. Every one is exercised through the
+ * real `sendOne` / `enqueueForInboxEvent`, with fakes only at the boundary.
+ *
+ * Run: node --test tests/pushDispatch.test.mjs
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  accountCategoryEnabled, accountPushEnabled, enqueueForInboxEvent,
+  evaluateEligibility, runDispatchPass, sendOne,
+} from "../pushArch/pushDispatchService.js";
+import { FAILURE_CLASS } from "../pushArch/pushContract.js";
+
+const INSTALLATION = "9f1c7c22-0000-4000-8000-00000000abcd";
+
+function installation(overrides = {}) {
+  return {
+    installation_id: INSTALLATION,
+    platform: "android",
+    provider: "fcm",
+    app_namespace: "com.rorasocial.trial",
+    environment: "development",
+    token_hash: "hash-1",
+    token_updated_at: "2026-09-23T09:00:00Z",
+    user_id: 11,
+    attachment_revision: 4,
+    notifications_enabled: true,
+    disabled_at: null,
+    expires_at: "2026-12-23T00:00:00Z",
+    ...overrides,
+  };
+}
+
+function delivery(overrides = {}) {
+  return {
+    id: 501, event_id: 9001, user_id: 11,
+    installation_id: INSTALLATION, attachment_revision: 4,
+    category: "verseMembership", attempts: 1,
+    ...overrides,
+  };
+}
+
+function event(overrides = {}) {
+  return {
+    id: 9001, user_id: 11, event_type: "verse_member_joined",
+    status: "unread", nav_target: { route: "verse_enter", slug: "quiet-room", verseId: 77 },
+    ...overrides,
+  };
+}
+
+/** A recorder standing in for everything outside the dispatcher. */
+function harness({
+  installationRow = installation(),
+  eventRow = event(),
+  settings = { notifications: { push: { enabled: true } } },
+  versePreference = { allowed: true, reason: null },
+  membership = { id: 1 },
+  sendResult = { accepted: true, uncertain: false, messageId: "m1", failureClass: null, code: null, retryAfterSeconds: null, providerTimestampMs: null },
+  providerReady = true,
+  namespace = "com.rorasocial.trial",
+} = {}) {
+  const calls = { suppressed: [], failed: [], completed: [], disabled: [], sent: [], enqueued: [] };
+  return {
+    calls,
+    deps: {
+      db: null,
+      now: () => Date.parse("2026-09-23T12:00:00Z"),
+      providerStatus: () => ({
+        enabled: true,
+        environment: "development",
+        apns: { ready: providerReady, reason: providerReady ? null : "apns_config_file_unset", appNamespace: namespace, topic: namespace },
+        fcm: { ready: providerReady, reason: providerReady ? null : "fcm_service_account_file_unset", appNamespace: namespace, projectId: "p" },
+        available: { ios: providerReady, android: providerReady },
+      }),
+      installationModel: {
+        findByInstallationId: async () => installationRow,
+        listDispatchable: async () => (installationRow ? [installationRow] : []),
+        readToken: async () => "device-token-value",
+        disableInstallation: async (args) => { calls.disabled.push(args); return {}; },
+        noteFailure: async () => 1,
+        isPushStoreMissing: () => false,
+      },
+      deliveryModel: {
+        readEventForDelivery: async () => eventRow,
+        enqueueDeliveries: async (rows) => { calls.enqueued.push(...rows); return rows.length; },
+        suppressDelivery: async (args) => { calls.suppressed.push(args); },
+        failDelivery: async (args) => { calls.failed.push(args); return args.retryable ? "retry" : "failed"; },
+        completeDelivery: async (args) => { calls.completed.push(args); },
+        claimDeliveries: async () => [delivery()],
+        reclaimExpiredLeases: async () => 0,
+        expireDeliveries: async () => 0,
+        isPushStoreMissing: () => false,
+      },
+      authority: {
+        getSettingsRow: async () => ({ settings }),
+        isVerseNotificationEnabled: async () => versePreference,
+        fetchActiveMembership: async () => membership,
+      },
+      sendApns: async (args) => { calls.sent.push(args); return sendResult; },
+      sendFcm: async (args) => { calls.sent.push(args); return sendResult; },
+    },
+  };
+}
+
+// ─── Enqueue ─────────────────────────────────────────────────────────
+
+test("push is opt-in: an account that never asked is never queued", async () => {
+  const off = harness({ settings: { notifications: {} } });
+  assert.equal(await enqueueForInboxEvent(event(), off.deps), 0);
+  assert.equal(off.calls.enqueued.length, 0);
+
+  const explicitlyOff = harness({ settings: { notifications: { push: { enabled: false } } } });
+  assert.equal(await enqueueForInboxEvent(event(), explicitlyOff.deps), 0);
+
+  const on = harness();
+  assert.equal(await enqueueForInboxEvent(event(), on.deps), 1);
+  assert.equal(accountPushEnabled({ notifications: { push: { enabled: true } } }), true);
+  assert.equal(accountPushEnabled({ notifications: { push: {} } }), false);
+  assert.equal(accountPushEnabled(undefined), false);
+});
+
+test("a non-pushable event is never queued, however the account is configured", async () => {
+  const h = harness();
+  assert.equal(await enqueueForInboxEvent(event({ event_type: "friend_removed" }), h.deps), 0);
+  assert.equal(await enqueueForInboxEvent(event({ event_type: "post_liked" }), h.deps), 0);
+});
+
+test("the enqueued row captures the binding revision it was queued under", async () => {
+  const h = harness();
+  await enqueueForInboxEvent(event(), h.deps);
+  const [row] = h.calls.enqueued;
+  assert.equal(row.attachment_revision, 4);
+  assert.equal(row.category, "verseMembership");
+  assert.equal(row.event_id, 9001);
+  assert.ok(new Date(row.expires_at).getTime() > h.deps.now(), "a queued push must carry a future expiry");
+});
+
+test("enqueue never throws, whatever goes wrong underneath", async () => {
+  const h = harness();
+  h.deps.installationModel.listDispatchable = async () => { throw new Error("database on fire"); };
+  // The notification is already committed and already readable over HTTP.
+  // A push that cannot be queued must not become the product's problem.
+  assert.equal(await enqueueForInboxEvent(event(), h.deps), 0);
+});
+
+// ─── Eligibility, re-checked at send ─────────────────────────────────
+
+test("a notification queued for account A is never delivered after account B attaches", async () => {
+  // The phone has moved on: same installation, new account, new revision.
+  const h = harness({ installationRow: installation({ user_id: 22, attachment_revision: 5 }) });
+  const result = await sendOne(delivery(), h.deps);
+
+  assert.equal(result.outcome, "suppressed");
+  assert.equal(result.reason, "account_changed");
+  assert.equal(h.calls.sent.length, 0, "nothing may reach the provider");
+});
+
+test("a superseded binding on the same account is also suppressed", async () => {
+  const h = harness({ installationRow: installation({ attachment_revision: 9 }) });
+  const result = await sendOne(delivery({ attachment_revision: 4 }), h.deps);
+  assert.equal(result.reason, "binding_superseded");
+  assert.equal(h.calls.sent.length, 0);
+});
+
+test("a notification already read in the app does not buzz the phone", async () => {
+  for (const status of ["read", "dismissed", "resolved", "archived"]) {
+    const h = harness({ eventRow: event({ status }) });
+    const result = await sendOne(delivery(), h.deps);
+    assert.equal(result.reason, "already_seen", `status ${status} should suppress`);
+    assert.equal(h.calls.sent.length, 0);
+  }
+});
+
+test("a category switched off between enqueue and send is honoured", async () => {
+  const h = harness({ settings: { notifications: { push: { enabled: true }, verseMembership: false } } });
+  const result = await sendOne(delivery(), h.deps);
+  assert.equal(result.reason, "category_off");
+  assert.equal(h.calls.sent.length, 0);
+
+  assert.equal(accountCategoryEnabled({ notifications: { verseMembership: false } }, "verseMembership"), false);
+  // An ungated platform notice has no category to consult.
+  assert.equal(accountCategoryEnabled({ notifications: {} }, null), true);
+});
+
+test("a Verse muted after enqueue is honoured", async () => {
+  const h = harness({ versePreference: { allowed: false, reason: "verse_muted" } });
+  assert.equal((await sendOne(delivery(), h.deps)).reason, "verse_muted");
+});
+
+test("membership that ended after enqueue suppresses an in-Verse notification", async () => {
+  const h = harness({ membership: null });
+  assert.equal((await sendOne(delivery(), h.deps)).reason, "membership_ended");
+});
+
+test("a removal notice still reaches someone whose membership has just ended", async () => {
+  // The recipient of `verse_removed` has lost membership by definition. This
+  // is the one notice they cannot get any other way, because afterwards there
+  // is no Verse to open.
+  const h = harness({
+    membership: null,
+    eventRow: event({ event_type: "verse_removed", nav_target: { route: "verse_preview", verseId: 77 } }),
+    delivery: delivery({ category: null }),
+  });
+  const result = await sendOne(delivery({ category: null }), h.deps);
+  assert.equal(result.outcome, "accepted");
+  assert.equal(h.calls.sent.length, 1);
+});
+
+test("a failed lookup retries instead of sending speculatively", async () => {
+  const settingsDown = harness();
+  settingsDown.deps.authority.getSettingsRow = async () => { throw new Error("settings unavailable"); };
+  const first = await sendOne(delivery(), settingsDown.deps);
+  assert.equal(first.outcome, "retry");
+  assert.equal(first.reason, "settings_unavailable");
+  assert.equal(settingsDown.calls.sent.length, 0, "an unknown preference must never be guessed as 'yes'");
+
+  const membershipDown = harness();
+  membershipDown.deps.authority.fetchActiveMembership = async () => { throw new Error("verse read failed"); };
+  const second = await sendOne(delivery(), membershipDown.deps);
+  assert.equal(second.reason, "membership_unavailable");
+  assert.equal(membershipDown.calls.sent.length, 0);
+});
+
+test("an expired attachment is suppressed, not sent", async () => {
+  const h = harness({ installationRow: installation({ expires_at: "2026-01-01T00:00:00Z" }) });
+  assert.equal((await sendOne(delivery(), h.deps)).reason, "attachment_expired");
+});
+
+test("a device the person silenced is suppressed", async () => {
+  const h = harness({ installationRow: installation({ notifications_enabled: false }) });
+  assert.equal((await sendOne(delivery(), h.deps)).reason, "device_off");
+});
+
+test("eligibility reports a gone installation and a gone event distinctly", async () => {
+  const h = harness();
+  assert.deepEqual(
+    await evaluateEligibility({ delivery: delivery(), installation: null, event: event() }, h.deps),
+    { suppress: true, reason: "installation_gone" },
+  );
+  assert.deepEqual(
+    await evaluateEligibility({ delivery: delivery(), installation: installation(), event: null }, h.deps),
+    { suppress: true, reason: "event_gone" },
+  );
+});
+
+// ─── Provider outcomes ───────────────────────────────────────────────
+
+test("an accepted send is recorded as a receipt, not as a delivery", async () => {
+  const h = harness();
+  const result = await sendOne(delivery(), h.deps);
+  assert.equal(result.outcome, "accepted");
+  assert.deepEqual(h.calls.completed, [{ id: 501, providerMessageId: "m1", uncertain: false }]);
+});
+
+test("an invalid token retires the registration, conditional on the binding", async () => {
+  const h = harness({
+    sendResult: {
+      accepted: false, uncertain: false, messageId: null,
+      failureClass: FAILURE_CLASS.INVALID_TOKEN, code: "Unregistered",
+      retryAfterSeconds: null, providerTimestampMs: Date.parse("2026-09-23T11:00:00Z"),
+    },
+  });
+  const result = await sendOne(delivery(), h.deps);
+
+  assert.equal(result.outcome, "failed");
+  assert.equal(result.retiredInstallation, true);
+  // Conditional on BOTH the revision and the token hash actually used.
+  assert.deepEqual(h.calls.disabled, [{
+    installationId: INSTALLATION, expectedRevision: 4, tokenHash: "hash-1", reason: "Unregistered",
+  }]);
+  assert.equal(h.calls.failed[0].retryable, false);
+});
+
+test("an invalid-token verdict about a token we have since replaced retires nothing", async () => {
+  const h = harness({
+    // The device rotated its token at 11:30; Apple's verdict is from 11:00.
+    installationRow: installation({ token_updated_at: "2026-09-23T11:30:00Z" }),
+    sendResult: {
+      accepted: false, uncertain: false, messageId: null,
+      failureClass: FAILURE_CLASS.INVALID_TOKEN, code: "Unregistered",
+      retryAfterSeconds: null, providerTimestampMs: Date.parse("2026-09-23T11:00:00Z"),
+    },
+  });
+  const result = await sendOne(delivery(), h.deps);
+
+  assert.equal(h.calls.disabled.length, 0, "a live registration must survive a verdict about its predecessor");
+  assert.equal(result.outcome, "retry");
+  assert.equal(result.reason, "Unregistered_stale");
+});
+
+test("a configuration failure retries and never touches the registration", async () => {
+  const h = harness({
+    sendResult: {
+      accepted: false, uncertain: false, messageId: null,
+      failureClass: FAILURE_CLASS.CONFIGURATION, code: "InvalidProviderToken",
+      retryAfterSeconds: null, providerTimestampMs: null,
+    },
+  });
+  const result = await sendOne(delivery(), h.deps);
+  assert.equal(result.outcome, "retry");
+  assert.equal(h.calls.disabled.length, 0, "one wrong key must not delete every device it touches");
+  assert.equal(h.calls.failed[0].retryable, true);
+});
+
+test("a bad payload is terminal and retries nothing", async () => {
+  const h = harness({
+    sendResult: {
+      accepted: false, uncertain: false, messageId: null,
+      failureClass: FAILURE_CLASS.BAD_PAYLOAD, code: "PayloadTooLarge",
+      retryAfterSeconds: null, providerTimestampMs: null,
+    },
+  });
+  assert.equal((await sendOne(delivery(), h.deps)).outcome, "failed");
+  assert.equal(h.calls.failed[0].retryable, false);
+});
+
+test("an ambiguous outcome is retried and recorded as uncertain", async () => {
+  const h = harness({
+    sendResult: {
+      accepted: false, uncertain: true, messageId: null,
+      failureClass: FAILURE_CLASS.UNCERTAIN, code: "fcm_timeout",
+      retryAfterSeconds: null, providerTimestampMs: null,
+    },
+  });
+  const result = await sendOne(delivery(), h.deps);
+  assert.equal(result.outcome, "retry");
+  assert.equal(result.uncertain, true);
+  assert.equal(h.calls.failed[0].uncertain, true, "the row must say the outcome was never observed");
+});
+
+test("Retry-After raises the backoff floor", async () => {
+  const h = harness({
+    sendResult: {
+      accepted: false, uncertain: false, messageId: null,
+      failureClass: FAILURE_CLASS.THROTTLED, code: "TooManyRequests",
+      retryAfterSeconds: 300, providerTimestampMs: null,
+    },
+  });
+  await sendOne(delivery(), h.deps);
+  assert.equal(h.calls.failed[0].baseBackoffSeconds, 300, "a provider asking for five minutes must not be retried in twenty seconds");
+});
+
+test("a namespace from another deployment is terminal, missing configuration is not", async () => {
+  const wrongNamespace = harness({ namespace: "com.someone.else" });
+  const first = await sendOne(delivery(), wrongNamespace.deps);
+  assert.equal(first.outcome, "suppressed");
+  assert.equal(first.reason, "namespace_mismatch");
+
+  const notConfigured = harness({ providerReady: false });
+  const second = await sendOne(delivery(), notConfigured.deps);
+  assert.equal(second.outcome, "retry", "an operator fix away is retryable, bounded by the attempt budget");
+});
+
+test("a token that will not decrypt is suppressed rather than sent as undefined", async () => {
+  const h = harness();
+  h.deps.installationModel.readToken = async () => null;
+  assert.equal((await sendOne(delivery(), h.deps)).reason, "token_unreadable");
+  assert.equal(h.calls.sent.length, 0);
+});
+
+// ─── The worker pass ─────────────────────────────────────────────────
+
+test("a pass claims nothing while push is disabled", async () => {
+  const h = harness();
+  h.deps.providerStatus = () => ({ enabled: false, environment: "development", apns: {}, fcm: {}, available: { ios: false, android: false } });
+  const summary = await runDispatchPass({ worker: "w1" }, h.deps);
+  assert.equal(summary.skipped, "push_disabled");
+  assert.equal(summary.claimed, 0);
+});
+
+test("a pass claims nothing when no provider is configured", async () => {
+  const h = harness({ providerReady: false });
+  const summary = await runDispatchPass({ worker: "w1" }, h.deps);
+  // Claiming work nothing can send would burn every queued notification's
+  // attempt budget against a configuration problem.
+  assert.equal(summary.skipped, "no_provider_configured");
+});
+
+test("a pass recovers lapsed leases and expires stale rows before claiming", async () => {
+  const order = [];
+  const h = harness();
+  h.deps.deliveryModel.reclaimExpiredLeases = async () => { order.push("reclaim"); return 2; };
+  h.deps.deliveryModel.expireDeliveries = async () => { order.push("expire"); return 1; };
+  h.deps.deliveryModel.claimDeliveries = async () => { order.push("claim"); return [delivery()]; };
+
+  const summary = await runDispatchPass({ worker: "w1" }, h.deps);
+  assert.deepEqual(order, ["reclaim", "expire", "claim"]);
+  assert.equal(summary.reclaimed, 2);
+  assert.equal(summary.expired, 1);
+  assert.equal(summary.accepted, 1);
+});
+
+test("one exploding delivery neither abandons the batch nor holds its lease", async () => {
+  const h = harness();
+  h.deps.deliveryModel.claimDeliveries = async () => [delivery({ id: 1 }), delivery({ id: 2 })];
+  let first = true;
+  h.deps.installationModel.findByInstallationId = async () => {
+    if (first) { first = false; throw new Error("unexpected"); }
+    return installation();
+  };
+
+  const summary = await runDispatchPass({ worker: "w1" }, h.deps);
+  assert.equal(summary.accepted, 1, "the second delivery must still be attempted");
+  assert.equal(summary.retried, 1);
+  assert.ok(
+    h.calls.failed.some((call) => call.code === "worker_exception"),
+    "the failed row must be released rather than left holding a lease until it lapses",
+  );
+});

@@ -121,6 +121,30 @@ export async function createInboxEvent({
   // never thrown from — the inbox row is already committed and already readable
   // over HTTP whether or not the signal lands.
   emitInboxChanged(userId);
+  // The same doorbell, for a phone rather than an open tab, and under exactly
+  // the same rule: after the durable write, never thrown from. A push that
+  // cannot be queued leaves the notification completely unaffected — it is in
+  // the inbox, the badge counts it, and the realtime signal above already
+  // announced it.
+  //
+  // This is a second write, so a process dying here leaves a notification
+  // nobody was told about. That window is closed by the reconciliation sweep
+  // in pushDispatchService, not by pretending it does not exist.
+  //
+  // Imported lazily, the way `isContentModerated` reaches the moderation
+  // repository in inboxService: the dispatcher pulls in the Verse and settings
+  // models, and this model is deep enough in the graph that a static edge back
+  // out of it risks an initialisation cycle for no benefit. The module is
+  // cached after the first notification.
+  void (async () => {
+    try {
+      const { enqueueForInboxEvent } = await import("../../pushArch/pushDispatchService.js");
+      await enqueueForInboxEvent(data);
+    } catch {
+      // Already handled and logged inside the dispatcher; an import failure
+      // here must still never disturb a committed notification.
+    }
+  })();
   return data;
 }
 

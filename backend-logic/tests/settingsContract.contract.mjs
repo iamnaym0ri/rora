@@ -131,6 +131,9 @@ const CONSUMERS = {
   "notifications.directMessages":       ["backend-logic/roraArch/contracts/inboxEventVocabulary.js", "directMessages"],
   "notifications.contentShared":        ["backend-logic/roraArch/contracts/inboxEventVocabulary.js", "contentShared"],
   "notifications.emailDigest":         ["backend-logic/roraArch/services/notificationDigestService.js", "emailDigest"],
+  // The third channel. Enforced where the queue is filled: an account that
+  // has not asked for push is never enqueued in the first place.
+  "notifications.push":               ["backend-logic/pushArch/pushDispatchService.js", "accountPushEnabled"],
 
 
   "social.prioritizeFriendsInFeed":     ["backend-logic/roraArch/services/feedService.js", "prioritizeFriendsInFeed"],
@@ -246,12 +249,13 @@ check("every event's category is a schema notification key", () => {
 });
 
 /**
- * `notifications.emailDigest` lives in the same section but is NOT a category —
- * it is the delivery CHANNEL, and it decides how notifications reach you rather
- * than which ones exist. Keeping it out of NOTIFICATION_CATEGORIES is what
- * stops `settingForEvent` ever returning it and silently ungating an event.
+ * `notifications.emailDigest` and `notifications.push` live in the same section
+ * but are NOT categories — they are delivery CHANNELS, and they decide how
+ * notifications reach you rather than which ones exist. Keeping them out of
+ * NOTIFICATION_CATEGORIES is what stops `settingForEvent` ever returning one
+ * and silently ungating an event.
  */
-const DELIVERY_CHANNEL_KEYS = new Set(["emailDigest"]);
+const DELIVERY_CHANNEL_KEYS = new Set(["emailDigest", "push"]);
 
 check("the vocabulary's category list matches the schema's categories exactly", () => {
   const schemaCategories = getSchemaKeys().notifications.filter((key) => !DELIVERY_CHANNEL_KEYS.has(key));
