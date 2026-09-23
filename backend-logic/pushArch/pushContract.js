@@ -199,6 +199,19 @@ export function isPushableEvent(eventType) {
   return pushPolicyFor(eventType)?.push === true;
 }
 
+/**
+ * The same decision as `isPushableEvent`, as a list.
+ *
+ * The recovery sweep has to ask the database "which of these types is worth
+ * recovering" before it limits, and a type the policy refuses must never
+ * reach the candidate set — left in, it comes back every pass and holds a
+ * place ahead of a notification someone is actually waiting for. Derived from
+ * the policy rather than written out again, so the two cannot disagree.
+ */
+export const PUSHABLE_EVENT_TYPES = Object.freeze(
+  Object.entries(PUSH_EVENT_POLICY).filter(([, policy]) => policy.push === true).map(([type]) => type),
+);
+
 export function ttlSecondsFor(category) {
   return TTL_SECONDS_BY_CATEGORY[category] ?? DEFAULT_TTL_SECONDS;
 }

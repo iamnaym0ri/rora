@@ -88,7 +88,8 @@
     "e2e:panel": "node scripts/e2ePanelActors.mjs",
     "test:settings": "node tests/settingsContract.contract.mjs; node tests/inboxEventVocabulary.contract.mjs; node tests/profileActivityPrivacy.contract.mjs; node tests/verseSettingsDeclaration.contract.mjs",
     "test:settings-writes": "node tests/settingsDocumentUpdate.contract.mjs",
-    "test:push": "SUPABASE_URL=${SUPABASE_URL:-http://push-tests.invalid} SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-push-tests-not-a-real-key} node --test tests/pushContract.test.mjs tests/pushDispatch.test.mjs tests/pushRegistration.test.mjs tests/pushProviders.test.mjs",
+    "test:push": "SUPABASE_URL=${SUPABASE_URL:-http://push-tests.invalid} SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-push-tests-not-a-real-key} node --test tests/pushContract.test.mjs tests/pushDispatch.test.mjs tests/pushRegistration.test.mjs tests/pushProviders.test.mjs tests/pushRecoveryContract.test.mjs",
+    "test:push:recovery": "node --test --test-concurrency=1 tests/phase7ReleaseSchema.pgproof.mjs tests/pushFairRecovery.pgproof.mjs",
     "test:push:pg": "node --test tests/pushDeliverySchema.pgproof.mjs",
     "test:push:stack": "node --test tests/pushDeliveryStack.pgproof.mjs",
     "test:onboarding": "node tests/onboarding.contract.mjs && node ../rora-frontend/src/main/tutorial/__tests__/tutorial.contract.mjs",
@@ -113,7 +114,7 @@
     "check:legalActivation": "node scripts/checkLegalActivationDue.mjs",
     "preflight:mobile": "node scripts/mobileReleasePreflight.mjs",
     "cleanup:mobile-actions": "node scripts/cleanupReliableActionReceipts.mjs",
-    "test:mobile-reliability": "node --test --test-concurrency=1 tests/pushCurrentEligibility.test.mjs tests/phase6PushSchema.pgproof.mjs tests/phase6DmStack.pgproof.mjs"
+    "test:mobile-reliability": "SUPABASE_URL=${SUPABASE_URL:-http://push-tests.invalid} SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-push-tests-not-a-real-key} node --test --test-concurrency=1 tests/pushCurrentEligibility.test.mjs tests/phase6PushSchema.pgproof.mjs tests/phase6DmStack.pgproof.mjs"
   },
   "keywords": [],
   "author": "iamnaym0ri",

@@ -45,11 +45,32 @@ process.once("SIGINT", () => stop("SIGINT"));
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// The recovery sweep's resume point, carried between passes of a resident
+// worker. It is set only when a pass ran out of budget before the end of its
+// window; a finished window clears it so the next pass starts at the window's
+// beginning again. Deliberately process-local: a restart losing it is the same
+// safe state as a finished window, and persisting it would be a durable way to
+// step over a notification forever.
+let recoveryCursor = null;
+
 async function pass() {
-  // The sweep that closes the event-commit/enqueue gap. Cheap — it reads a
-  // bounded window and the idempotency index absorbs anything already queued.
+  // The sweep that closes the event-commit/enqueue gap. Cheap — the read
+  // filters out work that is already queued, so the budget is spent on holes.
   const dm = await recoverDmNotifications({ limit: batch });
-  const reconciled = await reconcileMissedEvents();
+  const reconciled = await reconcileMissedEvents({ resumeAfter: recoveryCursor });
+  recoveryCursor = reconciled.resumeAfter || null;
+  if (reconciled.exhausted) {
+    // Recovery did not reach the end of its window. Say so: the next pass
+    // resumes, but sustained exhaustion means holes are being made faster
+    // than they are being closed and that is an operator's decision to make.
+    logger.warn(
+      { context: "push.dispatcher", scanned: reconciled.scanned, queued: reconciled.queued },
+      "Push recovery ran out of budget before the end of its window",
+    );
+  }
+  if (reconciled.unavailable) {
+    logger.warn({ context: "push.dispatcher", reason: reconciled.unavailable }, "Push recovery is not available");
+  }
   if (reconcileOnly) return { dm, reconciled };
   const summary = await runDispatchPass({ worker, batch });
   return { dm, reconciled, ...summary };

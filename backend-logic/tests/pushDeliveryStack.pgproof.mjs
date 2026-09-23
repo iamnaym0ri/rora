@@ -302,7 +302,14 @@ guard("a provider's invalid-token answer retires the registration it was about",
 
 guard("the reconciliation sweep picks up a notification the inline enqueue missed", async () => {
   const token = `proof-token-${"s".repeat(140)}`;
-  await registerDevice(USER_A, token);
+  const installation = await registerDevice(USER_A, token);
+  // The device has to predate the notification it missed, which is what the
+  // inline path guarantees and what Phase 7's recovery read now requires: a
+  // phone that attached afterwards is owed no backlog. The event below is
+  // backdated five minutes, so the attachment is backdated past it.
+  sql(`update push_installations set attached_at = now() - interval '30 minutes',
+          created_at = now() - interval '30 minutes'
+        where installation_id = '${installation.installation_id}';`);
 
   // Simulate the crash window: a committed notification with no delivery row,
   // old enough to be outside the sweep's settle margin.

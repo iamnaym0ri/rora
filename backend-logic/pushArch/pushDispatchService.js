@@ -45,7 +45,7 @@ import { logger } from "../shared/logger.js";
 import * as settingsModel from "../roraArch/models/settingsModel.js";
 import { settingForEvent } from "../roraArch/contracts/inboxEventVocabulary.js";
 import {
-  FAILURE_CLASS, BASE_BACKOFF_SECONDS,
+  FAILURE_CLASS, BASE_BACKOFF_SECONDS, PUSHABLE_EVENT_TYPES,
   buildPushPayload, assertPayloadIsPrivacySafe, isPushableEvent,
   isRetryableFailure, retiresRegistration, ttlSecondsFor,
 } from "./pushContract.js";
@@ -88,8 +88,15 @@ export function accountCategoryEnabled(settings, category) {
 /**
  * Queue a notification to every device its recipient is currently reachable
  * on. Called from the one choke point every emitter already passes through.
+ *
+ * `attachedBefore` is set only by the recovery sweep. Inline, the set of
+ * devices IS the set that existed when the notification was written, because
+ * the two happen moments apart. A sweep runs minutes later, and by then a
+ * phone may have attached that was not there at the time — handing it the
+ * backlog would be backfill wearing recovery's clothes. Passing the event's
+ * own timestamp limits recovery to what the inline path would have done.
  */
-export async function enqueueForInboxEvent(event, deps = defaultDeps) {
+export async function enqueueForInboxEvent(event, deps = defaultDeps, { attachedBefore = null } = {}) {
   try {
     if (!event?.id || !event?.user_id || !isPushableEvent(event.event_type)) return 0;
 
@@ -99,7 +106,13 @@ export async function enqueueForInboxEvent(event, deps = defaultDeps) {
     const settingsRow = await deps.authority.getSettingsRow(event.user_id);
     if (!accountPushEnabled(settingsRow?.settings)) return 0;
 
-    const installations = await deps.installationModel.listDispatchable(event.user_id, deps.db);
+    let installations = await deps.installationModel.listDispatchable(event.user_id, deps.db);
+    if (attachedBefore) {
+      const cutoff = Date.parse(attachedBefore);
+      installations = installations.filter(
+        (installation) => installation.attached_at && Date.parse(installation.attached_at) <= cutoff,
+      );
+    }
     if (!installations.length) return 0;
 
     if (!event.created_at) {
@@ -309,23 +322,109 @@ export async function sendOne(delivery, deps = defaultDeps) {
  *
  * `untilIso` deliberately stops short of the present so the sweep never races
  * the inline enqueue for an event written moments ago.
+ *
+ * ─── HOW THE BUDGET IS SPENT ───────────────────────────────────────────────
+ *
+ * The read returns only events that still need work, so `pageSize` is a page
+ * of real candidates rather than a slice of the window. The pass walks the
+ * window forward by keyset cursor until it runs out of candidates or out of
+ * `maxEvents`, which is what bounds the database work.
+ *
+ * ─── WHY THE CURSOR RESETS WHEN THE WINDOW IS EXHAUSTED ────────────────────
+ *
+ * Carrying a cursor forever would be a one-way scan: an event that commits
+ * with a timestamp behind the cursor — a long transaction, a clock that moved
+ * — would be stepped over and never revisited. So the cursor is kept ONLY
+ * when the budget stopped the pass mid-window, and dropped the moment the
+ * window is finished. Every unbudgeted pass therefore starts at the beginning
+ * of the window again, which costs nothing now that already-covered work is
+ * filtered in SQL. A worker restart loses the cursor, which is the same safe
+ * state as finishing a window.
+ *
+ * Returns a summary that distinguishes what was recovered from what is still
+ * waiting, what can no longer be delivered, and whether the pass ran out of
+ * budget before the window ended — `exhausted: true` is the signal that
+ * recovery is falling behind, and it is the only one an operator can act on.
  */
-export async function reconcileMissedEvents({ lookbackMs = 15 * 60 * 1000, settleMs = 60 * 1000, limit = 200 } = {}, deps = defaultDeps) {
+export async function reconcileMissedEvents({
+  lookbackMs = 15 * 60 * 1000,
+  settleMs = 60 * 1000,
+  pageSize = 200,
+  maxEvents = 1000,
+  resumeAfter = null,
+} = {}, deps = defaultDeps) {
   const now = deps.now();
-  const events = await deps.deliveryModel.findEventsMissingDeliveries({
-    sinceIso: new Date(now - lookbackMs).toISOString(),
-    untilIso: new Date(now - settleMs).toISOString(),
-    limit,
-  }, deps.db);
+  const sinceIso = new Date(now - lookbackMs).toISOString();
+  const untilIso = new Date(now - settleMs).toISOString();
 
-  let queued = 0;
-  for (const event of events) {
-    queued += await enqueueForInboxEvent(event, deps);
+  // Nothing to reconcile towards. `runDispatchPass` returns here for the same
+  // reason: scanning for work that cannot be sent is work for nothing.
+  if (!deps.providerStatus().enabled) {
+    return {
+      scanned: 0, queued: 0, recovered: 0, pending: 0, expired: 0,
+      exhausted: false, resumeAfter: null, skipped: "push_disabled",
+    };
   }
-  if (queued) {
-    logger.info({ context: "push.reconcile", queued, scanned: events.length }, "Reconciliation queued notifications the inline path missed");
+
+  // A cursor from a previous pass that has since fallen out of the window is
+  // meaningless; start again rather than skip the events that replaced it.
+  let cursor = resumeAfter && Date.parse(resumeAfter.createdAt) >= Date.parse(sinceIso)
+    ? resumeAfter
+    : null;
+
+  const summary = {
+    scanned: 0, queued: 0, recovered: 0, pending: 0, expired: 0,
+    exhausted: false, resumeAfter: null,
+  };
+
+  while (summary.scanned < maxEvents) {
+    const limit = Math.min(pageSize, maxEvents - summary.scanned);
+    let events;
+    try {
+      events = await deps.deliveryModel.findRecoverableEvents({
+        sinceIso, untilIso, eventTypes: PUSHABLE_EVENT_TYPES, limit, after: cursor,
+      }, deps.db);
+    } catch (error) {
+      // Recovery silently doing nothing is worse than recovery failing
+      // loudly: the inline path would keep working and the holes would keep
+      // accumulating unseen. Say so at warn level and let the caller report it.
+      if (deps.deliveryModel.isPushStoreMissing?.(error)) {
+        logger.warn({ context: "push.reconcile" },
+          "Recovery is not running: apply the Phase 7 push migration before this build");
+        return { ...summary, unavailable: "recovery_read_missing" };
+      }
+      throw error;
+    }
+    if (!events.length) break;
+
+    for (const event of events) {
+      summary.scanned += 1;
+      cursor = { createdAt: event.created_at, id: event.id };
+
+      // An event past its own TTL will never get a delivery row, so it would
+      // otherwise come back every pass and hold the front of the queue.
+      // Counted separately because it is a loss, not a backlog.
+      const ttlMs = ttlSecondsFor(settingForEvent(event.event_type)) * 1000;
+      if (Date.parse(event.created_at) + ttlMs <= now) { summary.expired += 1; continue; }
+
+      const written = await enqueueForInboxEvent(event, deps, { attachedBefore: event.created_at });
+      if (written > 0) { summary.recovered += 1; summary.queued += written; }
+      else summary.pending += 1;
+    }
+
+    if (events.length < limit) break; // the window is finished
   }
-  return { scanned: events.length, queued };
+
+  if (summary.scanned >= maxEvents) {
+    summary.exhausted = true;
+    summary.resumeAfter = cursor;
+  }
+
+  if (summary.queued || summary.exhausted) {
+    logger.info({ context: "push.reconcile", ...summary },
+      "Reconciliation queued notifications the inline path missed");
+  }
+  return summary;
 }
 
 /**

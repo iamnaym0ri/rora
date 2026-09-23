@@ -90,8 +90,8 @@ export async function deliveryHealth(db = supabase) {
 }
 
 /**
- * The reconciliation sweep's read: notifications written recently that have no
- * delivery row.
+ * The reconciliation sweep's read: notifications inside a bounded window that
+ * are still missing delivery coverage.
  *
  * This is the answer to the event-commit/enqueue gap. `createInboxEvent`
  * commits the notification and THEN enqueues, so a process that dies between
@@ -101,29 +101,37 @@ export async function deliveryHealth(db = supabase) {
  * up what the inline path missed. Duplicate work is free, because the
  * idempotency index absorbs it.
  *
+ * WHY THIS IS AN RPC AND NOT TWO POSTGREST READS. It used to be: take the
+ * oldest `limit` notifications in the window, then drop the ones already
+ * queued. That spends the budget BEFORE the filter, and in ordinary operation
+ * nearly every row in the window is already queued — so the whole limit went
+ * on finished work and a real hole further down the window was never reached.
+ * Raising the limit moves that cliff without removing it. PostgREST cannot
+ * express the anti-join that fixes it, exactly as it cannot express the
+ * claim's `FOR UPDATE SKIP LOCKED`, so this follows the same precedent the
+ * rest of this file already set.
+ *
  * The window is bounded on BOTH sides: `sinceIso` so the scan stays small, and
  * `untilIso` so the sweep does not race the inline enqueue for an event
- * written a moment ago and produce a burst of conflicting writes.
+ * written a moment ago and produce a burst of conflicting writes. `after` is
+ * the keyset cursor the caller pages with, so a pass that runs out of budget
+ * can resume instead of restarting on the same prefix forever.
  */
-export async function findEventsMissingDeliveries({ sinceIso, untilIso, limit = 200 }, db = supabase) {
-  const { data, error } = await db
-    .from("inbox_events")
-    .select("id, user_id, event_type, created_at, nav_target")
-    .gte("created_at", sinceIso)
-    .lt("created_at", untilIso)
-    .order("created_at", { ascending: true })
-    .limit(limit);
+export async function findRecoverableEvents(
+  { sinceIso, untilIso, eventTypes, limit = 200, after = null },
+  db = supabase,
+) {
+  if (!eventTypes?.length) return [];
+  const { data, error } = await db.rpc("push_find_recoverable_events_v1", {
+    p_since: sinceIso,
+    p_until: untilIso,
+    p_event_types: eventTypes,
+    p_limit: limit,
+    p_after_created_at: after?.createdAt ?? null,
+    p_after_id: after?.id ?? null,
+  });
   if (error) throw error;
-  const events = data || [];
-  if (!events.length) return [];
-
-  const { data: existing, error: existingError } = await db
-    .from("push_deliveries").select("event_id")
-    .in("event_id", events.map((event) => event.id));
-  if (existingError) throw existingError;
-
-  const enqueued = new Set((existing || []).map((row) => Number(row.event_id)));
-  return events.filter((event) => !enqueued.has(Number(event.id)));
+  return data || [];
 }
 
 /**
