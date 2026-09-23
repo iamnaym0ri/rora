@@ -1,3 +1,6 @@
+import { useDurableFields } from '../../../platform/useDurableFields.js';
+import { recoveryOwner } from '../../../platform/browserRecovery.js';
+import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 // DISCOVERY LOOP — the media COMPOSER. Creates / edits a loop media post through
 // the EXISTING aesthetic post create/update endpoints behind the server-side
@@ -57,22 +60,26 @@ export default function DiscoveryLoopComposer({
 }) {
   const isEdit = mode === "edit" && seedSignal?.id;
 
-  const [title, setTitle] = useState(seedSignal?.title || "");
-  const [caption, setCaption] = useState(seedSignal?.caption || "");
-  const [promptLabel, setPromptLabel] = useState(seedSignal?.promptLabel || "");
-  const [dropLabel, setDropLabel] = useState(seedSignal?.dropLabel || "");
-  const [interestText, setInterestText] = useState(Array.isArray(seedSignal?.interestTags) ? seedSignal.interestTags.join(", ") : "");
-  const [tagsText, setTagsText] = useState(Array.isArray(seedSignal?.tags) ? seedSignal.tags.join(", ") : "");
-  const [moodText, setMoodText] = useState(Array.isArray(seedSignal?.moodTags) ? seedSignal.moodTags.join(", ") : "");
-  const [sourceType, setSourceType] = useState(seedSignal?.sourceType || "original");
-  const [sourceLabel, setSourceLabel] = useState(seedSignal?.sourceLabel || "");
-  const [sourceUrl, setSourceUrl] = useState(seedSignal?.sourceUrl || "");
-  const [credit, setCredit] = useState(seedSignal?.credit || "");
-  const [visibility, setVisibility] = useState(seedVisibility(seedSignal?.visibility));
-  const [featured, setFeatured] = useState(Boolean(seedSignal?.featured));
-  const [pinned, setPinned] = useState(Boolean(seedSignal?.pinned));
-  const [resourceIds, setResourceIds] = useState(Array.isArray(seedSignal?.resourceIds) ? seedSignal.resourceIds.map(String) : []);
-  const [sortIndex, setSortIndex] = useState(seedSignal?.sortIndex == null ? "" : String(seedSignal.sortIndex));
+  const [fields, setters, recovery] = useDurableFields(`discovery:1:${verseId}:${seedSignal?.id || 'new'}`, {
+    title: seedSignal?.title || "",
+    caption: seedSignal?.caption || "",
+    promptLabel: seedSignal?.promptLabel || "",
+    dropLabel: seedSignal?.dropLabel || "",
+    interestText: Array.isArray(seedSignal?.interestTags) ? seedSignal.interestTags.join(", ") : "",
+    tagsText: Array.isArray(seedSignal?.tags) ? seedSignal.tags.join(", ") : "",
+    moodText: Array.isArray(seedSignal?.moodTags) ? seedSignal.moodTags.join(", ") : "",
+    sourceType: seedSignal?.sourceType || "original",
+    sourceLabel: seedSignal?.sourceLabel || "",
+    sourceUrl: seedSignal?.sourceUrl || "",
+    credit: seedSignal?.credit || "",
+    visibility: seedVisibility(seedSignal?.visibility),
+    featured: Boolean(seedSignal?.featured),
+    pinned: Boolean(seedSignal?.pinned),
+    resourceIds: Array.isArray(seedSignal?.resourceIds) ? seedSignal.resourceIds.map(String) : [],
+    sortIndex: seedSignal?.sortIndex == null ? "" : String(seedSignal.sortIndex), missingFile: ''
+  });
+  const { title, caption, promptLabel, dropLabel, interestText, tagsText, moodText, sourceType, sourceLabel, sourceUrl, credit, visibility, featured, pinned, resourceIds, sortIndex, missingFile } = fields;
+  const { setTitle, setCaption, setPromptLabel, setDropLabel, setInterestText, setTagsText, setMoodText, setSourceType, setSourceLabel, setSourceUrl, setCredit, setVisibility, setFeatured, setPinned, setResourceIds, setSortIndex, setMissingFile } = setters;
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [file, setFile] = useState(null);
@@ -103,7 +110,7 @@ export default function DiscoveryLoopComposer({
   };
   const onPickFile = (e) => {
     const f = e.target.files && e.target.files[0];
-    if (f) setFile(f);
+    if (f) { setFile(f); setMissingFile(f.name); }
   };
 
   const submit = async () => {
@@ -116,6 +123,7 @@ export default function DiscoveryLoopComposer({
     const cleanUrl = sourceUrl.trim();
     if (cleanUrl && !/^https?:\/\//i.test(cleanUrl)) { setError("Source URL must start with http:// or https://"); return; }
 
+    const owned = recoveryOwner(nativeSessionBoundary.account());
     setBusy(true);
     setError("");
 
@@ -171,12 +179,15 @@ export default function DiscoveryLoopComposer({
       const res = await axios.post(isEdit ? UPDATE_ENDPOINT : CREATE_ENDPOINT, fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+      if (!owned()) return;
+      recovery.discard();
       const postId = res?.data?.postId || res?.data?.id || res?.data?.post?.id || (isEdit ? seedSignal.id : null);
       setBusy(false);
       if (onSaved) onSaved({ postId, post: res?.data?.post || null });
     } catch (err) {
+      if (!owned()) return;
       setBusy(false);
-      setError(err?.response?.data?.error || "Could not post to the loop. Please try again.");
+      setError((!err?.response ? "The result is unknown. Check the Verse before trying again. " : "") + (err?.response?.data?.error || "Could not post to the loop. Please try again."));
     }
   };
 
@@ -319,13 +330,13 @@ export default function DiscoveryLoopComposer({
             ) : null}
           </div>
 
-          {error ? <div className="dl-cmsg">{error}</div> : null}
+          {(error || recovery.notice || (missingFile && !file)) ? <div className="dl-cmsg">{error || recovery.notice || `Reselect ${missingFile}. Your text and settings were restored.`}</div> : null}
 
           <div style={{ display: "flex", gap: 9, marginTop: 8, flexWrap: "wrap" }}>
             <button type="button" className="dl-btn primary" onClick={submit} disabled={!canSubmit}>
               <Ico name={busy ? "clock" : "check"} size={15} />{isEdit ? "Save changes" : "Post to loop"}
             </button>
-            <button type="button" className="dl-btn" onClick={() => onCancel && onCancel()} disabled={busy}>Cancel</button>
+            <button type="button" className="dl-btn" onClick={() => { recovery.discard(); onCancel?.(); }} disabled={busy}>Cancel</button>
           </div>
         </div>
       </div>

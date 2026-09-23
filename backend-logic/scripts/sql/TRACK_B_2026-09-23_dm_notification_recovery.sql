@@ -77,22 +77,66 @@ revoke all on function public.claim_main_message_notifications_v1(uuid,integer,b
 revoke all on function public.finish_main_message_notification_v1(bigint,uuid,boolean) from public,anon,authenticated;
 grant execute on function public.claim_main_message_notifications_v1(uuid,integer,bigint) to service_role;
 grant execute on function public.finish_main_message_notification_v1(bigint,uuid,boolean) to service_role;
+-- Phase 6 reliable user actions. Same open migration owns main_messages;
+-- retaining receipts independently prevents a retry from recreating deleted work.
+create table if not exists public.client_operation_receipts (
+  user_id bigint not null, kind text not null check(kind in ('main_message','main_post','main_comment')),
+  operation_id uuid not null, request_hash text not null, result_id bigint not null,
+  created_at timestamptz not null default now(), primary key(user_id,kind,operation_id)
+);
+alter table public.client_operation_receipts enable row level security;
+revoke all on public.client_operation_receipts from public,anon,authenticated;
+grant select,insert,delete on public.client_operation_receipts to service_role;
+create index if not exists client_operation_retention on public.client_operation_receipts(created_at);
+alter table public.main_messages add column if not exists client_operation_id uuid;
+alter table public.main_messages add column if not exists client_request_hash text;
+alter table public.rora_posts add column if not exists client_operation_id uuid;
+alter table public.rora_posts add column if not exists client_request_hash text;
+alter table public.rora_comments add column if not exists client_operation_id uuid;
+alter table public.rora_comments add column if not exists client_request_hash text;
+create or replace function public.record_client_operation_v1() returns trigger
+language plpgsql security definer set search_path=pg_catalog,public as $$
+declare row_value jsonb:=to_jsonb(new); begin
+  if new.client_operation_id is not null then
+    if new.client_request_hash is null or length(new.client_request_hash)<32 then raise exception 'operation fingerprint required'; end if;
+    insert into public.client_operation_receipts(user_id,kind,operation_id,request_hash,result_id)
+      values((row_value->>TG_ARGV[1])::bigint,TG_ARGV[0],new.client_operation_id,new.client_request_hash,new.id);
+  end if;
+  return new;
+end $$;
+revoke all on function public.record_client_operation_v1() from public,anon,authenticated;
+drop trigger if exists record_client_operation on public.main_messages;
+create trigger record_client_operation after insert on public.main_messages for each row
+  execute function public.record_client_operation_v1('main_message','sender_id');
+drop trigger if exists record_client_operation on public.rora_posts;
+create trigger record_client_operation after insert on public.rora_posts for each row
+  execute function public.record_client_operation_v1('main_post','user_id');
+drop trigger if exists record_client_operation on public.rora_comments;
+create trigger record_client_operation after insert on public.rora_comments for each row
+  execute function public.record_client_operation_v1('main_comment','user_id');
+
 -- Catalog-only release gate. No data reads or mutations.
-create or replace function public.mobile_release_prerequisites_v1() returns text[]
+drop function if exists public.mobile_release_prerequisites_v1();
+create or replace function public.mobile_release_prerequisites_v1(required_contract text default 'phase6-actions-v1') returns text[]
 language sql stable security definer set search_path=pg_catalog,public as $$
   select coalesce(array_agg(name),array[]::text[]) from (
+    select 'schema_contract' as name where required_contract is distinct from 'phase6-actions-v1'
+    union all
     select name from unnest(array['public.push_installations','public.push_deliveries','public.main_message_notification_jobs',
-      'public.inbox_dm_notification_identity']) name where to_regclass(name) is null
+      'public.inbox_dm_notification_identity','public.client_operation_receipts']) name where to_regclass(name) is null
     union all
     select name from unnest(array['push_claim_deliveries_v1','push_reclaim_expired_leases_v1',
       'push_complete_delivery_v1','push_fail_delivery_v1','push_suppress_delivery_v1','push_expire_deliveries_v1',
       'push_delivery_health_v1','claim_main_message_notifications_v1','finish_main_message_notification_v1',
-      'purge_account_database_v2']) name where not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+      'purge_account_database_v2','record_client_operation_v1']) name where not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
       where p.proname=name and n.nspname='public')
     union all select 'main_message_notification_commit' where not exists(select 1 from pg_trigger
       where tgrelid='public.main_messages'::regclass and tgname='main_message_notification_commit' and tgenabled<>'D')
+    union all select 'record_client_operation:'||name from unnest(array['main_messages','rora_posts','rora_comments']) name
+      where not exists(select 1 from pg_trigger where tgrelid=to_regclass('public.'||name)
+        and tgname='record_client_operation' and tgenabled<>'D')
   ) missing;
 $$;
-revoke all on function public.mobile_release_prerequisites_v1() from public,anon,authenticated;
-grant execute on function public.mobile_release_prerequisites_v1() to service_role;
+revoke all on function public.mobile_release_prerequisites_v1(text) from public,anon,authenticated;
+grant execute on function public.mobile_release_prerequisites_v1(text) to service_role;
 commit;

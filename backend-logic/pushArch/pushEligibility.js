@@ -34,7 +34,7 @@ export async function accountEligible(userId, db = supabase, now = Date.now()) {
   return !pending?.length && await subjectVisible('user_profile', userId, db, now);
 }
 
-async function relationAllows(recipient, actor, db, { restricted = false } = {}) {
+export async function relationAllows(recipient, actor, db, { restricted = false } = {}) {
   if (!actor || actor === recipient) return true;
   const rows = await checked(db.from('user_blocks').select('user_id,kind')
     .or(`and(user_id.eq.${recipient},blocked_user_id.eq.${actor}),and(user_id.eq.${actor},blocked_user_id.eq.${recipient})`));

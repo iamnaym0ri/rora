@@ -1,3 +1,6 @@
+import { useDurableFields } from '../../../platform/useDurableFields.js';
+import { recoveryOwner } from '../../../platform/browserRecovery.js';
+import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 // COLLECTION ATLAS — the entry COMPOSER: a field-log form with progressive
 // disclosure. Creates / edits an atlas entry through the EXISTING aesthetic post
@@ -52,20 +55,24 @@ export default function AtlasComposer({
 }) {
   const isEdit = mode === "edit" && seedEntry?.id;
 
-  const [title, setTitle] = useState(seedEntry?.title || "");
-  const [note, setNote] = useState(seedEntry?.note || "");
-  const [sectionLabel, setSectionLabel] = useState(seedEntry?.sectionLabel && seedEntry.sectionKey !== "uncategorized" ? seedEntry.sectionLabel : "");
-  const [tagsText, setTagsText] = useState(Array.isArray(seedEntry?.tags) ? seedEntry.tags.join(", ") : "");
-  const [sourceType, setSourceType] = useState(seedEntry?.sourceType || "note");
-  const [sourceLabel, setSourceLabel] = useState(seedEntry?.sourceLabel || "");
-  const [sourceUrl, setSourceUrl] = useState(seedEntry?.sourceUrl || "");
-  const [credit, setCredit] = useState(seedEntry?.credit || "");
-  const [visibility, setVisibility] = useState(seedVisibility(seedEntry?.visibility));
-  const [featured, setFeatured] = useState(Boolean(seedEntry?.featured));
-  const [pinned, setPinned] = useState(Boolean(seedEntry?.pinned));
-  const [resourceIds, setResourceIds] = useState(Array.isArray(seedEntry?.resourceIds) ? seedEntry.resourceIds.map(String) : []);
-  const [capturedAt, setCapturedAt] = useState(seedEntry?.capturedAt ? String(seedEntry.capturedAt).slice(0, 10) : "");
-  const [sortIndex, setSortIndex] = useState(seedEntry?.sortIndex == null ? "" : String(seedEntry.sortIndex));
+  const [fields, setters, recovery] = useDurableFields(`atlas:1:${verseId}:${seedEntry?.id || 'new'}`, {
+    title: seedEntry?.title || "",
+    note: seedEntry?.note || "",
+    sectionLabel: seedEntry?.sectionLabel && seedEntry.sectionKey !== "uncategorized" ? seedEntry.sectionLabel : "",
+    tagsText: Array.isArray(seedEntry?.tags) ? seedEntry.tags.join(", ") : "",
+    sourceType: seedEntry?.sourceType || "note",
+    sourceLabel: seedEntry?.sourceLabel || "",
+    sourceUrl: seedEntry?.sourceUrl || "",
+    credit: seedEntry?.credit || "",
+    visibility: seedVisibility(seedEntry?.visibility),
+    featured: Boolean(seedEntry?.featured),
+    pinned: Boolean(seedEntry?.pinned),
+    resourceIds: Array.isArray(seedEntry?.resourceIds) ? seedEntry.resourceIds.map(String) : [],
+    capturedAt: seedEntry?.capturedAt ? String(seedEntry.capturedAt).slice(0, 10) : "",
+    sortIndex: seedEntry?.sortIndex == null ? "" : String(seedEntry.sortIndex), missingFile: ''
+  });
+  const { title, note, sectionLabel, tagsText, sourceType, sourceLabel, sourceUrl, credit, visibility, featured, pinned, resourceIds, capturedAt, sortIndex, missingFile } = fields;
+  const { setTitle, setNote, setSectionLabel, setTagsText, setSourceType, setSourceLabel, setSourceUrl, setCredit, setVisibility, setFeatured, setPinned, setResourceIds, setCapturedAt, setSortIndex, setMissingFile } = setters;
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [file, setFile] = useState(null);
@@ -93,7 +100,7 @@ export default function AtlasComposer({
 
   const onPickFile = (e) => {
     const f = e.target.files && e.target.files[0];
-    if (f) setFile(f);
+    if (f) { setFile(f); setMissingFile(f.name); }
   };
 
   const submit = async () => {
@@ -102,6 +109,7 @@ export default function AtlasComposer({
     const cleanUrl = sourceUrl.trim();
     if (cleanUrl && !/^https?:\/\//i.test(cleanUrl)) { setError("Source URL must start with http:// or https://"); return; }
 
+    const owned = recoveryOwner(nativeSessionBoundary.account());
     setBusy(true);
     setError("");
 
@@ -157,12 +165,15 @@ export default function AtlasComposer({
       const res = await axios.post(isEdit ? UPDATE_ENDPOINT : CREATE_ENDPOINT, fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+      if (!owned()) return;
+      recovery.discard();
       const postId = res?.data?.postId || res?.data?.id || res?.data?.post?.id || (isEdit ? seedEntry.id : null);
       setBusy(false);
       if (onSaved) onSaved({ postId, post: res?.data?.post || null });
     } catch (err) {
+      if (!owned()) return;
       setBusy(false);
-      setError(err?.response?.data?.error || "Could not save this entry. Please try again.");
+      setError((!err?.response ? "The result is unknown. Check the Verse before trying again. " : "") + (err?.response?.data?.error || "Could not save this entry. Please try again."));
     }
   };
 
@@ -290,13 +301,13 @@ export default function AtlasComposer({
             ) : null}
           </div>
 
-          {error ? <div className="ca-cmsg">{error}</div> : null}
+          {(error || recovery.notice || (missingFile && !file)) ? <div className="ca-cmsg">{error || recovery.notice || `Reselect ${missingFile}. Your text and settings were restored.`}</div> : null}
 
           <div style={{ display: "flex", gap: 9, marginTop: 8, flexWrap: "wrap" }}>
             <button type="button" className="ca-btn primary" onClick={submit} disabled={!canSubmit}>
               <Ico name={busy ? "clock" : "check"} size={15} />{isEdit ? "Save changes" : "Add to atlas"}
             </button>
-            <button type="button" className="ca-btn" onClick={() => onCancel && onCancel()} disabled={busy}>Cancel</button>
+            <button type="button" className="ca-btn" onClick={() => { recovery.discard(); onCancel?.(); }} disabled={busy}>Cancel</button>
           </div>
         </div>
       </div>

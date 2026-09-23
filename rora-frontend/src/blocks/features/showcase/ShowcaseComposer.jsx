@@ -1,3 +1,6 @@
+import { useDurableDraft } from '../../../platform/useDurableDraft.js';
+import { recoveryOwner } from '../../../platform/browserRecovery.js';
+import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 // SHOWCASE — Work Composer (gallery_showcase.showcase_wall).
 //
@@ -36,6 +39,7 @@ function resourceType(resource) {
 }
 
 export default function ShowcaseComposer({
+  verseId,
   mode = "create",
   seedWork = null,
   draft: initialDraft,
@@ -47,20 +51,25 @@ export default function ShowcaseComposer({
 }) {
   const isEdit = mode === "edit" && seedWork?.id;
 
-  const [draft, setDraft] = useState(initialDraft);
+  const [saved, setSaved, recovery] = useDurableDraft(verseId ? `showcase:1:${verseId}:${seedWork?.id || 'new'}` : null, {
+    draft: initialDraft, attemptId: newIdempotencyKey(), uploadId: newIdempotencyKey(), stagedMedia: null, missingFile: '',
+  });
+  const draft = saved.draft;
+  const setDraft = next => setSaved(old => ({ ...old, draft: typeof next === 'function' ? next(old.draft) : next }));
   const [file, setFile] = useState(null);
   const [filePreview, setFilePreview] = useState("");
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [stagedMedia, setStagedMedia] = useState(null);
+  const stagedMedia = saved.stagedMedia;
+  const setStagedMedia = media => setSaved(old => ({ ...old, stagedMedia: media ? { resourceId: media.resourceId } : null }));
 
   // One idempotency coordinate per composer session. A failed save keeps it, so
   // a retry is the SAME attempt rather than a new one.
   const attemptRef = useRef(null);
-  if (attemptRef.current === null) attemptRef.current = newIdempotencyKey();
+  if (attemptRef.current === null) attemptRef.current = saved.attemptId;
   const uploadKeyRef = useRef(null);
-  if (uploadKeyRef.current === null) uploadKeyRef.current = newIdempotencyKey();
+  if (uploadKeyRef.current === null) uploadKeyRef.current = saved.uploadId;
   const savedRef = useRef(false);
 
   const set = (patch) => setDraft((prev) => ({ ...prev, ...patch }));
@@ -72,13 +81,9 @@ export default function ShowcaseComposer({
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  // A staged image that never became a Work is disposed on unmount, so an
-  // abandoned composer does not leave bytes behind indefinitely.
-  useEffect(() => () => {
-    if (!savedRef.current && stagedMedia?.resourceId) {
-      void actions.discardMedia(stagedMedia.resourceId);
-    }
-  }, [stagedMedia, actions]);
+  // Staged Resource Core data has its own bounded lifetime. Ordinary unmount
+  // retains its opaque receipt for recovery; explicit discard retires it.
+
 
   const existingCover = isEdit ? workImageSrc(seedWork?.image) : "";
   const previewSrc = filePreview || existingCover;
@@ -112,6 +117,7 @@ export default function ShowcaseComposer({
       setStagedMedia(null);
     }
     uploadKeyRef.current = newIdempotencyKey();
+    setSaved(old => ({ ...old, uploadId: uploadKeyRef.current, missingFile: picked.name }));
   };
 
   const submit = async () => {
@@ -119,6 +125,7 @@ export default function ShowcaseComposer({
     if (!title) { setError("A title is required."); return; }
     if (!isEdit && !hasImage) { setError("Add an image to publish a work."); return; }
 
+    const owned = recoveryOwner(nativeSessionBoundary.account());
     setBusy(true);
     setError("");
 
@@ -126,6 +133,7 @@ export default function ShowcaseComposer({
     try {
       if (file && !media) {
         media = await actions.stageMedia(file, uploadKeyRef.current);
+        if (!owned()) return;
         setStagedMedia(media);
       }
     } catch (err) {
@@ -167,7 +175,9 @@ export default function ShowcaseComposer({
             visibility: draft.visibility,
             idempotencyKey: attemptRef.current,
           });
+      if (!owned()) return;
       savedRef.current = true;
+      recovery.discard();
       setBusy(false);
       if (onSaved) onSaved(work);
     } catch (err) {
@@ -186,6 +196,7 @@ export default function ShowcaseComposer({
   const cancel = () => {
     if (stagedMedia?.resourceId) void actions.discardMedia(stagedMedia.resourceId);
     setStagedMedia(null);
+    recovery.discard();
     if (onCancel) onCancel();
   };
 
@@ -378,7 +389,7 @@ export default function ShowcaseComposer({
         ) : null}
       </div>
 
-      {error ? <div className="sw-cmsg" id="sw-compose-error" role="alert">{error}</div> : null}
+      {(error || recovery.notice || (saved.missingFile && !file && !stagedMedia)) ? <div className="sw-cmsg" id="sw-compose-error" role="alert">{error || recovery.notice || `Reselect ${saved.missingFile}. Your text was restored.`}</div> : null}
 
       <div className="sw-cactions">
         <button type="button" className="sw-btn" onClick={cancel} disabled={busy}>

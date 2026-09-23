@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
+import { useDurableDraft } from '../../../platform/useDurableDraft.js';
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { COMPOSER_STEPS, CONTENT_TYPES, LIMITS, normalizeComposerType } from "../lib/composerContracts.js";
 import { normalizeIncomingAssets, revokeMediaAssets } from "../lib/mediaUtils.js";
 
@@ -82,6 +83,7 @@ function reducer(state, action) {
       return {
         ...state,
         mediaAssets: assets,
+        missingFiles: [],
         activeMediaIndex: clampIndex(state.activeMediaIndex, Math.max(0, assets.length - 1)),
       };
     }
@@ -154,14 +156,19 @@ function validationForState(state) {
   };
 }
 
+function encodeDraft(value) {
+  return { ...value, mediaAssets: [], videoCover: null,
+    missingFiles: value.mediaAssets.length ? value.mediaAssets.map(asset => ({ name: asset.name, size: asset.file?.size })) : value.missingFiles || [] };
+}
 export default function useComposerState({ open }) {
-  const [state, dispatch] = useReducer(reducer, INITIAL_STATE);
+  const [state, setState, recovery] = useDurableDraft('main-composer:1', INITIAL_STATE, { encode: encodeDraft });
+  const dispatch = useCallback(action => setState(previous => reducer(previous, action)), [setState]);
+  const discardSavedDraft = recovery.discard;
   const latestAssetsRef = useRef([]);
 
   useEffect(() => {
     if (!open) return;
     revokeMediaAssets(latestAssetsRef.current);
-    dispatch({ type: "reset" });
   }, [open]);
 
   const validation = useMemo(() => validationForState(state), [state]);
@@ -171,33 +178,33 @@ export default function useComposerState({ open }) {
 
   const setContentType = useCallback((contentType) => {
     dispatch({ type: "setContentType", contentType });
-  }, []);
+  }, [dispatch]);
 
   const setStepIndex = useCallback((stepIndex) => {
     dispatch({ type: "setStep", stepIndex });
-  }, []);
+  }, [dispatch]);
 
   const goNext = useCallback(() => {
     dispatch({ type: "setStep", stepIndex: state.stepIndex + 1 });
-  }, [state.stepIndex]);
+  }, [dispatch, state.stepIndex]);
 
   const goBack = useCallback(() => {
     dispatch({ type: "setStep", stepIndex: state.stepIndex - 1 });
-  }, [state.stepIndex]);
+  }, [dispatch, state.stepIndex]);
 
   const setTweetText = useCallback((value) => {
     dispatch({ type: "setTweetText", value });
-  }, []);
+  }, [dispatch]);
 
   const setCaption = useCallback((value) => {
     dispatch({ type: "setCaption", value });
-  }, []);
+  }, [dispatch]);
 
   const appendMediaFiles = useCallback((files) => {
     const { nextAssets, errors } = normalizeIncomingAssets(state.contentType, state.mediaAssets, files);
     dispatch({ type: "setMediaAssets", assets: nextAssets });
     return errors;
-  }, [state.contentType, state.mediaAssets]);
+  }, [dispatch, state.contentType, state.mediaAssets]);
 
   const removeMediaAsset = useCallback((assetId) => {
     const previous = state.mediaAssets;
@@ -208,49 +215,49 @@ export default function useComposerState({ open }) {
     const nextAssets = previous.filter((asset) => asset.id !== assetId);
     revokeMediaAssets([removed]);
     dispatch({ type: "setMediaAssets", assets: nextAssets });
-  }, [state.mediaAssets]);
+  }, [dispatch, state.mediaAssets]);
 
   const clearMediaAssets = useCallback(() => {
     revokeMediaAssets(state.mediaAssets);
     dispatch({ type: "setMediaAssets", assets: [] });
-  }, [state.mediaAssets]);
+  }, [dispatch, state.mediaAssets]);
 
   const setActiveMediaIndex = useCallback((index) => {
     dispatch({ type: "setActiveMediaIndex", index });
-  }, []);
+  }, [dispatch]);
 
   const setVisibility = useCallback((value) => {
     dispatch({ type: "setVisibility", value });
-  }, []);
+  }, [dispatch]);
 
   const setReplyPermission = useCallback((value) => {
     dispatch({ type: "setReplyPermission", value });
-  }, []);
+  }, [dispatch]);
 
   const setAllowLikes = useCallback((value) => {
     dispatch({ type: "setAllowLikes", value });
-  }, []);
+  }, [dispatch]);
 
   const setAllowComments = useCallback((value) => {
     dispatch({ type: "setAllowComments", value });
-  }, []);
+  }, [dispatch]);
 
   const setVideoTrim = useCallback((value) => {
     dispatch({ type: "setVideoTrim", value });
-  }, []);
+  }, [dispatch]);
 
   const setVideoCover = useCallback((value) => {
     dispatch({ type: "setVideoCover", value });
-  }, []);
+  }, [dispatch]);
 
   const setOpenProfileAfterPublish = useCallback((value) => {
     dispatch({ type: "setOpenProfileAfterPublish", value });
-  }, []);
+  }, [dispatch]);
 
   const resetComposer = useCallback(() => {
     revokeMediaAssets(state.mediaAssets);
-    dispatch({ type: "reset" });
-  }, [state.mediaAssets]);
+    discardSavedDraft();
+  }, [state.mediaAssets, discardSavedDraft]);
 
   useEffect(() => {
     latestAssetsRef.current = state.mediaAssets;
@@ -262,6 +269,7 @@ export default function useComposerState({ open }) {
 
   return {
     state,
+    recoveryNotice: recovery.notice || (state.missingFiles?.length ? "Reselect your media files before publishing. Your text and settings were restored." : ""),
     validation,
     currentStepKey,
     canMoveNext,

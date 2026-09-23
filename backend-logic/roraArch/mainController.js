@@ -1,3 +1,4 @@
+import { getOperationResult } from "./reliability/operationService.js";
 import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAudience.js";
 import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
@@ -1238,6 +1239,8 @@ router.post("/push/preferences", requireAuth, rateLimit("push", 60, 20), validat
 router.post("/push/resolve", requireAuth, rateLimit("push", 60, 60), validate(pushResolveSchema), push.resolvePushTap);
 
 // ─── Main Content V1 (Canonical) ────────────────────────────────────
+
+router.get("/actions/:kind/:operationId", requireAuth, rateLimit("action-read", 60, 120), getOperationResult);
 
 router.post("/content/create", requireAuth, rateLimit("create", 60, 10), upload.array("media"), validate(createContentSchema), mainContent.createContent);
 router.get("/content/list", requireAuth, mainContent.listContent);

@@ -52,7 +52,7 @@ const checks = [
   [composer.includes("disabled={!canSend}") && composer.includes("disabled={!canAttach}") && composer.includes("actions.send") && !composer.includes("axios") && !composer.includes("randomUUID"), "R4B: composer activation derives from real controller controls/actions and never calls a transport or generates identity"],
   [!sendSource.includes("localStorage") && !sendSource.includes("sessionStorage"), "send state is memory-only"],
   [!sendSource.includes("supabase") && !sendSource.includes("createClient"), "browser send adds no direct Supabase/storage access"],
-  [!controllerSource.includes("setInterval") && !controllerSource.includes("setTimeout"), "the reliable-send controller (behavior authority) adds no poller or automatic retry timer"],
+  [!controllerSource.includes("setInterval"), "the reliable-send controller (behavior authority) adds no polling interval; the Phase 6 deadline only cancels a pending request"],
   [/setIntervalImpl\(\s*\(\)\s*=>\s*\{[\s\S]{0,120}refreshTime\(\)[\s\S]{0,40}\}/.test(sessionSource) && !/setIntervalImpl\([\s\S]{0,160}controller\.(send|retry)\(/.test(sessionSource), "R4B: the composer countdown timer only refreshes the Retry-After display; it never auto-sends or auto-retries"],
   [!sendSource.includes("console.log") && !sendSource.includes("console.error"), "production send modules add no console logging"],
   [(sendSource.match(/channel-hub\/messages\/send/g) || []).length === 1, "one reliable browser transport endpoint exists"],

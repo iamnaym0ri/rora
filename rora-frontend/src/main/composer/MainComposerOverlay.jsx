@@ -1,3 +1,5 @@
+import RecoveryActions from '../../platform/RecoveryActions.jsx';
+import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { COMPOSER_STEPS, CONTENT_TYPES, postTypeForBackend } from "./lib/composerContracts.js";
@@ -46,6 +48,7 @@ export default function MainComposerOverlay({
   mobileMode = false,
 }) {
   const composer = useComposerState({ open });
+  const resetComposer = composer.resetComposer;
   const mediaEdits = useMediaEdits();
   const contentCreate = useContentCreate();
   const [publishBusy, setPublishBusy] = useState(false);
@@ -119,7 +122,7 @@ export default function MainComposerOverlay({
           const confirmed = window.confirm("Discard this draft?");
           if (!confirmed) return;
         }
-        composer.resetComposer();
+        resetComposer();
         onClose?.();
       }
     };
@@ -129,7 +132,7 @@ export default function MainComposerOverlay({
       document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [composer.resetComposer, contentCreate.uploading, dirty, onClose, open, publishBusy]);
+  }, [resetComposer, contentCreate.uploading, dirty, onClose, open, publishBusy]);
 
   const closeWithGuard = useCallback(() => {
     if (publishBusy || contentCreate.uploading) return;
@@ -137,9 +140,9 @@ export default function MainComposerOverlay({
       const confirmed = window.confirm("Discard this draft?");
       if (!confirmed) return;
     }
-    composer.resetComposer();
+    resetComposer();
     onClose?.();
-  }, [composer, contentCreate.uploading, dirty, onClose, publishBusy]);
+  }, [resetComposer, contentCreate.uploading, dirty, onClose, publishBusy]);
 
   const currentValidation = composer.validation[composer.currentStepKey] || { valid: true, message: "" };
 
@@ -181,6 +184,7 @@ export default function MainComposerOverlay({
 
     setPublishBusy(true);
 
+    const generation = nativeSessionBoundary.capture();
     try {
       const files = [];
       const bakedEditMeta = [];
@@ -244,6 +248,8 @@ export default function MainComposerOverlay({
           },
         },
       });
+      if (!nativeSessionBoundary.current(generation)) return;
+      contentCreate.action.clear();
       setMediaPolicyIssue({ message: "", flaggedAssetIds: [] });
 
       window.dispatchEvent(new CustomEvent("rora:main-content-created", {
@@ -261,7 +267,7 @@ export default function MainComposerOverlay({
         onNavigateProfile?.();
       }
 
-      composer.resetComposer();
+      resetComposer();
       onClose?.();
     } catch (error) {
       const message = error?.response?.data?.error
@@ -273,7 +279,7 @@ export default function MainComposerOverlay({
     } finally {
       setPublishBusy(false);
     }
-  }, [composer, contentCreate, mediaEdits, onClose, onNavigateProfile, onPublished, publishBusy]);
+  }, [composer, contentCreate, mediaEdits, onClose, onNavigateProfile, onPublished, publishBusy, resetComposer]);
 
   const onAddFiles = useCallback((filesLike) => {
     setMediaPolicyIssue({ message: "", flaggedAssetIds: [] });
@@ -382,6 +388,16 @@ export default function MainComposerOverlay({
         />
 
         <div className="main-composer-body">
+          {composer.recoveryNotice ? <p role="status">{composer.recoveryNotice}</p> : null}
+          <RecoveryActions action={contentCreate.action} files={async () => {
+            const fields = Object.fromEntries(contentCreate.action.pending?.snapshot?.fields || []);
+            let edits = [];
+            try { edits = JSON.parse(fields.blocks || '{}').edits || []; } catch { /* unknown edits fail the saved file fingerprint check */ }
+            return Promise.all(composer.state.mediaAssets.map((asset, index) => edits[index]?.baked ? bakeImageFile(asset.file, edits[index].edit) : asset.file));
+          }} onConfirmed={() => {
+            const fields = Object.fromEntries(contentCreate.action.pending?.snapshot?.fields || []);
+            if ((fields.textContent || '') === composer.state.tweetText.trim() && (fields.caption || '') === composer.state.caption.trim()) resetComposer();
+          }} />
           {stepContent}
         </div>
 
@@ -392,7 +408,7 @@ export default function MainComposerOverlay({
           onBack={handleBack}
           onNext={handleNext}
           onPublish={handlePublish}
-          publishing={publishBusy || contentCreate.uploading}
+          publishing={publishBusy || contentCreate.uploading || Boolean(contentCreate.action.pending)}
           validationMessage={currentValidation.valid ? "" : currentValidation.message}
         />
       </div>

@@ -1,3 +1,4 @@
+import { requestOperation, readOperationResult, operationError } from "../reliability/operationIdentity.js";
 import { supabase } from "../../shared/db.js";
 import { canReadMainPost, mainPostAudience, persistedMainVisibility } from "../contracts/mainPostAudience.js";
 import { accessiblePostReference } from "./mainPostAccess.js";
@@ -142,11 +143,15 @@ export async function createContent(req, res) {
       return res.status(400).json({ error: mediaPolicyError });
     }
 
+    const operation = await requestOperation(req, userId, 'main_post');
+    const previous = await readOperationResult(operation);
+    if (previous) return res.status(201).json(toMainContentRow(previous, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }, false));
+
     // Upload media files
     const urls = [];
     const storageObjects = [];
-    for (const file of uploadedFiles) {
-      const up = await uploadToBucket({ file, folder: `shell/posts/${userId}` });
+    for (const [fileIndex, file] of uploadedFiles.entries()) {
+      const up = await uploadToBucket({ file, folder: `shell/posts/${userId}`, requestKey: operation ? `${operation.id}:${fileIndex}` : undefined });
       urls.push(up.publicUrl);
       if (up.objectKey) {
         storageObjects.push({
@@ -209,6 +214,7 @@ export async function createContent(req, res) {
       visibility: persistedMainVisibility(visibility),
       metadata,
       mentions: resolvedMentions,
+      operation,
     });
 
     const user = req.session.user;
@@ -219,6 +225,8 @@ export async function createContent(req, res) {
       pfp: user.pfp || "",
       profileVisibility: "public",
     };
+
+    if (row.operationReplayed) return res.status(201).json(toMainContentRow(row, author, false));
 
     // ── Write-time moderation ──
     const modResult = await moderateMainPost(row);
@@ -248,6 +256,8 @@ export async function createContent(req, res) {
 
     return res.status(201).json(contentRow);
   } catch (err) {
+    const failure = operationError(err);
+    if (failure) return res.status(failure.status).json(failure.body);
     logger.error({ err, context: "mainContent.createContent" }, "Failed to create content");
     return res.status(500).json({ error: "Failed to create content" });
   }
@@ -536,12 +546,18 @@ export async function createInteraction(req, res) {
       if (!parent) return res.status(404).json({ error: 'Comment not found' });
     }
 
+    const operation = await requestOperation(req, userId, 'main_comment');
+    const previous = await readOperationResult(operation);
+    if (previous) return res.status(201).json({ interaction: toInteractionRow(previous, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }) });
     const comment = await model.createInteraction({
       postId,
       userId,
       text,
       parentCommentId,
+      operation,
     });
+
+    if (comment.operationReplayed) return res.status(201).json({ interaction: toInteractionRow(comment, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }) });
 
     // ── Write-time moderation for comment ──
     moderateComment({ ...comment, user_id: userId, post_id: postId }, "main").catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
@@ -591,6 +607,8 @@ export async function createInteraction(req, res) {
 
     return res.status(201).json({ interaction: toInteractionRow(comment, userInfo) });
   } catch (err) {
+    const failure = operationError(err);
+    if (failure) return res.status(failure.status).json(failure.body);
     logger.error({ err, context: "mainContent.createInteraction" }, "Failed to create comment");
     return res.status(500).json({ error: "Failed to create comment" });
   }

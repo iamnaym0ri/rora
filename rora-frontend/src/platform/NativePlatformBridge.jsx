@@ -1,3 +1,4 @@
+import { createLifecycleRecovery } from "./lifecycleRecovery.js";
 import { withNextQuery } from '../main/utils/authNext.js';
 import { createLinkDeliveryGuard, dispatchProductDestination } from './linkDelivery.js';
 import NativeTransferHost from './NativeTransferHost.jsx';
@@ -30,15 +31,15 @@ export default function NativePlatformBridge() {
   const navigate = useNavigate();
   const location = useLocation();
   const current = useRef({ auth, navigate });
+  const recoveryRef = useRef(null);
   useEffect(() => { current.current = { auth, navigate }; });
   useEffect(() => () => { if (isNativeTrial()) finishDeviceTransfer(); }, [location.key]);
-  useEffect(() => { if (isNativeTrial() && auth.user?.id) resumeRealtime(); }, [auth.user?.id]);
+  useEffect(() => { if (isNativeTrial() && auth.user?.id) void recoveryRef.current?.resume(); }, [auth.user?.id]);
   useEffect(() => {
     if (!isNativeTrial()) return undefined;
     void initializeNativeFiles().catch(() => toast.error('Temporary file storage is unavailable.'));
     void cleanupNativeCaptures().catch(() => toast.error('Temporary photo cleanup will retry on next launch.'));
     let stopped = false;
-    let resuming = false;
     const handles = [];
     const add = async promise => { try { const handle = await promise; if (stopped) await handle.remove(); else handles.push(handle); } catch { if (!stopped) toast.error('A phone integration could not start. Reopen the app.'); } };
     const acceptDelivery = createLinkDeliveryGuard({ siteOrigin: trialSiteOrigin() });
@@ -80,28 +81,22 @@ export default function NativePlatformBridge() {
         if (!stopped) await navigateProduct(delivery.path);
       } catch { if (!stopped) toast.error('Sign-in could not finish. Start again from the app.'); }
     }
-    async function resume() {
-      if (resuming || stopped) return;
-      resuming = true;
-      try {
-        const user = await current.current.auth.refreshUser({ clearOnError: false });
-        if (user && !stopped) {
-          resumeRealtime();
-          // Reconcile the push binding without prompting. Someone who already
-          // granted permission is restored silently; someone who has not is
-          // left alone. This is also what renews a bounded attachment, so a
-          // device in regular use never ages out.
-          await syncPush().catch(() => {});
-          // A tap that arrived before the session resolved, or whose resolve
-          // failed, gets exactly one more chance per foreground.
-          const tag = currentAttachment()?.attachmentTag;
-          if (tag && !stopped) {
-            retainTapBinding(tag);
-            for (const tap of pendingPushTaps(tag)) await deliverTap(tap);
-          }
+    const recovery = createLifecycleRecovery({
+      boundary: nativeSessionBoundary,
+      refresh: () => current.current.auth.refreshUser({ clearOnError: false }),
+      reconcilePush: () => syncPush(),
+      resumeRealtime, suspendRealtime, setMediaActive,
+      cancelTransfers: finishDeviceTransfer,
+      replay: async () => {
+        const tag = currentAttachment()?.attachmentTag;
+        if (tag && !stopped) {
+          retainTapBinding(tag);
+          for (const tap of pendingPushTaps(tag)) await deliverTap(tap);
         }
-      } finally { resuming = false; }
-    }
+      },
+    });
+    recoveryRef.current = recovery;
+    const releaseRecovery = nativeSessionBoundary.onReset(() => recovery.invalidate());
     const oauthReturn = event => { void receiveUrl(event.detail); };
     window.addEventListener('rora:oauth-return', oauthReturn);
     // The SOLE tap owner, unchanged in that respect. What changed is what a
@@ -143,7 +138,7 @@ export default function NativePlatformBridge() {
     void add(App.addListener('appRestoredResult', () => { void cleanupNativeCaptures().catch(() => {}); }));
     void add(App.addListener('appUrlOpen', ({ url }) => { void receiveUrl(url); }));
     void App.getLaunchUrl().then(result => { if (!stopped && result?.url) void receiveUrl(result.url); }).catch(() => {});
-    void add(App.addListener('appStateChange', ({ isActive }) => { setMediaActive(isActive); if (isActive) void resume(); else suspendRealtime(); }));
+    void add(App.addListener('appStateChange', ({ isActive }) => { void recovery.setActive(isActive); }));
     void add(App.addListener('backButton', () => {
       // One back press closes exactly one layer: the most recently opened
       // registered layer first; failing that, the topmost modal dialog that
@@ -155,7 +150,11 @@ export default function NativePlatformBridge() {
       else void App.minimizeApp();
     }));
     void add(Browser.addListener('browserFinished', () => { void cancelMobileOAuth(); }));
-    const online = () => { void resume(); };
+    const online = () => { void recovery.setOnline(true); };
+    const offline = () => { void recovery.setOnline(false); };
+    window.addEventListener('offline', offline);
+    if (navigator.onLine === false) void recovery.setOnline(false);
+    void App.getState().then(({ isActive }) => { if (!stopped && (!isActive || current.current.auth.user?.id)) void recovery.setActive(isActive); }).catch(() => {});
     window.addEventListener('online', online);
     const click = event => {
       const anchor = event.target.closest?.('a[href]');
@@ -174,8 +173,12 @@ export default function NativePlatformBridge() {
     return () => {
       stopped = true;
       releaseTapBoundary();
+      releaseRecovery();
+      recovery.dispose();
+      recoveryRef.current = null;
       handles.forEach(handle => { void handle.remove(); });
       window.removeEventListener('online', online);
+      window.removeEventListener('offline', offline);
       window.removeEventListener('rora:oauth-return', oauthReturn);
       document.removeEventListener('click', click, true);
       window.open = originalOpen;

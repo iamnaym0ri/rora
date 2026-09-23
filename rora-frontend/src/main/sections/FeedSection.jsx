@@ -1,3 +1,7 @@
+import { useDurableDraft } from '../../platform/useDurableDraft.js';
+import { useReliableAction } from '../../platform/useReliableAction.js';
+import RecoveryActions from '../../platform/RecoveryActions.jsx';
+import { recoveryOwner } from '../../platform/browserRecovery.js';
 import useDismissLayer from "../../platform/useDismissLayer.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
@@ -460,6 +464,8 @@ function FeedShareModal({
   );
 }
 
+function compactCommentReply(value) { return value ? { id: value.id, username: value.username } : null; }
+
 function JoinedVerseMediaTile({
   packet,
   meta,
@@ -502,9 +508,14 @@ function JoinedVerseMediaTile({
   const [commentsLoaded, setCommentsLoaded] = useState(false);
   const [commentsError, setCommentsError] = useState("");
   const [commentsRows, setCommentsRows] = useState([]);
-  const [draftText, setDraftText] = useState("");
+  const commentScope = `comment:${commentPostEndpoint || packet?.packetId}`;
+  const [draftText, setDraftText, commentDraft] = useDurableDraft(commentScope, '', { accountId: viewerUserId });
+  const commentScopeRef = useRef(commentScope);
+  commentScopeRef.current = commentScope;
+  const reliableComment = useReliableAction(commentScope, 'main_comment', commentPostEndpoint, viewerUserId);
+  const supportsReliableComment = /^\/rora\/main\/(?:feed\/posts|posts|content)\/[^/]+\/interaction$/.test(commentPostEndpoint || '');
   const [postingComment, setPostingComment] = useState(false);
-  const [replyTarget, setReplyTarget] = useState(null);
+  const [replyTarget, setReplyTarget] = useDurableDraft(`${commentScope}:reply`, null, { accountId: viewerUserId, encode: compactCommentReply });
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [commentEditDraft, setCommentEditDraft] = useState("");
   const [confirmDeleteCommentId, setConfirmDeleteCommentId] = useState(null);
@@ -558,9 +569,7 @@ function JoinedVerseMediaTile({
     setCommentsLoaded(false);
     setCommentsError("");
     setCommentsRows([]);
-    setDraftText("");
     setPostingComment(false);
-    setReplyTarget(null);
     setEditingCommentId(null);
     setCommentEditDraft("");
     setConfirmDeleteCommentId(null);
@@ -654,13 +663,19 @@ function JoinedVerseMediaTile({
     const text = String(draftText || "").trim();
     if (!text || !commentPostEndpoint || postingComment) return;
 
+    if (supportsReliableComment && reliableComment.pending) return;
+    const owned = recoveryOwner(viewerUserId);
+    const startedScope = commentScope;
+    const current = () => owned() && commentScopeRef.current === startedScope;
     setPostingComment(true);
     try {
       const payload = {
         text,
         ...(replyTarget?.id ? { parentCommentId: replyTarget.id } : {}),
       };
-      const res = await axios.post(commentPostEndpoint, payload);
+      const res = supportsReliableComment ? await reliableComment.submit(payload) : await axios.post(commentPostEndpoint, payload);
+      if (!current()) return;
+      if (supportsReliableComment) reliableComment.clear();
       const createdRaw = res?.data?.comment;
       const created = normalizeCommentRow({
         ...(createdRaw || {}),
@@ -675,21 +690,22 @@ function JoinedVerseMediaTile({
         }
       }
 
-      setDraftText("");
+      setDraftText(old => old.trim() === text ? "" : old);
       setReplyTarget(null);
       if (!commentsOpen) setCommentsOpen(true);
       setCommentsLoaded(true);
     } catch (err) {
+      if (!current()) return;
       const code = err?.response?.data?.code;
       if (code === "VERSE_MEMBERSHIP_REQUIRED") {
         toast.error("Join this verse first to interact with its posts.");
       } else {
-        toast.error("Failed to post comment.");
+        toast.error(err?.response?.data?.message || "Failed to post comment.");
       }
     } finally {
-      setPostingComment(false);
+      if (current()) setPostingComment(false);
     }
-  }, [commentPostEndpoint, commentsOpen, draftText, postingComment, replyTarget?.id]);
+  }, [commentScope, supportsReliableComment, reliableComment, viewerUserId, setDraftText, setReplyTarget, commentPostEndpoint, commentsOpen, draftText, postingComment, replyTarget?.id]);
 
   const onComposerKeyDown = useCallback((event) => {
     if (event.key !== "Enter" || event.shiftKey) return;
@@ -732,7 +748,7 @@ function JoinedVerseMediaTile({
     } finally {
       setMutatingCommentId(null);
     }
-  }, [commentGetEndpoint, replyTarget?.id]);
+  }, [commentGetEndpoint, replyTarget?.id, setReplyTarget]);
 
   const scrollCarouselTo = useCallback((nextIndex, behavior = "smooth") => {
     if (mediaItems.length <= 1) return;
@@ -1123,6 +1139,8 @@ function JoinedVerseMediaTile({
                 <button type="button" onClick={() => setReplyTarget(null)}>Cancel</button>
               </p>
             ) : null}
+            {commentDraft.notice ? <p role="status">{commentDraft.notice}</p> : null}
+            {supportsReliableComment ? <RecoveryActions action={reliableComment} /> : null}
             <textarea
               value={draftText}
               onChange={(event) => setDraftText(event.target.value)}
@@ -1133,7 +1151,7 @@ function JoinedVerseMediaTile({
               type="button"
               className="main-media-comment-submit"
               onClick={onSubmitComment}
-              disabled={postingComment || !String(draftText || "").trim()}
+              disabled={postingComment || Boolean(supportsReliableComment && reliableComment.pending) || !String(draftText || "").trim()}
             >
               {postingComment ? "Posting..." : "Post"}
             </button>

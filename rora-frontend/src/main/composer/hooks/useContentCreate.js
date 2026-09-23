@@ -1,5 +1,5 @@
+import { useReliableAction } from '../../../platform/useReliableAction.js';
 import { useCallback, useState } from "react";
-import axios from "../../../axios.jsx";
 
 function safeString(value) {
   const text = String(value ?? "").trim();
@@ -7,6 +7,7 @@ function safeString(value) {
 }
 
 export default function useContentCreate() {
+  const action = useReliableAction("main-composer:1", "main_post", "/rora/main/content/create");
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState({ loaded: 0, total: 0, percent: 0 });
   const [error, setError] = useState("");
@@ -54,17 +55,7 @@ export default function useContentCreate() {
         }
       });
 
-      const response = await axios.post("/rora/main/content/create", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-        onUploadProgress: (event) => {
-          const loaded = Number(event?.loaded || 0);
-          const total = Number(event?.total || 0);
-          const percent = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
-          setProgress({ loaded, total, percent });
-        },
-      });
+      const response = await action.submit(formData);
 
       setProgress((prev) => ({ ...prev, percent: 100 }));
       return response?.data;
@@ -77,7 +68,7 @@ export default function useContentCreate() {
     } finally {
       setUploading(false);
     }
-  }, []);
+  }, [action]);
 
   const resetProgress = useCallback(() => {
     setProgress({ loaded: 0, total: 0, percent: 0 });
@@ -85,6 +76,7 @@ export default function useContentCreate() {
   }, []);
 
   return {
+    action,
     uploading,
     progress,
     error,

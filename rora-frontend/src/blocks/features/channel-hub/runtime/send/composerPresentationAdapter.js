@@ -248,6 +248,7 @@ export function mapComposerViewModel(viewModel) {
 
   return Object.freeze({
     version: 1,
+    storageNotice: typeof vm.draft?.storageNotice === "string" ? vm.draft.storageNotice : null,
     draftText: typeof vm.draft?.text === "string" ? vm.draft.text : "",
     replyToMessageId: vm.draft?.replyToMessageId || null,
     canSubmit: vm.canSubmit === true,

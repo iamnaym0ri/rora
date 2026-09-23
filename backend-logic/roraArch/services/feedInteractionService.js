@@ -1,3 +1,6 @@
+import { reliableCommentAccess } from '../reliability/reliableCommentAccess.js';
+import { sendRecipeCompatibilityFailure } from '../../verseArch/shared/recipeCompatibilityGate.js';
+import { requestOperation, readOperationResult, insertOperationRow, operationError } from '../reliability/operationIdentity.js';
 import { collectSharedPostMedia } from "../contracts/sharedPostMedia.js";
 import { accessiblePostReference } from "./mainPostAccess.js";
 import * as mainContent from "./mainContentService.js";
@@ -328,7 +331,9 @@ export async function createInteractionV2(req, res) {
       return mainContent.createInteraction(req, res);
     }
 
-    const subaccountId = await resolveSubaccount(userId, postMeta.verse_type);
+    const reliable = req.get?.('Idempotency-Key') || req.headers?.['idempotency-key'];
+    const authority = reliable ? await reliableCommentAccess(req, postMeta, userId) : null;
+    const subaccountId = authority?.subaccountId || await resolveSubaccount(userId, postMeta.verse_type);
 
     // Verse membership gate
     if (postMeta.verse_type && !subaccountId) {
@@ -339,28 +344,14 @@ export async function createInteractionV2(req, res) {
       });
     }
 
-    // Insert comment
-    const { data: comment, error: insErr } = await supabase
-      .from("rora_comments")
-      .insert({
-        post_id: postId,
-        user_id: userId,
-        verse_subaccount_id: subaccountId,
-        text: String(text).trim(),
-        parent_comment_id: parentCommentId || null,
-      })
-      .select()
-      .single();
-
-    if (insErr) throw insErr;
-
-    // Increment comment_count for top-level comments
-    if (!parentCommentId) {
-      await supabase.rpc("adjust_post_counter", {
-        p_post_id: postId,
-        p_column: "comment_count",
-        p_delta: 1,
-      });
+    const operation = await requestOperation(req, userId, 'main_comment');
+    const previous = await readOperationResult(operation);
+    const comment = previous || await insertOperationRow('rora_comments', {
+      post_id: postId, user_id: userId, verse_subaccount_id: subaccountId,
+      text: String(text).trim(), parent_comment_id: parentCommentId || null,
+    }, operation);
+    if (!comment.operationReplayed && !parentCommentId) {
+      await supabase.rpc("adjust_post_counter", { p_post_id: postId, p_column: "comment_count", p_delta: 1 });
     }
 
     // Resolve display identity
@@ -380,6 +371,7 @@ export async function createInteractionV2(req, res) {
       }
     }
 
+    if (!comment.operationReplayed) {
     // ── Write-time moderation for verse comment via Main feed ──
     moderateComment({
       ...comment,
@@ -403,6 +395,8 @@ export async function createInteractionV2(req, res) {
       }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
     }
 
+    }
+
     return res.status(201).json({
       comment: {
         id: comment.id,
@@ -417,6 +411,9 @@ export async function createInteractionV2(req, res) {
       },
     });
   } catch (err) {
+    if (sendRecipeCompatibilityFailure(res, err)) return;
+    const known = operationError(err);
+    if (known) return res.status(known.status).json(known.body);
     logger.error({ err, context: 'createInteractionV2' }, 'Failed to create comment');
     return res.status(500).json({ error: "Failed to create comment" });
   }

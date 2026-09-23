@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { reliableCommentAccess } from '../roraArch/reliability/reliableCommentAccess.js';
 import { checkCurrentEvent, strictVersePreference } from '../pushArch/pushEligibility.js';
 // Query boundary double: tests exercise the real authority function, including
 // the distinction between an empty successful read and a failed read.
@@ -11,6 +12,7 @@ function fixture() {
   let failTable=null;
   const db={from(table){let rows=[...(tables[table]||[])],single=false;const q={
     select(){return q;},eq(k,v){rows=rows.filter(r=>String(r[k])===String(v));return q;},in(k,v){rows=rows.filter(r=>v.map(String).includes(String(r[k])));return q;},
+    is(k,v){rows=rows.filter(r=>(r[k] ?? null)===v);return q;},
     order(){return q;},limit(n){rows=rows.slice(0,n);return q;},maybeSingle(){single=true;return q;},or(){return q;},
     then(resolve,reject){return Promise.resolve(table===failTable?{error:{code:'08006'}}:{data:single?rows[0]||null:rows}).then(resolve,reject);}};return q;}};
   const event={id:10,user_id:1,actor_id:2,event_type:'verse_join_requested',created_at:new Date(now).toISOString(),status:'actionable',nav_target:{verseId:77,route:'verse_preview'},action_payload:{requestId:9}};
@@ -55,4 +57,18 @@ test('friend request withdrawal and friendship removal are current target refusa
   assert.equal((await checkCurrentEvent(f.event,f.options)).reason,'request_unavailable');
   f.tables.notifications.push({user_id:1,sender_id:2,type:'friend_request',friend_status:null});assert.equal((await checkCurrentEvent(f.event,f.options)).ok,true);
   f.event.event_type='friend_request_accepted';assert.equal((await checkCurrentEvent(f.event,f.options)).reason,'friendship_ended');
+});
+
+test('restored Verse comments recheck exact membership and current recipe after access', async () => {
+  const f=fixture(), verse=f.tables.verses[0];
+  verse.compiled_payload={manifest:{recipe:{key:'future_recipe'}}};
+  f.tables.verse_sub_accounts=[{id:8,user_id:1,verse_id:77,acc_settings:{}}];
+  const req={installedClient:{declared:true,capabilities:new Set(['reader'])}};
+  const post={id:11,verse_id:77,verse_type:'aesthetic',user_id:2,visibility:'public'};
+  await assert.rejects(reliableCommentAccess(req,post,1,{db:f.options.db}), error=>error.code==='update_required');
+  verse.owner_user_id=3;
+  await assert.rejects(reliableCommentAccess(req,post,1,{db:f.options.db}), error=>error.code==='operation_target_unavailable');
+  f.tables.verse_memberships=[{id:4,verse_id:77,user_id:1,status:'active'}];
+  const allowed=await reliableCommentAccess({},post,1,{db:f.options.db}); assert.equal(allowed.subaccountId,8);
+  f.fail('verse_memberships'); await assert.rejects(reliableCommentAccess({},post,1,{db:f.options.db}));
 });

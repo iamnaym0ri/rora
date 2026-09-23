@@ -111,7 +111,9 @@
     "test:media:live": "node tests/mediaGateway.liveproof.mjs && node tests/mediaGatewayPrivate.liveproof.mjs",
     "test:privilege:closure": "node tests/verseContainmentCoverage.contract.mjs && node tests/controlPlaneAutomation.contract.mjs && node tests/controlPlaneAutomation.pgproof.mjs",
     "check:legalActivation": "node scripts/checkLegalActivationDue.mjs",
-    "preflight:mobile": "node scripts/mobileReleasePreflight.mjs"
+    "preflight:mobile": "node scripts/mobileReleasePreflight.mjs",
+    "cleanup:mobile-actions": "node scripts/cleanupReliableActionReceipts.mjs",
+    "test:mobile-reliability": "node --test --test-concurrency=1 tests/pushCurrentEligibility.test.mjs tests/phase6PushSchema.pgproof.mjs tests/phase6DmStack.pgproof.mjs"
   },
   "keywords": [],
   "author": "iamnaym0ri",

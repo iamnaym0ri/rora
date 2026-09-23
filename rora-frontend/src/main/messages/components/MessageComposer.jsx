@@ -12,6 +12,7 @@ export default function MessageComposer({
   onClearReply,
   composerText,
   onChangeComposerText,
+  onSelectionChange,
   onSend,
   onKeyDown,
   fileInputRef,
@@ -106,6 +107,7 @@ export default function MessageComposer({
         <textarea
           ref={composerInputRef}
           value={composerText}
+          onSelect={e => onSelectionChange?.(e.target.selectionStart)}
           onChange={(e) => onChangeComposerText?.(e.target.value)}
           rows={1}
           wrap="off"

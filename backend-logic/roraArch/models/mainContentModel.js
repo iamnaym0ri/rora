@@ -1,3 +1,4 @@
+import { insertOperationRow } from "../reliability/operationIdentity.js";
 /**
  * Main Content Model
  *
@@ -24,7 +25,7 @@ const CURSOR_ID_RE = /^\d+$/;
 
 // ─── Create ─────────────────────────────────────────────────────
 
-export async function createContent({ userId, postType, textContent, caption, media, hashtags, visibility, metadata, mentions }) {
+export async function createContent({ userId, postType, textContent, caption, media, hashtags, visibility, metadata, mentions, operation = null }) {
   const payload = {
     user_id: userId,
     verse_subaccount_id: null,
@@ -38,13 +39,8 @@ export async function createContent({ userId, postType, textContent, caption, me
     metadata: metadata || {},
   };
 
-  const { data, error } = await supabase
-    .from("rora_posts")
-    .insert(payload)
-    .select()
-    .single();
+  const data = await insertOperationRow('rora_posts', payload, operation);
 
-  if (error) throw error;
   return data;
 }
 
@@ -188,19 +184,11 @@ export async function getInteractions(postId) {
   return data || [];
 }
 
-export async function createInteraction({ postId, userId, text, parentCommentId }) {
-  const { data, error } = await supabase
-    .from("rora_comments")
-    .insert({
-      post_id: postId,
-      user_id: userId,
-      text: String(text).trim(),
-      parent_comment_id: parentCommentId || null,
-    })
-    .select()
-    .single();
-
-  if (error) throw error;
+export async function createInteraction({ postId, userId, text, parentCommentId, operation = null }) {
+  const data = await insertOperationRow('rora_comments', {
+    post_id: postId, user_id: userId, text: String(text).trim(), parent_comment_id: parentCommentId || null,
+  }, operation);
+  if (data.operationReplayed) return data;
 
   // Increment comment_count for top-level comments
   if (!parentCommentId) {

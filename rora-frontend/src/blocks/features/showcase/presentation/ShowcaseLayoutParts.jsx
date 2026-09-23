@@ -363,6 +363,7 @@ export function ShowcaseSetupRegion({ setup, collapsed = false, className = "" }
 // Each root supplies only the destination placement rendered as `children`.
 export function ShowcaseStageGate({ model, children, workHeadingLevel = 1 }) {
   if (model.composer) return <ShowcaseComposer
+    verseId={model.verseId}
     mode={model.composer.mode}
     seedWork={model.composer.seed}
     draft={model.draftForWork(model.composer.seed)}

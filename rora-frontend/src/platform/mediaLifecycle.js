@@ -1,6 +1,7 @@
 // The existing NativePlatformBridge owns the single OS lifecycle listener.
 let active = true;
 const observers = new Set();
+export const isMediaActive = () => active;
 export function setMediaActive(value) {
   active = Boolean(value);
   for (const observer of observers) observer(active);

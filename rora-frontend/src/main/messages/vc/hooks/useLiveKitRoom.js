@@ -1,3 +1,6 @@
+import { createCallLifetime } from '../../../../platform/callLifetime.js';
+import { nativeSessionBoundary } from '../../../../platform/sessionBoundary.js';
+import { observeMediaActivity, isMediaActive } from '../../../../platform/mediaLifecycle.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataPacket_Kind, Room, RoomEvent, Track } from "livekit-client";
 
@@ -50,6 +53,8 @@ function collectParticipants(room) {
 }
 
 export default function useLiveKitRoom() {
+  const lifetimeRef = useRef(null);
+  if (!lifetimeRef.current) lifetimeRef.current = createCallLifetime();
   const roomRef = useRef(null);
   const unbindRef = useRef(() => {});
   const connectArgsRef = useRef(null);
@@ -70,21 +75,15 @@ export default function useLiveKitRoom() {
   }, []);
 
   const disconnectRoom = useCallback(() => {
-    const activeRoom = roomRef.current;
+    connectArgsRef.current = null;
     try {
       unbindRef.current?.();
     } catch {
       // no-op
     }
     unbindRef.current = () => {};
-    if (activeRoom) {
-      try {
-        activeRoom.disconnect(true);
-      } catch {
-        // no-op
-      }
-    }
     roomRef.current = null;
+    lifetimeRef.current.release();
     setRoomInstance(null);
     setParticipants([]);
     setChatMessages([]);
@@ -94,15 +93,17 @@ export default function useLiveKitRoom() {
   }, []);
 
   const bindRoomEvents = useCallback((room) => {
-    const refresh = () => refreshParticipants();
+    const refresh = () => { if (roomRef.current === room) refreshParticipants(); };
     const onConnectionState = (state) => {
+      if (roomRef.current !== room) return;
       const value = String(state || "").toLowerCase();
       if (value === "connected") setRoomStatus("connected");
       else if (value === "connecting" || value === "reconnecting") setRoomStatus("connecting");
-      else if (value === "disconnected") setRoomStatus("disconnected");
+      else if (value === "disconnected") disconnectRoom();
       refresh();
     };
     const onData = (payload, participant) => {
+      if (roomRef.current !== room) return;
       const raw = decoder.decode(payload || new Uint8Array());
       const parsed = parseJsonSafe(raw);
       if (!parsed || parsed.type !== "chat") return;
@@ -161,7 +162,7 @@ export default function useLiveKitRoom() {
         // no-op
       }
     };
-  }, [pushChatMessage, refreshParticipants]);
+  }, [disconnectRoom, pushChatMessage, refreshParticipants]);
 
   const connectRoom = useCallback(async ({
     wsUrl,
@@ -170,6 +171,7 @@ export default function useLiveKitRoom() {
     micEnabled = true,
     camEnabled = false,
   }) => {
+    if (!isMediaActive()) return { ok: false, reason: "background" };
     const safeWs = String(wsUrl || "").trim();
     const safeToken = String(token || "").trim();
     if (!safeWs || !safeToken) {
@@ -178,7 +180,6 @@ export default function useLiveKitRoom() {
       return { ok: false, reason: "missing_credentials" };
     }
 
-    connectArgsRef.current = { wsUrl: safeWs, token: safeToken, roomName, micEnabled, camEnabled };
     setLastError("");
     setRoomStatus("connecting");
 
@@ -186,16 +187,20 @@ export default function useLiveKitRoom() {
       disconnectRoom();
     }
 
+    connectArgsRef.current = { wsUrl: safeWs, token: safeToken, roomName, micEnabled, camEnabled };
     const room = new Room({
       adaptiveStream: true,
       dynacast: true,
     });
+    const ticket = lifetimeRef.current.adopt(room);
+    const valid = publication => lifetimeRef.current.valid(room, ticket, publication);
     roomRef.current = room;
     setRoomInstance(room);
     unbindRef.current = bindRoomEvents(room);
 
     try {
       await room.connect(safeWs, safeToken);
+      if (!valid()) return { ok: false, reason: "interrupted" };
       setCanChat(typeof room.localParticipant?.publishData === "function");
 
       const nextMediaState = { micEnabled: false, camEnabled: false };
@@ -204,6 +209,7 @@ export default function useLiveKitRoom() {
       if (micEnabled) {
         try {
           const publication = await room.localParticipant.setMicrophoneEnabled(true);
+          if (!valid(publication)) return { ok: false, reason: "interrupted" };
           nextMediaState.micEnabled = !!publication && !publication.isMuted;
           if (!nextMediaState.micEnabled) mediaErrors.push("Microphone did not start.");
         } catch (error) {
@@ -214,6 +220,7 @@ export default function useLiveKitRoom() {
       if (camEnabled) {
         try {
           const publication = await room.localParticipant.setCameraEnabled(true);
+          if (!valid(publication)) return { ok: false, reason: "interrupted" };
           nextMediaState.camEnabled = !!publication && !publication.isMuted;
           if (!nextMediaState.camEnabled) mediaErrors.push("Camera did not start.");
         } catch (error) {
@@ -221,12 +228,15 @@ export default function useLiveKitRoom() {
         }
       }
 
+      if (!valid()) return { ok: false, reason: "interrupted" };
       setMediaState(nextMediaState);
       if (mediaErrors.length > 0) setLastError(mediaErrors.join(" "));
       setRoomStatus("connected");
       refreshParticipants();
       return { ok: true };
     } catch (error) {
+      if (!valid()) return { ok: false, reason: "interrupted" };
+      disconnectRoom();
       setLastError(String(error?.message || "LiveKit connection failed."));
       setRoomStatus("error");
       return { ok: false, reason: "connect_failed", error };
@@ -243,15 +253,18 @@ export default function useLiveKitRoom() {
   const toggleMic = useCallback(async () => {
     const room = roomRef.current;
     if (!room?.localParticipant) return { ok: false };
+    const ticket = lifetimeRef.current.capture();
     const next = !mediaState.micEnabled;
     try {
       const publication = await room.localParticipant.setMicrophoneEnabled(next);
+      if (!lifetimeRef.current.valid(room, ticket, publication)) return { ok: false, reason: "interrupted" };
       const actual = next ? !!publication && !publication.isMuted : false;
       setMediaState((prev) => ({ ...prev, micEnabled: actual }));
       setLastError(actual === next ? "" : "Microphone did not start. Check browser permission.");
       refreshParticipants();
       return { ok: actual === next, value: actual };
     } catch (error) {
+      if (!lifetimeRef.current.valid(room, ticket)) return { ok: false, reason: "interrupted" };
       setLastError(String(error?.message || "Could not toggle microphone."));
       return { ok: false, error };
     }
@@ -260,15 +273,18 @@ export default function useLiveKitRoom() {
   const toggleCamera = useCallback(async () => {
     const room = roomRef.current;
     if (!room?.localParticipant) return { ok: false };
+    const ticket = lifetimeRef.current.capture();
     const next = !mediaState.camEnabled;
     try {
       const publication = await room.localParticipant.setCameraEnabled(next);
+      if (!lifetimeRef.current.valid(room, ticket, publication)) return { ok: false, reason: "interrupted" };
       const actual = next ? !!publication && !publication.isMuted : false;
       setMediaState((prev) => ({ ...prev, camEnabled: actual }));
       setLastError(actual === next ? "" : "Camera did not start. Check browser permission.");
       refreshParticipants();
       return { ok: actual === next, value: actual };
     } catch (error) {
+      if (!lifetimeRef.current.valid(room, ticket)) return { ok: false, reason: "interrupted" };
       setLastError(String(error?.message || "Could not toggle camera."));
       return { ok: false, error };
     }
@@ -297,6 +313,7 @@ export default function useLiveKitRoom() {
       }
     }
 
+    if (roomRef.current !== room) return { ok: false, reason: "interrupted" };
     pushChatMessage({
       id: `chat_${Date.now()}_${Math.random().toString(16).slice(2)}`,
       author: room.localParticipant.identity || "you",
@@ -309,8 +326,10 @@ export default function useLiveKitRoom() {
 
   const clearError = useCallback(() => setLastError(""), []);
 
-  useEffect(() => () => {
-    disconnectRoom();
+  useEffect(() => {
+    const stopMedia = observeMediaActivity(active => { if (!active) disconnectRoom(); });
+    const stopAccount = nativeSessionBoundary.onReset(disconnectRoom);
+    return () => { stopMedia(); stopAccount(); disconnectRoom(); };
   }, [disconnectRoom]);
 
   return useMemo(() => ({

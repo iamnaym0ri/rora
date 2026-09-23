@@ -1,3 +1,6 @@
+import { useContext } from 'react';
+import { AuthContext } from '../../../authContext.js';
+import { recoveryStore, recoveryOwner } from '../../../platform/browserRecovery.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import axios from "../../../axios.jsx";
@@ -27,7 +30,6 @@ import {
   writeReaderUrl,
 } from "./readerRuntimeModel.js";
 
-const draftCache = new Map();
 
 // Mirrors READER_CURATOR_BOUNDS on the server. The client bound is a courtesy
 // so an owner is told before they submit; the server remains the authority and
@@ -68,6 +70,22 @@ function viewerCanManageResources(viewer) {
 }
 
 export default function useReaderRuntime({ verseId, verseType, manifest, emitIntent }) {
+  const accountId = useContext(AuthContext)?.user?.id;
+  const draftCache = useMemo(() => {
+    const owned = recoveryOwner(accountId), key = `draft:reader:1:${verseId}`;
+    return {
+      get() { return owned() ? recoveryStore.get(accountId, key) : null; },
+      set(_id, entry) {
+        if (!owned()) return;
+        const work = entry.compose?.work;
+        const draft = { ...entry.draft, workFile: null };
+        if (entry.draft?.workFile) draft.workFileNote = `Reselect ${entry.draft.workFile.name}. The file is no longer available after a restart.`;
+        const saved = recoveryStore.put(accountId, key, { v: 1, compose: { ...entry.compose, work: work ? { id: work.id, updatedAt: work.updatedAt } : null }, draft, baseline: '' });
+        if (!saved) setDraftError('This draft cannot be saved on this device. Copy your text before leaving.');
+      },
+      delete() { if (owned()) recoveryStore.remove(accountId, key); },
+    };
+  }, [accountId, verseId]);
   const generationRef = useRef({ verseId: null, value: null });
   if (generationRef.current.verseId !== String(verseId)) {
     generationRef.current = {
@@ -186,13 +204,13 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const confirmDiscard = useCallback(() => {
     const run = discard?.run;
     setDiscard(null);
+    draftCache.delete(String(verseId));
     setCompose(null);
     setDraft(null);
     setDraftBaseline("");
     setDraftError("");
-    draftCache.delete(String(verseId));
     if (typeof run === "function") run();
-  }, [discard, verseId]);
+  }, [discard?.run, draftCache, verseId]);
 
   const cancelDiscard = useCallback(() => setDiscard(null), []);
 
@@ -330,16 +348,16 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
 
   useEffect(() => {
     const cached = draftCache.get(String(verseId));
-    if (cached) {
+    if (cached?.v === 1) {
       setCompose(cached.compose);
       setDraft(cached.draft);
       setDraftBaseline(cached.baseline);
     }
-  }, [verseId]);
+  }, [draftCache, verseId]);
 
   useEffect(() => {
     if (draft && dirty) draftCache.set(String(verseId), { compose, draft, baseline: draftBaseline });
-  }, [compose, dirty, draft, draftBaseline, verseId]);
+  }, [compose, dirty, draft, draftBaseline, draftCache, verseId]);
 
   useEffect(() => {
     const onPop = () => {
@@ -397,10 +415,11 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   }, [dirty, requestTransition]);
 
   const openWork = useCallback((work) => requestTransition(() => {
+    draftCache.delete(String(verseId));
     setCompose(null);
     setActiveWork(work);
     applyUrl({ section: nav.section, topic: nav.topic, workId: work?.id });
-  }, "Discard this draft and open another work?"), [applyUrl, nav, requestTransition]);
+  }, "Discard this draft and open another work?"), [applyUrl, draftCache, nav.section, nav.topic, requestTransition, verseId]);
 
   const closeWork = useCallback(() => requestTransition(() => {
     setActiveWork(null);
@@ -433,7 +452,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const closeCompose = useCallback(() => requestTransition(() => {
     setCompose(null); setDraft(null); setDraftBaseline(""); setDraftError("");
     draftCache.delete(String(verseId));
-  }), [requestTransition, verseId]);
+  }), [draftCache, requestTransition, verseId]);
 
   useEffect(() => {
     const onKey = (event) => {
@@ -561,7 +580,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       inFlight.current.delete("save");
       if (mounted.current) setPending((value) => ({ ...value, save: false }));
     }
-  }, [applyUrl, compose, draft, draftBaseline, fetchWork, nav.topic, online, pending.save, raiseNotice, replaceWork, resourceClient, verseId, verseType]);
+  }, [applyUrl, compose, draft, draftBaseline, draftCache, fetchWork, nav.topic, online, pending.save, raiseNotice, replaceWork, resourceClient, verseId, verseType]);
 
   const mutateWork = useCallback(async (work, operation, extra = {}) => {
     if (!work || !capabilities.canManageWorks) return;

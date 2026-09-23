@@ -6,7 +6,7 @@ import { supabaseAdmin } from "./supabaseAdmin.js";
 
 const BUCKET = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
 
-export async function uploadToBucket({ file, folder = "posts", ownerId = null, independent = false }) {
+export async function uploadToBucket({ file, folder = "posts", ownerId = null, independent = false, requestKey }) {
   // Folder identifiers here are produced by backend services, never accepted
   // as a caller's ownership declaration. Unrecognized paths need explicit ID.
   const match = /^(?:users\/(\d+)\/|shell\/posts\/(\d+)$|verse\/[^/]+\/(?:posts|boards)\/(\d+)$|main\/messages\/[^/]+\/(\d+)$)/.exec(folder);
@@ -21,7 +21,7 @@ export async function uploadToBucket({ file, folder = "posts", ownerId = null, i
   // account upload routes never read it from a request or infer it from a role.
   if (independent) return uploadOperatorMedia({ file, bucket: BUCKET, folder, ownerId: owner });
   const { mediaId, objectKey } = await stageMediaUpload({
-    file, bucket: BUCKET, folder, ownerId: owner,
+    file, bucket: BUCKET, folder, ownerId: owner, requestKey,
     audience: folder.startsWith("users/") ? "profile" : "owner",
   });
 

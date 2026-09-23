@@ -218,12 +218,23 @@ check("the LATEST migration's CHECK lists exactly the vocabulary", () => {
 
   assert.ok(defining.length > 0, "no migration defines inbox_events_valid_event_type");
   const latest = defining[defining.length - 1];
-  const sql = fs.readFileSync(path.join(sqlDir, latest), "utf8");
-
-  const start = sql.toLowerCase().indexOf("add constraint inbox_events_valid_event_type");
-  const block = sql.slice(start, sql.indexOf("]));", start));
-  const inSql = [...block.matchAll(/'([a-z_]+)'/g)].map((m) => m[1])
-    .filter((value) => value !== "inbox_events_valid_event_type" && value !== "text");
+  let inSql = [];
+  for (const name of defining) {
+    const sql = fs.readFileSync(path.join(sqlDir, name), "utf8");
+    if (sql.includes('pg_get_expr(conbin, conrelid)')) {
+      // Phase 6 extends the catalog expression so Track A additions survive.
+      // The disposable PostgreSQL proof executes this against every vocabulary
+      // value; this check also keeps the source declaration in sync.
+      const additions = [...sql.matchAll(/or event_type = ''([a-z_]+)''/g)].map(match => match[1]);
+      assert.ok(additions.length, `${name}: unrecognized additive vocabulary migration`);
+      inSql.push(...additions);
+      continue;
+    }
+    const start = sql.toLowerCase().indexOf("add constraint inbox_events_valid_event_type");
+    const block = sql.slice(start, sql.indexOf("]));", start));
+    inSql = [...block.matchAll(/'([a-z_]+)'/g)].map(match => match[1])
+      .filter(value => value !== "inbox_events_valid_event_type" && value !== "text");
+  }
 
   assert.deepEqual(
     [...new Set(inSql)].sort(),

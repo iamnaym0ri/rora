@@ -1,0 +1,58 @@
+import { useCallback, useContext, useEffect, useState } from 'react';
+import { AuthContext } from '../authContext.js';
+import axios from '../axios.jsx';
+import { recoveryStore } from './browserRecovery.js';
+import { nativeSessionBoundary } from './sessionBoundary.js';
+import { createReliableActions } from './reliableActions.js';
+const listeners = new Set();
+async function fileDescriptor(field, file) {
+  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  return { field, name: file.name, type: file.type, size: file.size, digest: Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('') };
+}
+export async function actionSnapshot(body) {
+  if (!(body instanceof FormData)) return { format: 'json', fields: body, files: [] };
+  const fields = [], files = [], liveFiles = [];
+  for (const [field, value] of body.entries()) {
+    if (value instanceof File) { files.push(await fileDescriptor(field, value)); liveFiles.push(value); }
+    else fields.push([field, value]);
+  }
+  return { format: 'form', fields, files, liveFiles };
+}
+const actions = createReliableActions({
+  store: recoveryStore, boundary: nativeSessionBoundary, http: axios,
+  notify: () => { for (const callback of listeners) callback(); },
+  buildBody: async (snapshot, files = []) => {
+    if (snapshot.format === 'json') return snapshot.fields;
+    if (typeof files === 'function') files = await files();
+    const form = new FormData();
+    for (const [field, value] of snapshot.fields) form.append(field, value);
+    for (const [index, descriptor] of snapshot.files.entries()) {
+      const file = files[index];
+      if (!(file instanceof File) || JSON.stringify(await fileDescriptor(descriptor.field, file)) !== JSON.stringify(descriptor)) {
+        throw Object.assign(new Error('Reselect the same attachment files, then retry the saved submission. Its text has been kept.'), { code: 'attachment_reselect' });
+      }
+      form.append(descriptor.field, file, descriptor.name);
+    }
+    return form;
+  },
+});
+export function useReliableAction(scope, kind, endpoint, accountId) {
+  const auth = useContext(AuthContext);
+  const account = accountId || auth?.user?.id;
+  const [, update] = useState(0);
+  useEffect(() => { const callback = () => update(value => value + 1); listeners.add(callback); return () => listeners.delete(callback); }, []);
+  const submit = useCallback(async body => {
+    const generation = nativeSessionBoundary.capture();
+    const snapshot = await actionSnapshot(body);
+    if (!nativeSessionBoundary.current(generation)) throw new Error('The active account changed.');
+    const { liveFiles, ...saved } = snapshot;
+    return actions.run(account, scope, { snapshot: saved, files: liveFiles, kind, endpoint });
+  }, [account, scope, kind, endpoint]);
+  return {
+    pending: actions.get(account, scope), submit,
+    retry: files => actions.run(account, scope, { files }),
+    check: () => actions.run(account, scope, { checkOnly: true }),
+    cancel: () => actions.cancel(account, scope),
+    clear: () => actions.clear(account, scope),
+  };
+}

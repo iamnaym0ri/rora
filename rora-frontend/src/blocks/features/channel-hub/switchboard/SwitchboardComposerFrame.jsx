@@ -106,6 +106,7 @@ export default function SwitchboardComposerFrame({
 
   const {
     draftText = "",
+    storageNotice = null,
     writable = false,
     offline = false,
     sendControl = { available: false },
@@ -199,6 +200,7 @@ export default function SwitchboardComposerFrame({
       data-requirement={requirement.key}
       data-phase={delivery?.key || "idle"}
     >
+      {storageNotice && <p role="status" className="sbw-composer-note">{storageNotice}</p>}
       {failure && (
         <div className={`sbw-composer-failed sbw-composer-failed-${failure.delivery}`} role="group">
           {/* Only the failure message is a live region. The Retry control is a

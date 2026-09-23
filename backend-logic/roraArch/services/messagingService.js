@@ -1,3 +1,4 @@
+import { requestOperation, readOperationResult, operationError } from "../reliability/operationIdentity.js";
 import { refreshSharedPostMessages, sharedPostId, accessiblePostReference } from "./mainPostAccess.js";
 import { requireMediaPurgeCheckpoint, runMediaRemovalTask, removeFencedMediaObject } from '../../mediaArch/mediaInvalidation.js';
 import * as messagingModel from "../models/messagingModel.js";
@@ -171,12 +172,12 @@ function attachmentNameFromUrl(url, fallback = "attachment") {
   }
 }
 
-async function uploadMainAttachmentWithFallback({ req, file, folder }) {
+async function uploadMainAttachmentWithFallback({ req, file, folder, requestKey }) {
   if (!file) return null;
   const folderSafe = safeFolderPath(folder, "main/messages");
 
   try {
-    const uploaded = await uploadToBucket({ file, folder: folderSafe });
+    const uploaded = await uploadToBucket({ file, folder: folderSafe, requestKey });
     return {
       name: file.originalname || "attachment",
       type: file.mimetype || "application/octet-stream",
@@ -730,6 +731,7 @@ export async function sendMessage(req, res) {
   }
 
   try {
+    const operation = await requestOperation(req, userId, 'main_message');
     let resolvedThreadId = threadId;
 
     if (!resolvedThreadId) {
@@ -797,11 +799,21 @@ export async function sendMessage(req, res) {
       }
     }
 
+    const previous = await readOperationResult(operation);
+    if (previous) {
+      const current = await messagingModel.findMessageForParticipant({ userId, threadId: previous.thread_id, messageId: previous.id });
+      if (!current) return res.status(410).json({ code: 'operation_committed_unavailable', committed: true });
+      return res.status(201).json({ message: 'Message sent', threadId: previous.thread_id, payload: projectMainMessageForResponse(current) });
+    }
+    if (replyToMessageId && !await messagingModel.findMessageForParticipant({ userId, threadId: resolvedThreadId, messageId: replyToMessageId })) {
+      return res.status(404).json({ code: 'reply_unavailable', message: 'The reply target is no longer available.' });
+    }
+
     let attachments = [];
     if (uploadedFiles.length > 0) {
       const folder = `main/messages/${sanitizePathChunk(resolvedThreadId, "thread")}/${sanitizePathChunk(userId, "user")}`;
       const uploaded = await Promise.all(
-        uploadedFiles.map((file) => uploadMainAttachmentWithFallback({ req, file, folder }))
+        uploadedFiles.map((file, index) => uploadMainAttachmentWithFallback({ req, file, folder, requestKey: operation ? `${operation.id}:${index}` : undefined }))
       );
       attachments = uploaded.filter(Boolean);
     }
@@ -823,8 +835,10 @@ export async function sendMessage(req, res) {
       senderUserId: userId,
       body: outgoingBody,
       meta: outgoingMeta,
+      operation,
     });
 
+    if (!message.operationReplayed) {
     // ── Write-time moderation for DM ──
     moderateMainDm({ ...message, sender_id: userId }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
@@ -874,6 +888,7 @@ export async function sendMessage(req, res) {
         "Unread signal fan-out failed"
       ));
 
+    }
     return res.status(201).json({
       message: "Message sent",
       threadId: resolvedThreadId,
@@ -889,6 +904,8 @@ export async function sendMessage(req, res) {
       }),
     });
   } catch (error) {
+    const operationFailure = operationError(error);
+    if (operationFailure) return res.status(operationFailure.status).json(operationFailure.body);
     const refusal = databaseRefusal(error);
     if (refusal) return res.status(refusal.status).json(refusal.body);
     logger.error({ err: error, context: "messaging.sendMessage" }, "Failed to send message");

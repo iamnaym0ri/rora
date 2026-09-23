@@ -1,3 +1,4 @@
+import { createBrowserHubRecovery } from './browserHubRecovery.js';
 // Channel Hub Switchboard — reliable composer hook (Phase 4A-R4B).
 //
 // A thin React binding over `createComposerSession`. It constructs exactly one
@@ -16,7 +17,7 @@ import { downloadGifAsFile } from "../../../../../main/messages/lib/gifProviderC
 // The browser default: the real credentialed Axios/CSRF transport. Isolated
 // here (not in the pure session) so Node contract tests never load the `.jsx`
 // Axios client. Tests pass their own `createSession`.
-const defaultCreateSession = () => createComposerSession({ transport: reliableSendTransport });
+const defaultCreateSession = () => createComposerSession({ transport: reliableSendTransport, ...createBrowserHubRecovery() });
 
 export function useReliableComposer({
   accountId = null,

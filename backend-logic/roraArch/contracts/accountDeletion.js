@@ -96,6 +96,7 @@ export const DELETION_MANIFEST = Object.freeze([
   // it points at.
   { table: "push_deliveries",                 columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "push_installations",              columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  { table: "client_operation_receipts", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "main_message_notification_jobs", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "message_unread_signals",          columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "friends",                         columns: ["user_id", "friend_id"], disposition: DISPOSITION.PURGE },

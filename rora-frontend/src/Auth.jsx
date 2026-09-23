@@ -1,3 +1,4 @@
+import { createSessionRefresh } from "./platform/lifecycleRecovery.js";
 import DeletionRecovery from "./components/DeletionRecovery.jsx";
 import { shownLegalSubmission } from "./pages/legal/currentLegal.js";
 import { createIdempotencyKey } from "./main/utils/createIdempotencyKey.js";
@@ -86,6 +87,8 @@ export default function AuthProvider({ children }) {
     // `refreshUser` is a plain function redefined each render; the retry
     // callback stays stable by reaching it through a ref.
     const refreshUserRef = useRef(null);
+    const refreshFlight = useRef(null);
+    refreshFlight.current ??= createSessionRefresh({ boundary: nativeSessionBoundary });
     const navigate = useNavigate();
     const location = useLocation();
     const realtimeAccountIdRef = useRef(null);
@@ -105,9 +108,9 @@ export default function AuthProvider({ children }) {
 
     const setAuthedUser = (nextUser, source = "manual") => {
         const nativeAccount = nextUser?.id ? String(nextUser.id) : null;
-        if (isNativeTrial() && nativeSessionBoundary.account() !== nativeAccount) {
+        if (nativeSessionBoundary.account() !== nativeAccount) {
             nativeSessionBoundary.reset(nativeAccount);
-            void cancelMobileOAuth();
+            if (isNativeTrial()) void cancelMobileOAuth();
         }
         const nextDocument = isNativeTrial()
             ? accountDocumentDestination(realtimeAccountIdRef.current, nativeAccount)
@@ -159,6 +162,7 @@ export default function AuthProvider({ children }) {
     //race against login() (clobbering the freshly-set user via setUser(null)).
     useEffect(() => {
       let cancelled = false;
+      const initialGeneration = nativeSessionBoundary.capture();
 
       const checkSession = async () => {
         const pendingOAuth = getPendingOAuthIntent();
@@ -177,16 +181,16 @@ export default function AuthProvider({ children }) {
           if (delay > 0) {
             await wait(delay);
           }
-          if (cancelled) return;
+          if (cancelled || !nativeSessionBoundary.current(initialGeneration)) return;
 
           try {
             const res = await axios.get("/rora/main/me", { withCredentials: true });
-            if (cancelled) return;
+            if (cancelled || !nativeSessionBoundary.current(initialGeneration)) return;
             authed = res?.data?.user || null;
             lastFailure = null;
             if (authed) break;
           } catch (error) {
-            if (cancelled) return;
+            if (cancelled || !nativeSessionBoundary.current(initialGeneration)) return;
             lastFailure = error;
             if (shouldRetryOAuthSession && import.meta.env.DEV) {
               console.warn("[oauth-session-retry] /me attempt failed", {
@@ -200,7 +204,7 @@ export default function AuthProvider({ children }) {
           }
         }
 
-        if (cancelled) return;
+        if (cancelled || !nativeSessionBoundary.current(initialGeneration)) return;
 
         if (authed) {
           setAuthedUser(authed, shouldRetryOAuthSession ? "oauth-session" : "session");
@@ -281,7 +285,8 @@ export default function AuthProvider({ children }) {
 
     //logout
     const logout = async () => {
-        if (isNativeTrial()) { nativeSessionBoundary.reset(); await cancelMobileOAuth(); }
+        nativeSessionBoundary.reset();
+        if (isNativeTrial()) await cancelMobileOAuth();
         // Close the prior account's stream before the network request. Even if
         // logout fails, no session-bound subscription remains open in this tab.
         closeRealtime();
@@ -292,43 +297,25 @@ export default function AuthProvider({ children }) {
     };
 
     //refresh
-    const refreshUser = async ({ clearOnError = true, source = "session" } = {}) => {
-        const nativeVersion = nativeSessionBoundary.capture();
-        try {
-            const res = await axios.get("/rora/main/me", { withCredentials: true });
-            if (isNativeTrial() && !nativeSessionBoundary.current(nativeVersion)) return null;
-            setAuthedUser(res.data.user, source);
-            return res.data.user;
-        } catch (err) {
-            if (isNativeTrial() && !nativeSessionBoundary.current(nativeVersion)) return null;
-            if (shouldInvalidateAuthedSession(err)) {
-                setAuthedUser(null);
+    const refreshUser = ({ clearOnError = true, source = "session" } = {}) => refreshFlight.current(
+        signal => axios.get("/rora/main/me", { withCredentials: true, signal }),
+        res => { setAuthedUser(res.data.user, source); return res.data.user; },
+        err => {
+            if (shouldInvalidateAuthedSession(err)) { setAuthedUser(null); return null; }
+            const status = classifyAuthFailure(err).status;
+            if (status === ACCOUNT_STATUS.BACKEND_UNAVAILABLE) {
+                setProbe(previous => ({ settled: true, failure: err, lastKnownUser: previous?.user || userRef.current || null }));
                 return null;
             }
-            if (!isNativeTrial()) console.error("Failed to refresh user:", err);
-            // Reaching nothing is not the same as being told "no". This runs on
-            // every native foreground, so clearing the account here logged
-            // people out for backgrounding the app on a bad connection. Record
-            // the retryable state and keep whoever we already had.
-            if (classifyAuthFailure(err).status === ACCOUNT_STATUS.BACKEND_UNAVAILABLE) {
-                setProbe((previous) => ({
-                    settled: true,
-                    failure: err,
-                    lastKnownUser: previous?.user || userRef.current || null,
-                }));
-                return null;
-            }
-            if (clearOnError) {
-                setAuthedUser(null);
-                // A named restriction (suspended, banned, review required…)
-                // is not "signed out". Keep the server's answer in the probe so
-                // the account state can name it; the user is still cleared,
-                // because that session cannot be used.
-                setProbe({ settled: true, failure: err, user: null });
-            }
+            // A confirmed restriction must gate even a non-clearing foreground
+            // refresh. Retain that account's drafts, invalidate active work.
+            closeRealtime();
+            nativeSessionBoundary.reset(nativeSessionBoundary.account());
+            setProbe({ settled: true, failure: err, user: null });
+            if (clearOnError) setUser(null);
             return null;
-        }
-    };
+        },
+    );
     refreshUserRef.current = refreshUser;
 
     const refreshLegalStatus = useCallback(async () => {
