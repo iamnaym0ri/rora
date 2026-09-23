@@ -90,6 +90,7 @@
     "test:settings-writes": "node tests/settingsDocumentUpdate.contract.mjs",
     "test:push": "SUPABASE_URL=${SUPABASE_URL:-http://push-tests.invalid} SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-push-tests-not-a-real-key} node --test tests/pushContract.test.mjs tests/pushDispatch.test.mjs tests/pushRegistration.test.mjs tests/pushProviders.test.mjs",
     "test:push:pg": "node --test tests/pushDeliverySchema.pgproof.mjs",
+    "test:push:stack": "node --test tests/pushDeliveryStack.pgproof.mjs",
     "test:onboarding": "node tests/onboarding.contract.mjs && node ../rora-frontend/src/main/tutorial/__tests__/tutorial.contract.mjs",
     "digest:send": "node scripts/sendNotificationDigests.mjs",
     "deletion:sweep": "node scripts/runAccountDeletionSweep.mjs",
