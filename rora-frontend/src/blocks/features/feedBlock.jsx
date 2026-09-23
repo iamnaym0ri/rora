@@ -883,7 +883,12 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
                 item={item}
                 card={uiCfg.card}
                 actionMode={interaction?.mode || "open"}
-                showSensitive={verseSettings?.feed?.showSensitive ?? true}
+                // Defaults to false, matching the declared default in
+                // verseSettingsDeclaration and verseModel. It used to default
+                // to true, so a marked post rendered unblurred for anyone whose
+                // settings had not resolved yet — the unsafe state was the one
+                // that held while the answer was unknown.
+                showSensitive={verseSettings?.feed?.showSensitive ?? false}
                 autoPlay={verseSettings?.feed?.autoplay ?? false}
                 onHide={() => interaction?.onHide?.(item)}
                 onOpen={() => (interaction?.onOpen ? interaction.onOpen(item) : onOpen(item))}
@@ -923,7 +928,9 @@ function FeedCard({
   longPressMs = 450,
   onUser,
   card = "media",
-  showSensitive = true,
+  // The declared default is false. A card rendered without the prop shows the
+  // warning rather than hiding it.
+  showSensitive = false,
   autoPlay = false,
   defaultFocusMode = null,
 }) {

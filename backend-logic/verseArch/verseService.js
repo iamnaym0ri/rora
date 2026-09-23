@@ -215,6 +215,7 @@ import {
   validateVerseSettingsPatch,
 } from "./contracts/verseSettingsDeclaration.js";
 import { normalizeChannelHubAccountUrl } from "./schemas/channelHubAccountUrlPolicy.js";
+import { readContentWarning, isSensitiveMetadata } from "./contracts/contentWarning.js";
 // Verse Resources R3 — Channel Hub runtime adapter. When a channel is
 // archived/deleted its channel-scoped resource links must be cleaned up
 // (resource rows are preserved). Imported as a NON-FATAL side effect, mirroring
@@ -4925,6 +4926,70 @@ async function enrichReaderFeedItemsMetadata(items) {
       ...(reader ? { reader } : {}),
     };
   });
+}
+
+/**
+ * THE AUTHOR'S CONTENT WARNING, DELIVERED TO THE READER.
+ *
+ * Both composers have had a "Mark as NSFW" control for a long time. It writes
+ * `metadata.contentWarning` on the post (`createVersePost`, and the update
+ * path beside it). The feed card has had a blur renderer for just as long, and
+ * a `feed.showSensitive` setting to turn it off.
+ *
+ * They were never connected. The blur reads `item.sensitive` / `item.is_sensitive`;
+ * nothing in the backend emitted either — the one `sensitive:` in the whole of
+ * `backend-logic/` was a hardcoded `false` on a seed-asset payload whose only
+ * consumer does not read the field. So an author could mark a post, the mark
+ * was stored faithfully, and every reader saw it unblurred. The setting was a
+ * control over a signal nothing set.
+ *
+ * This is the missing projection, and it is deliberately the smallest one:
+ * no new column, no migration, no change to what an author does or to any
+ * recipe's identity. It reads the metadata the composer already writes and
+ * puts it on the item the renderer already checks. Existing posts carry no
+ * `contentWarning` key and therefore project as not sensitive, which is what
+ * they have always displayed as — nothing is relabelled.
+ *
+ * It runs for every manifest, not per recipe, because the blur is in the
+ * shared feed card rather than in a recipe.
+ *
+ * ─── ON THE FAILURE MODE, STATED RATHER THAN BURIED ────────────────────────
+ *
+ * A failed read leaves the items unchanged, so they render unblurred. That is
+ * the same thing they did before this function existed, and it is a deliberate
+ * choice about what kind of control this is: an author-applied content warning
+ * is a *disclosure* control, and blurring an entire feed because one query
+ * timed out trades a real outage for a theoretical exposure. It is emphatically
+ * not an access control. Content a reader is not permitted to see must be kept
+ * out of the payload by audience and moderation, upstream of here, and a blur
+ * must never be the only thing standing between someone and content they are
+ * forbidden to access.
+ */
+async function enrichFeedItemsSensitivity(items) {
+  const ids = (items || []).map((item) => item?.id).filter((value) => value != null).map(String);
+  if (!ids.length) return items;
+
+  const sensitiveIds = new Set();
+  try {
+    const { data, error } = await supabase
+      .from("rora_posts")
+      .select("id, metadata")
+      .in("id", ids);
+    if (error) {
+      logger.warn({ err: error, context: "enrichFeedItemsSensitivity" },
+        "Content warnings could not be read; this page renders without them");
+      return items;
+    }
+    for (const row of data || []) {
+      if (isSensitiveMetadata(row?.metadata)) sensitiveIds.add(String(row.id));
+    }
+  } catch (err) {
+    logger.warn({ err, context: "enrichFeedItemsSensitivity" },
+      "Content warnings could not be read; this page renders without them");
+    return items;
+  }
+
+  return items.map((item) => ({ ...item, sensitive: sensitiveIds.has(String(item.id)) }));
 }
 
 /**
@@ -11600,8 +11665,11 @@ async function serveFeedFromCandidates({
           ? await enrichDiscoveryLoopFeedItemsMetadata(items)
           : items;
 
+  // Every manifest, because the blur lives in the shared feed card.
+  const withSensitivity = await enrichFeedItemsSensitivity(responseItems);
+
   return {
-    items: responseItems,
+    items: withSensitivity,
     nextCursor,
     meta: {
       // Existing fields keep their meaning so the client needs no change.
@@ -13631,7 +13699,7 @@ export async function createAestheticPost(req, res) {
         style: meta.style || {},
         allowComments: readerMeta ? readerMeta.discussionEnabled === true : (meta.allowComments ?? true),
         allowRemix: meta.allowRemix ?? true,
-        contentWarning: meta.contentWarning ?? false,
+        contentWarning: readContentWarning(meta.contentWarning),
         seed: meta.seed || null,
         ...(readerMeta ? { reader: readerMeta } : {}),
         // Showcase Works never reach this writer — see the typed-route gate above.
@@ -13932,7 +14000,7 @@ export async function updateAestheticPost(req, res) {
               style: meta.style || {},
               allowComments: meta.allowComments ?? true,
               allowRemix: meta.allowRemix ?? true,
-              contentWarning: meta.contentWarning ?? false,
+              contentWarning: readContentWarning(meta.contentWarning),
             },
       ...v2Update,
       // Keep Atlas entries text_image/masonry/contextual on every update.
