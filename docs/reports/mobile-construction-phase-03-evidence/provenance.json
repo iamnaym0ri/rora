@@ -1,5 +1,5 @@
 {
-  "phase": "Track B, construction Phase 3 — mobile experience",
+  "phase": "Track B, construction Phase 3 \u2014 mobile experience",
   "executor": "Fable",
   "date": "2026-09-22",
   "worktree": "/home/iamnaym0ri/projects/rora-p3-mobile-experience",
@@ -14,12 +14,18 @@
   },
   "implementation": {
     "commits": [
-      { "sha": "be62907942c4ef27e2960fe788d713df51c2e29d", "subject": "feat(mobile): every account state has a screen, Apple has a button, and one back press closes one layer" },
-      { "sha": "e5b6d657fa4a3fb4f7e8ee24bee78a1fd460a96d", "subject": "feat(mobile): protected media reaches the bundled app, every overlay is on the back stack, and an unknown recipe says so" }
+      {
+        "sha": "be62907942c4ef27e2960fe788d713df51c2e29d",
+        "subject": "feat(mobile): every account state has a screen, Apple has a button, and one back press closes one layer"
+      },
+      {
+        "sha": "e5b6d657fa4a3fb4f7e8ee24bee78a1fd460a96d",
+        "subject": "feat(mobile): protected media reaches the bundled app, every overlay is on the back stack, and an unknown recipe says so"
+      }
     ],
     "finalImplementationSha": "e5b6d657fa4a3fb4f7e8ee24bee78a1fd460a96d",
-    "reportOnlyCommit": "the commit that adds docs/reports/mobile-construction-phase-03.md — obtain with: git log -1 --format=%H -- docs/reports/mobile-construction-phase-03.md",
-    "legalReRecordCommit": "the final commit on the branch (chore(legal): re-record …); bindings only"
+    "reportOnlyCommit": "the commit that adds docs/reports/mobile-construction-phase-03.md \u2014 obtain with: git log -1 --format=%H -- docs/reports/mobile-construction-phase-03.md",
+    "legalReRecordCommit": "the final commit on the branch (chore(legal): re-record \u2026); bindings only"
   },
   "trackA": {
     "note": "Track A's A2a and A2c are MERGED on main; this line does not contain them. Overlap recomputed against main at integration time.",
@@ -37,16 +43,37 @@
     ]
   },
   "inputs": [
-    { "path": "/home/iamnaym0ri/projects/rora/docs/parking2.md", "sha256": "c694d5fe0372e57fc79f3819442266d49ab669c8f518e6c8f8686712ba617aab", "note": "the Phase 3 brief; rewritten by the operator since Phase 2 recorded 509204a9…" },
-    { "path": "/home/iamnaym0ri/projects/docs/p1.md", "sha256": "d3d2fa8fc689e465be9b2b3a4f87f0d3c29cc401c61e22405c023a4d99e91bc9", "note": "byte-identical to the Phase 1 and Phase 2 records" },
-    { "path": "/home/iamnaym0ri/projects/docs/p2.md", "sha256": "82bc4851d0926205688a5895c5ea916431de470e3bfc853e3c40e99bf9778d2a", "note": "byte-identical to the Phase 1 and Phase 2 records" },
-    { "path": "docs/reports/mobile-construction-phase-02.md", "sha256": "55158efa9b4892847048102f3d250e12561bee5e5beb7efb9b086bad101c6503" },
-    { "path": "docs/reports/mobile-construction-phase-02-closure.md", "sha256": "f76bd4b33fe3e78f4701b05069090a33eaa14ad9905d9a515505d1f58e3d0d47" },
-    { "path": "docs/mobile/phase3-handoff.md", "sha256": "5e852d19f268e363ee496a7a5180080697fa16ededb2ded9c6eed918c4fac7eb" }
+    {
+      "path": "/home/iamnaym0ri/projects/rora/docs/parking2.md",
+      "sha256": "c694d5fe0372e57fc79f3819442266d49ab669c8f518e6c8f8686712ba617aab",
+      "note": "the Phase 3 brief; rewritten by the operator since Phase 2 recorded 509204a9\u2026"
+    },
+    {
+      "path": "/home/iamnaym0ri/projects/docs/p1.md",
+      "sha256": "d3d2fa8fc689e465be9b2b3a4f87f0d3c29cc401c61e22405c023a4d99e91bc9",
+      "note": "byte-identical to the Phase 1 and Phase 2 records"
+    },
+    {
+      "path": "/home/iamnaym0ri/projects/docs/p2.md",
+      "sha256": "82bc4851d0926205688a5895c5ea916431de470e3bfc853e3c40e99bf9778d2a",
+      "note": "byte-identical to the Phase 1 and Phase 2 records"
+    },
+    {
+      "path": "docs/reports/mobile-construction-phase-02.md",
+      "sha256": "55158efa9b4892847048102f3d250e12561bee5e5beb7efb9b086bad101c6503"
+    },
+    {
+      "path": "docs/reports/mobile-construction-phase-02-closure.md",
+      "sha256": "f76bd4b33fe3e78f4701b05069090a33eaa14ad9905d9a515505d1f58e3d0d47"
+    },
+    {
+      "path": "docs/mobile/phase3-handoff.md",
+      "sha256": "5e852d19f268e363ee496a7a5180080697fa16ededb2ded9c6eed918c4fac7eb"
+    }
   ],
   "environment": {
     "nodeHost": "v24.14.1",
-    "stagingStack": "rora-b2-trial Compose project running; api and gateway still bound to the Phase 2 worktree — not rebound and not used for evidence",
+    "stagingStack": "rora-b2-trial Compose project running; api and gateway still bound to the Phase 2 worktree \u2014 not rebound and not used for evidence",
     "playwrightPort": 4187,
     "note": "4173 (the default Playwright port) is held by dev servers belonging to the original checkout; the Phase 3 config uses 4187 with strictPort so evidence can never be served by another worktree"
   },
@@ -56,5 +83,17 @@
     "/home/iamnaym0ri/projects/rora-p1-foundation",
     "/home/iamnaym0ri/projects/rora-b2-device-trial",
     "production database, staging database, Railway, Vercel"
-  ]
+  ],
+  "closure": {
+    "phase3TipBeforeClosure": "2c45fe582f1c10578ae093cffb92e57a6ac9982f",
+    "closureImplementationSha": "f1d7359d96010ca8587c5ae88f633587bc1ee1a4",
+    "addendumCommit": "git log -1 --format=%H -- docs/reports/mobile-construction-phase-03-closure.md",
+    "legalReRecordCommit": "the final commit on the branch",
+    "trackAOverlapAddedByClosure": [
+      "backend-logic/roraArch/mainController.js",
+      "backend-logic/verseArch/verseController.js",
+      "backend-logic/verseArch/verseService.js"
+    ],
+    "lightThemeWipInOriginalCheckout": "rora-frontend/src/theme/lightRefinements.css (+80 lines, uncommitted) has no auth/login/signup/gate rule; not imported, not overwritten"
+  }
 }

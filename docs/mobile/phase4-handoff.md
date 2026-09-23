@@ -128,20 +128,36 @@ edge gesture.
 
 `pages/Components/protect.jsx` renders from `contracts/accountGate.js` → `AccountStateScreen`
 (offline cold start, suspended, banned, review, cold deletion) and `ConnectivityBanner` (warm
-offline). Apple sign-in / sign-up buttons exist on Login and Register behind
-`VITE_AUTH_APPLE_ENABLED`; the native handoff accepts `apple` (`backend mobileArch/handoffProviders.js`).
-Live Apple enablement remains deferred with its migration prerequisite (see the register).
+offline). Apple sign-in / sign-up buttons exist on Login and Register; they render only when
+**both** the build flag `VITE_AUTH_APPLE_ENABLED` and the server's `GET /rora/main/auth/providers`
+say so (`contracts/authProviderVisibility.js`). The server answers `available: true` for Apple only
+when the strategy is registered **and** the token-storage column exists
+(`backend roraArch/contracts/appleReadiness.js`); the Apple start routes and the Settings connect
+list enforce the same readiness. The native handoff accepts `apple`
+(`backend mobileArch/handoffProviders.js`). Live Apple enablement remains deferred: the storage
+migration is the prerequisite (see the register), and until it is applied Apple is unavailable
+everywhere it could be offered.
 
 ## 5. Unsupported recipes
 
 `src/verses/VerseUpdateRequired.jsx`, rendered by `verseNav.jsx` when
 `recipeCompatibilityForBuild(manifest.recipe.key, { declared: isNativeTrial(), serverVerdict })`
-is not supported. **Audit mismatch to carry:** the backend contract
-`roraArch/contracts/installedClient.js#recipeCompatibility` is never attached to a Verse response
-and no write route withholds mutations for an undeclared family — the Phase 2 report's
-"an unknown recipe now receives a verdict … over HTTP" describes the pure function, not a wired
-response. The client derives the same verdict from its own declaration and prefers a server
-`compatibility` field when one appears. Owner: the Verse service owner; not a Phase 4 task.
+is not supported. **Wired end to end (closure pass):**
+
+- `POST /verses/enter/:verseId` carries `compatibility` (`verseArch/shared/recipeCompatibilityGate.js#compatibilityFor`),
+  derived from the row's persisted `compiled_payload.manifest.recipe.key` and the header the client
+  declared; the frontend prefers it and keeps its own derivation as the fallback.
+- `recipeCompatibilityGate()` is mounted in `verseController.js` before the recipe routers: a
+  declared build that cannot render the persisted recipe is refused with `409 update_required` on
+  recipe-specific writes (`/:id/reader/…`, `/:id/showcase/…`, `/:id/channel-hub/…`,
+  `/:id/design-studio/…`, `/:id/config-core/…`) before any side effect. Reads and non-recipe
+  writes (leave, report, resources, lifecycle) are untouched. A client that declares nothing pays
+  no lookup. An explicit empty `caps=` is now parsed as a real, empty declaration.
+- Nothing here grants: the gate only lets through, and every handler's own authorization runs as
+  before.
+
+The legacy `/chat/send` lane (body-supplied Verse id, used by predefined chats that have no recipe
+key) is not gated; a Channel Hub self-Verse sends through `/:id/channel-hub/messages/send`, which is.
 
 ## 6. Local checks to keep green
 
