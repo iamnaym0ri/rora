@@ -14,10 +14,13 @@ import { useLocation, useNavigate } from 'react-router';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import toast from 'react-hot-toast';
+import axios from '../axios.jsx';
 import { useAuth } from '../useAuth.js';
 import { isNativeTrial, openExternal, trialSiteOrigin } from './native.js';
 import { parseInternalDestination } from './urlPolicy.js';
 import { cancelMobileOAuth, finishMobileOAuth } from './mobileOAuth.js';
+import { currentAttachment, syncPush } from './pushController.js';
+import { handlePushTap } from './pushTap.js';
 import { dismissNativeTop, escapeTopModal } from './backStack.js';
 import { suspendRealtime, resumeRealtime } from '../main/lib/roraRealtimeAdapter.js';
 
@@ -81,16 +84,52 @@ export default function NativePlatformBridge() {
       resuming = true;
       try {
         const user = await current.current.auth.refreshUser({ clearOnError: false });
-        if (user && !stopped) resumeRealtime();
+        if (user && !stopped) {
+          resumeRealtime();
+          // Reconcile the push binding without prompting. Someone who already
+          // granted permission is restored silently; someone who has not is
+          // left alone. This is also what renews a bounded attachment, so a
+          // device in regular use never ages out.
+          void syncPush().catch(() => {});
+          // A tap that arrived before the session resolved, or whose resolve
+          // failed, gets exactly one more chance per foreground.
+          if (pendingTap) { const held = pendingTap; pendingTap = null; void deliverTap(held); }
+        }
       } finally { resuming = false; }
     }
     const oauthReturn = event => { void receiveUrl(event.detail); };
     window.addEventListener('rora:oauth-return', oauthReturn);
-    void add(PushNotifications.addListener('pushNotificationActionPerformed', async ({ notification }) => {
-      const path = parseInternalDestination(notification.data?.target, trialSiteOrigin());
-      if (!path || stopped) return;
-      await current.current.auth.refreshUser({ clearOnError: false });
-      if (!stopped) await navigateProduct(path);
+    // The SOLE tap owner, unchanged in that respect. What changed is what a
+    // tap now means: the payload carries an opaque event reference rather than
+    // a destination, so the destination is asked for from Rora after the
+    // session is confirmed and only for the account that owns the event.
+    // `pushTap.js` holds the rules; this stays the one place they run.
+    let pendingTap = null;
+    async function deliverTap(notification) {
+      const outcome = await handlePushTap(notification, {
+        attachmentTag: () => currentAttachment()?.attachmentTag || null,
+        refreshUser: () => current.current.auth.refreshUser({ clearOnError: false }),
+        resolveTap: async (eventRef) => {
+          const { data } = await axios.post('/rora/main/push/resolve', { eventId: eventRef });
+          return data;
+        },
+        navigate: async (destination) => {
+          // Re-validated against the same route allowlist every other entry
+          // point uses. A destination from the server is still checked here.
+          const path = parseInternalDestination(destination, trialSiteOrigin());
+          if (path && !stopped) await navigateProduct(path);
+        },
+        holdPending: () => { pendingTap = notification; },
+        notify: (message) => { if (!stopped) toast(message); },
+      });
+      // Cleared only when the tap was actually dealt with. A failed attempt
+      // must not permanently swallow a legitimate notification.
+      if (outcome !== 'pending' && outcome !== 'retry') pendingTap = null;
+      return outcome;
+    }
+    void add(PushNotifications.addListener('pushNotificationActionPerformed', ({ notification }) => {
+      if (stopped) return;
+      void deliverTap(notification);
     }));
     void add(App.addListener('appRestoredResult', () => { void cleanupNativeCaptures().catch(() => {}); }));
     void add(App.addListener('appUrlOpen', ({ url }) => { void receiveUrl(url); }));

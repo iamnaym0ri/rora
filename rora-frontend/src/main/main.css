@@ -35434,6 +35434,36 @@ body.main-shell-viewport-lock {
   color: var(--rora-type-a60);
 }
 
+/* Phone notifications (Track B, Phase 5). Reuses the digest block's grid, and
+   adds only the two things push needs that the digest does not: a quiet
+   inline action for "open phone settings" / "check again", and a per-device
+   list for someone carrying more than one phone. */
+.main-settings-link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: .74rem;
+  color: var(--rora-type-a60);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  justify-self: end;
+}
+
+.main-settings-link-btn:hover:not(:disabled) { color: var(--rora-type-a88); }
+.main-settings-link-btn:disabled { cursor: default; opacity: .55; }
+
+.main-settings-device-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  width: 100%;
+  justify-items: end;
+}
+
 /* Delete Account (2026-08-26). Destructive actions read as destructive. */
 .main-settings-danger-btn {
   border-radius: 9px;

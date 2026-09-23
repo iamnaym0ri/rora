@@ -20,6 +20,7 @@ import SettingsDangerZone from "./components/SettingsDangerZone.jsx";
 import SettingsTextInput from "./components/SettingsTextInput.jsx";
 import SettingsToggle from "./components/SettingsToggle.jsx";
 import SettingsEmailDigest from "./components/SettingsEmailDigest.jsx";
+import SettingsPush from "./components/SettingsPush.jsx";
 import SettingsEmailInput from "./components/SettingsEmailInput.jsx";
 import SettingsUsernameInput from "./components/SettingsUsernameInput.jsx";
 import SettingsVerseInstanceSelect from "./components/SettingsVerseInstanceSelect.jsx";
@@ -653,6 +654,16 @@ export default function SettingsPage() {
     if (field.control === "emailDigest") {
       return (
         <SettingsEmailDigest
+          value={value}
+          disabled={disabled || field.readOnly}
+          onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
+    if (field.control === "push") {
+      return (
+        <SettingsPush
           value={value}
           disabled={disabled || field.readOnly}
           onChange={(next) => setFieldValue(section.key, field.key, next)}

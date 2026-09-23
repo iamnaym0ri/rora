@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The tint Android paints the notification silhouette with. Rora's rose,
+      the same accent the product uses, so a notification in the shade reads as
+      Rora's before the text is read.
+    -->
+    <color name="rora_notification_accent">#FF4F73</color>
+</resources>
