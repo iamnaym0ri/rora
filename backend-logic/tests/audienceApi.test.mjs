@@ -11,6 +11,7 @@ import request from "supertest";
 const state = vi.hoisted(() => ({
   token: null, grants: [], owners: new Map(), verses: [], feedback: [],
   touched: [], rateAllowed: true, logs: [], health: null, storeMissing: false,
+  healthThrowsFor: [],
 }));
 
 vi.mock("../shared/db.js", () => ({ supabase: {} }));
@@ -34,7 +35,12 @@ vi.mock("../verseArch/audience/audienceTokenModel.js", () => ({
   },
 }));
 vi.mock("../verseArch/health/verseHealthService.js", () => ({
-  verseHealthService: { verseHealth: async ({ verseId }) => ({ ...state.health, verseId }) },
+  verseHealthService: {
+    verseHealth: async ({ verseId }) => {
+      if (state.healthThrowsFor.includes(verseId)) throw new Error(`synthetic: Verse ${verseId} could not be read`);
+      return { ...state.health, verseId };
+    },
+  },
 }));
 vi.mock("../moderationArch/feedback/feedbackService.js", () => ({ countOpenForVerse: async () => 0 }));
 vi.mock("../verseArch/outreach/outreachDraftFlags.js", () => ({ outreachOperatorIds: () => new Set([28]) }));
@@ -98,6 +104,7 @@ beforeEach(() => {
   state.logs = [];
   state.rateAllowed = true;
   state.storeMissing = false;
+  state.healthThrowsFor = [];
 });
 afterEach(() => { process.env = originalEnv; });
 
@@ -257,6 +264,138 @@ describe("the health endpoint", () => {
 
     // The ONLY write either path performs is the token's own last-use stamp.
     expect(state.touched).toEqual([3, 3]);
+  });
+});
+
+describe("per-Verse isolation (A4R, R4)", () => {
+  // The five metric names and the shape rules A3a's client enforces on every
+  // entry. Restated here rather than imported: this is Rora's side of that
+  // contract, and an entry that fails these is a CONTRACT failure for the
+  // client — which stops the whole run, the very thing isolation exists to
+  // avoid.
+  const METRICS = ["weekly_active_members", "seven_day_return", "publications_per_week", "owner_last_active", "open_requests"];
+  function assertClientWouldAccept(verse) {
+    expect(Array.isArray(verse.metrics)).toBe(true);
+    for (const name of METRICS) {
+      const envelope = verse.metrics.find((m) => m.metric === name);
+      expect(envelope, `missing metric: ${name}`).toBeTruthy();
+      expect(["ok", "unavailable", "not_applicable"]).toContain(envelope.state);
+      if (envelope.state !== "ok") {
+        // A non-ok envelope must not carry a value of any kind.
+        for (const field of ["value", "breakdown", "at"]) expect(envelope[field]).toBeUndefined();
+      }
+    }
+  }
+
+  function threeVerses() {
+    state.grants = [101, 102, 103].map((id) => ({ token_id: 3, verse_id: id, granted_owner_user_id: OWNER, revoked_at: null }));
+    state.owners = new Map([[101, OWNER], [102, OWNER], [103, OWNER]]);
+    state.verses = [101, 102, 103].map((id) => ({
+      verse_id: id, slug: `v-${id}`, owner_user_id: OWNER, status: "active", founding_at: null,
+    }));
+    state.health = { ...state.health, metrics: METRICS.map((metric) => ({ metric, state: "ok", value: 3 })) };
+  }
+
+  it("one failing Verse leaves the others intact and reports itself unavailable with a reason", async () => {
+    threeVerses();
+    state.healthThrowsFor = [102];
+
+    const response = await asToken(request(app()).get("/internal/audience/verses/health"));
+
+    expect(response.status).toBe(200);
+    expect(response.body.ok).toBe(true);
+    expect(response.body.verses.map((v) => v.verseId)).toEqual([101, 102, 103]);
+
+    for (const id of [101, 103]) {
+      const verse = response.body.verses.find((v) => v.verseId === id);
+      expect(verse.slug).toBe(`v-${id}`);
+      expect(verse.metrics.every((m) => m.state === "ok" && m.value === 3)).toBe(true);
+      assertClientWouldAccept(verse);
+    }
+
+    const failed = response.body.verses.find((v) => v.verseId === 102);
+    expect(failed.metrics).toHaveLength(METRICS.length);
+    expect(failed.metrics.every((m) => m.state === "unavailable" && m.reason === "verse_read_failed")).toBe(true);
+    assertClientWouldAccept(failed);
+
+    // And the response says so, rather than letting a reader discover it.
+    expect(response.body.unreadableVerses).toEqual([{ verseId: 102, reason: "verse_read_failed" }]);
+  });
+
+  it("never renders an unreadable Verse as zero, and never omits it", async () => {
+    threeVerses();
+    state.healthThrowsFor = [101, 102, 103];
+
+    const response = await asToken(request(app()).get("/internal/audience/verses/health"));
+
+    expect(response.status).toBe(200);
+    expect(response.body.verses).toHaveLength(3);
+    expect(response.body.fleetSize).toBe(3);
+    for (const verse of response.body.verses) {
+      assertClientWouldAccept(verse);
+      for (const envelope of verse.metrics) {
+        expect(envelope.state).toBe("unavailable");
+        expect(envelope.reason).toBe("verse_read_failed");
+        // The whole point: not a zero anywhere, in any spelling.
+        expect(envelope.value).toBeUndefined();
+        expect(envelope.breakdown).toBeUndefined();
+        expect(envelope.at).toBeUndefined();
+      }
+      // It carries no measurement it did not make, including the recipes.
+      expect(verse.recipes).toEqual([]);
+      expect(verse.definitionVersion).toBe("a2c.1");
+    }
+    expect(response.body.unreadableVerses.map((v) => v.verseId)).toEqual([101, 102, 103]);
+  });
+
+  it("a granted Verse whose row is gone is reported, not silently dropped", async () => {
+    threeVerses();
+    // 102 is granted, and fetchVerses returns nothing for it.
+    state.verses = state.verses.filter((v) => v.verse_id !== 102);
+
+    const response = await asToken(request(app()).get("/internal/audience/verses/health"));
+
+    expect(response.status).toBe(200);
+    expect(response.body.verses.map((v) => v.verseId)).toEqual([101, 102, 103]);
+    const missing = response.body.verses.find((v) => v.verseId === 102);
+    expect(missing.slug).toBeNull();
+    expect(missing.metrics.every((m) => m.state === "unavailable" && m.reason === "verse_row_missing")).toBe(true);
+    assertClientWouldAccept(missing);
+    expect(response.body.unreadableVerses).toEqual([{ verseId: 102, reason: "verse_row_missing" }]);
+  });
+
+  it("keeps the two failure classes apart: an unreadable Verse is not an unreachable API", async () => {
+    threeVerses();
+    // The page itself cannot be assembled. This one IS a 500, because A3a's
+    // client must read it as the API being unavailable and stop, rather than
+    // recording a cohort that appears to have no Verses at all.
+    state.verses = null;
+    const pageFailure = await asToken(request(app()).get("/internal/audience/verses/health"));
+    expect(pageFailure.status).toBe(500);
+    expect(pageFailure.body).toEqual({ ok: false, code: "health_unavailable", error: "Unavailable." });
+
+    // Whereas every Verse on the page failing individually is still a 200 that
+    // names each one — an honest, complete, entirely unmeasured page.
+    threeVerses();
+    state.healthThrowsFor = [101, 102, 103];
+    const verseFailures = await asToken(request(app()).get("/internal/audience/verses/health"));
+    expect(verseFailures.status).toBe(200);
+    expect(verseFailures.body.unreadableVerses).toHaveLength(3);
+  });
+
+  it("logs the Verse it could not read, with no member data", async () => {
+    threeVerses();
+    state.healthThrowsFor = [102];
+    await asToken(request(app({ withRequestLogger: true })).get("/internal/audience/verses/health"));
+    const line = state.logs.find((l) => l.includes("audience.health"));
+    expect(line).toBeTruthy();
+    expect(JSON.parse(line).verseId).toBe(102);
+  });
+
+  it("an empty page still answers in the same shape", async () => {
+    state.grants = [];
+    const response = await asToken(request(app()).get("/internal/audience/verses/health"));
+    expect(response.body).toMatchObject({ ok: true, verses: [], unreadableVerses: [], nextCursor: null });
   });
 });
 
