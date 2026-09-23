@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Flag,
   Heart,
   Loader2,
   MessageCircle,
@@ -27,6 +28,8 @@ import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
+import { useUserModeration } from "../moderation/userModerationContext.js";
+import { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { buildSavePayload } from "../contracts/contentPacket.js";
@@ -485,6 +488,40 @@ function JoinedVerseMediaTile({
 }) {
   const likeAction = getPacketAction(packet, "like");
   const { postEndpoint: commentPostEndpoint, getEndpoint: commentGetEndpoint } = deriveInteractionEndpoints(packet);
+
+  /**
+   * Reporting a post or a comment, from the post or the comment.
+   *
+   * The report endpoint has accepted `post` and `comment` subjects since it
+   * was written, and `reportCatalog` has had copy for both — but nothing in
+   * Rora Main ever called it with either. Reporting was reachable only from a
+   * profile and from a DM counterpart, which means the answer to "this
+   * specific post is abusive" was "go and report the person". Both stores
+   * require reporting the CONTENT as well as the account.
+   *
+   * The ids are the ones the moderation normalizer resolves: a packet's
+   * `content.contentId` is the `rora_posts` row it was built from, and a
+   * comment's id is its `rora_comments` row. Filing against the wrong pair is
+   * worse than not offering the button, so a packet that cannot produce a
+   * numeric content id does not get one.
+   */
+  const { openReport } = useUserModeration();
+  const reportPostId = Number(packet?.content?.contentId);
+  const postAuthorUserId = Number(packet?.meta?.authorUserId ?? packet?.content?.authorUserId ?? 0);
+  const reportOrigin = packet?.content?.verseType ? "verse" : "main";
+  const canReportPost = Number.isFinite(reportPostId) && reportPostId > 0
+    && (!viewerUserId || Number(viewerUserId) !== postAuthorUserId);
+
+  const reportSubject = useCallback((subjectType, subjectId, person) => openReport({
+    subjectType,
+    subjectId,
+    originArchitecture: reportOrigin,
+    verseType: packet?.content?.verseType || null,
+    subaccountId: packet?.content?.subaccountId || null,
+    userId: person?.userId ?? null,
+    username: person?.username || null,
+    displayName: person?.username || null,
+  }), [openReport, reportOrigin, packet?.content?.verseType, packet?.content?.subaccountId]);
 
   const mediaPresentation = packet?.payload?.mediaPresentation || {};
   const mediaItems = Array.isArray(mediaPresentation?.mediaItems)
@@ -1032,6 +1069,21 @@ function JoinedVerseMediaTile({
           <ExternalLink size={14} />
           Enter
         </button>
+
+        {canReportPost ? (
+          <button
+            type="button"
+            className="main-media-tile-action"
+            onClick={() => void reportSubject(REPORT_SUBJECT_TYPES.POST, reportPostId, {
+              userId: postAuthorUserId || null,
+              username: authorUsername,
+            })}
+            aria-label="Report post"
+          >
+            <Flag size={14} />
+            Report
+          </button>
+        ) : null}
       </div>
 
       <div className={`main-media-tile-comments${commentsOpen ? " is-open" : ""}`}>
@@ -1091,6 +1143,9 @@ function JoinedVerseMediaTile({
                           <><button type="button" className="is-danger" onClick={() => void deleteComment(comment)} disabled={String(mutatingCommentId || "") === String(comment.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
                         ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(comment.id)); }}>Delete</button>
                       ) : null}
+                      {Number(comment.userId) && Number(comment.userId) !== Number(viewerUserId) ? (
+                        <button type="button" onClick={() => void reportSubject(REPORT_SUBJECT_TYPES.COMMENT, comment.id, comment)}>Report</button>
+                      ) : null}
                     </div>
 
                     {replies.length > 0 ? (
@@ -1114,12 +1169,20 @@ function JoinedVerseMediaTile({
                                 <MentionRichText text={reply.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
                               </p>
                             )}
-                            {Number(reply.userId) === Number(viewerUserId) ? (
+                            {/* A reply used to show an action row only to its
+                                own author, so a reply from someone else had
+                                no actions at all — and therefore nowhere to
+                                report it from. */}
+                            {Number(reply.userId) ? (
                               <div className="main-media-comment-actions">
-                                {String(editingCommentId || "") !== String(reply.id) ? <button type="button" onClick={() => { setConfirmDeleteCommentId(null); setEditingCommentId(String(reply.id)); setCommentEditDraft(reply.text); }}>Edit</button> : null}
-                                {String(confirmDeleteCommentId || "") === String(reply.id) ? (
-                                  <><button type="button" className="is-danger" onClick={() => void deleteComment(reply)} disabled={String(mutatingCommentId || "") === String(reply.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
-                                ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(reply.id)); }}>Delete</button>}
+                                {Number(reply.userId) === Number(viewerUserId) ? <>
+                                  {String(editingCommentId || "") !== String(reply.id) ? <button type="button" onClick={() => { setConfirmDeleteCommentId(null); setEditingCommentId(String(reply.id)); setCommentEditDraft(reply.text); }}>Edit</button> : null}
+                                  {String(confirmDeleteCommentId || "") === String(reply.id) ? (
+                                    <><button type="button" className="is-danger" onClick={() => void deleteComment(reply)} disabled={String(mutatingCommentId || "") === String(reply.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
+                                  ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(reply.id)); }}>Delete</button>}
+                                </> : (
+                                  <button type="button" onClick={() => void reportSubject(REPORT_SUBJECT_TYPES.COMMENT, reply.id, reply)}>Report</button>
+                                )}
                               </div>
                             ) : null}
                           </div>

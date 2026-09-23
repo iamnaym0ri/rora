@@ -17,6 +17,8 @@ import RegisterComplete from './pages/RegisterComplete.jsx';
 import TermsOfService from './pages/TermsOfService.jsx';
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
 import Contact from './pages/Contact.jsx';
+import DeleteAccount from './pages/DeleteAccount.jsx';
+import ChildSafety from './pages/ChildSafety.jsx';
 import InfoRouteHost from './pages/legal/InfoRouteHost.jsx';
 import LegalHistory from './pages/legal/LegalHistory.jsx';
 import UpcomingPolicy from './pages/legal/UpcomingPolicy.jsx';
@@ -83,6 +85,12 @@ createRoot(document.getElementById('root')).render(
             <Route path='/terms' element={<TermsOfService />} />
             <Route path='/privacy' element={<PrivacyPolicy />} />
             <Route path='/contact' element={<Contact />} />
+            {/* Both stores require these two to be public and to load without
+                an account: Google Play's account-deletion web resource, and
+                the child safety standards a Social-category app has to
+                publish. Behind auth they would satisfy neither. */}
+            <Route path='/delete-account' element={<DeleteAccount />} />
+            <Route path='/child-safety' element={<ChildSafety />} />
             <Route path='/legal/history' element={<LegalHistory />} />
             {/* The service-change notice links straight here, so it has to answer
                 a cold visit from a signed-out reader — never fall through to the

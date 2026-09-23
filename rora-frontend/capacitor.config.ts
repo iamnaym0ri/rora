@@ -1,9 +1,19 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-// Development identity only. Owner approval/association setup precedes device proof.
+// The provisional trial identity remains the default, and the release channel
+// supplies the approved one. `scripts/mobile/releaseProfile.mjs` validates
+// these before a release build; here they are only read, so `cap sync` writes
+// the same identity Gradle and Xcode compile against instead of a second one
+// that happens to match today.
+//
+// Note what this does NOT move: the Android `namespace` and the committed Java
+// package are still `com.rorasocial.trial`, because renaming a package is a
+// separate change with no user-visible effect. Android allows an applicationId
+// that differs from its namespace; `res/values/strings.xml` keeps
+// `package_name` and `custom_url_scheme` on the old value for the same reason.
 const config: CapacitorConfig = {
-  appId: 'com.rorasocial.trial',
-  appName: 'Rora Trial',
+  appId: process.env.RORA_APP_ID?.trim() || 'com.rorasocial.trial',
+  appName: process.env.RORA_APP_NAME?.trim() || 'Rora Trial',
   webDir: 'dist-mobile',
   server: { hostname: 'localhost', androidScheme: 'https', iosScheme: 'capacitor', cleartext: false },
   android: { allowMixedContent: false },

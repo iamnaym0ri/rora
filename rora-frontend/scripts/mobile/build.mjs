@@ -5,7 +5,13 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const prepareOnly = process.argv.includes('--prepare-only');
-const env = { ...process.env, RORA_MOBILE_ALLOW_PLACEHOLDERS: prepareOnly ? '1' : '0' };
+// Default stays "refuse placeholders", which is what stops an unconfigured
+// bundle being built by accident. `--prepare-only` allows them, and so does an
+// inherited RORA_MOBILE_ALLOW_PLACEHOLDERS=1 — the release runner sets that
+// deliberately when it is assembling the provisional trial artifact, and the
+// profile it prints says `configured false` when it has.
+const allowPlaceholders = prepareOnly || process.env.RORA_MOBILE_ALLOW_PLACEHOLDERS === '1';
+const env = { ...process.env, RORA_MOBILE_ALLOW_PLACEHOLDERS: allowPlaceholders ? '1' : '0' };
 function run(command, args, cwd = root) {
   const result = spawnSync(command, args, { cwd, env, stdio: 'inherit', shell: false });
   if (result.error) throw result.error;

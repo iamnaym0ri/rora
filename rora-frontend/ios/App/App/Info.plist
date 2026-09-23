@@ -53,10 +53,28 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<!--
+	  `armv7` was the Capacitor template's default and was left over from the
+	  32-bit era. This target deploys to iOS 15, which is arm64-only, so the
+	  old value asserted a capability no supported device has. Harmless in
+	  practice and wrong on its face, which is the kind of thing a reviewer
+	  reads as carelessness.
+	-->
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
+	<!--
+	  Rora encrypts in transit with the platform's own TLS (URLSession/WKWebView)
+	  and uses WebRTC's DTLS-SRTP for calls; both are exempt forms. No
+	  proprietary algorithm is implemented or linked in the app — the sealed
+	  envelopes in Rora's data plane are server-side and never ship here.
+	  Declaring it here means the archive does not ask at every upload.
+	  THE ACCOUNT HOLDER MUST CONFIRM THIS before the first submission: it is
+	  an export-compliance statement, and it is theirs to make, not the build's.
+	-->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

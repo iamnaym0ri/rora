@@ -18,4 +18,16 @@ export const reportSchema = z.object({
   verse_type: z.string().max(50).optional().nullable(),
   reason_code: z.string().min(1).max(50),
   details: z.string().max(2000).optional().nullable(),
+  // The reporter's Verse subaccount, when the report was filed from inside a
+  // Verse. The client has always sent it and the controller has always read
+  // it into `reporterSubaccountId`, but it was never declared here — and
+  // `validate()` replaces `req.body` with the parsed result, so Zod stripped
+  // it on the way through and `content_reports.reporter_subaccount_id` was
+  // always null. Declaring it restores the behaviour the controller and the
+  // repository were already written for; nothing about the request or the
+  // response shape changes.
+  subaccount_id: z.union([
+    z.number().int().positive(),
+    z.string().min(1).max(64),
+  ]).optional().nullable(),
 });

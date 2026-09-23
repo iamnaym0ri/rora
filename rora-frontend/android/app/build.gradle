@@ -1,15 +1,35 @@
 apply plugin: 'com.android.application'
 
+// The artifact's identity comes from the environment, with the provisional
+// trial values as the default. `scripts/mobile/releaseProfile.mjs` is the one
+// that decides what a release channel may leave unset; this file only reads
+// what it was given, so the two cannot disagree about what is being built.
+//
+// `namespace` is deliberately NOT parameterised. It is the Java package the
+// generated R and BuildConfig classes live in and it matches the committed
+// source under `java/com/rorasocial/trial/`. `applicationId` is the identity
+// the store sees, and the two are allowed to differ. Moving the Java package
+// is a rename with no user-visible effect and belongs with the owner's final
+// identity decision, not here.
+def env = { String name, String fallback -> System.getenv(name)?.trim() ?: fallback }
+
 android {
     namespace = "com.rorasocial.trial"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.rorasocial.trial"
+        applicationId env('RORA_APP_ID', 'com.rorasocial.trial')
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
-        manifestPlaceholders = [trialLinkHost: (System.getenv('RORA_TRIAL_LINK_HOST') ?: 'mobile-trial.invalid')]
+        versionCode env('RORA_APP_BUILD', '1') as Integer
+        versionName env('RORA_APP_VERSION', '1.0')
+        manifestPlaceholders = [
+            trialLinkHost: env('RORA_LINK_HOST', env('RORA_TRIAL_LINK_HOST', 'mobile-trial.invalid')),
+        ]
+        // The launcher label. Generated rather than held in strings.xml so the
+        // display name travels with the rest of the artifact's identity; the
+        // manifest still reads `@string/app_name` and does not know the
+        // difference.
+        resValue "string", "app_name", env('RORA_APP_NAME', 'Rora Trial')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -17,10 +37,64 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // ── Signing ────────────────────────────────────────────────────────────
+    //
+    // A release config exists ONLY when every input was supplied. The one
+    // thing this must never do is fall back to the debug key: a debug-signed
+    // artifact called `app-release` is indistinguishable from a real one in a
+    // file listing, and the mistake is only discovered by the store. With no
+    // keystore the release variant stays genuinely unsigned, which is an
+    // honest outcome for a construction build and an obvious failure for a
+    // pipeline. Set RORA_REQUIRE_SIGNING=1 to make it a build error instead.
+    //
+    // Keystore values are read from the environment, never from a file in the
+    // repository, and never logged.
+    def signingInputs = ['RORA_ANDROID_KEYSTORE', 'RORA_ANDROID_KEYSTORE_PASSWORD',
+                         'RORA_ANDROID_KEY_ALIAS', 'RORA_ANDROID_KEY_PASSWORD']
+    def suppliedInputs = signingInputs.findAll { System.getenv(it)?.trim() }
+    if (suppliedInputs.size() && suppliedInputs.size() < signingInputs.size()) {
+        throw new GradleException("Android signing is half-configured; missing " +
+            (signingInputs - suppliedInputs).join(', '))
+    }
+    def releaseSigningReady = suppliedInputs.size() == signingInputs.size()
+    if (System.getenv('RORA_REQUIRE_SIGNING')?.trim() == '1' && !releaseSigningReady) {
+        throw new GradleException(
+            'RORA_REQUIRE_SIGNING=1 but no keystore was supplied. Refusing to produce an artifact that only looks signed.')
+    }
+    if (releaseSigningReady) {
+        def keystore = file(System.getenv('RORA_ANDROID_KEYSTORE').trim())
+        if (!keystore.exists()) {
+            throw new GradleException("RORA_ANDROID_KEYSTORE does not exist: ${keystore.name}")
+        }
+        signingConfigs {
+            release {
+                storeFile keystore
+                storePassword System.getenv('RORA_ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('RORA_ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('RORA_ANDROID_KEY_PASSWORD')
+                // Play requires v2 at minimum; v1 is kept for the API 24 floor.
+                enableV1Signing true
+                enableV2Signing true
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig releaseSigningReady ? signingConfigs.release : null
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Uncompressed and page-aligned in the archive, which is what the
+            // loader needs to map a 16 KB-aligned library directly. AGP has
+            // defaulted this way since minSdk 23, and it is stated here
+            // because `scripts/mobile/verifyArtifact.mjs` asserts the result
+            // and a silent default change would move the evidence.
+            useLegacyPackaging = false
         }
     }
 }

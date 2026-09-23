@@ -26,6 +26,9 @@
     "mobile:prepare": "node scripts/mobile/build.mjs --prepare-only",
     "mobile:sync": "cap sync",
     "mobile:android": "cap sync android && cd android && ./gradlew assembleDebug",
+    "mobile:release": "node scripts/mobile/release.mjs",
+    "mobile:release:plan": "node scripts/mobile/release.mjs --plan",
+    "mobile:verify-artifact": "node scripts/mobile/verifyArtifact.mjs",
     "test:mobile": "node --test src/platform/*.test.mjs scripts/mobile/*.test.mjs",
     "test:account-state": "node --test src/main/contracts/*.test.mjs"
   },

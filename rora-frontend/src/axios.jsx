@@ -11,7 +11,7 @@ import {
 
 // Resolved once. A bundled build declares itself; the web build sends nothing,
 // so its requests are byte-identical to before this existed.
-const installedClientHeader = import.meta.env?.VITE_MOBILE_TRIAL === '1'
+const installedClientHeader = (import.meta.env?.VITE_MOBILE_BUNDLED === '1' || import.meta.env?.VITE_MOBILE_TRIAL === '1')
   ? buildInstalledClientHeader({
       platform: import.meta.env?.VITE_MOBILE_PLATFORM || (Capacitor.isNativePlatform() ? Capacitor.getPlatform() : null),
       appVersion: import.meta.env?.VITE_MOBILE_APP_VERSION,

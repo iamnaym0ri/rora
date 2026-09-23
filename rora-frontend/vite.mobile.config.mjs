@@ -2,11 +2,11 @@ import { defineConfig, loadEnv, mergeConfig } from 'vite';
 import { cp, mkdir, readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import baseConfig from './vite.config.js';
-import { trialConfig } from './scripts/mobile/config.mjs';
+import { resolveProfile } from './scripts/mobile/releaseProfile.mjs';
 
 export default defineConfig(async context => {
   const env = { ...loadEnv('native-trial', process.cwd(), 'VITE_'), ...process.env };
-  const config = trialConfig(env, { allowPlaceholders: process.env.RORA_MOBILE_ALLOW_PLACEHOLDERS === '1' });
+  const config = resolveProfile(env, { allowPlaceholders: process.env.RORA_MOBILE_ALLOW_PLACEHOLDERS === '1' });
   const output = path.resolve('dist-mobile');
   return mergeConfig(baseConfig(context), {
     publicDir: false,
@@ -16,7 +16,21 @@ export default defineConfig(async context => {
       'import.meta.env.VITE_MOBILE_SITE_ORIGIN': JSON.stringify(config.siteOrigin),
       'import.meta.env.VITE_MOBILE_CONFIGURED': JSON.stringify(config.configured ? '1' : '0'),
       'import.meta.env.VITE_RORA_REALTIME': JSON.stringify('1'),
-      'import.meta.env.VITE_MOBILE_TRIAL': JSON.stringify('1'),
+      // The installed-client header has read these two since Phase 4 and
+      // nothing ever defined them, so every build so far has reported itself
+      // as `undefined`. Compatibility and update-required decisions are made
+      // from this value; an artifact that cannot say which build it is cannot
+      // be told it is too old.
+      'import.meta.env.VITE_MOBILE_APP_VERSION': JSON.stringify(String(config.version)),
+      'import.meta.env.VITE_MOBILE_APP_BUILD': JSON.stringify(String(config.build)),
+      // "This is the bundled app" and "this is the provisional trial" were one
+      // flag until there was a second channel. They are different questions:
+      // native share, attachment export, the OAuth browser, the back stack and
+      // the installed-client header all belong to the first, and only the
+      // trial's own affordances belong to the second. Keeping them merged
+      // would have made a release build behave like the web one.
+      'import.meta.env.VITE_MOBILE_BUNDLED': JSON.stringify('1'),
+      'import.meta.env.VITE_MOBILE_TRIAL': JSON.stringify(config.channel === 'trial' ? '1' : '0'),
     },
     build: { outDir: output, emptyOutDir: true, sourcemap: false },
     plugins: [{

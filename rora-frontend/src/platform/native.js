@@ -3,7 +3,24 @@ import { Share } from '@capacitor/share';
 import { Browser } from '@capacitor/browser';
 import { externalHttps, parseInternalDestination } from './urlPolicy.js';
 
-export const isNativeTrial = () => import.meta.env.VITE_MOBILE_TRIAL === '1' && Capacitor.isNativePlatform();
+/**
+ * Is this the bundled app rather than the website?
+ *
+ * The name is Phase 1's, from when the bundled build and the trial were the
+ * same thing. They are not any more — a release channel is also a bundled
+ * build — so this reads the bundled flag, and `isTrialChannel` below answers
+ * the narrower question. `verseNav.jsx` already imports this as
+ * `isInstalledBuild`, which is what it has always meant.
+ *
+ * The older flag is still honoured so a bundle built before this change keeps
+ * working; a release build sets only the new one.
+ */
+export const isNativeTrial = () =>
+  (import.meta.env.VITE_MOBILE_BUNDLED === '1' || import.meta.env.VITE_MOBILE_TRIAL === '1')
+  && Capacitor.isNativePlatform();
+
+/** Specifically the provisional trial identity, for trial-only affordances. */
+export const isTrialChannel = () => import.meta.env.VITE_MOBILE_TRIAL === '1' && Capacitor.isNativePlatform();
 export const trialSiteOrigin = () => import.meta.env.VITE_MOBILE_SITE_ORIGIN;
 export async function shareCanonicalLink(url, title) {
   const path = parseInternalDestination(url, trialSiteOrigin());

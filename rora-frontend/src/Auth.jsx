@@ -381,7 +381,11 @@ export default function AuthProvider({ children }) {
         void refreshLegalStatus();
     }, [user?.id, refreshLegalStatus]);
 
-    const onLegalDocRoute = /^\/(?:terms|privacy|contact)(?:\/|$)/i.test(String(location.pathname || ""))
+    // `delete-account` and `child-safety` join this list for the same reason
+    // the others are on it: both stores require them to be reachable, and the
+    // people most likely to need them are exactly the ones a gate would stop —
+    // someone mid-deletion, or someone who has not accepted a policy update.
+    const onLegalDocRoute = /^\/(?:terms|privacy|contact|delete-account|child-safety)(?:\/|$)/i.test(String(location.pathname || ""))
         || /^\/legal\/history\/?$/i.test(String(location.pathname || ""));
     const legalStatusKnown = Boolean(legalStatus && typeof legalStatus === "object");
     const shouldShowBirthdayGate = Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading && !onLegalDocRoute;
