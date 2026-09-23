@@ -11,9 +11,9 @@ Version and build are no longer hard-coded: `scripts/mobile/releaseProfile.mjs`
 resolves the whole identity and hands the same values to Vite, Gradle and
 Capacitor. The trial defaults to `1.0` / build `1`; a release channel must
 supply its own and is refused without them. For distribution see the
-[release manifest](phase7-release-manifest.md), the
-[store readiness matrix](phase7-store-readiness.md) and the
-[Phase 8 handoff](phase8-handoff.md).
+[release manifest, Part III](../reports/mobile-construction-phase-07.md#part-iii--release-manifest-and-deployment-contract), the
+[store readiness matrix, Part V](../reports/mobile-construction-phase-07.md#part-v--store-readiness-requirements-evidence-and-owner-decisions) and the
+[Phase 8 handoff, Part VII](../reports/mobile-construction-phase-07.md#part-vii--phase-8-handoff-external-validation-signing-and-submission).
 
 ## Reproduce builds
 
