@@ -13,7 +13,7 @@
     { "name": "Apple cleanup step on disposable PostgreSQL 17.6", "command": "node --test tests/appleRevocationCleanupStep.pgproof.mjs", "result": "5/5", "note": "new; runs the shipped record_account_cleanup_step_v2 and finish_account_purge_v2 bodies" },
     { "name": "copy-inventory assessment", "command": "node --test tests/accountCopyInventory.test.mjs", "result": "10/10", "note": "new" },
     { "name": "content-warning contract", "command": "node tests/contentWarning.contract.mjs", "result": "passed", "note": "new" },
-    { "name": "account lifecycle contract", "command": "node tests/accountLifecycle.contract.mjs", "result": "passed", "note": "was FAILING at the Phase 7 tip and recorded there as a permanent inherited failure" },
+    { "name": "account lifecycle contract", "command": "npm run test:account:contracts", "result": "passed", "note": "was FAILING at the Phase 7 tip and recorded there as a permanent inherited failure" },
     { "name": "auth OAuth contract", "command": "node tests/authOAuthContract.mjs", "result": "88/88" },
     { "name": "inbox event vocabulary", "command": "node tests/inboxEventVocabulary.contract.mjs", "result": "31/31" },
     { "name": "backend syntax gate", "command": "npm run check:syntax", "result": "passed" },
