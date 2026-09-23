@@ -75,7 +75,7 @@
     "backend-logic/roraArch/models/verseEventModel.js": "07ceddb2d5ca4fb6e9742dbc36babde147548f4918f6293139ca2613311067f2",
     "backend-logic/roraArch/schemas/birthdaySchema.js": "3414783aa4179e7bae4fb76be9654b49a1bce7ab80402b210a0190cb43540dce",
     "backend-logic/roraArch/schemas/signupCompleteProfileSchema.js": "3b9723e1466d67598b87110c23a79f86973cdd87bdfba77dbd7d95229280b58b",
-    "backend-logic/roraArch/services/accountCleanupService.js": "d97e72c5c66af0bdccc32319a8a6a4b5d9a33668598e3cd9937c561f4e9eb417",
+    "backend-logic/roraArch/services/accountCleanupService.js": "a80f859ad3f2d95de8011d56d2d555bbc4cca8057b06523e93e67a7ea7b9ee80",
     "backend-logic/roraArch/services/accountDeletionService.js": "2d0b7b9701cf3c190577b6d62c35339d3c503896990fe537531c435e62bd9cc3",
     "backend-logic/roraArch/services/accountLifecycleScheduler.js": "96355956f99d2fdcfcd6310374f81449098e0bcef5df982443fd8aac8ed2b781",
     "backend-logic/roraArch/services/audienceMetricsService.js": "5ce7a5f4655259b8971fc819c5579145cefa6ec968715f31de147bf0f5f2124e",
