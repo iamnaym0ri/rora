@@ -12,6 +12,7 @@
 - **Stop and ask before applying an extremely sensitive migration.** That means: anything destructive or irreversible (`DROP`, deleting rows, a type change that can lose values); anything that rewrites existing rows; anything touching legal, account-deletion, audit or auth semantics; anything changing RLS or grants on a table that already exists; and anything on a table another track has an open migration against. Write it, explain the risk, and let the owner decide.
 - Prove anything you are unsure of on a disposable Postgres first (`tests/helpers/disposablePostgres.mjs`). Constraints do not always mean what they read as: `array_length` of an empty array is NULL, and a CHECK treats NULL as passing.
 - After applying, verify against the live catalog — columns, constraints, indexes, RLS and grants — and say what you checked. Where the work has a report, write a receipt beside it.
+- **D-066 (Track A): After any migration that creates a table, prove a read through the backend's own runtime identity, not the admin identity that ran the migration.** Record that runtime read in the verification receipt; an admin-only catalog check does not establish that the backend can use the table.
 - For security, moderation, audit, and auth logic: verify before editing.
 
 ## Verification
