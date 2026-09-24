@@ -105,6 +105,11 @@ export const METRIC_REASON = Object.freeze({
   NO_MEMBERS: "no_members_yet",
   NO_SIGNAL: "signal_not_recorded_yet",
   RECIPE_UNKNOWN: "recipe_not_resolved",
+  // Whole-Verse reasons: the read for this Verse failed outright, or the Verse
+  // is in a token's fleet but has no row to read. Both are about the VERSE, not
+  // about one metric, which is why every metric carries them together.
+  VERSE_READ_FAILED: "verse_read_failed",
+  VERSE_ROW_MISSING: "verse_row_missing",
 });
 
 /** The trailing window, as absolute bounds a reader can check. */
@@ -194,4 +199,44 @@ export function withinRetention(iso, now = Date.now(), days = RAW_EVENT_RETENTIO
   const at = new Date(iso).getTime();
   if (Number.isNaN(at)) return false;
   return at >= (now instanceof Date ? now.getTime() : Number(now)) - days * DAY_MS;
+}
+
+/**
+ * Every metric for one Verse, unavailable, with the reason it could not be read.
+ *
+ * WHY THIS EXISTS. A Verse that cannot be read has to come back as a Verse with
+ * no numbers — not as a missing entry and not as zeros. Omitting it makes a
+ * cohort look smaller than it is; zeroing it makes a living community look
+ * dead. Both are the failure `valueState.js` was written to make impossible,
+ * and both are worse at the fleet level than at the metric level, because the
+ * reader is a system deciding who to contact rather than a person reading one
+ * page.
+ *
+ * The shape is deliberately the SAME shape a successful read returns, so a
+ * client walks one list and never branches on whether an entry is real. Every
+ * envelope is `unavailable` and carries no `value`, `breakdown` or `at`, which
+ * is what the audience client's contract check requires of a non-ok metric.
+ */
+export function unavailableHealth(verseId, reason = METRIC_REASON.VERSE_READ_FAILED, now = Date.now()) {
+  const at = now instanceof Date ? now.getTime() : Number(now);
+  const window = trailingWindow(at);
+  return {
+    verseId: Number(verseId),
+    asOf: new Date(at).toISOString(),
+    window,
+    definitionVersion: METRIC_DEFINITION_VERSION,
+    // Not "no recipes" — nothing could be read, including which recipes ran.
+    recipes: [],
+    metrics: Object.values(METRIC).map((name) => metric(name, metricUnavailable(reason), {
+      window,
+      // `complete: false` is set explicitly rather than left to the helper.
+      // Nothing was truncated and no signal fell short of the window, so the
+      // helper would compute `complete: true` — a claim of full coverage over
+      // a Verse that was never read at all.
+      coverage: {
+        ...coverage({ notes: [`this Verse could not be read (${reason}); nothing here is a measurement`] }),
+        complete: false,
+      },
+    })),
+  };
 }

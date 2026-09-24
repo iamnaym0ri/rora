@@ -29,6 +29,7 @@ import { logger } from "../../shared/logger.js";
 import { countOpenForVerse } from "../../moderationArch/feedback/feedbackService.js";
 import { foundingAtFor } from "../founding/foundingProjection.js";
 import { outreachOperatorIds } from "../outreach/outreachDraftFlags.js";
+import { METRIC_REASON, unavailableHealth } from "../health/healthMetricContract.js";
 import { verseHealthService } from "../health/verseHealthService.js";
 import { AUDIENCE_SCOPE } from "./audienceTokenContract.js";
 import { audienceApiEnabled } from "./audienceApiFlags.js";
@@ -58,6 +59,13 @@ function readLimit(value, fallback, max) {
 /**
  * The health listing. Cursor is the last verse id of the previous page, so a
  * fleet is walked in stable order without offsets.
+ *
+ * EVERY VERSE IS ISOLATED (A4R, R4). A failure reading one Verse yields an
+ * entry for that Verse with every metric `unavailable` and a reason, and the
+ * rest of the page returns normally. The page also lists `unreadableVerses`,
+ * so the 200 states which entries are not measurements. What stays a 500 is a
+ * failure to assemble the page at all — the distinction A3a's client depends
+ * on between a Verse it cannot read and an API it cannot reach.
  */
 router.get(
   HEALTH_PATH,
@@ -69,14 +77,50 @@ router.get(
 
     const page = verseIds.filter((id) => id > after).sort((a, b) => a - b).slice(0, limit);
     if (!page.length) {
-      return res.json({ ok: true, verses: [], nextCursor: null, fleetSize: verseIds.length });
+      return res.json({ ok: true, verses: [], unreadableVerses: [], nextCursor: null, fleetSize: verseIds.length });
     }
 
+    // PAGE-LEVEL work only. Anything that fails here means the page itself
+    // could not be assembled, and the 500 below is the honest answer: A3a's
+    // client reads that as "the API is unavailable", which is what it is.
+    let rows;
+    let operatorIds;
     try {
-      const rows = await audienceTokenModel.fetchVerses(page);
-      const operatorIds = [...outreachOperatorIds()];
-      const verses = [];
-      for (const verse of rows) {
+      rows = await audienceTokenModel.fetchVerses(page);
+      operatorIds = [...outreachOperatorIds()];
+    } catch (error) {
+      logger.error({ err: error, tokenId, where: "audience.health" }, "Audience health read failed");
+      return res.status(500).json({ ok: false, code: "health_unavailable", error: "Unavailable." });
+    }
+
+    // PER-VERSE work, each Verse in its own try.
+    //
+    // This loop used to sit inside the page's single `try`, so ONE failing
+    // Verse returned a 500 for the whole page and blinded the audience system
+    // to the entire cohort — every other Verse on the page had already been
+    // read successfully and was thrown away with it.
+    //
+    // It must not become a silent success either. A Verse that could not be
+    // read comes back as an entry carrying every metric `unavailable` with its
+    // reason — never zero, never omitted — and the page names it in
+    // `unreadableVerses`, so a 200 says plainly that part of it is missing.
+    const byId = new Map(rows.map((row) => [row.verse_id, row]));
+    const verses = [];
+    const unreadableVerses = [];
+
+    // Walked over the GRANTED page, not over the rows that came back: a Verse
+    // the token holds a grant for but whose row is gone was silently dropped.
+    for (const verseId of page) {
+      const verse = byId.get(verseId);
+      if (!verse) {
+        unreadableVerses.push({ verseId, reason: METRIC_REASON.VERSE_ROW_MISSING });
+        verses.push({
+          verseId, slug: null, status: null, foundingAt: null,
+          ...unavailableHealth(verseId, METRIC_REASON.VERSE_ROW_MISSING),
+        });
+        continue;
+      }
+      try {
         const health = await verseHealthService.verseHealth({
           verseId: verse.verse_id,
           ownerUserId: verse.owner_user_id,
@@ -96,19 +140,31 @@ router.get(
           definitionVersion: health.definitionVersion,
           metrics: health.metrics,
         });
+      } catch (error) {
+        logger.error({ err: error, tokenId, verseId, where: "audience.health" },
+          "One Verse could not be read; it is reported unavailable and the page continues");
+        unreadableVerses.push({ verseId, reason: METRIC_REASON.VERSE_READ_FAILED });
+        verses.push({
+          verseId,
+          slug: verse.slug ?? null,
+          status: verse.status ?? null,
+          // Not read from the row: projecting the marker is itself something
+          // that can throw, and it may be what just did.
+          foundingAt: null,
+          ...unavailableHealth(verseId, METRIC_REASON.VERSE_READ_FAILED),
+        });
       }
-      const last = page[page.length - 1];
-      const more = verseIds.some((id) => id > last);
-      return res.json({
-        ok: true,
-        verses,
-        nextCursor: more ? String(last) : null,
-        fleetSize: verseIds.length,
-      });
-    } catch (error) {
-      logger.error({ err: error, tokenId, where: "audience.health" }, "Audience health read failed");
-      return res.status(500).json({ ok: false, code: "health_unavailable", error: "Unavailable." });
     }
+
+    const last = page[page.length - 1];
+    const more = verseIds.some((id) => id > last);
+    return res.json({
+      ok: true,
+      verses,
+      unreadableVerses,
+      nextCursor: more ? String(last) : null,
+      fleetSize: verseIds.length,
+    });
   }),
 );
 

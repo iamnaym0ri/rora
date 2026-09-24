@@ -13,6 +13,7 @@
 - Prove anything you are unsure of on a disposable Postgres first (`tests/helpers/disposablePostgres.mjs`). Constraints do not always mean what they read as: `array_length` of an empty array is NULL, and a CHECK treats NULL as passing.
 - After applying, verify against the live catalog — columns, constraints, indexes, RLS and grants — and say what you checked. Where the work has a report, write a receipt beside it.
 - **D-066 (Track A): After any migration that creates a table, prove a read through the backend's own runtime identity, not the admin identity that ran the migration.** Record that runtime read in the verification receipt; an admin-only catalog check does not establish that the backend can use the table.
+- **Environment variables and deploys belong to the operator.** An executor never sets, changes or reverts a production environment variable, and never triggers a deploy. If a task needs one, stop and ask, even mid-run — including a change you intend to revert.
 - For security, moderation, audit, and auth logic: verify before editing.
 
 ## Verification

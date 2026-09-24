@@ -90,6 +90,8 @@
     "deletion:sweep": "node scripts/runAccountDeletionSweep.mjs",
     "test:account": "node tests/accountDeletionManifest.pgproof.mjs",
     "test:account:cleanup": "vitest run tests/accountCleanupAddress.test.mjs tests/legalCompletion.test.mjs tests/mediaRemovalCompletion.test.mjs",
+    "test:account:copy-review": "vitest run tests/accountCopyReviewScript.test.mjs tests/accountPurgeReport.test.mjs",
+    "test:account:copy-review:pg": "node tests/accountCopyReview.pgproof.mjs",
     "test:messaging": "node tests/messagingCloseGroupsRestrict.pgproof.mjs && node tests/messagingGroupService.pgproof.mjs",
     "test:invites": "node tests/verseInviteLinks.pgproof.mjs && node tests/verseInviteRoleAuthority.pgproof.mjs && node tests/verseReferrals.pgproof.mjs",
     "test:privilege:phase5": "node tests/controlPlaneAutomation.contract.mjs && node tests/controlPlaneAutomation.pgproof.mjs",

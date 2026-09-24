@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   METRIC, METRIC_DEFINITION_VERSION, METRIC_LABEL, METRIC_REASON, RAW_EVENT_RETENTION_DAYS,
   coverage, metric, metricNotApplicable, metricOk, metricUnavailable, publicationKindFor,
-  shortRecipeKey, timestampOk, trailingWindow, withinRetention,
+  shortRecipeKey, timestampOk, trailingWindow, unavailableHealth, withinRetention,
 } from "../verseArch/health/healthMetricContract.js";
 
 const NOW = Date.parse("2026-09-22T12:00:00.000Z");
@@ -113,5 +113,38 @@ describe("the retention floor", () => {
     expect(metricUnavailable(METRIC_REASON.BEYOND_RETENTION)).toEqual({
       state: "unavailable", reason: "beyond_retention_floor",
     });
+  });
+});
+
+describe("a whole Verse that could not be read (A4R, R4)", () => {
+  it("answers in the same shape as a successful read, with every metric unavailable", () => {
+    const health = unavailableHealth(101, METRIC_REASON.VERSE_READ_FAILED, NOW);
+    expect(health.verseId).toBe(101);
+    expect(health.asOf).toBe("2026-09-22T12:00:00.000Z");
+    expect(health.definitionVersion).toBe(METRIC_DEFINITION_VERSION);
+    expect(health.window).toEqual(trailingWindow(NOW));
+    // Nothing could be read, including which recipes were running.
+    expect(health.recipes).toEqual([]);
+    expect(health.metrics.map((m) => m.metric).sort()).toEqual(Object.values(METRIC).sort());
+  });
+
+  it("carries no value in any of its three spellings", () => {
+    for (const envelope of unavailableHealth(101, METRIC_REASON.VERSE_ROW_MISSING, NOW).metrics) {
+      expect(envelope.state).toBe("unavailable");
+      expect(envelope.reason).toBe("verse_row_missing");
+      expect(envelope.value).toBeUndefined();
+      expect(envelope.breakdown).toBeUndefined();
+      expect(envelope.at).toBeUndefined();
+      // And it says outright that nothing here was measured, rather than
+      // claiming complete coverage of a Verse it never read.
+      expect(envelope.coverage.complete).toBe(false);
+      expect(envelope.coverage.notes.join(" ")).toMatch(/nothing here is a measurement/);
+    }
+  });
+
+  it("defaults to a read failure rather than to a reason it cannot know", () => {
+    expect(unavailableHealth(101, undefined, NOW).metrics[0].reason).toBe("verse_read_failed");
+    expect(METRIC_REASON.VERSE_READ_FAILED).toBe("verse_read_failed");
+    expect(METRIC_REASON.VERSE_ROW_MISSING).toBe("verse_row_missing");
   });
 });
