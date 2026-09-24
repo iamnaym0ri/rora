@@ -16,8 +16,49 @@ import {
   DECISION_STATES,
   ALL_REASON_CODES,
   HARD_POLICY_REASONS,
+  SUBJECT_TYPES,
 } from "../shared/contracts.js";
 import { logger } from "../../shared/logger.js";
+import { supabase } from "../../shared/db.js";
+import { updateSeedAsset } from "../../verseArch/seedAssetModel.js";
+
+/**
+ * Prove the thing being reported exists before a report about it is filed.
+ *
+ * `submitReport` has never checked. For the seven subject types it already
+ * accepted that is survivable — a report naming a nonexistent post is noise in
+ * a queue. For `seed_asset` it is not: the id is the primary key of Rora's own
+ * curated table, and a report that silently creates a case for an id nobody can
+ * resolve gives an operator an item they cannot action and cannot close.
+ *
+ * Only the newly-reachable type is resolved here. Adding existence checks to
+ * the other seven would change the behaviour of report paths that are live and
+ * that this phase was not asked to alter.
+ *
+ * It returns the ORIGIN ARCHITECTURE and the VERSE TYPE from the row rather
+ * than trusting the client's. A reporter should not be able to file a seed
+ * asset into the Main queue by saying so.
+ *
+ * It deliberately reads only what it needs to answer "does this exist and where
+ * does it belong": no caption, no source payload, no URL. A report must not
+ * become a way to read a target.
+ */
+async function resolveSeedAssetTarget(subjectId) {
+  const { data, error } = await supabase
+    .from("verse_seed_assets")
+    .select("id, verse_type")
+    .eq("id", subjectId)
+    .maybeSingle();
+  if (error) {
+    logger.error({ err: error, subjectId, context: "resolveSeedAssetTarget" }, "Seed asset lookup failed");
+    // A lookup that failed is not a target that is missing. Refusing with 503
+    // keeps a transient database problem from teaching a reporter that curated
+    // content does not exist.
+    throw Object.assign(new Error("Unable to file this report right now"), { status: 503 });
+  }
+  if (!data) throw Object.assign(new Error("That content could not be found"), { status: 404 });
+  return { originArchitecture: "verse", verseType: data.verse_type || null };
+}
 
 /**
  * Submit a content report from a regular user.
@@ -43,9 +84,18 @@ export async function submitReport({
   reasonCode,
   details = null,
 }) {
+  /* eslint-disable no-param-reassign -- the target row, not the client, decides
+     where a seed-asset report belongs; see resolveSeedAssetTarget. */
   // ── Validate reason code ──
   if (!ALL_REASON_CODES.includes(reasonCode)) {
     throw Object.assign(new Error("Invalid reason code"), { status: 400 });
+  }
+
+  // ── Resolve the target, for the types that can be resolved ──
+  if (subjectType === "seed_asset") {
+    const resolved = await resolveSeedAssetTarget(subjectId);
+    originArchitecture = resolved.originArchitecture;
+    verseType = resolved.verseType;
   }
 
   // ── Check for duplicate report ──
@@ -132,6 +182,26 @@ async function escalateToQuarantine(subjectType, subjectId, existingState, reaso
     decision_state: DECISION_STATES.PENDING_REVIEW,
     reason_codes: mergeReasonCodes(existingState?.reason_codes, reasonCodes),
   });
+
+  // A seed asset carries its state in TWO places, and the curated feed reads
+  // the other one. `verse_seed_assets.feed_eligible` is what decides whether an
+  // asset is served; `moderation_subject_state` is what the read filter and the
+  // admin queue look at. `seedAssetModerationService` keeps them in step for an
+  // operator action, and nothing kept them in step here — so a user report that
+  // quarantined a seed asset would have hidden it from the queue's point of
+  // view while the feed carried on serving it. Making seed assets reportable is
+  // what turns that latent split into a live one, so it is closed here.
+  if (subjectType === SUBJECT_TYPES.SEED_ASSET) {
+    try {
+      await updateSeedAsset(subjectId, { moderation_status: "review", feed_eligible: false });
+    } catch (err) {
+      // Not fatal to the report: the quarantine above already stands, and a
+      // failure here must not lose the reporter's report. It IS logged loudly,
+      // because the two records are now out of step until someone repairs it.
+      logger.error({ err, subjectId, context: "reportingService.escalateToQuarantine.seedAsset" },
+        "Seed asset quarantined in moderation state but still feed-eligible");
+    }
+  }
 
   recordSystemEvent({
     subjectType,

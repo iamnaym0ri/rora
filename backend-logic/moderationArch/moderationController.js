@@ -75,7 +75,11 @@ router.post("/report", requireAuth, rateLimit("report", 300, 10), validate(repor
       autoActioned,
     });
   } catch (err) {
-    if (err.status === 400 || err.status === 409) {
+    // 404 and 503 arrive from seed-asset target resolution: an id that does
+    // not resolve, and a lookup that could not run. They are forwarded rather
+    // than flattened into a 500, because "that content could not be found" and
+    // "try again shortly" are different things to tell a reporter.
+    if ([400, 404, 409, 503].includes(err.status)) {
       return res.status(err.status).json({ error: err.message });
     }
     logger.error({ err, context: "moderationController.report" }, "Failed to submit report");

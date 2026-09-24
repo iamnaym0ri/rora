@@ -4,6 +4,10 @@ export const reportSchema = z.object({
   subject_type: z.enum([
     "post",
     "comment",
+    // Rora's own curated feed content. Moderators could always act on one of
+    // these; until Phase 7.5 no user could report one, because it was missing
+    // from this list AND from the database CHECK behind it.
+    "seed_asset",
     "main_dm_message",
     "verse_dm_message",
     "verse_chat_message",
