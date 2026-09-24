@@ -46,6 +46,9 @@ import {
   filterComments,
 } from "../../moderationArch/moderationHooks.js";
 import { applyContentAccess, guardSingleContent } from "./contentAccessService.js";
+import { readContentWarning } from "../../verseArch/contracts/contentWarning.js";
+import { recordPostMediaRestriction } from "../../mediaArch/mediaRestrictions.js";
+import { classifyContent } from "../contracts/contentEligibility.js";
 import { logger } from "../../shared/logger.js";
 import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import { deleteResourceObject } from "../../shared/resourceStorage.js";
@@ -126,7 +129,7 @@ export async function createContent(req, res) {
     const userId = req.session.user.id;
     const {
       postType, textContent, caption, hashtags, visibility, blocks,
-      allowLikes, allowComments, replyPermission,
+      allowLikes, allowComments, replyPermission, contentWarning,
     } = req.body;
 
     if (!postType || (postType !== "post" && postType !== "tweet")) {
@@ -188,6 +191,11 @@ export async function createContent(req, res) {
     const metadata = {};
     if (parsedBlocks) metadata.blocks = parsedBlocks;
     metadata.contentPolicy = contentPolicy;
+    // The same normaliser the Verse composers' marks go through, so "true" from
+    // a multipart form and a real boolean mean the same thing on both surfaces.
+    // Only written when set, so a post made without the control carries no key
+    // and classifies exactly as every post before it did.
+    if (readContentWarning(contentWarning)) metadata.contentWarning = true;
     if (storageObjects.length) metadata.storageObjects = storageObjects;
 
     // Parse and resolve mentions
@@ -217,6 +225,12 @@ export async function createContent(req, res) {
       mentions: resolvedMentions,
       operation,
     });
+
+    // Fence the bytes too. Keeping a marked post out of a feed does nothing to
+    // its media URL, which resolves without a session and is publicly
+    // cacheable — see mediaRestrictions.js. Awaited, because publishing the
+    // post before its media is fenced is the window this is meant to close.
+    await recordPostMediaRestriction(row.id, classifyContent(metadata).effective, { metadata, media: mediaPayload });
 
     const user = req.session.user;
     const author = {

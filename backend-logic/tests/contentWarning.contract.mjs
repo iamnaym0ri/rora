@@ -60,9 +60,17 @@ const verseService = read("verseArch/verseService.js");
 // Both write paths normalise rather than passing the raw value through.
 assert.doesNotMatch(verseService, /contentWarning: meta\.contentWarning \?\? false/,
   "the raw-value write is what dropped the string forms");
-assert.equal(
-  (verseService.match(/contentWarning: readContentWarning\(meta\.contentWarning\)/g) || []).length, 2,
+assert.ok(
+  (verseService.match(/contentWarning: readContentWarning\(meta\.contentWarning\)/g) || []).length >= 2,
   "the create path and the update path both normalise",
+);
+
+// Phase 7.5: both write paths also fence the post's media, because keeping a
+// marked post out of a feed does nothing to a media URL that resolves without a
+// session and is publicly cacheable.
+assert.equal(
+  (verseService.match(/await recordPostMediaRestriction\(/g) || []).length, 2,
+  "create and update each re-fence the post's objects",
 );
 
 // The projection runs for every manifest, because the blur is in the shared

@@ -12,6 +12,7 @@ const INITIAL_STATE = {
   replyPermission: "everyone",
   allowLikes: true,
   allowComments: true,
+  contentWarning: false,
   mediaAssets: [],
   activeMediaIndex: 0,
   videoTrim: { start: "", end: "" },
@@ -76,6 +77,12 @@ function reducer(state, action) {
       return {
         ...state,
         allowComments: !!action.value,
+      };
+
+    case "setContentWarning":
+      return {
+        ...state,
+        contentWarning: !!action.value,
       };
 
     case "setMediaAssets": {
@@ -238,6 +245,10 @@ export default function useComposerState({ open }) {
     dispatch({ type: "setAllowLikes", value });
   }, [dispatch]);
 
+  const setContentWarning = useCallback((value) => {
+    dispatch({ type: "setContentWarning", value });
+  }, [dispatch]);
+
   const setAllowComments = useCallback((value) => {
     dispatch({ type: "setAllowComments", value });
   }, [dispatch]);
@@ -287,6 +298,7 @@ export default function useComposerState({ open }) {
     setReplyPermission,
     setAllowLikes,
     setAllowComments,
+    setContentWarning,
     setVideoTrim,
     setVideoCover,
     setOpenProfileAfterPublish,

@@ -276,12 +276,20 @@ export default function AestheticPhoneComposer({ verseName }) {
         if (existingMedia.length && !existingMedia.some((m) => m.isCover)) {
           existingMedia[0].isCover = true;
         }
+        // These three are stored inside `metadata` and the detail route returns
+        // `metadata` nested, so reading them off the top level found undefined
+        // every time: re-opening a post for edit silently lost its saved
+        // warning, its vibe tags and its aesthetic, and a save then wrote the
+        // defaults back over them. The top-level read is kept as a fallback
+        // because some callers hand this component an already-flattened post.
+        const meta = post?.metadata || {};
         const loadedDraft = {
           caption: asText(post?.caption || post?.text || ""),
-          vibeTags: Array.isArray(post?.vibeTags) ? post.vibeTags.filter(Boolean) : [],
+          vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.filter(Boolean)
+            : Array.isArray(post?.vibeTags) ? post.vibeTags.filter(Boolean) : [],
           visibility: asText(post?.visibility) || "public",
-          contentWarning: Boolean(post?.contentWarning),
-          primaryAesthetic: asText(post?.primaryAesthetic) || "",
+          contentWarning: Boolean(meta.contentWarning ?? post?.contentWarning),
+          primaryAesthetic: asText(meta.primaryAesthetic ?? post?.primaryAesthetic) || "",
           media: existingMedia,
         };
         if (!recoveredAtMount.current) {

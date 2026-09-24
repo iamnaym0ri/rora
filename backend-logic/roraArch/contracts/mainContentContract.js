@@ -164,6 +164,12 @@ export function toMainContentRow(row, author, likedByMe = false) {
     contentPolicy: resolveContentPolicy(metadata),
     mentions: Array.isArray(row.mentions) ? row.mentions : [],
     videoMeta: resolveVideoMeta(metadata),
+    // The author's own mark, carried out so a Main reader can show it. It is
+    // reported separately from `sensitive`, which the read path sets and which
+    // also reflects an enforced classification the author did not choose —
+    // keeping them apart is what stops an author's edit reading as a moderator
+    // decision, or the reverse.
+    contentWarning: metadata?.contentWarning === true,
     createdAt: row.created_at || null,
     cursor: buildCursor(row),
   };

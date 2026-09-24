@@ -133,6 +133,8 @@ import {
 } from "../moderationArch/moderationHooks.js";
 import { mutateOwnedComment } from "../shared/commentMutationModel.js";
 import { applyContentAccess, guardSingleContent } from "../roraArch/services/contentAccessService.js";
+import { classifyContent } from "../roraArch/contracts/contentEligibility.js";
+import { recordPostMediaRestriction } from "../mediaArch/mediaRestrictions.js";
 import { logger } from "../shared/logger.js";
 import { beginFeedObservation, FEED_STAGES } from "./shared/feedObservability.js";
 import { parseSeedRef, SEED_KINDS } from "./shared/seedIdentity.js";
@@ -13688,6 +13690,15 @@ export async function createAestheticPost(req, res) {
       // Force the image-dominant/masonry/gallery semantics for Discovery Loop.
       ...(discoveryLoopMeta ? DISCOVERY_LOOP_FEED_V2 : {}),
     });
+    // Fence the bytes to match the post. Awaited rather than fired and
+    // forgotten, unlike the embedding kick below: an unfenced object is
+    // publicly cacheable from the moment the post exists, so the gap between
+    // publishing and fencing is exactly the hole this closes.
+    await recordPostMediaRestriction(
+      post.id,
+      classifyContent({ contentWarning: readContentWarning(meta.contentWarning) }).effective,
+      { media },
+    );
     // Queue embeddings job + trigger worker (Option B: event-driven)
     try {
       const captionForEmb = [
@@ -13988,6 +13999,17 @@ export async function updateAestheticPost(req, res) {
       userId,
       retainedMedia: media,
     });
+
+    // Re-fence on every update, because both halves can change: the author may
+    // add or remove the mark, and the media set may change under it. The
+    // recorder rewrites the whole post's rows rather than diffing, so removing
+    // the mark releases the fence and removing an image drops its row, with no
+    // second code path to keep in step.
+    await recordPostMediaRestriction(
+      post.id,
+      classifyContent({ contentWarning: readContentWarning(meta.contentWarning) }).effective,
+      { media },
+    );
 
     // Phase 4B — regenerate Discovery Loop media features after an update:
     // existing feature rows for this post are marked stale, then fresh jobs

@@ -228,6 +228,10 @@ export default function MainComposerOverlay({
         visibility: composer.state.visibility,
         allowLikes: composer.state.allowLikes,
         allowComments: composer.state.allowComments,
+        // The author's content warning. Carried in the same payload the
+        // reliable-action fingerprint is computed over, so toggling it on a
+        // retry is a different request rather than a silent change.
+        contentWarning: composer.state.contentWarning,
         replyPermission: composer.state.replyPermission,
         mediaFiles: files,
         blocks: {
@@ -360,6 +364,8 @@ export default function MainComposerOverlay({
         onAllowLikes={composer.setAllowLikes}
         allowComments={composer.state.allowComments}
         onAllowComments={composer.setAllowComments}
+        contentWarning={composer.state.contentWarning}
+        onContentWarning={composer.setContentWarning}
         openProfileAfterPublish={composer.state.openProfileAfterPublish}
         onToggleOpenProfile={composer.setOpenProfileAfterPublish}
         uploadError={contentCreate.error}
