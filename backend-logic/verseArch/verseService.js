@@ -135,6 +135,7 @@ import { mutateOwnedComment } from "../shared/commentMutationModel.js";
 import { applyContentAccess, guardSingleContent } from "../roraArch/services/contentAccessService.js";
 import { classifyContent } from "../roraArch/contracts/contentEligibility.js";
 import { recordPostMediaRestriction } from "../mediaArch/mediaRestrictions.js";
+import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../moderationArch/moderation/publicationGate.js";
 import { logger } from "../shared/logger.js";
 import { beginFeedObservation, FEED_STAGES } from "./shared/feedObservability.js";
 import { parseSeedRef, SEED_KINDS } from "./shared/seedIdentity.js";
@@ -13651,6 +13652,23 @@ export async function createAestheticPost(req, res) {
       throw new Error("Post must include media or caption.");
     }
 
+    // ── The publication gate ──
+    // Before the insert. See `publicationGate.js`: a post with no moderation
+    // state reads as visible, so a hook that runs after the commit leaves a
+    // window in which anything is public. Refused content is never written;
+    // held content carries a block the insert trigger materialises atomically.
+    const gate = await screenForPublication({
+      text: caption || "",
+      mediaUrls: Array.isArray(media) ? media : [],
+      surface: "verse_post",
+    });
+    if (gate.outcome === GATE_OUTCOMES.REJECTED) {
+      logger.warn({ context: "createAestheticPost", userId, reasonCodes: gate.reasonCodes },
+        "Publication refused by the gate");
+      return res.status(422).json({ ok: false, error: gate.safeReason, code: "content_refused" });
+    }
+    const gateBlock = gateBlockFor(gate);
+
     const post = await verseModel.createVersePost({
       userId,
       verseSubaccountId: subAcc.id,
@@ -13676,6 +13694,8 @@ export async function createAestheticPost(req, res) {
         allowComments: readerMeta ? readerMeta.discussionEnabled === true : (meta.allowComments ?? true),
         allowRemix: meta.allowRemix ?? true,
         contentWarning: readContentWarning(meta.contentWarning),
+        // Absent when the gate approved, so an approved post is unchanged.
+        ...(gateBlock ? { moderationGate: gateBlock } : {}),
         seed: meta.seed || null,
         ...(readerMeta ? { reader: readerMeta } : {}),
         // Showcase Works never reach this writer — see the typed-route gate above.

@@ -49,6 +49,7 @@ import { applyContentAccess, guardSingleContent } from "./contentAccessService.j
 import { readContentWarning } from "../../verseArch/contracts/contentWarning.js";
 import { recordPostMediaRestriction } from "../../mediaArch/mediaRestrictions.js";
 import { classifyContent } from "../contracts/contentEligibility.js";
+import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../../moderationArch/moderation/publicationGate.js";
 import { logger } from "../../shared/logger.js";
 import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import { deleteResourceObject } from "../../shared/resourceStorage.js";
@@ -187,6 +188,29 @@ export async function createContent(req, res) {
         : CONTENT_POLICY_DEFAULTS.replyPermission,
     };
 
+    // ── The publication gate ──
+    // Before the insert, not after it. Every other moderation hook in this
+    // codebase runs once the row is committed, and a post with no moderation
+    // state reads as visible — so "screened" has always meant "published, then
+    // maybe taken down". Refused content is never written at all; held content
+    // is written with a gate block the database trigger turns into
+    // soft_hidden + pending_review in the same transaction as the insert.
+    //
+    // Uploads have already happened by this point, so a refusal leaves objects
+    // behind. That is deliberate: screening the text before the upload and the
+    // media after would mean two gates with two verdicts to reconcile. The
+    // existing staged-media cleanup owns the orphans.
+    const gate = await screenForPublication({
+      text: [textContent, caption].filter(Boolean).join("\n"),
+      mediaUrls: urls,
+      surface: "main_post",
+    });
+    if (gate.outcome === GATE_OUTCOMES.REJECTED) {
+      logger.warn({ context: "mainContent.createContent", userId, reasonCodes: gate.reasonCodes },
+        "Publication refused by the gate");
+      return res.status(422).json({ error: gate.safeReason, code: "content_refused" });
+    }
+
     // Build metadata
     const metadata = {};
     if (parsedBlocks) metadata.blocks = parsedBlocks;
@@ -197,6 +221,10 @@ export async function createContent(req, res) {
     // and classifies exactly as every post before it did.
     if (readContentWarning(contentWarning)) metadata.contentWarning = true;
     if (storageObjects.length) metadata.storageObjects = storageObjects;
+    // Read by `rora_post_publication_hold_v1` on insert. Absent when the gate
+    // approved, so an approved post is byte-for-byte what it was before.
+    const gateBlock = gateBlockFor(gate);
+    if (gateBlock) metadata.moderationGate = gateBlock;
 
     // Parse and resolve mentions
     const mentionSource = postType === "tweet" ? textContent : caption;
