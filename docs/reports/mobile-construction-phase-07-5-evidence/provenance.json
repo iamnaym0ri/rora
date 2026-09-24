@@ -1,0 +1,36 @@
+{
+  "phase": "7.5 — age enforcement, moderation and escalation",
+  "recordedAt": "2026-09-24T01:02:44.272Z",
+  "branch": "track-b/p7-5-content-enforcement",
+  "worktree": "/home/iamnaym0ri/projects/rora-p7-5-content-enforcement",
+  "base": {
+    "ref": "track-b/p7-final-closure tip",
+    "sha": "ff8d8918f882cdc2609081b462114fa89a52b1c6"
+  },
+  "baseParentAnchor": "55c9114b2dc11fdaa20ba7d5fa8c8840967ffc70",
+  "trackAInspected": "e41c40db8593c382976d9d2844f276921664c4bd",
+  "main": "405e57789b63910f9aa2a7d01c3b1775dcb2947d",
+  "commits": [
+    "534e89c279a6475f1cf89c23e084694013bc31e2 docs(p7.5): the implementation report, the runbook and the register",
+    "0deb512d0ad14a81b8e1d536788a49df854d5ab9 fix(composer): the sensitivity control was in a step nothing renders",
+    "7205bc988f3ece2c20d5e9b03f012d72ae3f751f test(deletion): both tracks' repairs and the new holds, proved in one candidate",
+    "4b80f937e817250e3bda8b41ba960bbd8b3186cc feat(safety): give the evidence hold a caller, and keep a case apart from a report",
+    "94fdf620fd381ddd258bccbc9de77bc24097e031 feat(reports): the one kind of content Rora put in front of people, reportable",
+    "003e436893e8be849d1ac61fed4e46200c58a9af feat(moderation): screening that happens before publication, and fails closed",
+    "11bc6453daf46d7489b3986498d9355e9641df4a feat(media,main): fence the bytes, and give Main the mark every other surface had",
+    "401d98d80d9960ebaad45f63df818261fe78f3cd feat(age): the read paths finally consult the age every request already reads",
+    "d959e9fc8de76ca42917f464abb658718fe9ca5f docs(p7.5): the context map, and two tables production has that the repo never recorded"
+  ],
+  "changedPathCount": 48,
+  "migrationsWritten": [
+    "TRACK_B_2026-09-23_safety_evidence_record.sql (records production reality; a no-op against production)",
+    "TRACK_B_2026-09-23_media_content_restrictions.sql",
+    "TRACK_B_2026-09-23_publication_gate.sql",
+    "TRACK_B_2026-09-23_seed_asset_reports.sql",
+    "TRACK_B_2026-09-23_child_safety_cases.sql"
+  ],
+  "migrationsAppliedToProduction": "none",
+  "proofDatabase": "disposable PostgreSQL 17.6, internal docker network, no published ports",
+  "externalSubmissions": "none. No report, message, deploy, publication or activation was sent anywhere.",
+  "environmentVariablesChanged": "none in any deployed environment; build-time trial placeholders only, in this shell"
+}
