@@ -8,7 +8,26 @@
 -- It changes no application role: `service_role` — the identity the backend
 -- actually uses through PostgREST — is untouched, so nothing here can make the
 -- worker pass by widening the permissions the worker itself runs under.
-GRANT USAGE ON SCHEMA public TO postgres;
+-- CREATE as well as USAGE, and the CREATE is not decoration: the worker proof's
+-- last regression check installs a deliberately older `guard_blocked_contact_v1`
+-- to show the detachment rule is what keeps a purge alive, and
+-- `CREATE OR REPLACE FUNCTION public.…` as `postgres` needs CREATE on the
+-- schema. Without it the proof dies at that check with a bare
+-- `permission denied for schema public` and no clue which schema object it meant.
+GRANT USAGE, CREATE ON SCHEMA public TO postgres;
+-- CREATE on the schema is still not enough to `CREATE OR REPLACE` a function
+-- that already exists: that is an OWNERSHIP check, and it fails with
+-- `must be owner of function guard_blocked_contact_v1`.
+--
+-- The functions are owned by `supabase_admin` and are SECURITY DEFINER, which
+-- is how PRODUCTION has them — more faithful than the helper this proof was
+-- written for, where the database is OWNER postgres and they would run as
+-- postgres. So ownership is NOT reassigned: changing the owner of a SECURITY
+-- DEFINER function changes the identity it executes as, and the proof would
+-- then be testing something production does not do. Membership passes the
+-- ownership check while leaving every owner, and therefore every definer
+-- identity, exactly as it was. `CREATE OR REPLACE` keeps the existing owner.
+GRANT supabase_admin TO postgres;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO postgres;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO postgres;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO postgres;
@@ -70,3 +89,19 @@ GRANT USAGE ON SCHEMA public TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO service_role;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO service_role;
+
+-- storage-api uses TWO identities: `supabase_storage_admin` for its own
+-- migrations, and the JWT's role (service_role here) for tenant operations —
+-- `storage.search(...)` answered `permission denied for schema storage` until
+-- that second role was granted. Production grants these; the ACL-less recovery
+-- point carries none of them.
+GRANT USAGE ON SCHEMA storage TO service_role, authenticated, anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA storage TO service_role;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA storage TO service_role, authenticated, anon;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA storage TO service_role;
+
+-- `accountLifecycleWorker.pgproof.mjs` runs its own assertion client as
+-- `postgres` and reads `storage.objects` directly to prove the bytes left.
+GRANT USAGE ON SCHEMA storage TO postgres;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA storage TO postgres;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA storage TO postgres;

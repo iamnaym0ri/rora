@@ -198,8 +198,22 @@ await check("a second account with no media completes cleanly, through the same 
     nextReviewAt: new Date(Date.now() + 86400e3).toISOString(),
   })]);
 
-  // Up to a minute of real worker ticks; waited on the outcome.
-  const deadline = Date.now() + 90_000;
+  // THE WAIT IS SIZED TO THE CDN DRAIN, and 90 seconds was not enough.
+  //
+  // A purge cannot finish until `media_removal_checkpoint_v1` sees
+  // `processed_generation >= g`, and `finish_media_invalidation_v1` reaches
+  // that in TWO passes on purpose: the first pass only records `first_pass_at`
+  // and pushes `next_attempt_at` 60 seconds out — "cacheable origin streams are
+  // bounded to 30 seconds, a second purge after 60 catches any fill already in
+  // flight" — and only the second pass advances `processed_generation`. If a
+  // generation arrives after `claim_generation` was fixed, that is two full
+  // cycles, so a cold start legitimately needs ~70–130 seconds. Measured on the
+  // candidate: converged at 70s over three purge calls.
+  //
+  // So the old 90-second deadline was not measuring the product, it was racing
+  // it, and losing was reported as "the purge never completed". The drain is
+  // the thing under test; the deadline is not. This waits it out.
+  const deadline = Date.now() + 300_000;
   let gone = false;
   while (Date.now() < deadline && !gone) {
     await sql("UPDATE essential_worker_state SET next_due_at=clock_timestamp(), lease_until=NULL, token=NULL WHERE name LIKE 'essential.%'");
@@ -216,7 +230,15 @@ await check("a second account with no media completes cleanly, through the same 
     gone = (await count("SELECT count(*) n FROM account_erasure_ledger WHERE request_id=$1", [bRequestId])) === 1;
   }
 
-  assert.ok(gone, "the purge completed and wrote its erasure record");
+  if (!gone) {
+    // Say which phase stalled and where the drain had got to. `assert.ok`'s
+    // message is the SUCCESS sentence, so a bare failure here used to read
+    // "the purge completed and wrote its erasure record" — the opposite of
+    // what happened, and unreadable in a summary.
+    const [inv] = await sql("SELECT generation, processed_generation, claim_generation, attempts, last_error_code FROM media_cache_invalidation WHERE scope='media'");
+    const [req] = await sql("SELECT status, last_error_code FROM account_deletion_requests WHERE id=$1", [bRequestId]);
+    assert.fail(`no erasure record after 300s — request status=${req?.status} failure=${req?.last_error_code}; media drain generation=${inv?.generation} processed=${inv?.processed_generation} claim=${inv?.claim_generation} attempts=${inv?.attempts} error=${inv?.last_error_code}`);
+  }
   assert.equal(await count("SELECT count(*) n FROM rora WHERE id=$1", [B]), 0,
     "the account row is gone, erased by the worker rather than by this proof");
 

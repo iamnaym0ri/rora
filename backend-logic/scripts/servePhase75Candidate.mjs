@@ -72,7 +72,14 @@ try {
 
   const storage = `${network}-storage`;
   docker(["run", "-d", "--name", storage, ...label, "--tmpfs", "/var/lib/storage:rw,size=256m,mode=0700",
-    "-e", `DATABASE_URL=postgres://supabase_storage_admin@${state.host}:5432/${state.database}`,
+    // The search_path rides in the CONNECTION STRING as a libpq `options`
+    // parameter. storage-api's own DB_SEARCH_PATH is applied with
+    // `set_config(..., true)` — transaction-local — and only when it thinks it
+    // is talking to an external pooler, so the queries it runs outside a
+    // transaction never saw it and answered `relation "buckets" does not exist`.
+    // `-c search_path=...` is set by the server at connection time and applies
+    // to every statement on that connection.
+    "-e", `DATABASE_URL=postgres://supabase_storage_admin@${state.host}:5432/${state.database}?options=-csearch_path%3Dstorage%2Cpublic`,
     "-e", `ANON_KEY=${jwt.anonKey}`, "-e", `SERVICE_KEY=${jwt.serviceKey}`,
     "-e", `AUTH_JWT_SECRET=${secret}`, "-e", `PGRST_JWT_SECRET=${secret}`,
     // storage-api queries `buckets` unqualified. The role's search_path did not

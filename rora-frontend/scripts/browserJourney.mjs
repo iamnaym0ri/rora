@@ -27,7 +27,12 @@ const args = new Map(process.argv.slice(2).map((a) => {
   const [k, ...rest] = a.replace(/^--/, "").split("=");
   return [k, rest.join("=") || true];
 }));
-const BASE = String(args.get("base") || "http://127.0.0.1:4199").replace(/\/$/, "");
+// `localhost`, not `127.0.0.1`, and the difference is not cosmetic: the API
+// below is on localhost, so serving the page from 127.0.0.1 makes every API
+// call cross-site, the CSRF cookie is dropped as third-party, and login answers
+// 403 `csrf_invalid` while curl against the same backend answers 200. Same host,
+// different port, is same-site — so the cookie rides along.
+const BASE = String(args.get("base") || "http://localhost:4199").replace(/\/$/, "");
 // The app is served from BASE and the API lives elsewhere — the same split the
 // real deployment has. A relative URL here would hit the dev server and return
 // its index.html, which is how this journey first "got a 500 from the API".
@@ -48,15 +53,24 @@ const shot = async (page, name) => { if (OUT) await page.screenshot({ path: path
 
 /** Sign in through the real form and return a page carrying that session. */
 async function signIn(account, label) {
-  // 1600 wide, deliberately. The tablet rule that hides the top-chrome create
-  // control spans `(min-width: 600px) and (max-width: 1399px)` combined with
-  // `pointer: coarse` / `hover: none`, and headless Chromium reports no hover —
-  // so at 1280 the control is present and `display: none`, which reads exactly
-  // like "the composer is not mounted". It is not; it is a media query.
+  // 1600 wide, deliberately: the tablet layouts hide the top-chrome create
+  // control inside `(min-width: 600px) and (max-width: 1399px)` with
+  // `pointer: coarse` / `hover: none` and offer the same action from their
+  // actions pill, so a desktop width keeps this journey on the desktop entry.
+  // (That media query was NOT what hid the control — see the visibility check
+  // below — but it would hide it at 1280, so the width still matters.)
   const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, hasTouch: false });
   const page = await context.newPage();
   const consoleErrors = [];
   page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text().slice(0, 200)); });
+  // A console line says "the server responded with a status of 503" and NOTHING
+  // about which server or which path, so filtering server errors by console text
+  // is filtering blind. The URLs are recorded here and asserted on instead.
+  const serverErrors = [];
+  page.on("response", (r) => {
+    if (r.status() >= 500) serverErrors.push({ status: r.status(), url: r.url() });
+    if (process.env.RORA_JOURNEY_TRACE && r.status() >= 400) console.log(`    TRACE ${r.status()} ${r.request().method()} ${r.url()}`);
+  });
 
   await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle").catch(() => {});
@@ -120,7 +134,7 @@ async function signIn(account, label) {
     try { body = JSON.stringify(await response?.json()).slice(0, 200); } catch { /* not json */ }
     throw new Error(`login answered ${loginStatus ?? "no response"} ${body}`);
   }
-  return { context, page, consoleErrors, loginStatus };
+  return { context, page, consoleErrors, serverErrors, loginStatus };
 }
 
 /**
@@ -214,53 +228,101 @@ await check("the Main composer is MOUNTED in the running app", async () => {
   return `${present} create control(s) in the DOM`;
 });
 
-await check("RECORDED, NOT ASSERTED: the control computes to display:none here", async () => {
-  // An open finding rather than a claim. At 1600x1000 with no media query
-  // matching — verified with matchMedia for every rule that mentions this
-  // class — the control is present and computes to `display: none`, on every
-  // Main section. No rule that names it matches the element, so something
-  // above it is hiding it.
+await check("the create control is VISIBLE and hit-testable, not merely present", async () => {
+  // THIS USED TO BE A RECORDED NON-FINDING, and it was hiding a real defect.
   //
-  // This is NOT asserted as a defect because this candidate has no Verse,
-  // profile or feed data and several sections render degraded, which could
-  // account for it. It is recorded with its evidence so the next pass starts
-  // from a fact rather than from a suspicion — and because "the control is
-  // there but nobody can click it" is precisely the shape of D-8.
+  // The control was in the document and computed to `display: none` on every
+  // Main section. No rule NAMING ITS CLASS matched, so the first pass wrote it
+  // down as "present but hidden, cause unknown, possibly an empty database"
+  // and created the post through the API instead. Asking Chrome itself — CDP
+  // `CSS.getMatchedStylesForNode` — named the rule in one step:
+  //
+  //   .main-shell-root [aria-label="Create on Main"] { display: none !important; }
+  //
+  // It selects by ARIA LABEL, which is why every grep for the class missed it.
+  // It came in on 2026-08-24 to retire the old Main-native composer and was
+  // never removed when `8607bc3c` mounted the new one on 2026-09-23, so it hid
+  // all THREE entries that carry that label. That is D-8, reopened by a stale
+  // selector, and it is now asserted rather than noted.
   const page = adultSession.page;
-  const state = await page.evaluate(() => {
+  const control = page.locator("button.main-top-create-btn").first();
+  await control.waitFor({ state: "visible", timeout: 15_000 });
+  const box = await control.boundingBox();
+  if (!box || box.width < 24 || box.height < 24) throw new Error(`the control has no clickable box: ${JSON.stringify(box)}`);
+  // Visible is not the same as reachable: an overlay on top of it would still
+  // report a box. This asks what the browser would actually deliver the click to.
+  const reachable = await page.evaluate(() => {
     const el = document.querySelector("button.main-top-create-btn");
-    if (!el) return { present: false };
-    const chain = [];
-    for (let n = el; n && n !== document.body; n = n.parentElement) {
-      const cs = getComputedStyle(n);
-      chain.push({ tag: n.tagName.toLowerCase(), cls: String(n.className || "").slice(0, 60), display: cs.display });
-      if (chain.length > 6) break;
-    }
-    return { present: true, width: window.innerWidth, chain };
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { ok: !!hit && (hit === el || el.contains(hit)), hit: hit ? `${hit.tagName.toLowerCase()}.${String(hit.className || "").slice(0, 40)}` : null };
   });
-  const hiddenAncestor = (state.chain || []).find((n) => n.display === "none");
-  return hiddenAncestor
-    ? `hidden by <${hiddenAncestor.tag} class="${hiddenAncestor.cls}">`
-    : `present, display ${state.chain?.[0]?.display}`;
+  if (!reachable.ok) throw new Error(`something else receives the click: ${reachable.hit}`);
+  return `${Math.round(box.width)}x${Math.round(box.height)}, hit-tests to itself`;
 });
 
-// ── The reader result, which is the part that matters ──────────────────────
+// ── Publishing THROUGH the composer, not around it ─────────────────────────
 //
-// The post is created through the real API from inside the authenticated page
-// rather than by clicking publish, because the composer's own publish path is
-// a multipart reliable-action with media staging and this journey is about the
-// AGE decision on the read side. The create below is the same endpoint the
-// composer posts to, with the same field the composer sets.
+// The earlier version of this journey posted to /content/create with `fetch`
+// and called that "an adult publishes a post marked sensitive". It was not:
+// it proved the endpoint, while the control a person actually uses was hidden
+// and the toggle beside it had never been touched by anything but a unit test.
+// A moderation control nobody can reach does not enforce anything, so the post
+// that carries the mark is now made by clicking: open the composer, type, walk
+// to the publish step, switch "Mark as sensitive" on, press Publish.
 
-await check("an adult publishes a post marked sensitive", async () => {
-  const r = await createPost(adultSession.page, {
-    postType: "tweet", textContent: "journey: adults only", contentWarning: "true", visibility: "public",
-  });
-  if (r.status !== 201) throw new Error(`create answered ${r.status}: ${JSON.stringify(r.body).slice(0, 200)}`);
-  postId = r.body?.id;
-  if (!postId) throw new Error("no post id returned");
-  if (r.body?.contentWarning !== true) throw new Error("the response does not carry the author's mark");
-  return `post ${postId}, contentWarning true in the projection`;
+await check("the composer OPENS when the control is clicked", async () => {
+  const page = adultSession.page;
+  await page.locator("button.main-top-create-btn").first().click();
+  const overlay = page.locator(".main-composer-overlay");
+  await overlay.waitFor({ state: "visible", timeout: 15_000 });
+  const compose = page.locator("textarea[placeholder='What is happening in Main?']");
+  await compose.waitFor({ state: "visible", timeout: 15_000 });
+  await shot(page, "adult-04-composer-open");
+  return "the overlay is up and the compose step is showing";
+});
+
+await check("an adult publishes a post marked sensitive, THROUGH the composer", async () => {
+  const page = adultSession.page;
+  await page.locator("textarea[placeholder='What is happening in Main?']").fill("journey: adults only");
+
+  // Compose -> Publish. With no media the overlay skips the edit step, so one
+  // Next lands on the publish step; waited on the step's own content rather
+  // than a timer.
+  await page.locator(".main-composer-nav-btn.is-primary").click();
+  const sensitivity = page.locator(".main-composer-setting-block", { hasText: "Sensitivity" });
+  await sensitivity.waitFor({ state: "visible", timeout: 15_000 });
+
+  // The switch has no accessible name of its own — its label is a sibling
+  // <span> — so it is reached through the block that owns it rather than by
+  // role and name.
+  const toggle = sensitivity.locator("button[role=switch]").first();
+  if ((await toggle.getAttribute("aria-checked")) !== "false") throw new Error("the sensitivity switch did not start off");
+  await toggle.click();
+  if ((await toggle.getAttribute("aria-checked")) !== "true") throw new Error("the switch did not turn on when clicked");
+  await shot(page, "adult-05-sensitive-on");
+
+  // The FOOTER's primary control. `getByRole("button", {name: /^publish$/i})`
+  // matches the step indicator's PUBLISH tab first, and clicking the tab for
+  // the step you are already on is a no-op: the button reports enabled, the
+  // click lands, and nothing is ever requested. That cost an hour.
+  const publish = page.locator(".main-composer-footer .main-composer-nav-btn.is-primary");
+  await publish.waitFor({ state: "visible", timeout: 10_000 });
+  if ((await publish.textContent())?.trim().toLowerCase() !== "publish") throw new Error(`the footer's primary control says ${JSON.stringify(await publish.textContent())}, not Publish`);
+  if (await publish.isDisabled()) throw new Error("the Publish control is disabled on a valid post");
+  const [created] = await Promise.all([
+    page.waitForResponse((r) => /\/main\/content\/create$/.test(new URL(r.url()).pathname) && r.request().method() === "POST", { timeout: 60_000 }),
+    publish.click(),
+  ]);
+  if (created.status() !== 201) throw new Error(`the composer's own create answered ${created.status()}`);
+  const body = await created.json().catch(() => null);
+  postId = body?.id;
+  if (!postId) throw new Error("the composer's create returned no post id");
+  // The mark has to survive the composer's own request, not just the API's.
+  if (body?.contentWarning !== true) throw new Error("the composer published it WITHOUT the sensitive mark");
+  await page.waitForTimeout(1500);
+  await shot(page, "adult-06-published");
+  return `post ${postId} published by clicking Publish, contentWarning true`;
 });
 
 await check("the adult can read it back", async () => {
@@ -301,8 +363,27 @@ await check("ordinary content still reaches the 16-year-old", async () => {
   return "200 — the gate is not a blanket refusal";
 });
 
+await check("every server error is the one this environment is expected to raise", async () => {
+  // The only 5xx allowed here is the media runtime refusing to serve, and it
+  // is refusing correctly. `assertMediaRuntimeReady` requires CLOUDFLARE_PURGE_TOKEN
+  // and CLOUDFLARE_ZONE_ID, the proof backend has neither — the brief forbids
+  // live CDN calls — so `/media/delivery-status/:ticket` answers 503
+  // `media_cutover_pending`. That is the gate working, not the app failing.
+  // Asserted by URL: a 5xx anywhere else fails this check and names the path.
+  const all5xx = [...adultSession.serverErrors, ...(teenSession?.serverErrors || [])];
+  const unexpected = all5xx.filter((e) => !/\/media\/delivery-status\//.test(e.url));
+  if (unexpected.length) {
+    throw new Error(unexpected.slice(0, 3).map((e) => `${e.status} ${new URL(e.url).pathname}`).join(" | "));
+  }
+  return `${all5xx.length} server error(s), all of them media_cutover_pending on /media/delivery-status (no CDN credentials here)`;
+});
+
 await check("no unexplained console errors were raised in either session", async () => {
   const all = [...adultSession.consoleErrors, ...(teenSession?.consoleErrors || [])]
+    // The 503 asserted by URL in the check above. The console line carries no
+    // path, so it can only be dropped as a class once the URLs have been
+    // checked — which is what the previous check is for.
+    .filter((m) => !/503 \(Service Unavailable\)/.test(m))
     // Vite's dev overlay and favicon noise are not the application failing.
     .filter((m) => !/favicon|vite|hmr|sourcemap/i.test(m))
     // The app probes authenticated endpoints while still signed out, on the
