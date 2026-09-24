@@ -18,8 +18,6 @@ export default function PublishSettingsStep({
   onAllowLikes,
   allowComments,
   onAllowComments,
-  contentWarning,
-  onContentWarning,
 }) {
   const mode = normalizeComposerType(contentType);
   const isTweet = mode === CONTENT_TYPES.TWEET;
@@ -71,26 +69,6 @@ export default function PublishSettingsStep({
           </label>
         </>
       )}
-
-      {/*
-        The same mark both Verse composers offer, on Main for the first time.
-        It sits outside the tweet/post branch because it applies to either:
-        text can need a warning as readily as an image can.
-
-        The wording says what it does rather than naming a rating. Readers who
-        may not see adult material do not receive the post at all, and readers
-        who may see it get it hidden until they choose otherwise — so "who sees
-        it" is the honest summary, and promising a specific audience would not be.
-      */}
-      <label className="main-composer-check-row">
-        <input
-          type="checkbox"
-          checked={!!contentWarning}
-          onChange={(event) => onContentWarning?.(event.target.checked)}
-        />
-        <span>Mark as sensitive</span>
-      </label>
-      <small>Adult readers see it hidden until they choose to show it. Readers under 18 do not see it.</small>
     </section>
   );
 }

@@ -62,6 +62,8 @@ export default function PublishStep({
   onAllowLikes,
   allowComments,
   onAllowComments,
+  contentWarning,
+  onContentWarning,
   openProfileAfterPublish,
   onToggleOpenProfile,
   uploadError = "",
@@ -117,6 +119,26 @@ export default function PublishStep({
               checked={!!openProfileAfterPublish}
               onChange={onToggleOpenProfile}
             />
+          </div>
+
+          {/*
+            The same mark both Verse composers have offered for a long time,
+            on Main for the first time. Its own block rather than a fourth
+            Interaction toggle, because it is not an interaction setting: it
+            decides who receives the post at all.
+
+            The wording describes what happens rather than naming a rating.
+            Readers who may not see adult material do not receive the post;
+            readers who may see it get it hidden until they choose otherwise.
+          */}
+          <div className="main-composer-setting-block">
+            <p>Sensitivity</p>
+            <PolicyToggle
+              label="Mark as sensitive"
+              checked={!!contentWarning}
+              onChange={onContentWarning}
+            />
+            <small>Adult readers see it hidden until they choose to show it. Readers under 18 do not see it.</small>
           </div>
 
           {uploadError || mediaPolicyError ? (

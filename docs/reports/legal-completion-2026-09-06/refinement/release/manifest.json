@@ -29,11 +29,11 @@
   },
   "activationAllowed": false,
   "files": {
-    "catalog.next.json": "937c52254505cb737670b55985678705224a236c5c24dfcd7d6747feb7758993",
-    "release.next.json": "99a78377d8ae5687fa02bebfbefcf13172461a161a36223c1e7c813e61641abf",
+    "catalog.next.json": "748281bd130d186d2b7cf6a55983e9148a1b05e992f89c61ba5ae2566ff8844e",
+    "release.next.json": "10128975d93242c727c2428cc066f833b71c31ef259732007b340084556a2a76",
     "activate.sql": "e2d8cdb8225753e740c512f302de665d86af0e235cb28ed03ace38db6834dc30",
     "rollback.sql": "a0a378a38bc1f3e5b78891f57d45caa4d706c77c7258ccaacb935cbcbeb926b2",
-    "catalog-activation.patch": "2082fd72704e24716350d9eebab736806a2e1b4e6f3fc381ba79e1479db2ea6d",
-    "catalog.rollback.json": "aa2c4554c8ee15268bbc36d4b0708c7886442ec00a5c62464b7a0d7f9710a75c"
+    "catalog-activation.patch": "7ea4a48029d04d96bdbedd252e4188b8895639f595520c8f0b714a5e2dee92f5",
+    "catalog.rollback.json": "b502935bb0b478e3a72b05f15fbbbe01ec32ad15db7b8806957c0adc24e13866"
   }
 }
