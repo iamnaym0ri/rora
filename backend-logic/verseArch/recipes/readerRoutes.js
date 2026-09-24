@@ -4,6 +4,7 @@ import express from "express";
 import requireAuth from "../../middlewares/requireAuth.js";
 import { uploadResource } from "../../middlewares/multer.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
+import { applyContentAccess, guardSingleContent } from "../../roraArch/services/contentAccessService.js";
 import { logger } from "../../shared/logger.js";
 import {
   ReaderRuntimeError,
@@ -71,7 +72,12 @@ router.get("/:id/reader/works", requireAuth, rateLimit("reader-read", 60, 120), 
       limit: req.query.limit,
       cursor: req.query.cursor,
     });
-    return res.json({ ok: true, ...result });
+    // Reader Works are `rora_posts` rows, so they carry the same classification
+    // every other surface is judged by. This route has its own query and never
+    // went through the feed, which is why it needed its own call rather than
+    // inheriting one.
+    const { items: works } = await applyContentAccess(result.works || [], req);
+    return res.json({ ok: true, ...result, works });
   } catch (err) {
     return sendFailure(res, err, "reader.works.list");
   }
@@ -84,7 +90,9 @@ router.get("/:id/reader/works/:workId", requireAuth, rateLimit("reader-read", 60
       userId: req.user?.id,
       workId: req.params.workId,
     });
-    return res.json({ ok: true, work });
+    const guarded = await guardSingleContent(work, req);
+    if (!guarded.item) return res.status(404).json({ ok: false, error: "Work not found" });
+    return res.json({ ok: true, work: guarded.item });
   } catch (err) {
     return sendFailure(res, err, "reader.works.get");
   }
@@ -92,7 +100,11 @@ router.get("/:id/reader/works/:workId", requireAuth, rateLimit("reader-read", 60
 
 router.get("/:id/reader/saved", requireAuth, rateLimit("reader-read", 60, 120), async (req, res) => {
   try {
-    return res.json({ ok: true, ...(await listReaderSavedWorks({ verseId: req.params.id, userId: req.user?.id, limit: req.query.limit })) });
+    const saved = await listReaderSavedWorks({ verseId: req.params.id, userId: req.user?.id, limit: req.query.limit });
+    // Saved content is a read path. Saving a Work before a birthday correction
+    // must not keep it readable after one.
+    const { items: works } = await applyContentAccess(saved.works || [], req);
+    return res.json({ ok: true, ...saved, works });
   } catch (err) { return sendFailure(res, err, "reader.saved.list"); }
 });
 

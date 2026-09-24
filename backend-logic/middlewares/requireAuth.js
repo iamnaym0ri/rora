@@ -1,5 +1,6 @@
 import { getLegalStatusForUser } from "../roraArch/services/legalConsentService.js";
 import { AGE_STATUS_COLUMNS, readAgeStatus } from "../roraArch/contracts/ageRepresentation.js";
+import { viewerEligibility as deriveViewerEligibility } from "../roraArch/contracts/contentEligibility.js";
 import { getAccountLifecycle } from "../roraArch/models/lifecycleVisibility.js";
 import { validateBirthDate } from "../roraArch/contracts/birthdayPolicy.js";
 // middlewares/requireAuth.js
@@ -83,6 +84,12 @@ export default async function requireAuth(req, res, next) {
     const { data: eligibility, error: eligibilityError } = await supabase.from("rora").select(AGE_STATUS_COLUMNS).eq("id", userId).maybeSingle();
     if (eligibilityError) throw eligibilityError;
     if (!eligibility) return res.status(401).json({ code: "session_user_missing", message: "Please sign in again." });
+    // What this account may be SHOWN, decided from the row already in hand.
+    // No extra query, no cache, no session claim: the same fresh read that
+    // decides whether the account may be used decides what it may receive, so
+    // a corrected birthday restricts on the very next request and a stale
+    // `age_band` column cannot grant anything. Read paths take this off `req`.
+    req.viewerEligibility = deriveViewerEligibility(eligibility);
     if (eligibility.eligibility_review_required && !legalOrExit) {
       return res.status(403).json({ code: "eligibility_review_required", message: "Contact rora-contact@rorasocial.com to review your account eligibility." });
     }

@@ -132,6 +132,7 @@ import {
   moderateComment,
 } from "../moderationArch/moderationHooks.js";
 import { mutateOwnedComment } from "../shared/commentMutationModel.js";
+import { applyContentAccess, guardSingleContent } from "../roraArch/services/contentAccessService.js";
 import { logger } from "../shared/logger.js";
 import { beginFeedObservation, FEED_STAGES } from "./shared/feedObservability.js";
 import { parseSeedRef, SEED_KINDS } from "./shared/seedIdentity.js";
@@ -215,7 +216,7 @@ import {
   validateVerseSettingsPatch,
 } from "./contracts/verseSettingsDeclaration.js";
 import { normalizeChannelHubAccountUrl } from "./schemas/channelHubAccountUrlPolicy.js";
-import { readContentWarning, isSensitiveMetadata } from "./contracts/contentWarning.js";
+import { readContentWarning } from "./contracts/contentWarning.js";
 // Verse Resources R3 — Channel Hub runtime adapter. When a channel is
 // archived/deleted its channel-scoped resource links must be cleaned up
 // (resource rows are preserved). Imported as a NON-FATAL side effect, mirroring
@@ -4929,68 +4930,27 @@ async function enrichReaderFeedItemsMetadata(items) {
 }
 
 /**
- * THE AUTHOR'S CONTENT WARNING, DELIVERED TO THE READER.
+ * THE AUTHOR'S CONTENT WARNING, AND WHO IS ALLOWED THE POST AT ALL.
  *
- * Both composers have had a "Mark as NSFW" control for a long time. It writes
- * `metadata.contentWarning` on the post (`createVersePost`, and the update
- * path beside it). The feed card has had a blur renderer for just as long, and
- * a `feed.showSensitive` setting to turn it off.
+ * This used to be `enrichFeedItemsSensitivity`, which projected
+ * `metadata.contentWarning` onto `item.sensitive` so the shared feed card
+ * could blur it. Its own comment was careful about what it was not: a
+ * disclosure control rather than an access control, with the note that content
+ * a reader may not see "must be kept out of the payload by audience and
+ * moderation, upstream of here".
  *
- * They were never connected. The blur reads `item.sensitive` / `item.is_sensitive`;
- * nothing in the backend emitted either — the one `sensitive:` in the whole of
- * `backend-logic/` was a hardcoded `false` on a seed-asset payload whose only
- * consumer does not read the field. So an author could mark a post, the mark
- * was stored faithfully, and every reader saw it unblurred. The setting was a
- * control over a signal nothing set.
+ * For age, nothing upstream did that — `is_minor` and `age_band` were
+ * computed, stored and re-checked daily, and read by no content path anywhere.
+ * So the blur was the only thing between a 16-year-old and material marked for
+ * adults, and a blur is one client setting away from nothing at all.
  *
- * This is the missing projection, and it is deliberately the smallest one:
- * no new column, no migration, no change to what an author does or to any
- * recipe's identity. It reads the metadata the composer already writes and
- * puts it on the item the renderer already checks. Existing posts carry no
- * `contentWarning` key and therefore project as not sensitive, which is what
- * they have always displayed as — nothing is relabelled.
- *
- * It runs for every manifest, not per recipe, because the blur is in the
- * shared feed card rather than in a recipe.
- *
- * ─── ON THE FAILURE MODE, STATED RATHER THAN BURIED ────────────────────────
- *
- * A failed read leaves the items unchanged, so they render unblurred. That is
- * the same thing they did before this function existed, and it is a deliberate
- * choice about what kind of control this is: an author-applied content warning
- * is a *disclosure* control, and blurring an entire feed because one query
- * timed out trades a real outage for a theoretical exposure. It is emphatically
- * not an access control. Content a reader is not permitted to see must be kept
- * out of the payload by audience and moderation, upstream of here, and a blur
- * must never be the only thing standing between someone and content they are
- * forbidden to access.
+ * `applyContentAccess` is that missing upstream step, in
+ * `roraArch/services/contentAccessService.js`. It still emits `sensitive` for
+ * a viewer who may have the post, so the card's blur and `feed.showSensitive`
+ * are untouched; it withholds the body entirely from a viewer who may not.
+ * The two have opposite failure rules and that is the reason they are one
+ * function apart rather than one flag apart — see that file's header.
  */
-async function enrichFeedItemsSensitivity(items) {
-  const ids = (items || []).map((item) => item?.id).filter((value) => value != null).map(String);
-  if (!ids.length) return items;
-
-  const sensitiveIds = new Set();
-  try {
-    const { data, error } = await supabase
-      .from("rora_posts")
-      .select("id, metadata")
-      .in("id", ids);
-    if (error) {
-      logger.warn({ err: error, context: "enrichFeedItemsSensitivity" },
-        "Content warnings could not be read; this page renders without them");
-      return items;
-    }
-    for (const row of data || []) {
-      if (isSensitiveMetadata(row?.metadata)) sensitiveIds.add(String(row.id));
-    }
-  } catch (err) {
-    logger.warn({ err, context: "enrichFeedItemsSensitivity" },
-      "Content warnings could not be read; this page renders without them");
-    return items;
-  }
-
-  return items.map((item) => ({ ...item, sensitive: sensitiveIds.has(String(item.id)) }));
-}
 
 /**
  * Showcase Wall recipe (gallery_showcase.showcase_wall) server-side guard. A
@@ -8423,8 +8383,16 @@ export async function getVersePosts(req, res) {
       verseType,
     });
 
+    // The post pool does not go through the candidate feed, so it never saw the
+    // sensitivity projection and it has never seen an age check. These rows
+    // carry their own `metadata`, so classifying them costs no extra query.
+    const { items: permittedPosts } = await applyContentAccess(
+      visiblePosts.map(projectVersePostForResponse), req,
+      { metadataOf: (post) => post?.metadata ?? null },
+    );
+
     return res.json({
-      posts: visiblePosts.map(projectVersePostForResponse),
+      posts: permittedPosts,
       traceId,
     });
   } catch (err) {
@@ -11665,8 +11633,14 @@ async function serveFeedFromCandidates({
           ? await enrichDiscoveryLoopFeedItemsMetadata(items)
           : items;
 
-  // Every manifest, because the blur lives in the shared feed card.
-  const withSensitivity = await enrichFeedItemsSensitivity(responseItems);
+  // Every manifest, because the blur lives in the shared feed card — and now
+  // also the age decision, because the blur was never an access control and
+  // said so. `applyContentAccess` keeps a restricted body out of the payload
+  // entirely for a viewer who may not have it, and still emits `sensitive` for
+  // one who may, so the card's existing blur and `feed.showSensitive` keep
+  // working unchanged.
+  const access = await applyContentAccess(responseItems, req);
+  const withSensitivity = access.items;
 
   return {
     items: withSensitivity,
@@ -14138,7 +14112,17 @@ export async function getAestheticPost(req, res) {
     const filteredPost = await filterSinglePost(post, userId);
     if (!filteredPost) return res.status(404).json({ ok: false, error: "Post not found" });
 
-    res.json({ ok: true, post: projectVersePostForResponse(filteredPost) });
+    // Knowing the id is not permission to read it. A detail route is the one
+    // place a restriction is easiest to route around, so the same decision the
+    // feed makes is re-made here against current authority rather than trusted
+    // from whatever listed the post.
+    const projected = projectVersePostForResponse(filteredPost);
+    const guarded = await guardSingleContent(projected, req, { metadataOf: (row) => row?.metadata ?? null });
+    // Deliberately the same 404 the visibility denial above returns: a distinct
+    // status would confirm the post exists to someone refused it.
+    if (!guarded.item) return res.status(404).json({ ok: false, error: "Post not found" });
+
+    res.json({ ok: true, post: guarded.item });
   } catch (e) {
     logger.error({ err: e, context: 'getAestheticPost' }, 'Get aesthetic post failed');
     res.status(400).json({ ok: false, error: e.message || "get failed" });
@@ -16596,10 +16580,17 @@ export async function getSubAccountSavedPosts(req, res) {
       verseType,
     });
 
+    // Saved content is a read path like any other: saving a post before a
+    // birthday correction must not keep it reachable afterwards.
+    const { items: permittedSaved } = await applyContentAccess(
+      visiblePosts.map(projectVersePostForResponse), req,
+      { metadataOf: (post) => post?.metadata ?? null },
+    );
+
     return res.json({
       ok: true,
-      savedPosts: visiblePosts.map(projectVersePostForResponse),
-      posts: visiblePosts.map(projectVersePostForResponse),
+      savedPosts: permittedSaved,
+      posts: permittedSaved,
       privacy: access,
     });
   } catch (err) {

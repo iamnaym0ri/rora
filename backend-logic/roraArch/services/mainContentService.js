@@ -45,6 +45,7 @@ import {
   filterSinglePost,
   filterComments,
 } from "../../moderationArch/moderationHooks.js";
+import { applyContentAccess, guardSingleContent } from "./contentAccessService.js";
 import { logger } from "../../shared/logger.js";
 import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import { deleteResourceObject } from "../../shared/resourceStorage.js";
@@ -300,9 +301,20 @@ export async function listContent(req, res) {
     // ── Read-time moderation filter ──
     const items = await filterPosts(rawItems, userId);
 
-    const nextCursor = hasMore ? items[items.length - 1]?.cursor || null : null;
+    // ── Read-time age and classification filter ──
+    // `toMainContentRow` does not project `metadata`, so the classification is
+    // carried across from the rows it was built from rather than re-queried.
+    const metadataById = new Map(rows.map((row) => [String(row.id), row.metadata ?? null]));
+    const { items: permitted } = await applyContentAccess(items, req, {
+      metadataOf: (item) => metadataById.get(String(item?.id)),
+    });
 
-    return res.json({ items, hasMore, nextCursor });
+    // The cursor comes from the last row the viewer actually received. A
+    // placeholder keeps its cursor for exactly this reason: paging past a
+    // restricted post must not skip the page that follows it.
+    const nextCursor = hasMore ? permitted[permitted.length - 1]?.cursor || null : null;
+
+    return res.json({ items: permitted, hasMore, nextCursor });
   } catch (err) {
     logger.error({ err, context: "mainContent.listContent" }, "Failed to list content");
     return res.status(500).json({ error: "Failed to list content" });
@@ -334,7 +346,13 @@ export async function getContent(req, res) {
     const filtered = await filterSinglePost(contentRow, userId);
     if (!filtered) return res.status(404).json({ error: "Content not found" });
 
-    return res.json(filtered);
+    // ── Read-time age and classification filter ──
+    // The same 404 the audience check above returns, for the same reason: a
+    // different status would tell someone refused the post that it exists.
+    const guarded = await guardSingleContent(filtered, req, { metadataOf: () => row?.metadata ?? null });
+    if (!guarded.item) return res.status(404).json({ error: "Content not found" });
+
+    return res.json(guarded.item);
   } catch (err) {
     logger.error({ err, context: "mainContent.getContent" }, "Failed to get content");
     return res.status(500).json({ error: "Failed to get content" });
