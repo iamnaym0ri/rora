@@ -1,0 +1,47 @@
+{
+  "ranAt": "2026-09-24T03:59:47.517Z",
+  "candidate": "rora_p75",
+  "subject": 26,
+  "requestId": 19,
+  "results": [
+    {
+      "name": "the candidate starts with no pending media work",
+      "ok": true
+    },
+    {
+      "name": "a second account with no media completes cleanly, through the same worker",
+      "ok": true
+    },
+    {
+      "name": "subject A's media and its evidence hold are in place",
+      "ok": true
+    },
+    {
+      "name": "requestDeletion — the handler behind POST /account/deletion — issues the hold",
+      "ok": true
+    },
+    {
+      "name": "the worker claims its own lease and runs — no direct purge call here",
+      "ok": true
+    },
+    {
+      "name": "the copy review gates it, and the failure is legible rather than silent",
+      "ok": true
+    },
+    {
+      "name": "with the attestation recorded, the gate opens — and the hold still stops it",
+      "ok": true
+    },
+    {
+      "name": "FAIL CLOSED: a cleanup phase that cannot finish leaves nothing half-erased",
+      "ok": true
+    },
+    {
+      "name": "the health-signal tables let the person go",
+      "ok": true
+    }
+  ],
+  "failures": 0,
+  "cloudflarePurgeCalls": 4,
+  "notCovered": "object bytes leaving the store; storage-api could not serve this candidate (see the header)"
+}

@@ -119,7 +119,8 @@
     "test:publication-gate": "SUPABASE_URL=${SUPABASE_URL:-http://gate-tests.invalid} SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-gate-tests-not-a-real-key} node tests/publicationGate.contract.mjs && node --test tests/publicationGate.pgproof.mjs",
     "test:reports": "node --test tests/seedAssetReports.pgproof.mjs",
     "test:child-safety": "node --test tests/childSafetyEscalation.pgproof.mjs",
-    "test:deletion:combined": "node --test tests/combinedDeletionCandidate.pgproof.mjs"
+    "test:deletion:combined": "node --test tests/combinedDeletionCandidate.pgproof.mjs",
+    "test:deletion:worker": "node --test-force-exit tests/deletionWorkerRun.pgproof.mjs"
   },
   "keywords": [],
   "author": "iamnaym0ri",

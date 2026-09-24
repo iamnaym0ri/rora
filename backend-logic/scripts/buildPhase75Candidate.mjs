@@ -22,11 +22,12 @@
 // somebody's shell history is a sequence that drifts from the one the operator
 // will actually run.
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { startDisposablePostgres } from "../tests/helpers/disposablePostgres.mjs";
+import { changes as RISK_CHANGES } from "./repairRiskContracts.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SQL = path.join(HERE, "sql");
@@ -85,7 +86,6 @@ const TRACK_A_PENDING = [
   "TRACK_A_2026-09-23_account_copy_review_record.sql",
 ];
 const PHASE_75 = [
-  "TRACK_B_2026-09-23_safety_evidence_record.sql",
   "TRACK_B_2026-09-23_media_content_restrictions.sql",
   "TRACK_B_2026-09-23_publication_gate.sql",
   "TRACK_B_2026-09-23_seed_asset_reports.sql",
@@ -103,8 +103,41 @@ try {
   docker(["exec", pgs.name, "pg_restore", "-U", "supabase_admin", "-d", "rora_p75", "--no-owner", "--exit-on-error", "/tmp/point.dump"]);
   console.error("restored the recovery point");
 
+  // ── The risk-remediation migrations, FIRST ──────────────────────────────
+  //
+  // Applied to production on 2026-09-12/13 and defined in `repairRiskContracts.mjs`
+  // as template literals rather than as files under `scripts/sql/`. That is why
+  // an earlier version of this build produced a schema missing
+  // `safety_media_holds`, `essential_worker_state`, `protective_age_v1` and the
+  // three functions over them — they are in the repository, in a place a search
+  // of `scripts/sql/*.sql` does not reach.
+  //
+  // BEFORE the grants fixture, and the order matters. The fixture creates
+  // `privacy_choices` and `learning_cleanup_state` with `IF NOT EXISTS` because
+  // they post-date the recovery point; these migrations create them outright.
+  // Fixture first and A04/A05 abort on "already exists", taking
+  // `protective_age_v1` down with them — which is how the sealed phase came to
+  // fail with `function public.protective_age_v1(date) does not exist`.
+  for (const [key, sql] of Object.entries(RISK_CHANGES)) {
+    psql(sql);
+    console.error(`applied risk ${key}`);
+  }
+
   // The recovery point carries no ACLs, so nothing has its production grant.
   if (grants) { psql(readFileSync(grants, "utf8")); console.error("applied the grants fixture"); }
+
+  // The eleven protected-data migrations, through their own ledger — the same
+  // runner production used, so `rora_legal_migrations` ends up saying the same
+  // thing here as it does there. Leaving these out is what left the candidate
+  // without `platform_account_ledger_baseline` and `platform_account_ledger_daily`.
+  {
+    const r = spawnSync(process.execPath, [path.join(HERE, "protectedDataMigrations.mjs"), "apply", "--allow-any-target"], {
+      cwd: HERE, encoding: "utf8", timeout: 600_000,
+      env: { PATH: process.env.PATH, HOME: process.env.HOME, DATABASE_URL: `postgres://supabase_admin@${pgs.host}:5432/rora_p75` },
+    });
+    if (r.status !== 0) throw new Error(`protectedDataMigrations failed: ${(r.stderr || r.stdout || "").slice(-600)}`);
+    console.error(`applied ${(r.stdout.match(/"state":\s*"(committed|already_applied)"/g) || []).length} protected-data migrations`);
+  }
 
   const applied = [];
   for (const group of [PRODUCTION_APPLIED, TRACK_A_APPLIED, PUSH_FIRST, TRACK_A_PENDING, PHASE_75]) {
