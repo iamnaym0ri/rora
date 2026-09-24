@@ -104,13 +104,19 @@ const [subject] = await sql(
   [`wp_subject_${stamp}`, `wp-subject-${stamp}@rora.invalid`, await bcrypt.hash(PASSWORD, 10)]);
 const D = Number(subject.id);
 
-// An EXISTING active root, not a new one. `enforce_max_active_roots` caps
-// active roots at three and the recovery point already carries three, so a
-// proof that mints its own is a proof that cannot run twice — and raising the
-// cap to suit a test would be changing the thing under test.
-const [operator] = await sql(
+// Reuse an active root if the candidate has one, and mint one only if it does
+// not. `enforce_max_active_roots` caps active roots at three: a proof that
+// always mints cannot run twice, and one that always reuses cannot run against
+// a fresh restore, which carries none. Raising the cap to suit a test would be
+// changing the thing under test.
+let [operator] = await sql(
   "SELECT id FROM privileged_accounts WHERE tier='root' AND status='active' ORDER BY created_at LIMIT 1");
-if (!operator) throw new Error("the candidate has no active root account to act as the safety operator");
+if (!operator) {
+  [operator] = await sql(
+    `INSERT INTO privileged_accounts (username, password_hash, totp_secret, tier, status)
+     VALUES ('wp-operator','x','x','root','active')
+     ON CONFLICT (username) DO UPDATE SET status='active' RETURNING id`);
+}
 
 // Subject A's media and its hold are created LATER, by `seedSubjectAMedia()`.
 //
@@ -153,6 +159,7 @@ await check("the candidate starts with no pending media work", async () => {
 // `protected_session_store_not_registered` — which is exactly what left the
 // `sessions` step pending after the database phase had already succeeded, and
 // is a reminder that a worker proof has to stand up what the server stands up.
+const { dispatchMediaInvalidation } = await import(path.join(HERE, "../mediaArch/mediaInvalidation.js"));
 const { ProtectedSessionStore, registerProtectedSessionStore } = await import(path.join(HERE, "../roraArch/services/protectedSessionStore.js"));
 registerProtectedSessionStore(new ProtectedSessionStore({
   connectionString: process.env.SESSION_DATABASE_URL, pruneIntervalSeconds: 0, legacyReads: false,

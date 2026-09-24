@@ -60,3 +60,13 @@ INSERT INTO public.media_cache_invalidation (scope, generation, processed_genera
 -- database_unavailable, because the emergency middleware cannot read the
 -- platform's state and fails closed — correctly.
 INSERT INTO public.platform_emergency_state (id, state) VALUES (1,'normal') ON CONFLICT (id) DO NOTHING;
+
+-- The BACKEND's own role, restored to what production grants it. The ACL-less
+-- recovery point left service_role with nothing beyond what Track A's fixture
+-- covered, and Track A's fixture covers only the tables their proof touched. A
+-- worker run and a browser journey touch far more; the first attempt at each
+-- failed with `permission denied for table account_deletion_requests`.
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO service_role;
