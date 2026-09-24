@@ -3,8 +3,8 @@
 September 23, 2026. Executor: Claude Opus 5. Branch `track-b/p7-5-content-enforcement`,
 worktree `/home/iamnaym0ri/projects/rora-p7-5-content-enforcement`.
 
-**Status: in progress.** This document is written as the work proceeds; sections
-below are marked with what is actually done rather than what is planned.
+**Status: construction complete.** Nothing here is deployed, applied to a
+production database, merged, published, activated or submitted.
 
 ## Provenance
 
@@ -200,6 +200,569 @@ Ordered by dependency. Each item names its acceptance evidence.
 | W9 | Combined deletion proof: Track A's writer, Track B's Apple repair, the new holds | Worker proof on the current-schema database |
 | W10 | Disclosures, inventory, migration order, build and artifact evidence | Draft text and reconciled answers |
 
+
 ---
 
-*Sections 3 onward are written as the work lands.*
+## 3. Server-side age and content enforcement
+
+**Built. The read paths consult the age that every authenticated request was
+already reading and throwing away.**
+
+`is_minor` and `age_band` were computed, stored, constrained, re-derived by a
+database trigger on every write and re-checked daily — and read by no feed,
+list, detail, chat, room, verse-join or media path anywhere. The only thing
+between a 16-year-old and material marked for adults was a blur, and the blur's
+own comment said what it was: a disclosure control, not an access control, with
+the note that content a reader may not see "must be kept out of the payload by
+audience and moderation, upstream of here". For age, nothing upstream did that.
+
+**The decision** is `roraArch/contracts/contentEligibility.js`. It keeps three
+things apart that share one `metadata` blob, because conflating them is how a
+blur becomes an access control by accident or the reverse:
+
+| Concept | Where | Who sets it |
+| --- | --- | --- |
+| Author's warning | `metadata.contentWarning` | the author — a disclosure |
+| Enforced classification | `metadata.contentClassification` (`general`/`mature`/`prohibited`) | moderation only; an author cannot lower it by editing |
+| Moderation disposition | `moderation_subject_state` | already existed, already enforced, untouched |
+
+An author's NSFW mark maps to `mature`, and that is a policy claim so it is
+written down in the contract rather than assumed: both composers label the
+control "Mark as NSFW", which is adult-content marking and not a general
+"this is upsetting" flag, and Rora has no second milder warning today. If one is
+added it gets its own key — folding it into `contentWarning` would change what
+every existing mark means retroactively.
+
+**Age is derived per read, never taken from the stored derivative.**
+`ageDerivativeRecheck` early-returns while `RORA_PROTECTED_FIELDS` is `off`
+(the current default), so `age_band` and `is_minor` are only refreshed when the
+account row is next written — an account that turned 18 and has not posted since
+still carries `is_minor: true`. `readAgeStatus` recomputes from `birth_date`, so
+the gate is right and the cached column is not consulted. Pinned by test, in both
+directions.
+
+**Where the decision comes from costs nothing.** `requireAuth` already reads
+`AGE_STATUS_COLUMNS` fresh on every authenticated request, uncached, and
+discarded the row. It now derives eligibility from it onto `req`. A corrected
+birthday therefore restricts on the very next request, and there is no cache to
+invalidate.
+
+### 3.1 The failure rule, which is the design
+
+`applyContentAccess` degrades **scoped**, not globally:
+
+- a viewer who **may** see mature material: a failed classification read affects
+  only blur, so their feed is unchanged — taking a feed down over a timed-out
+  query trades a real outage for a theoretical one, and nothing is being
+  protected;
+- a viewer who **may not**: classification decides access, so unchecked items are
+  withheld. "We could not check" is not "it was fine".
+
+A partial failure degrades only for the viewers it actually protects.
+
+### 3.2 Surfaces covered
+
+Each of these was a separate call site; there is no single funnel.
+
+| Surface | Change |
+| --- | --- |
+| Verse candidate feed (`GET /verse/feed`) | `enrichFeedItemsSensitivity` → `applyContentAccess` |
+| Verse post pool (`getVersePosts`) | classified from rows already in hand, no extra query |
+| Saved posts (`getSubAccountSavedPosts`) | saving before a correction does not outlast it |
+| Single post (`getAestheticPost`) | re-decided against current authority; **404**, the same status the visibility denial returns, so a refusal does not confirm the post exists |
+| Main list and single | metadata carried from the raw rows; cursor taken from what the viewer received |
+| Reader works, work, saved | own routes, never went through the feed |
+| Showcase works and work (member) | `private, no-store`, so per-viewer |
+| Showcase public wall and work | **uniform anonymous answer for every caller** — see below |
+
+The public Showcase routes set `Cache-Control: public, max-age=30`. A per-viewer
+answer there would poison a shared cache, so they take the anonymous decision for
+everyone: adult-marked Works are withheld from that URL regardless of who asks,
+which keeps one answer per URL and is the right answer anyway. A member reads the
+same Work through the authenticated route.
+
+### 3.3 Bytes
+
+Filtering a post out of a feed did nothing to its media. `resolveMediaDelivery`
+tests **anonymous** authority first — deliberately, so a session cannot
+personalise cached bytes — so a public post's file resolved for anyone holding
+the URL, with no session and a public cache policy.
+
+`media_content_restrictions` records which stored objects belong to a classified
+post. A restricted object leaves the anonymous path entirely; every request for
+it resolves against a session and a current age, and it is served `PRIVATE` even
+when its audience is public. Both byte routes re-check on `beforeResponse`, so a
+classification applied mid-stream stops the bytes exactly as losing audience
+access already does. The lookup **fails closed**: a wrongly withheld image is a
+broken thumbnail, a wrongly served one is the thing this exists to prevent.
+
+A separate table rather than a column on `owned_media_objects`, because
+restriction belongs to the post an object is published in and not to the object —
+the same upload can be reused, and a moderator can classify long after upload. No
+existing media row is rewritten, so dropping the table restores the previous
+behaviour exactly.
+
+**Stated plainly:** this closes the **origin**. It cannot recall bytes already
+delivered, and it cannot reach a copy someone has already saved or an
+intermediary cache that already holds one. `scripts/reconcileMediaRestrictions.mjs`
+is the bounded, restartable repair and backfill; it makes the fence agree with a
+classification already made and never decides one.
+
+### 3.4 What is deliberately not changed
+
+- Anonymous public browsing is not disabled. Ordinary content keeps its policy;
+  only adult-only material is withheld from an unknown age.
+- Under-16 signup refusal already existed and is untouched: `MINIMUM_AGE = 16`
+  in `shared/auth/birthdayPolicy.js`, re-checked in `assertSignupEligibility` on
+  both the password and OAuth paths, and backstopped by the database trigger
+  `require_registration_birthday_v1` — which refused one of this pass's own test
+  fixtures, recorded in the D-066 receipt.
+- The existing restriction route for an under-minimum account
+  (`eligibility_review_required`, with `requireAuth` allowlisting legal consent,
+  logout, deletion and birthday completion) is reused, not replaced. No automatic
+  deletion was invented.
+- No identity verification. No ID upload, no biometrics, no age-assurance
+  provider. This enforces a recorded age.
+
+---
+
+## 4. Warnings, on Main for the first time
+
+Main accepted no warning, wrote none and returned none — and
+`createContentSchema`'s `.transform()` whitelists its output, so a client sending
+one had it stripped before the handler ever saw it.
+
+The field had to be re-emitted from that transform for a reason worth recording:
+`validate` replaces `req.body` with the transform's output, and
+`requestOperation` fingerprints `req.body` **after** that. A field missing from
+the transform never reaches the fingerprint — so a warning could have been
+toggled on a retry without breaking request identity, which is exactly what the
+reliable-action contract forbids. The fingerprint hashes the whole canonicalised
+body, so once the field survives validation it is carried with no further work.
+
+The control ships in the composer. **It first shipped into dead code**, and the
+bundle-string check caught it: `MainComposerOverlay` imports `ComposeStep`,
+`EditMediaStep` and `PublishStep`, and `PublishSettingsStep` — where the control
+first went — is one of the five step components the closure report recorded as
+having no importer. The props were already reaching the live step; only the
+control was in the wrong file. This is the same error the closure pass
+criticised in Phase 6 — proving the component rather than the app — repeated in
+the same directory it was first found in, and caught only because that pass left
+behind the habit of checking the bundle for the control's own strings.
+
+**Also fixed, found while wiring it:** `AestheticPhoneComposer` read
+`contentWarning`, `vibeTags` and `primaryAesthetic` off the top level of a post
+whose detail route returns them nested under `metadata`. Re-opening a post for
+edit silently lost all three, and saving wrote the defaults back over them.
+
+Legacy content is not relabelled. A post written before the warning existed
+carries no key, classifies as `general`, and renders as it always has.
+
+---
+
+## 5. The publication gate
+
+Every moderation hook in this codebase runs after the row is committed — the
+integration layer says so in its own header, comments are fire-and-forget, and
+media is queued to a scale-to-zero worker over two un-awaited hops. Both stores
+require a method for filtering objectionable material *from being posted*.
+
+The window is not rhetorical. `readFilter.annotateItem` reads
+`modState?.visibility_state || VISIBILITY_STATES.VISIBLE`, so a post with no
+moderation row is **visible**; an insert followed by an application-level state
+write leaves it public in between. The application cannot close that — the id
+does not exist until the insert returns. A trigger can, because the state row and
+the post row are then one transaction.
+
+It is **not unconditional**. A trigger that held every post would freeze posting
+for every write path that never learned about the gate. The decision is made
+before the insert, where the text and media are in hand, and carried into the
+insert as `metadata.moderationGate`; the trigger only materialises it. A post
+with no gate block is untouched — which is what makes the migration safe to apply
+before the code that writes one is everywhere.
+
+### 5.1 Mapping, reusing the existing vocabulary
+
+| Required state | `visibility_state` | `decision_state` |
+| --- | --- | --- |
+| pending checks / pending human review | `soft_hidden` | `pending_review` |
+| approved | `visible` | `clean` |
+| rejected | not written at all — the insert does not happen | — |
+| quarantined | `quarantined` | `actioned` (existing path, unchanged) |
+
+Both values are needed and either alone leaves a hole. `readFilter` branches on
+`decision_state` to give the author an "under review" notice, a moderator the
+full content with audit markers, and everyone else nothing. The Verse candidate
+feed never calls that filter — it tests `visibility_state` alone inside
+`verse_feed_candidates_v1` — so a held post marked only by `decision_state` would
+sail straight into the feed. No new vocabulary was invented; both values were
+already in the table's CHECK constraints.
+
+### 5.2 Coverage matrix, honestly
+
+| Format | Check | Outcome when it cannot run |
+| --- | --- | --- |
+| Text | hard-policy patterns, then the blocklist | patterns empty → recorded `vacuous` |
+| Images | Cloud Vision SafeSearch, asynchronous | no key or no worker → **HELD**, `provider_unavailable` |
+| Video | **none exists** | **HELD**, `unsupported_format` |
+| Audio | **none exists** | **HELD**, `unsupported_format` |
+| Attachments | inherit the post's classification at the byte gate | — |
+| Externally hosted media | not fetched, not scanned | classified as unknown → held for a restricted viewer |
+
+An image scanner is not a video scanner and is not a child-abuse detector, and
+nothing here claims otherwise.
+
+**Missing credentials are never a pass.** Today a missing `GOOGLE_VISION_API_KEY`
+marks the job `skipped`, writes no subject-state row, and the post keeps the clean
+baseline the text pass gave it — so nothing downstream can distinguish "scanned
+and clean" from "never looked at". The gate now holds instead, and the
+operational cause rides on the row so a filling queue explains itself.
+
+`gateStatusOf` reports **three** states, not two: `approved`, `held`, and
+`never_gated` for content written before the gate existed. Unassessed is not
+approved, and the legacy assessment plan needs to count those honestly.
+
+### 5.3 The operator's lever
+
+`RORA_PUBLICATION_GATE=observe` runs every check, records the verdict, and
+publishes anyway — for an operator who wants to measure the review backlog before
+accepting it. Those posts are counted as `observed_would_hold`, never as
+approved. **It does not meet the store requirement and is not a shipping
+configuration.** It softens a HOLD only; a refusal is the floor. There is no
+`off`, and an unrecognised value is `enforce`.
+
+**This is the one operational decision this phase hands over rather than makes.**
+With `enforce` and no image screening configured, every post carrying media goes
+to a human queue. That is the correct behaviour and it is also a staffing
+commitment, so the lever exists and the choice is the owner's.
+
+### 5.4 Text rules
+
+The live default is `textBlocklist: []` and `autoRemovePatterns: []` with
+classifiers **enabled** — a classifier running against nothing. Verified true.
+The gate records that as `vacuous` rather than as a pass, and the policy schema
+and portal authoring flow for filling it already exist and are untouched.
+**No rule content is shipped here**: a keyword list is a policy artefact with
+real consequences for real speech, and writing one is not an executor's call. The
+configuration gap is closed in the sense that the absence is now visible and
+recorded; filling it is an owner action listed in §10.
+
+---
+
+## 6. Reports
+
+`seed_asset` — Rora's own curated feed content — could be acted on by a moderator
+and reported by nobody. The closure report named `reportSchema`; the **database
+CHECK** behind it was missing the type too, verified against the live catalog, so
+even a client bypassing validation could not have filed one. Three descriptions
+of one vocabulary had drifted and nothing compared them; a test now does.
+
+Target resolution comes with it, for the newly-reachable type only. The report
+path has never checked that its subject exists — survivable for a post, where a
+bad id is noise in a queue, and not for a seed asset, where it hands an operator
+a case they can neither action nor close. The resolver reads the id and the verse
+type and nothing else: **a report must not become a way to read its target.** The
+origin and verse type come from the row rather than the client, so a reporter
+cannot file curated content into the Main queue by saying so. A lookup that fails
+answers 503, not 404 — a transient database problem must not teach a reporter
+that the content does not exist.
+
+**A split this opens, closed in the same change.** A seed asset carries state in
+two places and the curated feed reads the other one: `feed_eligible` decides what
+is served, `moderation_subject_state` is what the queue and read filter see.
+`seedAssetModerationService` keeps them in step for an *operator* action and
+nothing kept them in step for an *automatic* one — so a hard-policy report would
+have quarantined an asset from the queue's point of view while the feed carried
+on serving it.
+
+The existing queue, role gates (`root > admin > mod`), pagination, CSRF, rate
+limits, assignment, batch actions and report resolve/escalate are reused
+unchanged. No second moderation platform was built.
+
+---
+
+## 7. Child safety
+
+`preserve_safety_media_v1` was in production all along and nothing called it
+(§1.3). This phase did not design an evidence-hold policy — the database already
+had one, including the rule the brief spends a paragraph on — so the work was to
+honour it rather than route around it.
+
+`child_safety_cases` keeps internal handling and external reporting on **two
+columns**. A case reaches `resolved` with `external_report_status = 'not_reported'`
+when review found no report warranted, and that has to stay easy to record: a
+process that makes "no report" hard to record produces reports to close tickets.
+`reported` cannot be set without the reference the authority issued and the time
+the submission happened, enforced by CHECK as well as by the function, so an
+operator at `psql` cannot label a case reported either.
+
+Minimised by construction: there is no column for a description, a filename, a
+URL or a body, and `childSafetyCase.mjs` refuses an input file carrying any of
+those keys. If there is nowhere to put it, it cannot leak into a log, an export
+or an email.
+
+**No external submission happens anywhere in this phase**, and nothing in the
+code can send one. Submission is a manual act at the authority's own intake; the
+software records that it happened.
+
+Operator procedure: `docs/runbooks/child-safety-escalation.md`.
+
+---
+
+## 8. Deletion, and the disclosure carryovers
+
+### 8.1 The combined candidate
+
+Built rather than imagined, and proved: the 2026-09-10 recovery point, the eleven
+`protectedDataMigrations`, `platform_growth_activity`, the six applied `TRACK_A_`
+migrations, **Track A's unapplied copy-review migration**, and Track B's four push
+and five Phase 7.5 migrations. 240 base tables. 13/13.
+
+These are the genuine functions from the real schema — not bodies copied into a
+fixture — and the manifest handed to `purge_account_database_v2` is the real
+`flattenManifest()`, so a drift between manifest and schema fails in the proof
+rather than on someone's deletion. The Phase 7 closure could not run this (it
+needs a decrypted recovery point it did not have) and left it as an instruction
+for someone else; the recovery point is available on this host, so the
+instruction is discharged.
+
+Proved in order: the request hides the account; the five cleanup steps are seeded
+and `apple_revocation` is refused by the step vocabulary; the claim succeeds even
+though the purge cannot finish (Track A's correction — a blocked deletion burns
+an attempt rather than waiting quietly); the purge refuses with
+`copy_review_required`; Track A's `record_account_copy_review_v1` records a named
+reviewer's attestation; a live safety hold is visible to the pre-purge
+assessment; the purge then walks the real manifest; the five steps complete it;
+the erasure ledger carries no identity; the attestation outlives the account; and
+**the safety hold survives the purge**.
+
+### 8.2 A deployment gate, sharpened
+
+The deferred register asks for the three push migrations to be applied before
+deployment "even with push disabled", which reads like a push concern. It is not.
+The manifest already names `push_installations`, so with Track B's code deployed
+and those migrations unapplied, `purge_account_database_v2` raises
+`relation "public.push_installations" does not exist` and **every account
+deletion fails**. Reproduced in the proof, then resolved by applying them in
+order. The gate is not about push working; it is about deletion working at all.
+
+### 8.3 A live defect that is not this branch's
+
+The manifest census goes from 4/6 to **5/6** against the candidate. The remaining
+failure is pre-existing and live in production:
+
+| Table | Column | FK to `public.rora`? | Rows in production |
+| --- | --- | --- | --- |
+| `verse_member_first_join` | `user_id` | **no** | **121** |
+| `verse_content_publications` | `user_id` | **no** | 0 |
+
+Neither is in `DELETION_MANIFEST`. Because there is no foreign key, the purge's
+refusal set never sees them, so a purge does **not** raise — it completes and
+leaves the rows behind. That is the exact failure the manifest proof's own
+comment describes: "a user-referencing table nobody classified survives a purge
+silently".
+
+**Not fixed here, deliberately.** These are Track A's tables, the disposition is a
+data-retention decision (`PURGE` destroys founding metrics, `ANONYMISE` keeps the
+metric and drops the person), and the audience plane is legally frozen. Guessing
+would be worse than reporting. Evidence:
+`docs/reports/mobile-construction-phase-07-5-evidence/unclassified-user-columns.json`.
+
+### 8.4 Disclosures — prepared, not activated
+
+`activationAllowed` is `false`, `intendedSelection`, `requirements`,
+`documentHashes` and `effectiveDate` are untouched, and `checkLegalRelease`
+reports exactly its four known activation issues and no `source_mismatch`.
+
+**The D-4 framing needs correcting before anything is drafted.** The OpenAI
+sentence exists in **four** unselected privacy drafts (r5, r6, r7, r8), not only
+r6, and r7/r8 add a second sentence covering the Assemble flow. The gap is that
+the **served** pair mentions it nowhere. So the owner's choice is narrower than
+"write disclosure text": most of it is written and parked.
+
+**What Phase 7.5 adds that no draft yet covers**, and which needs wording before
+any activation:
+
+| Flow | What actually happens | Disclosed today |
+| --- | --- | --- |
+| Image screening | A post's image URL is sent to Google Cloud Vision SafeSearch by the Python worker when a key is configured. Not configured today. | **no** |
+| Moderation case records | Reports, decisions, reason codes and audit events are retained after the reported account is deleted, with the reporter's identity removed | partly — `/child-safety` says it; the privacy policy does not |
+| Safety evidence preservation | Where material is reported to an authority, the stored objects are preserved for one year from the report date and cleanup cannot remove them | **no** |
+| External child-safety reports | A case reference, the authority's reference and the report timestamp are recorded | **no** |
+| Age enforcement | The recorded birthday decides what content an account may receive, re-derived per request | partly — the DOB row says "derive the age band that sets protective defaults" |
+| Unsplash | `images.unsplash.com` / `plus.unsplash.com` are in `mediaContract.js`'s provider-host allowlist and nine hotlinks render as product content | **no** — absent from Phase 7 Part IV, found here |
+| Giphy | unchanged: search proxied, thumbnails and chosen GIF direct from `media*.giphy.com` | in the inventory, not in the served policy |
+
+Proposed sentences, for the legal owner to accept, amend or reject — **not
+inserted into any document, and no catalog entry created**:
+
+> *Content screening.* Where automated screening is enabled, an image you upload
+> may be sent to Google Cloud Vision for a safety assessment before it is
+> published. The assessment returns categories, not a copy of the image, and no
+> account information is sent with it.
+
+> *Safety records.* Reports, moderation decisions and the reasons for them are
+> kept after the account they concern is deleted, with the reporter's identity
+> removed. Where material has been reported to an authority, the stored files it
+> concerns are preserved for one year from the date of that report and are not
+> removed by ordinary deletion.
+
+> *Your age.* The date of birth on your account decides whether you can hold an
+> account at all, the protective defaults applied to it, and whether
+> age-restricted content is delivered to you. It is read on each request rather
+> than stored as a decision.
+
+> *Images from other services.* Some pictures shown in Rora are loaded from
+> Unsplash, Pexels or Giphy by your device, which means those services can see
+> your IP address and browser details when a picture loads.
+
+The Apple App Privacy and Google Data Safety answers are unchanged in substance
+by this phase, with one addition each: image screening is a *third-party
+processing* flow that must be declared **if and when** a key is configured, and
+moderation case records are a retained data category that survives account
+deletion. Neither is a new collection from the user.
+
+### 8.5 Source bindings
+
+Six hashes refreshed — `mediaArch/mediaRouter.js`, `mediaArch/ownedMedia.js`,
+`middlewares/requireAuth.js`, `backend-logic/package.json`,
+`roraArch/services/mainContentService.js`, `verseArch/verseService.js` — and two
+files added, `composer/steps/PublishStep.jsx` and `PublishSettingsStep.jsx` (the
+latter swept in by the revert). Nothing removed; no selection, prerequisite,
+document hash or activation flag changed. **Re-run the binding step after any
+rebase.**
+
+---
+
+## 9. Verification
+
+Every check run against the final source on this branch.
+
+| Check | Result |
+| --- | --- |
+| Backend syntax gate | pass |
+| `test:account:contracts` (lifecycle, content warning, Apple cleanup step) | pass, 5/5 on the pgproof |
+| `contentEligibility.contract` — age cases, boundary, stale derivative, placeholder | pass, new |
+| `publicationGate.contract` — fail-closed decision table | pass, new |
+| `publicationGate.pgproof` — the trigger, on disposable PostgreSQL 17.6 | **9/9**, new |
+| `seedAssetReports.pgproof` — the CHECK, and the three lists agreeing | **5/5**, new |
+| `childSafetyEscalation.pgproof` — case ≠ report, genuine functions | **15/15**, new |
+| `combinedDeletionCandidate.pgproof` — both tracks + holds | **13/13**, new |
+| `accountDeletionManifest.pgproof` against the candidate | **5/6** — the one failure is §8.3, not this branch |
+| Auth/OAuth contract (signup and age regression) | 88/88 |
+| Push unit and contract suite | 85/85 |
+| Web build + private-data-plane guard | pass; 67 assets, 0 forbidden findings |
+| Native build + guard (trial profile) | pass; 66 assets, 0 forbidden findings |
+| Composer control present in `dist-mobile` | all three strings present; absent before the fix |
+| Changed-file lint (frontend) | 0 errors, 0 new warnings |
+| `checkLegalRelease` | exactly the four known activation issues, no `source_mismatch` |
+| D-066 runtime-identity read | pass — every new object read, written and executed as `service_role` |
+
+**Three defects this pass's own proofs caught in this pass's own work**, recorded
+rather than quietly fixed, because each is a category worth remembering:
+
+1. The publication-gate trigger used `->> 'hold'`, which renders JSON `true` and
+   JSON `"true"` identically. Fixing it forced the question of which way a
+   malformed value should fail — and the answer is *not* the strictness
+   `isSensitiveMetadata` uses, because that decides a blur and this decides
+   whether unscreened material is public.
+2. The sensitivity control shipped into a component nothing imports (§4).
+3. A test helper restored `process.env` before its async body ran, so every
+   provider-configured case silently ran unconfigured.
+
+**Not run, and why:** iOS compilation, real providers, physical devices — no Mac,
+no credentials, no hardware. The full PostgREST-backed worker run through the
+JavaScript handlers was not performed; the handler layer is covered by its own
+existing suites and the database layer by the genuine-function proofs above.
+`rora-b2-trial-api-1` mounts Phase 2 source and nothing here cites it.
+
+---
+
+## 10. Acceptance, limitations and handoff
+
+### What is done
+
+- Server-side age decisions protect every content read path enumerated in §3.2,
+  including bytes and the alternate routes, with denial and ordinary-use
+  evidence.
+- Main and Verse warnings work through real authoring and read paths, with
+  hide-by-default and an adult preference the server refuses to let an ineligible
+  account enable.
+- The publication gate and the human-review fallback work, and missing required
+  screening cannot silently become approval.
+- `seed_asset` reports reach the existing authorised queue; the child-safety case
+  workflow, evidence holds and operator runbook exist.
+- Shared deletion behaviour is verified in the combined candidate.
+
+### Limitations, stated rather than implied
+
+- **This enforces a recorded age.** Someone who entered a false birthday is not
+  detected. D-12 (age assurance in regulated regions) is untouched and remains
+  the owner's.
+- **The origin is closed; copies are not recalled.** Bytes already delivered or
+  already in an intermediary cache are gone.
+- **Legacy content is unassessed, not approved.** Nothing was mass-relabelled.
+  `gateStatusOf` reports `never_gated` for it and
+  `reconcileMediaRestrictions.mjs` is the bounded, restartable pass; deciding
+  what to do with the backlog is an owner action.
+- **No rule content ships.** The blocklist is still empty and this phase did not
+  write one.
+- **Nothing is deployed, applied to production, merged, published, activated or
+  submitted.** Five migrations are written and applied only to the isolated proof
+  database.
+
+### Migration order
+
+1. Shared review of the overlapping paths (§Provenance) — unchanged, still owed.
+2. `TRACK_B_2026-09-23_push_delivery`, then `dm_notification_recovery`, then
+   `push_fair_recovery` — **before Track B code ships, or every deletion fails**
+   (§8.2). The third ends with `CREATE INDEX CONCURRENTLY` outside its
+   transaction; run it with a client that does not wrap it.
+3. `TRACK_A_2026-09-23_account_copy_review_record` — Track A's, and required
+   before any deletion is released.
+4. Phase 7.5, in any order among themselves:
+   `TRACK_B_2026-09-23_safety_evidence_record` (a no-op against production),
+   `media_content_restrictions`, `publication_gate`, `seed_asset_reports`,
+   `child_safety_cases`.
+
+Then re-run `combinedDeletionCandidate.pgproof` and
+`accountDeletionManifest.pgproof` against the result.
+
+### Owner actions
+
+1. **Moderation owner — the publication gate's mode.** `enforce` is the default
+   and is what both stores ask for; with no image screening configured it sends
+   every media post to a human queue. Configure Cloud Vision, accept the queue,
+   or run `observe` while you measure it — knowing `observe` does not meet the
+   requirement.
+2. **Moderation owner — the text rules.** The blocklist is empty. Authoring one
+   is a policy act with real speech consequences and the portal flow exists.
+3. **Account holder — the child safety contact.** Still the single blocking gap
+   for Play certification. Nothing in the runbook happens without a named person.
+4. **Legal owner — D-4, with the corrected framing (§8.4).** Four drafts already
+   carry the OpenAI sentence; the served pair carries none. Then the five new
+   flows above.
+5. **Track A / deletion owner — §8.3.** Two live tables hold `user_id` with no
+   foreign key and no manifest entry; 121 rows survive a purge today.
+6. **Product owner — D-3 is now answerable.** Marked content is enforced, not
+   merely disclosed, so the age-rating questionnaires can be completed honestly.
+7. Unchanged and still owner-only: D-10 (iPad), D-12 (regional age assurance),
+   signing, provider credentials, store enrollment.
+
+### Phase 8
+
+[Part VII](mobile-construction-phase-07.md#part-vii--phase-8-handoff-external-validation-signing-and-submission)
+and the [deferred register](../mobile/deferred-evidence.md) stand, with these
+additions:
+
+- Confirm on a device that a marked post is **absent** for a 16–17 account rather
+  than merely blurred, on the feed, a direct link and the media URL.
+- Confirm a held post shows its author an "under review" state and is invisible
+  to everyone else.
+- Confirm the Main sensitivity control on phone, tablet and desktop widths, and
+  that the warning survives a draft recovery across a process kill.
+- Re-run `accountLifecycleWorker.pgproof.mjs` against a recovery point after
+  both tracks' migrations land — §8.1 covers the database layer, not the
+  JavaScript worker in its deployed configuration.
+- The publication gate's queue depth under real traffic is unmeasured. It is the
+  first thing to watch after enabling `enforce`.

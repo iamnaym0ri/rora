@@ -61,6 +61,28 @@ behind the covered prefix. Fixed in Phase 7 and proved against 260 rows —
 is made; `exhausted` in the dispatcher's output is the signal that recovery is
 falling behind.
 
+## Phase 7.5 — age enforcement, moderation and escalation
+
+Updated by Phase 7.5 on September 23, 2026. These entries supersede the
+**Content filtering** row below and narrow the **Deletion completes only with a
+manual review** row.
+
+| Item | Current state |
+| --- | --- |
+| **Content filtering** | **BUILT.** A publication gate runs before the insert; a held post's `soft_hidden` + `pending_review` state is materialised by a database trigger in the same transaction, so a post is never briefly visible. Missing screening cannot become approval: no Vision key, an unsupported format (video and audio have no classifier at all) or a gate error all HOLD. Supersedes D-2's "Rora has none". See [the report](../reports/mobile-construction-phase-07-5.md) §5 |
+| **Under-18 read gating** | **BUILT.** Closes D-3's first half. Age is derived per request from the birth date — never from the stored `age_band`, which goes stale while `RORA_PROTECTED_FIELDS` is off — and applied to the candidate feed, the post pool, saved posts, single-post detail, Main list and single, Reader, Showcase (member and public) and the media byte routes. Report §3 |
+| **Media bytes** | **BUILT.** A classified post's objects leave the anonymous, publicly cacheable path. Closes the origin only: bytes already delivered or already in an intermediary cache are not recalled. Report §3.3 |
+| **`seed_asset` reporting** | **BUILT.** The gap was in the database CHECK as well as in `reportSchema`. Report §6 |
+| **Child-safety escalation** | **BUILT locally, NOT OPERATIONAL.** `child_safety_cases`, the two functions, `scripts/childSafetyCase.mjs` and [the runbook](../runbooks/child-safety-escalation.md). `preserve_safety_media_v1` finally has a caller. **No contact is appointed and no report has ever been submitted** — still the blocking Play gap |
+| **The publication gate's mode** | **OWNER DECISION.** `enforce` (default) is what both stores ask for and, without image screening configured, sends every media post to a human queue. `RORA_PUBLICATION_GATE=observe` measures that backlog without meeting the requirement |
+| **Text rules** | **STILL EMPTY.** The default ships `textBlocklist: []` with the classifier enabled. The gate records that as `vacuous` rather than as a pass. Authoring the list is an owner act; the portal flow exists |
+| **Legacy content** | **UNASSESSED, not approved.** Nothing was relabelled. `gateStatusOf` reports `never_gated`; `scripts/reconcileMediaRestrictions.mjs` is the bounded restartable pass |
+| **Deletion** | **PROVED COMBINED.** Track A's copy-review writer, Track B's Apple repair and the new holds, 13/13 against the real production schema with the genuine functions. Discharges the closure's "re-run after both land" for the database layer; the PostgREST-backed JavaScript worker run remains Phase 8 |
+| **Mobile migrations before code rollout** | **SHARPENED, and the reason is worse than stated.** The three push migrations are not a push concern: the deletion manifest already names `push_installations`, so with the code deployed and the migrations unapplied **every account purge raises `relation does not exist`**. Reproduced. Phase 7.5 adds five more migrations; order in report §10 |
+| **Two live tables survive a purge** | **TRACK A / DELETION OWNER.** `verse_member_first_join.user_id` (121 rows in production) and `verse_content_publications.user_id` carry no foreign key to `public.rora`, so the purge's refusal set never sees them and a purge completes leaving them behind. Neither is in `DELETION_MANIFEST`. The disposition is a retention decision on Track A's tables and was deliberately not guessed. Evidence in the report's evidence folder |
+| **Repo/schema drift** | **CLOSED for the two known tables.** `safety_media_holds` and `essential_worker_state` were the only production tables with no `CREATE` in the repository; `TRACK_B_2026-09-23_safety_evidence_record.sql` records them and is a no-op against production |
+| **Disclosures** | **DRAFTED, NOT ACTIVATED.** Five flows no existing draft covers, with proposed wording, in report §8.4 — including Unsplash, which Phase 7 Part IV missed entirely. D-4's framing is corrected there: the OpenAI sentence is in four parked drafts, not only r6 |
+
 ## Phase 8 prerequisites and exact validation scenarios
 
 | Prerequisite | Scenario / expected evidence | Owner |
