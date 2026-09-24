@@ -117,7 +117,8 @@
     "cleanup:mobile-actions": "node scripts/cleanupReliableActionReceipts.mjs",
     "test:mobile-reliability": "SUPABASE_URL=${SUPABASE_URL:-http://push-tests.invalid} SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-push-tests-not-a-real-key} node --test --test-concurrency=1 tests/pushCurrentEligibility.test.mjs tests/phase6PushSchema.pgproof.mjs tests/phase6DmStack.pgproof.mjs",
     "test:publication-gate": "SUPABASE_URL=${SUPABASE_URL:-http://gate-tests.invalid} SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-gate-tests-not-a-real-key} node tests/publicationGate.contract.mjs && node --test tests/publicationGate.pgproof.mjs",
-    "test:reports": "node --test tests/seedAssetReports.pgproof.mjs"
+    "test:reports": "node --test tests/seedAssetReports.pgproof.mjs",
+    "test:child-safety": "node --test tests/childSafetyEscalation.pgproof.mjs"
   },
   "keywords": [],
   "author": "iamnaym0ri",

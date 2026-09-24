@@ -28,6 +28,25 @@ import InfoLink from "./legal/InfoLink.jsx";
  * the Phase 7 report, and the Play Console declaration cannot be made without
  * them. A page that invented either would be worse than no page: it would be a
  * public commitment to a capability that does not exist.
+ *
+ * ─── PHASE 7.5 ─────────────────────────────────────────────────────────────
+ *
+ * When this page was written, the preservation and reporting sentences were the
+ * one part of it that described something the code did not do: `csam`
+ * quarantined content internally and reported to nobody, with no case, no
+ * preservation and no record of whether anything was escalated.
+ *
+ * That half is now built — `child_safety_cases`, `preserve_safety_media_v1` and
+ * `scripts/childSafetyCase.mjs`, with the operator procedure in
+ * `docs/runbooks/child-safety-escalation.md` — so those sentences now describe
+ * a mechanism rather than an intention, and they say what it actually does: a
+ * report reference recorded against the case, and preservation bounded to a
+ * year from the report rather than held indefinitely.
+ *
+ * WHAT IS STILL NOT TRUE, and so is still not claimed here: nobody has been
+ * appointed to make the reporting decision, and no report has ever been
+ * submitted from Rora. The page continues to name no contact for exactly the
+ * reason above.
  */
 
 const email = 'rora-contact@rorasocial.com';
@@ -72,7 +91,8 @@ const sections = [
     body: <>
       <p>When Rora becomes aware of child sexual abuse material on the service, we remove it, and we do not wait for a second report or a review queue to reach it.</p>
       <p>We act on the account responsible, and on accounts used to distribute or solicit the material. Action is not limited to the specific item reported.</p>
-      <p>We preserve what the law requires us to preserve, and we report confirmed child sexual abuse material to the National Center for Missing &amp; Exploited Children, or to the relevant authority for the jurisdiction concerned. Preservation for that purpose is separate from ordinary content retention and from account deletion: an account being deleted does not erase a preserved report.</p>
+      <p>Confirmed child sexual abuse material is reported to the National Center for Missing &amp; Exploited Children, or to the relevant authority for the jurisdiction concerned. That report is made by a designated person, and the reference the authority issues is recorded against the case — so whether a report was actually made is a matter of record rather than of assumption.</p>
+      <p>Where material is reported, the stored copies it concerns are preserved for a year from the date of that report, and ordinary cleanup cannot remove them while that preservation is in force. Preservation is separate from ordinary content retention and from account deletion: an account being deleted does not erase preserved evidence, and the preservation lapses on its own schedule rather than being held indefinitely.</p>
       <p>Moderation records about an account are kept after that account is deleted, with the reporter's identity removed. A safety record that disappears with the account that caused it protects nobody.</p>
       <p>A report is an allegation, not a finding. We review before acting where review is possible, and act first where a delay would leave the material up. Decisions can be challenged through <InfoLink to="/appeal">appeal</InfoLink>, except where the law forbids it.</p>
     </>,

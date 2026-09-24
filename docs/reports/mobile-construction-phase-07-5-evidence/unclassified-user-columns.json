@@ -1,0 +1,101 @@
+{
+  "checkedAt": "2026-09-24T00:40:30.060Z",
+  "finding": "user-referencing columns absent from DELETION_MANIFEST",
+  "columns": [
+    {
+      "table_name": "verse_content_publications",
+      "column_name": "id",
+      "is_nullable": "NO",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "verse_content_publications",
+      "column_name": "verse_id",
+      "is_nullable": "NO",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "verse_content_publications",
+      "column_name": "recipe_key",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_content_publications",
+      "column_name": "recipe_instance_id",
+      "is_nullable": "YES",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "verse_content_publications",
+      "column_name": "content_kind",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_content_publications",
+      "column_name": "content_id",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_content_publications",
+      "column_name": "user_id",
+      "is_nullable": "NO",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "verse_content_publications",
+      "column_name": "published_at",
+      "is_nullable": "NO",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_content_publications",
+      "column_name": "created_at",
+      "is_nullable": "NO",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_member_first_join",
+      "column_name": "verse_id",
+      "is_nullable": "NO",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "verse_member_first_join",
+      "column_name": "user_id",
+      "is_nullable": "NO",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "verse_member_first_join",
+      "column_name": "first_joined_at",
+      "is_nullable": "NO",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_member_first_join",
+      "column_name": "source",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_member_first_join",
+      "column_name": "created_at",
+      "is_nullable": "NO",
+      "data_type": "timestamp with time zone"
+    }
+  ],
+  "rowCounts": [
+    {
+      "t": "verse_member_first_join",
+      "n": 121
+    },
+    {
+      "t": "verse_content_publications",
+      "n": 0
+    }
+  ],
+  "foreignKeysToRora": []
+}
