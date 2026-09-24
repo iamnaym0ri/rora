@@ -1,0 +1,16 @@
+BEGIN
+INSERT 0 1
+INSERT 0 1
+SET
+acting as: service_role
+read media_content_restrictions: 0
+read child_safety_cases: 0
+read safety_media_holds: 0
+read essential_worker_state: 0
+INSERT 0 1
+insert media_content_restrictions: 1
+DELETE 1
+delete media_content_restrictions: ok
+execute prune_safety_media_holds_v1: 0
+execute essential_worker_v1(claim): true
+ROLLBACK
