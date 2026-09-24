@@ -1,0 +1,58 @@
+{
+  "ranAt": "2026-09-24T05:01:13.587Z",
+  "base": "http://localhost:4199",
+  "postId": 13,
+  "results": [
+    {
+      "name": "the application boots through its own router",
+      "ok": true,
+      "detail": "title \"Rora\""
+    },
+    {
+      "name": "an adult signs in through the real form",
+      "ok": true,
+      "detail": "authenticated as journey_adult"
+    },
+    {
+      "name": "the Main composer is MOUNTED in the running app",
+      "ok": true,
+      "detail": "1 create control(s) in the DOM"
+    },
+    {
+      "name": "RECORDED, NOT ASSERTED: the control computes to display:none here",
+      "ok": true,
+      "detail": "hidden by <button class=\"main-top-create-btn\">"
+    },
+    {
+      "name": "an adult publishes a post marked sensitive",
+      "ok": true,
+      "detail": "post 13, contentWarning true in the projection"
+    },
+    {
+      "name": "the adult can read it back",
+      "ok": true,
+      "detail": "200, flagged sensitive, body present"
+    },
+    {
+      "name": "a 16-year-old signs in through the same form",
+      "ok": true,
+      "detail": "authenticated (read answered 404)"
+    },
+    {
+      "name": "THE DENIED MINOR READ: the post is not served, and neither is its body",
+      "ok": true,
+      "detail": "404, and the payload carries nothing about the post"
+    },
+    {
+      "name": "ordinary content still reaches the 16-year-old",
+      "ok": true,
+      "detail": "200 — the gate is not a blanket refusal"
+    },
+    {
+      "name": "no unexplained console errors were raised in either session",
+      "ok": true,
+      "detail": "clean"
+    }
+  ],
+  "failures": 0
+}

@@ -1,0 +1,19 @@
+{
+  "builtAt": "2026-09-24T05:01:28.452Z",
+  "artifact": "app-release.aab",
+  "bytes": 21634087,
+  "sha256": "48e8fbbdd32484802bb65471a990a733e84ced54619b7931c31eac2b421a2d4a",
+  "channel": "trial",
+  "appId": "com.rorasocial.trial",
+  "provisionalIdentity": true,
+  "signing": "unsigned-upload-bundle",
+  "webAssets": 158,
+  "nativeLibraries": 4,
+  "sixteenKbAligned": true,
+  "containsPhase75Control": [
+    "Mark as sensitive",
+    "Readers under 18 do not see it",
+    "Sensitivity"
+  ],
+  "note": "Trial profile with placeholder origins. Not a store artifact and not production configuration."
+}

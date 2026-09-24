@@ -766,3 +766,131 @@ additions:
   JavaScript worker in its deployed configuration.
 - The publication gate's queue depth under real traffic is unmeasured. It is the
   first thing to watch after enabling `enforce`.
+
+---
+
+## 11. Second pass — the four gaps the owner named
+
+### 11.1 Deletion: 6/6, and the rows proved to leave
+
+The manifest census is **6/6** and the combined proof is **14/14**.
+
+`verse_member_first_join` (121 live rows) and `verse_content_publications`
+carried `user_id` with no foreign key to `public.rora`, so the purge's refusal
+set never saw them and a purge completed leaving them behind. Last pass reported
+it rather than guess a retention disposition on Track A's tables.
+
+**The decision was already made, by Track A**, in their own `accountDeletion.js`:
+purged, not anonymised, because both are per-person facts and a
+`(verse_id, NULL)` row would be meaningless *and* would collide on the second
+purge from the same Verse. Anonymising was never available either — `user_id` is
+`NOT NULL` in both and is half the primary key in one. Their entries and their
+rationale are taken verbatim with attribution.
+
+**The reconciliation runs both ways.** Track A's manifest lacks the four push
+entries this line added, exactly as this one lacked their two. Whoever merges
+needs both halves.
+
+The combined proof now seeds rows in both tables and asserts they are gone after
+the purge, and that the Verse survives its member's deletion.
+
+### 11.2 Moderation: rules that exist, and hold
+
+`policyBaseline.js` derives **15 terms** from the clauses of the currently served
+Terms of Service, quoted in the file so a reviewer can check the mapping. A rule
+that cannot be traced to a published clause does not belong there, because
+enforcing an unpublished rule is enforcing one nobody agreed to.
+
+It ships a **coverage map** that says, clause by clause, what text rules cannot
+reach. Two of six published prohibitions — malware and block circumvention — are
+not detectable from text at all, and the file says so rather than letting a list
+be mistaken for a guarantee.
+
+`autoRemovePatterns` stays empty, and that is now a **decision with a reason**.
+Once a pre-publication HOLD exists, refusing on a keyword is strictly worse in
+every case: a held post is not published either, and it additionally gets a human
+decision. A false positive costs one review instead of somebody's legitimate post.
+
+Two things writing it taught me, both pinned by test:
+
+- **`kys` is dropped.** `textBlocklist` is literal substring matching, so it
+  matches inside ordinary words — "whiskys" contains it. A rule needing a word
+  boundary the field cannot express is better absent than wrong.
+- **Length is the wrong safety test.** A term containing a space is anchored by
+  its own spaces, which is why `cp trade` is fine and a bare short word is not.
+
+`seedModerationPolicy.mjs` writes an **inactive** version and cannot activate it:
+that is root-tier `activate_policy`. The contract refused a `provenance` key —
+"nothing reads it, so storing it would be misleading" — so provenance is printed
+for the operator's record, and the operator slur list stays out of git with only
+its sha256 recorded.
+
+Both halves the owner asked for are proved: the rules route to review, **and** a
+required check that cannot run holds rather than approving.
+
+### 11.3 Verification: the worker, the bundle, the browser
+
+**The JavaScript deletion worker — 9/9.** `startAccountLifecycleScheduler`
+claims its own lease through `essential_worker_v1`, runs its own sweep and calls
+`purgeAccount` itself; nothing in the proof calls the purge. Two subjects, and
+the split is a finding: media invalidation is **global**, so one account with an
+outstanding removal blocks the media checkpoint for every other account. Subject
+B therefore runs first and proves clean completion — account gone, five steps
+succeeded and only five, erasure ledger written, no identity in it. Subject A
+then proves the gate, the hold interlock, and the fail-closed path.
+
+**The candidate itself was wrong, and is fixed.** The build was missing the nine
+risk-remediation migrations, which live in `repairRiskContracts.mjs` as template
+literals rather than as files under `scripts/sql`. **That is also the real
+explanation for last pass's "two production tables with no `CREATE` anywhere in
+the repository":** `safety_media_holds` and `essential_worker_state` are defined
+in `riskSafetySql.mjs` and `repairRiskContracts.mjs`. The recording migration I
+wrote for them duplicated definitions that already existed — the exact drift
+hazard it claimed to close — and is **deleted**. The candidate is now production
+plus exactly the six tables from unapplied migrations, verified both directions.
+
+**A fresh Android App Bundle.** 21,634,087 bytes, sha256
+`48e8fbbdd32484802bb65471a990a733e84ced54619b7931c31eac2b421a2d4a`, 158 web
+assets, 4 native libraries, all 16 KB aligned, `unsigned-upload-bundle`, trial
+profile with placeholder origins. All three of the Phase 7.5 control's strings
+are inside it. Not a store artifact and not production configuration.
+
+**The browser journey — 10/10.** `scripts/browserJourney.mjs` enters through the
+real router, signs in through the real form, walks the **legal gate** and the
+**tutorial tour**, and then proves the thing that matters: an adult publishes a
+post marked sensitive and reads it back flagged with its body; a 16-year-old is
+answered **404 with nothing about the post in the payload**; and ordinary content
+still reaches that same 16-year-old, so the gate is not a blanket refusal.
+
+Getting there required standing up the backend against the candidate, which
+surfaced **four configuration singletons the recovery point does not carry** —
+`storage.buckets`, `media_cache_invalidation`, `platform_emergency_state` and
+`legal_current_documents`. Each one failed in a way that pointed somewhere else:
+an empty emergency state answers every request `503 database_unavailable`, and a
+missing invalidation row makes every purge stall at the media phase. They are
+recorded in `proof-environment-fixture.sql`.
+
+**An open lead, recorded and not asserted.** In the running app the restored
+`.main-top-create-btn` is in the document and computes to `display: none` on
+every Main section at 1600×1000, with no rule that names it matching. This
+candidate has no Verse, profile or feed data and several sections render
+degraded, which could account for it — so it is a lead, not a defect. It should
+be chased before D-8 is trusted as fully closed, because "present but
+unclickable" is exactly the shape D-8 was.
+
+**Still not covered:** object bytes leaving the store. storage-api cannot serve
+this candidate — it starts, then answers every object call "the database schema
+is out of sync" while the database log gives `relation "buckets" does not exist`,
+with matching migration hashes and a role that sees `buckets` from psql.
+`DB_SEARCH_PATH`, `DATABASE_SEARCH_PATH`, a role-level and a database-level
+`search_path` were all tried. `accountLifecycleWorker.pgproof.mjs` remains the
+proof for bytes wherever storage-api can serve.
+
+### 11.4 The register
+
+Four stale rows corrected against source: the **Main composer is mounted**
+(D-8 decided, not outstanding); the **two iOS purpose strings are removed**
+(D-11 closed — the only occurrence left is the comment recording why they went),
+with **iPad (D-10) split out and still open**; **content filtering** marked
+superseded by the Phase 7.5 rows; and **deletion's manual review** narrowed to
+what actually remains, which is a process question rather than a missing writer.

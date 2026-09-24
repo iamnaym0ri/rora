@@ -54,3 +54,9 @@ ALTER ROLE supabase_storage_admin SET search_path = storage, public;
 -- storage.buckets. Without it `media_removal_checkpoint_v1` can never return
 -- true, so every purge stalls at the media phase with media_purge_pending.
 INSERT INTO public.media_cache_invalidation (scope, generation, processed_generation) VALUES ('media', 0, 0) ON CONFLICT DO NOTHING;
+
+-- `platform_emergency_state` singleton: a third configuration row the
+-- recovery point does not carry. Without it every API request answers 503
+-- database_unavailable, because the emergency middleware cannot read the
+-- platform's state and fails closed — correctly.
+INSERT INTO public.platform_emergency_state (id, state) VALUES (1,'normal') ON CONFLICT (id) DO NOTHING;
