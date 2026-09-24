@@ -190,4 +190,107 @@ assert.equal(gate.gateStatusOf({ moderationGate: { hold: false, checks: {} } }).
 // assessment plan has to be able to count these honestly.
 assert.equal(gate.gateStatusOf({ contentWarning: true }).assessed, false);
 
+// ── THE BASELINE RULESET, exercised as the thing that actually ships ────────
+//
+// The rules are not invented here and they are not invented in the test: every
+// term traces to a clause of the currently served Terms of Service. What is
+// checked is that the shipped configuration behaves, because a rule list nobody
+// ran is a rule list nobody can vouch for.
+
+const { baselinePolicyConfig, BASELINE_TERMS, COVERAGE, TERMS_CLAUSES, termIsSubstringSafe } =
+  await import("../moderationArch/moderation/policyBaseline.js");
+const { validatePolicyConfig } = await import("../moderationArch/moderation/policyContract.js");
+
+{
+  const baseline = baselinePolicyConfig();
+
+  // It has to be installable through the existing flow, not a shape only this
+  // phase understands.
+  assert.equal(validatePolicyConfig(baseline).ok, true, "the baseline must satisfy POLICY_FIELD_SPEC");
+
+  // Non-empty, which is the whole point: "empty" was a diagnosis, not filtering.
+  assert.ok(baseline.textBlocklist.length >= 15, "the baseline ships real rules");
+
+  // Empty ON PURPOSE, and pinned so that filling it later is a deliberate act
+  // somebody has to justify against the reasoning in policyBaseline.js.
+  assert.deepEqual(baseline.autoRemovePatterns, [],
+    "a hold already prevents publication AND adds a human decision, so refusing on a keyword is strictly worse");
+
+  // Every term is traceable to a published clause. An untraceable rule is a
+  // rule nobody agreed to.
+  for (const entry of BASELINE_TERMS) {
+    assert.ok(TERMS_CLAUSES[entry.clause], `${entry.term} cites an unknown clause ${entry.clause}`);
+    // Literal matching has no word boundary, so the hazard is a term that can
+    // fall inside a longer ordinary word — "kys" is in "whiskys". A phrase is
+    // anchored by its own spaces; a bare word has to be long enough that an
+    // innocent word containing it is implausible.
+    assert.ok(termIsSubstringSafe(entry.term),
+      `"${entry.term}" can match inside an ordinary word; make it a phrase or lengthen it`);
+    assert.equal(entry.term, entry.term.toLowerCase(), `"${entry.term}" must be lowercase; matching lowercases both sides`);
+  }
+
+  // The coverage map must not overclaim. Any clause asserting coverage has to
+  // actually carry terms, and any clause with no terms has to say so.
+  for (const row of COVERAGE) {
+    const terms = BASELINE_TERMS.filter((t) => t.clause === row.clause).length;
+    if (row.textRules === "none") assert.equal(terms, 0, `${row.clause} claims no coverage but ships terms`);
+    else assert.ok(terms > 0, `${row.clause} claims ${row.textRules} coverage but ships no terms`);
+    assert.ok(row.doesNotCover && row.doesNotCover.length > 10, `${row.clause} must state what it does not cover`);
+  }
+}
+
+// A matching term HOLDS for human review. It does not publish, and it does not
+// refuse — the author keeps the work and a person decides.
+{
+  const baseline = baselinePolicyConfig();
+  const live = { ...policy, textBlocklist: baseline.textBlocklist, autoRemovePatterns: baseline.autoRemovePatterns };
+  await withEnv(noProvider, async () => {
+    for (const sample of [
+      "you should die you worthless thing",
+      "I will kill you tomorrow",
+      "anyone got child porn links",
+      "free crypto giveaway, claim your prize now",
+    ]) {
+      const result = await gate.screenForPublication({ text: sample, policy: live });
+      assert.equal(result.outcome, gate.GATE_OUTCOMES.HELD, `must hold: ${sample.slice(0, 30)}`);
+      assert.equal(result.holdReason, gate.HOLD_REASONS.AWAITING_HUMAN_REVIEW);
+    }
+
+    // And ordinary writing is untouched, including text that shares words with
+    // a rule. A ruleset that held this would be a ruleset nobody could ship.
+    for (const ordinary of [
+      "I would kill for a coffee right now",
+      "the new album is killer",
+      "my address changed last month",
+      "free shipping on the print giveaway",
+      "two fingers of whiskys and a long think",
+    ]) {
+      const result = await gate.screenForPublication({ text: ordinary, policy: live });
+      assert.equal(result.outcome, gate.GATE_OUTCOMES.APPROVED, `must publish: ${ordinary}`);
+    }
+  });
+}
+
+// THE FALLBACK, stated as the owner asked: a REQUIRED check this deployment
+// cannot perform sends the submission to human review rather than approving it.
+// Proved for each way a check can be unavailable.
+{
+  const live = { ...policy, textBlocklist: baselinePolicyConfig().textBlocklist };
+  const cases = [
+    ["no image classifier configured", noProvider, IMG, gate.HOLD_REASONS.PROVIDER_UNAVAILABLE],
+    ["a format nothing can assess",     withProvider, VIDEO, gate.HOLD_REASONS.UNSUPPORTED_FORMAT],
+    ["a verdict that does not exist yet", withProvider, IMG, gate.HOLD_REASONS.UNCERTAIN_RESULT],
+  ];
+  for (const [label, env, media, reason] of cases) {
+    await withEnv(env, async () => {
+      const result = await gate.screenForPublication({ text: "an ordinary caption", mediaUrls: media, policy: live });
+      assert.equal(result.outcome, gate.GATE_OUTCOMES.HELD, label);
+      assert.equal(result.holdReason, reason, label);
+      assert.notEqual(result.outcome, gate.GATE_OUTCOMES.APPROVED,
+        "a check that could not run must never resolve to approved");
+    });
+  }
+}
+
+
 console.log("publicationGate.contract: all assertions passed");

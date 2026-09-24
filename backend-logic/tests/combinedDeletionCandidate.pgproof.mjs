@@ -96,6 +96,23 @@ describe("the combined deletion candidate", () => {
        VALUES ('p75-deletion-operator','x','x','root','active') RETURNING id`,
     );
     operator = op[0].id;
+
+    // The two tables the manifest census found unclassified: live in
+    // production, carrying user_id with NO foreign key to public.rora, so the
+    // purge's refusal set never saw them and a purge completed leaving them
+    // behind. Seeded here so the proof shows them actually leaving, not merely
+    // being named in a list.
+    await client.query(
+      `INSERT INTO public.verses (verse_id, compiled_payload, slug)
+       VALUES (990900, '{}'::jsonb, 'p75-synthetic-verse') ON CONFLICT DO NOTHING`);
+    await client.query(
+      `INSERT INTO public.verse_member_first_join (verse_id, user_id, first_joined_at, source)
+       VALUES (990900, $1, now() - interval '30 days', 'observed')`, [userId]);
+    await client.query(
+      `INSERT INTO public.verse_content_publications
+         (verse_id, recipe_key, content_kind, content_id, user_id, published_at)
+       VALUES (990900, 'reader', 'reader_work', 'p75-work-1', $1, now() - interval '10 days')`, [userId]);
+
     assert.ok(userId && operator);
   });
 
@@ -214,6 +231,23 @@ describe("the combined deletion candidate", () => {
     assert.ok(rows[0].report, "the purge returns its per-table report");
     const { rows: gone } = await client.query("SELECT count(*)::int n FROM public.rora WHERE id=$1", [userId]);
     assert.equal(gone[0].n, 0, "the account row is gone");
+  });
+
+  test("the two health-signal tables no longer hold the person", async () => {
+    // Classifying a table in the manifest is a claim. This is the check that
+    // the claim is true: both rows carried user_id with no foreign key, so
+    // nothing would have removed them on its own.
+    for (const table of ["verse_member_first_join", "verse_content_publications"]) {
+      const { rows } = await client.query(
+        `SELECT count(*)::int n FROM public.${table} WHERE user_id = $1`, [userId]);
+      assert.equal(rows[0].n, 0, `${table} must not retain the deleted account's rows`);
+    }
+
+    // And the Verse itself is untouched. A purge removes the person from the
+    // cohort; it does not delete the Verse they were a member of.
+    const { rows: verse } = await client.query(
+      "SELECT count(*)::int n FROM public.verses WHERE verse_id = 990900");
+    assert.equal(verse[0].n, 1, "the Verse survives its member's deletion");
   });
 
   test("the five steps complete the purge, and a sixth could not have", async () => {
