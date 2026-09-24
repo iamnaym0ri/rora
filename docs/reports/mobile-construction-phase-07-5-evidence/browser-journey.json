@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-09-24T05:01:13.587Z",
+  "ranAt": "2026-09-24T08:51:13.137Z",
   "base": "http://localhost:4199",
-  "postId": 13,
+  "postId": 8,
   "results": [
     {
       "name": "the application boots through its own router",
@@ -19,14 +19,19 @@
       "detail": "1 create control(s) in the DOM"
     },
     {
-      "name": "RECORDED, NOT ASSERTED: the control computes to display:none here",
+      "name": "the create control is VISIBLE and hit-testable, not merely present",
       "ok": true,
-      "detail": "hidden by <button class=\"main-top-create-btn\">"
+      "detail": "96x44, hit-tests to itself"
     },
     {
-      "name": "an adult publishes a post marked sensitive",
+      "name": "the composer OPENS when the control is clicked",
       "ok": true,
-      "detail": "post 13, contentWarning true in the projection"
+      "detail": "the overlay is up and the compose step is showing"
+    },
+    {
+      "name": "an adult publishes a post marked sensitive, THROUGH the composer",
+      "ok": true,
+      "detail": "post 8 published by clicking Publish, contentWarning true"
     },
     {
       "name": "the adult can read it back",
@@ -47,6 +52,11 @@
       "name": "ordinary content still reaches the 16-year-old",
       "ok": true,
       "detail": "200 — the gate is not a blanket refusal"
+    },
+    {
+      "name": "every server error is the one this environment is expected to raise",
+      "ok": true,
+      "detail": "16 server error(s), all of them media_cutover_pending on /media/delivery-status (no CDN credentials here)"
     },
     {
       "name": "no unexplained console errors were raised in either session",

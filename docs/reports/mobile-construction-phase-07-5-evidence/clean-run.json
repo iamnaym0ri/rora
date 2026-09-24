@@ -1,0 +1,68 @@
+{
+  "ranAt": "2026-09-24T08:48:19.212Z",
+  "candidate": "rora_p75",
+  "baseTables": 240,
+  "steps": [
+    {
+      "name": "candidate built from the recovery point",
+      "ok": true,
+      "detail": "240 base tables"
+    },
+    {
+      "name": "legal catalog seeded",
+      "ok": true,
+      "detail": "1 current pair"
+    },
+    {
+      "name": "sealed phase applied",
+      "ok": true,
+      "detail": "save_user_v2 present"
+    },
+    {
+      "name": "proof-environment fixture applied",
+      "ok": true,
+      "detail": "ACLs and configuration singletons, after every migration"
+    },
+    {
+      "name": "PostgREST, storage-api and the edge proxy up",
+      "ok": true,
+      "detail": "http://172.24.0.5:8000"
+    },
+    {
+      "name": "manifest census (6/6)",
+      "ok": true,
+      "detail": "6/6 live checks passed"
+    },
+    {
+      "name": "child-safety escalation",
+      "ok": true,
+      "detail": "pass 15"
+    },
+    {
+      "name": "combined deletion candidate",
+      "ok": true,
+      "detail": "pass 14"
+    },
+    {
+      "name": "publication gate (trigger)",
+      "ok": true,
+      "detail": "pass 9"
+    },
+    {
+      "name": "seed_asset reports",
+      "ok": true,
+      "detail": "pass 5"
+    },
+    {
+      "name": "lifecycle worker (object bytes removed)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "deletion worker (JavaScript, end to end)",
+      "ok": true,
+      "detail": "9/9 worker checks passed"
+    }
+  ],
+  "failed": 0
+}

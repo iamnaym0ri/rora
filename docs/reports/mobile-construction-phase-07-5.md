@@ -97,6 +97,16 @@ six applied `TRACK_A_` migrations — comes up with **232**. The entire differen
 | `safety_media_holds` | In production. No `CREATE` anywhere in the repository. |
 | `essential_worker_state` | In production. No `CREATE` anywhere in the repository. |
 
+> **THE "NO `CREATE` ANYWHERE" CLAIM IS WRONG — see §11.3.** Both tables are
+> defined in the repository, in `scripts/repairRiskContracts.mjs` and
+> `riskSafetySql.mjs`, as template literals rather than as files under
+> `scripts/sql/`, so a search of `scripts/sql/*.sql` cannot reach them. The
+> measured 234-vs-232 drift below was real; this explanation of it was not. The
+> recording migration described in the next paragraph duplicated definitions
+> that already existed and **has been deleted**. Left standing because the
+> mistake is instructive: repo/schema drift has to be measured against the
+> `.mjs` migration runners too, not only the SQL directory.
+
 Both were applied straight to the live database under the older AGENTS rule,
 which permitted exactly that for "small and medium" changes. The cost is
 concrete rather than tidy-minded: every proof written against a reproduced
@@ -878,6 +888,12 @@ degraded, which could account for it — so it is a lead, not a defect. It shoul
 be chased before D-8 is trusted as fully closed, because "present but
 unclickable" is exactly the shape D-8 was.
 
+> **SUPERSEDED by §12.1.** The lead was a defect, and the hedge about an empty
+> database was wrong. Two of them, in series. Kept here because the reasoning
+> that produced the hedge is the thing worth not repeating: a grep for the
+> control's class found no rule, and "no rule names it" was allowed to stand in
+> for "no rule matches it".
+
 **Still not covered:** object bytes leaving the store. storage-api cannot serve
 this candidate — it starts, then answers every object call "the database schema
 is out of sync" while the database log gives `relation "buckets" does not exist`,
@@ -885,6 +901,9 @@ with matching migration hashes and a role that sees `buckets` from psql.
 `DB_SEARCH_PATH`, `DATABASE_SEARCH_PATH`, a role-level and a database-level
 `search_path` were all tried. `accountLifecycleWorker.pgproof.mjs` remains the
 proof for bytes wherever storage-api can serve.
+
+> **SUPERSEDED by §12.2.** storage-api serves this candidate now. The fix was
+> not a `search_path` setting at all; see §12.2.
 
 ### 11.4 The register
 
@@ -894,3 +913,175 @@ Four stale rows corrected against source: the **Main composer is mounted**
 with **iPad (D-10) split out and still open**; **content filtering** marked
 superseded by the Phase 7.5 rows; and **deletion's manual review** narrowed to
 what actually remains, which is a process question rather than a missing writer.
+
+## 12. Third pass — the composer, the storage proof, and one clean result
+
+### 12.1 The create control: a lead that was two defects
+
+§11.3 recorded the hidden create control as a lead and hedged that an empty
+candidate "could account for it". Both halves of that were wrong, and the way
+they were wrong is the useful part: a grep for the control's class found no
+rule that set `display`, and **"no rule names it" was allowed to stand in for
+"no rule matches it"**.
+
+Asking the browser instead settles it in one step. CDP
+`CSS.getMatchedStylesForNode` returns the cascade Chrome actually computed:
+
+```
+display:inline-flex        {.main-top-create-btn}
+display:none !important    {.main-shell-root [aria-label="Create on Main"]}   @media -
+```
+
+**Defect one — the control was unreachable.** That rule is `main.css:24408`. It
+selects by **ARIA label**, which is why no search for the class ever found it,
+and it carries no media query, so it applied at every width on every section.
+It was added on 2026-08-24 (`dabb08a5`, "rora main realignment v1") with the
+comment "The old Main-native post composer is retired", and it was never removed
+when `8607bc3c` mounted the new composer on 2026-09-23 — this phase's own
+commit, titled "so the one thing you could not do on Main is post". **Three**
+controls carry that aria-label (the top chrome, the Overview tablet actions pill
+and the Verse preview pill), so one selector closed every door to the composer.
+That is D-8, reopened by a stale line, and D-8 was reported as decided.
+
+**Defect two — the toggle was decorative.** With the control clickable, the
+composer opened, "Mark as sensitive" switched on and reported `aria-checked=true`
+— and published a post with **no** sensitivity mark, which the 16-year-old could
+then read. `useContentCreate.createContent` destructures its argument and never
+named `contentWarning`, so the overlay passed it and the hook dropped it; nothing
+appended it to the FormData. A destructure that omits a key fails silently.
+
+The API contract tests could not have caught this: they post `contentWarning`
+to the endpoint directly, and the endpoint was always right. Only clicking
+Publish in a browser shows it. Both fixes are one line each.
+
+**Realistic fixtures, because the hedge deserved testing.**
+`backend-logic/scripts/seedJourneyFixtures.mjs` builds three accounts through
+the application's own `identityModel.saveUser` — sealed email and birthday, no
+plaintext — with profiles, a two-way social graph and four posts by a third
+person, so Main renders with content rather than degraded. The teen's birthday
+is computed from the run date, so the fixture does not quietly age its
+16-year-old out of the boundary it exists to test. With all of that in place the
+control was still `display: none`: the empty database was never the cause.
+
+Two environment truths surfaced on the way, both worth keeping:
+
+- **The proof backend was running `RORA_PROTECTED_FIELDS=off` while the accounts
+  were sealed.** Login by email answered `account_not_found` while the stored
+  blind index matched the computed candidate exactly, because `findUserByAddress`
+  skips the index in `off` mode and falls back to `ilike` on a column that is
+  NULL under sealing. Production is sealed; the journey now runs sealed.
+- **`127.0.0.1` and `localhost` are different sites.** Serving the page from one
+  and the API from the other makes the CSRF cookie third-party, so login answers
+  `403 csrf_invalid` while curl against the same backend answers 200.
+
+The journey is **12/12** and now clicks: Create → compose → Next → Mark as
+sensitive → **Publish** (the footer control — `getByRole("button", {name:
+/^publish$/i})` matches the step indicator's PUBLISH **tab** first, and clicking
+the tab you are already on is a silent no-op). It then proves the adult reads it
+back flagged with its body, the 16-year-old is answered **404 with nothing about
+the post in the payload**, and ordinary content still reaches that same teen.
+
+Evidence beside this report:
+`mobile-construction-phase-07-5-evidence/composer-01-create-control-visible.png`
+(the Create control in the top chrome, 96×44 and hit-testing to itself) and
+`composer-02-sensitivity-on.png` (the publish step with the Sensitivity block
+and "Mark as sensitive" switched on), plus `browser-journey.json`.
+
+Server errors are asserted **by URL** rather than filtered by console text: a
+console line says "status of 503" and nothing about which path, so dropping 503s
+by message is filtering blind. The only 5xx here is
+`/media/delivery-status/:ticket` answering `media_cutover_pending`, because
+`assertMediaRuntimeReady` requires Cloudflare credentials this environment
+deliberately does not have. A 5xx anywhere else fails the check and names it.
+
+### 12.2 The storage proof: bytes, not just rows
+
+storage-api now serves the candidate, and the cause was never a `search_path`
+setting. storage-api applies its own `DB_SEARCH_PATH` with
+`set_config(..., true)` — **transaction-local** — and only when it believes it
+is talking to an external pooler, so every query it runs outside a transaction
+saw the default path and answered `relation "buckets" does not exist` while the
+same role read `buckets` fine from psql. The fix is to put the search path where
+the service cannot miss it: a libpq `options` parameter in the connection string
+(`?options=-csearch_path%3Dstorage%2Cpublic`), which the server applies at
+connection time to every statement. The ACL-less restore also left
+`supabase_storage_admin` without ownership of the `storage` tables, and RLS on
+`storage.migrations` then refused its own bootstrap insert; both are repaired in
+`proof-environment-fixture.sql`.
+
+Upload → download → **remove** is verified against the candidate, and
+`accountLifecycleWorker.pgproof.mjs` now passes **14/14**, which is the check
+that matters: it proves object bytes leave the store during a real purge, driven
+by the worker rather than by the proof. Database deletion passing was never
+evidence of file deletion, and it is no longer being asked to be.
+
+### 12.3 One result, from a clean setup
+
+The summary carried two numbers for the deletion worker — 9/9, then 8/9 after a
+rebuild — and could not say which was the delivered state.
+`backend-logic/scripts/verifyPhase75Clean.mjs` answers that by tearing the
+environment down, building it from the recovery point and running every proof
+against that one candidate in a fixed order. **Whatever it prints is the
+result.** It now writes each step's whole output to a log directory, because
+twice a failure cost a full rebuild just to read the message the runner had
+discarded in favour of a regex match.
+
+Three things were wrong, and none of them were in the product:
+
+1. **The deletion worker's wait was shorter than the product's own CDN drain.**
+   `finish_media_invalidation_v1` reaches `processed_generation >= g` in two
+   passes deliberately: the first records `first_pass_at` and pushes
+   `next_attempt_at` 60 seconds out, and only the second advances the
+   generation. If a generation arrives after `claim_generation` is fixed, that
+   is two full cycles. Measured on the candidate, it converged at **70 seconds
+   over three purge calls**. The deadline was 90 seconds, so the proof was
+   racing the drain and losing, and reporting it as "the purge never completed".
+   The drain is the thing under test; the deadline is not. Now 300 seconds.
+   The failure message was also the *success* sentence — `assert.ok`'s message
+   reads "the purge completed and wrote its erasure record" on failure — and now
+   reports the request status and where the drain had got to.
+2. **`postgres` had USAGE but not CREATE on schema `public`.** The proof's last
+   regression check installs a deliberately older `guard_blocked_contact_v1` to
+   show the detachment rule is what keeps a purge alive, and
+   `CREATE OR REPLACE FUNCTION` needs CREATE on the schema.
+3. **CREATE was still not enough**: replacing an existing function is an
+   *ownership* check. The functions are owned by `supabase_admin` and are
+   SECURITY DEFINER, which is how production has them — more faithful than the
+   helper this proof was written for, where the database is OWNER postgres.
+   Ownership is therefore **not** reassigned: changing the owner of a SECURITY
+   DEFINER function changes the identity it executes as, and the proof would
+   start testing something production does not do. `GRANT supabase_admin TO
+   postgres` passes the ownership check and leaves every definer identity alone.
+
+All three are environment repairs in `proof-environment-fixture.sql` and the
+runner, and none of them touch `service_role` — the identity the backend
+actually uses through PostgREST — so nothing here can make a proof pass by
+widening the permissions the code under test runs with.
+
+**THE DELIVERED RESULT.** One run, one candidate built from nothing, every proof
+against it in a fixed order:
+
+| Step | Result |
+| --- | --- |
+| candidate built from the recovery point | 240 base tables |
+| legal catalog, sealed phase, proof-environment fixture | applied, in that order |
+| PostgREST, storage-api and the edge proxy | up |
+| deletion manifest census | **6/6** live checks |
+| child-safety escalation | **15** checks |
+| combined deletion candidate | **14** checks |
+| publication gate (trigger) | **9** checks |
+| `seed_asset` reports | **5** checks |
+| lifecycle worker — object bytes removed | **14** checks |
+| deletion worker (JavaScript, end to end) | **9/9** |
+| | **12/12 clean-room steps** |
+
+The browser journey was then run against **that same candidate**, so the two
+results describe one environment rather than two: **12/12 journey checks**,
+including the composer click-through in §12.1. There is no second number.
+
+One caveat, recorded rather than worked around: `accountLifecycleWorker.pgproof.mjs`
+is **single-use per database**. It uses fixed ids (9100001/9100002) and a fixed
+operator username, and `session` rows carry the user id in JSON with no foreign
+key to `rora`, so they survive the account delete and the next attempt counts
+them. The clean-room run builds a fresh database every time and never meets
+this; anyone re-running the proof by hand on a used candidate will.
