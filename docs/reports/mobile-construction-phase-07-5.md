@@ -14,7 +14,8 @@ production database, merged, published, activated or submitted.
 | The base's own base (Phase 7 tip) | `55c9114b2dc11fdaa20ba7d5fa8c8840967ffc70` |
 | Track A / A4R inspected | `e41c40db` |
 | Main | `405e57789b63910f9aa2a7d01c3b1775dcb2947d` |
-| Final complete SHA | in the closing message, after documentation and binding commits |
+| Final complete SHA | `c9299fc4` — third pass: the composer fixes, the clean-room runner, §12 |
+| Track A re-checked at the end | `e41c40db`, unmoved since the start of this pass |
 
 **The base was resolved from the graph.** The brief states that its reported base
 `55c9114b` "is not the closure tip", and that is right: the closure tip is
