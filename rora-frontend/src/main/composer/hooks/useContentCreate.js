@@ -19,6 +19,13 @@ export default function useContentCreate() {
     visibility,
     allowLikes,
     allowComments,
+    // The author's sensitivity mark. It was missing from this list, and a
+    // destructure that does not name a key drops it silently: the overlay
+    // passed `contentWarning`, this hook never read it, nothing appended it,
+    // and the switch published clean posts while reporting itself as on. The
+    // API contract test could not see it either, because it posts the field
+    // directly. Only clicking Publish in a browser shows it.
+    contentWarning,
     replyPermission,
     mediaFiles,
     blocks,
@@ -42,6 +49,10 @@ export default function useContentCreate() {
 
       if (typeof allowLikes === "boolean") formData.append("allowLikes", String(allowLikes));
       if (typeof allowComments === "boolean") formData.append("allowComments", String(allowComments));
+      // Sent whenever it is a boolean, including `false`, so the field is part
+      // of the reliable-action fingerprint either way — toggling it on a retry
+      // has to be a different request, not a silent change to the same one.
+      if (typeof contentWarning === "boolean") formData.append("contentWarning", String(contentWarning));
       if (safeString(replyPermission)) formData.append("replyPermission", safeString(replyPermission));
 
       if (blocks && typeof blocks === "object") {

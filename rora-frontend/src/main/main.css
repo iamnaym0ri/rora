@@ -24403,9 +24403,16 @@ body.main-shell-viewport-lock {
    Main profile content is now authored Verse instances. These selectors are
    intentionally additive so the proven profile header/activity/friends
    responsiveness remains unchanged. */
-/* The old Main-native post composer is retired. Keep any stale sectional
-   action injected during the rollout unreachable while those surfaces migrate. */
-.main-shell-root [aria-label="Create on Main"] { display: none !important; }
+/* The Main composer is no longer retired: `8607bc3c` (2026-09-23) mounted it
+   again, and `.main-shell-root [aria-label="Create on Main"] { display: none
+   !important; }` used to sit here from the 2026-08-24 realignment that retired
+   the old one. It outlived its reason by a month and took the new control with
+   it — unconditionally, with `!important`, on every section and every viewport.
+   Three separate entries carry that aria-label (the top chrome, the Overview
+   tablet actions pill and the Verse preview pill), so one selector made the
+   composer unreachable everywhere, which is the defect D-8 described.
+   Do not reinstate it without also removing those three controls: a selector
+   that hides a mounted, wired button is invisible to any grep for its class. */
 
 .main-profile-verse-library,
 .main-profile-saved-native-library {
