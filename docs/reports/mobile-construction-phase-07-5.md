@@ -866,6 +866,11 @@ assets, 4 native libraries, all 16 KB aligned, `unsigned-upload-bundle`, trial
 profile with placeholder origins. All three of the Phase 7.5 control's strings
 are inside it. Not a store artifact and not production configuration.
 
+> **SUPERSEDED by §12.4.** This bundle predates the two composer fixes, and the
+> sentence above is the reason a string check is not a verification: all three
+> strings were in it and the composer it shipped could not be opened, with a
+> toggle that sent nothing. The handed-over artifact is the one in §12.4.
+
 **The browser journey — 10/10.** `scripts/browserJourney.mjs` enters through the
 real router, signs in through the real form, walks the **legal gate** and the
 **tutorial tour**, and then proves the thing that matters: an adult publishes a
@@ -1086,3 +1091,53 @@ operator username, and `session` rows carry the user id in JSON with no foreign
 key to `rora`, so they survive the account delete and the next attempt counts
 them. The clean-room run builds a fresh database every time and never meets
 this; anyone re-running the proof by hand on a used candidate will.
+
+### 12.4 The handed-over Android artifact
+
+The bundle in §11.3 was built before the two composer fixes, so it is not the
+artifact this phase hands over. Rebuilt from a clean tree:
+
+| | |
+| --- | --- |
+| artifact | `app-release.aab` |
+| sha256 | `f6200749a4d4044dd1216a8d68d22ec5cb42c5dd5a7078f95ef63e1fef7e873e` |
+| bytes | 21,634,100 |
+| built from commit | `9d93a17dc60a43e5a799f5882749da4b29f7c5fd` (working tree clean) |
+| fixes commit, an ancestor | `aad5576f0525cc4559a83387e42dcf92143b9cfd` |
+| profile | trial, `com.rorasocial.trial`, placeholder origins, provisional identity |
+| signing | `unsigned-upload-bundle` |
+| web assets | 158 packaged, 0 missing, 0 changed against `dist-mobile` |
+| native libraries | 4, every segment `0x4000` aligned |
+| private-data-plane findings | 0 |
+| issues | 0 |
+
+**A string check would not have caught the bug it is supposed to catch.** The
+superseded receipt recorded `containsPhase75Control: ["Mark as sensitive", …]`
+and every one of those strings was true of a bundle whose composer could not be
+opened and whose toggle sent nothing. Neither defect changes a user-visible
+string. So `scripts/mobile/assertPhase75Fixes.mjs` asserts the two things that
+actually differ, against the packaged bytes rather than the source:
+
+- **present** — `append("contentWarning", …)` in the packaged JS. Absent before
+  the fix, so the check fails on the old bundle.
+- **absent** — any rule matching `[aria-label="Create on Main"] { display: none }`
+  in the packaged stylesheets. Present before the fix, so the check fails on the
+  old bundle.
+- **present** — `.main-top-create-btn { display: inline-flex }`, so a build that
+  removed the hiding rule *and* the control's own display cannot pass quietly.
+
+**6/6.** Both discriminating checks were verified to flip rather than assumed
+to: the append pattern does not match the pre-fix source and does match the
+post-fix source, and the hide pattern fires when the rule is injected into the
+packaged stylesheet in minified form and does not fire on the stylesheet as
+shipped.
+
+One trap recorded in the script, because it produces a confusing false alarm:
+**run the hide check against the artifact, not the source.** `main.css` still
+quotes the deleted rule inside the comment that records why it went, so the
+pattern matches the source file. CSS comments do not survive the build — the
+packaged stylesheet contains none at all — so against packaged bytes a match
+means the rule is really there.
+
+Unchanged from §11.3 and still true: nothing was installed or run on a device,
+and signing, upload and store review remain Phase 8.
