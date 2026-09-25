@@ -37,5 +37,13 @@
     "builtAt": "2026-09-24T05:01:28.452Z",
     "why": "That bundle predates the two composer fixes. It carried all three Phase 7.5 strings and was still broken: the CSS rule that hid every entry to the composer was in it, and the FormData append that carries the author's mark was not. A receipt that only records the strings cannot tell the two bundles apart, which is why the fix checks above exist."
   },
+  "handover": {
+    "artifactBindsTo": "9d93a17dc60a43e5a799f5882749da4b29f7c5fd",
+    "laterCommitsTouchOnly": [
+      "docs/**",
+      "rora-frontend/scripts/mobile/assertPhase75Fixes.mjs"
+    ],
+    "whyTheHashStillHolds": "Verified with `git diff --name-only 9d93a17d HEAD`: nothing after the build point touches rora-frontend/src, index.html, the Vite config or package.json, so none of it enters dist-mobile. The bundle the hash names is the bundle the handover tip would produce."
+  },
   "note": "Trial profile with placeholder origins (api.mobile-trial.invalid / mobile-trial.invalid). Not a store artifact and not production configuration. Nothing was installed or run on a device; signing, upload and review are Phase 8."
 }
