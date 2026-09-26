@@ -1,3 +1,10 @@
+import { useDurableDraft } from '../../platform/useDurableDraft.js';
+import { useReliableAction } from '../../platform/useReliableAction.js';
+import RecoveryActions from '../../platform/RecoveryActions.jsx';
+import { recoveryOwner } from '../../platform/browserRecovery.js';
+import useDismissLayer from "../../platform/useDismissLayer.js";
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { readLayoutViewport } from "../../displayScale/displayScale.js";
@@ -115,7 +122,7 @@ function SavedFocusMedia({ mediaItems, title }) {
             aria-hidden={index !== activeIndex}
           >
             {media.kind === "video" ? (
-              <video
+              <ProtectedVideo
                 src={media.url}
                 controls
                 autoPlay={index === activeIndex}
@@ -124,7 +131,7 @@ function SavedFocusMedia({ mediaItems, title }) {
                 onLoadedMetadata={(event) => rememberMediaDimensions(index, event)}
               />
             ) : (
-              <img
+              <ProtectedImage
                 src={media.url}
                 alt={title}
                 className="main-feed-post-overlay-media"
@@ -179,7 +186,7 @@ export default function SavedContentFocusOverlay({
   const [commentsLoaded, setCommentsLoaded] = useState(false);
   const [commentsError, setCommentsError] = useState("");
   const [comments, setComments] = useState([]);
-  const [draft, setDraft] = useState("");
+
   const [commentPending, setCommentPending] = useState(false);
   const [closing, setClosing] = useState(false);
   const closeTimerRef = useRef(null);
@@ -193,6 +200,12 @@ export default function SavedContentFocusOverlay({
   const likeAction = getSavedPacketAction(packet, "like");
   const liked = likeAction?.active === true;
   const interactionEndpoints = useMemo(() => getSavedInteractionEndpoints(packet, item), [item, packet]);
+  const commentScope = `comment:${interactionEndpoints.postEndpoint || packet?.packetId}`;
+  const [draft, setDraft, commentDraft] = useDurableDraft(commentScope, '', { accountId: viewer?.id });
+  const commentScopeRef = useRef(commentScope);
+  commentScopeRef.current = commentScope;
+  const reliableComment = useReliableAction(commentScope, 'main_comment', interactionEndpoints.postEndpoint, viewer?.id);
+  const supportsReliableComment = /^\/rora\/main\/(?:feed\/posts|posts|content)\/[^/]+\/interaction$/.test(interactionEndpoints.postEndpoint || '');
 
   const finishAfterExit = useCallback((callback) => {
     if (closing) return;
@@ -205,6 +218,7 @@ export default function SavedContentFocusOverlay({
   }, [closing]);
 
   const requestClose = useCallback(() => finishAfterExit(onClose), [finishAfterExit, onClose]);
+  useDismissLayer(true, requestClose);
 
   useEffect(() => () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -291,9 +305,15 @@ export default function SavedContentFocusOverlay({
       toast.error("Open this content inside its Verse to join the discussion.");
       return;
     }
+    if (supportsReliableComment && reliableComment.pending) return;
+    const owned = recoveryOwner(viewer?.id);
+    const startedScope = commentScope;
+    const current = () => owned() && commentScopeRef.current === startedScope;
     setCommentPending(true);
     try {
-      const response = await axios.post(interactionEndpoints.postEndpoint, { text: nextText });
+      const response = supportsReliableComment ? await reliableComment.submit({ text: nextText }) : await axios.post(interactionEndpoints.postEndpoint, { text: nextText });
+      if (!current()) return;
+      if (supportsReliableComment) reliableComment.clear();
       const created = normalizeSavedComment(response.data?.comment || {
         text: nextText,
         userId: viewer?.id,
@@ -301,7 +321,7 @@ export default function SavedContentFocusOverlay({
         pfp: viewer?.pfp,
       }, comments.length);
       setComments((current) => [...current, created]);
-      setDraft("");
+      setDraft(old => old.trim() === nextText ? "" : old);
       setCommentsLoaded(true);
       onPacketChange((current) => ({
         ...current,
@@ -314,9 +334,10 @@ export default function SavedContentFocusOverlay({
         },
       }));
     } catch (error) {
+      if (!current()) return;
       toast.error(error?.response?.data?.error || "Could not post your comment.");
     } finally {
-      setCommentPending(false);
+      if (current()) setCommentPending(false);
     }
   };
 
@@ -382,15 +403,17 @@ export default function SavedContentFocusOverlay({
               <div className="main-profile-saved-focus-comment-list">
                 {comments.map((comment) => (
                   <article key={comment.id}>
-                    {comment.pfp ? <img src={comment.pfp} alt="" /> : <span>{comment.username.charAt(0).toUpperCase()}</span>}
+                    {comment.pfp ? <ProtectedImage src={comment.pfp} alt="" /> : <span>{comment.username.charAt(0).toUpperCase()}</span>}
                     <div><strong>@{comment.username}</strong><p>{comment.text}</p></div>
                   </article>
                 ))}
               </div>
             ) : null}
+            {commentDraft.notice ? <p role="status">{commentDraft.notice}</p> : null}
+            {supportsReliableComment ? <RecoveryActions action={reliableComment} /> : null}
             <form onSubmit={submitComment}>
               <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder="Add a comment…" />
-              <button type="submit" disabled={commentPending || !draft.trim()} aria-label="Post comment">
+              <button type="submit" disabled={commentPending || Boolean(supportsReliableComment && reliableComment.pending) || !draft.trim()} aria-label="Post comment">
                 {commentPending ? <Loader2 size={15} className="spin" /> : <SendHorizontal size={15} />}
               </button>
             </form>

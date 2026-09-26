@@ -35,10 +35,18 @@ import {
   buildPendingChallenge,
   checkPendingChallenge,
 } from "../contracts/twoFactor.js";
+import {
+  DELETION_REAUTH_PURPOSE,
+  DELETION_REAUTH_CODE_TTL_MS,
+  requiresEmailReauth,
+  buildDeletionChallenge,
+  checkDeletionChallenge,
+} from "../contracts/accountDeletionReauth.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
+import { detachAllForUser } from "../../pushArch/pushInstallationModel.js";
 import { VERIFICATION_CODE_TTL_MS, generateVerificationCode, verificationCodeDigest, verificationCodeMatches } from "../contracts/verificationCode.js";
 
 export const PASSWORD_RESET_PURPOSE = "password_reset";
@@ -111,6 +119,12 @@ export async function revokeOtherSessions(req, res) {
 
   try {
     const revoked = await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID]);
+    // Ending a session does not stop a phone being notified: the push binding
+    // outlives it. Detach every device, so the one this owner is revoking
+    // cannot keep showing their notifications. They re-register on next use.
+    await detachAllForUser(userId, "sessions_revoked").catch((error) => {
+      logger.warn({ err: error, userId, context: "revokeOtherSessions.push" }, "Sessions revoked but push devices could not be detached");
+    });
     logger.info({ userId, revoked, context: "revokeOtherSessions" }, "Other sessions revoked by owner");
     return res.status(200).json({
       message: revoked === 1 ? "1 other session ended." : `${revoked} other sessions ended.`,
@@ -172,6 +186,12 @@ export async function changePassword(req, res) {
     // The whole point. A password change that leaves other sessions alive does
     // not remove whoever you changed it because of.
     const revoked = await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID]);
+    // Same reasoning as revokeOtherSessions: a password change that leaves a
+    // push binding alive leaves whoever you changed it because of still being
+    // told what arrives.
+    await detachAllForUser(userId, "password_changed").catch((error) => {
+      logger.warn({ err: error, userId, context: "changePassword.push" }, "Password changed but push devices could not be detached");
+    });
 
     logger.info({ userId, revoked, context: "changePassword" }, "Password changed; other sessions revoked");
     return res.status(200).json({ message: "Password updated.", revokedSessions: revoked });
@@ -300,6 +320,9 @@ export async function confirmPasswordReset(req, res) {
     // A reset is always a recovery action — end EVERY session, including any
     // the person doing the reset may still hold. They sign in fresh.
     const revoked = await sessionModel.deleteOtherSessionsForUser(user.id, []);
+    await detachAllForUser(user.id, "password_reset").catch((error) => {
+      logger.warn({ err: error, userId: user.id, context: "confirmPasswordReset.push" }, "Password reset but push devices could not be detached");
+    });
 
     logger.info({ userId: user.id, revoked, context: "confirmPasswordReset" }, "Password reset; all sessions revoked");
     return res.status(200).json({ message: "Password reset. Sign in with your new password." });
@@ -338,14 +361,14 @@ async function consumeCodeOrFail(email, purpose, code) {
   return { ok: true, status: 200, body: null };
 }
 
-async function issueCode(email, purpose) {
+async function issueCode(email, purpose, ttlMs = TWO_FACTOR_CODE_TTL_MS) {
   const code = generateVerificationCode();
   await authModel.expireActiveVerificationCodes(email, purpose);
   await authModel.createVerificationCode({
     email,
     purpose,
     codeHash: verificationCodeDigest({ purpose, email, code }),
-    expiresAt: new Date(Date.now() + TWO_FACTOR_CODE_TTL_MS).toISOString(),
+    expiresAt: new Date(Date.now() + ttlMs).toISOString(),
   });
   await sendVerificationEmail({ to: email, code, purpose });
 }
@@ -518,4 +541,95 @@ export async function verifyTwoFactorLogin(req, res) {
     logger.error({ err: error, context: "verifyTwoFactorLogin" }, "Two-factor login failed");
     return res.status(500).json({ message: "Could not complete sign-in." });
   }
+}
+
+
+// ─── Deletion re-authentication (accounts with no password) ──────────
+
+/**
+ * Step 1 — send a one-time code so an OAuth-only account can prove ownership.
+ *
+ * Refused for an account that HAS a password: that account already has a
+ * stronger proof, and offering a weaker second route would be a downgrade
+ * rather than a missing capability. See `contracts/accountDeletionReauth.js`.
+ */
+export async function startDeletionReauth(req, res) {
+  const userId = requireUserId(req, res);
+  if (!userId) return undefined;
+
+  const email = String(req.session?.user?.email || req.user?.email || "").trim().toLowerCase();
+  if (!email) {
+    return res.status(400).json({ message: "Your account has no email address.", code: "no_email" });
+  }
+
+  const { allowed } = await rateLimitKeyed({ key: `account_delete_reauth:${userId}`, windowSec: 900, limit: 5 });
+  if (!allowed) {
+    return res.status(429).json({ message: "Too many requests. Try again later.", code: "rate_limited" });
+  }
+
+  try {
+    const user = await identityModel.findUserByIdentifier(String(userId));
+    if (!user) {
+      return res.status(401).json({ message: "Please sign in again.", code: "session_user_missing" });
+    }
+    if (!requiresEmailReauth(user)) {
+      return res.status(400).json({
+        message: "Confirm your password to continue.",
+        code: "password_required",
+      });
+    }
+
+    // The code goes out BEFORE the challenge is recorded for the same reason
+    // 2FA enrolment does it in that order: a challenge whose code never
+    // arrived is a dead end that reports success.
+    await issueCode(email, DELETION_REAUTH_PURPOSE, DELETION_REAUTH_CODE_TTL_MS);
+    req.session.pendingDeletionReauth = buildDeletionChallenge({ userId, email });
+    await new Promise((resolve, reject) => req.session.save((err) => (err ? reject(err) : resolve())));
+
+    logger.info({ userId, context: "accountDeletion" }, "Deletion re-authentication code sent");
+    return res.status(200).json({ message: "We sent a confirmation code to your email." });
+  } catch (error) {
+    logger.error({ err: error, userId, context: "startDeletionReauth" }, "Failed to send deletion code");
+    return res.status(500).json({ message: "Could not send a confirmation code." });
+  }
+}
+
+/**
+ * Step 2 — check the submitted code against the session's own challenge.
+ *
+ * Returns the same `{ ok, status, body }` shape the other code checks use so
+ * the deletion handler can answer without knowing how the proof was made. The
+ * user id comes from the session; the body only ever supplies the code.
+ */
+export async function verifyDeletionReauth(req, code) {
+  const sessionUserId = Number(req.session?.user?.id || req.user?.id || 0);
+  const pending = req.session?.pendingDeletionReauth;
+  const challenge = checkDeletionChallenge(pending, sessionUserId);
+
+  if (!challenge.valid) {
+    return {
+      ok: false,
+      status: 400,
+      body: {
+        message: challenge.reason === "challenge_expired"
+          ? "That confirmation expired. Request a new code."
+          : "Request a confirmation code before deleting your account.",
+        code: challenge.reason,
+      },
+    };
+  }
+
+  const submitted = String(code || "").trim();
+  if (submitted.length !== 6) {
+    return { ok: false, status: 400, body: { message: "A 6-digit code is required.", code: "missing_fields" } };
+  }
+
+  const result = await consumeCodeOrFail(pending.email, DELETION_REAUTH_PURPOSE, submitted);
+  if (!result.ok) return result;
+
+  // Single use. The challenge is retired with the code it authorised, so a
+  // second deletion attempt has to start over.
+  delete req.session.pendingDeletionReauth;
+  await new Promise((resolve, reject) => req.session.save((err) => (err ? reject(err) : resolve())));
+  return { ok: true, status: 200, body: null };
 }

@@ -1,3 +1,6 @@
+import { insertOperationRow } from "../reliability/operationIdentity.js";
+import { logger } from "../../shared/logger.js";
+import { notifyCommittedMessage } from "../../pushArch/dmNotificationProducer.js";
 import { supabase } from "../../shared/db.js";
 import { readStore, writeStore } from "./runtimeStore.js";
 import {
@@ -138,6 +141,7 @@ function shapeThreadSummary({
           id: lastMessage.id,
           senderId: Number(lastMessage.sender_id || lastMessage.senderId),
           body: lastMessage.body || "",
+          meta: lastMessage.meta || {},
           createdAt: lastMessage.created_at || lastMessage.createdAt || null,
         }
       : null,
@@ -182,7 +186,7 @@ async function listThreadsFromDb(userId) {
 
   const { data: sealedMessages, error: messageError } = await supabase
     .from("main_messages")
-    .select("id, thread_id, sender_id, body, body_enc, created_at")
+    .select("id, thread_id, sender_id, body, body_enc, meta, created_at")
     .in("thread_id", threadIds)
     .order("created_at", { ascending: false })
     .limit(3000);
@@ -685,7 +689,7 @@ export async function findOrCreateDirectThread(userA, userB) {
   }
 }
 
-async function addMessageInDb({ threadId, senderUserId, body, meta = {} }) {
+async function addMessageInDb({ threadId, senderUserId, body, meta = {}, operation = null }) {
   // Extract attachments for dedicated column (parity with dm_messages)
   const attachments = Array.isArray(meta.attachments) && meta.attachments.length > 0
     ? meta.attachments
@@ -716,14 +720,10 @@ async function addMessageInDb({ threadId, senderUserId, body, meta = {} }) {
     attachments,
     created_at: new Date().toISOString(),
   };
-  const { data: inserted, error } = await supabase
-    .from("main_messages")
-    .insert(payload)
-    .select("id, thread_id, sender_id, body, body_enc, meta, attachments, created_at, edited_at")
-    .single();
-  if (error) throw error;
+  const inserted = await insertOperationRow('main_messages', payload, operation);
   // Opened before it is emitted or returned: the envelope stays in the table.
   const data = openMessageRow({ table: "main_messages", row: inserted });
+  if (inserted.operationReplayed) { Object.defineProperty(data, "operationReplayed", { value: true }); return data; }
 
   const { error: updateError } = await supabase
     .from("main_message_threads")
@@ -731,13 +731,14 @@ async function addMessageInDb({ threadId, senderUserId, body, meta = {} }) {
     .eq("id", threadId);
 
   if (updateError && !shouldFallback(updateError)) {
-    throw updateError;
+    logger.warn({ code: updateError.code, context: "messaging.touchThread", threadId }, "Message committed; thread timestamp update failed");
   }
 
   // The one CONTENT flow. The row is shaped into the Rora application message
   // contract inside the emitter — no column name crosses the boundary — and
   // every subscriber to this thread topic has already been proved a participant.
   emitMainThreadMessage({ threadId, row: data });
+  notifyCommittedMessage(data.id);
   return data;
 }
 
@@ -762,16 +763,17 @@ async function addMessageInFile({ threadId, senderUserId, body, meta = {} }) {
   return message;
 }
 
-export async function addMessage({ threadId, senderUserId, body, meta = {} }) {
+export async function addMessage({ threadId, senderUserId, body, meta = {}, operation = null }) {
   const mode = await detectMode();
   if (mode === "file") {
+    if (operation) throw Object.assign(new Error("Durable send storage unavailable"), { code: "operation_store_unavailable" });
     return await addMessageInFile({ threadId, senderUserId, body, meta });
   }
 
   try {
-    return await addMessageInDb({ threadId, senderUserId, body, meta });
+    return await addMessageInDb({ threadId, senderUserId, body, meta, operation });
   } catch (error) {
-    if (!canFallback(error)) throw error;
+    if (operation || !canFallback(error)) throw error;
     cachedMode = "file";
     return await addMessageInFile({ threadId, senderUserId, body, meta });
   }

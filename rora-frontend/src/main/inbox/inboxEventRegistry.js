@@ -90,6 +90,7 @@ const EVENT_REGISTRY = {
   },
 
   // ── Rora Main group threads ────────────────────────────────────────
+  direct_message_received: { label: "Message", icon: "MessageCircle", bucket: "social" },
   group_ownership_transferred: { label: "Group ownership", icon: "UsersRound", bucket: "social" },
 };
 

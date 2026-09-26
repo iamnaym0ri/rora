@@ -1,3 +1,4 @@
+import { sendRecipeCompatibilityFailure } from "../shared/recipeCompatibilityGate.js";
 import express from "express";
 
 import requireAuth from "../../middlewares/requireAuth.js";
@@ -6,6 +7,7 @@ import { uploadResource } from "../../middlewares/multer.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { CORP } from "../../mediaArch/mediaContract.js";
 import { sendMediaFailure, streamStorageObject } from "../../mediaArch/storageObjectStream.js";
+import { applyContentAccess, guardSingleContent } from "../../roraArch/services/contentAccessService.js";
 import { logger } from "../../shared/logger.js";
 import {
   ShowcaseRuntimeError,
@@ -53,6 +55,7 @@ function publicRateLimit(prefix, windowSec, limit) {
 }
 
 function sendFailure(res, err, context) {
+  if (sendRecipeCompatibilityFailure(res, err)) return;
   if (err instanceof ShowcaseRuntimeError) {
     return res.status(err.httpStatus).json({
       ok: false,
@@ -121,8 +124,16 @@ router.get("/showcase/public/:slug/wall", optionalAuth, publicRateLimit("showcas
       cursor: req.query.cursor,
       series: req.query.series,
     });
+    // THE PUBLIC WALL IS SHARED-CACHEABLE, so it must not vary by viewer.
+    // `optionalAuth` never attaches eligibility, so `applyContentAccess` treats
+    // every caller here as anonymous and adult-only Works are withheld from all
+    // of them — signed in or not. That keeps one answer per URL, which is what
+    // `max-age=30` on a public cache requires, and it is the right answer
+    // anyway: an unknown age is not adulthood, and a public page has no age.
+    // An adult who wants this Work reads it through the member route below.
+    const { items: works } = await applyContentAccess(wall.works || [], req);
     res.set("Cache-Control", "public, max-age=30");
-    return res.json({ ok: true, ...wall });
+    return res.json({ ok: true, ...wall, works });
   } catch (err) {
     return sendFailure(res, err, "showcase.public.wall");
   }
@@ -131,8 +142,11 @@ router.get("/showcase/public/:slug/wall", optionalAuth, publicRateLimit("showcas
 router.get("/showcase/public/:slug/works/:workId", optionalAuth, publicRateLimit("showcase-public", 60, 60), async (req, res) => {
   try {
     const result = await getPublicShowcaseWork({ slug: req.params.slug, workId: req.params.workId });
+    // Same uniform public answer as the wall, for the same caching reason.
+    const guarded = await guardSingleContent(result.work, req);
+    if (!guarded.item) return res.status(404).json({ ok: false, error: "Work not found" });
     res.set("Cache-Control", "public, max-age=30");
-    return res.json({ ok: true, ...result });
+    return res.json({ ok: true, ...result, work: guarded.item });
   } catch (err) {
     return sendFailure(res, err, "showcase.public.work");
   }
@@ -175,8 +189,11 @@ router.get("/:id/showcase/works", requireAuth, rateLimit("showcase-read", 60, 12
       limit: req.query.limit,
       cursor: req.query.cursor,
     });
+    // `private, no-store`, so unlike the public wall this one may — and does —
+    // vary by viewer: an adult member sees adult-marked Works here.
+    const { items: works } = await applyContentAccess(result.works || [], req);
     res.set("Cache-Control", "private, no-store");
-    return res.json({ ok: true, ...result });
+    return res.json({ ok: true, ...result, works });
   } catch (err) {
     return sendFailure(res, err, "showcase.works.list");
   }
@@ -186,8 +203,10 @@ router.get("/:id/showcase/works/:workId", requireAuth, rateLimit("showcase-read"
   try {
     const context = await resolveShowcaseRuntimeAuthority({ verseId: req.params.id, userId: req.user?.id });
     const work = await getShowcaseWork(context, req.params.workId);
+    const guarded = await guardSingleContent(work, req);
+    if (!guarded.item) return res.status(404).json({ ok: false, error: "Work not found" });
     res.set("Cache-Control", "private, no-store");
-    return res.json({ ok: true, work });
+    return res.json({ ok: true, work: guarded.item });
   } catch (err) {
     return sendFailure(res, err, "showcase.works.get");
   }

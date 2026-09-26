@@ -1,0 +1,183 @@
+{
+  "base": "http://api:5000",
+  "site": "https://mobile-trial.invalid",
+  "passed": 35,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "CSRF endpoint answers",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "CSRF cookie is issued",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CSRF cookie is SameSite=None",
+      "ok": true,
+      "detail": "path=/; secure; samesite=none"
+    },
+    {
+      "name": "CSRF cookie carries Secure alongside SameSite=None",
+      "ok": true,
+      "detail": "path=/; secure; samesite=none"
+    },
+    {
+      "name": "CSRF cookie stays readable by the client",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "iOS WebView origin is allowed on this tier",
+      "ok": true,
+      "detail": "allow-origin=capacitor://localhost"
+    },
+    {
+      "name": "capacitor://localhost is granted credentials",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Android WebView origin is allowed on this tier",
+      "ok": true,
+      "detail": "allow-origin=https://localhost"
+    },
+    {
+      "name": "https://localhost is granted credentials",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "an unknown origin receives no CORS grant",
+      "ok": true,
+      "detail": "allow-origin=none"
+    },
+    {
+      "name": "a null origin receives no CORS grant",
+      "ok": true,
+      "detail": "allow-origin=none"
+    },
+    {
+      "name": "/me refuses an anonymous caller",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "/me names why",
+      "ok": true,
+      "detail": "code=not_authenticated"
+    },
+    {
+      "name": "an unsafe write with no CSRF token is refused",
+      "ok": true,
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "the refusal is a CSRF refusal",
+      "ok": true,
+      "detail": "code=csrf_invalid"
+    },
+    {
+      "name": "deletion re-auth refuses an unauthenticated caller",
+      "ok": true,
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "a forged capability header still cannot read /me",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "and changes nothing about the answer",
+      "ok": true,
+      "detail": "code=not_authenticated"
+    },
+    {
+      "name": "an over-long client header is ignored, not fatal",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "an unimplemented handoff intent is refused",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "name": "and is named, not silently dropped",
+      "ok": true,
+      "detail": "code=mobile_intent_unsupported"
+    },
+    {
+      "name": "handoff responses are private and uncached",
+      "ok": true,
+      "detail": "private, no-store"
+    },
+    {
+      "name": "handoff responses send no referrer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a signup attempt from an unscreened app session is refused",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "name": "and is refused on eligibility, not on something else",
+      "ok": true,
+      "detail": "code=eligibility_required"
+    },
+    {
+      "name": "a link attempt from a signed-out app is refused",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "and says a login is what is missing",
+      "ok": true,
+      "detail": "code=mobile_login_required"
+    },
+    {
+      "name": "a synthetic account can sign in",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "the session is real",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a signed-in app can start a link attempt",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "the attempt is a 43-char token",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the browser leg is sent to the CONFIGURED provider start, not the request host",
+      "ok": true,
+      "detail": "https://api.rora-trial.test:8443/rora/main/auth/google/start"
+    },
+    {
+      "name": "and declares the link intent",
+      "ok": true,
+      "detail": "intent=link"
+    },
+    {
+      "name": "and carries the attempt, never the account",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a link cannot be redeemed after signing out",
+      "ok": true,
+      "detail": "HTTP 400"
+    }
+  ]
+}

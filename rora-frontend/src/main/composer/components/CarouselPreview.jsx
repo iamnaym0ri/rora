@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 export default function CarouselPreview({ assets = [], activeIndex = 0, onSelect }) {
   if (!Array.isArray(assets) || assets.length === 0) return null;
 
@@ -13,7 +14,7 @@ export default function CarouselPreview({ assets = [], activeIndex = 0, onSelect
           onClick={() => onSelect?.(index)}
         >
           {asset.kind === "video" ? (
-            <video src={asset.previewUrl} muted playsInline preload="metadata" />
+            <ProtectedVideo src={asset.previewUrl} muted playsInline preload="metadata" />
           ) : (
             <img src={asset.previewUrl} alt={asset.name || `slide ${index + 1}`} loading="lazy" />
           )}

@@ -88,6 +88,16 @@ export const DELETION_MANIFEST = Object.freeze([
 
   // ── Their inbox and social graph ──
   { table: "inbox_events",                    columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  // Push. Listed BEFORE `inbox_events` would cascade them anyway, because
+  // being explicit is what makes this manifest readable: a device token is a
+  // provider credential Rora holds about a person, and "it happens to be
+  // deleted by a foreign key" is not a retention policy anyone can audit.
+  // `push_deliveries` goes first, so the row is gone before the installation
+  // it points at.
+  { table: "push_deliveries",                 columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  { table: "push_installations",              columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  { table: "client_operation_receipts", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  { table: "main_message_notification_jobs", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "message_unread_signals",          columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "friends",                         columns: ["user_id", "friend_id"], disposition: DISPOSITION.PURGE },
   { table: "user_blocks",                     columns: ["user_id", "blocked_user_id"], disposition: DISPOSITION.PURGE },
@@ -134,6 +144,12 @@ export const DELETION_MANIFEST = Object.freeze([
   // Track A / A2c health signals. Purged, not anonymised: both are per-person
   // facts, and a (verse_id, NULL) row would be meaningless AND would collide
   // on the second purge from the same Verse.
+  //
+  // TAKEN FROM TRACK A, not decided here. Both tables are live in production
+  // and were in no manifest, so a purge completed and left them behind —
+  // `verse_member_first_join` held 121 rows. Neither could have been
+  // anonymised even if that had been the preference: `user_id` is NOT NULL in
+  // both, and in `verse_member_first_join` it is half the primary key.
   { table: "verse_member_first_join",         columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_content_publications",      columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_join_requests",             columns: ["requester_user_id"], disposition: DISPOSITION.PURGE },

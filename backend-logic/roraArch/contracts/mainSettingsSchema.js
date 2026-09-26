@@ -125,6 +125,28 @@ const SCHEMA = {
         lastSentAt: { type: "string", default: null, nullable: true },
       },
     },
+    // The THIRD delivery channel, and the same kind of thing emailDigest is:
+    // a channel, not a second set of preferences. The eight categories above
+    // have already decided what reaches this person; push carries a subset of
+    // whatever survived them to a phone they registered themselves.
+    //
+    // One switch, deliberately. The sixteen-toggle matrix was rejected for
+    // email above for reasons that apply here unchanged — and push has a
+    // second axis email does not: WHICH PHONE. That is a question no
+    // account-level category can express, so it lives where it belongs, on
+    // the device row (`push_installations.notifications_enabled`), rather
+    // than being folded in here as another eight booleans.
+    //
+    // Default OFF. Push is the only channel that interrupts someone, and iOS
+    // and Android both require an explicit permission grant anyway, so an
+    // opt-in default is the only one that could be honest.
+    push: {
+      type: "object",
+      default: { enabled: false },
+      shape: {
+        enabled: { type: "boolean", default: false },
+      },
+    },
   },
   social: {
     prioritizeFriendsInFeed: { type: "boolean", default: true },

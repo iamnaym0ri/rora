@@ -1,3 +1,4 @@
+import { sendRecipeCompatibilityFailure } from "../../shared/recipeCompatibilityGate.js";
 import { logger } from "../../../shared/logger.js";
 import { CACHE_POLICY, privateCorpPolicy } from "../../../mediaArch/mediaContract.js";
 import { roraApiUrl } from "../../../mediaArch/mediaReference.js";
@@ -29,6 +30,7 @@ const productionService = createChannelHubAttachmentService({
 });
 
 function respondError(res, error) {
+  if (sendRecipeCompatibilityFailure(res, error)) return;
   if (error instanceof ChannelHubChatAuthorityError) {
     return res.status(error.httpStatus).json({ code: error.code, error: error.message });
   }

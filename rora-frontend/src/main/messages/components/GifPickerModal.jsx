@@ -1,3 +1,4 @@
+import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X as XIcon } from "lucide-react";
 import { fetchGifSearch, fetchGifTrending, mapGifProviderError } from "../lib/gifProviderClient.js";
@@ -121,6 +122,7 @@ export default function GifPickerModal({
     window.addEventListener("keydown", onEscape);
     return () => window.removeEventListener("keydown", onEscape);
   }, [open, onClose]);
+  useDismissLayer(Boolean(open), onClose);
 
   useEffect(() => {
     if (!open) return;

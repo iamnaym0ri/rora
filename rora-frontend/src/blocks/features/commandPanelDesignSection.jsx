@@ -1,3 +1,4 @@
+import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
@@ -288,7 +289,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
                   <label className="v-command-panel-design-file">
                     <ImagePlus size={14} />
                     <span>{hasDraft ? "Choose another" : hasCurrent ? "Replace image" : "Choose image"}</span>
-                    <input
+                    <NativeFileInput
                       type="file"
                       accept={slot.accept}
                       onChange={(event) => {

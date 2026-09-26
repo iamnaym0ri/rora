@@ -1,3 +1,4 @@
+import { sendRecipeCompatibilityFailure } from "../../shared/recipeCompatibilityGate.js";
 import { logger } from "../../../shared/logger.js";
 import { moderateVerseChatMessage } from "../../../moderationArch/moderationHooks.js";
 import * as verseModel from "../../verseModel.js";
@@ -64,6 +65,7 @@ export function createReliableSendHandler({ service = productionService } = {}) 
       }, "Reliable chat send completed");
       return res.status(200).json(receipt);
     } catch (error) {
+      if (sendRecipeCompatibilityFailure(res, error)) return;
       if (error instanceof ChannelHubChatAuthorityError) {
         logger.info({ outcome: "rejected", category: error.code }, "Reliable chat send rejected");
         return res.status(error.httpStatus).json({ code: error.code, error: error.message });

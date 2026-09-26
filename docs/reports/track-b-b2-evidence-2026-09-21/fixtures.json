@@ -1,0 +1,50 @@
+{
+  "environment": "isolated local synthetic fixtures",
+  "accounts": [
+    "b2_owner",
+    "b2_member",
+    "b2_outsider"
+  ],
+  "mainPosts": 60,
+  "privateMainDiagnosticPosts": 1,
+  "mainImages": 0,
+  "mainVideos": 0,
+  "dmThreads": 1,
+  "dmMessages": 10,
+  "outsiderDmDenied": true,
+  "reader": {
+    "verse_id": 1,
+    "slug": "b2-reading-room",
+    "template_key": "aesthetic_club",
+    "visibility": "public",
+    "recipeKey": "reader",
+    "layoutKey": "reader.layout.ink_archive.v1"
+  },
+  "readerRecipeInstance": {
+    "id": "880d96c2-1f42-4604-9e54-f9acc0ef0eb1",
+    "archetype_key": "editorial_journal",
+    "recipe_key": "reader",
+    "variant_key": "research_archive",
+    "starter_key": "research_archive",
+    "compiled_recipe_hash": "fb15473a1c1792fcfb90958e7939c0b88518ef8e8f18838b962f499dd02919c0"
+  },
+  "readerMemberExplicitlyJoined": true,
+  "readerWorkCount": 12,
+  "readerWorkIds": [
+    31,
+    32,
+    33,
+    34,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72
+  ],
+  "readerSeparateDesignProfile": null,
+  "downloadableResources": 0,
+  "mediaDenseFixtureComplete": false
+}

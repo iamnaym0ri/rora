@@ -1,3 +1,4 @@
+import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, EllipsisVertical, LogOut, Trash2, UserMinus, UserPlus } from "lucide-react";
@@ -1562,7 +1563,7 @@ export default function ChatBlock({
             +
           </button>
 
-          <input
+          <NativeFileInput
             ref={fileInputRef}
             className="v-chat-attachInput"
             type="file"

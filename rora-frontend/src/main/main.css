@@ -1,4 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Edu+AU+VIC+WA+NT+Pre:wght@400..700&family=IBM+Plex+Mono:wght@400;500&family=Montserrat:wght@300;400;500;600;700&family=Pacifico&family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap");
+/* The families this file used to @import are bundled and loaded from
+   index.html via /fonts/rora-fonts.css. An @import here also blocked
+   later than a <link> would, and it was the only loader for Sora,
+   which 34 rules in this codebase depend on. */
 
 :root {
   /* Type roles in Rora Main. Three faces do all the work:
@@ -24435,9 +24438,16 @@ body.main-shell-viewport-lock {
    Main profile content is now authored Verse instances. These selectors are
    intentionally additive so the proven profile header/activity/friends
    responsiveness remains unchanged. */
-/* The old Main-native post composer is retired. Keep any stale sectional
-   action injected during the rollout unreachable while those surfaces migrate. */
-.main-shell-root [aria-label="Create on Main"] { display: none !important; }
+/* The Main composer is no longer retired: `8607bc3c` (2026-09-23) mounted it
+   again, and `.main-shell-root [aria-label="Create on Main"] { display: none
+   !important; }` used to sit here from the 2026-08-24 realignment that retired
+   the old one. It outlived its reason by a month and took the new control with
+   it — unconditionally, with `!important`, on every section and every viewport.
+   Three separate entries carry that aria-label (the top chrome, the Overview
+   tablet actions pill and the Verse preview pill), so one selector made the
+   composer unreachable everywhere, which is the defect D-8 described.
+   Do not reinstate it without also removing those three controls: a selector
+   that hides a mounted, wired button is invisible to any grep for its class. */
 
 .main-profile-verse-library,
 .main-profile-saved-native-library {
@@ -35406,6 +35416,35 @@ body.main-shell-viewport-lock {
   resize: vertical;
 }
 
+/* An account with no password confirms deletion with an emailed code. The
+   send button sits beside the field so the order of operations is obvious. */
+.main-settings-lifecycle-hint {
+  margin: 0;
+  color: var(--rora-type-a42);
+  font-size: .72rem;
+  line-height: 1.45;
+}
+
+.main-settings-lifecycle-coderow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.main-settings-lifecycle-coderow input {
+  flex: 1 1 auto;
+  min-width: 0;
+  letter-spacing: .32em;
+  font-variant-numeric: tabular-nums;
+}
+
+.main-settings-lifecycle-coderow button { flex: 0 0 auto; white-space: nowrap; }
+
+@media (max-width: 420px) {
+  .main-settings-lifecycle-coderow { flex-wrap: wrap; }
+  .main-settings-lifecycle-coderow button { width: 100%; }
+}
+
 .main-settings-lifecycle-modal footer {
   justify-content: flex-end;
   margin-top: 18px;
@@ -35438,6 +35477,36 @@ body.main-shell-viewport-lock {
 .main-settings-digest-state {
   font-size: .74rem;
   color: var(--rora-type-a60);
+}
+
+/* Phone notifications (Track B, Phase 5). Reuses the digest block's grid, and
+   adds only the two things push needs that the digest does not: a quiet
+   inline action for "open phone settings" / "check again", and a per-device
+   list for someone carrying more than one phone. */
+.main-settings-link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: .74rem;
+  color: var(--rora-type-a60);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  justify-self: end;
+}
+
+.main-settings-link-btn:hover:not(:disabled) { color: var(--rora-type-a88); }
+.main-settings-link-btn:disabled { cursor: default; opacity: .55; }
+
+.main-settings-device-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  width: 100%;
+  justify-items: end;
 }
 
 /* Delete Account (2026-08-26). Destructive actions read as destructive. */

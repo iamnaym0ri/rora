@@ -412,6 +412,21 @@ const SECTION_DEFINITIONS = [
         control: "toggle",
         enforced: true,
       },
+      {
+        // The third channel, and a channel is all it is: the categories above
+        // have already decided what reaches you, and this decides whether a
+        // phone you registered buzzes about whatever survived them. One
+        // switch, for the same reason the email digest has one — and the
+        // per-device switch lives beside it, because "which phone" is the one
+        // question no account-level category can answer.
+        key: "push",
+        label: "Phone Notifications",
+        type: "object",
+        defaultValue: { enabled: false },
+        control: "push",
+        enforced: true,
+        description: "Notifications on a phone running the Rora app. They say what kind of thing happened, never what it said \u2014 open Rora to read it.",
+      },
     ],
   },
   {

@@ -1,0 +1,102 @@
+// Replay bookkeeping is NOT a read receipt. Only opaque event/binding/status
+// values cross a restart; every attempt authenticates and resolves again.
+export const PUSH_PAYLOAD_VERSION = '1';
+export const TAP_STORAGE_KEY = 'rora.push.taps.v1';
+const PENDING_TTL = 24 * 3600_000;
+const COMPLETED_TTL = 5 * 60_000;
+const STATES = new Set(['pending', 'processing', 'retryable', 'handled', 'terminal']);
+export function readTapPayload(data) {
+  if (!data || typeof data !== 'object') return { ok: false, reason: 'malformed' };
+  if (String(data.v) !== PUSH_PAYLOAD_VERSION) return { ok: false, reason: 'unsupported_version' };
+  if (!/^\d{1,19}$/.test(String(data.e || '')) || !/^[a-f0-9]{16,64}$/.test(String(data.a || ''))) return { ok: false, reason: 'malformed' };
+  return { ok: true, eventRef: String(data.e), tag: String(data.a) };
+}
+export function createTapJournal({ storage = () => globalThis.localStorage, now = Date.now } = {}) {
+  let rows = [], writable = true;
+  try {
+    const raw = storage()?.getItem(TAP_STORAGE_KEY);
+    if (raw && raw.length <= 24000) {
+      const value = JSON.parse(raw);
+      if (value.v !== 1) writable = false;
+      else rows = (Array.isArray(value.rows) ? value.rows : []).filter(row =>
+        readTapPayload({ v: 1, e: row.e, a: row.a }).ok && STATES.has(row.s)
+        && Number.isFinite(row.until) && row.until > now() && row.until <= now()+PENDING_TTL
+        && Number.isFinite(row.at) && row.at <= now() && row.at >= now()-PENDING_TTL)
+        .slice(-50).map(row => ({ e: row.e, a: row.a, s: row.s === 'processing' ? 'retryable' : row.s, at: row.at, until: row.until }));
+    }
+  } catch { rows = []; }
+  function prune() { rows = rows.filter(row => row.until > now()).slice(-50); }
+  function persist() {
+    prune();
+    try { if (writable) storage()?.setItem(TAP_STORAGE_KEY, JSON.stringify({ v: 1, rows })); } catch { /* memory-only fallback; authorization still mandatory */ }
+  }
+  return {
+    get(parsed) { prune(); return rows.find(row => row.e === parsed.eventRef && row.a === parsed.tag); },
+    set(parsed, state) {
+      const old = this.get(parsed);
+      rows = rows.filter(row => row !== old);
+      rows.push({ e: parsed.eventRef, a: parsed.tag, s: state, at: old?.at ?? now(),
+        until: ['handled','terminal'].includes(state) ? now()+COMPLETED_TTL : old?.until ?? now()+PENDING_TTL });
+      persist();
+    },
+    pending(tag) { prune(); return rows.filter(row => (!tag || row.a === tag) && !['handled','terminal'].includes(row.s))
+      .map(row => ({ data: { v: '1', e: row.e, a: row.a } })); },
+    retainTag(tag) { rows = rows.filter(row => row.a === tag); persist(); },
+    clear() { rows = []; writable = true; try { storage()?.removeItem(TAP_STORAGE_KEY); } catch { /* unavailable */ } },
+  };
+}
+let defaultJournal;
+const journal = () => defaultJournal ??= createTapJournal();
+const inFlight = new Map();
+let generation = 0;
+export function clearTapReplay() { generation += 1; inFlight.clear(); journal().clear(); }
+export function pendingPushTaps(tag) { return journal().pending(tag); }
+export function retainTapBinding(tag) { journal().retainTag(tag); }
+export function __resetTapMemory() { clearTapReplay(); defaultJournal = undefined; }
+// Retained for callers of the old pure helper; the binding is now indispensable.
+export function rememberTap(eventRef, tag = '0000000000000000') { journal().set({ eventRef: String(eventRef), tag }, 'handled'); }
+export function alreadyHandled(eventRef, tag = '0000000000000000') { return journal().get({ eventRef: String(eventRef), tag })?.s === 'handled'; }
+
+export async function handlePushTap(notification, deps) {
+  const parsed = readTapPayload(notification?.data);
+  if (!parsed.ok) return parsed.reason;
+  const store = deps.journal || journal();
+  const key = `${parsed.tag}:${parsed.eventRef}`;
+  const existing = store.get(parsed);
+  if (['handled','terminal'].includes(existing?.s) || inFlight.has(key)) return 'duplicate';
+  const token = {}, version = generation;
+  inFlight.set(key, token);
+  const capture = deps.capture?.();
+  const current = () => generation === version && (!deps.current || deps.current(capture))
+    && deps.attachmentTag() === parsed.tag;
+  const hold = state => { store.set(parsed, state); deps.holdPending?.(parsed.eventRef); };
+  try {
+    const tag = deps.attachmentTag();
+    if (!tag) { hold('pending'); return 'pending'; }
+    if (tag !== parsed.tag) return 'ignored_other_account';
+    store.set(parsed, 'processing');
+    const user = await deps.refreshUser();
+    if (!current()) return 'ignored_other_account';
+    if (!user) { hold('pending'); return 'pending'; }
+    let result;
+    try { result = await deps.resolveTap(parsed.eventRef); }
+    catch (error) {
+      if (!current()) return 'ignored_other_account';
+      if (error?.response?.status === 404) {
+        store.set(parsed, 'terminal');
+        deps.notify?.('That notification is no longer available.');
+        return 'unavailable';
+      }
+      hold('retryable'); return 'retry';
+    }
+    if (!current()) return 'ignored_other_account';
+    // The Bridge returns true only after allowlisted, idempotent dispatch.
+    if (await deps.navigate(result?.destination) !== true) { hold('retryable'); return 'retry'; }
+    if (!current()) return 'ignored_other_account';
+    store.set(parsed, 'handled');
+    return 'navigated';
+  } catch {
+    if (current()) hold('retryable');
+    return 'retry';
+  } finally { if (inFlight.get(key) === token) inFlight.delete(key); }
+}

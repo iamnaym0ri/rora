@@ -1,0 +1,9 @@
+PASS: persisted private post: owner allowed, member/outsider denied, anonymous remains authenticated-only
+PASS: canonical/legacy/V2 parent interactions and share/save deny without side effects
+PASS: persisted followers audience uses mutual acceptance; reverse-only relation never grants access
+PASS: public behavior, public share, V2 response contract and strict persisted ownership
+PASS: Main friends request persists the established followers value
+PASS: moderation, deletion and parent ownership remain enforced in addition to audience
+PASS: owned media uses current post audience; visibility changes advance cache generation
+PASS: pagination filters private rows before limit/cursor and profile counts reflect audience
+PASS: saved cards and historical DM/thread previews revalidate after public/private flips

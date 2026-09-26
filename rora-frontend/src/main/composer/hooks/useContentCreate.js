@@ -1,5 +1,5 @@
+import { useReliableAction } from '../../../platform/useReliableAction.js';
 import { useCallback, useState } from "react";
-import axios from "../../../axios.jsx";
 
 function safeString(value) {
   const text = String(value ?? "").trim();
@@ -7,6 +7,7 @@ function safeString(value) {
 }
 
 export default function useContentCreate() {
+  const action = useReliableAction("main-composer:1", "main_post", "/rora/main/content/create");
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState({ loaded: 0, total: 0, percent: 0 });
   const [error, setError] = useState("");
@@ -18,6 +19,13 @@ export default function useContentCreate() {
     visibility,
     allowLikes,
     allowComments,
+    // The author's sensitivity mark. It was missing from this list, and a
+    // destructure that does not name a key drops it silently: the overlay
+    // passed `contentWarning`, this hook never read it, nothing appended it,
+    // and the switch published clean posts while reporting itself as on. The
+    // API contract test could not see it either, because it posts the field
+    // directly. Only clicking Publish in a browser shows it.
+    contentWarning,
     replyPermission,
     mediaFiles,
     blocks,
@@ -41,6 +49,10 @@ export default function useContentCreate() {
 
       if (typeof allowLikes === "boolean") formData.append("allowLikes", String(allowLikes));
       if (typeof allowComments === "boolean") formData.append("allowComments", String(allowComments));
+      // Sent whenever it is a boolean, including `false`, so the field is part
+      // of the reliable-action fingerprint either way — toggling it on a retry
+      // has to be a different request, not a silent change to the same one.
+      if (typeof contentWarning === "boolean") formData.append("contentWarning", String(contentWarning));
       if (safeString(replyPermission)) formData.append("replyPermission", safeString(replyPermission));
 
       if (blocks && typeof blocks === "object") {
@@ -54,17 +66,7 @@ export default function useContentCreate() {
         }
       });
 
-      const response = await axios.post("/rora/main/content/create", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-        onUploadProgress: (event) => {
-          const loaded = Number(event?.loaded || 0);
-          const total = Number(event?.total || 0);
-          const percent = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
-          setProgress({ loaded, total, percent });
-        },
-      });
+      const response = await action.submit(formData);
 
       setProgress((prev) => ({ ...prev, percent: 100 }));
       return response?.data;
@@ -77,7 +79,7 @@ export default function useContentCreate() {
     } finally {
       setUploading(false);
     }
-  }, []);
+  }, [action]);
 
   const resetProgress = useCallback(() => {
     setProgress({ loaded: 0, total: 0, percent: 0 });
@@ -85,6 +87,7 @@ export default function useContentCreate() {
   }, []);
 
   return {
+    action,
     uploading,
     progress,
     error,

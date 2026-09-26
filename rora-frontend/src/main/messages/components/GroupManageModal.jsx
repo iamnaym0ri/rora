@@ -1,3 +1,5 @@
+import NativeFileInput from "../../../platform/NativeFileInput.jsx";
+import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
@@ -35,6 +37,8 @@ const ROLE_LABEL = { owner: "Owner", admin: "Admin", member: "Member" };
  * the next open rather than keeping a stale client-side capability.
  */
 export default function GroupManageModal({ open, threadId, viewerId, onClose, onLeft, onChanged, mobileMode = false }) {
+  // The phone sheet registers itself; the centred modal registers here.
+  useDismissLayer(Boolean(open) && !mobileMode, onClose);
   const fileRef = useRef(null);
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -303,7 +307,7 @@ export default function GroupManageModal({ open, threadId, viewerId, onClose, on
                   )}
                   <span className="main-group-avatar-badge" aria-hidden="true"><Camera size={13} /></span>
                 </button>
-                <input ref={fileRef} type="file" accept="image/*" onChange={pickAvatar} hidden />
+                <NativeFileInput ref={fileRef} type="file" accept="image/*" onChange={pickAvatar} hidden />
                 <label className="rora-mod-field main-group-name-field">
                   <span>Group name</span>
                   <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, TITLE_MAX))} maxLength={TITLE_MAX} disabled={!!busy} />

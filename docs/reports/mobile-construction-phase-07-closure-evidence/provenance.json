@@ -1,0 +1,17 @@
+{
+  "base": "55c9114b2dc11fdaa20ba7d5fa8c8840967ffc70",
+  "baseSubject": "docs(mobile): fold the seven Phase 7 documents into one sectioned report",
+  "branch": "track-b/p7-final-closure",
+  "worktree": "/home/iamnaym0ri/projects/rora-p7-final-closure",
+  "phase6Base": "242b412d3986ea47620728a8f251367d673abc7f",
+  "mainInspected": "405e57789b63910f9aa2a7d01c3b1775dcb2947d",
+  "preParallelAnchor": "f83748693d7decb0c9b7fdd2a02265e07e8b241f",
+  "toolchain": {
+    "node": "v24.14.1",
+    "jdk": "temurin-21.0.12.1+1",
+    "androidSdk": "API 36 / build-tools 36.0.0",
+    "xcode": "unavailable — Linux host"
+  },
+  "authority": "docs/parking.md in the original checkout, uncommitted, September 23 2026",
+  "generatedAt": "2026-09-23T22:59:04.677Z"
+}

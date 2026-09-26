@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { ArrowUpRight, BookOpen, GalleryHorizontal, Hash } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
@@ -220,7 +221,7 @@ export default function LookIntoRail({
                   {native ? (
                     <span className="main-look-into-row-avatar is-fallback"><TargetIcon row={displayRow} /></span>
                   ) : avatar ? (
-                    <img src={avatar} alt="" className="main-look-into-row-avatar" />
+                    <ProtectedImage src={avatar} alt="" className="main-look-into-row-avatar" />
                   ) : (
                     <span className="main-look-into-row-avatar is-fallback">{displayTitle.charAt(0).toUpperCase()}</span>
                   )}
@@ -298,7 +299,7 @@ export default function LookIntoRail({
                                     else onChangeReplyTarget?.(targetId);
                                   }}
                                 >
-                                  {!native && targetAvatar(target) ? <img src={targetAvatar(target)} alt="" /> : null}
+                                  {!native && targetAvatar(target) ? <ProtectedImage src={targetAvatar(target)} alt="" /> : null}
                                   <span>{target.shortLabel || target.label || target.displayName || target.username || "Target"}</span>
                                   {Number(target.unreadCount || 0) > 0 ? <span className="main-look-into-target-unread">{target.unreadCount}</span> : null}
                                 </button>

@@ -1269,3 +1269,11 @@
   .sw-drop:not(.filled) { max-height: min(44vh, 360px); }
 
 }
+
+/* ---- Touch reveal (Track B, Phase 3) ----
+   The work plate's overlay (featured mark, visibility chip) revealed on hover
+   only, which no finger can do. Where there is no hover it is simply shown;
+   the chips sit at the top edge and never cover the artwork's subject. */
+@media (hover: none) {
+  .sw-art .ov { opacity: 1; }
+}

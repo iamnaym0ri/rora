@@ -1,0 +1,331 @@
+{
+  "implementation": "314f5d87748a841a7ec92ad25c5f1c24e29c4a2e",
+  "checks": [
+    {
+      "check": "backend-push",
+      "command": "npm --prefix backend-logic run test:push",
+      "environment": "Node 22.23.2; fake clients",
+      "result": "75/75 passed",
+      "sourceLogSha256": "e33fa5de703ec58c74525ed2e3bb88c3f425c6afa76b97edd0e1d614e42d938d",
+      "outputSummary": [
+        "#     service: \"rora-backend\"",
+        "#     context: \"push.register\"",
+        "#     userId: 22",
+        "1..75",
+        "# tests 75",
+        "# suites 0",
+        "# pass 75",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 453.848548"
+      ]
+    },
+    {
+      "check": "installed-and-current-eligibility",
+      "command": "node --test tests/installedClient.test.mjs tests/pushCurrentEligibility.test.mjs",
+      "environment": "backend cwd; Node 22; query doubles",
+      "result": "15/15 passed",
+      "sourceLogSha256": "2a5f2633791c417d2f4f76afc339b0aa786c2bef636cc8b2dedac1cd857065d7",
+      "outputSummary": [
+        "#     keyType: \"service_role\"",
+        "#     host: \"tests.invalid\"",
+        "#     requestTimeoutMs: 10000",
+        "1..15",
+        "# tests 15",
+        "# suites 0",
+        "# pass 15",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 1111.473353"
+      ]
+    },
+    {
+      "check": "schema",
+      "command": "node --test tests/phase6PushSchema.pgproof.mjs",
+      "environment": "backend cwd; disposable PostgreSQL",
+      "result": "1 multi-assert fixture passed",
+      "sourceLogSha256": "2ee183ca7043252ea456970a15989575a7bb14144b69a96b9843084b6a551c6e",
+      "outputSummary": [
+        "\u2714 migration prerequisite, atomic producer cutoff, leases, bounds, isolation and purge cascade (2663.324306ms)",
+        "\u2139 tests 1",
+        "\u2139 suites 0",
+        "\u2139 pass 1",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 2769.582226"
+      ]
+    },
+    {
+      "check": "real-stack",
+      "command": "node --test --test-concurrency=1 tests/phase6DmStack.pgproof.mjs tests/pushDeliveryStack.pgproof.mjs",
+      "environment": "backend cwd; rora-b2-trial synthetic data, real handlers, fake provider",
+      "result": "10/10 passed; serialized global outbox",
+      "sourceLogSha256": "4ec866fe2270ab31d24cb6b106fcd56cd7da7e5e47d5c42b14c6798f9620ea75",
+      "outputSummary": [
+        "\u2714 the reconciliation sweep picks up a notification the inline enqueue missed (1884.122183ms)",
+        "\u2714 an account with push switched off is never queued (1427.793002ms)",
+        "\u2714 a Verse notification whose membership has ended is suppressed at send (1600.673148ms)",
+        "\u2714 the operator's health read reports the queue and names nobody (727.813397ms)",
+        "\u2139 tests 10",
+        "\u2139 suites 0",
+        "\u2139 pass 10",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 23323.675072"
+      ]
+    },
+    {
+      "check": "account-manifest",
+      "command": "node tests/accountDeletionManifest.pgproof.mjs",
+      "environment": "backend cwd; RORA_PROOF_DATABASE_URL configured privately to isolated trial database",
+      "result": "6/6 passed; 102 entries / 108 columns",
+      "sourceLogSha256": "f997e8e5170c5f43f622564278f11ed22bdc1cb856bba884508a7b1ccca7f878",
+      "outputSummary": [
+        "target: isolated schema database; 46 account foreign keys, 97 referencing columns",
+        "  PASS  every user-referencing column in the live schema is classified",
+        "  PASS  the manifest names no column the database does not have",
+        "  PASS  every foreign key to the account table is classified (the purge's own refusal set)",
+        "  PASS  every anonymise target is nullable",
+        "  PASS  no moderation or audit record is purged",
+        "  PASS  account_deletion_requests is closed to anon and authenticated",
+        "",
+        "6/6 live checks passed",
+        "manifest: 102 entries / 108 columns"
+      ]
+    },
+    {
+      "check": "account-cleanup",
+      "command": "npm --prefix backend-logic run test:account:cleanup",
+      "environment": "Vitest isolated doubles",
+      "result": "3 files / 11 tests passed",
+      "sourceLogSha256": "bab8802b9eab046a24f0fc8d8e7430f5fc1307a09733b4eec30b9c098ff5f629",
+      "outputSummary": [
+        "> backend-logic@1.0.0 test:account:cleanup",
+        "> vitest run tests/accountCleanupAddress.test.mjs tests/legalCompletion.test.mjs tests/mediaRemovalCompletion.test.mjs",
+        "",
+        "",
+        " RUN  v4.1.11 /home/iamnaym0ri/projects/rora-p6-lifecycle-reliability/backend-logic",
+        "",
+        "",
+        " Test Files  3 passed (3)",
+        "      Tests  11 passed (11)",
+        "   Start at  12:18:28",
+        "   Duration  785ms (transform 494ms, setup 0ms, import 892ms, tests 105ms, environment 0ms)",
+        ""
+      ]
+    },
+    {
+      "check": "auth",
+      "command": "node tests/authOAuthContract.mjs",
+      "environment": "backend cwd; Node 22",
+      "result": "88/88 passed",
+      "sourceLogSha256": "c870bb91d0b664a5dafbe88c2e510eeda57225ac2ebd2668a433fe1b6a69c481",
+      "outputSummary": [
+        "\u2713 OAuth contract: 88/88 checks passed"
+      ]
+    },
+    {
+      "check": "inbox-and-profile",
+      "command": "node tests/inboxEventVocabulary.contract.mjs; node tests/profileActivityPrivacy.contract.mjs",
+      "environment": "backend cwd; Node 22",
+      "result": "31/31 inbox; profile privacy passed; inherited lifecycle assertion failed separately",
+      "sourceLogSha256": "b84a08e3c1bc51e1df91b56d77138bf306aca3a3a2b9d76337383d590f774242",
+      "outputSummary": [
+        "31/31 checks passed",
+        "profile activity privacy contract: ok",
+        "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /if \\(!eligibility\\.canDelete && !force\\)/. Input:"
+      ]
+    },
+    {
+      "check": "mobile",
+      "command": "npm --prefix rora-frontend run test:mobile",
+      "environment": "host Node; pure platform and native-build contracts",
+      "result": "58/58 passed",
+      "sourceLogSha256": "9f16678b0bd3accf1ac7b92b737990deb3003638641496b2764460eec5f4fdaa",
+      "outputSummary": [
+        "\u2714 cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds (4.446759ms)",
+        "\u2714 receipt access refusal after a lost response never makes the uncertain send clearable (0.799292ms)",
+        "\u2714 call leave/background closes tracks; late permission completion cannot reopen the old room (0.481795ms)",
+        "\u2714 Channel Hub deadline releases a hung send without automatic retry (17.872935ms)",
+        "\u2139 tests 58",
+        "\u2139 suites 0",
+        "\u2139 pass 58",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 296.088773"
+      ]
+    },
+    {
+      "check": "account-state",
+      "command": "npm --prefix rora-frontend run test:account-state",
+      "environment": "host Node",
+      "result": "33/33 passed",
+      "sourceLogSha256": "048a9f5a3b1cb0e292980662efed6b2d0324196a11a90c4a05ebf8fb2f3fd89e",
+      "outputSummary": [
+        "\u2714 the web build declares nothing and supports everything (1.367691ms)",
+        "\u2714 a bundled build supports exactly the families it shipped, by family or exact key (0.430397ms)",
+        "\u2714 a Verse with no recipe key (predefined, legacy) is always supported (0.228698ms)",
+        "\u2714 a server verdict wins over the build's own reading, and never widens mutations (0.294698ms)",
+        "\u2139 tests 33",
+        "\u2139 suites 0",
+        "\u2139 pass 33",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 144.994477"
+      ]
+    },
+    {
+      "check": "channel-hub",
+      "command": "node --test src/blocks/features/channel-hub/runtime/send/__tests__/*.mjs",
+      "environment": "frontend cwd",
+      "result": "10/10 files passed",
+      "sourceLogSha256": "33c8f56817976eb57e6e845c8278337592bac3e9d7a8ffeab3896549af86c16b",
+      "outputSummary": [
+        "23 passed, 0 failed",
+        "\u2714 src/blocks/features/channel-hub/runtime/send/__tests__/reliableSendController.contract.mjs (158.123485ms)",
+        "17 passed, 0 failed",
+        "\u2714 src/blocks/features/channel-hub/runtime/send/__tests__/reliableSendIsolation.contract.mjs (182.710882ms)",
+        "\u2139 tests 10",
+        "\u2139 suites 0",
+        "\u2139 pass 10",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 409.854094"
+      ]
+    },
+    {
+      "check": "browser",
+      "command": "node tests/helpers/phase6-browser-proof.mjs",
+      "environment": "frontend cwd; Chromium / Vite localhost:4189 / network doubles",
+      "result": "7 named checks passed; zero runtime errors",
+      "sourceLogSha256": "ff7af1d37a98066ce205f2452fc400756935c0ae8b3b1de87a858a9179521562",
+      "outputSummary": [
+        "{",
+        "  \"passed\": [",
+        "    \"Main composer restores authored text after a browser reload\",",
+        "    \"real composer POST carries a durable operation identity\",",
+        "    \"real Main composer reconciles a lost response after reload without a second publish\",",
+        "    \"Channel Hub controller restores a submitted action and retries explicitly through its original contract\",",
+        "    \"Channel Hub quota failure preserves the live draft, warns, and blocks network dispatch\",",
+        "    \"account switch clears the previous account draft from the actual store\",",
+        "    \"no browser runtime errors\"",
+        "  ],",
+        "  \"errors\": []",
+        "}"
+      ]
+    },
+    {
+      "check": "changed-source-lint",
+      "command": "npx eslint <changed .js/.jsx source paths, excluding FeedSection>",
+      "environment": "repo cwd with frontend installed eslint",
+      "result": "0 errors/warnings; FeedSection baseline issues separate",
+      "sourceLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "outputSummary": []
+    },
+    {
+      "check": "final-source-lint",
+      "command": "npx eslint rora-frontend/src/main/messages/MessagesSection.jsx rora-frontend/src/platform/reliableActions.js",
+      "environment": "repo cwd",
+      "result": "0 errors/warnings",
+      "sourceLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "outputSummary": []
+    },
+    {
+      "check": "legal-integrity",
+      "command": "assertLegalArtifactIntegrity({verifySources:true})",
+      "environment": "shared/legal/releaseGuard.mjs",
+      "result": "PASS; activation unchanged",
+      "sourceLogSha256": "c9b4f963cb3966d1b1dfefa8ea00e908a4a043833b433eba5fc2ab914e2e5163",
+      "outputSummary": [
+        "Legal artifact and bound-source integrity: PASS; activation unchanged."
+      ]
+    },
+    {
+      "check": "legal-activation",
+      "command": "node scripts/checkLegalRelease.mjs",
+      "environment": "repo cwd",
+      "result": "EXPECTED REFUSAL: prerequisites, selection mismatches, release evidence",
+      "sourceLogSha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "outputSummary": [
+        "{\"ready\":false,\"code\":\"legal_release_not_ready\",\"issues\":[\"release_prerequisites_unresolved\",\"terms_selection_mismatch\",\"privacy_selection_mismatch\",\"release_evidence_incomplete\"]}"
+      ]
+    },
+    {
+      "check": "web",
+      "command": "npm --prefix rora-frontend run build",
+      "environment": "ordinary bundle; same host/dependencies as baseline",
+      "result": "PASS; private-plane guard 0 findings",
+      "sourceLogSha256": "42325fbc309dc69c8518f754d3b385a95407877fbe10adbe878c427c7e910053",
+      "outputSummary": [
+        "\u2713 built in 12.71s",
+        "Private-data-plane bundle assertion passed: 66 text assets, 7425574 bytes, 0 forbidden findings.",
+        "wall_seconds=15.29 max_rss_kb=1314624"
+      ]
+    },
+    {
+      "check": "native",
+      "command": "npm run build:mobile",
+      "environment": "frontend cwd; trial site/api HTTPS env URLs",
+      "result": "PASS; private-plane guard 0 findings",
+      "sourceLogSha256": "fe627f9bdce00e8e4ae86e62f0fcb575dcfddc407667fa3b538ac7ecb98ece43",
+      "outputSummary": [
+        "\u2713 built in 12.72s",
+        "Private-data-plane bundle assertion passed: 65 text assets, 7451548 bytes, 0 forbidden findings."
+      ]
+    },
+    {
+      "check": "native-sync",
+      "command": "npx cap sync android",
+      "environment": "frontend cwd",
+      "result": "PASS",
+      "sourceLogSha256": "8cb782905a7fdd36ae8db0c0021672422f477f343237da116657dce349e3a711",
+      "outputSummary": [
+        "\u2714 Creating capacitor.config.json in android/app/src/main/assets in 983.99\u03bcs",
+        "\u2714 copy android in 74.26ms",
+        "\u2714 Updating Android plugins in 9.21ms",
+        "[info] Found 6 Capacitor plugins for android:",
+        "       @capacitor/app@8.1.1",
+        "       @capacitor/browser@8.0.4",
+        "       @capacitor/camera@8.0.2",
+        "       @capacitor/filesystem@8.1.3",
+        "       @capacitor/push-notifications@8.1.2",
+        "       @capacitor/share@8.0.2",
+        "\u2714 update android in 235.32ms",
+        "[info] Sync finished in 0.363s"
+      ]
+    },
+    {
+      "check": "android",
+      "command": "./android/gradlew -p android assembleDebug assembleRelease --no-daemon",
+      "environment": "frontend cwd; cached JDK 21 / API 36; trial link host",
+      "result": "BUILD SUCCESSFUL in 36s; 635 tasks, 67 executed",
+      "sourceLogSha256": "0e0de5718dac10049cad99f9f99afe6545e4738224f5688fcb7810c840f4337b",
+      "outputSummary": [
+        "> Task :app:assembleRelease",
+        "",
+        "BUILD SUCCESSFUL in 36s",
+        "635 actionable tasks: 67 executed, 568 up-to-date"
+      ]
+    }
+  ],
+  "limits": [
+    "No iOS compile or device/provider proof",
+    "Browser Main composer and Hub controller; other editor rows are source/bundle evidence",
+    "Inherited accountLifecycle source assertion and four feed lint errors remain",
+    "Raw local logs stay under /tmp; summaries exclude credentials"
+  ]
+}

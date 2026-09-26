@@ -1,3 +1,9 @@
+import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
+import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecycle.js';
+import { useDurableDraft } from '../../platform/useDurableDraft.js';
+import { useReliableAction } from '../../platform/useReliableAction.js';
+import RecoveryActions from '../../platform/RecoveryActions.jsx';
+import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Ban, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";
 import toast from "react-hot-toast";
@@ -345,6 +351,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const pendingThreadIdRef = useRef(null);
   const selectedThreadIdRef = useRef(null);
   const callSessionRef = useRef(null);
+  const callAttemptRef = useRef(0);
   const threadsRef = useRef([]);
   const mainSinceCursorRef = useRef(null);
   const lookIntoSinceCursorRef = useRef(null);
@@ -373,9 +380,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const [contactQuery, setContactQuery] = useState("");
   const [startingDmId, setStartingDmId] = useState(null);
-  const [composerText, setComposerText] = useState("");
   const [composerFiles, setComposerFiles] = useState([]);
-  const [composerReply, setComposerReply] = useState(null);
   const [lookIntoReplyTargetSubaccountId, setLookIntoReplyTargetSubaccountId] = useState("");
 
   const [lookInto, setLookInto] = useState([]);
@@ -387,17 +392,25 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [lookIntoSelfSubaccountId, setLookIntoSelfSubaccountId] = useState(null);
   const [lookIntoSending, setLookIntoSending] = useState(false);
   const [activeMode, setActiveMode] = useState("main");
+  const draftScope = activeMode === 'main' ? `message:main:${selectedThreadId || 'none'}` : `message:lookInto:${lookIntoThread?.verseKey || ''}:${lookIntoThread?.threadId || ''}`;
+  const [savedDraft, setSavedDraft, draftRecovery] = useDurableDraft(draftScope, { text: '', reply: null, files: [], selection: 0 });
+  const composerText = savedDraft.text || '';
+  const composerReply = savedDraft.reply || null;
+  const setComposerText = useCallback(value => setSavedDraft(old => ({ ...old, text: typeof value === 'function' ? value(old.text) : value })), [setSavedDraft]);
+  const setComposerReply = useCallback(value => setSavedDraft(old => ({ ...old, reply: typeof value === 'function' ? value(old.reply) : value })), [setSavedDraft]);
+  const reliableMessage = useReliableAction(`message:main:${selectedThreadId || 'none'}`, 'main_message', '/rora/main/messages/send');
+  const draftScopeRef = useRef(draftScope);
+  draftScopeRef.current = draftScope;
   const [leftRailTab, setLeftRailTab] = useState("dms");
   const [isTabletMessagesLayout, setIsTabletMessagesLayout] = useState(false);
 
   const openReportSubject = useCallback((subject) => openReport(subject), [openReport]);
 
-  // Saving is a fetch → blob → download, so it can fail (CORS, offline) and
-  // fall back to a tab. Saying which happened is the difference between "it
-  // saved" and "why did that open a tab".
+  // A requested browser download or closed native sheet is not evidence that
+  // another app actually retained a copy.
   const reportAttachmentSave = useCallback((result) => {
-    if (result?.ok) toast.success(`Saved ${result.filename}`);
-    else if (result?.reason === "fallback_tab") toast("Opened in a new tab — save it from there.");
+    if (result?.ok && result.outcome !== "sheet_closed") toast.success(`Download requested: ${result.filename}`);
+    else if (result?.reason === "cancelled" || result?.outcome === "sheet_closed") return;
     else toast.error("Could not save that file.");
   }, []);
 
@@ -911,7 +924,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   useEffect(() => {
     try {
-      const pending = sessionStorage.getItem("main.messages.openThreadId");
+      const pending = new URLSearchParams(window.location.search).get("threadId") || sessionStorage.getItem("main.messages.openThreadId");
       if (pending) {
         pendingThreadIdRef.current = pending;
         setPhoneThreadOpen(true);
@@ -996,6 +1009,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (activeMode === "main") return `main:${selectedThreadId || ""}`;
     return `lookInto:${lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}`;
   }, [activeMode, selectedThreadId, lookIntoThread?.verseKey, lookIntoThread?.threadId]);
+  useEffect(() => {
+    const field = composerInputRef.current;
+    if (field && Number.isInteger(savedDraft.selection)) field.setSelectionRange(savedDraft.selection, savedDraft.selection);
+  }, [draftScope]); // eslint-disable-line react-hooks/exhaustive-deps
   const activeMessageCount = activeMode === "main" ? messages.length : lookIntoMessages.length;
   const { bottomRef } = useMessageScroll({
     dependencyKey: `${activeConversationKey}:${activeMessageCount}`,
@@ -1015,12 +1032,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [composerText, activeConversationKey, syncComposerHeight]);
 
   useEffect(() => {
-    setComposerText("");
     setSelectedGif(null);
     setGifPickerOpen(false);
     setUploadPercent(0);
     setAttachmentsNotice("");
-    setComposerReply(null);
     setEditingMessageId(null);
     setMessageEditDraft("");
     setDeleteConfirmMessageId(null);
@@ -1699,7 +1714,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setLookIntoMessages([]);
     lookIntoSinceCursorRef.current = null;
     setMainUnreadMarkerMessageId(null);
-    setComposerReply(null);
     setLookIntoReplyTargetSubaccountId("");
   }, []);
 
@@ -1718,7 +1732,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setSelectedThreadId(null);
     setLookIntoThread(row);
     lookIntoSinceCursorRef.current = null;
-    setComposerReply(null);
     if (preferredReplyTargetId !== null) {
       setLookIntoReplyTargetSubaccountId(preferredReplyTargetId);
     } else if (!preserveReplyTarget) {
@@ -1819,7 +1832,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setLookIntoMessages([]);
     lookIntoSinceCursorRef.current = null;
     setMainUnreadMarkerMessageId(null);
-    setComposerReply(null);
     setLookIntoReplyTargetSubaccountId("");
   }, [threads]);
 
@@ -1833,7 +1845,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setLookIntoThread(null);
       setLookIntoMessages([]);
       lookIntoSinceCursorRef.current = null;
-      setComposerReply(null);
       setLookIntoReplyTargetSubaccountId("");
       return;
     }
@@ -1845,7 +1856,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setLookIntoThread(null);
     setLookIntoMessages([]);
     lookIntoSinceCursorRef.current = null;
-    setComposerReply(null);
     setLookIntoReplyTargetSubaccountId("");
   }, [findFirstLookIntoRow, isPhone, openLookIntoThread]);
 
@@ -1955,24 +1965,23 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
 
     const drafts = picked.map(makeComposerDraft).filter(Boolean);
-    setComposerFiles((prev) => {
-      const next = [...prev, ...drafts];
-      const limit = composerUsesSingleNativeMedia ? 1 : 4;
-      const clipped = next.slice(0, limit);
-      next.slice(limit).forEach(revokeComposerDraft);
-      return clipped;
-    });
+    const next = [...composerFiles, ...drafts];
+    const limit = composerUsesSingleNativeMedia ? 1 : 4;
+    const clipped = next.slice(0, limit);
+    next.slice(limit).forEach(revokeComposerDraft);
+    setComposerFiles(clipped);
+    setSavedDraft(old => ({ ...old, files: clipped.map(file => ({ name: file.name, size: file.size })), ...(composerUsesSingleNativeMedia ? { gifHint: false } : {}) }));
     if (composerUsesSingleNativeMedia) setSelectedGif(null);
     event.target.value = "";
-  }, [composerCanSendMedia, composerUsesSingleNativeMedia]);
+  }, [composerCanSendMedia, composerUsesSingleNativeMedia, composerFiles, setSavedDraft]);
 
   const removeComposerFile = useCallback((draftId) => {
-    setComposerFiles((prev) => {
-      const target = prev.find((row) => row.id === draftId);
-      if (target) revokeComposerDraft(target);
-      return prev.filter((row) => row.id !== draftId);
-    });
-  }, []);
+    const target = composerFiles.find(row => row.id === draftId);
+    if (target) revokeComposerDraft(target);
+    const next = composerFiles.filter(row => row.id !== draftId);
+    setComposerFiles(next);
+    setSavedDraft(old => ({ ...old, files: next.map(file => ({ name: file.name, size: file.size })) }));
+  }, [composerFiles, setSavedDraft]);
 
   const selectGif = useCallback((gif) => {
     if (!composerCanSendMedia) {
@@ -1990,15 +1999,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         return [];
       });
     }
+    setSavedDraft(old => ({ ...old, gifHint: true, ...(composerUsesSingleNativeMedia ? { files: [] } : {}) }));
     setSelectedGif(payload);
     setGifPickerOpen(false);
-  }, [composerCanSendMedia, composerUsesSingleNativeMedia]);
+  }, [composerCanSendMedia, composerUsesSingleNativeMedia, setSavedDraft]);
 
-  const removeSelectedGif = useCallback(() => setSelectedGif(null), []);
+  const removeSelectedGif = useCallback(() => { setSelectedGif(null); setSavedDraft(old => ({ ...old, gifHint: false })); }, [setSavedDraft]);
 
   const clearComposerReply = useCallback(() => {
     setComposerReply(null);
-  }, []);
+  }, [setComposerReply]);
 
   const startReplyToMainMessage = useCallback((message) => {
     if (!message?.id) return;
@@ -2013,7 +2023,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       authorHandle,
       snippet: messageSnippet(message.body, media.length > 0),
     });
-  }, [selectedMainThreadHandle, selectedMainThreadName, selfHandle, user?.id]);
+  }, [selectedMainThreadHandle, selectedMainThreadName, selfHandle, setComposerReply, user?.id]);
 
   const startEditingMainMessage = useCallback((message) => {
     if (!message?.id || message.pending) return;
@@ -2076,7 +2086,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     } finally {
       setMutatingMessageId(null);
     }
-  }, [cancelEditingMainMessage, editingMessageId, loadThread, refreshThreads, selectedThreadId]);
+  }, [cancelEditingMainMessage, editingMessageId, loadThread, refreshThreads, selectedThreadId, setComposerReply]);
 
   const startReplyToLookIntoMessage = useCallback((message) => {
     const messageId = message?.id || message?.messageId;
@@ -2097,7 +2107,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!mine && message?.senderSubaccountId != null) {
       setLookIntoReplyTargetSubaccountId(String(message.senderSubaccountId));
     }
-  }, [lookIntoSelfSubaccountId]);
+  }, [lookIntoSelfSubaccountId, setComposerReply]);
 
   const saveLookIntoMessageEdit = useCallback(async (message) => {
     const target = lookIntoThreadRef.current;
@@ -2136,7 +2146,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     } finally {
       setMutatingMessageId(null);
     }
-  }, [loadLookInto, loadLookIntoThread]);
+  }, [loadLookInto, loadLookIntoThread, setComposerReply]);
 
   const sendMainMessage = useCallback(async () => {
     const activeReply = composerReply?.mode === "main" ? composerReply : null;
@@ -2145,6 +2155,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const pendingFiles = composerCanSendMedia ? composerFiles : [];
     const gif = composerCanSendMedia ? normalizeGifPayload(selectedGif) : null;
     if (!selectedThreadId || (!body && pendingFiles.length === 0 && !gif) || !user?.id) return;
+    if (reliableMessage.pending) return;
+    const owned = recoveryOwner(user.id);
+    const startedScope = draftScope;
+    const current = () => owned() && draftScopeRef.current === startedScope;
     setSending(true);
     setUploadPercent(0);
     setAttachmentsNotice("");
@@ -2183,10 +2197,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       },
     };
     setMessages((prev) => [...prev, optimistic]);
-    setComposerText("");
-    setComposerFiles([]);
-    setSelectedGif(null);
-    setComposerReply(null);
 
     try {
       let res;
@@ -2197,21 +2207,20 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         if (replyToMessageId) form.append("replyToMessageId", String(replyToMessageId));
         if (gif) form.append("gif", JSON.stringify(gif));
         pendingFiles.forEach((draft) => form.append("attachments", draft.file, draft.name));
-        res = await axios.post("/rora/main/messages/send", form, {
-          onUploadProgress: (event) => {
-            if (!event?.total) return;
-            const percent = Math.max(1, Math.min(100, Math.round((event.loaded / event.total) * 100)));
-            setUploadPercent(percent);
-          },
-        });
+        res = await reliableMessage.submit(form);
       } else {
-        res = await axios.post("/rora/main/messages/send", {
+        res = await reliableMessage.submit({
           threadId: selectedThreadId,
           text: body,
           ...(replyToMessageId ? { replyToMessageId } : {}),
         });
       }
 
+      if (!current()) return;
+      reliableMessage.clear();
+      setSavedDraft(old => old.text.trim() === body ? { text: '', reply: null, files: [], selection: 0, gifHint: false } : old);
+      setComposerFiles(old => old === pendingFiles ? [] : old);
+      setSelectedGif(old => old === selectedGif ? null : old);
       const payload = toMainMessage(res.data?.payload || {});
       if (payload?.id) {
         setMessages((prev) => prev.map((row) => (
@@ -2228,6 +2237,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       await refreshThreads({ silent: true });
       setUploadPercent(0);
     } catch (error) {
+      if (!current()) return;
       const errorCode = String(error?.response?.data?.code || "").trim().toLowerCase();
       if (errorCode === "invalid_gif") {
         toast.error("That GIF couldn’t be sent. Try another.");
@@ -2235,24 +2245,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         toast.error(error?.response?.data?.message || "Failed to send message.");
       }
       setMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
-      setComposerText(body);
-      setComposerFiles(pendingFiles);
-      if (errorCode !== "invalid_gif" && gif) setSelectedGif(gif);
-      if (activeReply) setComposerReply(activeReply);
+      // Submitted text remains in the action journal; do not overwrite new editing.
       setUploadPercent(0);
     } finally {
-      setSending(false);
+      if (current()) setSending(false);
     }
-  }, [
-    composerCanSendMedia,
-    composerFiles,
-    composerReply,
-    composerText,
-    refreshThreads,
-    selectedGif,
-    selectedThreadId,
-    user?.id,
-  ]);
+  }, [draftScope, reliableMessage, setSavedDraft, composerCanSendMedia, composerFiles, composerReply, composerText, refreshThreads, selectedGif, selectedThreadId, user?.id]);
 
   const sendLookIntoMessage = useCallback(async () => {
     const target = lookIntoThread;
@@ -2267,6 +2265,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const gif = composerCanSendMedia ? normalizeGifPayload(selectedGif) : null;
     if (!body && pendingFiles.length === 0 && !gif) return;
 
+    const owned = recoveryOwner(user?.id), startedScope = draftScope;
+    const current = () => owned() && draftScopeRef.current === startedScope;
+    const submitted = () => {
+      if (!current()) return false;
+      setSavedDraft(old => old.text.trim() === body ? { text: '', reply: null, files: [], selection: 0, gifHint: false } : old);
+      setComposerFiles(old => old === pendingFiles ? [] : old);
+      setSelectedGif(old => old === selectedGif ? null : old);
+      return true;
+    };
     setLookIntoSending(true);
     setUploadPercent(0);
     const optimisticId = `tmp_lookinto_${Date.now()}`;
@@ -2306,10 +2313,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     };
 
     setLookIntoMessages((prev) => [...prev, optimistic]);
-    setComposerText("");
-    setComposerFiles([]);
-    setSelectedGif(null);
-    setComposerReply(null);
 
     try {
       if (isNativeLookIntoTarget(target)) {
@@ -2324,6 +2327,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
             setUploadPercent(percent);
           },
         });
+        if (!submitted()) return;
         pendingFiles.forEach(revokeComposerDraft);
         await loadLookIntoThread(target, { silent: true, markReadOnLoad: true });
         await loadLookInto({ silent: true });
@@ -2351,6 +2355,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           setUploadPercent(percent);
         },
       });
+      if (!submitted()) return;
       const payload = toLookIntoMessage(res.data?.message || {});
       if (payload?.id) {
         setLookIntoMessages((prev) => prev.map((row) => (
@@ -2369,35 +2374,19 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       await loadLookInto({ silent: true });
       setUploadPercent(0);
     } catch (error) {
+      if (!current()) return;
       const errorCode = String(error?.response?.data?.code || "").trim().toLowerCase();
       if (errorCode === "invalid_gif") {
         toast.error("That GIF couldn’t be sent. Try another.");
       } else {
-        toast.error(error?.response?.data?.error || "Failed to send Look Into message.");
+        toast.error(error?.response ? error.response.data?.error || "Could not send this reply." : "The outcome is unknown. Check the conversation before trying again.");
       }
       setLookIntoMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
-      setComposerText(body);
-      setComposerFiles(pendingFiles);
-      if (errorCode !== "invalid_gif") setSelectedGif(gif || null);
-      if (activeReply) setComposerReply(activeReply);
       setUploadPercent(0);
     } finally {
-      setLookIntoSending(false);
+      if (current()) setLookIntoSending(false);
     }
-  }, [
-    composerCanReply,
-    composerCanSendMedia,
-    composerFiles,
-    composerReply,
-    composerText,
-    loadLookInto,
-    loadLookIntoThread,
-    lookIntoReplyTargetSubaccountId,
-    lookIntoSelfSubaccountId,
-    lookIntoThread,
-    markLookIntoRead,
-    selectedGif,
-  ]);
+  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id]);
 
   const sendMessage = useCallback(async () => {
     if (activeMode === "main") {
@@ -2421,6 +2410,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [activeMode, lookIntoThread?.verseKey]);
 
   const clearVcRoomState = useCallback((closeOverlay = true) => {
+    callAttemptRef.current++;
     disconnectRoom();
     callSessionRef.current = null;
     setCallSession(null);
@@ -2428,6 +2418,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     clearRoomError();
     if (closeOverlay) setVcOverlayOpen(false);
   }, [clearRoomError, disconnectRoom]);
+
+  useEffect(() => {
+    const attempts = callAttemptRef;
+    const stopMedia = observeMediaActivity(active => { if (!active) clearVcRoomState(); });
+    const stopAccount = nativeSessionBoundary.onReset(() => clearVcRoomState());
+    return () => { attempts.current++; stopMedia(); stopAccount(); };
+  }, [clearVcRoomState]);
 
   const connectToTokenRoom = useCallback(async (payload, fallbackSession = null, { camEnabled = false } = {}) => {
     const tokenStatus = String(payload?.status || "").trim().toLowerCase();
@@ -2476,10 +2473,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [connectRoom]);
 
   const acquireTokenAndConnect = useCallback(async (sessionId, scopeParams, fallbackSession = null, { camEnabled = false } = {}) => {
+    const ticket = callAttemptRef.current, generation = nativeSessionBoundary.capture();
     const tokenRes = await axios.post("/rora/main/calls/token", {
       sessionId,
       ...(scopeParams || {}),
     });
+    if (ticket !== callAttemptRef.current || !nativeSessionBoundary.current(generation) || !isMediaActive()) return { ok: false, status: "interrupted" };
     return connectToTokenRoom(tokenRes.data || {}, fallbackSession, { camEnabled });
   }, [connectToTokenRoom]);
 
@@ -2709,11 +2708,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setCallBusy(true);
     setCallNotice("");
     clearRoomError();
+    const ticket = callAttemptRef.current, generation = nativeSessionBoundary.capture();
     try {
       const tokenRes = await axios.post("/rora/main/calls/token", {
         sessionId,
         ...(scopeParams || {}),
       });
+      if (ticket !== callAttemptRef.current || !nativeSessionBoundary.current(generation) || !isMediaActive()) return;
       const result = await connectToTokenRoom(tokenRes.data || {}, callSession || activeCall || null);
       if (!result?.ok && result?.status === "provider_not_configured") {
         setVcOverlayOpen(false);
@@ -3899,16 +3900,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   <div ref={bottomRef} />
                 </div>
 
+                {activeMode === 'main' ? <RecoveryActions action={reliableMessage} files={composerFiles.map(file => file.file)} onConfirmed={() => { loadThread(selectedThreadId, { before: null, appendOlder: false, since: null }); refreshThreads({ silent: true }); }} /> : null}
                 <MessageComposer
                   activeMode={activeMode}
                   composerCanReply={composerCanReply}
                   composerCanSendMedia={composerCanSendMedia}
                   activeSending={activeSending}
-                  canSendNow={canSendNow}
+                  canSendNow={canSendNow && !(activeMode === "main" && reliableMessage.pending)}
                   replyContext={activeReplyContext}
                   onClearReply={clearComposerReply}
                   composerText={composerText}
                   onChangeComposerText={setComposerText}
+                  onSelectionChange={selection => setSavedDraft(old => ({ ...old, selection }))}
                   onSend={sendMessage}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
@@ -3926,7 +3929,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   selectedGif={selectedGif}
                   onRemoveSelectedGif={removeSelectedGif}
                   onToggleGifPicker={() => setGifPickerOpen((prev) => !prev)}
-                  attachmentsNotice={attachmentsNotice}
+                  attachmentsNotice={draftRecovery.notice || attachmentsNotice || (savedDraft.files?.length && !composerFiles.length ? "Reselect your attachments. Their files did not survive this session." : savedDraft.gifHint && !selectedGif ? "Choose your GIF again. Your text was restored." : "")}
                   gifStatusMessage={gifStatusMessage}
                   placeholder={composerPlaceholder}
                 />

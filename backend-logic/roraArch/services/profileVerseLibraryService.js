@@ -255,7 +255,7 @@ export async function fetchProfileVerseLibrary({
   };
 }
 
-async function loadPublishedProfileVerse(verseId, viewerUserId) {
+export async function loadPublishedProfileVerse(verseId, viewerUserId, { strict = false } = {}) {
   const numericVerseId = positiveInt(verseId);
   const numericViewerId = positiveInt(viewerUserId);
   if (!numericVerseId || !numericViewerId) return null;
@@ -281,7 +281,7 @@ async function loadPublishedProfileVerse(verseId, viewerUserId) {
   if (!publication || ownerId <= 0) return null;
   if (ownerId === numericViewerId) return verse;
   if (await blockModel.isBlocked(ownerId, numericViewerId)) return null;
-  const profileAccess = await canViewUserProfile(numericViewerId, ownerId);
+  const profileAccess = await canViewUserProfile(numericViewerId, ownerId, {}, { strict });
   if (!profileAccess.allowed) return null;
   if (publication.audience === "public") return verse;
   if (publication.audience !== "friends") return null;

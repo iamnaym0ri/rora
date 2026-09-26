@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -18,6 +19,8 @@ import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
+import { isNativeTrial, shareCanonicalLink } from '../../platform/native.js';
+import { registerNativeDismiss } from '../../platform/backStack.js';
 
 function normalizeFriendRow(row = {}) {
   const userId = Number(row?.userId ?? row?.friend_id ?? row?.friendId ?? row?.id ?? 0);
@@ -285,6 +288,7 @@ export default function ShareSheetModal({
   onClose,
 }) {
   const [shareLoading, setShareLoading] = useState(false);
+  useEffect(() => open && isNativeTrial() ? registerNativeDismiss(onClose) : undefined, [open, onClose]);
   const [shareError, setShareError] = useState("");
   const [resolvedShare, setResolvedShare] = useState(null);
   const [canonicalUrl, setCanonicalUrl] = useState("");
@@ -824,6 +828,11 @@ export default function ShareSheetModal({
         <span>{isVerseInviteShare ? "Copy invite link" : "Copy Link"}</span>
       </button>
 
+      {isNativeTrial() ? <button type="button" className="main-share-sheet-copy-btn" disabled={!externalReady}
+        onClick={() => { void shareCanonicalLink(canonicalUrl, shareTitle).catch(error => { if (!/cancel/i.test(error?.message || '')) toast.error('Sharing is unavailable. Try again.'); }); }}>
+        <Share2 size={16} /><span>Share with another app</span>
+      </button> : null}
+
       <div className="main-share-sheet-action-grid">
         {externalActions.map((action) => {
           const Icon = action.icon;
@@ -1170,7 +1179,7 @@ export default function ShareSheetModal({
                   {previewMediaUrl ? (
                     <div className="main-share-sheet-post-preview-media-shell">
                       {isLikelyVideoUrl(previewMediaUrl) ? (
-                        <video
+                        <ProtectedVideo
                           src={previewMediaUrl}
                           className="main-share-sheet-post-preview-media"
                           controls

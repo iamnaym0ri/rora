@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: shared (Phase-3-owned fetch contract)
 // Policy: Feed renderer used by both predefined and self-verse runs. The fetch contract today double-keys on `verseId` AND `verseType` query params, which is the seat of feed double-keying.
@@ -882,7 +883,12 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
                 item={item}
                 card={uiCfg.card}
                 actionMode={interaction?.mode || "open"}
-                showSensitive={verseSettings?.feed?.showSensitive ?? true}
+                // Defaults to false, matching the declared default in
+                // verseSettingsDeclaration and verseModel. It used to default
+                // to true, so a marked post rendered unblurred for anyone whose
+                // settings had not resolved yet — the unsafe state was the one
+                // that held while the answer was unknown.
+                showSensitive={verseSettings?.feed?.showSensitive ?? false}
                 autoPlay={verseSettings?.feed?.autoplay ?? false}
                 onHide={() => interaction?.onHide?.(item)}
                 onOpen={() => (interaction?.onOpen ? interaction.onOpen(item) : onOpen(item))}
@@ -922,7 +928,9 @@ function FeedCard({
   longPressMs = 450,
   onUser,
   card = "media",
-  showSensitive = true,
+  // The declared default is false. A card rendered without the prop shows the
+  // warning rather than hiding it.
+  showSensitive = false,
   autoPlay = false,
   defaultFocusMode = null,
 }) {
@@ -1020,7 +1028,7 @@ function FeedCard({
       {(contentFamily === "image_dominant" || contentFamily === "video_long" || contentFamily === "video_short") && isMedia && primaryMediaUrl ? (
         <div className="fc-media">
           {isVideo ? (
-            <video
+            <ProtectedVideo
               className="fc-img"
               src={resolveMediaUrl(primaryMediaUrl, BASE_URL)}
               autoPlay={autoPlay}

@@ -22,8 +22,11 @@ import {
   daysRemaining,
 } from "../contracts/accountDeletion.js";
 import { coarsenAddress } from "../contracts/sessionDevice.js";
+import { requiresEmailReauth } from "../contracts/accountDeletionReauth.js";
+import { verifyDeletionReauth } from "./accountSecurityService.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
+import { detachAllForUser } from "../../pushArch/pushInstallationModel.js";
 
 function requireUserId(req, res) {
   const userId = Number(req.session?.user?.id ?? req.user?.id);
@@ -47,14 +50,20 @@ export async function getDeletionStatus(req, res) {
   if (!userId) return undefined;
 
   try {
-    const [eligibility, pending] = await Promise.all([
+    const [eligibility, pending, user] = await Promise.all([
       buildEligibility(userId),
       deletionModel.findPendingRequest(userId),
+      identityModel.findUserByIdentifier(String(userId)),
     ]);
 
     return res.status(200).json({
       holdDays: DELETION_HOLD_DAYS,
       canDelete: true,
+      // Additive. Tells the client which proof this account can actually give,
+      // so an OAuth-only account is offered the emailed code instead of a
+      // password field it can never satisfy. It is a hint for the form; the
+      // decision is re-made against the account row on the write.
+      proofMethod: requiresEmailReauth(user) ? "email_code" : "password",
       blockers: eligibility.blockers, // Retained for the separate deactivation/handover UI.
       willErase: [],
       willArchive: eligibility.owned,
@@ -76,18 +85,29 @@ export async function getDeletionStatus(req, res) {
 /**
  * Ask for deletion.
  *
- * Refused outright while any Verse blocks. The password is required because
- * this is the single most destructive thing an account can do, and an unlocked
- * browser should not be enough to start the clock.
+ * Refused outright while any Verse blocks. Fresh proof of ownership is required
+ * because this is the single most destructive thing an account can do, and an
+ * unlocked browser should not be enough to start the clock.
+ *
+ * Two proofs, and the account decides which one applies: a password where one
+ * exists, otherwise a one-time code sent to the account's own verified address
+ * (`contracts/accountDeletionReauth.js`). An account created through Google or
+ * Discord has no password row, so the password branch alone meant it could
+ * never start deletion at all.
  */
 export async function requestDeletion(req, res) {
   const userId = requireUserId(req, res);
   if (!userId) return undefined;
 
   const password = String(req.body?.password || "");
+  const reauthCode = String(req.body?.reauthCode || "").trim();
   const reason = String(req.body?.reason || "");
   const additionalInfo = String(req.body?.additionalInfo || "").trim();
-  if (!password) {
+  // An OAuth-only account has no password to present, so it proves ownership
+  // with a one-time code sent to its own verified address instead. Exactly one
+  // of the two proofs must be supplied; which one is valid for this account is
+  // decided below, against the account row, not against the request.
+  if (!password && !reauthCode) {
     return res.status(400).json({ message: "Your password is required.", code: "missing_fields" });
   }
 
@@ -107,11 +127,23 @@ export async function requestDeletion(req, res) {
     }
 
     const user = await identityModel.findUserByIdentifier(String(userId));
-    if (!user?.password) {
-      return res.status(400).json({ message: "This account has no password.", code: "password_login_unavailable" });
+    if (!user) {
+      return res.status(401).json({ message: "Please sign in again.", code: "session_user_missing" });
     }
-    if (!(await bcrypt.compare(password, user.password))) {
-      return res.status(401).json({ message: "Password is incorrect.", code: "invalid_credentials" });
+
+    if (requiresEmailReauth(user)) {
+      // No password exists on this account, so a password can never be the
+      // proof. Before this, that answered `password_login_unavailable` and an
+      // OAuth-only account could not begin deletion at all.
+      const proof = await verifyDeletionReauth(req, reauthCode);
+      if (!proof.ok) return res.status(proof.status).json(proof.body);
+    } else {
+      if (!password) {
+        return res.status(400).json({ message: "Your password is required.", code: "missing_fields" });
+      }
+      if (!(await bcrypt.compare(password, user.password))) {
+        return res.status(401).json({ message: "Password is incorrect.", code: "invalid_credentials" });
+      }
     }
 
     const request = await deletionModel.createRequest({
@@ -130,6 +162,12 @@ export async function requestDeletion(req, res) {
     // on a device the owner has forgotten about.
     await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID]).catch((sessionError) => {
       logger.warn({ err: sessionError, userId, context: "requestDeletion.sessions" }, "Deletion scheduled but other sessions could not be revoked");
+    });
+    // And stop notifying the devices those sessions were on. Detach rather
+    // than purge: the account can still be restored before the deadline, and
+    // the purge below erases these rows outright when it cannot.
+    await detachAllForUser(userId, "deletion_requested").catch((pushError) => {
+      logger.warn({ err: pushError, userId, context: "requestDeletion.push" }, "Deletion scheduled but push devices could not be detached");
     });
 
     logger.info({ userId, purgeAfter: request.purge_after, context: "requestDeletion" }, "Account deletion scheduled");
@@ -232,6 +270,17 @@ export async function purgeAccount(request, { dryRun = false } = {}) {
   try {
     // Every external copy is dealt with before database pointers disappear.
     const { subjectEmail } = await runCleanupPrerequisites(claim);
+    // Tell Apple before the identity row that holds the token is deleted. This
+    // is the last moment it exists. An unreachable provider throws, so the
+    // claim retries with everything still in place rather than recording a
+    // revocation that never happened.
+    //
+    // Track B added this step and Track A added the purge report below. The
+    // revocation stays FIRST: its whole correctness argument is that it runs
+    // while the token row is still there, so it cannot be reordered after the
+    // purge to sit closer to the report that consumes the purge's result.
+    const { revokeAppleForCleanup } = await import("./appleRevocationService.js");
+    await revokeAppleForCleanup(claim, { recordStep: deletionModel.recordStep });
     const { steps } = await deletionModel.purgeUserData(userId, { requestId: claim.id, token: claim.claim_token, subjectEmail });
     logPurgeReport(userId, claim.id, steps);
     await deletionModel.recordStep(claim.id, claim.claim_token, "database");

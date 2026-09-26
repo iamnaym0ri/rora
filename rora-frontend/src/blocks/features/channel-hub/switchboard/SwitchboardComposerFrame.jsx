@@ -1,3 +1,4 @@
+import NativeFileInput from "../../../../platform/NativeFileInput.jsx";
 // Channel Hub Switchboard — composer frame (Phase 4A-R3A visual, R4B interaction).
 //
 // Presentation only. Every control and state is driven by the mapped reliable-
@@ -109,6 +110,7 @@ export default function SwitchboardComposerFrame({
 
   const {
     draftText = "",
+    storageNotice = null,
     writable = false,
     offline = false,
     sendControl = { available: false },
@@ -212,6 +214,7 @@ export default function SwitchboardComposerFrame({
       data-requirement={requirement.key}
       data-phase={delivery?.key || "idle"}
     >
+      {storageNotice && <p role="status" className="sbw-composer-note">{storageNotice}</p>}
       {failure && (
         <div className={`sbw-composer-failed sbw-composer-failed-${failure.delivery}`} role="group">
           {/* Only the failure message is a live region. The Retry control is a
@@ -288,7 +291,7 @@ export default function SwitchboardComposerFrame({
             >
               <ImagePlay size={17} strokeWidth={1.9} aria-hidden="true" />
             </button>
-            <input
+            <NativeFileInput
               ref={fileInputRef}
               type="file"
               className="sbw-visually-hidden"

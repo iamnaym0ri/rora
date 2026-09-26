@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 // The Overview's one answer to: "What is this Verse, and what am I in it?"
 //
 // This is deliberately a MEMBERSHIP widget, not a miniature reproduction of
@@ -501,7 +502,7 @@ export default function VerseMembershipWidget({
 
               <div className="main-vmw-identity" data-has-identity={sub.hasIdentity ? "true" : "false"}>
                 {sub.avatarUrl ? (
-                  <img src={sub.avatarUrl} alt="" className="main-vmw-avatar" />
+                  <ProtectedImage src={sub.avatarUrl} alt="" className="main-vmw-avatar" />
                 ) : (
                   <span className="main-vmw-avatar is-fallback" aria-hidden="true">
                     {String(sub.displayName || sub.username || identity.name || "V").charAt(0).toUpperCase()}

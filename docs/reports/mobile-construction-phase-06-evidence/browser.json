@@ -1,0 +1,12 @@
+{
+  "passed": [
+    "Main composer restores authored text after a browser reload",
+    "real composer POST carries a durable operation identity",
+    "real Main composer reconciles a lost response after reload without a second publish",
+    "Channel Hub controller restores a submitted action and retries explicitly through its original contract",
+    "Channel Hub quota failure preserves the live draft, warns, and blocks network dispatch",
+    "account switch clears the previous account draft from the actual store",
+    "no browser runtime errors"
+  ],
+  "errors": []
+}

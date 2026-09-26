@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Bell,
@@ -1304,7 +1305,7 @@ function MediaCarousel({ media, postId, altText }) {
       <div className="main-aesthetic-focus-media">
         <div className="main-aesthetic-focus-media-frame">
           {entry.type === "video" ? (
-            <video src={entry.url} controls preload="metadata" playsInline />
+            <ProtectedVideo src={entry.url} controls preload="metadata" playsInline />
           ) : (
             <img src={entry.url} alt={altText || "Post media"} loading="lazy" />
           )}
@@ -1333,7 +1334,7 @@ function MediaCarousel({ media, postId, altText }) {
           {media.map((entry, i) => (
             <div key={`carousel-${postId}-${i}`} className="main-aesthetic-focus-media-frame">
               {entry.type === "video" ? (
-                <video src={entry.url} controls preload="metadata" playsInline />
+                <ProtectedVideo src={entry.url} controls preload="metadata" playsInline />
               ) : (
                 <img src={entry.url} alt={altText || `Slide ${i + 1}`} loading="lazy" />
               )}

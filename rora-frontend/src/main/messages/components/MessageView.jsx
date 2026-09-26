@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { ArrowUpRight, FileText, Phone, PhoneIncoming } from "lucide-react";
 import { formatShortDate, getVerseMeta } from "../../utils/verseVisuals.js";
 import { dateKeyFromIso, formatDateHeading } from "../lib/cursorUtils.js";
@@ -85,7 +86,7 @@ function MainBubble({ message, mine, selectedMainThreadName, messages, userId })
             if (imageLike && item?.url) {
               return (
                 <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" className="main-chat-attachment-link is-image">
-                  <img src={item.url} alt={item?.name || "attachment"} />
+                  <ProtectedImage src={item.url} alt={item?.name || "attachment"} />
                 </a>
               );
             }
@@ -121,7 +122,7 @@ function LookIntoBubble({ message, mine }) {
     <article className={`main-chat-bubble${mine ? " from-self" : ""}`}>
       <div className="main-chat-author">
         {message.senderPfp ? (
-          <img src={message.senderPfp} alt={message.senderDisplayName || "Sender"} className="main-chat-author-avatar" />
+          <ProtectedImage src={message.senderPfp} alt={message.senderDisplayName || "Sender"} className="main-chat-author-avatar" />
         ) : (
           <span className="main-chat-author-avatar is-fallback">{String((message.senderDisplayName || "U").charAt(0)).toUpperCase()}</span>
         )}
@@ -139,7 +140,7 @@ function LookIntoBubble({ message, mine }) {
             if (imageLike && item?.url) {
               return (
                 <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" className="main-chat-attachment-link is-image">
-                  <img src={item.url} alt={item?.name || "attachment"} />
+                  <ProtectedImage src={item.url} alt={item?.name || "attachment"} />
                 </a>
               );
             }
@@ -221,7 +222,7 @@ export default function MessageView({
             <div className="main-chat-head-main">
               {activeMode === "main" ? (
                 <>
-                  {selectedMainThreadAvatar ? <img src={selectedMainThreadAvatar} alt={selectedMainThreadName} className="main-thread-avatar main-chat-head-avatar" /> : null}
+                  {selectedMainThreadAvatar ? <ProtectedImage src={selectedMainThreadAvatar} alt={selectedMainThreadName} className="main-thread-avatar main-chat-head-avatar" /> : null}
                   <h3>{selectedMainThreadName}</h3>
                 </>
               ) : (

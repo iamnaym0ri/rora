@@ -1,4 +1,5 @@
-import { authorizeOwnedMedia, resolveMediaDelivery, deliveryCacheControl } from "./ownedMedia.js";
+import { authorizeOwnedMedia, resolveMediaDelivery, deliveryCacheControl, viewerMayHaveRestrictedMedia } from "./ownedMedia.js";
+import { restrictionForObject } from "./mediaRestrictions.js";
 // RORA MEDIA GATEWAY — PUBLIC OBJECT ROUTE
 // ============================================================================
 //     GET  /media/v1/o/<reference>[?v=<version>][&dl=1]
@@ -20,6 +21,7 @@ import express from "express";
 import { logger } from "../shared/logger.js";
 import {
   CORP,
+  privateCorpPolicy,
   MEDIA_ERROR,
   SHARED_MEDIA_STREAM_LIMIT_MS,
 } from "./mediaContract.js";
@@ -63,10 +65,15 @@ async function serveObject(req, res) {
       // streams so the durable second purge can drain an in-flight cache fill.
       beforeResponse: async () => {
         delivery.object = await authorizeOwnedMedia({ bucket: parsed.bucket, objectKey: parsed.objectKey, viewerId });
-        return Boolean(delivery.object);
+        if (!delivery.object) return false;
+        // The same in-flight recheck the owned-media route makes: a
+        // classification applied mid-stream stops the bytes.
+        const restriction = await restrictionForObject({ bucket: parsed.bucket, objectKey: parsed.objectKey });
+        if (!restriction) return true;
+        return viewerId != null && await viewerMayHaveRestrictedMedia(viewerId, restriction);
       },
       maxDurationMs: delivery.publicDelivery ? SHARED_MEDIA_STREAM_LIMIT_MS : null,
-      corp: delivery.publicDelivery ? CORP.PUBLIC : CORP.PRIVATE,
+      corp: delivery.publicDelivery ? CORP.PUBLIC : privateCorpPolicy(),
       disposition,
     });
   } catch (error) {

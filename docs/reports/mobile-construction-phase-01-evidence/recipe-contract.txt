@@ -1,0 +1,8 @@
+  ✓ message mutation schemas close their request bodies and preserve recipe bounds
+  ✓ shared message routes authenticate, rate-limit and use typed validation
+  ✓ message mutations prove membership/lane plus exact sender and use atomic RPCs
+  ✓ every live message renderer exposes sender-owned edit/delete and an appended edit mark
+  ✓ Channel Hub projection carries edit state and exact actor ownership
+  ✓ Reader permanent delete is owner-only, CAS-bound, cleaned and confirmed in its own UI
+  ✓ Showcase permanent delete is owner-only, CAS-bound, releases media and is confirmed in its own UI
+Recipe content CRUD contract — 7/7 passed

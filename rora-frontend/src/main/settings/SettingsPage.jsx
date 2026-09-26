@@ -20,12 +20,15 @@ import SettingsDangerZone from "./components/SettingsDangerZone.jsx";
 import SettingsTextInput from "./components/SettingsTextInput.jsx";
 import SettingsToggle from "./components/SettingsToggle.jsx";
 import SettingsEmailDigest from "./components/SettingsEmailDigest.jsx";
+import SettingsPush from "./components/SettingsPush.jsx";
 import SettingsEmailInput from "./components/SettingsEmailInput.jsx";
 import SettingsUsernameInput from "./components/SettingsUsernameInput.jsx";
 import SettingsVerseInstanceSelect from "./components/SettingsVerseInstanceSelect.jsx";
 import SettingsUserAllowlist from "./components/SettingsUserAllowlist.jsx";
 import useMainSettings from "./hooks/useMainSettings.js";
 import { describeOAuthError, describeConnectSuccess } from "../utils/oauthErrorCopy.js";
+import { isNativeTrial } from "../../platform/native.js";
+import { startMobileOAuth } from "../../platform/mobileOAuth.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import {
   composeVerseTokens,
@@ -35,7 +38,7 @@ import {
   STORED_ONLY_POLICY,
 } from "./settingsRegistry.js";
 import { buildBackendUrl } from "../utils/backendUrl.js";
-import { AUTH_PROVIDER_FLAGS } from "../utils/authProviders.js";
+import { AUTH_PROVIDER_FLAGS, isAuthProviderEnabled } from "../utils/authProviders.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import "../main.css";
 
@@ -157,6 +160,7 @@ export default function SettingsPage() {
   const [linkedAccounts, setLinkedAccounts] = useState(() => ({
     google: { connected: false, connectedAt: null, email: null },
     discord: { connected: false, connectedAt: null, email: null },
+    apple: { connected: false, connectedAt: null, email: null },
   }));
   const [loadingLinkedAccounts, setLoadingLinkedAccounts] = useState(true);
   const [linkedAccountsError, setLinkedAccountsError] = useState("");
@@ -316,6 +320,15 @@ export default function SettingsPage() {
         connectedAt: source?.google?.connectedAt || null,
         email: source?.google?.email || null,
       },
+      apple: {
+        // Present only when the server says Apple is configured; absent stays
+        // absent rather than rendering a control that cannot complete.
+        connected: source?.apple?.connected === true,
+        connectedAt: source?.apple?.connectedAt || null,
+        email: source?.apple?.email || null,
+        accountId: source?.apple?.accountId || null,
+        available: Boolean(source?.apple),
+      },
       discord: {
         connected: source?.discord?.connected === true,
         connectedAt: source?.discord?.connectedAt || null,
@@ -405,7 +418,7 @@ export default function SettingsPage() {
 
     if (!connected && !error) return;
 
-    if (connected === "google" || connected === "discord") {
+    if (connected === "google" || connected === "discord" || connected === "apple") {
       pendingConnectionRef.current = { provider: connected, already, userId: user.id, importResult: params.get("import_result") };
       setLinkedAccountsNotice("Checking the completed connection…");
       void loadConnectedAccounts();
@@ -444,12 +457,60 @@ export default function SettingsPage() {
     );
   }, [user?.id, location.pathname, location.search, navigate, refreshUser, loadConnectedAccounts]);
 
-  const startProviderLink = useCallback((provider, importProfile = false) => {
+  const startProviderLink = useCallback(async (provider, importProfile = false) => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
     if (!cleanProvider) return;
     setConnectingProvider(cleanProvider);
+
+    // A bundled app cannot do what the web does here. `window.location.href`
+    // would navigate the WebView off the bundled document to the API origin,
+    // and the redirect back has nowhere to land. The system-browser handoff
+    // runs instead: same server decision, same sentences, different transport.
+    // It also cannot carry the Discord profile import, because that needs the
+    // `connections` scope the connect start route requests and this path does
+    // not - the sign-in link is what gets made here.
+    if (isNativeTrial()) {
+      try {
+        await startMobileOAuth(cleanProvider, "link");
+      } catch (error) {
+        setConnectingProvider("");
+        setLinkedAccountsNotice(error?.message || "Could not start the connection.");
+      }
+      return;
+    }
+
     window.location.href = buildBackendUrl(`/rora/main/auth/connect/${cleanProvider}/start${importProfile === true && cleanProvider === "discord" ? "?profile_import=1" : ""}`);
   }, []);
+
+  // The native link returns through the platform bridge rather than as a
+  // redirect, so the outcome arrives as an event. Every result is turned into
+  // the SAME sentence the redirect path uses.
+  useEffect(() => {
+    if (!isNativeTrial()) return undefined;
+    const onLinked = (event) => {
+      const detail = event.detail || {};
+      setConnectingProvider("");
+      if (detail.result === "connect_success" || detail.result === "connect_already_mine") {
+        const copy = describeConnectSuccess(detail.provider, detail.already === true);
+        setLinkedAccountsNotice(copy.message);
+        if (detail.already) toast(copy.title, { id: "connect-already" });
+        else { toast.success(copy.title, { id: "connect-success" }); setJustConnected(detail.provider); }
+        void loadConnectedAccounts();
+        if (typeof refreshUser === "function") void refreshUser({ clearOnError: false, source: "settings" });
+        return;
+      }
+      // The redirect flow reports a generic failure as the bucket
+      // `connect_error` but puts `connect_failed` in the URL, and the copy is
+      // keyed by the latter. Map that one case so both paths say the same
+      // thing; every other outcome is already its own key.
+      const code = detail.result === "connect_error" ? "connect_failed" : detail.result;
+      const copy = describeOAuthError(code, detail.provider);
+      setLinkedAccountsNotice(copy.message);
+      toast.error(copy.title, { id: "connect-failed" });
+    };
+    window.addEventListener("rora:provider-linked", onLinked);
+    return () => window.removeEventListener("rora:provider-linked", onLinked);
+  }, [loadConnectedAccounts, refreshUser]);
 
   const disconnectProviderLink = useCallback(async (provider, password) => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
@@ -593,6 +654,16 @@ export default function SettingsPage() {
     if (field.control === "emailDigest") {
       return (
         <SettingsEmailDigest
+          value={value}
+          disabled={disabled || field.readOnly}
+          onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
+    if (field.control === "push") {
+      return (
+        <SettingsPush
           value={value}
           disabled={disabled || field.readOnly}
           onChange={(next) => setFieldValue(section.key, field.key, next)}
@@ -1132,6 +1203,25 @@ export default function SettingsPage() {
                 onConnect={startProviderLink}
                 onDisconnect={disconnectProviderLink}
               />
+
+              {linkedAccounts.apple.available && isAuthProviderEnabled("apple") ? (
+                <SettingsProviderRow
+                  provider="apple"
+                  label="Apple"
+                  description="Use your Apple ID to sign in. Apple may give Rora a private relay address instead of your own."
+                  loading={loadingLinkedAccounts && !linkedAccountsLoaded}
+                  statusError={linkedAccountsError}
+                  known={linkedAccountsLoaded}
+                  connected={linkedAccounts.apple.connected}
+                  connectedAt={linkedAccounts.apple.connectedAt}
+                  email={linkedAccounts.apple.email}
+                  connecting={connectingProvider === "apple"}
+                  disconnecting={disconnectingProvider === "apple"}
+                  disabled={refreshingLinkedAccounts || loadingLinkedAccounts || !linkedAccountsLoaded}
+                  onConnect={startProviderLink}
+                  onDisconnect={disconnectProviderLink}
+                />
+              ) : null}
 
               {linkedAccounts.discord.connected ? (
                 <SettingsRow label="Import Discord profile" description="Optional: import your Discord display name, avatar and supported verified account names. Discord will ask for connection access. The import starts private; use Linked Accounts to share it.">

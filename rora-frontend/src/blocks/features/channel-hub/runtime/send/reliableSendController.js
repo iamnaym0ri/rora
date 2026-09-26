@@ -65,6 +65,8 @@ function freezeAction(action) {
 
 function safeFailureReason(category) {
   const reasons = {
+    retry_limit: "Retry limit reached. The original message remains here; check the channel before starting another message.",
+    storage_unavailable: "This device cannot save this message safely. Your draft is still here.",
     offline_before_dispatch: "Offline — this message was not sent.",
     offline_after_dispatch: "Connection changed after dispatch; delivery is uncertain. Retry safely after reconnecting.",
     network_ambiguous: "Delivery is uncertain. Retry uses the same protected send identity.",
@@ -135,6 +137,8 @@ export function createReliableSendController({
   createAbortController = () => new AbortController(),
   draftMemory = createScopedDraftMemory(),
   clock = () => Date.now(),
+  actionStore = null,
+  attemptTimeoutMs = 30000,
 } = {}) {
   if (!transport || typeof transport.send !== "function") {
     throw new TypeError("Reliable send controller requires a transport");
@@ -251,6 +255,7 @@ export function createReliableSendController({
       scope: scope ? { verseId: scope.verseId, roomId: scope.roomId, channelId: scope.channelId } : null,
       draft: {
         text: draft.text,
+        storageNotice: draft.storageNotice || null,
         replyToMessageId: draft.replyToMessageId,
         attachments: attachmentRecord ? [{
           phase: attachmentRecord.phase,
@@ -296,8 +301,15 @@ export function createReliableSendController({
     });
   }
 
+  function persistAction(key, record) {
+    if (!actionStore) return true;
+    if (record.phase === RELIABLE_SEND_PHASE.SETTLED) { actionStore.remove(key); return true; }
+    const { request, phase, receipt, failure, attemptCount, dispatched, createdAt } = record;
+    return actionStore.save(key, { v: 1, request, phase, receipt, failure, attemptCount, dispatched, createdAt });
+  }
   function publish() {
     if (disposed) return;
+    for (const [key, record] of actions) persistAction(key, record);
     const value = viewModel();
     for (const listener of listeners) listener(value);
   }
@@ -337,6 +349,11 @@ export function createReliableSendController({
   }
 
   async function dispatch(record, key) {
+    if (!writeAvailable || record.attemptCount >= 6 || clock() - record.createdAt > 86400000) {
+      record.phase = RELIABLE_SEND_PHASE.FAILED_TERMINAL;
+      record.failure = { category: writeAvailable ? 'retry_limit' : 'access_denied', retryable: false, ambiguous: record.dispatched };
+      publish(); return null;
+    }
     if (!online) {
       record.phase = RELIABLE_SEND_PHASE.OFFLINE_BLOCKED;
       record.failure = {
@@ -357,10 +374,21 @@ export function createReliableSendController({
     const abortController = createAbortController();
     record.abortController = abortController;
     record.dispatched = true;
+    if (!persistAction(key, record)) {
+      record.phase = RELIABLE_SEND_PHASE.FAILED_RETRYABLE;
+      record.failure = { category: 'storage_unavailable', retryable: true, ambiguous: record.attemptCount > 1 };
+      publish(); return null;
+    }
     publish();
 
     try {
-      const receipt = await transport.send(record.request, { signal: abortController.signal });
+      let timer;
+      const interrupted = () => Object.assign(new Error('Send interrupted'), { category: 'network_ambiguous', retryable: true, ambiguous: true });
+      let onAbort;
+      const timeout = new Promise((_, reject) => { onAbort = () => reject(interrupted()); abortController.signal.addEventListener('abort', onAbort, { once: true }); timer = setTimeout(() => { abortController.abort(); reject(interrupted()); }, attemptTimeoutMs); timer.unref?.(); });
+      let receipt;
+      try { receipt = await Promise.race([transport.send(record.request, { signal: abortController.signal }), timeout]); }
+      finally { clearTimeout(timer); abortController.signal.removeEventListener("abort", onAbort); }
       if (disposed || record.generation !== generation || actions.get(key) !== record) return null;
       record.abortController = null;
       record.receipt = receipt;
@@ -464,6 +492,15 @@ export function createReliableSendController({
       if (!normalized) clearAllState();
       scope = normalized;
       scopeKey = nextKey;
+      if (scopeKey && !actions.has(scopeKey)) {
+        const saved = actionStore?.load(scopeKey);
+        if (saved?.v === 1 && saved.request?.target?.channelId === normalized.channelId
+          && saved.request?.target?.verseId === normalized.verseId && saved.request?.target?.roomId === normalized.roomId) {
+          touchAction(scopeKey, { ...saved, generation: 0, abortController: null,
+            phase: saved.receipt ? RELIABLE_SEND_PHASE.RECONCILING : RELIABLE_SEND_PHASE.FAILED_RETRYABLE,
+            failure: saved.receipt ? null : { category: 'network_ambiguous', retryable: true, ambiguous: saved.dispatched, retryAt: null } });
+        }
+      }
       online = isOnline === true;
       writeAvailable = canWrite === true;
       publish();
@@ -579,6 +616,7 @@ export function createReliableSendController({
       }));
       const record = {
         request,
+        createdAt: clock(),
         phase: RELIABLE_SEND_PHASE.IDLE,
         receipt: null,
         failure: null,
@@ -587,6 +625,11 @@ export function createReliableSendController({
         abortController: null,
         dispatched: false,
       };
+      if (!persistAction(scopeKey, record)) {
+        record.phase = RELIABLE_SEND_PHASE.FAILED_RETRYABLE;
+        record.failure = { category: 'storage_unavailable', retryable: true, ambiguous: false };
+        touchAction(scopeKey, record); publish(); return null;
+      }
       touchAction(scopeKey, record);
       if (attachment) attachment.phase = ATTACHMENT_STAGE_PHASE.FINALIZING;
       draftMemory.save(scope, { text: "", replyToMessageId: null, attachments: [] });
@@ -615,10 +658,10 @@ export function createReliableSendController({
       record.generation += 1;
       record.abortController?.abort();
       record.abortController = null;
-      record.phase = RELIABLE_SEND_PHASE.CANCELLED;
+      record.phase = record.dispatched ? RELIABLE_SEND_PHASE.FAILED_RETRYABLE : RELIABLE_SEND_PHASE.CANCELLED;
       record.failure = {
-        category: "cancelled_local",
-        retryable: false,
+        category: record.dispatched ? "cancelled_ambiguous" : "cancelled_local",
+        retryable: record.dispatched,
         ambiguous: record.dispatched,
         retryAt: null,
       };
@@ -627,6 +670,8 @@ export function createReliableSendController({
     },
     abandon() {
       const record = actionForCurrentScope();
+      if (record?.dispatched && record?.failure?.ambiguous) return viewModel();
+      if (scopeKey) actionStore?.remove(scopeKey);
       record?.abortController?.abort();
       if (scopeKey) actions.delete(scopeKey);
       const attachment = attachmentForCurrentScope();

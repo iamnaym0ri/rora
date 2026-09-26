@@ -1,3 +1,6 @@
+import { useDurableFields } from '../../platform/useDurableFields.js';
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import NativeFileInput from "../../platform/NativeFileInput.jsx";
 // AESTHETIC PHONE — Phase 4 Composer (parking3.md §AUTHORITATIVE BLUEPRINT
 // REQUIREMENTS FOR COMPOSER).
 //
@@ -202,15 +205,14 @@ export default function AestheticPhoneComposer({ verseName }) {
   const mode = postId ? "edit" : "create";
 
   // ---- Draft state ----
-  const [caption, setCaption] = useState("");
-  const [vibeTags, setVibeTags] = useState([]);
-  const [vibeInput, setVibeInput] = useState("");
-  const [visibility, setVisibility] = useState("public");
-  const [contentWarning, setContentWarning] = useState(false);
+  const [fields, setters, recovery] = useDurableFields(`aesthetic:1:${verseId}:${postId || 'new'}`, { caption: "", vibeTags: [], vibeInput: "", visibility: "public", contentWarning: false, primaryAesthetic: "", missingFiles: [] });
+  const { caption, vibeTags, vibeInput, visibility, contentWarning, primaryAesthetic, missingFiles } = fields;
+  const { setCaption, setVibeTags, setVibeInput, setVisibility, setContentWarning, setPrimaryAesthetic, setMissingFiles } = setters;
+  const discardSavedDraft = recovery.discard;
+  const recoveredAtMount = useRef(recovery.hasSaved);
   const [showVisibilitySheet, setShowVisibilitySheet] = useState(false);
   const [media, setMedia] = useState([]); // staged + existing
   const [activeMediaId, setActiveMediaId] = useState(null);
-  const [primaryAesthetic, setPrimaryAesthetic] = useState("");
 
   const [editLoading, setEditLoading] = useState(mode === "edit");
   const [editError, setEditError] = useState("");
@@ -229,6 +231,13 @@ export default function AestheticPhoneComposer({ verseName }) {
   const objectUrlRef = useRef(new Set());
   const exitSwipeRef = useRef(null);
   const editRequestRef = useRef(0);
+
+  const hadLiveFiles = useRef(false);
+  useEffect(() => {
+    const files = media.filter(item => item.file).map(item => item.file.name);
+    if (files.length || hadLiveFiles.current) setMissingFiles(files);
+    hadLiveFiles.current = files.length > 0;
+  }, [media, setMissingFiles]);
 
   // ---- Edit mode boot: load existing post ----
   useEffect(() => {
@@ -267,19 +276,29 @@ export default function AestheticPhoneComposer({ verseName }) {
         if (existingMedia.length && !existingMedia.some((m) => m.isCover)) {
           existingMedia[0].isCover = true;
         }
+        // These three are stored inside `metadata` and the detail route returns
+        // `metadata` nested, so reading them off the top level found undefined
+        // every time: re-opening a post for edit silently lost its saved
+        // warning, its vibe tags and its aesthetic, and a save then wrote the
+        // defaults back over them. The top-level read is kept as a fallback
+        // because some callers hand this component an already-flattened post.
+        const meta = post?.metadata || {};
         const loadedDraft = {
           caption: asText(post?.caption || post?.text || ""),
-          vibeTags: Array.isArray(post?.vibeTags) ? post.vibeTags.filter(Boolean) : [],
+          vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.filter(Boolean)
+            : Array.isArray(post?.vibeTags) ? post.vibeTags.filter(Boolean) : [],
           visibility: asText(post?.visibility) || "public",
-          contentWarning: Boolean(post?.contentWarning),
-          primaryAesthetic: asText(post?.primaryAesthetic) || "",
+          contentWarning: Boolean(meta.contentWarning ?? post?.contentWarning),
+          primaryAesthetic: asText(meta.primaryAesthetic ?? post?.primaryAesthetic) || "",
           media: existingMedia,
         };
+        if (!recoveredAtMount.current) {
         setCaption(loadedDraft.caption);
         setVibeTags(loadedDraft.vibeTags);
         setVisibility(loadedDraft.visibility);
         setContentWarning(loadedDraft.contentWarning);
         setPrimaryAesthetic(loadedDraft.primaryAesthetic);
+        }
         setMedia(existingMedia);
         setActiveMediaId(existingMedia.find((m) => m.isCover)?.id || existingMedia[0]?.id || null);
         setBaselineFingerprint(composerDraftFingerprint(loadedDraft));
@@ -295,7 +314,7 @@ export default function AestheticPhoneComposer({ verseName }) {
     return () => {
       cancelled = true;
     };
-  }, [editAttempt, mode, postId, verseId, verseType]);
+  }, [editAttempt, mode, postId, setCaption, setContentWarning, setPrimaryAesthetic, setVibeTags, setVisibility, verseId, verseType]);
 
   const retryEditBootstrap = useCallback(() => {
     if (mode !== "edit" || editLoading) return;
@@ -463,11 +482,11 @@ export default function AestheticPhoneComposer({ verseName }) {
     const clean = asText(tag);
     if (!clean) return;
     setVibeTags((prev) => (prev.includes(clean) ? prev : [...prev, clean].slice(0, 24)));
-  }, []);
+  }, [setVibeTags]);
 
   const removeVibeTag = useCallback((tag) => {
     setVibeTags((prev) => prev.filter((t) => t !== tag));
-  }, []);
+  }, [setVibeTags]);
 
   // ---- Close handling ----
   const goBackToFeed = useCallback(() => {
@@ -480,8 +499,9 @@ export default function AestheticPhoneComposer({ verseName }) {
       composerPresetAesthetic: null,
       phoneTab: "feed",
     }));
+    discardSavedDraft();
     navigate(`/verse/${verseName}/feed`, { replace: true });
-  }, [navigate, setRouteState, verseName]);
+  }, [navigate, discardSavedDraft, setRouteState, verseName]);
 
   const onClose = useCallback(() => {
     if (uploading) return;
@@ -570,6 +590,7 @@ export default function AestheticPhoneComposer({ verseName }) {
           else if (evt.progress != null) setUploadProgress(Math.min(1, Number(evt.progress) || 0));
         },
       });
+      discardSavedDraft();
       const respPostId =
         res?.data?.postId || res?.data?.id || res?.data?.post?.id || postId || null;
       // Phone branch of POST_CREATED in verseNav.jsx handles feed
@@ -586,21 +607,7 @@ export default function AestheticPhoneComposer({ verseName }) {
       return;
     }
     setUploading(false);
-  }, [
-    canPost,
-    media,
-    verseId,
-    verseType,
-    caption,
-    primaryAesthetic,
-    vibeTags,
-    derivedHashtags,
-    visibility,
-    contentWarning,
-    mode,
-    postId,
-    emitIntent,
-  ]);
+  }, [canPost, media, verseId, verseType, caption, primaryAesthetic, vibeTags, derivedHashtags, visibility, contentWarning, mode, postId, discardSavedDraft, emitIntent]);
 
   const retryFailedSubmit = useCallback(() => {
     setUploadError("");
@@ -749,9 +756,9 @@ export default function AestheticPhoneComposer({ verseName }) {
         </div>
       ) : null}
 
-      {uploadError ? (
+      {(uploadError || recovery.notice || missingFiles.length > 0 && !media.some(item => item.file)) ? (
         <div className="av-phone-composer__alert av-phone-composer__alert--error" role="alert" data-role="composer-upload-error">
-          <span>{uploadError}</span>
+          <span>{uploadError || recovery.notice || `Reselect your files: ${missingFiles.join(", ")}. Your text and settings were restored.`}</span>
           <button type="button" onClick={retryFailedSubmit} data-role="composer-retry-all">
             <RefreshCcw size={14} /> Retry
           </button>
@@ -834,7 +841,7 @@ export default function AestheticPhoneComposer({ verseName }) {
                           aria-label={`Select media ${index + 1}`}
                         >
                           {m.kind === "video" ? (
-                            <video src={m.url} muted playsInline />
+                            <ProtectedVideo src={m.url} muted playsInline />
                           ) : (
                             <img src={m.url} alt={m.alt || ""} draggable={false} />
                           )}
@@ -898,7 +905,7 @@ export default function AestheticPhoneComposer({ verseName }) {
                 )}
               </div>
 
-              <input
+              <NativeFileInput
                 ref={fileInputRef}
                 type="file"
                 multiple

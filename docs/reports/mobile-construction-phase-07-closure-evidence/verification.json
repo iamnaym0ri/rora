@@ -1,0 +1,131 @@
+{
+  "runAgainst": "the final source on track-b/p7-final-closure",
+  "host": "WSL2 Linux, Node v24.14.1, Temurin JDK 21.0.12.1+1, Android SDK API 36 / build-tools 36.0.0",
+  "notRun": {
+    "iosCompilation": "no Mac or Xcode on this host; iOS has still never been compiled",
+    "physicalDevices": "none available",
+    "realProviders": "no APNs, FCM or OAuth credentials",
+    "accountLifecycleWorkerPgproof": "needs a decrypted production recovery point, which is outside this brief's authorization. It is the proof that would have caught the deletion defect and it has not run since that code landed"
+  },
+  "checks": [
+    {
+      "name": "backend push unit and contract suite",
+      "command": "npm run test:push",
+      "result": "85/85"
+    },
+    {
+      "name": "Apple revocation unit suite",
+      "command": "node --test tests/appleRevocation.test.mjs",
+      "result": "9/9",
+      "note": "was 8; one added pinning the recorded step against the seeded vocabulary"
+    },
+    {
+      "name": "Apple cleanup step on disposable PostgreSQL 17.6",
+      "command": "node --test tests/appleRevocationCleanupStep.pgproof.mjs",
+      "result": "5/5",
+      "note": "new; runs the shipped record_account_cleanup_step_v2 and finish_account_purge_v2 bodies"
+    },
+    {
+      "name": "content-warning contract",
+      "command": "node tests/contentWarning.contract.mjs",
+      "result": "passed",
+      "note": "new"
+    },
+    {
+      "name": "account lifecycle contract",
+      "command": "npm run test:account:contracts",
+      "result": "passed",
+      "note": "was FAILING at the Phase 7 tip and recorded there as a permanent inherited failure"
+    },
+    {
+      "name": "auth OAuth contract",
+      "command": "node tests/authOAuthContract.mjs",
+      "result": "88/88"
+    },
+    {
+      "name": "inbox event vocabulary",
+      "command": "node tests/inboxEventVocabulary.contract.mjs",
+      "result": "31/31"
+    },
+    {
+      "name": "backend syntax gate",
+      "command": "npm run check:syntax",
+      "result": "passed"
+    },
+    {
+      "name": "frontend mobile and release profile",
+      "command": "npm run test:mobile",
+      "result": "67/67"
+    },
+    {
+      "name": "frontend account state and store controls",
+      "command": "npm run test:account-state",
+      "result": "41/41"
+    },
+    {
+      "name": "native web build and private-data-plane guard",
+      "command": "npm run mobile:prepare",
+      "result": "passed; 66 text assets, 0 forbidden findings"
+    },
+    {
+      "name": "bundled fonts",
+      "command": "node scripts/mobile/bundleFonts.mjs --check",
+      "result": "17 families, licences present, nothing loads from Google"
+    },
+    {
+      "name": "brand assets",
+      "command": "node scripts/mobile/brandAssets.mjs --check",
+      "result": "all 41 generated files match public/favi1.png"
+    },
+    {
+      "name": "changed-file lint",
+      "command": "npx eslint <changed>",
+      "result": "0 errors, 0 new warnings",
+      "note": "one pre-existing react-hooks warning at feedBlock.jsx:674, confirmed unchanged by stashing the edit and re-linting"
+    },
+    {
+      "name": "legal release readiness",
+      "command": "node scripts/checkLegalRelease.mjs",
+      "result": "exactly the four known activation issues, no source_mismatch"
+    },
+    {
+      "name": "Android unsigned release AAB",
+      "command": "npm run mobile:release",
+      "result": "BUILD SUCCESSFUL; 0 issues; unsigned-upload-bundle"
+    },
+    {
+      "name": "copy-inventory assessment (read-only)",
+      "command": "npm run test:account:cleanup",
+      "result": "6/6",
+      "note": "new; the clearance writer was withdrawn after finding Track A's open migration on the same table"
+    }
+  ],
+  "artifact": {
+    "path": "android/app/build/outputs/bundle/release/app-release.aab",
+    "bytes": 21633733,
+    "sha256": "b5eb4254d5e1cbc5157bcbd4fea83c310d42d435ef54506d33a19259fdfa5f36",
+    "entries": 1185,
+    "webAssets": 158,
+    "nativeLibraries": 4,
+    "sixteenKbAligned": true,
+    "signing": "absent",
+    "identity": "provisional trial com.rorasocial.trial 1.0 (1); configured false",
+    "brandingEntries": 42,
+    "bundledFontFiles": 52,
+    "forbiddenFindings": 0
+  },
+  "evidenceLevels": {
+    "deletionDefect": "proved as data on a disposable PostgreSQL running the shipped SQL function bodies; not proved on a production-shaped database",
+    "composerReachability": "proved at the bundle level by the composer's own strings appearing in dist-mobile, and by source trace of the mounted render. Not proved on a device or in a browser session",
+    "contentWarning": "proved by contract test over the normalisation and the wiring; the projection itself is not exercised against a live database",
+    "brandAssets": "inspected visually and as a 24x24 ASCII preview, and confirmed present inside the built AAB. Not seen on a real home screen or status bar",
+    "fonts": "proved by the absence of any Google font URL in dist-mobile and in the AAB, and by 52 woff2 files being present in both"
+  },
+  "coordination": {
+    "trackAMoved": "the original checkout moved from main@405e5778 to track-a/a4r-deletion-and-health@7c1ff7be during this pass",
+    "collision": "TRACK_A_2026-09-23_account_copy_review_record.sql, unapplied, adds the supported writer for account_copy_reviews",
+    "resolution": "the flag-gated machine clearance was withdrawn; accountCopyInventoryService is read-only evidence and runCleanupPrerequisites is unchanged",
+    "handoff": "Track A's Part 0 conclusion that the purge completes once the copy-review row exists is CORRECT for main, their base. It stops holding the day Track B merges. Both repairs must land before any deletion is released; the merge order between them is free.",
+    "blastRadius": "revokeAppleForCleanup arrived at d95af5df, which is on the Track B line only; `git merge-base --is-ancestor d95af5df main` is false. The defect is latent and would ship on merge; it is not live in production."
+  }
+}

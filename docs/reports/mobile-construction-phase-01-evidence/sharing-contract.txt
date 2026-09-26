@@ -1,0 +1,1 @@
+messageInternalSharing.contract: 19/19 passed

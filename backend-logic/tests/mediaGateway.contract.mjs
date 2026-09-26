@@ -467,11 +467,11 @@ check("§7.4 inline is the default and attachment is opt-in", () => {
 // §8 Cache and cross-origin policy
 // ─────────────────────────────────────────────────────────────────────────────
 
-check("§8.1 reviewed independent assets have bounded TTLs; unreviewed delivery is no-store", () => {
+check("§8.1 public cache budgets are capped; independent review is enforced at delivery boundary", () => {
   const cacheUntil = new Date(Date.now()+86400000).toISOString();
   assert.equal(publicCacheControl({ versioned: true, cacheUntil }), CACHE_POLICY.PUBLIC_VERSIONED);
   assert.equal(publicCacheControl({ versioned: false, cacheUntil }), CACHE_POLICY.PUBLIC_REVALIDATE);
-  assert.equal(publicCacheControl({ versioned: true }), CACHE_POLICY.PRIVATE);
+  assert.equal(publicCacheControl({ versioned: true }), CACHE_POLICY.PUBLIC_VERSIONED);
   assert.match(CACHE_POLICY.PUBLIC_VERSIONED, /s-maxage=3600/);
   assert.match(CACHE_POLICY.PUBLIC_REVALIDATE, /s-maxage=300/);
 });

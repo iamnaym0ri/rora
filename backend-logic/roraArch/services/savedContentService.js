@@ -1,3 +1,4 @@
+import { accessiblePostReference, filterPostReferences, visiblePostReferences, savedPostId } from "./mainPostAccess.js";
 /**
  * Saved Content Service
  *
@@ -57,6 +58,10 @@ export async function toggleSave(req, res) {
       return res.status(400).json({ error: "contentId and contentType required" });
     }
 
+    const sourceId = savedPostId({ content_id: contentId, content_type: contentType });
+    const source = sourceId ? await accessiblePostReference(sourceId, userId) : null;
+    if (sourceId && !source) return res.status(404).json({ error: 'Content not found' });
+
     // Check if already saved
     const { data: existing } = await supabase
       .from("saved_content")
@@ -90,6 +95,13 @@ export async function toggleSave(req, res) {
       nav_target: req.body.navTarget || null,
     };
 
+    if (source?.verse_type == null && source) {
+      row.source_verse_key = null; row.source_subaccount_id = null;
+      row.title_snapshot = source.text_content || source.media?.caption || null;
+      row.media_snapshot = canonicalizeMediaDeep(source.media);
+      row.author_username = null; row.author_pfp = null;
+      row.nav_target = { surface: 'post', params: { postId: source.id } };
+    }
     const { error } = await supabase.from("saved_content").insert(row);
     if (error) throw error;
 
@@ -111,22 +123,7 @@ export async function getSavedContent(req, res) {
     const limit = parseInt(req.query.limit) || 30;
     const before = req.query.before || null;
 
-    let query = supabase
-      .from("saved_content")
-      .select("*")
-      .eq("user_id", userId)
-      .order("saved_at", { ascending: false })
-      .limit(limit + 1);
-
-    if (before) {
-      query = query.lt("saved_at", before);
-    }
-
-    const { data, error } = await query;
-    if (error) throw error;
-
-    const hasMore = (data || []).length > limit;
-    const items = (data || []).slice(0, limit).map(mapSavedRow);
+    const { items, hasMore } = await savedPage(userId, userId, { limit, before });
 
     return res.json({ items, hasMore });
   } catch (err) {
@@ -161,7 +158,8 @@ export async function checkSaved(req, res) {
 
     if (error) throw error;
 
-    const savedSet = new Set((data || []).map((r) => `${r.content_id}:${r.content_type}`));
+    const visible = await filterPostReferences(data || [], userId, savedPostId);
+    const savedSet = new Set(visible.map((r) => `${r.content_id}:${r.content_type}`));
     const result = {};
     for (const p of pairs) {
       result[`${p.contentId}:${p.contentType}`] = savedSet.has(`${p.contentId}:${p.contentType}`);
@@ -178,22 +176,37 @@ export async function checkSaved(req, res) {
  * Get saved content for a user visible to a viewer (for profile).
  * Respects privacy: caller must verify visibility before calling.
  */
-export async function getSavedContentForProfile(userId, { limit = 20, before = null } = {}) {
-  let query = supabase
-    .from("saved_content")
-    .select("*")
-    .eq("user_id", userId)
-    .order("saved_at", { ascending: false })
-    .limit(limit + 1);
+export async function getSavedContentForProfile(userId, { limit = 20, before = null, viewerUserId = null } = {}) {
+  return savedPage(userId, viewerUserId, { limit, before });
+}
 
-  if (before) query = query.lt("saved_at", before);
-
-  const { data, error } = await query;
-  if (error) return { items: [], hasMore: false };
-
-  const hasMore = (data || []).length > limit;
-  const items = (data || []).slice(0, limit).map(mapSavedRow);
-  return { items, hasMore };
+// Scan persisted bookmarks until a full authorized page (plus lookahead) or
+// exhaustion. Hidden references must not truncate a page or influence hasMore.
+async function savedPage(ownerId, viewerId, { limit, before }) {
+  limit = Math.min(100, Math.max(1, Number(limit) || 30));
+  const visible = [];
+  for (let offset = 0; visible.length <= limit; offset += 100) {
+    let query = supabase.from('saved_content').select('*').eq('user_id', ownerId)
+      .order('saved_at', { ascending: false }).order('id', { ascending: false }).range(offset, offset + 99);
+    if (before) query = query.lt('saved_at', before);
+    const { data, error } = await query;
+    if (error) throw error;
+    const rows = data || [];
+    const sources = await visiblePostReferences(rows.map(savedPostId).filter(Boolean), viewerId);
+    for (const row of rows) {
+      const id = savedPostId(row);
+      const post = id ? sources.get(String(id)) : null;
+      if (id && !post) continue;
+      visible.push(post && post.verse_type == null ? { ...row,
+        title_snapshot: post.text_content || post.media?.caption || null,
+        media_snapshot: post.media, author_username: null, author_pfp: null,
+        source_verse_key: null, source_subaccount_id: null,
+        nav_target: { surface: 'post', params: { postId: post.id } },
+      } : row);
+    }
+    if (rows.length < 100) break;
+  }
+  return { items: visible.slice(0, limit).map(mapSavedRow), hasMore: visible.length > limit };
 }
 
 /**

@@ -1,0 +1,33 @@
+{
+  auto_https disable_redirects
+  admin off
+}
+# Internal Supabase data plane: no host listener or client service key.
+:8000 {
+  handle_path /rest/v1/* {
+    reverse_proxy rest:3000
+  }
+  handle_path /storage/v1/* {
+    reverse_proxy storage:5000
+  }
+  handle {
+    respond 404
+  }
+}
+https://api.rora-trial.test:8443 {
+  tls internal
+  reverse_proxy api:5000
+}
+https://rora-trial.test:8443 {
+  tls internal
+  handle /.well-known/* {
+    root * /srv/associations
+    header Content-Type application/json
+    file_server
+  }
+  handle {
+    root * /srv/site
+    try_files {path} /index.html
+    file_server
+  }
+}

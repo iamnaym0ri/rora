@@ -1,0 +1,12 @@
+Apple sign-in through real passport — six legs
+Captured 2026-09-22 from a throwaway probe; the probe itself is not retained.
+Fixtures are a locally generated RSA keypair and a stub JWKS; no Apple credential exists.
+
+1 START          302 -> https://appleid.apple.com/auth/authorize (form_post, state+nonce on session)
+2 CALLBACK POST  ok -> {"provider":"apple","providerUserId":"001999.abcabcabcabc.0001","email":"ada@privaterelay.appleid.com","emailVerified":true,"name":"Ada Lovelace","avatar":null}
+3 REPLAY         refused -> "OAuth state invalid, expired or account changed"
+4 FORGED POST    refused -> "OAuth state invalid, expired or account changed"
+5 NONCE REPLAY   refused -> nonce_mismatch
+6 CANCELLED      -> "Apple returned error "user_cancelled_login""
+
+ALL SIX LEGS PASSED THROUGH REAL PASSPORT

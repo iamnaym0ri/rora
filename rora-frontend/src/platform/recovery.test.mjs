@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRecoveryStore, attachRecoveryBoundary, RECOVERY_KEY, RECOVERY_TTL } from './recoveryStore.js';
+import { createSessionBoundary } from './sessionBoundary.js';
+import { createReliableActions, ACTION_MAX_AGE } from './reliableActions.js';
+import { createCallLifetime } from './callLifetime.js';
+import { createReliableSendController } from '../blocks/features/channel-hub/runtime/send/reliableSendController.js';
+const memory = () => { const values = new Map(); return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) }; };
+const missing = () => Object.assign(new Error('not committed'), { response: { status: 404, data: { code: 'operation_not_found' } } });
+const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
+
+test('draft reload, bounded eviction, quota/corruption/future format, expiry and account reset', () => {
+  const storage = memory(); let now = 1000;
+  const store = createRecoveryStore({ storage, now: () => now, maxRows: 2 });
+  const draft = { text: 'private draft', reply: { id: 9 }, selection: 6, files: [{ name: 'photo.png', size: 5 }] };
+  assert.equal(store.put(1, 'draft:thread:9', draft), true);
+  assert.deepEqual(createRecoveryStore({ storage, now: () => now }).get(1, 'draft:thread:9'), draft);
+  assert.equal(store.get(2, 'draft:thread:9'), null);
+  store.put(1, 'draft:thread:10', { text: 'second' }); store.put(1, 'draft:thread:11', { text: 'third' });
+  assert.equal(store.get(1, 'draft:thread:9'), null);
+  now += RECOVERY_TTL; assert.equal(store.get(1, 'draft:thread:11'), null);
+  storage.setItem(RECOVERY_KEY, '{broken'); assert.equal(store.get(1, 'draft'), null); assert.equal(store.put(1, 'draft', draft), true);
+  storage.setItem(RECOVERY_KEY, JSON.stringify({ v: 99, rows: ['keep opaque'] }));
+  assert.equal(store.put(1, 'new', draft), false); assert.match(storage.getItem(RECOVERY_KEY), /keep opaque/);
+  const quota = createRecoveryStore({ storage: { getItem: () => null, setItem: () => { throw Error('quota'); } } });
+  assert.equal(quota.put(1, 'draft', draft), false);
+  store.clear(); const boundary = createSessionBoundary(); attachRecoveryBoundary(store, boundary);
+  store.put(1, 'draft', draft); boundary.reset(1); assert.deepEqual(store.get(1, 'draft'), draft);
+  boundary.reset(1); assert.deepEqual(store.get(1, 'draft'), draft, 'restriction reset keeps recoverable work');
+  boundary.reset(2); assert.equal(store.get(1, 'draft'), null);
+  store.put(2, 'draft', draft); boundary.reset(null); assert.equal(store.get(2, 'draft'), null);
+});
+
+test('real journal survives committed/lost response; retry after restart resolves without another POST', async () => {
+  const storage = memory(), store = createRecoveryStore({ storage }), boundary = createSessionBoundary(); boundary.reset(1);
+  let posts = 0, committed = false;
+  const http = { post: async () => { posts++; committed = true; throw Error('response lost'); }, get: async () => { if (!committed) throw missing(); return { data: { result: { id: 91 } } }; } };
+  const first = createReliableActions({ store, boundary, http, uuid: () => 'operation-1' });
+  await assert.rejects(first.run(1, 'thread:9', { snapshot: { fields: { text: 'first' } }, kind: 'main_message', endpoint: '/send' }));
+  assert.equal(first.get(1, 'thread:9').state, 'unknown'); assert.equal(first.clear(1, 'thread:9'), false);
+  const restarted = createReliableActions({ store: createRecoveryStore({ storage }), boundary, http });
+  const result = await restarted.run(1, 'thread:9'); assert.equal(result.data.id, 91); assert.equal(posts, 1);
+  assert.equal(restarted.get(1, 'thread:9').state, 'confirmed'); assert.equal(restarted.clear(1, 'thread:9'), true);
+});
+
+test('cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds', async () => {
+  const storage = memory(), store = createRecoveryStore({ storage }), boundary = createSessionBoundary(); attachRecoveryBoundary(store, boundary); boundary.reset(1);
+  let posts = 0, now = Date.now(); const waiting = deferred();
+  const http = { get: async () => { throw missing(); }, post: async () => { posts++; await waiting.promise; return { data: { id: 1 } }; } };
+  const actions = createReliableActions({ store, boundary, http, now: () => now });
+  const sending = actions.run(1, 'post', { snapshot: { fields: { text: 'saved' } }, kind: 'main_post', endpoint: '/create' });
+  assert.equal(actions.get(1, 'post').state, 'pending'); await Promise.resolve();
+  actions.cancel(1, 'post'); waiting.resolve(); await assert.rejects(sending); assert.equal(actions.get(1, 'post').state, 'unknown');
+  const before = posts; now += ACTION_MAX_AGE + 1; await assert.rejects(actions.run(1, 'post')); assert.equal(posts, before);
+  now -= ACTION_MAX_AGE + 1; const pending = deferred(); http.post = async () => { posts++; return pending.promise; };
+  const late = actions.run(1, 'other', { snapshot: {}, kind: 'main_message', endpoint: '/send' });
+  await Promise.resolve(); boundary.reset(2); pending.resolve({ data: {} }); await assert.rejects(late); assert.equal(store.get(1, 'action:other'), null);
+  const quota = createReliableActions({ store: { get: () => null, put: () => false }, boundary, http });
+  await assert.rejects(quota.run(2, 'post', { snapshot: {}, kind: 'main_post', endpoint: '/create' }), /cannot save/);
+});
+
+test('receipt access refusal after a lost response never makes the uncertain send clearable', async () => {
+  const store = createRecoveryStore({ storage: memory() }), boundary = createSessionBoundary(); boundary.reset(1);
+  let posts = 0;
+  const refusal = Object.assign(new Error('Access changed'), { response: { status: 403, data: {} } });
+  const http = { post: async () => { posts++; throw Error('response lost'); }, get: async () => { throw refusal; } };
+  const actions = createReliableActions({ store, boundary, http });
+  await assert.rejects(actions.run(1, 'thread', { snapshot: {}, kind: 'main_message', endpoint: '/send' }));
+  await assert.rejects(actions.run(1, 'thread', { checkOnly: true }));
+  assert.equal(actions.get(1, 'thread').state, 'unknown');
+  assert.equal(actions.clear(1, 'thread'), false); assert.equal(posts, 1);
+  http.post = async () => { throw refusal; };
+  await assert.rejects(actions.run(1, 'refused', { snapshot: {}, kind: 'main_message', endpoint: '/send' }));
+  assert.equal(actions.get(1, 'refused').state, 'failed'); assert.equal(actions.clear(1, 'refused'), true);
+});
+
+test('call leave/background closes tracks; late permission completion cannot reopen the old room', () => {
+  const calls = []; const room = name => ({ localParticipant: { trackPublications: new Map([[1, { track: { stop: () => calls.push(`${name}:stop`) } }]]) }, disconnect: () => { calls.push(`${name}:disconnect`); return Promise.resolve(); } });
+  const lifetime = createCallLifetime(), old = room('old'), next = room('next');
+  const ticket = lifetime.adopt(old); lifetime.release();
+  const nextTicket = lifetime.adopt(next);
+  assert.equal(lifetime.valid(old, ticket, { track: { stop: () => calls.push('late:stop') } }), false);
+  assert.ok(calls.includes('late:stop')); assert.ok(calls.includes('old:disconnect'));
+  assert.equal(calls.includes('next:disconnect'), false); assert.equal(lifetime.valid(next, nextTicket), true);
+  lifetime.release(); assert.ok(calls.includes('next:stop'));
+});
+
+test('Channel Hub deadline releases a hung send without automatic retry', async () => {
+  let calls = 0;
+  const controller = createReliableSendController({ attemptTimeoutMs: 5, transport: { send: () => { calls++; return new Promise(() => {}); } } });
+  controller.bindScope({ accountId: 1, verseId: 2, roomId: 3, channelId: 4 }, { canWrite: true });
+  controller.setDraftText('bounded wait');
+  const sending = controller.send();
+  await new Promise(resolve => setTimeout(resolve, 15)); await sending;
+  assert.equal(controller.getViewModel().phase, 'failed_retryable');
+  assert.equal(controller.getViewModel().failure.ambiguous, true); assert.equal(calls, 1);
+  controller.dispose();
+});

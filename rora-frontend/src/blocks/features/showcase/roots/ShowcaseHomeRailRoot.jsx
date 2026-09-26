@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 import { useMemo } from "react";
 import { Layers, LayoutGrid, Plus, Share2, Star } from "lucide-react";
 import ShowcaseWorkPlate from "../ShowcaseWorkPlate.jsx";
@@ -69,7 +70,7 @@ function SeriesShelf({ model }) {
             data-series-key={facet.seriesKey} onClick={() => model.openSeries(facet)}>
             <span className="stack"><span className="sheet s2" aria-hidden="true" /><span className="sheet s1" aria-hidden="true" />
               <span className="sheet lead">
-                {leadSrc ? <img src={leadSrc} alt="" loading="lazy" /> : <span className="ph" aria-hidden="true"><Layers size={22} /></span>}
+                {leadSrc ? <ProtectedImage src={leadSrc} alt="" loading="lazy" /> : <span className="ph" aria-hidden="true"><Layers size={22} /></span>}
                 <span className="count"><Layers size={13} aria-hidden="true" />{facet.count}</span>
               </span>
             </span>
@@ -234,7 +235,7 @@ export default function ShowcaseHomeRailRoot({ model }) {
             className={`sw-navcard${identity ? " idn" : ""}${model.section === key && !model.workId ? " on" : ""}`}
             onClick={() => model.goSection(key)}>
             {identity ? <span className="av" aria-hidden="true">{artistAvatarSrc(model.artist)
-              ? <img src={artistAvatarSrc(model.artist)} alt="" />
+              ? <ProtectedImage src={artistAvatarSrc(model.artist)} alt="" />
               : String(model.artist?.displayName || "A").trim().charAt(0).toUpperCase()}</span>
               : <Icon size={24} strokeWidth={1.5} aria-hidden="true" className="ic" />}
             <span className="tx"><span className="lab">{label}</span>{preview ? <span className="pv">{preview}</span> : null}</span>

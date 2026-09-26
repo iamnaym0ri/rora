@@ -1,3 +1,5 @@
+import NativeFileInput from "../../../../platform/NativeFileInput.jsx";
+import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // Channel Hub Profile Overlay — the editor.
 //
 // PURE presentation. Every control is a labelled, keyboard-operable input.
@@ -59,7 +61,7 @@ export function ProfileMediaControl({ label, kind, value, error, busy, disabled,
 
       <div className="chpe-media-preview" data-kind={kind}>
         {has ? (
-          <img
+          <ProtectedImage
             src={value.src}
             alt=""
             style={focal ? { objectPosition: `${focal.x * 100}% ${focal.y * 100}%` } : undefined}
@@ -70,7 +72,7 @@ export function ProfileMediaControl({ label, kind, value, error, busy, disabled,
         {busy ? <span className="chpe-media-busy">Uploading…</span> : null}
       </div>
 
-      <input
+      <NativeFileInput
         ref={inputRef}
         type="file"
         accept="image/*"

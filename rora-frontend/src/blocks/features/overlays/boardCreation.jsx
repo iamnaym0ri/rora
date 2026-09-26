@@ -1,3 +1,4 @@
+import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "../../../axios.jsx";
 import { useVerse, useVerseRuntime } from "../../../verseContext.js";
@@ -291,7 +292,7 @@ export default function BoardCreationBlock({
           </div>
 
           <label className="boardCreate__upload">
-            <input
+            <NativeFileInput
               ref={fileInputRef}
               type="file"
               accept="image/*"

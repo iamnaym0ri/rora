@@ -1,0 +1,50 @@
+{
+  "phase3Base": "abf87409bb3cff4f04df43bce7c1f0f1b91eb3fe",
+  "main": "878d9c4fbed96ee0adeb2e96eff0326adaa17fd0",
+  "commonBase": "f83748693d7decb0c9b7fdd2a02265e07e8b241f",
+  "branch": "track-b/p4-device-integration",
+  "worktree": "/home/iamnaym0ri/projects/rora-p4-device-integration",
+  "phase4OverlapWithMain": [
+    "backend-logic/verseArch/recipes/readerRuntimeService.js",
+    "backend-logic/verseArch/verseController.js",
+    "backend-logic/verseArch/verseService.js",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardComposerFrame.jsx",
+    "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "shared/legal/release.json"
+  ],
+  "cumulativeTrackBOverlapWithMain": [
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/roraArch/services/friendActivityService.js",
+    "backend-logic/roraArch/services/friendsCornerService.js",
+    "backend-logic/server.js",
+    "backend-logic/shared/sharedModels.js",
+    "backend-logic/verseArch/recipes/readerRuntimeService.js",
+    "backend-logic/verseArch/verseController.js",
+    "backend-logic/verseArch/verseService.js",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardComposerFrame.jsx",
+    "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx",
+    "rora-frontend/src/blocks/features/showcase/presentation/ShowcaseLayoutParts.jsx",
+    "rora-frontend/src/blocks/features/showcase/roots/ShowcaseCabinetRoot.jsx",
+    "rora-frontend/src/blocks/features/showcase/roots/ShowcaseHomeRailRoot.jsx",
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/components/renderers/VerseOrbitCard.jsx",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "rora-frontend/src/pages/VersePreviewPage.jsx",
+    "shared/legal/release.json"
+  ],
+  "packets": {
+    "/home/iamnaym0ri/projects/docs/p1.md": {
+      "sha256": "3dd462e6437b9f7556dd93a0329aee02276531a32e5b0d3312b474ebbdea7914",
+      "identity": "September 22 A3a replacement, original September 20 packet missing"
+    },
+    "/home/iamnaym0ri/projects/docs/p2.md": {
+      "sha256": "82bc4851d0926205688a5895c5ea916431de470e3bfc853e3c40e99bf9778d2a",
+      "identity": "September 21 Parallel Launch Packet"
+    }
+  },
+  "finalImplementation": "2e00fb964b606de3883ba2935c97aa9fb23db355",
+  "authorizationImplementation": "f2078bc03ada53a68a14c393a7b135530605a898"
+}

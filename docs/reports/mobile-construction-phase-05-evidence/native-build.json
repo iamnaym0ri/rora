@@ -1,0 +1,39 @@
+{
+  "node": "v24.14.1",
+  "platform": "Linux (WSL2); iOS uncompiled \u2014 no Mac",
+  "androidToolchain": "cached JDK 21.0.12.1+1 (Temurin), Android API 36, build-tools 35.0.0",
+  "pushPlugin": "@capacitor/push-notifications 8.1.2 (already installed by Phase 4; no SDK added)",
+  "artifacts": {
+    "rora-frontend/android/app/build/outputs/apk/debug/app-debug.apk": {
+      "bytes": 22911922,
+      "sha256": "81dd62677f73c9fe0fd204584176d076bd9268d6325510e6924880cbfc593533"
+    },
+    "rora-frontend/android/app/build/outputs/apk/release/app-release-unsigned.apk": {
+      "bytes": 20743249,
+      "sha256": "e3f60c9385e41e944d08abc1746567f573fed9a4b3799405f24305405ab1ae45"
+    }
+  },
+  "verifiedInsideApk": {
+    "permission": "android.permission.POST_NOTIFICATIONS",
+    "metaData": [
+      "com.google.firebase.messaging.default_notification_icon -> @drawable/ic_stat_rora",
+      "com.google.firebase.messaging.default_notification_color -> @color/rora_notification_accent",
+      "com.google.firebase.messaging.default_notification_channel_id -> @string/rora_notification_channel_id"
+    ],
+    "drawableDensities": [
+      "mdpi",
+      "hdpi",
+      "xhdpi",
+      "xxhdpi",
+      "xxxhdpi"
+    ],
+    "channelIdString": "rora_notifications",
+    "tool": "aapt2 dump resources / dump xmltree"
+  },
+  "notDemonstrated": [
+    "No push was sent to any provider.",
+    "No real device registered or received anything.",
+    "The notification icon's only evidence is the ASCII preview its generator prints; no real status bar rendered it.",
+    "iOS was not compiled: cap sync and plist parsing are not compilation."
+  ]
+}

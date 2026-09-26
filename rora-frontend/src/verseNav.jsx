@@ -10,6 +10,9 @@ import { VerseContext } from "./verseContext.js";
 import { readLayoutViewport, toLayoutLength } from "./displayScale/displayScale.js";
 import axios from "./axios.jsx";
 import Verse from "./Verse.jsx";
+import VerseUpdateRequired from "./verses/VerseUpdateRequired.jsx";
+import { recipeCompatibilityForBuild } from "./main/contracts/installedClient.js";
+import { isNativeTrial as isInstalledBuild } from "./platform/native.js";
 import ShareSheetModal from "./main/components/ShareSheetModal.jsx";
 import AestheticTrackerCard from "./blocks/features/aestheticTrackerCard.jsx";
 import { ImageI, MessageS, OverviewS, PersonalS, SparklesI, UserI } from "./assets/svg.jsx";
@@ -929,6 +932,18 @@ export default function VerseNav() {
     const candidate = String(verseManifest?.runtime?.defaultSurface || "feed").trim();
     return candidate || "feed";
   }, [verseManifest?.runtime?.defaultSurface]);
+  // Can THIS build render the persisted recipe? On the web, always. In the
+  // bundled app, only the families it shipped — anything else keeps its
+  // identity and payload untouched and gets the update-required screen below
+  // instead of another recipe's renderer. A server verdict, when present on
+  // the enter payload, wins.
+  const recipeCompatibility = useMemo(
+    () => recipeCompatibilityForBuild(verseManifest?.recipe?.key, {
+      declared: isInstalledBuild(),
+      serverVerdict: rawPayload?.compatibility || null,
+    }),
+    [verseManifest?.recipe?.key, rawPayload?.compatibility],
+  );
   const canonicalVerseType = useMemo(() => {
     const value =
       subAccState?.versetype ||
@@ -5947,12 +5962,33 @@ export default function VerseNav() {
   const aestheticTabletFullDetailOpen =
     aestheticTabletMessageDetailOpen || aestheticTabletBoardDetailOpen || aestheticTabletViewProfileOpen || aestheticTabletViewBoardOpen;
 
+  if (!recipeCompatibility.supported) {
+    // Identity and payload stay exactly as the server sent them; nothing here
+    // saves, compiles or reinterprets. Reads and navigation still work.
+    return (
+      <div
+        ref={verseRuntimeRef}
+        className={verseRuntimeClassName}
+        data-verse-phone={isVersePhone ? "true" : undefined}
+        data-archetype={verseRuntimeArchetype}
+        data-recipe-compatibility={recipeCompatibility.state}
+      >
+        <VerseUpdateRequired
+          verseName={verse?.name || verse?.title || verseName}
+          slug={verseName}
+          recipeKey={recipeCompatibility.recipeKey}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       ref={verseRuntimeRef}
       className={verseRuntimeClassName}
       data-verse-phone={isVersePhone ? "true" : undefined}
       data-archetype={verseRuntimeArchetype}
+      data-recipe-compatibility={recipeCompatibility.state}
     >
     <VerseContext.Provider value={ctxValue}>
       {/* Channel Hub Profile Overlay V1 — ONE host for every profile intent,

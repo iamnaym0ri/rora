@@ -1,0 +1,55 @@
+/* eslint-disable no-control-regex -- OS URL validation deliberately rejects control bytes. */
+const ROUTES = [
+  /^\/(?:app|login|register|forgot-password|settings|verse-settings|profile|terms|privacy|contact|appeal)\/?$/,
+  /^\/register\/complete\/?$/,
+  /^\/legal\/(?:history|upcoming)\/?$/,
+  /^\/main\/(?:feed|messages|verses|overview)\/?$/,
+  /^\/main\/[^/]+\/preview\/?$/,
+  /^\/(?:join|profile|showcase)\/[^/]+\/?$/,
+  // Track A's outreach preview (cross-track contract, A2a). Signed-out and
+  // read-only: the token buys a view of ONE draft and mutates nothing. The
+  // exact 43-char token shape is the same one the backend enforces. The
+  // privilege portal's unrelated /p/<token> lives on the API host, which the
+  // exact-origin check below rejects on its own.
+  /^\/p\/[A-Za-z0-9_-]{43}\/?$/,
+  /^\/s\/(?:post|verse-post|board|profile|tracker)\/[^/]+(?:\/[^/]+)?\/?$/,
+  /^\/verse\/[^/]+(?:\/[^/]+)*\/?$/,
+];
+export function parseInternalDestination(value, siteOrigin) {
+  if (typeof value !== 'string' || value.length > 2048 || /[\\\u0000-\u0020]/.test(value)
+    || /%(?:2f|5c|2e|00)/i.test(value) || /\/(?:\.|\.\.)(?:\/|$)/.test(value) || value.startsWith('//')) return null;
+  try {
+    const site = new URL(siteOrigin);
+    const url = new URL(value, site);
+    if (site.protocol !== 'https:' || url.origin !== site.origin || url.username || url.password || url.hash) return null;
+    if (!ROUTES.some(pattern => pattern.test(url.pathname))) return null;
+    // Query state is data only; provider credentials/redirect targets cannot be
+    // smuggled through the OS URL dispatcher. Product APIs still authorize reads.
+    const params = new URLSearchParams();
+    for (const key of ['invite', 'inviteToken', 'invite_token', 'room', 'channel', 'threadId', 'tab']) {
+      const value = url.searchParams.get(key);
+      if (value && value.length <= 512 && !/[\u0000-\u001f\\]/.test(value)) params.set(key, value);
+    }
+    return url.pathname + (params.size ? `?${params}` : '');
+  } catch { return null; }
+}
+export function externalHttps(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password || /[\u0000-\u0020\\]/.test(value)) return null;
+    return url.href;
+  } catch { return null; }
+}
+export function parseOAuthReturn(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'roratrial:' || url.hostname !== 'oauth' || url.pathname !== '/return'
+      || url.username || url.password || url.port || url.hash) return null;
+    const fields = ['attempt', 'state', 'code', 'error'];
+    if ([...url.searchParams.keys()].some(key => !fields.includes(key)) || fields.some(key => url.searchParams.getAll(key).length > 1)) return null;
+    const result = Object.fromEntries(fields.map(key => [key, url.searchParams.get(key) || '']));
+    if (![result.attempt, result.state].every(value => /^[A-Za-z0-9_-]{43}$/.test(value))) return null;
+    if (result.error) return result.error === 'mobile_browser_step_required' && !result.code ? result : null;
+    return /^[A-Za-z0-9_-]{43}$/.test(result.code) ? result : null;
+  } catch { return null; }
+}

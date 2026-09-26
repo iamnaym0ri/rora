@@ -3,6 +3,7 @@
 // Policy: Public preview/router. Branches join action between `/rora/main/verses/join` (predefined) and `/verses/enter/${verse_id}` (self-verse) on `preview.verse.is_predefined`. Canonical example of frontend boundary awareness.
 // Future-phase repair: none anticipated.
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+import useDismissLayer from "../platform/useDismissLayer.js";
 
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import FoundingBadge from "../components/FoundingBadge.jsx";
@@ -142,6 +143,9 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   // produces an unstyled, invisible panel. Tablets take the drawer path below,
   // which is the same details body in a tablet-scoped overlay.
   const useDetailsSheet = isPhone && embeddedShell;
+  // The standalone phone drawer is hand-rolled; the embedded one is a sheet
+  // primitive that registers itself. Either way one back press closes it.
+  useDismissLayer(isPhone && previewDrawerOpen && !useDetailsSheet, () => setPreviewDrawerOpen(false));
   useBodyScrollLock(overlayDetails && !embeddedShell && previewDrawerOpen);
   const tabletActionsRef = useRef(null);
   const previewDrawerDragRef = useRef(null);

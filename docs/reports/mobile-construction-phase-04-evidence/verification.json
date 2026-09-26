@@ -1,0 +1,57 @@
+{
+  "backendInstalledCompatibilityApple": {
+    "passed": 19,
+    "skipped": 0
+  },
+  "legacyAuthorityHandlers": {
+    "passed": 20
+  },
+  "channelAuthority": {
+    "passed": 14
+  },
+  "reliableHandler": {
+    "passed": 5
+  },
+  "profileSave": {
+    "passed": 26
+  },
+  "mediaContract": {
+    "passed": 57
+  },
+  "mobile": {
+    "passed": 29,
+    "skipped": 0
+  },
+  "accountState": {
+    "passed": 33,
+    "skipped": 0
+  },
+  "browserTransport": {
+    "passed": 11,
+    "kind": "Chromium HTTPS + production streamer + synthetic access/storage"
+  },
+  "frontendChangedFileLint": {
+    "files": 54,
+    "errors": 0,
+    "warnings": 23
+  },
+  "backendSyntax": "passed",
+  "ordinaryWebBuild": {
+    "result": "passed",
+    "privatePlaneFindings": 0,
+    "textAssets": 66
+  },
+  "nativeBundle": {
+    "result": "passed",
+    "privatePlaneFindings": 0,
+    "textAssets": 65
+  },
+  "nativeSync": "passed Android/iOS/web; 6 plugins",
+  "androidCompilation": "passed debug and unsigned release",
+  "iosCompilation": "not available; source/project/plist review only",
+  "stagingReplay": "not run; binds remain Phase 2, media runtime closed",
+  "productionMigrations": 0,
+  "providerActivation": false,
+  "physicalDeviceEvidence": false,
+  "reportScope": "Phase 4 construction only"
+}

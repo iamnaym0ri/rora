@@ -1,0 +1,8 @@
+check:syntax                                   PASS
+test:account:contracts                         PASS
+test:publication-gate                          PASS
+test:reports                                   PASS
+test:auth-oauth                                PASS
+test:push                                      PASS
+test:child-safety                              PASS
+test:deletion:combined                         PASS

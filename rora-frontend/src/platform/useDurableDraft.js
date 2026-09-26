@@ -1,0 +1,40 @@
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { AuthContext } from '../authContext.js';
+import { recoveryStore, recoveryOwner } from './browserRecovery.js';
+const identity = value => value;
+// Scope includes immutable destination/recipe identity. Files are deliberately
+// encoded by the surface as metadata and restored with a reselection notice.
+export function useDurableDraft(scope, initial, { accountId, encode = identity, decode = identity } = {}) {
+  const auth = useContext(AuthContext);
+  const account = accountId || auth?.user?.id;
+  const key = scope ? `draft:${scope}` : null;
+  const initialRef = useRef(initial);
+  initialRef.current = initial;
+  const [entry, setEntry] = useState(() => ({ account, key, value: decode(recoveryStore.get(account, key)) ?? initial }));
+  const [notice, setNotice] = useState('');
+  const entryRef = useRef(entry);
+  const current = entry.account === account && entry.key === key ? entry : { account, key, value: decode(recoveryStore.get(account, key)) ?? initialRef.current };
+  entryRef.current = current;
+  const liveRef = useRef(null);
+  liveRef.current = recoveryOwner(account);
+  useEffect(() => { setEntry(current); setNotice(''); }, [account, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const set = useCallback(next => {
+    if (account && key && !liveRef.current?.()) return;
+    const old = entryRef.current;
+    if (old.account !== account || old.key !== key) return;
+    const value = typeof next === 'function' ? next(old.value) : next;
+    const updated = { account, key, value };
+    entryRef.current = updated;
+    setEntry(updated);
+    if (account && key && !recoveryStore.put(account, key, encode(value))) setNotice('This draft cannot be saved on this device. Keep this screen open or copy your text.');
+    else setNotice('');
+  }, [account, key, encode]);
+  const discard = useCallback(() => {
+    if (!liveRef.current?.() || entryRef.current.key !== key || entryRef.current.account !== account) return;
+    recoveryStore.remove(account, key);
+    const updated = { account, key, value: initialRef.current };
+    entryRef.current = updated;
+    setEntry(updated);
+  }, [account, key]);
+  return [current.value, set, { discard, notice, hasSaved: recoveryStore.get(account, key) !== null }];
+}

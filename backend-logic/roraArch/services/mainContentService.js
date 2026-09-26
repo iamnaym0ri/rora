@@ -1,3 +1,7 @@
+import { requestOperation, readOperationResult, operationError } from "../reliability/operationIdentity.js";
+import { supabase } from "../../shared/db.js";
+import { canReadMainPost, mainPostAudience, persistedMainVisibility } from "../contracts/mainPostAudience.js";
+import { accessiblePostReference } from "./mainPostAccess.js";
 import { dispatchMediaInvalidation } from '../../mediaArch/mediaInvalidation.js';
 /**
  * Main Content Service
@@ -41,6 +45,11 @@ import {
   filterSinglePost,
   filterComments,
 } from "../../moderationArch/moderationHooks.js";
+import { applyContentAccess, guardSingleContent } from "./contentAccessService.js";
+import { readContentWarning } from "../../verseArch/contracts/contentWarning.js";
+import { recordPostMediaRestriction } from "../../mediaArch/mediaRestrictions.js";
+import { classifyContent } from "../contracts/contentEligibility.js";
+import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../../moderationArch/moderation/publicationGate.js";
 import { logger } from "../../shared/logger.js";
 import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import { deleteResourceObject } from "../../shared/resourceStorage.js";
@@ -121,7 +130,7 @@ export async function createContent(req, res) {
     const userId = req.session.user.id;
     const {
       postType, textContent, caption, hashtags, visibility, blocks,
-      allowLikes, allowComments, replyPermission,
+      allowLikes, allowComments, replyPermission, contentWarning,
     } = req.body;
 
     if (!postType || (postType !== "post" && postType !== "tweet")) {
@@ -139,11 +148,15 @@ export async function createContent(req, res) {
       return res.status(400).json({ error: mediaPolicyError });
     }
 
+    const operation = await requestOperation(req, userId, 'main_post');
+    const previous = await readOperationResult(operation);
+    if (previous) return res.status(201).json(toMainContentRow(previous, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }, false));
+
     // Upload media files
     const urls = [];
     const storageObjects = [];
-    for (const file of uploadedFiles) {
-      const up = await uploadToBucket({ file, folder: `shell/posts/${userId}` });
+    for (const [fileIndex, file] of uploadedFiles.entries()) {
+      const up = await uploadToBucket({ file, folder: `shell/posts/${userId}`, requestKey: operation ? `${operation.id}:${fileIndex}` : undefined });
       urls.push(up.publicUrl);
       if (up.objectKey) {
         storageObjects.push({
@@ -175,11 +188,43 @@ export async function createContent(req, res) {
         : CONTENT_POLICY_DEFAULTS.replyPermission,
     };
 
+    // ── The publication gate ──
+    // Before the insert, not after it. Every other moderation hook in this
+    // codebase runs once the row is committed, and a post with no moderation
+    // state reads as visible — so "screened" has always meant "published, then
+    // maybe taken down". Refused content is never written at all; held content
+    // is written with a gate block the database trigger turns into
+    // soft_hidden + pending_review in the same transaction as the insert.
+    //
+    // Uploads have already happened by this point, so a refusal leaves objects
+    // behind. That is deliberate: screening the text before the upload and the
+    // media after would mean two gates with two verdicts to reconcile. The
+    // existing staged-media cleanup owns the orphans.
+    const gate = await screenForPublication({
+      text: [textContent, caption].filter(Boolean).join("\n"),
+      mediaUrls: urls,
+      surface: "main_post",
+    });
+    if (gate.outcome === GATE_OUTCOMES.REJECTED) {
+      logger.warn({ context: "mainContent.createContent", userId, reasonCodes: gate.reasonCodes },
+        "Publication refused by the gate");
+      return res.status(422).json({ error: gate.safeReason, code: "content_refused" });
+    }
+
     // Build metadata
     const metadata = {};
     if (parsedBlocks) metadata.blocks = parsedBlocks;
     metadata.contentPolicy = contentPolicy;
+    // The same normaliser the Verse composers' marks go through, so "true" from
+    // a multipart form and a real boolean mean the same thing on both surfaces.
+    // Only written when set, so a post made without the control carries no key
+    // and classifies exactly as every post before it did.
+    if (readContentWarning(contentWarning)) metadata.contentWarning = true;
     if (storageObjects.length) metadata.storageObjects = storageObjects;
+    // Read by `rora_post_publication_hold_v1` on insert. Absent when the gate
+    // approved, so an approved post is byte-for-byte what it was before.
+    const gateBlock = gateBlockFor(gate);
+    if (gateBlock) metadata.moderationGate = gateBlock;
 
     // Parse and resolve mentions
     const mentionSource = postType === "tweet" ? textContent : caption;
@@ -203,10 +248,17 @@ export async function createContent(req, res) {
       caption: caption || null,
       media: mediaPayload,
       hashtags: hashtagArray,
-      visibility: visibility || "public",
+      visibility: persistedMainVisibility(visibility),
       metadata,
       mentions: resolvedMentions,
+      operation,
     });
+
+    // Fence the bytes too. Keeping a marked post out of a feed does nothing to
+    // its media URL, which resolves without a session and is publicly
+    // cacheable — see mediaRestrictions.js. Awaited, because publishing the
+    // post before its media is fenced is the window this is meant to close.
+    await recordPostMediaRestriction(row.id, classifyContent(metadata).effective, { metadata, media: mediaPayload });
 
     const user = req.session.user;
     const author = {
@@ -216,6 +268,8 @@ export async function createContent(req, res) {
       pfp: user.pfp || "",
       profileVisibility: "public",
     };
+
+    if (row.operationReplayed) return res.status(201).json(toMainContentRow(row, author, false));
 
     // ── Write-time moderation ──
     const modResult = await moderateMainPost(row);
@@ -245,6 +299,8 @@ export async function createContent(req, res) {
 
     return res.status(201).json(contentRow);
   } catch (err) {
+    const failure = operationError(err);
+    if (failure) return res.status(failure.status).json(failure.body);
     logger.error({ err, context: "mainContent.createContent" }, "Failed to create content");
     return res.status(500).json({ error: "Failed to create content" });
   }
@@ -265,7 +321,7 @@ export async function listContent(req, res) {
     const authorUserId = req.query.authorUserId ? parseInt(req.query.authorUserId) : null;
     const type = req.query.type || null;
 
-    const { rows, hasMore } = await model.listContent({ limit, before, since, authorUserId, type });
+    const { rows, hasMore } = await model.listContent({ limit, before, since, authorUserId, type, viewerUserId: userId });
 
     if (rows.length === 0) {
       return res.json({ items: [], hasMore: false, nextCursor: null });
@@ -287,9 +343,20 @@ export async function listContent(req, res) {
     // ── Read-time moderation filter ──
     const items = await filterPosts(rawItems, userId);
 
-    const nextCursor = hasMore ? items[items.length - 1]?.cursor || null : null;
+    // ── Read-time age and classification filter ──
+    // `toMainContentRow` does not project `metadata`, so the classification is
+    // carried across from the rows it was built from rather than re-queried.
+    const metadataById = new Map(rows.map((row) => [String(row.id), row.metadata ?? null]));
+    const { items: permitted } = await applyContentAccess(items, req, {
+      metadataOf: (item) => metadataById.get(String(item?.id)),
+    });
 
-    return res.json({ items, hasMore, nextCursor });
+    // The cursor comes from the last row the viewer actually received. A
+    // placeholder keeps its cursor for exactly this reason: paging past a
+    // restricted post must not skip the page that follows it.
+    const nextCursor = hasMore ? permitted[permitted.length - 1]?.cursor || null : null;
+
+    return res.json({ items: permitted, hasMore, nextCursor });
   } catch (err) {
     logger.error({ err, context: "mainContent.listContent" }, "Failed to list content");
     return res.status(500).json({ error: "Failed to list content" });
@@ -309,7 +376,7 @@ export async function getContent(req, res) {
     if (!postId) return res.status(400).json({ error: "Missing postId" });
 
     const row = await model.getContentById(postId);
-    if (!row) return res.status(404).json({ error: "Content not found" });
+    if (!canReadMainPost(row, await mainPostAudience(userId))) return res.status(404).json({ error: "Content not found" });
 
     const { userMap, profileMap } = await model.resolveAuthors([row.user_id]);
     const author = buildAuthorInfo(row.user_id, userMap, profileMap);
@@ -321,7 +388,13 @@ export async function getContent(req, res) {
     const filtered = await filterSinglePost(contentRow, userId);
     if (!filtered) return res.status(404).json({ error: "Content not found" });
 
-    return res.json(filtered);
+    // ── Read-time age and classification filter ──
+    // The same 404 the audience check above returns, for the same reason: a
+    // different status would tell someone refused the post that it exists.
+    const guarded = await guardSingleContent(filtered, req, { metadataOf: () => row?.metadata ?? null });
+    if (!guarded.item) return res.status(404).json({ error: "Content not found" });
+
+    return res.json(guarded.item);
   } catch (err) {
     logger.error({ err, context: "mainContent.getContent" }, "Failed to get content");
     return res.status(500).json({ error: "Failed to get content" });
@@ -403,7 +476,7 @@ export async function toggleLike(req, res) {
     if (!postId) return res.status(400).json({ error: "Missing postId" });
 
     // Enforcement: check allowLikes
-    const postData = await model.getContentWithMeta(postId);
+    const postData = await accessiblePostReference(postId, userId);
     if (!postData) return res.status(404).json({ error: "Content not found" });
 
     const policy = resolveContentPolicy(postData.metadata);
@@ -451,6 +524,8 @@ export async function getInteractions(req, res) {
   try {
     const postId = parseInt(req.params.postId);
     if (!postId) return res.status(400).json({ error: "Missing postId" });
+    const parent = await accessiblePostReference(postId, req.session.user.id);
+    if (!parent) return res.status(404).json({ error: "Content not found" });
 
     const rows = await model.getInteractions(postId);
     if (rows.length === 0) return res.json({ interactions: [] });
@@ -491,7 +566,7 @@ export async function createInteraction(req, res) {
     }
 
     // Enforcement: check allowComments + replyPermission
-    const postData = await model.getContentWithMeta(postId);
+    const postData = await accessiblePostReference(postId, userId);
     if (!postData) return res.status(404).json({ error: "Content not found" });
 
     const policy = resolveContentPolicy(postData.metadata);
@@ -524,12 +599,25 @@ export async function createInteraction(req, res) {
       }
     }
 
+    if (parentCommentId) {
+      const { data: parent, error } = await supabase
+        .from('rora_comments').select('id').eq('id', parentCommentId).eq('post_id', postId).maybeSingle();
+      if (error) throw error;
+      if (!parent) return res.status(404).json({ error: 'Comment not found' });
+    }
+
+    const operation = await requestOperation(req, userId, 'main_comment');
+    const previous = await readOperationResult(operation);
+    if (previous) return res.status(201).json({ interaction: toInteractionRow(previous, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }) });
     const comment = await model.createInteraction({
       postId,
       userId,
       text,
       parentCommentId,
+      operation,
     });
+
+    if (comment.operationReplayed) return res.status(201).json({ interaction: toInteractionRow(comment, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }) });
 
     // ── Write-time moderation for comment ──
     moderateComment({ ...comment, user_id: userId, post_id: postId }, "main").catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
@@ -579,6 +667,8 @@ export async function createInteraction(req, res) {
 
     return res.status(201).json({ interaction: toInteractionRow(comment, userInfo) });
   } catch (err) {
+    const failure = operationError(err);
+    if (failure) return res.status(failure.status).json(failure.body);
     logger.error({ err, context: "mainContent.createInteraction" }, "Failed to create comment");
     return res.status(500).json({ error: "Failed to create comment" });
   }
@@ -593,7 +683,7 @@ async function mutateInteraction(req, res, operation) {
   }
 
   try {
-    const post = await model.getContentWithMeta(postId);
+    const post = await accessiblePostReference(postId, userId);
     if (!post) return res.status(404).json({ error: "Comment not found" });
 
     const mutation = await mutateOwnedComment({
@@ -655,6 +745,8 @@ export async function getLikeActors(req, res) {
   try {
     const postId = parseInt(req.params.postId);
     if (!postId) return res.status(400).json({ error: "Missing postId" });
+    const parent = await accessiblePostReference(postId, req.session.user.id);
+    if (!parent) return res.status(404).json({ error: "Content not found" });
 
     const likeRows = await model.getLikeActors(postId);
     if (likeRows.length === 0) return res.json({ likes: [] });

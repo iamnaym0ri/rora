@@ -1,3 +1,4 @@
+import useDismissLayer from "./platform/useDismissLayer.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner (refreshed in Phase 10B)
 // Owner: shared core
 // Policy: Pure block renderer for both predefined and self-verse runs.
@@ -501,6 +502,11 @@ export default function Verse({ payload }) {
       }
     };
   }, [emitIntent, overlayIdentity, overlayIsModal]);
+
+  // A hardware back press closes the open overlay (Command Panel, Design
+  // Studio, an action sheet) through the same intent Escape and the backdrop
+  // use, before the router is asked to leave the Verse.
+  useDismissLayer(Boolean(overlay?.type), () => emitIntent({ type: "CLOSE_OVERLAY", from: "NativeBack" }));
 
   let OverlayNode = null;
 

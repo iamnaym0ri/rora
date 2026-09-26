@@ -1,0 +1,167 @@
+{
+  "producedAt": "2026-09-23T21:16:09.888Z",
+  "profile": {
+    "channel": "trial",
+    "appId": "com.rorasocial.trial",
+    "appName": "Rora Trial",
+    "version": "1.0.0",
+    "build": 2,
+    "linkHost": "mobile-trial.invalid",
+    "apiOrigin": "https://api.mobile-trial.invalid",
+    "siteOrigin": "https://mobile-trial.invalid",
+    "configured": false,
+    "provisionalIdentity": true,
+    "signing": "absent"
+  },
+  "toolchain": {
+    "node": "v24.14.1",
+    "javaHome": "jdk-21.0.12.1+1",
+    "androidHome": "android-sdk"
+  },
+  "applied": {
+    "applicationId": "com.rorasocial.trial",
+    "versionCode": 2,
+    "versionName": "1.0.0"
+  },
+  "artifacts": [
+    {
+      "artifact": "android/app/build/outputs/bundle/release/app-release.aab",
+      "kind": "aab",
+      "bytes": 19804369,
+      "sha256": "9be93b031ef1bf6dee3a9ab1b1d175717d8b76ca6461bac81805946513f39574",
+      "entries": 1112,
+      "nativeLibraries": [
+        {
+          "name": "base/lib/arm64-v8a/libdatastore_shared_counter.so",
+          "abi": "arm64-v8a",
+          "segmentAlignment": [
+            "0x4000",
+            "0x4000",
+            "0x4000"
+          ],
+          "segmentAligned": true,
+          "stored": false,
+          "archiveAligned": null
+        },
+        {
+          "name": "base/lib/armeabi-v7a/libdatastore_shared_counter.so",
+          "abi": "armeabi-v7a",
+          "segmentAlignment": [
+            "0x4000",
+            "0x4000"
+          ],
+          "segmentAligned": true,
+          "stored": false,
+          "archiveAligned": null
+        },
+        {
+          "name": "base/lib/x86/libdatastore_shared_counter.so",
+          "abi": "x86",
+          "segmentAlignment": [
+            "0x4000",
+            "0x4000"
+          ],
+          "segmentAligned": true,
+          "stored": false,
+          "archiveAligned": null
+        },
+        {
+          "name": "base/lib/x86_64/libdatastore_shared_counter.so",
+          "abi": "x86_64",
+          "segmentAlignment": [
+            "0x4000",
+            "0x4000"
+          ],
+          "segmentAligned": true,
+          "stored": false,
+          "archiveAligned": null
+        }
+      ],
+      "webAssets": {
+        "packaged": 87,
+        "matchedSource": "dist-mobile",
+        "missing": [],
+        "changed": []
+      },
+      "signing": {
+        "v1": false,
+        "v2OrLater": false,
+        "state": "unsigned-upload-bundle"
+      },
+      "forbidden": [],
+      "issues": []
+    },
+    {
+      "artifact": "android/app/build/outputs/apk/release/app-release-unsigned.apk",
+      "kind": "apk",
+      "bytes": 20757269,
+      "sha256": "4b3be5abbeb9bb2e4c1a92097024e823d4eeaddc8c8cfa825385cb1a6ba980c6",
+      "entries": 1106,
+      "nativeLibraries": [
+        {
+          "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+          "abi": "arm64-v8a",
+          "segmentAlignment": [
+            "0x4000",
+            "0x4000",
+            "0x4000"
+          ],
+          "segmentAligned": true,
+          "stored": true,
+          "archiveAligned": true
+        },
+        {
+          "name": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+          "abi": "armeabi-v7a",
+          "segmentAlignment": [
+            "0x4000",
+            "0x4000"
+          ],
+          "segmentAligned": true,
+          "stored": true,
+          "archiveAligned": true
+        },
+        {
+          "name": "lib/x86/libdatastore_shared_counter.so",
+          "abi": "x86",
+          "segmentAlignment": [
+            "0x4000",
+            "0x4000"
+          ],
+          "segmentAligned": true,
+          "stored": true,
+          "archiveAligned": true
+        },
+        {
+          "name": "lib/x86_64/libdatastore_shared_counter.so",
+          "abi": "x86_64",
+          "segmentAlignment": [
+            "0x4000",
+            "0x4000"
+          ],
+          "segmentAligned": true,
+          "stored": true,
+          "archiveAligned": true
+        }
+      ],
+      "webAssets": {
+        "packaged": 87,
+        "matchedSource": "dist-mobile",
+        "missing": [],
+        "changed": []
+      },
+      "signing": {
+        "v1": false,
+        "v2OrLater": false,
+        "state": "unsigned"
+      },
+      "forbidden": [],
+      "issues": []
+    }
+  ],
+  "issues": [],
+  "limits": [
+    "Source and packaging evidence only. Nothing here was installed or run on a device.",
+    "An unsigned artifact is not a store artifact; signing, upload and review are Phase 8."
+  ]
+}

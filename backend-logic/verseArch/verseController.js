@@ -10,6 +10,7 @@ import * as verseService from "./verseService.js"
 import requireAuth from "../middlewares/requireAuth.js";
 import optionalAuth from "../middlewares/optionalAuth.js";
 import { attachVerseRuntimeContext } from "./shared/verseRuntimeContext.js";
+import { recipeCompatibilityGate } from "./shared/recipeCompatibilityGate.js";
 import { containmentRouterGate } from "../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS } from "../verseSupportArch/verseAccessRegistry.js";
 import { upload, uploadChat, uploadVerseGeneration } from "../middlewares/multer.js";
@@ -161,6 +162,10 @@ router.use("/", serviceOutletRoutes);
 // owner-exclusive for the same reason `set_role` is. Mounted with the other
 // explicit prefixes, before the generic `/:id/...` handlers.
 router.use("/", verseRolesRoutes);
+
+// Request-local compatibility declaration only. No lookup or response here:
+// existing service authority checks run before the compatibility assertion.
+router.use(recipeCompatibilityGate());
 
 // Reader canonical runtime: bounded work reads and owner-only typed work
 // mutations. Mounted before generic/catch-all routes.

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useBodyScrollLock from "./useBodyScrollLock.js";
+import { registerNativeDismiss } from "../../platform/backStack.js";
+import useModalFocus from "./useModalFocus.js";
 
 const SHEET_EXIT_MS = 260;
 
@@ -57,12 +59,35 @@ export function MobileBottomSheet({
   // content remains independently scrollable.
   const dragRef = useRef(null);
   const closeTimerRef = useRef(null);
+  const sectionRef = useRef(null);
   const phaseRef = useRef(open ? "open" : "closed");
   const [phase, setPhase] = useState(open ? "open" : "closed");
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const canExpand = expandable && placement === "bottom";
   const canSwipe = (dismissible && swipeToClose) || canExpand;
+
+  // The latest close handler, read at dismiss time. Registering once per open
+  // keeps this sheet's place on the native back stack: re-registering on every
+  // render would lift it above layers that opened after it.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const dismissibleRef = useRef(dismissible);
+  dismissibleRef.current = dismissible;
+  useEffect(() => {
+    if (!open) return undefined;
+    return registerNativeDismiss(() => { if (dismissibleRef.current) closeRef.current?.(); });
+  }, [open]);
+
+  // Every sheet is a real dialog: focus moves in when it opens, Tab stays
+  // inside, Escape asks it to close, the page behind is inert, and focus
+  // returns to whatever opened it once it has gone.
+  const requestCloseRef = useRef(null);
+  useModalFocus({
+    active: phase === "open",
+    containerRef: sectionRef,
+    onEscape: () => { if (dismissibleRef.current) requestCloseRef.current?.(); },
+  });
 
   // Guarantee the modal contract for every sheet: while open, the page behind
   // is scroll-locked so you can't scroll/interact out of the overlay. Called
@@ -114,6 +139,7 @@ export function MobileBottomSheet({
       onClose?.();
     }, SHEET_EXIT_MS);
   };
+  requestCloseRef.current = requestClose;
 
   const startDrag = (clientY) => {
     if (!canSwipe || phaseRef.current !== "open") return;
@@ -192,6 +218,7 @@ export function MobileBottomSheet({
         onClick={requestClose}
       />
       <section
+        ref={sectionRef}
         className={cx(
           "main-mobile-sheet",
           className,
@@ -205,6 +232,7 @@ export function MobileBottomSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? labelledBy : undefined}
+        tabIndex={-1}
         style={sheetStyle}
       >
         <span className="main-mobile-sheet-handle" aria-hidden="true" {...grabHandlers} />
@@ -241,7 +269,19 @@ export function MobileDrawer({
   onClose,
   children,
 }) {
+  const asideRef = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useBodyScrollLock(open);
+  useEffect(() => {
+    if (!open) return undefined;
+    return registerNativeDismiss(() => { closeRef.current?.(); });
+  }, [open]);
+  useModalFocus({
+    active: open,
+    containerRef: asideRef,
+    onEscape: () => { closeRef.current?.(); },
+  });
 
   if (!open) return null;
 
@@ -254,10 +294,12 @@ export function MobileDrawer({
         onClick={onClose}
       />
       <aside
+        ref={asideRef}
         className={cx("main-mobile-drawer", side && `is-${side}`)}
         role="dialog"
         aria-modal="true"
         aria-label={title || "Mobile drawer"}
+        tabIndex={-1}
       >
         <header className="main-mobile-drawer-header">
           {title ? <h2>{title}</h2> : <span aria-hidden="true" />}

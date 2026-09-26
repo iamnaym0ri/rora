@@ -40,7 +40,7 @@ const sections = [
         <p>We may need proportionate evidence of identity or authority before disclosing or changing information. Do not send identity documents unless we explain why they are needed and agree a suitable way to provide them. We will explain a refusal and how to challenge it; applicable rights to contact a regulator remain available.</p>
         <p>For an incorrect birthday or a registration stopped by the birthday check, use the subject “Birthday correction.” Explain the mistake and include any decision reference you have. A missing or invalid birthday is not a finding that you are underage. The operator will discuss what is needed to review it; do not send identity documents without being asked through an agreed secure route. A rejected signup is held in that browser session for up to 24 hours; there is no permanent identity ban from that marker. The operator can review a mistake and explain restarting after the hold. An existing account restriction remains until reviewed; waiting for a signup marker to expire does not remove it.</p>
         <p>To report an account that may not meet the age requirement, use the subject “Account eligibility” and include the account or Verse link and the reason for your concern. We investigate reports; a report alone is not proof that someone is underage. If review confirms a user is under 16, we restrict and close the account, with proportionate correction or reconsideration for mistakes. Restricting access does not itself erase data. A confirmed mistake can be corrected before cleanup is claimed; contact us promptly, because completed erasure cannot be undone. Legal documents, privacy/help and logout remain available. Known under-13 cases receive prompt, distinct child-privacy and local-law review, including required deletion and stopping unnecessary collection. This process is separate from ordinary account recovery. Do not send illegal imagery or unnecessary identity documents with a report.</p>
-        <p>You can request ordinary account deletion in Settings. It hides your content from ordinary Rora access, closes still-owned Verses and provides 30 days for an explicit Restore action; signing in alone does not cancel deletion. Previously transferred Verses continue, while your personal content follows deletion. If you need legal erasure or urgent removal, explain that in your request so it can be assessed separately from the recovery period.</p>
+        <p><InfoLink to="/delete-account">Deleting your Rora account</InfoLink> explains both routes, including the one for people who can no longer sign in. You can request ordinary account deletion in Settings. It hides your content from ordinary Rora access, closes still-owned Verses and provides 30 days for an explicit Restore action; signing in alone does not cancel deletion. Previously transferred Verses continue, while your personal content follows deletion. If you need legal erasure or urgent removal, explain that in your request so it can be assessed separately from the recovery period.</p>
     </>,
   },
   {
@@ -65,6 +65,8 @@ const sections = [
     body: <ul>
       <li><InfoLink to="/privacy">Privacy Policy</InfoLink></li>
       <li><InfoLink to="/terms">Terms of Service</InfoLink></li>
+      <li><InfoLink to="/child-safety">Child safety standards</InfoLink></li>
+      <li><InfoLink to="/delete-account">Delete your account</InfoLink></li>
     </ul>,
   },
 ];

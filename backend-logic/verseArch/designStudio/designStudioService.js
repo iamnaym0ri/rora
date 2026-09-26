@@ -1,3 +1,4 @@
+import { assertPersistedRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 import { createHash } from "node:crypto";
 import {
   applyPresentationOverrideOperations,
@@ -137,6 +138,7 @@ export function makeDesignStudioService(deps = {}) {
       return unavailable("active_owner_membership_required");
     }
 
+    await assertPersistedRecipeCompatibility(verseId);
     const [instance, config] = await Promise.all([
       model.readActiveRecipeInstance(verseId),
       model.readVerseConfigFull(verseId),

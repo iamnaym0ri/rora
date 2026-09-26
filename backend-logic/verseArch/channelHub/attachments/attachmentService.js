@@ -1,3 +1,4 @@
+import { RecipeCompatibilityError } from "../../shared/recipeCompatibilityGate.js";
 import {prepareUploadBytes} from '../../../shared/uploadBytes.js';
 import crypto from "node:crypto";
 import {
@@ -36,6 +37,7 @@ export class ChannelHubAttachmentError extends Error {
 }
 
 function mapError(error) {
+  if (error instanceof RecipeCompatibilityError) return error;
   if (error instanceof ChannelHubAttachmentError
       || error instanceof ChannelHubChatAuthorityError
       || error instanceof AttachmentInspectionError) return error;

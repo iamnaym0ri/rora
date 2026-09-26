@@ -1,3 +1,4 @@
+import useDismissLayer from "../../../../platform/useDismissLayer.js";
 /* eslint-disable react-hooks/exhaustive-deps -- restoreFocusRef is intentionally sampled at unmount so navigation can suppress trigger restoration. */
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
@@ -28,6 +29,8 @@ export default function ShowcaseDialog({
   const onCloseRef = useRef(onClose);
   const returnFrameRef = useRef(null);
   onCloseRef.current = onClose;
+  // Hardware back closes the dialog (or the sheet) before it can leave the wall.
+  useDismissLayer(true, () => onCloseRef.current?.());
 
   useEffect(() => {
     // React development Strict Mode performs a setup→cleanup→setup probe. If

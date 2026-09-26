@@ -1,11 +1,23 @@
+import { Capacitor } from '@capacitor/core';
 import axios from "axios";
 import { changesVerseHub, notifyVerseHubChanged } from "./api/verseHubInvalidation.js";
 import toast from "react-hot-toast";
 import { createMediaDeliveryTracker } from './api/mediaDeliveryProgress.js';
+import { CLIENT_HEADER, buildInstalledClientHeader } from './main/contracts/installedClient.js';
 import {
     classifyServiceError,
     formatServiceErrorNotice,
 } from "./api/serviceError.js";
+
+// Resolved once. A bundled build declares itself; the web build sends nothing,
+// so its requests are byte-identical to before this existed.
+const installedClientHeader = (import.meta.env?.VITE_MOBILE_BUNDLED === '1' || import.meta.env?.VITE_MOBILE_TRIAL === '1')
+  ? buildInstalledClientHeader({
+      platform: import.meta.env?.VITE_MOBILE_PLATFORM || (Capacitor.isNativePlatform() ? Capacitor.getPlatform() : null),
+      appVersion: import.meta.env?.VITE_MOBILE_APP_VERSION,
+      build: import.meta.env?.VITE_MOBILE_APP_BUILD,
+    })
+  : null;
 
 axios.defaults.baseURL = import.meta.env?.VITE_BACKEND_URL;
 axios.defaults.withCredentials = true;
@@ -151,6 +163,10 @@ axios.interceptors.request.use(async (config) => {
     }
     if (!config.headers["X-Request-ID"]) {
         config.headers["X-Request-ID"] = requestId();
+    }
+    // Compatibility only. Absent on web, and the server grants nothing on it.
+    if (installedClientHeader && !config.headers[CLIENT_HEADER]) {
+        config.headers[CLIENT_HEADER] = installedClientHeader;
     }
 
     const method = String(config.method || "get").toLowerCase();

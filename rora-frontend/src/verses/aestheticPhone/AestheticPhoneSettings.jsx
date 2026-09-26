@@ -1,3 +1,4 @@
+import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ACCENT_CHOICES } from "../aestheticAccentChoices.js";
 import { ArrowLeft, ImagePlus, Save, UserRound, X } from "lucide-react";
@@ -535,7 +536,7 @@ function ProfileMediaPreview({ draft, uploadingKind, uploadMedia }) {
         <label>
           <ImagePlus size={16} />
           {uploadingKind === "banner" ? "Uploading" : "Banner"}
-          <input type="file" accept="image/*" onChange={(event) => uploadMedia("banner", event.target.files?.[0] || null)} />
+          <NativeFileInput type="file" accept="image/*" onChange={(event) => uploadMedia("banner", event.target.files?.[0] || null)} />
         </label>
       </div>
       <div className="av-phone-settings-media__avatar">
@@ -543,7 +544,7 @@ function ProfileMediaPreview({ draft, uploadingKind, uploadMedia }) {
         <label>
           <ImagePlus size={15} />
           {uploadingKind === "pfp" ? "Uploading" : "Avatar"}
-          <input type="file" accept="image/*" onChange={(event) => uploadMedia("pfp", event.target.files?.[0] || null)} />
+          <NativeFileInput type="file" accept="image/*" onChange={(event) => uploadMedia("pfp", event.target.files?.[0] || null)} />
         </label>
       </div>
     </div>

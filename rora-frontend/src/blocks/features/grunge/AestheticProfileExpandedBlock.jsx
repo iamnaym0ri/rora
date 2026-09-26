@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import { useAuth } from "../../../useAuth.js";
@@ -2955,7 +2956,7 @@ function AprofX2MediaCarousel({
                     : undefined}
               >
                 {isVideo ? (
-                  <video
+                  <ProtectedVideo
                     className="v-carouselMedia"
                     src={mediaSrc || ""}
                     controls

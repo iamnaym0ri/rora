@@ -1,0 +1,8 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-b2-device-trial/backend-logic
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  15:43:40
+   Duration  301ms (transform 83ms, setup 0ms, import 117ms, tests 11ms, environment 0ms)

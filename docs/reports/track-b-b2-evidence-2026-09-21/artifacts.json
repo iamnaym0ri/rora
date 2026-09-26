@@ -1,0 +1,35 @@
+[
+  {
+    "path": ".cache/b2-artifacts/rora-trial-debug.apk",
+    "bytes": 27986587,
+    "sha256": "3a570ca3869f1e1f096b77296d326b8140c301f889b8f0da8ae95633f21e2423",
+    "storeSigned": false,
+    "appCommit": "557c77ea3ec9fca348e5bb2f19e28a308054ac35",
+    "backendCommit": "557c77ea3ec9fca348e5bb2f19e28a308054ac35",
+    "appId": "com.rorasocial.trial",
+    "versionName": "1.0",
+    "versionCode": 1
+  },
+  {
+    "path": ".cache/b2-artifacts/rora-trial-profile-debug-signed.apk",
+    "bytes": 18190189,
+    "sha256": "68eb97e962cdc36fa01b3ea05d0a573bcafd0652698b5d44696b82baffa6224e",
+    "storeSigned": false,
+    "appCommit": "557c77ea3ec9fca348e5bb2f19e28a308054ac35",
+    "backendCommit": "557c77ea3ec9fca348e5bb2f19e28a308054ac35",
+    "appId": "com.rorasocial.trial",
+    "versionName": "1.0",
+    "versionCode": 1
+  },
+  {
+    "path": ".cache/b2-artifacts/rora-trial-release-unsigned.apk",
+    "bytes": 18130446,
+    "sha256": "e7220cd843d6d20f67330e17c7cf58c0a83552e96b2e5328e05fad2d03bb046b",
+    "storeSigned": false,
+    "appCommit": "557c77ea3ec9fca348e5bb2f19e28a308054ac35",
+    "backendCommit": "557c77ea3ec9fca348e5bb2f19e28a308054ac35",
+    "appId": "com.rorasocial.trial",
+    "versionName": "1.0",
+    "versionCode": 1
+  }
+]

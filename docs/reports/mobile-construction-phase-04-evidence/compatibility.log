@@ -1,0 +1,40 @@
+✔ a missing token column means not ready, and is re-checked later rather than remembered forever (1.609587ms)
+✔ a present column is ready and stays ready without another probe (0.299897ms)
+✔ any other failure is not ready — never ready by accident (1.791384ms)
+✔ availability requires configuration AND storage, and names the missing prerequisite (2.164781ms)
+✔ the start-route guard redirects with the existing unavailable code when Apple is not ready (1.10759ms)
+✔ the public projection is one boolean per provider and nothing else (0.511496ms)
+[00:47:57.912] WARN: Apple storage readiness could not be confirmed
+    service: "rora-backend"
+    context: "oauth.apple"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+[00:47:57.916] ERROR: Apple start blocked: the provider is not ready
+    service: "rora-backend"
+    provider: "apple"
+    missing: "configuration"
+    context: "oauth.requireAppleReady"
+✔ a declared client is parsed into a bounded descriptor (2.092982ms)
+✔ a client that declares nothing keeps the behaviour it had before (0.356397ms)
+✔ an unknown recipe is labelled, never coerced or stripped (0.396997ms)
+✔ an explicit EMPTY declaration is distinct from no declaration, and supports nothing (0.506295ms)
+✔ a declared family covers its own recipes (0.299997ms)
+✔ the header is bounded against a hostile caller (1.322589ms)
+✔ a capability never becomes permission (0.353197ms)
+✔ the middleware attaches a descriptor and nothing else (0.402997ms)
+✔ middleware never queries or responds before ordinary authentication (2.990874ms)
+✔ real chat authority denies non-member, private room and write-policy failures before reading recipe metadata (3.834267ms)
+✔ supported authorized write reaches persistence; unsupported authorized write stops before it (3.38527ms)
+✔ absent capabilities and reads retain ordinary behavior; request scopes cannot bleed across async requests (15.294367ms)
+✔ persisted identities remain unchanged, predefined chat stays supported, safe methods and unrelated routes stay open (0.742393ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 177.849257

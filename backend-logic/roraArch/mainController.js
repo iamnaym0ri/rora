@@ -1,3 +1,5 @@
+import { getOperationResult } from "./reliability/operationService.js";
+import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAudience.js";
 import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import express from "express";
@@ -44,6 +46,8 @@ import * as legalConsent from "./services/legalConsentService.js";
 import * as backerAds from "./services/backerAdsService.js";
 import * as verseHub from "./services/verseHubService.js";
 import * as inbox from "./services/inboxService.js";
+import * as push from "../pushArch/pushRegistrationService.js";
+import { detachAllForUser } from "../pushArch/pushInstallationModel.js";
 import * as onboarding from "./services/onboardingService.js";
 
 // Foundation services (redesign prep)
@@ -124,6 +128,9 @@ import { inboxReadSchema } from "./schemas/inboxReadSchema.js";
 import { inboxDismissSchema } from "./schemas/inboxDismissSchema.js";
 import { inboxDismissBatchSchema } from "./schemas/inboxDismissBatchSchema.js";
 import { inboxActionSchema } from "./schemas/inboxActionSchema.js";
+import {
+  pushRegisterSchema, pushDetachSchema, pushPreferencesSchema, pushResolveSchema,
+} from "./schemas/pushSchemas.js";
 import { updateSettingsSchema } from "./schemas/updateSettingsSchema.js";
 import { onboardingUpdateSchema } from "./schemas/onboardingSchema.js";
 import { changeUsernameSchema } from "./schemas/changeUsernameSchema.js";
@@ -161,6 +168,9 @@ import * as authOnboarding from "./services/authOnboardingService.js";
 import { getOAuthLinkContext, cancelOAuthAccountLink } from "./services/oauthAccountLinkService.js";
 import passport from "./services/passportSetup.js";
 import { OAuthStateStore } from "./contracts/oauthStateStore.js";
+import { mobileTrialRouter, prepareMobileTrialOAuth, captureMobileTrialCallback } from "../mobileArch/mobileTrial.js";
+import { appleAvailability, requireAppleReady } from "./contracts/appleReadiness.js";
+import { authProvidersProjection } from "./contracts/authProviderAvailability.js";
 
 // Contract services (direct contract endpoints)
 import * as cockpit from "./contracts/subaccountCockpit.js";
@@ -193,6 +203,11 @@ import { outreachDraftGuard, verseIdInList } from "../verseArch/outreach/outreac
 import { isOutreachOperator } from "../verseArch/outreach/outreachDraftFlags.js";
 
 const router = express.Router();
+router.use((req, res, next) => {
+  res.set("Cache-Control", "private, no-store, max-age=0, must-revalidate");
+  res.vary("Cookie");
+  next();
+});
 
 // Track A / A2a (R3) — a profile's public Verse count. Outreach drafts do not
 // inflate it: only an allowlisted operator can own a draft, so only an
@@ -428,11 +443,24 @@ function beginOAuth(provider, strategy, options = {}, forcedIntent = "") {
  * different actions.
  */
 function classifyOAuthFailure(provider, err, info, req) {
-  const providerError = String(req?.query?.error || "").trim().toLowerCase();
+  // Apple posts its outcome in a form body rather than the query string
+  // (response_mode=form_post), so a cancelled Apple sign-in would otherwise
+  // read as a generic failure. Google and Discord always populate the query,
+  // so for them this reads exactly as it did before.
+  const providerError = String(req?.query?.error || req?.body?.error || "").trim().toLowerCase();
   if (providerError === "access_denied" || providerError === "user_cancelled_login") {
     return "oauth_cancelled";
   }
   if (providerError) return "oauth_provider_refused";
+
+  // An id_token that did not verify is its own outcome, and a distinct one:
+  // the provider answered, the round trip completed, and the thing it handed
+  // us was not a valid assertion about anybody. Classified before the text
+  // sniffing below, because several of the verification reasons contain words
+  // ("state" is not one, but "token" is) that would be read as something else.
+  if (err?.name === "AppleIdentityError" || info?.name === "AppleIdentityError") {
+    return "oauth_identity_unverified";
+  }
 
   const text = `${err?.message || ""} ${err?.name || ""} ${info?.message || ""}`.toLowerCase();
   if (text.includes("state")) return "oauth_state_mismatch";
@@ -496,8 +524,12 @@ function logOAuthCallbackEntry(provider) {
     const debugRequested = snapshot?.debugRequested === true;
     const intent = normalizeOAuthIntent(snapshot?.intent || req.query?.intent);
     const sessionUserId = Number(req.session?.user?.id) || null;
-    const hasCode = Boolean(String(req.query?.code || "").trim());
-    const hasState = Boolean(String(req.query?.state || "").trim());
+    // Query first, body second — identical output for Google and Discord,
+    // which only ever use the query. Apple's form_post callback puts both of
+    // these in the body, and a log line that always said hasCode:false would
+    // make a working Apple sign-in look like a broken one.
+    const hasCode = Boolean(String(req.query?.code || req.body?.code || "").trim());
+    const hasState = Boolean(String(req.query?.state || req.body?.state || "").trim());
 
     logger.info(
       {
@@ -791,6 +823,9 @@ router.post(
 // Nothing is destroyed at request time. The hold is a real window in which the
 // owner — and the members of any Verse being erased — can act.
 router.get("/account/deletion", requireAuth, accountDeletion.getDeletionStatus);
+// An account with no password proves ownership with a one-time code to its own
+// verified address. Refused outright for an account that has a password.
+router.post("/account/deletion/reauth", requireAuth, accountSecurity.startDeletionReauth);
 router.post("/account/deletion", requireAuth, validate(requestDeletionSchema), accountDeletion.requestDeletion);
 router.delete("/account/deletion", requireAuth, accountDeletion.cancelDeletion);
 router.post("/account/deactivation", requireAuth, validate(requestDeactivationSchema), accountLifecycle.requestDeactivation);
@@ -825,6 +860,23 @@ router.get("/me", async (req, res) => {
 });
 
 router.post("/logout", (req, res) => {
+  // Signing out has to reach the push registry too. A device that stops
+  // holding a session keeps its provider token, and the server is the only
+  // party that can stop using it: `PushNotifications.unregister()` on the
+  // phone cannot run if the phone is offline, flat, or already in someone
+  // else's hands. Detaching here bounds that to the request itself.
+  //
+  // Detached, not deleted: the registration is what lets push resume on the
+  // next sign-in without asking the OS for permission again.
+  const userId = Number(req.session?.user?.id);
+  if (Number.isInteger(userId) && userId > 0) {
+    // Before session.destroy, and deliberately not awaited — a failure here
+    // must never keep someone signed in. The attachment's own expiry is the
+    // backstop if this write is lost.
+    detachAllForUser(userId, "logout").catch((error) => {
+      logger.warn({ err: error, context: "push.logout" }, "Push detach on logout failed; the attachment will expire on its own");
+    });
+  }
   req.session.destroy(() => {
     res.clearCookie("connect.sid");
     res.status(200).json({ message: "Successfully logged out :)" });
@@ -924,6 +976,24 @@ router.get("/auth/signup/mode", async (_req, res) => {
   return res.status(200).json({ mode, waitlistUrl });
 });
 
+/**
+ * GET /auth/providers — which sign-in providers the SIGNED-OUT screens may
+ * offer. Public, no credentials, no configuration values: one boolean per
+ * provider. "Available" means the strategy is registered and, for Apple,
+ * that the token storage prerequisite is met. A frontend flag alone never
+ * advertises a provider; this is the other half of that promise.
+ */
+router.get("/auth/providers", async (_req, res) => {
+  res.set("Cache-Control", "no-store, max-age=0");
+  const registered = (provider) => typeof passport._strategy === "function" && Boolean(passport._strategy(provider));
+  const apple = await appleAvailability();
+  return res.status(200).json(authProvidersProjection({
+    google: registered("google"),
+    discord: registered("discord"),
+    apple: registered("apple") && apple.ready,
+  }));
+});
+
 router.post("/auth/signup/eligibility", rateLimit("signup-eligibility", 300, 10), screenSignupBirthday);
 
 // Email/password 3-step signup
@@ -958,6 +1028,8 @@ router.get("/auth/oauth/tripwire", (req, res) => {
   });
 });
 
+router.use('/mobile-trial', mobileTrialRouter);
+
 // ─── OAuth: sign in / sign up ────────────────────────────────────────
 //
 // Both providers share ONE callback per provider. The connect flow rides the
@@ -972,20 +1044,28 @@ router.get("/auth/oauth/tripwire", (req, res) => {
 // what populates the connector card — and a permission prompt is far easier to
 // justify on a button that says "Connect Discord" than on one that says
 // "Continue with Discord".
+//
+// Apple asks for the same thing in both flows, and `name` is not optional
+// greed: Apple supplies a person's name on the FIRST authorization only, in
+// the callback body, and never again. Dropping the scope would mean every
+// Apple account arriving with no name at all, for ever.
 const OAUTH_SCOPES = {
   login: {
     google: ["profile", "email"],
     discord: ["identify", "email"],
+    apple: ["name", "email"],
   },
   connect: {
     google: ["profile", "email"],
     discord: ["identify", "email"],
+    apple: ["name", "email"],
   },
 };
 
 for (const provider of ["google", "discord"]) {
   router.get(
     `/auth/${provider}/start`,
+    prepareMobileTrialOAuth(provider),
     async (req, res, next) => {
       if (String(req.query?.intent || "").toLowerCase() === "signup") {
         try { await assertSignupEligibility(req); }
@@ -999,6 +1079,7 @@ for (const provider of ["google", "discord"]) {
 
   router.get(
     `/auth/${provider}/callback`,
+    captureMobileTrialCallback,
     logOAuthCallbackEntry(provider),
     oauthCallback(provider, {
       // A failure has to land where the person STARTED. Someone who pressed
@@ -1025,6 +1106,108 @@ for (const provider of ["google", "discord"]) {
     beginOAuth(provider, provider, { scope: OAUTH_SCOPES.connect[provider] }, "connect"),
   );
 }
+
+// ─── OAuth: Apple ────────────────────────────────────────────────────
+//
+// Apple is registered outside the loop above because the loop assumes a GET
+// callback and Apple's is a POST. Everything else is deliberately identical:
+// the same start guard, the same intent stashing, the same
+// `handleOAuthCallback`, the same failure redirects. Apple is a third way into
+// the SAME identity path, not a second identity path.
+//
+// WHY THE CALLBACK IS A POST
+// Requesting the `name` or `email` scope obliges Apple to use
+// `response_mode=form_post`: instead of redirecting the browser back with a
+// query string, Apple renders a form on appleid.apple.com and submits it to us.
+// Three consequences, each handled below:
+//
+//   1. The body is `application/x-www-form-urlencoded`. The app only installs
+//      `express.json()` globally, so this route brings its own parser. It is
+//      scoped to this route so no other endpoint's body handling changes.
+//   2. Redirecting away from a POST must be 303, not 302. Browsers do convert
+//      a 302-after-POST into a GET in practice, but that is a deviation from
+//      the spec they all happen to share rather than a guarantee. 303 says
+//      exactly what we mean. `handleOAuthCallback` and the failure paths all
+//      call `res.redirect(url)` with a single argument, so the status is
+//      forced here rather than threaded through every call site.
+//   3. It is a CROSS-SITE POST, which has two implications worth stating
+//      plainly. The session cookie must be `SameSite=None; Secure` to survive
+//      it — production is (server.js), a local run with
+//      ALLOW_INSECURE_LOCAL_COOKIES=1 is not, and Apple sign-in therefore
+//      cannot complete on such a run. And the CSRF double-submit header can
+//      never be present, because Apple submits the form; that route is
+//      exempted in middlewares/csrfDoubleSubmit.js, where the reasoning and
+//      the replacement protection are written out.
+
+/**
+ * Force `res.redirect(url)` to answer 303 for the rest of this request.
+ *
+ * Installed before `captureMobileTrialCallback`, so the mobile-trial wrapper
+ * captures this patched version and its own redirects are 303 too.
+ */
+function seeOtherRedirects(req, res, next) {
+  const original = res.redirect.bind(res);
+  res.redirect = (...args) => (
+    args.length === 1 && typeof args[0] === "string"
+      ? original(303, args[0])
+      : original(...args)
+  );
+  next();
+}
+
+// 64kb is far more than Apple's largest realistic callback (a code, an
+// id_token, a state and a small JSON name blob) and far less than anything
+// worth trying to exhaust memory with.
+const appleCallbackBody = express.urlencoded({ extended: false, limit: "64kb" });
+
+const appleCallbackHandlers = [
+  seeOtherRedirects,
+  captureMobileTrialCallback,
+  logOAuthCallbackEntry("apple"),
+  oauthCallback("apple", {
+    onFailure: (req, code) => (
+      req.session?.oauthIntent?.intent === "connect"
+        ? oauthConnectFailureRedirect(req, code, "apple_connect_passport_failure", "apple")
+        : oauthFailureRedirect(req, code, "apple_passport_failure", "apple")
+    ),
+    onSuccess: (req, res, user) => authOnboarding.handleOAuthCallback(req, res, user),
+  }),
+];
+
+router.get(
+  "/auth/apple/start",
+  prepareMobileTrialOAuth("apple"),
+  async (req, res, next) => {
+    if (String(req.query?.intent || "").toLowerCase() === "signup") {
+      try { await assertSignupEligibility(req); }
+      catch (error) { return res.redirect(appendQueryParams(resolveFrontendRedirectTarget(undefined, "/register"), { error: error.status ? error.code : "eligibility_unavailable" })); }
+    }
+    next();
+  },
+  // Registration is not readiness: the token this round trip returns must
+  // have somewhere to live before Apple may be offered (contracts/appleReadiness.js).
+  requireAppleReady(oauthErrorBase, { appendQueryParams }),
+  requireStrategy("apple", oauthErrorBase),
+  beginOAuth("apple", "apple", { scope: OAUTH_SCOPES.login.apple }),
+);
+
+router.post("/auth/apple/callback", appleCallbackBody, ...appleCallbackHandlers);
+
+// The same handler on GET. Apple only uses form_post while we request scopes,
+// so this should never fire — but a 404 with a raw HTML body is the worst
+// possible answer on an auth surface, and the strategy already reads the code
+// and state from the query when they arrive that way. If Apple ever returns
+// query-mode (or somebody opens the URL by hand), this lands them on the login
+// screen with a sentence instead.
+router.get("/auth/apple/callback", ...appleCallbackHandlers);
+
+router.get(
+  "/auth/connect/apple/start",
+  requireAuthForRedirect,
+  requireAppleReady(oauthConnectBase, { appendQueryParams }),
+  requireStrategy("apple", oauthConnectBase),
+  beginOAuth("apple", "apple", { scope: OAUTH_SCOPES.connect.apple }, "connect"),
+);
 
 // Unlinking a provider. POST rather than DELETE because it carries a password
 // in the body, and a reauthenticated write is not a plain resource deletion.
@@ -1057,7 +1240,24 @@ router.post("/inbox/dismiss", requireAuth, rateLimit("inbox", 60, 30), validate(
 router.post("/inbox/dismiss-batch", requireAuth, rateLimit("inbox", 60, 30), validate(inboxDismissBatchSchema), inbox.dismissBatch);
 router.post("/inbox/action", requireAuth, rateLimit("inbox", 60, 30), validate(inboxActionSchema), inbox.handleInboxAction);
 
+// ─── Push notifications (Track B, Phase 5) ──────────────────────────
+// Push is a delivery CHANNEL for the inbox above, not a second notification
+// system: every one of these routes is about which devices an account can be
+// reached on, never about what it is told. The account comes from the session
+// on all five; no body field names a user. CSRF is the global double-submit
+// mount in server.js, which does not exempt /rora/main.
+router.post("/push/installations", requireAuth, rateLimit("push", 60, 20), validate(pushRegisterSchema), push.registerInstallation);
+router.post("/push/installations/detach", requireAuth, rateLimit("push", 60, 20), validate(pushDetachSchema), push.detachInstallation);
+router.get("/push/state", requireAuth, push.getPushState);
+router.post("/push/preferences", requireAuth, rateLimit("push", 60, 20), validate(pushPreferencesSchema), push.updatePushPreferences);
+// A tap resolves here, after authenticating. The payload carried an opaque
+// event reference and no destination, so this is where one is produced — and
+// only for the account the notification was actually written for.
+router.post("/push/resolve", requireAuth, rateLimit("push", 60, 60), validate(pushResolveSchema), push.resolvePushTap);
+
 // ─── Main Content V1 (Canonical) ────────────────────────────────────
+
+router.get("/actions/:kind/:operationId", requireAuth, rateLimit("action-read", 60, 120), getOperationResult);
 
 router.post("/content/create", requireAuth, rateLimit("create", 60, 10), upload.array("media"), validate(createContentSchema), mainContent.createContent);
 router.get("/content/list", requireAuth, mainContent.listContent);
@@ -1789,8 +1989,14 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 1
       presenceData,
       verseRowsResult,
     ] = await Promise.all([
+      // Each track changed a different element here, so both changes stand.
+      // Track A: the seat count excludes an operator's outreach drafts.
       countProfileVerseSeats(profileUserId),
-      supabase.from("rora_posts").select("*", { count: "exact", head: true }).eq("user_id", profileUserId).is("verse_type", null),
+      // Track B: the post count is restricted to what this viewer may see.
+      // `.is("verse_type", null)` is not lost — `restrictMainPostQuery` applies
+      // it itself unless `includeVerse` is passed, so the Main-only scope the
+      // base query spelled out inline is now the helper's default.
+      restrictMainPostQuery(supabase.from("rora_posts").select("id", { count: "exact", head: true }).eq("user_id", profileUserId), await mainPostAudience(viewerUserId)),
       presence.getPresence(profileUserId, viewerUserId),
       supabase.from("verse_sub_accounts").select("versetype, last_active_at").eq("user_id", profileUserId).is("deactivated_at", null),
     ]);
@@ -2054,6 +2260,7 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
 
     if (aggregated.savedContent) {
       const saved = await savedContent.getSavedContentForProfile(profileUserId, {
+        viewerUserId,
         limit: savedLimit,
         before: savedBefore,
       });

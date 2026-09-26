@@ -7793,3 +7793,14 @@ select.v-sheet-input {
   background: rgba(255, 107, 107, 0.15);
   color: #fff;
 }
+
+/* ---- Touch reveal (Track B, Phase 3) ----
+   The legacy chat surface revealed the per-channel menu and the reply action
+   on hover only. Without hover they are visible, at rest, so a finger can
+   reach them; keyboard focus already revealed them. */
+@media (hover: none) {
+  .verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row-menu,
+  .verse-surface[data-region-policy="four_region_chat"] .v-chat-replyAction {
+    opacity: 1;
+  }
+}

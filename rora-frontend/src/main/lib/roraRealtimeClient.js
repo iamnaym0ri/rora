@@ -56,6 +56,8 @@ let syncing = false;
 let pendingSync = false;
 let reconnectAttempt = 0;
 let reconnectTimer = null;
+let suspended = false;
+let streamGeneration = 0;
 
 function emitDebug(event, extra = {}) {
   debugLog.push({ at: Date.now(), event, ...extra });
@@ -98,14 +100,17 @@ async function syncSubscriptions() {
   if (!connectionId) return;
   if (syncing) { pendingSync = true; return; }
   syncing = true;
+  const generation = streamGeneration;
   try {
     const topics = currentTopics();
     const { data } = await axios.post(`${SUBSCRIBE_PATH}`, { connectionId, topics });
+    if (generation !== streamGeneration || suspended) return;
     emitDebug("subscribed", { count: data?.topics?.length ?? 0, refused: data?.refused?.length ?? 0 });
     for (const entry of data?.refused || []) {
       notify(entry.topic, { type: "refused", topic: entry.topic, code: entry.code });
     }
   } catch (error) {
+    if (generation !== streamGeneration || suspended) return;
     if (error?.response?.status === 409) {
       emitDebug("connection_lost");
       reopen();
@@ -119,7 +124,8 @@ async function syncSubscriptions() {
 }
 
 function scheduleReconnect() {
-  if (reconnectTimer) return;
+  if (suspended) return;
+  if (reconnectTimer || reconnectAttempt >= 8) return;
   // EventSource reconnects on its own, but only for a clean stream end. An
   // explicit close (a drain, a lifetime expiry, an auth failure) needs this.
   const delay = Math.min(30_000, 1000 * 2 ** Math.min(reconnectAttempt, 5));
@@ -128,6 +134,7 @@ function scheduleReconnect() {
 }
 
 function teardown() {
+  streamGeneration += 1;
   if (source) {
     try { source.close(); } catch { /* already closed */ }
     source = null;
@@ -142,13 +149,14 @@ function reopen() {
 
 function open() {
   if (typeof window === "undefined" || typeof EventSource === "undefined") return;
-  if (source || handlers.size === 0 || !enabled()) return;
+  if (suspended || source || handlers.size === 0 || !enabled()) return;
 
   const origin = apiOrigin();
   // Topics ride on the URL so a reconnect restores the whole subscription set
   // in one round trip instead of a second POST — which is also what makes a
   // reconnect onto a different instance immediately correct.
-  const query = new URLSearchParams({ topics: currentTopics().join(",") });
+  const initialTopics = currentTopics().join(",");
+  const query = new URLSearchParams({ topics: initialTopics });
   const url = `${origin}${STREAM_PATH}?${query.toString()}`;
 
   status = "connecting";
@@ -156,7 +164,10 @@ function open() {
   // browser sends no other credential and the server accepts no other.
   source = new EventSource(url, { withCredentials: true });
 
+  const ownedSource = source;
+  const currentStream = () => source === ownedSource && !suspended;
   source.addEventListener("ready", (event) => {
+    if (!currentStream()) return;
     try {
       const data = JSON.parse(event.data || "{}");
       connectionId = data.connectionId || null;
@@ -168,9 +179,11 @@ function open() {
     // is the missed-event recovery: there is no replay log, and none is needed,
     // because each flow's authoritative endpoint is the source of truth.
     notifyAllResync("connected");
+    if (currentTopics().join(",") !== initialTopics) void syncSubscriptions();
   });
 
   source.addEventListener("subscribed", (event) => {
+    if (!currentStream()) return;
     try {
       const data = JSON.parse(event.data || "{}");
       for (const entry of data.refused || []) {
@@ -180,6 +193,7 @@ function open() {
   });
 
   source.addEventListener("ev", (event) => {
+    if (!currentStream()) return;
     let frame;
     try { frame = JSON.parse(event.data || "{}"); } catch { return; }
     if (!frame?.topic) return;
@@ -188,6 +202,7 @@ function open() {
   });
 
   source.addEventListener("resync", (event) => {
+    if (!currentStream()) return;
     let frame = {};
     try { frame = JSON.parse(event.data || "{}"); } catch { /* reason is optional */ }
     emitDebug("resync", { reason: frame.reason ?? null });
@@ -198,10 +213,11 @@ function open() {
   source.addEventListener("hb", () => { /* liveness only; keeps proxies open */ });
 
   source.onerror = () => {
+    if (!currentStream()) return;
     status = "error";
     emitDebug("error");
     // readyState CLOSED means EventSource has given up and will not retry.
-    if (source && source.readyState === 2) { teardown(); scheduleReconnect(); }
+    teardown(); scheduleReconnect();
   };
 }
 
@@ -241,7 +257,10 @@ export function subscribeRealtime(topic, handler) {
         handlers.delete(topic);
         // The last consumer of the last topic closes the stream, so an idle tab
         // holds no server connection.
-        if (handlers.size === 0) teardown();
+        if (handlers.size === 0) {
+          if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+          teardown();
+        }
         else void syncSubscriptions();
       }
     },
@@ -266,6 +285,20 @@ export function closeRealtime() {
 
 export function realtimeStatus() {
   return { status, connectionId, topics: currentTopics(), enabled: enabled() };
+}
+
+// Native lifecycle only; keep desired topics so ready triggers their rereads.
+export function suspendRealtime() {
+  suspended = true;
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  teardown();
+  status = "closed";
+}
+export function resumeRealtime() {
+  suspended = false;
+  reconnectAttempt = 0;
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  open();
 }
 
 export function realtimeDebugSnapshot() {

@@ -186,13 +186,19 @@ function TransferActionBox({ verses, emptyVerses }) {
   );
 }
 
-function LifecycleModal({ kind, blockers, force, busy, error, onClose, onSubmit }) {
+function LifecycleModal({ kind, blockers, force, busy, error, proofMethod, onSendCode, codeSent, sendingCode, onClose, onSubmit }) {
   const isDeactivate = kind === "deactivate";
   const [durationDays, setDurationDays] = useState("7");
   const [reason, setReason] = useState("taking_a_break");
   const [additionalInfo, setAdditionalInfo] = useState("");
   const [password, setPassword] = useState("");
+  const [reauthCode, setReauthCode] = useState("");
   const affectedCount = Array.isArray(blockers) ? blockers.length : 0;
+  // An account created through Google or Discord has no password to confirm.
+  // Deactivation still takes a password everywhere, so the code path is only
+  // offered where it is actually implemented.
+  const usesCode = !isDeactivate && proofMethod === "email_code";
+  const proofReady = usesCode ? reauthCode.trim().length === 6 : Boolean(password);
 
   return (
     <div className="main-settings-lifecycle-overlay" role="presentation" onMouseDown={busy ? undefined : onClose}>
@@ -233,10 +239,36 @@ function LifecycleModal({ kind, blockers, force, busy, error, onClose, onSubmit 
             <span>Additional information or feedback <small>Optional</small></span>
             <textarea rows={4} maxLength={2000} value={additionalInfo} onChange={(event) => setAdditionalInfo(event.target.value)} disabled={busy} placeholder="Tell us what influenced your decision." />
           </label>
-          <label>
-            <span>Confirm your password</span>
-            <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy} />
-          </label>
+          {usesCode ? (
+            <label>
+              <span>Confirm with an email code</span>
+              <p className="main-settings-lifecycle-hint">
+                You sign in with Google or Discord, so there is no password to confirm.
+                We will email a 6-digit code to the address on your account instead.
+              </p>
+              <div className="main-settings-lifecycle-coderow">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  placeholder="000000"
+                  value={reauthCode}
+                  onChange={(event) => setReauthCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                  disabled={busy || !codeSent}
+                  aria-label="Six-digit confirmation code"
+                />
+                <button type="button" className="main-settings-session-btn" onClick={onSendCode} disabled={busy || sendingCode}>
+                  {sendingCode ? "Sending…" : codeSent ? "Resend code" : "Send code"}
+                </button>
+              </div>
+            </label>
+          ) : (
+            <label>
+              <span>Confirm your password</span>
+              <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy} />
+            </label>
+          )}
         </div>
 
         {error ? <p className="main-settings-inline-error">{error}</p> : null}
@@ -245,9 +277,9 @@ function LifecycleModal({ kind, blockers, force, busy, error, onClose, onSubmit 
           <button
             type="button"
             className={isDeactivate ? "main-settings-connected-btn" : "main-settings-danger-btn"}
-            disabled={busy || !password || !reason}
+            disabled={busy || !proofReady || !reason}
             onClick={() => onSubmit({
-              password,
+              ...(usesCode ? { reauthCode: reauthCode.trim() } : { password }),
               reason,
               additionalInfo: additionalInfo.trim(),
               ...(isDeactivate ? { durationDays: Number(durationDays) } : {}),
@@ -269,6 +301,22 @@ export default function SettingsDangerZone({ innerRef, sectionKey }) {
   const [forceDeactivate, setForceDeactivate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
+  const [sendingCode, setSendingCode] = useState(false);
+
+  const sendDeletionCode = useCallback(async () => {
+    setSendingCode(true);
+    setError("");
+    try {
+      const response = await axios.post("/rora/main/account/deletion/reauth", {});
+      toast.success(response?.data?.message || "We sent a confirmation code to your email.");
+      setCodeSent(true);
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not send a confirmation code.");
+    } finally {
+      setSendingCode(false);
+    }
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -408,7 +456,11 @@ export default function SettingsDangerZone({ innerRef, sectionKey }) {
           force={modalKind === "deactivate" && forceDeactivate}
           busy={busy}
           error={error}
-          onClose={() => { setModalKind(""); setError(""); }}
+          proofMethod={status?.proofMethod}
+          onSendCode={sendDeletionCode}
+          codeSent={codeSent}
+          sendingCode={sendingCode}
+          onClose={() => { setModalKind(""); setError(""); setCodeSent(false); }}
           onSubmit={modalKind === "delete" ? requestDeletion : requestDeactivation}
         />
       ) : null}

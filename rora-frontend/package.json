@@ -21,9 +21,27 @@
     "theme:migrate": "node scripts/migrateThemeTokens.mjs",
     "test:theme-audit": "playwright test appearance-audit",
     "test:theme-parity": "playwright test appearance-parity",
-    "test:theme-onmedia": "playwright test appearance-onmedia"
+    "test:theme-onmedia": "playwright test appearance-onmedia",
+    "build:mobile": "node scripts/mobile/build.mjs",
+    "mobile:prepare": "node scripts/mobile/build.mjs --prepare-only",
+    "mobile:sync": "cap sync",
+    "mobile:android": "cap sync android && cd android && ./gradlew assembleDebug",
+    "mobile:release": "node scripts/mobile/release.mjs",
+    "mobile:release:plan": "node scripts/mobile/release.mjs --plan",
+    "mobile:verify-artifact": "node scripts/mobile/verifyArtifact.mjs",
+    "test:mobile": "node --test src/platform/*.test.mjs scripts/mobile/*.test.mjs",
+    "test:account-state": "node --test src/main/contracts/*.test.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "8.5.2",
+    "@capacitor/app": "8.1.1",
+    "@capacitor/browser": "8.0.4",
+    "@capacitor/camera": "8.0.2",
+    "@capacitor/core": "8.5.2",
+    "@capacitor/filesystem": "8.1.3",
+    "@capacitor/ios": "8.5.2",
+    "@capacitor/push-notifications": "8.1.2",
+    "@capacitor/share": "8.0.2",
     "axios": "1.18.0",
     "livekit-client": "^2.17.2",
     "lucide-react": "^0.511.0",
@@ -35,6 +53,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",
+    "@capacitor/cli": "8.5.2",
     "@eslint/js": "10.0.1",
     "@playwright/test": "^1.58.2",
     "@types/react": "19.2.17",
@@ -44,6 +63,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.3",
     "globals": "^16.0.0",
+    "typescript": "5.9.3",
     "vite": "6.4.3"
   }
 }

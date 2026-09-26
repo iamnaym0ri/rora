@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 // SHOWCASE — Work discussion (gallery presentation over the shared authority).
 //
 // This is presentation ONLY. Every rule that matters is server-owned:
@@ -25,7 +26,7 @@ function Author({ author }) {
   const src = typeof author?.avatar?.src === "string" ? author.avatar.src : "";
   return (
     <span className="who">
-      <span className="av">{src ? <img src={src} alt="" /> : initialOf(name)}</span>
+      <span className="av">{src ? <ProtectedImage src={src} alt="" /> : initialOf(name)}</span>
       <span className="nm">{name}</span>
     </span>
   );

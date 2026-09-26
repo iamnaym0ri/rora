@@ -1,3 +1,4 @@
+import { assertRecipeCompatibility, sendRecipeCompatibilityFailure } from "./shared/recipeCompatibilityGate.js";
 import { filterContactContent, assertContactPersonas, assertContactUsers, assertDirectMessagePersonas } from "../roraArch/services/contactBoundary.js";
 import { versePreviewAccess, inviteAllowsPreview, invitationPreview, privatePreviewCache } from "./contracts/versePreviewAccess.js";
 import { dispatchMediaInvalidation } from '../mediaArch/mediaInvalidation.js';
@@ -15,6 +16,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { createRequire } from "module";
 import { supabase } from "../shared/db.js";
+import { compatibilityFor } from "./shared/recipeCompatibilityGate.js";
 
 const require = createRequire(import.meta.url);
 const templateCompiler = require("./templateCompiler/index.cjs");
@@ -130,6 +132,10 @@ import {
   moderateComment,
 } from "../moderationArch/moderationHooks.js";
 import { mutateOwnedComment } from "../shared/commentMutationModel.js";
+import { applyContentAccess, guardSingleContent } from "../roraArch/services/contentAccessService.js";
+import { classifyContent } from "../roraArch/contracts/contentEligibility.js";
+import { recordPostMediaRestriction } from "../mediaArch/mediaRestrictions.js";
+import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../moderationArch/moderation/publicationGate.js";
 import { logger } from "../shared/logger.js";
 import { beginFeedObservation, FEED_STAGES } from "./shared/feedObservability.js";
 import { parseSeedRef, SEED_KINDS } from "./shared/seedIdentity.js";
@@ -213,6 +219,7 @@ import {
   validateVerseSettingsPatch,
 } from "./contracts/verseSettingsDeclaration.js";
 import { normalizeChannelHubAccountUrl } from "./schemas/channelHubAccountUrlPolicy.js";
+import { readContentWarning } from "./contracts/contentWarning.js";
 // Verse Resources R3 — Channel Hub runtime adapter. When a channel is
 // archived/deleted its channel-scoped resource links must be cleaned up
 // (resource rows are preserved). Imported as a NON-FATAL side effect, mirroring
@@ -4931,6 +4938,29 @@ async function enrichReaderFeedItemsMetadata(items) {
 }
 
 /**
+ * THE AUTHOR'S CONTENT WARNING, AND WHO IS ALLOWED THE POST AT ALL.
+ *
+ * This used to be `enrichFeedItemsSensitivity`, which projected
+ * `metadata.contentWarning` onto `item.sensitive` so the shared feed card
+ * could blur it. Its own comment was careful about what it was not: a
+ * disclosure control rather than an access control, with the note that content
+ * a reader may not see "must be kept out of the payload by audience and
+ * moderation, upstream of here".
+ *
+ * For age, nothing upstream did that — `is_minor` and `age_band` were
+ * computed, stored and re-checked daily, and read by no content path anywhere.
+ * So the blur was the only thing between a 16-year-old and material marked for
+ * adults, and a blur is one client setting away from nothing at all.
+ *
+ * `applyContentAccess` is that missing upstream step, in
+ * `roraArch/services/contentAccessService.js`. It still emits `sensitive` for
+ * a viewer who may have the post, so the card's blur and `feed.showSensitive`
+ * are untouched; it withholds the body entirely from a viewer who may not.
+ * The two have opposite failure rules and that is the reason they are one
+ * function apart rather than one flag apart — see that file's header.
+ */
+
+/**
  * Showcase Wall recipe (gallery_showcase.showcase_wall) server-side guard. A
  * request is a Showcase context only when the verse's compiled manifest
  * declares the Showcase recipe. This reads `verses.compiled_payload.manifest`
@@ -8281,6 +8311,11 @@ export async function verse(req, res) {
     // STEP 9: Return response (same shape as before for frontend compat)
     return res.status(200).json({
       message: "Verse Payload Acquired!",
+      // The installed-client verdict: can THIS build render the persisted
+      // recipe? Derived from the row's compiled manifest and the header the
+      // client declared; a client that declared nothing is always supported.
+      // Additive — every existing field is exactly as before.
+      compatibility: compatibilityFor(req.installedClient, verseRow.compiled_payload),
       subAcc: projectMediaDeep(subAcc),
       verse: {
         ...entryProjection,
@@ -8358,8 +8393,16 @@ export async function getVersePosts(req, res) {
       verseType,
     });
 
+    // The post pool does not go through the candidate feed, so it never saw the
+    // sensitivity projection and it has never seen an age check. These rows
+    // carry their own `metadata`, so classifying them costs no extra query.
+    const { items: permittedPosts } = await applyContentAccess(
+      visiblePosts.map(projectVersePostForResponse), req,
+      { metadataOf: (post) => post?.metadata ?? null },
+    );
+
     return res.json({
-      posts: visiblePosts.map(projectVersePostForResponse),
+      posts: permittedPosts,
       traceId,
     });
   } catch (err) {
@@ -10630,6 +10673,8 @@ export async function sendChatMessage(req, res) {
     if (replyToId && !(await filterContactContent([{id:replyToId}], userId, "verse_chat_message")).length)
       return res.status(403).json({error:"Contact is unavailable",code:"blocked_contact",traceId});
 
+    if (!sendIsPredefined) assertRecipeCompatibility(sendVerseRow?.compiled_payload, req.installedClient);
+
     trackerLog(traceId, "chat_routing", {
       endpoint: "sendChatMessage",
       userId,
@@ -10769,6 +10814,7 @@ export async function sendChatMessage(req, res) {
       },
     });
   } catch (err) {
+    if (sendRecipeCompatibilityFailure(res, err)) return;
     const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
     if (authorityResponse) return authorityResponse;
     logger.error({ err, context: 'sendChatMessage' }, 'Failed to send chat message');
@@ -11607,8 +11653,17 @@ async function serveFeedFromCandidates({
           ? await enrichDiscoveryLoopFeedItemsMetadata(items)
           : items;
 
+  // Every manifest, because the blur lives in the shared feed card — and now
+  // also the age decision, because the blur was never an access control and
+  // said so. `applyContentAccess` keeps a restricted body out of the payload
+  // entirely for a viewer who may not have it, and still emits `sensitive` for
+  // one who may, so the card's existing blur and `feed.showSensitive` keep
+  // working unchanged.
+  const access = await applyContentAccess(responseItems, req);
+  const withSensitivity = access.items;
+
   return {
-    items: responseItems,
+    items: withSensitivity,
     nextCursor,
     meta: {
       // Existing fields keep their meaning so the client needs no change.
@@ -13614,6 +13669,23 @@ export async function createAestheticPost(req, res) {
       throw new Error("Post must include media or caption.");
     }
 
+    // ── The publication gate ──
+    // Before the insert. See `publicationGate.js`: a post with no moderation
+    // state reads as visible, so a hook that runs after the commit leaves a
+    // window in which anything is public. Refused content is never written;
+    // held content carries a block the insert trigger materialises atomically.
+    const gate = await screenForPublication({
+      text: caption || "",
+      mediaUrls: Array.isArray(media) ? media : [],
+      surface: "verse_post",
+    });
+    if (gate.outcome === GATE_OUTCOMES.REJECTED) {
+      logger.warn({ context: "createAestheticPost", userId, reasonCodes: gate.reasonCodes },
+        "Publication refused by the gate");
+      return res.status(422).json({ ok: false, error: gate.safeReason, code: "content_refused" });
+    }
+    const gateBlock = gateBlockFor(gate);
+
     const post = await verseModel.createVersePost({
       userId,
       verseSubaccountId: subAcc.id,
@@ -13638,7 +13710,9 @@ export async function createAestheticPost(req, res) {
         style: meta.style || {},
         allowComments: readerMeta ? readerMeta.discussionEnabled === true : (meta.allowComments ?? true),
         allowRemix: meta.allowRemix ?? true,
-        contentWarning: meta.contentWarning ?? false,
+        contentWarning: readContentWarning(meta.contentWarning),
+        // Absent when the gate approved, so an approved post is unchanged.
+        ...(gateBlock ? { moderationGate: gateBlock } : {}),
         seed: meta.seed || null,
         ...(readerMeta ? { reader: readerMeta } : {}),
         // Showcase Works never reach this writer — see the typed-route gate above.
@@ -13653,6 +13727,15 @@ export async function createAestheticPost(req, res) {
       // Force the image-dominant/masonry/gallery semantics for Discovery Loop.
       ...(discoveryLoopMeta ? DISCOVERY_LOOP_FEED_V2 : {}),
     });
+    // Fence the bytes to match the post. Awaited rather than fired and
+    // forgotten, unlike the embedding kick below: an unfenced object is
+    // publicly cacheable from the moment the post exists, so the gap between
+    // publishing and fencing is exactly the hole this closes.
+    await recordPostMediaRestriction(
+      post.id,
+      classifyContent({ contentWarning: readContentWarning(meta.contentWarning) }).effective,
+      { media },
+    );
     // Queue embeddings job + trigger worker (Option B: event-driven)
     try {
       const captionForEmb = [
@@ -13939,7 +14022,7 @@ export async function updateAestheticPost(req, res) {
               style: meta.style || {},
               allowComments: meta.allowComments ?? true,
               allowRemix: meta.allowRemix ?? true,
-              contentWarning: meta.contentWarning ?? false,
+              contentWarning: readContentWarning(meta.contentWarning),
             },
       ...v2Update,
       // Keep Atlas entries text_image/masonry/contextual on every update.
@@ -13953,6 +14036,17 @@ export async function updateAestheticPost(req, res) {
       userId,
       retainedMedia: media,
     });
+
+    // Re-fence on every update, because both halves can change: the author may
+    // add or remove the mark, and the media set may change under it. The
+    // recorder rewrites the whole post's rows rather than diffing, so removing
+    // the mark releases the fence and removing an image drops its row, with no
+    // second code path to keep in step.
+    await recordPostMediaRestriction(
+      post.id,
+      classifyContent({ contentWarning: readContentWarning(meta.contentWarning) }).effective,
+      { media },
+    );
 
     // Phase 4B — regenerate Discovery Loop media features after an update:
     // existing feature rows for this post are marked stale, then fresh jobs
@@ -14077,7 +14171,17 @@ export async function getAestheticPost(req, res) {
     const filteredPost = await filterSinglePost(post, userId);
     if (!filteredPost) return res.status(404).json({ ok: false, error: "Post not found" });
 
-    res.json({ ok: true, post: projectVersePostForResponse(filteredPost) });
+    // Knowing the id is not permission to read it. A detail route is the one
+    // place a restriction is easiest to route around, so the same decision the
+    // feed makes is re-made here against current authority rather than trusted
+    // from whatever listed the post.
+    const projected = projectVersePostForResponse(filteredPost);
+    const guarded = await guardSingleContent(projected, req, { metadataOf: (row) => row?.metadata ?? null });
+    // Deliberately the same 404 the visibility denial above returns: a distinct
+    // status would confirm the post exists to someone refused it.
+    if (!guarded.item) return res.status(404).json({ ok: false, error: "Post not found" });
+
+    res.json({ ok: true, post: guarded.item });
   } catch (e) {
     logger.error({ err: e, context: 'getAestheticPost' }, 'Get aesthetic post failed');
     res.status(400).json({ ok: false, error: e.message || "get failed" });
@@ -16535,10 +16639,17 @@ export async function getSubAccountSavedPosts(req, res) {
       verseType,
     });
 
+    // Saved content is a read path like any other: saving a post before a
+    // birthday correction must not keep it reachable afterwards.
+    const { items: permittedSaved } = await applyContentAccess(
+      visiblePosts.map(projectVersePostForResponse), req,
+      { metadataOf: (post) => post?.metadata ?? null },
+    );
+
     return res.json({
       ok: true,
-      savedPosts: visiblePosts.map(projectVersePostForResponse),
-      posts: visiblePosts.map(projectVersePostForResponse),
+      savedPosts: permittedSaved,
+      posts: permittedSaved,
       privacy: access,
     });
   } catch (err) {

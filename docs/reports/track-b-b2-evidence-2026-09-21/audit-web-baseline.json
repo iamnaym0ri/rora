@@ -1,0 +1,56 @@
+{
+  "counts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 2,
+    "high": 2,
+    "critical": 0,
+    "total": 4
+  },
+  "packages": {
+    "@humanfs/node": {
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "title": "humanfs: Recursive copy follows symlinked files and copies data from outside the source tree",
+          "url": "https://github.com/advisories/GHSA-p498-v437-472g",
+          "range": "<0.16.8"
+        }
+      ]
+    },
+    "brace-expansion": {
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "title": "brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation",
+          "url": "https://github.com/advisories/GHSA-rgw5-rvv9-x895",
+          "range": ">=4.0.0 <5.0.9"
+        }
+      ]
+    },
+    "nanoid": {
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "title": "nanoid: custom generators can loop indefinitely when size is zero",
+          "url": "https://github.com/advisories/GHSA-2v37-7h3g-55p8",
+          "range": "<3.3.18"
+        }
+      ]
+    },
+    "postcss": {
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "title": "PostCSS: incomplete fix of GHSA-6g55-p6wh-862q \u2014 attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset",
+          "url": "https://github.com/advisories/GHSA-fxqj-rqcc-2cmp",
+          "range": "<=8.5.22"
+        }
+      ]
+    }
+  }
+}

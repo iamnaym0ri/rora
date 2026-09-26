@@ -1,0 +1,87 @@
+{
+  "implementationCommit": "557c77ea3ec9fca348e5bb2f19e28a308054ac35",
+  "checks": [
+    {
+      "name": "frontend mobile boundaries",
+      "command": "cd rora-frontend && npm run test:mobile",
+      "exitCode": 0,
+      "result": "7/7"
+    },
+    {
+      "name": "real Redis handoff",
+      "command": "docker compose --env-file docs/mobile/staging/.local/compose.env -f docs/mobile/staging/compose.yml run --rm -e RORA_TRIAL_TEST_REDIS_URL=redis://redis:6379 api node --test mobileArch/tests/handoff.test.mjs",
+      "exitCode": 0,
+      "result": "2/2; zero skipped"
+    },
+    {
+      "name": "existing OAuth",
+      "command": "node --test backend-logic/tests/authOAuthContract.mjs",
+      "exitCode": 0,
+      "result": "72/72 internal checks"
+    },
+    {
+      "name": "legal auth",
+      "command": "cd backend-logic && npx vitest run tests/legalAuthBoundary.test.mjs",
+      "exitCode": 0,
+      "result": "8/8"
+    },
+    {
+      "name": "legal artifact",
+      "command": "cd backend-logic && node --test tests/legalArtifactGuard.test.mjs",
+      "exitCode": 0,
+      "result": "2/2"
+    },
+    {
+      "name": "targeted ESLint",
+      "command": "cd rora-frontend && npx eslint src/platform src/Auth.jsx src/main.jsx src/pages/Login.jsx src/pages/Register.jsx src/main/components/ShareSheetModal.jsx src/main/mobile/MobileOverlayPrimitives.jsx src/main/lib/roraRealtimeClient.js",
+      "exitCode": 0,
+      "result": "0 errors / 0 warnings"
+    },
+    {
+      "name": "web build",
+      "command": "cd rora-frontend && VITE_BACKEND_URL=https://api.rora-trial.test:8443 VITE_RORA_REALTIME=1 npm run build",
+      "exitCode": 0,
+      "result": "Normal build and private data-plane guard pass"
+    },
+    {
+      "name": "native bundle",
+      "command": "cd rora-frontend && VITE_BACKEND_URL=https://api.rora-trial.test:8443 VITE_MOBILE_SITE_ORIGIN=https://rora-trial.test:8443 npm run build:mobile && npx cap sync",
+      "exitCode": 0,
+      "result": "Connected bundled target and private data-plane guard pass"
+    },
+    {
+      "name": "Android builds",
+      "command": "cd rora-frontend/android && RORA_TRIAL_LINK_HOST=rora-trial.test ./gradlew assembleDebug assembleRelease --no-daemon",
+      "exitCode": 0,
+      "result": "Local JDK/SDK env per README; no device installed"
+    },
+    {
+      "name": "local HTTPS smoke",
+      "command": "node docs/mobile/staging/smoke.mjs",
+      "exitCode": 1,
+      "result": "Private Main post outsider denial fails; other checks pass"
+    },
+    {
+      "name": "baseline contracts",
+      "command": "node backend-logic/tests/{realtimeMechanicalFrontend,mediaGateway,recipeContentCrud}.contract.mjs (run individually)",
+      "exitCode": 1,
+      "result": "Each known failure reproduced at baseline; see baseline-failures.json"
+    },
+    {
+      "name": "diff whitespace",
+      "command": "git diff --check f83748693d7decb0c9b7fdd2a02265e07e8b241f HEAD",
+      "exitCode": 0,
+      "result": "Pass after generated-file whitespace normalization"
+    },
+    {
+      "name": "optimized APK signature",
+      "command": "apksigner verify --verbose --print-certs .cache/b2-artifacts/rora-trial-profile-debug-signed.apk",
+      "exitCode": 0,
+      "result": "Local Android debug certificate; not a store artifact"
+    }
+  ],
+  "physicalTestsRun": false,
+  "iosCompiled": false,
+  "secretsInEvidence": false,
+  "logLimitations": "Lint exits zero without output. Kept logs are sanitized; APKs and restricted .local files are not committed."
+}

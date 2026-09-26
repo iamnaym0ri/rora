@@ -1,0 +1,42 @@
+{
+  "androidBuild": "assembleDebug assembleRelease: BUILD SUCCESSFUL, 495 tasks",
+  "privateGuards": {
+    "web": {
+      "textAssets": 66,
+      "bytes": 7342781,
+      "forbiddenFindings": 0
+    },
+    "native": {
+      "textAssets": 65,
+      "bytes": 7353910,
+      "forbiddenFindings": 0
+    }
+  },
+  "ios": "source/plist inspected and cap sync succeeded; not compiled",
+  "artifacts": [
+    {
+      "path": "rora-frontend/android/app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 19808442,
+      "sha256": "81150cfc24753ab82feb8fd178984a80a9db7efee4034c34ba22147b2f3d81b9",
+      "identity": "com.rorasocial.trial",
+      "signing": "debug"
+    },
+    {
+      "path": "rora-frontend/android/app/build/outputs/apk/release/app-release-unsigned.apk",
+      "bytes": 18130446,
+      "sha256": "e7220cd843d6d20f67330e17c7cf58c0a83552e96b2e5328e05fad2d03bb046b",
+      "identity": "com.rorasocial.trial",
+      "signing": "unsigned"
+    },
+    {
+      "path": "rora-frontend/dist",
+      "files": 96,
+      "bytes": 129946378
+    },
+    {
+      "path": "rora-frontend/dist-mobile",
+      "files": 85,
+      "bytes": 19207083
+    }
+  ]
+}

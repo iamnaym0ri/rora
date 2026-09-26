@@ -1,0 +1,19 @@
+{
+  "implementation": "314f5d87748a841a7ec92ad25c5f1c24e29c4a2e",
+  "signedForDistribution": false,
+  "physicalInstallTested": false,
+  "artifacts": [
+    {
+      "path": "rora-frontend/android/app/build/outputs/apk/debug/app-debug.apk",
+      "sha256": "e1ceddee1ea5f36d098c396e146af5da189fdd51ea8ad8b07983cda0e6a4b58c",
+      "sizeBytes": 24218819,
+      "nativeBundleFilesMatched": 85
+    },
+    {
+      "path": "rora-frontend/android/app/build/outputs/apk/release/app-release-unsigned.apk",
+      "sha256": "f1910aa73026e6cd147c4f2698c843b73b6da58012752109cb542ee29bc79254",
+      "sizeBytes": 20753857,
+      "nativeBundleFilesMatched": 85
+    }
+  ]
+}

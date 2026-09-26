@@ -34,6 +34,10 @@ export const createContentSchema = z.object({
   replyPermission: z
     .enum(["everyone", "friends", "mentioned_only", "nobody"])
     .optional(),
+  // The author's content warning. Multipart sends every field as a string, so
+  // this accepts the same shapes `readContentWarning` normalises rather than
+  // demanding a real boolean the form cannot produce.
+  contentWarning: optionalBoolish,
 }).transform((value) => ({
   postType: value.postType ?? value.post_type ?? undefined,
   textContent: value.textContent ?? value.text_content ?? undefined,
@@ -46,4 +50,11 @@ export const createContentSchema = z.object({
   allowLikes: value.allowLikes,
   allowComments: value.allowComments,
   replyPermission: value.replyPermission,
+  // MUST be re-emitted here. The transform whitelists its output, and
+  // `validate` then replaces `req.body` with it — so a field missing from this
+  // list is stripped before the handler, and before `requestOperation`
+  // fingerprints the request. A warning that never reaches the fingerprint is a
+  // warning an author could toggle on a retry without breaking request
+  // identity, which is exactly what the reliable-action contract forbids.
+  contentWarning: value.contentWarning,
 }));

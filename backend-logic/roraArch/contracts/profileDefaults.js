@@ -7,7 +7,34 @@
 
 import { projectMediaUrl } from "../../mediaArch/mediaProjection.js";
 
-const ENFORCED_DEFAULT_PFP_URL = "https://i.pinimg.com/1200x/d9/9b/34/d99b34f5cdc46e1f8c1fa9166e17d341.jpg";
+/**
+ * The fallback avatar, served from Rora's own origin.
+ *
+ * It used to be a hotlink to `i.pinimg.com`. Every profile rendered without a
+ * picture was a request to Pinterest's CDN carrying the viewer's IP and
+ * User-Agent, and the asset was not rights-cleared for the use. A root-relative
+ * path resolves against the site on the web and against the packaged bundle in
+ * the native app, and `projectMediaUrl` passes it through untouched because it
+ * is not a Rora Storage reference.
+ */
+const ENFORCED_DEFAULT_PFP_URL = "/brand/default-avatar.png";
+
+/**
+ * The old hotlink, still sitting in rows.
+ *
+ * This value was copied BY VALUE into `notifications.pfp`,
+ * `inbox_events.actor_pfp`, `saved_content.author_pfp` and
+ * `friend_activity_events.payload`, none of which keeps an object key to
+ * re-derive it from. Changing the constant alone would leave every one of those
+ * historical rows still pointing at Pinterest.
+ *
+ * Translating it here instead of rewriting the rows means no production data is
+ * relabelled and no migration is needed: the single place a profile picture
+ * becomes a browser value simply stops handing out the old URL. A row that
+ * still holds it is a record of what was stored, which is true, and what the
+ * browser is told is the local asset, which is also true.
+ */
+const RETIRED_DEFAULT_PFP_URL = "https://i.pinimg.com/1200x/d9/9b/34/d99b34f5cdc46e1f8c1fa9166e17d341.jpg";
 
 function normalizeUrl(value) {
   const next = String(value || "").trim();
@@ -34,7 +61,9 @@ export const DEFAULT_PROFILE_PICTURE_URL = ENFORCED_DEFAULT_PFP_URL;
  * in this column.
  */
 export function resolveProfilePicture(value) {
-  return projectMediaUrl(normalizeUrl(value)) || DEFAULT_PROFILE_PICTURE_URL;
+  const normalized = normalizeUrl(value);
+  if (normalized === RETIRED_DEFAULT_PFP_URL) return DEFAULT_PROFILE_PICTURE_URL;
+  return projectMediaUrl(normalized) || DEFAULT_PROFILE_PICTURE_URL;
 }
 
 /**

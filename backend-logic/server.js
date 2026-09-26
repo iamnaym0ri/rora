@@ -1,3 +1,4 @@
+import { assertMobileSchemaReady } from "./pushArch/mobileReleasePrerequisites.js";
 import { startAccountLifecycleScheduler } from "./roraArch/services/accountLifecycleScheduler.js";
 import {createMediaRuntimeBoundary,startMediaCleanupScheduler} from './mediaArch/mediaRuntime.js';
 import { legalReleaseBoundary } from "./middlewares/legalReleaseBoundary.js";
@@ -54,6 +55,8 @@ import audienceRouter from "./verseArch/audience/audienceRoutes.js";
 import { mountMediaGateway } from "./mediaArch/mediaRouter.js";
 import { startRealtimeBus, stopRealtimeBus } from "./realtimeArch/realtimeBus.js";
 import { drainAll as drainRealtime } from "./realtimeArch/realtimeHub.js";
+import { webViewAllowedOrigins } from "./mobileArch/webViewOrigins.js";
+import { installedClientMiddleware } from "./roraArch/contracts/installedClient.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -133,6 +136,8 @@ const allowedOrigins = [
   normalizeOrigin(process.env.FRONTEND_URL),
   normalizeOrigin(process.env.FRONTEND_ORIGIN),
   ...parseOriginList(process.env.FRONTEND_ALLOWED_ORIGINS),
+  // Empty unless the mobile trial is configured on a non-production tier.
+  ...webViewAllowedOrigins().map((origin) => normalizeOrigin(origin)),
 ];
 const uniqueAllowedOrigins = Array.from(new Set(allowedOrigins.filter(Boolean)));
 
@@ -188,6 +193,16 @@ app.use("/internal/connectors", connectorBridgeRouter);
 // and Verse grants, and with RORA_AUDIENCE_API_ENABLED off every handler falls
 // through to the 404 that answered these paths before.
 app.use("/internal/audience", audienceRouter);
+
+// Track B — purely descriptive, and deliberately before the session so a
+// compatibility decision can never be confused with an account decision.
+// Attaches `req.installedClient`; grants nothing.
+//
+// After the audience router, not before it: that router owns its own auth and
+// answers a bearer interface that has no installed client, so there is nothing
+// for this to describe there. Both sit before `cookieParser()`, which is what
+// each of them needs.
+app.use(installedClientMiddleware);
 
 app.use(cookieParser());
 // Historical local message attachments are not public static assets. They
@@ -779,6 +794,8 @@ setInterval(() => {
     return { rowsAffected: null };
   });
 }, TRIPWIRE_CLEANUP_INTERVAL_MS);
+
+if (isProduction) await assertMobileSchemaReady();
 
 httpServer = app.listen(PORT, "0.0.0.0", () => {
   logger.info({ port: PORT }, "Server listening");

@@ -1,3 +1,4 @@
+import { sendRecipeCompatibilityFailure } from "../shared/recipeCompatibilityGate.js";
 import { logger } from "../../shared/logger.js";
 import { broadcastVerseConfigInvalidation } from "../configCore/invalidationBroadcast.js";
 import { getRolloutFlags } from "../configCore/rolloutFlags.js";
@@ -24,6 +25,7 @@ function actorUserId(req) {
 }
 
 function handleError(res, error, where, req) {
+  if (sendRecipeCompatibilityFailure(res, error)) return;
   if (error instanceof DesignStudioError) {
     return res.status(error.httpStatus).json(error.toPublic());
   }

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Toaster } from 'react-hot-toast';
 import {BrowserRouter, Routes, Route, Navigate} from 'react-router';
 import './index.css'
+import './mobile/mobileExperience.css'
 import { installMediaFallback } from './utils/mediaFallback.js';
 import { installDisplayScale } from './displayScale/installDisplayScale.js';
 import { installTheme } from './theme/installTheme.js';
@@ -16,6 +17,8 @@ import RegisterComplete from './pages/RegisterComplete.jsx';
 import TermsOfService from './pages/TermsOfService.jsx';
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
 import Contact from './pages/Contact.jsx';
+import DeleteAccount from './pages/DeleteAccount.jsx';
+import ChildSafety from './pages/ChildSafety.jsx';
 import InfoRouteHost from './pages/legal/InfoRouteHost.jsx';
 import LegalHistory from './pages/legal/LegalHistory.jsx';
 import UpcomingPolicy from './pages/legal/UpcomingPolicy.jsx';
@@ -34,6 +37,9 @@ import OwnProfileRedirect from './main/components/OwnProfileRedirect.jsx';
 import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } from './main/MainContent.jsx';
 import MainFrontDoor from './main/components/MainFrontDoor.jsx';
 import LazyDraftPreviewRoute from './draftPreview/LazyDraftPreviewRoute.jsx';
+import NativePlatformBridge from './platform/NativePlatformBridge.jsx';
+import NativeAccountScope from './platform/NativeAccountScope.jsx';
+import { isNativeTrial } from './platform/native.js';
 
 const removeMediaFallback = installMediaFallback({ document, backendUrl: import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_BASE_URL });
 if (import.meta.hot) import.meta.hot.dispose(removeMediaFallback);
@@ -51,10 +57,20 @@ if (import.meta.hot) import.meta.hot.dispose(removeDisplayScale);
 const removeTheme = installTheme();
 if (import.meta.hot) import.meta.hot.dispose(removeTheme);
 
+if (isNativeTrial() && window.location.pathname === '/') window.history.replaceState(null, '', '/app');
+
 createRoot(document.getElementById('root')).render(
+  isNativeTrial() && import.meta.env.VITE_MOBILE_CONFIGURED !== '1'
+  ? <main style={{ padding: 'max(32px, env(safe-area-inset-top)) 24px', fontFamily: 'system-ui' }}>
+      <h1>Rora trial setup required</h1>
+      <p>This installation checks packaging only. Rebuild with the approved test environment before signing in.</p>
+    </main>
+  :
   <StrictMode>
     <BrowserRouter>
        <AuthProvider>
+          <NativePlatformBridge />
+          <NativeAccountScope>
           {/* Block/restrict and report mount ABOVE the router: both decisions
               are reachable from Rora Main and from inside a Verse runtime, and
               a modal owned by either would unmount when the other took the
@@ -70,6 +86,12 @@ createRoot(document.getElementById('root')).render(
             <Route path='/terms' element={<TermsOfService />} />
             <Route path='/privacy' element={<PrivacyPolicy />} />
             <Route path='/contact' element={<Contact />} />
+            {/* Both stores require these two to be public and to load without
+                an account: Google Play's account-deletion web resource, and
+                the child safety standards a Social-category app has to
+                publish. Behind auth they would satisfy neither. */}
+            <Route path='/delete-account' element={<DeleteAccount />} />
+            <Route path='/child-safety' element={<ChildSafety />} />
             <Route path='/legal/history' element={<LegalHistory />} />
             {/* The service-change notice links straight here, so it has to answer
                 a cold visit from a signed-out reader — never fall through to the
@@ -112,6 +134,7 @@ createRoot(document.getElementById('root')).render(
           </Routes>
           </InfoRouteHost>
           </UserModerationProvider>
+          </NativeAccountScope>
         </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

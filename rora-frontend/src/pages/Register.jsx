@@ -5,11 +5,13 @@ import InfoLink from "./legal/InfoLink.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import toast from "react-hot-toast";
+import { isNativeTrial } from '../platform/native.js';
+import { startMobileOAuth } from '../platform/mobileOAuth.js';
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { validateUsername } from "../main/utils/usernamePolicy.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
-import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
+import { loadAuthProviderAvailability, visibleAuthProviders } from "../main/utils/authProviderAvailability.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
@@ -64,7 +66,7 @@ function clearRegisterDraft() {
 
 function normalizeOAuthProvider(value) {
   const clean = String(value || "").trim().toLowerCase();
-  if (clean === "google" || clean === "discord") return clean;
+  if (clean === "google" || clean === "discord" || clean === "apple") return clean;
   return "";
 }
 
@@ -79,6 +81,7 @@ function inferOauthProvider(payload, fallbackProvider = "") {
   const errorCode = String(payload.error || "").trim().toLowerCase();
   if (errorCode.startsWith("google")) return "google";
   if (errorCode.startsWith("discord")) return "discord";
+  if (errorCode.startsWith("apple")) return "apple";
 
   return normalizeOAuthProvider(fallbackProvider);
 }
@@ -195,12 +198,17 @@ export default function Register() {
     backendOrigin: getBackendBaseUrl() || "(missing backend origin)",
     frontendOrigin: typeof window !== "undefined" ? String(window.location?.origin || "(unknown)") : "(unknown)",
   }), []);
-  const visibleProviders = useMemo(() => {
-    const providers = [];
-    if (AUTH_PROVIDER_FLAGS.google) providers.push("google");
-    if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
-    return providers;
+  // Two authorities, both required: the build flag says a provider MAY be
+  // shown; the server says it is ready (registered, and for Apple able to
+  // store the token it revokes at deletion). Until the server answers, only
+  // the providers live by default are offered; Apple leads once it is ready.
+  const [providerAvailability, setProviderAvailability] = useState(null);
+  useEffect(() => {
+    let live = true;
+    void loadAuthProviderAvailability().then((result) => { if (live) setProviderAvailability(result); });
+    return () => { live = false; };
   }, []);
+  const visibleProviders = useMemo(() => visibleAuthProviders(providerAvailability), [providerAvailability]);
 
   const resetErrors = () => {
     setConfirmationChecked(false);
@@ -415,7 +423,21 @@ export default function Register() {
     }
 
     setBusy((prev) => ({ ...prev, oauth: cleanProvider }));
+    // The order is fixed: birthday → provider → complete profile. The
+    // birthday is screened in THIS session first, on the web and in the app
+    // alike; the server refuses a provider signup from an unscreened session.
     if (!await checkBirthday()) { setBusy(previous => ({ ...previous, oauth: "" })); return; }
+
+    if (isNativeTrial()) {
+      // The system browser proves the provider identity and hands back a
+      // pending signup token; the bridge then continues at complete-profile
+      // inside the app. No session exists until that step succeeds.
+      try { await startMobileOAuth(cleanProvider, "signup", nextPath); }
+      catch (error) { toast.error(error?.message || "System sign-up is unavailable."); }
+      finally { setBusy((previous) => ({ ...previous, oauth: "" })); }
+      return;
+    }
+
     const pending = setPendingOAuthIntent({ provider: cleanProvider, intent: "signup", next: nextPath });
     const query = new URLSearchParams({ intent: "signup" });
     if (pending?.trace) {
@@ -491,7 +513,7 @@ export default function Register() {
           // the button beats telling someone their email is taken and leaving
           // them to guess which of three ways they originally used.
           const providers = Array.isArray(error?.response?.data?.providers)
-            ? error.response.data.providers.filter((p) => p === "google" || p === "discord")
+            ? error.response.data.providers.filter((p) => visibleProviders.includes(normalizeOAuthProvider(p)))
             : [];
           setSuggestedProviders(providers);
           return;
@@ -804,7 +826,7 @@ export default function Register() {
                       ) : (
                         <>
                           <OAuthProviderIcon provider={provider} />
-                          Sign up with {provider === "discord" ? "Discord" : "Google"}
+                          Sign up with {providerLabel(provider)}
                         </>
                       )}
                     </button>

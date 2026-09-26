@@ -1,3 +1,5 @@
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { createPortal } from "react-dom";
@@ -256,7 +258,7 @@ function CommentActor({ comment }) {
           else if (username) openProfileByUsername(username);
         }}
       >
-        {comment?.profilePicture ? <img src={comment.profilePicture} alt="" /> : <span>{name.charAt(0).toUpperCase()}</span>}
+        {comment?.profilePicture ? <ProtectedImage src={comment.profilePicture} alt="" /> : <span>{name.charAt(0).toUpperCase()}</span>}
         <strong>{name}</strong>
       </button>
       <small>{relativeTime(comment?.createdAt)}{comment?.editedAt ? " · edited" : ""}</small>
@@ -516,7 +518,7 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
     <article className="main-profile-verse-card" data-profile-verse-id={verse.verseId} style={heroStyle}>
       <div className="main-profile-verse-hero">
         {verse.heroImageUrl || verse.backgroundImageUrl ? (
-          <img
+          <ProtectedImage
             src={verse.heroImageUrl || verse.backgroundImageUrl}
             alt={`${verse.name} hero`}
             loading="lazy"
@@ -526,7 +528,7 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
           <div className="main-profile-verse-hero-fallback" aria-hidden="true" />
         )}
         <header className="main-profile-verse-owner">
-          {avatar(owner) ? <img src={avatar(owner)} alt="" /> : <span>{ownerName(owner).charAt(0).toUpperCase()}</span>}
+          {avatar(owner) ? <ProtectedImage src={avatar(owner)} alt="" /> : <span>{ownerName(owner).charAt(0).toUpperCase()}</span>}
           <div>
             <strong>{ownerName(owner)}</strong>
           </div>
@@ -552,7 +554,7 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
         </div>
         {activeOverlayComment ? (
           <button type="button" className="main-profile-verse-comment-cycle" onClick={toggleComments}>
-            <span>{activeOverlayComment.profilePicture ? <img src={activeOverlayComment.profilePicture} alt="" /> : activeOverlayComment.displayName?.charAt(0) || "M"}</span>
+            <span>{activeOverlayComment.profilePicture ? <ProtectedImage src={activeOverlayComment.profilePicture} alt="" /> : activeOverlayComment.displayName?.charAt(0) || "M"}</span>
             <span><strong>{activeOverlayComment.displayName}</strong>{activeOverlayComment.body}</span>
           </button>
         ) : null}
@@ -790,8 +792,8 @@ function SavedLibraryItem({
         >
           {firstMedia ? (
             firstMedia.kind === "video"
-              ? <video src={firstMedia.url} muted playsInline preload="metadata" />
-              : <img src={firstMedia.url} alt="" loading="lazy" />
+              ? <ProtectedVideo src={firstMedia.url} muted playsInline preload="metadata" />
+              : <ProtectedImage src={firstMedia.url} alt="" loading="lazy" />
           ) : null}
           <span className="main-profile-saved-strip-shade" aria-hidden="true" />
           <span className="main-profile-saved-strip-head">
@@ -805,7 +807,7 @@ function SavedLibraryItem({
               onKeyDown={(event) => event.stopPropagation()}
             >
               {packet?.content?.authorPfp || item.authorPfp ? (
-                <img src={packet?.content?.authorPfp || item.authorPfp} alt="" />
+                <ProtectedImage src={packet?.content?.authorPfp || item.authorPfp} alt="" />
               ) : (
                 <span>{authorUsername.charAt(0).toUpperCase()}</span>
               )}

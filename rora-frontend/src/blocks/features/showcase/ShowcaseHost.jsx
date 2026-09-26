@@ -464,7 +464,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   const layoutOwnsSetup = showcaseLayoutOwnsSetup(layoutId);
 
   const model = {
-    setup, verseName,
+    setup, verseName, verseId,
     activeSeriesFacet, activeWork, activeWorkError, artist, attachedResources,
     canEdit, canEditWallIdentity, canFeature, canManageMaterials, canPublish, canShare,
     closeCompose, composer, discussion, discussionActions, draftForWork,

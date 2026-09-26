@@ -1,0 +1,355 @@
+import { checkCurrentEvent } from "./pushEligibility.js";
+/**
+ * Registration, attachment, rotation, detachment and preferences.
+ *
+ * ─── THE ACCOUNT COMES FROM THE SESSION ────────────────────────────────────
+ *
+ * Every entry point here reads the account from `req.session.user` and from
+ * nowhere else. No body field names a user, and none would be honoured if it
+ * did. An installation id is a reference, never a credential: presenting one
+ * lets a caller update the row it points at ONLY when their session already
+ * owns it, or when it is unattached.
+ *
+ * ─── WHAT MAKES REPEATED REGISTRATION SAFE ─────────────────────────────────
+ *
+ * The same device registers again on every cold start, after a token
+ * rotation, after a reinstall, and whenever the OS decides to. Those must be
+ * idempotent, must not multiply rows, and must not be mistaken for a new
+ * person. The resolution order is: the installation id the client holds, else
+ * the live row already holding this exact token, else a new installation. A
+ * person may legitimately carry several devices, so a second installation for
+ * one account is never treated as an error.
+ *
+ * ─── AND WHAT MAKES A LATE CALLBACK HARMLESS ───────────────────────────────
+ *
+ * Every write is conditional on the attachment revision the caller was issued.
+ * A detach replayed after another account has attached matches nothing and
+ * changes nothing. This is the half that `unregister()` on the device cannot
+ * do, because the device may be offline, flat, or no longer its owner's.
+ *
+ * ─── SHAPE ─────────────────────────────────────────────────────────────────
+ *
+ * The decisions live in exported functions that take their dependencies and
+ * return `{ status, body }`. The Express handlers underneath are three lines
+ * each. That is so the interesting behaviour — takeover refusal, rotation,
+ * revision conflict, A→B switch — is testable without a socket.
+ */
+import { logger } from "../shared/logger.js";
+import * as settingsModelDefault from "../roraArch/models/settingsModel.js";
+import { validatePatch } from "../roraArch/contracts/mainSettingsSchema.js";
+import { resolveTapDestination } from "./pushContract.js";
+import * as installationModelDefault from "./pushInstallationModel.js";
+import * as deliveryModelDefault from "./pushDeliveryModel.js";
+import { attachmentTag } from "./pushIdentity.js";
+import { pushProviderStatus } from "./providers/providerConfig.js";
+
+export const registrationDeps = Object.freeze({
+  checkCurrentEvent,
+  installationModel: installationModelDefault,
+  settingsModel: settingsModelDefault,
+  deliveryModel: deliveryModelDefault,
+  providerStatus: () => pushProviderStatus(),
+  now: () => Date.now(),
+});
+
+/** APNs hands back hex; FCM hands back a longer opaque string. */
+export function tokenLooksRight(platform, token) {
+  if (platform === "ios") return /^[a-fA-F0-9]{64,200}$/.test(token);
+  return /^[A-Za-z0-9_:.\-]{100,4096}$/.test(token);
+}
+
+const providerFor = (platform) => (platform === "ios" ? "apns" : "fcm");
+
+function sessionUserId(req) {
+  const id = Number(req?.session?.user?.id ?? req?.user?.id);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+/**
+ * What a client is told about its own registration.
+ *
+ * Carries the attachment tag, which the device needs in order to recognise
+ * its own pushes, and never the token, its hash, or any other device's row.
+ */
+export function registrationView(installation) {
+  return {
+    installationId: installation.installation_id,
+    platform: installation.platform,
+    attachmentTag: attachmentTag({
+      installationId: installation.installation_id,
+      revision: installation.attachment_revision,
+    }),
+    notificationsEnabled: installation.notifications_enabled,
+    expiresAt: installation.expires_at,
+  };
+}
+
+const STORE_MISSING = {
+  status: 503,
+  body: { code: "push_unavailable", reason: "store_missing", message: "Notifications are not available yet." },
+};
+
+/** Register this installation and attach it to the account that asked. */
+export async function attachInstallation({ userId, platform, token, installationId }, deps = registrationDeps) {
+  const { installationModel } = deps;
+
+  if (!tokenLooksRight(platform, token)) {
+    return { status: 400, body: { code: "invalid_registration", message: "That registration token is not the shape this platform issues." } };
+  }
+
+  const status = deps.providerStatus();
+  const provider = providerFor(platform);
+  const config = provider === "apns" ? status.apns : status.fcm;
+  if (!status.enabled || !config.ready) {
+    // Specific enough for the client to show a useful state, with no detail
+    // about which credential is missing or where it should have been.
+    return {
+      status: 503,
+      body: {
+        code: "push_unavailable",
+        reason: status.enabled ? "provider_not_configured" : "push_disabled",
+        message: "Notifications are not available on this build yet.",
+      },
+    };
+  }
+
+  try {
+    // 1. The installation the client says it is — usable only when it is
+    //    unattached or already this account's. Otherwise it belongs to
+    //    someone else, and presenting its id must not move it.
+    let installation = installationId ? await installationModel.findByInstallationId(installationId) : null;
+    if (installation && installation.user_id != null && Number(installation.user_id) !== userId) {
+      logger.warn({ context: "push.register", userId }, "Registration presented an installation attached to another account; minting a new one");
+      installation = null;
+    }
+
+    const tokenHash = installationModel.hashToken(token);
+
+    // 2. Otherwise, a live row already holding this exact token: the reinstall
+    //    and OS-restore case, where the id is new but the token is not.
+    if (!installation) {
+      const byToken = await installationModel.findLiveByTokenHash({
+        provider, appNamespace: config.appNamespace, environment: status.environment, tokenHash,
+      });
+      // Adoptable when unattached or already ours. A token that is still
+      // another account's live registration stays theirs until they detach;
+      // taking it over here would let a stale token move a binding.
+      if (byToken && (byToken.user_id == null || Number(byToken.user_id) === userId)) installation = byToken;
+    }
+
+    if (!installation) {
+      const created = await installationModel.createAttachedInstallation({
+        platform, provider, appNamespace: config.appNamespace, environment: status.environment, token, userId,
+      });
+      return { status: 201, body: { registration: registrationView(created) } };
+    }
+
+    const sameToken = installation.token_hash === tokenHash;
+    const sameAccount = Number(installation.user_id) === userId;
+
+    // Already ours, same token: an ordinary app launch. Renew the window and
+    // answer with the same tag. No new revision, so queued work survives.
+    if (sameAccount && sameToken) {
+      const touched = await installationModel.touchAttachment({ installationId: installation.installation_id, userId });
+      return { status: 200, body: { registration: registrationView(touched || installation) } };
+    }
+
+    // Ours, new token: a rotation. A new token is not a new device and not a
+    // new person, so the binding — and therefore the revision — is unchanged.
+    if (sameAccount && !sameToken) {
+      const rotated = await installationModel.replaceToken({ installation, token });
+      if (!rotated) return { status: 409, body: { code: "registration_conflict", message: "Registration changed while updating; register again." } };
+      return { status: 200, body: { registration: registrationView(rotated) } };
+    }
+
+    // Unattached: attach, which bumps the revision and retires everything
+    // issued under the previous binding — including account A's queued work.
+    const attached = await installationModel.attachAccount({ installation, userId, token: sameToken ? null : token });
+    if (!attached) return { status: 409, body: { code: "registration_conflict", message: "Registration changed while updating; register again." } };
+    return { status: 201, body: { registration: registrationView(attached) } };
+  } catch (error) {
+    if (installationModel.isPushStoreMissing(error)) return STORE_MISSING;
+    logger.error({ err: error, context: "push.register", userId }, "Push registration failed");
+    return { status: 500, body: { code: "push_registration_failed" } };
+  }
+}
+
+/** The device's half of signing out. */
+export async function detachInstallationFor({ userId, installationId }, deps = registrationDeps) {
+  const { installationModel } = deps;
+  try {
+    const installation = await installationModel.findByInstallationId(installationId);
+    // One answer whether the row is absent, already detached, or someone
+    // else's. Distinguishing them would turn a cleanup into an oracle for
+    // guessing installation ids.
+    if (!installation || installation.user_id == null || Number(installation.user_id) !== userId) {
+      return { status: 200, body: { detached: false } };
+    }
+    const detached = await installationModel.detachAccount({
+      installationId: installation.installation_id,
+      expectedRevision: installation.attachment_revision,
+      reason: "client_detach",
+    });
+    return { status: 200, body: { detached: Boolean(detached) } };
+  } catch (error) {
+    // A detach that cannot reach the store is not worth a 500: the attachment
+    // expires on its own and the caller is signing out either way.
+    if (installationModel.isPushStoreMissing(error)) return { status: 200, body: { detached: false } };
+    logger.error({ err: error, context: "push.detach", userId }, "Push detach failed");
+    return { status: 500, body: { code: "push_detach_failed" } };
+  }
+}
+
+/** What the settings surface needs. */
+export async function readPushState({ userId }, deps = registrationDeps) {
+  const { installationModel, settingsModel } = deps;
+  const status = deps.providerStatus();
+  try {
+    const [settingsRow, installations] = await Promise.all([
+      settingsModel.getSettingsRow(userId),
+      installationModel.listForUser(userId).catch((error) => {
+        if (installationModel.isPushStoreMissing(error)) return null;
+        throw error;
+      }),
+    ]);
+
+    return {
+      status: 200,
+      body: {
+        // Whether to offer the switch. No credential detail: a person cannot
+        // act on "the key file is unreadable", and it is not theirs to know.
+        available: installations === null ? { ios: false, android: false } : status.available,
+        environment: status.environment,
+        enabled: settingsRow?.settings?.notifications?.push?.enabled === true,
+        devices: (installations || []).map((row) => ({
+          installationId: row.installation_id,
+          platform: row.platform,
+          notificationsEnabled: row.notifications_enabled,
+          // "Stopped working", not the provider's reason. A person can act on
+          // the first and not on the second.
+          unavailable: Boolean(row.disabled_at) || new Date(row.expires_at).getTime() <= deps.now(),
+          lastSeenAt: row.last_seen_at,
+        })),
+      },
+    };
+  } catch (error) {
+    logger.error({ err: error, context: "push.state", userId }, "Push state could not be read");
+    return { status: 500, body: { code: "push_state_failed" } };
+  }
+}
+
+/**
+ * The account switch, the per-device switch, or both.
+ *
+ * Turning push off for the account deliberately does NOT detach any device.
+ * The registration is what lets it be turned back on without asking the OS
+ * for permission a second time, and someone silencing notifications has not
+ * asked to be un-registered.
+ */
+export async function savePushPreferences({ userId, enabled, installationId, deviceEnabled }, deps = registrationDeps) {
+  const { installationModel, settingsModel } = deps;
+  try {
+    if (enabled !== undefined) {
+      // Validated against the same declaration the ordinary settings PATCH
+      // uses, so this convenience route cannot write a shape that surface
+      // would reject.
+      const check = validatePatch("notifications", { push: { enabled: Boolean(enabled) } });
+      if (!check.valid) return { status: 400, body: { code: "validation_error", details: check.errors } };
+
+      const row = await settingsModel.getSettingsRow(userId);
+      const settings = row?.settings || {};
+      await settingsModel.upsertSettingsRow(userId, {
+        ...settings,
+        notifications: {
+          ...(settings.notifications || {}),
+          push: { ...(settings.notifications?.push || {}), enabled: Boolean(enabled) },
+        },
+      });
+    }
+
+    if (installationId !== undefined && deviceEnabled !== undefined) {
+      const updated = await installationModel.setDevicePreference({
+        installationId, userId, notificationsEnabled: deviceEnabled,
+      });
+      if (!updated) return { status: 404, body: { code: "installation_not_found" } };
+    }
+
+    return await readPushState({ userId }, deps);
+  } catch (error) {
+    if (installationModel.isPushStoreMissing(error)) return STORE_MISSING;
+    logger.error({ err: error, context: "push.preferences", userId }, "Push preferences could not be saved");
+    return { status: 500, body: { code: "push_preferences_failed" } };
+  }
+}
+
+/**
+ * Where a tap goes.
+ *
+ * The payload carried an event reference and no destination, so this is what
+ * turns one into the other — and what checks that the account asking is the
+ * account the notification was written for. An event id is a reference, not a
+ * bearer grant: a caller presenting someone else's gets exactly the answer
+ * they would get for a number that was never an event.
+ */
+export async function resolveTap({ userId, eventId, installationId, tag }, deps = registrationDeps) {
+  const { deliveryModel } = deps;
+  try {
+    const event = await deliveryModel.readEventForDelivery(String(eventId));
+    if (!event || Number(event.user_id) !== userId) {
+      return { status: 404, body: { code: "notification_unavailable", destination: "/app" } };
+    }
+    if (installationId || tag) {
+      const installation = await deps.installationModel.findByInstallationId(installationId);
+      if (!installation || Number(installation.user_id)!==Number(userId) || installation.disabled_at
+        || Date.parse(installation.expires_at)<=deps.now() || attachmentTag({ installationId: installation.installation_id, revision: installation.attachment_revision })!==tag) {
+        return { status: 404, body: { code: 'notification_unavailable', destination: '/app' } };
+      }
+    }
+    const verdict = await deps.checkCurrentEvent(event, { now: deps.now(), mode: 'tap' });
+    if (!verdict.ok) return { status: verdict.retry ? 503 : 404, body: { code: 'notification_unavailable', destination: '/app' } };
+    return {
+      status: 200,
+      body: {
+        destination: resolveTapDestination(event.nav_target),
+        eventId: String(event.id),
+        // Receiving or displaying a push is not reading it. The tap
+        // navigates; /inbox/read is what marks anything read.
+        status: event.status,
+      },
+    };
+  } catch (error) {
+    if (deliveryModel.isPushStoreMissing(error)) {
+      return { status: 503, body: { code: "push_authority_unavailable" } };
+    }
+    logger.error({ err: error, context: "push.resolve", userId }, "Push tap could not be resolved");
+    return { status: 503, body: { code: "push_resolve_failed", destination: "/app" } };
+  }
+}
+
+// ─── Express handlers ────────────────────────────────────────────────
+
+const respond = (res, result) => res.status(result.status).json(result.body);
+
+function withUser(handler) {
+  return async (req, res) => {
+    const userId = sessionUserId(req);
+    if (!userId) return res.status(401).json({ code: "unauthenticated" });
+    return respond(res, await handler(req, userId));
+  };
+}
+
+export const registerInstallation = withUser((req, userId) => attachInstallation({
+  userId, platform: req.body.platform, token: req.body.token, installationId: req.body.installationId,
+}));
+
+export const detachInstallation = withUser((req, userId) => detachInstallationFor({
+  userId, installationId: req.body.installationId,
+}));
+
+export const getPushState = withUser((req, userId) => readPushState({ userId }));
+
+export const updatePushPreferences = withUser((req, userId) => savePushPreferences({
+  userId, enabled: req.body.enabled, installationId: req.body.installationId, deviceEnabled: req.body.deviceEnabled,
+}));
+
+export const resolvePushTap = withUser((req, userId) => resolveTap({ userId, eventId: req.body.eventId, installationId: req.body.installationId, tag: req.body.tag }));

@@ -1,3 +1,5 @@
+import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
+import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
@@ -973,7 +975,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
 
                   <label className={`pc-btn pc-btn--ghost pc-fileBtn ${loading ? "is-disabled" : ""}`}>
                     Add media
-                    <input
+                    <NativeFileInput
                       type="file"
                       multiple
                       accept="image/*,video/*"
@@ -1010,7 +1012,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
                             type="button"
                           >
                             {m.kind === "video" ? (
-                              <video src={m.url} muted className="pc-thumbMedia" />
+                              <ProtectedVideo src={m.url} muted className="pc-thumbMedia" />
                             ) : (
                               <img src={m.url} alt="" className="pc-thumbMedia" draggable={false} />
                             )}
@@ -1184,7 +1186,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
                           type="button"
                         >
                           {m.kind === "video" ? (
-                            <video src={m.url} muted className="pc-thumbMedia" />
+                            <ProtectedVideo src={m.url} muted className="pc-thumbMedia" />
                           ) : (
                             <img src={m.url} alt="" className="pc-thumbMedia" draggable={false} />
                           )}
@@ -1329,7 +1331,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
                           type="button"
                         >
                           {m.kind === "video" ? (
-                            <video src={m.url} muted className="pc-thumbMedia" />
+                            <ProtectedVideo src={m.url} muted className="pc-thumbMedia" />
                           ) : (
                             <img src={m.url} alt="" className="pc-thumbMedia" draggable={false} />
                           )}
@@ -1484,7 +1486,7 @@ function PostCurationFrame({
       title={isDraggable ? "Drag to adjust visible area" : undefined}
     >
       {media.kind === "video" ? (
-        <video
+        <ProtectedVideo
           src={media.url}
           className="pc-previewMedia"
           style={visualStyle}

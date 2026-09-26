@@ -1,0 +1,49 @@
+{
+  "builtAt": "2026-09-25T19:38:12.522Z",
+  "artifact": "app-release.aab",
+  "bytes": 21634100,
+  "sha256": "f6200749a4d4044dd1216a8d68d22ec5cb42c5dd5a7078f95ef63e1fef7e873e",
+  "sourceCommit": "9d93a17dc60a43e5a799f5882749da4b29f7c5fd",
+  "sourceTreeClean": true,
+  "containsFixesFromCommit": "aad5576f0525cc4559a83387e42dcf92143b9cfd",
+  "channel": "trial",
+  "appId": "com.rorasocial.trial",
+  "provisionalIdentity": true,
+  "signing": "unsigned-upload-bundle",
+  "webAssets": 158,
+  "webAssetsMissing": 0,
+  "webAssetsChanged": 0,
+  "nativeLibraries": 4,
+  "sixteenKbAligned": true,
+  "forbiddenFindings": 0,
+  "issues": 0,
+  "containsPhase75Control": [
+    "Mark as sensitive",
+    "Readers under 18 do not see it",
+    "Sensitivity"
+  ],
+  "phase75FixChecks": {
+    "runner": "rora-frontend/scripts/mobile/assertPhase75Fixes.mjs",
+    "passed": "6/6",
+    "checks": [
+      { "expect": "present", "what": "append(\"contentWarning\") in the packaged JS", "found": "assets/index-DUP9Fm0S.js" },
+      { "expect": "absent", "what": "[aria-label=\"Create on Main\"] { display: none }", "found": "not in any packaged stylesheet" },
+      { "expect": "present", "what": ".main-top-create-btn { display: inline-flex }", "found": "assets/index-B7atOiSN.css" }
+    ]
+  },
+  "supersedes": {
+    "sha256": "48e8fbbdd32484802bb65471a990a733e84ced54619b7931c31eac2b421a2d4a",
+    "bytes": 21634087,
+    "builtAt": "2026-09-24T05:01:28.452Z",
+    "why": "That bundle predates the two composer fixes. It carried all three Phase 7.5 strings and was still broken: the CSS rule that hid every entry to the composer was in it, and the FormData append that carries the author's mark was not. A receipt that only records the strings cannot tell the two bundles apart, which is why the fix checks above exist."
+  },
+  "handover": {
+    "artifactBindsTo": "9d93a17dc60a43e5a799f5882749da4b29f7c5fd",
+    "laterCommitsTouchOnly": [
+      "docs/**",
+      "rora-frontend/scripts/mobile/assertPhase75Fixes.mjs"
+    ],
+    "whyTheHashStillHolds": "Verified with `git diff --name-only 9d93a17d HEAD`: nothing after the build point touches rora-frontend/src, index.html, the Vite config or package.json, so none of it enters dist-mobile. The bundle the hash names is the bundle the handover tip would produce."
+  },
+  "note": "Trial profile with placeholder origins (api.mobile-trial.invalid / mobile-trial.invalid). Not a store artifact and not production configuration. Nothing was installed or run on a device; signing, upload and review are Phase 8."
+}

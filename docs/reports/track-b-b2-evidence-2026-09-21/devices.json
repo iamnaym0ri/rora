@@ -1,0 +1,29 @@
+{
+  "physicalDevicesAvailable": false,
+  "iosBuilderAvailable": false,
+  "ios": {
+    "model": null,
+    "os": null,
+    "refreshHz": null,
+    "technicalAcceptance": "BLOCKED",
+    "experienceAcceptance": "NOT RUN",
+    "recordings": [],
+    "coldLaunchMs": [],
+    "warmLaunchMs": []
+  },
+  "android": {
+    "model": null,
+    "os": null,
+    "refreshHz": null,
+    "technicalAcceptance": "BLOCKED",
+    "experienceAcceptance": "NOT RUN",
+    "recordings": [],
+    "coldLaunchMs": [],
+    "warmLaunchMs": []
+  },
+  "operatorExperienceReview": "PENDING",
+  "installedSizeBytes": null,
+  "storeDownloadSizeBytes": null,
+  "appCommit": "557c77ea3ec9fca348e5bb2f19e28a308054ac35",
+  "backendCommit": "557c77ea3ec9fca348e5bb2f19e28a308054ac35"
+}

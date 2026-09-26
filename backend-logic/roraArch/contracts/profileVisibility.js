@@ -201,7 +201,7 @@ export async function getEffectiveProfileVisibilityMany(userIds, preloaded = {})
  *
  * @returns {{ allowed: boolean, visibility: string }}
  */
-export async function canViewUserProfile(viewerUserId, targetUserId, legacyPrivacy = {}) {
+export async function canViewUserProfile(viewerUserId, targetUserId, legacyPrivacy = {}, { strict = false } = {}) {
   if (Number(viewerUserId) === Number(targetUserId)) {
     return { allowed: true, visibility: "self" };
   }
@@ -213,7 +213,8 @@ export async function canViewUserProfile(viewerUserId, targetUserId, legacyPriva
       mainSettings: row?.settings || {},
       legacyPrivacy,
     });
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return { allowed: false, visibility: "unknown" };
   }
 
@@ -230,7 +231,8 @@ export async function canViewUserProfile(viewerUserId, targetUserId, legacyPriva
       (f) => Number(f.friend_id) === Number(viewerUserId),
     );
     return { allowed: isFriend, visibility };
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return { allowed: false, visibility };
   }
 }

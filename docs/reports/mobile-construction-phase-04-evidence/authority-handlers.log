@@ -1,0 +1,52 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-p4-device-integration/backend-logic
+
+[00:53:09.830] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "example.invalid"
+    requestTimeoutMs: 10000
+[00:53:11.522] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[00:53:13.443] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "phase4a-handler-proof"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 11
+    verseType: "aesthetic_club"
+    requestedChannelKey: ""
+    resolvedChannelKey: "1:main:general"
+    resolvedRoomId: 101
+    source: "channel_id"
+    reason: "authoritative_target"
+[00:53:13.474] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "phase4a-handler-proof"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 11
+    verseType: "aesthetic_club"
+    requestedChannelKey: ""
+    resolvedChannelKey: "1:main:general"
+    resolvedRoomId: 101
+    source: "channel_id"
+    reason: "authoritative_target"
+[00:53:13.475] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "phase4a-handler-proof"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 11
+    verseType: "aesthetic_club"
+    requestedChannelKey: ""
+    resolvedChannelKey: "1:main:general"
+    resolvedRoomId: 101
+    source: "channel_id"
+    reason: "authoritative_target"
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  00:53:08
+   Duration  5.10s (transform 3.66s, setup 0ms, import 4.84s, tests 55ms, environment 0ms)

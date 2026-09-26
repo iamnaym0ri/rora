@@ -1,0 +1,164 @@
+{
+  "date": "2026-09-22",
+  "tree": "e5b6d657fa4a3fb4f7e8ee24bee78a1fd460a96d (plus the report and the legal re-record, which change no source)",
+  "hostNode": "v24.14.1",
+  "checks": [
+    {
+      "check": "npm run test:mobile (src/platform/*.test.mjs, scripts/mobile/*.test.mjs)",
+      "result": "pass",
+      "counts": "25 tests, 25 pass"
+    },
+    {
+      "check": "npm run test:account-state (src/main/contracts/*.test.mjs)",
+      "result": "pass",
+      "counts": "29 tests, 29 pass (accountState 13, accountGate 11, installedClient 4, other 1)"
+    },
+    {
+      "check": "backend node --test mobileArch/tests/*.test.mjs",
+      "result": "pass",
+      "counts": "37 tests, 30 pass, 0 fail, 7 skipped (Redis-backed cases need RORA_TRIAL_TEST_REDIS_URL)"
+    },
+    {
+      "check": "backend node tests/authOAuthContract.mjs",
+      "result": "pass",
+      "counts": "88/88"
+    },
+    {
+      "check": "backend npm run check:syntax",
+      "result": "pass"
+    },
+    {
+      "check": "playwright --config playwright.phase3.config.ts (port 4187, Chromium, mocked APIs)",
+      "result": "pass",
+      "counts": "19 passed (2.0m) on the final full run; run 1 was 18/19 with the fixture-driven Channel Hub runtime route, which fails identically on the Phase 2 base and was replaced by the fixture-only layouts harness (run 2: 3/3 recipes)"
+    },
+    {
+      "check": "vite build (ordinary web target) + coordinated legal artifact guard",
+      "result": "pass after re-recording ten source bindings; built in 13.3s"
+    },
+    {
+      "check": "npm run build:mobile (VITE_BACKEND_URL=https://api.rora-trial.test:8443, VITE_MOBILE_SITE_ORIGIN=https://rora-trial.test:8443) + private-data-plane bundle assertion",
+      "result": "pass",
+      "counts": "65 text assets, 7386105 bytes, 0 forbidden findings"
+    },
+    {
+      "check": "npx cap sync",
+      "result": "pass (android, ios, web copied); not a compile"
+    },
+    {
+      "check": "Android assembleDebug",
+      "result": "not run \u2014 no JDK / Android SDK in this environment (Phase 8)"
+    },
+    {
+      "check": "iOS build / signing",
+      "result": "not run \u2014 no Mac (Phase 8)"
+    },
+    {
+      "check": "eslint src (this branch vs Phase 2 base)",
+      "result": "14 errors on both, the same 14 in the same five files; four of those files are untouched (collectionAtlasBlock, exploreBlock, ownerSetupBlock, verseContext) and FeedSection.jsx is modified by this phase but its four errors exist at the base under the same names; no new error"
+    },
+    {
+      "check": "mobile-channel-hub-phase7.spec.ts 360x740 on this branch vs the Phase 2 base",
+      "result": "fails identically on both (41s timeout; the fixture route renders 'Switchboard is temporarily unavailable') \u2014 inherited, not attributed"
+    },
+    {
+      "check": "Login page, light theme, Phase 2 base (dev server on 4188, mocked API)",
+      "result": "heading colour rgba(11,15,25,0.894) on a transparent card over the dark galaxy \u2014 the light-theme contrast defect predates this phase"
+    }
+  ],
+  "screens": {
+    "dir": "screens/",
+    "capture": "Chromium viewport screenshots from the Phase 3 evidence spec against mocked APIs; the base comparison screen was captured against the Phase 2 worktree's dev server",
+    "naming": "<route or state>-<width>[x<height>][-theme][-text scale]",
+    "notEvidenceOf": [
+      "OS keyboard",
+      "native gestures",
+      "screen readers",
+      "frame rate",
+      "provider round trips",
+      "WebView cookie or media byte behaviour"
+    ]
+  },
+  "notExercised": [
+    "the isolated staging stack (still bound to the Phase 2 worktree)",
+    "any real provider",
+    "any device",
+    "production or staging databases"
+  ],
+  "closure": {
+    "date": "2026-09-22",
+    "tree": "f1d7359d96010ca8587c5ae88f633587bc1ee1a4 (plus the addendum and the second legal re-record, which change no source)",
+    "checks": [
+      {
+        "check": "backend node --test tests/recipeCompatibilityGate.test.mjs tests/appleReadiness.test.mjs tests/installedClient.test.mjs",
+        "result": "pass",
+        "counts": "22/22"
+      },
+      {
+        "check": "backend node tests/authOAuthContract.mjs",
+        "result": "pass",
+        "counts": "88/88"
+      },
+      {
+        "check": "backend node --test mobileArch/tests/*.test.mjs",
+        "result": "pass",
+        "counts": "30 pass, 0 fail, 7 skipped (Redis-backed)"
+      },
+      {
+        "check": "backend npm run check:syntax",
+        "result": "pass"
+      },
+      {
+        "check": "npm run test:account-state",
+        "result": "pass",
+        "counts": "33/33"
+      },
+      {
+        "check": "npm run test:mobile",
+        "result": "pass",
+        "counts": "21/21"
+      },
+      {
+        "check": "npm run test:theme-contrast",
+        "result": "pass",
+        "counts": "32 pairings"
+      },
+      {
+        "check": "npm run test:theme-dark-parity",
+        "result": "1 divergence in main/main.css (lifecycle modal rule) \u2014 identical on the Phase 2 base; inherited"
+      },
+      {
+        "check": "playwright --config playwright.phase3.config.ts (port 4187)",
+        "result": "pass",
+        "counts": "21 passed (2.3m): light-theme readability asserted on login and on an account gate; server-gated providers"
+      },
+      {
+        "check": "npm run build (prebuild contract + web build + legal guard + private-plane guard)",
+        "result": "pass",
+        "counts": "66 text assets, 7373730 bytes, 0 forbidden findings"
+      },
+      {
+        "check": "npm run build:mobile (trial origins) + private-plane guard",
+        "result": "pass",
+        "counts": "65 text assets, 7387123 bytes, 0 forbidden findings"
+      },
+      {
+        "check": "npx cap sync",
+        "result": "pass (android, ios, web copied); not a compile"
+      },
+      {
+        "check": "Android / iOS compilation",
+        "result": "not run \u2014 toolchain absent (Phase 8)"
+      },
+      {
+        "check": "Base comparison: light-theme login at dd5b1fda",
+        "result": "heading rgba(11,15,25,0.894) \u2014 the defect predates the branch; screens/base-phase2-login-390-light.png"
+      }
+    ],
+    "notExercised": [
+      "HTTP round trip of the gate or the providers endpoint against the staging stack (still bound to the Phase 2 worktree)",
+      "any real provider",
+      "any device"
+    ]
+  }
+}

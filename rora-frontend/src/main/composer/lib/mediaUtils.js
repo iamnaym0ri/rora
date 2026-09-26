@@ -2,6 +2,8 @@ import { CONTENT_TYPES, LIMITS, normalizeComposerType } from "./composerContract
 
 const IMAGE_MIME_PREFIX = "image/";
 const VIDEO_MIME_PREFIX = "video/";
+// Mirrors the existing /content/create multipart contract; the server still verifies bytes.
+const UPLOAD_MIME = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm"]);
 
 export function toAssetId(file, index = 0) {
   const seed = `${file?.name || "file"}-${file?.size || 0}-${file?.lastModified || Date.now()}-${index}`;
@@ -58,7 +60,7 @@ export function revokeMediaAssets(list = []) {
 
 export function toAcceptString(contentType) {
   const type = normalizeComposerType(contentType);
-  if (type === CONTENT_TYPES.TWEET || type === CONTENT_TYPES.POST) return "image/*,video/*";
+  if (type === CONTENT_TYPES.TWEET || type === CONTENT_TYPES.POST) return [...UPLOAD_MIME].join(",");
   return "image/*";
 }
 
@@ -75,8 +77,13 @@ export function normalizeIncomingAssets(contentType, currentAssets = [], files =
     const file = incoming[index];
     const kind = classifyFile(file);
 
-    if (kind === "unknown") {
+    if (kind === "unknown" || !UPLOAD_MIME.has(String(file?.type || "").toLowerCase())) {
       errors.push(`${file?.name || "File"} is not a supported image/video.`);
+      continue;
+    }
+
+    if (!file.size || file.size > LIMITS.maxMediaBytes) {
+      errors.push(`${file?.name || "File"} must be no larger than 8 MB.`);
       continue;
     }
 

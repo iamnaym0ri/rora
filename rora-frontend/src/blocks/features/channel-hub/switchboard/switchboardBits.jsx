@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // Channel Hub Switchboard — small presentation primitives (Phase 4A-R3A).
 //
 // ISOLATED. Pure presentation. Uses the repository icon system (lucide-react);
@@ -71,7 +72,7 @@ export function AvatarTile({ name, size = "sm", role = null, avatar = null }) {
       aria-hidden="true"
     >
       {showImage ? (
-        <img
+        <ProtectedImage
           className="sbw-avatar-img"
           src={avatar.src}
           alt=""

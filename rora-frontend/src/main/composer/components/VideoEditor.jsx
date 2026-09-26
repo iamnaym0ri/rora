@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import { useRef, useState } from "react";
 import { Camera } from "lucide-react";
 
@@ -67,7 +68,7 @@ export default function VideoEditor({ asset, cover, onChooseCover, trim, onTrimC
   return (
     <div className="main-composer-video-editor">
       <div className="main-composer-editor-preview">
-        <video
+        <ProtectedVideo
           ref={videoRef}
           src={asset.previewUrl}
           controls

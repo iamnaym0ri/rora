@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The tint Android paints the notification silhouette with. Rora's rose,
+      the same accent the product uses, so a notification in the shade reads as
+      Rora's before the text is read.
+    -->
+    <color name="rora_notification_accent">#FF4F73</color>
+
+    <!--
+      `AppTheme` in styles.xml has always referenced these three, and this
+      project never defined them — so they resolved from
+      `@capacitor/android`'s own colors.xml, which is Android Studio's stock
+      Material Indigo and Pink (#3F51B5 / #303F9F / #FF4081). Every shipped
+      build so far has therefore been themed as a template app: not a visual
+      choice anyone made, just a resource nobody defined.
+
+      Defining them here is finishing the launch appearance, not a rebrand.
+      They are the product's existing values, not new ones: the rose is the
+      same #FF4F73 above, and the dark variant is the ink the app already uses
+      behind its own surfaces. What is actually visible is the status bar
+      behind the launch screen and the tint on stock AppCompat controls; the
+      WebView paints everything else.
+    -->
+    <color name="colorPrimary">#FF4F73</color>
+    <color name="colorPrimaryDark">#14101A</color>
+    <color name="colorAccent">#FF4F73</color>
+</resources>

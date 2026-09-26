@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // Reader — the ONE overlay set, shared by every layout root.
 //
 // Every Reader modal surface (discard guard, destructive confirmation, archive
@@ -214,7 +215,7 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
           {profileOverlay.profile && !profileOverlay.editing ? (
             <div className="rd-member-profile">
               <span className="rd-cpfp" aria-hidden="true">{readerAvatarSrc(profileOverlay.profile.avatar)
-                ? <img src={readerAvatarSrc(profileOverlay.profile.avatar)} alt="" />
+                ? <ProtectedImage src={readerAvatarSrc(profileOverlay.profile.avatar)} alt="" />
                 : String(profileOverlay.profile.displayName || "R").charAt(0)}</span>
               <div><p className="rd-crole">{profileOverlay.profile.role}</p><h2>{profileOverlay.profile.displayName}</h2>
                 <p>{profileOverlay.profile.bio || "No biography yet."}</p></div>

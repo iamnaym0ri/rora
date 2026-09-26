@@ -1,0 +1,45 @@
+
+> rora-frontend@0.0.0 test:account-state
+> node --test src/main/contracts/*.test.mjs
+
+✔ an unresolved probe renders a loading state, never content and never login (4.545765ms)
+✔ an active account renders the route with no banner (0.503396ms)
+✔ a COLD START that cannot reach the backend is an offline screen, not a sign-out (0.417597ms)
+✔ a WARM session that loses the backend keeps its screen and gets an inline retry (0.334498ms)
+✔ a 5xx and a 429 are both unavailable, not restrictions (0.427897ms)
+✔ no session redirects to sign-in and carries the destination (0.527696ms)
+✔ an expired session says so on the way to sign-in (0.402297ms)
+✔ a session that names a deleted account goes to sign-in, not to an offline screen (0.255198ms)
+✔ a pending OAuth intent redirects with the guard bucket and asks for the intent to be cleared (1.011492ms)
+✔ every named restriction becomes a restricted screen that keeps its code (1.041492ms)
+✔ a two-factor challenge or an unfinished signup is not protected content (0.424296ms)
+✔ an unreachable backend is not a logout (6.170752ms)
+✔ a connection that drops mid-session does not blank the screen (0.395697ms)
+✔ the server's own unavailable code maps to the same retryable state (0.328797ms)
+✔ only an actual 401 signs the account out (0.343797ms)
+✔ a 5xx or a rate limit is never mistaken for a sign-out (0.748394ms)
+✔ an unrecognised restriction is a restriction, not a logout (0.356398ms)
+✔ each restriction code keeps its own identity and payload (0.597195ms)
+✔ a pending challenge is never an authenticated session (0.216398ms)
+✔ an unfinished signup does not reach protected content (0.254998ms)
+✔ gates are read from the server's answer, in the order requireAuth applies them (0.447397ms)
+✔ an outstanding legal answer is not evidence that acceptance is missing (0.226398ms)
+✔ only a fully cleared account renders protected content (0.354797ms)
+✔ an unsettled probe reveals nothing (1.975185ms)
+✔ classifyAuthFailure separates transport from verdict (0.265998ms)
+✔ the frontend flag permits showing a provider; it never establishes readiness (1.976685ms)
+✔ an unresolved server answer offers only the providers live by default; Apple waits (0.438597ms)
+✔ a provider the server reports unavailable is withheld even when live by default (0.293698ms)
+✔ the projection is one boolean per known provider and ignores anything else (0.665995ms)
+✔ the web build declares nothing and supports everything (1.497988ms)
+✔ a bundled build supports exactly the families it shipped, by family or exact key (0.393297ms)
+✔ a Verse with no recipe key (predefined, legacy) is always supported (0.345697ms)
+✔ a server verdict wins over the build's own reading, and never widens mutations (0.245498ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.900635

@@ -1,3 +1,4 @@
+import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import {
@@ -496,7 +497,7 @@ function BoardSheet({
           </label>
           <label>
             <span>Cover image</span>
-            <input type="file" accept="image/*" onChange={(event) => setDraft((prev) => ({ ...prev, coverImage: event.target.files?.[0] || null }))} />
+            <NativeFileInput type="file" accept="image/*" onChange={(event) => setDraft((prev) => ({ ...prev, coverImage: event.target.files?.[0] || null }))} />
           </label>
           {error ? <span className="av-phone-sheet__error">{error}</span> : null}
           <button type="button" className="av-phone-sheet__primary" disabled={saving} onClick={onSubmit}>

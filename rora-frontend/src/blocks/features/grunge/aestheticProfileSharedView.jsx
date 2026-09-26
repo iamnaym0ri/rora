@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
@@ -942,7 +943,7 @@ function AprofX2MediaCarousel({
             <div key={`${mediaUrl || i}-${i}`} className="v-carouselSlide">
               <div className="v-carouselFrame aprofX2__carouselFrame" style={frameStyle}>
                 {type === "video" ? (
-                  <video
+                  <ProtectedVideo
                     src={mediaUrl || ""}
                     controls
                     playsInline

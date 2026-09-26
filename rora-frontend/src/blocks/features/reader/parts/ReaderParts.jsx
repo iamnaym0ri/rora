@@ -1,3 +1,5 @@
+import NativeFileInput from "../../../../platform/NativeFileInput.jsx";
+import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // Reader — the SHARED presentation primitive layer.
 //
 // Every element of the Reader's visual vocabulary that more than one layout root
@@ -83,12 +85,12 @@ export function ReaderAvatarEditor({ id, name, avatar, busy = false, disabled = 
   return (
     <div className="rd-avatar-editor">
       <span className="rd-avatar-preview" aria-hidden="true">
-        {src ? <img src={src} alt="" /> : String(name || "R").charAt(0).toUpperCase()}
+        {src ? <ProtectedImage src={src} alt="" /> : String(name || "R").charAt(0).toUpperCase()}
       </span>
       <div className="rd-avatar-copy">
         <span className="cl">Profile picture</span>
         <p>{busy ? "Uploading…" : src ? "Use a new image or remove this one." : "Add an image for this Reader profile."}</p>
-        <input ref={inputRef} id={id} className="rd-avatar-input" type="file" accept="image/*"
+        <NativeFileInput ref={inputRef} id={id} className="rd-avatar-input" type="file" accept="image/*"
           disabled={disabled || busy} onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = "";
@@ -540,7 +542,7 @@ export function ReaderCuratorCard({ identity, capabilities, actions, stats, coun
   return (
     <div className="rd-author" data-role="curator-card">
       <span className="av" aria-hidden="true">
-        {readerAvatarSrc(curator.avatar) ? <img src={readerAvatarSrc(curator.avatar)} alt="" /> : String(curator.displayName || "C").charAt(0).toUpperCase()}
+        {readerAvatarSrc(curator.avatar) ? <ProtectedImage src={readerAvatarSrc(curator.avatar)} alt="" /> : String(curator.displayName || "C").charAt(0).toUpperCase()}
       </span>
       <div className="who">
         <div className="role">Curator</div>
@@ -601,7 +603,7 @@ export function ReaderCuratorPage({
     <div className="rd-curator" data-role="curator-profile">
       <span className="rd-cpfp" aria-hidden="true">
         {readerAvatarSrc(curator.avatar)
-          ? <img src={readerAvatarSrc(curator.avatar)} alt="" />
+          ? <ProtectedImage src={readerAvatarSrc(curator.avatar)} alt="" />
           : String(curator.displayName || "C").charAt(0).toUpperCase()}
       </span>
       <div className="rd-cid">
@@ -668,7 +670,12 @@ export function ReaderCuratorMini({ identity, onOpen }) {
   return (
     <button type="button" className="rd-curmini" onClick={onOpen}>
       <span className="av" aria-hidden="true">
-        {preview ? <User size={13} strokeWidth={1.8} /> : src ? <img src={src} alt="" /> : String(curator.displayName || "C").charAt(0).toUpperCase()}
+        {/* Both tracks changed this one expression and both changes hold: the
+            draft-preview fallback (Track A) still short-circuits to a generic
+            figure so a preview link reveals no real avatar, and when an avatar
+            IS rendered it goes through the protected-media transport (Track B)
+            rather than a bare <img>. */}
+        {preview ? <User size={13} strokeWidth={1.8} /> : src ? <ProtectedImage src={src} alt="" /> : String(curator.displayName || "C").charAt(0).toUpperCase()}
       </span>
       <span className="who">
         <span className="r">Curator</span>

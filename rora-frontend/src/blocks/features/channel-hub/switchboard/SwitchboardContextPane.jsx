@@ -1,3 +1,4 @@
+import useDismissLayer from "../../../../platform/useDismissLayer.js";
 // Channel Hub Switchboard — contextual surface host (Phase 4A-R3A; R6A modal
 // focus containment).
 //
@@ -77,6 +78,9 @@ export default function SwitchboardContextPane({
     : typeof semanticModal === "boolean"
       ? semanticModal
       : detectedModal;
+  // While the pane is a modal sheet, a hardware back press closes it rather
+  // than leaving the channel; the docked pane is not a layer to close.
+  useDismissLayer(Boolean(openContext) && isModal, onClose);
 
   // A modal must receive focus because its mast controls are inert. The docked
   // desktop pane intentionally keeps focus on the mast trigger; its duplicate

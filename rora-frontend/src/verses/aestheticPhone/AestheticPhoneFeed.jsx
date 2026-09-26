@@ -1,3 +1,4 @@
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { Columns2, EyeOff, Heart, MessageCircle, Search, X } from "lucide-react";
@@ -702,7 +703,7 @@ function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor 
     >
       <div className="av-phone-card__media">
         {isVideo ? (
-          <video src={mediaUrl} muted loop playsInline preload="metadata" />
+          <ProtectedVideo src={mediaUrl} muted loop playsInline preload="metadata" />
         ) : (
           <img src={mediaUrl} alt={item.text || ""} loading="lazy" />
         )}

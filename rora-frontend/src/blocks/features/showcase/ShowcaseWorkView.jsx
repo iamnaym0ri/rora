@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 // SHOWCASE — Work detail: a gallery INSPECTION surface.
 //
 // Round 2 recomposition. The artwork takes the dominant share of the canvas and
@@ -128,7 +129,7 @@ export default function ShowcaseWorkView({
             <div className="matte">
               <div className="sw-art">
                 {heroSrc ? (
-                  <img src={heroSrc} alt={work.title} {...workImageSizing(work.image)} />
+                  <ProtectedImage src={heroSrc} alt={work.title} {...workImageSizing(work.image)} />
                 ) : (
                   <div className="ph">
                     <ImageIcon size={30} strokeWidth={1.4} aria-hidden="true" />

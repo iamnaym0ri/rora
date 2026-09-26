@@ -1,0 +1,149 @@
+{
+  "recordedBy": "Phase 7, September 23, 2026",
+  "host": {
+    "node": "v24.14.1",
+    "jdk": "Temurin 21.0.12.1+1",
+    "androidSdk": "API 36, build-tools 36.0.0",
+    "gradle": "8.14.3",
+    "agp": "8.13.0",
+    "note": "Backend suites also ran on the host Node line. Phase 6 additionally exercised the push suites on the supported Node 22.23.2 container; Phase 7 did not repeat that, and no backend runtime mismatch is being waived."
+  },
+  "checks": [
+    {
+      "name": "Push unit and contract suite, including the new recovery contract",
+      "command": "npm --prefix backend-logic run test:push",
+      "result": "85/85",
+      "note": "Was 75 at the Phase 6 tip; the ten added cases are the recovery sweep's arithmetic against injected dependencies."
+    },
+    {
+      "name": "Fair recovery, real database",
+      "command": "npm --prefix backend-logic run test:push:recovery",
+      "result": "11/11",
+      "note": "Two disposable-PostgreSQL cases and nine against the isolated rora-b2-trial stack with a fake provider. Includes the 260-event window with 240 already delivered, and the legacy read's shape run as SQL over the same rows returning 0."
+    },
+    {
+      "name": "Phase 5 delivery stack",
+      "command": "npm --prefix backend-logic run test:push:stack",
+      "result": "9/9",
+      "note": "One fixture was corrected: it registered a device and then backdated the event five minutes, so the device was attached AFTER the notification it was meant to have missed. Recovery now refuses that, correctly, so the fixture was made realistic rather than the rule relaxed."
+    },
+    {
+      "name": "Push delivery schema",
+      "command": "npm --prefix backend-logic run test:push:pg",
+      "result": "13/13"
+    },
+    {
+      "name": "Phase 6 reliability, DM stack and current eligibility",
+      "command": "npm --prefix backend-logic run test:mobile-reliability",
+      "result": "9/9",
+      "note": "Failed identically at the Phase 6 tip because the npm script omitted the placeholder SUPABASE_* environment that test:push supplies. Fixed here; the failure was the script, not the code."
+    },
+    {
+      "name": "Account deletion catalog manifest",
+      "command": "RORA_PROOF_DATABASE_URL=<isolated> npm --prefix backend-logic run test:account",
+      "result": "6/6; 102 manifest entries / 108 columns; 46 account foreign keys, 97 referencing columns",
+      "note": "Unchanged from Phase 6. Phase 7 added no table and no deletion entry."
+    },
+    {
+      "name": "Auth OAuth contract",
+      "command": "npm --prefix backend-logic run test:auth-oauth",
+      "result": "88/88"
+    },
+    {
+      "name": "Inbox event vocabulary",
+      "command": "node backend-logic/tests/inboxEventVocabulary.contract.mjs",
+      "result": "31/31"
+    },
+    {
+      "name": "Legal artifact guard unit",
+      "command": "node --test backend-logic/tests/legalArtifactGuard.test.mjs",
+      "result": "2/2"
+    },
+    {
+      "name": "Backend syntax",
+      "command": "npm --prefix backend-logic run check:syntax",
+      "result": "pass"
+    },
+    {
+      "name": "Release preflight CLI against the isolated database",
+      "command": "npm --prefix backend-logic run preflight:mobile",
+      "result": "pass \u2014 'Mobile schema prerequisites present'",
+      "note": "The real CLI, the real service-role client and PostgREST, asserting the new phase7-recovery-v1 contract against the isolated stack after the migration was applied. The refusal direction is proved at SQL level on disposable PostgreSQL, since a PostgREST in front of a Phase 6-only schema does not exist here."
+    },
+    {
+      "name": "Frontend mobile, platform and release-profile checks",
+      "command": "npm --prefix rora-frontend run test:mobile",
+      "result": "67/67",
+      "note": "Was 58 at the Phase 6 tip; nine added cases cover the release profile's refusals."
+    },
+    {
+      "name": "Frontend account state and store controls",
+      "command": "npm --prefix rora-frontend run test:account-state",
+      "result": "41/41",
+      "note": "Was 33; eight added cases cover the report wiring and the two public pages."
+    },
+    {
+      "name": "Ordinary web build with the legal and private-plane guards",
+      "command": "npm --prefix rora-frontend run build",
+      "result": "pass; 66 text assets, 7,438,989 bytes, 0 forbidden findings"
+    },
+    {
+      "name": "Native release path end to end",
+      "command": "npm --prefix rora-frontend run mobile:release -- --android-bundle --android-apk",
+      "result": "pass; AAB 19,804,369 bytes and APK 20,757,269 bytes, 0 issues",
+      "note": "Build, cap sync, bundleRelease and assembleRelease, then the artifact inspected against the profile and the built bundle. Rebuilding after that deliberate mismatch reproduced both artifacts byte for byte \u2014 identical sha256 \u2014 so the build is deterministic for a given profile and source."
+    },
+    {
+      "name": "Artifact inspection",
+      "command": "node rora-frontend/scripts/mobile/verifyArtifact.mjs <artifact> --assets dist-mobile",
+      "result": "87 web assets hash-matching the built bundle; 4 native libraries, every PT_LOAD segment 0x4000 and every entry stored 16384-aligned; 0 forbidden private-data-plane findings; signing state reported as genuinely unsigned"
+    },
+    {
+      "name": "Release profile refusals",
+      "command": "npm --prefix rora-frontend run mobile:release:plan, with deliberately incomplete environments",
+      "result": "pass",
+      "note": "Missing build number, placeholder origin in a release, half-configured signing, RORA_REQUIRE_SIGNING with no keystore, and a trial pointed at production were each refused with the variable named. The runner's identity cross-check was also made to fire on purpose: told a different applicationId than the profile resolved, it reported 'built applicationId com.example.mismatchproof is not the profile's com.rorasocial.trial' and exited 1."
+    },
+    {
+      "name": "New public pages in a real browser",
+      "command": "Playwright against the dev server, signed out",
+      "result": "pass",
+      "note": "/delete-account and /child-safety render with their headings and sections, name Rora and the operator, carry working mailto routes, and the only failing requests are /rora/main/me (no backend running locally), which does not affect the pages."
+    },
+    {
+      "name": "Changed frontend lint",
+      "command": "npx eslint <changed files>",
+      "result": "zero errors and warnings on every new or changed file; FeedSection.jsx reports the same four pre-existing unused share variables it reports at the Phase 6 tip"
+    },
+    {
+      "name": "Legal release readiness",
+      "command": "node scripts/checkLegalRelease.mjs",
+      "result": "exactly four known activation issues, no source_mismatch",
+      "note": "release_prerequisites_unresolved, terms_selection_mismatch, privacy_selection_mismatch, release_evidence_incomplete. This is the intended steady state and was not weakened."
+    },
+    {
+      "name": "Live catalog verification after applying the Phase 7 migration",
+      "command": "psql against the isolated stack",
+      "result": "pass",
+      "note": "Both functions owned by supabase_admin and executable by service_role only, with anon and authenticated absent from the ACL; inbox_events_push_recovery_idx valid; phase6-actions-v1 and phase7-recovery-v1 both return empty; an unknown contract name returns schema_contract."
+    },
+    {
+      "name": "iOS compilation, real providers, physical devices",
+      "command": "-",
+      "result": "not run",
+      "note": "Mac, Xcode, signing identities, provider credentials and hardware do not exist here. Phase 8."
+    }
+  ],
+  "resolvedDuringTheRun": [
+    "The first release build failed inside the legal artifact guard because backend-logic/package.json is a bound source. The mobile config's closeBundle hook then reported a missing index.html, which hid the real cause. Bindings were re-recorded and the build passed.",
+    "build.mjs overwrote an inherited RORA_MOBILE_ALLOW_PLACEHOLDERS, so the release runner could not assemble the provisional trial artifact. It now honours a deliberate opt-in and still defaults to refusing placeholders.",
+    "The disposable-PostgreSQL cursor test initially looped on one row: pg parses timestamptz into a JS Date, which holds milliseconds while Postgres stores microseconds, so round-tripping the cursor rounded it down. Production reads the value as a string from PostgREST and is unaffected; the harness now selects created_at::text.",
+    "A fixture collision in the Phase 7 schema proof: three installation ids sharing a 20-character prefix are one row to the live-token unique index."
+  ],
+  "limits": [
+    "Source, handler, database and packaging evidence. Nothing was installed or run on a phone.",
+    "Every provider transport is fake. An accepted send is contract evidence, not delivery evidence.",
+    "The recovery proof uses 260 synthetic rows and establishes no burst-capacity result.",
+    "Browser evidence for the two new pages is layout and content evidence, not device evidence."
+  ]
+}

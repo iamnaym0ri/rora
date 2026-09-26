@@ -1,0 +1,19 @@
+{
+  "originalTip": "e1308d2ffb2fa1ecb7d3b7a2cfee4bf3849455a7",
+  "originalBranch": "track-a/a2a-preview-system",
+  "overlappingPhase1Paths": [
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/roraArch/services/friendActivityService.js",
+    "backend-logic/roraArch/services/friendsCornerService.js"
+  ],
+  "integration": "pending owner review; no merge attempted",
+  "dirtyStatus": [
+    " M docs/parking.md",
+    " M docs/parking2.md",
+    " M docs/reports/light-theme-refinement-2026-09-18.md",
+    " M rora-frontend/src/theme/lightRefinements.css",
+    " M rora-frontend/tests/visual/appearanceMediaMocks.ts",
+    "?? docs/reports/track-b-b1-mobile-recon-2026-09-21.md",
+    "?? rora-frontend/playwright.a2a.local.config.ts"
+  ]
+}

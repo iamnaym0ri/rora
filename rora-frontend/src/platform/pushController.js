@@ -1,0 +1,74 @@
+/**
+ * The one production push controller.
+ *
+ * ─── WHAT IT OWNS, AND WHAT IT DELIBERATELY DOES NOT ───────────────────────
+ *
+ * It owns exactly one set of `registration`, `registrationError` and
+ * `pushNotificationReceived` listeners, and the permission request. It does
+ * NOT own the tap: `NativePlatformBridge` is the single owner of
+ * `pushNotificationActionPerformed`, App lifecycle and URL delivery, and a
+ * second tap router would race it for the same event and navigate twice.
+ *
+ * It is also not `pushProof.js`. That is a ten-minute trial protocol behind
+ * `VITE_MOBILE_PUSH_PROOF`, with one designated account and a Redis row that
+ * expires; it demonstrated that the callbacks fire and nothing more. Its
+ * endpoints, account restriction and expiry are not promoted here.
+ *
+ * ─── PERMISSION IS ASKED FOR ONCE, BY A PERSON ─────────────────────────────
+ *
+ * `enablePush()` is called from a control someone pressed. Nothing here
+ * prompts at launch. `syncPush()` — the reconnect and settings-return path —
+ * re-registers only when permission is ALREADY granted, so someone who
+ * previously opted in is restored silently and someone who has not is never
+ * nagged.
+ *
+ * OS permission and Rora's own preference are separate facts and both are
+ * reported. A person can have granted iOS permission and still have Rora's
+ * switch off, and the settings screen has to be able to say so.
+ *
+ * ─── THE SESSION BOUNDARY IS CHECKED ON BOTH SIDES OF EVERY AWAIT ──────────
+ *
+ * Registration is asynchronous and account changes are not. Every step
+ * captures `nativeSessionBoundary.capture()` and re-checks `current()` after
+ * awaiting, so a token callback that arrives after someone has signed out is
+ * dropped rather than posted under the new account. Cleanup is registered on
+ * the boundary, so an account change tears the listeners down through the
+ * mechanism that already exists rather than a second one.
+ */
+import { Capacitor } from '@capacitor/core';
+import { PushNotifications } from '@capacitor/push-notifications';
+import axios from '../axios.jsx';
+import { isNativeTrial } from './native.js';
+import { PUSH_PAYLOAD_VERSION as PAYLOAD_VERSION } from './pushTap.js';
+import { nativeSessionBoundary } from './sessionBoundary.js';
+
+// The payload contract lives in pushTap.js, which has no imports, so it can be
+// tested without a Capacitor runtime. Re-exported here for callers that only
+// know about the controller.
+export { PUSH_PAYLOAD_VERSION } from './pushTap.js';
+import { createPushReconciler } from './pushReconciler.js';
+const controller = createPushReconciler({ plugin: PushNotifications, http: axios, boundary: nativeSessionBoundary,
+  platform: () => Capacitor.getPlatform() === 'ios' ? 'ios' : 'android' });
+export const currentAttachment = controller.current;
+export const detachPush = controller.detach;
+export function payloadIsForCurrentAttachment(data) {
+  const attachment = controller.current();
+  return Boolean(attachment && String(data?.v) === PAYLOAD_VERSION && data?.a === attachment.attachmentTag);
+}
+export async function readPushState() { return (await axios.get('/rora/main/push/state')).data; }
+export async function setPushEnabled(enabled) { return (await axios.post('/rora/main/push/preferences', { enabled })).data; }
+export async function setDeviceEnabled(installationId, deviceEnabled) {
+  return (await axios.post('/rora/main/push/preferences', { installationId, deviceEnabled })).data;
+}
+export function enablePush({ onForeground } = {}) {
+  return isNativeTrial() ? controller.sync({ requestPermission: true, onForeground }) : Promise.resolve({ state: 'unsupported' });
+}
+export function syncPush({ onForeground } = {}) {
+  return isNativeTrial() ? controller.sync({ requestPermission: false, onForeground }) : Promise.resolve({ state: 'unsupported' });
+}
+export { openDeviceSettings } from './devicePicker.js';
+export async function pushPermission() {
+  if (!isNativeTrial()) return 'unsupported';
+  try { return (await PushNotifications.checkPermissions()).receive; } catch { return 'unsupported'; }
+}
+export async function __resetPushController() { controller.reset(); }

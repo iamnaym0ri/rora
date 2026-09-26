@@ -285,10 +285,14 @@ await test("local cancellation never pretends server rollback or resurrects stal
   controller.setDraftText("cancel");
   const pending = controller.send();
   controller.cancel();
-  assert.equal(controller.getViewModel().phase, RELIABLE_SEND_PHASE.CANCELLED);
+  assert.equal(controller.getViewModel().phase, RELIABLE_SEND_PHASE.FAILED_RETRYABLE);
+  assert.equal(controller.getViewModel().failure.ambiguous, true);
+  controller.abandon();
+  controller.setDraftText("a separate new draft");
+  assert.equal(controller.getViewModel().canSubmit, false, "uncertain cancellation cannot mint a replacement identity");
   gate.resolve(receipt(calls[0].action));
   await pending;
-  assert.equal(controller.getViewModel().phase, RELIABLE_SEND_PHASE.CANCELLED);
+  assert.equal(controller.getViewModel().phase, RELIABLE_SEND_PHASE.FAILED_RETRYABLE);
   assert.equal(controller.getViewModel().receipt, null);
 });
 

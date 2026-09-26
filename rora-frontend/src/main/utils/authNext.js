@@ -1,4 +1,4 @@
-import { getSafeNavigationTarget, toClientPath } from "./safeNavigation.js";
+import { getSafeNavigationTarget, toClientPath, navigationBaseUrl } from "./safeNavigation.js";
 
 export function getCurrentClientPath() {
   if (typeof window === "undefined") return "/";
@@ -36,7 +36,7 @@ export function withNextQuery(pathname = "", nextValue = "") {
     return `${basePath}${separator}next=${encodeURIComponent(normalizedNext)}`;
   }
 
-  const target = new URL(basePath, window.location.origin);
+  const target = new URL(basePath, navigationBaseUrl());
   target.searchParams.set("next", normalizedNext);
   return toClientPath(target);
 }

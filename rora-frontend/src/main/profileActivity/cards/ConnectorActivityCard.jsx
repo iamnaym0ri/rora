@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { Link } from "react-router";
 import {
   Gamepad2, Github, Link2, Loader2, Lock, Music2, RefreshCw, Tv, Twitch,
@@ -89,7 +90,7 @@ function DiscordConnectorBlock({ card }) {
     <div className="profile-connector-identity">
       <div className="profile-connector-top-row">
         {identity.avatar ? (
-          <img
+          <ProtectedImage
             src={identity.avatar}
             alt=""
             className="profile-connector-thumb"
@@ -208,7 +209,7 @@ export default function ConnectorActivityCard({
           {topRow ? (
             <div className="profile-connector-top-row">
               {topRow.mediaThumbUrl ? (
-                <img src={topRow.mediaThumbUrl} alt="" className="profile-connector-thumb" loading="lazy" />
+                <ProtectedImage src={topRow.mediaThumbUrl} alt="" className="profile-connector-thumb" loading="lazy" />
               ) : (
                 <div className="profile-connector-thumb-fallback"><Music2 size={16} /></div>
               )}

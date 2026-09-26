@@ -1,3 +1,4 @@
+import { insertOperationRow } from "../reliability/operationIdentity.js";
 /**
  * Main Content Model
  *
@@ -7,6 +8,7 @@
  * list/read operations use direct queries for deterministic cursor control.
  */
 
+import { mainPostAudience, restrictMainPostQuery } from "../contracts/mainPostAudience.js";
 import { supabase } from "../../shared/db.js";
 import {
   getEffectiveProfileVisibilityMany,
@@ -23,7 +25,7 @@ const CURSOR_ID_RE = /^\d+$/;
 
 // ─── Create ─────────────────────────────────────────────────────
 
-export async function createContent({ userId, postType, textContent, caption, media, hashtags, visibility, metadata, mentions }) {
+export async function createContent({ userId, postType, textContent, caption, media, hashtags, visibility, metadata, mentions, operation = null }) {
   const payload = {
     user_id: userId,
     verse_subaccount_id: null,
@@ -37,13 +39,8 @@ export async function createContent({ userId, postType, textContent, caption, me
     metadata: metadata || {},
   };
 
-  const { data, error } = await supabase
-    .from("rora_posts")
-    .insert(payload)
-    .select()
-    .single();
+  const data = await insertOperationRow('rora_posts', payload, operation);
 
-  if (error) throw error;
   return data;
 }
 
@@ -60,13 +57,15 @@ export async function createContent({ userId, postType, textContent, caption, me
  * @param {string}  [opts.type]       - "post" or "tweet"
  * @returns {{ rows: Array, hasMore: boolean }}
  */
-export async function listContent({ limit = 20, before, since, authorUserId, type }) {
+export async function listContent({ limit = 20, before, since, authorUserId, type, viewerUserId }) {
   const cap = Math.max(1, Math.min(limit, 80));
 
   let query = supabase
     .from("rora_posts")
-    .select("id, user_id, post_type, text_content, media, hashtags, mentions, metadata, created_at, like_count, comment_count, share_count, view_count, save_count")
+    .select("id, user_id, verse_type, visibility, post_type, text_content, media, hashtags, mentions, metadata, created_at, like_count, comment_count, share_count, view_count, save_count")
     .is("verse_type", null);
+
+  query = restrictMainPostQuery(query, await mainPostAudience(viewerUserId));
 
   if (authorUserId) {
     query = query.eq("user_id", authorUserId);
@@ -113,7 +112,7 @@ export async function listContent({ limit = 20, before, since, authorUserId, typ
 export async function getContentById(postId) {
   const { data, error } = await supabase
     .from("rora_posts")
-    .select("id, user_id, post_type, text_content, media, hashtags, mentions, metadata, created_at, like_count, comment_count, share_count, view_count, save_count")
+    .select("id, user_id, verse_type, visibility, post_type, text_content, media, hashtags, mentions, metadata, created_at, like_count, comment_count, share_count, view_count, save_count")
     .eq("id", postId)
     .is("verse_type", null)
     .maybeSingle();
@@ -185,19 +184,11 @@ export async function getInteractions(postId) {
   return data || [];
 }
 
-export async function createInteraction({ postId, userId, text, parentCommentId }) {
-  const { data, error } = await supabase
-    .from("rora_comments")
-    .insert({
-      post_id: postId,
-      user_id: userId,
-      text: String(text).trim(),
-      parent_comment_id: parentCommentId || null,
-    })
-    .select()
-    .single();
-
-  if (error) throw error;
+export async function createInteraction({ postId, userId, text, parentCommentId, operation = null }) {
+  const data = await insertOperationRow('rora_comments', {
+    post_id: postId, user_id: userId, text: String(text).trim(), parent_comment_id: parentCommentId || null,
+  }, operation);
+  if (data.operationReplayed) return data;
 
   // Increment comment_count for top-level comments
   if (!parentCommentId) {
@@ -315,7 +306,7 @@ export async function areFriends(userIdA, userIdB) {
 export async function getContentWithMeta(postId) {
   const { data, error } = await supabase
     .from("rora_posts")
-    .select("id, user_id, post_type, metadata, mentions, verse_type")
+    .select("id, user_id, post_type, metadata, mentions, verse_type, visibility")
     .eq("id", postId)
     .maybeSingle();
 

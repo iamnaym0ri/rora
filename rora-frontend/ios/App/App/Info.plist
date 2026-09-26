@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleURLTypes</key>
+    <array><dict><key>CFBundleURLSchemes</key><array><string>roratrial</string></array></dict></array>
+    <key>NSCameraUsageDescription</key><string>Use your camera when you choose to share a photo or join a video call.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Use your microphone when you join a call.</string>
+    <!--
+      NSPhotoLibraryUsageDescription and NSPhotoLibraryAddUsageDescription were
+      declared here for an API this app never calls, and are removed.
+
+      The only capture is devicePicker.js:29, `Camera.getPhoto` with
+      `source: CameraSource.Camera` and `saveToGallery: false`, which reaches
+      the camera and never the Photos library. File selection goes through the
+      document picker, which needs no purpose string. Apple does not reject an
+      unused string, but a declared permission the app never requests is
+      something a reviewer asks about, and answering "we do not use it" while
+      declaring it is the wrong way round.
+
+      PUT THEM BACK, with wording that matches the actual call, if any of these
+      become true: `saveToGallery` is set to true anywhere; a `CameraSource` of
+      `Photos` or `Prompt` is used; `Camera.pickImages` is called; or a plugin
+      is added that reads or writes PhotoKit. Without the string iOS terminates
+      the app the moment that call is made, rather than failing gracefully.
+    -->
+  <key>CAPACITOR_DEBUG</key>
+	<string>$(CAPACITOR_DEBUG)</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+        <string>Rora Trial</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+    <false/>
+    <key>UISceneConfigurations</key>
+    <dict>
+      <key>UIWindowSceneSessionRoleApplication</key>
+      <array>
+        <dict>
+            <key>UISceneConfigurationName</key>
+            <string>Default Configuration</string>
+            <key>UISceneDelegateClassName</key>
+            <string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+            <key>UISceneStoryboardFile</key>
+            <string>Main</string>
+        </dict>
+      </array>
+    </dict>
+	</dict>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<!--
+	  `armv7` was the Capacitor template's default and was left over from the
+	  32-bit era. This target deploys to iOS 15, which is arm64-only, so the
+	  old value asserted a capability no supported device has. Harmless in
+	  practice and wrong on its face, which is the kind of thing a reviewer
+	  reads as carelessness.
+	-->
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<!--
+	  Rora encrypts in transit with the platform's own TLS (URLSession/WKWebView)
+	  and uses WebRTC's DTLS-SRTP for calls; both are exempt forms. No
+	  proprietary algorithm is implemented or linked in the app — the sealed
+	  envelopes in Rora's data plane are server-side and never ship here.
+	  Declaring it here means the archive does not ask at every upload.
+	  THE ACCOUNT HOLDER MUST CONFIRM THIS before the first submission: it is
+	  an export-compliance statement, and it is theirs to make, not the build's.
+	-->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<true/>
+</dict>
+</plist>

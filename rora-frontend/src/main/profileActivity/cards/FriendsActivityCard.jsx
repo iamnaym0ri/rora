@@ -1,3 +1,4 @@
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
 import {
@@ -158,7 +159,7 @@ export default function FriendsActivityCard({
                 onKeyDown={canDeepLink ? (e) => { if (e.key === "Enter") handleRowClick(); } : undefined}
               >
                 <div className="profile-friends-avatar-shell">
-                  <img src={resolvedAvatar} alt={displayName} className="profile-friends-avatar" />
+                  <ProtectedImage src={resolvedAvatar} alt={displayName} className="profile-friends-avatar" />
                 </div>
 
                 <div className="profile-friends-activity-copy">

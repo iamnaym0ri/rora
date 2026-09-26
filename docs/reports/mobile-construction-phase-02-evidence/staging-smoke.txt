@@ -1,0 +1,17 @@
+PASS: Local HTTPS health and exact native origins
+PASS: Mobile attempt preserves CSRF enforcement
+PASS: Real HTTP attempt binds cookie and supports cancellation
+PASS: Password login and /me: b2_owner
+PASS: Ordinary legal acceptance write: b2_owner
+PASS: Password login and /me: b2_member
+PASS: Ordinary legal acceptance write: b2_member
+PASS: Password login and /me: b2_outsider
+PASS: Ordinary legal acceptance write: b2_outsider
+PASS: Sixty ordinary Main text posts prepared for scrolling
+OBSERVATION: Private-post diagnostic
+PASS: Private post owner allowed, outsider denied
+PASS: Credentialed SSE ready in the same owner HTTPS cookie jar
+PASS: Real conversation fixtures through ordinary messaging API
+PASS: Create supported Reader Verse through the ordinary compiler route
+PASS: Reader invitation acceptance and owner/member publication boundary
+PASS: Logout invalidates /me
