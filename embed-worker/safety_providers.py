@@ -23,6 +23,15 @@ action is one of:
 false-coverage bug this whole module exists to avoid: an unscreened video and a
 screened-clean video must never look the same in the record.
 
+THE BYTES NEVER LEAVE BY REFERENCE
+──────────────────────────────────
+Both classifiers are given the object inline, base64-encoded, rather than a URL
+they fetch themselves. Handing Google an `imageUri` or `inputUri` would require
+Rora media to be publicly reachable, which is exactly what the private data
+plane exists to prevent. The worker already runs inside that network, so it
+reads the object and posts the bytes. Reads are streamed under a hard cap so a
+hostile URL cannot make the worker buy an unbounded body.
+
 FAILURE IS NOT A PASS
 ─────────────────────
 If a provider errors, times out or returns something unparseable, the result is
@@ -33,6 +42,7 @@ question is not a negative answer.
 CONFIGURATION
 ─────────────
     GOOGLE_VISION_API_KEY               images. Absent → images are "manual".
+    RORA_SCAN_MAX_INLINE_BYTES          cap on an object read for inline scanning
     GOOGLE_VIDEO_INTELLIGENCE_API_KEY   video.  Absent → video  is "manual".
     RORA_CSAM_PROVIDER                  "derived" (default) | "dedicated"
     RORA_CSAM_ENDPOINT                  dedicated program endpoint
@@ -151,15 +161,58 @@ def capability_report() -> Dict[str, Any]:
 
 # ── image ────────────────────────────────────────────────────────────────────
 
+#: Vision accepts up to 20 MB of image. Base64 inflates by a third, so the raw
+#: cap is set below that and an object over it is a human's problem rather than
+#: a silently truncated scan.
+MAX_INLINE_BYTES = int(os.environ.get("RORA_SCAN_MAX_INLINE_BYTES", str(12 * 1024 * 1024)))
+
+
+def _fetch_bytes(url: str, max_bytes: int = MAX_INLINE_BYTES) -> Optional[bytes]:
+    """Read the object HERE, so the classifier never needs to reach it.
+
+    Handing Vision an `imageUri` makes Google fetch the URL, which requires the
+    media to be publicly reachable — the opposite of the private data plane.
+    The worker already sits inside that network, so it fetches the bytes and
+    posts them inline instead. Nothing about the object's location leaves.
+
+    Streamed with a hard cap: an attacker-supplied URL must not be able to make
+    the worker buy an unbounded body.
+    """
+    try:
+        with _requests().get(url, timeout=20, stream=True) as response:
+            response.raise_for_status()
+            declared = response.headers.get("Content-Length")
+            if declared and int(declared) > max_bytes:
+                logger.warning("Object too large to screen inline",
+                               extra={"extra": {"bytes": declared, "cap": max_bytes}})
+                return None
+            buffer = bytearray()
+            for chunk in response.iter_content(chunk_size=65536):
+                buffer.extend(chunk)
+                if len(buffer) > max_bytes:
+                    logger.warning("Object exceeded the inline cap while streaming",
+                                   extra={"extra": {"cap": max_bytes}})
+                    return None
+            return bytes(buffer)
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Could not read object for screening", extra={"extra": {"error": str(exc)}})
+        return None
+
+
 def _vision_safesearch(url: str, key: str) -> Optional[Dict[str, str]]:
+    import base64
+
+    raw = _fetch_bytes(url)
+    if raw is None:
+        return None  # unread is unanswered, and the caller turns that into review
     try:
         response = _requests().post(
             f"{VISION_ENDPOINT}?key={key}",
             json={"requests": [{
-                "image": {"source": {"imageUri": url}},
+                "image": {"content": base64.b64encode(raw).decode("ascii")},
                 "features": [{"type": "SAFE_SEARCH_DETECTION"}],
             }]},
-            timeout=15,
+            timeout=30,
         )
         response.raise_for_status()
         payload = (response.json().get("responses") or [{}])[0]
@@ -215,12 +268,22 @@ def _video_explicit_content(url: str, key: str) -> Optional[List[Dict[str, Any]]
     finished by the deadline is an unanswered question, so the caller turns it
     into "review" rather than waiting forever on a worker tick.
     """
+    import base64
+
     requests = _requests()
+    # Same reasoning as images: the bytes are read inside the network and posted
+    # inline, so Video Intelligence never needs to reach a Rora URL. `inputUri`
+    # would only accept a GCS path anyway, which would mean staging every clip
+    # in a public-ish bucket to screen it.
+    raw = _fetch_bytes(url)
+    if raw is None:
+        return None
     try:
         started = requests.post(
             f"{VIDEO_ENDPOINT}?key={key}",
-            json={"inputUri": url, "features": ["EXPLICIT_CONTENT_DETECTION"]},
-            timeout=20,
+            json={"inputContent": base64.b64encode(raw).decode("ascii"),
+                  "features": ["EXPLICIT_CONTENT_DETECTION"]},
+            timeout=60,
         )
         started.raise_for_status()
         operation = started.json().get("name")
