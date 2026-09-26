@@ -1,0 +1,63 @@
+{
+  "builtAt": "2026-09-26T03:39:42.097Z",
+  "buildSourceCommit": "2cc5ada731207d77a520255ca1916856a5bd9c53",
+  "buildSourceTreeClean": true,
+  "profile": {
+    "channel": "release",
+    "appId": "com.rorasocial.app",
+    "appName": "Rora",
+    "version": "1.0.0",
+    "build": 1,
+    "linkHost": "app.rorasocial.com",
+    "apiOrigin": "https://api.rorasocial.com",
+    "siteOrigin": "https://rorasocial.com",
+    "configured": true,
+    "provisionalIdentity": false,
+    "signing": "absent"
+  },
+  "artifacts": [
+    {
+      "artifact": "android/app/build/outputs/bundle/release/app-release.aab",
+      "kind": "aab",
+      "bytes": 21647217,
+      "sha256": "dda11bf96cb7bc36ea2e1cf40feb2a5efe5a515b2c74267785e45c14768d9f94",
+      "entries": 1186,
+      "webAssetsPackaged": 159,
+      "webAssetsChanged": 0,
+      "webAssetsMissing": 0,
+      "nativeLibrariesAllAligned": true,
+      "signing": "unsigned-upload-bundle",
+      "forbiddenFindings": 0,
+      "issues": 0
+    },
+    {
+      "artifact": "android/app/build/outputs/apk/release/app-release-unsigned.apk",
+      "kind": "apk",
+      "bytes": 22605814,
+      "sha256": "45990396d7f8fc5a550cabe6b1ea2daa5ca550971d4a886a8d49ee811b4db44e",
+      "entries": 1180,
+      "webAssetsPackaged": 159,
+      "webAssetsChanged": 0,
+      "webAssetsMissing": 0,
+      "nativeLibrariesAllAligned": true,
+      "signing": "unsigned",
+      "forbiddenFindings": 0,
+      "issues": 0
+    }
+  ],
+  "phase75FixChecks": {
+    "runner": "rora-frontend/scripts/mobile/assertPhase75Fixes.mjs",
+    "passed": "6/6 on the AAB"
+  },
+  "packagedOrigins": {
+    "api": "https://api.rorasocial.com",
+    "site": "https://rorasocial.com",
+    "note": "Two `https://rora.invalid` strings remain and are correct: they are `new URL(path, base)` parser bases using the RFC 2606 reserved TLD, not endpoints. No placeholder origin is packaged."
+  },
+  "limits": [
+    "Source and packaging evidence only. Nothing here was installed or run on a device.",
+    "An unsigned artifact is not a store artifact; signing, upload and review are Phase 8.",
+    "Unsigned. A debug-signed APK or unsigned AAB is not a store-ready signed release.",
+    "app.rorasocial.com is not yet provisioned; association files cannot be served or validated until it is, and associations.mjs takes a single host."
+  ]
+}

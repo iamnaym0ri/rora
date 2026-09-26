@@ -1,0 +1,24 @@
+{
+  "verifiedAt": "2026-09-26T03:39:21.090Z",
+  "database": "production (rora-data-vps, Supavisor :6543)",
+  "baseTablesAfter": 240,
+  "tablesCreated": [
+    "push_installations",
+    "push_deliveries",
+    "main_message_notification_jobs",
+    "client_operation_receipts",
+    "media_content_restrictions",
+    "child_safety_cases"
+  ],
+  "functionsPresent": [
+    "mobile_release_prerequisites_v1",
+    "open_child_safety_case_v1",
+    "push_find_recoverable_events_v1",
+    "record_child_safety_report_v1",
+    "rora_post_publication_hold_v1"
+  ],
+  "contentReportsAdmitsSeedAsset": true,
+  "publicationHoldTrigger": true,
+  "inboxEventsAdmitsDm": true,
+  "appleRevocationColumnDeliberatelyAbsent": true
+}
