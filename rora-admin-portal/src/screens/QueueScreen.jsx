@@ -53,6 +53,29 @@ function queueItemKey(item) {
   return `${item.subject_type}:${item.subject_id}`;
 }
 
+/**
+ * Why an item is in the queue when nobody reported it.
+ *
+ * The publication gate soft-hides a submission at insert and the DB trigger
+ * copies its block onto `moderation_subject_state.metadata.publicationGate`.
+ * That was reaching the screen already — but only inside the raw JSON dump on
+ * the detail view, which meant the queue could not tell an operator the one
+ * thing they need to triage: whether this is a suspected violation, or
+ * something nothing could screen at all.
+ */
+const HOLD_REASON_LABEL = {
+  provider_unavailable: "Not screened — screening unavailable",
+  unsupported_format: "Not screened — no classifier for this format",
+  uncertain_result: "Awaiting scan result",
+  awaiting_human_review: "Sent for human review",
+};
+
+function holdReasonOf(item) {
+  const gate = item?.metadata?.publicationGate;
+  if (!gate || gate.hold !== true) return null;
+  return HOLD_REASON_LABEL[gate.holdReason] || gate.holdReason || "Held at publication";
+}
+
 export default function QueueScreen() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -506,6 +529,7 @@ export default function QueueScreen() {
                   ) : null}
                   <th>Subject</th>
                   <th>Reason</th>
+                  <th>Hold</th>
                   <th>Confidence</th>
                   <th>In queue</th>
                   <th>Assigned</th>
@@ -515,7 +539,7 @@ export default function QueueScreen() {
               <tbody>
                 {!loading && !visibleItems.length ? (
                   <tr>
-                    <td colSpan={selectionMode ? 7 : 6}><div className="empty-state">No queue items match the current filters.</div></td>
+                    <td colSpan={selectionMode ? 8 : 7}><div className="empty-state">No queue items match the current filters.</div></td>
                   </tr>
                 ) : null}
 
@@ -562,6 +586,11 @@ export default function QueueScreen() {
                         {(item.reason_codes || []).length > 2 ? (
                           <span className="muted"> +{item.reason_codes.length - 2}</span>
                         ) : null}
+                      </td>
+                      <td>
+                        {holdReasonOf(item)
+                          ? <span className="queue-hold-reason">{holdReasonOf(item)}</span>
+                          : <span className="muted">—</span>}
                       </td>
                       <td className="mono">{formatScore(top.value)}</td>
                       <td><PortalTime value={item.updated_at || item.created_at} relative /></td>
