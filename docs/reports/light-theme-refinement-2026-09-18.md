@@ -96,31 +96,6 @@ showcase drawn as a quiet well instead of a black slab. The wallpaper dim,
 frosted-panel veil remap, hub-heading shadows and dock fill from the first cut
 are gone.
 
-**Overview covers, against a light surround** (2026-09-19). Report: populated
-orbit slots and the membership banner "appear darker than they should" in light.
-Measured on the same DOM in both themes: the pixels inside them are *identical*
-(per-card mean luma equal to two decimals; card column 23/28/14/13/3 of 255 in
-both). The theme adds no tint. What is there, in both themes, is a DOUBLE scrim:
-the hero's inline gradient (15→72/74% black, `verseHeroStyle`) under a second
-veil (18/55/82% on cards; 14/18/90% + a 28% left scrim on the banner) — ~95%
-black at the foot, cover at ~30% of itself overall. On a black page luma 22 reads
-as "dim"; beside a page at L\*95 the same pixels read as a black slab.
-
-Two light-only changes (owner's call: dark stays exactly as it is):
-
-- *What the card casts onto the page.* The selected state is drawn OUTSIDE the
-  card — a white ring and a 55% black drop shadow. On black the shadow is
-  invisible and the ring is the affordance; on light the ring vanished and the
-  shadow became a soot halo. Now a 2px page-gap + ink ring and a soft shadow.
-  The card re-asserts dark tokens on itself, so the page's values are resolved
-  one level up (on the slot) and inherited in as plain colours.
-- *A window in the second veil*, over the band of the cover where no text sits.
-  The name zone (0–26%) is reproduced stop for stop — it is the tightest text on
-  the card, 3.1:1 over a pure-white cover before its text-shadow — and lower
-  down only the surplus is spent (10.9→7.3 and 6.2→5.4 on pure white, still
-  ≥5:1). Cover shown at mid-height: cards 33%→58%, banner 45%→57%. The fixture
-  set gained a near-white cover so the gate tests that worst case: 0 regressions.
-
 ## Verification
 
 | Check | Result |

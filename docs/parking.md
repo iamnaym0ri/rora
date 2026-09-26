@@ -1,99 +1,177 @@
-Rora mobile — Phase 8A execution brief
-Executor: Opus. Date: September 25, 2026 (America/Chicago).
-Begin execution after gathering context. The owner has authorized this phase. Do not stop after presenting a plan or ask for a second “begin construction” response.
-1. Objective and current authority
-Bring the completed mobile work through Phase 7.5 together with current Rora/Track A, connect the services available without physical hardware, and deploy the verified combined system to the existing production environment. Hand Phase 8B a precise, working foundation for native compilation, signing, phone testing and release.
-The owner's latest decisions are:
-- Opus owns Phase 8A. This overrides the earlier suggestion that Astra would execute both halves. Phase 8B remains the planned Astra/Codex handoff unless the owner changes it.
-- Use the existing main application and production database. No separate staging application, cloned database or duplicate deployment is requested. Recovery backups are still required; they are not a new test environment.
-- Reconciliation, ordinary integration fixes, required production migrations, remote branch pushes, merge, deployment and available service configuration are authorized within this scope. Earlier construction-only restrictions against these actions are superseded for Phase 8A.
-- Gather current context before changing anything. Preserve unrelated work and existing security boundaries.
-- Repair ordinary problems as they arise, verify the repair and continue. Do not repeatedly stop the whole phase to report a small bug.
-- Physical devices, Mac/Xcode compilation, hardware-dependent signing work, real native behavior and store release belong to Phase 8B. Prepare their prerequisites now wherever possible.
-This does not authorize unrelated destructive cleanup, paid purchases/enrollment agreements, public store publication, unsolicited messages, mass notifications or changes to unrelated audience-pipeline features. Use existing authorized access. Ask only when an actual missing credential, owner attestation, purchase, unresolved product decision or mandatory approval prevents a concrete next action. Continue independent work meanwhile.
-2. Starting point: verify the actual repository
-The latest reported mobile handoff is:
-Item	Reported value to verify
-Branch	track-b/p7-5-content-enforcement
-Existing worktree	/home/iamnaym0ri/projects/rora-p7-5-content-enforcement
-Complete Phase 7.5 tip	4d26adbbd06312e5c687038080d9060972eee17b
-Source commit used for the last AAB	9d93a17dc60a43e5a799f5882749da4b29f7c5fd
-Last AAB SHA-256	f6200749a4d4044dd1216a8d68d22ec5cb42c5dd5a7078f95ef63e1fef7e873e
-Last AAB size	21,634,100 bytes
-Last AAB status	Unsigned upload bundle, trial configuration, .invalid placeholder origins
+Rora — targeted closure before owner rollout
 
+For the same Codex agent · September 14, 2026
 
-These are handoff anchors, not a claim that current main, production or remote branches still match earlier reports. The old AAB is not the connected production candidate. Its checks do not prove the later integrated build.
-Read the applicable AGENTS instructions, current parent coordination rules and relevant decision log. Then read:
-- Phase 1–7 reports/closures and the latest Phase 7.5 report, including its corrections and artifact receipt.
-- docs/reports/mobile-construction-phase-07-5.md and its evidence directory.
-- docs/mobile/deferred-evidence.md, mobile build/configuration instructions and Phase 4–7 transport, push, recovery, privacy and release contracts.
-- docs/runbooks/child-safety-escalation.md and current moderation/account-deletion runbooks.
-- Current Track A reports, implementation and integration decisions relevant to the shared Rora files. The separate rora-audience project remains separate.
-- Deployment configuration, CI triggers, actual service mounts, migration history/catalog, current worker schedules and release guards.
-Inspect current local and remote branches, ancestry, dirty files, running processes and deployed revisions. Fetch current remote references using authorized access. Do not treat old main SHAs or old parent document filenames as current authority. Do not repeat a blind search for historical packets already documented as unrecovered; use retained analysis and identify only a material unresolved constraint.
-Use the existing clean mobile worktree and an integration branch where practical. A Git integration branch does not require a second deployment. Preserve the original checkout's dirty files; do not stash, reset or commit unrelated owner changes. If a branch advanced, inspect and preserve the additional work.
-Record a short context receipt and execution order, then continue without an extra approval checkpoint.
-3. Reconcile code and database contracts
-Integrate the complete mobile history with current main and the completed, authorized Track A changes. Inspect relevant unmerged Track A work rather than blindly merging every branch. Resolve conflicts by preserving both behaviors and reading their callers, not by choosing one side wholesale.
-Pay particular attention to:
-- Auth/session/origin handling, server startup and routes, Main creates, action receipts, uploads, notification events, account deletion and shared Verse editors.
-- Track A publication/founding hooks, audience restrictions, outreachDraftGuard and read-only preview behavior. Preserve the canonical preview fallback until its existing renderer is safely integrated; opening a link must not claim, join or accept anything.
-- The union of the deletion manifests. The accepted Track A treatment of verse_member_first_join.user_id and verse_content_publications.user_id is purge, with existing rationale. Preserve those entries and the mobile push entries that the other track previously lacked. Verify the union against the current catalog and worker.
-- The actual Main Create controls and the complete sensitive-content path: visible entry point, editor state, contentWarning propagation, server storage and restricted reads/media bytes.
-- Installed-client compatibility after authorization, one native bridge/router/session boundary, one push registration owner, existing protected-media transport and stable retry identities.
-- Real event producers. Recheck previously missing request-shipped/owner-alert producers against current Track A. Integrate existing implementations and repair a missing connection where the authorized event semantics are already defined. Do not mark a category operational solely because an outbox can dispatch it; document any genuine product decision separately.
-Derive the actual migration dependency graph from the combined source and deployed catalog. Include push, complete Phase 6 DM/action recovery, later repair changes, content enforcement, child-safety/account-deletion dependencies and Apple token-storage readiness where applicable. Determine what is already applied, partially applied or unapplied.
-Do not copy an old migration list blindly. The redundant Phase 7.5 migration was removed after discovering existing definitions in repairRiskContracts.mjs; do not resurrect it. Inspect scripts and embedded SQL as well as migration files. Never transplant local proof grants or ownership workarounds into production.
-Regenerate legal source bindings from the actual combined source. Preserve approved legal text and real activation prerequisites. Passing fingerprints does not resolve missing prerequisites or authorize fabricated approvals. Obtain any required shared-owner review; do not invent sign-off or re-ask the user for already-authorized routine integration.
-4. Coordinate the production rollout
-Before changing production schema, confirm a recent recoverable database backup, its protected location, available recovery credentials and a documented recovery procedure. Include the relevant storage/configuration recovery needs. Check existing restore evidence or the backup's available integrity checks; do not restore over production or claim a restore rehearsal that did not occur.
-Prepare a concrete ordered rollout based on current deployment triggers and compatibility:
-1. Identify which push/merge causes which service to deploy, and the code revision currently running.
-2. Record required schema-before-code steps, code-dependent transitions, nontransactional SQL and worker pause/resume needs. Check lock/runtime impact on the live application.
-3. Apply only the reviewed, required production changes in their supported order. Validate the catalog and versioned preflight with the actual runtime role. Keep the existing application working during the transition; do not let automatic deployment outrun schema prerequisites.
-4. Push/merge the reconciled work and deploy the combined services in the planned order. Avoid force pushes and unrelated branch changes.
-5. Confirm the deployed revision and actual runtime paths, validate health and critical journeys, and monitor errors/queues. Record a compatible rollback or forward-repair path; a code rollback must not assume destructive schema rollback is safe.
-Execute the authorized rollout when its prerequisites are satisfied. Do not stop at a proposed merge merely because earlier phases prohibited production actions. If a specific change cannot be applied safely, isolate that blocker, explain the exact reason and continue the independent work.
-5. Connect services available without hardware
-Use the existing Rora domains, hosting, private database/storage network and established providers. Verify current configuration before changing it. The browser and mobile client continue to reach the backend; do not expose the private database or storage administration plane to devices.
-Area	Phase 8A work
-App identity and endpoints	Confirm existing bundle/package IDs, versioning and device-family decision. Configure real reachable API/site origins in the proper build profile. Remove trial placeholders from the connected candidate. Keep trial push controls disabled.
-Authentication	Preserve working web login. Configure available native OAuth callbacks/origins and provider entries. Resolve Apple server/storage prerequisites before enabling the corresponding readiness path. Never replace working credentials blindly.
-Push	Configure existing APNs/FCM projects, server credentials and application entries where account access permits. Keep credentials server-private. Verify token/account/preference contracts and event-to-worker wiring without inventing device tokens or claiming phone delivery.
-Links	Prepare/serve association files using confirmed application identifiers and actual available signing identities. Validate responses. If a required certificate fingerprint or team identity is unavailable, record that exact dependency rather than publishing invented associations.
-Workers	Configure the real push/DM recovery, receipt cleanup and existing media/account cleanup schedules with bounded retries and deduplication. Inspect old queues and event eligibility before enabling processing so a rollout does not unexpectedly send stale notifications. Verify the current repair-sweep capacity treatment.
-Moderation and support	Load the approved rules, enforce the publication hold/manual-review fallback, verify the review interface and operational access, and connect existing support/escalation configuration. Confirm who will actually monitor the queue. No public release relies on an unstaffed fallback.
-Privacy/release records	Make disclosures and served approved documents match actual integrated behavior. Preserve legitimate evidence holds, retention and deletion rules. Resolve configuration prerequisites with evidence; do not silence release guards to obtain a green build.
+Continue from your Growth, recoverable backups and staged encryption — completion report, September 14, 2026 and its existing handoff. Complete the three items below, verify the resulting changes and commit them. This is a narrow implementation and verification pass, not a new platform audit.
 
+The owner will perform the remaining owner actions after this pass. Do all available engineering first. Do not ask again about backup location, recovery-key generation, age, operator identity or previously settled decisions.
 
-“Configured,” “server verified,” “provider accepted” and “delivered on a device” are separate statuses. If a service cannot be exercised without a real registered device, finish its available setup and defer only that evidence to 8B.
-Where paid enrollment, identity verification or unavailable credentials are required, provide the owner the exact next action and why it is needed. Never request secret values in reports or logs. Keep working on everything else. Preparing an integration does not authorize unsolicited email, push or audience outreach to real members.
-6. Verify against the live application, with controlled scope
-Use designated test accounts and content created for this phase. Track their IDs and scope cleanup to those records. Do not run fixture seed/reset scripts, broad destructive suites, fake providers or role-bypass helpers against production. Source-only and build tests can still run locally without creating another deployed environment.
-Exercise the actual deployed router and UI, not just handler fixtures:
-- Login, applicable legal/tutorial gates, refresh and account boundaries.
-- Open Main Create, publish ordinary content and submit marked content; confirm field propagation and the intended adult/minor read and attachment-byte restrictions using test accounts.
-- Exercise review holds, operator decisions and required-check failure behavior through safe test inputs. Missing required moderation capability must not silently approve content. Do not disable a live safeguard merely to manufacture a test failure.
-- Private uploads/video/range/download paths and access refusal using owned test media. Verify that live web behavior survives the mobile integration.
-- Representative Main/Verse actions, receipt reconciliation and reconnect behavior, with bounded tests that cannot spam users.
-- Combined account-deletion inventory, worker access, legal holds and storage deletion. Use owned disposable assets for direct byte-removal checks. For account purge, respect the actual retention period: use legitimately eligible test records or report the time-dependent portion as pending. Do not shorten global retention, falsify production timestamps or purge an ordinary user's account for a test.
-- Notification production, preferences, worker operation and refusal behavior where test recipients and available registrations permit. Do not fabricate tokens to claim live-provider success.
-Review commands for production scope before running them. Concurrency, retry and fault tests must be bounded and limited to designated records; do not run load tests or disrupt shared services. Keep sensitive content, credentials and device tokens out of evidence.
-Rebuild the ordinary web application and connected Android artifacts from the final integrated source using available tooling. Check the legal/private-plane guards, actual packaged origins/assets and the Phase 7.5 regression script. Build an APK suitable for later device installation as well as an AAB where supported. Preserve native-library alignment checks. A debug-signed APK or unsigned AAB is not a store-ready signed release.
-Record full source SHA, dirty/clean state, build profile, toolchain, artifact sizes and hashes. If code/configuration changes after verification, rebuild the affected artifact and repeat the relevant checks. Documentation-only commits may follow; distinguish the build-source SHA from the final handoff SHA. Do not claim a later rebuild will be byte-identical merely because source inputs were unchanged.
-7. Continuous repair rule
-For each defect: reproduce it, trace the actual consumer and authority boundary, patch the cause, run the relevant regression check, inspect adjacent affected behavior, and continue. Rebuild/redeploy affected outputs when required. Preserve initial failures and the resolving evidence honestly.
-Do not stop the entire phase for routine CSS, routing, migration-order, configuration or integration bugs. Do not broaden a small repair into an unrelated redesign. On a live regression, first contain the effect or use the documented compatible rollback, then repair and verify. Stop only the affected action when proceeding would risk uncontrolled data loss, bypass policy/permissions or require a genuine owner decision.
-8. Completion and Phase 8B handoff
-Write docs/reports/mobile-construction-phase-08a.md, a sanitized evidence directory and docs/mobile/phase8b-handoff.md. Update the single existing deferred register rather than creating competing checklists.
-The report must include:
-- Exact starting, integrated, merged, deployed and final handoff SHAs; remote/branch status; preserved unrelated dirtiness.
-- Migration IDs/checksums, production application status, preflight/catalog evidence, recovery reference and worker schedules.
-- Service-by-service status, tested environment, real evidence and exact missing owner prerequisites.
-- Browser journeys, meaningful failures/fixes, source-to-artifact receipts and final packaged configuration.
-- Current disclosures/moderation operations and any remaining shared review or owner decision.
-- A short Phase 8B checklist: Mac/Xcode first compilation, signing/provisioning, phone installation, native permissions/camera/media/links, real notification delivery/taps, account changes, process death/drafts, calls, keyboard/accessibility/performance, beta and store work.
-Phase 8A is complete when the reconciled code and required schema are deployed and verified, available service configuration and workers operate as intended, and no feasible software/integration defect is merely renamed “hardware testing.” Genuine account/credential blocks must be named; report partial completion if they prevent the agreed connection work. Device-only evidence can remain deferred without blocking 8A.
-Do not claim iOS compilation, signed native acceptance, physical-device quality or store readiness in this phase. The finish line is an accurately documented, integrated live system and a connected build ready for Phase 8B's test–fix–retest work.
-Begin with context gathering, then carry Phase 8A through to that finish line.
+Scope and established boundaries
+
+Same-VPS encrypted backups are authorized and now operating. Preserve the working schedule, actual recovery bundle, restore tooling and seven-daily-point MVP configuration. No off-host purchase or new key-generation prerequisite.
+
+Preserve the completed encryption, Growth, Hub/Discord, media and A01–A10 work; desktop/mobile design and layout remain unchanged.
+
+Preserve current policy selection, Terms/T19, notice history and the existing application deployment boundary. Privacy wording remains a candidate for owner review. Do not publish it or invent an approval/effective date.
+
+Apply any necessary backward-compatible migrations through the existing ledger to the verified current VPS. Integrate code-dependent transitions into the existing handoff for the matching application rollout. Do not push or deploy application code without separate authorization.
+
+Use the current checkout and actual HEAD. Preserve unrelated edits. Work in small batches, one heavy job at a time, with short progress updates. Reuse the working isolated PostgreSQL/restore setup rather than creating another full checkout or infrastructure project.
+
+1. Close the account-deletion coverage finding
+
+Your report records accountDeletionManifest.pgproof.mjs at 3/5, including these unclassified fields:
+
+privacy_choices.user_id
+
+learning_cleanup_state.user_id
+
+account_restore_restrictions.user_id
+
+media_storage_references.owner_user_id
+
+It also records 21 manifest columns that the name-based census does not find. Resolve every entry in this specific failure. Classification and verification are part of this task; do not assign them to an unspecified “manifest owner.”
+
+Determine actual behavior
+
+Trace the current schema, foreign keys, lifecycle code, purge jobs and manifest entries. For each flagged field or relationship, establish whether it is:
+
+Deleted with the account;
+
+Anonymized or detached in a way that meets its intended purpose;
+
+Temporarily retained for a documented operational/legal purpose, with restricted access and an applicable expiry/review rule; or
+
+A demonstrably obsolete manifest entry or census false positive.
+
+Distinguish a genuine missing cleanup path from stale test assumptions. Reconcile renames, indirect relationships and justified retained records. Update the manifest and census where warranted, but prove the underlying behavior. Do not shrink coverage or add blanket exclusions simply to pass the test.
+
+Repair and prove the lifecycle
+
+Fix actual gaps while preserving the approved recovery period, immediate hiding, Verse handover/archive rules, restoration restrictions, deletion holds and durable media purge obligations. Do not delete a queue/reference prematurely if doing so loses the identity needed to complete removal or prevent resurrection.
+
+Use synthetic accounts in the isolated current schema, including the candidate sealed representation. Exercise the real lifecycle entry point and worker path. Demonstrate the expected disposition of the four named relationships and all genuinely affected records after processing. Include a justified-hold case and a retry/restart case where relevant.
+
+Resolve the related scheduler assertion that expected a sweep after two seconds of fake time. Check the actual configured interval and clock behavior. Fix a stale test if appropriate, or repair a real scheduling problem; do not shorten the production recovery period or call a cleanup function directly and describe that as proof of scheduling.
+
+Run the relevant retention and media deletion/purge proofs that previously failed before executing because their proof database was unavailable. Point them at the working isolated database with synthetic fixtures and the correct configuration. Limit reruns to this affected lifecycle boundary. A setup error is an unexecuted check, not a pass or proof of harmlessness.
+
+Required result: a short disposition table for the flagged fields/columns, working cleanup or justified retention behavior, passing corrected manifest checks and evidence that the affected scheduler/purge path actually runs. No real-user deletion drill in production.
+
+2. Close the messaging-reopening permission finding
+
+Your report records messagingCloseGroupsRestrict.pgproof.mjs at 14/15, failing “reopening one seat does not reopen the other.” Determine whether this is a real permission defect or an outdated assertion against the established contract.
+
+Trace the smallest relevant set of group/seat state, reopening commands, authorization functions and delivery paths. Preserve the intended independent choices of each participant. One person's reopening action must not silently clear another person's closure, block, membership restriction or independent safety/lifecycle restriction where the contract preserves it.
+
+If behavior is defective, fix the implementation. If the assertion is obsolete, document the correct contract and replace it with a meaningful behavioral test. Do not weaken the requirement merely because the failure predates this encryption work.
+
+Use a focused two-participant fixture and an outsider. Verify:
+
+Normal authorized conversation still works.
+
+Closing and reopening each participant's seat changes only the state it is authorized to change.
+
+Reopening one participant does not bypass the other participant's remaining restriction.
+
+Explicit block, membership and lifecycle restrictions remain effective.
+
+API/RPC sends and relevant realtime delivery follow the same authority. Preserve intentional access to existing history according to the contract.
+
+Relevant concurrent reopen/send operations cannot bypass the restriction.
+
+Dual/sealed message handling and representation-only maintenance updates do not change participation permissions.
+
+Reuse existing message guard proofs for unchanged cases. Exercise the actual mutation and delivery boundary, not only a mocked permission helper.
+
+Required result: the original failure has a precise cause and verified resolution, with positive and negative behavioral evidence. Mark it as a test correction only if the implementation was genuinely correct under the existing contract.
+
+3. Tighten Privacy r8 against verified behavior
+
+Start from candidate privacy:2026-09-13.r8:6514b3ab595a06aa and its actual canonical source. Preserve unrelated wording. Focus on sections P10 and P12; change another sentence only if necessary to avoid a direct contradiction.
+
+P10 — normal retention and backup failure behavior
+
+The candidate says copies are kept for seven days and that removed information remains for “up to that period.” The implementation also preserves an older usable backup when a replacement fails. Check whether these statements agree in every supported retention path.
+
+Inspect what keepDaily: 7 actually means: calendar-age limit, seven distinct backup days, number of points, or another rule. Test multiple runs on one day, skipped days, repeated failures and the next successful replacement with a controlled clock. Do not assume seven retained daily points always means no point is older than seven calendar days.
+
+Make the wording accurately describe normal retention and any real temporary exception for retaining the last usable recovery point during failures. State its purpose and the actual review/pruning condition. Do not make a strict seven-day maximum promise unless the implementation enforces it. Do not erase the only usable backup merely to fit an inaccurate sentence, or use unlimited “we may retain anything” wording to excuse a gap.
+
+If the failure path lacks a defined review/escalation and replacement-pruning behavior, add the minimal mechanism using the existing backup status/alert system. Treat the existing retention setting as the baseline; do not create a new routine retention duration or ask the owner to choose another backup product.
+
+Keep the same-VPS limitation and recovery-key separation truthful. Preserve the distinction between restricting restored data before service resumes and physically removing information from an older encrypted backup. Existing external plaintext copies must remain accurately tracked until their actual disposition; do not imply the backup paragraph alone establishes their erasure.
+
+P12 — encryption coverage and publication state
+
+Replace reliance on the vague phrase “as this protection is rolled out” with a precise statement appropriate to the candidate's intended publication state.
+
+Prepare wording describing the verified completed rollout, and explicitly associate that coverage claim with the handoff's successful sealed/live/retirement checks before it can become active. If the notice is to be shown before those checks, its text must instead describe the actual partial coverage. An unpublished candidate may describe its intended final state; the report must clearly identify that dependency.
+
+Keep the distinctions between encrypted values, hashed verification values, authorized server-side decryption, end-to-end encryption and remaining readable metadata. Do not describe verification-code generation as decryption of a stored hash, or imply encryption alone supplies consent or access control.
+
+Update the candidate identity/hash and affected source bindings correctly. Preserve current selection, approved history and Terms/T19. Do not make technical protection or essential deletion depend on fabricating policy approval.
+
+Required result: include the final P10/P12 paragraphs verbatim in the main report, the exact redline, and the complete revised candidate as a companion file. State that it awaits owner wording approval and the applicable publication/notice process. Never reuse an old digest for changed wording.
+
+4. Verification and commit
+
+Run the focused tests above and the relevant existing regression gates. Reuse valid evidence for untouched source. Once the concrete risks are resolved, stop broad optional testing and complete the handoff.
+
+Verify the ordinary build and legal source-integrity checks affected by the edits. If a release guard still reports “four existing prerequisites,” name each in the report and identify whether it affects application rollout, policy activation or an unrelated scope. Do not hide a relevant blocker behind “pre-existing,” and do not turn an unrelated policy prerequisite into a new encryption implementation gate.
+
+Apply safe compatible migrations if needed. Rehearse changed code-dependent steps in isolation and update the existing HANDOFF.md rather than creating a competing rollout process. Preserve recovery and rollback compatibility. Keep production data conversion tied to matching code.
+
+Commit all scoped fixes, meaningful tests, candidate wording and concise evidence. Exclude recovery keys, environment secrets, raw user material, dumps and large restore artifacts from Git. Preserve unrelated changes.
+
+5. Return a short, decisive closure report
+
+Lead with a three-row table:
+
+Item
+
+Cause / wording issue
+
+Change
+
+Verification
+
+Remaining owner dependency
+
+Account deletion and affected scheduler/purge checks
+
+Actual finding
+
+Exact repair or justified test correction
+
+Behavioral evidence
+
+Only if genuinely unavoidable
+
+Messaging seat reopening
+
+Actual finding
+
+Exact repair or justified test correction
+
+Permission evidence
+
+Only if genuinely unavoidable
+
+Privacy P10/P12
+
+Verified mismatch or ambiguity
+
+Verbatim final paragraphs and redline
+
+Code/retention/rollout mapping
+
+Review and publication decision
+
+Then provide commit IDs, applied migration receipts if any, and the single existing rollout sequence with any changes highlighted.
+
+Carry forward the already known owner actions once: secure recovery-bundle retrieval, review of the included wording, any still-unresolved disposal authorization for the inventoried old copies, and application rollout. Do not execute unapproved disposal in this narrow pass or reopen settled decisions.
+
+Do not leave any of these three assigned items as “a later pass” or “another code owner's responsibility.” If access genuinely prevents an essential step, finish all independent work and identify the exact missing capability and prepared next command. Do not invent a green result.
+
+Closure means these specific deletion, access and wording issues are resolved and committed, with the owner able to proceed through the existing handoff. It does not claim that an unperformed deployment, policy activation or owner key retrieval has already happened.
