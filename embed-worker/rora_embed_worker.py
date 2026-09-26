@@ -17,6 +17,9 @@ from typing import Any, Dict, List, Optional, Tuple
 from datetime import date, datetime, timedelta
 from urllib.parse import quote
 
+import content_tier
+import safety_providers
+
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 from database_url import normalize_database_url
@@ -569,6 +572,7 @@ def process_queue(
     safety_removed = 0
     safety_flagged = 0
     safety_errors = 0
+    safety_released = 0
     classification_results = []  # tripwire: collect (top_aesthetic, top_sim) per job
 
     psycopg = _lazy_psycopg()
@@ -619,39 +623,55 @@ def process_queue(
                 media = normalize_media_payload(payload)
                 image_urls = extract_candidate_image_urls(media)
 
-                safety_action = "pass"
-                safety_reason_codes = set()
-                if GOOGLE_VISION_API_KEY and image_urls:
-                    for image_url in image_urls:
-                        annotation = check_image_safety(image_url, GOOGLE_VISION_API_KEY)
-                        if not annotation:
+                # ── Safety screening ──────────────────────────────────
+                # One verdict per object across every axis that applies to it,
+                # then the Verse's tier. `manual` stays distinct from `pass`
+                # throughout: unscreened is not clean, and must never release a
+                # hold.
+                screenable = extract_screenable_media(media)
+                screen_action = "pass"
+                screen_reasons = set()
+                opens_case = False
+                governance = None
+
+                if screenable:
+                    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+                        with conn.cursor() as cur:
+                            governance = fetch_verse_governance(cur, str(verse_type))
+
+                    for object_url, object_kind in screenable:
+                        verdict = safety_providers.screen_media(object_url, object_kind)
+                        if ((verdict.get("detail") or {}).get("general") or {}).get("error"):
                             safety_errors += 1
-                            continue
+                        else:
+                            safety_scanned += 1
+                        if (safety_providers.ACTION_PRIORITY[verdict["action"]]
+                                > safety_providers.ACTION_PRIORITY[screen_action]):
+                            screen_action = verdict["action"]
+                        screen_reasons.update(verdict["reasonCodes"])
+                        opens_case = opens_case or verdict["opensChildSafetyCase"]
 
-                        safety_scanned += 1
-                        candidate_action, candidate_reasons = evaluate_safety(annotation)
-                        if SAFETY_ACTION_PRIORITY[candidate_action] > SAFETY_ACTION_PRIORITY[safety_action]:
-                            safety_action = candidate_action
-                        safety_reason_codes.update(candidate_reasons)
+                decided = content_tier.apply_tier(
+                    screen_action, sorted(screen_reasons), content_tier.resolve_tier(governance))
+                safety_action = decided["action"]
+                safety_reason_codes = decided["reasonCodes"]
 
-                safety_reason_codes = sorted(safety_reason_codes)
-
-                if safety_action in ("remove", "review"):
+                if safety_action in ("remove", "review", "manual") or opens_case:
                     with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
                         with conn.cursor() as cur:
                             owner_user_id, owner_subaccount_id = fetch_post_owner_context(cur, int(post_id))
 
+                            # A suspected child-safety matter enters the operator
+                            # workflow whatever else happens to the post.
+                            if opens_case:
+                                open_derived_child_safety_case(cur, int(post_id), safety_reason_codes)
+
                             if safety_action == "remove":
                                 upsert_moderation_subject_state(
-                                    cur=cur,
-                                    post_id=int(post_id),
-                                    verse_type=str(verse_type),
-                                    owner_user_id=owner_user_id,
-                                    owner_subaccount_id=owner_subaccount_id,
-                                    visibility_state="removed",
-                                    decision_state="actioned",
-                                    reason_codes=safety_reason_codes,
-                                    confidence_score=1.0,
+                                    cur=cur, post_id=int(post_id), verse_type=str(verse_type),
+                                    owner_user_id=owner_user_id, owner_subaccount_id=owner_subaccount_id,
+                                    visibility_state="removed", decision_state="actioned",
+                                    reason_codes=safety_reason_codes, confidence_score=1.0,
                                 )
                                 cur.execute(
                                     DONE_WITH_NOTE_SQL,
@@ -660,40 +680,45 @@ def process_queue(
                                 safety_removed += 1
                                 done += 1
                                 logger.warning(
-                                    "Image auto-removed by safety scanner",
-                                    extra={
-                                        "extra": {
-                                            "post_id": post_id,
-                                            "job_id": job_id,
-                                            "reason_codes": safety_reason_codes,
-                                        }
-                                    },
+                                    "Media auto-removed by safety scanner",
+                                    extra={"extra": {"post_id": post_id, "job_id": job_id,
+                                                     "reason_codes": safety_reason_codes,
+                                                     "floor": decided.get("floor", False)}},
                                 )
                                 continue
 
+                            # review, or manual because nothing could screen it.
+                            # Both are a human's decision; the reason codes say
+                            # which, so the queue never shows an unscreened item
+                            # as a considered one.
                             upsert_moderation_subject_state(
-                                cur=cur,
-                                post_id=int(post_id),
-                                verse_type=str(verse_type),
-                                owner_user_id=owner_user_id,
-                                owner_subaccount_id=owner_subaccount_id,
-                                visibility_state="quarantined",
-                                decision_state="pending_review",
-                                reason_codes=safety_reason_codes,
-                                confidence_score=0.7,
+                                cur=cur, post_id=int(post_id), verse_type=str(verse_type),
+                                owner_user_id=owner_user_id, owner_subaccount_id=owner_subaccount_id,
+                                visibility_state="quarantined", decision_state="pending_review",
+                                reason_codes=safety_reason_codes or ["awaiting_manual_review"],
+                                confidence_score=0.7 if safety_action == "review" else None,
                             )
 
                     safety_flagged += 1
                     logger.info(
-                        "Image flagged for human review by safety scanner",
-                        extra={
-                            "extra": {
-                                "post_id": post_id,
-                                "job_id": job_id,
-                                "reason_codes": safety_reason_codes,
-                            }
-                        },
+                        "Media flagged for human review",
+                        extra={"extra": {"post_id": post_id, "job_id": job_id,
+                                         "action": safety_action,
+                                         "reason_codes": safety_reason_codes}},
                     )
+
+                elif screenable:
+                    # Screened, and nothing found. This is the only thing that
+                    # releases a publication-gate hold, and the helper is
+                    # deliberately narrow about when it will.
+                    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+                        with conn.cursor() as cur:
+                            if release_publication_hold(cur, int(post_id)):
+                                safety_released += 1
+                                logger.info(
+                                    "Publication hold released after a clean scan",
+                                    extra={"extra": {"post_id": post_id, "job_id": job_id}},
+                                )
 
                 # ---------------- label-only / auto path ----------------
                 if mode in ("label", "auto") and not force_embed:
@@ -893,6 +918,7 @@ def process_queue(
                 "safety_removed": safety_removed,
                 "safety_flagged": safety_flagged,
                 "safety_errors": safety_errors,
+                "safety_released": safety_released,
             }
         },
     )
@@ -1945,6 +1971,143 @@ def extract_candidate_image_urls(media) -> List[str]:
             if candidate and str(candidate) not in urls:
                 urls.append(str(candidate))
     return urls
+
+
+SCREENABLE_VIDEO = (".mp4", ".webm", ".mov", ".m4v", ".avi", ".mkv")
+SCREENABLE_IMAGE = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp")
+
+
+def extract_screenable_media(media) -> List[Tuple[str, str]]:
+    """Every object on a post that a classifier could be pointed at, with its kind.
+
+    `extract_candidate_image_urls` exists for embedding and returns images only,
+    which is correct for what it feeds. Screening needs video too, so this is a
+    separate reader rather than a widening of that one — a picture chosen for a
+    thumbnail and a clip that has to be screened are different questions.
+
+    An item whose kind cannot be determined is returned as "unknown" rather than
+    dropped. Dropping it would make an unscreenable object indistinguishable
+    from a clean one, which is the failure this whole path is built to avoid.
+    """
+    out: List[Tuple[str, str]] = []
+    if not isinstance(media, list):
+        return out
+    for item in media:
+        if not isinstance(item, dict):
+            continue
+        url = item.get("url") or item.get("image") or item.get("src")
+        if not url:
+            continue
+        url = str(url)
+        if any(u == url for u, _ in out):
+            continue
+        declared = str(item.get("kind") or item.get("type") or "").lower()
+        lowered = url.lower().split("?")[0]
+        if declared.startswith("video") or lowered.endswith(SCREENABLE_VIDEO):
+            kind = "video"
+        elif declared.startswith("audio"):
+            kind = "audio"
+        elif declared.startswith("image") or lowered.endswith(SCREENABLE_IMAGE):
+            kind = "image"
+        else:
+            kind = "unknown"
+        out.append((url, kind))
+    return out
+
+
+def fetch_verse_governance(cur, verse_type: str) -> Optional[Dict[str, Any]]:
+    """The Verse's stored governance, for the content tier. None for Main."""
+    if not verse_type or verse_type in ("main", "none"):
+        return None
+    try:
+        cur.execute(
+            "SELECT governance FROM public.verses WHERE verse_id::text=%s OR slug=%s LIMIT 1",
+            (verse_type, verse_type),
+        )
+        row = cur.fetchone()
+        return (row[0] if row else None) or None
+    except Exception as exc:  # noqa: BLE001
+        # An unreadable Verse must not silently become permissive. Returning
+        # None resolves to STANDARD, which is the strict tier.
+        logger.error("Could not read Verse governance; treating as STANDARD",
+                     extra={"extra": {"verse_type": verse_type, "error": str(exc)}})
+        return None
+
+
+def release_publication_hold(cur, post_id: int) -> bool:
+    """Lift an AUTOMATIC publication hold after a clean scan. Nothing else.
+
+    The publication gate soft-hides a post at insert and the scan is what
+    decides its fate, so something has to release it or every media post stays
+    invisible forever. But a late scan result is the classic way to undo a
+    decision a person already made, so every condition here is a refusal:
+
+      * `decision_state='pending_review'` — a `clean` or `actioned` row has
+        already been decided; leave it.
+      * `visibility_state='soft_hidden'` — `quarantined` and `removed` are not
+        this function's to reverse.
+      * `actioned_by IS NULL` — a human touched it; their decision outranks a
+        scanner's, newer or not.
+      * the row carries `publicationGate` metadata — it was an automatic hold.
+        A hold that arrived any other way is not ours to lift.
+
+    Returns whether a row was actually released.
+    """
+    cur.execute(
+        """
+        UPDATE public.moderation_subject_state
+           SET visibility_state='visible',
+               decision_state='clean',
+               updated_at=now()
+         WHERE subject_type='post'
+           AND subject_id=%s
+           AND decision_state='pending_review'
+           AND visibility_state='soft_hidden'
+           AND actioned_by IS NULL
+           AND metadata ? 'publicationGate'
+        """,
+        (str(post_id),),
+    )
+    return cur.rowcount > 0
+
+
+def open_derived_child_safety_case(cur, post_id: int, reason_codes: List[str]) -> Optional[str]:
+    """Put a suspected child-safety matter in front of an operator.
+
+    Called when the CSAM axis fires. In derived mode that is a suspicion raised
+    from a general sexual-content classifier, NOT a determination and NOT a
+    report to anybody — `open_child_safety_case_v1` only creates the internal
+    case, and `external_report_status` stays `not_reported` until a named
+    operator records a real referral.
+
+    The assessment reference points at the post, never at the material. Nothing
+    here copies bytes, filenames or descriptions into the case.
+    """
+    actor = os.environ.get("RORA_SAFETY_SYSTEM_ACTOR_ID", "").strip()
+    if not actor:
+        # Without a configured system operator the function would refuse with
+        # `safety_operator_required`. Log loudly: the content is still removed
+        # by the caller, but nobody has been told to look at it.
+        logger.error(
+            "CSAM axis fired with no RORA_SAFETY_SYSTEM_ACTOR_ID configured; "
+            "content is actioned but no child-safety case was opened",
+            extra={"extra": {"post_id": post_id, "reason_codes": reason_codes}},
+        )
+        return None
+    try:
+        cur.execute(
+            "SELECT public.open_child_safety_case_v1(%s::uuid,%s,%s,%s) AS case_reference",
+            (actor, "post", str(post_id), f"automated:{','.join(reason_codes)}"),
+        )
+        reference = cur.fetchone()[0]
+        logger.warning("Child-safety case opened from an automated signal",
+                       extra={"extra": {"post_id": post_id, "case_reference": reference,
+                                        "reason_codes": reason_codes}})
+        return reference
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Could not open a child-safety case",
+                     extra={"extra": {"post_id": post_id, "error": str(exc)}})
+        return None
 
 
 def fetch_image(url: str):
