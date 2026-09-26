@@ -1,317 +1,259 @@
-Rora — Growth reconciliation, recoverable backups and staged encryption
+Rora — Phase 3 mobile experience
 
-Execution brief for Codex · September 13, 2026
+Executor: Fable
+Date: September 22, 2026
+Track: B — iOS and Android app construction
+Proposed branch: track-b/p3-mobile-experience
+Proposed worktree: /home/iamnaym0ri/projects/rora-p3-mobile-experience
 
-Implement the changes below in the actual Rora repository. Complete the code, compatible database migrations, available infrastructure configuration, verification and focused commits. Work through the dependencies rather than returning another reconnaissance report. Bundle genuinely owner-only actions into one concrete checklist after completing everything accessible to you.
+1. Mission and authorization
 
-Rora is an operating beta. Preserve its working features, UI, private data plane and public-media performance. The objective is proportionate protection with recoverable operations—not a new platform architecture or a claim that encryption eliminates legal exposure.
+Turn the existing Rora product into a coherent, polished mobile app experience using the bundled Capacitor foundation. Own the interaction design and its implementation: app entry, navigation, screen hierarchy, touch behavior, composers, sheets, transitions, accessibility, and mobile Verse layouts.
 
-1. Starting context and boundaries
+The operator wants a legitimate, high-quality iPhone and Android app. Make the core journeys feel deliberately designed for a phone: clear destinations, reachable actions, stable screens, readable content, predictable back behavior, and uninterrupted task flow. A narrower desktop page is not the acceptance criterion.
 
-Read the existing reports and current implementation in small, targeted batches:
+Phase 2 and its closure addendum have been reviewed at the report level. Fable is authorized to begin Phase 3 after gathering context. Verify the actual branch and handoff before editing. This is an implementation brief; do not stop after recommendations, mockups, a component gallery, or a design proposal.
 
-Platform Growth — a live growth section for the admin portal, supplied as Pasted markdown(20260913-030402).md.
+Reuse Rora's React product, backend services, recipe/compiler contracts, current design system, and platform adapters. Preserve responsive web behavior, brand identity, permissions, and the existing feature set. Capacitor remains selected. Do not restart framework selection or replace the application architecture.
 
-Rora — Data-at-Rest Encryption Audit (read-only, 2026-09-12), supplied as Pasted markdown (2)(20260913-030409).md.
+2. Standing rule for every phase: construction now, external gate last
 
-The preceding A01–A10 repair and owner handoff brief, its findings register and any subsequent implementation evidence. These two new reports are not evidence that A01–A10 were completed.
+This instruction applies to all construction phases 1–7 and must be copied into the next handoff:
 
-Current legal catalog, relevant approved drafts, privacy processing decisions, migration ledger, deployment configuration and backup implementation.
+Complete architecture, code, configuration templates, setup instructions, and checks supported by the tools already available locally.
 
-Locate their repository equivalents by title or specific filenames. Start from actual HEAD, working-tree status and deployed versions. Preserve unrelated work. Reconcile reports with current source and schema; historical counts are observations, not invariants.
+Defer anything requiring physical hardware, missing build tools, external accounts, credentials, provider consoles, signing, or live integration to Phase 8.
 
-The Growth report says its SQL was applied but source was not pushed. The encryption report is an audit, not an implementation. Do not replay already-applied Growth, Hub/Discord, media or legal migrations.
+Do not request an iPhone, Android phone, Mac, account enrollment, paid service, or new external tooling to finish this phase. Missing access must not repeatedly stop independent construction.
 
-Preserve these decisions
+Prepare precise later verification steps in the single deferred register. Phase 8 includes fixes and retesting after those checks.
 
-Joshua Nyamori operates Rora personally from Texas, publicly as naym0ri. Contact remains rora-contact@rorasocial.com; worldwide intent and free beta status are settled.
+Distinguish implemented behavior, local browser evidence, and native-device evidence. A viewport preview is useful evidence of layout; it is not proof of an actual iOS keyboard, gesture, accessibility service, or frame rate.
 
-Minimum age remains 16, self-declared and enforced server-side. Preserve underage handling, corrections and safeguards for 16–17-year-olds. No 13+ or adult-content expansion.
+This does not move known missing software into the testing gate. Finish Phase 3's code now. Carry explicitly assigned later-phase implementation forward with its owner, including private video streaming in Phase 4.
 
-Preserve the approved account recovery period, immediate hiding, later deletion, Verse handover/archive rules and bounded retention exceptions.
+3. Gather context before any changes
 
-Preserve normal user uploads, audience enforcement, public-media CDN caching and durable removal/purge behavior. Add no copyright pre-clearance or new universal delivery approval.
+Begin read-only. Before worktree creation, dependency installation, edits, service rebinding, or commits:
 
-Keep browser → Rora backend → private VPS services. No browser database access or client exposure of encryption keys.
+Read applicable AGENTS.md, current executor instructions, the current construction brief, and shared coordination rules. Check both the original checkout and any referenced instructions directory; an inherited parking file may describe an older phase.
 
-Preserve desktop/mobile layout, styling and scaling, Hub ordering/favourites, Discord connection behavior and the current admin Growth design. Limit UI edits to essential accuracy or privacy wording in existing components.
+Read the September 20 context and September 21 parallel-launch packets, previously located at /home/iamnaym0ri/projects/docs/p1.md and p2.md. Confirm their identity and current authority.
 
-Preserve existing policy approvals and immutable history. New wording is not automatically approved or effective merely because source changes are authorized.
+Read the Phase 1 report, Phase 2 report, and separate docs/reports/mobile-construction-phase-02-closure.md. The main Phase 2 report preserves superseded findings; the addendum governs the closure changes.
 
-Execution authority
+Read docs/mobile/phase3-handoff.md, deferred-evidence.md, the mobile/staging READMEs, current transport/compatibility decisions, and linked closure evidence. Inspect the concrete functions and callers rather than relying on report summaries.
 
-Use existing authorized credentials securely. Apply compatible migrations through the established runner to the verified current VPS. Configure existing authorized infrastructure where the action is reversible and within this task. Commit completed work; do not push or deploy application code unless the owner separately authorizes it.
+Read current Track A coordination, reports, branch history, and dirty status. Refresh shared-file overlap; the earlier five-file inventory is historical.
 
-Production data conversion that needs matching code must follow that code's rollout. Do not run destructive transitions against the old application to make a checklist appear complete. Prepare executable transition and verification commands now, so the owner needs no new implementation brief afterward.
+Inspect existing screens and components: bootstrap/router, Auth.jsx, accountState.js, Main shell and sections, mobile primitives, login/register/settings, overlays, composers, messaging, media consumers, and supported recipe renderers/layouts. Include the current platform adapters, nativeMedia.js, and back/link/lifecycle handling.
 
-Do not purchase infrastructure, repartition a production disk, invent key custody, send unsolicited real-user messages or manufacture legal approval. If one of those actions is indispensable, prepare its exact requirements and continue independent work before presenting the final owner checklist.
+Inspect existing brand assets, typography, spacing, theme tokens, accessibility patterns, responsive work, and available visual fixtures/screenshots. Determine what already meets the desired quality and retain it.
 
-Resource discipline
+Give a short context digest in the executor conversation: verified base, reusable UI, broken mobile journeys, file ownership, the selected navigation/interaction direction, and implementation order. Then proceed. This is a context checkpoint, not a request for another approval round.
 
-One heavy job at a time. Use scoped rg, selected files and paginated database queries. Avoid broad parallel reads, duplicate checkouts, whole-repository copies, repeated dependency installations and simultaneous builds. Stream necessary backup data outside Git; use bounded backfill batches with checkpoints. Check disk headroom before large writes. Give short progress updates at least once per minute during sustained work, including the current phase and next verification.
+If a referenced file is missing, search the repository and history for its current location. Keep any unresolved interface uncertainty narrow and continue independent work. Do not invent unavailable screenshots, implementation, evidence, or approvals.
 
-2. Correct the audit's assumptions before implementing
+4. Foundation and branch provenance
 
-Record a compact threat model and coverage matrix. Distinguish database-read compromise, database writes, offline disk/snapshot theft, backup theft, backend compromise and loss of encryption keys.
+Historical anchor
 
-Do not treat a raw session ID as a proven replayable login cookie. Express normally signs its session cookie. Check Rora's installed middleware, cookie verification and all alternate session entry points using synthetic accounts. A database-read attacker obtaining an unsigned ID is different from an attacker obtaining the signing secret or a valid cookie. Session payload exposure still matters. Express session documentation.
+Reported value; verify before use
 
-Guest disk encryption was absent; provider encryption was unverified. Verify available OVH evidence before describing the provider's storage as unencrypted.
+Original checkout
 
-Short codes need protection against offline guessing. An email address used as a salt does not supply a secret. Use a separately keyed verification construction, together with expiry, attempt limits and single use. OWASP explains why the small OTP search space limits ordinary hashing. OWASP OTP guidance.
+/home/iamnaym0ri/projects/rora
 
-Key recovery and rotation come before production encryption. Do not encrypt data first and leave key lifecycle work for later.
+Phase 2 worktree / branch
 
-Growth is not entirely anonymous aggregate processing. Its recent-signup account links are identifiable; its session activity measures use account-linked records. Document both accurately.
+/home/iamnaym0ri/projects/rora-p2-auth-networking / track-b/p2-auth-networking
 
-This is server-side encryption, not end-to-end encryption. An authorized backend can still decrypt data. Encryption does not fix unauthorized API access, excessive retention, unsafe audiences or misleading consent.
+Complete Phase 1 tip / Phase 2 base
 
-The matrix must identify each selected field family, readers/writers, SQL dependencies, duplicate copies, encryption layer, remaining readable metadata and evidence required for completion. Keep public content and queryable indexes usable; blanket application encryption of every column is not the goal.
+6a652bd6dfb06cacb84a38d1a736c8633d81ef6f
 
-3. Reconcile Growth before changing its session source
+Phase 2 HEAD before closure
 
-The existing /platform/growth feature is owner-requested. Preserve its graphs, account administration links, view_platform_growth privilege, no-store responses, visible-tab polling and minimal privileged SSE notifications.
+b0421b19
 
-Accuracy and continuity
+Closure implementation
 
-Define total accounts, pending deletion, new registrations, UTC day boundaries and activity windows precisely. Counts derived from surviving account rows are not a complete historical registration ledger.
+41632347 — 2FA; d95af5df — Apple lifecycle; fb50d68c — final transport implementation
 
-Ensure future account deletion does not silently rewrite a graph presented as historical gross signups. Use the smallest durable aggregate mechanism that meets this requirement: for example, transactionally maintained daily registration/deletion counts and a clearly dated opening baseline. Use existing lifecycle transactions or durable events; retries must not double-count. Do not create another per-user browsing history.
+Last reported Track A inspection
 
-Do not invent historical deleted registrations. Clearly distinguish pre-baseline reconstruction from reliable future measurements, or start the reliable series at the actual baseline.
+51d60583 on track-a/a2c-founding-metrics
 
-Treat “online” and active-account windows derived from retained sessions as estimates with that limitation. Revoked/expired sessions may remove evidence of earlier activity. Do not introduce long-term activity tracking merely to make these figures look more precise.
+Resolve short commits to full SHAs. Inspect the complete Phase 2 tip for subsequent report/handoff commits and create the Phase 3 branch from that verified foundation. Do not drop documentation/evidence by branching from an earlier implementation-only commit.
 
-Preserve correct empty states, unavailable states, deduplication and zero-denominator behavior. Test concurrent registration, account deletion, retries and date boundaries.
+Preserve all other worktrees and dirty files. Do not reset, clean, force-push, broadly merge Track A, or edit the original active checkout. Record shared touches before edits and prepare bounded reconciliation where necessary. Actual shared integration review may remain pending; do not invent sign-off or make it a reason to stop unrelated UI work.
 
-Purpose and infrastructure
+Retained foundations include account-state projection, login/signup/linking/2FA handoffs, OAuth-only deletion initiation, request cancellation and account reset, strict URL dispatch, realtime adapter, private-image transport, and installed-client compatibility. The closure reports passing web/native bundles, private-plane guards, Capacitor sync, account/transport checks, and all nine Phase 1 privacy regression groups. Android/iOS compilation was deferred in that executor environment. Treat these as inherited results, not tests you personally ran.
 
-The old Audience pipeline was intentionally paused, and its separate Railway cron was also missing credentials. Do not remove its legal guard or add credentials simply to make it run. Pause the obsolete failing audience daily service/schedule using available authorized Railway access; preserve its source, records and a rollback note. If access is unavailable, supply the exact remaining action once at the end.
+5. Experience direction and coverage
 
-Reconcile the narrow Growth purpose with the current and proposed Privacy text. Distinguish operational account counts, authorized recent-account administration and limited session-derived estimates from paused birthday/demographic or behavioral analytics. A renamed endpoint is not a processing approval. Do not enable the old Audience workload, birthday statistics or additional profiling.
+Establish one coherent mobile shell and reusable interaction vocabulary. Derive the visual direction from Rora's current brand and product; make considered layout and interaction improvements without an unsolicited rebrand. Maintain both supported themes and readable contrast. Avoid decorative effects that obscure content, delay actions, or degrade scrolling.
 
-Keep existing access restrictions. Separate identifiable account rows from aggregate metrics in the API contract and authorization checks. No unnecessary identifiers in SSE payloads, logs or exported evidence.
+Create a small surface inventory after context gathering. For each existing destination, record its phone entry point, primary action, return behavior, overlays, and account/error states. This inventory guides implementation; it is not a substitute for completing the screens.
 
-Acceptance: Growth remains functional after session encryption, its labels match its measurements, historical limitations are explicit, and the unused cron no longer fails nightly where you can administer it.
+Surface
 
-4. Make backups recoverable before converting production data
+Required Phase 3 outcome
 
-Reuse and finish the existing recovery implementation, including infra/vps/recovery-backup.py and its timer/configuration where still applicable. The audit found the configured pipeline inactive and its destination absent; investigate actual current state rather than assuming no backup exists anywhere.
+App entry and account gates
 
-Establish the existing approved destination, recipient configuration, retention and access separation. An off-host copy must survive loss of the VPS. A local encrypted copy is useful but must not be reported as off-host recovery.
+Stable launch/session restoration, functional login/signup/2FA/recovery, legal/age/profile completion, and clear retry/restriction states using Phase 2 authority.
 
-Verify encryption and integrity protection of the actual backup format. Backups containing configuration secrets need especially restricted access. Do not place a usable recovery private key beside its encrypted backup under the same access grant.
+Main feed and post detail
 
-Cover PostgreSQL, necessary roles/configuration and storage objects with an explicit consistency strategy. Account for writes during capture, object manifests and missing-file retries. Avoid a database dump that restores references to uncaptured objects without documenting recovery behavior.
+Readable cards, clear author/context/actions, usable comments and composition, predictable media sizing, and reliable return to the prior list position.
 
-Enable and run the actual job when destination and key custody are available. Observe scheduled execution and failure visibility. A timer marked enabled is not proof of a usable backup.
+Discovery/search and Verse Hub
 
-Restore into an isolated environment with outbound jobs, notifications and production credentials disabled. Check accounts, relevant content, private media authority and application compatibility. Reapply deletion/restriction state needed to prevent restored data from becoming publicly accessible again.
+Clear search/filter/join/entry hierarchy, readable cards, appropriate empty/loading states, and preserved instance identity and access checks.
 
-Verify that recovery works using the intended recovery key arrangement in a separate process. Keep key versions needed by retained backups. Deleting a shared key is not a substitute for deleting one user's records.
+Messaging and existing chat surfaces
 
-Use previously approved retention where applicable. If backup retention or an off-host destination was never settled, prepare a specific bounded recommendation and configuration; do not invent approval or buy storage. Complete code, local recovery rehearsal and all other independent work in the meantime.
+Phone-appropriate conversation list/thread navigation, readable message actions, attachment states, and a composer that remains usable with changing viewport height.
 
-A successful recoverable backup is required before irreversible production plaintext retirement or disk relocation. Backup failures must not disable ordinary deletion, safety or privacy-request processing.
+Reader, Showcase, Channel Hub
 
-5. Build the encryption and key lifecycle foundation
+Mobile treatment for all three supported recipe families and their current active layouts. Preserve authored identity and functionality; resolve density through appropriate sheets, drawers, or scrolling regions.
 
-Use a maintained cryptographic implementation and a small shared abstraction. Select the simplest complete design that meets the threat model. Versioned purpose-specific encryption keys may be sufficient for this MVP; per-record envelope encryption is optional, not a requirement to add complexity.
+Profile, notifications, and settings
 
-If using envelope encryption, implement the full wrapped data-key format and recovery path. A ciphertext envelope containing only a key ID, IV, tag and ciphertext does not describe how a separately generated data key is recovered.
+Reachable primary actions, understandable hierarchy, useful notification destinations, and clear account/privacy/danger-zone behavior.
 
-Implement:
+Verse creation and owner controls
 
-Authenticated encryption, such as AES-256-GCM through the existing maintained runtime library, with correctly generated nonces and full authentication tags.
+Complete existing creation/configuration journeys on a phone. Preserve role gates and locked versus mutable settings; move dense controls into workable mobile layouts.
 
-A strict versioned format with key ID, bounded lengths and authenticated context binding the ciphertext to its purpose, record and field. Prevent ciphertext copied between rows from being accepted in the wrong context.
+Invites, previews, shared links, and unavailable destinations
 
-Independent purpose keys for encryption, low-entropy lookup protection and token verification. Do not reuse SESSION_SECRET for every new purpose.
+Predictable entry/return, preserved pending destination through account gates, and truthful expired/forbidden/missing states. Preserve Track A's read-only draft previews.
 
-An active write key, supported older read keys, restartable rotation and a tested recovery procedure. Include rotation of lookup indexes where applicable.
+Do not remove an action just because it is awkward on a small screen. Make it accessible through a suitable existing primitive or a bounded new shared primitive. Do not invent new recipe layouts, permissions, feed ranking, claim semantics, or backend features to satisfy a visual idea.
 
-Backend-only key storage through existing secret infrastructure, separated from the database and ordinary database exports. Installing a database Vault does not by itself protect against the database compromise this design targets.
+6. Implementation work
 
-Explicit failures for missing keys, unknown formats and failed authentication. Never reinterpret damaged ciphertext as plaintext or silently switch back to unencrypted writes.
+A. Navigation and app shell
 
-Logs containing error classes and safe correlation identifiers, not keys, plaintext, cookies, bearer tokens or decrypted payloads.
+Define the primary destination hierarchy after inspecting the current app. Use a stable navigation pattern with clear active state, labels where useful, and consistent placement of common actions. Reuse the route model; avoid a separate native-only navigation universe that loses web links or app state.
 
-Use synthetic fixtures to prove tamper rejection, context binding, old-key reads, new-key writes, restart recovery and interrupted rotation. Measure representative latency and CPU before/after; avoid decrypting entire tables for a simple page or counter.
+Specify and implement return behavior for nested screens, sheets, menus, search, and temporary tasks. Integrate with the existing back adapter and router history so one back action dismisses the appropriate top layer or returns one level. Avoid competing listeners, duplicate transitions, exit traps, and gesture handlers that interfere with scrolling or system edge gestures.
 
-OWASP recommends choosing encryption layers according to the threat model and planning key separation and lifecycle. These are engineering requirements for this implementation, not a claim that every listed field is legally required to use the same cipher. OWASP cryptographic storage guidance.
+Preserve list position and ordinary in-memory task state where existing architecture supports it. Navigating back from a post or thread should not unnecessarily reset the user to the beginning. Account changes must still clear private account-scoped state. Full persistent offline drafts and lifecycle reconciliation belong to Phase 6.
 
-6. Harden sessions, invitation tokens and short codes
+Handle safe areas, system bars, orientation, and short/tall viewports through shared layout primitives. Prevent clipped headers, overlapping bottom controls, double insets, and nested page scrolling that traps the user. Tablet/desktop web must remain usable.
 
-Sessions
+B. Touch, keyboard, sheets, and composition
 
-Minimize duplicated profile data in sessions, protect the remaining sensitive payload and replace stored reusable raw session identifiers with an appropriate one-way lookup representation. Preserve the signed browser-cookie contract. High-entropy random identifiers and short numeric codes need different treatment.
+Make controls comfortably tappable with clear pressed, disabled, and progress states. Replace hover-only discovery with visible or accessible actions. Provide alternatives to swipe/drag/long-press gestures; do not make a gesture the sole way to reach an essential action.
 
-Inventory every consumer of public.session, not just connect-pg-simple: Growth SQL, device lists, administrative revocation, account deletion, OAuth, cleanup and background workers.
+Keep text fields, validation messages, send/save actions, and attachment controls reachable when the viewport changes. Use existing keyboard/viewport abstractions or small shared UI logic; avoid multiple resize listeners fighting over offsets. Prevent double compensation, covered composers, and scroll jumps. Record actual OS keyboard validation for Phase 8.
 
-Use minimal explicitly defined metadata outside the encrypted payload where necessary—for example, internal account reference, expiry and last activity. This remains personal operational data; do not label it anonymous. Update metadata and encrypted state consistently. Adapt Growth to this representation instead of giving SQL the encryption key to open JSON.
+Use consistent sheets/dialogs, focus management, scroll locking, dismissal rules, and restoration of focus. Protect unsaved work where dismissal would discard it; destructive actions use the established confirmation behavior. Do not stack multiple full-screen dialogs when a single coherent task view is sufficient.
 
-Preserve the store methods actually used, rolling expiry, touch behavior, OAuth state, concurrent requests, session regeneration, logout, logout-all, password-change revocation and restart behavior. Prevent a late touch or stale request from resurrecting a revoked session. Reject corrupted authenticated state safely without creating a signed-in fallback.
+C. Account screens, including Apple
 
-Preserve existing sessions through a bounded migration path where practical. Do not silently log everyone out to simplify backfill. Narrow the session database role from general superuser access where compatible, with only necessary table/function permissions.
+Render the server-derived Phase 2 account states. Temporary backend unavailability should offer recovery without presenting it as a logout or revealing protected content in an unresolved state. Retain accessible paths for birthday/legal/profile completion, 2FA, recovery, pending deletion, restrictions, and session expiry.
 
-Tokens and codes
+Add the missing Apple sign-in/sign-up affordances on Login and Register, wired to the correct existing account action and intent. The Settings connect action already exists; connecting an identity and signing in are distinct flows. Respect signup eligibility and the current provider-availability contract. Finish provider-appropriate button presentation using approved available assets/guidance; do not require an external design service.
 
-Hash high-entropy invitation tokens for validation where recoverability is unnecessary. Preserve existing invite links, expiry, revocation and atomic use limits.
+A frontend flag alone must not advertise an unavailable provider. Preserve disabled-by-default behavior outside isolated development fixtures, and keep live Apple enablement deferred. Use the existing configuration/availability boundary; do not rewrite token validation, handoff state, or deletion internals to style these screens.
 
-If an authorized owner must retrieve the same invitation link later, preserve that feature using a separately protected recoverable value or another explicit compatible design. Do not break “copy invite” by deleting its only recoverable representation.
+D. Media and asynchronous states
 
-For low-entropy verification codes, use a secret-keyed verifier, with purpose and stable record/account binding, outside-database key custody, expiry, rate/attempt limits and atomic single consumption. Handle resend and concurrent attempts correctly.
+Use the Phase 2 platform/nativeMedia.js contract for protected native images. Inspect and wire actual shared renderers/consumers as necessary; the presence of a helper alone is not UI integration. Preserve web behavior and external public asset handling. Release object URLs and cancel stale work when views disappear or accounts change, without creating a second credential/transport system.
 
-Keep appropriate existing password hashing and high-entropy claim-token hashing. Do not replace password hashes with reversible encryption.
+Reserve image dimensions to avoid layout jumps. Provide meaningful loading, empty, failure, cancellation, retry, and removed/restricted-content states. Keep previously authorized content from resurfacing through stale callbacks or copied previews after an account or audience change. Reuse established mutation/idempotency behavior; UI retry buttons must not introduce duplicate sends or saves.
 
-Eliminate raw session/token leakage from logs and unnecessary tables. Assess existing sensitive logs under their retention rules; do not erase unrelated audit evidence.
+Private video/Range transport remains Phase 4 implementation. Build the media component boundary and its pending/error presentation so Astra can supply streaming behind it. Do not download whole videos into blobs, weaken media headers, fake successful playback, or permanently remove video from the product. Keep this capability marked incomplete in engineering evidence; use plain user-facing copy without exposing architecture details.
 
-Acceptance: password/Discord/Google authentication, callback state, device management, Growth, revocation and lifecycle cleanup work through the real session adapter. Prove that unsigned-ID replay is rejected where expected; report any actual bypass precisely.
+E. Accessibility, motion, and layout quality
 
-7. Encrypt selected private identifiers and birthdays
+Use semantic controls, useful labels, visible focus, logical focus order, readable text, and clear status/error announcements. Support enlarged text, text wrapping, both themes, and reduced-motion preferences. Preserve zoom and selection where they help reading. Dialogs and menus must remain operable without pointer gestures.
 
-Implement targeted protection for private email/contact records, birthdays and their necessary duplicate copies. Keep intentionally public profile fields public under their existing audience choices.
+Give motion a purpose: establish hierarchy, acknowledge actions, and maintain continuity. Avoid repeated entrance animations, unnecessary full-page remounts, unstable heights, and large effects over long scrolling lists. Keep interaction feedback immediate while requests are pending; do not invent successful server outcomes to make the interface appear fast.
 
-Private identifiers and lookup
+Actual VoiceOver/TalkBack, native gestures, keyboard edge cases, accessibility audits requiring unavailable tools, and device performance remain Phase 8 evidence. Implement the supporting semantics and behavior now.
 
-Map copies across accounts, temporary signup, verification, OAuth identities, sessions, reservations/waitlists and rights/support records. Minimize unnecessary copies before encrypting them.
+7. Ownership boundaries and carried work
 
-Where equality lookup is necessary, use a domain-separated keyed blind index with established normalization and uniqueness semantics. An index of an email still permits linkage; it is not anonymization. Preserve concurrent uniqueness checks, account recovery and anti-enumeration behavior.
+Work
 
-Trace every SQL function, trigger and application lookup before changing storage. Preserve admin and rights-request search contracts. Do not silently remove substring search, decrypt every row without a bound, or introduce a plaintext shadow column to make the migration look finished. For the small beta, a bounded authorized backend search may be appropriate; measure it and document its limit.
+Owner / treatment
 
-Keep decryption projections narrow: an authorized count endpoint should not decrypt contact details merely because a generic model returns them.
+Phase 3 mobile UX, implementation, Apple Login/Register buttons
 
-Birthdays and eligibility
+Fable now.
 
-Encrypt the birthday while maintaining trusted server-side minimum-age enforcement and appropriate eligibility metadata. Do not accept a client-supplied is_eligible flag as the replacement for existing validation or database safeguards.
+Camera/photos/files, native sharing, permission integration, general native links
 
-Avoid storing a plaintext “18th birthday” or equivalent transition date that reveals the original birthday. Use a bounded authorized recheck mechanism where age transitions matter. Turning 18 must not automatically make previously restricted profile or contact choices public.
+Astra, Phase 4. Fable supplies action locations, interaction states, and adapter requirements. Reuse already-working adapters where available.
 
-Prove signup, OAuth completion, missing/invalid dates, 15/16/17/18 boundaries, leap-day/calendar handling, birthday corrections, underage restrictions and existing-account gates. Migrate database constraints and trusted write paths coherently rather than dropping age protections because SQL can no longer read the original column.
+Private video and authenticated Range streaming
 
-Acceptance: private identifiers and birthday values are protected in the selected active stores, all required lookups work, age enforcement remains effective and legacy plaintext is explicitly tracked until retired.
+Explicitly assigned to Astra in Phase 4. This is unfinished software, not merely a device test. Carry the actual nativeMediaMode() limitation and required component contract into the handoff.
 
-8. Protect private conversation content and operational records
+Production push
 
-Apply the same staged approach to private messages and sensitive previews/case text identified in the audit. Include Main DMs, Verse messages and conversation surfaces according to their actual audience; do not describe deliberately public posts as secret.
+Opus, Phase 5. Style existing inbox/notification UI now; do not simulate real push delivery or permissions as completed work.
 
-Inventory message creation, edits, forwards, replies, notification previews, inbox previews, moderation reports, exports and realtime delivery. Encrypting only the principal message column leaves meaningful plaintext copies behind.
+Wider interruption recovery, persistent drafts/reliable sends, performance hardening
 
-Review SQL send/guard functions before changing bodies to ciphertext. Preserve authorization, membership, blocking, safety restrictions, size limits, idempotency and transaction behavior. Keep trusted content validation and the necessary database checks; do not bypass them to accept an opaque value.
+Astra, Phase 6. Preserve existing guarantees and record bounded problems found while building UI.
 
-Establish the record identity before context-bound encryption using existing identity allocation. Avoid unrelated key or schema redesign.
+Apple storage migration and activation prerequisite
 
-Decrypt only after audience and role authorization. Preserve administrative access only where already justified and logged. Do not expose decrypted content in broad event streams, debug traces or generic errors.
+Auth/backend owner plus existing shared-table reviewers. Migration TRACK_B_2026-09-22_apple_revocation_token.sql is written and unapplied. Before live Apple enablement, its storage/lifecycle prerequisites must be enforced; missing storage must not silently be treated as completed revocation for an enabled Apple account. Preserve this as an explicit release dependency, not an accomplished guard.
 
-Preserve search, exports and reporting with an explicit compatible implementation. Do not adopt searchable-encryption machinery or a new search provider merely to avoid explaining a bounded MVP tradeoff.
+OAuth-only deactivation
 
-Keep edits, deletion, recovery, legal holds and queued purges coherent across previews and derivative copies. An encrypted backup is still a retained copy.
+Separate account-lifecycle follow-up. Do not silently mark it fixed or expand Phase 3 into a backend lifecycle rewrite.
 
-For IP addresses and diagnostic records, minimize by purpose. Use truncation or keyed representation where exact recovery is unnecessary, and restricted encrypted storage where exact values remain needed. Preserve IPv4/IPv6 correctness, rate limiting, allowlists and abuse controls. Do not replace an IP with an irreversible value where an existing security decision requires the original.
+Hardware, external registration/configuration, live providers, signing, native validation
 
-File bytes and attachment metadata require their own coverage statement. Message encryption alone does not encrypt a stored attachment. Keep public image caching intact and restricted media behind its existing gateway; use backup/storage-layer protection for file-at-rest coverage unless a separate compatible file-encryption design is justified within this task.
+Phase 8 under the standing operator rule.
 
-9. Assess and prepare storage-layer protection without an unsafe disk move
+Keep backend authorization, media policy, native trust boundaries, exact-origin rules, recipe contracts, and legal/deletion semantics intact. Backend accounts and frontend compatibility descriptors remain separate authorities. Unknown recipes retain identity and payload and show the established unsupported/update state without enabling unsupported mutations.
 
-Use available provider evidence to determine OVH volume/snapshot protection and relevant Redis persistence protection. Record unavailable facts as unverified, not as confirmed exposure.
+Track A owns the audience pipeline. Preserve its /p/:token preview contract, draft notices and restrictions, and web fallback. Opening a preview must not claim, join, or accept anything automatically. Do not rewrite audience-system logic as part of navigation work.
 
-Disk encryption protects a different threat from application encryption: a mounted filesystem remains readable to an authorized live system. Likewise, queryable vectors can be protected by disk and backup encryption even when an ANN index cannot operate directly on opaque application ciphertext. PostgreSQL encryption options.
+8. Available local verification and evidence
 
-If additional guest-volume encryption is warranted:
+Use the existing local tools and synthetic fixtures. Inspect the local environment before using or rebinding it; do not reset shared volumes, read production private data, or send real messages/push notifications to validate UI.
 
-Prefer an existing suitable approved volume and a planned transfer over in-place repartitioning of the only production disk. Do not create a huge loopback file or risk exhausting root storage.
+When a local browser/preview is available, exercise representative narrow and wide phone viewports, a short viewport, and the supported desktop baseline. Cover core journeys from the surface inventory and loading/error/restricted states, not only a polished home screen. Review both themes and enlarged text. Use clearly isolated development fixtures when real providers are disabled; fixtures must never bypass production auth or appear as fake real-user activity.
 
-Prepare the mount layout, ownership, PostgreSQL/storage/WAL/config coverage, unlock method, recovery, reboot behavior and rollback commands.
+Capture useful before/after screenshots and, where available, a short interaction recording. Identify route, fixture, viewport, theme, and build. If capture/browser tooling is unavailable, complete the code and record missing visual evidence without inventing it or requiring external services. Do not claim pixel or interaction validation you could not perform.
 
-Verify recovery and available capacity before moving anything. A key stored openly in the same captured disk weakens protection against that capture.
+Run available web/native bundles and private-data-plane guards, relevant lint, and existing focused route/account/recipe checks for changed boundaries. Add behavioral checks only where they resolve real risks such as back-stack dismissal, focus restoration, account-state rendering, stale account responses, or object-URL cleanup. Avoid unrelated test cleanup and duplicate source-string assertions.
 
-Perform a production move only with an authorized maintenance window and adequate storage. If this needs a new purchase or owner-held unlock arrangement, finish the executable plan and include that exact action at the end.
+Native sync/compilation may run only where its tools are already available. Missing JDK/Android SDK/Mac/signing is a deferred check, not a reason to acquire tools or halt UI construction. Fix actual regressions attributable to this phase; keep inherited failures separate and visible. Refresh authorized legal source bindings through the existing guard only when necessary; do not activate policies or change policy text.
 
-Do not block independent session, token, backup or field-encryption implementation on a new disk purchase. Do not report “all data encrypted at rest” while file bytes, logs, snapshots or old copies remain outside verified coverage.
+9. Deliverables and completion
 
-10. Migration, retained copies and rollout
+Deliver a working Phase 3 branch, not a prototype detached from the app. Keep changes organized around reusable primitives and real product consumers. Provide:
 
-Use one migration ledger and the existing deployment path. Each change needs target verification, preflight, compatibility classification, resumability and a recovery path. Preserve applied migration identities and hashes.
+Implemented mobile shell, navigation/overlay behavior, and the surface coverage inventory with truthful completion states.
 
-Implement additive schema changes first. Apply those compatible with running code using existing authorization and credentials. Batch backfills by stable identifiers, with checkpoints, bounded locks, timeouts and checks against concurrent edits. Do not capture real plaintext in verification logs or repository fixtures.
+Working account/gate screens, Apple entry actions, and reusable loading/error/empty/permission-request presentation.
 
-Introduce new writes and compatible reads in a deliberate deployment sequence. A dual-write period still leaves plaintext; record it as transitional, with an explicit retirement condition. Remove plaintext only after all application instances, workers, SQL readers and operational tools use the new representation and recovery is proven.
+Mobile treatment across the core journeys and all three recipe families, with existing layout/permission invariants intact.
 
-Do not let failed decryption trigger plaintext fallback. Do not roll back to an old binary that cannot read newly encrypted records. Provide a compatible rollback version or explicit recovery procedure; preserve keys, restrictions, deletion state and migration receipts.
+Available local build/check results and visual evidence, separated from deferred native proof.
 
-Inventory old migration_backup tables, exports, snapshots and logs by purpose, not merely age or schema name. Remove unneeded plaintext copies through approved retention/hold decisions after recovery verification. Do not mass-drop an entire backup schema because it contains old data. State when database/WAL/snapshot remnants remain subject to storage retention rather than claiming SQL updates instantly erase physical history.
+docs/mobile/phase4-handoff.md or the repository-equivalent: exact components/functions, native action requirements, back/lifecycle ownership, media integration points, private-video/Range work, and the standing external-gate rule.
 
-Check the deployed scheduler and cleanup behavior, not just local function calls. Keep essential deletion, retention and safety work independent of unrelated future policy selection or optional analytics approval. This preserves the A02 requirement.
+Updated docs/mobile/deferred-evidence.md, including carried software tasks separately from external/device verification.
 
-11. Policy reconciliation and focused regression
+A concise report, proposed path docs/reports/mobile-construction-phase-03.md, with full base/final implementation SHAs, branch/worktree, changed paths, context gathered, interaction decisions, coverage, checks, limitations, and Astra's Phase 4 handoff. If there is a report-only commit, identify it separately.
 
-Review actual selected policy wording and relevant drafts against the delivered behavior. Make only necessary changes concerning operational Growth, protected storage, authorized access, provider/backup copies and retention. Do not reopen Terms liability decisions or rewrite the whole legal package.
+End the report with Shared-zone touches and Owner actions. Keep later hardware/account-holder steps consolidated and prepared, without requesting them now. Do not claim shared-review approval or store readiness.
 
-Avoid absolute claims such as “all information is encrypted,” “only you can read your messages,” or “deleting your account immediately removes every copy.” Describe verified coverage and limitations plainly. Preserve immutable versions and create a new reviewed identity if a body changes. Assess the existing notice plan against the actual redline; neither silently reset every date nor pretend prior wording approval covers new text.
+The completion target is Phase 3 mobile experience implemented; external/device verification deferred, with the explicitly carried Phase 4 video/device work still visible. Do not call a broken primary journey, dead button, missing account state, or removed feature complete merely because the surrounding screen looks finished.
 
-Produce the exact minimal redline and implementation bindings. Stage any required unapproved publication change for the single owner checklist. Technical protection and necessary lifecycle work should not depend on fabricating a policy approval flag.
+Proceed autonomously after the context digest. Make routine design choices using the product and repository evidence. If a genuine unresolved product choice blocks one part, finish independent work and present the narrow choice with concrete alternatives.
 
-Run focused tests that address the actual migration risk:
-
-Area
-
-Required evidence
-
-Growth
-
-Account creation/deletion, baseline accuracy, activity limitations, privileges, polling/SSE and operation with encrypted sessions
-
-Backup
-
-Actual capture, scheduled execution where available, isolated restore, key recovery and deletion/restriction reconciliation
-
-Cryptography
-
-Authentication failure, context binding, rotation, missing keys, interrupted backfill and independent recovery
-
-Authentication
-
-Password and OAuth flows, old/new sessions, concurrent touch/revocation, invites, verification codes and device controls
-
-Eligibility/contact
-
-Age boundaries and corrections, private defaults, uniqueness, recovery, disconnect and authorized search
-
-Conversations
-
-Authorized reads/writes, outsider denial, blocks, previews, notifications, edits, export, removal and holds
-
-Media
-
-Ordinary public upload/cache HIT, private audience denial and deletion/purge behavior remain unchanged
-
-Operations
-
-No plaintext secrets in evidence, working retention jobs, bounded resource use and compatible rollout/rollback
-
-Recheck applicable A01–A10 repairs: private previews, lifecycle jobs, cross-Verse blocks, teen defaults, AI/reset controls, Discord sharing, session logging, backups, case handling and upload validation. Reuse valid evidence for untouched areas; do not run a new broad audit or claim unrelated findings closed merely because encryption passed.
-
-Use synthetic accounts and fixtures. Real provider authentication, production multipart routes or production schedules not exercised must be identified precisely. Builds and mocked tests are not live deployment proof. Stop repeating broad tests once the concrete remaining risk is resolved.
-
-12. Deliver, commit and leave one owner handoff
-
-Create one concise report folder with:
-
-A status table for Growth, backup/recovery, keys, sessions/tokens, private identifiers, birthdays, conversations/previews, diagnostics and storage-layer coverage. Separate implemented, migration applied, backfill complete, live verified and owner-dependent.
-
-Migration receipts and remaining ordered transitions, safe checkpoint/rollback instructions and exact source commit IDs. Include actual schema/data verification; no secret values or private content.
-
-The field/copy coverage matrix, restore/rotation proof and residual limitations. State exactly where plaintext still exists and why.
-
-Any minimal policy redline with its version/approval status.
-
-One executable deployment handoff using the real service names and existing runner. Include post-deployment checks and expected outcomes. It must not require another agent to invent missing implementation.
-
-One final owner-only actions table: exact action, reason it cannot be completed with available authority/access, recommended choice, prepared command or destination, and the verification that follows.
-
-Appropriate owner-only items include a missing off-host destination or key-recovery custody, a paid volume/maintenance window, unavailable provider evidence, an actual new policy wording approval, and owner-controlled push/application rollout. Existing authorizations must not be asked again. Available code fixes, tests, compatible migrations and accessible configuration are your work, not owner tasks.
-
-Commit the completed scoped source, migrations and concise evidence. Keep secrets, database dumps, decrypted fixtures and bulky recovery artifacts out of Git. Preserve unrelated edits and do not create another full Rora checkout.
-
-Finish condition: all implementation work possible with current access is completed and committed; applied changes are verified within their actual environment; owner-controlled cutover has a ready-to-run sequence; and any remaining owner action is specific and unavoidable. Report the actual state without promising that encryption makes Rora immune to breaches, complaints or lawsuits.
+Stop after the Phase 3 report and handoff. No production merge/deployment, store submission, external enrollment, or execution of later phases is implied.

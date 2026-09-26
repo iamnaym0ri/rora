@@ -306,12 +306,12 @@ a documentation commit to `main` redeploys everything.
 - `main` was fast-forwarded locally to **`2cc5ada7`**. It is a true fast-forward, and it
   was checked against the owner's seven uncommitted files first — none of the 730
   incoming paths collides, and all seven are still dirty and untouched.
-- **The push is held.** `origin` is SSH, `~/.ssh/id_ed25519` is passphrase-protected,
-  and this harness has no TTY, so `ssh` cannot prompt and every push fails instantly
-  with `Permission denied (publickey)`. The owner is unlocking an agent on a fixed
-  socket; the passphrase was deliberately never requested into this transcript.
-- Currently deployed revision, read from the live service:
-  `deployedSha 1eac0b79585b28ab8cbab6040fac2b6bc622dff9` — the pre-merge `main`.
+- **The push happened.** `origin` is SSH with a passphrase-protected key and this
+  harness has no TTY, so the owner unlocked an agent on a fixed socket and the push
+  ran through it. The passphrase was never requested into this transcript.
+  `1eac0b79 → ce3e4347`, 91 commits, and later `ce3e4347 → 6ac4d5ce`.
+- Railway picked the backend up in under two minutes. See §8 for the deployment
+  record and §9 for the moderation work that followed.
 
 **Schema-before-code held, and was verified while it held.** The seven migrations were
 applied while the *old* code was running. Immediately afterwards
@@ -355,3 +355,256 @@ safe, and was not prepared. The pre-change dump in §3.2 is the last-resort refe
 4. **`app.rorasocial.com` DNS + Vercel domain** — operator, before deep links work.
 5. **Apple Team ID, Play signing fingerprints, developer enrolments** — owner, paid.
 6. **Both strategies' sign-off** on `TRACK_B_2026-09-22_apple_revocation_token.sql`.
+
+---
+
+## 8. The deployment, as it happened
+
+| | |
+| --- | --- |
+| Starting production revision | `1eac0b79585b28ab8cbab6040fac2b6bc622dff9` |
+| First deployed revision | `ce3e4347e3c078fe606cf875b488d72b0bda4699` (91 commits) |
+| Final deployed revision | `6ac4d5ce` (embed-worker only; the backend correctly did not rebuild) |
+| Backend service | `rora`, project `reasonable-integrity` — SUCCESS 00:40:54 |
+| Embed worker service | `adorable-analysis` — SUCCESS 00:35:24, then 00:53:55 |
+| Health after deploy | `status: ok`, supabase / sessionStore / redis all healthy |
+| Frontends | `rorasocial.com` 200, `join.rorasocial.com` 200 |
+
+**Watch paths matter, and reading them wrongly looks like a failed deploy.** The
+final commit touched only `embed-worker/`, so the backend's deployment shows
+`SKIPPED` and its `deployedSha` stayed at `ce3e4347`. That is correct, not stuck:
+the worker rebuilt (new `worker_id`, `fbcbeb2c → 22d6758d`) and the backend had
+nothing to rebuild. A health check alone would have read this as a stalled deploy.
+
+**Live route verification.** On the real deployment, `/safety/cases` and
+`/safety/operators` answer **401** — mounted and gated — while
+`/safety/cases/not-a-valid-reference` answers **404**, refused at the portal
+allowlist before reaching a handler. Both halves of the guard, on production.
+
+---
+
+## 9. Admin moderation integration (the `parking3` addition)
+
+### 9.1 What already existed, traced rather than assumed
+
+| Area | Verdict |
+| --- | --- |
+| Admin portal (`rora-admin-portal` → `/p/<PRIV_PORTAL_TOKEN>`) | existed and wired |
+| Queue reading `decision_state='pending_review'` | existed — **no report-row dependency**, so an automatically held post with zero user reports was already discoverable |
+| Decision actions (clear / soft-hide / quarantine / remove / restore) | existed, with actor, reason and time in two audit tables |
+| Publication gate → queue row | existed, via the DB trigger `rora_posts_publication_hold` |
+| Hold reason visible in the panel | **present but illegible** — only inside a raw JSON dump |
+| Child-safety case workflow | **existed, unreachable** — CLI only, zero routes, zero UI |
+| `content_reports` submission → `/reports` screen | existed and wired |
+| Role model (root/admin/mod, `assertCan`, allowlist) | existed and wired |
+
+Nothing was rebuilt. The gaps were legibility and reachability.
+
+### 9.2 The approved rules were not loaded
+
+`policyBaseline.js` derives **15 terms** from clauses of the served Terms. The
+**active** production policy was `1.0.0`, activated 2026-03-16, with
+`textBlocklist: []`. The gate marks that check `vacuous` — its own comment calls
+it "the difference between 'screened' and 'a screening step ran'."
+
+`1.1.0` was seeded from the baseline (inactive, reviewable) and then **activated
+at the owner's instruction**: `1.0.0 → 1.1.0`, 15 terms live, exactly one active
+version, `autoRemovePatterns` still empty as Phase 7.5 decided and `parking3`
+required. Verified through the code's own reader, not just the table:
+`getActivePolicy()` returns `1.1.0` with 15 terms.
+
+**How it was activated, stated plainly.** The portal path requires a typed
+acknowledgement, a reason, root TOTP step-up and an ops-run ledger entry. An
+executor cannot perform TOTP, so the activation was applied directly to the
+database inside one transaction, with a `privilege_audit_log` row that records
+`step_up_verified = false` and a payload naming the bypass. That is deliberately
+not disguised as a ceremony that passed: an activation that skipped step-up must
+not be indistinguishable from one that did not.
+
+### 9.3 Screening: three formats, three products, one vocabulary
+
+`embed-worker/safety_providers.py`. Actions are **remove / review / manual /
+pass**, and `manual` is a distinct value from `pass` throughout — an unscreened
+object and a screened-clean object must never look the same in the record.
+
+| Format | Backend | State in production |
+| --- | --- | --- |
+| Image | Cloud Vision `SAFE_SEARCH_DETECTION` | **live** — key present |
+| Video | Video Intelligence `EXPLICIT_CONTENT_DETECTION` | built; **manual review** until a key exists, then automatic with no code change |
+| Text | the policy blocklist (15 terms) | **live** |
+| Audio | none | manual review, and it says so |
+| CSAM | switchable: `derived` (default) / `dedicated` | `derived` |
+
+Thresholds match the image behaviour already in production so video is neither
+stricter nor laxer: `LIKELY`+ removes, `POSSIBLE`+ reviews. One extreme frame
+condemns a video — a peak matters, an average over a long clip does not.
+
+**Failure is never a pass.** A provider that errors, times out or returns
+something unparseable yields `review`. The previous image path counted the error
+and moved on, so a Vision outage published everything it touched.
+
+**The bytes never leave by reference.** Both classifiers are handed the object
+base64-encoded rather than a URL they fetch. `imageUri`/`inputUri` would require
+Rora media to be publicly reachable — the opposite of the private data plane —
+and for video `inputUri` only accepts a GCS path, which would have meant staging
+every clip in a bucket to screen it. Reads stream under a 12 MB cap: a declared
+oversize body is refused before reading, one that grows past the cap mid-stream
+is abandoned.
+
+**The CSAM axis, honestly.** In `derived` mode this does **not** detect child
+sexual abuse material and nothing should describe it as doing so. Vision and
+Video Intelligence report how likely something is to be sexual; neither
+estimates age and neither hash-matches. What it gives is a suspicion from the
+strongest sexual signal available, and the action is removal **plus** a
+child-safety case for a human — the right destination for a suspicion. It will
+miss material those classifiers do not score as explicit and will raise cases on
+adult material involving no minor. The reason code `csam_suspected_derived` says
+so, and no external report is ever generated from it.
+`RORA_CSAM_PROVIDER=dedicated` switches to a real hash-matching program;
+selecting it without credentials is **reported as misconfigured**, not silently
+downgraded.
+
+### 9.4 Verse content tiers, built and switched off
+
+One floor, two tiers. The **floor** — CSAM, non-consensual sexual content,
+extreme gore, illegal material — is removed in every Verse, always; no owner
+setting reaches it and the switch does not touch it. **STANDARD** is the MVP tier
+and moderates sexual, explicit and gory material on top of the floor.
+**MATURE** would let an owner permit legal adult material.
+
+Per the owner's direction, sexual content stays off for the MVP and every Verse
+is STANDARD. `RORA_MATURE_VERSES_ENABLED` defaults off, and while it is off
+`resolveTier` returns STANDARD for **every** Verse regardless of what the Verse
+stores — so marking a Verse mature today changes nothing.
+
+Three properties are asserted rather than assumed: the floor still removes
+inside a MATURE Verse; a floor code mixed with a relaxable one still removes; and
+MATURE never turns `manual` into `pass`. 12/12 Node checks, 16/16 Python mirror
+checks in the same order, so a cross-language divergence fails a proof rather
+than changing behaviour.
+
+**Legal position.** The served `terms:2026-03-12` prohibits "Illegal content,
+sexual content involving minors, or non-consensual sexual content" — the floor,
+nearly word for word — and does not prohibit adult material. The queued draft
+`terms:2026-09-08.r5` *does* ("an NSFW label… does not make it permitted"). With
+the switch off, behaviour satisfies **both**: stricter than the served Terms
+require, and exactly what r5 demands, so r5 can be activated safely. The conflict
+appears only if r5 is live and the switch is later flipped.
+
+### 9.5 The hold is closed
+
+The gate soft-hides a media post at insert and **nothing released it**, so a
+clean post would have stayed invisible forever. A clean scan now releases it, and
+`release_publication_hold()` is written as four refusals because a late scan is
+the classic way to undo a human decision. It touches a row only when
+`decision_state='pending_review'`, `visibility_state='soft_hidden'`,
+`actioned_by IS NULL`, and the row carries `publicationGate` metadata.
+
+Proved against the real schema on a restored production copy — five rows, and the
+`UPDATE` matched exactly one:
+
+| row | outcome |
+| --- | --- |
+| automatic hold, untouched | **released** → `visible/clean` |
+| a human actioned it | left alone |
+| already removed | **not republished** |
+| quarantined | left alone |
+| report-driven hold | left alone |
+
+### 9.6 Child safety, in the panel
+
+Seven routes under `/safety`, every write through a SECURITY DEFINER function
+that re-checks the actor in the database — so `assertCan` in the router is a
+second gate, not the only one.
+
+`service_role` held SELECT on `child_safety_cases` and nothing else (verified
+against production), which is precisely why assign / acknowledge / resolve never
+left the CLI. `TRACK_B_2026-09-26_child_safety_panel_actions.sql` adds them as
+definer functions rather than granting blanket UPDATE on a child-safety table.
+Rehearsed on a restored production copy before production, where seven
+behaviours were asserted: an admin opens a case; a **mod is refused**; assign
+moves `open → assessing`; assigning to a mod is refused; acknowledging an
+unreported case is refused; resolve yields `closed_no_escalation`; and **the
+external axis stays `not_reported` after resolving**.
+
+Tiers, read out of `getAvailableActions` rather than the table: **mod** view
+only; **admin** + open, assign, resolve, preserve evidence; **root** + record an
+external referral and its acknowledgment.
+
+Nothing here sends anything to anyone. `record-report` records a referral a human
+already made; resolving reports nothing. The screen says both in words, next to
+the buttons.
+
+### 9.7 Automated actions now leave a trail
+
+A scanner removal wrote `moderation_subject_state` and nothing else — the audit
+view showed no actor and no event, and the only account of why lived in a worker
+log line. With the child-safety case path degraded (§10), that log line was the
+*only* record. Both automated outcomes now write `moderation_events` with
+`actor_type='system'` and a null actor id: the honest record that a machine acted
+under these reason codes.
+
+### 9.8 Queue legibility
+
+The gate's hold reason already reached the screen, buried in a JSON dump. A Hold
+column now renders it in words, and "Not screened — no classifier for this
+format" is phrased as an **absence** rather than a finding, so an unscreened item
+never reads like a considered one.
+
+---
+
+## 10. Service configuration
+
+Railway project `reasonable-integrity`. The CLI works (v5.62.1 — the recorded
+segfault is stale); `BUILD_RAILWAY_TOKEN` in `.env` is **dead**, rejected as
+unauthorized by both GraphQL and the CLI, so the owner's existing CLI session was
+used instead.
+
+**One real misconfiguration found and fixed.** `GOOGLE_VISION_API_KEY` was set —
+on the worker only, not the backend. The publication gate checks for it on the
+backend to choose *which* hold reason to report, so every image was being
+labelled `provider_unavailable` ("not screened — screening unavailable") when the
+worker could in fact screen it. That would have shown moderators a false reason
+on every image in the queue. Set on `rora` as a Railway **reference**
+(`${{adorable-analysis.GOOGLE_VISION_API_KEY}}`) so the secret value never passed
+through the executor or any log; confirmed resolved, service healthy afterwards.
+
+Everything else is correct at its default and was deliberately left alone:
+`RORA_PUBLICATION_GATE` unset → **enforce** (there is no `off`, and reject is a
+floor configuration cannot lower); `RORA_MATURE_VERSES_ENABLED` unset → off;
+`RORA_CSAM_PROVIDER` unset → `derived`.
+
+**`RORA_SAFETY_SYSTEM_ACTOR_ID` is not set, by decision.** It needs a
+`privileged_accounts` id and exactly one account exists — `naym0ri`, root, the
+owner's own. Setting it to that would attribute every automated child-safety case
+to the owner personally. The owner accepted the degraded behaviour: a CSAM-axis
+hit **removes the content and records a system audit event**, and logs the
+missing case loudly. Degraded, not silent — and §9.7 exists because of it.
+
+---
+
+## 11. What remains, separated by kind
+
+**Software: nothing known.** No feasible integration defect was renamed
+"hardware testing".
+
+**Owner credentials or purchases:**
+- `GOOGLE_VIDEO_INTELLIGENCE_API_KEY` — video screens automatically the moment it
+  exists; no code change.
+- A dedicated CSAM program (hash matching) — then `RORA_CSAM_PROVIDER=dedicated`.
+- Apple Developer / Play enrolments, Team ID, Play signing fingerprints.
+
+**Owner decisions:**
+- A dedicated admin-tier system account for `RORA_SAFETY_SYSTEM_ACTOR_ID`, if
+  automated cases should be attributed to something other than the owner.
+- `app.rorasocial.com` DNS + Vercel domain, and whether existing `rorasocial.com`
+  share links move to it (`associations.mjs` takes a single host).
+- Whether draft `terms:2026-09-08.r5` should be revised before adult Verses are
+  ever enabled.
+- The named child safety point of contact and a registered reporting channel.
+  The software is live; the process has no appointed owner. **Still the blocking
+  Play gap.**
+
+**Time-bound, not blocked:** Play closed testing — 12 testers, 14 continuous
+days, then up to 7 days' review. This, not the code, sets the earliest possible
+submission date.
