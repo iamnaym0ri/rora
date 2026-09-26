@@ -216,6 +216,29 @@ still absent in the receipt. It is a named owner/shared-review item, not an over
 | `accountDeletionManifest.pgproof` (production) | 6/6 |
 | mobile release preflight (production) | pass |
 
+### 4.1 The merged code, run against the production schema
+
+Verifying the code and the schema separately leaves the interesting case untested, so
+the merged backend was booted locally **against the production database** before the
+deploy — the one combination the deploy itself would otherwise be the first to try.
+
+Both data-touching schedulers were disabled explicitly, which matters:
+`startAccountLifecycleScheduler` is enabled unless `RORA_ACCOUNT_LIFECYCLE_SCHEDULER`
+is literally `'false'`, so a naive local boot would have started a **second** account
+lifecycle worker competing with the live one over real deletion requests.
+`RORA_MEDIA_CLEANUP_SCHEDULER` was pinned off for the same reason, and push left
+unset.
+
+Result: the backend started cleanly, `supabase: healthy`, `sessionStore: healthy`, and
+`workers: {}` confirming neither scheduler armed. `/rora/main/csrf` and
+`/rora/main/auth/providers` both answered `200`. Every error in the boot log was Redis
+— there is no local `REDIS_URL`, and production's own Redis reports healthy.
+
+Production was re-checked immediately afterwards and is unchanged: both deletion
+requests still `pending` with `lease_until` null and `purge_after` 2026-10-23,
+`rora=43`, `rora_posts=3306`, `push_installations=0`, and the live service still
+`status: ok` on `1eac0b79`.
+
 The single onboarding failure ("nothing is bold: emphasis comes from the display face")
 reproduces identically on `track-b/p7-5-content-enforcement` before the merge, so the
 merge did not cause it. It is a typography assertion, unrelated to this phase, and is
