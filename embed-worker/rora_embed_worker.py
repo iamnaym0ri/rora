@@ -673,6 +673,10 @@ def process_queue(
                                     visibility_state="removed", decision_state="actioned",
                                     reason_codes=safety_reason_codes, confidence_score=1.0,
                                 )
+                                record_scanner_event(
+                                    cur, int(post_id), "content_removed",
+                                    {"visibility_state": "removed", "decision_state": "actioned"},
+                                    safety_reason_codes)
                                 cur.execute(
                                     DONE_WITH_NOTE_SQL,
                                     (f"Removed by safety scanner: {', '.join(safety_reason_codes)}", int(job_id)),
@@ -698,6 +702,10 @@ def process_queue(
                                 reason_codes=safety_reason_codes or ["awaiting_manual_review"],
                                 confidence_score=0.7 if safety_action == "review" else None,
                             )
+                            record_scanner_event(
+                                cur, int(post_id), "content_quarantined",
+                                {"visibility_state": "quarantined", "decision_state": "pending_review"},
+                                safety_reason_codes or ["awaiting_manual_review"])
 
                     safety_flagged += 1
                     logger.info(
@@ -2013,6 +2021,35 @@ def extract_screenable_media(media) -> List[Tuple[str, str]]:
             kind = "unknown"
         out.append((url, kind))
     return out
+
+
+def record_scanner_event(cur, post_id: int, event_type: str, new_state: Dict[str, Any],
+                         reason_codes: List[str]) -> None:
+    """Leave a trail for an action no person took.
+
+    Without this a scanner removal wrote `moderation_subject_state` and nothing
+    else, so the audit view showed no actor and no event — the post was simply
+    gone, and the only account of why lived in a log line on a worker nobody
+    reads. `actor_type='system'` with a null actor id is the honest record: a
+    machine did it, under these reason codes.
+
+    Fire-and-forget by intention. An audit write that fails must not roll back
+    a removal that has already been decided; the removal is the safety-relevant
+    half.
+    """
+    try:
+        cur.execute(
+            """
+            INSERT INTO public.moderation_events
+              (subject_type, subject_id, event_type, actor_type, actor_id,
+               new_state, reason_codes, created_at)
+            VALUES ('post', %s, %s, 'system', NULL, %s::jsonb, %s::jsonb, now())
+            """,
+            (str(post_id), event_type, json.dumps(new_state), json.dumps(reason_codes)),
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Could not record a scanner audit event",
+                     extra={"extra": {"post_id": post_id, "error": str(exc)}})
 
 
 def fetch_verse_governance(cur, verse_type: str) -> Optional[Dict[str, Any]]:
