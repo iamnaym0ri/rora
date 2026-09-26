@@ -18,6 +18,7 @@ import * as authService from "./privilegeAuthService.js";
 import * as managementService from "./privilegeManagementService.js";
 import * as accountModel from "./privilegeAccountModel.js";
 import * as auditService from "./privilegeAuditService.js";
+import * as childSafety from "./childSafetyCaseService.js";
 import * as emergencyService from "./emergencyService.js";
 import { assertCan, getAvailableActions, canDo } from "./privilegePolicyGate.js";
 import * as repository from "../moderation/repository.js";
@@ -1156,6 +1157,180 @@ router.get("/reports/:reportId", async (req, res) => {
     if (!report) return res.status(404).json({ error: "Report not found" });
 
     return res.json({ report });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ═══ CHILD SAFETY ═══════════════════════════════════════════════════════════
+//
+// The case workflow, reachable by an authorised operator instead of only by a
+// developer with a shell. Every write below calls a SECURITY DEFINER function
+// that re-checks the actor in the database, so `assertCan` here is the second
+// gate rather than the only one — a bug in this file cannot grant authority
+// the database will not also grant.
+//
+// Nothing here sends anything to anyone. `record-report` records that a human
+// made a referral; it does not make one.
+
+router.get("/safety/cases", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    assertCan(req.privilegedActor, "view_child_safety_cases");
+    const state = parseEnum(req.query.state, childSafety.CASE_STATES);
+    const externalReportStatus = parseEnum(req.query.externalReportStatus, childSafety.EXTERNAL_REPORT_STATES);
+    const { limit, offset } = parsePage(req.query);
+    const listing = await childSafety.listCases({
+      state, externalReportStatus,
+      assignedTo: req.query.assignedToMe === "true" ? req.privilegedActor.id : null,
+      limit, offset,
+    });
+    return res.json({
+      cases: listing.cases,
+      count: listing.cases.length,
+      page: describePage({ items: listing.cases, total: listing.total, limit, offset }),
+      facets: { states: childSafety.CASE_STATES, externalReportStates: childSafety.EXTERNAL_REPORT_STATES },
+      appliedFilters: { state, externalReportStatus },
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.get("/safety/cases/:caseReference", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    assertCan(req.privilegedActor, "view_child_safety_cases");
+    const record = await childSafety.getCase(req.params.caseReference);
+    if (!record) return res.status(404).json({ error: "case_not_found" });
+    return res.json({ case: record });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// Who a case may be assigned to. Only operators the database would accept, so
+// the panel cannot offer an assignee the function will refuse.
+router.get("/safety/operators", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    assertCan(req.privilegedActor, "view_child_safety_cases");
+    const { data, error } = await supabase
+      .from("privileged_accounts")
+      .select("id, username, tier")
+      .eq("status", "active")
+      .in("tier", ["root", "admin"])
+      .order("username");
+    if (error) throw error;
+    return res.json({ operators: data || [] });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/safety/cases", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "open_child_safety_case");
+    const { subjectType, subjectId, assessmentRef } = req.body || {};
+    const result = await childSafety.openCase({
+      actorId: req.privilegedActor.id, subjectType, subjectId, assessmentRef,
+    });
+    await auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+      actionType: "child_safety_case_opened", targetType: "child_safety_case",
+      targetId: result.caseReference, payload: { subjectType, subjectId },
+      ipAddress: req.ip, sessionId: req.privilegedSession?.id,
+    }).catch((err) => logger.error({ err }, "child-safety audit write failed"));
+    return res.status(201).json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/safety/cases/:caseReference/assign", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "assign_child_safety_case");
+    const result = await childSafety.assignCase({
+      actorId: req.privilegedActor.id,
+      caseReference: req.params.caseReference,
+      assigneeId: (req.body || {}).assigneeId,
+    });
+    await auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+      actionType: "child_safety_case_assigned", targetType: "child_safety_case",
+      targetId: req.params.caseReference, payload: { assigneeId: (req.body || {}).assigneeId },
+      ipAddress: req.ip, sessionId: req.privilegedSession?.id,
+    }).catch((err) => logger.error({ err }, "child-safety audit write failed"));
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/safety/cases/:caseReference/record-report", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "record_child_safety_report");
+    const { externalReference, reportedAt } = req.body || {};
+    const result = await childSafety.recordExternalReport({
+      actorId: req.privilegedActor.id, caseReference: req.params.caseReference,
+      externalReference, reportedAt,
+    });
+    await auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+      actionType: "child_safety_report_recorded", targetType: "child_safety_case",
+      targetId: req.params.caseReference,
+      // The reference is recorded; it is an identifier, not material.
+      payload: { externalReference, reportedAt },
+      ipAddress: req.ip, sessionId: req.privilegedSession?.id,
+    }).catch((err) => logger.error({ err }, "child-safety audit write failed"));
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/safety/cases/:caseReference/acknowledge", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "acknowledge_child_safety_report");
+    const result = await childSafety.acknowledgeReport({
+      actorId: req.privilegedActor.id, caseReference: req.params.caseReference,
+      acknowledgmentReference: (req.body || {}).acknowledgmentReference,
+    });
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/safety/cases/:caseReference/resolve", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "resolve_child_safety_case");
+    const { resolution, escalated } = req.body || {};
+    const result = await childSafety.resolveCase({
+      actorId: req.privilegedActor.id, caseReference: req.params.caseReference,
+      resolution, escalated,
+    });
+    await auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+      actionType: "child_safety_case_resolved", targetType: "child_safety_case",
+      targetId: req.params.caseReference, payload: { escalated: Boolean(escalated) },
+      ipAddress: req.ip, sessionId: req.privilegedSession?.id,
+    }).catch((err) => logger.error({ err }, "child-safety audit write failed"));
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/safety/cases/:caseReference/preserve", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "preserve_child_safety_evidence");
+    const { objectId, assessmentRef, reviewAt } = req.body || {};
+    const result = await childSafety.preserveEvidence({
+      actorId: req.privilegedActor.id, caseReference: req.params.caseReference,
+      objectId, assessmentRef, reviewAt,
+    });
+    return res.json(result);
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }

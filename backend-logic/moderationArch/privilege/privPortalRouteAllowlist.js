@@ -12,6 +12,12 @@ export const PRIV_PORTAL_API_PATTERNS = [
   /^\/queue\/(?:pending|flagged|assign|item\/[^/]+\/[^/]+)$/,
   /^\/actions(?:\/.*)?$/,
   /^\/reports(?:\/(?:transparency|\d+|(?:\d+\/(?:resolve|escalate)))?)?$/,
+  // Child-safety cases. The reference format is RORA-<uuid>, so the segment
+  // pattern is tighter than a catch-all and a malformed one 404s at the mount.
+  /^\/safety\/cases$/,
+  /^\/safety\/cases\/RORA-[0-9a-f-]{36}$/,
+  /^\/safety\/cases\/RORA-[0-9a-f-]{36}\/(?:assign|record-report|acknowledge|resolve|preserve)$/,
+  /^\/safety\/operators$/,
   /^\/audit$/,
   /^\/users\/(?:search|[^/]+\/(?:detail|restrict|ban|lift-ban|erase|purge-records|case-notes(?:\/[^/]+(?:\/pin)?)?))$/,
   /^\/accounts(?:\/(?:create|performance|[^/]+\/(?:suspend|revoke|reactivate|reset-credentials|ip-allowlist|sessions)))?$/,

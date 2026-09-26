@@ -86,6 +86,17 @@ export const DESTINATIONS = [
     actions: ["handle_reports"],
   },
   {
+    id: "safety",
+    workspace: "today",
+    label: "Child safety",
+    path: "/safety",
+    title: "Child safety",
+    // Says what the screen does NOT do, because that is the part people
+    // assume: an internal case is not a report to an authority.
+    description: "Internal cases. Resolving one is not a referral to an authority.",
+    actions: ["view_child_safety_cases"],
+  },
+  {
     id: "appeals",
     workspace: "today",
     label: "Appeals",

@@ -31,6 +31,7 @@ import PolicyScreen from "./screens/PolicyScreen.jsx";
 import QueueScreen from "./screens/QueueScreen.jsx";
 import ReadinessScreen from "./screens/ReadinessScreen.jsx";
 import ReportsScreen from "./screens/ReportsScreen.jsx";
+import SafetyScreen from "./screens/SafetyScreen.jsx";
 import ReservationsScreen from "./screens/ReservationsScreen.jsx";
 import SettingsScreen from "./screens/SettingsScreen.jsx";
 import SupportServicesScreen from "./screens/SupportServicesScreen.jsx";
@@ -74,6 +75,7 @@ export default function App() {
         <Route path="/queue" element={<AccessGate anyOf={["review_queue"]}><QueueScreen /></AccessGate>} />
         <Route path="/queue/item/:subjectType/:subjectId" element={<AccessGate anyOf={["review_queue"]}><ContentDetailScreen /></AccessGate>} />
         <Route path="/reports" element={<AccessGate anyOf={["handle_reports"]}><ReportsScreen /></AccessGate>} />
+        <Route path="/safety" element={<AccessGate anyOf={["view_child_safety_cases"]}><SafetyScreen /></AccessGate>} />
         <Route path="/appeals" element={<AccessGate anyOf={["review_appeals"]}><AppealsScreen /></AccessGate>} />
         <Route path="/appeals/:appealId" element={<AccessGate anyOf={["review_appeals"]}><AppealDetailScreen /></AccessGate>} />
         <Route path="/users" element={<AccessGate anyOf={["view_user_history"]}><UsersScreen /></AccessGate>} />

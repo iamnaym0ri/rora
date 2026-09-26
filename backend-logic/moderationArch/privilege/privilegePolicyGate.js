@@ -34,6 +34,21 @@ const ACTION_TIERS = {
   escalate_report: "mod",
   resolve_report: "mod",
 
+  // ── Child safety ───────────────────────────────────────────────────────
+  // A mod can SEE that a case exists and triage the moderation queue, but the
+  // case itself is admin-and-above: the database functions refuse any actor
+  // that is not an active root/admin, so a mod-tier write would 403 at the
+  // database anyway. Granting view to mod and nothing else keeps the panel
+  // honest instead of showing buttons that cannot work.
+  view_child_safety_cases: "mod",
+  open_child_safety_case: "admin",
+  assign_child_safety_case: "admin",
+  resolve_child_safety_case: "admin",
+  preserve_child_safety_evidence: "admin",
+  // Recording a referral and its acknowledgment is the act with legal weight.
+  record_child_safety_report: "root",
+  acknowledge_child_safety_report: "root",
+
   // User management
   temp_restrict_user_short: "mod",
   temp_restrict_user_long: "mod",
