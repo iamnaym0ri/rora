@@ -1,0 +1,41 @@
+{"postgres":"PostgreSQL 17.6 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit","postgrest":"real process","scope":"disposable minimal schema, runtime service_role, synthetic bytes/providers"}
+(node:2623110) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2623110) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8a-rollout/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8a-rollout/package.json.
+[11:07:37.486] WARN: Created content was blocked by moderation
+    service: "rora-backend"
+    context: "mainContent.createContent"
+    postId: 1
+    visibility: "soft_hidden"
+[11:07:37.502] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "1"
+    count: 2
+PASS real Main handler → PostgreSQL insert trigger → preserved hold → PostgREST enqueue (image/video); Verse gate/normalizer enqueue; anonymous denial
+[11:07:37.560] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "2"
+    count: 1
+PASS actual queue, Main/Verse all attachments, private byte transport, public embedding boundary, idempotent duplicate release
+PASS mixed attachments, manual, malformed, review and removal cannot partially release
+PASS text/manual/policy/legacy holds and changed text refuse media-only approval
+PASS late pass/review, human remove/quarantine/approval, shared upsert attribution, edited/deleted source fences
+Traceback (most recent call last):
+  File "/home/iamnaym0ri/projects/rora-p8a-rollout/embed-worker/proofs/publication_pipeline_pg.py", line 120, in <module>
+    assert w.screen_post_for_publication(pid,job=(earlier,1))=={'action':'skipped','reason':'human_decision_preserved'}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+file:///home/iamnaym0ri/projects/rora-p8a-rollout/backend-logic/tests/phase8aPipeline.proof.mjs:21
+ child.on('error',reject);child.on('exit',code=>code===0?resolve():reject(Error(`proof child exit ${code}`)));
+                                                                          ^
+
+Error: proof child exit 1
+    at ChildProcess.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8a-rollout/backend-logic/tests/phase8aPipeline.proof.mjs:21:75)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:294:12)
+
+Node.js v24.14.1

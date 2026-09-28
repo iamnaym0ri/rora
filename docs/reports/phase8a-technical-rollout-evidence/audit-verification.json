@@ -1,0 +1,15 @@
+{"readAt": "2026-09-28T17:57Z",
+ "moderationEvents": [
+   {"post": 3461, "event": "auto_quarantined", "actor": "system", "note": "worker audit vocabulary fix (7488b301) live"},
+   {"post": 3462, "event": "auto_quarantined", "actor": "system"},
+   {"post": 3461, "event": "cleared", "actor": "root"}, {"post": 3462, "event": "removed", "actor": "root"}, {"post": 3459, "event": "cleared", "actor": "root"}],
+ "privilegeAuditLog": [
+   {"action": "content_cleared", "targetType": "content", "target": "post:3461", "byRoot": true},
+   {"action": "content_removed", "targetType": "content", "target": "post:3462", "byRoot": true},
+   {"action": "content_cleared", "targetType": "content", "target": "post:3459", "byRoot": true},
+   {"action": "child_safety_case_resolved", "targetType": null, "target": "RORA-26ceee1d-a8d8-4beb-a8da-3abfa13988ef", "byRoot": true, "note": "case-audit target-type fix (6a916c75) live"}],
+ "notExercisedLive": {
+   "child_safety_case_assigned": "no assign request was sent (the mocked-portal spec shows the Assign form works once an operator is chosen)",
+   "session_revoked": "the owner had no old session to revoke",
+   "child_safety_report_acknowledged / child_safety_evidence_preserved": "both require a recorded external referral, which is never fabricated",
+   "coverage": "contract tests + rolled-back live-catalog insert as service_role"}}

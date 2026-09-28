@@ -1,0 +1,5 @@
+{"readAt": "2026-09-28T17:18Z", "message": {"id": 111, "thread": 208, "sender": 50, "createdAt": "2026-09-28T17:16:50.372Z"},
+ "notificationJob": {"state": "done", "attempts": 1, "lastErrorCode": null, "nextAttemptAt": "2026-09-28T17:17:31.186Z",
+   "note": "finish sets next_attempt_at = now() + 20*2^attempts s, so the job finished about 0.8 s after commit: the API's inline notify. The dispatcher is the gap-recovery safety net."},
+ "recipientInboxEvent": {"user": 64, "eventType": "direct_message_received", "status": "read (delivery carrier by design; thread unread is the authority)"},
+ "dispatcherSweep": {"claimRpcCallsIn60s": 14, "source": "pg_stat_statements delta, consistent with the 5 s interval"}}

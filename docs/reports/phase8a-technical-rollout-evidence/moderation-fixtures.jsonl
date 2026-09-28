@@ -1,0 +1,6 @@
+{"at":"2026-09-28T17:21:14.991Z","step":"created","key":"A","status":201,"postId":3461}
+{"at":"2026-09-28T17:21:16.135Z","step":"created","key":"B","status":201,"postId":3462}
+{"at":"2026-09-28T17:21:17.098Z","step":"created","key":"C","status":201,"postId":3463}
+{"at":"2026-09-28T17:23:53.472Z","step":"access","key":"A","postId":3461,"state":{"v":"quarantined","d":"pending_review","r":["screening_unavailable"]},"authorWarning":null,"ownerRead":"200","adultFriendRead":"404","ownerBytes":404,"adultFriendBytes":404,"anonymousBytes":404}
+{"at":"2026-09-28T17:23:56.160Z","step":"access","key":"B","postId":3462,"state":{"v":"soft_hidden","d":"pending_review","r":[]},"authorWarning":null,"ownerRead":"200","adultFriendRead":"404","ownerBytes":404,"adultFriendBytes":404,"anonymousBytes":404}
+{"at":"2026-09-28T17:23:57.717Z","step":"access","key":"C","postId":3463,"state":{"v":"visible","d":"clean","r":[]},"authorWarning":"true","ownerRead":"200+warning","adultFriendRead":"200+warning","ownerBytes":null,"adultFriendBytes":null,"anonymousBytes":null}

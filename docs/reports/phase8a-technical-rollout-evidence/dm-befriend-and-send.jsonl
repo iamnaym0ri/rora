@@ -1,0 +1,11 @@
+{"at":"2026-09-28T17:16:45.787Z","step":"friends_before","alreadyFriends":false}
+{"at":"2026-09-28T17:16:46.553Z","step":"receiver_allows_friend_requests_from_everyone","status":200,"message":"Settings updated"}
+{"at":"2026-09-28T17:16:47.252Z","step":"friend_request_sent","status":200,"message":"You sent a friend request to @test"}
+{"at":"2026-09-28T17:16:47.688Z","step":"request_in_inbox","status":200,"found":true}
+{"at":"2026-09-28T17:16:48.481Z","step":"request_accepted","status":200}
+{"at":"2026-09-28T17:16:48.994Z","step":"receiver_policy_restored_friends_of_friends","status":200}
+{"at":"2026-09-28T17:16:49.959Z","step":"thread","status":200,"threadId":208}
+{"at":"2026-09-28T17:16:50.662Z","step":"sent","status":201}
+{"at":"2026-09-28T17:17:23.036Z","step":"observed","job":null,"recipientInboxEvents":0,"eventStatus":null}
+{"at":"2026-09-28T17:17:23.818Z","step":"recipient_inbox_api","status":200,"hasDmEvent":false}
+{"at":"2026-09-28T17:17:53.992Z","step":"dispatcher_claim_sweep_calls_in_~60s","delta":14}

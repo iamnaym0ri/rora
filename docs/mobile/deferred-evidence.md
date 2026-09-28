@@ -3,7 +3,7 @@
 **Single current register, updated by the September 28, 2026 technical rollout.**
 The [rollout and iMac handoff report](../reports/phase8a-technical-rollout-and-imac-handoff.md) supersedes the
 September 27 continuation statuses. **Reviewed code is live; the 8A gate is still open on owner/account items.**
-`main` = `6a916c75` (+ documentation commit). Backend `6a916c75`, worker `7488b301`, dispatcher `6a916c75`, frontend `6a916c75`.
+Last code commit `fd68b2c0`; backend, worker, dispatcher and frontend all on `fd68b2c0`. Push acceptance and OS link opening are confirmed 8B device tests.
 
 | Current item | Status / next action |
 | --- | --- |
@@ -13,10 +13,10 @@ September 27 continuation statuses. **Reviewed code is live; the 8A gate is stil
 | Publication/media/writer repairs | **Live.** Write-time hold, queue, scheduler wake, private authenticated Storage read and fail-closed verified in production. **Automated pass blocked: Vision billing disabled (owner, in progress).** |
 | Retention and Main media wake-up | **Closed.** Three scheduler jobs running (320 runs each, no failures by 16:32Z); live wake completed a real job. |
 | Native CORS | **Closed.** Website, app host, `https://localhost`, `capacitor://localhost` allowed with credentials; unrelated and `null` origins refused. WebView sessions are 8B. |
-| Push/DM recovery/providers | **Service live, delivery OFF.** Resident dispatcher running with DM recovery. **Providers: owner credentials needed** (APNs key, Firebase service account, dispatcher volume). DM journey needs befriended test accounts; provider acceptance needs a device token (8B). |
+| Push/DM recovery/providers | **Service live, delivery OFF.** Resident dispatcher running with DM recovery. **Providers: owner credentials needed** (APNs key, Firebase service account, dispatcher volume). DM notification server half proven live (message → job → recipient inbox event); test accounts befriended. Provider acceptance and phone display are 8B. |
 | App links | **Hosting closed; files open.** `app.rorasocial.com` DNS/TLS live on the web project; association paths 404 (not SPA) on both hosts. **Needs Apple Team ID and Android fingerprints** to generate files. OS opening is 8B. |
-| Automated safety cases | **Closed except human ownership.** Dedicated admin actor configured backend-first; login refused live (`noninteractive_actor`); controlled case delivered, idempotent on retry, closed by the owner. Case actions now audited (`6a916c75`). **Owner must name the responsible person, coverage and reporting channel.** |
-| Policy/manual review/authenticated journey | **Partly live.** Hold → quarantine → human resolution proven; automated pass, queue release/removal and late-result races await Vision billing. Missing video/audio uses the staffed manual path. |
+| Automated safety cases | **Closed except human ownership.** Dedicated admin actor configured backend-first; login refused live (`noninteractive_actor`); controlled case delivered, idempotent on retry, closed by the owner. Case audit proven live (`6a916c75`); acknowledge/preserve audited (`1e62bb33`); the attribution account can't be assigned cases. **Owner must name the responsible person, coverage and reporting channel.** |
+| Policy/manual review/authenticated journey | **Live except the automated pass.** Human approve/remove, late automated result after a human decision (fixed in `fd68b2c0`, re-verified), underage (16–17) and private-access restrictions all proven in production. Automated pass awaits Vision billing. Missing video/audio uses the staffed manual path. |
 | Legal bindings / historical bypass | **Closed.** Bindings recomputed for the two bound files changed; all verify; activation false; historical bypass still visible. |
 | Apple auth/shared token migration | **Unchanged: awaiting separate sensitive/shared-owner approval.** Apple remains unavailable. |
 | Devices/submission | **Genuine 8B, next.** First signed iPhone build from `main`; the iMac must fix its git identity so Vercel builds its commits. |

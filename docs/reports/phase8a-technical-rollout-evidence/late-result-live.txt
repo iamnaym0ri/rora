@@ -1,0 +1,10 @@
+# Late automated result after a human decision — live, production, fixture posts by mr.test
+# Re-delivery = the job row set back to pending (what the stale-claim reaper does); the real scheduler + worker processed it.
+
+## Before fd68b2c0 (worker 7488b301) — re-delivered 18:01:57Z
+3461 approved by root (visible/clean, actioned_by NULL) -> job done, action review -> quarantined/pending_review   <- approval overridden (DEFECT)
+3462 removed by root (removed/actioned, actioned_by root) -> job skipped, reason already_decided -> removed/actioned (preserved)
+
+## After fd68b2c0 — root re-approved 3461 at 18:19:33Z (metadata.humanClearedAt/By recorded, actioned_by NULL)
+job 11 (queued 17:21:14Z, before the approval) re-delivered 18:19:56Z
+18:20:18 {"js":"skipped","action":"skipped","reason":"human_decision_preserved","v":"visible","d":"clean"}   <- approval preserved

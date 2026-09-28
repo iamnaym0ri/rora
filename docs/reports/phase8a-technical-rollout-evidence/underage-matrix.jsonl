@@ -1,0 +1,2 @@
+{"viewer":"adult_friend_64","controlD":{"status":200,"code":null,"warning":false},"matureC":{"status":200,"code":null,"warning":true},"profileList":{"status":200,"containsC":true,"containsD":true}}
+{"viewer":"minor_78","controlD":{"status":200,"code":null,"warning":false},"matureC":{"status":404,"code":null,"warning":false},"profileList":{"status":200,"containsC":true,"containsD":true}}
