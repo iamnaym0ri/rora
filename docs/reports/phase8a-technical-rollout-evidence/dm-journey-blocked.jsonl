@@ -1,0 +1,3 @@
+{"step":"thread","status":403,"code":"dm_policy_blocked"}
+  if (!threadId) throw new Error("no_thread");
+Error: no_thread

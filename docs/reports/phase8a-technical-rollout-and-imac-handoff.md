@@ -1,0 +1,239 @@
+# Phase 8A technical rollout, then back to the iMac
+
+September 28, 2026 (America/Chicago). Executed on the original Linux/WSL development machine with its existing production access, under the owner's rollout brief (`docs/parking.md`) and the answers the owner gave during the run.
+
+**Verdict: the reviewed code is live and every non-device connection that does not wait on an owner account is configured and verified. The 8A gate is still not closed.** Four owner/account items remain open: Google Cloud billing for Vision, Apple Team ID and Android signing fingerprints, APNs/FCM credentials, and a named child-safety owner. Two tests are genuinely device-bound. Section 4 lists each one with its exact next step.
+
+Four real production defects were found during the rollout, fixed, re-verified and deployed. Two were already live before this work began.
+
+---
+
+## 1. Source, branches and the original checkout
+
+| Anchor | Value |
+| --- | --- |
+| Mac branch as published | `audit/phase-08a-prerequisite-20260927` @ `336e6f8c31101df243da2720ac0cf9e9702a5107` (verified on GitHub; untouched) |
+| Repaired source inside it | `e3fa8c09421572f90b2a4c96c5779ec6dd5dfdfe` (ancestor of the tip, verified) |
+| `main` when this run started | `3bec2537f79d8394c0e7aad7b07ae91e24b272b0`, unchanged since the Mac's base, so no reconciliation was needed |
+| Integration | `a43d3652`: a `--no-ff` merge of the Mac tip onto `3bec2537`. Its tree is byte-identical to `336e6f8c`; Mac history was not rewritten |
+| Rollout fixes on top | `1083349c` → `e20d96cb` → `7488b301` → `6a916c75` (section 3) |
+| **`main` now** | **`6a916c75fb69d6ddd3144fbae12715a93b9e26fa`** plus the documentation commit that carries this report (same branch; docs only) |
+| Rollout branch | `rollout/phase-08a-technical`, pushed and identical to `main` |
+| Force pushes | None. Every `main` update was a fast-forward, with the remote SHA checked before each push |
+
+**Why a merge commit and not a plain fast-forward:** the Mac's commits are authored `Josh <josh@Mortons-iMac.local>`. Vercel cannot map that address to a GitHub account, so it **blocks** any deployment whose head commit carries it. The Mac's own preview of `336e6f8c` shows `BLOCKED`. The merge commit is authored by the GitHub-linked identity, so production builds. **The iMac must fix its git identity before pushing again** (section 5).
+
+**Original dirty checkout** (`/home/iamnaym0ri/projects/rora`): not pulled, switched, reset, stashed or cleaned. Its local `main` is still `3bec2537` with the same six modified and three untracked files. All work happened in the worktree `/home/iamnaym0ri/projects/rora-p8a-rollout`.
+
+---
+
+## 2. What is deployed, per service
+
+Railway project `reasonable-integrity`, production environment. Every build below was triggered by the normal push to `main`; no manual deploy.
+
+| Service | Before | Now | Evidence |
+| --- | --- | --- | --- |
+| Backend `rora` (api.rorasocial.com) | `ce3e4347`, deployment `29ba3c66` | **`6a916c75`**, deployment `80b74c64`, 2026-09-28 16:29Z | `/health` → `deployedSha 6a916c75…`; supabase/sessionStore/redis all healthy |
+| Embed/moderation worker `adorable-analysis` | `6ac4d5ce`, `61bf3a70` | **`7488b301`**, `ebe82a18` | Railway deployment record. The worker exposes no SHA of its own. `6a916c75` was correctly **SKIPPED** by its watch path `/embed-worker/**` |
+| **Push dispatcher** (new service) | did not exist | **`6a916c75`**, `c4b91c74`, 1 replica running, 0 crashed | Startup log: "provider delivery disabled; DM inbox recovery remains active", `enabled=false`, environment `development`, no providers |
+| Cron jobs `scrapper`, `verse rec worker`, `growth daily` | `ce3e4347` | `6a916c75` | Rebuilt by the backend watch paths; they are nightly crons, not residents |
+| `audience daily` | paused | unchanged | No repo source; paused since 2026-09-13 |
+| Frontend (Vercel `rora`) | **stuck on `1eac0b79` (2026-09-24)**: every production build from `ce3e4347` to `3bec2537` had ERRORED | **`6a916c75`**, `dpl_8srxoVgJGo5G3jTHDFKFP8yEMM45`, serving **rorasocial.com and app.rorasocial.com** | Vercel deployment + alias records. The old failure was the legal source-binding check; the Mac's recomputed bindings cleared it |
+| Admin portal (served by the backend) | `index-DfXFhiLQ.js` | `index-CLH6bUj9.js` | Unmodified source rebuilds byte-for-byte into the previously served bundle; the fixed bundle is committed and the owner's browser loaded it |
+
+Only the web frontend changed on Vercel; the landing and waitlist projects rebuilt with no content change.
+
+**Configuration changed** (names and non-secret values only; secrets were wired as Railway references and never passed through a shell):
+
+- Backend: `RORA_NATIVE_APP_ORIGINS=https://localhost,capacitor://localhost`. `FRONTEND_ALLOWED_ORIGINS` gained `https://app.rorasocial.com`; the existing `https://join.rorasocial.com` was kept. `RORA_SAFETY_SYSTEM_ACTOR_ID` set to the dedicated admin account (section 3F).
+- Worker: `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as references to the backend's values. It had neither, so the new private-storage reader would have sent every media post to manual review. `RORA_SAFETY_SYSTEM_ACTOR_ID` as a reference to the backend's value, set only after the backend guard was verified.
+- Push dispatcher: 20 references to the backend's database, Redis, protected-data keyring (data/index/verifier), media and origin settings, all verified equal. Also `RORA_PUSH_ENABLED=false`, interval 5000 ms, batch 25.
+- Vercel: `app.rorasocial.com` added to the `rora` project. The owner added the Cloudflare CNAME (DNS only).
+
+**Verified unchanged:** backend and worker use the same database (host/port/name/user equal); the backend's wake token equals the worker's `AUTH_TOKEN`; `EMBED_WORKER_URL` is the worker's own public domain. No production migration was written or applied, and none was needed: the three new scheduler names pass the live `essential_worker_v1` guard, and `service_role` already holds SELECT/DELETE on the retention tables.
+
+**Rollback targets:** backend `29ba3c66`; worker `61bf3a70`; frontend `dpl_H9dLGcqM…` (`1eac0b79`); dispatcher scale to 0; CORS remove the native variable and restore the old allowlist; app host remove the domain and CNAME. Rolling back code reintroduces the fixed defects. Keep `RORA_SAFETY_SYSTEM_ACTOR_ID` on the backend for as long as the attribution account is active.
+
+---
+
+## 3. Results by area
+
+### A. Review and verification before rollout
+
+- Two independent reviews of the security-sensitive diff (Python worker; backend moderation, hosting and Android). No credential leak, SSRF or fail-open path was found in the worker. The Storage key is sent only to the configured origin, with redirects refused, a byte cap and a timeout, and only for owned, published, fenced objects.
+- Re-run here on the candidate: publication-hold/enqueue/report-race 10/10; system-actor auth + failed-login audit 9/9; scheduler; publication-gate contract; association/SPA-exclusion 4/4; worker provider contracts 29/29, unanswered-verdict 4/4, pipeline shape 3/3; worker import smoke test; full frontend production build (legal check, Command Panel contracts, Vite build, private-data-plane scan with 0 forbidden findings).
+- **Full disposable pipeline proof on PostgreSQL 17.6** (the `supabase/postgres:17.6.1.165` image, matching production's 17.6) with PostgREST 16.4 (official binary, digest verified): all 13 stages PASS. This closes the production-major parity question the Mac could not answer.
+- Live-catalog checks: every table, column, function and status literal the new code uses exists live; the publication-hold trigger is live and its body is identical to the repo. Its SQL file's header still says "NOT APPLIED"; that header is stale.
+
+### B. Native-origin CORS: DONE
+
+Endpoint `https://api.rorasocial.com/rora/main/auth/providers`, backend `6a916c75`, 16:33Z:
+
+| Origin | GET | OPTIONS (POST; content-type, x-rora-client, authorization) |
+| --- | --- | --- |
+| `https://rorasocial.com` | 200, allow-origin exact, credentials true | 204, methods GET…DELETE, headers echoed |
+| `https://app.rorasocial.com` | 200, exact, credentials true | 204, same |
+| `https://localhost` (Android) | 200, exact, credentials true | 204, same |
+| `capacitor://localhost` (iOS) | 200, exact, credentials true | 204, same |
+| `https://evil.example` | no CORS headers | no CORS headers |
+| `null` | no CORS headers | no CORS headers |
+
+`normalizeOrigin` only trims trailing slashes, so `capacitor://localhost` stays exact and a `null` origin cannot match. **Limit:** real WebView cookie/session behavior is an iMac/phone test.
+
+### C. Scheduler, worker wake and private Storage: DONE, apart from Vision billing
+
+- `essential.action_receipts`, `essential.push_retention` and `essential.moderation_media` are registered in the existing scheduler; no duplicate cron. At 16:32Z each had **320 runs, last success 16:32:14Z, no failures, lease cleared**. `completed: 0` is correct, since those stores are empty. No member data was deleted to manufacture a receipt.
+- **Live media journey** (operator test account, one generated 192×192 gradient PNG, real Main handler):
+  1. Post 3459 was created and held at write time: `soft_hidden`/`pending_review`, bound to its source revision.
+  2. Media job 10 was queued; anonymous read of the held media returned 404.
+  3. The scheduler woke the sleeping worker within about 10 s; job `done` on attempt 1; scheduler summary `completed: 1`.
+  4. The worker resolved the owned object and **read the private bytes with authenticated Storage access**.
+  5. **Vision SafeSearch returned 403 `BILLING_DISABLED`** (Google Cloud project #683861559332). The post therefore failed closed to `quarantined`/`pending_review` with reason `screening_unavailable`.
+  6. The test post was deleted afterwards.
+- The same billing gap explains the two old `failed` jobs (Verse profile images, 2026-09-12 and 09-22, `vision_returned_nothing`). Both images are visible and were never screened. They were **not** requeued, per the no-backfill rule; that is the owner's call once billing works.
+- **What happens when billing is enabled:** nothing needs changing. The key, worker and scheduler are unchanged and each scan calls Vision directly, so new image posts pass automatically. Posts quarantined during the gap stay in the review queue for a moderator to approve; volume is tiny (6 posts in 14 days, none with images). Confirm with `node --env-file=.env scripts/phase8a/liveMediaJourney.mjs` from `backend-logic`. The expected result is job `done`, action `pass`, post `visible`/`clean`, and a `cleared` system event.
+
+### D. Push and DM recovery: service ready; providers blocked on credentials
+
+- The resident `push dispatcher` runs `node scripts/runPushDispatcher.mjs --watch` with delivery **off**, one replica, restart on failure and no errors. Before start: the DM notification queue, DM inbox events and both push tables were empty, and there was no DM traffic in 24 h, so starting it wrote nothing to existing members.
+- `RORA_PUSH_ENVIRONMENT` is unset on the API and the dispatcher, so both use `development`. Set both to the same value when the signed client's APNs entitlement is known.
+- Providers: no APNs key, no Firebase service account (owner: "not yet"). The provider config reads **credential files**, so enabling them on Railway also needs a small volume on the dispatcher. Direct TLS probes to APNs/FCM from inside the container would have required registering an SSH key on the Railway account, which was not done. Indirect evidence: the worker in the same project reaches `vision.googleapis.com` over TLS.
+- The live DM journey was not possible: the default DM policy is **friends only**, and the two test accounts are not friends. It belongs in the device push test (section 4).
+
+### E. App host and associations: hosting DONE; files wait on identities
+
+- `app.rorasocial.com` has the CNAME at Cloudflare (DNS only), is attached to Vercel project `rora`, and has TLS from Let's Encrypt valid to 2026-12-27.
+- On **both hosts**, `/.well-known/apple-app-site-association`, `/apple-app-site-association` and `/.well-known/assetlinks.json` return **404 `text/plain`**, no longer SPA HTML 200. `/`, `/s/…`, `/p/…` and `/main/verses` still serve the app. This was proven on a Vercel preview before the merge, then again live.
+- No association file is published: there is no Apple Team ID and no Android signing fingerprint yet (owner: "none yet"). Nothing was fabricated.
+- One nuance for later: the JSON `Content-Type` header rule covers `/.well-known/apple-app-site-association`, not the legacy root alias. Recheck the alias once a real file exists.
+
+### F. Safety-case delivery and human operations: DONE, except the named owner
+
+- The owner created the dedicated admin attribution account **`testingA`** (`45d4a340-6a90-4494-b97d-4d7da27d9d96`) through the portal. It needed the portal fix below first.
+- Order followed: backend guard live → ID set on the backend → **live login refused**. The attempt at 06:43:40Z returned 401 with audit reason **`noninteractive_actor`**; the guard fires before any password check. The account has 0 sessions and can no longer create one; old-session and step-up refusal rest on the 9/9 tests. The worker got the same ID only afterwards, as a reference to the backend's value.
+- **Controlled case, owner-approved:** the worker's real function opened `RORA-432048b8-4c88-411b-bcfc-61f3f8d1ed0c` for a harmless text post, attributed to the system actor, `not_reported`. **A retry returned the same case, and exactly one exists.** The owner saw it on the Safety screen and closed it as `closed_no_escalation`. Nothing was reported externally, and the subject post was then deleted.
+- Roles are preserved as built: moderator views; admin/root case actions; root-only referral recording at HTTP; the SQL floor is active admin/root. No role was widened.
+- **Open:** the owner has not yet named the responsible person, their coverage, or the reporting channel (e.g. NCMEC CyberTipline for the US). Runbook fields are in section 4.
+
+### G. Live journeys and frontend linkage
+
+- Frontend source linkage is established via Vercel (above). Portal artifact linkage is established via the reproducible build.
+- Proven live: Main write-time hold, queue, scheduler wake, private bytes, fail-closed on provider error, anonymous denial, text-post clean publish (post 3460 published `visible`/`clean`), and human case resolution in the portal.
+- Not yet exercised live: an automated **pass** (billing), a moderator release/removal in the queue, a late automated result against a human decision, and underage/private-access denial through the UI. The disposable proof covers those locally.
+- **Test-account changes, owner-authorized:** `mr.test` (50) and `test` (64) accepted the in-effect Terms/Privacy (`terms:2026-03-12…`, `privacy:2026-09-05…`) and declared an adult birthday through the app's own endpoints.
+
+### Defects found in this run, fixed and deployed
+
+| Commit | Defect | Proof |
+| --- | --- | --- |
+| `1083349c` | A hard-policy or threshold report against content with **no moderation-state row** (50 of 3,306 live posts, plus some messages/comments) quarantined nothing. This predates the candidate: the old code threw after storing the report. | New test fails 0/2 without the fix, passes 2/2 with it; 10 existing race tests still pass |
+| `e20d96cb` | **Creating an Admin in the portal silently did nothing.** The step-up panel is a `<form>` nested inside the create form, so "Verify and create" reloaded the page with no request. This is what the owner hit. | Mocked-portal spec fails without the fix and passes with it; the owner's retry then produced step-up → intent → `account_created` → run `success`. The reload carried no typed values in the URL (inputs have no names) |
+| `7488b301` | **Automated moderation actions never reached the audit trail.** The worker wrote `content_*` event names, which the live `moderation_events` CHECK rejects. Live since `6ac4d5ce` (2026-09-26). | The fixture now carries production's exact CHECKs; the PG17 pipeline proof fails with the old names and passes with the fix |
+| `6a916c75` | **Child-safety case actions (open/assign/report/resolve) and privileged-session revocation never reached the audit log.** Their target types are outside the live six-value CHECK; the owner's case resolve logged `privilege_audit_unavailable`. | Contract test over all 79 privilege-audit calls fails on exactly these five sites without the fix. Live catalog as `service_role`, in rolled-back transactions: old value rejected, new value accepted, nothing persisted |
+
+Legal source bindings were recomputed for the two bound files that changed (`embed-worker/rora_embed_worker.py`, `backend-logic/moderationArch/privilege/privilegeRouter.js`). All bindings verify; `activationAllowed` remains `false`; no approval field changed. The owner's resolve at 16:26:13Z happened before `6a916c75`, so it has no audit row; the case row itself records the resolution and time. No audit row was backfilled.
+
+---
+
+## 4. What remains, and who owns it
+
+**Owner / account (not device-bound):**
+
+1. **Enable billing on Google Cloud project #683861559332** (Vision). The owner reports it is in progress, a day or two. Nothing else to configure; run the check in 3C afterwards. Until then, image posts wait for a human.
+2. **Name the child-safety owner.** Record: responsible person/role; coverage (e.g. daily review of the Safety screen); escalation path; external reporting channel and account (e.g. NCMEC CyberTipline); backup when unavailable. This is a store-readiness blocker. No one was appointed and no compliance was attested here.
+3. **Apple Developer Program Team ID** (paid team; Associated Domains and Push need it) and **Android signing SHA-256 fingerprints**: local/debug keystore now, Play app-signing key once the app exists in Play Console. Then generate and host the association files (command in section 6).
+4. **APNs auth key (.p8 + Key ID) and Firebase service-account JSON** for `com.rorasocial.app`. Then: add a volume to the push dispatcher, upload the files, set `RORA_PUSH_APNS_CONFIG_FILE` / `RORA_PUSH_FCM_SERVICE_ACCOUNT_FILE` / `RORA_PUSH_ANDROID_PACKAGE=com.rorasocial.app` / `RORA_PUSH_ENVIRONMENT` on the API and dispatcher together. Delivery stays off until the queue and recipients are reviewed.
+5. **Apple sign-in token migration** (`TRACK_B_2026-09-22_apple_revocation_token.sql`): still unapplied and needs its own shared-owner review and sensitive-change authorization. Apple sign-in remains unavailable, deliberately.
+6. Housekeeping: dismiss queue item **post 3459** (deleted test post, `quarantined`). Decide whether to requeue the two old Verse-profile image jobs after billing works. The attribution account is named `testingA`; rename it only through the supported process if desired.
+
+**Genuinely device-bound (8B), proposed as a narrow scope exception to the all-8A gate:**
+
+- Push provider acceptance with a **real device token**, permission prompt, visible notification and tap. There is no token until the signed app is installed, and the credentials in item 4 are also needed.
+- OS **association opening** from both hosts. It needs the signed build with the real team and entitlement.
+- The DM notification journey. It needs two befriended test accounts plus a device for the push half.
+
+Everything else in 8A is closed or waiting only on items 1–5. **The owner is asked to confirm the exception**: 8B's first iPhone build proceeds now, with push and link acceptance as its own tests rather than a precondition.
+
+**Deferred observations (not changed; recorded for follow-up):**
+
+- `content_tier.resolve_tier(None)` in the candidate means post screening never reads Verse governance. It is inert and fail-safe while `RORA_MATURE_VERSES_ENABLED` is off, but **must be fixed before mature Verses are enabled**.
+- Pre-existing, latent: `RORA_SCAN_MAX_INLINE_BYTES` is parsed at import (a malformed value would crash the worker); the unused "dedicated" CSAM provider sends a URL, not bytes.
+- Backend `ACCOUNT_ERASED` (`account_erased`) is not in the live `moderation_events` CHECK.
+- Child-safety acknowledge/preserve routes write no audit event, and `child_safety_cases` has no `resolved_by`. After `6a916c75` the audit log records who resolved.
+- Three `portal.spec.ts` tests fail identically before and after this work (a baseline, not caused here). The portal's `/platform/audience` returns 500 (Audience is paused).
+- The publication-gate SQL file header claims "NOT APPLIED"; it is applied (audit mismatch, text only).
+
+---
+
+## 5. What the iMac should fetch
+
+- Fetch **`main`**. Its tip is the documentation commit that carries this report, whose parent is `6a916c75fb69d6ddd3144fbae12715a93b9e26fa`. Verify with `git log --oneline -3 origin/main`.
+- **Preserve the current checkout.** `git fetch origin`, then create a fresh worktree or branch from `origin/main`. Do not reset, stash or clean existing work. The Mac's `audit/phase-08a-prerequisite-20260927` is fully contained in `main`.
+- **Fix the git identity before the next push**, or Vercel will block every deploy whose head commit comes from the Mac: `git config user.name "iamnaym0ri"` and `git config user.email` set to an address verified on the `iamnaym0ri` GitHub account (this machine uses `rora.socials77@gmail.com`).
+- No production secrets move to the Mac. The live media check, database reads and Railway/Vercel operations stay on this machine.
+
+---
+
+## 6. Non-secret build inputs for the iMac
+
+| Input | Value |
+| --- | --- |
+| App ID / bundle ID / Android package | `com.rorasocial.app` |
+| Display name | `Rora` |
+| Version / build | `1.0.0` / `1` (use a higher build number for each distributed upload) |
+| API origin (`VITE_BACKEND_URL`) | `https://api.rorasocial.com` |
+| Website (`VITE_MOBILE_SITE_ORIGIN`) | `https://rorasocial.com` |
+| App link host (`RORA_LINK_HOST`) | `app.rorasocial.com` (live, TLS; association files pending identities) |
+| Native WebView origins (already allowed) | iOS `capacitor://localhost`, Android `https://localhost` |
+| Release channel | `RORA_RELEASE_CHANNEL=release` (`trial` is development only) |
+| Push environment | `development` today. Set `RORA_PUSH_ENVIRONMENT` and the generator's `RORA_APS_ENVIRONMENT` to match the signed build's APNs entitlement |
+| Toolchain seen on the Mac | Intel, macOS 15.7.9, Xcode 26.3 (17C529); owner's iPhone 11 on iOS 27 |
+
+**Tracked in Git:** the Xcode project `rora-frontend/ios/App/App.xcodeproj`, the Android project, `rora-frontend/scripts/mobile/*` (release profile, association generator, artifact verifier).
+
+**Generated locally, never committed:**
+- `App.entitlements` with the real team, from the association generator.
+- The Android release keystore; the four `RORA_ANDROID_*` variables are set only in the builder's shell.
+- The association JSON files. Generate them with:
+
+```
+RORA_RELEASE_CHANNEL=release RORA_APP_ID=com.rorasocial.app RORA_LINK_HOST=app.rorasocial.com \
+VITE_MOBILE_SITE_ORIGIN=https://rorasocial.com RORA_APPLE_TEAM_ID=<real team> \
+RORA_ANDROID_CERT_SHA256=<real fingerprints> RORA_APS_ENVIRONMENT=<development|production> \
+node rora-frontend/scripts/mobile/associations.mjs <output dir>
+```
+
+Put the two `.well-known` files in `rora-frontend/public/.well-known/`, commit them with a recognised git identity, and verify both hosts return exact JSON.
+
+APNs/FCM keys go to the Railway dispatcher, never into the app. The Firebase client config (`google-services.json` / `GoogleService-Info.plist`) is client-safe but still comes from the owner's Firebase project.
+
+---
+
+## 7. First iMac action
+
+1. Fetch `main` as in section 5 into a clean worktree, and fix the git identity.
+2. Resolve the release profile: `npm --prefix rora-frontend ci`, then `npm --prefix rora-frontend run mobile:release:plan` with the section 6 inputs. It must resolve without placeholders.
+3. Build the web bundle and `cap sync ios`; open `rora-frontend/ios/App/App.xcodeproj`, resolve Swift packages, select the App target, set the **actual development team**, bundle ID `com.rorasocial.app`, automatic signing.
+4. Connect the trusted iPhone 11 (Developer Mode on) and install. A Personal Team install is fine for the first journeys; Push and Associated Domains need the paid team.
+5. Run the real journey matrix from `docs/mobile/phase8b-handoff.md`:
+   - Login/OAuth/2FA, session persistence across cold start and background.
+   - Main and Verse create/edit/report.
+   - Media (expect quarantine until Vision billing is on, then pass).
+   - Private/underage denial, drafts and recovery, camera/picker, video seek, attachment export.
+   - Then befriend the two test accounts and exercise DM + push once item 4 exists, and associations once item 3 exists.
+   - Test–fix–retest each defect; fixes go to `main` with a recognised git identity.
+6. Then Android parity: signed install with a recorded certificate fingerprint (it feeds item 3), then the same matrix.
+
+---
+
+## Evidence
+
+Sanitized evidence is in `docs/reports/phase8a-technical-rollout-evidence/`:
+
+- `rollout-receipts.json`: revisions, configuration, rollback, scheduler, safety actor, controlled case.
+- `cors-controls.txt`, `hosting-routing.txt`.
+- `pipeline-pg17-candidate.log`, `pipeline-pg17-final.log`, `pipeline-pg17-old-vocabulary-fails.log`.
+- `live-media-journey.jsonl`, `controlled-case-subject.jsonl`, `test-account-*.jsonl`, `dm-journey-blocked.jsonl`.
+- `backend-focused-checks.txt`, `worker-contracts.txt`, `frontend-build-summary.txt`.
+
+No `.env` content, token, key, private portal locator or member content is included. The register `docs/mobile/deferred-evidence.md` has been updated to these statuses.

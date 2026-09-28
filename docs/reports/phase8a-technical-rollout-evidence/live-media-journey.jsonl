@@ -1,0 +1,11 @@
+{"at":"2026-09-28T06:46:54.641Z","name":"session_minted","user":50}
+{"at":"2026-09-28T06:46:55.233Z","name":"csrf","status":200,"token":true}
+{"at":"2026-09-28T06:46:56.685Z","name":"post_created","status":201,"postId":3459,"imageSha256":"e3e6c8d1c1e513b2","imageBytes":38765}
+{"at":"2026-09-28T06:46:56.778Z","name":"stored_media","visualMediaCount":1,"urlShape":"/media/v1/o/…"}
+{"at":"2026-09-28T06:46:57.017Z","name":"initial_state","state":{"visibility_state":"soft_hidden","decision_state":"pending_review","actioned_by":null,"reason_codes":[],"hold_reason":"uncertain_result","revision_bound":true},"jobs":[{"id":"10","status":"pending","media_type":"image","attempts":0,"claimed":false,"action":null,"reasons":null,"last_error":null}]}
+{"at":"2026-09-28T06:46:57.318Z","name":"anonymous_media_read_while_held","status":404,"contentType":"application/json; charset=utf-8"}
+{"at":"2026-09-28T06:47:03.518Z","name":"waiting","elapsedMs":8272,"jobStatuses":["pending"],"visibility":"soft_hidden"}
+{"at":"2026-09-28T06:47:09.794Z","name":"final","elapsedMs":14457,"state":{"visibility_state":"quarantined","decision_state":"pending_review","actioned_by":null,"reason_codes":["screening_unavailable"],"hold_reason":"uncertain_result","revision_bound":true},"jobs":[{"id":"10","status":"done","media_type":"image","attempts":1,"claimed":true,"action":"review","reasons":["screening_unavailable"],"last_error":null}],"scheduler":{"runs":"27","last_started_at":"2026-09-28T06:47:06.629Z","last_succeeded_at":"2026-09-28T06:47:08.239Z","error_code":null,"summary":"{\"completed\": 1}"}}
+{"at":"2026-09-28T06:47:10.078Z","name":"anonymous_media_read_after","status":404,"contentType":"application/json; charset=utf-8"}
+{"at":"2026-09-28T06:47:10.922Z","name":"post_deleted","status":200}
+{"at":"2026-09-28T06:47:11.535Z","name":"session_dropped"}

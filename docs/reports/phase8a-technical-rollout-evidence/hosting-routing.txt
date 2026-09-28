@@ -1,0 +1,23 @@
+# Hosting/association routing — 2026-09-28T16:33:45Z
+rorasocial.com/ -> 200 text/html; charset=utf-8
+rorasocial.com/.well-known/apple-app-site-association -> 404 text/plain; charset=utf-8
+rorasocial.com/apple-app-site-association -> 404 text/plain; charset=utf-8
+rorasocial.com/.well-known/assetlinks.json -> 404 text/plain; charset=utf-8
+rorasocial.com/.well-known/other -> 404 text/plain; charset=utf-8
+rorasocial.com/s/test -> 200 text/html; charset=utf-8
+rorasocial.com/p/test -> 200 text/html; charset=utf-8
+rorasocial.com/main/verses -> 200 text/html; charset=utf-8
+app.rorasocial.com/ -> 200 text/html; charset=utf-8
+app.rorasocial.com/.well-known/apple-app-site-association -> 404 text/plain; charset=utf-8
+app.rorasocial.com/apple-app-site-association -> 404 text/plain; charset=utf-8
+app.rorasocial.com/.well-known/assetlinks.json -> 404 text/plain; charset=utf-8
+app.rorasocial.com/.well-known/other -> 404 text/plain; charset=utf-8
+app.rorasocial.com/s/test -> 200 text/html; charset=utf-8
+app.rorasocial.com/p/test -> 200 text/html; charset=utf-8
+app.rorasocial.com/main/verses -> 200 text/html; charset=utf-8
+
+# app.rorasocial.com TLS
+subject=CN = app.rorasocial.com
+issuer=C = US, O = Let's Encrypt, CN = YR2
+notBefore=Sep 28 04:48:16 2026 GMT
+notAfter=Dec 27 04:48:15 2026 GMT

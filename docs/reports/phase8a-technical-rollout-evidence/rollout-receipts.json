@@ -1,0 +1,65 @@
+{
+  "collectedOn": "original Linux/WSL machine, 2026-09-28 (UTC timestamps below)",
+  "source": {
+    "publishedMacBranch": "audit/phase-08a-prerequisite-20260927",
+    "publishedMacTip": "336e6f8c31101df243da2720ac0cf9e9702a5107",
+    "repairedSourceCandidate": "e3fa8c09421572f90b2a4c96c5779ec6dd5dfdfe",
+    "baseMainAtStart": "3bec2537f79d8394c0e7aad7b07ae91e24b272b0",
+    "mainAdvancedBeforeRollout": false,
+    "integrationMerge": "a43d3652 (--no-ff, tree identical to 336e6f8c, authored by the GitHub-linked identity)",
+    "rolloutCommits": {
+      "1083349c": "fix(moderation): a report on unmoderated content now acts on it",
+      "e20d96cb": "fix(portal): creating an Admin account no longer reloads the page",
+      "7488b301": "fix(worker): automated moderation actions now reach the audit trail",
+      "6a916c75": "fix(audit): child-safety case actions and session revocation are audited again"
+    },
+    "rolloutBranch": "rollout/phase-08a-technical (pushed; equals main at each publish)",
+    "mainPublishes": [
+      {"at": "2026-09-28T05:55:07Z", "from": "3bec2537", "to": "1083349c", "kind": "fast-forward"},
+      {"at": "2026-09-28T06:29:21Z", "from": "1083349c", "to": "e20d96cb", "kind": "fast-forward"},
+      {"at": "2026-09-28T06:50:04Z", "from": "e20d96cb", "to": "7488b301", "kind": "fast-forward"},
+      {"at": "2026-09-28T16:29:21Z", "from": "7488b301", "to": "6a916c75", "kind": "fast-forward"}
+    ],
+    "forcePush": false,
+    "originalDirtyCheckout": "/home/iamnaym0ri/projects/rora left untouched (local main still 3bec2537, same six modified + three untracked files)"
+  },
+  "baselineBeforeChange": {
+    "backend": {"service": "rora", "deployment": "29ba3c66", "sha": "ce3e4347e3c078fe606cf875b488d72b0bda4699", "health": "ok"},
+    "worker": {"service": "adorable-analysis", "deployment": "61bf3a70", "sha": "6ac4d5ce848222f841667220d3448a3f33f3d8be", "state": "SLEEPING (serverless)"},
+    "frontend": {"project": "rora", "servingDeployment": "dpl_H9dLGcqMPfHJZYsKFDnrqRZzJT2T", "sha": "1eac0b79", "note": "every production build from ce3e4347 through 3bec2537 had ERRORED on the legal source-binding check; the site was four days behind main"},
+    "cors": "website allowed; https://localhost and capacitor://localhost denied",
+    "appHost": "app.rorasocial.com NXDOMAIN",
+    "associations": "all three association paths returned the SPA (200 text/html) on the apex",
+    "workerStorageConfig": "worker had no SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY (the new private reader would have sent every media post to manual review)"
+  },
+  "finalRevisions": {
+    "backend": {"service": "rora", "deployment": "80b74c64", "sha": "6a916c75", "healthDeployedSha": "6a916c75fb69d6ddd3144fbae12715a93b9e26fa", "checks": {"supabase": "healthy", "sessionStore": "healthy", "redis": "healthy"}},
+    "worker": {"service": "adorable-analysis", "deployment": "ebe82a18", "sha": "7488b301", "note": "6a916c75 correctly skipped by watch path /embed-worker/**; worker health exposes no SHA, linkage is the Railway deployment record"},
+    "pushDispatcher": {"service": "push dispatcher (new, id d1aadb19)", "deployment": "c4b91c74", "sha": "6a916c75", "replicas": {"running": 1, "crashed": 0}},
+    "cronServices": {"scrapper": "6a916c75", "verse rec worker": "6a916c75", "growth daily": "6a916c75", "audience daily": "unchanged, no repo source, paused since 2026-09-13"},
+    "frontend": {"project": "rora", "deployment": "dpl_8srxoVgJGo5G3jTHDFKFP8yEMM45", "sha": "6a916c75", "aliases": ["rorasocial.com", "app.rorasocial.com"]},
+    "adminPortal": {"servedBy": "backend (backend-logic/priv-portal-dist)", "bundle": "index-CLH6bUj9.js + index-SruM_Mj3.css", "linkage": "the previous served bundle index-DfXFhiLQ.js rebuilt byte-for-byte from committed source; the fixed bundle is committed in e20d96cb and was loaded by the owner's browser"}
+  },
+  "configurationChanges": [
+    {"service": "adorable-analysis", "name": "SUPABASE_URL", "value": "reference ${{rora.SUPABASE_URL}}", "resolvesEqualToBackend": true},
+    {"service": "adorable-analysis", "name": "SUPABASE_SERVICE_ROLE_KEY", "value": "reference ${{rora.SUPABASE_SERVICE_ROLE_KEY}}", "resolvesEqualToBackend": true},
+    {"service": "rora", "name": "RORA_NATIVE_APP_ORIGINS", "value": "https://localhost,capacitor://localhost"},
+    {"service": "rora", "name": "FRONTEND_ALLOWED_ORIGINS", "value": "https://join.rorasocial.com,https://app.rorasocial.com", "previous": "https://join.rorasocial.com"},
+    {"service": "rora", "name": "RORA_SAFETY_SYSTEM_ACTOR_ID", "value": "45d4a340-6a90-4494-b97d-4d7da27d9d96 (privileged account 'testingA', admin, created by the owner 2026-09-28T06:33:11Z)"},
+    {"service": "adorable-analysis", "name": "RORA_SAFETY_SYSTEM_ACTOR_ID", "value": "reference ${{rora.RORA_SAFETY_SYSTEM_ACTOR_ID}}", "orderedAfter": "backend guard verified live"},
+    {"service": "push dispatcher", "names": ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_MEDIA_BUCKET", "REDIS_URL", "RORA_REALTIME_ENABLED", "RORA_DATA_KEY_ACTIVE", "RORA_DATA_KEY_K1", "RORA_INDEX_KEY_ACTIVE", "RORA_INDEX_KEY_K1", "RORA_VERIFIER_KEY_ACTIVE", "RORA_VERIFIER_KEY_K1", "RORA_PROTECTED_CONVERSATIONS", "RORA_PROTECTED_FIELDS", "SESSION_SECRET", "RORA_PUBLIC_MEDIA_ORIGIN", "BASE_URL", "BACKEND_PUBLIC_ORIGIN", "FRONTEND_URL", "RORA_INVITE_LEGACY_LOOKUP"], "value": "all Railway references to the rora service, verified equal", "plus": {"RORA_PUSH_ENABLED": "false", "RORA_PUSH_DISPATCH_INTERVAL_MS": "5000", "RORA_PUSH_DISPATCH_BATCH": "25"}},
+    {"service": "push dispatcher", "instance": {"rootDirectory": "/", "dockerfilePath": "infra/legal-release/backend.Dockerfile", "startCommand": "node scripts/runPushDispatcher.mjs --watch", "watchPatterns": ["/backend-logic/**", "/shared/**", "/infra/legal-release/**"], "restartPolicy": "ON_FAILURE x10", "replicas": 1, "sleepApplication": false, "region": "us-west2", "source": "iamnaym0ri/rora@main"}},
+    {"vercelProject": "rora", "domainAdded": "app.rorasocial.com", "dns": "owner added CNAME app -> 6d0df3247e854f9a.vercel-dns-017.com (DNS only)", "tls": "Let's Encrypt, CN app.rorasocial.com, valid to 2026-12-27"}
+  ],
+  "rollbackTargets": {
+    "backend": "redeploy 29ba3c66 (ce3e4347) — reintroduces the documented moderation defects and the portal/audit bugs; keep RORA_SAFETY_SYSTEM_ACTOR_ID set while testingA is active",
+    "worker": "redeploy 61bf3a70 (6ac4d5ce); unset its actor reference first",
+    "frontend": "promote dpl_H9dLGcqMPfHJZYsKFDnrqRZzJT2T (1eac0b79)",
+    "pushDispatcher": "scale to 0 or delete service d1aadb19 (stops DM recovery)",
+    "cors": "remove RORA_NATIVE_APP_ORIGINS; restore FRONTEND_ALLOWED_ORIGINS=https://join.rorasocial.com",
+    "appHost": "remove app.rorasocial.com from the Vercel project and the CNAME"
+  },
+  "scheduler": {"readAt": "2026-09-28T16:32:49Z", "essential.action_receipts": {"runs": 320, "lastSucceededAt": "2026-09-28T16:32:14Z", "failures": null, "leaseCleared": true, "summary": {"completed": 0}}, "essential.push_retention": {"runs": 320, "lastSucceededAt": "2026-09-28T16:32:14Z", "failures": null, "leaseCleared": true, "summary": {"completed": 0}}, "essential.moderation_media": {"runs": 320, "lastSucceededAt": "2026-09-28T16:32:14Z", "failures": null, "leaseCleared": true, "summary": {"completed": 0}, "liveWake": "completed: 1 for job 10 at 2026-09-28T06:47:08Z"}},
+  "safetyActor": {"loginAttempt": "2026-09-28T06:43:40Z -> 401; privilege_audit_log reason 'noninteractive_actor'", "existingSessions": 0, "controlledCase": {"reference": "RORA-432048b8-4c88-411b-bcfc-61f3f8d1ed0c", "openedBy": "system actor via the worker's own function, 2026-09-28T16:13:26Z", "retryReturnedSameCase": true, "casesForSubject": 1, "listedOnSafetyScreen": "owner confirmed; portal GET /safety/cases and case detail 200", "closedAs": "closed_no_escalation by the owner at 16:26:13Z", "externalReportStatus": "not_reported"}},
+  "visionProvider": {"result": "HTTP 403 PERMISSION_DENIED, reason BILLING_DISABLED, Google Cloud project #683861559332", "impact": "image screening fails closed to human review"}
+}

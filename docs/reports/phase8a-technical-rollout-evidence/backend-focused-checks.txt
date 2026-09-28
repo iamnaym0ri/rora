@@ -1,0 +1,9 @@
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+/tmp/claude-1000/-home-iamnaym0ri-projects-rora/b63ba54f-3ad7-41a7-a7a0-fc364bdebaf4/scratchpad/verify/essential-scheduler.log:      Tests  1 passed (1)
+/tmp/claude-1000/-home-iamnaym0ri-projects-rora/b63ba54f-3ad7-41a7-a7a0-fc364bdebaf4/scratchpad/verify/safety-actor.log:      Tests  9 passed (9)
+publicationGate.contract: all assertions passed
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0

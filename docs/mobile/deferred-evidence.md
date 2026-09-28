@@ -1,25 +1,25 @@
 # Deferred setup and evidence register
 
-**Single current register, updated by the September 27, 2026 continuation.**
-The [current audit](../reports/mobile-phase-08a-prerequisite-audit.md) supersedes earlier broad closure claims.
-**8A INCOMPLETE; 8B NOT STARTED.** Source candidate: `e3fa8c09421572f90b2a4c96c5779ec6dd5dfdfe`.
-Operator receipts are supplied synthesis from 2026-09-28 00:39–00:56 UTC, not raw logs collected on this Mac.
+**Single current register, updated by the September 28, 2026 technical rollout.**
+The [rollout and iMac handoff report](../reports/phase8a-technical-rollout-and-imac-handoff.md) supersedes the
+September 27 continuation statuses. **Reviewed code is live; the 8A gate is still open on owner/account items.**
+`main` = `6a916c75` (+ documentation commit). Backend `6a916c75`, worker `7488b301`, dispatcher `6a916c75`, frontend `6a916c75`.
 
 | Current item | Status / next action |
 | --- | --- |
-| Source integration / original prerequisites | **Closed with retained source evidence.** Merge/manifest/audience/preview work preserved. |
-| Live catalog, preflight, runtime reads | **Closed for supplied window:** DB-01–04/06–09 establish schema/preflight and six runtime table reads; no reapplication. Read success does not prove cleanup DELETE or member population. |
-| Deployment/config mapping | **Supplied evidence:** backend `ce3e4347e3c078fe606cf875b488d72b0bda4699`; worker record `6ac4d5ce848222f841667220d3448a3f33f3d8be`, no worker runtime SHA. Frontend source linkage still unverified. |
-| Publication/media/writer repairs | **Locally repaired and verified; awaiting deployment.** Real Main handler/trigger/enqueue, held-worker access, every attachment, text/source fences, private transport, human races and old message consumer pass disposable PostgreSQL/PostgREST proof on committed candidate. No public embedding visibility guard removed. |
-| Retention and Main media wake-up | **Locally repaired and verified; awaiting deployed invocation.** Three existing-scheduler registrations, bounded windows/leases, actual runtime DELETE and two-scheduler exclusion tested. No duplicate cron required. |
-| Native CORS | **Awaiting operator:** exact existing `RORA_NATIVE_APP_ORIGINS=https://localhost,capacitor://localhost`; fresh web/native positive and unrelated-origin negative GET/OPTIONS receipts required. |
-| Push/DM recovery/providers | **Awaiting operator/account:** no dispatcher/providers in supplied receipts. 92 local tests pass; service/start/config/queue-age rollout review prepared. Delivery off still runs DM inbox recovery. |
-| App links | **Locally prepared; awaiting operator/account:** website `rorasocial.com`, official app `app.rorasocial.com`, owner-confirmed. Existing apex shares preserved; dual-host resources and SPA exclusions prepared. DNS/TLS, real team/certificates and actual JSON serving remain. |
-| Automated safety cases | **Locally repaired and verified; awaiting operator/account:** missing-actor removal retained, retry/idempotent case handoff passes; configured dedicated actor denied login/old session/step-up. Owner must provision/approve identity and human coverage. No root borrowing. |
-| Policy/manual review/authenticated journey | **Config supplied, journey open:** 1.1.0/15 terms, enforce, Vision configured, STANDARD only. No real scan or logged-in panel journey inferred. Missing video/audio may use an accepted staffed manual path. |
-| Legal bindings / historical bypass | **Integrity closed locally:** 306 hashes pass; activation false and other fields unchanged. Historical `step_up_verified=false` activation remains visible; no repeat bypass. |
-| Apple auth/shared token migration | **Awaiting separate sensitive/shared-owner approval and account readiness.** Absent token column and Apple disabled confirmed by DB-05. No new migration written or production migration applied. |
-| Devices/submission | **Genuine 8B proof:** Mac/Xcode available; owner-reported iPhone not yet paired/verified, Android hardware/accounts/signing unverified. No native compile/install from this pass. Store readiness remains blocked. |
+| Source integration / original prerequisites | **Closed.** Mac candidate merged (`a43d3652`, tree identical to `336e6f8c`); four rollout fixes on top. |
+| Live catalog, preflight, runtime reads | **Closed.** Every object the new code uses verified live; publication-hold trigger live and identical to repo; no migration needed or applied. |
+| Deployment/config mapping | **Closed.** Per-service revisions, config presence and rollback targets in the report's evidence (`rollout-receipts.json`). Frontend linkage via Vercel; portal via reproducible build. |
+| Publication/media/writer repairs | **Live.** Write-time hold, queue, scheduler wake, private authenticated Storage read and fail-closed verified in production. **Automated pass blocked: Vision billing disabled (owner, in progress).** |
+| Retention and Main media wake-up | **Closed.** Three scheduler jobs running (320 runs each, no failures by 16:32Z); live wake completed a real job. |
+| Native CORS | **Closed.** Website, app host, `https://localhost`, `capacitor://localhost` allowed with credentials; unrelated and `null` origins refused. WebView sessions are 8B. |
+| Push/DM recovery/providers | **Service live, delivery OFF.** Resident dispatcher running with DM recovery. **Providers: owner credentials needed** (APNs key, Firebase service account, dispatcher volume). DM journey needs befriended test accounts; provider acceptance needs a device token (8B). |
+| App links | **Hosting closed; files open.** `app.rorasocial.com` DNS/TLS live on the web project; association paths 404 (not SPA) on both hosts. **Needs Apple Team ID and Android fingerprints** to generate files. OS opening is 8B. |
+| Automated safety cases | **Closed except human ownership.** Dedicated admin actor configured backend-first; login refused live (`noninteractive_actor`); controlled case delivered, idempotent on retry, closed by the owner. Case actions now audited (`6a916c75`). **Owner must name the responsible person, coverage and reporting channel.** |
+| Policy/manual review/authenticated journey | **Partly live.** Hold → quarantine → human resolution proven; automated pass, queue release/removal and late-result races await Vision billing. Missing video/audio uses the staffed manual path. |
+| Legal bindings / historical bypass | **Closed.** Bindings recomputed for the two bound files changed; all verify; activation false; historical bypass still visible. |
+| Apple auth/shared token migration | **Unchanged: awaiting separate sensitive/shared-owner approval.** Apple remains unavailable. |
+| Devices/submission | **Genuine 8B, next.** First signed iPhone build from `main`; the iMac must fix its git identity so Vercel builds its commits. |
 
 The [single operator packet](phase8a-operator-actions.md) contains ordered actions, dependencies, authorization and required receipts.
 The previous register is preserved in [continuation evidence](../reports/mobile-phase-08a-continuation-evidence/before-continuation-deferred-evidence.md).

@@ -1,0 +1,20 @@
+# Native/web CORS controls — 2026-09-28T16:33:40Z, backend deployedSha 6a916c75fb69d6ddd3144fbae12715a93b9e26fa
+# endpoint: https://api.rorasocial.com/rora/main/auth/providers ; preflight requests POST with content-type,x-rora-client,authorization
+## Origin: https://rorasocial.com
+GET     HTTP/2 200  access-control-allow-credentials: true access-control-allow-origin: https://rorasocial.com
+OPTIONS HTTP/2 204  access-control-allow-credentials: true access-control-allow-headers: content-type,x-rora-client,authorization access-control-allow-methods: GET,HEAD,PUT,PATCH,POST,DELETE access-control-allow-origin: https://rorasocial.com
+## Origin: https://app.rorasocial.com
+GET     HTTP/2 200  access-control-allow-credentials: true access-control-allow-origin: https://app.rorasocial.com
+OPTIONS HTTP/2 204  access-control-allow-credentials: true access-control-allow-headers: content-type,x-rora-client,authorization access-control-allow-methods: GET,HEAD,PUT,PATCH,POST,DELETE access-control-allow-origin: https://app.rorasocial.com
+## Origin: https://localhost
+GET     HTTP/2 200  access-control-allow-credentials: true access-control-allow-origin: https://localhost
+OPTIONS HTTP/2 204  access-control-allow-credentials: true access-control-allow-headers: content-type,x-rora-client,authorization access-control-allow-methods: GET,HEAD,PUT,PATCH,POST,DELETE access-control-allow-origin: https://localhost
+## Origin: capacitor://localhost
+GET     HTTP/2 200  access-control-allow-credentials: true access-control-allow-origin: capacitor://localhost
+OPTIONS HTTP/2 204  access-control-allow-credentials: true access-control-allow-headers: content-type,x-rora-client,authorization access-control-allow-methods: GET,HEAD,PUT,PATCH,POST,DELETE access-control-allow-origin: capacitor://localhost
+## Origin: https://evil.example
+GET     HTTP/2 200
+OPTIONS HTTP/2 200
+## Origin: null
+GET     HTTP/2 200
+OPTIONS HTTP/2 200

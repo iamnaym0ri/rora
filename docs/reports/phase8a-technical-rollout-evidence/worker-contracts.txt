@@ -1,0 +1,24 @@
+== py-publication_pipeline_contract.log
+Ran 3 tests in 0.000s
+
+OK
+== py-safety_providers_contract.log
+  PASS  audio is manual, and says why
+
+29/29 safety-provider contract checks passed
+== py-safety_unanswered_contract.log
+Ran 4 tests in 0.004s
+
+OK
+== py2-publication_pipeline_contract.log
+Ran 3 tests in 0.000s
+
+OK
+== py2-safety_providers_contract.log
+  PASS  audio is manual, and says why
+
+29/29 safety-provider contract checks passed
+== py2-safety_unanswered_contract.log
+Ran 4 tests in 0.004s
+
+OK
