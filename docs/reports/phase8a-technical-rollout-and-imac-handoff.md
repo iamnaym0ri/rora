@@ -17,7 +17,7 @@ Four real production defects were found during the rollout, fixed, re-verified a
 | `main` when this run started | `3bec2537f79d8394c0e7aad7b07ae91e24b272b0`, unchanged since the Mac's base, so no reconciliation was needed |
 | Integration | `a43d3652`: a `--no-ff` merge of the Mac tip onto `3bec2537`. Its tree is byte-identical to `336e6f8c`; Mac history was not rewritten |
 | Rollout fixes on top | `1083349c` → `e20d96cb` → `7488b301` → `6a916c75` (section 3) |
-| **`main` now** | **`6a916c75fb69d6ddd3144fbae12715a93b9e26fa`** plus the documentation commit that carries this report (same branch; docs only) |
+| **`main` now** | **`9d1498a4d3f8275e7a20bbf9fc91f2132ccd958f` or later.** The last code commit is `6a916c75fb69d6ddd3144fbae12715a93b9e26fa`; every commit after it is documentation only |
 | Rollout branch | `rollout/phase-08a-technical`, pushed and identical to `main` |
 | Force pushes | None. Every `main` update was a fast-forward, with the remote SHA checked before each push |
 
@@ -167,7 +167,7 @@ Everything else in 8A is closed or waiting only on items 1–5. **The owner is a
 
 ## 5. What the iMac should fetch
 
-- Fetch **`main`**. Its tip is the documentation commit that carries this report, whose parent is `6a916c75fb69d6ddd3144fbae12715a93b9e26fa`. Verify with `git log --oneline -3 origin/main`.
+- Fetch **`main`** at **`9d1498a4d3f8275e7a20bbf9fc91f2132ccd958f` or later**. The last code commit is `6a916c75fb69d6ddd3144fbae12715a93b9e26fa`; everything after it is documentation. Verify with `git log --oneline -5 origin/main`.
 - **Preserve the current checkout.** `git fetch origin`, then create a fresh worktree or branch from `origin/main`. Do not reset, stash or clean existing work. The Mac's `audit/phase-08a-prerequisite-20260927` is fully contained in `main`.
 - **Fix the git identity before the next push**, or Vercel will block every deploy whose head commit comes from the Mac: `git config user.name "iamnaym0ri"` and `git config user.email` set to an address verified on the `iamnaym0ri` GitHub account (this machine uses `rora.socials77@gmail.com`).
 - No production secrets move to the Mac. The live media check, database reads and Railway/Vercel operations stay on this machine.
