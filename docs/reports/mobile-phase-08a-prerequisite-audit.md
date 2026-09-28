@@ -120,7 +120,7 @@ The **one consolidated [operator packet](../mobile/phase8a-operator-actions.md)*
 
 After those required closures, continue automatically into the original 8B brief: first signed iPhone build and real journeys, repair/retest, Android parity and release-quality validation. Current verdict: **INCOMPLETE**.
 
-/Users/josh/Downloads/roraDev/2026-09-27-phase8a-prerequisite-audit/mobile-phase-08a-prerequisite-audit.md
-/Users/josh/Downloads/roraDev/2026-09-27-phase8a-operator-actions/phase8a-operator-actions.md
+/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/mobile-phase-08a-prerequisite-audit.md
+/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/phase8a-operator-actions.md
 /Users/josh/Projects/rora/docs/reports/mobile-phase-08a-prerequisite-audit.md
 /Users/josh/Projects/rora/docs/reports/mobile-phase-08a-continuation-evidence
