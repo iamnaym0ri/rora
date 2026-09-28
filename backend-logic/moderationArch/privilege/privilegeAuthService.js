@@ -48,7 +48,7 @@ function userRateKey(username) {
 // The worker uses this existing account only for case attribution. The same
 // operator-owned ID must be configured on the API before it is used by a worker.
 // It conveys no interactive portal authority, including through older sessions.
-function isSafetySystemActor(accountId) {
+export function isSafetySystemActor(accountId) {
   const configured = String(process.env.RORA_SAFETY_SYSTEM_ACTOR_ID || '').trim().toLowerCase();
   return Boolean(configured && String(accountId || '').toLowerCase() === configured);
 }

@@ -998,6 +998,8 @@ def screen_message_media(subject_type, subject_id, media_url, media_type,
     address = MESSAGE_SOURCE_TABLES.get(subject_type)
     if not address:
         return {"action": "skipped", "reason": "unsupported_subject_requires_review"}
+    if human_approval_covers_job(subject_type, subject_id, job):
+        return {"action": "skipped", "reason": "human_decision_preserved"}
     psycopg = _lazy_psycopg()
     table, key = address
     query = f"SELECT to_jsonb(s), s.xmin::text FROM public.{table} s WHERE s.{key}::text=%s"
@@ -2078,6 +2080,33 @@ def resolve_screening_target(url, owner_id):
     return {"url": target, "kind": mime.split("/")[0], "sha256": digest}
 
 
+def human_approval_covers_job(subject_type, subject_id, job):
+    """True when a person approved this subject after the job was queued.
+
+    The portal's clear records `humanClearedAt` and, unlike remove and restore,
+    leaves actioned_by empty. A job queued before that approval (a retry, or
+    one the stale-claim reaper re-queued) concerns content the person already
+    saw, so its late result must not re-hold it. A job queued afterwards, such
+    as an edit that added media, is new content and is still screened. An
+    unreadable marker means screen it.
+    """
+    if not job:
+        return False
+    psycopg = _lazy_psycopg()
+    try:
+        with psycopg.connect(DATABASE_URL, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("""
+                SELECT (s.metadata->>'humanClearedAt')::timestamptz >= j.created_at
+                FROM public.moderation_media_jobs j
+                JOIN public.moderation_subject_state s ON s.subject_type=%s AND s.subject_id=%s
+                WHERE j.id=%s AND s.metadata ? 'humanClearedAt'
+                """, (subject_type, str(subject_id), job[0]))
+            row = cur.fetchone()
+    except Exception:  # noqa: BLE001
+        return False
+    return bool(row and row[0])
+
+
 def screen_post_for_publication(post_id, *, job=None):
     """Both existing queues share one whole-post assessment and fenced apply.
 
@@ -2090,6 +2119,8 @@ def screen_post_for_publication(post_id, *, job=None):
         snapshot = moderation_post_snapshot(cur, post_id)
     if not snapshot:
         return {"action": "skipped", "reason": "source_unavailable"}
+    if human_approval_covers_job("post", post_id, job):
+        return {"action": "skipped", "reason": "human_decision_preserved"}
     state = snapshot.get("state") or {}
     if (state.get("actioned_by") is not None or state.get("decision_state") == "actioned"
             or state.get("visibility_state") in ("quarantined", "removed")):

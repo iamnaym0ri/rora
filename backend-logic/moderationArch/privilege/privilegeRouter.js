@@ -776,6 +776,11 @@ router.post("/actions/clear", async (req, res) => {
       updated = await repository.updateSubjectState(subjectType, subjectId, {
         visibility_state: VISIBILITY_STATES.VISIBLE,
         decision_state: DECISION_STATES.CLEAN,
+        // Clear leaves actioned_by empty, so without this an automated result
+        // from a job queued before the approval (a retry or a re-queued claim)
+        // re-held what a person had just approved. The worker skips such jobs;
+        // jobs queued later, for new content, are still screened.
+        metadata: { ...(prev.metadata || {}), humanClearedAt: new Date().toISOString(), humanClearedBy: req.privilegedActor.id },
       });
       previousState = buildModerationAuditState(prev, note);
       newState = buildModerationAuditState(updated, note);
@@ -1222,7 +1227,9 @@ router.get("/safety/operators", async (req, res) => {
       .in("tier", ["root", "admin"])
       .order("username");
     if (error) throw error;
-    return res.json({ operators: data || [] });
+    // The automated case-attribution identity cannot sign in; a case assigned
+    // to it would sit with nobody.
+    return res.json({ operators: (data || []).filter((account) => !authService.isSafetySystemActor(account.id)) });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -1253,6 +1260,9 @@ router.post("/safety/cases", async (req, res) => {
 router.post("/safety/cases/:caseReference/assign", async (req, res) => {
   try {
     assertCan(req.privilegedActor, "assign_child_safety_case");
+    if (authService.isSafetySystemActor((req.body || {}).assigneeId)) {
+      return res.status(400).json({ error: "The automated attribution identity cannot be assigned a case" });
+    }
     const result = await childSafety.assignCase({
       actorId: req.privilegedActor.id,
       caseReference: req.params.caseReference,

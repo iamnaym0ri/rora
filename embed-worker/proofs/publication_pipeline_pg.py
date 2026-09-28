@@ -103,6 +103,29 @@ for delete in (False,True):
     assert state(pid)[0]=='soft_hidden'
 print('PASS late pass/review, human remove/quarantine/approval, shared upsert attribution, edited/deleted source fences')
 
+# The portal's clear writes visible/clean and the approval time but no actioned_by.
+# A job queued before the approval (a retry, a re-queued claim) must not re-hold it;
+# a job queued after it (an edit that added media) is new content and is screened.
+url=base['media']['visualMedia'][0]
+for late in ('review','remove'):
+    pid=fixture()
+    with patch.object(w.safety_providers,'screen_media',lambda *a:verdict('review')): w.screen_post_for_publication(pid)
+    assert state(pid)[0]=='quarantined'
+    earlier=query("""INSERT INTO moderation_media_jobs(subject_type,subject_id,media_url,media_type,status,attempts,claimed_by,claimed_at)
+                     VALUES('post',%s,%s,'image','claimed',1,%s,clock_timestamp()) RETURNING id""",(str(pid),url,w.WORKER_ID))[0][0]
+    query("""UPDATE moderation_subject_state SET visibility_state='visible',decision_state='clean',updated_at=clock_timestamp(),
+             metadata=metadata||jsonb_build_object('humanClearedAt',to_jsonb(clock_timestamp()),'humanClearedBy','root-fixture')
+             WHERE subject_type='post' AND subject_id=%s""",(str(pid),))
+    with patch.object(w.safety_providers,'screen_media',lambda *a:verdict(late)):
+        assert w.screen_post_for_publication(pid,job=(earlier,1))=={'action':'skipped','reason':'human_decision_preserved'}
+    assert state(pid)[:3]==('visible','clean',None)
+    later=query("""INSERT INTO moderation_media_jobs(subject_type,subject_id,media_url,media_type,status,attempts,claimed_by,claimed_at)
+                   VALUES('post',%s,'https://api.fixture.invalid/media/v1/o/fixture-edit','image','claimed',1,%s,clock_timestamp()) RETURNING id""",(str(pid),w.WORKER_ID))[0][0]
+    with patch.object(w.safety_providers,'screen_media',lambda *a:verdict(late)):
+        assert w.screen_post_for_publication(pid,job=(later,1))['action']!='skipped'
+    assert state(pid)[0]==('removed' if late=='remove' else 'quarantined'), (late,state(pid))
+print('PASS a person\'s approval survives jobs queued before it; jobs queued after it are still screened')
+
 # Missing private credential cannot silently become a successful anonymous read.
 url=w.resolve_screening_target(base['media']['visualMedia'][0],42)['url']
 with patch.dict(os.environ,{'SUPABASE_SERVICE_ROLE_KEY':''}): assert w.safety_providers._fetch_bytes(url) is None
