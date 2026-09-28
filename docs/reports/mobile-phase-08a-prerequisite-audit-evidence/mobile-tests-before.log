@@ -1,0 +1,416 @@
+
+> rora-frontend@0.0.0 test:mobile
+> node --test src/platform/*.test.mjs scripts/mobile/*.test.mjs
+
+TAP version 13
+# Subtest: connected builds need explicit isolated HTTPS origins; preparation stays inert
+ok 1 - connected builds need explicit isolated HTTPS origins; preparation stays inert
+  ---
+  duration_ms: 2.016775
+  type: 'test'
+  ...
+# Subtest: association resources bind exact identities and reject placeholders/production host
+ok 2 - association resources bind exact identities and reject placeholders/production host
+  ---
+  duration_ms: 2.997832
+  type: 'test'
+  ...
+# Subtest: a complete release profile resolves, and prints nothing secret
+ok 3 - a complete release profile resolves, and prints nothing secret
+  ---
+  duration_ms: 5.361015
+  type: 'test'
+  ...
+# Subtest: a release refuses every value it would otherwise have to invent
+ok 4 - a release refuses every value it would otherwise have to invent
+  ---
+  duration_ms: 6.005572
+  type: 'test'
+  ...
+# Subtest: the trial identity cannot be released by accident
+ok 5 - the trial identity cannot be released by accident
+  ---
+  duration_ms: 0.495785
+  type: 'test'
+  ...
+# Subtest: an app id must be a reverse-DNS identifier a store will accept
+ok 6 - an app id must be a reverse-DNS identifier a store will accept
+  ---
+  duration_ms: 0.388731
+  type: 'test'
+  ...
+# Subtest: a build number is an integer that goes up, and a version is readable
+ok 7 - a build number is an integer that goes up, and a version is readable
+  ---
+  duration_ms: 0.805992
+  type: 'test'
+  ...
+# Subtest: an origin must be somewhere a phone can actually reach over TLS
+ok 8 - an origin must be somewhere a phone can actually reach over TLS
+  ---
+  duration_ms: 0.352735
+  type: 'test'
+  ...
+# Subtest: signing is all four inputs or none, and required means required
+ok 9 - signing is all four inputs or none, and required means required
+  ---
+  duration_ms: 0.347833
+  type: 'test'
+  ...
+# Subtest: the trial channel keeps its own rules, including refusing production
+ok 10 - the trial channel keeps its own rules, including refusing production
+  ---
+  duration_ms: 0.402663
+  type: 'test'
+  ...
+# Subtest: an unknown channel is refused rather than treated as a trial
+ok 11 - an unknown channel is refused rather than treated as a trial
+  ---
+  duration_ms: 0.441044
+  type: 'test'
+  ...
+# Subtest: attachment destinations are exact API byte routes, never credentials, arbitrary API JSON or traversal
+ok 12 - attachment destinations are exact API byte routes, never credentials, arbitrary API JSON or traversal
+  ---
+  duration_ms: 3.629742
+  type: 'test'
+  ...
+# Subtest: exports include cookies, refuse redirects, stream bounded chunks and validate actual response type/length
+ok 13 - exports include cookies, refuse redirects, stream bounded chunks and validate actual response type/length
+  ---
+  duration_ms: 64.796257
+  type: 'test'
+  ...
+# Subtest: HTML, expired access, interrupted/oversize bodies and cancellation delete partial files
+ok 14 - HTML, expired access, interrupted/oversize bodies and cancellation delete partial files
+  ---
+  duration_ms: 4.575714
+  type: 'test'
+  ...
+# Subtest: video interruption detaches bytes, resume restores seek position without autoplay; account reset prevents another load
+ok 15 - video interruption detaches bytes, resume restores seek position without autoplay; account reset prevents another load
+  ---
+  duration_ms: 1.784037
+  type: 'test'
+  ...
+# Subtest: cold/warm duplicate links are coalesced; OAuth is isolated and read-only preview uses canonical browser fallback
+ok 16 - cold/warm duplicate links are coalesced; OAuth is isolated and read-only preview uses canonical browser fallback
+  ---
+  duration_ms: 2.533382
+  type: 'test'
+  ...
+# Subtest: iOS opaque origin retains an authenticated link through login and registration without accepting other custom origins
+ok 17 - iOS opaque origin retains an authenticated link through login and registration without accepting other custom origins
+  ---
+  duration_ms: 2.52307
+  type: 'test'
+  ...
+# Subtest: camera cancellation and denial map to distinct normal outcomes without widening accepted files
+ok 18 - camera cancellation and denial map to distinct normal outcomes without widening accepted files
+  ---
+  duration_ms: 13.882229
+  type: 'test'
+  ...
+# Subtest: Main picker enforces the existing six-file, 8 MiB and MIME upload contract before creating previews
+ok 19 - Main picker enforces the existing six-file, 8 MiB and MIME upload contract before creating previews
+  ---
+  duration_ms: 15.785363
+  type: 'test'
+  ...
+# Subtest: a layer registered while open is dismissed once and leaves the stack clean
+ok 20 - a layer registered while open is dismissed once and leaves the stack clean
+  ---
+  duration_ms: 6.010432
+  type: 'test'
+  ...
+# Subtest: releasing an inner layer never disturbs an outer one
+ok 21 - releasing an inner layer never disturbs an outer one
+  ---
+  duration_ms: 0.198416
+  type: 'test'
+  ...
+# Subtest: Escape is addressed to the TOPMOST aria-modal dialog, and bubbles to the document
+ok 22 - Escape is addressed to the TOPMOST aria-modal dialog, and bubbles to the document
+  ---
+  duration_ms: 0.374198
+  type: 'test'
+  ...
+# Subtest: with no modal open, the fallback reports nothing to address
+ok 23 - with no modal open, the fallback reports nothing to address
+  ---
+  duration_ms: 0.17547
+  type: 'test'
+  ...
+# Subtest: rapid resumes coalesce; background cancels late completion; next foreground recovers
+ok 24 - rapid resumes coalesce; background cancels late completion; next foreground recovers
+  ---
+  duration_ms: 10.66473
+  type: 'test'
+  ...
+# Subtest: a hung task releases the flight slot; account reset prevents stale resources
+ok 25 - a hung task releases the flight slot; account reset prevents stale resources
+  ---
+  duration_ms: 12.720642
+  type: 'test'
+  ...
+# Subtest: offline and invalid session never resume; a successful reconnect does
+ok 26 - offline and invalid session never resume; a successful reconnect does
+  ---
+  duration_ms: 2.355714
+  type: 'test'
+  ...
+# Subtest: session refresh shares requests, rejects stale results, and aborts a hung transport
+ok 27 - session refresh shares requests, rejects stale results, and aborts a hung transport
+  ---
+  duration_ms: 14.68205
+  type: 'test'
+  ...
+# Subtest: OS links allow product destinations, strip credentials and never accept external routes
+ok 28 - OS links allow product destinations, strip credentials and never accept external routes
+  ---
+  duration_ms: 15.259095
+  type: 'test'
+  ...
+# Subtest: OAuth return accepts only the exact callback and unambiguous one-use proof
+ok 29 - OAuth return accepts only the exact callback and unambiguous one-use proof
+  ---
+  duration_ms: 5.224027
+  type: 'test'
+  ...
+# Subtest: account change invalidates delayed work and clears every registered private resource
+ok 30 - account change invalidates delayed work and clears every registered private resource
+  ---
+  duration_ms: 0.428127
+  type: 'test'
+  ...
+# Subtest: leaving an account retires module caches through a fresh trusted document
+ok 31 - leaving an account retires module caches through a fresh trusted document
+  ---
+  duration_ms: 0.26811
+  type: 'test'
+  ...
+# Subtest: Android back dismisses nested surfaces before navigation and unregisters safely
+ok 32 - Android back dismisses nested surfaces before navigation and unregisters safely
+  ---
+  duration_ms: 0.882127
+  type: 'test'
+  ...
+# Subtest: the outreach preview link opens in the app, read-only
+ok 33 - the outreach preview link opens in the app, read-only
+  ---
+  duration_ms: 0.397869
+  type: 'test'
+  ...
+# Subtest: a preview link is rejected unless the token is exactly the agreed shape
+ok 34 - a preview link is rejected unless the token is exactly the agreed shape
+  ---
+  duration_ms: 0.268108
+  type: 'test'
+  ...
+# Subtest: the privilege portal path on the API host is never a deep-link target
+ok 35 - the privilege portal path on the API host is never a deep-link target
+  ---
+  duration_ms: 0.16308
+  type: 'test'
+  ...
+# Subtest: a preview link carries no consequential query state
+ok 36 - a preview link carries no consequential query state
+  ---
+  duration_ms: 0.796318
+  type: 'test'
+  ...
+# Subtest: only URLs the API serves are gated; the document's own and external ones stay plain
+ok 37 - only URLs the API serves are gated; the document's own and external ones stay plain
+  ---
+  duration_ms: 1.296647
+  type: 'test'
+  ...
+# Subtest: a protected load hands back a revocable object URL and revokes exactly once
+ok 38 - a protected load hands back a revocable object URL and revokes exactly once
+  ---
+  duration_ms: 1.081408
+  type: 'test'
+  ...
+# Subtest: a refused byte route and a mislabelled object both fail closed, holding nothing
+ok 39 - a refused byte route and a mislabelled object both fail closed, holding nothing
+  ---
+  duration_ms: 0.716457
+  type: 'test'
+  ...
+# Subtest: the controller releases what it holds on the next request and on release()
+ok 40 - the controller releases what it holds on the next request and on release()
+  ---
+  duration_ms: 0.600958
+  type: 'test'
+  ...
+# Subtest: an account change revokes every held blob and drops a late response from the old account
+ok 41 - an account change revokes every held blob and drops a late response from the old account
+  ---
+  duration_ms: 0.684479
+  type: 'test'
+  ...
+# Subtest: release() aborts the in-flight fetch
+ok 42 - release() aborts the in-flight fetch
+  ---
+  duration_ms: 10.514966
+  type: 'test'
+  ...
+# Subtest: a payload is read strictly, or not at all
+ok 43 - a payload is read strictly, or not at all
+  ---
+  duration_ms: 4.390125
+  type: 'test'
+  ...
+# Subtest: a tap asks Rora where to go; the payload never says
+ok 44 - a tap asks Rora where to go; the payload never says
+  ---
+  duration_ms: 1.011245
+  type: 'test'
+  ...
+# Subtest: a notification for the previous account on this phone is ignored, not routed
+ok 45 - a notification for the previous account on this phone is ignored, not routed
+  ---
+  duration_ms: 0.543745
+  type: 'test'
+  ...
+# Subtest: a duplicate tap navigates exactly once
+ok 46 - a duplicate tap navigates exactly once
+  ---
+  duration_ms: 0.306171
+  type: 'test'
+  ...
+# Subtest: a tap arriving before the session resolves is held, then replayed
+ok 47 - a tap arriving before the session resolves is held, then replayed
+  ---
+  duration_ms: 5.902989
+  type: 'test'
+  ...
+# Subtest: a cold start with no registration yet holds the tap rather than dropping it
+ok 48 - a cold start with no registration yet holds the tap rather than dropping it
+  ---
+  duration_ms: 0.361269
+  type: 'test'
+  ...
+# Subtest: a failed resolve does not consume a legitimate tap
+ok 49 - a failed resolve does not consume a legitimate tap
+  ---
+  duration_ms: 3.013647
+  type: 'test'
+  ...
+# Subtest: a notification that is gone says so truthfully and discloses nothing
+ok 50 - a notification that is gone says so truthfully and discloses nothing
+  ---
+  duration_ms: 0.765212
+  type: 'test'
+  ...
+# Subtest: the dedupe memory is bounded and never becomes a read-receipt store
+ok 51 - the dedupe memory is bounded and never becomes a read-receipt store
+  ---
+  duration_ms: 29.838841
+  type: 'test'
+  ...
+# Subtest: an account change invalidates a registration in flight
+ok 52 - an account change invalidates a registration in flight
+  ---
+  duration_ms: 0.622828
+  type: 'test'
+  ...
+# Subtest: the client payload version matches the server contract
+ok 53 - the client payload version matches the server contract
+  ---
+  duration_ms: 4.317556
+  type: 'test'
+  ...
+# Subtest: listeners precede registration; rapid reconciliation is one request, rotation retains identity
+ok 54 - listeners precede registration; rapid reconciliation is one request, rotation retains identity
+  ---
+  duration_ms: 12.915068
+  type: 'test'
+  ...
+# Subtest: sync never prompts; hung native task times out and another sync can run
+ok 55 - sync never prompts; hung native task times out and another sync can run
+  ---
+  duration_ms: 22.577969
+  type: 'test'
+  ...
+# Subtest: late listener setup after account switch removes its own handle and cannot attach
+ok 56 - late listener setup after account switch removes its own handle and cannot attach
+  ---
+  duration_ms: 5.636846
+  type: 'test'
+  ...
+# Subtest: duplicate before and after reload; a later intentional action works after expiry
+ok 57 - duplicate before and after reload; a later intentional action works after expiry
+  ---
+  duration_ms: 2.998894
+  type: 'test'
+  ...
+# Subtest: auth interruption persists and reload recovers processing; pending expiry is bounded
+ok 58 - auth interruption persists and reload recovers processing; pending expiry is bounded
+  ---
+  duration_ms: 3.644971
+  type: 'test'
+  ...
+# Subtest: overlapping callbacks coalesce; reset during auth cannot dispatch or recreate old state
+ok 59 - overlapping callbacks coalesce; reset during auth cannot dispatch or recreate old state
+  ---
+  duration_ms: 1.15057
+  type: 'test'
+  ...
+# Subtest: failed dispatch stays retryable; quota/corrupt/unknown storage never grants a destination
+ok 60 - failed dispatch stays retryable; quota/corrupt/unknown storage never grants a destination
+  ---
+  duration_ms: 3.726529
+  type: 'test'
+  ...
+# Subtest: account B cannot consume account A binding; every resumed route needs current server authority
+ok 61 - account B cannot consume account A binding; every resumed route needs current server authority
+  ---
+  duration_ms: 4.413282
+  type: 'test'
+  ...
+# Subtest: draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+ok 62 - draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+  ---
+  duration_ms: 3.594019
+  type: 'test'
+  ...
+# Subtest: real journal survives committed/lost response; retry after restart resolves without another POST
+ok 63 - real journal survives committed/lost response; retry after restart resolves without another POST
+  ---
+  duration_ms: 1.856283
+  type: 'test'
+  ...
+# Subtest: cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+ok 64 - cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+  ---
+  duration_ms: 4.561794
+  type: 'test'
+  ...
+# Subtest: receipt access refusal after a lost response never makes the uncertain send clearable
+ok 65 - receipt access refusal after a lost response never makes the uncertain send clearable
+  ---
+  duration_ms: 1.41506
+  type: 'test'
+  ...
+# Subtest: call leave/background closes tracks; late permission completion cannot reopen the old room
+ok 66 - call leave/background closes tracks; late permission completion cannot reopen the old room
+  ---
+  duration_ms: 0.69533
+  type: 'test'
+  ...
+# Subtest: Channel Hub deadline releases a hung send without automatic retry
+ok 67 - Channel Hub deadline releases a hung send without automatic retry
+  ---
+  duration_ms: 20.566129
+  type: 'test'
+  ...
+1..67
+# tests 67
+# suites 0
+# pass 67
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1621.395845

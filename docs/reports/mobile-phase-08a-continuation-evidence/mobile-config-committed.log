@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: connected builds need explicit isolated HTTPS origins; preparation stays inert
+ok 1 - connected builds need explicit isolated HTTPS origins; preparation stays inert
+  ---
+  duration_ms: 1.623933
+  type: 'test'
+  ...
+# Subtest: association resources bind exact identities and reject placeholders/production host
+ok 2 - association resources bind exact identities and reject placeholders/production host
+  ---
+  duration_ms: 0.915724
+  type: 'test'
+  ...
+# Subtest: release links cover the app host and existing website links without claiming marketing paths
+ok 3 - release links cover the app host and existing website links without claiming marketing paths
+  ---
+  duration_ms: 0.796238
+  type: 'test'
+  ...
+# Subtest: association requests bypass the SPA fallback, including when the file is absent
+ok 4 - association requests bypass the SPA fallback, including when the file is absent
+  ---
+  duration_ms: 0.448746
+  type: 'test'
+  ...
+# Subtest: a complete release profile resolves, and prints nothing secret
+ok 5 - a complete release profile resolves, and prints nothing secret
+  ---
+  duration_ms: 2.475668
+  type: 'test'
+  ...
+# Subtest: a release refuses every value it would otherwise have to invent
+ok 6 - a release refuses every value it would otherwise have to invent
+  ---
+  duration_ms: 1.201383
+  type: 'test'
+  ...
+# Subtest: the trial identity cannot be released by accident
+ok 7 - the trial identity cannot be released by accident
+  ---
+  duration_ms: 0.502036
+  type: 'test'
+  ...
+# Subtest: an app id must be a reverse-DNS identifier a store will accept
+ok 8 - an app id must be a reverse-DNS identifier a store will accept
+  ---
+  duration_ms: 0.508785
+  type: 'test'
+  ...
+# Subtest: a build number is an integer that goes up, and a version is readable
+ok 9 - a build number is an integer that goes up, and a version is readable
+  ---
+  duration_ms: 0.669236
+  type: 'test'
+  ...
+# Subtest: an origin must be somewhere a phone can actually reach over TLS
+ok 10 - an origin must be somewhere a phone can actually reach over TLS
+  ---
+  duration_ms: 0.35484
+  type: 'test'
+  ...
+# Subtest: signing is all four inputs or none, and required means required
+ok 11 - signing is all four inputs or none, and required means required
+  ---
+  duration_ms: 0.401357
+  type: 'test'
+  ...
+# Subtest: the trial channel keeps its own rules, including refusing production
+ok 12 - the trial channel keeps its own rules, including refusing production
+  ---
+  duration_ms: 0.402657
+  type: 'test'
+  ...
+# Subtest: an unknown channel is refused rather than treated as a trial
+ok 13 - an unknown channel is refused rather than treated as a trial
+  ---
+  duration_ms: 0.450125
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 204.207561

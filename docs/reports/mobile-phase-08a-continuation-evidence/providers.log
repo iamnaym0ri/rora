@@ -1,0 +1,35 @@
+Object too large to screen inline
+Object exceeded the inline cap while streaming
+Could not read object for screening
+RORA_CSAM_PROVIDER=dedicated but endpoint/key are missing; the required dedicated check needs human review
+  PASS  no Vision key -> image is manual, not pass
+  PASS  no Video key -> video is manual, not pass
+  PASS  capability report names manual review for video
+  PASS  capability report does not claim csam detection
+  PASS  Vision outage -> review
+  PASS  Vision outage carries a reason code
+  PASS  a small object reads inline
+  PASS  a declared oversize body is refused before reading
+  PASS  a body that grows past the cap mid-stream is abandoned
+  PASS  an unreadable object is None, which the caller turns into review
+  PASS  adult VERY_LIKELY -> remove
+  PASS  violence LIKELY -> remove
+  PASS  adult POSSIBLE -> review
+  PASS  clean -> pass
+  PASS  one extreme frame condemns the video
+  PASS  a possible frame -> review
+  PASS  clean video -> pass
+  PASS  video provider failure -> review
+  PASS  derived: peak sexual signal -> remove
+  PASS  derived: the reason names the derivation
+  PASS  derived: below the bar -> pass
+  PASS  derived: nothing to derive from -> manual
+  PASS  dedicated selected but unconfigured is reported, not silently honoured
+  PASS  dedicated selected and configured
+  PASS  dedicated match -> remove
+  PASS  combined -> remove
+  PASS  combined -> opens a child-safety case
+  PASS  clean -> pass and no case
+  PASS  audio is manual, and says why
+
+29/29 safety-provider contract checks passed

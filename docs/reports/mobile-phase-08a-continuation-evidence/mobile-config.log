@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: connected builds need explicit isolated HTTPS origins; preparation stays inert
+ok 1 - connected builds need explicit isolated HTTPS origins; preparation stays inert
+  ---
+  duration_ms: 1.947574
+  type: 'test'
+  ...
+# Subtest: association resources bind exact identities and reject placeholders/production host
+ok 2 - association resources bind exact identities and reject placeholders/production host
+  ---
+  duration_ms: 1.638807
+  type: 'test'
+  ...
+# Subtest: a complete release profile resolves, and prints nothing secret
+ok 3 - a complete release profile resolves, and prints nothing secret
+  ---
+  duration_ms: 1.775953
+  type: 'test'
+  ...
+# Subtest: a release refuses every value it would otherwise have to invent
+ok 4 - a release refuses every value it would otherwise have to invent
+  ---
+  duration_ms: 1.146606
+  type: 'test'
+  ...
+# Subtest: the trial identity cannot be released by accident
+ok 5 - the trial identity cannot be released by accident
+  ---
+  duration_ms: 0.452259
+  type: 'test'
+  ...
+# Subtest: an app id must be a reverse-DNS identifier a store will accept
+ok 6 - an app id must be a reverse-DNS identifier a store will accept
+  ---
+  duration_ms: 0.358059
+  type: 'test'
+  ...
+# Subtest: a build number is an integer that goes up, and a version is readable
+ok 7 - a build number is an integer that goes up, and a version is readable
+  ---
+  duration_ms: 0.608183
+  type: 'test'
+  ...
+# Subtest: an origin must be somewhere a phone can actually reach over TLS
+ok 8 - an origin must be somewhere a phone can actually reach over TLS
+  ---
+  duration_ms: 0.312707
+  type: 'test'
+  ...
+# Subtest: signing is all four inputs or none, and required means required
+ok 9 - signing is all four inputs or none, and required means required
+  ---
+  duration_ms: 0.330721
+  type: 'test'
+  ...
+# Subtest: the trial channel keeps its own rules, including refusing production
+ok 10 - the trial channel keeps its own rules, including refusing production
+  ---
+  duration_ms: 0.41564
+  type: 'test'
+  ...
+# Subtest: an unknown channel is refused rather than treated as a trial
+ok 11 - an unknown channel is refused rather than treated as a trial
+  ---
+  duration_ms: 0.485524
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 165.792766

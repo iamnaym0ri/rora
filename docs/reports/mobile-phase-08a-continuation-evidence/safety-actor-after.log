@@ -1,0 +1,35 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora
+
+ ❯ docs/reports/legal-final-repair-2026-09-07/baseline/backend-logic/tests/privilegeFailedLoginAudit.test.mjs (0 test)
+ ❯ docs/reports/legal-completion-2026-09-06/refinement/baseline/backend-logic/tests/privilegeFailedLoginAudit.test.mjs (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  docs/reports/legal-final-repair-2026-09-07/baseline/backend-logic/tests/privilegeFailedLoginAudit.test.mjs [ docs/reports/legal-final-repair-2026-09-07/baseline/backend-logic/tests/privilegeFailedLoginAudit.test.mjs ]
+Error: Cannot find package 'pino' imported from /Users/josh/Projects/rora/docs/reports/legal-final-repair-2026-09-07/baseline/backend-logic/shared/logger.js
+ ❯ docs/reports/legal-final-repair-2026-09-07/baseline/backend-logic/shared/logger.js:1:1
+      1| import pino from "pino";
+       | ^
+      2| import { minimizeLogFields, serializeError, serializeRequest, serializ…
+      3|
+ ❯ docs/reports/legal-final-repair-2026-09-07/baseline/backend-logic/moderationArch/privilege/privilegeAuthService.js:16:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  docs/reports/legal-completion-2026-09-06/refinement/baseline/backend-logic/tests/privilegeFailedLoginAudit.test.mjs [ docs/reports/legal-completion-2026-09-06/refinement/baseline/backend-logic/tests/privilegeFailedLoginAudit.test.mjs ]
+Error: Cannot find package 'pino' imported from /Users/josh/Projects/rora/docs/reports/legal-completion-2026-09-06/refinement/baseline/backend-logic/shared/logger.js
+ ❯ docs/reports/legal-completion-2026-09-06/refinement/baseline/backend-logic/shared/logger.js:1:1
+      1| import pino from "pino";
+       | ^
+      2| import { minimizeLogFields, serializeError, serializeRequest, serializ…
+      3|
+ ❯ docs/reports/legal-completion-2026-09-06/refinement/baseline/backend-logic/moderationArch/privilege/privilegeAuthService.js:16:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  9 passed (9)
+   Start at  21:06:47
+   Duration  800ms (transform 371ms, setup 0ms, import 415ms, tests 24ms, environment 0ms)

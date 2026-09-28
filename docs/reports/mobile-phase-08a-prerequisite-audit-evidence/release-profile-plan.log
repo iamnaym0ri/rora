@@ -1,0 +1,18 @@
+
+> rora-frontend@0.0.0 mobile:release:plan
+> node scripts/mobile/release.mjs --plan
+
+
+Release profile
+  channel              release
+  appId                com.rorasocial.app
+  appName              Rora
+  version              1.0.0
+  build                1
+  linkHost             app.rorasocial.com
+  apiOrigin            https://api.rorasocial.com
+  siteOrigin           https://rorasocial.com
+  configured           true
+  provisionalIdentity  false
+  signing              absent
+  NOTE: no keystore supplied. The artifact will be genuinely unsigned.
