@@ -141,10 +141,11 @@ export async function submitReport({
 
   // ── Threshold checks ──
   let autoActioned = false;
+  const origin = { originArchitecture, verseType };
 
   // Hard policy reports trigger immediate quarantine
   if (HARD_POLICY_REASONS.has(reasonCode)) {
-    autoActioned = await escalateToQuarantine(subjectType, subjectId, existingState, [reasonCode], policyVersionId);
+    autoActioned = await escalateToQuarantine(subjectType, subjectId, existingState, [reasonCode], policyVersionId, origin);
   } else {
     // Check report count thresholds
     const openCount = await repository.countOpenReportsForSubject(subjectType, subjectId);
@@ -152,9 +153,9 @@ export async function submitReport({
     const flagThresholds = await policyService.getAutoFlagThresholds();
 
     if (openCount >= quarantineThresholds.reportCount) {
-      autoActioned = await escalateToQuarantine(subjectType, subjectId, existingState, [reasonCode], policyVersionId);
+      autoActioned = await escalateToQuarantine(subjectType, subjectId, existingState, [reasonCode], policyVersionId, origin);
     } else if (openCount >= flagThresholds.reportCount) {
-      autoActioned = await escalateToFlagged(subjectType, subjectId, existingState, [reasonCode], policyVersionId);
+      autoActioned = await escalateToFlagged(subjectType, subjectId, existingState, [reasonCode], policyVersionId, origin);
     }
   }
 
@@ -164,7 +165,7 @@ export async function submitReport({
 /**
  * Escalate content to quarantined state based on report thresholds.
  */
-async function escalateToQuarantine(subjectType, subjectId, existingState, reasonCodes, policyVersionId) {
+async function escalateToQuarantine(subjectType, subjectId, existingState, reasonCodes, policyVersionId, origin) {
   const currentVisibility = existingState?.visibility_state || VISIBILITY_STATES.VISIBLE;
 
   // Don't downgrade from removed
@@ -174,7 +175,7 @@ async function escalateToQuarantine(subjectType, subjectId, existingState, reaso
     ? { visibility: existingState.visibility_state, decision: existingState.decision_state }
     : null;
 
-  const changed = await repository.updateAutomatedSubjectState(subjectType, subjectId, existingState, {
+  const changed = await writeAutomatedState(subjectType, subjectId, existingState, policyVersionId, origin, {
     visibility_state: VISIBILITY_STATES.QUARANTINED,
     decision_state: DECISION_STATES.PENDING_REVIEW,
     reason_codes: mergeReasonCodes(existingState?.reason_codes, reasonCodes),
@@ -221,7 +222,7 @@ async function escalateToQuarantine(subjectType, subjectId, existingState, reaso
 /**
  * Escalate content to flagged state based on report thresholds.
  */
-async function escalateToFlagged(subjectType, subjectId, existingState, reasonCodes, policyVersionId) {
+async function escalateToFlagged(subjectType, subjectId, existingState, reasonCodes, policyVersionId, origin) {
   const currentDecision = existingState?.decision_state || DECISION_STATES.CLEAN;
 
   // Don't downgrade from pending_review or actioned
@@ -231,7 +232,7 @@ async function escalateToFlagged(subjectType, subjectId, existingState, reasonCo
     ? { visibility: existingState.visibility_state, decision: existingState.decision_state }
     : null;
 
-  const changed = await repository.updateAutomatedSubjectState(subjectType, subjectId, existingState, {
+  const changed = await writeAutomatedState(subjectType, subjectId, existingState, policyVersionId, origin, {
     decision_state: DECISION_STATES.FLAGGED,
     reason_codes: mergeReasonCodes(existingState?.reason_codes, reasonCodes),
   });
@@ -255,6 +256,29 @@ async function escalateToFlagged(subjectType, subjectId, existingState, reasonCo
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────
+
+// Content reported before anything moderated it has no state row, and the
+// guarded update matches nothing — so a hard-policy report could never
+// quarantine it. Insert instead; a row created concurrently by a trigger or a
+// person is never replaced. No owner is known here, so no owner notice is sent,
+// the same as the update path.
+function writeAutomatedState(subjectType, subjectId, existingState, policyVersionId, origin, updates) {
+  if (existingState) {
+    return repository.updateAutomatedSubjectState(subjectType, subjectId, existingState, updates);
+  }
+  return repository.upsertSubjectState({
+    subjectType,
+    subjectId,
+    originArchitecture: origin.originArchitecture,
+    verseType: origin.verseType,
+    ownerUserId: null,
+    visibilityState: updates.visibility_state,
+    decisionState: updates.decision_state,
+    reasonCodes: updates.reason_codes,
+    policyVersion: policyVersionId,
+    automatic: true,
+  });
+}
 
 function mergeReasonCodes(existing, newCodes) {
   const merged = new Set([...(existing || []), ...(newCodes || [])]);
