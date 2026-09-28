@@ -1053,7 +1053,7 @@ def screen_message_media(subject_type, subject_id, media_url, media_type,
                 visibility_state=visibility, decision_state=decision,
                 reason_codes=result.get("reasonCodes") or ["awaiting_manual_review"])
             if changed:
-                record_scanner_event(cur, subject_id, "content_removed" if action == "remove" else "content_quarantined",
+                record_scanner_event(cur, subject_id, "auto_removed" if action == "remove" else "auto_quarantined",
                     {"visibility_state": visibility, "decision_state": decision}, result.get("reasonCodes") or [], subject_type=subject_type)
             if result.get("opensChildSafetyCase"):
                 result["casePending"] = not bool(open_derived_child_safety_case(cur, subject_id,
@@ -1944,6 +1944,10 @@ def record_scanner_event(cur, post_id: int, event_type: str, new_state: Dict[str
     reads. `actor_type='system'` with a null actor id is the honest record: a
     machine did it, under these reason codes.
 
+    `event_type` uses moderation_events' own vocabulary (auto_removed,
+    auto_quarantined, cleared — MOD_EVENT_TYPES in the backend). The content_*
+    names belong to privilege_audit_log; the table's CHECK rejects them.
+
     Fire-and-forget by intention. An audit write that fails must not roll back
     a removal that has already been decided; the removal is the safety-relevant
     half.
@@ -2141,7 +2145,7 @@ def screen_post_for_publication(post_id, *, job=None):
         if verdict["action"] == "pass" and not verdict["opensChildSafetyCase"]:
             verdict["released"] = release_publication_hold(cur, post_id, snapshot=current, verdict=verdict)
             if verdict["released"]:
-                record_scanner_event(cur, post_id, "content_cleared",
+                record_scanner_event(cur, post_id, "cleared",
                                      {"visibility_state": "visible", "decision_state": "clean"}, [])
         else:
             remove = verdict["action"] == "remove"
@@ -2152,7 +2156,7 @@ def screen_post_for_publication(post_id, *, job=None):
                 owner_subaccount_id=post.get("verse_subaccount_id"), visibility_state=visibility,
                 decision_state=decision, reason_codes=verdict["reasonCodes"] or ["awaiting_manual_review"])
             if changed:
-                record_scanner_event(cur, post_id, "content_removed" if remove else "content_quarantined",
+                record_scanner_event(cur, post_id, "auto_removed" if remove else "auto_quarantined",
                                      {"visibility_state": visibility, "decision_state": decision}, verdict["reasonCodes"])
                 if verdict["opensChildSafetyCase"]:
                     verdict["casePending"] = not bool(open_derived_child_safety_case(cur, post_id, verdict["reasonCodes"]))

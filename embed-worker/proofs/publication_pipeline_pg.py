@@ -54,7 +54,7 @@ with patch.object(w.safety_providers,'screen_media',clean):
     assert w.current_public_post_payload(pid) is not None
     # The second per-object job cannot produce a second release/audit.
     w.process_media_scan_jobs(8)
-    assert query("SELECT count(*) FROM moderation_events WHERE subject_id=%s AND event_type='content_cleared'",(str(pid),))[0][0]==1
+    assert query("SELECT count(*) FROM moderation_events WHERE subject_id=%s AND event_type='cleared'",(str(pid),))[0][0]==1
 print('PASS actual queue, Main/Verse all attachments, private byte transport, public embedding boundary, idempotent duplicate release')
 
 for action in ('manual','review','remove','malformed'):

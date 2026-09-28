@@ -21,8 +21,13 @@ CREATE TABLE moderation_subject_state (
  actioned_by uuid, metadata jsonb DEFAULT '{}', created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(),
  UNIQUE(subject_type,subject_id)
 );
-CREATE TABLE moderation_events (id bigserial, subject_type text, subject_id text, event_type text,
- actor_type text, actor_id uuid, new_state jsonb, reason_codes jsonb, created_at timestamptz);
+-- The two vocabulary CHECKs are production's, so a writer using another table's
+-- event names fails here as it does live.
+CREATE TABLE moderation_events (id bigserial, subject_type text, subject_id text,
+ event_type text CHECK (event_type = ANY (ARRAY['auto_flagged','auto_removed','auto_quarantined','reported','reviewed',
+  'cleared','soft_hidden','quarantined','removed','escalated','appealed','restored','account_restricted','account_banned'])),
+ actor_type text CHECK (actor_type = ANY (ARRAY['system','user','mod','admin','root'])),
+ actor_id uuid, new_state jsonb, reason_codes jsonb, created_at timestamptz);
 CREATE TABLE moderation_policy_versions (id uuid DEFAULT gen_random_uuid(), version text, is_active boolean, policy_config jsonb);
 INSERT INTO moderation_policy_versions(version,is_active,policy_config) VALUES ('fixture',true,
  '{"textBlocklist":["fixture-text-hold"],"autoRemovePatterns":[],"classifiers":{"textPatternMatching":true,"mediaScanning":true}}');
