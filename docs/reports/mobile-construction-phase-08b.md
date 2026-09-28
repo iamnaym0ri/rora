@@ -19,8 +19,8 @@ The [single operator packet](../mobile/phase8a-operator-actions.md) contains the
 
 When the required 8A criteria close, proceed automatically to the existing Xcode project, first signed physical-iPhone launch and the original test–fix–retest matrix, then Android parity. Signing/account login, trust/Developer Mode and physical-device interaction may require the owner's direct participation. Paid capability/distribution requirements are distinct from possible limited Personal Team installation. No new general “begin” confirmation is needed.
 
-/Users/josh/Downloads/roraDev/mobile-construction-phase-08b.md
-/Users/josh/Downloads/roraDev/mobile-phase-08a-prerequisite-audit.md
-/Users/josh/Downloads/roraDev/phase8a-operator-actions.md
+/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/mobile-construction-phase-08b.md
+/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/mobile-phase-08a-prerequisite-audit.md
+/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/phase8a-operator-actions.md
 /Users/josh/Projects/rora/docs/reports/mobile-construction-phase-08b.md
 /Users/josh/Projects/rora/docs/reports/mobile-phase-08a-continuation-evidence

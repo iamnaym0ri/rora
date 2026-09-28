@@ -13,7 +13,7 @@ The supplied DEP/DB/JOB/MOD/SAFE observations cover 2026-09-28 00:39–00:56 UTC
 ## 1. Transfer and review the actual source
 
 The previous Mac SSH fetch lacked public-key authorization. A Git bundle containing source, reports and evidence is prepared at:
-`/Users/josh/Downloads/roraDev/rora-phase8a-continuation.bundle`.
+`/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/rora-phase8a-continuation.bundle`.
 The adjacent `phase8a-source-handoff.json` records its SHA-256, source commit, documentation commit and base prerequisite. It contains only this audit branch's commits after the base, not a production dump or environment file.
 
 On the original machine, preserve all current work and open worktrees. Verify the bundle, fetch its branch into an unused local ref, then review in an isolated worktree:
@@ -182,7 +182,7 @@ Required to close 8A: reviewed source live, positive native/web plus negative CO
 
 Once the gate is actually complete, the executor should continue directly into signed iPhone/device work and Android parity under the original 8B brief. No further general start permission is required.
 
-/Users/josh/Downloads/roraDev/phase8a-operator-actions.md
-/Users/josh/Downloads/roraDev/mobile-phase-08a-prerequisite-audit.md
+/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/phase8a-operator-actions.md
+/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/mobile-phase-08a-prerequisite-audit.md
 /Users/josh/Projects/rora/docs/mobile/phase8a-operator-actions.md
 /Users/josh/Projects/rora/docs/reports/mobile-phase-08a-continuation-evidence

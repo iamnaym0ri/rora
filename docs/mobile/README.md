@@ -6,6 +6,11 @@ passes the actual disposable PostgreSQL/PostgREST media, retention and safety-ha
 Deployment, native CORS, connected providers/hosting and authenticated operational journeys
 remain in the [single operator packet](phase8a-operator-actions.md).
 
+Save each run's owner-facing reports, handoffs, evidence and source bundle in its
+own dated folder under `/Users/josh/Downloads/roraDev`. Use a new folder for each
+run; keep earlier runs and the owner's input briefs intact. This run is in
+`/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation`.
+
 The owner selected `com.rorasocial.app`, display name `Rora`, API
 `https://api.rorasocial.com`, official website `https://rorasocial.com` and official
 app host `app.rorasocial.com`. Existing website share links also receive association
@@ -237,5 +242,5 @@ Current Docker binds still serve **Phase 2**, as inspected during Phase 4.
 No service rebind, deployment, migration or data-volume reset was performed.
 Do not present its responses as Phase 4 results.
 
-/Users/josh/Downloads/roraDev/mobile-README.md
+/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/mobile-README.md
 /Users/josh/Projects/rora/docs/mobile/README.md
