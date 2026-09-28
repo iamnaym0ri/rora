@@ -1237,7 +1237,10 @@ router.post("/safety/cases", async (req, res) => {
     });
     await auditService.recordAuditEvent({
       actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
-      actionType: "child_safety_case_opened", targetType: "child_safety_case",
+      // privilege_audit_log.target_type is a closed six-value CHECK with no
+      // case type, and an unlisted value made every one of these writes fail
+      // silently. The case reference is the target id; the action names it.
+      actionType: "child_safety_case_opened", targetType: null,
       targetId: result.caseReference, payload: { subjectType, subjectId },
       ipAddress: req.ip, sessionId: req.privilegedSession?.id,
     }).catch((err) => logger.error({ err }, "child-safety audit write failed"));
@@ -1257,7 +1260,7 @@ router.post("/safety/cases/:caseReference/assign", async (req, res) => {
     });
     await auditService.recordAuditEvent({
       actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
-      actionType: "child_safety_case_assigned", targetType: "child_safety_case",
+      actionType: "child_safety_case_assigned", targetType: null,
       targetId: req.params.caseReference, payload: { assigneeId: (req.body || {}).assigneeId },
       ipAddress: req.ip, sessionId: req.privilegedSession?.id,
     }).catch((err) => logger.error({ err }, "child-safety audit write failed"));
@@ -1277,7 +1280,7 @@ router.post("/safety/cases/:caseReference/record-report", async (req, res) => {
     });
     await auditService.recordAuditEvent({
       actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
-      actionType: "child_safety_report_recorded", targetType: "child_safety_case",
+      actionType: "child_safety_report_recorded", targetType: null,
       targetId: req.params.caseReference,
       // The reference is recorded; it is an identifier, not material.
       payload: { externalReference, reportedAt },
@@ -1312,7 +1315,7 @@ router.post("/safety/cases/:caseReference/resolve", async (req, res) => {
     });
     await auditService.recordAuditEvent({
       actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
-      actionType: "child_safety_case_resolved", targetType: "child_safety_case",
+      actionType: "child_safety_case_resolved", targetType: null,
       targetId: req.params.caseReference, payload: { escalated: Boolean(escalated) },
       ipAddress: req.ip, sessionId: req.privilegedSession?.id,
     }).catch((err) => logger.error({ err }, "child-safety audit write failed"));
@@ -2079,7 +2082,7 @@ router.post("/sessions/:sessionId/revoke", async (req, res) => {
         actorAccountId: req.privilegedActor.id,
         actorTier: req.privilegedActor.tier,
         actionType: "session_revoked",
-        targetType: "privileged_session",
+        targetType: "session",
         targetId: String(req.params.sessionId),
         payload: {
           targetAccountId: sessionMeta.account_id,

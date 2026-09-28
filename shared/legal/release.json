@@ -52,7 +52,7 @@
     "backend-logic/moderationArch/privilege/contactAccessService.js": "6eed30c59bd7b41bd347cd10800a034ed786a842630493af5555c185cea2e5e1",
     "backend-logic/moderationArch/privilege/privilegeAuditService.js": "e8db99fae05e87da0760a15f7c8485ec67a93901dff62cd6aa226f5861193293",
     "backend-logic/moderationArch/privilege/privilegePolicyGate.js": "2880da8d3bf6cb9bafb288830b5ba585f273d7bbcc6dbaa16c914e911b0ea1b5",
-    "backend-logic/moderationArch/privilege/privilegeRouter.js": "2bfce6ad85fabcfe844e293cb986b550ce1952add2cf967d8b44702a923ed2f0",
+    "backend-logic/moderationArch/privilege/privilegeRouter.js": "1554c204adc5978fe83888fa6e2da0000e67be5bab68f55a7e4da511498064c5",
     "backend-logic/moderationArch/privilege/reviewedErasureService.js": "a8b0c2d997b400cf21a40862959c3c62d6ac1271829a77176df344155c959baf",
     "backend-logic/observerArch/contextBuilder.js": "b38596eb9e5e75ebcc472ff6254022a64b97776992996ddf53c657719687770b",
     "backend-logic/package-lock.json": "9e8bda3121120e79fcabc8e48bbfc78d612f3430ef2715f87b9e4e640405ad95",
