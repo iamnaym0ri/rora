@@ -1,11 +1,25 @@
-# Mobile construction foundation
+# Mobile construction and release preparation
+
+September 27, 2026 continuation: the [8A prerequisite audit](../reports/mobile-phase-08a-prerequisite-audit.md)
+keeps device testing gated. Committed source `e3fa8c09421572f90b2a4c96c5779ec6dd5dfdfe`
+passes the actual disposable PostgreSQL/PostgREST media, retention and safety-handoff proof.
+Deployment, native CORS, connected providers/hosting and authenticated operational journeys
+remain in the [single operator packet](phase8a-operator-actions.md).
+
+Group the complete output set from each user task/run in one uniquely named folder directly under `/Users/josh/Downloads/roraDev`: all reports, status files, operator packets, handoffs, evidence and source bundles from that task stay together. The next user task starts a new folder, even if it continues the same phase. Updates and organizational corrections to the current task's package stay with that package. Preserve prior task folders and the owner's input briefs.
+
+The owner selected `com.rorasocial.app`, display name `Rora`, API
+`https://api.rorasocial.com`, official website `https://rorasocial.com` and official
+app host `app.rorasocial.com`. Existing website share links also receive association
+coverage. These are explicit release-channel inputs; no final association identity
+or native signature was invented. The trial channel remains separate.
 
 Construction uses the selected bundled Capacitor architecture. Start with the
 [Phase 1 report](../reports/mobile-construction-phase-01.md), [Phase 2 handoff](phase2-handoff.md),
 and the single [deferred evidence register](deferred-evidence.md). The
-[B2 report](../reports/track-b-b2-device-trial-2026-09-21.md) is retained provenance. The app ID is the
-provisional `com.rorasocial.trial`. No store/signing identity has been approved.
-The original checkout remains untouched.
+[B2 report](../reports/track-b-b2-device-trial-2026-09-21.md) is retained provenance.
+`com.rorasocial.trial` remains the isolated trial identity. Signing-account
+identities are distinct from the owner's approved release application ID.
 
 Version and build are no longer hard-coded: `scripts/mobile/releaseProfile.mjs`
 resolves the whole identity and hands the same values to Vite, Gradle and
@@ -17,7 +31,7 @@ supply its own and is refused without them. For distribution see the
 
 ## Reproduce builds
 
-Use Node 22+ and the committed lockfiles. In a fresh checkout, install root,
+Use Node 22.x (the backend's declared engine) and the committed lockfiles. In a fresh checkout, install root,
 backend and frontend dependencies with `npm ci` in each directory. Phase 1
 verified all three final lockfiles with independent installations; no dependency
 symlinks are required.
@@ -27,6 +41,31 @@ npm ci
 npm --prefix backend-logic ci
 npm --prefix rora-frontend ci
 ```
+
+For the connected release profile, supply only public build configuration in
+the local shell. Version `1.0.0` / build `1` reproduces the 8A identity; choose
+a monotonically valid build number before any store upload.
+
+```sh
+export RORA_RELEASE_CHANNEL=release
+export RORA_APP_ID=com.rorasocial.app RORA_APP_NAME=Rora
+export RORA_APP_VERSION=1.0.0 RORA_APP_BUILD=1
+export RORA_LINK_HOST=app.rorasocial.com
+export VITE_BACKEND_URL=https://api.rorasocial.com
+export VITE_MOBILE_SITE_ORIGIN=https://rorasocial.com
+npm --prefix rora-frontend run mobile:release:plan
+npm --prefix rora-frontend run build:mobile
+```
+
+Keep that same profile exported for Capacitor sync and platform builds. The
+September 27 audit verified the web build only; no signed/native artifact was
+produced. The backend operator must configure the exact existing allowlist,
+`RORA_NATIVE_APP_ORIGINS=https://localhost,capacitor://localhost`, before the
+bundled app can consume credentialed API responses. Follow the audit's
+operator handoff; an executor does not change production variables or deploy.
+
+The remaining preparation commands and isolated hostnames below describe the
+historical trial workflow. Do not mix its profile with the release inputs.
 
 From `rora-frontend/`:
 
@@ -58,7 +97,7 @@ avatar folder, leaving the ordinary web assets intact.
 
 ## Android
 
-The local toolchain is under `~/.cache/rora-b2-toolchain/`: Temurin JDK 21,
+The earlier Linux builder's toolchain was under `~/.cache/rora-b2-toolchain/`: Temurin JDK 21,
 Android API 36, build-tools 36.0.0, platform-tools and command-line tools.
 The wrapper uses Gradle 8.14.3. `JAVA_HOME` must point at the extracted JDK;
 `ANDROID_HOME` must point at `android-sdk`. Put `$JAVA_HOME/bin` first on `PATH` too, including for `apksigner`. Android Studio is optional for this
@@ -100,11 +139,12 @@ never a protected API URL or credential.
 Use a Mac or hosted Mac with Xcode 26+; buying a Mac is not required. The
 provisional deployment floor is iOS 15. Open `ios/App/App.xcodeproj`, resolve the
 pinned Swift packages, select the App target, set the actual development team,
-retain the trial bundle ID unless the owner approves another, and select the
+use the approved release bundle ID `com.rorasocial.app`, and select the
 connected trusted iPhone with Developer Mode enabled. Select automatic signing
 for the development target and Run. A personal development team can cover
 limited on-device preparation; push/associated-domain capabilities need the
-appropriate account/profile. No iOS compile or signing was possible here.
+appropriate account/profile. The original Linux construction did not compile
+iOS; the Mac's installation does not establish compilation or signing either.
 
 On a provisioned builder:
 
@@ -198,3 +238,6 @@ output only when preparing authorized signed association evidence.
 Current Docker binds still serve **Phase 2**, as inspected during Phase 4.
 No service rebind, deployment, migration or data-volume reset was performed.
 Do not present its responses as Phase 4 results.
+
+/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/mobile-README.md
+/Users/josh/Projects/rora/docs/mobile/README.md

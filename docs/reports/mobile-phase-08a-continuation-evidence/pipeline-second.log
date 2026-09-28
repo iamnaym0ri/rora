@@ -1,0 +1,35 @@
+{"postgres":"PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit","postgrest":"real process","scope":"disposable minimal schema, runtime service_role, synthetic bytes/providers"}
+(node:6007) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6007) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[21:03:00.546] WARN: Created content was blocked by moderation
+    service: "rora-backend"
+    context: "mainContent.createContent"
+    postId: 1
+    visibility: "soft_hidden"
+[21:03:00.568] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "1"
+    count: 2
+PASS real Main handler → PostgreSQL insert trigger → preserved hold → PostgREST enqueue (image/video); Verse gate/normalizer enqueue; anonymous denial
+[21:03:00.629] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "2"
+    count: 1
+/Users/josh/.cache/rora-audit-toolchain/worker-proof-venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Object too large to screen inline
+PASS actual queue, Main/Verse all attachments, private byte transport, public embedding boundary, idempotent duplicate release
+PASS mixed attachments, manual, malformed, review and removal cannot partially release
+PASS text/manual/policy/legacy holds and changed text refuse media-only approval
+PASS late pass/review, human remove/quarantine/approval, shared upsert attribution, edited/deleted source fences
+PASS private-byte missing credentials and byte cap fail closed
+(node:6125) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS retention registration, runtime DELETE grants, bounded sweep, unexpired/pending records, minimum windows, empty stores, two scheduler instances with durable exclusion; push delivery disabled
+PASS phase8a disposable PostgreSQL/PostgREST pipeline and retention

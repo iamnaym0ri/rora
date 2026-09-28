@@ -1,13 +1,7 @@
 /**
- * Async Media Review (Phase 7)
- *
- * Queue-based media scanning for higher-cost classification.
- * Content is initially visible, then transitions to quarantined/removed
- * if the async review flags it.
- *
- * Current implementation: queue-ready placeholder.
- * Wire a media scanning service (e.g., cloud moderation API) into
- * processNextInQueue() to activate.
+ * Existing media queue, consumed by the embed worker's per-format scanner.
+ * Posts that need screening stay under their publication hold until a complete
+ * current-source assessment or an authorized human decision resolves it.
  */
 
 import * as repository from "./repository.js";
@@ -42,24 +36,29 @@ export async function queueForMediaReview(subject) {
   const mediaEnabled = await policyService.isClassifierEnabled("mediaScanning");
   if (!mediaEnabled) return;
 
-  const media = Array.isArray(subject.media_payload)
-    ? subject.media_payload
-    : subject.media_payload
-      ? [subject.media_payload]
+  // Main stores { visualMedia: [url, ...] }; Verse/chat also use arrays or
+  // single objects. Keep each URL and its declared type together while filtering.
+  const payload = subject.media_payload?.visualMedia ?? subject.media_payload;
+  const media = Array.isArray(payload)
+    ? payload
+    : payload
+      ? [payload]
       : [];
   if (!media.length) return;
 
   const rows = media
-    .map((item) => (typeof item === "string" ? { url: item } : item || {}))
-    .map((item) => String(item.url || item.media_url || "").trim())
-    .filter(Boolean)
-    .map((url, i) => ({
+    .map((item, index) => (typeof item === "string" ? { url: item,
+      type: subject.media_payload?.visualMedia
+        ? subject.metadata_snapshot?.metadata?.storageObjects?.[index]?.type : undefined } : item || {}))
+    .map((item) => ({ url: String(item.url || item.media_url || item.image || item.src || "").trim(), type: item.type || item.kind }))
+    .filter((item) => item.url)
+    .map(({ url, type }) => ({
       subject_type: subject.subject_type,
       subject_id: String(subject.subject_id),
       media_url: url,
-      media_type: String(
-        (Array.isArray(subject.media_payload) ? subject.media_payload[i]?.type : null) || "image"
-      ),
+      media_type: String(type || (/\.(mp4|webm|mov|m4v|avi|mkv)(?:\?|$)/i.test(url) ? "video"
+        : /\.(mp3|wav|m4a|aac|ogg|flac)(?:\?|$)/i.test(url) ? "audio"
+          : /\.(jpe?g|png|webp|gif|bmp)(?:\?|$)/i.test(url) ? "image" : "unknown")).split('/')[0],
       verse_type: subject.verse_type || null,
       channel_key: subject.metadata_snapshot?.channel_key || subject.metadata_snapshot?.chat_id || null,
       user_id: Number.isFinite(Number(subject.user_id)) ? Number(subject.user_id) : null,
@@ -70,9 +69,8 @@ export async function queueForMediaReview(subject) {
   if (!rows.length) return;
 
   try {
-    // Ignore duplicates: the partial unique index already guarantees one pending
-    // job per (subject, url), so a re-send or an edit re-running the hook is a
-    // no-op rather than a second scan of the same image.
+    // The total unique index guarantees one row per subject/URL. The worker
+    // re-reads the current whole post; an old per-object result cannot release it.
     const { error } = await supabase
       .from("moderation_media_jobs")
       .upsert(rows, { onConflict: "subject_type,subject_id,media_url", ignoreDuplicates: true });
@@ -121,12 +119,13 @@ export async function applyMediaReviewResult(subjectType, subjectId, reviewResul
     ? DECISION_STATES.ACTIONED
     : DECISION_STATES.PENDING_REVIEW;
 
-  await repository.updateSubjectState(subjectType, subjectId, {
+  const changed = await repository.updateAutomatedSubjectState(subjectType, subjectId, existing, {
     visibility_state: newVisibility,
     decision_state: newDecision,
     reason_codes: mergeReasonCodes(existing.reason_codes, reviewResult.reasonCodes),
     confidence_scores: { ...existing.confidence_scores, ...reviewResult.confidenceScores },
   });
+  if (!changed) return;
 
   const eventType = newVisibility === VISIBILITY_STATES.REMOVED
     ? MOD_EVENT_TYPES.AUTO_REMOVED

@@ -1,0 +1,12 @@
+file:///Users/josh/Projects/rora/backend-logic/shared/db.js:13
+    throw new Error(`❌ Missing required environment variable: ${name}`);
+          ^
+
+Error: ❌ Missing required environment variable: SUPABASE_URL
+    at requireEnv (file:///Users/josh/Projects/rora/backend-logic/shared/db.js:13:11)
+    at file:///Users/josh/Projects/rora/backend-logic/shared/db.js:18:22
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async file:///Users/josh/Projects/rora/backend-logic/tests/publicationGate.contract.mjs:28:14
+
+Node.js v22.23.3

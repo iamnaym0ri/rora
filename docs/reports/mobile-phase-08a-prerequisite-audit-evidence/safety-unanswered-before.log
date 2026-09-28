@@ -1,0 +1,198 @@
+Dedicated CSAM provider call failed
+RORA_CSAM_PROVIDER=dedicated but endpoint/key are missing; falling back to derived screening and flagging the gap
+F
+======================================================================
+ERROR: test_incomplete_image_scores_require_review (__main__.UnansweredScreening) (result=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 30, in test_incomplete_image_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/image", "image")["action"], "review")
+  File "/Users/josh/Projects/rora/embed-worker/safety_providers.py", line 402, in screen_media
+    action, reasons, detail = screen_image(url)
+  File "/Users/josh/Projects/rora/embed-worker/safety_providers.py", line 238, in screen_image
+    adult = LIKELIHOOD_SCORE.get(annotation.get("adult", "UNKNOWN"), 0)
+AttributeError: 'list' object has no attribute 'get'
+
+======================================================================
+ERROR: test_incomplete_image_scores_require_review (__main__.UnansweredScreening) (result='invalid')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 30, in test_incomplete_image_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/image", "image")["action"], "review")
+  File "/Users/josh/Projects/rora/embed-worker/safety_providers.py", line 402, in screen_media
+    action, reasons, detail = screen_image(url)
+  File "/Users/josh/Projects/rora/embed-worker/safety_providers.py", line 238, in screen_image
+    adult = LIKELIHOOD_SCORE.get(annotation.get("adult", "UNKNOWN"), 0)
+AttributeError: 'str' object has no attribute 'get'
+
+======================================================================
+ERROR: test_incomplete_video_scores_require_review (__main__.UnansweredScreening) (result='invalid')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 37, in test_incomplete_video_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/video", "video")["action"], "review")
+  File "/Users/josh/Projects/rora/embed-worker/safety_providers.py", line 400, in screen_media
+    action, reasons, detail = screen_video(url)
+  File "/Users/josh/Projects/rora/embed-worker/safety_providers.py", line 333, in screen_video
+    peak = max(peak, LIKELIHOOD_SCORE.get(frame.get("pornographyLikelihood", "UNKNOWN"), 0))
+AttributeError: 'str' object has no attribute 'get'
+
+======================================================================
+ERROR: test_incomplete_video_scores_require_review (__main__.UnansweredScreening) (result=[None])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 37, in test_incomplete_video_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/video", "video")["action"], "review")
+  File "/Users/josh/Projects/rora/embed-worker/safety_providers.py", line 400, in screen_media
+    action, reasons, detail = screen_video(url)
+  File "/Users/josh/Projects/rora/embed-worker/safety_providers.py", line 333, in screen_video
+    peak = max(peak, LIKELIHOOD_SCORE.get(frame.get("pornographyLikelihood", "UNKNOWN"), 0))
+AttributeError: 'NoneType' object has no attribute 'get'
+
+======================================================================
+FAIL: test_dedicated_provider_requires_explicit_boolean_verdict (__main__.UnansweredScreening) (payload={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 64, in test_dedicated_provider_requires_explicit_boolean_verdict
+    self.assertEqual(safety._dedicated_csam("https://fixture.invalid/image", "image")[0], "review")
+AssertionError: 'pass' != 'review'
+- pass
++ review
+
+
+======================================================================
+FAIL: test_dedicated_provider_requires_explicit_boolean_verdict (__main__.UnansweredScreening) (payload={'match': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 64, in test_dedicated_provider_requires_explicit_boolean_verdict
+    self.assertEqual(safety._dedicated_csam("https://fixture.invalid/image", "image")[0], "review")
+AssertionError: 'pass' != 'review'
+- pass
++ review
+
+
+======================================================================
+FAIL: test_dedicated_provider_requires_explicit_boolean_verdict (__main__.UnansweredScreening) (payload={'match': 'false'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 64, in test_dedicated_provider_requires_explicit_boolean_verdict
+    self.assertEqual(safety._dedicated_csam("https://fixture.invalid/image", "image")[0], "review")
+AssertionError: 'remove' != 'review'
+- remove
++ review
+
+
+======================================================================
+FAIL: test_incomplete_image_scores_require_review (__main__.UnansweredScreening) (result={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 30, in test_incomplete_image_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/image", "image")["action"], "review")
+AssertionError: 'pass' != 'review'
+- pass
++ review
+
+
+======================================================================
+FAIL: test_incomplete_image_scores_require_review (__main__.UnansweredScreening) (result={'adult': 'UNLIKELY'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 30, in test_incomplete_image_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/image", "image")["action"], "review")
+AssertionError: 'pass' != 'review'
+- pass
++ review
+
+
+======================================================================
+FAIL: test_incomplete_image_scores_require_review (__main__.UnansweredScreening) (result={'adult': 'UNKNOWN', 'violence': 'UNLIKELY', 'racy': 'UNLIKELY'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 30, in test_incomplete_image_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/image", "image")["action"], "review")
+AssertionError: 'pass' != 'review'
+- pass
++ review
+
+
+======================================================================
+FAIL: test_incomplete_image_scores_require_review (__main__.UnansweredScreening) (result={'adult': 'VERY_UNLIKELY', 'violence': 'unexpected', 'racy': 'UNLIKELY'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 30, in test_incomplete_image_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/image", "image")["action"], "review")
+AssertionError: 'pass' != 'review'
+- pass
++ review
+
+
+======================================================================
+FAIL: test_incomplete_video_scores_require_review (__main__.UnansweredScreening) (result=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 37, in test_incomplete_video_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/video", "video")["action"], "review")
+AssertionError: 'pass' != 'review'
+- pass
++ review
+
+
+======================================================================
+FAIL: test_incomplete_video_scores_require_review (__main__.UnansweredScreening) (result={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 37, in test_incomplete_video_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/video", "video")["action"], "review")
+AssertionError: 'pass' != 'review'
+- pass
++ review
+
+
+======================================================================
+FAIL: test_incomplete_video_scores_require_review (__main__.UnansweredScreening) (result=[{}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 37, in test_incomplete_video_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/video", "video")["action"], "review")
+AssertionError: 'pass' != 'review'
+- pass
++ review
+
+
+======================================================================
+FAIL: test_incomplete_video_scores_require_review (__main__.UnansweredScreening) (result=[{'pornographyLikelihood': 'UNKNOWN'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 37, in test_incomplete_video_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/video", "video")["action"], "review")
+AssertionError: 'pass' != 'review'
+- pass
++ review
+
+
+======================================================================
+FAIL: test_incomplete_video_scores_require_review (__main__.UnansweredScreening) (result=[{'pornographyLikelihood': 'unexpected'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 37, in test_incomplete_video_scores_require_review
+    self.assertEqual(safety.screen_media("https://fixture.invalid/video", "video")["action"], "review")
+AssertionError: 'pass' != 'review'
+- pass
++ review
+
+
+======================================================================
+FAIL: test_selected_but_unavailable_dedicated_provider_cannot_pass (__main__.UnansweredScreening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora/embed-worker/proofs/safety_unanswered_contract.py", line 45, in test_selected_but_unavailable_dedicated_provider_cannot_pass
+    self.assertEqual(safety.screen_media("https://fixture.invalid/image", "image")["action"], "review")
+AssertionError: 'pass' != 'review'
+- pass
++ review
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.012s
+
+FAILED (failures=13, errors=4)

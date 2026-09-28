@@ -75,6 +75,7 @@ from __future__ import annotations
 import logging
 import os
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlsplit, urlunsplit, unquote, quote
 
 logger = logging.getLogger(__name__)
 
@@ -140,7 +141,7 @@ def csam_provider() -> str:
             return "dedicated"
         logger.error(
             "RORA_CSAM_PROVIDER=dedicated but endpoint/key are missing; "
-            "falling back to derived screening and flagging the gap",
+            "the required dedicated check needs human review",
         )
         return "derived_misconfigured"
     return "derived"
@@ -179,8 +180,32 @@ def _fetch_bytes(url: str, max_bytes: int = MAX_INLINE_BYTES) -> Optional[bytes]
     the worker buy an unbounded body.
     """
     try:
-        with _requests().get(url, timeout=20, stream=True) as response:
+        headers = {}
+        parsed = urlsplit(url)
+        origin = urlsplit(_env("SUPABASE_URL"))
+        if parsed.username or parsed.password or parsed.scheme not in ("http", "https"):
+            return None
+        # Stored references can retain the old /public/ spelling even though
+        # the bucket is private. Authenticate only to our configured upstream,
+        # never to an arbitrary attachment host or a redirect destination.
+        if origin.netloc and (parsed.scheme, parsed.netloc) == (origin.scheme, origin.netloc):
+            prefix = "/storage/v1/object/public/"
+            if not parsed.path.startswith(prefix):
+                return None
+            parts = [unquote(part) for part in parsed.path[len(prefix):].split("/")]
+            if len(parts) < 2 or any(not part or part in (".", "..") or "/" in part
+                                     or "\\" in part or any(ord(c) < 32 for c in part) for part in parts):
+                return None
+            key = _env("SUPABASE_SERVICE_ROLE_KEY")
+            if not key:
+                return None
+            url = urlunsplit((origin.scheme, origin.netloc,
+                              "/storage/v1/object/" + "/".join(quote(part, safe="") for part in parts), "", ""))
+            headers = {"Authorization": f"Bearer {key}", "apikey": key}
+        with _requests().get(url, headers=headers, timeout=20, stream=True, allow_redirects=False) as response:
             response.raise_for_status()
+            if response.status_code != 200:
+                return None
             declared = response.headers.get("Content-Length")
             if declared and int(declared) > max_bytes:
                 logger.warning("Object too large to screen inline",
@@ -232,7 +257,11 @@ def screen_image(url: str) -> Tuple[str, List[str], Dict[str, Any]]:
         return "manual", [], {"provider": "none", "reason": "GOOGLE_VISION_API_KEY not set"}
 
     annotation = _vision_safesearch(url, key)
-    if annotation is None:
+    if (not isinstance(annotation, dict)
+            or any(not isinstance(annotation.get(field), str)
+                   or annotation[field] not in LIKELIHOOD_SCORE
+                   or annotation[field] == "UNKNOWN"
+                   for field in ("adult", "violence", "racy"))):
         return "review", ["screening_unavailable"], {"provider": "vision_safesearch", "error": True}
 
     adult = LIKELIHOOD_SCORE.get(annotation.get("adult", "UNKNOWN"), 0)
@@ -323,7 +352,12 @@ def screen_video(url: str) -> Tuple[str, List[str], Dict[str, Any]]:
         }
 
     frames = _video_explicit_content(url, key)
-    if frames is None:
+    if (not isinstance(frames, list) or not frames
+            or any(not isinstance(frame, dict)
+                   or not isinstance(frame.get("pornographyLikelihood"), str)
+                   or frame["pornographyLikelihood"] not in LIKELIHOOD_SCORE
+                   or frame["pornographyLikelihood"] == "UNKNOWN"
+                   for frame in frames)):
         return "review", ["screening_unavailable"], {"provider": "video_intelligence", "error": True}
 
     # One frame of extreme material condemns the video, so the peak is what
@@ -353,6 +387,9 @@ def _dedicated_csam(url: str, kind: str) -> Tuple[str, List[str], Dict[str, Any]
         )
         response.raise_for_status()
         body = response.json()
+        if (not isinstance(body, dict) or not isinstance(body.get("match"), bool)
+                or ("uncertain" in body and not isinstance(body["uncertain"], bool))):
+            return "review", ["csam_screening_unavailable"], {"provider": "dedicated", "error": True}
         detail = {"provider": "dedicated", "matched": bool(body.get("match")),
                   "classification": body.get("classification")}
         if body.get("match"):
@@ -376,6 +413,8 @@ def screen_csam(url: str, kind: str, general: Optional[Dict[str, Any]] = None
     provider = csam_provider()
     if provider == "dedicated":
         return _dedicated_csam(url, kind)
+    if provider == "derived_misconfigured":
+        return "review", ["csam_screening_unavailable"], {"provider": provider, "error": True}
 
     detail: Dict[str, Any] = {"provider": provider, "derivedFrom": (general or {}).get("provider")}
     if not general or general.get("error"):

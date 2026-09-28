@@ -1,0 +1,34 @@
+{
+  "capturedAt": "2026-09-28T02:31:55.758646+00:00",
+  "sourceCommit": "e3fa8c09421572f90b2a4c96c5779ec6dd5dfdfe",
+  "checks": [
+    {
+      "name": "providers-committed",
+      "exitCode": 0
+    },
+    {
+      "name": "unanswered-committed",
+      "exitCode": 0
+    },
+    {
+      "name": "worker-contract-committed",
+      "exitCode": 0
+    },
+    {
+      "name": "automation-committed",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-gate-committed",
+      "exitCode": 0
+    },
+    {
+      "name": "safety-actor-committed",
+      "exitCode": 0
+    },
+    {
+      "name": "mobile-config-committed",
+      "exitCode": 0
+    }
+  ]
+}

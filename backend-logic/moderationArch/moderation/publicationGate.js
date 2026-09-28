@@ -46,6 +46,7 @@
  */
 
 import { logger } from "../../shared/logger.js";
+import { createHash } from "node:crypto";
 import * as policyService from "./policyService.js";
 import { HARD_POLICY_REASONS, REASON_CODES } from "../shared/contracts.js";
 
@@ -114,7 +115,8 @@ const SCANNABLE_IMAGE = /\.(jpe?g|png|webp|gif|bmp)$/i;
 const UNSCANNABLE = /\.(mp4|webm|mov|m4v|avi|mkv|mp3|wav|m4a|aac|ogg|flac)$/i;
 
 function describeMedia(mediaUrls) {
-  const urls = (Array.isArray(mediaUrls) ? mediaUrls : []).map(String).filter(Boolean);
+  const urls = (Array.isArray(mediaUrls) ? mediaUrls : []).map((item) =>
+    typeof item === "string" ? item : String(item?.url || item?.image || item?.src || "")).filter(Boolean);
   const scannable = urls.filter((u) => SCANNABLE_IMAGE.test(new URL(u, "https://x.invalid").pathname));
   const unscannable = urls.filter((u) => UNSCANNABLE.test(new URL(u, "https://x.invalid").pathname));
   const unknown = urls.filter((u) => !scannable.includes(u) && !unscannable.includes(u));
@@ -142,6 +144,25 @@ export async function screenForPublication({
   const checks = {};
   try {
     const payload = String(text || "");
+    // Bind the completed text checks to the exact text and attachment list.
+    // Legacy holds without this binding remain for a human; no backfill infers a pass.
+    const urls = (Array.isArray(mediaUrls) ? mediaUrls : []).map((item) =>
+      typeof item === "string" ? item : String(item?.url || item?.image || item?.src || ""));
+    checks.sourceRevision = createHash("sha256").update(JSON.stringify([payload, urls])).digest("hex");
+    // The real policy reader returns an inactive empty fallback when no row
+    // is active. That is unavailable configuration, not a completed check.
+    // Existing injected decision-table policies need not implement this reader.
+    if (typeof policy.getActivePolicy === "function") {
+      const active = await policy.getActivePolicy();
+      checks.policy = { active: active?.is_active === true };
+      if (!checks.policy.active) {
+        return {
+          outcome: GATE_OUTCOMES.HELD,
+          holdReason: HOLD_REASONS.PROVIDER_UNAVAILABLE,
+          reasonCodes: [], checks, operationalError: "active_policy_unavailable",
+        };
+      }
+    }
 
     // ── 1. Hard policy. Prohibited material is refused outright ────────────
     // These are the reasons that carry no review threshold anywhere else in

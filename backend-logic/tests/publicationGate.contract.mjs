@@ -293,4 +293,17 @@ const { validatePolicyConfig } = await import("../moderationArch/moderation/poli
 }
 
 
+// A missing active row must not turn the policy service's empty fallback into
+// a successful required text check. No database or activation is performed.
+await withEnv(noProvider, async () => {
+  for (const active of [null, { is_active: false, version: "0.0.0" }]) {
+    const result = await gate.screenForPublication({
+      text: "ordinary synthetic fixture",
+      policy: { ...policy, async getActivePolicy() { return active; } },
+    });
+    assert.equal(result.outcome, gate.GATE_OUTCOMES.HELD);
+    assert.equal(result.operationalError, "active_policy_unavailable");
+  }
+});
+
 console.log("publicationGate.contract: all assertions passed");

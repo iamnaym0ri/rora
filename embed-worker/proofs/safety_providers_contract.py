@@ -59,6 +59,7 @@ check("Vision outage carries a reason code", sp.screen_image("u")[1], ["screenin
 # ── 2b. The inline read, and its cap ────────────────────────────────────────
 class _Resp:
     def __init__(self, chunks, length=None):
+        self.status_code = 200
         self._chunks, self.headers = chunks, ({"Content-Length": str(length)} if length else {})
     def __enter__(self): return self
     def __exit__(self, *a): return False
@@ -70,20 +71,20 @@ class _Req:
     def get(self, *a, **kw): return self._resp
 
 sp._requests = lambda: _Req(_Resp([b"x" * 10]))
-check("a small object reads inline", sp._fetch_bytes("u", max_bytes=100), b"x" * 10)
+check("a small object reads inline", sp._fetch_bytes("https://fixture.invalid/image.jpg", max_bytes=100), b"x" * 10)
 
 sp._requests = lambda: _Req(_Resp([b"x" * 10], length=999))
-check("a declared oversize body is refused before reading", sp._fetch_bytes("u", max_bytes=100), None)
+check("a declared oversize body is refused before reading", sp._fetch_bytes("https://fixture.invalid/image.jpg", max_bytes=100), None)
 
 sp._requests = lambda: _Req(_Resp([b"x" * 60, b"x" * 60]))
 check("a body that grows past the cap mid-stream is abandoned",
-      sp._fetch_bytes("u", max_bytes=100), None)
+      sp._fetch_bytes("https://fixture.invalid/image.jpg", max_bytes=100), None)
 
 class _Boom:
     def get(self, *a, **kw): raise RuntimeError("unreachable")
 sp._requests = lambda: _Boom()
 check("an unreadable object is None, which the caller turns into review",
-      sp._fetch_bytes("u"), None)
+      sp._fetch_bytes("https://fixture.invalid/image.jpg"), None)
 
 # ── 3. The image decision table ──────────────────────────────────────────────
 sp._vision_safesearch = lambda url, key: {"adult": "VERY_LIKELY", "violence": "UNLIKELY", "racy": "LIKELY"}

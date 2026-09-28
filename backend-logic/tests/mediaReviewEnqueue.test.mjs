@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { mock, test } from 'node:test';
+
+let queued = [];
+mock.module('../shared/db.js', { namedExports: { supabase: {
+  from(table) {
+    assert.equal(table, 'moderation_media_jobs');
+    return { async upsert(rows) { queued.push(...rows); return { error: null }; } };
+  },
+} } });
+mock.module('../moderationArch/moderation/policyService.js', {
+  namedExports: { isClassifierEnabled: async () => true },
+});
+mock.module('../moderationArch/shared/audit.js', {
+  namedExports: { recordSystemEvent: async () => {} },
+});
+const { queueForMediaReview } = await import('../moderationArch/moderation/asyncMediaReview.js');
+const subject = { subject_type: 'post', subject_id: '70001', user_id: 1 };
+
+test('Main visualMedia payload queues every selected object', async () => {
+  queued = [];
+  await queueForMediaReview({ ...subject, media_payload: {
+    visualMedia: ['https://fixture.invalid/a.jpg', 'https://fixture.invalid/b.mp4'],
+    caption: 'Harmless synthetic fixture',
+  } });
+  assert.deepEqual(queued.map(row => row.media_url), [
+    'https://fixture.invalid/a.jpg', 'https://fixture.invalid/b.mp4',
+  ]);
+});
+
+test('filtering an empty attachment does not transfer its type to another object', async () => {
+  queued = [];
+  await queueForMediaReview({ ...subject, media_payload: [
+    { type: 'image' }, { url: 'https://fixture.invalid/clip', type: 'video' },
+  ] });
+  assert.equal(queued.length, 1);
+  assert.equal(queued[0].media_type, 'video');
+});
+
+test('existing single-object media still queues once', async () => {
+  queued = [];
+  await queueForMediaReview({ ...subject,
+    media_payload: { url: 'https://fixture.invalid/a.jpg', type: 'image' },
+  });
+  assert.equal(queued.length, 1);
+  assert.equal(queued[0].subject_id, subject.subject_id);
+});

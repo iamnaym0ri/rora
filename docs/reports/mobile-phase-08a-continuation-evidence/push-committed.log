@@ -1,0 +1,755 @@
+TAP version 13
+# Subtest: every inbox event type has an explicit push decision
+ok 1 - every inbox event type has an explicit push decision
+  ---
+  duration_ms: 1.285907
+  type: 'test'
+  ...
+# Subtest: a new vocabulary entry fails loudly rather than defaulting
+ok 2 - a new vocabulary entry fails loudly rather than defaulting
+  ---
+  duration_ms: 0.562769
+  type: 'test'
+  ...
+# Subtest: retired event types never push
+ok 3 - retired event types never push
+  ---
+  duration_ms: 0.257167
+  type: 'test'
+  ...
+# Subtest: a refusal is never pushed
+ok 4 - a refusal is never pushed
+  ---
+  duration_ms: 14.085782
+  type: 'test'
+  ...
+# Subtest: payload copy names a kind of event and never what happened
+ok 5 - payload copy names a kind of event and never what happened
+  ---
+  duration_ms: 17.120584
+  type: 'test'
+  ...
+# Subtest: the payload carries a version, an opaque reference and a tag — and nothing else
+ok 6 - the payload carries a version, an opaque reference and a tag — and nothing else
+  ---
+  duration_ms: 1.639901
+  type: 'test'
+  ...
+# Subtest: a payload carrying an extra field is refused before any adapter sees it
+ok 7 - a payload carrying an extra field is refused before any adapter sees it
+  ---
+  duration_ms: 0.338172
+  type: 'test'
+  ...
+# Subtest: a payload whose visible copy was interpolated is refused
+ok 8 - a payload whose visible copy was interpolated is refused
+  ---
+  duration_ms: 0.317192
+  type: 'test'
+  ...
+# Subtest: a non-pushable event produces no payload at all
+ok 9 - a non-pushable event produces no payload at all
+  ---
+  duration_ms: 0.378782
+  type: 'test'
+  ...
+# Subtest: the collapse id is stable per event, so an uncertain retry folds
+ok 10 - the collapse id is stable per event, so an uncertain retry folds
+  ---
+  duration_ms: 0.49462
+  type: 'test'
+  ...
+# Subtest: the thread id groups by category and never by account or Verse
+ok 11 - the thread id groups by category and never by account or Verse
+  ---
+  duration_ms: 0.218664
+  type: 'test'
+  ...
+# Subtest: time-sensitive categories expire sooner
+ok 12 - time-sensitive categories expire sooner
+  ---
+  duration_ms: 0.104459
+  type: 'test'
+  ...
+# Subtest: the attachment tag changes with the revision and nothing else
+ok 13 - the attachment tag changes with the revision and nothing else
+  ---
+  duration_ms: 0.683807
+  type: 'test'
+  ...
+# Subtest: a tap destination is a Verse or the app, never anything invented
+ok 14 - a tap destination is a Verse or the app, never anything invented
+  ---
+  duration_ms: 0.249476
+  type: 'test'
+  ...
+# Subtest: only an invalid token retires a registration
+ok 15 - only an invalid token retires a registration
+  ---
+  duration_ms: 0.165651
+  type: 'test'
+  ...
+# Subtest: a bad payload is terminal; everything recoverable retries
+ok 16 - a bad payload is terminal; everything recoverable retries
+  ---
+  duration_ms: 0.161582
+  type: 'test'
+  ...
+# Subtest: membership is re-checked for in-Verse events and never for a removal notice
+ok 17 - membership is re-checked for in-Verse events and never for a removal notice
+  ---
+  duration_ms: 0.095822
+  type: 'test'
+  ...
+# (node:7537) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: lookup failure throws; absent explicit preference allows, mute denies
+ok 18 - lookup failure throws; absent explicit preference allows, mute denies
+  ---
+  duration_ms: 19.39255
+  type: 'test'
+  ...
+# Subtest: pending join request targets its current owner without requiring a membership
+ok 19 - pending join request targets its current owner without requiring a membership
+  ---
+  duration_ms: 9.769092
+  type: 'test'
+  ...
+# Subtest: blocks, account restrictions, expired/removed targets and failed reads refuse or retry
+ok 20 - blocks, account restrictions, expired/removed targets and failed reads refuse or retry
+  ---
+  duration_ms: 0.890048
+  type: 'test'
+  ...
+# Subtest: public profile Verse engagement uses publication access; changed access and deleted comment refuse
+ok 21 - public profile Verse engagement uses publication access; changed access and deleted comment refuse
+  ---
+  duration_ms: 2.522975
+  type: 'test'
+  ...
+# Subtest: removed Verse notice remains available; ownership offer requires pending recipient and current owner
+ok 22 - removed Verse notice remains available; ownership offer requires pending recipient and current owner
+  ---
+  duration_ms: 5.236948
+  type: 'test'
+  ...
+# Subtest: friend request withdrawal and friendship removal are current target refusals
+ok 23 - friend request withdrawal and friendship removal are current target refusals
+  ---
+  duration_ms: 0.718543
+  type: 'test'
+  ...
+# Subtest: restored Verse comments recheck exact membership and current recipe after access
+ok 24 - restored Verse comments recheck exact membership and current recipe after access
+  ---
+  duration_ms: 1.590981
+  type: 'test'
+  ...
+# [21:31:51.100] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+# (node:7538) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: push is opt-in: an account that never asked is never queued
+ok 25 - push is opt-in: an account that never asked is never queued
+  ---
+  duration_ms: 2.389662
+  type: 'test'
+  ...
+# Subtest: a non-pushable event is never queued, however the account is configured
+ok 26 - a non-pushable event is never queued, however the account is configured
+  ---
+  duration_ms: 19.375309
+  type: 'test'
+  ...
+# Subtest: the enqueued row captures the binding revision it was queued under
+ok 27 - the enqueued row captures the binding revision it was queued under
+  ---
+  duration_ms: 0.391349
+  type: 'test'
+  ...
+# Subtest: enqueue never throws, whatever goes wrong underneath
+ok 28 - enqueue never throws, whatever goes wrong underneath
+  ---
+  duration_ms: 3.434682
+  type: 'test'
+  ...
+# Subtest: a notification queued for account A is never delivered after account B attaches
+ok 29 - a notification queued for account A is never delivered after account B attaches
+  ---
+  duration_ms: 0.799068
+  type: 'test'
+  ...
+# Subtest: a superseded binding on the same account is also suppressed
+ok 30 - a superseded binding on the same account is also suppressed
+  ---
+  duration_ms: 0.226113
+  type: 'test'
+  ...
+# Subtest: a notification already read in the app does not buzz the phone
+ok 31 - a notification already read in the app does not buzz the phone
+  ---
+  duration_ms: 0.444318
+  type: 'test'
+  ...
+# Subtest: a category switched off between enqueue and send is honoured
+ok 32 - a category switched off between enqueue and send is honoured
+  ---
+  duration_ms: 0.233819
+  type: 'test'
+  ...
+# Subtest: a Verse muted after enqueue is honoured
+ok 33 - a Verse muted after enqueue is honoured
+  ---
+  duration_ms: 0.420957
+  type: 'test'
+  ...
+# Subtest: membership that ended after enqueue suppresses an in-Verse notification
+ok 34 - membership that ended after enqueue suppresses an in-Verse notification
+  ---
+  duration_ms: 0.540967
+  type: 'test'
+  ...
+# Subtest: a removal notice still reaches someone whose membership has just ended
+ok 35 - a removal notice still reaches someone whose membership has just ended
+  ---
+  duration_ms: 1.070071
+  type: 'test'
+  ...
+# Subtest: a failed lookup retries instead of sending speculatively
+ok 36 - a failed lookup retries instead of sending speculatively
+  ---
+  duration_ms: 0.68171
+  type: 'test'
+  ...
+# Subtest: an expired attachment is suppressed, not sent
+ok 37 - an expired attachment is suppressed, not sent
+  ---
+  duration_ms: 0.563941
+  type: 'test'
+  ...
+# Subtest: a device the person silenced is suppressed
+ok 38 - a device the person silenced is suppressed
+  ---
+  duration_ms: 0.173954
+  type: 'test'
+  ...
+# Subtest: eligibility reports a gone installation and a gone event distinctly
+ok 39 - eligibility reports a gone installation and a gone event distinctly
+  ---
+  duration_ms: 0.826709
+  type: 'test'
+  ...
+# Subtest: an accepted send is recorded as a receipt, not as a delivery
+ok 40 - an accepted send is recorded as a receipt, not as a delivery
+  ---
+  duration_ms: 0.381939
+  type: 'test'
+  ...
+# Subtest: an invalid token retires the registration, conditional on the binding
+ok 41 - an invalid token retires the registration, conditional on the binding
+  ---
+  duration_ms: 0.52291
+  type: 'test'
+  ...
+# Subtest: an invalid-token verdict about a token we have since replaced retires nothing
+ok 42 - an invalid-token verdict about a token we have since replaced retires nothing
+  ---
+  duration_ms: 0.394524
+  type: 'test'
+  ...
+# Subtest: a configuration failure retries and never touches the registration
+ok 43 - a configuration failure retries and never touches the registration
+  ---
+  duration_ms: 0.337798
+  type: 'test'
+  ...
+# Subtest: a bad payload is terminal and retries nothing
+ok 44 - a bad payload is terminal and retries nothing
+  ---
+  duration_ms: 17.47264
+  type: 'test'
+  ...
+# Subtest: an ambiguous outcome is retried and recorded as uncertain
+ok 45 - an ambiguous outcome is retried and recorded as uncertain
+  ---
+  duration_ms: 0.246771
+  type: 'test'
+  ...
+# Subtest: Retry-After raises the backoff floor
+ok 46 - Retry-After raises the backoff floor
+  ---
+  duration_ms: 0.350907
+  type: 'test'
+  ...
+# Subtest: a namespace from another deployment is terminal, missing configuration is not
+ok 47 - a namespace from another deployment is terminal, missing configuration is not
+  ---
+  duration_ms: 0.236012
+  type: 'test'
+  ...
+# Subtest: a token that will not decrypt is suppressed rather than sent as undefined
+ok 48 - a token that will not decrypt is suppressed rather than sent as undefined
+  ---
+  duration_ms: 0.347872
+  type: 'test'
+  ...
+# Subtest: a pass claims nothing while push is disabled
+ok 49 - a pass claims nothing while push is disabled
+  ---
+  duration_ms: 0.278662
+  type: 'test'
+  ...
+# Subtest: a pass claims nothing when no provider is configured
+ok 50 - a pass claims nothing when no provider is configured
+  ---
+  duration_ms: 0.180351
+  type: 'test'
+  ...
+# Subtest: a pass recovers lapsed leases and expires stale rows before claiming
+ok 51 - a pass recovers lapsed leases and expires stale rows before claiming
+  ---
+  duration_ms: 0.375527
+  type: 'test'
+  ...
+# Subtest: one exploding delivery neither abandons the batch nor holds its lease
+ok 52 - one exploding delivery neither abandons the batch nor holds its lease
+  ---
+  duration_ms: 5.385434
+  type: 'test'
+  ...
+# [21:31:51.174] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+# [21:31:51.264] WARN: Push could not be queued; the notification is unaffected
+#     service: "rora-backend"
+#     context: "push.enqueue"
+#     eventId: 9001
+#     err: {
+#       "type": "Error",
+#       "frames": [
+#         "at h.deps.installationModel.listDispatchable (pushDispatch.test.mjs:153:67)",
+#         "at enqueueForInboxEvent (pushDispatchService.js:109:54)"
+#       ]
+#     }
+# [21:31:51.269] WARN: Preference lookup failed; retrying rather than sending
+#     service: "rora-backend"
+#     context: "push.eligibility"
+#     err: {
+#       "type": "Error",
+#       "frames": [
+#         "at settingsDown.deps.authority.getSettingsRow (pushDispatch.test.mjs:224:68)",
+#         "at evaluateEligibility (pushDispatchService.js:184:38)",
+#         "at sendOne (pushDispatchService.js:209:29)"
+#       ]
+#     }
+# [21:31:51.270] WARN: Current authority unavailable; retrying
+#     service: "rora-backend"
+#     context: "push.eligibility"
+# [21:31:51.296] ERROR: Delivery failed unexpectedly
+#     service: "rora-backend"
+#     context: "push.send"
+#     deliveryId: 1
+#     err: {
+#       "type": "Error",
+#       "frames": [
+#         "at h.deps.installationModel.findByInstallationId (pushDispatch.test.mjs:411:39)",
+#         "at sendOne (pushDispatchService.js:206:53)",
+#         "at runDispatchPass (pushDispatchService.js:457:28)"
+#       ]
+#     }
+# Subtest: APNs: an accepted notification carries the documented headers
+ok 53 - APNs: an accepted notification carries the documented headers
+  ---
+  duration_ms: 108.226464
+  type: 'test'
+  ...
+# Subtest: APNs: the provider JWT is reused across sends
+ok 54 - APNs: the provider JWT is reused across sends
+  ---
+  duration_ms: 4.09162
+  type: 'test'
+  ...
+# Subtest: APNs: a 410 is an invalid token and carries the moment it died
+ok 55 - APNs: a 410 is an invalid token and carries the moment it died
+  ---
+  duration_ms: 47.635114
+  type: 'test'
+  ...
+# Subtest: APNs: a bad provider token is a configuration fault, not a dead device
+ok 56 - APNs: a bad provider token is a configuration fault, not a dead device
+  ---
+  duration_ms: 2.527074
+  type: 'test'
+  ...
+# Subtest: APNs: throttling reports Retry-After
+ok 57 - APNs: throttling reports Retry-After
+  ---
+  duration_ms: 2.823528
+  type: 'test'
+  ...
+# Subtest: APNs: a connection dropped after the request went out is UNCERTAIN, not failed
+ok 58 - APNs: a connection dropped after the request went out is UNCERTAIN, not failed
+  ---
+  duration_ms: 2.538303
+  type: 'test'
+  ...
+# Subtest: APNs: an unsignable key fails as configuration without reaching the network
+ok 59 - APNs: an unsignable key fails as configuration without reaching the network
+  ---
+  duration_ms: 3.243557
+  type: 'test'
+  ...
+# Subtest: FCM: an accepted message carries a duration TTL, the channel and a collapse key
+ok 60 - FCM: an accepted message carries a duration TTL, the channel and a collapse key
+  ---
+  duration_ms: 2.415997
+  type: 'test'
+  ...
+# Subtest: FCM: the access token is minted once and reused
+ok 61 - FCM: the access token is minted once and reused
+  ---
+  duration_ms: 2.528271
+  type: 'test'
+  ...
+# Subtest: FCM: UNREGISTERED retires the registration, INVALID_ARGUMENT does not
+ok 62 - FCM: UNREGISTERED retires the registration, INVALID_ARGUMENT does not
+  ---
+  duration_ms: 3.335197
+  type: 'test'
+  ...
+# Subtest: FCM: a rejected token exchange is a configuration fault and sends nothing
+ok 63 - FCM: a rejected token exchange is a configuration fault and sends nothing
+  ---
+  duration_ms: 41.271688
+  type: 'test'
+  ...
+# Subtest: FCM: a timeout after the request went out is uncertain
+ok 64 - FCM: a timeout after the request went out is uncertain
+  ---
+  duration_ms: 1.633026
+  type: 'test'
+  ...
+# Subtest: APNs reason strings are sorted the way Apple documents them
+ok 65 - APNs reason strings are sorted the way Apple documents them
+  ---
+  duration_ms: 0.262784
+  type: 'test'
+  ...
+# Subtest: FCM codes are sorted the way Google documents them
+ok 66 - FCM codes are sorted the way Google documents them
+  ---
+  duration_ms: 0.200378
+  type: 'test'
+  ...
+# Subtest: a provider's verdict about a token we have already replaced is ignored
+ok 67 - a provider's verdict about a token we have already replaced is ignored
+  ---
+  duration_ms: 0.185549
+  type: 'test'
+  ...
+# Subtest: Retry-After is read in both the forms providers send
+ok 68 - Retry-After is read in both the forms providers send
+  ---
+  duration_ms: 0.144116
+  type: 'test'
+  ...
+# [21:31:51.433] ERROR: APNs provider token could not be signed
+#     service: "rora-backend"
+#     context: "push.apns"
+#     err: {
+#       "type": "Error",
+#       "code": "ERR_OSSL_UNSUPPORTED",
+#       "frames": [
+#         "at providerToken (apnsAdapter.js:58:6)",
+#         "at sendApns (apnsAdapter.js:122:21)",
+#         "at TestContext.<anonymous> (pushProviders.test.mjs:170:24)"
+#       ]
+#     }
+# [21:31:51.483] ERROR: FCM access token could not be obtained
+#     service: "rora-backend"
+#     context: "push.fcm"
+#     err: {
+#       "type": "Error",
+#       "frames": [
+#         "at <anonymous> (fcmAdapter.js:66:29)"
+#       ]
+#     }
+# (node:7571) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the list handed to the database is exactly the policy's pushable set
+ok 69 - the list handed to the database is exactly the policy's pushable set
+  ---
+  duration_ms: 1.301063
+  type: 'test'
+  ...
+# Subtest: a hole past the old 200-row limit is reached, because covered work never enters the budget
+ok 70 - a hole past the old 200-row limit is reached, because covered work never enters the budget
+  ---
+  duration_ms: 22.552588
+  type: 'test'
+  ...
+# Subtest: a second pass over the same window writes nothing and costs nothing
+ok 71 - a second pass over the same window writes nothing and costs nothing
+  ---
+  duration_ms: 2.516722
+  type: 'test'
+  ...
+# Subtest: a pass that runs out of budget resumes where it stopped instead of restarting
+ok 72 - a pass that runs out of budget resumes where it stopped instead of restarting
+  ---
+  duration_ms: 24.728306
+  type: 'test'
+  ...
+# Subtest: a cursor older than the window is dropped rather than used to skip
+ok 73 - a cursor older than the window is dropped rather than used to skip
+  ---
+  duration_ms: 0.578323
+  type: 'test'
+  ...
+# Subtest: events sharing a timestamp are walked, not looped on
+ok 74 - events sharing a timestamp are walked, not looped on
+  ---
+  duration_ms: 0.515694
+  type: 'test'
+  ...
+# Subtest: recovered, still pending and expired are counted apart
+ok 75 - recovered, still pending and expired are counted apart
+  ---
+  duration_ms: 0.563914
+  type: 'test'
+  ...
+# Subtest: a device that attached after the notification is not handed the backlog
+ok 76 - a device that attached after the notification is not handed the backlog
+  ---
+  duration_ms: 0.299591
+  type: 'test'
+  ...
+# Subtest: the sweep does no work at all while push delivery is off
+ok 77 - the sweep does no work at all while push delivery is off
+  ---
+  duration_ms: 0.422711
+  type: 'test'
+  ...
+# Subtest: a missing recovery read is reported, not silently treated as an empty window
+ok 78 - a missing recovery read is reported, not silently treated as an empty window
+  ---
+  duration_ms: 1.415052
+  type: 'test'
+  ...
+# [21:31:52.029] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+# [21:31:52.114] INFO: Reconciliation queued notifications the inline path missed
+#     service: "rora-backend"
+#     context: "push.reconcile"
+#     scanned: 10
+#     queued: 10
+#     recovered: 10
+#     pending: 0
+#     expired: 0
+#     exhausted: false
+#     resumeAfter: null
+# [21:31:52.117] INFO: Reconciliation queued notifications the inline path missed
+#     service: "rora-backend"
+#     context: "push.reconcile"
+#     scanned: 30
+#     queued: 30
+#     recovered: 30
+#     pending: 0
+#     expired: 0
+#     exhausted: false
+#     resumeAfter: null
+# [21:31:52.123] INFO: Reconciliation queued notifications the inline path missed
+#     service: "rora-backend"
+#     context: "push.reconcile"
+#     scanned: 200
+#     queued: 0
+#     recovered: 0
+#     pending: 200
+#     expired: 0
+#     exhausted: true
+#     resumeAfter: {
+#       "createdAt": "2026-09-23T11:51:19.000Z",
+#       "id": 1199
+#     }
+# [21:31:52.139] INFO: Reconciliation queued notifications the inline path missed
+#     service: "rora-backend"
+#     context: "push.reconcile"
+#     scanned: 200
+#     queued: 0
+#     recovered: 0
+#     pending: 200
+#     expired: 0
+#     exhausted: true
+#     resumeAfter: {
+#       "createdAt": "2026-09-23T11:54:39.000Z",
+#       "id": 1399
+#     }
+# [21:31:52.142] INFO: Reconciliation queued notifications the inline path missed
+#     service: "rora-backend"
+#     context: "push.reconcile"
+#     scanned: 5
+#     queued: 5
+#     recovered: 5
+#     pending: 0
+#     expired: 0
+#     exhausted: false
+#     resumeAfter: null
+# [21:31:52.143] INFO: Reconciliation queued notifications the inline path missed
+#     service: "rora-backend"
+#     context: "push.reconcile"
+#     scanned: 2
+#     queued: 0
+#     recovered: 0
+#     pending: 2
+#     expired: 0
+#     exhausted: true
+#     resumeAfter: {
+#       "createdAt": "2026-09-23T11:52:00.000Z",
+#       "id": 2001
+#     }
+# [21:31:52.143] INFO: Reconciliation queued notifications the inline path missed
+#     service: "rora-backend"
+#     context: "push.reconcile"
+#     scanned: 2
+#     queued: 0
+#     recovered: 0
+#     pending: 2
+#     expired: 0
+#     exhausted: true
+#     resumeAfter: {
+#       "createdAt": "2026-09-23T11:52:00.000Z",
+#       "id": 2003
+#     }
+# [21:31:52.143] INFO: Reconciliation queued notifications the inline path missed
+#     service: "rora-backend"
+#     context: "push.reconcile"
+#     scanned: 3
+#     queued: 1
+#     recovered: 1
+#     pending: 1
+#     expired: 1
+#     exhausted: false
+#     resumeAfter: null
+# [21:31:52.146] WARN: Recovery is not running: apply the Phase 7 push migration before this build
+#     service: "rora-backend"
+#     context: "push.reconcile"
+# (node:7573) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a token of the wrong shape for its platform is refused
+ok 79 - a token of the wrong shape for its platform is refused
+  ---
+  duration_ms: 1.238012
+  type: 'test'
+  ...
+# Subtest: a first registration mints an installation the client did not choose
+ok 80 - a first registration mints an installation the client did not choose
+  ---
+  duration_ms: 16.127552
+  type: 'test'
+  ...
+# Subtest: registering again with the same token is idempotent and keeps the binding
+ok 81 - registering again with the same token is idempotent and keeps the binding
+  ---
+  duration_ms: 0.421186
+  type: 'test'
+  ...
+# Subtest: a rotated token keeps the binding, so queued work is not invalidated
+ok 82 - a rotated token keeps the binding, so queued work is not invalidated
+  ---
+  duration_ms: 0.39749
+  type: 'test'
+  ...
+# Subtest: a reinstall presenting the same token adopts the existing row
+ok 83 - a reinstall presenting the same token adopts the existing row
+  ---
+  duration_ms: 0.274974
+  type: 'test'
+  ...
+# Subtest: an installation id belonging to another account cannot be taken over
+ok 84 - an installation id belonging to another account cannot be taken over
+  ---
+  duration_ms: 15.331285
+  type: 'test'
+  ...
+# Subtest: account A → B on one device: B attaches, and A's binding is superseded
+ok 85 - account A → B on one device: B attaches, and A's binding is superseded
+  ---
+  duration_ms: 36.811865
+  type: 'test'
+  ...
+# Subtest: A's detach replayed after B attaches changes nothing
+ok 86 - A's detach replayed after B attaches changes nothing
+  ---
+  duration_ms: 0.436766
+  type: 'test'
+  ...
+# Subtest: detaching someone else's installation answers exactly like detaching a missing one
+ok 87 - detaching someone else's installation answers exactly like detaching a missing one
+  ---
+  duration_ms: 2.445285
+  type: 'test'
+  ...
+# Subtest: an unconfigured build says so honestly instead of pretending to register
+ok 88 - an unconfigured build says so honestly instead of pretending to register
+  ---
+  duration_ms: 0.582624
+  type: 'test'
+  ...
+# Subtest: push is off until asked for, and turning it off detaches nothing
+ok 89 - push is off until asked for, and turning it off detaches nothing
+  ---
+  duration_ms: 4.808323
+  type: 'test'
+  ...
+# Subtest: a per-device switch is separate from the account switch
+ok 90 - a per-device switch is separate from the account switch
+  ---
+  duration_ms: 0.371936
+  type: 'test'
+  ...
+# Subtest: push state names devices without naming tokens
+ok 91 - push state names devices without naming tokens
+  ---
+  duration_ms: 0.264101
+  type: 'test'
+  ...
+# Subtest: a tap resolves only for the account the notification was written for
+ok 92 - a tap resolves only for the account the notification was written for
+  ---
+  duration_ms: 0.440053
+  type: 'test'
+  ...
+# [21:31:52.170] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+# [21:31:52.339] WARN: Registration presented an installation attached to another account; minting a new one
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 22
+1..92
+# tests 92
+# suites 0
+# pass 92
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2132.832228

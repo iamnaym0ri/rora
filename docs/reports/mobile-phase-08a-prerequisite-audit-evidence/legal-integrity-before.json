@@ -1,0 +1,18 @@
+{
+  "activationAllowed": false,
+  "sourceBindings": 306,
+  "mismatches": [
+    {
+      "file": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+      "issue": "source_mismatch"
+    },
+    {
+      "file": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "issue": "source_mismatch"
+    },
+    {
+      "file": "embed-worker/rora_embed_worker.py",
+      "issue": "source_mismatch"
+    }
+  ]
+}

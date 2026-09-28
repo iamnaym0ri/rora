@@ -1,6 +1,21 @@
 # Child-safety escalation — operator runbook
 
-**Status: the software works locally; the process has no appointed owner.**
+**Current status (September 27, 2026 continuation): local integration proof passes; production handoff and human coverage remain open.**
+Source candidate `e3fa8c09421572f90b2a4c96c5779ec6dd5dfdfe` opens internal cases through the existing SQL function
+and retries a failed/missing-actor handoff without undoing removal. Supplied receipts DB-06/07 establish applied
+functions/runtime SELECT; they do not prove a logged-in operational journey.
+
+The operator must provision a dedicated active admin attribution identity through the supported account process,
+deploy/configure `RORA_SAFETY_SYSTEM_ACTOR_ID` on the backend first (login, old sessions and step-up denied),
+then use the same ID on the worker. Do not use the owner's root identity. See the
+[consolidated action packet](../mobile/phase8a-operator-actions.md) for review, rollback and controlled verification.
+
+The Safety screen is the internal case delivery surface; no email/pager or external referral is claimed.
+HTTP allows mod viewing, admin/root case operations and root-only recording/acknowledgment of an actual referral.
+SQL separately requires active admin/root and does not duplicate every HTTP root-only rule.
+The local proof exercises service/SQL authority, not actual logged-in UI sessions. Case creation is not human response.
+
+
 Nothing in this runbook has been exercised against a real external body, no
 report has ever been submitted from Rora, and no contact has been named. Those
 are owner actions and they are listed at the end.
@@ -39,10 +54,11 @@ set it either.
 
 ## Triage
 
-1. **Content is already restricted before you see it.** `csam`,
+1. **Inspect the subject's current restriction and decision.** `csam`,
    `credible_threat` and `illegal_content` are `HARD_POLICY_REASONS`: one report
-   quarantines the subject immediately, with no threshold. You are not racing
-   the content.
+   requests quarantine with no threshold. Automatic escalation requires the
+   unchanged moderation revision and preserves a newer human decision. The
+   report remains accepted if that guarded update loses its race.
 2. **Work from the admin portal queue** (`/queue/pending`, filtered by reason
    code). Everything up to this point is the existing moderation system and is
    unchanged by Phase 7.5.
@@ -82,8 +98,7 @@ child-safety case.
 ## The reporting decision
 
 **This decision belongs to the named child safety contact.** Nobody else makes
-it. As of this writing no contact has been appointed, which is the single
-blocking gap — see below.
+it. As of this writing no contact has been appointed, and coverage, authenticated workflow and deployed handoff remain open — see below.
 
 If the decision is **not to report**:
 
@@ -169,9 +184,9 @@ which reports the two axes and the number of live holds.
 | --- | --- |
 | **A named child safety point of contact**, in Play Console and internally. Play requires a named individual before certification. Nothing in this runbook happens without one. | Account holder |
 | **A registered reporting channel** with the external body, and the credentials or account needed to submit. The submission is manual and the account is not Rora's to create. | Account holder + the named contact |
-| **A stated response time.** Apple's review template expects action within 24 hours. No SLA is published today, and one must not be published before somebody can meet it. | Owner |
+| **A stated response time.** Define a response target consistent with applicable obligations and staff it before publishing an SLA. No response coverage is attested here. | Owner |
 | **Coverage.** One contact is a single point of failure for a duty that does not pause. | Owner |
-| **Applying the Phase 7.5 migrations.** `child_safety_cases` and the two functions do not exist in production yet. | Operator |
+| **Fresh catalog/runtime verification.** Phase 8A's September 26 receipt records `child_safety_cases` and its opening/reporting functions applied; its later report also records the panel-action functions applied. Do not reapply from this old checklist. The continuation supplied DB-06/07 resolves catalog/grant observations; authenticated operational workflow remains open. | Operator |
 
 ## Consult the primary sources
 
@@ -192,3 +207,6 @@ is rolled back, and sends nothing anywhere.
 **Never use real material to rehearse this.** Do not search for it, do not
 download it, and do not forward it. The fixtures in that proof are obviously
 fake strings, and that is the standard.
+
+/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/child-safety-escalation.md
+/Users/josh/Projects/rora/docs/runbooks/child-safety-escalation.md

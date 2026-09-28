@@ -1,0 +1,8 @@
+{
+  "checkedAt": "2026-09-28T00:22:54.267009+00:00",
+  "source": "https://nodejs.org/dist/latest-v22.x/node-v22.23.3-darwin-x64.tar.gz",
+  "sha256": "8a677b0219178efd6eb0e475457c4afb452b521a92f6e67845a73bd85727f2a8",
+  "installed": "/Users/josh/.cache/rora-audit-toolchain/node-v22.23.3-darwin-x64",
+  "machine": "x86_64",
+  "scope": "User-local toolchain for prerequisite verification; system PATH unchanged"
+}

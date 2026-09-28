@@ -1,0 +1,6 @@
+{"timestamp": "2026-09-27T21:10:22", "level": "warning", "service": "rora-embed-worker", "message": "GOOGLE_VISION_API_KEY not set - image safety scanning disabled"}
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK

@@ -1,0 +1,74 @@
+{"postgres":"PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit","postgrest":"real process","scope":"disposable minimal schema, runtime service_role, synthetic bytes/providers"}
+(node:7223) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7223) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[21:29:33.083] WARN: Created content was blocked by moderation
+    service: "rora-backend"
+    context: "mainContent.createContent"
+    postId: 1
+    visibility: "soft_hidden"
+[21:29:33.129] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "1"
+    count: 2
+PASS real Main handler → PostgreSQL insert trigger → preserved hold → PostgREST enqueue (image/video); Verse gate/normalizer enqueue; anonymous denial
+[21:29:33.178] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "2"
+    count: 1
+/Users/josh/.cache/rora-audit-toolchain/worker-proof-venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Object too large to screen inline
+PASS actual queue, Main/Verse all attachments, private byte transport, public embedding boundary, idempotent duplicate release
+PASS mixed attachments, manual, malformed, review and removal cannot partially release
+PASS text/manual/policy/legacy holds and changed text refuse media-only approval
+PASS late pass/review, human remove/quarantine/approval, shared upsert attribution, edited/deleted source fences
+PASS private-byte missing credentials and byte cap fail closed
+{"timestamp": "2026-09-27T21:29:39", "level": "error", "service": "rora-embed-worker", "message": "CSAM axis fired with no RORA_SAFETY_SYSTEM_ACTOR_ID configured; content is actioned but no child-safety case was opened", "post_id": 19, "reason_codes": ["csam_suspected_derived"]}
+{"timestamp": "2026-09-27T21:29:39", "level": "warning", "service": "rora-embed-worker", "message": "Child-safety case opened from an automated signal", "post_id": 19, "case_reference": "RORA-5de2d2fa-1691-4f58-8312-f2f2e4e45de8", "reason_codes": ["csam_suspected_derived"]}
+PASS configured automated safety case, missing actor removal preserved, retry handoff and duplicate case idempotency; no external referral
+{"timestamp": "2026-09-27T21:29:40", "level": "error", "service": "rora-embed-worker", "message": "CSAM axis fired with no RORA_SAFETY_SYSTEM_ACTOR_ID configured; content is actioned but no child-safety case was opened", "post_id": "3", "reason_codes": ["csam_suspected_derived"]}
+{"timestamp": "2026-09-27T21:29:40", "level": "warning", "service": "rora-embed-worker", "message": "Child-safety case opened from an automated signal", "post_id": "3", "case_reference": "RORA-515727fa-2180-4cba-8729-ee453e06e7ac", "reason_codes": ["csam_suspected_derived"]}
+PASS old message queue late pass/review preserves human actor; missing-actor removal retries case even if next verdict passes
+(node:7468) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS backend automatic baseline and stale callback cannot replace human state through real PostgREST
+(node:7469) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS retention registration, runtime DELETE grants, bounded sweep, unexpired/pending records, minimum windows, empty stores, two scheduler instances with durable exclusion; push delivery disabled
+(node:7470) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+2 !== 1
+
+    at file:///Users/josh/Projects/rora/backend-logic/tests/safetyCaseHandoff.proof.mjs:12:60
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.3
+file:///Users/josh/Projects/rora/backend-logic/tests/phase8aPipeline.proof.mjs:21
+ child.on('error',reject);child.on('exit',code=>code===0?resolve():reject(Error(`proof child exit ${code}`)));
+                                                                          ^
+
+Error: proof child exit 1
+    at ChildProcess.<anonymous> (file:///Users/josh/Projects/rora/backend-logic/tests/phase8aPipeline.proof.mjs:21:75)
+    at ChildProcess.emit (node:events:519:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:293:12)
+
+Node.js v22.23.3

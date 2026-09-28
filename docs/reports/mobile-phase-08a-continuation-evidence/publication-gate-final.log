@@ -1,0 +1,6 @@
+publicationGate.contract: all assertions passed
+[21:12:07.932] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000

@@ -162,6 +162,7 @@ export async function createContent(req, res) {
         storageObjects.push({
           bucket: process.env.SUPABASE_MEDIA_BUCKET || "rora-media",
           objectKey: up.objectKey,
+          type: file.mimetype,
         });
       }
     }

@@ -1,0 +1,14 @@
+  PASS  the switch is off by default
+  PASS  with the switch off, a Verse that already says mature is still STANDARD
+  PASS  with the switch on, a mature Verse resolves to MATURE
+  PASS  an unset or unknown tier is STANDARD, switch on or off
+  PASS  every floor code is a floor violation
+  PASS  the floor removes in a MATURE Verse, with the switch on
+  PASS  a floor code mixed with a relaxable one still removes
+  PASS  STANDARD does not soften anything
+  PASS  MATURE permits a purely adult-content verdict
+  PASS  MATURE does not permit a verdict resting on anything else
+  PASS  MATURE never turns unscreened into clean
+  PASS  with the switch off, no Verse can host adult material
+
+12/12 verse content-tier checks passed

@@ -1,0 +1,69 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora
+
+ ❯ backend-logic/tests/safetySystemActorAuth.test.mjs (4 tests | 3 failed) 30ms
+   × configured automated actor cannot log in even with valid credentials 14ms
+   × configured actor cannot reuse an old session 12ms
+   × both step-up paths refuse the configured actor 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  backend-logic/tests/safetySystemActorAuth.test.mjs > configured automated actor cannot log in even with valid credentials
+AssertionError: expected TypeError: Cannot read properties of unde… to match object { status: 401 }
+
+- Expected
++ Received
+
+- {
+-   "status": 401,
++ TypeError {
++   "message": "Cannot read properties of undefined (reading 'insert')",
+  }
+
+ ❯ backend-logic/tests/safetySystemActorAuth.test.mjs:13:85
+     11| afterEach(()=>{delete process.env.RORA_SAFETY_SYSTEM_ACTOR_ID;});
+     12| test('configured automated actor cannot log in even with valid credent…
+     13|  await expect(authenticate({username:'fixture',password:'valid',totpCo…
+       |                                                                                     ^
+     14|  expect(m.verifyPassword).not.toHaveBeenCalled();expect(m.from).not.to…
+     15|  expect(m.audit).toHaveBeenCalledWith(expect.objectContaining({payload…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  backend-logic/tests/safetySystemActorAuth.test.mjs > configured actor cannot reuse an old session
+TypeError: supabase.from(...).update is not a function
+ ❯ validateSession backend-logic/moderationArch/privilege/privilegeAuthService.js:236:6
+    234|   await supabase
+    235|     .from("privileged_sessions")
+    236|     .update({ last_activity_at: new Date().toISOString() })
+       |      ^
+    237|     .eq("id", session.id);
+    238|
+ ❯ backend-logic/tests/safetySystemActorAuth.test.mjs:19:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  backend-logic/tests/safetySystemActorAuth.test.mjs > both step-up paths refuse the configured actor
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ backend-logic/tests/safetySystemActorAuth.test.mjs:22:90
+     20| });
+     21| test('both step-up paths refuse the configured actor',async()=>{
+     22|  expect(await verifyStepUp({accountId:m.account.id,password:'valid',to…
+       |                                                                                          ^
+     23|  expect(await verifyPasswordOnlyStepUp({accountId:m.account.id,passwor…
+     24|  expect(m.verifyPassword).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  21:06:18
+   Duration  853ms (transform 430ms, setup 0ms, import 537ms, tests 30ms, environment 0ms)

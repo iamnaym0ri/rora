@@ -144,8 +144,7 @@ export async function submitReport({
 
   // Hard policy reports trigger immediate quarantine
   if (HARD_POLICY_REASONS.has(reasonCode)) {
-    await escalateToQuarantine(subjectType, subjectId, existingState, [reasonCode], policyVersionId);
-    autoActioned = true;
+    autoActioned = await escalateToQuarantine(subjectType, subjectId, existingState, [reasonCode], policyVersionId);
   } else {
     // Check report count thresholds
     const openCount = await repository.countOpenReportsForSubject(subjectType, subjectId);
@@ -153,11 +152,9 @@ export async function submitReport({
     const flagThresholds = await policyService.getAutoFlagThresholds();
 
     if (openCount >= quarantineThresholds.reportCount) {
-      await escalateToQuarantine(subjectType, subjectId, existingState, [reasonCode], policyVersionId);
-      autoActioned = true;
+      autoActioned = await escalateToQuarantine(subjectType, subjectId, existingState, [reasonCode], policyVersionId);
     } else if (openCount >= flagThresholds.reportCount) {
-      await escalateToFlagged(subjectType, subjectId, existingState, [reasonCode], policyVersionId);
-      autoActioned = true;
+      autoActioned = await escalateToFlagged(subjectType, subjectId, existingState, [reasonCode], policyVersionId);
     }
   }
 
@@ -171,17 +168,18 @@ async function escalateToQuarantine(subjectType, subjectId, existingState, reaso
   const currentVisibility = existingState?.visibility_state || VISIBILITY_STATES.VISIBLE;
 
   // Don't downgrade from removed
-  if (currentVisibility === VISIBILITY_STATES.REMOVED) return;
+  if (currentVisibility === VISIBILITY_STATES.REMOVED) return false;
 
   const previousState = existingState
     ? { visibility: existingState.visibility_state, decision: existingState.decision_state }
     : null;
 
-  await repository.updateSubjectState(subjectType, subjectId, {
+  const changed = await repository.updateAutomatedSubjectState(subjectType, subjectId, existingState, {
     visibility_state: VISIBILITY_STATES.QUARANTINED,
     decision_state: DECISION_STATES.PENDING_REVIEW,
     reason_codes: mergeReasonCodes(existingState?.reason_codes, reasonCodes),
   });
+  if (!changed) return false;
 
   // A seed asset carries its state in TWO places, and the curated feed reads
   // the other one. `verse_seed_assets.feed_eligible` is what decides whether an
@@ -217,6 +215,7 @@ async function escalateToQuarantine(subjectType, subjectId, existingState, reaso
   }).catch((err) => {
     logger.error({ err, context: "reportingService.escalateToQuarantine", subjectType, subjectId }, "Failed to record system quarantine event");
   });
+  return true;
 }
 
 /**
@@ -226,16 +225,17 @@ async function escalateToFlagged(subjectType, subjectId, existingState, reasonCo
   const currentDecision = existingState?.decision_state || DECISION_STATES.CLEAN;
 
   // Don't downgrade from pending_review or actioned
-  if (currentDecision === DECISION_STATES.PENDING_REVIEW || currentDecision === DECISION_STATES.ACTIONED) return;
+  if (currentDecision === DECISION_STATES.PENDING_REVIEW || currentDecision === DECISION_STATES.ACTIONED) return false;
 
   const previousState = existingState
     ? { visibility: existingState.visibility_state, decision: existingState.decision_state }
     : null;
 
-  await repository.updateSubjectState(subjectType, subjectId, {
+  const changed = await repository.updateAutomatedSubjectState(subjectType, subjectId, existingState, {
     decision_state: DECISION_STATES.FLAGGED,
     reason_codes: mergeReasonCodes(existingState?.reason_codes, reasonCodes),
   });
+  if (!changed) return false;
 
   recordSystemEvent({
     subjectType,
@@ -251,6 +251,7 @@ async function escalateToFlagged(subjectType, subjectId, existingState, reasonCo
   }).catch((err) => {
     logger.error({ err, context: "reportingService.escalateToFlagged", subjectType, subjectId }, "Failed to record system flagged event");
   });
+  return true;
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────

@@ -1,0 +1,25 @@
+[19:39:56.177] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "audit.invalid"
+    requestTimeoutMs: 10000
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'approved' !== 'held'
+
+    at file:///Users/josh/Projects/rora/backend-logic/tests/publicationGate.contract.mjs:304:12
+    at async withEnv (file:///Users/josh/Projects/rora/backend-logic/tests/publicationGate.contract.mjs:41:16)
+    at async file:///Users/josh/Projects/rora/backend-logic/tests/publicationGate.contract.mjs:298:1 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'approved',
+  expected: 'held',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.3

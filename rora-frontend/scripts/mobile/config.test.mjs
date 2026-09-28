@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { trialConfig } from './config.mjs';
 test('connected builds need explicit isolated HTTPS origins; preparation stays inert', () => {
   assert.throws(() => trialConfig({}));
@@ -16,4 +17,28 @@ test('association resources bind exact identities and reject placeholders/produc
   assert.equal(resources.android[0].target.sha256_cert_fingerprints[0],certificate);
   assert.throws(()=>associationResources('0000000000',certificate,'trial.example.test'));
   assert.throws(()=>associationResources('TESTTEAM12',certificate,'rorasocial.com'));
+});
+
+test('release links cover the app host and existing website links without claiming marketing paths', () => {
+  const resources = associationResources('TESTTEAM12', Array(32).fill('AB').join(':'),
+    'app.rorasocial.com', 'production', { appId: 'com.rorasocial.app', allowProduction: true, webHost: 'rorasocial.com' });
+  assert.match(resources.entitlements, /applinks:app\.rorasocial\.com/);
+  assert.match(resources.entitlements, /applinks:rorasocial\.com/);
+  assert.equal(resources.android[0].target.package_name, 'com.rorasocial.app');
+  const paths = resources.apple.applinks.details[0].components.map(c => c['/']);
+  assert.ok(paths.includes('/p/*'));
+  assert.ok(!paths.includes('/*'));
+  const manifest = readFileSync(new URL('../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+  assert.match(manifest, /android:host="\$\{webLinkHost\}"/);
+  assert.match(manifest, /android:host="\$\{trialLinkHost\}"/);
+});
+
+test('association requests bypass the SPA fallback, including when the file is absent', () => {
+  const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+  const spa = new RegExp('^' + config.rewrites.find(r => r.destination === '/index.html').source + '$');
+  for (const path of ['/.well-known/assetlinks.json', '/.well-known/apple-app-site-association', '/apple-app-site-association']) {
+    assert.equal(spa.test(path), false, path);
+  }
+  assert.ok(spa.test('/main/feed'));
+  assert.ok(spa.test('/'));
 });

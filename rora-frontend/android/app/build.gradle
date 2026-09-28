@@ -24,6 +24,7 @@ android {
         versionName env('RORA_APP_VERSION', '1.0')
         manifestPlaceholders = [
             trialLinkHost: env('RORA_LINK_HOST', env('RORA_TRIAL_LINK_HOST', 'mobile-trial.invalid')),
+            webLinkHost: new java.net.URI(env('VITE_MOBILE_SITE_ORIGIN', 'https://mobile-trial.invalid')).host,
         ]
         // The launcher label. Generated rather than held in strings.xml so the
         // display name travels with the rest of the artifact's identity; the

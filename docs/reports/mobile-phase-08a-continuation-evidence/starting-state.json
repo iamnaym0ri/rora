@@ -1,0 +1,11 @@
+{
+  "capturedAt": "2026-09-28T01:51:32.021281+00:00",
+  "brief": "/Users/josh/Downloads/roraDev/Rora-Astra-8A-Receipts-and-Closure-Continuation.md",
+  "briefSha256": "71f6157b3acd321e0e53e434a166af74fec3e52315fdcbc5ce28a52c2cf73dc6",
+  "head": "3bec2537f79d8394c0e7aad7b07ae91e24b272b0",
+  "status": " M backend-logic/moderationArch/moderation/asyncMediaReview.js\n M backend-logic/moderationArch/moderation/decisionService.js\n M backend-logic/moderationArch/moderation/publicationGate.js\n M backend-logic/package.json\n M backend-logic/tests/publicationGate.contract.mjs\n M docs/mobile/README.md\n M docs/mobile/deferred-evidence.md\n M docs/mobile/phase8b-handoff.md\n M docs/runbooks/child-safety-escalation.md\n M embed-worker/safety_providers.py\n M shared/legal/release.json\n?? backend-logic/tests/mediaReviewEnqueue.test.mjs\n?? backend-logic/tests/publicationHoldWriteTime.test.mjs\n?? docs/mobile/phase8a-operator-actions.md\n?? docs/reports/mobile-construction-phase-08b.md\n?? docs/reports/mobile-phase-08a-prerequisite-audit-evidence/\n?? docs/reports/mobile-phase-08a-prerequisite-audit.md\n?? embed-worker/proofs/safety_unanswered_contract.py\n",
+  "operatorEvidence": {
+    "type": "owner-supplied synthesis; raw receipts not on Mac",
+    "window": "2026-09-28T00:39:00Z/2026-09-28T00:56:00Z"
+  }
+}

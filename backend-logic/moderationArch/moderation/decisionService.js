@@ -122,7 +122,10 @@ export async function applyDecision(subject, decision) {
     reasonCodes: decision.reasonCodes,
     confidenceScores: decision.confidenceScores,
     policyVersion: decision.policyVersionId,
+    automatic: true,
   });
+
+  if (!stateRow) return repository.getSubjectState(subject.subject_type, subject.subject_id);
 
   // Log audit event if decision is not clean
   if (decision.decision !== DECISION_STATES.CLEAN) {
@@ -161,15 +164,31 @@ export async function applyDecision(subject, decision) {
  * Returns the decision so the caller knows whether to proceed or reject.
  */
 export async function moderateAtWriteTime(subject, options = {}) {
+  // The insert trigger already persisted this publication decision. A later
+  // text-only evaluation cannot complete the required media/human checks, nor
+  // replace a decision a moderator made while this hook was waiting.
+  const publicationHold = subject.metadata_snapshot?.metadata?.moderationGate?.hold;
+  if (subject.subject_type === 'post' && publicationHold != null && publicationHold !== false) {
+    const state = await repository.getSubjectState(subject.subject_type, subject.subject_id);
+    if (!state) throw new Error('Publication hold state is unavailable');
+    return {
+      decision: state.decision_state,
+      visibility: state.visibility_state,
+      reasonCodes: state.reason_codes || [],
+      confidenceScores: state.confidence_scores || {},
+      policyVersionId: state.policy_version || null,
+    };
+  }
   const decision = await evaluate(subject, options);
   const skipCleanBaseline = options && options.skipCleanBaseline === true;
+  let persisted;
 
   // Only persist state if content needs tracking
   if (decision.decision !== DECISION_STATES.CLEAN) {
-    await applyDecision(subject, decision);
+    persisted = await applyDecision(subject, decision);
   } else if (!skipCleanBaseline) {
     // Still register clean content so read filter has a baseline
-    await repository.upsertSubjectState({
+    persisted = await repository.upsertSubjectState({
       subjectType: subject.subject_type,
       subjectId: subject.subject_id,
       originArchitecture: subject.origin_architecture,
@@ -179,9 +198,16 @@ export async function moderateAtWriteTime(subject, options = {}) {
       visibilityState: VISIBILITY_STATES.VISIBLE,
       decisionState: DECISION_STATES.CLEAN,
       policyVersion: decision.policyVersionId,
+      automatic: true,
     });
+    if (!persisted) persisted = await repository.getSubjectState(subject.subject_type, subject.subject_id);
   }
 
+  if (persisted?.visibility_state) return {
+    decision: persisted.decision_state, visibility: persisted.visibility_state,
+    reasonCodes: persisted.reason_codes || [], confidenceScores: persisted.confidence_scores || {},
+    policyVersionId: persisted.policy_version || null,
+  };
   return decision;
 }
 

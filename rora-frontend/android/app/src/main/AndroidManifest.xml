@@ -37,6 +37,21 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${trialLinkHost}" />
             </intent-filter>
+            <!-- Existing website share URLs remain valid alongside the official app host. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${webLinkHost}" />
+                <data android:path="/app" />
+                <data android:pathPrefix="/s/" />
+                <data android:pathPrefix="/p/" />
+                <data android:pathPrefix="/verse/" />
+                <data android:pathPrefix="/join/" />
+                <data android:pathPrefix="/profile/" />
+                <data android:pathPrefix="/main/" />
+                <data android:pathPrefix="/showcase/" />
+            </intent-filter>
 
         </activity>
 
