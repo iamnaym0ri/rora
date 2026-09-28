@@ -1299,6 +1299,13 @@ router.post("/safety/cases/:caseReference/acknowledge", async (req, res) => {
       actorId: req.privilegedActor.id, caseReference: req.params.caseReference,
       acknowledgmentReference: (req.body || {}).acknowledgmentReference,
     });
+    await auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+      actionType: "child_safety_report_acknowledged", targetType: null,
+      targetId: req.params.caseReference,
+      payload: { acknowledgmentReference: (req.body || {}).acknowledgmentReference },
+      ipAddress: req.ip, sessionId: req.privilegedSession?.id,
+    }).catch((err) => logger.error({ err }, "child-safety audit write failed"));
     return res.json(result);
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
@@ -1333,6 +1340,14 @@ router.post("/safety/cases/:caseReference/preserve", async (req, res) => {
       actorId: req.privilegedActor.id, caseReference: req.params.caseReference,
       objectId, assessmentRef, reviewAt,
     });
+    await auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+      actionType: "child_safety_evidence_preserved", targetType: null,
+      targetId: req.params.caseReference,
+      // Identifiers only: the stored object's id and the review date, never material.
+      payload: { objectId, reviewAt },
+      ipAddress: req.ip, sessionId: req.privilegedSession?.id,
+    }).catch((err) => logger.error({ err }, "child-safety audit write failed"));
     return res.json(result);
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
