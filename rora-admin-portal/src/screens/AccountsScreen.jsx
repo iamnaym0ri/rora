@@ -377,6 +377,7 @@ export default function AccountsScreen() {
       ) : null}
 
       {activeTab !== "root" ? (
+        <>
         <form className="form-panel" onSubmit={handleCreateSubmit}>
           <div className="panel-header panel-header--compact">
             <div>
@@ -434,41 +435,45 @@ export default function AccountsScreen() {
               {createBusy ? "Creating…" : "Create account"}
             </button>
           </div>
-
-          {stepUpRequest?.kind === "create-admin" ? (
-            <InlineStepUpPanel
-              title="Confirm admin account creation"
-              description="Creating an Admin account requires step-up authentication and an operator reason."
-              confirmLabel="Verify and create"
-              reasonLabel="Reason"
-              reasonPlaceholder="e.g. approved admin coverage change"
-              reasonRequired
-              typedAckLabel="Type CREATE ADMIN ACCOUNT"
-              typedAckExpected="CREATE ADMIN ACCOUNT"
-              onCancel={() => setStepUpRequest(null)}
-              onSubmit={async (credentials) => {
-                const approval = { typedAck: credentials.typedAck, reason: credentials.reason };
-                const payload = stepUpRequest.payload;
-                const scope = {
-                  username: payload.username.trim(),
-                  tier: payload.tier,
-                  linkedUserId: payload.linkedUserId || null,
-                  ipAllowlist: payload.ipAllowlist,
-                  passwordProvided: Boolean(payload.password),
-                  approval,
-                };
-                const intentToken = await obtainExecutionIntent({
-                  ...credentials,
-                  action: "promote_admin",
-                  targetType: "privileged_account",
-                  targetId: `new:${scope.username}`,
-                  scope,
-                });
-                await runCreateAccount(payload, intentToken, credentials);
-              }}
-            />
-          ) : null}
         </form>
+
+        {/* A sibling of the create form, never inside it: the panel is its own
+            <form>, and a nested form is submitted natively — the page reloads
+            and the admin account is never created. */}
+        {stepUpRequest?.kind === "create-admin" ? (
+          <InlineStepUpPanel
+            title="Confirm admin account creation"
+            description="Creating an Admin account requires step-up authentication and an operator reason."
+            confirmLabel="Verify and create"
+            reasonLabel="Reason"
+            reasonPlaceholder="e.g. approved admin coverage change"
+            reasonRequired
+            typedAckLabel="Type CREATE ADMIN ACCOUNT"
+            typedAckExpected="CREATE ADMIN ACCOUNT"
+            onCancel={() => setStepUpRequest(null)}
+            onSubmit={async (credentials) => {
+              const approval = { typedAck: credentials.typedAck, reason: credentials.reason };
+              const payload = stepUpRequest.payload;
+              const scope = {
+                username: payload.username.trim(),
+                tier: payload.tier,
+                linkedUserId: payload.linkedUserId || null,
+                ipAllowlist: payload.ipAllowlist,
+                passwordProvided: Boolean(payload.password),
+                approval,
+              };
+              const intentToken = await obtainExecutionIntent({
+                ...credentials,
+                action: "promote_admin",
+                targetType: "privileged_account",
+                targetId: `new:${scope.username}`,
+                scope,
+              });
+              await runCreateAccount(payload, intentToken, credentials);
+            }}
+          />
+        ) : null}
+        </>
       ) : (
         <div className="empty-state">Root accounts are read-only in this UI. Creation is intentionally disabled.</div>
       )}
