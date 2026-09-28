@@ -2,6 +2,8 @@ import {runLearningCleanup} from './learningCleanupService.js';
 import {removeBlockedCallParticipants} from './blockedCallCleanup.js';
 import { supabase } from '../../shared/db.js';
 import { runDeletionSweep } from './accountDeletionService.js';
+import { cleanupReliableActionReceipts, cleanupPushRetention } from './mobileRetentionService.js';
+import { recoverMediaReview } from '../../moderationArch/moderation/mediaReviewRecovery.js';
 import { logger } from '../../shared/logger.js';
 import { recordWorkerStarted, recordWorkerSucceeded, recordWorkerFailed } from '../../verseArch/configCore/workerObservability.js';
 
@@ -15,7 +17,9 @@ async function rpc(name, args={}) {
 export function essentialJobs(sweep=runDeletionSweep) {
  return [...RETENTION.map(name=>({name:name.replace(/^prune_|_v1$/g,''),run:()=>rpc(name,
   ['prune_reviewed_admin_records_v1','prune_closed_rights_records_v1'].includes(name)?{p_limit:100}:{})})),
-  {name:'account_deletion',run:sweep}, {name:'blocked_calls',run:removeBlockedCallParticipants}, {name:'learning_cleanup',run:()=>runLearningCleanup()}];
+  {name:'account_deletion',run:sweep}, {name:'blocked_calls',run:removeBlockedCallParticipants}, {name:'learning_cleanup',run:()=>runLearningCleanup()},
+  {name:'action_receipts',run:()=>cleanupReliableActionReceipts()}, {name:'push_retention',run:()=>cleanupPushRetention()},
+  {name:'moderation_media',run:()=>recoverMediaReview()}];
 }
 // Operational readiness is exercised by authenticated RPCs, durable leases and
 // each job's schema/storage/claim gates. Failure of one job never disables the

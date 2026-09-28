@@ -2,21 +2,18 @@ import { recoverDmNotifications } from "../pushArch/dmNotificationProducer.js";
 /**
  * The push dispatcher — Railway Cron service, or a resident loop.
  *
- * Rora has no in-repo scheduler: every recurring job is a standalone script
- * run by an external cron, exactly like `sendNotificationDigests.mjs` and
- * `runAccountDeletionSweep.mjs`. This follows that shape, with one addition —
- * `--watch`, because a notification that waits for the next cron tick is not a
- * notification, and the resident-observer script already establishes that
- * pattern with its sleep loop and SIGTERM handling.
+ * This dispatcher runs separately from the backend's essential-job scheduler.
+ * `--watch` follows the resident-observer sleep loop and SIGTERM pattern so
+ * notification recovery does not have to wait for an external cron tick.
  *
  *   node scripts/runPushDispatcher.mjs            # one pass, then exit
  *   node scripts/runPushDispatcher.mjs --watch    # resident, until SIGTERM
  *   node scripts/runPushDispatcher.mjs --reconcile-only
  *
  * SAFETY. With `RORA_PUSH_ENABLED` unset — which is the default, and the state
- * this branch ships in — every pass returns immediately having claimed
- * nothing and reached no provider. There is no path here that sends without
- * both the flag and a real credential file.
+ * this branch ships in — provider dispatch claims nothing and reaches no
+ * provider. DM inbox recovery still runs and can write inbox events. There is
+ * no provider send without both the flag and a real credential file.
  *
  * Multiple instances are safe: the claim is `FOR UPDATE SKIP LOCKED` inside a
  * SQL function, and a worker that dies mid-batch has its rows reclaimed by

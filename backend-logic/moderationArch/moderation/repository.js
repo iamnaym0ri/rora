@@ -82,6 +82,7 @@ export async function upsertSubjectState({
   policyVersion = null,
   actionedBy = null,
   metadata = {},
+  automatic = false,
 }) {
   const row = {
     subject_type: subjectType,
@@ -100,13 +101,32 @@ export async function upsertSubjectState({
     updated_at: new Date().toISOString(),
   };
 
-  const { data, error } = await supabase
-    .from("moderation_subject_state")
-    .upsert(row, { onConflict: "subject_type,subject_id" })
-    .select()
-    .single();
+  let result;
+  if (automatic) {
+    const current = await getSubjectState(subjectType, subjectId);
+    if (current) {
+      if (current.actioned_by || current.visibility_state !== VISIBILITY_STATES.VISIBLE
+          || ![DECISION_STATES.CLEAN, DECISION_STATES.FLAGGED].includes(current.decision_state)) return null;
+      result = await supabase.from("moderation_subject_state").update(row)
+        .eq("subject_type", subjectType).eq("subject_id", String(subjectId))
+        .eq("updated_at", current.updated_at).is("actioned_by", null)
+        .eq("visibility_state", VISIBILITY_STATES.VISIBLE)
+        .in("decision_state", [DECISION_STATES.CLEAN, DECISION_STATES.FLAGGED])
+        .select().maybeSingle();
+    } else {
+      // A trigger or human can insert between the read and write. Never replace it.
+      result = await supabase.from("moderation_subject_state")
+        .upsert(row, { onConflict: "subject_type,subject_id", ignoreDuplicates: true })
+        .select().maybeSingle();
+    }
+  } else {
+    result = await supabase.from("moderation_subject_state")
+      .upsert(row, { onConflict: "subject_type,subject_id" }).select().single();
+  }
+  const { data, error } = result;
 
   if (error) throw error;
+  if (!data) return null;
 
   // Tell the owner their content was actioned.
   //
@@ -150,6 +170,20 @@ export async function updateSubjectState(subjectType, subjectId, updates) {
     .select()
     .single();
 
+  if (error) throw error;
+  return data;
+}
+
+/** Automated callbacks cannot replace a decision made after their state read. */
+export async function updateAutomatedSubjectState(subjectType, subjectId, current, updates) {
+  if (!current?.updated_at || current.actioned_by
+      || [VISIBILITY_STATES.REMOVED, VISIBILITY_STATES.QUARANTINED].includes(current.visibility_state)
+      || current.decision_state === DECISION_STATES.ACTIONED) return null;
+  const { data, error } = await supabase.from("moderation_subject_state")
+    .update({ ...updates, updated_at: new Date().toISOString() })
+    .eq("subject_type", subjectType).eq("subject_id", String(subjectId))
+    .eq("updated_at", current.updated_at).is("actioned_by", null)
+    .select().maybeSingle();
   if (error) throw error;
   return data;
 }

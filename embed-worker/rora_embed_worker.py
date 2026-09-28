@@ -10,6 +10,7 @@ import os
 import sys
 import time
 import json
+import hashlib
 import logging
 import uuid
 import traceback
@@ -599,6 +600,13 @@ def process_queue(
         for (job_id, post_id, verse_type, payload) in rows:
             try:
                 logger.info("Processing job", extra={"extra": {"job_id": job_id, "post_id": post_id, "verse_type": verse_type}})
+                # Moderation has its own authorized source read. Public embedding
+                # still requires the unchanged visibility/audience guard below.
+                review = screen_post_for_publication(int(post_id))
+                safety_scanned += review.get("scanned", 0)
+                safety_released += int(review.get("released", False))
+                safety_removed += int(review.get("action") == "remove")
+                safety_flagged += int(review.get("action") in ("review", "manual"))
                 fresh = current_public_post_payload(int(post_id))
                 if fresh is None:
                     with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
@@ -622,111 +630,6 @@ def process_queue(
                 topk = int(payload.get("topk") or AESTHETIC_TOPK)
                 media = normalize_media_payload(payload)
                 image_urls = extract_candidate_image_urls(media)
-
-                # ── Safety screening ──────────────────────────────────
-                # One verdict per object across every axis that applies to it,
-                # then the Verse's tier. `manual` stays distinct from `pass`
-                # throughout: unscreened is not clean, and must never release a
-                # hold.
-                screenable = extract_screenable_media(media)
-                screen_action = "pass"
-                screen_reasons = set()
-                opens_case = False
-                governance = None
-
-                if screenable:
-                    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
-                        with conn.cursor() as cur:
-                            governance = fetch_verse_governance(cur, str(verse_type))
-
-                    for object_url, object_kind in screenable:
-                        verdict = safety_providers.screen_media(object_url, object_kind)
-                        if ((verdict.get("detail") or {}).get("general") or {}).get("error"):
-                            safety_errors += 1
-                        else:
-                            safety_scanned += 1
-                        if (safety_providers.ACTION_PRIORITY[verdict["action"]]
-                                > safety_providers.ACTION_PRIORITY[screen_action]):
-                            screen_action = verdict["action"]
-                        screen_reasons.update(verdict["reasonCodes"])
-                        opens_case = opens_case or verdict["opensChildSafetyCase"]
-
-                decided = content_tier.apply_tier(
-                    screen_action, sorted(screen_reasons), content_tier.resolve_tier(governance))
-                safety_action = decided["action"]
-                safety_reason_codes = decided["reasonCodes"]
-
-                if safety_action in ("remove", "review", "manual") or opens_case:
-                    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
-                        with conn.cursor() as cur:
-                            owner_user_id, owner_subaccount_id = fetch_post_owner_context(cur, int(post_id))
-
-                            # A suspected child-safety matter enters the operator
-                            # workflow whatever else happens to the post.
-                            if opens_case:
-                                open_derived_child_safety_case(cur, int(post_id), safety_reason_codes)
-
-                            if safety_action == "remove":
-                                upsert_moderation_subject_state(
-                                    cur=cur, post_id=int(post_id), verse_type=str(verse_type),
-                                    owner_user_id=owner_user_id, owner_subaccount_id=owner_subaccount_id,
-                                    visibility_state="removed", decision_state="actioned",
-                                    reason_codes=safety_reason_codes, confidence_score=1.0,
-                                )
-                                record_scanner_event(
-                                    cur, int(post_id), "content_removed",
-                                    {"visibility_state": "removed", "decision_state": "actioned"},
-                                    safety_reason_codes)
-                                cur.execute(
-                                    DONE_WITH_NOTE_SQL,
-                                    (f"Removed by safety scanner: {', '.join(safety_reason_codes)}", int(job_id)),
-                                )
-                                safety_removed += 1
-                                done += 1
-                                logger.warning(
-                                    "Media auto-removed by safety scanner",
-                                    extra={"extra": {"post_id": post_id, "job_id": job_id,
-                                                     "reason_codes": safety_reason_codes,
-                                                     "floor": decided.get("floor", False)}},
-                                )
-                                continue
-
-                            # review, or manual because nothing could screen it.
-                            # Both are a human's decision; the reason codes say
-                            # which, so the queue never shows an unscreened item
-                            # as a considered one.
-                            upsert_moderation_subject_state(
-                                cur=cur, post_id=int(post_id), verse_type=str(verse_type),
-                                owner_user_id=owner_user_id, owner_subaccount_id=owner_subaccount_id,
-                                visibility_state="quarantined", decision_state="pending_review",
-                                reason_codes=safety_reason_codes or ["awaiting_manual_review"],
-                                confidence_score=0.7 if safety_action == "review" else None,
-                            )
-                            record_scanner_event(
-                                cur, int(post_id), "content_quarantined",
-                                {"visibility_state": "quarantined", "decision_state": "pending_review"},
-                                safety_reason_codes or ["awaiting_manual_review"])
-
-                    safety_flagged += 1
-                    logger.info(
-                        "Media flagged for human review",
-                        extra={"extra": {"post_id": post_id, "job_id": job_id,
-                                         "action": safety_action,
-                                         "reason_codes": safety_reason_codes}},
-                    )
-
-                elif screenable:
-                    # Screened, and nothing found. This is the only thing that
-                    # releases a publication-gate hold, and the helper is
-                    # deliberately narrow about when it will.
-                    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
-                        with conn.cursor() as cur:
-                            if release_publication_hold(cur, int(post_id)):
-                                safety_released += 1
-                                logger.info(
-                                    "Publication hold released after a clean scan",
-                                    extra={"extra": {"post_id": post_id, "job_id": job_id}},
-                                )
 
                 # ---------------- label-only / auto path ----------------
                 if mode in ("label", "auto") and not force_embed:
@@ -1027,7 +930,7 @@ returning j.id, j.subject_type, j.subject_id, j.media_url, j.media_type,
 MEDIA_DONE_SQL = """
 update moderation_media_jobs
 set status = %s, result = %s::jsonb, last_error = null, updated_at = now()
-where id = %s;
+where id = %s and status='claimed' and claimed_by=%s and attempts=%s;
 """
 
 # Backoff rather than immediate retry: a Vision outage would otherwise burn every
@@ -1039,115 +942,128 @@ set status = case when attempts >= 3 then 'failed' else 'pending' end,
     available_at = now() + (interval '2 minutes' * attempts),
     last_error = %s,
     updated_at = now()
-where id = %s;
+where id = %s and status='claimed' and claimed_by=%s and attempts=%s;
 """
 
 MEDIA_REAP_SQL = """
 update moderation_media_jobs
-set status = 'pending', claimed_by = null, claimed_at = null, updated_at = now()
+set status = case when attempts >= 3 then 'failed' else 'pending' end,
+    claimed_by = null, claimed_at = null, updated_at = now()
 where status = 'claimed' and claimed_at < now() - (%s * interval '1 minute');
 """
 
 
 def process_media_scan_jobs(max_jobs: int = 8) -> Dict[str, Any]:
-    """Drain the moderation media queue: claim, scan, record, release.
-
-    Returns counts rather than raising: this runs alongside embedding work and a
-    scan failure must not take the embedding batch down with it.
-    """
-    psycopg = _lazy_psycopg()
-    claimed = scanned = removed = flagged = passed = errors = 0
-
+    """Consume the existing queue with the same per-format provider as posts."""
     if not DATABASE_URL:
         return {"claimed": 0, "skipped": "no_database_url"}
+    psycopg = _lazy_psycopg()
+    counts = dict(claimed=0, scanned=0, removed=0, flagged=0, passed=0, errors=0)
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn, conn.cursor() as cur:
+        cur.execute(MEDIA_REAP_SQL, (10,))
+        cur.execute(CLAIM_MEDIA_BATCH_SQL, (int(max(1, min(max_jobs, 50))), WORKER_ID))
+        rows = cur.fetchall() or []
+        counts["claimed"] = len(rows)
+        for (job_id, subject_type, subject_id, media_url, media_type,
+             verse_type, channel_key, user_id, subaccount_id, attempts) in rows:
+            try:
+                if subject_type == "post":
+                    result = screen_post_for_publication(int(subject_id), job=(job_id, attempts))
+                else:
+                    result = screen_message_media(subject_type, subject_id, media_url, media_type,
+                                                  verse_type, user_id, subaccount_id, (job_id, attempts))
+                action = result.get("action")
+                counts["scanned"] += result.get("scanned", 0)
+                if action == "stale":
+                    cur.execute(MEDIA_FAIL_SQL, (result["reason"], job_id, WORKER_ID, attempts))
+                elif action == "skipped":
+                    cur.execute(MEDIA_DONE_SQL, ("skipped", json.dumps(result), job_id, WORKER_ID, attempts))
+                else:
+                    counts["removed" if action == "remove" else "passed" if action == "pass" else "flagged"] += 1
+            except Exception as exc:
+                counts["errors"] += 1
+                logger.error("Media scan job failed", extra={"extra": {"job_id": job_id, "error_type": type(exc).__name__}})
+                cur.execute(MEDIA_FAIL_SQL, (type(exc).__name__, job_id, WORKER_ID, attempts))
+    return counts
 
-    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
-        with conn.cursor() as cur:
-            cur.execute(MEDIA_REAP_SQL, (10,))
-            cur.execute(CLAIM_MEDIA_BATCH_SQL, (int(max(1, min(max_jobs, 50))), WORKER_ID))
-            rows = cur.fetchall() or []
-            claimed = len(rows)
 
-            for (job_id, subject_type, subject_id, media_url, media_type,
-                 verse_type, channel_key, user_id, subaccount_id, attempts) in rows:
-                try:
-                    cur.execute("SELECT public.account_is_hidden(%s)", (user_id,))
-                    if cur.fetchone()[0]:
-                        cur.execute(MEDIA_DONE_SQL, ("skipped", json.dumps({"reason":"account_unavailable"}), job_id))
-                        continue
-                    if not GOOGLE_VISION_API_KEY:
-                        # No key configured is a CONFIGURATION state, not a job
-                        # failure. Marking it skipped keeps the backlog honest
-                        # instead of burning three attempts against nothing.
-                        cur.execute(MEDIA_DONE_SQL, ("skipped", json.dumps({"reason": "no_vision_key"}), job_id))
-                        continue
+# Static table names only; no queued value can become a SQL identifier.
+MESSAGE_SOURCE_TABLES = {"verse_chat_message": ("verse_chat_messages", "id"),
+                         "main_dm_message": ("main_messages", "id"), "verse_dm_message": ("dm_messages", "id"),
+                         "user_profile": ("user_profiles", "user_id"), "verse_profile": ("verse_sub_accounts", "id")}
 
-                    annotation = check_image_safety(media_url, GOOGLE_VISION_API_KEY)
-                    if not annotation:
-                        errors += 1
-                        cur.execute(MEDIA_FAIL_SQL, ("vision_returned_nothing", job_id))
-                        continue
 
-                    scanned += 1
-                    action, reason_codes = evaluate_safety(annotation)
-                    result = {
-                        "action": action,
-                        "reason_codes": reason_codes,
-                        "annotation": annotation,
-                        "channel_key": channel_key,
-                    }
-                    cur.execute(MEDIA_DONE_SQL, ("done", json.dumps(result), job_id))
-
-                    if action == "remove":
-                        removed += 1
-                    elif action == "review":
-                        flagged += 1
-                    else:
-                        passed += 1
-
-                    if action in ("remove", "review"):
-                        # Reuse the same writer the post path uses. It is already
-                        # generic over subject_type/subject_id; only the post path
-                        # happened to call it with post_id, which is why chat
-                        # content looked like it needed a parallel writer.
-                        #
-                        # remove -> hidden and actioned. review -> still visible,
-                        # but queued for a human. A scanner confident enough to
-                        # remove is confident enough to act; one that is merely
-                        # suspicious should not silently delete a member's message.
-                        upsert_moderation_subject_state(
-                            cur=cur,
-                            subject_type=str(subject_type),
-                            subject_id=str(subject_id),
-                            verse_type=str(verse_type or "aesthetics"),
-                            owner_user_id=int(user_id) if user_id is not None else None,
-                            owner_subaccount_id=int(subaccount_id) if subaccount_id is not None else None,
-                            visibility_state="removed" if action == "remove" else "visible",
-                            decision_state="actioned" if action == "remove" else "pending_review",
-                            reason_codes=reason_codes,
-                            confidence_score=1.0 if action == "remove" else 0.6,
-                        )
-                        logger.warning(
-                            "Chat media actioned by safety scanner",
-                            extra={"extra": {
-                                "subject_type": subject_type, "subject_id": subject_id,
-                                "channel_key": channel_key, "action": action,
-                                "reason_codes": reason_codes, "user_id": user_id,
-                            }},
-                        )
-                except Exception as e:
-                    errors += 1
-                    logger.error(
-                        "media scan job failed",
-                        extra={"extra": {"job_id": str(job_id), "error": f"{type(e).__name__}: {str(e)[:200]}"}},
-                    )
-                    try:
-                        cur.execute(MEDIA_FAIL_SQL, (f"{type(e).__name__}: {str(e)[:300]}", job_id))
-                    except Exception:
-                        pass
-
-    return {"claimed": claimed, "scanned": scanned, "removed": removed,
-            "flagged": flagged, "passed": passed, "errors": errors}
+def screen_message_media(subject_type, subject_id, media_url, media_type,
+                         verse_type, user_id, subaccount_id, job):
+    address = MESSAGE_SOURCE_TABLES.get(subject_type)
+    if not address:
+        return {"action": "skipped", "reason": "unsupported_subject_requires_review"}
+    psycopg = _lazy_psycopg()
+    table, key = address
+    query = f"SELECT to_jsonb(s), s.xmin::text FROM public.{table} s WHERE s.{key}::text=%s"
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn, conn.cursor() as cur:
+        cur.execute("SELECT public.account_is_hidden(%s)", (user_id,))
+        if cur.fetchone()[0]:
+            return {"action": "skipped", "reason": "account_unavailable"}
+        cur.execute(query, (str(subject_id),))
+        snapshot = cur.fetchone()
+    if not snapshot or snapshot[0].get("deleted_at"):
+        return {"action": "skipped", "reason": "source_unavailable"}
+    source = snapshot[0]
+    attachments = source.get("media") or source.get("attachments") or (source.get("meta") or {}).get("attachments")
+    if subject_type == "user_profile":
+        attachments = [{"url": source[key], "type": "image"} for key in ("profile_picture", "banner_picture") if source.get(key)]
+    elif subject_type == "verse_profile":
+        profile = source.get("profiledata") or {}
+        attachments = [{"url": profile[key], "type": "image"} for key in ("profilePicture", "banner") if profile.get(key)]
+    if source.get("media_url"):
+        attachments = [{"url": source["media_url"], "type": source.get("media_type")}]
+    actual = dict(extract_screenable_media(attachments))
+    if media_url not in actual:
+        return {"action": "skipped", "reason": "attachment_obsolete"}
+    target = resolve_screening_target(media_url, user_id)
+    result = (safety_providers.screen_media(target["url"], target["kind"])
+              if target else {"action": "manual", "reasonCodes": ["screening_unavailable"]})
+    if not isinstance(result, dict) or result.get("action") not in safety_providers.ACTION_PRIORITY:
+        result = {"action": "review", "reasonCodes": ["screening_unavailable"]}
+    if resolve_screening_target(media_url, user_id) != target:
+        return {"action": "stale", "reason": "media_identity_changed"}
+    with psycopg.connect(DATABASE_URL, autocommit=False) as conn, conn.cursor() as cur:
+        cur.execute(query + " FOR UPDATE OF s", (str(subject_id),))
+        if cur.fetchone() != snapshot:
+            return {"action": "stale", "reason": "source_changed"}
+        cur.execute("SELECT status,claimed_by,attempts FROM moderation_media_jobs WHERE id=%s FOR UPDATE", (job[0],))
+        if cur.fetchone() != ("claimed", WORKER_ID, job[1]):
+            return {"action": "stale", "reason": "claim_lost"}
+        action = result["action"]
+        cur.execute("SELECT actioned_by,visibility_state,reason_codes FROM moderation_subject_state WHERE subject_type=%s AND subject_id=%s FOR UPDATE",
+                    (subject_type, str(subject_id)))
+        current = cur.fetchone()
+        if current and current[0] is not None:
+            result = {"action": "skipped", "reason": "human_decision_preserved"}
+        elif current and current[1] == "removed" and set(current[2] or []) & {"csam_match", "csam_suspected_derived", "csam_uncertain"}:
+            result = {"action": "skipped", "reason": "already_decided",
+                      "casePending": not bool(open_derived_child_safety_case(cur, subject_id, current[2], subject_type=subject_type))}
+        elif action != "pass":
+            visibility = "removed" if action == "remove" else "quarantined"
+            decision = "actioned" if action == "remove" else "pending_review"
+            changed = upsert_moderation_subject_state(cur, subject_type=subject_type, subject_id=subject_id,
+                origin_architecture="main" if subject_type in ("main_dm_message", "user_profile") else "verse",
+                verse_type=verse_type, owner_user_id=user_id, owner_subaccount_id=subaccount_id,
+                visibility_state=visibility, decision_state=decision,
+                reason_codes=result.get("reasonCodes") or ["awaiting_manual_review"])
+            if changed:
+                record_scanner_event(cur, subject_id, "content_removed" if action == "remove" else "content_quarantined",
+                    {"visibility_state": visibility, "decision_state": decision}, result.get("reasonCodes") or [], subject_type=subject_type)
+            if result.get("opensChildSafetyCase"):
+                result["casePending"] = not bool(open_derived_child_safety_case(cur, subject_id,
+                    result.get("reasonCodes") or [], subject_type=subject_type))
+        result["scanned"] = 1
+        if not result.get("casePending"):
+            cur.execute(MEDIA_DONE_SQL, ("done", json.dumps(result), job[0], WORKER_ID, job[1]))
+    if result.get("casePending"):
+        return {"action": "stale", "reason": "safety_case_pending"}
+    return result
 
 
 CLAIM_BATCH_SQL = """
@@ -1242,8 +1158,12 @@ do update set
   reason_codes = excluded.reason_codes,
   confidence_scores = excluded.confidence_scores,
   policy_version = excluded.policy_version,
-  actioned_by = excluded.actioned_by,
-  updated_at = now();
+  updated_at = now()
+where moderation_subject_state.actioned_by is null
+  and moderation_subject_state.decision_state <> 'actioned'
+  and moderation_subject_state.visibility_state not in ('removed', 'quarantined')
+  and (excluded.visibility_state in ('removed', 'quarantined')
+       or moderation_subject_state.visibility_state = 'visible');
 """
 
 # NEW: fetch existing embeddings for label-only mode
@@ -1544,7 +1464,7 @@ def upsert_moderation_subject_state(
             str(subject_type),
             str(resolved_subject_id),
             str(origin_architecture),
-            str(verse_type),
+            verse_type,
             int(owner_user_id) if owner_user_id is not None else None,
             int(owner_subaccount_id) if owner_subaccount_id is not None else None,
             visibility_state,
@@ -1553,6 +1473,8 @@ def upsert_moderation_subject_state(
             json.dumps(resolved_confidence_scores),
         ),
     )
+
+    return cur.rowcount > 0
 
 
 def reap_stale_jobs(threshold_minutes=10):
@@ -1986,34 +1908,23 @@ SCREENABLE_IMAGE = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp")
 
 
 def extract_screenable_media(media) -> List[Tuple[str, str]]:
-    """Every object on a post that a classifier could be pointed at, with its kind.
-
-    `extract_candidate_image_urls` exists for embedding and returns images only,
-    which is correct for what it feeds. Screening needs video too, so this is a
-    separate reader rather than a widening of that one — a picture chosen for a
-    thumbnail and a clip that has to be screened are different questions.
-
-    An item whose kind cannot be determined is returned as "unknown" rather than
-    dropped. Dropping it would make an unscreenable object indistinguishable
-    from a clean one, which is the failure this whole path is built to avoid.
-    """
-    out: List[Tuple[str, str]] = []
+    """Keep every attachment, including malformed/unknown ones that need review."""
+    if isinstance(media, dict) and "visualMedia" in media:
+        media = media["visualMedia"]
+    if media is None:
+        return []
     if not isinstance(media, list):
-        return out
+        media = [media]
+    out = []
     for item in media:
-        if not isinstance(item, dict):
-            continue
-        url = item.get("url") or item.get("image") or item.get("src")
-        if not url:
-            continue
-        url = str(url)
-        if any(u == url for u, _ in out):
-            continue
+        item = {"url": item} if isinstance(item, str) else item
+        item = item if isinstance(item, dict) else {}
+        url = str(item.get("url") or item.get("image") or item.get("src") or "")
         declared = str(item.get("kind") or item.get("type") or "").lower()
         lowered = url.lower().split("?")[0]
         if declared.startswith("video") or lowered.endswith(SCREENABLE_VIDEO):
             kind = "video"
-        elif declared.startswith("audio"):
+        elif declared.startswith("audio") or lowered.endswith((".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac")):
             kind = "audio"
         elif declared.startswith("image") or lowered.endswith(SCREENABLE_IMAGE):
             kind = "image"
@@ -2024,7 +1935,7 @@ def extract_screenable_media(media) -> List[Tuple[str, str]]:
 
 
 def record_scanner_event(cur, post_id: int, event_type: str, new_state: Dict[str, Any],
-                         reason_codes: List[str]) -> None:
+                         reason_codes: List[str], *, subject_type="post") -> None:
     """Leave a trail for an action no person took.
 
     Without this a scanner removal wrote `moderation_subject_state` and nothing
@@ -2038,16 +1949,19 @@ def record_scanner_event(cur, post_id: int, event_type: str, new_state: Dict[str
     half.
     """
     try:
+        cur.execute("SAVEPOINT scanner_audit")
         cur.execute(
             """
             INSERT INTO public.moderation_events
               (subject_type, subject_id, event_type, actor_type, actor_id,
                new_state, reason_codes, created_at)
-            VALUES ('post', %s, %s, 'system', NULL, %s::jsonb, %s::jsonb, now())
+            VALUES (%s, %s, %s, 'system', NULL, %s::jsonb, %s::jsonb, now())
             """,
-            (str(post_id), event_type, json.dumps(new_state), json.dumps(reason_codes)),
+            (subject_type, str(post_id), event_type, json.dumps(new_state), json.dumps(reason_codes)),
         )
+        cur.execute("RELEASE SAVEPOINT scanner_audit")
     except Exception as exc:  # noqa: BLE001
+        cur.execute("ROLLBACK TO SAVEPOINT scanner_audit")
         logger.error("Could not record a scanner audit event",
                      extra={"extra": {"post_id": post_id, "error": str(exc)}})
 
@@ -2071,44 +1985,185 @@ def fetch_verse_governance(cur, verse_type: str) -> Optional[Dict[str, Any]]:
         return None
 
 
-def release_publication_hold(cur, post_id: int) -> bool:
-    """Lift an AUTOMATIC publication hold after a clean scan. Nothing else.
+def post_source_revision(post) -> str:
+    media = post.get("media")
+    text = post.get("text_content") or ""
+    if isinstance(media, dict) and media.get("caption"):
+        text = "\n".join(str(value) for value in (text, media["caption"]) if value)
+    urls = [url for url, _ in extract_screenable_media(media)]
+    return hashlib.sha256(json.dumps([text, urls], ensure_ascii=False,
+                                    separators=(",", ":")).encode("utf-8")).hexdigest()
 
-    The publication gate soft-hides a post at insert and the scan is what
-    decides its fate, so something has to release it or every media post stays
-    invisible forever. But a late scan result is the classic way to undo a
-    decision a person already made, so every condition here is a refusal:
 
-      * `decision_state='pending_review'` — a `clean` or `actioned` row has
-        already been decided; leave it.
-      * `visibility_state='soft_hidden'` — `quarantined` and `removed` are not
-        this function's to reverse.
-      * `actioned_by IS NULL` — a human touched it; their decision outranks a
-        scanner's, newer or not.
-      * the row carries `publicationGate` metadata — it was an automatic hold.
-        A hold that arrived any other way is not ours to lift.
+def moderation_post_snapshot(cur, post_id, *, lock=False):
+    # The worker's DB identity is authorized to moderate private/held posts.
+    # This function is never used to authorize a public embedding or byte route.
+    cur.execute("""SELECT to_jsonb(p), p.xmin::text FROM public.rora_posts p
+                   WHERE p.id=%s AND NOT public.account_is_hidden(p.user_id)"""
+                + (" FOR UPDATE OF p" if lock else ""), (post_id,))
+    row = cur.fetchone()
+    if not row:
+        return None
+    cur.execute("""SELECT to_jsonb(m) FROM public.moderation_subject_state m
+                   WHERE subject_type='post' AND subject_id=%s"""
+                + (" FOR UPDATE" if lock else ""), (str(post_id),))
+    state = cur.fetchone()
+    return {"post": row[0], "revision": row[1], "state": state[0] if state else None}
 
-    Returns whether a row was actually released.
-    """
-    cur.execute(
-        """
+
+def release_publication_hold(cur, post_id: int, *, snapshot=None, verdict=None) -> bool:
+    # Called only inside the apply transaction, with the source and state locked
+    # and compared to the pre-scan snapshot. Old callers cannot infer a pass.
+    if not snapshot or not verdict or verdict.get("action") != "pass":
+        return False
+    post, state = snapshot["post"], snapshot.get("state") or {}
+    gate = (state.get("metadata") or {}).get("publicationGate") or {}
+    checks = gate.get("checks") or {}
+    media = extract_screenable_media(post.get("media"))
+    if (not media or verdict.get("completed") != len(media)
+            or checks.get("sourceRevision") != post_source_revision(post)
+            or (post.get("metadata") or {}).get("moderationGate") != gate
+            or gate.get("hold") is not True
+            or gate.get("reasonCodes") or gate.get("operationalError") == "gate_error"
+            or gate.get("holdReason") not in ("uncertain_result", "provider_unavailable", "unsupported_format")
+            or checks.get("policy", {}).get("active") is not True
+            or checks.get("hardPolicy", {}).get("ran") is not True
+            or "enabled" not in checks.get("text", {})
+            or checks.get("text", {}).get("hits", 0) != 0
+            or checks.get("media", {}).get("required") is not True):
+        return False
+    cur.execute("""
         UPDATE public.moderation_subject_state
-           SET visibility_state='visible',
-               decision_state='clean',
-               updated_at=now()
-         WHERE subject_type='post'
-           AND subject_id=%s
-           AND decision_state='pending_review'
-           AND visibility_state='soft_hidden'
-           AND actioned_by IS NULL
-           AND metadata ? 'publicationGate'
-        """,
-        (str(post_id),),
-    )
+           SET visibility_state='visible', decision_state='clean', updated_at=now()
+         WHERE subject_type='post' AND subject_id=%s
+           AND decision_state='pending_review' AND visibility_state='soft_hidden'
+           AND actioned_by IS NULL AND metadata->'publicationGate'=%s::jsonb
+        """, (str(post_id), json.dumps(gate)))
     return cur.rowcount > 0
 
 
-def open_derived_child_safety_case(cur, post_id: int, reason_codes: List[str]) -> Optional[str]:
+def resolve_screening_target(url, owner_id):
+    """Resolve a current subject's registered object; never fetch its public URL.
+
+    Reuse the strict database reference matcher, including trusted origins and
+    alias contradictions. A match is moderation access only, not public serving
+    authority. Unknown/external references stay with a human reviewer.
+    """
+    if not url or not SUPABASE_URL:
+        return None
+    psycopg = _lazy_psycopg()
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn, conn.cursor() as cur:
+        cur.execute("""
+            SELECT o.bucket,o.object_key,st.mime_type,st.sha256
+            FROM public.media_reference_keys_v1(%s::jsonb) k
+            JOIN public.owned_media_objects o USING(bucket,object_key)
+            JOIN public.media_upload_stages st ON st.object_id=o.id AND st.status='published'
+            JOIN public.media_storage_fences f ON f.bucket=o.bucket AND f.object_key=o.object_key
+            WHERE o.owner_user_id=%s AND o.deleted_at IS NULL AND f.state='live'
+            LIMIT 2
+            """, (json.dumps(url), owner_id))
+        rows = cur.fetchall()
+    if len(rows) != 1:
+        return None
+    bucket, key, mime, digest = rows[0]
+    if not bucket or not key or not mime:
+        return None
+    # The provider transport converts this internal reference to an authenticated
+    # Storage GET. Nothing is made public or sent to the browser.
+    target = SUPABASE_URL.rstrip("/") + "/storage/v1/object/public/" + quote(bucket, safe="") + "/" + quote(key, safe="/")
+    return {"url": target, "kind": mime.split("/")[0], "sha256": digest}
+
+
+def screen_post_for_publication(post_id, *, job=None):
+    """Both existing queues share one whole-post assessment and fenced apply.
+
+    No provider call holds DB locks. The transaction then locks and compares the
+    source and moderation state; an edit, deletion, human action or competing
+    result invalidates this assessment. A retry scans the current whole subject.
+    """
+    psycopg = _lazy_psycopg()
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn, conn.cursor() as cur:
+        snapshot = moderation_post_snapshot(cur, post_id)
+    if not snapshot:
+        return {"action": "skipped", "reason": "source_unavailable"}
+    state = snapshot.get("state") or {}
+    if (state.get("actioned_by") is not None or state.get("decision_state") == "actioned"
+            or state.get("visibility_state") in ("quarantined", "removed")):
+        # A failed case RPC must not roll back removal. Retrying only the case
+        # handoff recovers it without rescanning or changing the human decision.
+        suspected = set(state.get("reason_codes") or []) & {"csam_match", "csam_suspected_derived", "csam_uncertain"}
+        if state.get("actioned_by") is None and suspected:
+            with psycopg.connect(DATABASE_URL, autocommit=False) as conn, conn.cursor() as cur:
+                current = moderation_post_snapshot(cur, post_id, lock=True)
+                if current != snapshot:
+                    return {"action": "stale", "reason": "source_or_decision_changed"}
+                reference = open_derived_child_safety_case(cur, post_id, sorted(suspected))
+                if not reference:
+                    return {"action": "stale", "reason": "safety_case_pending"}
+        return {"action": "skipped", "reason": "already_decided"}
+    post = snapshot["post"]
+    attachments = extract_screenable_media(post.get("media"))
+    if not attachments:
+        return {"action": "skipped", "reason": "no_media"}
+    # Unknown and over-budget subjects stay held for a person, never truncated.
+    verdict = {"action": "pass", "reasonCodes": [], "opensChildSafetyCase": False,
+               "completed": 0, "scanned": 0}
+    targets = []
+    if len(attachments) > 16:
+        verdict["action"] = "manual"
+        verdict["reasonCodes"] = ["awaiting_manual_review"]
+    else:
+        for url, kind in attachments:
+            target = resolve_screening_target(url, post.get("user_id"))
+            targets.append(target)
+            result = (safety_providers.screen_media(target["url"], target["kind"])
+                      if target else {"action": "manual", "reasonCodes": ["screening_unavailable"]})
+            action = result.get("action") if isinstance(result, dict) else None
+            if action not in safety_providers.ACTION_PRIORITY:
+                result, action = {"reasonCodes": ["screening_unavailable"]}, "review"
+            verdict["action"] = safety_providers.strongest(verdict["action"], action)
+            verdict["reasonCodes"] = sorted(set(verdict["reasonCodes"] + (result.get("reasonCodes") or [])))
+            verdict["opensChildSafetyCase"] |= result.get("opensChildSafetyCase") is True
+            verdict["completed"] += int(action == "pass")
+            verdict["scanned"] += 1
+    decided = content_tier.apply_tier(verdict["action"], verdict["reasonCodes"], content_tier.resolve_tier(None))
+    verdict.update(action=decided["action"], reasonCodes=decided["reasonCodes"])
+    if targets and targets != [resolve_screening_target(url, post.get("user_id")) for url, _ in attachments]:
+        return {"action": "stale", "reason": "media_source_changed"}
+    with psycopg.connect(DATABASE_URL, autocommit=False) as conn, conn.cursor() as cur:
+        current = moderation_post_snapshot(cur, post_id, lock=True)
+        if current != snapshot:
+            return {"action": "stale", "reason": "source_or_decision_changed"}
+        if job:
+            cur.execute("SELECT status, claimed_by, attempts FROM moderation_media_jobs WHERE id=%s FOR UPDATE", (job[0],))
+            if cur.fetchone() != ("claimed", WORKER_ID, job[1]):
+                return {"action": "stale", "reason": "claim_lost"}
+        if verdict["action"] == "pass" and not verdict["opensChildSafetyCase"]:
+            verdict["released"] = release_publication_hold(cur, post_id, snapshot=current, verdict=verdict)
+            if verdict["released"]:
+                record_scanner_event(cur, post_id, "content_cleared",
+                                     {"visibility_state": "visible", "decision_state": "clean"}, [])
+        else:
+            remove = verdict["action"] == "remove"
+            visibility, decision = ("removed", "actioned") if remove else ("quarantined", "pending_review")
+            changed = upsert_moderation_subject_state(
+                cur, post_id=post_id, origin_architecture="verse" if post.get("verse_type") else "main",
+                verse_type=post.get("verse_type"), owner_user_id=post.get("user_id"),
+                owner_subaccount_id=post.get("verse_subaccount_id"), visibility_state=visibility,
+                decision_state=decision, reason_codes=verdict["reasonCodes"] or ["awaiting_manual_review"])
+            if changed:
+                record_scanner_event(cur, post_id, "content_removed" if remove else "content_quarantined",
+                                     {"visibility_state": visibility, "decision_state": decision}, verdict["reasonCodes"])
+                if verdict["opensChildSafetyCase"]:
+                    verdict["casePending"] = not bool(open_derived_child_safety_case(cur, post_id, verdict["reasonCodes"]))
+        if job and not verdict.get("casePending"):
+            cur.execute(MEDIA_DONE_SQL, ("done", json.dumps(verdict), job[0], WORKER_ID, job[1]))
+    if verdict.get("casePending"):
+        return {"action": "stale", "reason": "safety_case_pending"}
+    return verdict
+
+
+def open_derived_child_safety_case(cur, post_id: int, reason_codes: List[str], *, subject_type="post") -> Optional[str]:
     """Put a suspected child-safety matter in front of an operator.
 
     Called when the CSAM axis fires. In derived mode that is a suspicion raised
@@ -2132,16 +2187,29 @@ def open_derived_child_safety_case(cur, post_id: int, reason_codes: List[str]) -
         )
         return None
     try:
+        cur.execute("SAVEPOINT scanner_case")
+        # A duplicate attachment job must not reopen a case a human resolved.
+        # Further assessment of this same subject is then the human workflow.
+        cur.execute("""SELECT case_reference FROM public.child_safety_cases
+                       WHERE subject_type=%s AND subject_id=%s
+                         AND assessment_ref LIKE 'automated:%%'
+                       ORDER BY opened_at DESC LIMIT 1""", (subject_type, str(post_id)))
+        existing = cur.fetchone()
+        if existing:
+            cur.execute("RELEASE SAVEPOINT scanner_case")
+            return existing[0]
         cur.execute(
             "SELECT public.open_child_safety_case_v1(%s::uuid,%s,%s,%s) AS case_reference",
-            (actor, "post", str(post_id), f"automated:{','.join(reason_codes)}"),
+            (actor, subject_type, str(post_id), f"automated:{','.join(reason_codes)}"),
         )
         reference = cur.fetchone()[0]
+        cur.execute("RELEASE SAVEPOINT scanner_case")
         logger.warning("Child-safety case opened from an automated signal",
                        extra={"extra": {"post_id": post_id, "case_reference": reference,
                                         "reason_codes": reason_codes}})
         return reference
     except Exception as exc:  # noqa: BLE001
+        cur.execute("ROLLBACK TO SAVEPOINT scanner_case")
         logger.error("Could not open a child-safety case",
                      extra={"extra": {"post_id": post_id, "error": str(exc)}})
         return None

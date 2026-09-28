@@ -69,10 +69,11 @@ function assertHost(host, { allowProduction }) {
 }
 
 export function associationResources(teamId, fingerprint, host, apsEnvironment = 'development', options = {}) {
-  const { appId = 'com.rorasocial.trial', allowProduction = false } = options;
+  const { appId = 'com.rorasocial.trial', allowProduction = false, webHost = null } = options;
   if (!/^[A-Z0-9]{10}$/.test(teamId) || /^0+$/.test(teamId)) throw new Error('An actual Apple Team ID is required');
   const fingerprints = normaliseFingerprints(fingerprint);
   assertHost(host, { allowProduction });
+  const hosts = [...new Set([host, ...(webHost ? [assertHost(webHost, { allowProduction })] : [])])];
   if (!['development', 'production'].includes(apsEnvironment)) throw new Error('aps-environment must be development or production');
   if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(appId)) throw new Error('appId must be a reverse-DNS identifier');
 
@@ -90,7 +91,7 @@ export function associationResources(teamId, fingerprint, host, apsEnvironment =
     // Two files would mean whichever was copied last silently dropped the
     // other's capability — an app that opens links but never registers for
     // notifications, or the reverse, with nothing saying why.
-    entitlements: `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>com.apple.developer.associated-domains</key><array><string>applinks:${host}</string></array><key>aps-environment</key><string>${apsEnvironment}</string></dict></plist>\n`,
+    entitlements: `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>com.apple.developer.associated-domains</key><array>${hosts.map(value => `<string>applinks:${value}</string>`).join('')}</array><key>aps-environment</key><string>${apsEnvironment}</string></dict></plist>\n`,
   };
 }
 
@@ -105,7 +106,8 @@ if (process.argv[1]?.endsWith('/associations.mjs')) {
     fingerprints,
     process.env.RORA_LINK_HOST || process.env.RORA_TRIAL_LINK_HOST,
     process.env.RORA_APS_ENVIRONMENT || process.env.RORA_TRIAL_APS_ENVIRONMENT || (release ? 'production' : 'development'),
-    { appId: process.env.RORA_APP_ID || 'com.rorasocial.trial', allowProduction: release },
+    { appId: process.env.RORA_APP_ID || 'com.rorasocial.trial', allowProduction: release,
+      webHost: release ? new URL(process.env.VITE_MOBILE_SITE_ORIGIN).hostname : null },
   );
   const output = resolve(process.argv[2] || '../docs/mobile/staging/.local/associations');
   mkdirSync(resolve(output, '.well-known'), { recursive: true });

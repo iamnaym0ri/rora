@@ -45,6 +45,14 @@ function userRateKey(username) {
   return `priv:auth:user:${String(username || "").toLowerCase()}`;
 }
 
+// The worker uses this existing account only for case attribution. The same
+// operator-owned ID must be configured on the API before it is used by a worker.
+// It conveys no interactive portal authority, including through older sessions.
+function isSafetySystemActor(accountId) {
+  const configured = String(process.env.RORA_SAFETY_SYSTEM_ACTOR_ID || '').trim().toLowerCase();
+  return Boolean(configured && String(accountId || '').toLowerCase() === configured);
+}
+
 // ─── Session Token Management ───────────────────────────────────────
 
 function generateSessionToken() {
@@ -102,6 +110,11 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
   // Look up the account regardless of rate-limit verdict so a lockout-at-threshold
   // still has a target to suspend. Never reveal whether the username exists.
   const account = await accountModel.getAccountByUsername(username);
+
+  if (account && isSafetySystemActor(account.id)) {
+    await logLoginFailed("noninteractive_actor", account.id);
+    throw Object.assign(new Error("Invalid credentials"), { status: 401 });
+  }
 
   if (!userDecision.allowed) {
     await logLoginFailed("rate_limit_username", account?.id || null);
@@ -224,7 +237,7 @@ export async function validateSession(sessionToken) {
 
   // Check inactivity
   const account = await accountModel.getAccountById(session.account_id);
-  if (!account || account.status !== PRIV_ACCOUNT_STATUSES.ACTIVE) return null;
+  if (!account || account.status !== PRIV_ACCOUNT_STATUSES.ACTIVE || isSafetySystemActor(account.id)) return null;
 
   const limits = SESSION_LIMITS[session.tier_at_creation];
   const lastActivity = new Date(session.last_activity_at).getTime();
@@ -272,6 +285,10 @@ function recordStepUpSuccess({ accountId, actorTier, ipAddress, sessionId, metho
 
 async function verifyPasswordForStepUp({ accountId, password, ipAddress, sessionId }) {
   const account = await accountModel.getAccountById(accountId);
+  if (account && isSafetySystemActor(account.id)) {
+    recordStepUpFailure({ accountId, actorTier: account.tier, ipAddress, sessionId, reason: "noninteractive_actor" });
+    return null;
+  }
   if (!account) {
     recordStepUpFailure({ accountId, ipAddress, sessionId, reason: "account_not_found" });
     return null;

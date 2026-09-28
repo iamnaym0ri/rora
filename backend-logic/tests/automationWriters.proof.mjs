@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {mock} from 'node:test';
+import {createClient} from '@supabase/supabase-js';
+if(process.env.PROOF_FIXTURE_MARKER!=='phase8a-disposable'||new URL(process.env.SUPABASE_URL).hostname!=='127.0.0.1')throw Error('disposable harness required');
+const db=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY);
+mock.module('../shared/db.js',{namedExports:{supabase:db}});
+const repo=await import('../moderationArch/moderation/repository.js');
+const checked=({data,error})=>{assert.ifError(error);return data;};
+const row=checked(await db.from('moderation_subject_state').select('*').eq('actioned_by','00000000-0000-4000-8000-000000000099').limit(1).single());
+assert.equal(await repo.upsertSubjectState({subjectType:'post',subjectId:row.subject_id,originArchitecture:'main',ownerUserId:42,automatic:true}),null);
+assert.deepEqual(await repo.getSubjectState('post',row.subject_id),row);
+const target=checked(await db.from('moderation_subject_state').select('*').eq('visibility_state','soft_hidden').limit(1).single());
+checked(await db.from('moderation_subject_state').update({visibility_state:'quarantined',actioned_by:row.actioned_by,updated_at:new Date().toISOString()}).eq('subject_id',target.subject_id));
+assert.equal(await repo.updateAutomatedSubjectState('post',target.subject_id,target,{visibility_state:'visible',decision_state:'pending_review'}),null);
+assert.equal((await repo.getSubjectState('post',target.subject_id)).actioned_by,row.actioned_by);
+process.stdout.write('PASS backend automatic baseline and stale callback cannot replace human state through real PostgREST\n');
