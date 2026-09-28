@@ -1,0 +1,866 @@
+{
+  "checkedAt": "2026-09-28T00:45:22.403280+00:00",
+  "baseSha": "3bec2537f79d8394c0e7aad7b07ae91e24b272b0",
+  "sourceTreeClean": false,
+  "branch": "audit/phase-08a-prerequisite-20260927",
+  "inputBrief": {
+    "path": "/Users/josh/Downloads/roraDev/Rora-Phase-8B-Astra-Brief.md",
+    "sha256": "4d3b25730a37627c00cd39d4ce48bf64d853c25e02025330bad088d7e70f4a98"
+  },
+  "localSourceFiles": [
+    {
+      "file": "backend-logic/moderationArch/moderation/decisionService.js",
+      "sha256": "f449e08b856b9439a74a07e6223291f9e07c2cd9db7c0d10b3c485976b996707"
+    },
+    {
+      "file": "backend-logic/moderationArch/moderation/asyncMediaReview.js",
+      "sha256": "ed49d6775ff78898a841e509a3374447bc2dd4468d263ea85f7f8df066d838c2"
+    },
+    {
+      "file": "backend-logic/moderationArch/moderation/publicationGate.js",
+      "sha256": "a7b699417285a8a630756cbd86cd4517f509fb018aa30c086a8afc3ec4607356"
+    },
+    {
+      "file": "backend-logic/package.json",
+      "sha256": "090ea9ae57e9901e0ad7d3c122a07319dcd1a27a4adf0db649d308d784e90097"
+    },
+    {
+      "file": "backend-logic/tests/publicationHoldWriteTime.test.mjs",
+      "sha256": "93dc25e66fbe57a5b146f5b53158f925a05974200d9e8bc276b7e2d92e56b1a7"
+    },
+    {
+      "file": "backend-logic/tests/mediaReviewEnqueue.test.mjs",
+      "sha256": "139101bc046bc5ff31a7d01b3e5f6fd963c487285ff9eb1a6e64c8664b9ae6a7"
+    },
+    {
+      "file": "backend-logic/tests/publicationGate.contract.mjs",
+      "sha256": "99f6568d0bcb980f1e82ac9334feefc094f2603aef3b57acc69e9ad88c5c9ab2"
+    },
+    {
+      "file": "embed-worker/safety_providers.py",
+      "sha256": "c92eb71a3caece960e9daeb27a940e0c2ebf83f953f0aaa849338e01f3383c36"
+    },
+    {
+      "file": "embed-worker/proofs/safety_unanswered_contract.py",
+      "sha256": "85a0b67437731bf8d3a2f54e55f5f67c40f4562f572c38335b2a4d382e52aa13"
+    },
+    {
+      "file": "shared/legal/release.json",
+      "sha256": "7b0c8e4ae3ae76dd0c9fd54cf346a2fcb1dacc6514ab4ea24ed0e2802fd0e562"
+    }
+  ],
+  "artifactKind": "connected dist-mobile web directory only; no APK/AAB/iOS artifact",
+  "assets": [
+    {
+      "file": "rora-frontend/dist-mobile/assets/1-C5gXzlRd.png",
+      "sha256": "50e00a1fbfb81bf032f85692d1788bd3e55e633cbc08c1f0710c9b6186937e1f",
+      "bytes": 7163
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/DesignStudioRuntime-CAjVhkpU.js",
+      "sha256": "67de127c0cb30b36c31a27505cb5f9017a80dbed9d089da30078466f154917fe",
+      "bytes": 209210
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/DesignStudioRuntime-s-_s0vOR.css",
+      "sha256": "e90d8a949c9defa6ff5c0683b6ed457c8b573a93d1557df7f2d2411479774c5d",
+      "bytes": 46707
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/DraftPreviewRoute-Dp2ofOFy.js",
+      "sha256": "fc0f2584700d951f30c8cba4ffbbf03f19f1c006c1a727a0490792e743ea378f",
+      "bytes": 15296
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/RoraSM-BKTRAio9.png",
+      "sha256": "73101a2fcbf60cbe869a7b47ba3f14ad266358e13bb5e095bae8d518b72be952",
+      "bytes": 30779
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/anime-DMRHfVvd.jpg",
+      "sha256": "3a2733d57d37d4832d6f38b93df1b1194f20bb17d7757ae7eb3e239543c29f58",
+      "bytes": 190950
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/anime2-BSVLngeF.gif",
+      "sha256": "4b9f79dccd96a1e9d19d00d473571568a10988bb28a061a8d259da4a786b29ac",
+      "bytes": 2141939
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/artistPreview-BGMZAZUW.js",
+      "sha256": "3da448d8b6fc60be704f92f5a2f00f8a287641818c02176fcd6c84c34059fe03",
+      "bytes": 269
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/boolean.toggle.v1-CTJY3ahA.js",
+      "sha256": "f0477645f85d20875c1025f4672edb933342661afa0ebf3e023cf526a6af5282",
+      "bytes": 258
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/car-Cg51ve8s.gif",
+      "sha256": "848be77ce111be500b942979344b9f32fea4a2ee839f226124f38bebbba0ce13",
+      "bytes": 2148652
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/car-DCNFT12X.jpg",
+      "sha256": "7bba01efb7a96a8439dc59eda4a15cada4be2d0ef20a63ce73eea732d142e6a3",
+      "bytes": 162070
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/channelHubPreviewPrimitives-kRuP81kC.js",
+      "sha256": "a42bbc25f53d46c9dbfd7afad544f23f28fd2d64991f22802ddfa414b9e43f81",
+      "bytes": 8318
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/channelNodePreview-DYOzECwc.js",
+      "sha256": "81c780bed6a38b685a1043c18160968d84fbc18ee381ebe9facb24fa08dc85de",
+      "bytes": 306
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/color.palette.v1-CmqUeypC.js",
+      "sha256": "208c3ed69362a37987d39eaee89b9a9be628bcc1ccda627a271aac9d2a216ff6",
+      "bytes": 258
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/color.solid.v1-73BkSPZ-.js",
+      "sha256": "2628142bb3f05ad49e96750cdf18d00f26066116af5e11b7295c4fc0058baff8",
+      "bytes": 256
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/colorControls-DfZcNW8u.js",
+      "sha256": "906a72bd5d873ea2b2824919fbc3ab7931258fdac7520ce0b2cd8f35c70a697c",
+      "bytes": 1532
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/composerPreview-Dms0EWuC.js",
+      "sha256": "9fe3b4371b09c0312379d81b4ec18096ead6b73d4c074f45ab297156fa0f1ffb",
+      "bytes": 302
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/composerPreview-T-97IMlA.js",
+      "sha256": "ffdbf256d2c7d06d32dc1eb494871212f4c19be4d135acd89bd10797366e4255",
+      "bytes": 273
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/compositionPreview-DfuPlZ-H.js",
+      "sha256": "9cf26146c3b06da72f9143a6b3c7f273adc8daa03cc9491d4466e50846fd4613",
+      "bytes": 304
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/compositionPreview-QBx7eYMU.js",
+      "sha256": "74e0dce0c3fab0d701eb01fb3361d39b153ba9d2bca8dd70006266c596f26bc7",
+      "bytes": 278
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/compositionSurfacePreview-DXdeAqWv.js",
+      "sha256": "67665dbfe47c8f424ccd3bc0052be9dd789cd24c0eb8fe4b3e8d6fe8af48fc2b",
+      "bytes": 279
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/contextPanePreview-BwGqykCq.js",
+      "sha256": "d73dec780232ed39b975562cac36ff4dce46741cd8c927b4ccd9913d101f5519",
+      "bytes": 306
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/controlPrimitives-C7NIyiOc.js",
+      "sha256": "09e10f28ed36e8510bbb2ea572817cc67fd8fade112fcde82cda22a8b251095d",
+      "bytes": 3153
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/domainMastPreview-wo9-WAGM.js",
+      "sha256": "cebac2128ae7cad781d03e650fa4fda352b51bde384ba2e47f4b87bd3667d924",
+      "bytes": 305
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/enum.segmented.v1-yTeQ7xDG.js",
+      "sha256": "e4da65cb0fc7528bbf795f92a86958575d44b44c4d24b428240d5b3dac76aaa4",
+      "bytes": 258
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/enum.select.v1-D9V86Vxe.js",
+      "sha256": "92a553e9420afe1aba1214073e3548901d7bdc6742c825db8171e56c6ebf8cc4",
+      "bytes": 255
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/enumControls-DGt4QYST.js",
+      "sha256": "e3b6af0a1496b8e6290d56cff75b9df7f5a08fd992b0d3e1c5a201c5cdc37837",
+      "bytes": 980
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/featuringHeadingPreview-Cln2PwkK.js",
+      "sha256": "08df4eebc82cd766a626f2a2d5d5d77f1981ccd7c8383d53d26cb362c6a0af4b",
+      "bytes": 291
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/feed-msBbOH2-.png",
+      "sha256": "273c9601e81c3855c198fc0032fa88c3e20b250d2e4daff21a2aebcf08cc5cc9",
+      "bytes": 630891
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/floorPreview-DmYVhxuX.js",
+      "sha256": "3c01c6b05e229620a10b2498c4ae2e0e260f329fc45989f22f4c5edef4f68962",
+      "bytes": 299
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/grunge-As8XaJ4t.jpg",
+      "sha256": "fea2fa60054d18f8d8ab36a65a3fb1d8462d465b93f0752552f9827bc397a05c",
+      "bytes": 231301
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/grunge2-BOlfyOsP.gif",
+      "sha256": "267e185f04e2e9dae01cd99ca544e660f250e574202363f62c366a763aac7b2a",
+      "bytes": 1269660
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/homeRailPreview-CcFbeMgS.js",
+      "sha256": "0ab71605a16516bf078df0c00c0a0d8aeceff8d9ffce4c7574d3e6c878005d39",
+      "bytes": 275
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/index-CQQ1Mm9K.js",
+      "sha256": "cf9a31f2cbfdc6695fd316fd3e506dc1f1d3d8a98ff8e55bdc237face333fcae",
+      "bytes": 4108996
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/index-L86vl95B.css",
+      "sha256": "45f29b2950997137667748117ef38719f3d0984da9e1749e08e7205508fe7c37",
+      "bytes": 2238573
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/inherit.reset.v1-DsxXADiu.js",
+      "sha256": "5ab7f8b6b648d446946b333c5e53dc25a0e563d8eaaee97a6b2eaa65c20197f1",
+      "bytes": 96
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/length.range.v1-BVqPSbcm.js",
+      "sha256": "13a6edcb683ebaf826ca7d8632d1b55c89ae7f8f97d90ad8993f6afce139b765",
+      "bytes": 257
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/messages-pOMm6UA2.png",
+      "sha256": "575b2a074942c4d6d83d20c042e34b0c7dddd2144568edb944eba001ed61de9b",
+      "bytes": 413900
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/number.range.v1-loOqs9gj.js",
+      "sha256": "3752426461f0ef511554132f02f97ea01ff9d0635d1f97447a3cb05be5f55d31",
+      "bytes": 257
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/overview-BaVPC4ei.png",
+      "sha256": "d02fdfebbd5363030522b071838ac5e18deb5cb388203fbca09f97df693d15b3",
+      "bytes": 635671
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/paint.surface.v1-BToXcSef.js",
+      "sha256": "e79230b594c6ece984d11bef329b3af2de4fd9a882d18db911708c68bda12b44",
+      "bytes": 6452
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/profile-D4f79lfP.png",
+      "sha256": "098ab5054f6655b47e07e0626ffb54242fc0c919fe652fa99584eee2c06a55ec",
+      "bytes": 1472380
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/profileOverlayPreview-DbjyL6cI.js",
+      "sha256": "e805db73e21654eb4689194c4c26ce690510ab3eff626a77a880d7ffdb75d686",
+      "bytes": 309
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/radius.range.v1-Clmhnggc.js",
+      "sha256": "d36d63e37f7a80481ccf4692a7fdb32e0afa2c7c727777f9eb41d1dba7495550",
+      "bytes": 257
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/railSectionsPreview-DAGlseQD.js",
+      "sha256": "7a3df3ca28b649c36f2a9b2583ca6e968ee0298b3594470f8e387d5681a540eb",
+      "bytes": 283
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/rangeControls-DhxRVB9G.js",
+      "sha256": "e3bddc9daac5b8fdf95a2ec57bab8c7e2eb02fd847d1434841fa0e1f8555a52c",
+      "bytes": 692
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/readerCompositionPreview-CeBtc0q-.js",
+      "sha256": "ede69dab8d7b6c223e8e02e6d366296cfb6ca6965959a8308c3e45f98a9310ae",
+      "bytes": 779
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/readerCuratorPreview-COXL5EWQ.js",
+      "sha256": "ccf5e63f4d1d7f3b4064709a11a68fe7bb727a2564e416ea46eb2d000503939f",
+      "bytes": 395
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/readerDiscussionPreview-DS_vcgin.js",
+      "sha256": "2346367ec82a20c7e486622b22a46274e21b242e8238644f4fc4a5afb68b6fbb",
+      "bytes": 393
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/readerFeaturedPreview-CCc373E8.js",
+      "sha256": "684a07e91a585d2166c70a78b253fe3eb0c1a8cc89e71e45f832a1500645827d",
+      "bytes": 396
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/readerIdentityPreview-CCbKf9n7.js",
+      "sha256": "af9dd5f1efdf7e62115f1e82c6507cb1f96c45d53493edc4efe3c3b665962046",
+      "bytes": 498
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/readerMastPreview-OKlmWzac.js",
+      "sha256": "49f506b39cede9b479f8a68ab4fc7027d98acba5e2ad82e36527adabe2c0888b",
+      "bytes": 386
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/readerPreviewPrimitives-B5enziDm.js",
+      "sha256": "22952073d92c4e0500f2442403906f5e7d7349e0b46820c811046dd880b7e467",
+      "bytes": 12016
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/readerShellPreview-CTYnDAFp.js",
+      "sha256": "8b5ee6e49418e5235ae5e7039514de77fa8ebcbdb82049b118e4e22ff6b782df",
+      "bytes": 298
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/readerTopicRailPreview-DRI_H1o1.js",
+      "sha256": "db7018a1013d29a0770c2f43a72d635d4055eadacb25477dc200e7b9ff1c40c7",
+      "bytes": 393
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/readerWorksPreview-DwRc_fU-.js",
+      "sha256": "f69882858964875be8b53f48b11f7dd56797c0bcd09f0760629ab32ba50c477b",
+      "bytes": 406
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/resource.image.v1-B71IMjZg.js",
+      "sha256": "f20392b995ed2cff07e41271c2b19e3eac863350c5740aca791d031bb6c1c112",
+      "bytes": 183
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/seriesPreview-B7gMLoh2.js",
+      "sha256": "c44764639f27d08330662d4044cbcfb23041c0bacae7d797dee7238547ac2f59",
+      "bytes": 269
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/shadow.preset.v1-dvRftweT.js",
+      "sha256": "7aa7e575959ef9bb60c2632f6c7a976ec8f95434198134691d10619eafcfab19",
+      "bytes": 182
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/showcasePreviewPrimitives-CvmFEw1-.js",
+      "sha256": "9207face83f65b74a86e8d5ab667aacc16fc601ec7f8718338716e9ddbcc6eac",
+      "bytes": 5216
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/showcaseShellPreview-BgxR-iVq.js",
+      "sha256": "a6d6cf83b0693c5e9cd91dc07ba4d9ff67de11a66deb8ce4b485e0f242606270",
+      "bytes": 285
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/spacing.range.v1-DKMDUxv-.js",
+      "sha256": "f9e15d704adf4a7c3c81c91b3ea6642fbb3adbada927561a63aef63c1067f065",
+      "bytes": 258
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/stagePreview-CuEhhNlI.js",
+      "sha256": "7fb493111689dcff117d391ad0519c48e059d315dcf5b7c04489bb0a84aa5cb5",
+      "bytes": 299
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/star-Dh0mySMb.png",
+      "sha256": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3",
+      "bytes": 7837
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/studioMaterialsPreview-Bt2AlqlR.js",
+      "sha256": "dab2b9a31ffdb7e9580e78f79176d9abc4c2f079051e6fa379cea01a9125b729",
+      "bytes": 289
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/tech-BLBHJ_L3.jpg",
+      "sha256": "286f85ce2d7ddbf4ed0dcc1f9eceff1fdee38990a3712140718a5f9777b3c473",
+      "bytes": 170072
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/tech-mdw9DoQN.gif",
+      "sha256": "7eb675ea71c1d2e9a935bf6fcd06721041de140561f6443d384214e5f488cab5",
+      "bytes": 648634
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/typography.family.v1-CAHz3nKu.js",
+      "sha256": "b252b99f2ffb108ee7f8b4001229f7b5cc96c4f3a16a444cda4ab376e4ba07d3",
+      "bytes": 157
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/typography.weight.v1-BQgJgdKS.js",
+      "sha256": "1f6b1b886a797f41a7f06f693c93589ca04b246810cff709284cb50b1db463cd",
+      "bytes": 152
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/typographyControls-CQCpWHoN.js",
+      "sha256": "46802aac6ab08a50188c96ffc616dc7328d0b923a807267ce423a212cbb30d72",
+      "bytes": 1677
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/vendor-Dv4PqwyZ.js",
+      "sha256": "ac0c3eacc83840e87ab46c8ff9e837ec5c4670948ca34f16a775dfac804854dd",
+      "bytes": 891897
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/verseIdentityPreview-CACXIz2M.js",
+      "sha256": "853abab8ec302b243922ef428f7796dd346982a092fa874d9eff36916a9f9392",
+      "bytes": 285
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/verseShellPreview-CDnWNx_e.js",
+      "sha256": "2872da997b2a17f3197dd1e66d7ee125382aeb024a1d1359b93ccfb300830406",
+      "bytes": 305
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/verses-6fkRDvQJ.png",
+      "sha256": "fac3b54ec86d74c68553011acf0107ec91c581f77127292b3c8a30f63b836da8",
+      "bytes": 1631909
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/wallCanvasPreview-CSdW8er_.js",
+      "sha256": "a113c6322e6d2f16d4cd39dde5f8c48ee927b5cf86f52ecb3f6dae1ae43f0240",
+      "bytes": 279
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/workDetailStoryPreview-DCw76N4J.js",
+      "sha256": "61fa2813cc41241f380867842175b96b49f1b7ff9c965d867d2e829b45ae2c57",
+      "bytes": 291
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/workDiscussionPreview-BtKjICxa.js",
+      "sha256": "239d38165843c10667e6bbb4018bfbbe41eab78fbdc8142d3bfc65d4163f99a2",
+      "bytes": 287
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/workPlatePreview-CZgw3A6K.js",
+      "sha256": "b8655e330fc8ffcdc065e483aa536f477c677ea569dcdaa77d842079a604b470",
+      "bytes": 277
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/worksHeadingPreview-D6WNMSwZ.js",
+      "sha256": "48966fc4661cda4a1db1a9a80ea8903f69c4c0af4414fabfb849e921fa60326b",
+      "bytes": 283
+    },
+    {
+      "file": "rora-frontend/dist-mobile/brand/default-avatar.png",
+      "sha256": "6a136cb56ea4c1c249471bb7bb507bcba85806433f80357423ef389a6ceaffd0",
+      "bytes": 24012
+    },
+    {
+      "file": "rora-frontend/dist-mobile/favi1.png",
+      "sha256": "f55aebd4985d6996aa0669ef70ea3100c399f53d3b203e470fa3b3617ce52ed8",
+      "bytes": 46738
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/archivo-latin-ext-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLyTOxK-vA.woff2",
+      "sha256": "ff4f17d21930e36d6d93baba663e624cb767afc3feebf7adaebd82242638de05",
+      "bytes": 32608
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/archivo-latin-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+      "sha256": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967",
+      "bytes": 34928
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/cormorant-garamond-latin-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2",
+      "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55",
+      "bytes": 39260
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/cormorant-garamond-latin-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2",
+      "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235",
+      "bytes": 37640
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/cormorant-garamond-latin-ext-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtGmSq17w.woff2",
+      "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415",
+      "bytes": 34392
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/cormorant-garamond-latin-ext-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKgS4.woff2",
+      "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d",
+      "bytes": 33736
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/courgette-latin-ext-wEO_EBrAnc9BLjLQAUk1WPoK7Es.woff2",
+      "sha256": "a84585ac0d44e4360d098762f3de16e9aa2faa370741ac3a61d366f8e3742b05",
+      "bytes": 18148
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/courgette-latin-wEO_EBrAnc9BLjLQAUk1VvoK.woff2",
+      "sha256": "405773c896e1955562d347744121c4bdfb078188d311b13fcb6471444d191400",
+      "bytes": 24964
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/delius-swash-caps-latin-oY1E8fPLr7v4JWCExZpWebxVKORpXUeaIGY.woff2",
+      "sha256": "781420e7df26291f584fa1d2f2f51caf69f96f2af87cb3b4616022d621c34722",
+      "bytes": 18880
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/edu-au-vic-wa-nt-pre-latin-ext-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwK3zFPJA.woff2",
+      "sha256": "07b6bdeac36b7a56ead0670f931dc137766255f4e31eb2c31ecfb01941830ad1",
+      "bytes": 39096
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/edu-au-vic-wa-nt-pre-latin-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwE3zE.woff2",
+      "sha256": "1d6611dd2098babd1555667016171f22eaa72601eceb448f9e59293c05627a98",
+      "bytes": 112120
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/ibm-plex-mono-latin--F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+      "sha256": "08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7",
+      "bytes": 14708
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+      "sha256": "01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22",
+      "bytes": 14888
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2",
+      "sha256": "0d1f0b8d0722224e32e9f28261bdc86c79115be73444ae5eceb73976a1bcdf83",
+      "bytes": 15620
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/ibm-plex-mono-latin-ext--F63fjptAgt5VM-kVkqdyU8n1iEq129k.woff2",
+      "sha256": "6bc0f226a5b7884a8170e3f62c63d7675609d4631bdc5931b5cdab81821f00eb",
+      "bytes": 13348
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2",
+      "sha256": "6bb06407c97584b0867a959e05e8874693bfeb8c317de190811c51598f2d99ea",
+      "bytes": 13432
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2",
+      "sha256": "32057cf50dd14bdb21a2c93766c4a2c43e4abe688ea3922df3203cac7751a98b",
+      "bytes": 14328
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/ibm-plex-sans-latin-ext-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2",
+      "sha256": "d160e20920ae4d6556518d352d3af27a74e9b0de3d8fe17b1c1044fc75aa2f81",
+      "bytes": 30964
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/ibm-plex-sans-latin-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+      "sha256": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470",
+      "bytes": 45712
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/inter-latin-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "bytes": 48256
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/inter-latin-ext-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+      "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
+      "bytes": 85068
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/jetbrains-mono-latin-ext-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx7cwhsk.woff2",
+      "sha256": "db5ff4db83e580426280e9337a58dc57d3a83784a1b03ad80914651594441d52",
+      "bytes": 11624
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/jetbrains-mono-latin-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2",
+      "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "bytes": 31432
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/archivo.OFL.txt",
+      "sha256": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b",
+      "bytes": 4388
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/cormorant-garamond.OFL.txt",
+      "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+      "bytes": 4387
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/courgette.OFL.txt",
+      "sha256": "0836fd874230b17f840efcf7d3bb529f5a7b5befbfeef94478519cfe2d8551c2",
+      "bytes": 4399
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/delius-swash-caps.OFL.txt",
+      "sha256": "d8eb8611f8c98d20cbf18a28425652d6022dc2a5cca15026b920f1f2bc92a612",
+      "bytes": 4500
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/edu-au-vic-wa-nt-pre.OFL.txt",
+      "sha256": "11a98fa66908aa244c7608443d945dd50e2821d879bb25b5897ffc8f94712688",
+      "bytes": 4430
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/ibm-plex-mono.OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "bytes": 4456
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/ibm-plex-sans.OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "bytes": 4456
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/inter.OFL.txt",
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "bytes": 4377
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/jetbrains-mono.OFL.txt",
+      "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "bytes": 4399
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/montserrat.OFL.txt",
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+      "bytes": 4400
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/newsreader.OFL.txt",
+      "sha256": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8",
+      "bytes": 4394
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/pacifico.OFL.txt",
+      "sha256": "a47e5daeda73568969395c656823102678f2eefb0d7d7ecb47aac4cc17e42204",
+      "bytes": 4389
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/playwrite-is.OFL.txt",
+      "sha256": "0370f5946020846b0ca65e44950d11411ea3bd3c4c0d755916470f9f96cd8cb8",
+      "bytes": 4393
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/sora.OFL.txt",
+      "sha256": "ba0b9729c9428ba79a0459ab8ec575791b51509dbec213e383d0316d37fec299",
+      "bytes": 4385
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/space-grotesk.OFL.txt",
+      "sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
+      "bytes": 4495
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/space-mono.OFL.txt",
+      "sha256": "8e4ee42b2553e1e01504e61cb0d46d148cd8c9e5eacaa3622a7df2d4f2955b9f",
+      "bytes": 4392
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/licenses/spectral.OFL.txt",
+      "sha256": "501d6ceca8e552630fe3aa9442b9a818565680a1a2f79f3fb8c13d6f309a9e98",
+      "bytes": 4392
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/montserrat-latin-JTUQjIg1_i6t8kCHKm459WxRyS7m.woff2",
+      "sha256": "0eb22e3d769a66a92dbd82e3aefa5740e5bc21afa4485f62f92b22656d49182a",
+      "bytes": 39632
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/montserrat-latin-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2",
+      "sha256": "06b16db7a969135d48d38c49183be7fb88d4452e2a3011957c7851941f4e4879",
+      "bytes": 37956
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/montserrat-latin-ext-JTUQjIg1_i6t8kCHKm459WxRxy7mw9c.woff2",
+      "sha256": "9f7c3dc0c1fdbc8b09d53d1beb4aca048a5aff376ac5423878e03e83e89a7fe8",
+      "bytes": 74892
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/montserrat-latin-ext-JTUSjIg1_i6t8kCHKm459Wdhyzbi.woff2",
+      "sha256": "54d9a78b7ff60b689ad9f3017ffac8547b5d871afec733f6c1c3ae36577ee504",
+      "bytes": 70688
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/newsreader-latin-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbNJYQ.woff2",
+      "sha256": "62981321d9a3cc7a61a73792729043703fd6112da86e8ec848bb57f088578757",
+      "bytes": 58084
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/newsreader-latin-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYYzbA.woff2",
+      "sha256": "48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509",
+      "bytes": 64520
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/newsreader-latin-ext-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbDJYQraA.woff2",
+      "sha256": "ac6fa9ed533278f4c8fd3ae44a1fc78c7df736040237ab86fc1160d020af0af2",
+      "bytes": 36244
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/newsreader-latin-ext-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYgzbBZD.woff2",
+      "sha256": "d8c263970d52e0b94b3d5d4250d5962fe39f8f3b6fa9ad13b406d73ff3f4b036",
+      "bytes": 39684
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/pacifico-latin-FwZY7-Qmy14u9lezJ-6H6Mk.woff2",
+      "sha256": "99ec044ad9040a708e38f90ebd5984ca03fc46afeee26d5c77c4769c66ed89e2",
+      "bytes": 32280
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/pacifico-latin-ext-FwZY7-Qmy14u9lezJ-6J6MmTpA.woff2",
+      "sha256": "0e2fe23a0a87bf572e6463b29ea7782e1898d87d6399698ad9fb40b676e13758",
+      "bytes": 31080
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/playwrite-is-fallback-JTUQjI4o_SGg9lecLGptrD1hyw.woff2",
+      "sha256": "6ca245c3989f1f3dd08e2937727c0a4722e74b1d32869151a3241a32e11f0f05",
+      "bytes": 47816
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/rora-fonts.css",
+      "sha256": "86c2d9846914a122102eaabcaf03216e4a0ba8d9f121f43390e491e673ea7a2b",
+      "bytes": 55214
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/sora-latin-ext-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwWa-xsaQ.woff2",
+      "sha256": "08e1ba85bcb55277782f56766af09467dfe18cbeea49704203100c5797ac4cc5",
+      "bytes": 12156
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/sora-latin-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-x.woff2",
+      "sha256": "811e11966d29f3a01fcb19b087b61ac067d380665a55aebb7fcdf2cda95e4a93",
+      "bytes": 25284
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/space-grotesk-latin-V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2",
+      "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+      "bytes": 22288
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/space-grotesk-latin-ext-V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2",
+      "sha256": "952dddb45d2f96f71cbf3b7f510b24379afc3c89ea02fcf89d377b45d62c0166",
+      "bytes": 18940
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/space-mono-latin-ext-i7dMIFZifjKcF5UAWdDRaPpZUFuaHjyV.woff2",
+      "sha256": "52edd9a8959ec3e68d618e2a4757182c0e61bfeea61679850cad8744a68cadf3",
+      "bytes": 15808
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/space-mono-latin-ext-i7dPIFZifjKcF5UAWdDRYE98RWq7.woff2",
+      "sha256": "44ad50c760fa8f5b62da3d489edb40adebabaf97988b9b0adbbc3f0be859050a",
+      "bytes": 15832
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/space-mono-latin-i7dMIFZifjKcF5UAWdDRaPpZUFWaHg.woff2",
+      "sha256": "2d46bd159b53f55c41167a4f1540a074649464194fd1e416f5b4694a6c0f282c",
+      "bytes": 16724
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/space-mono-latin-i7dPIFZifjKcF5UAWdDRYEF8RQ.woff2",
+      "sha256": "fb4a81a2d0a893e5c38c394a7e716a1cef0b24610a0af49c96f6d529bd66bf2b",
+      "bytes": 16520
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/spectral-latin-ext-rnCr-xNNww_2s0amA9M3knj-SA.woff2",
+      "sha256": "fc4b2566ccd9714a72c2137f822311cb0131296c83c8ee93848ae6f887969e85",
+      "bytes": 20240
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9uSsG3PafadWQ.woff2",
+      "sha256": "1760bea6409f3d1a95f6c68fc3cacabc61f327753870556c826371011d998b15",
+      "bytes": 20480
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9vKsW3PafadWQ.woff2",
+      "sha256": "747fb031bc07d1d88891efbab9d64ec5106407499fe8eb227c9bc47b3e5f77cd",
+      "bytes": 20644
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/spectral-latin-ext-rnCt-xNNww_2s0amA9M8onTmTMuk.woff2",
+      "sha256": "f554218b51a0eadc0709d6027e684ad9b5b21ddc4f3dfd4ba171ba2b41b0c99f",
+      "bytes": 20644
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/spectral-latin-ext-rnCu-xNNww_2s0amA9M8qtHEWfqFXUIJ.woff2",
+      "sha256": "594e939d7fa93c67ef7be055df03a141e917f2ff816a0c91a48d68dd78edfa15",
+      "bytes": 21328
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/spectral-latin-rnCr-xNNww_2s0amA9M5kng.woff2",
+      "sha256": "cf8daee3b83c1e662196c6e34e444bc41344d54bfeb4fb5351e197de6ce94539",
+      "bytes": 21696
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/spectral-latin-rnCs-xNNww_2s0amA9uSsG3BafY.woff2",
+      "sha256": "3ff652c63672dac64699f04465d7e679045d8cdddfb2a2a1a8762d28866e2891",
+      "bytes": 22480
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/spectral-latin-rnCs-xNNww_2s0amA9vKsW3BafY.woff2",
+      "sha256": "2b70215ed40f2c73bbc7bb53cff9c8975a244c8462569e60989c77b8c5a87a00",
+      "bytes": 22836
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/spectral-latin-rnCt-xNNww_2s0amA9M8onrmTA.woff2",
+      "sha256": "db397149a9f73fd6a41dd2fdf3314cf8a9daf0485134465cc268cac578766b71",
+      "bytes": 22712
+    },
+    {
+      "file": "rora-frontend/dist-mobile/fonts/spectral-latin-rnCu-xNNww_2s0amA9M8qtHEWfSFXQ.woff2",
+      "sha256": "b1dc3c4e4bebc0768c8bc9b4662ea2ad7f9fb2b19f98b3b023cf2fbb6e8e362e",
+      "bytes": 23732
+    },
+    {
+      "file": "rora-frontend/dist-mobile/index.html",
+      "sha256": "d8651bff098161a37c25ac59447514c77948e0dd62cccbd210f1d68f2d3f4afe",
+      "bytes": 1467
+    },
+    {
+      "file": "rora-frontend/dist-mobile/licenses/react-bits.txt",
+      "sha256": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9",
+      "bytes": 1303
+    },
+    {
+      "file": "rora-frontend/dist-mobile/media-unavailable.svg",
+      "sha256": "fd68af28ed6c056db0ccc52b2467c210a05d57f00eb1bee7f8da3b350409903a",
+      "bytes": 387
+    },
+    {
+      "file": "rora-frontend/dist-mobile/rora-i.png",
+      "sha256": "0af815eeb89a05c1fb019cd2e710a64bec5fa3172314c1261f6da442635e9703",
+      "bytes": 7303
+    },
+    {
+      "file": "rora-frontend/dist-mobile/rora-iconn.png",
+      "sha256": "7ca3447321ea2e75ffdfd5ff5f69aa078b28fc4d2242a1c8fd234f4b01a88f1e",
+      "bytes": 4021
+    },
+    {
+      "file": "rora-frontend/dist-mobile/vite.svg",
+      "sha256": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb",
+      "bytes": 1497
+    }
+  ],
+  "webOnlyComposerChecks": {
+    "contentWarningAppend": true,
+    "createHidingRuleAbsent": true,
+    "createInlineFlex": true,
+    "sensitiveCopy": true,
+    "apiOrigin": true,
+    "siteOrigin": true
+  },
+  "limitation": "Checks concern built web bytes, not native packaging or actual clicking/device behavior",
+  "directoryManifestSha256": "c19d33db3a0e6dc358b1b9bd1702850b16a928922e4d7c97834d6c99081d718c",
+  "profile": {
+    "channel": "release",
+    "appId": "com.rorasocial.app",
+    "appName": "Rora",
+    "version": "1.0.0",
+    "build": 1,
+    "apiOrigin": "https://api.rorasocial.com",
+    "siteOrigin": "https://rorasocial.com",
+    "linkHost": "app.rorasocial.com",
+    "signing": "none",
+    "pushProof": false
+  },
+  "toolchain": {
+    "node": "v22.23.3",
+    "platform": "darwin-x64"
+  }
+}

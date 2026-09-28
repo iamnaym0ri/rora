@@ -1,0 +1,79 @@
+{
+  "checkedAt": "2026-09-28T00:29:54.006Z",
+  "head": "3bec2537f79d8394c0e7aad7b07ae91e24b272b0",
+  "ancestry": {
+    "1eac0b79585b28ab8cbab6040fac2b6bc622dff9": true,
+    "4d26adbbd06312e5c687038080d9060972eee17b": true,
+    "412823469ee2827d790c8b5412176f6d3c9cfa71": true,
+    "2cc5ada731207d77a520255ca1916856a5bd9c53": true,
+    "6ac4d5ce848222f841667220d3448a3f33f3d8be": true
+  },
+  "manifests": [
+    {
+      "ref": "1eac0b79585b28ab8cbab6040fac2b6bc622dff9",
+      "count": 100,
+      "columns": 106
+    },
+    {
+      "ref": "4d26adbbd06312e5c687038080d9060972eee17b",
+      "count": 104,
+      "columns": 110
+    },
+    {
+      "ref": "3bec2537f79d8394c0e7aad7b07ae91e24b272b0",
+      "count": 104,
+      "columns": 110
+    }
+  ],
+  "missingUnionEntries": [],
+  "extraEntries": [],
+  "pushOrder": [
+    {
+      "table": "push_deliveries",
+      "columns": [
+        "user_id"
+      ],
+      "disposition": "purge"
+    },
+    {
+      "table": "push_installations",
+      "columns": [
+        "user_id"
+      ],
+      "disposition": "purge"
+    }
+  ],
+  "trackA": [
+    {
+      "table": "verse_member_first_join",
+      "columns": [
+        "user_id"
+      ],
+      "disposition": "purge"
+    },
+    {
+      "table": "verse_content_publications",
+      "columns": [
+        "user_id"
+      ],
+      "disposition": "purge"
+    }
+  ],
+  "applicationChangesSinceArtifact": [
+    "backend-logic/moderationArch/moderation/verseContentTier.js",
+    "backend-logic/moderationArch/privilege/childSafetyCaseService.js",
+    "backend-logic/moderationArch/privilege/privPortalRouteAllowlist.js",
+    "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+    "backend-logic/moderationArch/privilege/privilegeRouter.js",
+    "backend-logic/priv-portal-dist/assets/index-CL_pIWbe.js",
+    "backend-logic/priv-portal-dist/assets/index-DfXFhiLQ.js",
+    "backend-logic/priv-portal-dist/index.html",
+    "backend-logic/scripts/sql/TRACK_B_2026-09-26_child_safety_panel_actions.sql",
+    "backend-logic/tests/verseContentTier.contract.mjs",
+    "embed-worker/content_tier.py",
+    "embed-worker/proofs/content_tier_contract.py",
+    "embed-worker/proofs/safety_providers_contract.py",
+    "embed-worker/rora_embed_worker.py",
+    "embed-worker/safety_providers.py"
+  ]
+}

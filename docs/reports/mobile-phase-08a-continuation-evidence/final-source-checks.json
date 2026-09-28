@@ -1,0 +1,32 @@
+{
+  "sourceCommit": "e3fa8c09421572f90b2a4c96c5779ec6dd5dfdfe",
+  "javascriptSyntaxFiles": [
+    "backend-logic/moderationArch/moderation/asyncMediaReview.js",
+    "backend-logic/moderationArch/moderation/decisionService.js",
+    "backend-logic/moderationArch/moderation/mediaReviewRecovery.js",
+    "backend-logic/moderationArch/moderation/publicationGate.js",
+    "backend-logic/moderationArch/moderation/reportingService.js",
+    "backend-logic/moderationArch/moderation/repository.js",
+    "backend-logic/moderationArch/privilege/privilegeAuthService.js",
+    "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+    "backend-logic/roraArch/services/mainContentService.js",
+    "backend-logic/roraArch/services/mobileRetentionService.js",
+    "backend-logic/scripts/cleanupPushRetention.mjs",
+    "backend-logic/scripts/cleanupReliableActionReceipts.mjs",
+    "backend-logic/scripts/runPushDispatcher.mjs",
+    "backend-logic/tests/automationWriters.proof.mjs",
+    "backend-logic/tests/mediaReviewEnqueue.test.mjs",
+    "backend-logic/tests/mobileRetention.proof.mjs",
+    "backend-logic/tests/phase8aPipeline.proof.mjs",
+    "backend-logic/tests/phase8aPipeline.submit.mjs",
+    "backend-logic/tests/publicationGate.contract.mjs",
+    "backend-logic/tests/publicationHoldWriteTime.test.mjs",
+    "backend-logic/tests/reportAutomationRace.test.mjs",
+    "backend-logic/tests/safetyCaseHandoff.proof.mjs",
+    "backend-logic/tests/safetySystemActorAuth.test.mjs",
+    "rora-frontend/scripts/mobile/associations.mjs",
+    "rora-frontend/scripts/mobile/config.test.mjs"
+  ],
+  "legalIntegrity": true,
+  "missingCurrentDocumentLinks": []
+}

@@ -1,0 +1,31 @@
+{
+  "changes": [
+    {
+      "file": "backend-logic/moderationArch/moderation/decisionService.js",
+      "before": "be1a74c75ba675a603c76c875a50509ef57c135ed8314a2730b046f1a292524a",
+      "after": "f449e08b856b9439a74a07e6223291f9e07c2cd9db7c0d10b3c485976b996707"
+    },
+    {
+      "file": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+      "before": "12c063c55329384b726894ff62ac8318e14a711b8d728a9fb3455a25e8cedb4f",
+      "after": "2880da8d3bf6cb9bafb288830b5ba585f273d7bbcc6dbaa16c914e911b0ea1b5"
+    },
+    {
+      "file": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "before": "5b9e1ad785531ed8a6ba26ff9517145291a562ee5666ae37961b542138ae31fb",
+      "after": "2bfce6ad85fabcfe844e293cb986b550ce1952add2cf967d8b44702a923ed2f0"
+    },
+    {
+      "file": "backend-logic/package.json",
+      "before": "c8d2749909a64831719b3c9414997f850bb81edc3b98deef4d2e615cba3bc0a6",
+      "after": "090ea9ae57e9901e0ad7d3c122a07319dcd1a27a4adf0db649d308d784e90097"
+    },
+    {
+      "file": "embed-worker/rora_embed_worker.py",
+      "before": "fcfca1a10e85ad48dfffbdeed5225d43e61806c0c40016a8e70f88226a27f9b8",
+      "after": "b5642fe9ed93bf4297692d5f36d96aa49368da6956db0215675b123965e2adf7"
+    }
+  ],
+  "approvalFieldsUnchanged": true,
+  "activationAllowed": false
+}

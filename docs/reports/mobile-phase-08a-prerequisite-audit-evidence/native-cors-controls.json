@@ -1,0 +1,91 @@
+{
+  "checkedAt": "2026-09-28T00:30:38.062556+00:00",
+  "endpoint": "/rora/main/auth/providers",
+  "checks": [
+    {
+      "method": "GET",
+      "origin": "https://rorasocial.com",
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-origin": "https://rorasocial.com",
+        "Server": "cloudflare"
+      },
+      "body": "{\"providers\":{\"google\":{\"available\":true},\"discord\":{\"available\":true},\"apple\":{\"available\":false}}}"
+    },
+    {
+      "method": "GET",
+      "origin": "capacitor://localhost",
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Server": "cloudflare"
+      },
+      "body": "{\"providers\":{\"google\":{\"available\":true},\"discord\":{\"available\":true},\"apple\":{\"available\":false}}}"
+    },
+    {
+      "method": "GET",
+      "origin": "https://localhost",
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Server": "cloudflare"
+      },
+      "body": "{\"providers\":{\"google\":{\"available\":true},\"discord\":{\"available\":true},\"apple\":{\"available\":false}}}"
+    },
+    {
+      "method": "GET",
+      "origin": "https://audit.invalid",
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Server": "cloudflare"
+      },
+      "body": "{\"providers\":{\"google\":{\"available\":true},\"discord\":{\"available\":true},\"apple\":{\"available\":false}}}"
+    },
+    {
+      "method": "OPTIONS",
+      "origin": "https://rorasocial.com",
+      "status": 204,
+      "headers": {
+        "access-control-allow-credentials": "true",
+        "access-control-allow-headers": "x-rora-client-platform",
+        "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+        "access-control-allow-origin": "https://rorasocial.com",
+        "Server": "cloudflare"
+      },
+      "body": ""
+    },
+    {
+      "method": "OPTIONS",
+      "origin": "capacitor://localhost",
+      "status": 200,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Server": "cloudflare"
+      },
+      "body": "GET, HEAD"
+    },
+    {
+      "method": "OPTIONS",
+      "origin": "https://localhost",
+      "status": 200,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Server": "cloudflare"
+      },
+      "body": "GET, HEAD"
+    },
+    {
+      "method": "OPTIONS",
+      "origin": "https://audit.invalid",
+      "status": 200,
+      "headers": {
+        "Content-Type": "text/plain",
+        "Server": "cloudflare"
+      },
+      "body": "GET, HEAD"
+    }
+  ]
+}

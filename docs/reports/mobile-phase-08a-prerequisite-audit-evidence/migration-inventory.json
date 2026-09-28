@@ -1,0 +1,50 @@
+{
+  "scope": "Repository checksums only; no migration executed and no live catalog access",
+  "files": [
+    {
+      "file": "backend-logic/scripts/sql/TRACK_B_2026-09-23_push_delivery.sql",
+      "sha256": "0184eb7b4ab0d328c0d459da5383aa6775f5026ef307bcc43396bb4f0208cb5c",
+      "historicalStatus": "reported applied in 8A"
+    },
+    {
+      "file": "backend-logic/scripts/sql/TRACK_B_2026-09-23_dm_notification_recovery.sql",
+      "sha256": "fbbc39495b34478e3b359119d2273baada2d19833f19891edd7666ace3ccc600",
+      "historicalStatus": "reported applied in 8A"
+    },
+    {
+      "file": "backend-logic/scripts/sql/TRACK_B_2026-09-23_push_fair_recovery.sql",
+      "sha256": "53146c8fc2967401205855a28c46029d5b38ce97b51261358a989e7a8d6b212f",
+      "historicalStatus": "reported applied in 8A"
+    },
+    {
+      "file": "backend-logic/scripts/sql/TRACK_B_2026-09-23_media_content_restrictions.sql",
+      "sha256": "6ea7ba82858c0ee1b0fb4e324d56b7c1ddf85a75a24a9066366752cd1e60a622",
+      "historicalStatus": "reported applied in 8A"
+    },
+    {
+      "file": "backend-logic/scripts/sql/TRACK_B_2026-09-23_publication_gate.sql",
+      "sha256": "38c15216f384a8535fa90ef2e7a4562cfc2d0191d10171f6f07318243e8bf611",
+      "historicalStatus": "reported applied in 8A"
+    },
+    {
+      "file": "backend-logic/scripts/sql/TRACK_B_2026-09-23_seed_asset_reports.sql",
+      "sha256": "1b8858cf70cbd15192f30126f22615541627a973b6203e95fe2a99cd06eaa8d3",
+      "historicalStatus": "reported applied in 8A"
+    },
+    {
+      "file": "backend-logic/scripts/sql/TRACK_B_2026-09-23_child_safety_cases.sql",
+      "sha256": "816ce043dbd8794df4405b6d0491c2ce48dd6b35bbd38a7bb2da6a3a86dd7a26",
+      "historicalStatus": "reported applied in 8A"
+    },
+    {
+      "file": "backend-logic/scripts/sql/TRACK_B_2026-09-26_child_safety_panel_actions.sql",
+      "sha256": "b2ab35c236f67eae86166aafa13308093c8d3c8410bc6523c6b8f23ba6c359d0",
+      "historicalStatus": "reported applied in 8A"
+    },
+    {
+      "file": "backend-logic/scripts/sql/TRACK_B_2026-09-22_apple_revocation_token.sql",
+      "sha256": "9671efd9ea625b264d760b21603938e3738901945c02269b24f3cb8905f56100",
+      "historicalStatus": "deliberately not applied"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "count": 306,
+  "changed": [
+    "backend-logic/moderationArch/moderation/decisionService.js",
+    "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+    "backend-logic/roraArch/services/mainContentService.js",
+    "embed-worker/rora_embed_worker.py"
+  ],
+  "activationAllowed": false,
+  "allOtherFieldsUnchanged": true
+}

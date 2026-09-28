@@ -1,0 +1,21 @@
+[
+  {
+    "gitObject": "7c2ab389b670ba3430fc76d0923d20a914f99754:docs/parking.md",
+    "sha256": "5320a17a7e9677f8b830b229140b2bc9cc68773b5d4bc30d41584753457a9d8f",
+    "evidence": "historical-8a-parking.md",
+    "bytes": 17777
+  },
+  {
+    "gitObject": "7c2ab389b670ba3430fc76d0923d20a914f99754:docs/parking2.md",
+    "sha256": "c694d5fe0372e57fc79f3819442266d49ab669c8f518e6c8f8686712ba617aab",
+    "evidence": null,
+    "bytes": 21561,
+    "finding": "Inspected: Phase 3 mobile brief, not 8A authority; copy not retained."
+  },
+  {
+    "gitObject": "7c2ab389b670ba3430fc76d0923d20a914f99754:docs/parking3.md",
+    "sha256": "d57e3e0eba7741cd2a8edaff9de16d68259a7c198121407053cac993a224697b",
+    "evidence": "historical-8a-parking3.md",
+    "bytes": 10213
+  }
+]

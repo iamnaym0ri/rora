@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-09-28T00:43:44.576459+00:00",
+  "commands": [
+    {
+      "command": [
+        "sw_vers"
+      ],
+      "output": "ProductName:\t\tmacOS\nProductVersion:\t\t15.7.9\nBuildVersion:\t\t24G830"
+    },
+    {
+      "command": [
+        "uname",
+        "-m"
+      ],
+      "output": "x86_64"
+    },
+    {
+      "command": [
+        "xcodebuild",
+        "-version"
+      ],
+      "output": "Xcode 26.3\nBuild version 17C529"
+    },
+    {
+      "command": [
+        "xcode-select",
+        "-p"
+      ],
+      "output": "/Applications/Xcode.app/Contents/Developer"
+    },
+    {
+      "command": [
+        "df",
+        "-h",
+        "."
+      ],
+      "output": "Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk2s1   957Gi    47Gi   890Gi     6%    506k  9.3G    0%   /System/Volumes/Data"
+    }
+  ],
+  "missingTools": [
+    "docker",
+    "psql",
+    "adb",
+    "railway",
+    "vercel",
+    "gh"
+  ],
+  "credentials": "No backend .env, no Railway/Vercel CLI account config or relevant environment variable names found; no secret values read",
+  "devices": "Not enumerated or paired before prerequisite gate; owner report only",
+  "nativeArtifactsPresent": {
+    "rora-frontend/android/app/build/outputs/bundle/release/app-release.aab": false,
+    "rora-frontend/android/app/build/outputs/apk/release/app-release-unsigned.apk": false
+  }
+}

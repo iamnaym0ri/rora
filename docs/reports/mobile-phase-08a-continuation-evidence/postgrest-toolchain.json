@@ -1,0 +1,6 @@
+{
+  "url": "https://github.com/PostgREST/postgrest/releases/download/v16.4/postgrest-v16.4-macos-x86-64.tar.xz",
+  "sha256": "9c50547cddf94ede6abf42dacc586caa18e17db4557aee386c6e45e6806aaed2",
+  "path": "/Users/josh/.cache/rora-audit-toolchain/postgrest-v16.4/postgrest",
+  "scope": "local disposable proof only"
+}

@@ -1,0 +1,10 @@
+{
+  "integrity": true,
+  "activationAllowed": false,
+  "readiness": [
+    "release_prerequisites_unresolved",
+    "terms_selection_mismatch",
+    "privacy_selection_mismatch",
+    "release_evidence_incomplete"
+  ]
+}
