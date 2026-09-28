@@ -153,5 +153,5 @@ manual review** row.
 | Foreground call interruption | Astra: deny or delay mic/camera permission, leave/change account/background before grant or connection completion; all tracks stop, obsolete completion cannot reopen a room, foreground requires explicit rejoin. Record real audio-route/system interruption behavior |
 | Native storage and performance | Astra/release lead: verify platform sandbox/backup behavior and retention on real devices; measure launch/resume, long feeds, memory and keyboard interaction. Local bundle sizes and fake-SSE timings establish no phone frame-rate, battery or thermal result |
 
-/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/deferred-evidence.md
+/Users/josh/Downloads/roraDev/2026-09-27-deferred-evidence/deferred-evidence.md
 /Users/josh/Projects/rora/docs/mobile/deferred-evidence.md

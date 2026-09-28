@@ -208,5 +208,5 @@ is rolled back, and sends nothing anywhere.
 download it, and do not forward it. The fixtures in that proof are obviously
 fake strings, and that is the standard.
 
-/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/child-safety-escalation.md
+/Users/josh/Downloads/roraDev/2026-09-27-child-safety-runbook/child-safety-escalation.md
 /Users/josh/Projects/rora/docs/runbooks/child-safety-escalation.md

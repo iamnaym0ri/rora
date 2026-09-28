@@ -28,7 +28,7 @@ Manual media review is an acceptable potential fallback only with a proven staff
 
 Tie evidence to the actual installed source/build and service configuration. Use harmless controlled fixtures and preserve unrelated queues/members. Owner-facing reports belong in `/Users/josh/Downloads/roraDev`; canonical detailed reports remain in `docs/reports`. No further general start confirmation is required.
 
-/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/phase8b-handoff.md
-/Users/josh/Downloads/roraDev/2026-09-27-phase8a-continuation/phase8a-operator-actions.md
+/Users/josh/Downloads/roraDev/2026-09-27-phase8b-handoff/phase8b-handoff.md
+/Users/josh/Downloads/roraDev/2026-09-27-phase8a-operator-actions/phase8a-operator-actions.md
 /Users/josh/Projects/rora/docs/mobile/phase8b-handoff.md
 /Users/josh/Projects/rora/docs/reports/mobile-phase-08a-continuation-evidence
