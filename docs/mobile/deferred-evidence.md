@@ -19,7 +19,7 @@ Last code commit `fd68b2c0`; backend, worker, dispatcher and frontend all on `fd
 | Policy/manual review/authenticated journey | **Live, including the automated pass.** Human approve/remove, late automated result after a human decision (fixed in `fd68b2c0`, re-verified), underage (16–17) and private-access restrictions all proven in production. Missing video/audio uses the staffed manual path. |
 | Legal bindings / historical bypass | **Closed.** Bindings recomputed for the two bound files changed; all verify; activation false; historical bypass still visible. |
 | Apple auth/shared token migration | **Unchanged: awaiting separate sensitive/shared-owner approval.** Apple remains unavailable. |
-| Devices/submission | **Android artifacts ready** (`6e32766e`: upload-signed APK + AAB, debuggable APK; see `docs/reports/mobile-phase-08b-android-firebase-setup.md`). Phone not yet arrived; Play Console awaiting device verification; upload-key backup outstanding (owner). iOS on the iMac. |
+| Devices/submission | **Android device testing moves to the owner's laptop** — start from `docs/mobile/phase8b-android-laptop-handoff.md` (artifacts from `6e32766e`, transfer package on the server). Phone matrix not yet executed. Play device/age verification and upload-key backup are owner tasks. iOS on the iMac (Apple enrollment approved). |
 
 The [single operator packet](phase8a-operator-actions.md) contains ordered actions, dependencies, authorization and required receipts.
 The previous register is preserved in [continuation evidence](../reports/mobile-phase-08a-continuation-evidence/before-continuation-deferred-evidence.md).
