@@ -22,6 +22,7 @@ already written down.
 | `RORA_PUSH_ENABLED` | *unset* → **off** | The master switch. Off means the worker claims nothing and registration answers `push_disabled` |
 | `RORA_PUSH_ENVIRONMENT` | `development` | `development` or `production`. Recorded on every installation row and checked before every send — an APNs sandbox token is refused by the production host, so these are separate universes and not a naming convention |
 | `RORA_PUSH_APNS_CONFIG_FILE` | *unset* | Path to a restricted JSON file, §2 |
+| `RORA_PUSH_APNS_CONFIG_JSON` | *unset* | The same JSON inline (Railway, 2026-09-30); `privateKey` may carry the `.p8` contents instead of `privateKeyFile`. Wins over the file; never logged |
 | `RORA_PUSH_FCM_SERVICE_ACCOUNT_FILE` | *unset* | Path to the Google service-account JSON, §3 |
 | `RORA_PUSH_FCM_SERVICE_ACCOUNT_JSON` | *unset* | The same JSON inline (how Railway holds it, 2026-09-30). Wins over the file when both are set; never logged |
 | `RORA_PUSH_ANDROID_PACKAGE` | *unset* | The Android application id. Separate from the service account because one Firebase project can host several apps |

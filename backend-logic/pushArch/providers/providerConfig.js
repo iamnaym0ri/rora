@@ -63,16 +63,20 @@ export function pushEnvironment(env = process.env) {
  * an iOS installation must match.
  */
 export function apnsConfig(env = process.env) {
+  // As with FCM, the configuration may be supplied inline (Railway) or as a
+  // restricted file; inline wins. Inline, the .p8 contents travel in the same
+  // JSON as `privateKey`; a `privateKeyFile` path still works in either form.
+  const inline = String(env.RORA_PUSH_APNS_CONFIG_JSON || "").trim();
   const path = env.RORA_PUSH_APNS_CONFIG_FILE;
-  if (!path) return { ready: false, reason: "apns_config_file_unset" };
+  if (!inline && !path) return { ready: false, reason: "apns_config_file_unset" };
   try {
-    const config = readJsonFile(path);
+    const config = inline ? JSON.parse(inline) : readJsonFile(path);
     if (!/^[A-Z0-9]{10}$/.test(String(config.teamId || ""))) return { ready: false, reason: "apns_team_id_invalid" };
     if (!/^[A-Z0-9]{10}$/.test(String(config.keyId || ""))) return { ready: false, reason: "apns_key_id_invalid" };
     if (!/^[a-zA-Z0-9.-]{3,200}$/.test(String(config.topic || ""))) return { ready: false, reason: "apns_topic_invalid" };
-    if (!config.privateKeyFile) return { ready: false, reason: "apns_private_key_unset" };
+    if (!config.privateKey && !config.privateKeyFile) return { ready: false, reason: "apns_private_key_unset" };
 
-    const privateKey = readFileSync(config.privateKeyFile, "utf8");
+    const privateKey = config.privateKey ? String(config.privateKey) : readFileSync(config.privateKeyFile, "utf8");
     if (!privateKey.includes("BEGIN PRIVATE KEY")) return { ready: false, reason: "apns_private_key_unreadable" };
 
     return {

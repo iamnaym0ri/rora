@@ -13,7 +13,10 @@ const prepareOnly = process.argv.includes('--prepare-only');
 const allowPlaceholders = prepareOnly || process.env.RORA_MOBILE_ALLOW_PLACEHOLDERS === '1';
 const env = { ...process.env, RORA_MOBILE_ALLOW_PLACEHOLDERS: allowPlaceholders ? '1' : '0' };
 function run(command, args, cwd = root) {
-  const result = spawnSync(command, args, { cwd, env, stdio: 'inherit', shell: false });
+  // On Windows `npm` is `npm.cmd`, which Node will only start through a shell.
+  // The arguments here are fixed strings, so the shell adds nothing to parse.
+  const shell = process.platform === 'win32' && command === 'npm';
+  const result = spawnSync(command, args, { cwd, env, stdio: 'inherit', shell });
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status || 1);
 }
