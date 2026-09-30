@@ -1,0 +1,4 @@
+0558d0a286af6b6bee28027a577eebf736f54bc37ad47b5ae251442bbb1cd3cc  22725227  rora-1.0.0-b1-release-uploadsigned.apk
+94d9396c2c6a7faef97cea147290f825f8a7593874e827fcfa0bfd23746b3cde  21721695  rora-1.0.0-b1-release-uploadsigned.aab
+365d6b171a712acf9335ee11eb1002d9b695590beba9cda2041ebd7bdccb5b43  24968105  rora-1.0.0-b1-debug-debugsigned.apk
+9ebf5b1e6f374d584856aeb7c8aa68f7826e80f3298d94e850f6d2f414670aa0  4420  release-provenance.json
