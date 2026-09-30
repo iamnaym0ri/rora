@@ -120,11 +120,23 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
-    }
-} catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+// Firebase's client config is provisioned locally (it is gitignored) and names
+// the Android packages registered in one Firebase project. The Google Services
+// plugin fails the whole build when it has no client for this applicationId,
+// and the provisional trial identity is not registered, so the plugin is only
+// applied when the file names this build's package. Such a build has no push,
+// which the client already reports as unavailable. A release must not ship
+// that way without saying so, so on the release channel it is a build error.
+def servicesJSON = file('google-services.json')
+def buildAppId = android.defaultConfig.applicationId
+def firebasePackages = servicesJSON.exists()
+    ? new groovy.json.JsonSlurper().parse(servicesJSON).client*.client_info*.android_client_info*.package_name
+    : []
+if (firebasePackages.contains(buildAppId)) {
+    apply plugin: 'com.google.gms.google-services'
+} else if (env('RORA_RELEASE_CHANNEL', '') == 'release') {
+    throw new GradleException("No google-services.json client for ${buildAppId}; a release build needs push. " +
+        'Copy the current Firebase Android config to android/app/google-services.json.')
+} else {
+    logger.warn("google-services.json has no client for ${buildAppId}; push is unavailable in this build")
 }

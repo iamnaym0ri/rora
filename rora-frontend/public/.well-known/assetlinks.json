@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.rorasocial.app",
+      "sha256_cert_fingerprints": [
+        "4B:7C:F5:6F:16:6D:D5:DD:68:50:21:73:FD:F0:5C:06:C3:B9:A9:8C:6B:5F:EB:42:00:D3:1F:10:D7:C8:4C:A6"
+      ]
+    }
+  }
+]

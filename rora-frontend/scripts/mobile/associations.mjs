@@ -68,6 +68,19 @@ function assertHost(host, { allowProduction }) {
   return host;
 }
 
+/**
+ * The Android half alone. Android verification needs nothing from Apple, so an
+ * Android build can be associated before Apple enrollment exists; the full
+ * resources below produce exactly this for their `android` entry.
+ */
+export function androidAssetLinks(fingerprint, appId) {
+  if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(String(appId || ''))) throw new Error('appId must be a reverse-DNS identifier');
+  return [{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: appId, sha256_cert_fingerprints: normaliseFingerprints(fingerprint) },
+  }];
+}
+
 export function associationResources(teamId, fingerprint, host, apsEnvironment = 'development', options = {}) {
   const { appId = 'com.rorasocial.trial', allowProduction = false, webHost = null } = options;
   if (!/^[A-Z0-9]{10}$/.test(teamId) || /^0+$/.test(teamId)) throw new Error('An actual Apple Team ID is required');
@@ -83,10 +96,7 @@ export function associationResources(teamId, fingerprint, host, apsEnvironment =
         details: [{ appIDs: [`${teamId}.${appId}`], components: APP_LINK_PATHS.map((path) => ({ '/': path })) }],
       },
     },
-    android: [{
-      relation: ['delegate_permission/common.handle_all_urls'],
-      target: { namespace: 'android_app', package_name: appId, sha256_cert_fingerprints: fingerprints },
-    }],
+    android: androidAssetLinks(fingerprints, appId),
     // One entitlements file, carrying every claim the signed build needs.
     // Two files would mean whichever was copied last silently dropped the
     // other's capability — an app that opens links but never registers for
@@ -101,6 +111,17 @@ if (process.argv[1]?.endsWith('/associations.mjs')) {
   // instructions keep working unchanged.
   const fingerprints = process.env.RORA_ANDROID_CERT_SHA256 || process.env.RORA_TRIAL_ANDROID_CERT_SHA256;
   const release = String(process.env.RORA_RELEASE_CHANNEL || '').toLowerCase() === 'release';
+  const outputArg = process.argv.slice(2).find((arg) => !arg.startsWith('--'));
+  if (process.argv.includes('--android-only')) {
+    // Before Apple enrollment: write only assetlinks.json. The Apple file and
+    // entitlements are generated later, from the same fingerprints, by a full run.
+    const android = androidAssetLinks(fingerprints, process.env.RORA_APP_ID || 'com.rorasocial.trial');
+    const output = resolve(outputArg || '../docs/mobile/staging/.local/associations');
+    mkdirSync(resolve(output, '.well-known'), { recursive: true });
+    writeFileSync(resolve(output, '.well-known/assetlinks.json'), `${JSON.stringify(android, null, 2)}\n`);
+    process.stdout.write(`assetlinks.json prepared for ${android[0].target.package_name} with ${android[0].target.sha256_cert_fingerprints.length} fingerprint(s); no Apple file written.\n`);
+    process.exit(0);
+  }
   const resources = associationResources(
     process.env.RORA_APPLE_TEAM_ID || process.env.RORA_TRIAL_APPLE_TEAM_ID,
     fingerprints,
@@ -109,7 +130,7 @@ if (process.argv[1]?.endsWith('/associations.mjs')) {
     { appId: process.env.RORA_APP_ID || 'com.rorasocial.trial', allowProduction: release,
       webHost: release ? new URL(process.env.VITE_MOBILE_SITE_ORIGIN).hostname : null },
   );
-  const output = resolve(process.argv[2] || '../docs/mobile/staging/.local/associations');
+  const output = resolve(outputArg || '../docs/mobile/staging/.local/associations');
   mkdirSync(resolve(output, '.well-known'), { recursive: true });
   writeFileSync(resolve(output, '.well-known/apple-app-site-association'), `${JSON.stringify(resources.apple, null, 2)}\n`);
   writeFileSync(resolve(output, '.well-known/assetlinks.json'), `${JSON.stringify(resources.android, null, 2)}\n`);

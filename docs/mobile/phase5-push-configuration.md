@@ -23,6 +23,7 @@ already written down.
 | `RORA_PUSH_ENVIRONMENT` | `development` | `development` or `production`. Recorded on every installation row and checked before every send — an APNs sandbox token is refused by the production host, so these are separate universes and not a naming convention |
 | `RORA_PUSH_APNS_CONFIG_FILE` | *unset* | Path to a restricted JSON file, §2 |
 | `RORA_PUSH_FCM_SERVICE_ACCOUNT_FILE` | *unset* | Path to the Google service-account JSON, §3 |
+| `RORA_PUSH_FCM_SERVICE_ACCOUNT_JSON` | *unset* | The same JSON inline (how Railway holds it, 2026-09-30). Wins over the file when both are set; never logged |
 | `RORA_PUSH_ANDROID_PACKAGE` | *unset* | The Android application id. Separate from the service account because one Firebase project can host several apps |
 | `RORA_PUSH_DISPATCH_INTERVAL_MS` | `5000` | Resident worker loop interval |
 | `RORA_PUSH_DISPATCH_BATCH` | `25` | Deliveries claimed per pass |
@@ -109,7 +110,8 @@ than sent.
 3. Download `google-services.json` and place it at
    `rora-frontend/android/app/google-services.json` (git-ignored). The Gradle
    build applies the `com.google.gms.google-services` plugin **only when that
-   file exists** — it is absent here, and the build logs say so.
+   file names the build's applicationId**. A trial-identity build skips it with
+   a warning (no push); a release-channel build without it fails.
 4. Create a service account with the **Firebase Cloud Messaging API** role and
    download its JSON key. **Server only.** It never enters the app bundle.
 
@@ -117,6 +119,20 @@ than sent.
 RORA_PUSH_FCM_SERVICE_ACCOUNT_FILE=/restricted/path/fcm-service-account.json
 RORA_PUSH_ANDROID_PACKAGE=com.rorasocial.trial
 ```
+
+**Current production setup (2026-09-30).** Firebase lives in Rora's existing
+Google Cloud project `project-4a46ffd6-fff3-469e-8c0` (number `683861559332`),
+the same project as Vision. The earlier stand-alone project `rora-4d56e` is
+retired and nothing references it. Android app ID
+`1:683861559332:android:22e6f7937762de976b70b1`, package `com.rorasocial.app`.
+The sender is the dedicated service account
+`rora-push-sender@project-4a46ffd6-fff3-469e-8c0.iam.gserviceaccount.com`
+with only **Firebase Cloud Messaging API Admin**. Its key is held inline as
+`RORA_PUSH_FCM_SERVICE_ACCOUNT_JSON` on the `rora` API service; the
+`push dispatcher` service references that variable. The embed worker does not
+send push and has no FCM credential. On the builder, the client config is kept
+at `~/.config/rora-android/google-services.json` and copied into
+`android/app/` before a build.
 
 ### Already configured in this branch, credential-free
 

@@ -9,7 +9,7 @@ test('connected builds need explicit isolated HTTPS origins; preparation stays i
   assert.equal(trialConfig(env).configured, true);
   for (const bad of ['https://api.rorasocial.com', 'http://trial.test', 'https://user:pass@trial.test', 'https://trial.test/api', 'https://localhost', 'https://127.0.0.1', 'https://api.mobile-trial.invalid']) assert.throws(() => trialConfig({ ...env, VITE_BACKEND_URL: bad }));
 });
-import { associationResources } from './associations.mjs';
+import { associationResources, androidAssetLinks } from './associations.mjs';
 test('association resources bind exact identities and reject placeholders/production host', () => {
   const certificate=Array(32).fill('AB').join(':');
   const resources=associationResources('TESTTEAM12',certificate,'trial.example.test');
@@ -41,4 +41,14 @@ test('association requests bypass the SPA fallback, including when the file is a
   }
   assert.ok(spa.test('/main/feed'));
   assert.ok(spa.test('/'));
+});
+
+test('Android-only association equals the full generator\'s Android entry and still validates fingerprints', () => {
+  const fp = '4B:7C:F5:6F:16:6D:D5:DD:68:50:21:73:FD:F0:5C:06:C3:B9:A9:8C:6B:5F:EB:42:00:D3:1F:10:D7:C8:4C:A6';
+  const full = associationResources('ABCDE12345', fp, 'app.rorasocial.com', 'production',
+    { appId: 'com.rorasocial.app', allowProduction: true, webHost: 'rorasocial.com' });
+  assert.deepEqual(androidAssetLinks(fp.toLowerCase(), 'com.rorasocial.app'), full.android);
+  assert.throws(() => androidAssetLinks('not-a-fingerprint', 'com.rorasocial.app'), /SHA-256/);
+  assert.throws(() => androidAssetLinks('', 'com.rorasocial.app'), /At least one/);
+  assert.throws(() => androidAssetLinks(fp, 'Not A Package'), /reverse-DNS/);
 });

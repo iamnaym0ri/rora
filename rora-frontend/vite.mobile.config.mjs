@@ -54,7 +54,10 @@ export default defineConfig(async context => {
       async closeBundle() {
         await mkdir(output, { recursive: true });
         for (const entry of await readdir('public')) {
-          if (entry === '_postponed_avatars') continue;
+          // `.well-known` holds the website's app-link association files. They
+          // mean nothing inside the app, and Android's packager drops dot
+          // directories anyway, which the artifact check would report.
+          if (entry === '_postponed_avatars' || entry === '.well-known') continue;
           await cp(path.join('public', entry), path.join(output, entry), { recursive: true });
         }
         const index = await stat(path.join(output, 'index.html'));

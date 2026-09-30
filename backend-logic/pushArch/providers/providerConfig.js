@@ -98,14 +98,19 @@ export function apnsConfig(env = process.env) {
  * scoped to a Firebase project and a project can host several apps.
  */
 export function fcmConfig(env = process.env) {
+  // The service-account JSON may be supplied inline, which is how Railway
+  // holds every other backend secret, or as a restricted file. Inline wins
+  // when both are set. Either way it is parsed here and never logged: a
+  // SyntaxError message can quote the input, so only the code is recorded.
+  const inline = String(env.RORA_PUSH_FCM_SERVICE_ACCOUNT_JSON || "").trim();
   const path = env.RORA_PUSH_FCM_SERVICE_ACCOUNT_FILE;
-  if (!path) return { ready: false, reason: "fcm_service_account_file_unset" };
+  if (!inline && !path) return { ready: false, reason: "fcm_service_account_file_unset" };
   const appNamespace = String(env.RORA_PUSH_ANDROID_PACKAGE || "").trim();
   if (!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/.test(appNamespace)) {
     return { ready: false, reason: "fcm_android_package_invalid" };
   }
   try {
-    const account = readJsonFile(path);
+    const account = inline ? JSON.parse(inline) : readJsonFile(path);
     if (!/^[a-z][a-z0-9-]{4,61}[a-z0-9]$/.test(String(account.project_id || ""))) {
       return { ready: false, reason: "fcm_project_invalid" };
     }
