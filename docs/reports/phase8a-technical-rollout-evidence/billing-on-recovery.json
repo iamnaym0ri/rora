@@ -1,0 +1,8 @@
+{"visionProbe": {"at": "2026-09-30T03:09:05Z", "key": "worker's GOOGLE_VISION_API_KEY (read in-process, not printed)", "result": "HTTP 200, safeSearchAnnotation all VERY_UNLIKELY on a generated gradient"},
+ "livePassJourney": {"post": 3465, "held": "soft_hidden/pending_review, revision bound", "job": {"id": 13, "status": "done", "attempts": 1, "action": "pass"},
+   "released": "visible/clean", "auditEvent": "cleared by system", "mediaAnonymous": "404 while held -> 200 image/png after release", "elapsedToRelease": "about 110 s (scheduler phase; worker cold start 3 s)", "cleanup": "post deleted"},
+ "billingGapBacklog": {"memberContentHeldAsScreeningUnavailable": 0, "note": "only the deleted test posts 3459/3461, already cleared"},
+ "oldFailedJobs": {"owner": "approved re-queue 2026-09-30",
+   "jobs": [{"id": 8, "subject": "verse_profile", "result": "manual / screening_unavailable -> quarantined", "cause": "legacy object: owned and fenced but no published media_upload_stages row, so the worker refuses to fetch it", "ownerDecision": "cleared (visible/clean, humanClearedAt recorded) 03:20:31Z"},
+            {"id": 9, "subject": "verse_profile", "result": "manual / screening_unavailable -> quarantined", "cause": "same", "ownerDecision": "removed (removed/actioned, actioned_by root) 03:20:08Z"}],
+   "audit": "system auto_quarantined + root cleared/removed moderation events; content_cleared/content_removed privilege audit rows"}}

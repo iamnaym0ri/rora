@@ -2,7 +2,7 @@
 
 September 28, 2026 (America/Chicago). Executed on the original Linux/WSL development machine with its existing production access, under the owner's rollout brief (`docs/parking.md`) and the answers the owner gave during the run.
 
-**Verdict: the reviewed code is live and every non-device connection that does not wait on an owner account is configured and verified. The 8A gate is still not closed.** Four owner/account items remain open: Google Cloud billing for Vision, Apple Team ID and Android signing fingerprints, APNs/FCM credentials, and a named child-safety owner. **The owner confirmed that push acceptance and OS link opening are 8B device tests.** Section 4 lists each remaining item with its exact next step.
+**Verdict: the reviewed code is live and every non-device connection that does not wait on an owner account is configured and verified. The 8A gate is still not closed.** Three owner/account items remain open: Apple Team ID and Android signing fingerprints, APNs/FCM credentials, and a named child-safety owner. **Vision billing was enabled on 2026-09-30 and automated image screening is proven live (section 3I).** **The owner confirmed that push acceptance and OS link opening are 8B device tests.** Section 4 lists each remaining item with its exact next step.
 
 **Same-day follow-up (section 3H):** the owner asked for the remaining server-side journeys. The live moderation flows, the underage and private-access restrictions, the audit recording after the fixes, and the server half of DM notifications were all exercised in production. They exposed two more defects, both fixed and verified live (`1e62bb33`, `fd68b2c0`).
 
@@ -167,6 +167,18 @@ All steps ran in production on operator test accounts, with owner approval for e
 
 All fixture posts (3459–3464) were deleted afterwards. Both controlled cases are closed with no escalation.
 
+### I. Vision billing enabled (2026-09-30)
+
+- **Probe:** the worker's key now gets HTTP 200 with a full SafeSearch result, where it previously got 403 `BILLING_DISABLED`.
+- **Live pass journey** (committed `scripts/phase8a/liveMediaJourney.mjs`, post 3465):
+  1. The post was held at write time.
+  2. The scheduler woke the worker (cold start 3 s), which read the private bytes and screened them: job `done`, action **`pass`**.
+  3. The hold was released automatically to `visible`/`clean`, with a `cleared` system event.
+  4. The media went from 404 while held to 200 `image/png` after release. The test post was deleted.
+  5. It took about 110 s: the scheduler's 60 s cadence can take up to about two minutes to pick up a new job.
+- **Billing-gap backlog: none.** No member posted an image during the gap; the only `screening_unavailable` holds were deleted test posts.
+- **Old failed jobs (owner-approved re-queue):** both Verse profile pictures went to `manual` review, not to Vision. They are legacy uploads: owned and fenced, but with no published upload-stage record, which the worker requires before fetching private bytes. That is by design. The owner reviewed both in the queue: one approved (the approval marker is recorded) and one removed. Events and audit rows were written for each.
+
 ### Defects found in this run, fixed and deployed
 
 | Commit | Defect | Proof |
@@ -186,7 +198,7 @@ Legal source bindings were recomputed for the two bound files that changed (`emb
 
 **Owner / account (not device-bound):**
 
-1. **Enable billing on Google Cloud project #683861559332** (Vision). The owner reports it is in progress, a day or two. Nothing else to configure; run the check in 3C afterwards. Until then, image posts wait for a human.
+1. ~~Enable billing for Vision~~ **Done 2026-09-30.** The automated pass path is proven live (section 3I).
 2. **Name the child-safety owner.** Record: responsible person/role; coverage (e.g. daily review of the Safety screen); escalation path; external reporting channel and account (e.g. NCMEC CyberTipline); backup when unavailable. This is a store-readiness blocker. No one was appointed and no compliance was attested here.
 3. **Apple Developer Program Team ID** (paid team; Associated Domains and Push need it) and **Android signing SHA-256 fingerprints**: local/debug keystore now, Play app-signing key once the app exists in Play Console. Then generate and host the association files (command in section 6).
 4. **APNs auth key (.p8 + Key ID) and Firebase service-account JSON** for `com.rorasocial.app`. Then: add a volume to the push dispatcher, upload the files, set `RORA_PUSH_APNS_CONFIG_FILE` / `RORA_PUSH_FCM_SERVICE_ACCOUNT_FILE` / `RORA_PUSH_ANDROID_PACKAGE=com.rorasocial.app` / `RORA_PUSH_ENVIRONMENT` on the API and dispatcher together. Delivery stays off until the queue and recipients are reviewed.
@@ -203,6 +215,7 @@ Everything else in 8A is closed or waiting only on items 1–5. 8B's first iPhon
 
 **Deferred observations (not changed; recorded for follow-up):**
 
+- **Legacy media without an upload-stage record** always goes to human review when re-screened. That's by design; worth knowing before any bulk re-screen of old content.
 - `content_tier.resolve_tier(None)` in the candidate means post screening never reads Verse governance. It is inert and fail-safe while `RORA_MATURE_VERSES_ENABLED` is off, but **must be fixed before mature Verses are enabled**.
 - Pre-existing, latent: `RORA_SCAN_MAX_INLINE_BYTES` is parsed at import (a malformed value would crash the worker); the unused "dedicated" CSAM provider sends a URL, not bytes.
 - Backend `ACCOUNT_ERASED` (`account_erased`) is not in the live `moderation_events` CHECK, but nothing writes it (a dead constant). Add it to the CHECK only if a writer is ever introduced.
@@ -282,6 +295,7 @@ Sanitized evidence is in `docs/reports/phase8a-technical-rollout-evidence/`:
 - `cors-controls.txt`, `hosting-routing.txt`.
 - `pipeline-pg17-candidate.log`, `pipeline-pg17-final.log`, `pipeline-pg17-old-vocabulary-fails.log`.
 - `live-media-journey.jsonl`, `controlled-case-subject.jsonl`, `test-account-*.jsonl`, `dm-journey-blocked.jsonl`.
+- Billing on (3I): `live-media-journey-billing-on.jsonl`, `billing-on-recovery.json`.
 - Follow-up (3H): `moderation-fixtures.jsonl`, `post-decision-matrix.jsonl`, `underage-matrix.jsonl`, `late-result-live.txt`, `audit-verification.json`, `dm-befriend-and-send.jsonl`, `dm-notification-record.json`, `pipeline-pg17-approval-fixed.log`, `pipeline-pg17-approval-unfixed.log`.
 - `backend-focused-checks.txt`, `worker-contracts.txt`, `frontend-build-summary.txt`.
 
