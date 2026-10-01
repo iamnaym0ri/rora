@@ -1014,8 +1014,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (field && Number.isInteger(savedDraft.selection)) field.setSelectionRange(savedDraft.selection, savedDraft.selection);
   }, [draftScope]); // eslint-disable-line react-hooks/exhaustive-deps
   const activeMessageCount = activeMode === "main" ? messages.length : lookIntoMessages.length;
+  const activeThreadLoading = activeMode === "main" ? loadingThread : loadingLookIntoThread;
   const { bottomRef } = useMessageScroll({
-    dependencyKey: `${activeConversationKey}:${activeMessageCount}`,
+    // The list renders only once its thread has loaded, and on a phone only while
+    // the conversation panel is open. The count changes before either, so keyed on
+    // the count alone the scroll ran on an empty list and a thread opened at its
+    // oldest message (8B device test, Galaxy A16). Both loading flags change only on
+    // full loads, never on silent refreshes, so reading older messages is not yanked.
+    dependencyKey: `${activeConversationKey}:${activeMessageCount}:${activeThreadLoading ? 1 : 0}:${phoneThreadOpen ? 1 : 0}`,
   });
 
   const syncComposerHeight = useCallback(() => {
