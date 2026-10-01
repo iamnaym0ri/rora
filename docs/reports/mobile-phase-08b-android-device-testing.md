@@ -5,11 +5,15 @@ owner's **physical Windows laptop** (`JOSH-LAPTOP`, console session, not Remote-
 under the owner's brief (`docs/parking.md`, kept uncommitted) and
 `docs/mobile/phase8b-android-laptop-handoff.md`.
 
-**Status: device testing in progress on a Samsung Galaxy A16 (Android 16). Build 2 was
-installed, signed in and tested (6.2–6.5). Two UI fixes were made (D1, O1) and are moving
-to a debug build for device confirmation and the push tests. Nothing below is a device
-result unless a section says so with evidence.** Machine-readable receipt:
-[`preparation-receipt.json`](mobile-phase-08b-android-device-testing-evidence/preparation-receipt.json).
+**Status (updated 2026-10-01, evening): device testing in progress on a Samsung Galaxy A16
+(Android 16).** Build 2 was installed, signed in and tested (6.2–6.5). Since then the phone
+runs laptop debug builds of this branch. Push delivery, notification taps and the start
+screen were tested on the device (6.6–6.7). Fixed and device-verified on the branch: D1, O1,
+D2, D4–D7, and the start screen and launch screen the owner asked for. D3 is fixed on a
+separate branch and waits for server integration. Nothing below is a device result unless a
+section says so with evidence. Machine-readable receipts:
+[`preparation-receipt.json`](mobile-phase-08b-android-device-testing-evidence/preparation-receipt.json),
+[`start-screen-and-cold-tap.json`](mobile-phase-08b-android-device-testing-evidence/start-screen-and-cold-tap.json).
 
 | Revision | Value | Meaning |
 | --- | --- | --- |
@@ -18,6 +22,9 @@ result unless a section says so with evidence.** Machine-readable receipt:
 | Deployed backend | `72f6ba7a3a57f3ddbda33f2877341f0608dbf938` | `https://api.rorasocial.com/health` → `deployedSha`, read 2026-10-01 02:30Z (`main`'s two later commits are docs) |
 | **Installed-build source (build 2)** | `86bc71b7309031c06ee778c586f02be5bf946fe0` | Code inside the build-2 upload-signed APK; includes the iMac's app-host link fix `c1cea129`. `git log 86bc71b7..origin/main` touches no app path |
 | Build 1 source (superseded) | `6e32766e1cc465b915c5322ad2c5672ccc590afb` | The first package, verified in §3–4.1 and never installed |
+| **Device branch head** | `afe6c3eeaf3e728ca3af11014eff54bb363764b7` | Pushed to `origin/android/phase8b-device-testing`. Base `637f7fe2` plus the commits in §6.4 and §6.7 |
+| **Installed on the phone now** | debug APK from `afe6c3ee`, sha256 `84bde1856cf76285a9c680565968dbafaa9e5bebea7fae1ccd51b85b79380674` | Laptop debug signer, release profile, build number 2. The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
+| D3 branch | `android/phase8b-d3-logout-scope` @ `d193c920` | Backend only, pushed, not merged. Needs a release-binding re-record and a deploy (§6.4, §7) |
 
 ---
 
@@ -184,7 +191,7 @@ before any fix, and recorded there as pass/fail with evidence.
 | --- | --- | --- | --- |
 | C1 | **Fixed upstream before device testing** by the iMac session (`c1cea129`, in build 2): the bundle now defines `VITE_MOBILE_LINK_ORIGIN` and the link policy accepts it as one more exact HTTPS origin. That is the fix this laptop had planned, so no duplicate change was made here. Device opening of app-host links is still to be proven on build 2. Original finding: **links on the official app host are captured and dropped.** The manifest auto-verifies `https://app.rorasocial.com` (all paths), but `parseInternalDestination` accepts only an exact `siteOrigin` match (`https://rorasocial.com`), and the bundle contains no `app.rorasocial.com` at all. The OS opens Rora, then `receiveUrl` silently ignores the URL. The 8A record names `app.rorasocial.com` as "the app's link domain", and both hosts serve the web app on these paths, so this is not by design. | `src/platform/urlPolicy.js:18-25`, `linkDelivery.js:4-9`, `NativePlatformBridge.jsx:47-50,139-140`; `vite.mobile.config.mjs` defines no link host | VIEW intent and a tapped link for the same path on both hosts, cold and warm |
 | C2 | **A DM with 4 attachments is refused.** The composer allows 4 (`MessagesSection.jsx:1968-1969`) and the route allows 4 (`mainController.js:1322`, `uploadChat.array("attachments", 4)`), but multer's `limits.files` is 3 (`middlewares/multer.js:159-160`). The server's 3 × 12 MB was a deliberate tightening in `de02d0e8` (previously 4 × 50 MB); the client's 4 arrived later (`4d7f0798`). Affects web too, and `/messages/look-into/send` (`mainController.js:1535`) has the same 4-versus-3 mismatch. | as cited | Send 3, then 4 attachments in the mr.test ↔ test thread |
-| C3 | **A DM notification tapped while Messages is already open may not switch thread.** `threadId` is read from the URL only in a mount-time effect (`MessagesSection.jsx:925-936`). Tap navigation uses `replace` onto the same mounted route. | as cited | Tap while Messages shows another thread or the list |
+| C3 | **Confirmed on the device as D6 and fixed in `31a24913` (§6.4).** Original finding: **a DM notification tapped while Messages is already open may not switch thread.** `threadId` is read from the URL only in a mount-time effect (`MessagesSection.jsx:925-936`). Tap navigation uses `replace` onto the same mounted route. | as cited | Tap while Messages shows another thread or the list |
 | C4 | **A tap made after an explicit Log out does not survive signing back in.** Logout detaches on the server; re-attaching bumps the revision, which changes the tap tag (`pushTap.js:44,74-76`; `pushArch/pushIdentity.js`). This fails closed, so it may be intended. To record, not to "fix". | as cited | Tap while signed out after Log out, then sign in |
 
 Also noted for the test steps: the **Phone Notifications** switch only edits the settings
@@ -255,8 +262,14 @@ Evidence: `session-persistence.json`, `*-persist-*-top.png` (header crops only).
 
 | # | Defect | Status |
 | --- | --- | --- |
-| **D1** | **The Phone Notifications switch is unreachable on this phone.** Settings → Notifications → Phone Notifications: the description collapses to one word per line, and the control (switch plus "Rora will ask your phone for permission…") overflows past the right edge. The switch is not visible, so **push cannot be turned on in build 2 on a 384 px-wide phone**. Cause: on the phone settings screen every switch row is one line with a non-shrinking control, and this is the only switch row carrying a hint, a device list and an action under the switch, so the control took the hint's unwrapped width. Browsers never showed it: off-device the control renders a note and no switch. Evidence: `20261001-133726-D1-phone-notifications-squeezed.png` (settings screen only) | **Fixed in `25d2fbfb`**: on phones the push row stacks (copy above, control full width below). Rendering the real CSS with the row's markup at 384 px in Chrome reproduces the device before the fix and shows the switch after (`D1-css-harness-BEFORE/AFTER-not-device.png`, labelled not-device). **Device confirmation pending on the next installed build.** Shared UI: the iPhone uses the same layout |
-| **O1** (owner request) | **Settings detail panels have a blue tint.** Measured on the device: page `#000000`, grouped panel `#0B0B0F` (blue channel raised), which reads as a tinted slab on the A16's OLED panel | **Changed in `f1c01579`**: the new token `--rora-grouped-panel` is the page black in dark mode; light keeps its exact previous value. It applies to the phone settings card, the premium card's base and the Verse settings card. **Device confirmation pending.** `verifyDarkUnchanged.mjs` already fails on an untouched `HEAD` (checked in a clean worktree), and this adds one intentional dark difference |
+| **D1** | **The Phone Notifications switch is unreachable on this phone.** Settings → Notifications → Phone Notifications: the description collapses to one word per line, and the control (switch plus "Rora will ask your phone for permission…") overflows past the right edge. The switch is not visible, so **push cannot be turned on in build 2 on a 384 px-wide phone**. Cause: on the phone settings screen every switch row is one line with a non-shrinking control, and this is the only switch row carrying a hint, a device list and an action under the switch, so the control took the hint's unwrapped width. Browsers never showed it: off-device the control renders a note and no switch. Evidence: `20261001-133726-D1-phone-notifications-squeezed.png` (settings screen only) | **Fixed in `25d2fbfb`, device-confirmed** on the laptop debug build: on phones the push row stacks (copy above, control full width below), the switch is reachable, and push was turned on with it for 6.6. The CSS harness at 384 px reproduced the device before the fix (`D1-css-harness-BEFORE/AFTER-not-device.png`, labelled not-device). Shared UI: the iPhone uses the same layout |
+| **O1** (owner request) | **Settings detail panels have a blue tint.** Measured on the device: page `#000000`, grouped panel `#0B0B0F` (blue channel raised), which reads as a tinted slab on the A16's OLED panel | **Changed in `f1c01579`, device-confirmed** (panel and page both `#000000` in dark mode): the new token `--rora-grouped-panel` is the page black in dark mode; light keeps its exact previous value. It applies to the phone settings card, the premium card's base and the Verse settings card. `verifyDarkUnchanged.mjs` already fails on an untouched `HEAD` (checked in a clean worktree), and this adds one intentional dark difference |
+| **D2** | **A conversation opened at its oldest message on phones.** A notification tap or a list tap opened the right thread but about 3,900 px from the newest message. The scroll ran while the chat body was still empty, because the list renders only after loading clears and, on a phone, only while the panel is open | **Fixed in `8f26dfaa`, device-verified**: notification, deep link and reopen all land at the bottom (3910 of 3923) |
+| **D3** | **Signing out anywhere detached push on every device.** `POST /logout` called `detachAllForUser`. The owner's web sign-out of mr.jj, made to switch accounts, silently cut the phone off twice. The phone still showed "On", and DMs got no push (DM-2, 6.6) until the app re-registered on a later foreground | **Fixed on `android/phase8b-d3-logout-scope` (`d193c920`)**, owner-approved: `/logout` detaches only the installation its own session registered. Revoke-all, password change or reset and account deletion still detach every device. Push suite 89/89. **Not merged or deployed**: `mainController.js` is hash-bound, so the server session must re-record the release binding, then deploy. Backend auth semantics, so it was kept off the device branch |
+| **D4** | **A request storm in Messages** (confirmed on the iPhone too). Reading emits a thread-changed doorbell to every seat, the client answered with a full reload, and every full load posted `/read` again. Measured: **266 `POST /threads/2/read` in 57 s** plus hundreds of reloads, until the API returned 503/500 and the "server connection" toast flapped. The live website's bundle also enables realtime, so **the web is exposed too** | **Fixed in `483d8959`, device-verified**: opening a thread posts read once, and three genuine read doorbells with it open produce 0 further posts. Hotfix to `main` is a server/owner decision (§7) |
+| **D5** | **A DM was marked read on a phone showing only the conversation list**, so the server rightly suppressed its push (`message_read`) | **Fixed with D4 in `483d8959`**: read is credited once per newest message, only while that conversation is on screen |
+| **D6** | **A notification tap or thread link did nothing when Messages was already showing.** The URL changed and the tap was journaled as handled, but the list stayed. Messages read the thread id only at mount. This is candidate C3, confirmed | **Fixed in `31a24913`, device-verified**: list → link opens the thread at the newest message; back stays on the list; the identical link opens it again |
+| **D7** (owner) | **A notification tap went Profile → Messages list → conversation**, "page by page" | **`f645a325`**: a cover while the tap resolves, and Messages paints a URL thread first. It was verified for a cold start by link (straight to the conversation). **A cold notification tap still showed Profile and the list** (owner: "still going through"), for reasons found on the device. Fixed in **`afe6c3ee`** and device-verified (6.7) |
 
 ### 6.5 App links — build 2 (release, upload-signed)
 
@@ -278,20 +291,116 @@ the screen before and the cold-start default (Profile), so a dropped link cannot
 build 2). Still to do: signed-out link → login → destination, a destination mr.jj may not
 see, and the same links tapped by the owner in a messaging app.
 
+### 6.6 Push delivery and notification taps (laptop debug builds)
+
+Sender: **iamnaym0ri** (the owner's other account, on the iPhone). Recipient: **mr.jj** on the
+A16, conversation closed. A delivery counts only when Android posted the notification (read from
+`dumpsys notification`, text redacted by the OS). Shared push environment: **development**,
+unchanged.
+
+| Test | App state on the phone | Result (UTC) |
+| --- | --- | --- |
+| DM-1 | background | **Pass**: posted 19:03:03Z with tag `e1711`, 1.4 s after the message was created. Server-side row evidence requested (`SERVER-EVIDENCE-REQUESTS.md`) |
+| DM-2 | background | **Fail, explained by D3**: no notification. The phone's server-side device list was empty, because the owner's web sign-out of mr.jj had detached it |
+| DM-3 | foreground, Messages list, conversation closed | **Pass**: posted 20:08:25Z, `e1720` |
+| DM-4 | after background process death (`am kill`) | **Pass**: posted 20:16:05Z, `e1722` |
+| DM-5 | after swipe-away from Recents (`stopped=false`) | **Pass**: posted 20:22:30Z, `e1724`; the process was started for it |
+| DM-6 / DM-7 | app not running / background | **Pass for background** (DM-7): posted 20:46:35Z, `e1730`. Both watchers saw that same notification, so "not running" is covered by DM-4 and DM-5 rather than separately |
+
+Notification taps from these opened the right conversation as the right account. Before D2
+and D7 were fixed, they landed at the oldest message and passed through Profile and the list.
+The owner also observed that the message appears in the thread a moment before the
+notification, which is expected: the push is sent after the message is stored. Lock-screen
+content is `vis=PRIVATE`, so the content is hidden on a secure lock screen. The channel's own
+lock-screen setting is system-managed. **Not yet run:** force-stopped delivery (Android
+withholds it by design until the app is opened), the lock screen in person, permission denial
+and the return from Settings, and an account switch.
+
+### 6.7 Start screen, launch screen and cold notification tap (owner requests)
+
+The owner asked for the start screen of social apps: on a fresh start, the logo centred with
+"Rora" beneath it in its own font. Then: "just the star on the black background … no circles
+or white squares", "like the star on the versehub button", "center the logo and the title
+below it … then increase title size just a bit", and for a cold tap, "as instant as possible
+to the thread not going through anything".
+
+**What a cold start looked like before** (frames from the phone):
+
+1. Android's launch screen: the launcher star at about 172dp, on the system's grey `#17171A`.
+2. About **0.8 s of black** (measured 744 and 823 ms): Android removes its launch screen at the
+   WebView's first frame, which is empty.
+3. The web start screen, then about a second of black more: the front door's bare
+   `<Navigate>` painted nothing until the profile rendered.
+4. A spinner and "LOADING" inside the profile.
+
+**Now** (`e757e9af`, `b87a2bfd`). Verified by screen recording decoded per frame; method and
+numbers in the receipt:
+
+| Part | Change | Device result |
+| --- | --- | --- |
+| The mark | The Verse Hub star (`src/assets/star.png`, 100 px across) traced as a vector: outline and four-stop gradient fitted to the image | Rendered back at the source's scale: inside the shape it differs by 0.43 levels on average (max 4 of 255); only edge anti-aliasing differs (`start-screen-star-vector-vs-verse-hub.png`). Sharp at any size |
+| Web start screen | `index.html` paints it before the bundle; `LoadingState`'s full-screen wait draws the same pixels, so React taking over is invisible. Black, star 96px centred, "Rora" in Pacifico 38px beneath it on its own `font-display: block` face. The front door keeps it up while redirecting | `start-screen-device-a16.png` |
+| Wordmark centring | Centred by its box it read "a tad to the right" (owner): the star's right arm fades almost to black, so the eye places the star left of its geometric centre. Nudged 0.08em left | Word centre 189.5 vs the star's visible centre 188.1 (was 192.5); gap from the star's point to the word 18px (`start-screen-wordmark-centring.png`) |
+| Android launch screen | Same star (`splash_star.xml`, 96dp) on black. `MainActivity` takes the launch screen over and fades it (180 ms) only when the page reports its start screen drawn, wordmark included (`RoraDevice.startScreenShown`; 2.5 s limit). It holds the star where Android drew it, then lets it settle onto the web star | **0 black frames** from the launch animation to the app. The star stays at 49.92–49.96% of the height, then settles to 49.23% as "Rora" fades in. Log: "web start screen drawn" 231–565 ms after the handover, never the limit |
+| System bars | In dark mode, black instead of AppCompat's `#303030`; light keeps `#FAFAFA` | Bars black around the start screen and the app |
+
+A first attempt held Android's first draw until the page reported. That still left 79–338 ms
+of black, because the WebView cannot render while the window does not draw. It was replaced by
+the handover above before committing.
+
+**Cold notification tap** (`afe6c3ee`). Simulated with an FCM-style intent for push event 1730,
+recorded:
+
+- *Before:* start screen → **Profile** (0.6 s) → **Messages list** → conversation.
+- *After:* start screen → **conversation**, with no Profile or list frame. The tap journal shows
+  `e1730 handled`.
+- Three causes, all in `NativePlatformBridge` (`pushTap.js` untouched):
+  1. The tap arrives while auth loads, and `AuthProvider` remounts the bridge during the
+     legal-status check, so the tap is now journaled as pending and replayed when auth settles.
+  2. The replay waited for push re-registration to learn the binding tag. The last confirmed
+     binding is now remembered and cleared on any account change. `/push/resolve` still
+     verifies owner, device and tag.
+  3. The cover lifted early. The recovery replay got `duplicate` and uncovered the app anyway,
+     and the cover lifted at navigation dispatch, before the route committed. It now waits for
+     every delivery in flight and for the destination to be painted.
+
+A replay of the same event within 5 minutes of handling is ignored by design. One run hit
+this and was discarded.
+
+**Shared-code reach.** `index.html`, `LoadingState` and the front door are shared, so the
+website's first load and its full-screen waits show the same start screen (black in both
+themes), and so will the iPhone's WebView. The iOS native launch screen is unchanged (§7).
+
+### 6.8 Checks run on this laptop (all on `afe6c3ee`)
+
+| Check | Result |
+| --- | --- |
+| `npm run test:mobile` | **72/72** |
+| eslint on every changed frontend file | clean |
+| `bundleFonts.mjs --check`, `brandAssets.mjs --check`, `checkThemeContrast.mjs` | pass. The new font guard was shown to fail on a renamed face |
+| `src/main/tutorial/__tests__/tutorial.contract.mjs` | **56/57, a pre-existing audit mismatch**: it asserts that `index.html` contains `Cormorant+Garamond`, a Google Fonts URL. The fonts were bundled in `0a9cf8a3`, so it fails identically at `HEAD` and on `main`. Not changed here |
+| Mobile build (`build:mobile`, private-data-plane assertion, legal source bindings) and `assembleDebug` | pass; no hash-bound file changed on this branch |
+
 ## 7. Open items
 
 | Item | Status | Owner |
 | --- | --- | --- |
 | Phone connected and authorized | **done** (Galaxy A16, Android 16) | — |
-| Push permission, registration, DM delivery and taps | blocked on build 2 by D1; continuing on the laptop debug build with the fix (owner approved the uninstall of build 2, which held only a login) | This laptop + owner |
-| Signed build 3 with D1 + O1 for the release-path re-check | to request from the server session once the branch is pushed | Server, via owner |
-| C2–C4 candidates | to reproduce on the phone | This laptop |
+| Push permission, registration, DM delivery and taps | **done on laptop debug builds** (6.6). Still to run: force-stopped delivery, lock screen in person, permission denial and the Settings return, account switch | This laptop + owner |
+| Signed build 3 for the release-path re-check | to request from the server session **from `afe6c3ee`** (supersedes the earlier `f645a325` request; relay updated) | Server, via owner |
+| **D3 integration** (`android/phase8b-d3-logout-scope` @ `d193c920`) | re-record the `mainController.js` release binding, merge and deploy. Until then, a sign-out anywhere still detaches every device | Server session |
+| **D4 on the live website** | the loop also exists in the deployed web bundle; whether `483d8959` goes to `main` as a hotfix is the owner's and the server's call | Server / owner |
+| iPhone parity for this branch | iMac to re-check: the start screen (shared), the tap cover and fast replay (`NativePlatformBridge`, native-only, so iOS too), D2/D4–D6. The iOS native launch screen still shows the old `favi1` star until the iMac matches it. On iOS, the inline `startScreenShown` call finds no such method and is caught silently | iMac, via owner |
+| C2 (4 attachments refused), C4 (tap after Log out) | to reproduce on the phone | This laptop |
+| Rest of the checklist | uploads, camera and pickers, a sensitive post (narrowest audience, deleted at once), protected media, share and export, drafts and retries, offline and reconnect, calls, accessibility, performance (5 cold / 10 warm), signed-out link → login | This laptop + owner |
+| Tutorial contract's stale font assertion (6.8) | fails on `main` too; recommend checking the bundled stylesheet instead | Integration |
 | Commit identity / first push | **owner approved** `iamnaym0ri <rora.socials77@gmail.com>` and the push of this branch (never `main`) | — |
-| Shared-UI changes D1/O1 | the iPhone uses the same phone settings layout; the iMac should re-check Settings → Notifications | iMac, via owner |
+| Shared-UI changes D1/O1 | device-confirmed on Android; the iPhone uses the same phone settings layout, so the iMac should re-check Settings → Notifications | iMac, via owner |
 | Optional SSH key for later server-built APK transfers (adds a line to the server's `authorized_keys`) | offered, not done | Owner decision |
 | Committed `.gitattributes` for Windows checkouts (§2.1); `distributionSha256Sum` pin for the Gradle wrapper | recommended, not changed here | Server/integration |
 | Other `backend-logic/tests` files with Windows-incompatible dynamic imports (§2.2) | listed, not on the build path | Server/integration |
 | Play device verification → Play App Signing → app-signing fingerprint into `assetlinks.json` | owner reports age confirmation done; device verification not confirmed here | Owner, then server |
 | Upload-key encrypted backup; child-safety owner; APNs/iOS | unchanged, separately owned | Owner / iMac / server |
 
-Not claimed: any device behaviour, iOS anything, Play or store readiness.
+Not claimed: device behaviour beyond what §6 records with evidence, iOS anything, Play or
+store readiness.
