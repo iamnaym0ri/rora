@@ -31532,14 +31532,14 @@ body.main-shell-viewport-lock {
     padding: 0;
     border-radius: 9px;
     border: 1px solid var(--rora-edge-a065);
-    background: var(--rora-tone-0b0b0f-a1);
+    background: var(--rora-grouped-panel);
     overflow: hidden;
   }
 
   /* Premium / backer card keeps a warm tint so it reads as distinct. */
   .main-settings-shell.is-phone-settings .main-settings-card--premium .main-settings-card-body {
     border-color: rgba(255, 79, 154, .2);
-    background: linear-gradient(180deg, rgba(255, 79, 154, .08), var(--rora-tone-0b0b0f-a1));
+    background: linear-gradient(180deg, rgba(255, 79, 154, .08), var(--rora-grouped-panel));
   }
 
   /* Intro note that some cards render at the top of the panel, above rows. */
@@ -31932,7 +31932,7 @@ body.main-shell-viewport-lock {
     padding: 0;
     border-radius: 9px;
     border: 1px solid var(--rora-edge-a065);
-    background: var(--rora-tone-0b0b0f-a1);
+    background: var(--rora-grouped-panel);
     overflow: hidden;
   }
 
