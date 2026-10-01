@@ -2,7 +2,7 @@
 <!--
   The launch-screen mark: the Rora star as it appears on the Verse Hub button
   (src/assets/star.png), the same vector the web start screen draws
-  (index.html and LoadingState.jsx). Change all three together.
+  (scripts/mobile/startScreen.mjs and LoadingState.jsx). Change all three together.
 
   Android 12+ draws a splash icon without an icon background in a 288dp box,
   clipped to a 192dp circle. The star is 96dp across in the middle of that box,

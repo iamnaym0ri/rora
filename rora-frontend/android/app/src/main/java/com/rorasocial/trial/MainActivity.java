@@ -18,8 +18,9 @@ public class MainActivity extends BridgeActivity {
      * frame, which is empty: on a Galaxy A16 that put about 0.8 s of black
      * between the launch screen's star and the same star on the web start
      * screen, on every cold start. Taking the launch screen over (the exit
-     * listener) lets the WebView render under it; index.html reports once its
-     * start screen has been drawn (RoraDevicePlugin.startScreenShown), and only
+     * listener) lets the WebView render under it; the app's index.html
+     * (scripts/mobile/startScreen.mjs) reports once its start screen has been
+     * drawn (RoraDevicePlugin.startScreenShown), and only
      * then does the launch screen fade. The limit means a page that never
      * reports cannot keep the app covered.
      */

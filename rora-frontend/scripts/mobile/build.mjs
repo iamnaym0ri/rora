@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withStartScreen } from './startScreen.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const prepareOnly = process.argv.includes('--prepare-only');
@@ -22,6 +23,10 @@ function run(command, args, cwd = root) {
 }
 run('npm', ['--prefix', '../backend-logic', 'run', 'test:command-panel-phase2']);
 run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--config', 'vite.mobile.config.mjs', '--mode', 'native-trial']);
+// The app's start screen goes into the app's index.html only; the website's
+// index.html is never touched (startScreen.mjs).
+const appIndex = path.join(root, 'dist-mobile', 'index.html');
+writeFileSync(appIndex, withStartScreen(readFileSync(appIndex, 'utf8')));
 // Reuse the unchanged exposure guard, which intentionally reads cwd/dist.
 const guard = path.join(root, '.cache/mobile-bundle-guard');
 mkdirSync(guard, { recursive: true });

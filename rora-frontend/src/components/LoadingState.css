@@ -10,10 +10,17 @@
   color: var(--rora-tonetype-ffffff-a1);
 }
 
-/* The start screen (full-screen waits). Matches the static splash in
-   index.html exactly — same black, same star size and position, same
-   wordmark — so the hand-over from the pre-boot paint to React changes no
-   pixel. Black in both themes: the splash is the brand, not the theme.
+.rora-loading-state--full {
+  width: 100vw;
+  min-height: 100vh;
+  background: var(--rora-tone-000000-a1);
+}
+
+/* The installed app's start screen (its full-screen waits; app only, the
+   website keeps the spinner above). Matches the app's pre-boot paint
+   (scripts/mobile/startScreen.mjs) exactly — same black, same star size and
+   position, same wordmark — so the hand-over to React changes no pixel. Black
+   in both themes: the start screen is the brand, not the theme.
 
    The star is centred on the screen and the wordmark hangs below it, rather
    than centring the pair, so the star sits where Android's own launch screen
@@ -35,9 +42,10 @@
   display: block;
 }
 
-/* "Rora Splash" is Pacifico declared in index.html with font-display: block,
-   loaded before the first paint, so the wordmark never shows in a fallback
-   face. Plain "Pacifico" is the stylesheet's swap face, kept as the fallback.
+/* "Rora Splash" is Pacifico declared by the app's pre-boot paint with
+   font-display: block, loaded before the first paint, so the wordmark never
+   shows in a fallback face. Plain "Pacifico" is the stylesheet's swap face,
+   kept as the fallback.
 
    Centred optically, not by its box: the star's right arm fades almost to
    black, so the eye places the star a few px left of its geometric centre,

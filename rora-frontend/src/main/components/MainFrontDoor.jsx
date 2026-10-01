@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Navigate } from "react-router";
 import { useAuth } from "../../useAuth.js";
 import LoadingState from "../../components/LoadingState.jsx";
+import { isNativeTrial } from "../../platform/native.js";
 import { MAIN_HOME_PATH } from "../utils/mainHome.js";
 import { resolveFrontDoor } from "../tutorial/tutorialModel.js";
 import {
@@ -47,13 +48,15 @@ export default function MainFrontDoor() {
   });
 
   if (!door && !outOfPatience) return <LoadingState fullScreen />;
-  // The start screen stays up while the redirect lands. <Navigate> draws
-  // nothing and navigates after paint, so returned alone it put an empty black
-  // frame on screen for as long as the destination's first render took: about
-  // a second on a cold start (8B device test).
   // No username to build a profile path from: the hub is still a home.
   const destination = door === "hub" || !username
     ? MAIN_HOME_PATH
     : `/profile/${encodeURIComponent(username)}`;
-  return <><LoadingState fullScreen /><Navigate to={destination} replace /></>;
+  const redirect = <Navigate to={destination} replace />;
+  // In the installed app the start screen stays up while the redirect lands.
+  // <Navigate> draws nothing and navigates after paint, so returned alone it
+  // put an empty black frame on screen for as long as the destination's first
+  // render took: about a second on a cold start (8B device test). The website
+  // redirects exactly as before; the start screen is an app feature only.
+  return isNativeTrial() ? <><LoadingState fullScreen />{redirect}</> : redirect;
 }

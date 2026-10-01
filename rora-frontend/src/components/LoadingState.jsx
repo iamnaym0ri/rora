@@ -1,13 +1,15 @@
 import { useId } from "react";
+import { isNativeTrial } from "../platform/native.js";
 import "./LoadingState.css";
 
 /**
  * The Rora star as it appears on the Verse Hub button (src/assets/star.png),
- * drawn as a vector so the start screen stays sharp at any size. Its outline
- * and its four-stop gradient were fitted to that image and checked against it
- * pixel for pixel. index.html paints the same mark before the bundle runs, and
- * android/app/src/main/res/drawable/splash_star.xml is the system splash's copy;
- * change all three together.
+ * drawn as a vector so the app's start screen stays sharp at any size. Its
+ * outline and its four-stop gradient were fitted to that image and checked
+ * against it pixel for pixel. The app's index.html paints the same mark before
+ * the bundle runs (scripts/mobile/startScreen.mjs), and
+ * android/app/src/main/res/drawable/splash_star.xml is the launch screen's
+ * copy; change all three together.
  */
 function RoraStarMark({ className }) {
   const gradientId = `rora-star-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -36,12 +38,11 @@ export default function LoadingState({
   compact = false,
   className = "",
 }) {
-  // A full-screen wait is the app's start screen: the Rora star centred on
-  // black with the wordmark in Pacifico beneath it, not a spinner. index.html
-  // paints the same thing before the bundle runs, so a fresh start reads as
-  // one splash rather than a run of "Loading" screens (owner request, 8B
-  // device test).
-  if (fullScreen) {
+  // In the installed app a full-screen wait is its start screen: the Rora star
+  // centred on black with the wordmark in Pacifico beneath it, continuing the
+  // one its index.html paints before the bundle runs (owner request, 8B device
+  // test). App only: the website keeps its spinner, exactly as before.
+  if (fullScreen && isNativeTrial()) {
     const classes = ["rora-loading-state", "rora-splash", className].filter(Boolean).join(" ");
     return (
       <div className={classes} role="status" aria-live="polite" aria-label={label}>
@@ -53,6 +54,7 @@ export default function LoadingState({
 
   const classes = [
     "rora-loading-state",
+    fullScreen ? "rora-loading-state--full" : "",
     compact ? "rora-loading-state--compact" : "",
     className,
   ]

@@ -165,11 +165,14 @@ function verify() {
     }
   }
 
-  // index.html names the start screen's wordmark face by file (a preload and a
-  // font-display: block @font-face). A rebuild that renamed it would leave
-  // "Rora" invisible on the splash instead of failing anywhere.
-  for (const match of readFileSync(INDEX_HTML, "utf8").matchAll(/\/fonts\/([\w.-]+\.woff2)/g)) {
-    if (!existsSync(resolve(OUT_DIR, match[1]))) problems.push(`index.html names a font file the bundle does not have: ${match[1]}`);
+  // The app's start screen names its wordmark face by file (a preload and a
+  // font-display: block @font-face, added to the app's index.html by
+  // startScreen.mjs). A rebuild that renamed it would leave "Rora" invisible on
+  // the start screen instead of failing anywhere.
+  for (const [label, file] of [["index.html", INDEX_HTML], ["scripts/mobile/startScreen.mjs", resolve(here, "startScreen.mjs")]]) {
+    for (const match of readFileSync(file, "utf8").matchAll(/\/fonts\/([\w.-]+\.woff2)/g)) {
+      if (!existsSync(resolve(OUT_DIR, match[1]))) problems.push(`${label} names a font file the bundle does not have: ${match[1]}`);
+    }
   }
 
   // An open font without its licence is a compliance problem, not a build one.
