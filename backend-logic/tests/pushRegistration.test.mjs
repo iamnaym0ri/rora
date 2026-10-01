@@ -14,7 +14,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  attachInstallation, detachInstallationFor, readPushState,
+  attachInstallation, detachInstallationFor, detachSessionInstallation, readPushState,
+  rememberSessionInstallation, sessionInstallationId,
   resolveTap, savePushPreferences, tokenLooksRight,
 } from "../pushArch/pushRegistrationService.js";
 import { attachmentTag } from "../pushArch/pushIdentity.js";
@@ -321,4 +322,58 @@ test("a tap resolves only for the account the notification was written for", asy
   // A deleted notification and another account's notification answer
   // identically, so neither discloses anything about the other.
   assert.deepEqual(missing.body, theirs.body);
+});
+
+// ─── Signing out detaches only the device that signs out (8B, 2026-10-01) ───
+
+test("a successful registration is remembered in the session that made it", async () => {
+  const h = deps();
+  const result = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN }, h.deps);
+  const session = {};
+  assert.equal(rememberSessionInstallation(session, result), true);
+  assert.equal(sessionInstallationId(session), result.body.registration.installationId);
+
+  const refused = {};
+  assert.equal(rememberSessionInstallation(refused, { status: 400, body: { code: "invalid_token" } }), false);
+  assert.equal(sessionInstallationId(refused), null);
+});
+
+test("signing out of one phone leaves the account's other phone attached", async () => {
+  const h = deps();
+  const phoneA = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN }, h.deps);
+  const phoneB = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  const sessionA = {};
+  rememberSessionInstallation(sessionA, phoneA);
+
+  const out = await detachSessionInstallation({ userId: 11, session: sessionA }, h.deps);
+
+  assert.equal(out.detached, true);
+  assert.equal(h.store.rows.get(phoneA.body.registration.installationId).user_id, null, "the phone that signed out is detached");
+  assert.equal(h.store.rows.get(phoneB.body.registration.installationId).user_id, 11, "the other phone keeps its binding");
+});
+
+test("signing out of the website detaches no phone", async () => {
+  const h = deps();
+  const phone = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN }, h.deps);
+  const browserSession = { user: { id: 11 } };
+
+  const out = await detachSessionInstallation({ userId: 11, session: browserSession }, h.deps);
+
+  assert.equal(out.detached, false);
+  assert.equal(h.store.rows.get(phone.body.registration.installationId).user_id, 11);
+});
+
+test("a session cannot detach a device another account now holds", async () => {
+  const h = deps();
+  const a = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN }, h.deps);
+  const id = a.body.registration.installationId;
+  const staleSessionOfA = {};
+  rememberSessionInstallation(staleSessionOfA, a);
+  await detachInstallationFor({ userId: 11, installationId: id }, h.deps);
+  await attachInstallation({ userId: 22, platform: "android", token: ANDROID_TOKEN, installationId: id }, h.deps);
+
+  const out = await detachSessionInstallation({ userId: 11, session: staleSessionOfA }, h.deps);
+
+  assert.equal(out.detached, false);
+  assert.equal(h.store.rows.get(id).user_id, 22, "B's binding survives A's stale session signing out");
 });
