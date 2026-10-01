@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router';
-import { isNativeTrial } from './native.js';
+import { isNativeIOS, isNativeTrial } from './native.js';
 import { acceptsJpeg, capturePhoto, openDeviceSettings } from './devicePicker.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { useDismissLayer } from './useDismissLayer.js';
@@ -19,6 +19,10 @@ export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, a
   const [state, setState] = useState(null);
   const location = useLocation();
   const native = isNativeTrial();
+  // iOS answers a file input with its own Photo Library / Take Photo / Choose
+  // File menu, so Rora's chooser is not shown there; the selection still goes
+  // through deliver() (account boundary, HEIC refusal). Android keeps it.
+  const systemChooser = isNativeIOS();
   function close() { active.current?.abort(); active.current = null; generation.current = null; setState(null); }
   useDismissLayer(Boolean(state), close);
   useModalFocus({ active: Boolean(state), containerRef: panel, onEscape: close });
@@ -65,6 +69,12 @@ export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, a
       onCancel={() => { generation.current = null; }}
       onClick={event => {
         if (!native || bypass.current) { onClick?.(event); return; }
+        if (systemChooser) {
+          if (disabled) { event.preventDefault(); return; }
+          generation.current = nativeSessionBoundary.capture();
+          onClick?.(event);
+          return;
+        }
         event.preventDefault();
         if (!disabled) { generation.current = nativeSessionBoundary.capture(); setState({}); }
       }}
@@ -72,7 +82,7 @@ export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, a
     {state && createPortal(<div className="rora-device-overlay"><section ref={panel} role="dialog" aria-modal="true" aria-label="Choose attachment" className="rora-device-panel">
       <h2>Choose attachment</h2>
       {state.message && <p role="status">{state.message}</p>}
-      {!state.busy && <>
+      {!state.busy && !systemChooser && <>
         {acceptsJpeg(accept) && <button type="button" onClick={() => { void camera(); }}>Take photo</button>}
         {/image\/|video\//.test(accept) && <button type="button" onClick={() => chooseFiles(true)}>Choose photos or videos</button>}
         <button type="button" onClick={() => chooseFiles(false)}>Choose files</button>
