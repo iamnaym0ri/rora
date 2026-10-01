@@ -165,6 +165,13 @@ function verify() {
     }
   }
 
+  // index.html names the start screen's wordmark face by file (a preload and a
+  // font-display: block @font-face). A rebuild that renamed it would leave
+  // "Rora" invisible on the splash instead of failing anywhere.
+  for (const match of readFileSync(INDEX_HTML, "utf8").matchAll(/\/fonts\/([\w.-]+\.woff2)/g)) {
+    if (!existsSync(resolve(OUT_DIR, match[1]))) problems.push(`index.html names a font file the bundle does not have: ${match[1]}`);
+  }
+
   // An open font without its licence is a compliance problem, not a build one.
   for (const family of manifest.families || []) {
     const slug = family.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

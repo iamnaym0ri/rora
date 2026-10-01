@@ -47,7 +47,13 @@ export default function MainFrontDoor() {
   });
 
   if (!door && !outOfPatience) return <LoadingState fullScreen />;
+  // The start screen stays up while the redirect lands. <Navigate> draws
+  // nothing and navigates after paint, so returned alone it put an empty black
+  // frame on screen for as long as the destination's first render took: about
+  // a second on a cold start (8B device test).
   // No username to build a profile path from: the hub is still a home.
-  if (door === "hub" || !username) return <Navigate to={MAIN_HOME_PATH} replace />;
-  return <Navigate to={`/profile/${encodeURIComponent(username)}`} replace />;
+  const destination = door === "hub" || !username
+    ? MAIN_HOME_PATH
+    : `/profile/${encodeURIComponent(username)}`;
+  return <><LoadingState fullScreen /><Navigate to={destination} replace /></>;
 }
