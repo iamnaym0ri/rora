@@ -118,7 +118,7 @@ export default function SettingsPush({ value, disabled = false, onChange }) {
   const blockedByOs = state.permission === "denied";
 
   return (
-    <div className="main-settings-digest">
+    <div className="main-settings-digest main-settings-push">
       <div className="main-settings-digest-row">
         <SettingsToggle
           checked={enabled}

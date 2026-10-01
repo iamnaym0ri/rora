@@ -35509,6 +35509,26 @@ body.main-shell-viewport-lock {
   justify-items: end;
 }
 
+/* On the phone settings screen a switch row is one line, copy left and switch
+   right, and its control never shrinks. Phone notifications also carries a hint,
+   a device list and an action under its switch, so on one line the control took
+   the hint's unwrapped width: the copy collapsed to a word per line and the
+   switch was pushed off-screen (8B device test, Galaxy A16, 2026-10-01). It
+   stacks instead: copy above, the control full width below it. */
+.main-settings-shell.is-phone-settings .main-settings-row:has(.main-settings-push) {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.main-settings-shell.is-phone-settings .main-settings-row:has(.main-settings-push) .main-settings-row-control {
+  width: 100%;
+  flex: 1 1 auto;
+}
+
+.main-settings-shell.is-phone-settings .main-settings-push {
+  width: 100%;
+}
+
 /* Delete Account (2026-08-26). Destructive actions read as destructive. */
 .main-settings-danger-btn {
   border-radius: 9px;
