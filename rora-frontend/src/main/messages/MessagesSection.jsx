@@ -915,18 +915,31 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     lookIntoThreadRef.current = lookIntoThread;
   }, [lookIntoThread]);
 
+  // A thread named in the URL opens on every navigation, not only when this
+  // screen mounts. A notification tap or link that arrives while Messages is
+  // already showing navigates here without remounting it, and used to leave the
+  // conversation list on screen with nothing opened (8B device test, Galaxy A16).
+  // Each navigation is handled once (by location.key), so a later re-render never
+  // reopens a conversation the person has backed out of.
+  const handledThreadLinkKeyRef = useRef(null);
   useEffect(() => {
+    if (handledThreadLinkKeyRef.current === location.key) return;
+    const firstRun = handledThreadLinkKeyRef.current === null;
+    handledThreadLinkKeyRef.current = location.key;
     try {
-      const pending = new URLSearchParams(window.location.search).get("threadId") || sessionStorage.getItem("main.messages.openThreadId");
+      const pending = new URLSearchParams(location.search).get("threadId") || sessionStorage.getItem("main.messages.openThreadId");
       if (pending) {
         pendingThreadIdRef.current = pending;
         setPhoneThreadOpen(true);
         sessionStorage.removeItem("main.messages.openThreadId");
+        // On mount the first thread-list load consumes the pending id; once
+        // mounted, reread the list so the same path selects it.
+        if (!firstRun) void refreshThreads({ silent: true });
       }
     } catch {
       // ignore storage failures
     }
-  }, []);
+  }, [location.key, location.search, refreshThreads]);
 
   useEffect(() => {
     if (!inboxFocusIntent) return;
