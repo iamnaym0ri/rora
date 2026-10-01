@@ -11,21 +11,23 @@
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../../..");
 const require = createRequire(import.meta.url);
 
 const FRONTEND = (p) => resolve(REPO_ROOT, "rora-frontend/src", p);
+// import() takes a URL: a bare absolute path is refused on Windows ("protocol 'c:'").
+const importPath = (p) => import(pathToFileURL(p).href);
 
 // ── Axis 1: recipe × layout ─────────────────────────────────────────────────
 // Nine valid pairs, not 3 recipes × 9 layout ids. Derived from the three layout
 // catalogs so adding a fourth layout to any recipe changes the matrix here.
-const designAuthority = await import(FRONTEND("main/utils/channelHubDesignAuthority.js"));
-const chLayouts   = await import(FRONTEND("blocks/features/channel-hub/presentation/channelHubLayoutCatalog.js"));
-const rdLayouts   = await import(FRONTEND("blocks/features/reader/presentation/readerLayoutCatalog.js"));
-const swLayouts   = await import(FRONTEND("blocks/features/showcase/presentation/showcaseLayoutCatalog.js"));
+const designAuthority = await importPath(FRONTEND("main/utils/channelHubDesignAuthority.js"));
+const chLayouts   = await importPath(FRONTEND("blocks/features/channel-hub/presentation/channelHubLayoutCatalog.js"));
+const rdLayouts   = await importPath(FRONTEND("blocks/features/reader/presentation/readerLayoutCatalog.js"));
+const swLayouts   = await importPath(FRONTEND("blocks/features/showcase/presentation/showcaseLayoutCatalog.js"));
 
 export const RECIPE_LAYOUT_PAIRS = Object.freeze([
   ...chLayouts.CHANNEL_HUB_LAYOUT_CATALOG.map((l) => ({ recipeKey: "channel_hub",   layoutId: l.id, canonical: l.id === chLayouts.CHANNEL_HUB_CANONICAL_LAYOUT })),
@@ -42,7 +44,7 @@ export const RECIPE_LAYOUT_PAIRS = Object.freeze([
 // table with `verseAuthority`, so the axis is now derived from the canonical
 // roles plus the withdrawn spellings that table used to rank — which is the same
 // fourteen keys, and the freeze diff is in the STATES, where it belongs.
-const authority = await import(FRONTEND("commands/verseAuthority.js"));
+const authority = await importPath(FRONTEND("commands/verseAuthority.js"));
 
 export const ROLE_INPUTS = Object.freeze([
   { key: "owner",     value: "owner",     kind: "canonical", rank: null },
@@ -101,13 +103,13 @@ export const RETIRED_ROLE_RANK = Object.freeze({
 });
 
 // ── Axis 3: lifecycle ───────────────────────────────────────────────────────
-const { VERSE_STATUS } = await import(resolve(REPO_ROOT, "backend-logic/verseArch/lifecycle/verseLifecycleStatus.js"));
+const { VERSE_STATUS } = await importPath(resolve(REPO_ROOT, "backend-logic/verseArch/lifecycle/verseLifecycleStatus.js"));
 export const LIFECYCLE_STATES = Object.freeze(Object.values(VERSE_STATUS));
 
 // ── Axis 4: design authority ────────────────────────────────────────────────
 // Three real binding states plus `absent` — a Verse with no binding row at all,
 // which is a distinct authority state and the default for most Verses.
-const { DESIGN_STUDIO_BINDING_STATES } = await import(
+const { DESIGN_STUDIO_BINDING_STATES } = await importPath(
   resolve(REPO_ROOT, "backend-logic/verseArch/designStudio/designStudioBindingLifecycle.js")
 );
 export const DESIGN_AUTHORITY_STATES = Object.freeze([

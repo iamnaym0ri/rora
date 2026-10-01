@@ -12,7 +12,7 @@
 
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
   RECIPE_LAYOUT_PAIRS, ROLE_INPUTS, ARCHETYPE_BY_RECIPE, DESIGN_AUTHORITY_STATES, RETIRED_RECIPE_KEYS,
@@ -25,15 +25,17 @@ import { buildDestinationBehaviour } from "./destinations.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../../..");
 const FRONTEND = (p) => resolve(REPO_ROOT, "rora-frontend/src", p);
+// import() takes a URL: a bare absolute path is refused on Windows ("protocol 'c:'").
+const importPath = (p) => import(pathToFileURL(p).href);
 
-const registry  = await import(FRONTEND("commands/commandRegistry.js"));
-const normalize = await import(FRONTEND("commands/commandNormalize.js"));
-const providerRegistry = await import(FRONTEND("commands/providers/recipeProviderRegistry.js"));
-const panelContract = await import(FRONTEND("commands/commandPanelContract.js"));
+const registry  = await importPath(FRONTEND("commands/commandRegistry.js"));
+const normalize = await importPath(FRONTEND("commands/commandNormalize.js"));
+const providerRegistry = await importPath(FRONTEND("commands/providers/recipeProviderRegistry.js"));
+const panelContract = await importPath(FRONTEND("commands/commandPanelContract.js"));
 // Phase 0 — the panel's own allowlist, IMPORTED rather than restated. A row can
 // only be credited with a typed result if the registry actually lets the panel
 // run it, and this is the module that decides that at runtime.
-const handlerRegistry = await import(FRONTEND("commands/commandHandlerRegistry.js"));
+const handlerRegistry = await importPath(FRONTEND("commands/commandHandlerRegistry.js"));
 const panelExecutableIntents = new Set(Object.keys(handlerRegistry.PANEL_HANDLERS));
 
 // ── Section mapping ─────────────────────────────────────────────────────────
@@ -96,7 +98,7 @@ const GENERIC_PROVIDERS = [
 ];
 const genericProviderFns = [];
 for (const [name, path] of GENERIC_PROVIDERS) {
-  const mod = await import(path);
+  const mod = await importPath(path);
   genericProviderFns.push({ name, fn: mod.buildCommands });
 }
 
