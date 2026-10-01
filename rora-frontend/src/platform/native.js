@@ -22,6 +22,8 @@ export const isNativeTrial = () =>
 /** Specifically the provisional trial identity, for trial-only affordances. */
 export const isTrialChannel = () => import.meta.env.VITE_MOBILE_TRIAL === '1' && Capacitor.isNativePlatform();
 export const trialSiteOrigin = () => import.meta.env.VITE_MOBILE_SITE_ORIGIN;
+/** The app host (`RORA_LINK_HOST`) the OS also opens here. Links Rora creates still use the website origin. */
+export const appLinkOrigins = () => (import.meta.env.VITE_MOBILE_LINK_ORIGIN ? [import.meta.env.VITE_MOBILE_LINK_ORIGIN] : []);
 export async function shareCanonicalLink(url, title) {
   const path = parseInternalDestination(url, trialSiteOrigin());
   if (!isNativeTrial() || !path) throw new Error('This link is not available for native sharing');

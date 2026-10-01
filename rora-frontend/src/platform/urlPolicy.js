@@ -15,13 +15,21 @@ const ROUTES = [
   /^\/s\/(?:post|verse-post|board|profile|tracker)\/[^/]+(?:\/[^/]+)?\/?$/,
   /^\/verse\/[^/]+(?:\/[^/]+)*\/?$/,
 ];
-export function parseInternalDestination(value, siteOrigin) {
+// The official app host serves the same routes as the website, and the platform
+// association files claim both, so the OS hands this app links on either. Each
+// extra origin must be an exact HTTPS origin; anything else is ignored, and the
+// API host is never one of them.
+const isLinkOrigin = (origin, url) => {
+  try { const link = new URL(origin); return link.protocol === 'https:' && link.origin === origin && url.origin === origin; } catch { return false; }
+};
+export function parseInternalDestination(value, siteOrigin, linkOrigins = []) {
   if (typeof value !== 'string' || value.length > 2048 || /[\\\u0000-\u0020]/.test(value)
     || /%(?:2f|5c|2e|00)/i.test(value) || /\/(?:\.|\.\.)(?:\/|$)/.test(value) || value.startsWith('//')) return null;
   try {
     const site = new URL(siteOrigin);
     const url = new URL(value, site);
-    if (site.protocol !== 'https:' || url.origin !== site.origin || url.username || url.password || url.hash) return null;
+    const accepted = url.origin === site.origin || linkOrigins.some(origin => isLinkOrigin(origin, url));
+    if (site.protocol !== 'https:' || !accepted || url.username || url.password || url.hash) return null;
     if (!ROUTES.some(pattern => pattern.test(url.pathname))) return null;
     // Query state is data only; provider credentials/redirect targets cannot be
     // smuggled through the OS URL dispatcher. Product APIs still authorize reads.

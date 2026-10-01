@@ -17,7 +17,7 @@ import { Browser } from '@capacitor/browser';
 import toast from 'react-hot-toast';
 import axios from '../axios.jsx';
 import { useAuth } from '../useAuth.js';
-import { isNativeTrial, openExternal, trialSiteOrigin } from './native.js';
+import { appLinkOrigins, isNativeTrial, openExternal, trialSiteOrigin } from './native.js';
 import { parseInternalDestination } from './urlPolicy.js';
 import { cancelMobileOAuth, finishMobileOAuth } from './mobileOAuth.js';
 import { currentAttachment, syncPush } from './pushController.js';
@@ -42,7 +42,7 @@ export default function NativePlatformBridge() {
     let stopped = false;
     const handles = [];
     const add = async promise => { try { const handle = await promise; if (stopped) await handle.remove(); else handles.push(handle); } catch { if (!stopped) toast.error('A phone integration could not start. Reopen the app.'); } };
-    const acceptDelivery = createLinkDeliveryGuard({ siteOrigin: trialSiteOrigin() });
+    const acceptDelivery = createLinkDeliveryGuard({ siteOrigin: trialSiteOrigin(), linkOrigins: appLinkOrigins() });
     const navigateProduct = path => dispatchProductDestination(path, { navigate: current.current.navigate, openBrowser: openExternal, siteOrigin: trialSiteOrigin() });
     async function receiveUrl(url) {
       try {
@@ -163,13 +163,13 @@ export default function NativePlatformBridge() {
       if (attachmentUrl) { event.preventDefault(); void exportNativeAttachment({ url: attachmentUrl, name: anchor.download || anchor.textContent?.trim() }); return; }
       if (anchor.protocol === window.location.protocol && anchor.host === window.location.host) return;
       event.preventDefault();
-      const path = parseInternalDestination(anchor.href, trialSiteOrigin());
+      const path = parseInternalDestination(anchor.href, trialSiteOrigin(), appLinkOrigins());
       if (path) void navigateProduct(path).catch(() => toast.error('This link cannot be opened.'));
       else void openExternal(anchor.href).catch(() => toast.error('This link cannot be opened.'));
     };
     document.addEventListener('click', click, true);
     const originalOpen = window.open;
-    window.open = value => { const url = String(value); if (protectedAttachmentUrl(url, apiOrigin())) void exportNativeAttachment({ url }); else { const path = parseInternalDestination(url, trialSiteOrigin()); void (path ? navigateProduct(path) : openExternal(url)).catch(() => toast.error('This link cannot be opened.')); } return null; };
+    window.open = value => { const url = String(value); if (protectedAttachmentUrl(url, apiOrigin())) void exportNativeAttachment({ url }); else { const path = parseInternalDestination(url, trialSiteOrigin(), appLinkOrigins()); void (path ? navigateProduct(path) : openExternal(url)).catch(() => toast.error('This link cannot be opened.')); } return null; };
     return () => {
       stopped = true;
       releaseTapBoundary();

@@ -68,6 +68,18 @@ test('cold/warm duplicate links are coalesced; OAuth is isolated and read-only p
   await dispatchProductDestination('/verse/books/feed', { siteOrigin, navigate: p => calls.push(['route', p]) });
   assert.deepEqual(calls[1], ['route', '/verse/books/feed']);
 });
+test('a link on the associated app host is delivered as the same in-app destination as the website link', async () => {
+  const siteOrigin = 'https://rora.example.test'; const linkOrigin = 'https://app.rora.example.test'; let now = 0;
+  const accept = createLinkDeliveryGuard({ siteOrigin, linkOrigins: [linkOrigin], now: () => now });
+  assert.deepEqual(accept(`${linkOrigin}/s/post/42`), { kind: 'destination', path: '/s/post/42' });
+  assert.equal(accept(`${siteOrigin}/s/post/42`), null, 'one destination delivered twice by the OS is coalesced');
+  assert.equal(accept('https://api.rora.example.test/s/post/42'), null);
+  const token = 'b'.repeat(43);
+  const delivery = accept(`${linkOrigin}/p/${token}`);
+  const calls = [];
+  await dispatchProductDestination(delivery.path, { siteOrigin, navigate: p => calls.push(['route', p]), openBrowser: p => calls.push(['browser', p]) });
+  assert.deepEqual(calls, [['browser', `${siteOrigin}/p/${token}`]], 'read-only preview still opens the canonical website');
+});
 
 test('iOS opaque origin retains an authenticated link through login and registration without accepting other custom origins', async () => {
   const { normalizeNextPath, withNextQuery } = await import('../main/utils/authNext.js');

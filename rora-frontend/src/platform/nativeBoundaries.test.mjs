@@ -11,6 +11,19 @@ test('OS links allow product destinations, strip credentials and never accept ex
   assert.equal(externalHttps('file:///secret'), null);
   assert.equal(externalHttps('https://user:secret@example.test'), null);
 });
+test('the associated app host routes like the website; no other host, scheme or malformed origin is accepted', () => {
+  const app = 'https://app.mobile-trial.test';
+  assert.equal(parseInternalDestination(`${app}/main/feed`, site), null, 'unchanged without an app origin');
+  assert.equal(parseInternalDestination(`${app}/main/feed`, site, [app]), '/main/feed');
+  assert.equal(parseInternalDestination(`${app}/s/post/123?invite=x&code=secret`, site, [app]), '/s/post/123?invite=x');
+  assert.equal(parseInternalDestination(`${site}/verse/reader`, site, [app]), '/verse/reader');
+  for (const url of ['https://api.mobile-trial.test/main/feed', 'http://app.mobile-trial.test/main/feed', `${app}/admin`, `${app}@bad.test/app`, `${app}/app#token`, 'https://bad.test/app']) {
+    assert.equal(parseInternalDestination(url, site, [app]), null, url);
+  }
+  for (const origin of [`${app}/`, `${app}/main`, 'http://app.mobile-trial.test', 'app.mobile-trial.test', '', null]) {
+    assert.equal(parseInternalDestination(`${app}/main/feed`, site, [origin]), null, String(origin));
+  }
+});
 test('OAuth return accepts only the exact callback and unambiguous one-use proof', () => {
   const token = 'a'.repeat(43);
   const url = `roratrial://oauth/return?attempt=${token}&state=${token}&code=${token}`;

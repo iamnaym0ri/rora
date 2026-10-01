@@ -1,11 +1,11 @@
 import { parseInternalDestination, parseOAuthReturn } from './urlPolicy.js';
 /** OS launch and warm callbacks sometimes deliver the same URL twice. Memory
  * only; OAuth codes and invitation tokens never enter durable storage/logging. */
-export function createLinkDeliveryGuard({ siteOrigin, now = Date.now, windowMs = 3000 } = {}) {
+export function createLinkDeliveryGuard({ siteOrigin, linkOrigins = [], now = Date.now, windowMs = 3000 } = {}) {
   const seen = new Map();
   return value => {
     const oauth = parseOAuthReturn(value);
-    const path = oauth ? null : parseInternalDestination(value, siteOrigin);
+    const path = oauth ? null : parseInternalDestination(value, siteOrigin, linkOrigins);
     if (!oauth && !path) return null;
     const key = oauth ? value : path;
     const time = now();
