@@ -27954,6 +27954,74 @@ body.main-shell-viewport-lock {
     line-height: 1.1;
   }
 
+  /* Installed app only (html[data-rora-app], set by NativePlatformBridge); the
+     website's Messages keep the sizes above. Owner request, 8B device test.
+     The header's name sits right beside the photo (was 18px away: the photo's
+     8px margin plus the 10px gap). In a conversation, who wrote a message
+     reads before what they wrote: a larger photo and name, and slightly
+     smaller message text (name 17px over 13.6px text, was 15.8 over 14.4). */
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head-main {
+    gap: 6px;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head-avatar {
+    margin-right: 0;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-avatar,
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-avatar-link {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    flex: 0 0 44px;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-name {
+    font-size: 1.0625rem;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-text:not(.is-emoji-only) {
+    font-size: 0.85rem;
+  }
+
+  /* Installed app only: the conversation details sheet (the info button beside
+     call and video) fits without scrolling (owner request, 8B device test).
+     Measured on the Galaxy A16, a DM's details ran 27px past the sheet's 413px
+     body. Everything gives up a little rather than anything being dropped:
+     smaller detail text, tighter rows and cards, shorter action buttons. That
+     leaves room for a long name to wrap the "Close DM with ..." action. */
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-conversation-sheet .main-mobile-sheet-body {
+    padding-top: 8px;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-sheet {
+    gap: 9px;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-sheet .main-thread-detail-card p,
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-sheet .main-thread-detail-card small {
+    font-size: 0.72rem;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-sheet .main-thread-detail-card h4 {
+    font-size: 0.875rem;
+    margin-bottom: 2px;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-sheet .main-thread-detail-stat {
+    margin-top: 4px;
+    font-size: 0.74rem;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-sheet .main-thread-detail-stat strong {
+    font-size: 0.7rem;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-actions .main-group-action {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+  }
+
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-media,
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-self .main-chat-media {
     justify-items: start;

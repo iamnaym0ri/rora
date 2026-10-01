@@ -59,6 +59,11 @@ const pushBinding = () => {
 // keeps it up.
 let launchHoldUntil = 0;
 
+// Marks the document as the installed app before the first render (this module
+// loads with main.jsx), so app-only presentation can be styled under
+// html[data-rora-app] without changing the website.
+if (isNativeTrial()) document.documentElement.setAttribute('data-rora-app', '');
+
 export default function NativePlatformBridge() {
   const auth = useAuth();
   const navigate = useNavigate();
