@@ -55,3 +55,21 @@ The cutover is a deliberate server step with its own receipt, not a side effect 
 
 - The Apple token-storage migration (`TRACK_B_2026-09-22_apple_revocation_token.sql`) belongs to Sign in with Apple and shared auth. It stays unapplied pending its own approval; an APNs key does not affect it.
 - The iOS app does not use Firebase. Do not add a Firebase iOS SDK or route iOS through FCM.
+
+## 6. Server receipt (remote server, 2026-10-01)
+
+- **Integrated:** `ios/phase-8b-predevice` (`0055433176282f4a282840d4864a63c77b343f0c`) fast-forwarded into `main` after review. Checks on the branch: legal integrity, `test:mobile` 72/72, `test:push` 85/85, mobile build guard clean.
+- **Follow-up `72f6ba7a`:** the legacy `/apple-app-site-association` alias is now served as `application/json` too.
+- **Apple association, on both `rorasocial.com` and `app.rorasocial.com`:**
+  - `/.well-known/apple-app-site-association` and `/apple-app-site-association` return 200 `application/json` with `appIDs ["9W8CN9V8NR.com.rorasocial.app"]` and 8 paths.
+  - Apple's CDN (`app-site-association.cdn-apple.com`) serves the same app ID for both hosts.
+  - `assetlinks.json` is unchanged.
+- **Key check:** the owner placed the key's base64 body (no PEM header) unquoted across four lines in the server's git-ignored `backend-logic/.env` (mode 600) as `AUTHKEY_UBY895JY5H`. It was rebuilt in memory only: 150-byte PKCS#8, EC P-256.
+- **Provider check:** a token-signed request to `api.sandbox.push.apple.com` with a deliberately fake device token returned **400 `BadDeviceToken`**. The provider token, Team ID, Key ID and topic were accepted. Nothing was delivered.
+- **Configured 02:16Z:**
+  - `RORA_PUSH_APNS_CONFIG_JSON` set on the API (`rora`), built in code, never printed.
+  - `push dispatcher` references it.
+  - `RORA_PUSH_ENVIRONMENT` left unset (`development`).
+  - Both redeployed: dispatcher `providers { android: true, ios: true }`, environment `development`; API `/push/state` → `available { ios: true, android: true }`.
+  - No key material in either service's logs.
+- **Not yet proven:** the dispatcher's egress to `api.sandbox.push.apple.com` and real-token acceptance. The first real iPhone registration and delivery (checklist C8–C9) prove both.
