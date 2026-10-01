@@ -49,8 +49,8 @@ Device test plan and evidence fields: **`docs/mobile/device-evidence.md`**. Open
 
 | Anchor | Value | Meaning |
 | --- | --- | --- |
-| Android app build source | `6e32766e1cc465b915c5322ad2c5672ccc590afb` | The code inside the transferred release APK/AAB. Nothing under `rora-frontend/src`, `android/`, `public/`, `shared/` or the mobile Vite config changed after it. |
-| Later commits | Documentation; the inline-APNs backend option; a Windows fix in `scripts/mobile/build.mjs` | They don't change the installed app. |
+| Android app build source | `86bc71b7309031c06ee778c586f02be5bf946fe0` | The code inside the transferred **build 2** release APK/AAB (2026-10-01). It includes the iMac's app-host link fix `c1cea129`; the earlier build 1 from `6e32766e` predates it. |
+| Later commits | Check `git log 86bc71b7..origin/main -- rora-frontend/src rora-frontend/android shared` | Anything listed there is not in the transferred APK. |
 | Deployed backend | The server session's closing receipt names the exact `deployedSha` (check `https://api.rorasocial.com/health` → `deployedSha`) | Deployed ≠ build source ≠ docs tip. Always compare. |
 | Your starting point | `origin/main` at clone time | Branch from it. |
 
@@ -72,7 +72,7 @@ Device test plan and evidence fields: **`docs/mobile/device-evidence.md`**. Open
   - An OAuth token was minted.
   - A `validate_only` send to a **deliberately fake token** returned 400 "not a valid FCM registration token".
   - That proves the credential, the API and the permission. It is **not** real-token acceptance or delivery.
-- `RORA_PUSH_ENABLED=true` on the API and dispatcher, which report `providers {android: true, ios: false}`, with `RORA_PUSH_ENVIRONMENT` unset (so `development`).
+- `RORA_PUSH_ENABLED=true` on the API and dispatcher, which report `providers {android: true, ios: true}` (APNs sandbox configured 2026-10-01), with `RORA_PUSH_ENVIRONMENT` unset (so `development`).
 - `assetlinks.json` is published on `rorasocial.com` and `app.rorasocial.com` with the **upload** certificate; Google's `assetlinks:check` returned `linked: true`.
 
 **Not yet executed on any phone:** everything in section 6. Record provider acceptance, visible notification and correct tap destination as **separate** results. Don't mark anything passed without device evidence.
@@ -98,8 +98,8 @@ Check what's installed first; don't assume paths from the server. The laptop's u
 ## 6. First tests, in order
 
 1. `adb devices` shows the phone as `device`, not `unauthorized`.
-2. Verify the package APK before installing: SHA-256 `0558d0a286af6b6bee28027a577eebf736f54bc37ad47b5ae251442bbb1cd3cc`, package `com.rorasocial.app` 1.0.0 (1). Signer: `CN=Rora Social Upload Key` / SHA-256 `4B:7C:F5:6F:16:6D:D5:DD:68:50:21:73:FD:F0:5C:06:C3:B9:A9:8C:6B:5F:EB:42:00:D3:1F:10:D7:C8:4C:A6` (use `apksigner verify --print-certs`).
-3. `adb install rora-1.0.0-b1-release-uploadsigned.apk`. Launch; the owner logs in as **`mr.test`**.
+2. Verify the package APK before installing: SHA-256 `0fa6459a6c28c1ae16f50425ca404a3732e86c992e822a1f7b116c48478a8131`, package `com.rorasocial.app` 1.0.0 (build **2**). Signer: `CN=Rora Social Upload Key` / SHA-256 `4B:7C:F5:6F:16:6D:D5:DD:68:50:21:73:FD:F0:5C:06:C3:B9:A9:8C:6B:5F:EB:42:00:D3:1F:10:D7:C8:4C:A6` (use `apksigner verify --print-certs`).
+3. `adb install -r rora-1.0.0-b2-release-uploadsigned.apk`. Launch; the owner logs in as **`mr.test`**.
 4. Open Settings → Notifications and use the **explicit control** to enable. Record the permission prompt, allow/deny, and returning from system settings.
 5. **Fresh installation binding:** the app registers; settings should list this device. Server evidence comes from the remote session (see the pairing rule below).
 6. **Controlled DM:** the owner, logged in as **`test`** on another client (web is fine), sends `mr.test` a harmless DM through the product. Record each stage separately:
@@ -144,7 +144,7 @@ Only these accounts receive test content or notifications. **Never** message or 
 
 ```powershell
 New-Item -ItemType Directory -Force "$env:USERPROFILE\Downloads\roraDev" | Out-Null
-scp -P 4367 iamnaym0ri@rora-server.tail3e8e6b.ts.net:rora-transfer/phase8b-android-2026-09-30.zip "$env:USERPROFILE\Downloads\roraDev\"
+scp -P 4367 iamnaym0ri@rora-server.tail3e8e6b.ts.net:rora-transfer/phase8b-android-2026-10-01.zip "$env:USERPROFILE\Downloads\roraDev\"
 ```
 
 If MagicDNS doesn't resolve, use the server's Tailscale IP `100.70.158.44`. The zip holds `MANIFEST.json`, `SHA256SUMS.txt`, `README.txt`, the release APK, the AAB (Play only) and the Firebase **client** `google-services.json`. Verify each file with `Get-FileHash -Algorithm SHA256` against `SHA256SUMS.txt`.
@@ -168,10 +168,10 @@ If MagicDNS doesn't resolve, use the server's Tailscale IP `100.70.158.44`. The 
 
 **Installing, and what gets wiped:**
 - An AAB can't be installed.
-- APKs with the same package but different certificates can't update each other. Switching between the upload-signed release APK, your debug APK and the server's debug APK means `adb uninstall com.rorasocial.app` first, which **erases local app data** (drafts, the recovery journal, the login). Finish any draft/recovery evidence before switching, and say so in your notes.
+- APKs with the same package but different certificates can't update each other. Switching between the upload-signed release APK and your own debug APK means `adb uninstall com.rorasocial.app` first, which **erases local app data** (drafts, the recovery journal, the login). Finish any draft/recovery evidence before switching, and say so in your notes.
 - App links only auto-verify on the **upload-signed** release APK; debug builds won't open links automatically. Keep link and final-behaviour checks on the release path.
 
-**Signed release builds stay on the remote server** (it holds the upload key). To get one: push your branch, then ask the owner to relay "build a signed release from `<branch>@<sha>`". The server runs `node scripts/mobile/release.mjs --android-bundle --android-apk` with signing required, verifies the result, and puts it in `~/rora-transfer/` for `scp` as above. If the owner ever chooses to sign on the laptop, that needs a deliberate, separate key transfer and backup, never this package.
+**Signed release builds stay on the remote server** (it holds the upload key). Each one gets a higher build number; build 2 is the current one. To get one: push your branch, then ask the owner to relay "build a signed release from `<branch>@<sha>`". The server runs `node scripts/mobile/release.mjs --android-bundle --android-apk` with signing required, verifies the result, and puts it in `~/rora-transfer/` for `scp` as above. If the owner ever chooses to sign on the laptop, that needs a deliberate, separate key transfer and backup, never this package.
 
 **Play:**
 - The owner is resolving a Google age-confirmation error during Play device verification. That's their account task; don't touch age records.
@@ -188,11 +188,11 @@ If MagicDNS doesn't resolve, use the server's Tailscale IP `100.70.158.44`. The 
 ## 10. Status the laptop doesn't need to act on (tracked by the remote server)
 
 - **APNs / iOS push (remote server + iMac):**
-  - The backend now also accepts `RORA_PUSH_APNS_CONFIG_JSON` (`teamId`, `keyId`, `topic`, `privateKey` holding the `.p8` contents; the file form still works). iOS stays **off** until the iMac supplies the verified Team ID, Key ID, topic `com.rorasocial.app`, the allowed environment and the key through a private channel.
+  - **Configured 2026-10-01**: APNs sandbox, team `9W8CN9V8NR`, key `UBY895JY5H`, topic `com.rorasocial.app`, held as `RORA_PUSH_APNS_CONFIG_JSON`. Receipt: `docs/mobile/phase8b-apns-server-handoff.md` §6. The iPhone tests run in parallel with yours; keep test content between the controlled accounts so the two devices don't trip over each other's fixtures.
   - **`RORA_PUSH_ENVIRONMENT` is one server-wide value.** It's stamped on every new registration, and dispatch permanently suppresses rows stamped differently. APNs sends `development` rows to the sandbox host and `production` rows to the production host.
   - So Xcode-installed iOS builds (development entitlement) need `development`, and TestFlight/App Store builds need `production`; one server can't serve both at once. Android is indifferent, but switching the value strands existing registrations until each app re-registers on its next foreground sync.
   - Keep `development` for current device testing.
-- **Apple association:** published once the iMac supplies the Team ID, by re-running `associations.mjs` without `--android-only` with the Android fingerprints preserved.
+- **Apple association:** live on both hosts (`9W8CN9V8NR.com.rorasocial.app`); Android fingerprints unchanged.
 - **Apple token-storage migration** (`TRACK_B_2026-09-22_apple_revocation_token.sql`): unapplied. It needs its own shared-auth review and approval; it isn't part of push setup.
 - **Owner tasks:**
   - Encrypted backup of the upload key (on the server).
