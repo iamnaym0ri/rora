@@ -6,23 +6,22 @@
     <array><dict><key>CFBundleURLSchemes</key><array><string>roratrial</string></array></dict></array>
     <key>NSCameraUsageDescription</key><string>Use your camera when you choose to share a photo or join a video call.</string>
     <key>NSMicrophoneUsageDescription</key><string>Use your microphone when you join a call.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key><string>Save a photo only when you choose to export it.</string>
     <!--
-      NSPhotoLibraryUsageDescription and NSPhotoLibraryAddUsageDescription were
-      declared here for an API this app never calls, and are removed.
+      NSPhotoLibraryAddUsageDescription is required even though nothing here
+      writes to Photos on its own. On the iPhone (iOS 27.0, 2026-10-01), Camera
+      8.0.2 refused `Camera.getPhoto({ source: Camera, saveToGallery: false })`
+      with "You are missing NSPhotoLibraryAddUsageDescription in your Info.plist
+      file. Camera will not function without it", so Take photo never opened.
+      The share sheet's Save Image action on an exported attachment needs it as
+      well. The wording is the one Phase 4 approved.
 
-      The only capture is devicePicker.js:29, `Camera.getPhoto` with
-      `source: CameraSource.Camera` and `saveToGallery: false`, which reaches
-      the camera and never the Photos library. File selection goes through the
-      document picker, which needs no purpose string. Apple does not reject an
-      unused string, but a declared permission the app never requests is
-      something a reviewer asks about, and answering "we do not use it" while
-      declaring it is the wrong way round.
-
-      PUT THEM BACK, with wording that matches the actual call, if any of these
-      become true: `saveToGallery` is set to true anywhere; a `CameraSource` of
-      `Photos` or `Prompt` is used; `Camera.pickImages` is called; or a plugin
-      is added that reads or writes PhotoKit. Without the string iOS terminates
-      the app the moment that call is made, rather than failing gracefully.
+      NSPhotoLibraryUsageDescription (read access) stays out: no code reads the
+      Photos library, and file selection goes through the system picker, which
+      needs no purpose string. Add it, with wording that matches the actual
+      call, if a `CameraSource` of `Photos` or `Prompt`, `Camera.pickImages`, or
+      a plugin that reads PhotoKit is ever used. Without it iOS terminates the
+      app the moment that call is made.
     -->
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
