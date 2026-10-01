@@ -7,9 +7,9 @@ import "./LoadingState.css";
  * drawn as a vector so the app's start screen stays sharp at any size. Its
  * outline and its four-stop gradient were fitted to that image and checked
  * against it pixel for pixel. The app's index.html paints the same mark before
- * the bundle runs (scripts/mobile/startScreen.mjs), and
- * android/app/src/main/res/drawable/splash_star.xml is the launch screen's
- * copy; change all three together.
+ * the bundle runs (scripts/mobile/startScreen.mjs), and Android's launch screen
+ * shows an image rendered from that (scripts/mobile/splashMark.mjs); change
+ * them together.
  */
 function RoraStarMark({ className }) {
   const gradientId = `rora-star-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;

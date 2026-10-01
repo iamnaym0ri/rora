@@ -22,8 +22,17 @@
  *   frame (MainActivity, RoraDevicePlugin.startScreenShown). On iOS there is
  *   no such method yet; the call is rejected and the rejection caught.
  *
- * The star is the same vector as LoadingState.jsx and
- * android/app/src/main/res/drawable/splash_star.xml. Change all three together.
+ * The star is the same vector as LoadingState.jsx draws. Android's launch
+ * screen shows this same start screen, star and wordmark together, as one
+ * image rendered from these definitions (splashMark.mjs ->
+ * res/drawable-xxxhdpi/splash_mark.png). Change them together.
+ *
+ * Layout: the star and "Rora" are centred as one group, not the star alone.
+ * Android crops its launch-screen icon to a circle 192dp across, and only a
+ * centred group fits inside it whole. Star 96px; the word's line box starts
+ * 10px below the star's box; from the star's top point to the bottom of the
+ * word the group is 146.8px tall, so the star's box starts 73.4px above the
+ * screen's centre and the word's line box 32.6px below it.
  */
 
 /** The wordmark's face. bundleFonts --check verifies the bundle still has it. */
@@ -31,18 +40,23 @@ export const START_SCREEN_FACE = "/fonts/pacifico-latin-FwZY7-Qmy14u9lezJ-6H6Mk.
 
 const STAR = '<svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"><defs><linearGradient id="rora-boot-star" gradientUnits="userSpaceOnUse" x1="-100" y1="0" x2="100" y2="0"><stop offset="0" stop-color="#191819"/><stop offset=".3333" stop-color="#E11364"/><stop offset=".6667" stop-color="#9E309F"/><stop offset="1" stop-color="#0E0C0C"/></linearGradient></defs><path fill="url(#rora-boot-star)" fill-rule="evenodd" d="M100 0 32.01-32.01 0-100-32.01-32.01-100 0-32.01 32.01 0 100 32.01 32.01ZM44.84 0 14.27-14.27 0-44.84-14.27-14.27-44.84 0-14.27 14.27 0 44.84 14.27 14.27Z"/></svg>';
 
-const HEAD = `    <!-- The app's start screen (scripts/mobile/startScreen.mjs; not on the website). -->
+/** The start screen's face, styles and the preload, as added to the app's <head>. */
+export const START_SCREEN_HEAD = `    <!-- The app's start screen (scripts/mobile/startScreen.mjs; not on the website). -->
     <link rel="preload" href="${START_SCREEN_FACE}" as="font" type="font/woff2" crossorigin>
     <style>
       @font-face { font-family: "Rora Splash"; src: url(${START_SCREEN_FACE}) format("woff2"); font-display: block; }
       html:not([data-rora-theme]), html:not([data-rora-theme]) body { margin: 0; background: #000; }
       .rora-boot-splash { position: fixed; inset: 0; background: #000; }
-      .rora-boot-splash svg { position: absolute; left: 50%; top: 50%; display: block; width: 96px; height: 96px; margin: -48px 0 0 -48px; }
-      .rora-boot-splash span { position: absolute; left: 0; right: 0; top: calc(50% + 58px); text-align: center; font-family: "Rora Splash", "Pacifico", cursive; font-size: 38px; line-height: 1.25; color: #fff; transform: translateX(-0.08em); }
+      .rora-boot-splash svg { position: absolute; left: 50%; top: calc(50% - 73.4px); display: block; width: 96px; height: 96px; margin-left: -48px; }
+      .rora-boot-splash span { position: absolute; left: 0; right: 0; top: calc(50% + 32.6px); text-align: center; font-family: "Rora Splash", "Pacifico", cursive; font-size: 38px; line-height: 1.25; color: #fff; transform: translateX(-0.08em); }
     </style>
 `;
 
-const ROOT = `<div id="root"><div class="rora-boot-splash" role="status" aria-label="Loading Rora">${STAR}<span aria-hidden="true">Rora</span></div></div>`;
+/** The star and the wordmark, as they sit inside #root. */
+export const START_SCREEN_MARKUP = `<div class="rora-boot-splash" role="status" aria-label="Loading Rora">${STAR}<span aria-hidden="true">Rora</span></div>`;
+
+const HEAD = START_SCREEN_HEAD;
+const ROOT = `<div id="root">${START_SCREEN_MARKUP}</div>`;
 
 const SIGNAL = `
     <script>(function () { try { if (!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) return; var shown = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { Capacitor.nativePromise('RoraDevice', 'startScreenShown', {}).catch(function () {}); }); }); }; if (document.fonts && document.fonts.load) document.fonts.load('38px "Rora Splash"', 'Rora').then(shown, shown); else shown(); } catch (e) {} })();</script>`;

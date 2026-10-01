@@ -22,9 +22,10 @@
    position, same wordmark — so the hand-over to React changes no pixel. Black
    in both themes: the start screen is the brand, not the theme.
 
-   The star is centred on the screen and the wordmark hangs below it, rather
-   than centring the pair, so the star sits where Android's own launch screen
-   draws it (res/drawable/splash_star.xml, same 96dp). */
+   The star and the wordmark are centred as one group, exactly as Android's
+   launch screen draws them (res/drawable-xxxhdpi/splash_mark.png, rendered
+   from scripts/mobile/startScreen.mjs), so both appear at once and the
+   hand-over moves nothing. The numbers are explained in startScreen.mjs. */
 .rora-splash {
   position: fixed;
   inset: 0;
@@ -35,10 +36,10 @@
 .rora-splash__mark {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: calc(50% - 73.4px);
   width: 96px;
   height: 96px;
-  margin: -48px 0 0 -48px;
+  margin: 0 0 0 -48px;
   display: block;
 }
 
@@ -56,7 +57,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(50% + 58px);
+  top: calc(50% + 32.6px);
   text-align: center;
   font-family: "Rora Splash", "Pacifico", cursive;
   font-size: 38px;
