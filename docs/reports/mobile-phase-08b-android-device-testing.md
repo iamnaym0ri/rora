@@ -22,8 +22,8 @@ section says so with evidence. Machine-readable receipts:
 | Deployed backend | `72f6ba7a3a57f3ddbda33f2877341f0608dbf938` | `https://api.rorasocial.com/health` → `deployedSha`, read 2026-10-01 02:30Z (`main`'s two later commits are docs) |
 | **Installed-build source (build 2)** | `86bc71b7309031c06ee778c586f02be5bf946fe0` | Code inside the build-2 upload-signed APK; includes the iMac's app-host link fix `c1cea129`. `git log 86bc71b7..origin/main` touches no app path |
 | Build 1 source (superseded) | `6e32766e1cc465b915c5322ad2c5672ccc590afb` | The first package, verified in §3–4.1 and never installed |
-| **Device branch app head** | `4970f034` | Pushed to `origin/android/phase8b-device-testing`. Base `637f7fe2` plus the commits in §6.4 and §6.7. Later commits on the branch touch only this report and its evidence |
-| **Installed on the phone now** | debug APK from `4970f034`, sha256 `eccd0b9b9530d26f6cea3b6b66e06548b86900c7a2e8ab3982e55e3eeef8c539` | Laptop debug signer, release profile, build number 2. The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
+| **Device branch app head** | `3f1b46e2` | Pushed to `origin/android/phase8b-device-testing`. Base `637f7fe2` plus the commits in §6.4 and §6.7. Later commits on the branch touch only this report and its evidence |
+| **Installed on the phone now** | debug APK from `3f1b46e2`, sha256 `a94f5ba13979b70e707e7889418e00ba84ffaf674809f4b319e681196a026e86` | Laptop debug signer, release profile, build number 2. The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
 | D3 branch | `android/phase8b-d3-logout-scope` @ `d193c920` | Backend only, pushed, not merged. Needs a release-binding re-record and a deploy (§6.4, §7) |
 
 ---
@@ -306,15 +306,16 @@ unchanged.
 | DM-4 | after background process death (`am kill`) | **Pass**: posted 20:16:05Z, `e1722` |
 | DM-5 | after swipe-away from Recents (`stopped=false`) | **Pass**: posted 20:22:30Z, `e1724`; the process was started for it |
 | DM-6 / DM-7 | app not running / background | **Pass for background** (DM-7): posted 20:46:35Z, `e1730`. Both watchers saw that same notification, so "not running" is covered by DM-4 and DM-5 rather than separately |
+| **DM-8** | **force-stopped** (`am force-stop`, `stopped=true`), DM sent 23:14Z, then reopened from the icon | **As Android designs it, nothing lost.** Google Play services received the push at 23:14:01Z, and Android cancelled the hand-off to the stopped app (`result=CANCELLED`). It retried at 23:14:52Z and 23:16:01Z, still cancelled. The owner opened Rora at 23:17:03Z: the stopped state cleared, and the launch went straight to the start screen. The next retry delivered, and the notification posted at 23:20:02Z (`e1734`). The message was already in the conversation. **Observation (minor):** the notification can therefore arrive minutes after the message was read in the app. A possible improvement is to clear a conversation's delivered notifications when it is opened. Evidence: `dm8-force-stopped.json` |
+| Warm tap | the DM-8 notification, tapped from the shade while Rora was open on Profile | **Pass** (owner: "worked cleanly"): straight to the conversation. The 3-minute screen recording was stopped by its tool time limit before decoding, so this rests on the owner's observation |
 
 Notification taps from these opened the right conversation as the right account. Before D2
 and D7 were fixed, they landed at the oldest message and passed through Profile and the list.
 The owner also observed that the message appears in the thread a moment before the
 notification, which is expected: the push is sent after the message is stored. Lock-screen
 content is `vis=PRIVATE`, so the content is hidden on a secure lock screen. The channel's own
-lock-screen setting is system-managed. **Not yet run:** force-stopped delivery (Android
-withholds it by design until the app is opened), the lock screen in person, permission denial
-and the return from Settings, and an account switch.
+lock-screen setting is system-managed. **Not yet run:** the lock screen in person, permission
+denial and the return from Settings, and an account switch.
 
 ### 6.7 Start screen, launch screen and cold notification tap (owner requests)
 
@@ -341,7 +342,8 @@ numbers in the receipt:
 | The mark | The Verse Hub star (`src/assets/star.png`, 100 px across) traced as a vector: outline and four-stop gradient fitted to the image | Rendered back at the source's scale: inside the shape it differs by 0.43 levels on average (max 4 of 255); only edge anti-aliasing differs (`start-screen-star-vector-vs-verse-hub.png`). Sharp at any size |
 | App start screen | The app's `index.html` paints it before the bundle. `scripts/mobile/build.mjs` adds it at build time from `startScreen.mjs`, so the website's `index.html` does not have it. `LoadingState`'s full-screen wait draws the same pixels in the app, so React taking over is invisible. Black, star 96px centred, "Rora" in Pacifico 38px beneath it on its own `font-display: block` face. The front door keeps it up while redirecting | `start-screen-device-a16.png` |
 | Wordmark centring | Centred by its box it read "a tad to the right" (owner): the star's right arm fades almost to black, so the eye places the star left of its geometric centre. Nudged 0.08em left | Word centre 189.5 vs the star's visible centre 188.1 (was 192.5); gap from the star's point to the word 18px (`start-screen-wordmark-centring.png`) |
-| Android launch screen | Same star (`splash_star.xml`, 96dp) on black. `MainActivity` takes the launch screen over and fades it (180 ms) only when the page reports its start screen drawn, wordmark included (`RoraDevice.startScreenShown`; 2.5 s limit). It holds the star where Android drew it, then lets it settle onto the web star | **0 black frames** from the launch animation to the app. The star stays at 49.92–49.96% of the height, then settles to 49.23% as "Rora" fades in. Log: "web start screen drawn" 231–565 ms after the handover, never the limit |
+| Android launch screen | Black. `MainActivity` takes the launch screen over and fades it (180 ms) only when the page reports its start screen drawn, wordmark included (`RoraDevice.startScreenShown`; 2.5 s limit). It holds the mark where Android drew it, then lets it settle onto the web one | **0 black frames** from the launch animation to the app. Log: "web start screen drawn" 231–750 ms after the handover, never the limit |
+| Star and "Rora" together (owner: "both appear at the exact same time", `3f1b46e2`) | The first launch screen showed the star alone (Android shows one drawable), so "Rora" arrived about a second later. Now the launch screen shows the start screen itself: `splash_mark.png` (288dp at xxxhdpi), rendered by Chrome from `startScreen.mjs` with `splashMark.mjs`. Android crops that icon to a 192dp circle, so star and word are centred as one group everywhere (launch screen, pre-boot paint, `LoadingState`). The generator rejects any image whose visible pixels leave the circle; the farthest is 81.9dp out | **The first frame with the star (74 ms into the launch animation) already has the wordmark; no frame has one without the other.** They hold through the launch screen (star centre 46.9–47.1% of the height) and glide 6dp onto the start screen (46.1%) at identical sizes |
 | System bars | In dark mode, black instead of AppCompat's `#303030`; light keeps `#FAFAFA` | Bars black around the start screen and the app |
 
 A first attempt held Android's first draw until the page reported. That still left 79–338 ms
@@ -391,6 +393,29 @@ bound by the legal release, and both builds stopped with `source_mismatch`. It w
 re-recording bindings is the server's job. The iPhone app gets the start screen too: it is
 built from the same `dist-mobile`. Its native launch screen is unchanged (§7).
 
+### 6.7a Messages, app-only adjustments (owner requests, `cb1090ea`)
+
+All of these are scoped to `html[data-rora-app]`. `NativePlatformBridge` sets that marker
+before the first render, in the app only, so the website's Messages are unchanged. Measured on
+the device over DevTools:
+
+| Request | Before | After |
+| --- | --- | --- |
+| Conversation header: the name as close to the photo as possible | name 18px from the photo (8px margin + 10px gap) | **6px** |
+| Message rows: bigger photo and name, slightly smaller message text, so who wrote reads before what | photo 38px, name 15.8px, text 14.4px (ratio 1.10) | photo **44px**, name **17px**, text **13.6px** (ratio 1.25); emoji-only messages keep their 2rem |
+| Info sheet (the button beside call and video): everything fits, no scroll | a DM's details ran 27px past the 413px body and scrolled | content 381px, **scrolls 0px**, 32px to spare before it would. Detail text about 11.5px, rows 4px apart, cards 9px apart, action buttons 36px (were 43). Nothing removed |
+
+### 6.7b Launch performance (debug build `4970f034`; baseline, re-measure on signed build 3)
+
+The phone was cool (thermal status 0), charging at 100%, 30.8°C.
+
+| Measure | Result |
+| --- | --- |
+| Cold start: process killed (not force-stopped), launcher-style, ×5 | Android's first frame: median **974 ms** (964–1200). Start screen drawn: median **1641 ms** (1588–1736). Never hit the 2.5 s limit. Memory after launch 323–340 MB PSS |
+| Warm resume (Home, then reopen) ×10 | **HOT**, median **101 ms** (94–118) |
+
+Raw numbers: `evidence/performance-debug-4970f034.json` in the Downloads evidence folder.
+
 ### 6.8 Checks run on this laptop (on `4970f034` unless noted)
 
 | Check | Result |
@@ -409,10 +434,10 @@ built from the same `dist-mobile`. Its native launch screen is unchanged (§7).
 | --- | --- | --- |
 | Phone connected and authorized | **done** (Galaxy A16, Android 16) | — |
 | Push permission, registration, DM delivery and taps | **done on laptop debug builds** (6.6). Still to run: force-stopped delivery, lock screen in person, permission denial and the Settings return, account switch | This laptop + owner |
-| Signed build 3 for the release-path re-check | to request from the server session **from the branch head, app code `4970f034`** (supersedes the earlier `f645a325` and `afe6c3ee` requests; relay updated) | Server, via owner |
+| Signed build 3 for the release-path re-check | to request from the server session **from the branch head, app code `3f1b46e2`** (supersedes the earlier `f645a325`, `afe6c3ee` and `4970f034` requests; relay updated) | Server, via owner |
 | **D3 integration** (`android/phase8b-d3-logout-scope` @ `d193c920`) | re-record the `mainController.js` release binding, merge and deploy. Until then, a sign-out anywhere still detaches every device | Server session |
 | **D4 on the live website** | the loop also exists in the deployed web bundle; whether `483d8959` goes to `main` as a hotfix is the owner's and the server's call | Server / owner |
-| iPhone parity for this branch | iMac to re-check: the app start screen (in the shared `dist-mobile`), the tap cover and fast replay (`NativePlatformBridge`, native-only, so iOS too), D2/D4–D6. The iOS native launch screen still shows the old `favi1` star until the iMac matches it. On iOS, the start screen's `startScreenShown` call finds no such method and is caught silently | iMac, via owner |
+| iPhone parity for this branch | iMac to re-check: the app start screen (in the shared `dist-mobile`), the tap cover and fast replay (`NativePlatformBridge`, native-only, so iOS too), D2/D4–D6. The iOS native launch screen still shows the old `favi1` star until the iMac matches it; `splash_mark.png` / `splashMark.mjs` give the same star-and-word image for iOS. The app-only Messages adjustments (6.7a) apply on the iPhone app too. On iOS, the start screen's `startScreenShown` call finds no such method and is caught silently | iMac, via owner |
 | C2 (4 attachments refused), C4 (tap after Log out) | to reproduce on the phone | This laptop |
 | Rest of the checklist | uploads, camera and pickers, a sensitive post (narrowest audience, deleted at once), protected media, share and export, drafts and retries, offline and reconnect, calls, accessibility, performance (5 cold / 10 warm), signed-out link → login | This laptop + owner |
 | Tutorial contract's stale font assertion (6.8) | fails on `main` too; recommend checking the bundled stylesheet instead | Integration |
