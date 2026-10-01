@@ -5,11 +5,19 @@ export const TAP_STORAGE_KEY = 'rora.push.taps.v1';
 const PENDING_TTL = 24 * 3600_000;
 const COMPLETED_TTL = 5 * 60_000;
 const STATES = new Set(['pending', 'processing', 'retryable', 'handled', 'terminal']);
+// APNs carries Rora's fields in an `r` object beside `aps`; FCM sends them as
+// flat data (docs/mobile/phase5-push-contract.md). Capacitor passes either
+// through as `notification.data`, so every reader starts here.
+export function pushFields(data) {
+  if (!data || typeof data !== 'object') return null;
+  return data.r && typeof data.r === 'object' && !Array.isArray(data.r) ? data.r : data;
+}
 export function readTapPayload(data) {
-  if (!data || typeof data !== 'object') return { ok: false, reason: 'malformed' };
-  if (String(data.v) !== PUSH_PAYLOAD_VERSION) return { ok: false, reason: 'unsupported_version' };
-  if (!/^\d{1,19}$/.test(String(data.e || '')) || !/^[a-f0-9]{16,64}$/.test(String(data.a || ''))) return { ok: false, reason: 'malformed' };
-  return { ok: true, eventRef: String(data.e), tag: String(data.a) };
+  const fields = pushFields(data);
+  if (!fields) return { ok: false, reason: 'malformed' };
+  if (String(fields.v) !== PUSH_PAYLOAD_VERSION) return { ok: false, reason: 'unsupported_version' };
+  if (!/^\d{1,19}$/.test(String(fields.e || '')) || !/^[a-f0-9]{16,64}$/.test(String(fields.a || ''))) return { ok: false, reason: 'malformed' };
+  return { ok: true, eventRef: String(fields.e), tag: String(fields.a) };
 }
 export function createTapJournal({ storage = () => globalThis.localStorage, now = Date.now } = {}) {
   let rows = [], writable = true;

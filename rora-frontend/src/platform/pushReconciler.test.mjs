@@ -27,3 +27,11 @@ test('late listener setup after account switch removes its own handle and cannot
  let release,removed=0;const h=harness({addListener:()=>new Promise(resolve=>{release=()=>resolve({remove:async()=>{removed++;}});})});
  const pending=h.controller.sync();await tick();h.boundary.reset('B');release();assert.equal((await pending).state,'account_changed');await tick();assert.equal(h.calls.posts.length,0);assert.equal(removed,1);h.controller.dispose();
 });
+test('a foreground notification is recognised in the APNs (r) and FCM (flat) shapes, and only for this attachment',async()=>{
+ const seen=[];const h=harness();assert.equal((await h.controller.sync({onForeground:n=>seen.push(n)})).state,'active');
+ const received=h.listeners.get('pushNotificationReceived');
+ received({data:{aps:{'thread-id':'rora.directMessages'},r:{v:'1',e:'7',a:'a'.repeat(32),c:'directMessages'}}});
+ received({data:{v:'1',e:'8',a:'a'.repeat(32)}});
+ received({data:{aps:{},r:{v:'1',e:'9',a:'b'.repeat(32)}}});
+ assert.equal(seen.length,2);h.controller.dispose();
+});
