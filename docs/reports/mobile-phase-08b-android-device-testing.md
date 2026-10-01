@@ -22,8 +22,8 @@ section says so with evidence. Machine-readable receipts:
 | Deployed backend | `72f6ba7a3a57f3ddbda33f2877341f0608dbf938` | `https://api.rorasocial.com/health` → `deployedSha`, read 2026-10-01 02:30Z (`main`'s two later commits are docs) |
 | **Installed-build source (build 2)** | `86bc71b7309031c06ee778c586f02be5bf946fe0` | Code inside the build-2 upload-signed APK; includes the iMac's app-host link fix `c1cea129`. `git log 86bc71b7..origin/main` touches no app path |
 | Build 1 source (superseded) | `6e32766e1cc465b915c5322ad2c5672ccc590afb` | The first package, verified in §3–4.1 and never installed |
-| **Device branch head** | `afe6c3eeaf3e728ca3af11014eff54bb363764b7` | Pushed to `origin/android/phase8b-device-testing`. Base `637f7fe2` plus the commits in §6.4 and §6.7 |
-| **Installed on the phone now** | debug APK from `afe6c3ee`, sha256 `84bde1856cf76285a9c680565968dbafaa9e5bebea7fae1ccd51b85b79380674` | Laptop debug signer, release profile, build number 2. The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
+| **Device branch app head** | `4970f034` | Pushed to `origin/android/phase8b-device-testing`. Base `637f7fe2` plus the commits in §6.4 and §6.7. Later commits on the branch touch only this report and its evidence |
+| **Installed on the phone now** | debug APK from `4970f034`, sha256 `eccd0b9b9530d26f6cea3b6b66e06548b86900c7a2e8ab3982e55e3eeef8c539` | Laptop debug signer, release profile, build number 2. The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
 | D3 branch | `android/phase8b-d3-logout-scope` @ `d193c920` | Backend only, pushed, not merged. Needs a release-binding re-record and a deploy (§6.4, §7) |
 
 ---
@@ -339,7 +339,7 @@ numbers in the receipt:
 | Part | Change | Device result |
 | --- | --- | --- |
 | The mark | The Verse Hub star (`src/assets/star.png`, 100 px across) traced as a vector: outline and four-stop gradient fitted to the image | Rendered back at the source's scale: inside the shape it differs by 0.43 levels on average (max 4 of 255); only edge anti-aliasing differs (`start-screen-star-vector-vs-verse-hub.png`). Sharp at any size |
-| Web start screen | `index.html` paints it before the bundle; `LoadingState`'s full-screen wait draws the same pixels, so React taking over is invisible. Black, star 96px centred, "Rora" in Pacifico 38px beneath it on its own `font-display: block` face. The front door keeps it up while redirecting | `start-screen-device-a16.png` |
+| App start screen | The app's `index.html` paints it before the bundle. `scripts/mobile/build.mjs` adds it at build time from `startScreen.mjs`, so the website's `index.html` does not have it. `LoadingState`'s full-screen wait draws the same pixels in the app, so React taking over is invisible. Black, star 96px centred, "Rora" in Pacifico 38px beneath it on its own `font-display: block` face. The front door keeps it up while redirecting | `start-screen-device-a16.png` |
 | Wordmark centring | Centred by its box it read "a tad to the right" (owner): the star's right arm fades almost to black, so the eye places the star left of its geometric centre. Nudged 0.08em left | Word centre 189.5 vs the star's visible centre 188.1 (was 192.5); gap from the star's point to the word 18px (`start-screen-wordmark-centring.png`) |
 | Android launch screen | Same star (`splash_star.xml`, 96dp) on black. `MainActivity` takes the launch screen over and fades it (180 ms) only when the page reports its start screen drawn, wordmark included (`RoraDevice.startScreenShown`; 2.5 s limit). It holds the star where Android drew it, then lets it settle onto the web star | **0 black frames** from the launch animation to the app. The star stays at 49.92–49.96% of the height, then settles to 49.23% as "Rora" fades in. Log: "web start screen drawn" 231–565 ms after the handover, never the limit |
 | System bars | In dark mode, black instead of AppCompat's `#303030`; light keeps `#FAFAFA` | Bars black around the start screen and the app |
@@ -367,17 +367,39 @@ recorded:
 A replay of the same event within 5 minutes of handling is ignored by design. One run hit
 this and was discarded.
 
-**Shared-code reach.** `index.html`, `LoadingState` and the front door are shared, so the
-website's first load and its full-screen waits show the same start screen (black in both
-themes), and so will the iPhone's WebView. The iOS native launch screen is unchanged (§7).
+**App only (owner decision, `4970f034`).** The start screen is an app feature. The website
+loads exactly as before, at every layout.
 
-### 6.8 Checks run on this laptop (all on `afe6c3ee`)
+- `index.html` is back to `origin/main`'s exact version. `scripts/mobile/build.mjs`, which
+  every app build goes through (`release.mjs` included), adds the start screen to the app's
+  built HTML alone.
+- `LoadingState` draws the star only when `isNativeTrial()`; otherwise it renders `main`'s
+  spinner and classes.
+- The front door's start-screen hold applies only in the app.
+- Proof:
+  - The website build's `index.html` matches `origin/main`'s apart from hashed asset names,
+    and contains no start screen.
+  - Rendered against an `origin/main` build in headless Chrome at phone (390×844 @3),
+    tablet (820×1180 @2) and desktop (1440×900), the login page and the signed-in loading
+    spinner are **pixel-identical: 0 differing pixels in all 6 pairs**. API calls were held
+    and animations paused (`website-loading-unchanged.png`).
+  - The app build carries each start-screen piece exactly once. On the phone the cold start
+    still has 0 black frames, and the launch-screen signal still arrives.
+
+A first try put the injection in `vite.config.js` as a mode-gated plugin, but that file is
+bound by the legal release, and both builds stopped with `source_mismatch`. It was reverted;
+re-recording bindings is the server's job. The iPhone app gets the start screen too: it is
+built from the same `dist-mobile`. Its native launch screen is unchanged (§7).
+
+### 6.8 Checks run on this laptop (on `4970f034` unless noted)
 
 | Check | Result |
 | --- | --- |
 | `npm run test:mobile` | **72/72** |
-| eslint on every changed frontend file | clean |
-| `bundleFonts.mjs --check`, `brandAssets.mjs --check`, `checkThemeContrast.mjs` | pass. The new font guard was shown to fail on a renamed face |
+| eslint on every changed frontend file | clean. `vite.config.js` (unchanged, equal to `main`) has 5 pre-existing `'process' is not defined` errors, the same on `main` |
+| `bundleFonts.mjs --check`, `brandAssets.mjs --check`, `checkThemeContrast.mjs` (on `afe6c3ee`) | pass. The new font guard was shown to fail on a renamed face; it now reads `startScreen.mjs` |
+| `startScreen.mjs` injector | adds each piece exactly once and leaves the rest of the HTML byte-identical; refuses an `index.html` whose `</head>` or empty `#root` moved |
+| Website parity with `origin/main` (6.7) | built HTML equal apart from asset hashes; 6/6 screenshot pairs pixel-identical |
 | `src/main/tutorial/__tests__/tutorial.contract.mjs` | **56/57, a pre-existing audit mismatch**: it asserts that `index.html` contains `Cormorant+Garamond`, a Google Fonts URL. The fonts were bundled in `0a9cf8a3`, so it fails identically at `HEAD` and on `main`. Not changed here |
 | Mobile build (`build:mobile`, private-data-plane assertion, legal source bindings) and `assembleDebug` | pass; no hash-bound file changed on this branch |
 
@@ -387,10 +409,10 @@ themes), and so will the iPhone's WebView. The iOS native launch screen is uncha
 | --- | --- | --- |
 | Phone connected and authorized | **done** (Galaxy A16, Android 16) | — |
 | Push permission, registration, DM delivery and taps | **done on laptop debug builds** (6.6). Still to run: force-stopped delivery, lock screen in person, permission denial and the Settings return, account switch | This laptop + owner |
-| Signed build 3 for the release-path re-check | to request from the server session **from `afe6c3ee`** (supersedes the earlier `f645a325` request; relay updated) | Server, via owner |
+| Signed build 3 for the release-path re-check | to request from the server session **from the branch head, app code `4970f034`** (supersedes the earlier `f645a325` and `afe6c3ee` requests; relay updated) | Server, via owner |
 | **D3 integration** (`android/phase8b-d3-logout-scope` @ `d193c920`) | re-record the `mainController.js` release binding, merge and deploy. Until then, a sign-out anywhere still detaches every device | Server session |
 | **D4 on the live website** | the loop also exists in the deployed web bundle; whether `483d8959` goes to `main` as a hotfix is the owner's and the server's call | Server / owner |
-| iPhone parity for this branch | iMac to re-check: the start screen (shared), the tap cover and fast replay (`NativePlatformBridge`, native-only, so iOS too), D2/D4–D6. The iOS native launch screen still shows the old `favi1` star until the iMac matches it. On iOS, the inline `startScreenShown` call finds no such method and is caught silently | iMac, via owner |
+| iPhone parity for this branch | iMac to re-check: the app start screen (in the shared `dist-mobile`), the tap cover and fast replay (`NativePlatformBridge`, native-only, so iOS too), D2/D4–D6. The iOS native launch screen still shows the old `favi1` star until the iMac matches it. On iOS, the start screen's `startScreenShown` call finds no such method and is caught silently | iMac, via owner |
 | C2 (4 attachments refused), C4 (tap after Log out) | to reproduce on the phone | This laptop |
 | Rest of the checklist | uploads, camera and pickers, a sensitive post (narrowest audience, deleted at once), protected media, share and export, drafts and retries, offline and reconnect, calls, accessibility, performance (5 cold / 10 warm), signed-out link → login | This laptop + owner |
 | Tutorial contract's stale font assertion (6.8) | fails on `main` too; recommend checking the bundled stylesheet instead | Integration |

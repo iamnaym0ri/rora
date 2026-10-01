@@ -7,9 +7,24 @@
     "commits": {
       "e757e9af": "feat(start): the Rora star on black with the wordmark beneath, one screen from launch to app",
       "b87a2bfd": "feat(android): the launch screen is the same star on black and stays until the start screen is drawn",
-      "afe6c3ee": "fix(native): a cold notification tap opens its conversation straight from the start screen"
+      "afe6c3ee": "fix(native): a cold notification tap opens its conversation straight from the start screen",
+      "4970f034": "fix(start): the start screen is an app feature only; the website loads exactly as before"
     },
-    "installedBuild": { "kind": "debug (laptop debug signer), release profile, build number 2", "sourceCommit": "afe6c3eeaf3e728ca3af11014eff54bb363764b7", "apkSha256": "84bde1856cf76285a9c680565968dbafaa9e5bebea7fae1ccd51b85b79380674", "installedApkSha256MatchesLocal": true, "install": "adb install -r (app data kept)" }
+    "installedBuild": { "kind": "debug (laptop debug signer), release profile, build number 2", "sourceCommit": "4970f034", "apkSha256": "eccd0b9b9530d26f6cea3b6b66e06548b86900c7a2e8ab3982e55e3eeef8c539", "installedApkSha256MatchesLocal": true, "install": "adb install -r (app data kept)" }
+  },
+  "websiteParity": {
+    "decision": "Owner: the start screen is an app feature only; the website loads as it always has, at every layout.",
+    "how": "index.html restored to origin/main; scripts/mobile/build.mjs adds the start screen to the app's built index.html only (scripts/mobile/startScreen.mjs); LoadingState and MainFrontDoor use it only when isNativeTrial().",
+    "builtIndexHtml": "website build equals origin/main's apart from hashed asset names; contains none of: rora-boot-splash, Rora Splash, startScreenShown, rora-boot-star, the font preload",
+    "screenshots": {
+      "against": "origin/main (637f7fe2) website build, same node_modules",
+      "layouts": ["phone 390x844 @3 (mobile)", "tablet 820x1180 @2 (mobile)", "desktop 1440x900 @1"],
+      "routes": ["/ (login)", "/app (signed-in loading: spinner, rora-loading-state--full)"],
+      "conditions": "API calls (/rora, /api, /verses, /uploads, other origins) held unanswered; CSS animations paused; storage cleared",
+      "result": "6 of 6 pairs pixel-identical (0 differing pixels); DOM probe: spinner present, no star, no start screen, in both builds"
+    },
+    "appAfterChange": "app build has each start-screen piece once; device cold start: star from 0.66 s to the app at 6.8 s, 0 black frames, launch-screen signal received",
+    "rejectedApproach": "mode-gated plugin in vite.config.js: the file is bound by the legal release (source_mismatch); reverted, not re-recorded"
   },
   "method": {
     "launch": "Launcher-style cold start: HOME, am kill (no stopped state), am start --splashscreen-show-icon MAIN/LAUNCHER.",
