@@ -1,0 +1,26 @@
+[
+  {
+    "case": "1 warm (Home->reopen)",
+    "utc": "2026-10-01T18:35:26Z",
+    "pidBefore": "6127",
+    "pidAfter": "6127",
+    "launch": "HOT 162ms",
+    "crop": "20261001-133526-persist-1-warm-top.png"
+  },
+  {
+    "case": "2 process death (am kill in background)",
+    "utc": "2026-10-01T18:35:43Z",
+    "pidBefore": "(none - killed)",
+    "pidAfter": "9400",
+    "launch": "COLD 751ms",
+    "crop": "20261001-133543-persist-2-process-death-top.png"
+  },
+  {
+    "case": "3 force-stop then reopen",
+    "utc": "2026-10-01T18:35:55Z",
+    "pidBefore": "(force-stopped)",
+    "pidAfter": "9776",
+    "launch": "COLD 587ms",
+    "crop": "20261001-133555-persist-3-force-stop-top.png"
+  }
+]

@@ -5,8 +5,10 @@ owner's **physical Windows laptop** (`JOSH-LAPTOP`, console session, not Remote-
 under the owner's brief (`docs/parking.md`, kept uncommitted) and
 `docs/mobile/phase8b-android-laptop-handoff.md`.
 
-**Status: build 2 verified and ready to install; waiting for the phone. Nothing below is
-a device result unless a section says so with evidence.** Machine-readable receipt:
+**Status: device testing in progress on a Samsung Galaxy A16 (Android 16). Build 2 was
+installed, signed in and tested (6.2–6.5). Two UI fixes were made (D1, O1) and are moving
+to a debug build for device confirmation and the push tests. Nothing below is a device
+result unless a section says so with evidence.** Machine-readable receipt:
 [`preparation-receipt.json`](mobile-phase-08b-android-device-testing-evidence/preparation-receipt.json).
 
 | Revision | Value | Meaning |
@@ -191,19 +193,101 @@ draft, so the server queues nothing until **"Save changes"** is tapped
 on any client is suppressed (`message_read`), so the thread must stay closed during
 delivery tests.
 
-## 6. Device session
+## 6. Device session (2026-10-01)
 
-_Not started — the phone has not been connected. Plan:
-`%USERPROFILE%\Downloads\roraDev\2026-09-30-phase8b-android-device-testing\DEVICE-SESSION-1-PLAN.md`._
+Plan: `%USERPROFILE%\Downloads\roraDev\2026-09-30-phase8b-android-device-testing\DEVICE-SESSION-1-PLAN.md`.
+Sanitized raw evidence: the same folder's `evidence\`.
+
+### 6.1 Device and connection
+
+| Field | Value |
+| --- | --- |
+| Device | Samsung Galaxy A16 5G, **SM-A166U** (`a16x`, product `a16xsq`), arm64-v8a |
+| OS | **Android 16** (SDK 36), One UI 8.0, build `BP2A.250605.031.A3`, security patch **2026-04-05** |
+| WebView at connection | `com.google.android.webview` **134.0.6998.135**, roughly 20 releases behind the installed Chrome **154.0.8037.92**. The owner was asked to update it before the first launch (6.2) |
+| Google Play services / Play Store | 26.34.36 / 53.3.21 |
+| Display | 1080×2340, 450 dpi; refresh rates 60/90/120 Hz |
+| Network | Wi-Fi; SIM slot 1 active, slot 2 empty, so cellular transitions are testable |
+| USB / adb | Windows' in-box **"ADB Interface"** driver bound to the phone's ADB function; no OEM driver needed. RSA authorization accepted on the phone. One adb server (Windows platform-tools 37.0.1) |
+
+USB setup notes: the phone first appeared only as MTP plus a Samsung modem port, because
+USB debugging was still off. Once the owner enabled it (Developer options; the Samsung
+**Auto Blocker** guidance was given), the ADB interface appeared and adb showed
+`unauthorized` until the prompt was accepted. "USB controlled by" must stay **Connected device**.
+
+### 6.2 Install
+
+| Step (UTC) | Result |
+| --- | --- |
+| Before install | `com.rorasocial.app` and `com.rorasocial.trial` **not installed**, so nothing to preserve and no uninstall needed |
+| 18:10:39 `adb install -r rora-1.0.0-b2-release-uploadsigned.apk` (re-hashed first: `0fa6459a…8131`) | **Success** |
+| Installed package | versionCode **2** / 1.0.0. The installed `base.apk`, pulled back from the phone, hashes to **`0fa6459a6c28c1ae16f50425ca404a3732e86c992e822a1f7b116c48478a8131`**, so it is the verified artifact. Signer `CN=Rora Social Upload Key`, `4b7cf56f…4ca6` |
+| **OS app-link verification** (`pm get-app-links`, right after install) | **`app.rorasocial.com: verified`**, **`rorasocial.com: verified`**, signature `4B:7C:…:A6`. Android fetched both hosts' `assetlinks.json` and accepted the upload certificate. On its own this proves the association; routing is proven in 6.5 |
+
+**WebView decision.** The phone's WebView is the factory build in the system image
+(`/product/app/WebViewGoogle`, 134.0.6998.135, never updated, no installer). The Play Store
+does not list "Android System WebView" for this device. The owner installed **WebView Dev
+156.0.8072.0** looking for it, but did **not** switch providers. Current and preferred
+provider stay `com.google.android.webview` 134, so every result below is on **WebView 134**,
+the configuration this phone actually ships. The Dev channel is installed but inactive.
+
+**Accounts (owner decision, 2026-10-01).** The handoff's test accounts are inaccessible. The
+phone uses **mr.jj**, the owner's real account (1 friend, 3 subaccounts, 3 Verses).
+Consequences: test DMs only with another owner-controlled account; test posts get the
+narrowest audience and are deleted at once; evidence never shows other members' content
+(full screenshots stay private and are deleted; only header crops and system UI are kept).
+The 16–17 checks (`testing`) are deferred: no accessible underage account.
+
+### 6.3 Launch, login and session persistence — build 2
+
+| Step (UTC) | Result |
+| --- | --- |
+| First launch 18:29:56 | **Pass.** `am start -W`: COLD, activity displayed in 1,124 ms. The login screen renders fully on WebView 134 (header tabs, form, Google/Discord, footer), between the status and navigation bars. No crash and no WebView errors in the log |
+| No permission prompt at launch | **Pass.** After launch and login, `POST_NOTIFICATIONS`, `CAMERA` and `RECORD_AUDIO` are all `granted=false` with no user decision recorded, and app notifications are blocked (`importance=NONE`) until the Settings control asks |
+| Password login as mr.jj (owner typed) | **Pass.** It lands on the user's own profile (Rora.Profile, @mr.jj), with the unread count loaded from the API |
+| Warm resume 18:35:26 (Home, then reopen) | **Pass.** HOT, 162 ms, same process; still signed in |
+| Background **process death** 18:35:43 (`am kill`, then reopen) | **Pass.** Process gone, then COLD at 751 ms; **still signed in** (header and live unread count) |
+| **Force-stop** 18:35:55, then reopen | **Pass.** COLD at 587 ms; **still signed in** |
+
+Evidence: `session-persistence.json`, `*-persist-*-top.png` (header crops only).
+
+### 6.4 Defects found on the device
+
+| # | Defect | Status |
+| --- | --- | --- |
+| **D1** | **The Phone Notifications switch is unreachable on this phone.** Settings → Notifications → Phone Notifications: the description collapses to one word per line, and the control (switch plus "Rora will ask your phone for permission…") overflows past the right edge. The switch is not visible, so **push cannot be turned on in build 2 on a 384 px-wide phone**. Cause: on the phone settings screen every switch row is one line with a non-shrinking control, and this is the only switch row carrying a hint, a device list and an action under the switch, so the control took the hint's unwrapped width. Browsers never showed it: off-device the control renders a note and no switch. Evidence: `20261001-133726-D1-phone-notifications-squeezed.png` (settings screen only) | **Fixed in `25d2fbfb`**: on phones the push row stacks (copy above, control full width below). Rendering the real CSS with the row's markup at 384 px in Chrome reproduces the device before the fix and shows the switch after (`D1-css-harness-BEFORE/AFTER-not-device.png`, labelled not-device). **Device confirmation pending on the next installed build.** Shared UI: the iPhone uses the same layout |
+| **O1** (owner request) | **Settings detail panels have a blue tint.** Measured on the device: page `#000000`, grouped panel `#0B0B0F` (blue channel raised), which reads as a tinted slab on the A16's OLED panel | **Changed in `f1c01579`**: the new token `--rora-grouped-panel` is the page black in dark mode; light keeps its exact previous value. It applies to the phone settings card, the premium card's base and the Verse settings card. **Device confirmation pending.** `verifyDarkUnchanged.mjs` already fails on an untouched `HEAD` (checked in a clean worktree), and this adds one intentional dark difference |
+
+### 6.5 App links — build 2 (release, upload-signed)
+
+Each link was opened as an external app would (`am start -a VIEW -c BROWSABLE -d <url>`).
+"Landed on" comes from the app header crop. Destinations were chosen to differ from both
+the screen before and the cold-start default (Profile), so a dropped link cannot pass.
+
+| Test | URL | Mode | Android routed to | Landed on | Result |
+| --- | --- | --- | --- | --- | --- |
+| L4 | `https://rorasocial.com/main/messages` | cold | Rora | **Rora.Messages** | **Pass** |
+| L5 | `https://app.rorasocial.com/settings` | warm, from Messages | Rora (HOT) | **Settings** | **Pass** |
+| L6 | `https://app.rorasocial.com/main/messages` | cold | Rora (COLD) | **Rora.Messages** | **Pass** |
+| L7 | `https://app.rorasocial.com/profile/mr.jj` | warm, from Messages | Rora (HOT) | **Rora.Profile** | **Pass** |
+| L8 | `https://app.rorasocial.com/main/feed` | warm, from Profile | Rora (HOT) | **Rora.Feed** | **Pass** |
+| L1 | `https://rorasocial.com/settings` | warm | **Chrome** | — | **As designed**: on the website host the manifest claims only the app paths, and `/settings` is not one |
+| L2, L3 | app host `/settings` (warm, already on Settings), `/profile/mr.jj` (cold, the default screen) | — | Rora | — | Inconclusive by design; superseded by L5 and L7 |
+
+**C1 (app-host links) is confirmed fixed on the device** in the release build (`c1cea129`,
+build 2). Still to do: signed-out link → login → destination, a destination mr.jj may not
+see, and the same links tapped by the owner in a messaging app.
 
 ## 7. Open items
 
 | Item | Status | Owner |
 | --- | --- | --- |
-| Connect the phone (USB debugging, RSA prompt `3D:17:…:0D:4D`) | **next** | Owner (physical) |
-| Device journeys §6 and the full matrix | not started | This laptop + owner |
-| C1–C4 candidates | reproduce on the phone first, then fix if confirmed | This laptop |
-| Commit identity for this branch (`iamnaym0ri <rora.socials77@gmail.com>`, set locally per the handoff's Vercel rule) and the first push | awaiting the owner's word before the first push, because force-push is off-limits afterwards | Owner |
+| Phone connected and authorized | **done** (Galaxy A16, Android 16) | — |
+| Push permission, registration, DM delivery and taps | blocked on build 2 by D1; continuing on the laptop debug build with the fix (owner approved the uninstall of build 2, which held only a login) | This laptop + owner |
+| Signed build 3 with D1 + O1 for the release-path re-check | to request from the server session once the branch is pushed | Server, via owner |
+| C2–C4 candidates | to reproduce on the phone | This laptop |
+| Commit identity / first push | **owner approved** `iamnaym0ri <rora.socials77@gmail.com>` and the push of this branch (never `main`) | — |
+| Shared-UI changes D1/O1 | the iPhone uses the same phone settings layout; the iMac should re-check Settings → Notifications | iMac, via owner |
 | Optional SSH key for later server-built APK transfers (adds a line to the server's `authorized_keys`) | offered, not done | Owner decision |
 | Committed `.gitattributes` for Windows checkouts (§2.1); `distributionSha256Sum` pin for the Gradle wrapper | recommended, not changed here | Server/integration |
 | Other `backend-logic/tests` files with Windows-incompatible dynamic imports (§2.2) | listed, not on the build path | Server/integration |

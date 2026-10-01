@@ -1,0 +1,38 @@
+[
+  {
+    "id": "L5-apphost-settings-warm-from-messages",
+    "mode": "warm",
+    "url": "https://app.rorasocial.com/settings",
+    "utc": "2026-10-01T18:47:53Z",
+    "resolvedTo": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "launch": "HOT",
+    "crop": "20261001-134753-link-L5-apphost-settings-warm-from-messages-top.png"
+  },
+  {
+    "id": "L6-apphost-messages-cold",
+    "mode": "cold",
+    "url": "https://app.rorasocial.com/main/messages",
+    "utc": "2026-10-01T18:48:04Z",
+    "resolvedTo": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "launch": "COLD",
+    "crop": "20261001-134804-link-L6-apphost-messages-cold-top.png"
+  },
+  {
+    "id": "L7-apphost-profile-warm-from-messages",
+    "mode": "warm",
+    "url": "https://app.rorasocial.com/profile/mr.jj",
+    "utc": "2026-10-01T18:48:14Z",
+    "resolvedTo": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "launch": "HOT",
+    "crop": "20261001-134814-link-L7-apphost-profile-warm-from-messages-top.png"
+  },
+  {
+    "id": "L8-apphost-feed-warm-from-profile",
+    "mode": "warm",
+    "url": "https://app.rorasocial.com/main/feed",
+    "utc": "2026-10-01T18:48:25Z",
+    "resolvedTo": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "launch": "HOT",
+    "crop": "20261001-134825-link-L8-apphost-feed-warm-from-profile-top.png"
+  }
+]
