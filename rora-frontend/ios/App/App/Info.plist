@@ -7,21 +7,19 @@
     <key>NSCameraUsageDescription</key><string>Use your camera when you choose to share a photo or join a video call.</string>
     <key>NSMicrophoneUsageDescription</key><string>Use your microphone when you join a call.</string>
     <key>NSPhotoLibraryAddUsageDescription</key><string>Save a photo only when you choose to export it.</string>
+    <key>NSPhotoLibraryUsageDescription</key><string>Select a photo to share in Rora.</string>
     <!--
-      NSPhotoLibraryAddUsageDescription is required even though nothing here
-      writes to Photos on its own. On the iPhone (iOS 27.0, 2026-10-01), Camera
-      8.0.2 refused `Camera.getPhoto({ source: Camera, saveToGallery: false })`
-      with "You are missing NSPhotoLibraryAddUsageDescription in your Info.plist
-      file. Camera will not function without it", so Take photo never opened.
-      The share sheet's Save Image action on an exported attachment needs it as
-      well. The wording is the one Phase 4 approved.
-
-      NSPhotoLibraryUsageDescription (read access) stays out: no code reads the
-      Photos library, and file selection goes through the system picker, which
-      needs no purpose string. Add it, with wording that matches the actual
-      call, if a `CameraSource` of `Photos` or `Prompt`, `Camera.pickImages`, or
-      a plugin that reads PhotoKit is ever used. Without it iOS terminates the
-      app the moment that call is made.
+      Both Photos strings are required even though nothing here reads or writes
+      the Photos library on its own. Camera 8.0.2's getPhoto checks every key in
+      CameraPropertyListKeys (NSPhotoLibraryAddUsageDescription,
+      NSPhotoLibraryUsageDescription, NSCameraUsageDescription; see
+      node_modules/@capacitor/camera/ios/Sources/CameraPlugin/CameraPlugin.swift
+      checkUsageDescriptions) and rejects the call if any is missing, whatever
+      the source or saveToGallery. On the iPhone (iOS 27.0, 2026-10-01) Take
+      photo failed with exactly that message, first for the add string and then
+      for the read string. The share sheet's Save Image on an exported
+      attachment also needs the add string. The wording is the one Phase 4
+      approved. Re-check this list whenever the Camera plugin is upgraded.
     -->
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
