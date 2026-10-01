@@ -5,8 +5,9 @@ owner's **physical Windows laptop** (`JOSH-LAPTOP`, console session, not Remote-
 under the owner's brief (`docs/parking.md`, kept uncommitted) and
 `docs/mobile/phase8b-android-laptop-handoff.md`.
 
-**Status: preparation in progress — no phone connected yet. Nothing below is a
-device result unless a section says so with evidence.**
+**Status: preparation complete; waiting for the phone. Nothing below is a device
+result unless a section says so with evidence.** Machine-readable receipt:
+[`preparation-receipt.json`](mobile-phase-08b-android-device-testing-evidence/preparation-receipt.json).
 
 | Revision | Value | Meaning |
 | --- | --- | --- |
@@ -93,15 +94,47 @@ use `gradlew.bat` as the handoff says. `release.mjs` also spawns `gradlew` witho
 shell, so the signed release runner is Linux/macOS-only; signed releases stay on the
 server anyway.
 
-## 3. Transfer package
+## 3. Transfer package — verified
 
-_Pending: awaiting the owner's SSH authentication (the server accepts a password only;
-this laptop holds no key for it). The connection uses the `rora-remote` alias, whose
-host key (`[100.70.158.44]:4367`) is already in `known_hosts`._
+Retrieved by the owner over SSH with password authentication (this laptop holds no key
+for the server). The `rora-remote` alias resolves to `100.70.158.44:4367`, whose host key
+was already in `known_hosts`, so host identity was checked and never bypassed. Password
+prompts cannot be answered through Claude Code's `!` prefix (three empty attempts were
+refused), so a small script ran `ssh`/`scp` in a separate console window
+(`tools\get-transfer-package.ps1` in the owner folder).
+
+| Check | Result |
+| --- | --- |
+| Package `phase8b-android-2026-09-30.zip` | **SHA-256 `869b49cc7a1c0858cece1cde42fd262542bee039c0c6f922648ebeada1cf0745`**, 42,758,365 bytes — equal to `sha256sum` read on the server over the same authenticated SSH session, and to the report's shortened `869b49cc…0745` |
+| `SHA256SUMS.txt` (4 entries) | all **OK**: APK `0558d0a2…1cd3cc`, AAB `94d9396c…3cde`, `google-services.json` `7be0d743…efba`, `release-provenance.json` `9ebf5b1e…0aa0` |
+| `MANIFEST.json` / `release-provenance.json` | build source `6e32766e…` (clean tree), release profile, Node 24.14.1 + JDK 21.0.12.1 on the server; 159 web assets matched to source; 0 forbidden; 0 issues. Excludes keystore, provider keys, `.env`, passwords and the server's debug APK |
+| `google-services.json` | project `project-4a46ffd6-fff3-469e-8c0` (number `683861559332`), one client: package **`com.rorasocial.app`**, app ID `1:683861559332:android:22e6f7937762de976b70b1`; 1 OAuth client, 1 API key (not printed); no private-key material. Placed at `rora-frontend/android/app/google-services.json` (gitignored; hash re-checked after copy) |
 
 ## 4. Builds for the phone
 
-_Pending the package (the release channel refuses to build without `google-services.json`)._
+### 4.1 Release APK (install first) — `rora-1.0.0-b1-release-uploadsigned.apk`
+
+| Check (on this laptop) | Result |
+| --- | --- |
+| SHA-256 | **`0558d0a286af6b6bee28027a577eebf736f54bc37ad47b5ae251442bbb1cd3cc`** (22,725,227 bytes) — equals the handoff, manifest and `SHA256SUMS.txt` |
+| `apksigner verify --print-certs` | Verifies, **v2** scheme, 1 signer `CN=Rora Social Upload Key, O=Rora Social, C=US`, SHA-256 `4b7cf56f166dd5dd68502173fdf05c06c3b9a98c6b5feb4200d31f10d7c84ca6` (= published `4B:7C:…:A6`), SHA-1 `b8ed9912…12d2`. apksigner reports v1 as not used for verification (min SDK 24 does not need it) |
+| `aapt2 dump badging` | `com.rorasocial.app` versionCode 1 / versionName 1.0.0, min 24, target/compile 36, **not debuggable**, launcher `com.rorasocial.trial.MainActivity`, 4 ABIs. Permissions: INTERNET, CAMERA, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS, POST_NOTIFICATIONS, plus FCM's merged ACCESS_NETWORK_STATE, WAKE_LOCK, c2dm RECEIVE, DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION |
+| Firebase resources | `google_app_id` `1:683861559332:android:22e6f7937762de976b70b1`, sender `683861559332`, project `project-4a46ffd6-fff3-469e-8c0` |
+| `zipalign -c -P 16 -v 4` | native libraries 16 KB-aligned on all four ABIs; verification successful |
+| **Web layer vs this laptop's build** | All **161** synced assets (`public/**`, `capacitor.config.json`, `capacitor.plugins.json`) are **byte-identical** to this laptop's `build:mobile` + `cap sync` output from `8c659138` + `cfa38c70`, including `index-CQQ1Mm9K.js`. The APK's three extra entries are native-build outputs (`dexopt/baseline.prof`, `.profm`, `native-bridge.js`). This independently confirms that no app-affecting change landed after `6e32766e` and that the line-ending fix in §2.1 produces the server's bytes |
+
+The AAB (`94d9396c…3cde`) is Play-only and was hash-verified, not used.
+
+### 4.2 Local debug APK (held in reserve) — `rora-1.0.0-b1-debug-laptopsigned-f704f2ce.apk`
+
+Built here with the full release profile and the verified `google-services.json`
+(`processDebugGoogleServices` ran; 14 s incremental). SHA-256
+**`9d296bdaa7f5edcb75d3ea5736871e1db2feb2a0bcf289de86eebe0c815f0458`**, 24,968,105 bytes,
+signer `CN=Android Debug` SHA-256 `2883ac87…1556` (this laptop's key), **debuggable**
+(WebView inspectable via `chrome://inspect`), same Firebase identity. App links will not
+auto-verify with it. Installing it over the release build needs an uninstall, so it is only
+used when a fix needs testing, after the release-path evidence is captured and with the
+owner's OK.
 
 Gradle itself is proven on this laptop: a warm-up `assembleDebug` without the release
 channel (so without push) succeeded in 4 min 51 s on JDK 21. That APK was deleted unused
@@ -144,4 +177,16 @@ _Not started — the phone has not been connected. Plan:
 
 ## 7. Open items
 
-_To be completed._
+| Item | Status | Owner |
+| --- | --- | --- |
+| Connect the phone (USB debugging, RSA prompt `3D:17:…:0D:4D`) | **next** | Owner (physical) |
+| Device journeys §6 and the full matrix | not started | This laptop + owner |
+| C1–C4 candidates | reproduce on the phone first, then fix if confirmed | This laptop |
+| Commit identity for this branch (`iamnaym0ri <rora.socials77@gmail.com>`, set locally per the handoff's Vercel rule) and the first push | awaiting the owner's word before the first push, because force-push is off-limits afterwards | Owner |
+| Optional SSH key for later server-built APK transfers (adds a line to the server's `authorized_keys`) | offered, not done | Owner decision |
+| Committed `.gitattributes` for Windows checkouts (§2.1); `distributionSha256Sum` pin for the Gradle wrapper | recommended, not changed here | Server/integration |
+| Other `backend-logic/tests` files with Windows-incompatible dynamic imports (§2.2) | listed, not on the build path | Server/integration |
+| Play device verification → Play App Signing → app-signing fingerprint into `assetlinks.json` | owner reports age confirmation done; device verification not confirmed here | Owner, then server |
+| Upload-key encrypted backup; child-safety owner; APNs/iOS | unchanged, separately owned | Owner / iMac / server |
+
+Not claimed: any device behaviour, iOS anything, Play or store readiness.

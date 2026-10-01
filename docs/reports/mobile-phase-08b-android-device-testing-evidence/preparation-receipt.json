@@ -1,0 +1,84 @@
+{
+  "receipt": "phase-8b-android-laptop-preparation",
+  "recordedUtc": "2026-10-01T01:25:00Z",
+  "machine": {
+    "host": "JOSH-LAPTOP",
+    "session": "physical console (not Remote-SSH)",
+    "os": "Windows 11 Home 10.0.26200 x64",
+    "wsl": "not installed",
+    "adbServers": 1
+  },
+  "revisions": {
+    "checkoutBase": "8c659138ae623e658206b0642551c09e2bd49300",
+    "branch": "android/phase8b-device-testing",
+    "deployedBackend": "8c659138ae623e658206b0642551c09e2bd49300",
+    "releaseApkSource": "6e32766e1cc465b915c5322ad2c5672ccc590afb",
+    "debugApkSource": "f704f2ce (app source identical to 6e32766e)"
+  },
+  "toolchain": {
+    "node": { "version": "24.11.1", "source": "nodejs.org zip", "sha256": "5355ae6d7c49eddcfde7d34ac3486820600a831bf81dc3bdca5c8db6a9bb0e76", "verifiedAgainst": "SHASUMS256.txt" },
+    "npm": "11.6.2",
+    "jdk": { "version": "Temurin 21.0.12.1+1", "sha256": "f9d6e191ab098c0d416e7d588a24420a8621cd2f4720dab2459b8b7b2d2d8b4e", "verifiedAgainst": "api.adoptium.net checksum" },
+    "androidCmdlineTools": { "version": "23.0", "sha1": "57d04f2d75eb8e8fffc5000a987e5de4b5a63e9d", "verifiedAgainst": "dl.google.com repository2-3.xml" },
+    "platformTools": "37.0.1",
+    "buildTools": "36.0.0",
+    "platform": "android-36 r2",
+    "googleUsbDriver": "13.0.0 (staged files only; not installed into Windows)",
+    "gradleWrapper": { "version": "8.14.3", "wrapperJarSha256": "7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172", "matchesPublished": true, "distributionSha256Pinned": false },
+    "unchangedSystemTools": { "node": "22.16.0", "javaHome": "Corretto 25.0.3" }
+  },
+  "buildPathChecks": {
+    "legalSourceBindings": { "beforeLineEndingFix": "1/306", "after": "306/306" },
+    "testMobile": "70/70",
+    "commandPanelGate": { "operationsContract": "18/18", "freeze": "9526/9526", "isolation": "clean" },
+    "buildMobileRuns": 2,
+    "bundleGuard": { "textAssets": 67, "forbiddenFindings": 0 },
+    "capSync": "ok, 6 plugins, no tracked changes"
+  },
+  "transferPackage": {
+    "file": "phase8b-android-2026-09-30.zip",
+    "bytes": 42758365,
+    "sha256": "869b49cc7a1c0858cece1cde42fd262542bee039c0c6f922648ebeada1cf0745",
+    "serverSha256ReadOverSsh": "869b49cc7a1c0858cece1cde42fd262542bee039c0c6f922648ebeada1cf0745",
+    "match": true,
+    "sha256sums": {
+      "rora-1.0.0-b1-release-uploadsigned.apk": "OK",
+      "rora-1.0.0-b1-release-uploadsigned.aab": "OK",
+      "google-services.json": "OK",
+      "release-provenance.json": "OK"
+    }
+  },
+  "releaseApk": {
+    "sha256": "0558d0a286af6b6bee28027a577eebf736f54bc37ad47b5ae251442bbb1cd3cc",
+    "bytes": 22725227,
+    "package": "com.rorasocial.app",
+    "versionCode": 1,
+    "versionName": "1.0.0",
+    "minSdk": 24,
+    "targetSdk": 36,
+    "debuggable": false,
+    "signatureSchemes": { "v2": true },
+    "signerDn": "CN=Rora Social Upload Key, O=Rora Social, C=US",
+    "signerSha256": "4b7cf56f166dd5dd68502173fdf05c06c3b9a98c6b5feb4200d31f10d7c84ca6",
+    "firebaseAppId": "1:683861559332:android:22e6f7937762de976b70b1",
+    "zipalign16k": "ok",
+    "webAssetsVsLaptopBuild": { "compared": 161, "identical": 161, "different": 0, "apkOnly": ["dexopt/baseline.prof", "dexopt/baseline.profm", "native-bridge.js"] }
+  },
+  "debugApk": {
+    "file": "rora-1.0.0-b1-debug-laptopsigned-f704f2ce.apk",
+    "sha256": "9d296bdaa7f5edcb75d3ea5736871e1db2feb2a0bcf289de86eebe0c815f0458",
+    "bytes": 24968105,
+    "debuggable": true,
+    "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "firebaseAppId": "1:683861559332:android:22e6f7937762de976b70b1"
+  },
+  "googleServicesJson": {
+    "sha256": "7be0d743d16366f7bada5fae3025376cbf9fee5e55381c341471e83067edefba",
+    "projectId": "project-4a46ffd6-fff3-469e-8c0",
+    "package": "com.rorasocial.app",
+    "placedAt": "rora-frontend/android/app/google-services.json (gitignored)",
+    "privateKeyMaterial": false
+  },
+  "adbHostKeyFingerprintMd5": "3D:17:92:49:64:23:6A:E1:08:DB:6B:D6:2E:4D:0D:4D",
+  "device": "not connected yet"
+}
