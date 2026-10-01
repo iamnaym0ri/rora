@@ -5,16 +5,17 @@ owner's **physical Windows laptop** (`JOSH-LAPTOP`, console session, not Remote-
 under the owner's brief (`docs/parking.md`, kept uncommitted) and
 `docs/mobile/phase8b-android-laptop-handoff.md`.
 
-**Status: preparation complete; waiting for the phone. Nothing below is a device
-result unless a section says so with evidence.** Machine-readable receipt:
+**Status: build 2 verified and ready to install; waiting for the phone. Nothing below is
+a device result unless a section says so with evidence.** Machine-readable receipt:
 [`preparation-receipt.json`](mobile-phase-08b-android-device-testing-evidence/preparation-receipt.json).
 
 | Revision | Value | Meaning |
 | --- | --- | --- |
-| Checkout base | `8c659138ae623e658206b0642551c09e2bd49300` | `origin/main` when this work started (re-fetched; no newer commits, no iMac branch) |
+| Checkout base | `637f7fe20d5f527765583dc18201f5a00e4db374` | `origin/main` on 2026-10-01 ~02:20Z. The branch started on `8c659138` and was **rebased** (nothing had been pushed): `cfa38c70`→`d758e819`, `f704f2ce`→`9417609e`, `33d0e9df`→`edb0f977` |
 | Device branch | `android/phase8b-device-testing` | This work. No upstream to `main`; never pushed to `main` |
-| Deployed backend | `8c659138ae623e658206b0642551c09e2bd49300` | `https://api.rorasocial.com/health` → `deployedSha`, read 2026-10-01 ~00:45Z |
-| Release APK source | `6e32766e1cc465b915c5322ad2c5672ccc590afb` | Code inside the transferred upload-signed APK (per server manifest; verified below) |
+| Deployed backend | `72f6ba7a3a57f3ddbda33f2877341f0608dbf938` | `https://api.rorasocial.com/health` → `deployedSha`, read 2026-10-01 02:30Z (`main`'s two later commits are docs) |
+| **Installed-build source (build 2)** | `86bc71b7309031c06ee778c586f02be5bf946fe0` | Code inside the build-2 upload-signed APK; includes the iMac's app-host link fix `c1cea129`. `git log 86bc71b7..origin/main` touches no app path |
+| Build 1 source (superseded) | `6e32766e1cc465b915c5322ad2c5672ccc590afb` | The first package, verified in §3–4.1 and never installed |
 
 ---
 
@@ -136,6 +137,26 @@ auto-verify with it. Installing it over the release build needs an uninstall, so
 used when a fix needs testing, after the release-path evidence is captured and with the
 owner's OK.
 
+### 4.3 Build 2 — the build installed on the phone (supersedes build 1)
+
+On 2026-10-01 the server produced build 2 from `86bc71b7`, which contains the iMac's
+app-host link fix `c1cea129` (candidate C1 below). It was fetched the same way as
+build 1, through the owner's password window.
+
+| Check (on this laptop) | Result |
+| --- | --- |
+| Package `phase8b-android-2026-10-01.zip` | **SHA-256 `efff9cd4fc3954a045815d022eb0cfdd419f277b142cd4c47a93a8590a44cd85`**, 42,758,409 bytes — equal to `sha256sum` read on the server over SSH |
+| `SHA256SUMS.txt` | all 4 **OK**: APK `0fa6459a…8131`, AAB `12827567…3d2e`, `google-services.json` `7be0d743…efba` (identical to build 1's, already in place), `release-provenance.json` `e2a0bdf8…42c8` |
+| Manifest / provenance | source `86bc71b7` (clean), supersedes build 1; profile build **2**; Node 24.14.1, JDK 21.0.12.1; 159 web assets matched to source; 0 forbidden; 0 issues; native libraries 16 KB-aligned |
+| **APK `rora-1.0.0-b2-release-uploadsigned.apk`** | **SHA-256 `0fa6459a6c28c1ae16f50425ca404a3732e86c992e822a1f7b116c48478a8131`**, 22,725,328 bytes (= handoff). `apksigner`: v2, one signer `CN=Rora Social Upload Key`, SHA-256 `4b7cf56f…4ca6`. `aapt2`: `com.rorasocial.app` **versionCode 2** / 1.0.0, target 36, not debuggable. Firebase app `1:683861559332:android:22e6f7937762de976b70b1`. zipalign 16 KB OK |
+| Web layer vs this laptop's build of `edb0f977` (build-2 profile) | **161/161 byte-identical** (main bundle `index-DctFNg_F.js`; the bundle contains `https://app.rorasocial.com`). Same three native-build-only extras as build 1 |
+| Local checks on `edb0f977` | `test:mobile` **72/72** (the link fix added two); `build:mobile` passes; bundle guard 67 assets / 0 findings; legal bindings 306/306 |
+
+Same upload signer as build 1, so build 2 installs over build 1 in place (`adb install -r`)
+with data kept. The reserve debug APK was rebuilt as build 2:
+`rora-1.0.0-b2-debug-laptopsigned-edb0f977.apk`, SHA-256
+`f1815bbf67bc64c59cf3766f68cefa1f84a2d138c69068f5a2ed039e81a24a3a`, versionCode 2, debuggable.
+
 Gradle itself is proven on this laptop: a warm-up `assembleDebug` without the release
 channel (so without push) succeeded in 4 min 51 s on JDK 21. That APK was deleted unused
 (sha256 `ca509707…4ce0`), so it cannot be installed by mistake. Gradle created this
@@ -159,7 +180,7 @@ before any fix, and recorded there as pass/fail with evidence.
 
 | # | Candidate | Source evidence | Planned device check |
 | --- | --- | --- | --- |
-| C1 | **Links on the official app host are captured and dropped.** The manifest auto-verifies `https://app.rorasocial.com` (all paths), but `parseInternalDestination` accepts only an exact `siteOrigin` match (`https://rorasocial.com`), and the bundle contains no `app.rorasocial.com` at all. The OS opens Rora, then `receiveUrl` silently ignores the URL. The 8A record names `app.rorasocial.com` as "the app's link domain", and both hosts serve the web app on these paths, so this is not by design. | `src/platform/urlPolicy.js:18-25`, `linkDelivery.js:4-9`, `NativePlatformBridge.jsx:47-50,139-140`; `vite.mobile.config.mjs` defines no link host | VIEW intent and a tapped link for the same path on both hosts, cold and warm |
+| C1 | **Fixed upstream before device testing** by the iMac session (`c1cea129`, in build 2): the bundle now defines `VITE_MOBILE_LINK_ORIGIN` and the link policy accepts it as one more exact HTTPS origin. That is the fix this laptop had planned, so no duplicate change was made here. Device opening of app-host links is still to be proven on build 2. Original finding: **links on the official app host are captured and dropped.** The manifest auto-verifies `https://app.rorasocial.com` (all paths), but `parseInternalDestination` accepts only an exact `siteOrigin` match (`https://rorasocial.com`), and the bundle contains no `app.rorasocial.com` at all. The OS opens Rora, then `receiveUrl` silently ignores the URL. The 8A record names `app.rorasocial.com` as "the app's link domain", and both hosts serve the web app on these paths, so this is not by design. | `src/platform/urlPolicy.js:18-25`, `linkDelivery.js:4-9`, `NativePlatformBridge.jsx:47-50,139-140`; `vite.mobile.config.mjs` defines no link host | VIEW intent and a tapped link for the same path on both hosts, cold and warm |
 | C2 | **A DM with 4 attachments is refused.** The composer allows 4 (`MessagesSection.jsx:1968-1969`) and the route allows 4 (`mainController.js:1322`, `uploadChat.array("attachments", 4)`), but multer's `limits.files` is 3 (`middlewares/multer.js:159-160`). The server's 3 × 12 MB was a deliberate tightening in `de02d0e8` (previously 4 × 50 MB); the client's 4 arrived later (`4d7f0798`). Affects web too, and `/messages/look-into/send` (`mainController.js:1535`) has the same 4-versus-3 mismatch. | as cited | Send 3, then 4 attachments in the mr.test ↔ test thread |
 | C3 | **A DM notification tapped while Messages is already open may not switch thread.** `threadId` is read from the URL only in a mount-time effect (`MessagesSection.jsx:925-936`). Tap navigation uses `replace` onto the same mounted route. | as cited | Tap while Messages shows another thread or the list |
 | C4 | **A tap made after an explicit Log out does not survive signing back in.** Logout detaches on the server; re-attaching bumps the revision, which changes the tap tag (`pushTap.js:44,74-76`; `pushArch/pushIdentity.js`). This fails closed, so it may be intended. To record, not to "fix". | as cited | Tap while signed out after Log out, then sign in |
