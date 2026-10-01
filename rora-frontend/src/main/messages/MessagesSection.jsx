@@ -354,6 +354,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const callAttemptRef = useRef(0);
   const threadsRef = useRef([]);
   const mainSinceCursorRef = useRef(null);
+  // Which thread `messages` currently holds (set by full loads), and the newest
+  // message already credited as read per thread. See the read-credit effect.
+  const loadedThreadRef = useRef(null);
+  const readCreditRef = useRef(new Map());
   const lookIntoSinceCursorRef = useRef(null);
   const lookIntoThreadRef = useRef(null);
   const tabletActionPillRef = useRef(null);
@@ -707,6 +711,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         },
       });
       const nextMessages = (res.data?.messages || []).map(toMainMessage);
+      if (!since && !appendOlder) loadedThreadRef.current = String(threadId);
       setMessages((prev) => (
         since
           ? mergeById([...prev, ...nextMessages])
@@ -726,19 +731,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         mainSinceCursorRef.current = null;
       }
 
-      if (!appendOlder && !since) {
-        await axios.post(`/rora/main/messages/threads/${threadId}/read`);
-        setThreads((prev) => {
-          let changed = false;
-          const next = prev.map((row) => {
-            if (String(row.id) !== String(threadId)) return row;
-            if (Number(row.unreadCount || 0) === 0) return row;
-            changed = true;
-            return { ...row, unreadCount: 0 };
-          });
-          return changed ? next : prev;
-        });
-      }
+      // Marking read is not done here any more: see the read-credit effect below.
 
       if (newest) {
         setThreads((prev) => {
@@ -1017,6 +1010,39 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const { bottomRef } = useMessageScroll({
     dependencyKey: `${activeConversationKey}:${activeMessageCount}`,
   });
+
+  // Read is credited here: once per newest message, and only while that
+  // conversation is on screen. It used to ride on every full thread load, but
+  // marking read rings the thread-changed doorbell for every seat, this one
+  // included, and the realtime handler answers a doorbell with a silent full
+  // reload. Each reload re-posted read, which rang the doorbell again: about
+  // five requests a second per open conversation, until the API answered 503
+  // (8B device test, 2026-10-01). It also marked messages read on a phone
+  // showing only the conversation list, which suppressed their notifications.
+  const newestMainMessageId = messages.length ? String(messages[messages.length - 1]?.id ?? "") : "";
+  const mainConversationOnScreen = activeMode === "main" && Boolean(selectedThreadId) && !loadingThread
+    && !isHidden && (!isPhone || phoneThreadOpen);
+  useEffect(() => {
+    if (!mainConversationOnScreen || !newestMainMessageId) return;
+    const threadKey = String(selectedThreadId);
+    if (loadedThreadRef.current !== threadKey) return;
+    if (readCreditRef.current.get(threadKey) === newestMainMessageId) return;
+    readCreditRef.current.set(threadKey, newestMainMessageId);
+    axios.post(`/rora/main/messages/threads/${threadKey}/read`).then(() => {
+      setThreads((prev) => {
+        let changed = false;
+        const next = prev.map((row) => {
+          if (String(row.id) !== threadKey || Number(row.unreadCount || 0) === 0) return row;
+          changed = true;
+          return { ...row, unreadCount: 0 };
+        });
+        return changed ? next : prev;
+      });
+    }).catch(() => {
+      // Not credited, so a later reload or reopen tries again.
+      if (readCreditRef.current.get(threadKey) === newestMainMessageId) readCreditRef.current.delete(threadKey);
+    });
+  }, [mainConversationOnScreen, selectedThreadId, newestMainMessageId]);
 
   const syncComposerHeight = useCallback(() => {
     const field = composerInputRef.current;
