@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The launch-screen mark: the Rora star as it appears on the Verse Hub button
+  (src/assets/star.png), the same vector the web start screen draws
+  (index.html and LoadingState.jsx). Change all three together.
+
+  Android 12+ draws a splash icon without an icon background in a 288dp box,
+  clipped to a 192dp circle. The star is 96dp across in the middle of that box,
+  the size the web start screen draws it at, and sits well inside the circle,
+  so nothing is clipped and no circle shows.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:translateX="144"
+        android:translateY="144"
+        android:scaleX="0.48"
+        android:scaleY="0.48">
+        <path
+            android:fillType="evenOdd"
+            android:pathData="M100,0 L32.01,-32.01 L0,-100 L-32.01,-32.01 L-100,0 L-32.01,32.01 L0,100 L32.01,32.01 Z M44.84,0 L14.27,-14.27 L0,-44.84 L-14.27,-14.27 L-44.84,0 L-14.27,14.27 L0,44.84 L14.27,14.27 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="-100"
+                    android:startY="0"
+                    android:endX="100"
+                    android:endY="0">
+                    <item android:offset="0" android:color="#FF191819" />
+                    <item android:offset="0.3333" android:color="#FFE11364" />
+                    <item android:offset="0.6667" android:color="#FF9E309F" />
+                    <item android:offset="1" android:color="#FF0E0C0C" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

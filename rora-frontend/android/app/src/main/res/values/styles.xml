@@ -13,10 +13,22 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- What shows behind the status and navigation bars: Capacitor pads
+             the WebView clear of them, so the bars are this colour. -->
+        <item name="android:windowBackground">@color/rora_window_background</item>
     </style>
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!-- Android 12+ launch screen: the Rora star on black, the same first
+             frame the web start screen continues from. Without these it was the
+             launcher star at full splash size on the system's grey. -->
+        <item name="windowSplashScreenBackground">@color/rora_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_star</item>
+        <!-- MainActivity installs the launch screen (to keep it over the app
+             until the web start screen is drawn); this is the theme it hands
+             over to, the same one BridgeActivity sets. -->
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

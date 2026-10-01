@@ -30,6 +30,13 @@ public class RoraDevicePlugin extends Plugin {
             } catch (Exception error) { call.reject("Settings unavailable"); }
         });
     }
+    /** index.html's start screen has been drawn: the launch screen may give way (MainActivity). */
+    @PluginMethod public void startScreenShown(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).onWebStartScreenShown();
+            call.resolve();
+        });
+    }
     @PluginMethod public void cleanupCaptures(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             if (!trusted(call)) return;

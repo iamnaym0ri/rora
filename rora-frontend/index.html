@@ -43,6 +43,11 @@
   </head>
   <body>
     <div id="root"><div class="rora-boot-splash" role="status" aria-label="Loading Rora"><svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"><defs><linearGradient id="rora-boot-star" gradientUnits="userSpaceOnUse" x1="-100" y1="0" x2="100" y2="0"><stop offset="0" stop-color="#191819"/><stop offset=".3333" stop-color="#E11364"/><stop offset=".6667" stop-color="#9E309F"/><stop offset="1" stop-color="#0E0C0C"/></linearGradient></defs><path fill="url(#rora-boot-star)" fill-rule="evenodd" d="M100 0 32.01-32.01 0-100-32.01-32.01-100 0-32.01 32.01 0 100 32.01 32.01ZM44.84 0 14.27-14.27 0-44.84-14.27-14.27-44.84 0-14.27 14.27 0 44.84 14.27 14.27Z"/></svg><span aria-hidden="true">Rora</span></div></div>
+    <!-- In the Android app, tell the launch screen once the start screen has
+         been drawn, wordmark included (its face loaded, then two frames on), so
+         it gives way to it rather than to the WebView's first, empty frame
+         (MainActivity). Nothing happens on the web. -->
+    <script>(function () { try { if (!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) return; var shown = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { Capacitor.nativePromise('RoraDevice', 'startScreenShown', {}).catch(function () {}); }); }); }; if (document.fonts && document.fonts.load) document.fonts.load('38px "Rora Splash"', 'Rora').then(shown, shown); else shown(); } catch (e) {} })();</script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
