@@ -522,6 +522,28 @@
   text-transform: uppercase;
 }
 
+.vg-visual-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 24px;
+  padding: 3px 8px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  background: rgba(255,255,255,.06);
+  color: var(--vs-text-secondary);
+  font-size: 9px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.vg-visual-remove:hover,
+.vg-visual-remove:focus-visible {
+  border-color: rgba(255,255,255,.32);
+  color: var(--vs-text-primary);
+}
+
 .vg-visual-picker input {
   position: absolute;
   width: 1px;
@@ -1218,6 +1240,16 @@
     display: none;
   }
 
+  /* Icon only in the compact phone pills; the button keeps its aria-label. */
+  .vg-visual-remove {
+    width: 28px;
+    min-height: 28px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    font-size: 0;
+  }
+
   .vg-resultActions > .vg-primary {
     justify-self: center;
   }
@@ -1235,6 +1267,9 @@
 }
 
 @media (max-width: 640px) {
+  /* Full-screen on phones, so keep the top bar (and its close button) out of
+     the iPhone status bar/notch and the content off the home indicator. Both
+     insets are 0 on the website and on Android, which do not draw under them. */
   .vg-panel {
     width: 100vw;
     height: 100dvh;
@@ -1242,6 +1277,8 @@
     border-radius: 0;
     border: 0;
     box-shadow: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .vg-panel .vs-topbar {

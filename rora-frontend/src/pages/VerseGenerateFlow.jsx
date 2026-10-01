@@ -534,6 +534,9 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
                   onSelectHero={(file) => selectVisual(setHeroVisual, file)}
                   onSelectBackground={(file) => selectVisual(setBackgroundVisual, file)}
                   onSelectSearch={(file) => selectVisual(setSearchVisual, file)}
+                  onClearHero={() => setHeroVisual(null)}
+                  onClearBackground={() => setBackgroundVisual(null)}
+                  onClearSearch={() => setSearchVisual(null)}
                   onHeroPosition={(position) => setHeroVisual((current) => (
                     current ? { ...current, position } : current
                   ))}
@@ -558,6 +561,7 @@ function Form({
   privacy, setPrivacy, description, setDescription,
   heroVisual, backgroundVisual, searchVisual,
   onSelectHero, onSelectBackground, onSelectSearch,
+  onClearHero, onClearBackground, onClearSearch,
   onHeroPosition, onBackgroundPosition,
   canGenerate, onGenerate, onDescriptionEdited,
 }) {
@@ -655,6 +659,9 @@ function Form({
         onSelectHero={onSelectHero}
         onSelectBackground={onSelectBackground}
         onSelectSearch={onSelectSearch}
+        onClearHero={onClearHero}
+        onClearBackground={onClearBackground}
+        onClearSearch={onClearSearch}
         onHeroPosition={onHeroPosition}
         onBackgroundPosition={onBackgroundPosition}
       />
@@ -692,12 +699,15 @@ function Form({
   );
 }
 
-function VisualUploadButton({ label, visual, onSelect }) {
+function VisualUploadButton({ label, visual, onSelect, onClear }) {
+  // Tapping the slot picks or replaces the image; once one is chosen, Remove
+  // clears it (the images are optional). The file input comes before the
+  // button so it stays the label's control, and Remove stops the label from
+  // also opening the picker.
   return (
     <label className={`vg-visual-picker${visual ? " has-image" : ""}`}>
       <ImagePlus size={16} aria-hidden="true" />
       <span>{label}</span>
-      <small>Optional</small>
       <NativeFileInput
         type="file"
         accept="image/jpeg,image/png,image/webp,image/gif"
@@ -706,6 +716,17 @@ function VisualUploadButton({ label, visual, onSelect }) {
           event.target.value = "";
         }}
       />
+      {visual && onClear ? (
+        <button
+          type="button"
+          className="vg-visual-remove"
+          aria-label={`Remove ${label} image`}
+          onClick={(event) => { event.preventDefault(); event.stopPropagation(); onClear(); }}
+        >
+          <X size={12} aria-hidden="true" />
+          Remove
+        </button>
+      ) : <small>Optional</small>}
     </label>
   );
 }
@@ -772,6 +793,7 @@ function DraggableVisual({ visual, className, label, onPosition, children }) {
 function VerseVisualPreview({
   name, heroVisual, backgroundVisual, searchVisual,
   onSelectHero, onSelectBackground, onSelectSearch,
+  onClearHero, onClearBackground, onClearSearch,
   onHeroPosition, onBackgroundPosition,
 }) {
   return (
@@ -785,9 +807,9 @@ function VerseVisualPreview({
           </span>
         </div>
         <div className="vg-visual-pickers">
-          <VisualUploadButton label="Hero" visual={heroVisual} onSelect={onSelectHero} />
-          <VisualUploadButton label="Background" visual={backgroundVisual} onSelect={onSelectBackground} />
-          <VisualUploadButton label="Verse banner" visual={searchVisual} onSelect={onSelectSearch} />
+          <VisualUploadButton label="Hero" visual={heroVisual} onSelect={onSelectHero} onClear={onClearHero} />
+          <VisualUploadButton label="Background" visual={backgroundVisual} onSelect={onSelectBackground} onClear={onClearBackground} />
+          <VisualUploadButton label="Verse banner" visual={searchVisual} onSelect={onSelectSearch} onClear={onClearSearch} />
         </div>
       </div>
 
