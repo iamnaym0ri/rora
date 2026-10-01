@@ -15,6 +15,9 @@ export default defineConfig(async context => {
       'import.meta.env.VITE_API_BASE_URL': JSON.stringify(config.apiOrigin),
       'import.meta.env.VITE_MOBILE_SITE_ORIGIN': JSON.stringify(config.siteOrigin),
       'import.meta.env.VITE_MOBILE_LINK_ORIGIN': JSON.stringify(`https://${config.linkHost}`),
+      // The iOS build serves its document as capacitor://<link host> (see
+      // ios/App/App/SceneDelegate.swift) so the API's cookies are first-party.
+      'import.meta.env.VITE_MOBILE_IOS_HOST': JSON.stringify(config.linkHost),
       'import.meta.env.VITE_MOBILE_CONFIGURED': JSON.stringify(config.configured ? '1' : '0'),
       'import.meta.env.VITE_RORA_REALTIME': JSON.stringify('1'),
       // The installed-client header has read these two since Phase 4 and

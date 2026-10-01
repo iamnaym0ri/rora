@@ -1,8 +1,16 @@
-// WKWebView's capacitor://localhost URL has the string origin "null".
-// Construct only this trusted bundled origin from its parts; never treat every
-// opaque origin (file:, data:, another custom host) as the same application.
-export function navigationBaseUrl(location = typeof window === "undefined" ? null : window.location) {
-  if (location?.protocol === "capacitor:" && location?.hostname === "localhost" && !location?.port) return "capacitor://localhost";
+// WKWebView can give a capacitor:// document the string origin "null".
+// Construct only a trusted bundled origin from its parts: localhost, or the host
+// the iOS build serves its document from (the app host, so the API's cookies
+// are first-party there; WKWebView refuses them as third-party on localhost).
+// Never treat every opaque origin (file:, data:, another custom host) as the
+// same application.
+function configuredIosHost() {
+  try { return String(import.meta.env.VITE_MOBILE_IOS_HOST || ""); } catch { return ""; }
+}
+const BUNDLED_HOSTS = Object.freeze(["localhost", configuredIosHost()].filter(Boolean));
+
+export function navigationBaseUrl(location = typeof window === "undefined" ? null : window.location, bundledHosts = BUNDLED_HOSTS) {
+  if (location?.protocol === "capacitor:" && bundledHosts.includes(location?.hostname) && !location?.port) return `capacitor://${location.hostname}`;
   return location?.origin || "";
 }
 
@@ -30,17 +38,18 @@ export function getSafeNavigationTarget(rawValue, options = {}) {
   const raw = String(rawValue || "").trim();
   if (!raw || DISALLOWED_PROTOCOL_RE.test(raw)) return null;
 
+  const base = navigationBaseUrl(undefined, options.bundledHosts);
   let parsed;
   try {
-    parsed = new URL(raw, navigationBaseUrl());
+    parsed = new URL(raw, base);
   } catch {
     return null;
   }
 
-  const bundledLocal = navigationBaseUrl() === "capacitor://localhost" && parsed.protocol === "capacitor:" && parsed.host === "localhost";
+  const bundledLocal = base.startsWith("capacitor://") && parsed.protocol === "capacitor:" && `capacitor://${parsed.host}` === base;
   if ((!ALLOWED_PROTOCOLS.has(parsed.protocol) && !bundledLocal) || parsed.username || parsed.password) return null;
 
-  const sameOrigin = normalizeOrigin(bundledLocal ? "capacitor://localhost" : parsed.origin) === normalizeOrigin(navigationBaseUrl());
+  const sameOrigin = normalizeOrigin(bundledLocal ? base : parsed.origin) === normalizeOrigin(base);
   const requireSameOrigin = options.requireSameOrigin === true;
   const allowExternal = options.allowExternal !== false;
   const allowedOrigins = parseAllowedOrigins(options.allowedOrigins || []);
