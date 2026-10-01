@@ -175,7 +175,7 @@ export async function attachInstallation({ userId, platform, token, installation
 }
 
 /** The device's half of signing out. */
-export async function detachInstallationFor({ userId, installationId }, deps = registrationDeps) {
+export async function detachInstallationFor({ userId, installationId, reason = "client_detach" }, deps = registrationDeps) {
   const { installationModel } = deps;
   try {
     const installation = await installationModel.findByInstallationId(installationId);
@@ -188,7 +188,7 @@ export async function detachInstallationFor({ userId, installationId }, deps = r
     const detached = await installationModel.detachAccount({
       installationId: installation.installation_id,
       expectedRevision: installation.attachment_revision,
-      reason: "client_detach",
+      reason,
     });
     return { status: 200, body: { detached: Boolean(detached) } };
   } catch (error) {
@@ -198,6 +198,40 @@ export async function detachInstallationFor({ userId, installationId }, deps = r
     logger.error({ err: error, context: "push.detach", userId }, "Push detach failed");
     return { status: 500, body: { code: "push_detach_failed" } };
   }
+}
+
+// Signing out detaches the device that signs out, and only that one.
+//
+// `/logout` used to detach every installation of the account, so signing out
+// of the website, or of one phone, silently stopped push on every other phone
+// still signed in, until each app next came to the foreground and re-registered
+// (8B device test, 2026-10-01). The installation is remembered in the session
+// that registered it, so the server knows which device a sign-out belongs to
+// without trusting anything the client sends. A browser session never
+// registers one, so it detaches nothing. Revoking all sessions, changing or
+// resetting the password, and deleting the account still detach every device.
+const SESSION_INSTALLATION_KEY = "pushInstallationId";
+
+/** After a successful registration, the session remembers its installation. */
+export function rememberSessionInstallation(session, result) {
+  const installationId = result?.body?.registration?.installationId;
+  if (!session || result?.status >= 300 || typeof installationId !== "string") return false;
+  session[SESSION_INSTALLATION_KEY] = installationId;
+  return true;
+}
+
+/** The installation this session registered, if any. */
+export function sessionInstallationId(session) {
+  const value = session?.[SESSION_INSTALLATION_KEY];
+  return typeof value === "string" && value ? value : null;
+}
+
+/** `/logout`'s half: detach only the signing-out session's own device. */
+export async function detachSessionInstallation({ userId, session }, deps = registrationDeps) {
+  const installationId = sessionInstallationId(session);
+  if (!userId || !installationId) return { detached: false };
+  const result = await detachInstallationFor({ userId, installationId, reason: "logout" }, deps);
+  return result.body;
 }
 
 /** What the settings surface needs. */
@@ -338,9 +372,13 @@ function withUser(handler) {
   };
 }
 
-export const registerInstallation = withUser((req, userId) => attachInstallation({
-  userId, platform: req.body.platform, token: req.body.token, installationId: req.body.installationId,
-}));
+export const registerInstallation = withUser(async (req, userId) => {
+  const result = await attachInstallation({
+    userId, platform: req.body.platform, token: req.body.token, installationId: req.body.installationId,
+  });
+  rememberSessionInstallation(req.session, result);
+  return result;
+});
 
 export const detachInstallation = withUser((req, userId) => detachInstallationFor({
   userId, installationId: req.body.installationId,
