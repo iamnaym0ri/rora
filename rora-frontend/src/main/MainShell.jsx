@@ -522,6 +522,7 @@ function MainShellInner({ customStageContent = null }) {
     verseBrowseMode,
     verseBrowseSearch,
     verseSearchScope,
+    verseTopbarLabel,
     setVerseBrowseMode,
     setVerseBrowseSearch,
     toggleVerseBrowseMode,
@@ -834,6 +835,9 @@ function MainShellInner({ customStageContent = null }) {
           ? "Back to Verse Library"
           : "Back to Verse Hub"
       : "Back to Verse Library";
+  // The Verse hub names its tab in the phone title ("Rora.Joined"); a verse
+  // preview keeps the section's own name.
+  const mobileTitleText = `Rora.${(activeSection === "verses" && !isVersePreviewChrome && verseTopbarLabel) || shellMeta.titleSuffix}`;
   const topChromeSearchValue = shellMeta.searchMode === "verses" ? verseBrowseSearch : searchQuery;
   const setLiveUserSearchQuery = useCallback((value) => {
     const nextQuery = String(value || "");
@@ -2683,8 +2687,10 @@ function MainShellInner({ customStageContent = null }) {
                   <ArrowLeft size={18} />
                 </button>
               ) : null}
-              <div className="main-mobile-title-copy">
-                <p>{`Rora.${shellMeta.titleSuffix}`}</p>
+              {/* --main-mobile-title-ems approximates the title's width in
+                  Pacifico (~0.52em a character) so a long one scales to fit. */}
+              <div className="main-mobile-title-copy" style={{ "--main-mobile-title-ems": (mobileTitleText.length * 0.54).toFixed(2) }}>
+                <p>{mobileTitleText}</p>
                 <span>{topChromePlaceholder}</span>
               </div>
             </div>
@@ -2699,6 +2705,8 @@ function MainShellInner({ customStageContent = null }) {
               >
                 <Search size={18} />
               </button>
+              {/* Section-owned actions render here (the Verse Library filter). */}
+              <span id="main-mobile-topbar-slot" className="main-mobile-topbar-slot" />
               <button
                 ref={mobileMailButtonRef}
                 type="button"

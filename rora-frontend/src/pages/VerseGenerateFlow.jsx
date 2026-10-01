@@ -23,10 +23,11 @@ import { notifyVerseHubChanged } from "../api/verseHubInvalidation.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
-import { ArrowRight, Blocks, Check, ImagePlus, Move, RefreshCw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Blocks, Check, ImagePlus, Move, RefreshCw, X } from "lucide-react";
 
 import axios from "../axios.jsx";
 import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
+import useMobileViewport from "../main/mobile/useMobileViewport.js";
 import {
   assemblyErrorCopy,
   descriptionCanGenerate,
@@ -144,6 +145,32 @@ function useStage(active) {
 export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null }) {
   const navigate = useNavigate();
   useBodyScrollLock(true);
+  const { isPhone } = useMobileViewport();
+  const rootRef = useRef(null);
+  // iOS keeps the layout viewport when the keyboard opens and scrolls the
+  // visible area instead, which carried the whole creator, header included,
+  // up out of view. On a phone the overlay sits in the visible area, so the
+  // header stays at the top and the form scrolls above the keyboard.
+  useEffect(() => {
+    const root = rootRef.current;
+    const viewport = window.visualViewport;
+    if (!isPhone || !root || !viewport) return undefined;
+    const sync = () => {
+      root.style.setProperty("--vg-visible-top", `${Math.round(viewport.offsetTop)}px`);
+      root.style.setProperty("--vg-visible-height", `${Math.round(viewport.height)}px`);
+      root.toggleAttribute("data-keyboard-open", window.innerHeight - viewport.height > 120);
+    };
+    sync();
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      viewport.removeEventListener("scroll", sync);
+      root.style.removeProperty("--vg-visible-top");
+      root.style.removeProperty("--vg-visible-height");
+      root.removeAttribute("data-keyboard-open");
+    };
+  }, [isPhone]);
   const outreachEnabled = useOutreachCapability();
   const [mode, setMode] = useState("verse");
   const draftMode = outreachEnabled && mode === "outreach";
@@ -453,17 +480,26 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
           ? "Your Verse was created"
           : generating
             ? "Assembling your Verse"
-            : "Create your new Verse!";
+            : "Create your new verse";
 
   const overlay = (
-    <div className="vc-root vs-root vg-root" role="dialog" aria-modal="true" aria-labelledby="vg-overlay-title">
+    <div ref={rootRef} className="vc-root vs-root vg-root" role="dialog" aria-modal="true" aria-labelledby="vg-overlay-title">
       <div className="vc-backdrop vs-backdrop" onClick={onClose} />
       <section className="vs-panel vg-panel" data-testid="verse-generate">
+        {/* Full-screen on a phone, so the way out is a back arrow on the left;
+            the windowed creator keeps its close button on the right. */}
         <header className="vs-topbar">
+          {isPhone ? (
+            <button type="button" className="vs-close vg-back" onClick={onClose} aria-label="Back">
+              <ArrowLeft size={19} />
+            </button>
+          ) : null}
           <h1 id="vg-overlay-title" className="vg-title">{overlayTitle}</h1>
-          <button type="button" className="vs-close" onClick={onClose} aria-label="Close">
-            <X size={18} />
-          </button>
+          {isPhone ? null : (
+            <button type="button" className="vs-close" onClick={onClose} aria-label="Close">
+              <X size={18} />
+            </button>
+          )}
         </header>
 
         <main className="vg-body">

@@ -5,10 +5,11 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import FoundingBadge from "../../components/FoundingBadge.jsx";
 import { foundingAtOf } from "../../components/foundingMarker.js";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
-import { BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Crown, Heart, LibraryBig, MoreHorizontal, Plus, Settings, Settings2, SquarePen, Star } from "lucide-react";
+import { BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Crown, Heart, LibraryBig, ListFilter, MoreHorizontal, Plus, Settings, Settings2, SquarePen, Star } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
@@ -564,6 +565,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     setVerseSearchScope,
     setVerseShellBackground,
     setVerseSettingsOpen,
+    setVerseTopbarLabel,
     toggleVerseBrowseMode,
   } = useMain();
 
@@ -1729,6 +1731,26 @@ export default function VersesSection({ versePriorityContext = null }) {
     setVerseSearchScope(phoneVerseView === "discover" ? "library" : phoneVerseView);
   }, [phoneVerseView, setVerseSearchScope]);
 
+  // The phone top bar names the open tab ("Rora.Joined", "Rora.VerseLibrary",
+  // "Rora.Owned 3"); the phone hub has no heading of its own.
+  const ownedVerseCount = Array.isArray(myVerses?.owned) ? myVerses.owned.length : 0;
+  useEffect(() => {
+    if (!isPhone) return undefined;
+    setVerseTopbarLabel(phoneVerseView === "discover"
+      ? "VerseLibrary"
+      : phoneVerseView === "owned"
+        ? (loadingMyVerses && !ownedVerseCount ? "Owned" : `Owned ${ownedVerseCount}`)
+        : "Joined");
+    return () => setVerseTopbarLabel(null);
+  }, [isPhone, phoneVerseView, loadingMyVerses, ownedVerseCount, setVerseTopbarLabel]);
+
+  // The Library's template filter lives in the phone top bar, in the slot
+  // MainShell leaves between search and the inbox.
+  const [phoneTopbarSlot, setPhoneTopbarSlot] = useState(null);
+  useEffect(() => {
+    setPhoneTopbarSlot(isPhone ? document.getElementById("main-mobile-topbar-slot") : null);
+  }, [isPhone]);
+
   // Set the browse-mode + hubTab pair explicitly per segment (no toggle/guard).
   // Toggling off a captured `verseBrowseMode` was racy — switching owned→discover
   // could no-op or get stuck mid-transition. Driving the booleans directly makes
@@ -2020,16 +2042,6 @@ export default function VersesSection({ versePriorityContext = null }) {
       { key: "create", label: "Create", icon: <Plus size={15} /> },
     ];
 
-    const phoneHeaderTitle = phoneVerseView === "discover"
-      ? "The Verse Library"
-      : phoneVerseView === "owned"
-        ? nonBrowseHeaderTitle
-        : "Verse Hub";
-    const phoneHeaderSub = phoneVerseView === "discover"
-      ? "Browse every verse on Rora"
-      : phoneVerseView === "owned"
-        ? "Verses you own and run"
-        : "Your joined verses";
     const activePhoneRailView = creatorFlowOpen ? "create" : phoneVerseView;
 
     const phoneHeroStyle = (image) => (
@@ -2483,28 +2495,29 @@ export default function VersesSection({ versePriorityContext = null }) {
     return (
       <section className="main-section main-verses-section is-phone-verses" data-phone-verse-view={phoneVerseView} data-tutorial-anchor="verse-hub">
         <div className="main-verses-mobile">
-          <header className={`main-verses-mobile-head${phoneVerseView === "discover" ? " is-library" : ""}`}>
-            <div className="main-verses-mobile-head-copy">
-              <div className="main-verses-mobile-title-line">
-                <h2 className={`main-verses-mobile-title${phoneVerseView === "owned" ? " is-personalized" : ""}${phoneVerseView === "discover" ? " is-library" : ""}`}>{phoneHeaderTitle}</h2>
-                {phoneVerseView === "owned" ? (
-                  <span className="main-verses-mobile-owned-count">Owned Verses: {ownedCarousel.length}</span>
-                ) : null}
-              </div>
-              <p className="main-verses-mobile-subtitle">{phoneHeaderSub}</p>
-            </div>
-            {phoneVerseView === "discover" ? (
-              <label className="main-verses-mobile-filter" aria-label="Filter the Verse Library">
-                <select value={browseTemplateFilter} onChange={(event) => setBrowseTemplateFilter(event.target.value)}>
-                  <option value="">All templates</option>
-                  {browseTemplateOptions.map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
-                  ))}
-                </select>
-                <ChevronDown className="main-verse-library-filter-icon" size={14} aria-hidden="true" />
-              </label>
-            ) : null}
-          </header>
+          {/* The Library filter is an icon button over the native <select>,
+              so a tap opens the system picker. It stays mounted on every tab
+              and folds away off the Library, so it can animate both ways. */}
+          {phoneTopbarSlot ? createPortal(
+            <label
+              className={`main-mobile-icon-btn main-verses-topbar-filter${phoneVerseView === "discover" ? " is-visible" : ""}${browseTemplateFilter ? " is-filtered" : ""}`}
+              aria-hidden={phoneVerseView === "discover" ? undefined : "true"}
+            >
+              <ListFilter size={18} aria-hidden="true" />
+              <select
+                aria-label="Filter the Verse Library"
+                value={browseTemplateFilter}
+                disabled={phoneVerseView !== "discover"}
+                onChange={(event) => setBrowseTemplateFilter(event.target.value)}
+              >
+                <option value="">All templates</option>
+                {browseTemplateOptions.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </label>,
+            phoneTopbarSlot
+          ) : null}
 
           <nav className="main-verses-mobile-tabs" role="tablist" aria-label="Verse hub sections" data-active-tab={activePhoneRailView} data-tutorial-anchor="verse-hub-tabs">
             {phoneNavItems.map((item) => (

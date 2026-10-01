@@ -4055,13 +4055,6 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         data-phone-overview-view={phoneOverviewView}
       >
         <div className="main-overview-mobile" data-tutorial-group="overview-page">
-          <header className="main-overview-mobile-head">
-            <div className="main-overview-mobile-head-copy">
-              <h2 className="main-overview-mobile-title">Overview</h2>
-              <p className="main-overview-mobile-kicker">View all your subaccounts</p>
-            </div>
-          </header>
-
           <div className="main-overview-mobile-stage" data-tutorial-anchor="overview-cards">
             {!hasAnySubaccount ? (
               <div className="main-overview-mobile-empty" data-tutorial-anchor="overview-empty">
