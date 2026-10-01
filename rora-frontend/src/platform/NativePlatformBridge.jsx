@@ -8,9 +8,10 @@ import { cleanupNativeCaptures } from './devicePicker.js';
 import { protectedAttachmentUrl } from './attachmentTransfer.js';
 import { apiOrigin } from './nativeMedia.js';
 import { setMediaActive } from "./mediaLifecycle.js";
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PushNotifications } from '@capacitor/push-notifications';
 import NativeTrialControls from './NativeTrialControls.jsx';
+import LoadingState from '../components/LoadingState.jsx';
 import { useLocation, useNavigate } from 'react-router';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
@@ -32,6 +33,12 @@ export default function NativePlatformBridge() {
   const location = useLocation();
   const current = useRef({ auth, navigate });
   const recoveryRef = useRef(null);
+  // While a notification tap is being resolved, cover the screen instead of
+  // showing whatever route happens to be there. A cold tap waits for the session,
+  // this device's push binding and the server's destination, and meanwhile showed
+  // Profile and then the Messages list before the conversation (8B device test).
+  const [launchHold, setLaunchHold] = useState(false);
+  const launchHoldTimer = useRef(null);
   useEffect(() => { current.current = { auth, navigate }; });
   useEffect(() => () => { if (isNativeTrial()) finishDeviceTransfer(); }, [location.key]);
   useEffect(() => { if (isNativeTrial() && auth.user?.id) void recoveryRef.current?.resume(); }, [auth.user?.id]);
@@ -41,6 +48,13 @@ export default function NativePlatformBridge() {
     void cleanupNativeCaptures().catch(() => toast.error('Temporary photo cleanup will retry on next launch.'));
     let stopped = false;
     const handles = [];
+    // Bounded: a slow or failed resolution falls back to the ordinary screen.
+    const holdLaunch = on => {
+      clearTimeout(launchHoldTimer.current);
+      if (stopped) return;
+      setLaunchHold(on);
+      if (on) launchHoldTimer.current = setTimeout(() => setLaunchHold(false), 6_000);
+    };
     const add = async promise => { try { const handle = await promise; if (stopped) await handle.remove(); else handles.push(handle); } catch { if (!stopped) toast.error('A phone integration could not start. Reopen the app.'); } };
     const acceptDelivery = createLinkDeliveryGuard({ siteOrigin: trialSiteOrigin(), linkOrigins: appLinkOrigins() });
     const navigateProduct = path => dispatchProductDestination(path, { navigate: current.current.navigate, openBrowser: openExternal, siteOrigin: trialSiteOrigin() });
@@ -93,6 +107,8 @@ export default function NativePlatformBridge() {
           retainTapBinding(tag);
           for (const tap of pendingPushTaps(tag)) await deliverTap(tap);
         }
+        // A tap held for the session/binding has now been dealt with either way.
+        holdLaunch(false);
       },
     });
     recoveryRef.current = recovery;
@@ -133,7 +149,9 @@ export default function NativePlatformBridge() {
     }
     void add(PushNotifications.addListener('pushNotificationActionPerformed', ({ notification }) => {
       if (stopped) return;
-      void deliverTap(notification);
+      holdLaunch(true);
+      // 'pending' waits for the session and binding; the replay below ends it.
+      void deliverTap(notification).then(outcome => { if (outcome !== 'pending') holdLaunch(false); }, () => holdLaunch(false));
     }));
     void add(App.addListener('appRestoredResult', () => { void cleanupNativeCaptures().catch(() => {}); }));
     void add(App.addListener('appUrlOpen', ({ url }) => { void receiveUrl(url); }));
@@ -172,6 +190,7 @@ export default function NativePlatformBridge() {
     window.open = value => { const url = String(value); if (protectedAttachmentUrl(url, apiOrigin())) void exportNativeAttachment({ url }); else { const path = parseInternalDestination(url, trialSiteOrigin(), appLinkOrigins()); void (path ? navigateProduct(path) : openExternal(url)).catch(() => toast.error('This link cannot be opened.')); } return null; };
     return () => {
       stopped = true;
+      clearTimeout(launchHoldTimer.current);
       releaseTapBoundary();
       releaseRecovery();
       recovery.dispose();
@@ -184,5 +203,9 @@ export default function NativePlatformBridge() {
       window.open = originalOpen;
     };
   }, []);
-  return isNativeTrial() ? <><NativeTransferHost />{location.pathname === '/settings' ? <NativeTrialControls /> : null}</> : null;
+  return isNativeTrial() ? <>
+    <NativeTransferHost />
+    {location.pathname === '/settings' ? <NativeTrialControls /> : null}
+    {launchHold ? <div className="native-launch-hold"><LoadingState label="Opening" fullScreen /></div> : null}
+  </> : null;
 }

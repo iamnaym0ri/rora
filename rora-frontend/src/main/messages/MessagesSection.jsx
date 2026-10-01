@@ -82,6 +82,18 @@ function isGifAttachment(item) {
   return String(item?.type || "").toLowerCase() === "gif";
 }
 
+// A conversation named in the URL (a notification tap or a link) is the first
+// thing painted: the panel starts open and the thread starts loading on mount,
+// rather than the list showing until the thread list arrives (8B device test).
+function threadIdFromUrl() {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("threadId");
+    return raw && /^\d+$/.test(raw) ? Number(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 function isMessagePhoneSwipeExcludedTarget(target) {
   const node = target instanceof Element ? target : null;
   if (!node) return false;
@@ -368,7 +380,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [threads, setThreads] = useState([]);
   const [contacts, setContacts] = useState([]);
-  const [selectedThreadId, setSelectedThreadId] = useState(null);
+  const [selectedThreadId, setSelectedThreadId] = useState(threadIdFromUrl);
   const [messages, setMessages] = useState([]);
   const [pagination, setPagination] = useState({ hasMore: false, nextBefore: null, nextSince: null, limit: 40 });
   const [threadError, setThreadError] = useState("");
@@ -482,7 +494,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   // Phase 3 phone stack: thread list <-> active thread, plus details sheet.
   // Only consulted while the shell is in phone mode (<600px).
-  const [phoneThreadOpen, setPhoneThreadOpen] = useState(false);
+  const [phoneThreadOpen, setPhoneThreadOpen] = useState(() => threadIdFromUrl() !== null);
   const [phoneDetailsOpen, setPhoneDetailsOpen] = useState(false);
   useBodyScrollLock(!!imageViewer);
 
@@ -1366,7 +1378,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     || user?.username
     || "Your"
   ).trim() || "Your";
-  const selectedMainThreadName = selectedThread?.title || userLabel(selectedThread?.counterpart);
+  // Empty, not "Unknown", while a thread opened from a link waits for the list.
+  const selectedMainThreadName = selectedThread ? (selectedThread.title || userLabel(selectedThread.counterpart)) : "";
   const selectedMainThreadAvatar = threadAvatar(selectedThread);
   const selectedMainThreadHandle = selectedThread?.kind !== "group" && selectedThread?.counterpart?.username
     ? `@${selectedThread.counterpart.username}`
