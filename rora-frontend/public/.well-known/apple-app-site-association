@@ -1,0 +1,37 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "9W8CN9V8NR.com.rorasocial.app"
+        ],
+        "components": [
+          {
+            "/": "/app"
+          },
+          {
+            "/": "/s/*"
+          },
+          {
+            "/": "/verse/*"
+          },
+          {
+            "/": "/join/*"
+          },
+          {
+            "/": "/profile/*"
+          },
+          {
+            "/": "/main/*"
+          },
+          {
+            "/": "/showcase/*"
+          },
+          {
+            "/": "/p/*"
+          }
+        ]
+      }
+    ]
+  }
+}
