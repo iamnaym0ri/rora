@@ -49,7 +49,11 @@ yet".
 1. Enable **Push Notifications** on the real App ID in the Apple Developer
    portal, and on the app target.
 2. Create an **APNs Auth Key** (`.p8`, token-based). Token auth rather than a
-   certificate: one key serves both environments and does not expire annually.
+   certificate: it does not expire annually. **Correction, 2026-09-30:** since
+   Apple's 2025 key options, a new key is created with an environment
+   configuration and a scope (Team Scoped or Topic Specific); do not assume a
+   new key covers both sandbox and production. Rora's choice and the environment
+   cutover are in [the Phase 8B APNs handoff](phase8b-apns-server-handoff.md).
 3. Regenerate the provisioning profile so it carries the capability.
 
 ### Entitlements

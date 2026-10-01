@@ -1,0 +1,180 @@
+{
+  "recordedAt": "2026-09-28T18:47:50.051624+00:00",
+  "cwd": "/Users/josh/Projects/rora",
+  "commands": [
+    {
+      "command": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "exitCode": 0,
+      "stdout": "audit/phase-08a-prerequisite-20260927\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exitCode": 0,
+      "stdout": "336e6f8c31101df243da2720ac0cf9e9702a5107\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "remote",
+        "-v"
+      ],
+      "exitCode": 0,
+      "stdout": "origin\tgit@github.com:iamnaym0ri/rora.git (fetch)\norigin\tgit@github.com:iamnaym0ri/rora.git (push)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "worktree",
+        "list"
+      ],
+      "exitCode": 0,
+      "stdout": "/Users/josh/Projects/rora  336e6f8c [audit/phase-08a-prerequisite-20260927]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "config",
+        "--local",
+        "--get",
+        "user.name"
+      ],
+      "exitCode": 0,
+      "stdout": "iamnaym0ri\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "config",
+        "--local",
+        "--get",
+        "user.email"
+      ],
+      "exitCode": 0,
+      "stdout": "rora.socials77@gmail.com\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "ssh-add",
+        "-l"
+      ],
+      "exitCode": 1,
+      "stdout": "The agent has no identities.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "cat-file",
+        "-t",
+        "fd68b2c0"
+      ],
+      "exitCode": 128,
+      "stdout": "",
+      "stderr": "fatal: Not a valid object name fd68b2c0\n"
+    },
+    {
+      "command": [
+        "git",
+        "cat-file",
+        "-t",
+        "6616ddb7"
+      ],
+      "exitCode": 128,
+      "stdout": "",
+      "stderr": "fatal: Not a valid object name 6616ddb7\n"
+    },
+    {
+      "command": [
+        "xcode-select",
+        "-p"
+      ],
+      "exitCode": 0,
+      "stdout": "/Applications/Xcode.app/Contents/Developer\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "xcodebuild",
+        "-version"
+      ],
+      "exitCode": 0,
+      "stdout": "Xcode 26.3\nBuild version 17C529\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "xcrun",
+        "--sdk",
+        "iphoneos",
+        "--show-sdk-version"
+      ],
+      "exitCode": 0,
+      "stdout": "26.2\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "sw_vers"
+      ],
+      "exitCode": 0,
+      "stdout": "ProductName:\t\tmacOS\nProductVersion:\t\t15.7.9\nBuildVersion:\t\t24G830\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "xcrun",
+        "devicectl",
+        "list",
+        "devices"
+      ],
+      "exitCode": 0,
+      "stdout": "No devices found.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "security",
+        "find-identity",
+        "-v",
+        "-p",
+        "codesigning"
+      ],
+      "exitCode": 0,
+      "stdout": "     0 valid identities found\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/josh/.cache/rora-audit-toolchain/node-v22.23.3-darwin-x64/bin/node",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": "v22.23.3\n",
+      "stderr": ""
+    }
+  ]
+}

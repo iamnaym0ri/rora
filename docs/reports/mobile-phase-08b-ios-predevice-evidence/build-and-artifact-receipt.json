@@ -1,0 +1,25 @@
+{
+  "label": "UNSIGNED builds from current source. Not installable, not uploadable, not device evidence.",
+  "recordedAt": "2026-09-30 America/Chicago",
+  "base": "origin/main 8c659138ae623e658206b0642551c09e2bd49300 (equals https://api.rorasocial.com/health deployedSha at fetch time)",
+  "branch": "ios/phase-8b-predevice",
+  "appSourceCommit": "b90158fe (web sources unchanged since c1cea129; ab1e2f26 and b90158fe touch only the iOS project and public/.well-known, which the mobile build excludes)",
+  "profile": { "channel": "release", "appId": "com.rorasocial.app", "appName": "Rora", "version": "1.0.0", "build": 1, "linkHost": "app.rorasocial.com", "apiOrigin": "https://api.rorasocial.com", "siteOrigin": "https://rorasocial.com", "pushProof": "VITE_MOBILE_PUSH_PROOF unset" },
+  "steps": [
+    { "step": "npm ci (root, backend-logic, rora-frontend)", "result": "passed; 93 / 296 / 288 packages" },
+    { "step": "npm run build:mobile", "result": "passed; Command Panel 18/18, freeze 9526/9526; vite 2670 modules; legal integrity terms r5 privacy r6; private-data-plane assertion 67 text assets 0 forbidden; 157 files" },
+    { "step": "npm run test:mobile (after link fix)", "result": "72/72 pass" },
+    { "step": "npx cap sync ios", "result": "6 plugins; capacitor.config.json appId com.rorasocial.app; no tracked changes; android untouched" },
+    { "step": "xcodebuild build Debug generic/platform=iOS CODE_SIGNING_ALLOWED=NO", "result": "BUILD SUCCEEDED" },
+    { "step": "xcodebuild archive Release generic/platform=iOS signing disabled", "result": "ARCHIVE SUCCEEDED" },
+    { "step": "xcodebuild build Debug generic/platform=iOS -allowProvisioningUpdates (team 9W8CN9V8NR)", "result": "BUILD FAILED as expected: 'Communication with Apple failed: Your team has no devices from which to generate a provisioning profile.' and 'No profiles for com.rorasocial.app were found'" }
+  ],
+  "builtInfoPlist": { "CFBundleIdentifier": "com.rorasocial.app", "CFBundleDisplayName": "Rora", "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "1", "MinimumOSVersion": "15.0", "DTSDKName": "iphoneos26.2", "arch": "arm64" },
+  "artifacts": [
+    { "name": "Rora-1.0.0-b1-UNSIGNED.xcarchive", "path": "/Users/josh/Projects/rora-ios-p8b/rora-frontend/ios/build/archives/Rora-1.0.0-b1-UNSIGNED.xcarchive", "signed": false, "executableSha256": "c090d232fdaaa39f359400fec63ac41090212b58653cc3404e59d8c69d917110", "appContentManifestSha256": "e2235107f5e835c472bdf63e105155140e469dadb9da9f2705b82b50d276c6d5", "appFiles": 180 },
+    { "name": "Debug-iphoneos/App.app", "path": "/Users/josh/Projects/rora-ios-p8b/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app", "signed": false, "executableSha256": "0e5d8a66343c077e2851469ce0e34add2440149a8380fee3e2b824e6269d23a9", "appContentManifestSha256": "80abc5259159751061db2a431b2bf12d132833dabde189eb17de324441937d63" },
+    { "name": "dist-mobile", "path": "/Users/josh/Projects/rora-ios-p8b/rora-frontend/dist-mobile", "contentManifestSha256": "50cefc1dffa05dcfc7cbd07cb4c0f0491adc3725f0a3a2fd448406cab1695c63", "files": 157 }
+  ],
+  "contentManifestMethod": "cd <dir> && find . -type f -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256",
+  "associations": { "generator": "scripts/mobile/associations.mjs", "teamId": "9W8CN9V8NR", "appleAppId": "9W8CN9V8NR.com.rorasocial.app", "apsEnvironment": "development", "androidAssetlinks": "byte-identical to committed file and to live rorasocial.com and app.rorasocial.com", "appleFileLive": "404 on both hosts at preparation time" }
+}

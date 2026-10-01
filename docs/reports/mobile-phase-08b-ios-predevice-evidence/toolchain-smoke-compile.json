@@ -1,0 +1,11 @@
+{
+  "label": "TOOLCHAIN SMOKE COMPILE ONLY - not a Rora build, not an artifact, not installable",
+  "ranAt": "2026-09-30T18:29-18:30 America/Chicago",
+  "source": "scratch copy of rora-frontend/ios from the stale local checkout 336e6f8c31101df243da2720ac0cf9e9702a5107 (audit/phase-08a-prerequisite-20260927); node_modules symlinked from that checkout",
+  "whyScratchCopy": "Resolving packages in the checkout would create an untracked Package.resolved; the original checkout was left untouched",
+  "placeholders": "App/public/index.html, App/capacitor.config.json and App/config.xml were placeholder files because that checkout was never synced for iOS",
+  "resolve": { "command": "xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App -clonedSourcePackagesDirPath <scratch>/spm-cache", "result": "resolved capacitor-swift-pm 8.5.2, ion-ios-filesystem 1.1.4 and the six local Capacitor plugin packages", "elapsedSeconds": 52 },
+  "build": { "command": "xcodebuild build -project App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO", "result": "** BUILD SUCCEEDED **", "exit": 0, "elapsedSeconds": 67, "executable": "Mach-O 64-bit executable arm64", "warnings": ["appintentsmetadataprocessor: Metadata extraction skipped. No AppIntents.framework dependency found. (benign)"] },
+  "establishes": "Xcode 26.3 / iPhoneOS 26.2 SDK on this OCLP-patched iMac can resolve and compile the Capacitor 8.5.2 SPM graph and the in-repo Swift plugins for arm64 iOS",
+  "doesNotEstablish": "current-main source compilation, signing, installation, launch, or device compatibility"
+}

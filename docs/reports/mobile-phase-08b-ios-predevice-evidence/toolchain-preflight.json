@@ -1,0 +1,31 @@
+{
+  "capturedAt": "2026-09-30T23:29:33Z",
+  "timezoneNote": "America/Chicago local 2026-09-30 18:29 CDT",
+  "host": {
+    "model": "iMac18,3",
+    "cpu": "Intel(R) Core(TM) i5-7500 CPU @ 3.40GHz",
+    "arch": "x86_64",
+    "memoryGB": 24,
+    "macOS": "15.7.9 (24G830)",
+    "openCoreLegacyPatcher": "2.5.0",
+    "sipStatus": "custom configuration (filesystem protections and kext signing disabled by the patcher); left unchanged"
+  },
+  "xcode": {
+    "developerDir": "/Applications/Xcode.app/Contents/Developer",
+    "version": "26.3",
+    "build": "17C529",
+    "firstLaunchStatusExit": 0,
+    "licenseCheckExit": 0,
+    "iosSdks": "iphoneos26.2 iphonesimulator26.2",
+    "simulatorRuntimes": "iOS 26.3 (26.3.1 - 23D8133)",
+    "coreDeviceVersion": "506.7",
+    "iosDDI": "/Library/Developer/DeveloperDiskImages/iOS_DDI buildUpdate 17C529, isUsable true (xcrun devicectl list preferredDDI)"
+  },
+  "node": { "path": "/Users/josh/.cache/rora-audit-toolchain/node-v22.23.3-darwin-x64/bin/node", "version": "v22.23.3", "npm": "10.9.9", "onDefaultPath": false },
+  "cocoapods": "not installed; not needed (Capacitor 8 iOS project uses Swift Package Manager: ios/App/CapApp-SPM)",
+  "signingIdentities": "0 valid identities found",
+  "provisioningProfiles": "none (neither ~/Library/MobileDevice/Provisioning Profiles nor ~/Library/Developer/Xcode/UserData/Provisioning Profiles exists)",
+  "xcodeAppleAccount": "none signed in at capture time (DVTDeveloperAccountManagerAppleIDLists absent)",
+  "physicalDevices": "No devices found.",
+  "github": { "sshAgent": "The agent has no identities.", "lsRemoteBatchMode": "git@github.com: Permission denied (publickey).", "ghCli": "not installed", "httpsCredentialHelper": "none" }
+}
