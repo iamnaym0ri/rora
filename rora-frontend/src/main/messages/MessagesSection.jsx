@@ -19,6 +19,8 @@ import { useSwipeBack } from "../mobile/swipeGestures.js";
 import useMessageScroll from "./hooks/useMessageScroll.js";
 import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
 import { isNativeTrial } from "../../platform/native.js";
+import { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";
+import { createCoalescedRuns } from "../../platform/coalescedRuns.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
@@ -121,8 +123,8 @@ const PHONE_REPLY_SWIPE = "left";
 // shows only its text, aligned under the first message; tapping it shows its
 // time where the picture would be.
 const MESSAGE_GROUP_WINDOW_MS = 7 * 60 * 1000;
-// Background checks and retries of a DM whose outcome is unknown (sendMainMessage).
-const SEND_RETRY_DELAYS_MS = [1500, 3000, 6000, 12000, 20000];
+const MESSAGE_ATTACHMENT_MAX_FILES = 3;
+const MESSAGE_ATTACHMENT_MAX_BYTES = 12 * 1024 * 1024;
 function continuesMessageGroup(previous, message, { sender, replyTo, startsUnread = false }) {
   if (!previous || startsUnread || replyTo(message)) return false;
   if (String(sender(previous)) !== String(sender(message))) return false;
@@ -769,6 +771,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
   }, []);
 
+  // Only the open conversation's newest full load lands: a slower, older
+  // answer, or one for a conversation since left, is dropped (8B, A3).
+  const threadLoadRef = useRef({ seq: 0 });
   const loadThread = useCallback(async (
     threadId,
     {
@@ -779,6 +784,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     } = {}
   ) => {
     if (!threadId) return [];
+    const full = !since && !appendOlder;
+    const seq = full ? ++threadLoadRef.current.seq : threadLoadRef.current.seq;
     if (!silent) {
       if (appendOlder) setLoadingOlder(true);
       else if (!since) setLoadingThread(true);
@@ -793,6 +800,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           ...(since ? { since } : {}),
         },
       });
+      if (String(threadId) !== String(selectedThreadIdRef.current) || (full && seq !== threadLoadRef.current.seq)) return [];
       const nextMessages = (res.data?.messages || []).map(toMainMessage);
       if (!since && !appendOlder) loadedThreadRef.current = String(threadId);
       setMessages((prev) => (
@@ -1404,6 +1412,30 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return () => clearTimeout(timer);
   }, [gifAvailability.cooldownUntil, gifAvailability.status]);
 
+  // Doorbells for the open conversation (an edit, a read marker, a resync) each
+  // asked for a full reread: one incoming DM rang six and made five full loads
+  // at once (8B, A3). A burst now shares one reread in flight and at most one
+  // after it, per account and conversation; the list follows each reread.
+  const rereadsRef = useRef(null);
+  if (!rereadsRef.current) rereadsRef.current = createCoalescedRuns();
+  const rereadOpenConversation = useCallback((mode, threadId) => (
+    rereadsRef.current(`${user?.id || ""}:${mode}:${threadId}`, async () => {
+      if (mode === "main") {
+        if (String(threadId) !== String(selectedThreadIdRef.current)) return false;
+        await loadThread(threadId, { silent: true });
+        await refreshThreads({ silent: true });
+        return true;
+      }
+      const target = lookIntoThreadRef.current;
+      if (!target?.verseKey || String(target.threadId) !== String(threadId)) return false;
+      await loadLookIntoThread(target, { silent: true });
+      await loadLookInto({ silent: true });
+      return true;
+    }).catch(() => {
+      // The polling floor and the next doorbell recover a failed reread.
+    })
+  ), [loadLookInto, loadLookIntoThread, loadThread, refreshThreads, user?.id]);
+
   useEffect(() => {
     if (!realtimeEnabled) {
       setRealtimeState("off");
@@ -1478,28 +1510,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       onUpdate: async () => {
         setRealtimeState("on");
         setRealtimeFallback(false);
-        if (mode === "main") {
-          await loadThread(threadId, { silent: true });
-          refreshThreads({ silent: true });
-          return;
-        }
-        const target = lookIntoThreadRef.current;
-        if (!target?.verseKey || !target?.threadId) return;
-        await loadLookIntoThread(target, { silent: true });
-        loadLookInto({ silent: true });
+        await rereadOpenConversation(mode, threadId);
       },
       onDelete: async () => {
         setRealtimeState("on");
         setRealtimeFallback(false);
-        if (mode === "main") {
-          await loadThread(threadId, { silent: true });
-          refreshThreads({ silent: true });
-          return;
-        }
-        const target = lookIntoThreadRef.current;
-        if (!target?.verseKey || !target?.threadId) return;
-        await loadLookIntoThread(target, { silent: true });
-        loadLookInto({ silent: true });
+        await rereadOpenConversation(mode, threadId);
       },
       onStatus: (status) => {
         const normalized = String(status || "").trim().toUpperCase();
@@ -1529,7 +1545,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setRealtimeDetail(formatRealtimeReason(sub.reason));
     }
     return () => sub.unsubscribe();
-  }, [activeMode, formatRealtimeReason, loadLookInto, loadLookIntoThread, loadThread, lookIntoThread?.surfaceKind, lookIntoThread?.threadId, realtimeEnabled, refreshThreads, selectedThreadId]);
+  }, [activeMode, formatRealtimeReason, loadLookInto, loadLookIntoThread, loadThread, lookIntoThread?.surfaceKind, lookIntoThread?.threadId, realtimeEnabled, refreshThreads, rereadOpenConversation, selectedThreadId]);
 
   const selectedThread = useMemo(
     () => threads.find((row) => String(row.id) === String(selectedThreadId)) || null,
@@ -2187,10 +2203,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
 
     const drafts = picked.map(makeComposerDraft).filter(Boolean);
-    const next = [...composerFiles, ...drafts];
-    const limit = composerUsesSingleNativeMedia ? 1 : 4;
+    // What the server takes for a DM or a Look Into message: 3 files of up to
+    // 12 MB each (backend middlewares/multer.js, uploadChat). The composer
+    // keeps to it and says why, rather than letting a send be refused.
+    const oversized = drafts.filter((draft) => Number(draft.size) > MESSAGE_ATTACHMENT_MAX_BYTES);
+    oversized.forEach(revokeComposerDraft);
+    const next = [...composerFiles, ...drafts.filter((draft) => !oversized.includes(draft))];
+    const limit = composerUsesSingleNativeMedia ? 1 : MESSAGE_ATTACHMENT_MAX_FILES;
     const clipped = next.slice(0, limit);
     next.slice(limit).forEach(revokeComposerDraft);
+    setAttachmentsNotice(oversized.length
+      ? `${oversized.length === 1 ? "That file is" : "Some files are"} over the 12 MB limit.`
+      : next.length > limit ? `Up to ${limit} ${limit === 1 ? "attachment" : "attachments"} per message.` : "");
     setComposerFiles(clipped);
     setSavedDraft(old => ({ ...old, files: clipped.map(file => ({ name: file.name, size: file.size })), ...(composerUsesSingleNativeMedia ? { gifHint: false } : {}) }));
     if (composerUsesSingleNativeMedia) setSelectedGif(null);
@@ -2392,81 +2416,103 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const deliverQueuedMessage = useCallback(async (job) => {
     const pause = (ms) => new Promise((resolve) => { window.setTimeout(resolve, ms); });
-    // A submission left from before (the app closed mid-send) holds the
-    // journal: finish it first, quietly, and let the thread reload show it.
-    const finishLeftover = async () => {
+    const sameThread = () => String(job.threadId) === String(selectedThreadIdRef.current);
+    // An earlier message of this conversation still holds its journal slot.
+    // One of this session's, stopped unconfirmed: retry it under its own
+    // operation and settle its row. One left by an earlier session: finish it
+    // quietly and let the thread show the outcome. Either way, once.
+    const resolveHeldSlot = async () => {
+      const held = [...failedSendsRef.current.values()].find((other) => (
+        other.recovering && other !== job && String(other.threadId) === String(job.threadId)
+      ));
       try {
-        const confirmed = await job.actions.check();
-        if (!confirmed) await job.actions.retry([]);
+        // retry() checks the operation first and answers with its committed
+        // result when the server already has it.
+        const settled = await job.actions.retry(held ? held.files.map((draft) => draft.file) : []);
+        job.actions.clear();
+        if (held) {
+          failedSendsRef.current.delete(String(held.optimisticId));
+          const heldPayload = toMainMessage(settled?.data?.payload || {});
+          if (heldPayload?.id) settleSentMessage(held.optimisticId, heldPayload);
+          else setMessages((prev) => prev.filter((row) => String(row.id) !== String(held.optimisticId)));
+        }
       } catch {
-        // Its outcome stays unknown; it no longer blocks this conversation.
+        // Still unknown: it keeps the slot and its row keeps saying so.
       }
-      job.actions.clear();
-      if (String(job.threadId) === String(selectedThreadIdRef.current)) {
-        void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });
-      }
+      if (sameThread()) void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });
     };
+    // A new message is submitted once; every later try, and any try of a
+    // message whose operation is already in the journal, retries that
+    // operation, which checks it first and posts again under the same ID only
+    // if the server does not have it, so it can never arrive twice
+    // (reliableSendPolicy.js).
+    let sameOperation = Boolean(job.recovering);
+    let slotResolved = false;
     let result = null;
-    let failure = null;
-    let refusal = null;
+    let stopped = null;
     for (let attempt = 0; ; attempt += 1) {
       if (!job.owned()) return;
       try {
-        if (attempt === 0 && !job.recovering) {
-          result = await job.actions.submit(job.payload);
-        } else {
-          result = await job.actions.check();
-          if (!result) result = await job.actions.retry(job.files.map((draft) => draft.file));
-        }
+        result = sameOperation
+          ? await job.actions.retry(job.files.map((draft) => draft.file))
+          : await job.actions.submit(job.payload);
         break;
       } catch (error) {
         if (!job.owned()) return;
-        const status = Number(error?.response?.status || 0);
-        const code = String(error?.code || error?.response?.data?.code || "");
-        if (code === "operation_pending" && attempt === 0 && !job.recovering) {
-          await finishLeftover();
-          attempt = -1;
-          continue;
-        }
-        const refused = attempt === 0 && !job.recovering && [400, 403, 404, 422].includes(status);
-        const stuck = ["operation_limit", "attachment_reselect", "operation_format", "account_changed"].includes(code);
-        if (refused || stuck || attempt >= SEND_RETRY_DELAYS_MS.length) {
-          failure = error;
-          // A refusal is worded for people (a block, a closed conversation, a
-          // GIF it cannot use), so it is said once. Anything else stays on the
-          // row as "Not sent".
-          if (refused) {
-            refusal = String(error?.response?.data?.code || "").trim().toLowerCase() === "invalid_gif"
-              ? "That GIF couldn’t be sent. Try another."
-              : error?.response?.data?.message || "This message couldn’t be sent.";
-          }
+        const decision = sendFailureDecision(error, attempt);
+        if (decision.action === "abandon") return;
+        if (decision.action === "committed") {
+          // It went through but is no longer visible to its sender: the
+          // thread reload shows what is.
+          result = { data: {} };
           break;
         }
-        await pause(SEND_RETRY_DELAYS_MS[attempt]);
+        if (decision.action === "slot-taken") {
+          if (!slotResolved) {
+            slotResolved = true;
+            await resolveHeldSlot();
+            attempt = -1;
+            continue;
+          }
+          // Nothing of this message was submitted.
+          stopped = { outcome: "blocked", reason: "An earlier message is still waiting." };
+          break;
+        }
+        if (decision.action === "stop") {
+          stopped = decision;
+          break;
+        }
+        sameOperation = true;
+        await pause(decision.delayMs);
       }
     }
-    job.actions.clear();
-    if (failure) {
-      failedSendsRef.current.set(String(job.optimisticId), job);
+    // True once the journal no longer holds this message: it was confirmed,
+    // or the server refused its very first POST.
+    const released = stopped?.outcome === "blocked" ? true : job.actions.clear();
+    if (stopped) {
+      // A later try reuses the operation while the journal holds it, so the
+      // message can never arrive twice; once released it is a new submission.
+      failedSendsRef.current.set(String(job.optimisticId), { ...job, recovering: !released });
       setMessages((prev) => prev.map((row) => (
-        String(row.id) === String(job.optimisticId) ? { ...row, pending: false, failed: true, failReason: refusal } : row
+        String(row.id) === String(job.optimisticId)
+          ? { ...row, pending: false, failed: true, failLabel: stoppedSendLabel(stopped.outcome, stopped.reason) }
+          : row
       )));
       // The reason is on the row itself; the website also says it in a toast.
-      if (refusal && !isNativeTrial()) toast.error(refusal);
+      if (stopped.outcome === "refused" && stopped.reason && !isNativeTrial()) toast.error(stopped.reason);
       return;
     }
     job.files.forEach(revokeComposerDraft);
     const payload = toMainMessage(result?.data?.payload || {});
-    const sameThread = String(job.threadId) === String(selectedThreadIdRef.current);
     if (payload?.id) {
       settleSentMessage(job.optimisticId, payload);
       const nextCursor = buildCursor(payload.createdAt, payload.id);
-      if (nextCursor && sameThread) mainSinceCursorRef.current = nextCursor;
+      if (nextCursor && sameThread()) mainSinceCursorRef.current = nextCursor;
     } else {
       // Confirmed by a later check, which answers with the stored result
       // rather than the message: the thread itself shows it.
       setMessages((prev) => prev.filter((row) => String(row.id) !== String(job.optimisticId)));
-      if (sameThread) void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });
+      if (sameThread()) void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });
     }
     void refreshThreads({ silent: true });
   }, [loadThread, refreshThreads, settleSentMessage]);
@@ -2565,16 +2611,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     enqueueMainMessage({ optimisticId, threadId: selectedThreadId, payload, files: pendingFiles });
   }, [enqueueMainMessage, setSavedDraft, composerCanSendMedia, composerFiles, composerReply, composerText, selectedGif, selectedThreadId, user?.id]);
 
-  // "Not sent · Tap to try again": the same content as a new submission.
+  // A tap on a stopped message: tried again under its own operation while the
+  // journal still holds it, as a new submission once it was released.
   const retryFailedMainMessage = useCallback((message) => {
     const job = failedSendsRef.current.get(String(message.id));
     if (!job) return;
     failedSendsRef.current.delete(String(message.id));
     setMessages((prev) => prev.map((row) => (
-      String(row.id) === String(message.id) ? { ...row, pending: true, failed: false, failReason: null, createdAt: new Date().toISOString() } : row
+      String(row.id) === String(message.id) ? { ...row, pending: true, failed: false, failLabel: null, createdAt: new Date().toISOString() } : row
     )));
-    enqueueMainMessage({ optimisticId: job.optimisticId, threadId: job.threadId, payload: job.payload, files: job.files });
-  }, [enqueueMainMessage]);
+    sendQueueRef.current.push({ ...job, owned: recoveryOwner(user?.id) });
+    void drainSendQueue();
+  }, [drainSendQueue, user?.id]);
 
   // A submission left in this conversation's journal by an earlier session
   // (the app closed mid-send): shown pending and finished in the background,
@@ -2583,6 +2631,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   useEffect(() => {
     if (!leftoverSend || !selectedThreadId || !user?.id) return;
     if (sendWorkerRef.current || sendQueueRef.current.length > 0) return;
+    // This session already shows that message, stopped unconfirmed: its row
+    // and its tap own the operation.
+    if ([...failedSendsRef.current.values()].some((job) => job.recovering && String(job.threadId) === String(selectedThreadId))) return;
     if (leftoverSend.state === "confirmed") {
       reliableMessage.clear();
       return;
@@ -2604,15 +2655,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       meta: {},
     }]));
     const payload = { threadId: selectedThreadId, text, ...(fields.replyToMessageId ? { replyToMessageId: fields.replyToMessageId } : {}) };
+    const actions = { submit: reliableMessage.submit, check: reliableMessage.check, retry: reliableMessage.retry, clear: reliableMessage.clear };
     if (failed) {
+      // The server refused it outright: a tap sends it again as new.
       reliableMessage.clear();
-      failedSendsRef.current.set(optimisticId, { optimisticId, threadId: selectedThreadId, payload, files: [] });
+      failedSendsRef.current.set(optimisticId, { optimisticId, threadId: selectedThreadId, payload, files: [], recovering: false, actions });
+      setMessages((prev) => prev.map((row) => (String(row.id) === optimisticId ? { ...row, failLabel: stoppedSendLabel("refused", leftoverSend.message || null) } : row)));
       return;
     }
     sendQueueRef.current.unshift({
       optimisticId, threadId: selectedThreadId, payload, files: [], recovering: true,
       owned: recoveryOwner(user.id),
-      actions: { submit: reliableMessage.submit, check: reliableMessage.check, retry: reliableMessage.retry, clear: reliableMessage.clear },
+      actions,
     });
     void drainSendQueue();
     // Once per leftover submission and conversation.
@@ -4152,7 +4206,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                           retryFailedMainMessage(message);
                                         }}
                                       >
-                                        {message.failReason ? `Not sent · ${message.failReason} Tap to try again` : "Not sent · Tap to try again"}
+                                        {message.failLabel || "Not sent · Tap to try again"}
                                       </button>
                                     ) : null}
                                   </>
