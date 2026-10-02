@@ -35,3 +35,45 @@ test('a foreground notification is recognised in the APNs (r) and FCM (flat) sha
  received({data:{aps:{},r:{v:'1',e:'9',a:'b'.repeat(32)}}});
  assert.equal(seen.length,2);h.controller.dispose();
 });
+
+// Notification contract v2 (docs/mobile/phase8b-notification-contract-v2.md r1, §3 and §7).
+function v2Harness(answer) {
+ const listeners=new Map(),stored=[],cleared=[],posts=[];
+ const boundary=createSessionBoundary();boundary.reset('A');
+ const plugin={checkPermissions:async()=>({receive:'granted'}),requestPermissions:async()=>({receive:'granted'}),createChannel:async()=>{},
+   addListener:async(name,callback)=>{listeners.set(name,callback);return{remove:async()=>{if(listeners.get(name)===callback)listeners.delete(name);}};},
+   register:async()=>{listeners.get('registration')({value:'token'});},unregister:async()=>{}};
+ const http={post:async(_path,body)=>{posts.push(body);return{data:{registration:{installationId:'11111111-1111-4111-8111-111111111111',attachmentTag:'b'.repeat(32),...answer}}};}};
+ const notifications={protocol:async()=>2,storeCredential:async(display,tag)=>{stored.push({display,tag});return true;},clear:async()=>{cleared.push(1);}};
+ const controller=createPushReconciler({plugin,http,boundary,platform:()=> 'android',storage:()=>null,timeoutMs:50,notifications});
+ return{controller,boundary,stored,cleared,posts};
+}
+const DISPLAY={credential:'rpd1.opaque-credential-value',expiresAt:'2026-11-01T00:00:00.000Z',detailsPath:'/rora/main/push/display',avatarPath:'/rora/main/push/display/avatar'};
+
+test('v2: the native answer is advertised, and a protocol 2 credential goes to native storage only',async()=>{
+ const h=v2Harness({protocol:2,display:DISPLAY});
+ const result=await h.controller.sync();
+ assert.equal(result.state,'active');
+ assert.deepEqual(h.posts[0].capabilities,{notifications:2});
+ assert.deepEqual(h.stored,[{display:DISPLAY,tag:'b'.repeat(32)}]);
+ assert.equal('display' in h.controller.current(),false,'the attachment the app holds carries no credential');
+ assert.equal(h.controller.current().protocol,2);
+ h.controller.dispose();
+});
+
+test('v2: a protocol 1 answer stores nothing (server activation off, or an older server)',async()=>{
+ const h=v2Harness({protocol:1});
+ await h.controller.sync();
+ assert.deepEqual(h.stored,[]);
+ h.controller.dispose();
+});
+
+test('v2: logout or another account clears the native notification state',async()=>{
+ const h=v2Harness({protocol:2,display:DISPLAY});
+ await h.controller.sync();
+ const before=h.cleared.length;
+ h.boundary.reset('B');
+ await tick();
+ assert.equal(h.cleared.length,before+1);
+ h.controller.dispose();
+});

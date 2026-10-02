@@ -12,6 +12,7 @@ import { apiOrigin } from './nativeMedia.js';
 import { setMediaActive } from "./mediaLifecycle.js";
 // Registers the Android keyboard report before any screen needs it (login included).
 import './nativeKeyboard.js';
+import { syncNotificationState } from './notificationBridge.js';
 import { useEffect, useRef, useState } from 'react';
 import { PushNotifications } from '@capacitor/push-notifications';
 import NativeTrialControls from './NativeTrialControls.jsx';
@@ -250,7 +251,12 @@ export default function NativePlatformBridge() {
     void add(App.addListener('appRestoredResult', () => { void cleanupNativeCaptures().catch(() => {}); }));
     void add(App.addListener('appUrlOpen', ({ url }) => { void receiveUrl(url); }));
     void App.getLaunchUrl().then(result => { if (!stopped && result?.url) void receiveUrl(result.url); }).catch(() => {});
-    void add(App.addListener('appStateChange', ({ isActive }) => { void recovery.setActive(isActive); }));
+    void add(App.addListener('appStateChange', ({ isActive }) => {
+      void recovery.setActive(isActive);
+      // Shown conversation notifications and the iPhone's icon badge follow
+      // what was read elsewhere (notification contract v2).
+      if (isActive) void syncNotificationState();
+    }));
     void add(App.addListener('backButton', () => {
       // One back press closes exactly one layer: the most recently opened
       // registered layer first; failing that, the topmost modal dialog that

@@ -21,6 +21,7 @@ import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } f
 import { isNativeTrial } from "../../platform/native.js";
 import { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";
 import { createCoalescedRuns } from "../../platform/coalescedRuns.js";
+import { syncNotificationState } from "../../platform/notificationBridge.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
@@ -1199,6 +1200,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (readCreditRef.current.get(threadKey) === newestMainMessageId) return;
     readCreditRef.current.set(threadKey, newestMainMessageId);
     axios.post(`/rora/main/messages/threads/${threadKey}/read`).then(() => {
+      // The conversation's notification goes and the iPhone badge follows.
+      void syncNotificationState({ force: true });
       setThreads((prev) => {
         let changed = false;
         const next = prev.map((row) => {

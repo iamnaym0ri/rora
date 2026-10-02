@@ -59,7 +59,8 @@ test('an iOS tap carries the fields under r and navigates exactly like the flat 
   assert.deepEqual(readTapPayload(apnsPayload.data),{ok:true,eventRef:'1712',tag});
   assert.deepEqual(readTapPayload(payload.data),{ok:true,eventRef:'501',tag});
   for (const r of ['{"v":"1"}',['1'],null]) assert.equal(readTapPayload({...apnsPayload.data,r}).ok,false,JSON.stringify(r));
-  assert.equal(readTapPayload({aps:{},r:{v:'2',e:'1',a:tag}}).reason,'unsupported_version');
+  assert.equal(readTapPayload({aps:{},r:{v:'2',e:'1',a:tag}}).ok,true);
+  assert.equal(readTapPayload({aps:{},r:{v:'3',e:'1',a:tag}}).reason,'unsupported_version');
   assert.equal(await handlePushTap(apnsPayload,{...f.deps,journal:f.journal()}),'navigated');
   assert.equal(await handlePushTap(apnsPayload,{...f.deps,journal:f.journal()}),'duplicate');
   assert.equal(f.count(),1);
