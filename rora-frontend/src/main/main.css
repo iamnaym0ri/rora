@@ -509,6 +509,16 @@ body.main-shell-viewport-lock {
     touch-action: manipulation;
   }
 
+  /* A post's picture runs the full width of its card, square-cornered and
+     unframed (owner): out past the card's 10px padding to its edges. */
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-tile.is-mobile-feed-card .main-media-tile-media {
+    width: auto;
+    max-width: none;
+    margin-inline: -10px;
+    border: 0;
+    border-radius: 0;
+  }
+
   .main-shell-root.is-phone .main-media-tile-head {
     align-items: flex-start;
     gap: 8px;

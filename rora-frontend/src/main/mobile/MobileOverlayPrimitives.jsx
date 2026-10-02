@@ -22,6 +22,17 @@ function renderInMobileOverlayRoot(content) {
   return mountNode ? createPortal(content, mountNode) : content;
 }
 
+// The same, for an overlay a section renders inline, like a Feed post's
+// comments: mounted at the shell root once that is in the document, so it is
+// there from before it first opens. Off (`enabled` false) it renders in place.
+export function MobileOverlayLayer({ enabled = true, children }) {
+  const [mountNode, setMountNode] = useState(null);
+  useEffect(() => {
+    setMountNode(enabled && typeof document !== "undefined" ? document.querySelector(".main-shell-root.is-phone") : null);
+  }, [enabled]);
+  return mountNode ? createPortal(children, mountNode) : children;
+}
+
 export function MobileOverlayStack({ active = false, children }) {
   return (
     <div
