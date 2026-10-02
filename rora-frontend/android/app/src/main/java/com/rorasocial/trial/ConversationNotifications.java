@@ -1,0 +1,351 @@
+package com.rorasocial.trial;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.BitmapShader;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Shader;
+import android.os.Build;
+import android.os.Bundle;
+import android.service.notification.StatusBarNotification;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.app.Person;
+import androidx.core.graphics.drawable.IconCompat;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
+import org.json.JSONObject;
+
+/**
+ * Conversation notifications, notification contract v2
+ * (docs/mobile/phase8b-notification-contract-v2.md, r1; owner-approved 2026-10-02).
+ *
+ * One notification per conversation, tagged with the push's opaque group key
+ * `g` and refreshed by every push for it: the first message of a run may alert
+ * (`s` 1), the rest update it quietly. Names and pictures are never in a push.
+ * They come from Rora's display-details route, read with this installation's
+ * display credential within a 4 s budget; anything slower or failing shows the
+ * generic Rora wording built from the push's own count, so a notification is
+ * never lost over a picture. Work that is known stale (another account's tag,
+ * an event Rora no longer shows, a revoked credential) is dropped, never shown
+ * generically. A tap carries the same data a v1 tap does to the Capacitor push
+ * plugin, so the tap journal, the cold tap and the account check are unchanged.
+ */
+final class ConversationNotifications {
+    static final String CHANNEL_ID = "rora_notifications";
+    private static final int NOTIFICATION_ID = 2;
+    private static final int BUDGET_MS = 4000;
+    private static final int AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+    private static final Pattern DIGITS = Pattern.compile("^\\d{1,19}$");
+    private static final Pattern TAG = Pattern.compile("^[a-f0-9]{16,64}$");
+    private static final Pattern GROUP = Pattern.compile("^[a-f0-9]{32}$");
+    private static final String[] DATA_KEYS = { "v", "e", "a", "c", "g", "n", "s", "b" };
+    // The newest event settled per conversation in this process: a slower,
+    // older fetch that finishes later never overrides a newer one.
+    private static final Map<String, Long> newestDrawn = new ConcurrentHashMap<>();
+
+    private ConversationNotifications() {}
+
+    static boolean isConversationPush(Map<String, String> data) {
+        return data != null && "2".equals(data.get("v"));
+    }
+
+    /** One v2 push, on the messaging service's worker thread. */
+    static void deliver(Context context, String messageId, Map<String, String> data) {
+        String e = data.get("e"), a = data.get("a"), g = data.get("g"), n = data.get("n");
+        if (!matches(DIGITS, e) || !matches(TAG, a) || !matches(GROUP, g) || !matches(DIGITS, n)) return;
+        JSONObject binding = NotificationCredentialStore.load(context);
+        // Signed out, or a push for another account still queued on the phone.
+        if (binding == null || !a.equals(binding.optString("attachmentTag"))) return;
+        Details details = Details.fetch(binding, e, System.currentTimeMillis() + BUDGET_MS);
+        settle(context, binding, data, details, "1".equals(data.get("s")), messageId);
+    }
+
+    /**
+     * Re-reads every conversation notification on show: after a conversation
+     * is read here, and when the app comes to the front. Read or no longer
+     * shown ones go; the rest are redrawn quietly with the current count.
+     */
+    static void reconcile(Context context) {
+        final JSONObject binding = NotificationCredentialStore.load(context);
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager == null) return;
+        // Each shown conversation is asked at once, within one shared budget, so
+        // a slow answer for one never holds the others back.
+        List<Thread> asks = new ArrayList<>();
+        for (StatusBarNotification shown : manager.getActiveNotifications()) {
+            String g = shown.getTag();
+            if (shown.getId() != NOTIFICATION_ID || !matches(GROUP, g)) continue;
+            Bundle extras = shown.getNotification().extras;
+            String e = extras.getString("rora.e"), a = extras.getString("rora.a");
+            if (binding == null || a == null || !a.equals(binding.optString("attachmentTag"))) { cancel(context, g); continue; }
+            if (asks.size() >= 8) continue;
+            Map<String, String> data = new HashMap<>();
+            data.put("v", "2"); data.put("e", e); data.put("a", a); data.put("c", "directMessages"); data.put("g", g);
+            data.put("n", extras.getString("rora.n", "1")); data.put("s", "0");
+            Thread ask = new Thread(() -> {
+                Details details = Details.fetch(binding, e, System.currentTimeMillis() + BUDGET_MS);
+                // Could not ask: leave it as it is.
+                if (details.outcome != Outcome.GENERIC) settle(context, binding, data, details, false, "rora-v2-" + e);
+            }, "rora-notifications");
+            asks.add(ask);
+            ask.start();
+        }
+        long until = System.currentTimeMillis() + BUDGET_MS + 1000;
+        for (Thread ask : asks) {
+            try {
+                ask.join(Math.max(1, until - System.currentTimeMillis()));
+            } catch (InterruptedException stop) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+
+    /** Logout or account change: nothing of the previous account stays on screen. */
+    static void clearAll(Context context) {
+        newestDrawn.clear();
+        NotificationManagerCompat.from(context).cancelAll();
+    }
+
+    private static void settle(Context context, JSONObject binding, Map<String, String> data, Details details, boolean alert, String messageId) {
+        String g = data.get("g");
+        if (details.outcome == Outcome.REVOKED) { NotificationCredentialStore.clear(context); cancel(context, g); return; }
+        // Still the same account when the answer arrives, and nothing newer
+        // settled: an older event's answer, even "read", is older news.
+        JSONObject current = NotificationCredentialStore.load(context);
+        if (current == null || !binding.optString("attachmentTag").equals(current.optString("attachmentTag"))) return;
+        long event = Long.parseLong(data.get("e"));
+        synchronized (newestDrawn) {
+            Long newest = newestDrawn.get(g);
+            if (newest != null && newest > event) return;
+            newestDrawn.put(g, event);
+        }
+        if (details.outcome == Outcome.DROP || details.outcome == Outcome.READ) { cancel(context, g); return; }
+        int count = details.outcome == Outcome.SHOW ? details.unread : parseCount(data.get("n"));
+        post(context, messageId, data, count, alert, details);
+    }
+
+    private static void post(Context context, String messageId, Map<String, String> data, int count, boolean alert, Details details) {
+        ensureChannel(context);
+        String g = data.get("g");
+        boolean detailed = details.outcome == Outcome.SHOW;
+        String title = detailed ? details.title : "Rora";
+        String body = detailed ? details.body : genericBody(count);
+        PendingIntent tap = tapIntent(context, messageId, data);
+        // What a lock screen that hides sensitive content shows instead.
+        Notification lockVersion = new NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_rora)
+            .setContentTitle(detailed && !details.lockTitle.isEmpty() ? details.lockTitle : "Rora")
+            .setContentText(detailed && !details.lockBody.isEmpty() ? details.lockBody : genericBody(count))
+            .build();
+        Bundle extras = new Bundle();
+        extras.putString("rora.e", data.get("e"));
+        extras.putString("rora.a", data.get("a"));
+        extras.putString("rora.n", String.valueOf(count));
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_rora)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(lockVersion)
+            .setNumber(count)
+            .setAutoCancel(true)
+            .setContentIntent(tap)
+            // The first message of a run may sound; updates inside it never do,
+            // even if the person had swiped the notification away.
+            .setOnlyAlertOnce(!alert)
+            .setSilent(!alert)
+            .addExtras(extras);
+        if (detailed && "dm".equals(details.kind)) {
+            Person.Builder sender = new Person.Builder().setName(title).setKey("rora:" + g);
+            if (details.avatar != null) sender.setIcon(IconCompat.createWithBitmap(details.avatar));
+            builder.setStyle(new NotificationCompat.MessagingStyle(new Person.Builder().setName("You").build())
+                .addMessage(body, System.currentTimeMillis(), sender.build()));
+        }
+        if (details.avatar != null) builder.setLargeIcon(details.avatar);
+        try {
+            NotificationManagerCompat.from(context).notify(g, NOTIFICATION_ID, builder.build());
+        } catch (SecurityException notAllowed) {
+            // Notifications are off for Rora: the OS has the last word.
+        }
+    }
+
+    private static PendingIntent tapIntent(Context context, String messageId, Map<String, String> data) {
+        // One intent per conversation (the action carries its key), refreshed by
+        // each push, so a tap always opens that conversation's newest event.
+        Intent intent = new Intent(context, MainActivity.class)
+            .setAction("com.rorasocial.push.CONVERSATION." + data.get("g"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        // The Capacitor push plugin reads a tap from google.message_id plus the
+        // push's own data, exactly as for a notification Android drew itself.
+        intent.putExtra("google.message_id", messageId != null ? messageId : "rora-v2-" + data.get("e"));
+        for (String key : DATA_KEYS) if (data.get(key) != null) intent.putExtra(key, data.get(key));
+        return PendingIntent.getActivity(context, data.get("g").hashCode(), intent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static void ensureChannel(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager == null || manager.getNotificationChannel(CHANNEL_ID) != null) return;
+        // The same channel the app creates when it registers (pushReconciler.js).
+        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Rora notifications", NotificationManager.IMPORTANCE_HIGH);
+        channel.setDescription("Messages, friend requests, Verse activity and account notices.");
+        channel.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
+        channel.enableVibration(true);
+        manager.createNotificationChannel(channel);
+    }
+
+    private static void cancel(Context context, String g) {
+        NotificationManagerCompat.from(context).cancel(g, NOTIFICATION_ID);
+    }
+
+    /** The contract's generic grammar: 1, 2-9, then 9+. */
+    static String genericBody(int count) {
+        if (count <= 1) return "You have 1 new message";
+        if (count <= 9) return "You have " + count + " new messages";
+        return "You have 9+ new messages";
+    }
+
+    private static int parseCount(String n) {
+        try { return (int) Math.max(1, Math.min(Long.parseLong(n), Integer.MAX_VALUE)); } catch (Exception bad) { return 1; }
+    }
+
+    private static boolean matches(Pattern pattern, String value) {
+        return value != null && pattern.matcher(value).matches();
+    }
+
+    private enum Outcome { SHOW, GENERIC, READ, DROP, REVOKED }
+
+    private static final class Details {
+        Outcome outcome = Outcome.GENERIC;
+        String kind = "dm";
+        String title = "";
+        String body = "";
+        String lockTitle = "";
+        String lockBody = "";
+        int unread = 1;
+        Bitmap avatar;
+
+        static Details fetch(JSONObject binding, String event, long deadline) {
+            Details details = new Details();
+            String origin = binding.optString("apiOrigin");
+            String credential = binding.optString("credential");
+            try {
+                Response answer = get(origin + binding.optString("detailsPath") + "?e=" + event, credential, deadline);
+                if (answer.status == 404) { details.outcome = Outcome.DROP; return details; }
+                if (answer.status == 401) {
+                    details.outcome = "credential_revoked".equals(codeOf(answer.body)) ? Outcome.REVOKED : Outcome.GENERIC;
+                    return details;
+                }
+                if (answer.status != 200) return details;
+                JSONObject json = new JSONObject(new String(answer.body, StandardCharsets.UTF_8));
+                int unread = json.optInt("unread", -1);
+                if (unread == 0) { details.outcome = Outcome.READ; return details; }
+                JSONObject text = json.optJSONObject("text");
+                JSONObject lock = json.optJSONObject("lock");
+                if (unread < 1 || text == null || lock == null) return details;
+                details.kind = json.optString("kind", "dm");
+                details.title = text.optString("title");
+                details.body = text.optString("body");
+                details.lockTitle = lock.optString("title");
+                details.lockBody = lock.optString("body");
+                details.unread = unread;
+                if (details.title.isEmpty() || details.body.isEmpty()) return details;
+                details.outcome = Outcome.SHOW;
+                if (json.optBoolean("avatar") && System.currentTimeMillis() < deadline) {
+                    try {
+                        Response picture = get(origin + binding.optString("avatarPath") + "?e=" + event, credential, deadline);
+                        if (picture.status == 200 && picture.body.length > 0) details.avatar = circle(picture.body);
+                    } catch (Exception noPicture) {
+                        // Shown without a picture rather than late.
+                    }
+                }
+                return details;
+            } catch (Exception unavailable) {
+                // Offline, a timeout or an unreadable answer: the generic notification.
+                return details;
+            }
+        }
+    }
+
+    private static final class Response {
+        int status;
+        byte[] body = new byte[0];
+    }
+
+    private static Response get(String url, String credential, long deadline) throws Exception {
+        int remaining = (int) Math.max(1, deadline - System.currentTimeMillis());
+        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            connection.setConnectTimeout(remaining);
+            connection.setReadTimeout(remaining);
+            connection.setInstanceFollowRedirects(false);
+            connection.setUseCaches(false);
+            connection.setRequestProperty("Authorization", "Bearer " + credential);
+            Response response = new Response();
+            response.status = connection.getResponseCode();
+            InputStream in = response.status >= 400 ? connection.getErrorStream() : connection.getInputStream();
+            if (in != null) response.body = readBounded(in, deadline);
+            return response;
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private static byte[] readBounded(InputStream in, long deadline) throws Exception {
+        try (InputStream stream = in; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[16 * 1024];
+            int read;
+            while ((read = stream.read(buffer)) != -1) {
+                out.write(buffer, 0, read);
+                if (out.size() > AVATAR_MAX_BYTES) throw new IllegalStateException("too large");
+                if (System.currentTimeMillis() > deadline) throw new IllegalStateException("over budget");
+            }
+            return out.toByteArray();
+        }
+    }
+
+    private static String codeOf(byte[] body) {
+        try { return new JSONObject(new String(body, StandardCharsets.UTF_8)).optString("code"); } catch (Exception none) { return ""; }
+    }
+
+    private static Bitmap circle(byte[] bytes) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = Math.max(1, Math.min(bounds.outWidth, bounds.outHeight) / 256);
+        Bitmap source = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
+        if (source == null) return null;
+        int size = Math.min(source.getWidth(), source.getHeight());
+        Bitmap output = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        BitmapShader shader = new BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        android.graphics.Matrix shift = new android.graphics.Matrix();
+        shift.setTranslate(-(source.getWidth() - size) / 2f, -(source.getHeight() - size) / 2f);
+        shader.setLocalMatrix(shift);
+        paint.setShader(shader);
+        new Canvas(output).drawCircle(size / 2f, size / 2f, size / 2f, paint);
+        return output;
+    }
+}
