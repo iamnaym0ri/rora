@@ -24,6 +24,12 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+        <!-- Rora's display details for a conversation notification already posted
+             (contract v2 r3 §7.1): an expedited job, run by the system only. -->
+        <service
+            android:name=".ConversationEnrichJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
 
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"

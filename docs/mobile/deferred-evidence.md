@@ -8,7 +8,8 @@
 > - The Apple association is live on both hosts.
 > - Push is enabled in `development` with both providers.
 > - Signed Android build 3 is packaged; it is interim.
-> - Still open: the named child-safety owner, the Apple token migration (still absent in production), the Play app-signing fingerprint, key backups, and iPad D-10.
+> - The child-safety contact is now named: the account holder (2026-10-02). Its reporting channel, response time and coverage are still open.
+> - Still open: the Apple token migration (still absent in production), the Play app-signing fingerprint, key backups, and iPad D-10.
 >
 > See [the server continuation report](../reports/mobile-phase-08b-server-continuation-2026-10-02.md).
 
@@ -27,7 +28,7 @@ Last code commit `fd68b2c0`; backend, worker, dispatcher and frontend all on `fd
 | Native CORS | **Closed.** Website, app host, `https://localhost`, `capacitor://localhost` allowed with credentials; unrelated and `null` origins refused. WebView sessions are 8B. |
 | Push/DM recovery/providers | **Android and iOS providers configured (development).** FCM in `project-4a46ffd6-fff3-469e-8c0` and APNs sandbox (team `9W8CN9V8NR`, key `UBY895JY5H`, topic `com.rorasocial.app`), each validated against the provider with a fake token; dispatcher `providers {android:true, ios:true}`, `RORA_PUSH_ENVIRONMENT` development. Real tokens, visible notifications and tap routing are device tests (laptop / iPhone). Production APNs + environment switch at the TestFlight cutover. |
 | App links | **Android published.** `assetlinks.json` (upload key `4B:7C:…:A6`) served on both hosts; Google `assetlinks:check` linked=true. **Add the Play app-signing fingerprint(s)** once Play Console exists. **Apple file generated on `ios/phase-8b-predevice`** (`9W8CN9V8NR.com.rorasocial.app`, Android statement byte-identical); live after integration and deploy. The app also refused every `app.rorasocial.com` link it was handed; fixed in `c1cea129` for both platforms. OS link opening is 8B. |
-| Automated safety cases | **Closed except human ownership.** Dedicated admin actor configured backend-first; login refused live (`noninteractive_actor`); controlled case delivered, idempotent on retry, closed by the owner. Case audit proven live (`6a916c75`); acknowledge/preserve audited (`1e62bb33`); the attribution account can't be assigned cases. **Owner must name the responsible person, coverage and reporting channel.** |
+| Automated safety cases | **Closed except human ownership.** Dedicated admin actor configured backend-first; login refused live (`noninteractive_actor`); controlled case delivered, idempotent on retry, closed by the owner. Case audit proven live (`6a916c75`); acknowledge/preserve audited (`1e62bb33`); the attribution account can't be assigned cases. **Named contact: the account holder (2026-10-02).** Coverage, response time and the reporting channel are still open. |
 | Policy/manual review/authenticated journey | **Live, including the automated pass.** Human approve/remove, late automated result after a human decision (fixed in `fd68b2c0`, re-verified), underage (16–17) and private-access restrictions all proven in production. Missing video/audio uses the staffed manual path. |
 | Legal bindings / historical bypass | **Closed.** Bindings recomputed for the two bound files changed; all verify; activation false; historical bypass still visible. |
 | Apple auth/shared token migration | **Unchanged: awaiting separate sensitive/shared-owner approval.** Apple remains unavailable. |

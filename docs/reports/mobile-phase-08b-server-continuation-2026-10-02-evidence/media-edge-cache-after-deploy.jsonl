@@ -1,0 +1,5 @@
+{"label":"logged-in, public object, fresh key","status":200,"ms":744,"cf":"MISS","setCookie":false,"cacheControl":"public, max-age=0, s-maxage=3600, must-revalidate","corp":"cross-origin","acao":"https://localhost"}
+{"label":"logged-in again, same key","status":200,"ms":161,"cf":"HIT","setCookie":false,"cacheControl":"public, max-age=0, s-maxage=3600, must-revalidate","corp":"cross-origin","acao":"https://localhost"}
+{"label":"logged-in third, same key","status":200,"ms":62,"cf":"HIT","setCookie":false,"cacheControl":"public, max-age=0, s-maxage=3600, must-revalidate","corp":"cross-origin","acao":"https://localhost"}
+{"label":"logged-in, malformed reference (falls through to the session route)","status":404,"ms":429,"cf":"BYPASS","setCookie":true,"cacheControl":"no-store","corp":"same-origin","acao":"https://localhost"}
+{"sessionDropped":true}

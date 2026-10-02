@@ -52,7 +52,7 @@ import { getRateLimitHealth } from "./shared/rateLimit.js";
 import observerRouter from "./observerArch/observerRouter.js";
 import connectorBridgeRouter from "./internalArch/connectorBridgeRouter.js";
 import audienceRouter from "./verseArch/audience/audienceRoutes.js";
-import { mountMediaGateway } from "./mediaArch/mediaRouter.js";
+import { mountMediaGateway, mountPublicMediaGateway } from "./mediaArch/mediaRouter.js";
 import { startRealtimeBus, stopRealtimeBus } from "./realtimeArch/realtimeBus.js";
 import { drainAll as drainRealtime } from "./realtimeArch/realtimeHub.js";
 import { webViewAllowedOrigins } from "./mobileArch/webViewOrigins.js";
@@ -454,6 +454,12 @@ app.get("/health", async (req, res) => {
     workers: getPublicWorkerHealth(),
   });
 });
+
+// Public media first: an object anyone may read is answered before the
+// session stack, so it carries no Set-Cookie and the edge can cache it for
+// logged-in viewers too. Everything else falls through to the session-aware
+// gateway mounted after the session below.
+mountPublicMediaGateway(app);
 
 const sessionMiddleware = session(sessionConfig);
 app.use((req, res, next) => {
