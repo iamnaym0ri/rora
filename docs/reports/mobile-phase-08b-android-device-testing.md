@@ -16,21 +16,21 @@ requests were built and verified. **The owner's UX batch and the new app icon (6
 built and verified on the phone: Feed, Overview, Profile, half sheets, swipe back, and
 returns without a loading screen; then **the last Feed tweaks (6.11)**: comments above the
 dock, full-width pictures, no tap flash on the dock; then **the profile fixes (6.12)**: a smaller
-owner picture on Verse cards and the stream reaching the bottom again. D3 is fixed on a separate branch and waits for server
-integration. Nothing below is a device result unless a section says so with evidence.
+owner picture on Verse cards and the stream reaching the bottom again; then **batch 9 (6.13)**: the
+server's client performance fixes integrated and re-measured, the owner's next requests (login,
+keyboard, no toasts in the app, Messages, profile) built and verified, and D3 proven on the phone
+(live on the server since 16:13Z). Nothing below is a device result unless a section says so with evidence.
 Machine-readable receipts:
 [`preparation-receipt.json`](mobile-phase-08b-android-device-testing-evidence/preparation-receipt.json),
 [`start-screen-and-cold-tap.json`](mobile-phase-08b-android-device-testing-evidence/start-screen-and-cold-tap.json),
 [`integration-retest-2026-10-01.json`](mobile-phase-08b-android-device-testing-evidence/integration-retest-2026-10-01.json),
 [`ux-batch-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/ux-batch-2026-10-02.json),
 [`feed-tweaks-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/feed-tweaks-2026-10-02.json),
-[`profile-fixes-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/profile-fixes-2026-10-02.json).
+[`profile-fixes-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/profile-fixes-2026-10-02.json),
+[`batch9-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/batch9-2026-10-02.json).
 The current update packet for the iPhone session is
-[`docs/mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md),
-with its brief addendum
-[`docs/mobile/phase8b-brief-addendum-2026-10-02.md`](../mobile/phase8b-brief-addendum-2026-10-02.md)
-and the profile brief
-[`docs/mobile/phase8b-imac-brief-profile-fixes-2026-10-02.md`](../mobile/phase8b-imac-brief-profile-fixes-2026-10-02.md).
+[`docs/mobile/phase8b-update-packet-laptop-to-imac-2026-10-02-batch9.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02-batch9.md);
+it supersedes the check lists of the earlier packets.
 
 | Revision | Value | Meaning |
 | --- | --- | --- |
@@ -40,10 +40,12 @@ and the profile brief
 | **Installed-build source (build 2)** | `86bc71b7309031c06ee778c586f02be5bf946fe0` | Code inside the build-2 upload-signed APK; includes the iMac's app-host link fix `c1cea129`. `git log 86bc71b7..origin/main` touches no app path |
 | Build 1 source (superseded) | `6e32766e1cc465b915c5322ad2c5672ccc590afb` | The first package, verified in §3–4.1 and never installed |
 | Integrated iOS head | `512f88a7` | `origin/ios/phase-8b-device-testing`, merged by merge commit `8dfcc7f5f506496079a23b83e89a2e37b3efa492` (no rebase, no force-push). `512f88a7` is an ancestor of the branch head, so the iOS branch can fast-forward |
-| **Device branch app head** | `8575ca8a` | Pushed to `origin/android/phase8b-device-testing`. §6.12 on top of `9311c73e` (§6.11) and `9431a163` (§6.10). Later commits on the branch touch only reports and evidence |
-| Previous app heads | `9311c73e`, `9431a163`, `5a1368b5`, `3f1b46e2` | `9311c73e`: §6.11 (debug APK `0342f909…aa93`). `9431a163`: §6.10 (debug APK `5a9a5eb1…bf9c`). `5a1368b5`: the merge and §6.9 (debug APK `f572dfb6…941e`). `3f1b46e2`: before the merge (debug APK `a94f5ba1…6e86`) |
-| **Installed on the phone now** | debug APK from the app code of `8575ca8a`, sha256 `b7ce0bad102c5a2fe128270dfa9b679430f02391d56f9a790d51661d73b6474e` | Laptop debug signer, release profile, build number 2, `com.rorasocial.app` 1.0.0 (2). The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
-| D3 branch | `android/phase8b-d3-logout-scope` @ `d193c920` | Backend only, pushed, not merged. Needs a release-binding re-record and a deploy (§6.4, §7) |
+| Deployed backend (now) | `5f4a57a2e5e33bdd44b8fafc72bb288c4e8111a9` | `/health` → `deployedSha`, read 2026-10-02 ~21:10Z. `main` is at `b0013b3e` (docs after it) |
+| Integrated server work (batch 9) | `1fb742abd78bda5051247ef94cf2575a0b4b74fe`, `4c861f69` | `server/phase8b-client-perf` by fast-forward (`6d27f347`, `1fb742ab`); `main` `4c861f69` by merge `87d8f87816d2a664ac34784661056248907bf4dd` |
+| **Device branch app head** | `b6a3fa75ebcaf279ccc967f664fbd85636c06d35` | §6.13 (eight commits from `140cc588` on top of the merge). Later commits on the branch touch only reports, evidence and packets |
+| Previous app heads | `8575ca8a`, `9311c73e`, `9431a163`, `5a1368b5`, `3f1b46e2` | `8575ca8a`: §6.12 (debug APK `b7ce0bad…474e`; also the source of the server's signed build 3). `9311c73e`: §6.11 (debug APK `0342f909…aa93`). `9431a163`: §6.10 (debug APK `5a9a5eb1…bf9c`). `5a1368b5`: the merge and §6.9 (debug APK `f572dfb6…941e`). `3f1b46e2`: before the merge (debug APK `a94f5ba1…6e86`) |
+| **Installed on the phone now** | debug APK from the app code of `b6a3fa75`, sha256 `bd96c4aa00177bb8d772d493aebe8372aa6f401e0ba25a70271825a10f745186` | Laptop debug signer (cert SHA-256 `2883ac87…1556`), release profile, build number 2, `com.rorasocial.app` 1.0.0 (2). The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
+| D3 branch | `android/phase8b-d3-logout-scope` @ `d193c920` | Superseded: the server integrated and hardened it as `15d46422` on `main`, live since 16:13Z. Do not merge the old branch |
 
 ---
 
@@ -644,25 +646,139 @@ same class (`ux-profile-verse-card-header-after.png`, the owner's second account
 **Checks:** `test:mobile` 75/75, `test:main-type` and `test:theme-contrast` OK, legal integrity
 passes, 306 bindings match. Not run: the real `…` on a device, the iPhone (shared CSS).
 
+### 6.13 Batch 9: client performance, owner UI requests, re-measure, D3/D4/push (2026-10-02)
+
+Brief: the server's relay of 2026-10-02 (integrate `server/phase8b-client-perf`, apply the owner's
+UI requests, build and test on the A16, return one iMac packet). App code **`b6a3fa75`**; installed
+debug APK **`bd96c4aa…5186`** (laptop debug signer, release profile, 1.0.0 (2)), built from a tree
+identical to `b6a3fa75`, data kept throughout. Receipt with full SHAs and every measurement:
+[`batch9-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/batch9-2026-10-02.json).
+Packet for the iMac:
+[`phase8b-update-packet-laptop-to-imac-2026-10-02-batch9.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02-batch9.md).
+
+**The WebView updated itself** to 153.0.8010.36 overnight and now draws the page edge to edge
+(innerHeight 832 CSS px with safe areas 36/48; before, 748 with none). Device coordinates no
+longer carry the 99 px status-bar offset; the tap helpers now read it and check Rora is in front
+before every tap, after one tap reached the Home button and another opened Chrome. Before the
+baseline the phone had dropped to LTE without connectivity; Wi-Fi was reconnected.
+
+**Integration.** `server/phase8b-client-perf` was taken by fast-forward (`6d27f347` PERF-1,
+`1fb742ab` PERF-2), then `main` `4c861f69` by a normal merge, `87d8f878`: conflict-free, 306
+bindings match. `main` has since moved to `b0013b3e` (public media answered before the session,
+the legal re-record of `server.js` and `mediaRouter.js`, docs): server-only, not merged, no app
+effect. The iMac has pushed nothing since `512f88a7`, which this branch contains.
+
+| Owner request | Commit | Where it applies | A16 result |
+| --- | --- | --- | --- |
+| Login: no "Log in / Explore Rora" switch in the app; use the room | `140cc588` | both apps; website unchanged | switch and showcase gone, form 278–510 of 832, no scroll (`ux9-login-before.png`, `ux9-login-after.png`) |
+| The keyboard must not compress the screen or push it up | `aac6c5e8` | **Android only** (MainActivity, `nativeKeyboard.js`); the iPhone keeps its path | DM: page stays 832, keyboard covers 358, composer 405–474 just above it, header 36–100, dock hidden. Login: nothing moves; both fields above the keyboard; "Log in" sits behind it (`ux9-login-keyboard-after.png`) |
+| No server-side toasts in the app; an in-code switch | `9468f64e` | both apps; website unchanged | 11 API calls answered 503 with raw server text: nothing on screen. Switch: `platform/serverNotices.js`, `SHOW_SERVER_NOTICES = false`. `axios.jsx` binding re-recorded |
+| Profile Verse card "Preview" clipping | `33e386db` | phones (both apps, website at phone width) | row overflow 5 → 0 px; the button's right edge −4 → 11 px inside the card (`ux9-profile-verse-preview-after.png`) |
+| A DM opens at the very bottom; a down button jumps back | `740db7db` | all | 0–1 px from the bottom from the first frame to 2.5 s; 40 px round button 26 px above the composer once more than a screen up; one tap 923 → 1 px in one frame |
+| Sending: no loading panel; greyed until sent | `740db7db` | all | normal, slow (2.5 s latency), offline (delivered once on reconnect), refused (retry from the row), burst of 3 (in order): greyed then normal, composer free at once, no panel (`ux9-dm-grouping-after.png`, `ux9-dm-not-sent-after.png`) |
+| No timestamp "Reply"; smaller vertical `…` at the top right | `740db7db` | phones | 0 timestamp Replies; trigger 24×24 at 0/2 px, vertical; Reply in the menu and on a swipe left |
+| Discord-style grouping | `740db7db` | phones | 7-minute groups: 40 rows → 23 grouped; a tapped line shows its time |
+| An open chat hides Rora's top bar; it returns with the list | `740db7db` | phones | top bar −93..0 in a chat, 0..93 in the list; a swipe back slides it in with the progress and the list does not jump |
+| Found while verifying: read credited for one's own sends | `740db7db` | all | opening: 1 read; a send: 0 (was 2 per message, each ringing every seat's doorbell) |
+| Profile Verses ↔ Saved too instant when swiping | `4ba826c0` | phones; the app's left edge stays back | the list leans with the finger (−74 px), the next tab slides in from +92 px in ~0.3 s; a short swipe settles back |
+| Saved post: tall pictures / long posts clip the card | `5b74a6ac` | phones (≤720 px); desktop unchanged | stand-ins added to the profile response on the device (nothing saved): a 1080×2400 picture → card 54–766 of the visible 36–784, picture whole; a long text → card 80–740, text scrolls in its frame (`ux9-saved-card-*.png`) |
+| No toasts in the app at all; errors shown in place | `b6a3fa75` | both apps; website keeps toasts | phase 1 (owner's choice): no toast container in the app; a failed list opened from the dock → a line under the top bar; an error from a message's menu → under that message; a refused DM → its reason on its row. `main.jsx` binding re-recorded |
+| Group DM notifications; logo + "n messages" on the lock screen, the sender's picture and "{username} sent you m new messages" when unlocked; the iPhone app-icon badge | — | server + both apps | **not implemented**: needs the push dispatcher (one push per message today, fixed copy, no names or pictures by contract) and each app's notification display. Design and decisions: [`phase8b-notifications-grouping-and-badge-brief-2026-10-02.md`](../mobile/phase8b-notifications-grouping-and-badge-brief-2026-10-02.md) |
+
+**Performance**, same scenarios as the 17:53–17:55Z baseline (the build installed before the
+batch, app code `8575ca8a`). The server deployed edge caching for logged-in public images at
+17:59–18:03Z, between the two runs: request counts show the client fixes, image latency shows
+both.
+
+| Scenario | Before | After |
+| --- | --- | --- |
+| Messages, a DM open, idle 60 s | 27 requests (0.45/s): thread 13, list 4, Look Into 4, calls 4 | **7 (0.12/s)**: thread 1, list 0, Look Into 0, calls 4 |
+| Profile open: image GETs | 33 for 9 URLs, one URL 25 times, p50 2,018 ms | **8 for 8 URLs**, max 1 per URL, p50 325 ms (6 edge hits) |
+| Profile background on screen | 6.9 s (reopen 5.0 s) | **4.9 s** (reopen 3.6 s) |
+
+The background now waits on a serial chain, not on pictures: `pullUser` 0–1.0 s → username
+resolve 1.1–2.1 s → profile 2.1–3.5 s → pictures 3.6–4.1 s (edge hits) → about 1 s of main-thread
+work (long tasks of 358 and 258 ms) → 4.9 s. Media headers are `public, max-age=0, s-maxage=300`:
+the edge keeps a picture 5 minutes, then revalidates it (1.2–1.3 s, as slow as a miss), and the
+WebView never caches. One profile image answers 404 (`no-store`) on every open. A reopen within
+60 s fetched 2 of 7 pictures (the 404 and one other). Look Into: p50 844 ms (4 samples, after the
+16:39Z deploy). Realtime: after a 15 s drop the app polled every ~5 s, then reconnected and
+caught up within 0.4 s of coming back; with the stream refused for 70 s it polled the thread every
+~4.4 s and retried the stream with backoff, then went quiet when allowed back. **One incoming DM
+rang 6 doorbells and caused 5 full thread reloads in about 1 s** (no coalescing), plus one more for
+the read credit's own doorbell. Cancellation of an in-flight image could not be timed (edge hits
+finish in 100–300 ms); the unit tests cover it, and the account-change purge.
+
+**D3, D4 and push on this candidate** (A16 = mr.jj, iPhone = iamnaym0ri, desktop = mr.jj):
+
+| Check | UTC | Result |
+| --- | --- | --- |
+| Registration | 17:57–17:58Z; again 19:41Z | `POST /login` 200, `/me` 200, `POST /push/installations` 201 setting the cookie names `rora_push_install` and `connect.sid` |
+| Web sign-in and sign-out, then a DM | owner, 19:20–19:22Z | **delivered**: notification posted 19:22:59Z |
+| D4 | 19:25:03Z open, 19:27:04Z new message | 1 read on open, 1 for the new message, no loop; the message on screen ~0.7 s after its doorbell |
+| A16 signs out, then a DM | out 19:28:46–57Z; DM 19:30–19:40Z | **no notification** at 19:40:26Z; the iPhone kept working (owner) |
+| Sign back in | 19:41:07–40Z | as Registration |
+| Background delivery | 20:50:50Z | posted (with the app on the list in the foreground) |
+| Cold tap (owner, from the shade, process killed, `stopped=false`) | 20:53:07Z | start screen ~4.4 s, then the conversation directly; no Profile or list frame; tap handed to the page 1.25 s after process start |
+
+Coverage: different accounts on two phones and the website; it does not prove two installations
+of the same account are isolated, and a missing notification is not proof of detachment by
+itself. The server's row and delivery evidence for these times is requested
+([`phase8b-relay-laptop-to-server-2026-10-02.md`](../mobile/phase8b-relay-laptop-to-server-2026-10-02.md)).
+App links were not re-run: the debug signer cannot verify the release identity's links.
+
+**Corrections to earlier findings** (from the server's continuation report):
+
+- **@rora's picture was not missing** (6.10, §7). The object exists; @rora's Main profile was
+  friends-only, so the gateway's refusal to non-friends was intentional, and the subaccount falls
+  back to the Main image rather than referencing the object itself, as 6.10 inferred. The
+  default-avatar fallback stays. The owner made @rora public at 17:58Z; its picture now loads on
+  the A16 (gateway bytes, no default avatar).
+- **The slow profile background** (6.10) was origin latency plus queuing behind repeated avatar
+  loads; re-measured above.
+- **DM-1 / event 1711** (6.6): server event 2026-10-01 19:03:01.588Z; FCM accepted it at
+  19:03:04.059Z, about 2.47 s later; the phone posted it at about 19:03:03Z by its own clock. The
+  inversion is clock skew and response order. FCM acceptance is not display proof; the phone's
+  observation is.
+- **D3 history** (6.4, 6.6): mr.jj's detachments at ≈19:26:29Z and ≈20:35:04Z were inferred by the
+  server from revisions, logout logs and missing deliveries; later registrations cleared the row's
+  detached fields, so they were not read from a retained record.
+- **The default avatar's cache**: `/brand/default-avatar.png` keeps its URL with new bytes on the
+  device branch, an integration concern for when it reaches `main`.
+
+**Checks:** `test:mobile` 80/80, `test:account-state` 41/41, the backend push contract 17/17,
+`test:main-type` and `test:theme-contrast` OK; `test:theme-dark-parity` reports the same 3 of 9
+files on a clean `HEAD` from before the batch (its baseline is pinned before the theme work);
+eslint clean on every changed source file (the whole-tree count is build output and untouched
+files); 306 bindings match at every commit, re-recorded: `axios.jsx`, `main.jsx` (no legal text).
+
+**Test traffic:** 8 messages marked `[8B test]` from mr.jj to iamnaym0ri reached the server (4 more
+were blocked on the device and never sent); the owner's DMs for D3, D4 and the list check; two
+sign-out/sign-in cycles on the A16. No saves, relationship or setting changes. The password was
+read inside the sign-in process only and never printed or stored.
+
 ## 7. Open items
 
 | Item | Status | Owner |
 | --- | --- | --- |
 | Phone connected and authorized | **done** (Galaxy A16, Android 16) | — |
-| Push permission, registration, DM delivery and taps | **done on laptop debug builds** (6.6). Still to run: force-stopped delivery, lock screen in person, permission denial and the Settings return, account switch | This laptop + owner |
-| Signed build 3 for the release-path re-check | to request from the server session **from the branch head, app code `8575ca8a`** (supersedes the earlier `9311c73e`, `9431a163`, `5a1368b5`, `3f1b46e2`, `4970f034`, `afe6c3ee` and `f645a325` requests; relay updated) | Server, via owner |
+| Push permission, registration, DM delivery and taps | **done on laptop debug builds** (6.6), and on the batch 9 candidate: background delivery and a cold tap from the shade straight to the conversation (6.13). Still to run: lock screen in person, permission denial and the Settings return, account switch | This laptop + owner |
+| Signed build for the release-path re-check | build 3 (app code `8575ca8a`, upload-signed) was issued and is **not installed**: replacing the debug install needs an uninstall, which erases the app's local data (owner decision). Next: a **fresh signed build with a new version code** from the converged head, once the iMac has matched app code `b6a3fa75` and returned anything it changes; not build 3's hash | Owner, then server |
 | Owner-present checks on the merged build (6.9, 6.10) | gesture-navigation mode (switch to swipe gestures, try edge swipes in a DM, Settings, a profile and Create, then switch back to buttons); a real DM from the iPhone with the app in the background, tapped from the shade (and the notification icon's look); **the new app icon on the home screen** (star at the Verse hub button's size, 6.10); the swipe-back and sheet feel in the hand | Owner + this laptop |
-| **@rora profile picture missing** (6.10) | the account's picture object returns 404 from the media gateway and its Aesthetics subaccount references the same object; the app now shows the default avatar. Restore or re-upload the file | Server |
-| Profile background load (6.10) | a friend's profile background arrived ~6 s after the profile opened (blob fetch); not changed | Server / perf |
-| **PERF-2** (measured 6.9) | idle in Messages the app makes ~3.4 requests/s (thread list ~every 0.8 s, the thread ~every 0.7 s) against 0.07/s on Feed, plus a CORS preflight every ~4–5 s per URL. Server: send `Access-Control-Max-Age`; client/server: decide the polling cadence, or poll only while realtime is down | Server / owner |
-| PERF-1, Look Into timeouts | as reported earlier; not re-measured here | Server |
-| **Profile Verse comment images** | `loadCommentPreviews` / `hydrateComments` return comment authors' pictures without `resolveProfilePicture()` | Server |
-| **Comment previews and `listComments` omit blocked-commenter filtering** | potential privacy defect: a viewer may see comments from someone they blocked or who blocked them. For server review; nothing changed client-side | Server (privacy) |
-| Default avatar caching | `/brand/default-avatar.png` keeps its URL with new content (79d99117); a CDN or browser cache can show the star until it revalidates | Server (web deploy) |
-| Owner decisions | the unfinished Verse Library instruction ("Then in the verse library section."); comment previews on web/tablet; the Messages list swipe direction; whether swipe-back from a profile or Verse preview should pop history instead of replacing it (6.9 observation); swipe-to-reply on phones is now a swipe **left** so it never competes with swipe back (6.10; shared with the iPhone) | Owner |
-| **D3 integration** (`android/phase8b-d3-logout-scope` @ `d193c920`) | re-record the `mainController.js` release binding, merge and deploy. Until then, a sign-out anywhere still detaches every device | Server session |
-| **D4 on the live website** | the loop also exists in the deployed web bundle; whether `483d8959` goes to `main` as a hotfix is the owner's and the server's call | Server / owner |
-| iPhone parity for this branch | **current packet:** [`phase8b-update-packet-laptop-to-imac-2026-10-02.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md) plus its brief addendum [`phase8b-brief-addendum-2026-10-02.md`](../mobile/phase8b-brief-addendum-2026-10-02.md) (6.11) and the profile brief [`phase8b-imac-brief-profile-fixes-2026-10-02.md`](../mobile/phase8b-imac-brief-profile-fixes-2026-10-02.md) (6.12: app code `8575ca8a`): fast-forward to the branch head, rebuild, and run their iPhone lists for 6.10–6.12 (Feed, Overview, Profile, sheets, swipe back and reply-left, the in-memory returns, the new app icon). It also sets the standing sync rule: each side compares its build with the other's latest commit and matches the difference. The earlier list ([`…-2026-10-01.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-01.md)) still stands. The iOS native launch screen still shows the old `favi1` star until the iMac matches it with `splash_mark.png` | iMac, via owner |
+| @rora's picture (6.10) | **corrected (6.13)**: friends-only, not missing; the owner made it public at 17:58Z and it loads on the A16 | — |
+| Profile background (6.13) | 4.9 s after the client fixes (was 6.9 s). What remains is the serial `pullUser` → resolve → profile chain (~3.5 s), the edge keeping public pictures only 5 minutes with no WebView caching, and ~1 s of rendering | Server / API |
+| PERF-2 | **re-measured (6.13)**: 0.12 requests/s idle with a DM open (0.45 before; the earlier 3.4 was partly D4). Open: one incoming DM causes 6 doorbells and 5 full thread reloads (no coalescing) | Server (PERF-2 follow-up) |
+| PERF-1, Look Into | **re-measured (6.13)**: one fetch per picture URL (25 → 1); Look Into p50 844 ms on mr.jj | — |
+| Profile Verse comment images | **fixed on the server** (`f9f8e49f`, live) | — |
+| Blocked-commenter filtering in comment previews | **fixed on the server** (`f9f8e49f`); the block scenarios are test-only so far | Server |
+| Default avatar caching | `/brand/default-avatar.png` keeps its URL with new bytes on the device branch (79d99117): an integration concern when the device branches reach `main` | Integration |
+| Owner decisions | **new (6.13):** the notification grouping, lock-screen and badge design ([brief](../mobile/phase8b-notifications-grouping-and-badge-brief-2026-10-02.md)); installing a signed build (uninstall). Earlier: the unfinished Verse Library instruction ("Then in the verse library section."); comment previews on web/tablet; the Messages list swipe direction; whether swipe-back from a profile or Verse preview should pop history instead of replacing it (6.9 observation); swipe-to-reply on phones is a swipe **left** so it never competes with swipe back (6.10; shared with the iPhone) | Owner |
+| D3 | **live on the server** (`15d46422`, from `d193c920` with the cookie hardening); proven on the A16 (6.13): a web sign-out kept the phone, the phone's own sign-out stopped its notifications. Server to read the row and delivery evidence for the 6.13 times | Server |
+| D4 on the website | **hotfixed and live** (`f3520821` = `483d8959`) | — |
+| Notification grouping, lock-screen/unlocked presentation, iPhone badge (owner, 6.13) | not implemented; needs the push dispatcher and both apps. Design, track split and decisions in the [brief](../mobile/phase8b-notifications-grouping-and-badge-brief-2026-10-02.md) | Owner decisions, then server + both device sessions |
+| No toasts in the app, phase 2 (6.13) | phase 1 shows every message in place or under the header; phase 2 gives each screen's messages dedicated inline places (forms, lists, cards), screen by screen | This laptop + iMac |
+| Server follow-ups from 6.13 | coalesce doorbell-driven thread reloads; a longer edge lifetime and browser caching for versioned public media; the profile's serial `pullUser` → resolve → profile chain; 24 per-post `interactions` requests per profile; one image URL that 404s (`no-store`) on every open; push re-registration on every reconnect | Server |
+| iPhone parity for this branch | **current packet:** [`phase8b-update-packet-laptop-to-imac-2026-10-02-batch9.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02-batch9.md) (6.13, app code `b6a3fa75`): it deduplicates the earlier lists ([`…-2026-10-02.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md), [`…addendum`](../mobile/phase8b-brief-addendum-2026-10-02.md), [`…profile-fixes`](../mobile/phase8b-imac-brief-profile-fixes-2026-10-02.md), [`…-2026-10-01.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-01.md)) into one check list. The standing sync rule applies. The iOS launch screen still shows the old `favi1` star until matched with `splash_mark.png` | iMac, via owner |
 | C2 (4 attachments refused), C4 (tap after Log out) | to reproduce on the phone | This laptop |
 | Rest of the checklist | uploads, camera and pickers, a sensitive post (narrowest audience, deleted at once), protected media, share and export, drafts and retries, offline and reconnect, calls, accessibility, performance (5 cold / 10 warm), signed-out link → login | This laptop + owner |
 | Tutorial contract's stale font assertion (6.8) | fails on `main` too; recommend checking the bundled stylesheet instead | Integration |
