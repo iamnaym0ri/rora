@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { checkCurrentEvent } from "./pushEligibility.js";
 /**
  * Registration, attachment, rotation, detachment and preferences.
@@ -210,13 +211,75 @@ export async function detachInstallationFor({ userId, installationId, reason = "
 // without trusting anything the client sends. A browser session never
 // registers one, so it detaches nothing. Revoking all sessions, changing or
 // resetting the password, and deleting the account still detach every device.
+//
+// The session blob alone does not hold it reliably. Every request rewrites the
+// whole session (`sessionTimeout` stamps `lastActivity`; the protected store
+// upserts the entire sealed blob), so a request that loaded the session before
+// the registration saved -- the realtime stream, a poll -- writes it back
+// without the id when it ends. In the 2026-10-01/02 production logs 83% of the
+// phones' registrations overlapped such a request (96% counting the stream).
+// Losing the id would leave a signed-out phone attached to the account, still
+// receiving its notifications. So the id ALSO travels in a cookie this server
+// sets on the registration response: HMAC-bound to the session id, scoped to
+// the logout path, and written only by a registration, so no concurrent
+// request can erase it. Neither carrier grants anything: the detach below
+// still requires the installation to belong to the signed-in account.
 const SESSION_INSTALLATION_KEY = "pushInstallationId";
+export const SESSION_INSTALLATION_COOKIE = "rora_push_install";
+export const SESSION_INSTALLATION_COOKIE_PATH = "/rora/main/logout";
+const SESSION_INSTALLATION_BINDING = "rora.push.session-installation.v1";
+const INSTALLATION_ID_SHAPE = /^[A-Za-z0-9-]{1,64}$/;
+const DEFAULT_COOKIE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+function sessionBindingKey(secret = process.env.SESSION_SECRET) {
+  const material = String(secret || "").trim();
+  return material ? crypto.createHmac("sha256", material).update(SESSION_INSTALLATION_BINDING).digest() : null;
+}
+
+function sessionBindingTag(installationId, sessionId, key) {
+  return crypto.createHmac("sha256", key).update(`${installationId}|${sessionId}`).digest("base64url");
+}
+
+/** The cookie value naming this session's installation, or null without a key. */
+export function sessionInstallationCookieValue({ installationId, sessionId, secret } = {}) {
+  const key = sessionBindingKey(secret);
+  if (!key || !sessionId || typeof installationId !== "string" || !INSTALLATION_ID_SHAPE.test(installationId)) return null;
+  return `v1.${installationId}.${sessionBindingTag(installationId, String(sessionId), key)}`;
+}
+
+/** The installation a cookie names, only if it was issued to THIS session. */
+export function sessionInstallationFromCookie({ value, sessionId, secret } = {}) {
+  const key = sessionBindingKey(secret);
+  if (!key || !sessionId || typeof value !== "string") return null;
+  const match = /^v1\.([A-Za-z0-9-]{1,64})\.([A-Za-z0-9_-]{43})$/.exec(value);
+  if (!match) return null;
+  const expected = Buffer.from(sessionBindingTag(match[1], String(sessionId), key));
+  const presented = Buffer.from(match[2]);
+  return expected.length === presented.length && crypto.timingSafeEqual(expected, presented) ? match[1] : null;
+}
+
+/** Same attributes as the session cookie, so the two live and travel together. */
+export function sessionInstallationCookieOptions(sessionCookie = null) {
+  return {
+    httpOnly: true,
+    secure: sessionCookie?.secure ?? true,
+    sameSite: sessionCookie?.sameSite ?? "none",
+    path: SESSION_INSTALLATION_COOKIE_PATH,
+  };
+}
 
 /** After a successful registration, the session remembers its installation. */
-export function rememberSessionInstallation(session, result) {
+export function rememberSessionInstallation(session, result, { res = null, sessionId = null, secret } = {}) {
   const installationId = result?.body?.registration?.installationId;
   if (!session || result?.status >= 300 || typeof installationId !== "string") return false;
   session[SESSION_INSTALLATION_KEY] = installationId;
+  const cookie = res && sessionId ? sessionInstallationCookieValue({ installationId, sessionId, secret }) : null;
+  if (cookie) {
+    res.cookie(SESSION_INSTALLATION_COOKIE, cookie, {
+      ...sessionInstallationCookieOptions(session.cookie),
+      maxAge: Number(session.cookie?.originalMaxAge) || DEFAULT_COOKIE_MAX_AGE_MS,
+    });
+  }
   return true;
 }
 
@@ -226,12 +289,25 @@ export function sessionInstallationId(session) {
   return typeof value === "string" && value ? value : null;
 }
 
-/** `/logout`'s half: detach only the signing-out session's own device. */
-export async function detachSessionInstallation({ userId, session }, deps = registrationDeps) {
-  const installationId = sessionInstallationId(session);
-  if (!userId || !installationId) return { detached: false };
-  const result = await detachInstallationFor({ userId, installationId, reason: "logout" }, deps);
-  return result.body;
+/**
+ * `/logout`'s half: detach only the signing-out session's own device.
+ *
+ * Both carriers are read before the first await, because the caller destroys
+ * the session straight after calling this. No carrier means no detach: a
+ * missing mapping never falls back to detaching the whole account.
+ */
+export async function detachSessionInstallation({ userId, session, sessionId = null, cookieValue = null, secret } = {}, deps = registrationDeps) {
+  const installationIds = [...new Set([
+    sessionInstallationId(session),
+    sessionInstallationFromCookie({ value: cookieValue, sessionId, secret }),
+  ].filter(Boolean))];
+  if (!userId || installationIds.length === 0) return { detached: false };
+  let detached = false;
+  for (const installationId of installationIds) {
+    const result = await detachInstallationFor({ userId, installationId, reason: "logout" }, deps);
+    detached = detached || result.body?.detached === true;
+  }
+  return { detached };
 }
 
 /** What the settings surface needs. */
@@ -368,15 +444,15 @@ function withUser(handler) {
   return async (req, res) => {
     const userId = sessionUserId(req);
     if (!userId) return res.status(401).json({ code: "unauthenticated" });
-    return respond(res, await handler(req, userId));
+    return respond(res, await handler(req, userId, res));
   };
 }
 
-export const registerInstallation = withUser(async (req, userId) => {
+export const registerInstallation = withUser(async (req, userId, res) => {
   const result = await attachInstallation({
     userId, platform: req.body.platform, token: req.body.token, installationId: req.body.installationId,
   });
-  rememberSessionInstallation(req.session, result);
+  rememberSessionInstallation(req.session, result, { res, sessionId: req.sessionID });
   return result;
 });
 

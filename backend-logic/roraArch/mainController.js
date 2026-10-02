@@ -871,20 +871,29 @@ router.post("/logout", (req, res) => {
   // Only THIS session's device. Detaching every installation of the account
   // made a sign-out on the website or on one phone silently stop push on all
   // the others (8B device test, 2026-10-01). The session remembers the
-  // installation it registered; a browser session has none and detaches
-  // nothing. "Sign out everywhere", password changes and deletion still
-  // detach every device.
+  // installation it registered (in the session and in a session-bound cookie,
+  // because concurrent requests rewrite the session blob; see
+  // pushRegistrationService); a browser session has none and detaches nothing.
+  // "Sign out everywhere", password changes and deletion still detach every
+  // device.
   const userId = Number(req.session?.user?.id);
   if (Number.isInteger(userId) && userId > 0) {
     // Before session.destroy (the session is read synchronously), and
     // deliberately not awaited — a failure here must never keep someone signed
     // in. The attachment's own expiry is the backstop if this write is lost.
-    push.detachSessionInstallation({ userId, session: req.session }).catch((error) => {
+    push.detachSessionInstallation({
+      userId,
+      session: req.session,
+      sessionId: req.sessionID,
+      cookieValue: req.cookies?.[push.SESSION_INSTALLATION_COOKIE],
+    }).catch((error) => {
       logger.warn({ err: error, context: "push.logout" }, "Push detach on logout failed; the attachment will expire on its own");
     });
   }
+  const pushCookieOptions = push.sessionInstallationCookieOptions(req.session?.cookie);
   req.session.destroy(() => {
     res.clearCookie("connect.sid");
+    res.clearCookie(push.SESSION_INSTALLATION_COOKIE, pushCookieOptions);
     res.status(200).json({ message: "Successfully logged out :)" });
   });
 });
