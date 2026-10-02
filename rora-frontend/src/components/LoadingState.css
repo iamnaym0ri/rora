@@ -16,8 +16,9 @@
   background: var(--rora-tone-000000-a1);
 }
 
-/* The installed app's start screen (its full-screen waits; app only, the
-   website keeps the spinner above). Matches the app's pre-boot paint
+/* The installed app's start screen (its full-screen waits while it is opening,
+   platform/appOpening.js; afterwards, and on the website, the spinner above).
+   Matches the app's pre-boot paint
    (scripts/mobile/startScreen.mjs) exactly — same black, same star size and
    position, same wordmark — so the hand-over to React changes no pixel. Black
    in both themes: the start screen is the brand, not the theme.

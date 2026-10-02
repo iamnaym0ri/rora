@@ -515,7 +515,8 @@ img.rora-media-inline[data-media-state="ready"] {
 
 /* Covers the screen while a notification tap is being resolved, so the tap
    lands straight on its destination instead of passing through Profile and the
-   Messages list (8B device test). NativePlatformBridge bounds it to 6 s. What
-   it shows is the start screen (LoadingState's splash, itself fixed and black),
-   so a tap from cold reads as the app opening straight onto the thread. */
+   Messages list (8B device test). NativePlatformBridge bounds it to 6 s. A tap
+   that opens the app shows the start screen (LoadingState's splash, itself
+   fixed and black), so it reads as the app opening straight onto the thread;
+   a tap while the app is open shows the ordinary spinner (appOpening.js). */
 .native-launch-hold { position: fixed; inset: 0; z-index: 2147483000; background: #000; }

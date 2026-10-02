@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { isNativeTrial } from "../platform/native.js";
+import { isOpening, useOpeningHold } from "../platform/appOpening.js";
 import "./LoadingState.css";
 
 /**
@@ -32,25 +32,30 @@ function RoraStarMark({ className }) {
   );
 }
 
+function StartScreen({ label, className }) {
+  useOpeningHold();
+  const classes = ["rora-loading-state", "rora-splash", className].filter(Boolean).join(" ");
+  return (
+    <div className={classes} role="status" aria-live="polite" aria-label={label}>
+      <RoraStarMark className="rora-splash__mark" />
+      <span className="rora-splash__wordmark" aria-hidden="true">Rora</span>
+    </div>
+  );
+}
+
 export default function LoadingState({
   label = "Loading",
   fullScreen = false,
   compact = false,
   className = "",
 }) {
-  // In the installed app a full-screen wait is its start screen: the Rora star
-  // centred on black with the wordmark in Pacifico beneath it, continuing the
-  // one its index.html paints before the bundle runs (owner request, 8B device
-  // test). App only: the website keeps its spinner, exactly as before.
-  if (fullScreen && isNativeTrial()) {
-    const classes = ["rora-loading-state", "rora-splash", className].filter(Boolean).join(" ");
-    return (
-      <div className={classes} role="status" aria-live="polite" aria-label={label}>
-        <RoraStarMark className="rora-splash__mark" />
-        <span className="rora-splash__wordmark" aria-hidden="true">Rora</span>
-      </div>
-    );
-  }
+  // While the installed app is opening, a full-screen wait is its start
+  // screen: the Rora star centred on black with the wordmark in Pacifico
+  // beneath it, continuing the one its index.html paints before the bundle
+  // runs (owner request, 8B device test). Once the app is open, every wait is
+  // the spinner below (platform/appOpening.js). The website keeps its
+  // spinner, exactly as before.
+  if (fullScreen && isOpening()) return <StartScreen label={label} className={className} />;
 
   const classes = [
     "rora-loading-state",

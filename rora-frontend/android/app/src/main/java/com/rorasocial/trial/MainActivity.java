@@ -21,7 +21,7 @@ public class MainActivity extends BridgeActivity {
      * listener) lets the WebView render under it; the app's index.html
      * (scripts/mobile/startScreen.mjs) reports once its start screen has been
      * drawn (RoraDevicePlugin.startScreenShown), and only
-     * then does the launch screen fade. The limit means a page that never
+     * then does the launch screen give way. The limit means a page that never
      * reports cannot keep the app covered.
      */
     private static final long LAUNCH_SCREEN_LIMIT_MS = 2_500;
@@ -41,7 +41,7 @@ public class MainActivity extends BridgeActivity {
      * padding (Capacitor's SystemBars), which centres its star a few dp above
      * where Android drew it. This keeps it centred on the screen, where Android
      * drew it, until it leaves; it then settles onto the web start screen's
-     * star, which sits in the same padded area, as it fades (giveWay).
+     * star, which sits in the same padded area, and goes (giveWay).
      */
     private final View.OnLayoutChangeListener holdLaunchScreenCentred = (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
         if (launchScreenLeaving) return;
@@ -92,7 +92,18 @@ public class MainActivity extends BridgeActivity {
         launchScreen = null;
         launchScreenLeaving = true;
         handler.removeCallbacks(giveWayRegardless);
-        provider.getView().animate().alpha(0f).translationY(0f).setDuration(LAUNCH_SCREEN_FADE_MS)
+        View view = provider.getView();
+        if (webStartScreenShown) {
+            // The web start screen beneath is the same picture, centred in the
+            // padded area: slide onto it, then go, so the swap cannot be seen.
+            // Fading while sliding showed both at once for a moment, about 13 px
+            // apart, as a double image (8B device recording).
+            view.animate().translationY(0f).setDuration(LAUNCH_SCREEN_FADE_MS)
+                .withEndAction(provider::remove).start();
+            return;
+        }
+        // Nothing drawn beneath yet (the limit ran out): fade instead.
+        view.animate().alpha(0f).translationY(0f).setDuration(LAUNCH_SCREEN_FADE_MS)
             .withEndAction(provider::remove).start();
     }
 

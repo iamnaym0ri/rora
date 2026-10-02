@@ -3,6 +3,7 @@ import { withNextQuery } from '../main/utils/authNext.js';
 import { createLinkDeliveryGuard, dispatchProductDestination } from './linkDelivery.js';
 import NativeTransferHost from './NativeTransferHost.jsx';
 import NativeSelectMenu from './NativeSelectMenu.jsx';
+import { openingCommitted } from './appOpening.js';
 import { exportNativeAttachment, finishDeviceTransfer } from './deviceTransfers.js';
 import { initializeNativeFiles } from './nativeFiles.js';
 import { cleanupNativeCaptures } from './devicePicker.js';
@@ -80,6 +81,9 @@ export default function NativePlatformBridge() {
   const replayHeldTaps = useRef(null);
   const routeWatchers = useRef(new Set());
   useEffect(() => { current.current = { auth, navigate }; });
+  // The app's first screen is up: unless a start screen is still being drawn
+  // over it, the opening is over and later waits are spinners (appOpening.js).
+  useEffect(() => { openingCommitted(); }, []);
   useEffect(() => () => { if (isNativeTrial()) finishDeviceTransfer(); }, [location.key]);
   useEffect(() => { if (isNativeTrial() && auth.user?.id) void recoveryRef.current?.resume(); }, [auth.user?.id]);
   useEffect(() => {

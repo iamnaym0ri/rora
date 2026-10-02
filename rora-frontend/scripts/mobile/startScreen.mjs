@@ -21,6 +21,9 @@
  *   included, so it gives way to it rather than to the WebView's empty first
  *   frame (MainActivity, RoraDevicePlugin.startScreenShown). On iOS there is
  *   no such method yet; the call is rejected and the rejection caught.
+ * - A mark on a document that loads again while the app stays open, which
+ *   then skips the start screen (WARM_START below): it is for opening the
+ *   app only, never an in-app loading screen (owner, 2026-10-01).
  *
  * The star is the same vector as LoadingState.jsx draws. Android's launch
  * screen shows this same start screen, star and wordmark together, as one
@@ -55,7 +58,19 @@ export const START_SCREEN_HEAD = `    <!-- The app's start screen (scripts/mobil
 /** The star and the wordmark, as they sit inside #root. */
 export const START_SCREEN_MARKUP = `<div class="rora-boot-splash" role="status" aria-label="Loading Rora">${STAR}<span aria-hidden="true">Rora</span></div>`;
 
-const HEAD = START_SCREEN_HEAD;
+/**
+ * The start screen is for opening the app, not for a document that loads again
+ * while the app stays open (signing out, switching account). sessionStorage
+ * lives exactly as long as the app's WebView, so the first document in it is
+ * the opening and any later one is a reload: that one skips the start screen,
+ * and src/platform/appOpening.js reads the mark so LoadingState draws its
+ * spinner instead. Runs in <head>, before the first paint.
+ */
+const WARM_START = `    <style>html[data-rora-warm-start] .rora-boot-splash { display: none; }</style>
+    <script>(function () { try { var key = "rora.app.opened"; if (sessionStorage.getItem(key)) document.documentElement.setAttribute("data-rora-warm-start", ""); else sessionStorage.setItem(key, "1"); } catch (e) {} })();</script>
+`;
+
+const HEAD = START_SCREEN_HEAD + WARM_START;
 const ROOT = `<div id="root">${START_SCREEN_MARKUP}</div>`;
 
 const SIGNAL = `
