@@ -1,0 +1,18 @@
+# Line endings. The legal build gate (shared/legal/releaseGuard.mjs) hashes the
+# raw bytes of every bound source file, so a Windows checkout with Git's default
+# core.autocrlf=true turned 305 of 306 bindings into mismatches and stopped every
+# frontend build (Android laptop report, 8B §2.1). Text is LF in every checkout;
+# cmd.exe scripts are CRLF.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Committed with CRLF before this file existed. Left byte for byte as they are,
+# so adding these rules renormalizes nothing.
+docs/reports/legal-final-repair-2026-09-07/execution-brief.md -text
+docs/reports/legal-release-execution-2026-09-07/execution-brief.md -text
+rora-frontend/public/fonts/licenses/ibm-plex-mono.OFL.txt -text
+rora-frontend/public/fonts/licenses/ibm-plex-sans.OFL.txt -text
+rora-frontend/public/fonts/licenses/space-grotesk.OFL.txt -text
+rora-landing/dist/fonts/SpaceGrotesk-OFL.txt -text
+rora-landing/public/fonts/SpaceGrotesk-OFL.txt -text
