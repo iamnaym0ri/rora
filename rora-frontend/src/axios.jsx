@@ -8,6 +8,7 @@ import {
     classifyServiceError,
     formatServiceErrorNotice,
 } from "./api/serviceError.js";
+import { quietServerFailure, serverNoticesHidden } from "./platform/serverNotices.js";
 
 // Resolved once. A bundled build declares itself; the web build sends nothing,
 // so its requests are byte-identical to before this existed.
@@ -52,6 +53,8 @@ const trackMediaDelivery = createMediaDeliveryTracker({
         // person browsing. Only an unresolved update needs a bounded notice.
         if (state === 'complete') toast.dismiss('rora-media-delivery');
         if (state !== 'unconfirmed' || Date.now() - lastMediaWarningAt < 600_000) return;
+        // A server-side notice: off in the app unless debugging (serverNotices.js).
+        if (serverNoticesHidden()) return;
         lastMediaWarningAt = Date.now();
         toast.error('We couldn’t confirm some media updates. Please try again later.', {
             id: 'rora-media-delivery', duration: 8000,
@@ -129,10 +132,13 @@ function reportServiceFailure(error) {
     if (!details.notify) return details;
 
     activeServiceFailure = details;
-    toast.error(formatServiceErrorNotice(details), {
-        id: SERVICE_STATUS_TOAST_ID,
-        duration: 10_000,
-    });
+    // Server-side notices are off in the app unless debugging (serverNotices.js).
+    if (!serverNoticesHidden()) {
+        toast.error(formatServiceErrorNotice(details), {
+            id: SERVICE_STATUS_TOAST_ID,
+            duration: 10_000,
+        });
+    }
     emitServiceStatus({ status: "degraded", error: details });
     return details;
 }
@@ -141,10 +147,12 @@ function reportServiceRecovery(response) {
     if (!activeServiceFailure) return;
     const recoveredFrom = activeServiceFailure;
     activeServiceFailure = null;
-    toast.success("Rora's server connection is responding again.", {
-        id: SERVICE_STATUS_TOAST_ID,
-        duration: 3_500,
-    });
+    if (!serverNoticesHidden()) {
+        toast.success("Rora's server connection is responding again.", {
+            id: SERVICE_STATUS_TOAST_ID,
+            duration: 3_500,
+        });
+    }
     emitServiceStatus({
         status: "available",
         recoveredFrom: recoveredFrom.code,
@@ -223,7 +231,9 @@ axios.interceptors.response.use(
             }
         }
         reportServiceFailure(err);
-        return Promise.reject(err);
+        // After classifying it: in the app, a server-side failure carries no
+        // server or transport text on to the screen (serverNotices.js).
+        return Promise.reject(quietServerFailure(err));
     }
 );
 
