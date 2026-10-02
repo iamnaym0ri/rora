@@ -30876,17 +30876,35 @@ body.main-shell-viewport-lock {
     justify-content: flex-start;
     gap: 2px;
   }
+  /* Sized so the whole row fits inside the card: at 23px icons and 9px
+     padding "Preview Verse" ran 4px past the card's right edge (owner: it
+     was clipping). */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions > div button {
     flex: 0 0 auto;
     min-height: 36px;
-    padding: 6px 7px;
+    padding: 6px 5px;
+    gap: 4px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions > div button svg {
+    width: 20px;
+    height: 20px;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn {
     flex: 0 0 auto;
     width: fit-content;
     min-height: 36px;
-    padding: 6px 9px;
+    padding: 6px 8px;
+    gap: 4px;
+    font-size: .72rem;
     white-space: nowrap;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn svg:last-child {
+    width: 12px;
+    height: 12px;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comments-head {
     display: none;
