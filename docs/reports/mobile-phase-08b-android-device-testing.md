@@ -15,18 +15,22 @@ Library filter and a launch hand-over double image were found and fixed, and fiv
 requests were built and verified. **The owner's UX batch and the new app icon (6.10)** are
 built and verified on the phone: Feed, Overview, Profile, half sheets, swipe back, and
 returns without a loading screen; then **the last Feed tweaks (6.11)**: comments above the
-dock, full-width pictures, no tap flash on the dock. D3 is fixed on a separate branch and waits for server
+dock, full-width pictures, no tap flash on the dock; then **the profile fixes (6.12)**: a smaller
+owner picture on Verse cards and the stream reaching the bottom again. D3 is fixed on a separate branch and waits for server
 integration. Nothing below is a device result unless a section says so with evidence.
 Machine-readable receipts:
 [`preparation-receipt.json`](mobile-phase-08b-android-device-testing-evidence/preparation-receipt.json),
 [`start-screen-and-cold-tap.json`](mobile-phase-08b-android-device-testing-evidence/start-screen-and-cold-tap.json),
 [`integration-retest-2026-10-01.json`](mobile-phase-08b-android-device-testing-evidence/integration-retest-2026-10-01.json),
 [`ux-batch-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/ux-batch-2026-10-02.json),
-[`feed-tweaks-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/feed-tweaks-2026-10-02.json).
+[`feed-tweaks-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/feed-tweaks-2026-10-02.json),
+[`profile-fixes-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/profile-fixes-2026-10-02.json).
 The current update packet for the iPhone session is
 [`docs/mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md),
 with its brief addendum
-[`docs/mobile/phase8b-brief-addendum-2026-10-02.md`](../mobile/phase8b-brief-addendum-2026-10-02.md).
+[`docs/mobile/phase8b-brief-addendum-2026-10-02.md`](../mobile/phase8b-brief-addendum-2026-10-02.md)
+and the profile brief
+[`docs/mobile/phase8b-imac-brief-profile-fixes-2026-10-02.md`](../mobile/phase8b-imac-brief-profile-fixes-2026-10-02.md).
 
 | Revision | Value | Meaning |
 | --- | --- | --- |
@@ -36,9 +40,9 @@ with its brief addendum
 | **Installed-build source (build 2)** | `86bc71b7309031c06ee778c586f02be5bf946fe0` | Code inside the build-2 upload-signed APK; includes the iMac's app-host link fix `c1cea129`. `git log 86bc71b7..origin/main` touches no app path |
 | Build 1 source (superseded) | `6e32766e1cc465b915c5322ad2c5672ccc590afb` | The first package, verified in §3–4.1 and never installed |
 | Integrated iOS head | `512f88a7` | `origin/ios/phase-8b-device-testing`, merged by merge commit `8dfcc7f5f506496079a23b83e89a2e37b3efa492` (no rebase, no force-push). `512f88a7` is an ancestor of the branch head, so the iOS branch can fast-forward |
-| **Device branch app head** | `9311c73e` | Pushed to `origin/android/phase8b-device-testing`. The two commits in §6.11 on top of `9431a163` (§6.10). Later commits on the branch touch only reports and evidence |
-| Previous app heads | `9431a163`, `5a1368b5`, `3f1b46e2` | `9431a163`: §6.10 (debug APK `5a9a5eb1…bf9c`). `5a1368b5`: the merge and §6.9 (debug APK `f572dfb6…941e`). `3f1b46e2`: before the merge (debug APK `a94f5ba1…6e86`) |
-| **Installed on the phone now** | debug APK from the app code of `9311c73e`, sha256 `0342f90931d5b0f4575d2cd146d9302e3e6cc5324bf325b0b9ad75662c38aa93` | Laptop debug signer, release profile, build number 2, `com.rorasocial.app` 1.0.0 (2). The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
+| **Device branch app head** | `8575ca8a` | Pushed to `origin/android/phase8b-device-testing`. §6.12 on top of `9311c73e` (§6.11) and `9431a163` (§6.10). Later commits on the branch touch only reports and evidence |
+| Previous app heads | `9311c73e`, `9431a163`, `5a1368b5`, `3f1b46e2` | `9311c73e`: §6.11 (debug APK `0342f909…aa93`). `9431a163`: §6.10 (debug APK `5a9a5eb1…bf9c`). `5a1368b5`: the merge and §6.9 (debug APK `f572dfb6…941e`). `3f1b46e2`: before the merge (debug APK `a94f5ba1…6e86`) |
+| **Installed on the phone now** | debug APK from the app code of `8575ca8a`, sha256 `b7ce0bad102c5a2fe128270dfa9b679430f02391d56f9a790d51661d73b6474e` | Laptop debug signer, release profile, build number 2, `com.rorasocial.app` 1.0.0 (2). The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
 | D3 branch | `android/phase8b-d3-logout-scope` @ `d193c920` | Backend only, pushed, not merged. Needs a release-binding re-record and a deploy (§6.4, §7) |
 
 ---
@@ -607,13 +611,46 @@ verified on the A16. Receipt:
 --check` and legal integrity pass, all 306 bindings match at both commits, eslint nothing new.
 Not run: the iPhone (both changes are shared code).
 
+### 6.12 Profile fixes: Verse card header and the stream's height (2026-10-02)
+
+Owner: on a profile's Verse post cards, the owner picture 35 % smaller and further into the
+top-left corner with the username, and the `…` moved to match; and the container holding the
+Verse posts extended so it "comes from the bottom of the screen like it did before". One CSS
+commit, `8575ca8a`; installed (debug APK `b7ce0bad…474e`) and measured on the A16 on the owner's
+second account's profile (36 posts). Receipt:
+[`profile-fixes-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/profile-fixes-2026-10-02.json).
+The brief for the iPhone session is
+[`phase8b-imac-brief-profile-fixes-2026-10-02.md`](../mobile/phase8b-imac-brief-profile-fixes-2026-10-02.md).
+
+| | Before | After |
+| --- | --- | --- |
+| Owner picture | 64 px at (12.7, 11.7) | **41.6 px** (−35 %) at (8.7, 8.7) |
+| Username | x 86.7 | x 59.3 (same 18.4 px type) |
+| `…` (manage) | 36 px, 13.7 px from the right | 36 px, **8.7 px** from the right |
+| Row centre (picture, name, `…`) | y 43.7, centred in the 86 px header | y **29.5**, the row at the top; the header keeps its 86 px shade |
+| Stream when pinned | 111–665 px (554 px), 84 px of empty page below it | **111–737 px (626 px)**, 11 px above the screen's bottom edge, the dock floating over its end |
+| Last post at the stream's end | — | ends 13 px above the dock (684) |
+
+How: the dock clearance moved from below the stream (the content panel's 84 px bottom padding,
+now 12 px when the panel holds the stream) to inside it (the stream's bottom padding,
+`dock + safe area + 6px`). `measureProfileStreamLayout` sizes the stream from what follows it, so
+it grew to 626 px with no script change and the profile still cannot scroll past the pin (the
+stream's top stays at 111 to the end). Found while verifying: a pinned-only rule cut the
+stream's bottom padding to 8 px, so the last post ended at 728, 44 px under the dock; it is
+removed. Empty tabs keep half the stream's height (313 px). The `…` is drawn only on one's own
+posts; the owner's Android account has none, so its geometry was measured with a stand-in of the
+same class (`ux-profile-verse-card-header-after.png`, the owner's second account).
+
+**Checks:** `test:mobile` 75/75, `test:main-type` and `test:theme-contrast` OK, legal integrity
+passes, 306 bindings match. Not run: the real `…` on a device, the iPhone (shared CSS).
+
 ## 7. Open items
 
 | Item | Status | Owner |
 | --- | --- | --- |
 | Phone connected and authorized | **done** (Galaxy A16, Android 16) | — |
 | Push permission, registration, DM delivery and taps | **done on laptop debug builds** (6.6). Still to run: force-stopped delivery, lock screen in person, permission denial and the Settings return, account switch | This laptop + owner |
-| Signed build 3 for the release-path re-check | to request from the server session **from the branch head, app code `9311c73e`** (supersedes the earlier `9431a163`, `5a1368b5`, `3f1b46e2`, `4970f034`, `afe6c3ee` and `f645a325` requests; relay updated) | Server, via owner |
+| Signed build 3 for the release-path re-check | to request from the server session **from the branch head, app code `8575ca8a`** (supersedes the earlier `9311c73e`, `9431a163`, `5a1368b5`, `3f1b46e2`, `4970f034`, `afe6c3ee` and `f645a325` requests; relay updated) | Server, via owner |
 | Owner-present checks on the merged build (6.9, 6.10) | gesture-navigation mode (switch to swipe gestures, try edge swipes in a DM, Settings, a profile and Create, then switch back to buttons); a real DM from the iPhone with the app in the background, tapped from the shade (and the notification icon's look); **the new app icon on the home screen** (star at the Verse hub button's size, 6.10); the swipe-back and sheet feel in the hand | Owner + this laptop |
 | **@rora profile picture missing** (6.10) | the account's picture object returns 404 from the media gateway and its Aesthetics subaccount references the same object; the app now shows the default avatar. Restore or re-upload the file | Server |
 | Profile background load (6.10) | a friend's profile background arrived ~6 s after the profile opened (blob fetch); not changed | Server / perf |
@@ -625,7 +662,7 @@ Not run: the iPhone (both changes are shared code).
 | Owner decisions | the unfinished Verse Library instruction ("Then in the verse library section."); comment previews on web/tablet; the Messages list swipe direction; whether swipe-back from a profile or Verse preview should pop history instead of replacing it (6.9 observation); swipe-to-reply on phones is now a swipe **left** so it never competes with swipe back (6.10; shared with the iPhone) | Owner |
 | **D3 integration** (`android/phase8b-d3-logout-scope` @ `d193c920`) | re-record the `mainController.js` release binding, merge and deploy. Until then, a sign-out anywhere still detaches every device | Server session |
 | **D4 on the live website** | the loop also exists in the deployed web bundle; whether `483d8959` goes to `main` as a hotfix is the owner's and the server's call | Server / owner |
-| iPhone parity for this branch | **current packet:** [`phase8b-update-packet-laptop-to-imac-2026-10-02.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md) plus its brief addendum [`phase8b-brief-addendum-2026-10-02.md`](../mobile/phase8b-brief-addendum-2026-10-02.md) (6.11: app code `9311c73e`): fast-forward to the branch head, rebuild, and run its iPhone list for 6.10 and 6.11 (Feed, Overview, Profile, sheets, swipe back and reply-left, the in-memory returns, the new app icon). It also sets the standing sync rule: each side compares its build with the other's latest commit and matches the difference. The earlier list ([`…-2026-10-01.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-01.md)) still stands. The iOS native launch screen still shows the old `favi1` star until the iMac matches it with `splash_mark.png` | iMac, via owner |
+| iPhone parity for this branch | **current packet:** [`phase8b-update-packet-laptop-to-imac-2026-10-02.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md) plus its brief addendum [`phase8b-brief-addendum-2026-10-02.md`](../mobile/phase8b-brief-addendum-2026-10-02.md) (6.11) and the profile brief [`phase8b-imac-brief-profile-fixes-2026-10-02.md`](../mobile/phase8b-imac-brief-profile-fixes-2026-10-02.md) (6.12: app code `8575ca8a`): fast-forward to the branch head, rebuild, and run their iPhone lists for 6.10–6.12 (Feed, Overview, Profile, sheets, swipe back and reply-left, the in-memory returns, the new app icon). It also sets the standing sync rule: each side compares its build with the other's latest commit and matches the difference. The earlier list ([`…-2026-10-01.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-01.md)) still stands. The iOS native launch screen still shows the old `favi1` star until the iMac matches it with `splash_mark.png` | iMac, via owner |
 | C2 (4 attachments refused), C4 (tap after Log out) | to reproduce on the phone | This laptop |
 | Rest of the checklist | uploads, camera and pickers, a sensitive post (narrowest audience, deleted at once), protected media, share and export, drafts and retries, offline and reconnect, calls, accessibility, performance (5 cold / 10 warm), signed-out link → login | This laptop + owner |
 | Tutorial contract's stale font assertion (6.8) | fails on `main` too; recommend checking the bundled stylesheet instead | Integration |
