@@ -36652,3 +36652,153 @@ small.main-thread-restricted {
     animation: none;
   }
 }
+/* ── DMs: sending, grouping, the message menu and the jump button (8B) ──────
+   A message on its way shows greyed until the server has it; one the server
+   refused, or that ran out of retries, says so and offers another try
+   (MessagesSection, sendMainMessage). */
+.main-chat-row.is-pending .main-chat-text,
+.main-chat-row.is-pending .main-chat-media,
+.main-chat-row.is-failed .main-chat-text,
+.main-chat-row.is-failed .main-chat-media,
+.main-native-message.is-pending .main-chat-text {
+  opacity: .45;
+  transition: opacity .2s ease;
+}
+
+/* Qualified by the row: `.main-shell-root button` (0,1,1) would otherwise set
+   its colour back to inherit. */
+.main-chat-row .main-chat-row-failed {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--rora-hue-ff4d69-a1);
+  font-size: .7rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The round "back to the latest message" button (useMessageScroll): it rides
+   the bottom of the visible list, above the composer, at the right. */
+.main-chat-jump-dock {
+  position: sticky;
+  bottom: 0;
+  height: 0;
+  /* Above the rows' menus (.rora-msg-actions, 26), which can sit under it. */
+  z-index: 40;
+}
+
+.main-chat-jump {
+  position: absolute;
+  right: 4px;
+  bottom: 12px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rora-edge-a14);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .86);
+  color: var(--rora-type-a94);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: main-chat-jump-in .18s cubic-bezier(.32, .72, 0, 1) both;
+}
+
+.main-chat-jump:active {
+  transform: scale(.94);
+}
+
+@keyframes main-chat-jump-in {
+  from { opacity: 0; transform: translateY(8px) scale(.92); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 599.98px) {
+  /* Discord-style groups (owner): the rest of a run from one person is text
+     lines under its first message, close together. The gutter keeps the text
+     aligned with the first message's and shows a tapped line's time. */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-grouped {
+    padding-top: 0;
+    padding-bottom: 2px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-gutter {
+    flex: 0 0 38px;
+    width: 38px;
+    padding-top: 4px;
+    color: var(--rora-type-a42);
+    font-size: .58rem;
+    line-height: 1.2;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-gutter {
+    flex-basis: 44px;
+    width: 44px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-meta.is-grouped {
+    min-height: 0;
+  }
+
+  /* The message menu (tap a message): smaller, vertical dots, in the very
+     top-right corner of the message (owner). */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions {
+    top: 0;
+    right: 2px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions > summary.rora-msg-actions-trigger {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    max-width: 24px;
+    max-height: 24px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions > summary.rora-msg-actions-trigger svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* An open chat has the whole screen (owner): Rora's top bar steps aside and
+     the chat's own header (with its back button) sits right under the status
+     bar. The conversation list keeps the top bar. During a swipe back, the bar
+     slides in with the swipe and the list underneath keeps the place it will
+     have, so nothing moves when the swipe lands. */
+  .main-shell-root.is-phone .main-mobile-topbar {
+    transition: transform .26s cubic-bezier(.32, .72, 0, 1);
+  }
+
+  .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-mobile-topbar {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-mobile-topbar {
+    transition: none;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-mobile-topbar {
+    transform: translateY(calc((var(--swipe-back-progress, 0) - 1) * 100%));
+  }
+
+  .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-shell-stage {
+    padding-top: var(--mobile-safe-top);
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-messages-section[data-phone-view="thread"] .main-messages-left {
+    padding-top: calc(var(--mobile-topbar-height) + 10px);
+  }
+}

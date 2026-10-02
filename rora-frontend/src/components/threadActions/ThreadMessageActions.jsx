@@ -3,6 +3,7 @@ import {
   Copy,
   Download,
   Ellipsis,
+  EllipsisVertical,
   Flag,
   Forward,
   Pencil,
@@ -48,6 +49,9 @@ export default function ThreadMessageActions({
   busy = false,
   deleteLabel = "Delete message",
   size = "default",
+  // "vertical" in Rora's phone DMs (owner, 8B); every other surface keeps the
+  // horizontal dots.
+  triggerIcon = "horizontal",
   open: controlledOpen,
   onOpenChange,
   onReply,
@@ -140,7 +144,9 @@ export default function ThreadMessageActions({
         aria-controls={menuId}
         title="Message actions"
       >
-        <Ellipsis size={size === "compact" ? 14 : 16} aria-hidden="true" />
+        {triggerIcon === "vertical"
+          ? <EllipsisVertical size={size === "compact" ? 14 : 16} aria-hidden="true" />
+          : <Ellipsis size={size === "compact" ? 14 : 16} aria-hidden="true" />}
       </summary>
 
       <div className="rora-msg-actions-popover" id={menuId} role="menu">
