@@ -163,6 +163,23 @@ async function silhouette(mark, size, scale) {
     .toBuffer();
 }
 
+/** The default profile picture's head and shoulders, quiet against the black. */
+const AVATAR_FIGURE = "#3a3a3a";
+
+/**
+ * The default profile picture: a black field with a plain head and shoulders,
+ * so an account without a picture reads as one rather than as Rora's own mark
+ * (owner, 2026-10-01). Drawn here, so it needs no clearance from anyone.
+ */
+async function defaultAvatar(size) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">`
+    + `<rect width="512" height="512" fill="#000"/>`
+    + `<circle cx="256" cy="204" r="88" fill="${AVATAR_FIGURE}"/>`
+    + `<path d="M88 512c0-104 75-178 168-178s168 74 168 178z" fill="${AVATAR_FIGURE}"/>`
+    + `</svg>`;
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
 /** The mark on its field at a fixed pixel height, centred on a landscape/portrait canvas. */
 async function splash(mark, width, height) {
   const inner = Math.round(Math.min(width, height) * 0.28);
@@ -246,9 +263,9 @@ async function main() {
   // Replaces a hotlink to Pinterest's CDN that ran on every render of a profile
   // without a picture — a third-party request per avatar, for an asset that was
   // never rights-cleared for the use. Served from the app's own origin, which
-  // in the bundled app means straight out of the package.
-  emit(resolve(FRONTEND, "public/brand/default-avatar.png"),
-    await onField(mark, 512, 0.62));
+  // in the bundled app means straight out of the package. Not the mark: a
+  // profile without a picture shows the black default (defaultAvatar).
+  emit(resolve(FRONTEND, "public/brand/default-avatar.png"), await defaultAvatar(512));
 
   // ── iOS ─────────────────────────────────────────────────────────────────
   // The App Store icon must be opaque and square; iOS applies its own mask.
