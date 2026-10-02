@@ -1,4 +1,5 @@
 // Pure registration lifetime; the Bridge still owns the sole TAP listener.
+import { pushFields } from './pushTap.js';
 const HINT = 'rora.push.installation.v1';
 export function createPushReconciler({ plugin, http, boundary, platform, storage = () => globalThis.localStorage,
   now = Date.now, timeoutMs = 15_000, cooldownMs = 60_000 } = {}) {
@@ -72,7 +73,8 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
       await add('registrationError', () => { if (valid()) run.finish({ state: 'failed', reason: 'registration_error' }); });
       if (!valid()) return;
       await add('pushNotificationReceived', notification => {
-        if (valid() && String(notification?.data?.v) === '1' && notification?.data?.a === attachment?.attachmentTag) onForeground?.(notification);
+        const fields = pushFields(notification?.data);
+        if (valid() && String(fields?.v) === '1' && fields?.a === attachment?.attachmentTag) onForeground?.(notification);
       });
       if (!valid()) return;
       await plugin.register();

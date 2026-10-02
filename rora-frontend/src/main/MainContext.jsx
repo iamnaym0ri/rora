@@ -49,6 +49,9 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
   const [verseBrowseMode, setVerseBrowseMode] = useState(false);
   const [verseBrowseSearch, setVerseBrowseSearch] = useState("");
   const [verseSearchScope, setVerseSearchScope] = useState("joined");
+  // The phone top bar's label while the Verse hub is showing ("Joined",
+  // "VerseLibrary", "Owned 3"); null falls back to the section's own suffix.
+  const [verseTopbarLabel, setVerseTopbarLabel] = useState(null);
   const [inboxFocusIntent, setInboxFocusIntent] = useState(null);
 
   useEffect(() => {
@@ -257,9 +260,11 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
     verseBrowseMode,
     verseBrowseSearch,
     verseSearchScope,
+    verseTopbarLabel,
     setVerseBrowseMode,
     setVerseBrowseSearch,
     setVerseSearchScope,
+    setVerseTopbarLabel,
     toggleVerseBrowseMode,
     openVerseHubFor,
     clearVerseHubIntent,
@@ -286,9 +291,11 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
     verseBrowseMode,
     verseBrowseSearch,
     verseSearchScope,
+    verseTopbarLabel,
     setVerseBrowseMode,
     setVerseBrowseSearch,
     setVerseSearchScope,
+    setVerseTopbarLabel,
     toggleVerseBrowseMode,
     openVerseHubFor,
     clearVerseHubIntent,

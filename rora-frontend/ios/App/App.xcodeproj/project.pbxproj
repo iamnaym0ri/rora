@@ -245,6 +245,7 @@
 				RORA_APP_ID = com.rorasocial.trial;
 				RORA_APP_NAME = "Rora Trial";
 				RORA_APP_VERSION = 1.0;
+				RORA_LINK_HOST = "";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -299,6 +300,7 @@
 				RORA_APP_ID = com.rorasocial.trial;
 				RORA_APP_NAME = "Rora Trial";
 				RORA_APP_VERSION = 1.0;
+				RORA_LINK_HOST = "";
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";

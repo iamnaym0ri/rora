@@ -23,11 +23,17 @@
  * ─── THE SOURCE, AND HOW THE MARK IS LIFTED OUT OF IT ──────────────────────
  *
  * `public/favi1.png` is the four-point Rora star in a magenta-to-violet
- * gradient, inside a black circle, on a white field. The separation is total:
- * the star is the only saturated thing in the image. Every other pixel is pure
- * black or pure white, so `max(r,g,b) - min(r,g,b)` isolates the mark exactly,
- * and using that difference as an alpha ramp rather than a threshold keeps the
- * edges as smooth as the original.
+ * gradient, inside a black circle, on a white field. Inside the circle every
+ * pixel that is not pure black is star, so brightness (within a radius that
+ * stops short of the circle's edge) is the alpha ramp. An earlier version
+ * ramped on saturation; the gradient fades to near-black at two of the tips,
+ * which have almost none, so those points were cut away and the star looked
+ * squashed on the home screen (owner report, iPhone, 2026-10-01).
+ *
+ * The mark is turned a quarter turn anticlockwise to the orientation of the
+ * Verse hub button (`src/assets/starr.png`): bright points at top and bottom,
+ * the gradient running magenta to violet from left to right. The owner chose
+ * that star for the app icon; this is the same artwork at full resolution.
  *
  * Nothing here is a redesign. The star keeps its own gradient, its own
  * proportions and its own black field; the only thing that changes is that the
@@ -63,9 +69,11 @@ try {
 
 /** The mark's own field colour, taken from the source rather than chosen. */
 const FIELD = { r: 0, g: 0, b: 0 };
-/** Saturation below `LO` is field, above `HI` is solid mark; between is the edge. */
-const LO = 16;
-const HI = 80;
+/** Brightness at or below `LO` is field, from `HI` up is solid mark; between is the edge. */
+const LO = 4;
+const HI = 28;
+/** The star stays within this fraction of the source's width from its centre; the circle's edge does not. */
+const MARK_RADIUS = 0.40;
 /** The star fills this much of a full-bleed icon, as it does in the source. */
 const FULL_BLEED_SCALE = 0.70;
 /** Adaptive icons reserve the middle 72 of 108dp. Stay inside it. */
@@ -73,22 +81,25 @@ const SAFE_ZONE_SCALE = 0.60;
 
 /**
  * Lift the mark out of the source as a tightly-cropped RGBA image: original
- * colour, alpha ramped by saturation. Returned at its natural bounding box so
- * every consumer can scale it to whatever it needs.
+ * colour, alpha ramped by brightness inside the circle, turned to the Verse hub
+ * orientation. Returned at its natural bounding box so every consumer can scale
+ * it to whatever it needs.
  */
 async function extractMark() {
   const { data, info } = await sharp(SOURCE).raw().toBuffer({ resolveWithObject: true });
   const { width, height, channels } = info;
   const rgba = Buffer.alloc(width * height * 4);
   let minX = width, minY = height, maxX = -1, maxY = -1;
+  const centreX = width / 2, centreY = height / 2, radius = MARK_RADIUS * width;
 
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const src = (y * width + x) * channels;
       const dst = (y * width + x) * 4;
       const r = data[src], g = data[src + 1], b = data[src + 2];
-      const saturation = Math.max(r, g, b) - Math.min(r, g, b);
-      const alpha = Math.round(255 * Math.min(1, Math.max(0, (saturation - LO) / (HI - LO))));
+      const inside = Math.hypot(x + 0.5 - centreX, y + 0.5 - centreY) <= radius;
+      const brightness = Math.max(r, g, b);
+      const alpha = inside ? Math.round(255 * Math.min(1, Math.max(0, (brightness - LO) / (HI - LO)))) : 0;
       rgba[dst] = r; rgba[dst + 1] = g; rgba[dst + 2] = b; rgba[dst + 3] = alpha;
       if (alpha > 8) {
         if (x < minX) minX = x;
@@ -110,10 +121,11 @@ async function extractMark() {
   const cropW = Math.min(side, width - left);
   const cropH = Math.min(side, height - top);
 
-  return sharp(rgba, { raw: { width, height, channels: 4 } })
+  const cropped = await sharp(rgba, { raw: { width, height, channels: 4 } })
     .extract({ left, top, width: cropW, height: cropH })
     .png()
     .toBuffer();
+  return sharp(cropped).rotate(-90).png().toBuffer();
 }
 
 /** The mark centred on its field, filling `scale` of a `size` square. */

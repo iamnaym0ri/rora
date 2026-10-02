@@ -1,0 +1,18 @@
+capacitor://app.rorasocial.com     GET /csrf 200 ACAO=- ACAC=- cookie=[XSRF-TOKEN=<redacted>; Path=/; Secure; SameSite=None]
+                                   OPTIONS /login 200 ACAO=- ACAC=- methods=- headers=-
+capacitor://localhost              GET /csrf 200 ACAO=capacitor://localhost ACAC=true cookie=[XSRF-TOKEN=<redacted>; Path=/; Secure; SameSite=None]
+                                   OPTIONS /login 204 ACAO=capacitor://localhost ACAC=true methods=GET,HEAD,PUT,PATCH,POST,DELETE headers=content-type,x-csrf-token,x-request-id,x-requested-with,x-rora-client
+https://localhost                  GET /csrf 200 ACAO=https://localhost ACAC=true cookie=[XSRF-TOKEN=<redacted>; Path=/; Secure; SameSite=None]
+                                   OPTIONS /login 204 ACAO=https://localhost ACAC=true methods=GET,HEAD,PUT,PATCH,POST,DELETE headers=content-type,x-csrf-token,x-request-id,x-requested-with,x-rora-client
+https://rorasocial.com             GET /csrf 200 ACAO=https://rorasocial.com ACAC=true cookie=[XSRF-TOKEN=<redacted>; Path=/; Secure; SameSite=None]
+                                   OPTIONS /login 204 ACAO=https://rorasocial.com ACAC=true methods=GET,HEAD,PUT,PATCH,POST,DELETE headers=content-type,x-csrf-token,x-request-id,x-requested-with,x-rora-client
+https://app.rorasocial.com         GET /csrf 200 ACAO=https://app.rorasocial.com ACAC=true cookie=[XSRF-TOKEN=<redacted>; Path=/; Secure; SameSite=None]
+                                   OPTIONS /login 204 ACAO=https://app.rorasocial.com ACAC=true methods=GET,HEAD,PUT,PATCH,POST,DELETE headers=content-type,x-csrf-token,x-request-id,x-requested-with,x-rora-client
+https://join.rorasocial.com        GET /csrf 200 ACAO=https://join.rorasocial.com ACAC=true cookie=[XSRF-TOKEN=<redacted>; Path=/; Secure; SameSite=None]
+                                   OPTIONS /login 204 ACAO=https://join.rorasocial.com ACAC=true methods=GET,HEAD,PUT,PATCH,POST,DELETE headers=content-type,x-csrf-token,x-request-id,x-requested-with,x-rora-client
+https://evil.example               GET /csrf 200 ACAO=- ACAC=- cookie=[XSRF-TOKEN=<redacted>; Path=/; Secure; SameSite=None]
+                                   OPTIONS /login 200 ACAO=- ACAC=- methods=- headers=-
+null                               GET /csrf 200 ACAO=- ACAC=- cookie=[XSRF-TOKEN=<redacted>; Path=/; Secure; SameSite=None]
+                                   OPTIONS /login 200 ACAO=- ACAC=- methods=- headers=-
+capacitor://evil.example           GET /csrf 200 ACAO=- ACAC=- cookie=[XSRF-TOKEN=<redacted>; Path=/; Secure; SameSite=None]
+                                   OPTIONS /login 200 ACAO=- ACAC=- methods=- headers=-

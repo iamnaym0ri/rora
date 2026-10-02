@@ -66,7 +66,7 @@ assert.doesNotMatch(
   /VerseCreatorFlow|Build one by hand|onHandBuild|handBuild/,
   "the describe-first flow must not expose or mount the legacy manual Creator",
 );
-assert.match(generateFlowSource, /Create your new Verse!/);
+assert.match(generateFlowSource, /Create your new verse/);
 assert.match(generateFlowSource, /<Blocks size=\{17\} \/> Assemble my Verse/);
 assert.match(generateFlowSource, /vg-descriptionField[\s\S]*<textarea/);
 assert.doesNotMatch(generateFlowSource, /Primary assembly brief/);

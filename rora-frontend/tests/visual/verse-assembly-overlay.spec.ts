@@ -88,7 +88,7 @@ test.describe("Describe-it Verse assembly overlay", () => {
     expect(panelBox?.height).toBeLessThan(900);
     await expect(panel).toHaveCSS("background-color", "rgb(5, 6, 8)");
 
-    await expect(page.getByRole("heading", { name: "Create your new Verse!" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Create your new verse" })).toBeVisible();
     await expect(panel.getByText("New Verse", { exact: true })).toHaveCount(0);
     await expect(panel.locator(".vg-lede")).toHaveCSS("text-align", "center");
     const subtitleWidths = await panel.evaluate((element) => ({
@@ -141,7 +141,7 @@ test.describe("Describe-it Verse assembly overlay", () => {
     const panel = page.locator("[data-testid='verse-generate']");
     await expect(panel).toBeVisible();
     await expect(panel).toHaveCSS("background-color", "rgb(5, 6, 8)");
-    await expect(page.getByRole("heading", { name: "Create your new Verse!" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Create your new verse" })).toBeVisible();
     await expect(panel.getByText("Appears on browser", { exact: true })).toBeHidden();
     await expect(panel.locator(".vg-row")).toHaveCSS("grid-template-columns", "322px");
     await expect(panel.locator(".vg-toggle")).toHaveCSS("grid-template-columns", "322px");
@@ -183,6 +183,16 @@ test.describe("Describe-it Verse assembly overlay", () => {
         : 999;
     });
     expect(headerAlignment).toBeLessThanOrEqual(1);
+    // Full-screen on a phone: the way out is a back arrow left of the title.
+    const back = panel.getByRole("button", { name: "Back" });
+    await expect(back).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Close" })).toHaveCount(0);
+    const backIsLeft = await panel.locator(".vs-topbar").evaluate((node) => {
+      const title = node.querySelector(".vg-title")?.getBoundingClientRect();
+      const button = node.querySelector(".vg-back")?.getBoundingClientRect();
+      return Boolean(title && button && button.right <= title.left);
+    });
+    expect(backIsLeft).toBe(true);
 
     const description = panel.locator(".vg-descriptionField textarea");
     await expect(description).toHaveCSS("font-size", "16px");

@@ -318,9 +318,7 @@ body.main-shell-viewport-lock {
 }
 
 /* Native cross-fade via the View Transitions API when supported (modern
-   Safari / Chrome / Android). The topbar and dock declare their own
-   view-transition-names below so they stay put while the section content
-   animates. */
+   Safari / Chrome / Android). */
 ::view-transition-group(main-section-stage) {
   animation-duration: .28s;
   animation-timing-function: cubic-bezier(.32, .72, 0, 1);
@@ -338,20 +336,6 @@ body.main-shell-viewport-lock {
 @keyframes main-vt-section-in {
   0%   { opacity: 0; transform: translate3d(var(--main-section-enter-x, 12px), 0, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-/* Keep the persistent shell chrome from cross-fading with the section. */
-::view-transition-group(main-shell-topbar),
-::view-transition-group(main-shell-dock),
-::view-transition-image-pair(main-shell-topbar),
-::view-transition-image-pair(main-shell-dock) {
-  animation-duration: 0s;
-}
-::view-transition-old(main-shell-topbar),
-::view-transition-new(main-shell-topbar),
-::view-transition-old(main-shell-dock),
-::view-transition-new(main-shell-dock) {
-  animation: none;
-  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1062,6 +1046,18 @@ body.main-shell-viewport-lock {
     overflow: hidden;
   }
 
+  /* Feed, the Verse hub, the Messages list and Profile (yours or anyone
+     else's) run on under the floating dock, so its glass blurs whatever
+     scrolls beneath it instead of sitting on a strip of page colour. Each
+     one's scroll surface pads its own end so the last item still clears the
+     dock. */
+  .main-shell-root.is-phone .main-shell-stage:has(> .main-feed-section.is-phone-feed),
+  .main-shell-root.is-phone .main-shell-stage:has(> .main-verses-section.is-phone-verses),
+  .main-shell-root.is-phone .main-shell-stage:has(> .main-messages-section.is-phone-messages[data-phone-view="list"]),
+  .main-shell-root.is-phone .main-shell-stage:has(> .main-profile-section.is-phone-profile) {
+    padding-bottom: 0;
+  }
+
   .main-shell-root.is-phone .main-shell-stage > .main-section {
     animation: none;
     /* Promote to its own view-transition group so the native cross-fade
@@ -1089,13 +1085,11 @@ body.main-shell-viewport-lock {
     will-change: opacity, transform;
   }
 
-  /* Keep the topbar and dock anchored during a section view-transition. */
-  .main-shell-root.is-phone .main-mobile-topbar {
-    view-transition-name: main-shell-topbar;
-  }
-  .main-shell-root.is-phone .main-mobile-dock {
-    view-transition-name: main-shell-dock;
-  }
+  /* The topbar and dock carry no view-transition-name. Section switches run
+     the stage's own entry animation (nothing calls startViewTransition), and
+     in WebKit a named element is a backdrop root: the dock's glass, which
+     sits inside the dock, then had nothing behind it to blur, so the island
+     lost its blur everywhere but the Verse preview, which already unnamed it. */
 
   .main-shell-root.is-phone .main-shell-stage:has(.main-verses-section.is-library-mode) {
     padding-bottom: calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 18px);
@@ -1145,15 +1139,19 @@ body.main-shell-viewport-lock {
     align-items: center;
     gap: 8px;
     min-width: 0;
-    flex: 0 0 auto;
+    flex: 1 1 auto;
   }
 
+  /* The title fills the room the actions leave, and a title too long for it
+     ("Rora.VerseLibrary" beside the Library filter) scales its font down to
+     fit; --main-mobile-title-ems is set from the title by MainShell. Without
+     container units the title keeps its fixed size. */
   .main-shell-root.is-phone .main-mobile-title-copy {
-    width: fit-content;
-    min-width: fit-content;
+    flex: 1 1 auto;
+    min-width: 0;
     display: grid;
     gap: 0;
-    max-width: none;
+    container-type: inline-size;
   }
 
   .main-shell-root.is-phone .main-mobile-title-copy p {
@@ -1163,6 +1161,7 @@ body.main-shell-viewport-lock {
     color: var(--rora-type-a95);
     font-family: "Pacifico", cursive;
     font-size: 1.62rem;
+    font-size: min(1.62rem, calc(100cqi / var(--main-mobile-title-ems, 1)));
     font-weight: 400;
     line-height: 1;
     letter-spacing: 0;
@@ -1200,6 +1199,69 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-mobile-icon-btn:active {
     transform: translateY(1px) scale(.98);
+  }
+
+  /* A section's own top bar actions (the Verse Library filter) join the
+     action row directly, so an empty slot adds no gap. */
+  .main-shell-root.is-phone .main-mobile-topbar-slot {
+    display: contents;
+  }
+
+  /* The Verse Library's template filter: an icon button with the native
+     <select> stretched invisibly over it, so a tap opens the system picker.
+     Off the Library it folds to nothing (the negative margin takes back the
+     row's gap), so the inbox slides across instead of jumping. */
+  .main-shell-root.is-phone .main-verses-topbar-filter {
+    width: 0;
+    min-width: 0;
+    margin-left: -5px;
+    border-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(.6);
+    pointer-events: none;
+    transition:
+      width .28s cubic-bezier(.32, .72, 0, 1),
+      min-width .28s cubic-bezier(.32, .72, 0, 1),
+      margin-left .28s cubic-bezier(.32, .72, 0, 1),
+      border-width .28s cubic-bezier(.32, .72, 0, 1),
+      transform .28s cubic-bezier(.32, .72, 0, 1),
+      opacity .2s ease;
+  }
+
+  .main-shell-root.is-phone .main-verses-topbar-filter.is-visible {
+    width: 40px;
+    min-width: 40px;
+    margin-left: 0;
+    border-width: 1px;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .main-shell-root.is-phone .main-verses-topbar-filter select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    font-size: 16px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* A chosen template marks the button. */
+  .main-shell-root.is-phone .main-verses-topbar-filter.is-filtered::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--mobile-accent);
+    pointer-events: none;
   }
 
   .main-shell-root.is-phone .main-mobile-inbox-btn.has-unread {
@@ -27637,7 +27699,7 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-list,
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-look-into-list {
-    padding: 10px 10px 16px;
+    padding: 10px 10px calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 26px);
     gap: 8px;
     animation: main-messages-phone-rail-in .25s cubic-bezier(.32,.72,0,1) both;
   }
@@ -27679,8 +27741,26 @@ body.main-shell-viewport-lock {
     display: none;
   }
 
+  /* An open DM runs to the bottom edge: the composer itself keeps the input
+     clear of the home indicator, so nothing else reserves space below it. */
   .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-shell-stage {
-    padding-bottom: calc(var(--mobile-safe-bottom) + 10px);
+    padding-bottom: 0;
+  }
+
+  /* With the keyboard up, iOS scrolls the visible area to keep the composer
+     in view, which carried the top bar and the chat header off the screen.
+     The open DM sits exactly in the visible area instead (useKeyboardInset
+     publishes it), so the header stays on top and the composer rests on the
+     keyboard. Where the keyboard resizes the page instead (Android), the
+     visible area is the whole page and nothing moves. */
+  .main-shell-root.is-phone[data-mobile-keyboard="open"]:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-mobile-topbar {
+    top: var(--mobile-visible-top, 0px);
+  }
+
+  .main-shell-root.is-phone[data-mobile-keyboard="open"]:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-shell-stage {
+    top: var(--mobile-visible-top, 0px);
+    height: var(--mobile-visible-height, 100dvh);
+    max-height: none;
   }
 
   /* Keep the conversation in the mobile shell stage. The dock is hidden for
@@ -28055,15 +28135,20 @@ body.main-shell-viewport-lock {
     padding-left: 9px;
   }
 
-  /* The composer is pinned to the bottom of the fixed surface. Bottom
-     spacing clears the dock when the keyboard is closed and lifts above the
-     keyboard when it opens (dock auto-hides on keyboard-open from Phase 1). */
+  /* The composer is pinned to the bottom of the open DM, which runs to the
+     screen's bottom edge: its padding keeps the input just clear of the home
+     indicator, and with the keyboard up (the DM then sits in the visible
+     area, above the keyboard) it rests right on the keyboard. */
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-compose {
     flex: 0 0 auto;
     padding: 8px 10px;
-    padding-bottom: calc(var(--mobile-safe-bottom) + max(12px, calc(var(--mobile-keyboard-inset) + 10px)));
+    padding-bottom: max(var(--mobile-safe-bottom), 10px);
     background: linear-gradient(0deg, var(--rora-tone-050507-a96), var(--rora-tone-050507-a82));
     border-top: 1px solid var(--mobile-border);
+  }
+
+  .main-shell-root.is-phone[data-mobile-keyboard="open"] .main-messaging-core[data-phone-view="thread"] .main-chat-compose {
+    padding-bottom: 8px;
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-compose-row {
@@ -28301,7 +28386,8 @@ body.main-shell-viewport-lock {
   .main-look-into-target-menu-wrap,
   .main-look-into-target-toggle > [aria-hidden],
   .main-verses-mobile-tabs::before,
-  .main-verses-mobile-tab {
+  .main-verses-mobile-tab,
+  .main-verses-topbar-filter {
     transition-duration: .01ms !important;
   }
 
@@ -28365,72 +28451,7 @@ body.main-shell-viewport-lock {
     max-width: 100%;
   }
 
-  /* ---------------- Header + segmented nav (pinned above scroll) ---------------- */
-  .main-shell-root.is-phone .main-verses-mobile-head {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 12px 8px;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-head-copy {
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-title {
-    margin: 0;
-    font-size: 1.18rem;
-    font-weight: 720;
-    letter-spacing: -0.01em;
-    color: var(--rora-type-a96);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-title.is-personalized {
-    font-family: var(--main-font-name);
-    font-size: 1.24rem;
-    font-weight: 400;
-    letter-spacing: .01em;
-    color: var(--rora-tonetype-ffffff-a1);
-    background: none;
-    -webkit-text-fill-color: currentColor;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-title.is-library {
-    font-family: "Sora", "Space Grotesk", "Trebuchet MS", sans-serif;
-    font-size: 1.32rem;
-    font-weight: 650;
-    letter-spacing: -.025em;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-title-line {
-    display: flex;
-    align-items: baseline;
-    gap: 9px;
-    min-width: 0;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-owned-count {
-    flex: 0 0 auto;
-    color: var(--rora-type-a48);
-    font-size: .62rem;
-    font-weight: 600;
-    letter-spacing: .02em;
-    white-space: nowrap;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-subtitle {
-    margin: 3px 0 0;
-    font-size: .74rem;
-    font-weight: 600;
-    color: var(--rora-type-a46);
-  }
-
+  /* ---------------- Segmented nav (pinned above scroll) ---------------- */
   .main-shell-root.is-phone .main-verses-mobile-tabs {
     /* position + z-index lift the segmented nav above the phone verse detail
        / action sheet layer (z-index 230 — see the .main-mobile-sheet-layer
@@ -28444,7 +28465,7 @@ body.main-shell-viewport-lock {
     grid-template-columns: repeat(4, 1fr);
     gap: 0;
     width: calc(100% - 20px);
-    margin: 4px auto 10px;
+    margin: 10px auto;
     padding: 4px;
     border: 1px solid var(--mobile-border);
     border-radius: 999px;
@@ -28532,7 +28553,7 @@ body.main-shell-viewport-lock {
     overflow-x: hidden;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    padding: 12px 0 calc(var(--mobile-safe-bottom) + 22px);
+    padding: 12px 0 calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 26px);
     animation: main-verses-mobile-stage-in .28s cubic-bezier(.32, .72, 0, 1) both;
   }
 
@@ -28692,43 +28713,6 @@ body.main-shell-viewport-lock {
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-filter {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    flex: 0 1 142px;
-    min-width: 0;
-    max-width: 42%;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-filter select {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    min-height: 38px;
-    padding: 6px 28px 6px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--mobile-border);
-    background: var(--rora-tone-08080b-a96);
-    color: var(--rora-type-a88);
-    color-scheme: var(--rora-color-scheme, dark);
-    font-size: .72rem;
-    appearance: none;
-    -webkit-appearance: none;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-filter .main-verse-library-filter-icon {
-    right: 9px;
-    bottom: auto;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-filter select option {
-    background: var(--rora-tone-08080b-a1);
-    color: var(--rora-type-a94);
   }
 
   /* ---------------- Verse card ---------------- */
@@ -29115,14 +29099,6 @@ body.main-shell-viewport-lock {
      remain uncontained for the desktop-equivalent glass to render. */
   .main-shell-root.is-phone .main-shell-stage > .main-verse-preview-page.is-phone-preview {
     contain: none;
-    view-transition-name: none;
-  }
-
-  /* Named view-transition capture likewise flattens persistent chrome before
-     backdrop-filter is composited. Keep preview chrome live while on this
-     route so the bottom dock samples the artwork beneath it. */
-  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .main-mobile-topbar,
-  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .main-mobile-dock {
     view-transition-name: none;
   }
 
@@ -29743,7 +29719,8 @@ body.main-shell-viewport-lock {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    border-radius: 16px;
+    /* Square at the bottom: the section runs to the screen edge under the dock. */
+    border-radius: 16px 16px 0 0;
   }
 
   .main-shell-root.is-phone .main-profile-section.is-phone-profile::-webkit-scrollbar {
@@ -29843,7 +29820,7 @@ body.main-shell-viewport-lock {
     background: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    padding: 2px 2px calc(var(--mobile-safe-bottom) + 20px);
+    padding: 2px 2px calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 26px);
   }
 
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-back-btn {
@@ -32198,33 +32175,6 @@ body.main-shell-viewport-lock {
     text-align: center;
   }
 
-  /* ---------------- Header ---------------- */
-  .main-shell-root.is-phone .main-overview-mobile-head {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 10px 12px 7px;
-    border-bottom: 1px solid var(--mobile-border);
-  }
-
-  .main-shell-root.is-phone .main-overview-mobile-kicker {
-    margin: 2px 0 0;
-    font-size: .72rem;
-    font-weight: 520;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--rora-type-a50);
-  }
-
-  .main-shell-root.is-phone .main-overview-mobile-title {
-    margin: 0;
-    font-size: 1.22rem;
-    font-weight: 740;
-    letter-spacing: -0.01em;
-    color: var(--rora-type-a97);
-  }
-
   .main-shell-root.is-phone .main-overview-mobile-edit {
     flex: 0 0 auto;
     display: inline-flex;
@@ -33604,10 +33554,6 @@ body.main-shell-viewport-lock {
 }
 
 @media (max-width: 599.98px) and (max-height: 760px) {
-  .main-shell-root.is-phone .main-overview-mobile-head {
-    padding: 7px 10px 5px;
-  }
-
   .main-shell-root.is-phone .main-overview-mobile-stage {
     gap: 6px;
     padding: 6px 10px 4px;

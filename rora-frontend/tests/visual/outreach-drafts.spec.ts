@@ -88,7 +88,7 @@ test.describe("Outreach drafts — operator UI", () => {
     await page.getByRole("button", { name: "Create a Verse" }).first().click();
     const panel = page.locator("[data-testid='verse-generate']");
     await expect(panel).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Create your new Verse!" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Create your new verse" })).toBeVisible();
     await expect(panel.getByRole("radio", { name: "Outreach draft" })).toHaveCount(0);
     await expect(page.locator("[data-testid='outreach-drafts-open']")).toHaveCount(0);
   });

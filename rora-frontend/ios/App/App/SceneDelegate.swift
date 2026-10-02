@@ -28,6 +28,21 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 import AuthenticationServices
 
 class TrialBridgeViewController: CAPBridgeViewController {
+    // WKWebView refuses third-party cookies, and the session and CSRF cookies
+    // come from the API host, so on capacitor://localhost login can never hold.
+    // Serving the bundled document from the app host (RoraWebViewHost, set from
+    // the release profile's RORA_LINK_HOST) puts it on the API's own site and
+    // makes those cookies first-party. iOS only: Android keeps
+    // capacitor.config.ts's hostname, and an empty value (the default build)
+    // leaves Capacitor's configuration untouched.
+    override func instanceDescriptor() -> InstanceDescriptor {
+        let descriptor = super.instanceDescriptor()
+        if let host = Bundle.main.object(forInfoDictionaryKey: "RoraWebViewHost") as? String, !host.isEmpty {
+            descriptor.urlHostname = host
+        }
+        return descriptor
+    }
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(TrialAuthPlugin())
         bridge?.registerPluginInstance(RoraDevicePlugin())
@@ -76,7 +91,9 @@ public class RoraDevicePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "cleanupCaptures", returnType: CAPPluginReturnPromise)
     ]
     private func trusted(_ call: CAPPluginCall) -> Bool {
-        guard let url = bridge?.webView?.url, url.scheme == "capacitor", url.host == "localhost", url.port == nil else {
+        // The bridge's own bundled document, whatever host it is configured with.
+        guard let url = bridge?.webView?.url, let local = bridge?.config.localURL,
+              url.scheme == local.scheme, url.host == local.host, url.port == nil else {
             call.reject("Trusted app document required"); return false
         }
         return true

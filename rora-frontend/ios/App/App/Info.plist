@@ -6,23 +6,20 @@
     <array><dict><key>CFBundleURLSchemes</key><array><string>roratrial</string></array></dict></array>
     <key>NSCameraUsageDescription</key><string>Use your camera when you choose to share a photo or join a video call.</string>
     <key>NSMicrophoneUsageDescription</key><string>Use your microphone when you join a call.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key><string>Save a photo only when you choose to export it.</string>
+    <key>NSPhotoLibraryUsageDescription</key><string>Select a photo to share in Rora.</string>
     <!--
-      NSPhotoLibraryUsageDescription and NSPhotoLibraryAddUsageDescription were
-      declared here for an API this app never calls, and are removed.
-
-      The only capture is devicePicker.js:29, `Camera.getPhoto` with
-      `source: CameraSource.Camera` and `saveToGallery: false`, which reaches
-      the camera and never the Photos library. File selection goes through the
-      document picker, which needs no purpose string. Apple does not reject an
-      unused string, but a declared permission the app never requests is
-      something a reviewer asks about, and answering "we do not use it" while
-      declaring it is the wrong way round.
-
-      PUT THEM BACK, with wording that matches the actual call, if any of these
-      become true: `saveToGallery` is set to true anywhere; a `CameraSource` of
-      `Photos` or `Prompt` is used; `Camera.pickImages` is called; or a plugin
-      is added that reads or writes PhotoKit. Without the string iOS terminates
-      the app the moment that call is made, rather than failing gracefully.
+      Both Photos strings are required even though nothing here reads or writes
+      the Photos library on its own. Camera 8.0.2's getPhoto checks every key in
+      CameraPropertyListKeys (NSPhotoLibraryAddUsageDescription,
+      NSPhotoLibraryUsageDescription, NSCameraUsageDescription; see
+      node_modules/@capacitor/camera/ios/Sources/CameraPlugin/CameraPlugin.swift
+      checkUsageDescriptions) and rejects the call if any is missing, whatever
+      the source or saveToGallery. On the iPhone (iOS 27.0, 2026-10-01) Take
+      photo failed with exactly that message, first for the add string and then
+      for the read string. The share sheet's Save Image on an exported
+      attachment also needs the add string. The wording is the one Phase 4
+      approved. Re-check this list whenever the Camera plugin is upgraded.
     -->
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
@@ -46,6 +43,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>RoraWebViewHost</key>
+	<string>$(RORA_LINK_HOST)</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

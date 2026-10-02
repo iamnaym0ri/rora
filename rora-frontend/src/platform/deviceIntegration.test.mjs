@@ -93,6 +93,23 @@ test('iOS opaque origin retains an authenticated link through login and registra
   } finally { globalThis.window = previous; }
 });
 
+test('the iOS document served from the configured app host is the bundled origin; no other custom host is', async () => {
+  const { getSafeNavigationTarget, navigationBaseUrl } = await import('../main/utils/safeNavigation.js');
+  const bundledHosts = ['localhost', 'app.rora.example.test'];
+  const previous = globalThis.window;
+  globalThis.window = { location: { protocol: 'capacitor:', hostname: 'app.rora.example.test', port: '', origin: 'null' } };
+  try {
+    assert.equal(navigationBaseUrl(window.location, bundledHosts), 'capacitor://app.rora.example.test');
+    assert.equal(navigationBaseUrl(window.location), 'null', 'an unconfigured custom host is not trusted');
+    const inside = getSafeNavigationTarget('/verse/books/feed?channel=one', { requireSameOrigin: true, bundledHosts });
+    assert.equal(inside?.sameOrigin, true);
+    assert.equal(inside?.pathname, '/verse/books/feed');
+    for (const value of ['capacitor://localhost/app', 'capacitor://evil/app', 'file:///app', 'https://evil.test/app', '//evil/app']) {
+      assert.equal(getSafeNavigationTarget(value, { requireSameOrigin: true, bundledHosts }), null, value);
+    }
+  } finally { globalThis.window = previous; }
+});
+
 
 test('camera cancellation and denial map to distinct normal outcomes without widening accepted files', async () => {
   const { pickerFailure, acceptsJpeg } = await import('./devicePicker.js');

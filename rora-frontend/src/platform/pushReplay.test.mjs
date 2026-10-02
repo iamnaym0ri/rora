@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTapJournal, handlePushTap, TAP_STORAGE_KEY, clearTapReplay } from './pushTap.js';
+import { createTapJournal, handlePushTap, readTapPayload, TAP_STORAGE_KEY, clearTapReplay } from './pushTap.js';
 const tag='a'.repeat(32), payload={data:{v:1,e:'501',a:tag}};
+// What Capacitor hands the tap listener on iOS: the whole APNs payload, with Rora's fields under `r`.
+const apnsPayload={data:{aps:{alert:{title:'t',body:'b'},'thread-id':'rora.directMessages',sound:'default'},r:{v:'1',e:'1712',a:tag,c:'directMessages'}}};
 function fixture() {
   let raw=null, clock=1_000_000, count=0;
   const storage={getItem:()=>raw,setItem:(_key,value)=>{raw=value;},removeItem:()=>{raw=null;}};
@@ -51,4 +53,14 @@ test('account B cannot consume account A binding; every resumed route needs curr
   assert.equal(resolves,0);
   assert.equal(await handlePushTap(payload,{...f.deps,journal:f.journal(),resolveTap:async()=>{throw {response:{status:404}};}}),'unavailable');
   assert.equal(f.count(),0);
+});
+test('an iOS tap carries the fields under r and navigates exactly like the flat FCM shape', async()=>{
+  clearTapReplay(); const f=fixture();
+  assert.deepEqual(readTapPayload(apnsPayload.data),{ok:true,eventRef:'1712',tag});
+  assert.deepEqual(readTapPayload(payload.data),{ok:true,eventRef:'501',tag});
+  for (const r of ['{"v":"1"}',['1'],null]) assert.equal(readTapPayload({...apnsPayload.data,r}).ok,false,JSON.stringify(r));
+  assert.equal(readTapPayload({aps:{},r:{v:'2',e:'1',a:tag}}).reason,'unsupported_version');
+  assert.equal(await handlePushTap(apnsPayload,{...f.deps,journal:f.journal()}),'navigated');
+  assert.equal(await handlePushTap(apnsPayload,{...f.deps,journal:f.journal()}),'duplicate');
+  assert.equal(f.count(),1);
 });
