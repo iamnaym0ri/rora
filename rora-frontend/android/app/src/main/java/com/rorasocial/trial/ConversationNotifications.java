@@ -10,14 +10,17 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Shader;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.service.notification.StatusBarNotification;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.Person;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.IconCompat;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -34,7 +37,7 @@ import org.json.JSONObject;
 
 /**
  * Conversation notifications, notification contract v2
- * (docs/mobile/phase8b-notification-contract-v2.md, r1; owner-approved 2026-10-02).
+ * (docs/mobile/phase8b-notification-contract-v2.md, r2; owner-approved 2026-10-02).
  *
  * One notification per conversation, tagged with the push's opaque group key
  * `g` and refreshed by every push for it: the first message of a run may alert
@@ -44,8 +47,10 @@ import org.json.JSONObject;
  * generic Rora wording built from the push's own count, so a notification is
  * never lost over a picture. Work that is known stale (another account's tag,
  * an event Rora no longer shows, a revoked credential) is dropped, never shown
- * generically. A tap carries the same data a v1 tap does to the Capacitor push
- * plugin, so the tap journal, the cold tap and the account check are unchanged.
+ * generically. Nothing is posted for the conversation open on screen while the
+ * app is in front. A tap carries the same data a v1 tap does to the Capacitor
+ * push plugin, so the tap journal, the cold tap and the account check are
+ * unchanged.
  */
 final class ConversationNotifications {
     static final String CHANNEL_ID = "rora_notifications";
@@ -59,6 +64,13 @@ final class ConversationNotifications {
     // The newest event settled per conversation in this process: a slower,
     // older fetch that finishes later never overrides a newer one.
     private static final Map<String, Long> newestDrawn = new ConcurrentHashMap<>();
+    // When each conversation was last cleared here (read on this phone): an
+    // answer to a request sent before that is not posted.
+    private static final Map<String, Long> clearedAt = new ConcurrentHashMap<>();
+    // The conversation open on screen (set by JS), and whether the app is in front.
+    private static volatile String activeGroupKey;
+    private static volatile boolean foreground;
+    private static volatile Bitmap bundledIcon;
 
     private ConversationNotifications() {}
 
@@ -73,6 +85,8 @@ final class ConversationNotifications {
         JSONObject binding = NotificationCredentialStore.load(context);
         // Signed out, or a push for another account still queued on the phone.
         if (binding == null || !a.equals(binding.optString("attachmentTag"))) return;
+        // The person is looking at this conversation: nothing to post.
+        if (onScreen(g)) return;
         Details details = Details.fetch(binding, e, System.currentTimeMillis() + BUDGET_MS);
         settle(context, binding, data, details, "1".equals(data.get("s")), messageId);
     }
@@ -120,8 +134,28 @@ final class ConversationNotifications {
 
     /** Logout or account change: nothing of the previous account stays on screen. */
     static void clearAll(Context context) {
+        activeGroupKey = null;
         newestDrawn.clear();
+        clearedAt.clear();
         NotificationManagerCompat.from(context).cancelAll();
+    }
+
+    /** The conversation was read here: its notification goes, and answers already on their way stay unposted. */
+    static void clearConversation(Context context, String g) {
+        clearedAt.put(g, System.currentTimeMillis());
+        cancel(context, g);
+    }
+
+    static void setActiveConversation(String g) {
+        activeGroupKey = g;
+    }
+
+    static void setForeground(boolean inFront) {
+        foreground = inFront;
+    }
+
+    private static boolean onScreen(String g) {
+        return foreground && g.equals(activeGroupKey);
     }
 
     private static void settle(Context context, JSONObject binding, Map<String, String> data, Details details, boolean alert, String messageId) {
@@ -138,6 +172,9 @@ final class ConversationNotifications {
             newestDrawn.put(g, event);
         }
         if (details.outcome == Outcome.DROP || details.outcome == Outcome.READ) { cancel(context, g); return; }
+        // Read here, or opened on screen, while the answer was on its way.
+        Long cleared = clearedAt.get(g);
+        if ((cleared != null && cleared >= details.startedAt) || onScreen(g)) return;
         int count = details.outcome == Outcome.SHOW ? details.unread : parseCount(data.get("n"));
         post(context, messageId, data, count, alert, details);
     }
@@ -176,12 +213,15 @@ final class ConversationNotifications {
             .setSilent(!alert)
             .addExtras(extras);
         if (detailed && "dm".equals(details.kind)) {
+            // The sender's picture, or the bundled Rora icon when there is none to
+            // show (avatar 204) or it could not arrive in time. A group has none.
+            Bitmap picture = details.avatar != null ? details.avatar : bundledIcon(context);
             Person.Builder sender = new Person.Builder().setName(title).setKey("rora:" + g);
-            if (details.avatar != null) sender.setIcon(IconCompat.createWithBitmap(details.avatar));
+            if (picture != null) sender.setIcon(IconCompat.createWithBitmap(picture));
             builder.setStyle(new NotificationCompat.MessagingStyle(new Person.Builder().setName("You").build())
                 .addMessage(body, System.currentTimeMillis(), sender.build()));
+            if (picture != null) builder.setLargeIcon(picture);
         }
-        if (details.avatar != null) builder.setLargeIcon(details.avatar);
         try {
             NotificationManagerCompat.from(context).notify(g, NOTIFICATION_ID, builder.build());
         } catch (SecurityException notAllowed) {
@@ -219,6 +259,29 @@ final class ConversationNotifications {
         NotificationManagerCompat.from(context).cancel(g, NOTIFICATION_ID);
     }
 
+    /** The launcher icon's look: the Rora mark on a black circle. */
+    private static Bitmap bundledIcon(Context context) {
+        Bitmap icon = bundledIcon;
+        if (icon != null) return icon;
+        try {
+            int size = 192;
+            icon = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(icon);
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            paint.setColor(Color.BLACK);
+            canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint);
+            Drawable mark = ContextCompat.getDrawable(context, R.mipmap.ic_launcher_foreground);
+            if (mark != null) {
+                mark.setBounds(0, 0, size, size);
+                mark.draw(canvas);
+            }
+            bundledIcon = icon;
+            return icon;
+        } catch (Exception unavailable) {
+            return null;
+        }
+    }
+
     /** The contract's generic grammar: 1, 2-9, then 9+. */
     static String genericBody(int count) {
         if (count <= 1) return "You have 1 new message";
@@ -238,6 +301,7 @@ final class ConversationNotifications {
 
     private static final class Details {
         Outcome outcome = Outcome.GENERIC;
+        final long startedAt = System.currentTimeMillis();
         String kind = "dm";
         String title = "";
         String body = "";

@@ -47,10 +47,11 @@ import { nativeSessionBoundary } from './sessionBoundary.js';
 // know about the controller.
 export { PUSH_PAYLOAD_VERSION } from './pushTap.js';
 import { createPushReconciler } from './pushReconciler.js';
-import { clearNotificationState, notificationProtocol, storeNotificationCredential } from './notificationBridge.js';
+import { clearNotificationState, dropNotificationCredential, notificationCapabilities, storeNotificationCredential } from './notificationBridge.js';
 const controller = createPushReconciler({ plugin: PushNotifications, http: axios, boundary: nativeSessionBoundary,
   platform: () => Capacitor.getPlatform() === 'ios' ? 'ios' : 'android',
-  notifications: { protocol: notificationProtocol, storeCredential: storeNotificationCredential, clear: clearNotificationState } });
+  notifications: { capabilities: notificationCapabilities, storeCredential: storeNotificationCredential,
+    dropCredential: dropNotificationCredential, clear: clearNotificationState } });
 export const currentAttachment = controller.current;
 export const detachPush = controller.detach;
 export function payloadIsForCurrentAttachment(data) {

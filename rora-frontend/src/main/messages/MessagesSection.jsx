@@ -21,7 +21,7 @@ import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } f
 import { isNativeTrial } from "../../platform/native.js";
 import { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";
 import { createCoalescedRuns } from "../../platform/coalescedRuns.js";
-import { syncNotificationState } from "../../platform/notificationBridge.js";
+import { conversationGroupKey, conversationRead, setActiveConversation } from "../../platform/notificationBridge.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
@@ -1200,8 +1200,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (readCreditRef.current.get(threadKey) === newestMainMessageId) return;
     readCreditRef.current.set(threadKey, newestMainMessageId);
     axios.post(`/rora/main/messages/threads/${threadKey}/read`).then(() => {
-      // The conversation's notification goes and the iPhone badge follows.
-      void syncNotificationState({ force: true });
+      // Its notification goes at once and the iPhone badge follows.
+      void conversationRead(threadKey);
       setThreads((prev) => {
         let changed = false;
         const next = prev.map((row) => {
@@ -1216,6 +1216,20 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (readCreditRef.current.get(threadKey) === newestMainMessageId) readCreditRef.current.delete(threadKey);
     });
   }, [mainConversationOnScreen, selectedThreadId, newestMainMessageId]);
+
+  // The same on-screen test tells the phone which conversation is open, so a
+  // push for it shows nothing while the app is in front (contract v2 §7).
+  useEffect(() => {
+    if (!mainConversationOnScreen || !selectedThreadId) return undefined;
+    let live = true;
+    void conversationGroupKey(selectedThreadId).then((groupKey) => {
+      if (live && groupKey) void setActiveConversation(groupKey);
+    });
+    return () => {
+      live = false;
+      void setActiveConversation(null);
+    };
+  }, [mainConversationOnScreen, selectedThreadId]);
 
   const syncComposerHeight = useCallback(() => {
     const field = composerInputRef.current;

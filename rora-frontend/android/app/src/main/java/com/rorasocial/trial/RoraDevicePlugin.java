@@ -3,6 +3,8 @@ package com.rorasocial.trial;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.Settings;
@@ -14,6 +16,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import org.json.JSONObject;
@@ -63,20 +66,48 @@ public class RoraDevicePlugin extends Plugin {
     private static final String AVATAR_PATH = "/rora/main/push/display/avatar";
     private static final Pattern CREDENTIAL = Pattern.compile("^rpd1\\.[A-Za-z0-9._~+/=-]{8,4096}$");
     private static final Pattern ATTACHMENT_TAG = Pattern.compile("^[a-f0-9]{16,64}$");
+    private static final Pattern GROUP_KEY = Pattern.compile("^[a-f0-9]{32}$");
 
     private boolean debuggable() {
         return (getContext().getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
     }
 
-    /** 2 only when the renderer is here and the Keystore round trip works on this phone. */
+    /** 2 only when Rora's service is the one owner of push delivery and the Keystore round trip works. */
     @PluginMethod public void notificationCapabilities(PluginCall call) {
         JSObject result = new JSObject();
-        result.put("notifications", NotificationCredentialStore.usable() ? 2 : 1);
+        result.put("notifications", rendererInstalled() && NotificationCredentialStore.usable() ? 2 : 1);
         call.resolve(result);
     }
 
+    // Firebase delivers to the best match for MESSAGING_EVENT. That must be
+    // RoraMessagingService, and the only other match Firebase's own built-in
+    // default (priority -500); a second app-level owner, such as the push
+    // plugin's service coming back, would leave the choice undefined.
+    private boolean rendererInstalled() {
+        Intent probe = new Intent("com.google.firebase.MESSAGING_EVENT").setPackage(getContext().getPackageName());
+        PackageManager packages = getContext().getPackageManager();
+        ResolveInfo chosen = packages.resolveService(probe, 0);
+        if (chosen == null || !RoraMessagingService.class.getName().equals(chosen.serviceInfo.name)) return false;
+        List<ResolveInfo> owners = packages.queryIntentServices(probe, 0);
+        for (ResolveInfo owner : owners) {
+            String name = owner.serviceInfo.name;
+            if (!RoraMessagingService.class.getName().equals(name)
+                && !"com.google.firebase.messaging.FirebaseMessagingService".equals(name)) return false;
+        }
+        return true;
+    }
+
+    // The notification calls below all run on the UI thread, so they apply in
+    // the order JS made them: a logout's clear never lands before a store.
     @PluginMethod public void setNotificationCredential(PluginCall call) {
         getActivity().runOnUiThread(() -> {
+            // { credential: null }: a protocol 1 registration; everything stored goes.
+            Object given = call.getData().opt("credential");
+            if (given == null || given == JSONObject.NULL) {
+                NotificationCredentialStore.clear(getContext());
+                call.resolve();
+                return;
+            }
             if (!trusted(call)) return;
             String credential = call.getString("credential", "");
             String origin = call.getString("apiOrigin", "");
@@ -103,11 +134,42 @@ public class RoraDevicePlugin extends Plugin {
         });
     }
 
-    /** Logout and every account change: credential, tag and shown notifications go. */
+    /** Logout and every account change: credential, tag, open conversation and shown notifications go. */
     @PluginMethod public void clearNotificationState(PluginCall call) {
-        NotificationCredentialStore.clear(getContext());
-        ConversationNotifications.clearAll(getContext());
-        call.resolve();
+        getActivity().runOnUiThread(() -> {
+            NotificationCredentialStore.clear(getContext());
+            ConversationNotifications.clearAll(getContext());
+            call.resolve();
+        });
+    }
+
+    /** A conversation read here: its notification goes at once. */
+    @PluginMethod public void clearConversationNotifications(PluginCall call) {
+        String groupKey = call.getString("groupKey", "");
+        if (groupKey == null || !GROUP_KEY.matcher(groupKey).matches()) { call.reject("Unrecognised conversation"); return; }
+        getActivity().runOnUiThread(() -> {
+            ConversationNotifications.clearConversation(getContext(), groupKey);
+            call.resolve();
+        });
+    }
+
+    /** The conversation on screen ({ groupKey: null } for none): nothing is posted for it while the app is in front. */
+    @PluginMethod public void setActiveConversation(PluginCall call) {
+        Object given = call.getData().opt("groupKey");
+        String groupKey = given instanceof String ? (String) given : null;
+        if (groupKey != null && !GROUP_KEY.matcher(groupKey).matches()) { call.reject("Unrecognised conversation"); return; }
+        getActivity().runOnUiThread(() -> {
+            ConversationNotifications.setActiveConversation(groupKey);
+            call.resolve();
+        });
+    }
+
+    @Override protected void handleOnResume() {
+        ConversationNotifications.setForeground(true);
+    }
+
+    @Override protected void handleOnPause() {
+        ConversationNotifications.setForeground(false);
     }
 
     /** Android launchers count notifications themselves; the iPhone sets its icon badge. */
