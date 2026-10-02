@@ -4,6 +4,7 @@ import { transferSnapshot, observeTransfers, finishDeviceTransfer } from './devi
 import { prepareNativeAttachment } from './nativeFiles.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { useDismissLayer } from './useDismissLayer.js';
+import { useSwipeDownToClose } from './useSwipeDownToClose.js';
 import useModalFocus from '../main/mobile/useModalFocus.js';
 
 function TransferDialog({ operation }) {
@@ -14,6 +15,7 @@ function TransferDialog({ operation }) {
   const close = () => finishDeviceTransfer();
   useDismissLayer(true, close);
   useModalFocus({ active: true, containerRef: panel, onEscape: close });
+  useSwipeDownToClose(panel, close);
   useEffect(() => {
     const controller = new AbortController();
     let live = true;

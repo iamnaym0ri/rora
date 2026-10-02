@@ -1652,13 +1652,13 @@ body.main-shell-viewport-lock {
     will-change: transform;
   }
 
-  .main-shell-root.is-phone .main-mobile-sheet.is-bottom.is-closing {
-    animation: none;
-    transition: transform .26s cubic-bezier(.4, 0, 1, 1);
-  }
-
+  /* Closing continues from wherever the sheet is (a drag leaves it part-way)
+     on the same easing it opened with, so a release glides out instead of
+     snapping and accelerating. */
+  .main-shell-root.is-phone .main-mobile-sheet.is-bottom.is-closing,
   .main-shell-root.is-phone .main-mobile-sheet.is-top.is-closing {
     animation: none;
+    transition: transform .26s cubic-bezier(.32, .72, 0, 1);
   }
 
   @keyframes main-mobile-sheet-rise {

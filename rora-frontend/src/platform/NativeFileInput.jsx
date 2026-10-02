@@ -6,6 +6,7 @@ import { isNativeIOS, isNativeTrial } from './native.js';
 import { acceptsJpeg, capturePhoto, openDeviceSettings } from './devicePicker.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { useDismissLayer } from './useDismissLayer.js';
+import { useSwipeDownToClose } from './useSwipeDownToClose.js';
 import useModalFocus from '../main/mobile/useModalFocus.js';
 
 /** Drop-in File input: original validation, upload identities and progress own
@@ -27,6 +28,7 @@ export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, a
   function close() { active.current?.abort(); active.current = null; generation.current = null; setState(null); }
   useDismissLayer(Boolean(state), close);
   useModalFocus({ active: Boolean(state), containerRef: panel, onEscape: close });
+  useSwipeDownToClose(panel, close, Boolean(state) && !state?.busy);
   useEffect(() => {
     if (!native) return undefined;
     const abandon = () => { active.current?.abort(); active.current = null; generation.current = null; setState(null); if (input.current) input.current.value = ''; };
