@@ -7,7 +7,9 @@ export { state };
 vi.mock('../../shared/db.js', () => ({ supabase: {
   from: () => {
     const query = { select: () => query, eq: () => query,
-      maybeSingle: async () => ({ data: state.registered ? { id: state.id } : null, error: null }) };
+      maybeSingle: async () => ({ data: state.registered ? { id: state.id } : null, error: null }),
+      // media_content_restrictions (restrictionForObject ends its query with limit).
+      limit: async () => ({ data: state.restriction ? [{ classification: state.restriction }] : [], error: null }) };
     return query;
   },
   rpc: async (name, args) => {
@@ -35,7 +37,7 @@ export const bytes = 'synthetic-fixture-bytes';
 export function resetAuthorityFixture(objectKey = 'fixture.jpg') {
   Object.assign(state, { id: '11000000-0000-4000-8000-000000000001', objectKey, allowed: true,
     publicAllowed: true, viewerAllowed: true, registered: true, audience: 'owner', cacheUntil: null,
-    calls: [], storageCalls: 0, sessionChecks: 0, sessionValid: true, session: false, rpcError: null, duringFetch: null });
+    calls: [], storageCalls: 0, sessionChecks: 0, sessionValid: true, session: false, rpcError: null, duringFetch: null, restriction: null });
   process.env.SUPABASE_URL = 'https://storage.example.test';
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'synthetic-only';
   process.env.RORA_PUBLIC_MEDIA_ORIGIN = 'https://api.rorasocial.com';
