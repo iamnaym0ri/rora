@@ -1239,9 +1239,13 @@ body.main-shell-viewport-lock {
     pointer-events: auto;
   }
 
+  /* Above the icon button's hit-area ::after (mobileExperience.css): a tap
+     that lands on the label only focuses the <select>, and Android opens
+     its picker for a direct tap alone (iOS opens it on focus). */
   .main-shell-root.is-phone .main-verses-topbar-filter select {
     position: absolute;
     inset: 0;
+    z-index: 1;
     width: 100%;
     height: 100%;
     margin: 0;

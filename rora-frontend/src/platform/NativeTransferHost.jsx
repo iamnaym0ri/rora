@@ -42,9 +42,9 @@ function TransferDialog({ operation }) {
     <h2>Export attachment</h2>
     <p role="status">{state.kind === 'loading' ? `Downloading… ${Math.round((state.bytes || 0) / 1024)} KB` : state.message || state.filename}</p>
     {state.kind === 'loading' && <progress max={state.total || undefined} value={state.total ? state.bytes : undefined} />}
-    {state.kind === 'ready' && <><p>A copy you export is kept by the destination you choose.</p><button type="button" onClick={() => { void share(); }}>Share or save a copy</button></>}
-    {state.kind === 'error' && <button type="button" onClick={() => setAttempt(n => n + 1)}>Retry download</button>}
-    <button type="button" onClick={close}>Cancel</button>
+    {state.kind === 'ready' && <><p>A copy you export is kept by the destination you choose.</p><button type="button" className="is-primary" onClick={() => { void share(); }}>Share or save a copy</button></>}
+    {state.kind === 'error' && <button type="button" className="is-primary" onClick={() => setAttempt(n => n + 1)}>Retry download</button>}
+    <button type="button" className="rora-device-cancel" onClick={close}>Cancel</button>
   </section></div>, document.body);
 }
 export default function NativeTransferHost() {

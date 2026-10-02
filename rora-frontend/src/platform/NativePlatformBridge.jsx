@@ -2,6 +2,7 @@ import { createLifecycleRecovery } from "./lifecycleRecovery.js";
 import { withNextQuery } from '../main/utils/authNext.js';
 import { createLinkDeliveryGuard, dispatchProductDestination } from './linkDelivery.js';
 import NativeTransferHost from './NativeTransferHost.jsx';
+import NativeSelectMenu from './NativeSelectMenu.jsx';
 import { exportNativeAttachment, finishDeviceTransfer } from './deviceTransfers.js';
 import { initializeNativeFiles } from './nativeFiles.js';
 import { cleanupNativeCaptures } from './devicePicker.js';
@@ -305,6 +306,7 @@ export default function NativePlatformBridge() {
   useEffect(() => { for (const watch of [...routeWatchers.current]) watch(location); }, [location]);
   return isNativeTrial() ? <>
     <NativeTransferHost />
+    <NativeSelectMenu />
     {location.pathname === '/settings' ? <NativeTrialControls /> : null}
     {launchHold ? <div className="native-launch-hold"><LoadingState label="Opening" fullScreen /></div> : null}
   </> : null;
