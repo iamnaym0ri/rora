@@ -1,6 +1,12 @@
 # Child-safety escalation — operator runbook
 
 **Current status (September 27, 2026 continuation): local integration proof passes; production handoff and human coverage remain open.**
+
+> **October 2, 2026: the named child-safety contact is the account holder** (the Rora owner, operator account `iamnaym0ri`), named by the owner. Still open:
+> - entering this contact in Play Console;
+> - the registered external reporting channel;
+> - a stated response time;
+> - coverage and a backup.
 Source candidate `e3fa8c09421572f90b2a4c96c5779ec6dd5dfdfe` opens internal cases through the existing SQL function
 and retries a failed/missing-actor handoff without undoing removal. Supplied receipts DB-06/07 establish applied
 functions/runtime SELECT; they do not prove a logged-in operational journey.
@@ -17,8 +23,8 @@ The local proof exercises service/SQL authority, not actual logged-in UI session
 
 
 Nothing in this runbook has been exercised against a real external body, no
-report has ever been submitted from Rora, and no contact has been named. Those
-are owner actions and they are listed at the end.
+report has ever been submitted from Rora. The contact was named on 2026-10-02 (the account holder); the
+remaining owner actions are listed at the end.
 
 This describes what the code does and what a person has to do around it. It is
 not legal advice, and it does not tell you what the law requires of you — see
@@ -98,7 +104,7 @@ child-safety case.
 ## The reporting decision
 
 **This decision belongs to the named child safety contact.** Nobody else makes
-it. As of this writing no contact has been appointed, and coverage, authenticated workflow and deployed handoff remain open — see below.
+it. The named contact is the account holder (the Rora owner), named 2026-10-02. Coverage, a backup, the authenticated workflow and the deployed handoff remain open — see below.
 
 If the decision is **not to report**:
 
@@ -182,7 +188,7 @@ which reports the two axes and the number of live holds.
 
 | Gap | Owner |
 | --- | --- |
-| **A named child safety point of contact**, in Play Console and internally. Play requires a named individual before certification. Nothing in this runbook happens without one. | Account holder |
+| **A named child safety point of contact**, in Play Console and internally. Play requires a named individual before certification. **Named internally on 2026-10-02: the account holder.** Still to enter in Play Console. | Account holder |
 | **A registered reporting channel** with the external body, and the credentials or account needed to submit. The submission is manual and the account is not Rora's to create. | Account holder + the named contact |
 | **A stated response time.** Define a response target consistent with applicable obligations and staff it before publishing an SLA. No response coverage is attested here. | Owner |
 | **Coverage.** One contact is a single point of failure for a duty that does not pause. | Owner |
