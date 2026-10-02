@@ -16471,6 +16471,27 @@ body.main-shell-viewport-lock {
   from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: none; }
 }
+
+/* On a phone the tabs sit side by side, so the new one slides in from its
+   side: Saved from the right, Verses from the left. */
+@media (max-width: 599.98px) {
+  .main-shell-root.is-phone .main-profile-stream-pane[data-enter-from="right"] {
+    animation: main-profile-stream-from-right .28s cubic-bezier(.32, .72, 0, 1) both;
+  }
+  .main-shell-root.is-phone .main-profile-stream-pane[data-enter-from="left"] {
+    animation: main-profile-stream-from-left .28s cubic-bezier(.32, .72, 0, 1) both;
+  }
+}
+
+@keyframes main-profile-stream-from-right {
+  from { opacity: 0; transform: translateX(22px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes main-profile-stream-from-left {
+  from { opacity: 0; transform: translateX(-22px); }
+  to   { opacity: 1; transform: none; }
+}
 /* The stream is a fixed-height sticky viewport from first paint. Pinning the
    switcher changes nothing about its size or position — `is-scroll-active` only
    turns the wheel over to the user — so crossing the boundary is not a layout
@@ -30069,29 +30090,50 @@ body.main-shell-viewport-lock {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    /* Sized so "Edit profile", "Message" and "Add friend" fit whole beside
+       Share in the header's column (owner: they were clipping). */
+    gap: 5px;
     height: 36px;
     min-height: 36px;
     box-sizing: border-box;
-    padding: 0 10px;
+    padding: 0 8px;
     border-radius: 999px;
     border: 1px solid var(--rora-edge-a20);
     background: var(--mobile-glass);
     color: var(--main-text);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
+    letter-spacing: -.005em;
     white-space: nowrap;
     backdrop-filter: blur(var(--main-profile-light-blur));
     -webkit-backdrop-filter: blur(var(--main-profile-light-blur));
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action span {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* The main action takes a little more of the row than Share. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:is(.is-primary, .is-requested) {
+    flex-grow: 1.22;
+  }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action.is-primary {
     background: var(--mobile-accent);
     border-color: var(--mobile-accent);
     color: #0a0204;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action.is-requested:disabled {
+    opacity: 1;
+    color: var(--rora-type-a72);
+  }
+  /* The top bar already has the way back; the extra "‹ Feed" pill under it
+     only repeated it, with the wrong label when you came from elsewhere. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-back-btn {
+    display: none !important;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action.is-more {
     flex: 0 0 38px;
@@ -30143,9 +30185,11 @@ body.main-shell-viewport-lock {
     align-items: center;
     gap: 2px;
     width: 100%;
-    font-size: 9.5px;
+    /* "SUBACCOUNTS" fits its quarter of the rail whole at this size (it was
+       cut at both sides at 9.5px with wide tracking; owner). */
+    font-size: 8.5px;
     font-weight: 700;
-    letter-spacing: .04em;
+    letter-spacing: .02em;
     text-transform: uppercase;
     color: var(--rora-type-a52);
     overflow: hidden;
@@ -31012,6 +31056,12 @@ body.main-shell-viewport-lock {
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-library-empty) .main-profile-library-empty {
     margin: 0;
+  }
+  /* An empty Verses or Saved tab is half the stream's height: the message
+     needs no more room than that (owner). */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-library-empty) {
+    height: calc(var(--profile-stream-active-height, 420px) / 2);
+    min-height: 0;
   }
 
   /* Friends bottom-sheet list */
