@@ -1046,13 +1046,15 @@ body.main-shell-viewport-lock {
     overflow: hidden;
   }
 
-  /* Feed, the Verse hub and the Messages list run on under the floating dock,
-     so its glass blurs whatever scrolls beneath it instead of sitting on a
-     strip of page colour. Each one's scroll surface pads its own end so the
-     last item still clears the dock. */
+  /* Feed, the Verse hub, the Messages list and Profile (yours or anyone
+     else's) run on under the floating dock, so its glass blurs whatever
+     scrolls beneath it instead of sitting on a strip of page colour. Each
+     one's scroll surface pads its own end so the last item still clears the
+     dock. */
   .main-shell-root.is-phone .main-shell-stage:has(> .main-feed-section.is-phone-feed),
   .main-shell-root.is-phone .main-shell-stage:has(> .main-verses-section.is-phone-verses),
-  .main-shell-root.is-phone .main-shell-stage:has(> .main-messages-section.is-phone-messages[data-phone-view="list"]) {
+  .main-shell-root.is-phone .main-shell-stage:has(> .main-messages-section.is-phone-messages[data-phone-view="list"]),
+  .main-shell-root.is-phone .main-shell-stage:has(> .main-profile-section.is-phone-profile) {
     padding-bottom: 0;
   }
 
@@ -29626,7 +29628,8 @@ body.main-shell-viewport-lock {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    border-radius: 16px;
+    /* Square at the bottom: the section runs to the screen edge under the dock. */
+    border-radius: 16px 16px 0 0;
   }
 
   .main-shell-root.is-phone .main-profile-section.is-phone-profile::-webkit-scrollbar {
@@ -29726,7 +29729,7 @@ body.main-shell-viewport-lock {
     background: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    padding: 2px 2px calc(var(--mobile-safe-bottom) + 20px);
+    padding: 2px 2px calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 26px);
   }
 
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-back-btn {
