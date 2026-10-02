@@ -76,14 +76,15 @@ test("a conversation payload carries only opaque keys, numbers and the generic t
   assert.equal(payload.collapseId, GROUP);
   assert.equal(payload.threadId, GROUP);
   assert.equal(payload.ttlSeconds, 4 * 3600);
-  assert.deepEqual(payload.apns, { mutableContent: true, sound: true, interruptionLevel: "active", badge: 31 });
-  assert.deepEqual(payload.fcm, { dataOnly: true });
+  assert.deepEqual(payload.apns, { mutableContent: true, sound: true, interruptionLevel: "active", priority: 10, badge: 31 });
+  assert.deepEqual(payload.fcm, { dataOnly: true, priority: "high" });
   assert.equal(assertPayloadIsPrivacySafe(payload), true);
 
   const quiet = buildConversationPayload({ eventId: 9002, attachmentTag: TAG, groupKey: GROUP, unread: 2, alert: false, badge: null });
   assert.equal(quiet.data.s, "0");
   assert.equal("b" in quiet.data, false, "an unknown badge is omitted, never sent as 0");
-  assert.deepEqual(quiet.apns, { mutableContent: true, sound: false, interruptionLevel: "passive" });
+  assert.deepEqual(quiet.apns, { mutableContent: true, sound: false, interruptionLevel: "passive", priority: 5 });
+  assert.deepEqual(quiet.fcm, { dataOnly: true, priority: "normal" }, "a quiet update takes the power-efficient lane");
   assert.equal(assertPayloadIsPrivacySafe(quiet), true);
 
   assert.equal(buildConversationPayload({ eventId: 1, attachmentTag: TAG, groupKey: GROUP, unread: 0, alert: true }), null, "nothing to say about a read conversation");
@@ -109,11 +110,15 @@ test("the privacy assertion refuses anything outside the v2 grammar", () => {
   refuses((p) => { p.visible.title = "leahspikes"; }, /visible_not_declared/);
   refuses((p) => { p.apns.url = "https://x"; }, /unexpected_apns/);
   refuses((p) => { p.fcm.notification = {}; }, /bad_fcm/);
+  refuses((p) => { p.apns.priority = 1; }, /bad_priority/);
+  refuses((p) => { p.fcm.priority = "urgent"; }, /bad_priority/);
 
   const v1 = buildPushPayload({ eventType: "direct_message_received", eventId: 5, attachmentTag: TAG, category: "directMessages" });
   assert.equal(assertPayloadIsPrivacySafe(v1), true);
   assert.throws(() => assertPayloadIsPrivacySafe({ ...v1, fcm: { dataOnly: true } }), /data_only_requires_v2/, "a v1 build has no renderer for data-only");
   assert.throws(() => assertPayloadIsPrivacySafe({ ...v1, apns: { sound: false } }), /v1_presentation_fixed/);
+  assert.throws(() => assertPayloadIsPrivacySafe({ ...v1, apns: { priority: 5 } }), /v1_presentation_fixed/);
+  assert.throws(() => assertPayloadIsPrivacySafe({ ...v1, fcm: { priority: "normal" } }), /data_only_requires_v2/);
   assert.equal(assertPayloadIsPrivacySafe(withBadge(v1, 7)), true, "a v1 payload may carry the badge for a v2 iPhone");
   assert.equal(withBadge(v1, null), v1, "an unknown badge leaves v1 untouched");
 });
@@ -159,6 +164,7 @@ test("protocol 2: APNs carries the alert decision and the badge; FCM is data-onl
 
   const message = fcmMessage({ token: "tok", payload: loud });
   assert.deepEqual(message, { token: "tok", data: loud.data, android: { priority: "high", ttl: "14400s" } });
+  assert.equal(fcmMessage({ token: "tok", payload: quiet }).android.priority, "normal");
   for (const value of Object.values(message.data)) assert.equal(typeof value, "string");
 
   const v1 = buildPushPayload({ eventType: "verse_join_requested", eventId: 3, attachmentTag: TAG, category: "verseJoinRequests" });
@@ -196,6 +202,17 @@ test("APNs on the wire: the conversation key is the collapse id; the body is the
   assert.equal(headers["apns-push-type"], "alert");
   assert.equal(headers["apns-priority"], "10");
   assert.equal(body, apnsBody(payload));
+
+  received = [];
+  const quiet = buildConversationPayload({ eventId: 10, attachmentTag: TAG, groupKey: GROUP, unread: 3, alert: false, badge: null });
+  assert.equal((await sendApns({ token: "f".repeat(64), payload: quiet, config: apnsConfig, environment: "development", endpoint })).accepted, true);
+  assert.equal(received[0].headers["apns-priority"], "5", "a quiet update is not urgent");
+  assert.equal(received[0].headers["apns-collapse-id"], GROUP);
+
+  received = [];
+  const v1 = buildPushPayload({ eventType: "verse_join_requested", eventId: 3, attachmentTag: TAG, category: "verseJoinRequests" });
+  await sendApns({ token: "f".repeat(64), payload: v1, config: apnsConfig, environment: "development", endpoint });
+  assert.equal(received[0].headers["apns-priority"], "10", "protocol 1 is unchanged");
 });
 
 test("FCM on the wire: a v2 message has no notification block and no collapse key", async () => {

@@ -87,7 +87,9 @@ export function fcmMessage({ token, payload }) {
   // A duration string with the `s` suffix, per the message-lifespan docs.
   const ttl = `${Math.max(1, Number(payload.ttlSeconds) || 0)}s`;
   if (payload.fcm?.dataOnly === true) {
-    return { token, data: payload.data, android: { priority: "high", ttl } };
+    // High only for the first message of a run: FCM may deprioritize an app
+    // whose high-priority data messages do not end in a visible notification.
+    return { token, data: payload.data, android: { priority: payload.fcm.priority === "normal" ? "normal" : "high", ttl } };
   }
   return {
     token,

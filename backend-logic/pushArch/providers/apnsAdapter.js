@@ -154,7 +154,8 @@ export async function sendApns({ token, payload, config, environment, now = Date
         authorization: `bearer ${authorization}`,
         "apns-topic": config.topic,
         "apns-push-type": "alert",
-        "apns-priority": "10",
+        // 10 unless the contract chose the power-efficient lane (a quiet update).
+        "apns-priority": payload.apns?.priority === 5 ? "5" : "10",
         "apns-id": messageId,
         "apns-expiration": String(expiration),
         "apns-collapse-id": payload.collapseId,

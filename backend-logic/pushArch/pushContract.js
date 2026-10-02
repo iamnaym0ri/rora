@@ -330,14 +330,20 @@ export function buildConversationPayload({ eventId, attachmentTag, groupKey, unr
     collapseId: String(groupKey),
     threadId: String(groupKey),
     ttlSeconds: ttlSecondsFor(CONVERSATION_CATEGORY),
+    // Both providers reserve their urgent lane for something the person should
+    // notice now: Apple's 10 is for a notification that "requires immediate
+    // action", otherwise 5; FCM may deprioritize an app whose high-priority
+    // data messages do not end in a visible notification. A quiet update only
+    // refreshes a count already on screen, so it takes the power-efficient lane.
     apns: {
       mutableContent: true,
       sound: Boolean(alert),
       interruptionLevel: alert ? "active" : "passive",
+      priority: alert ? 10 : 5,
       ...(knownBadge ? { badge: Number(data.b) } : {}),
     },
     // The app draws it (picture, name, count, public lock-screen version).
-    fcm: { dataOnly: true },
+    fcm: { dataOnly: true, priority: alert ? "high" : "normal" },
   };
 }
 
@@ -362,28 +368,32 @@ const FORBIDDEN_SUBSTRINGS = [
 ];
 
 const ALLOWED_DATA_KEYS_V2 = new Set(["v", "e", "a", "c", "g", "n", "s", "b"]);
-const ALLOWED_APNS_KEYS = new Set(["badge", "sound", "interruptionLevel", "mutableContent"]);
+const ALLOWED_APNS_KEYS = new Set(["badge", "sound", "interruptionLevel", "mutableContent", "priority"]);
 
 function assertProviderOptionsAreSafe(payload, version) {
   if (payload.apns !== undefined) {
     if (!payload.apns || typeof payload.apns !== "object") throw new Error("push_payload_bad_apns");
     const extra = Object.keys(payload.apns).filter((key) => !ALLOWED_APNS_KEYS.has(key));
     if (extra.length) throw new Error(`push_payload_unexpected_apns:${extra.join(",")}`);
-    const { badge, sound, interruptionLevel, mutableContent } = payload.apns;
+    const { badge, sound, interruptionLevel, mutableContent, priority } = payload.apns;
     if (badge !== undefined && !(Number.isInteger(badge) && badge >= 0 && badge <= 99999)) throw new Error("push_payload_bad_badge");
     if (sound !== undefined && typeof sound !== "boolean") throw new Error("push_payload_bad_sound");
     if (interruptionLevel !== undefined && !["active", "passive"].includes(interruptionLevel)) throw new Error("push_payload_bad_interruption");
     if (mutableContent !== undefined && typeof mutableContent !== "boolean") throw new Error("push_payload_bad_mutable");
-    if (version === 1 && (sound !== undefined || interruptionLevel !== undefined || mutableContent !== undefined)) {
+    if (priority !== undefined && priority !== 10 && priority !== 5) throw new Error("push_payload_bad_priority");
+    if (version === 1 && (sound !== undefined || interruptionLevel !== undefined || mutableContent !== undefined || priority !== undefined)) {
       throw new Error("push_payload_v1_presentation_fixed");
     }
   }
   if (payload.fcm !== undefined) {
-    if (!payload.fcm || typeof payload.fcm !== "object" || Object.keys(payload.fcm).some((key) => key !== "dataOnly")) {
+    if (!payload.fcm || typeof payload.fcm !== "object" || Object.keys(payload.fcm).some((key) => key !== "dataOnly" && key !== "priority")) {
       throw new Error("push_payload_bad_fcm");
     }
+    if (payload.fcm.priority !== undefined && !["high", "normal"].includes(payload.fcm.priority)) throw new Error("push_payload_bad_priority");
     // Data-only delivery needs the native renderer, which only a v2 installation has.
-    if (payload.fcm.dataOnly === true && version !== 2) throw new Error("push_payload_data_only_requires_v2");
+    if ((payload.fcm.dataOnly === true || payload.fcm.priority !== undefined) && version !== 2) {
+      throw new Error("push_payload_data_only_requires_v2");
+    }
   }
 }
 

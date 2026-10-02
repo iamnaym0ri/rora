@@ -6,7 +6,7 @@ From the server session, in parallel with the Android packet. **One rule above e
 
 | Item | Where | State |
 | --- | --- | --- |
-| Contract | `docs/mobile/phase8b-notification-contract-v2.md` **r2** on `origin/server/phase8b-notifications-v2` | Build against r2 |
+| Contract | `docs/mobile/phase8b-notification-contract-v2.md` **r3** on `origin/server/phase8b-notifications-v2` | Build against r3. r3 only adds §7.1 platform constraints and server priority lanes; no field changed from r2 |
 | Server code | Same branch, `27a6d271` | Implemented and tested (37 unit + 15 real Postgres/PostgREST end to end). **Not deployed, not migrated, not active** |
 | Activation | `RORA_PUSH_V2_COHORT` on the API and the dispatcher | Owner decision; first cohort = controlled accounts |
 | APNs environment | development | Unchanged. No TestFlight or production switch in this task |
@@ -48,7 +48,9 @@ The names are pinned and identical on Android. The laptop declares them in the s
      - `200`, `unread: 0`: deliver the generic content with `sound = nil`. You cannot drop it without the filtering entitlement.
      - `401 credential_revoked`: delete the stored credential, then generic.
      - Any other failure (`401` expired or invalid, `404`, `429`, `503`, timeout, offline): generic, unchanged.
-  5. `serviceExtensionTimeWillExpire`: deliver the original content.
+  5. `serviceExtensionTimeWillExpire`: deliver the original content. Apple gives the extension "only about 30 seconds"; if the handler is never called, the original (generic) content shows.
+- **Priority:** quiet updates (`s:"0"`) now arrive at `apns-priority: 5`, Apple's lane for notifications that do not need immediate action, so they may land slightly later on a phone saving power. First-of-run stays at 10.
+- **Filtering entitlement (not in scope):** dropping a notification instead of showing generic content (the `unread: 0`, `revoked` and `404` cases) needs `com.apple.developer.usernotifications.filtering`, which Apple grants on request. That is an owner decision. Until then, deliver generic content, without sound for `unread: 0`.
 - **Never log** the credential, the counterpart's name, or the URL with its query.
 - **Lock screen with previews hidden:** iOS shows its own placeholder, so nothing changes there. The `aps.alert` generic text ("Rora" / "You have N new messages") is what shows when enrichment fails.
 

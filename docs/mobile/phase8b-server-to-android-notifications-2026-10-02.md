@@ -6,7 +6,7 @@ From the server session. It answers `phase8b-relay-laptop-to-server-2026-10-02.m
 
 | Item | Where | State |
 | --- | --- | --- |
-| Contract | `docs/mobile/phase8b-notification-contract-v2.md` **r2** on `origin/server/phase8b-notifications-v2` | Build against r2 |
+| Contract | `docs/mobile/phase8b-notification-contract-v2.md` **r3** on `origin/server/phase8b-notifications-v2` | Build against r3. r3 only adds §7.1 platform constraints and server priority lanes; no field changed from r2 |
 | Server code | Same branch, `27a6d271` | Implemented and tested (37 unit + 15 real Postgres/PostgREST end to end). **Not deployed, not migrated, not active** |
 | Activation | `RORA_PUSH_V2_COHORT`, on both API and dispatcher | Owner decision after deploy and migration; first cohort = the controlled accounts |
 | Doorbell server fix | Separate branch (§3) | Being prepared; not needed before your coalescer |
@@ -58,17 +58,23 @@ Do these in `rora-frontend/src/platform/`. Line references are to `8269151e`.
 1. **One `FirebaseMessagingService`** owns `com.google.firebase.MESSAGING_EVENT`.
    - `@capacitor/push-notifications` 8.1.2 registers its own `MessagingService`. Check its manifest entry and **replace** it (`tools:node="remove"` on the plugin's service, plus your subclass), rather than adding a second service. Two services for one intent is undefined behaviour.
    - Your service forwards every message to the plugin's existing handling, so the token callback, `v:"1"` and foreground delivery are unchanged. It additionally renders `v:"2"`.
-2. **Rendering `v:"2"`** (contract §7 and §4):
-   - drop the push when `a` ≠ the stored tag;
-   - if the app is foreground and `g` is the active conversation, post nothing;
-   - details: `GET {apiOrigin}{detailsPath}?e={e}` with `Authorization: Bearer {credential}`, 4 s timeout;
-   - avatar: `GET {apiOrigin}{avatarPath}?e={e}`, 4 s, at most 2 MB; `204` means the bundled icon;
+2. **Rendering `v:"2"`** (contract §7, §7.1 and §4):
+   - Firebase gives `onMessageReceived` only a short window and advises against fetching images inside it. Run the network part as an expedited WorkManager job, which is briefly exempt after a high-priority message.
+   - In `onMessageReceived`, with no network:
+     - drop the push when `a` ≠ the stored tag;
+     - if the app is foreground and `g` is the active conversation, post nothing;
+     - otherwise post or update at once. Use the cached identity for `g` (name and avatar from the last enrichment, in app-private storage) when you have it, else the generic text. Build the body from `n` with the Appendix A grammar.
+   - In the expedited job, for `s:"1"` or a cache miss (a quiet `s:"0"` update with a cached identity may skip it):
+     - details: `GET {apiOrigin}{detailsPath}?e={e}` with `Authorization: Bearer {credential}`, 4 s timeout;
+     - avatar: `GET {apiOrigin}{avatarPath}?e={e}`, 4 s, at most 2 MB; `204` means the bundled icon;
+     - re-post under the same tag with `setOnlyAlertOnce(true)`, at most once per push (Android drops updates posted "many in less than one second");
    - use `MessagingStyle`, with `Person(name = text.title, icon = avatar)` and the line `text.body`. A group gets the conversation title and no avatar;
    - post on channel `rora_notifications`, with tag = `g` and one fixed notification id for all conversations (the tag separates them);
    - `s:"0"` → `setOnlyAlertOnce(true)` and silent; `s:"1"` → normal alert;
    - `setNumber(n)` (`unread` from details when you have it, else `n`);
    - `setPublicVersion(...)` built from `lock`, or the payload's generic text, with `VISIBILITY_PRIVATE`;
-   - on any failure, post the generic notification ("Rora" / "You have N new messages", N capped at 9+, built from `n`);
+   - on any failure, keep or post the generic notification ("Rora" / "You have N new messages", N capped at 9+, built from `n`);
+   - FCM priority: the server now sends `s:"0"` quiet updates at **normal** priority and `s:"1"` at **high**. FCM may deprioritize an app whose high-priority messages do not end in a visible notification, judged over 7 days. Keep non-visible outcomes to the documented cases.
    - `200 unread:0` → `cancel(g, id)` and post nothing;
    - `404` or `401 credential_revoked` → post nothing (on `revoked`, also delete the stored credential);
    - `401 credential_expired` / `credential_invalid`, `429`, `503`, timeout → generic.
