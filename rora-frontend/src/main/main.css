@@ -27741,8 +27741,26 @@ body.main-shell-viewport-lock {
     display: none;
   }
 
+  /* An open DM runs to the bottom edge: the composer itself keeps the input
+     clear of the home indicator, so nothing else reserves space below it. */
   .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-shell-stage {
-    padding-bottom: calc(var(--mobile-safe-bottom) + 10px);
+    padding-bottom: 0;
+  }
+
+  /* With the keyboard up, iOS scrolls the visible area to keep the composer
+     in view, which carried the top bar and the chat header off the screen.
+     The open DM sits exactly in the visible area instead (useKeyboardInset
+     publishes it), so the header stays on top and the composer rests on the
+     keyboard. Where the keyboard resizes the page instead (Android), the
+     visible area is the whole page and nothing moves. */
+  .main-shell-root.is-phone[data-mobile-keyboard="open"]:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-mobile-topbar {
+    top: var(--mobile-visible-top, 0px);
+  }
+
+  .main-shell-root.is-phone[data-mobile-keyboard="open"]:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-shell-stage {
+    top: var(--mobile-visible-top, 0px);
+    height: var(--mobile-visible-height, 100dvh);
+    max-height: none;
   }
 
   /* Keep the conversation in the mobile shell stage. The dock is hidden for
@@ -28049,15 +28067,20 @@ body.main-shell-viewport-lock {
     padding-left: 9px;
   }
 
-  /* The composer is pinned to the bottom of the fixed surface. Bottom
-     spacing clears the dock when the keyboard is closed and lifts above the
-     keyboard when it opens (dock auto-hides on keyboard-open from Phase 1). */
+  /* The composer is pinned to the bottom of the open DM, which runs to the
+     screen's bottom edge: its padding keeps the input just clear of the home
+     indicator, and with the keyboard up (the DM then sits in the visible
+     area, above the keyboard) it rests right on the keyboard. */
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-compose {
     flex: 0 0 auto;
     padding: 8px 10px;
-    padding-bottom: calc(var(--mobile-safe-bottom) + max(12px, calc(var(--mobile-keyboard-inset) + 10px)));
+    padding-bottom: max(var(--mobile-safe-bottom), 10px);
     background: linear-gradient(0deg, var(--rora-tone-050507-a96), var(--rora-tone-050507-a82));
     border-top: 1px solid var(--mobile-border);
+  }
+
+  .main-shell-root.is-phone[data-mobile-keyboard="open"] .main-messaging-core[data-phone-view="thread"] .main-chat-compose {
+    padding-bottom: 8px;
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-compose-row {
