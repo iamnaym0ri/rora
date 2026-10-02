@@ -14,15 +14,19 @@ D2, D4–D7, and the start screen and launch screen the owner asked for. **The i
 Library filter and a launch hand-over double image were found and fixed, and five more owner
 requests were built and verified. **The owner's UX batch and the new app icon (6.10)** are
 built and verified on the phone: Feed, Overview, Profile, half sheets, swipe back, and
-returns without a loading screen. D3 is fixed on a separate branch and waits for server
+returns without a loading screen; then **the last Feed tweaks (6.11)**: comments above the
+dock, full-width pictures, no tap flash on the dock. D3 is fixed on a separate branch and waits for server
 integration. Nothing below is a device result unless a section says so with evidence.
 Machine-readable receipts:
 [`preparation-receipt.json`](mobile-phase-08b-android-device-testing-evidence/preparation-receipt.json),
 [`start-screen-and-cold-tap.json`](mobile-phase-08b-android-device-testing-evidence/start-screen-and-cold-tap.json),
 [`integration-retest-2026-10-01.json`](mobile-phase-08b-android-device-testing-evidence/integration-retest-2026-10-01.json),
-[`ux-batch-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/ux-batch-2026-10-02.json).
+[`ux-batch-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/ux-batch-2026-10-02.json),
+[`feed-tweaks-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/feed-tweaks-2026-10-02.json).
 The current update packet for the iPhone session is
-[`docs/mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md).
+[`docs/mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md),
+with its brief addendum
+[`docs/mobile/phase8b-brief-addendum-2026-10-02.md`](../mobile/phase8b-brief-addendum-2026-10-02.md).
 
 | Revision | Value | Meaning |
 | --- | --- | --- |
@@ -32,9 +36,9 @@ The current update packet for the iPhone session is
 | **Installed-build source (build 2)** | `86bc71b7309031c06ee778c586f02be5bf946fe0` | Code inside the build-2 upload-signed APK; includes the iMac's app-host link fix `c1cea129`. `git log 86bc71b7..origin/main` touches no app path |
 | Build 1 source (superseded) | `6e32766e1cc465b915c5322ad2c5672ccc590afb` | The first package, verified in §3–4.1 and never installed |
 | Integrated iOS head | `512f88a7` | `origin/ios/phase-8b-device-testing`, merged by merge commit `8dfcc7f5f506496079a23b83e89a2e37b3efa492` (no rebase, no force-push). `512f88a7` is an ancestor of the branch head, so the iOS branch can fast-forward |
-| **Device branch app head** | `9431a163b3ee0303e1082898b751fe7080440c5f` | Pushed to `origin/android/phase8b-device-testing` (`83ffa4c0..`). The seven commits in §6.10 on top of `5a1368b5` (§6.9). Later commits on the branch touch only reports and evidence |
-| Previous app heads | `5a1368b5`, `3f1b46e2` | `5a1368b5`: the merge and §6.9 (debug APK `f572dfb6…941e`). `3f1b46e2`: before the merge (debug APK `a94f5ba1…6e86`) |
-| **Installed on the phone now** | debug APK from the app code of `9431a163`, sha256 `5a9a5eb17434ec21222c46225fed35117b2d81670d30a4745d8ed282eee3bf9c` | Laptop debug signer, release profile, build number 2, `com.rorasocial.app` 1.0.0 (2). The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
+| **Device branch app head** | `9311c73e` | Pushed to `origin/android/phase8b-device-testing`. The two commits in §6.11 on top of `9431a163` (§6.10). Later commits on the branch touch only reports and evidence |
+| Previous app heads | `9431a163`, `5a1368b5`, `3f1b46e2` | `9431a163`: §6.10 (debug APK `5a9a5eb1…bf9c`). `5a1368b5`: the merge and §6.9 (debug APK `f572dfb6…941e`). `3f1b46e2`: before the merge (debug APK `a94f5ba1…6e86`) |
+| **Installed on the phone now** | debug APK from the app code of `9311c73e`, sha256 `0342f90931d5b0f4575d2cd146d9302e3e6cc5324bf325b0b9ad75662c38aa93` | Laptop debug signer, release profile, build number 2, `com.rorasocial.app` 1.0.0 (2). The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
 | D3 branch | `android/phase8b-d3-logout-scope` @ `d193c920` | Backend only, pushed, not merged. Needs a release-binding re-record and a deploy (§6.4, §7) |
 
 ---
@@ -586,13 +590,30 @@ on home pages 1–2; checked in the app drawer); anything on the iPhone.
 opened (fetched as a blob); the swipe-to-reply direction change is shared code, so it applies on
 the iPhone too.
 
+### 6.11 Last Feed tweaks (2026-10-02)
+
+Owner, scoped to the Joined Verse Feed: the comments overlay must always sit above the section
+nav island; post pictures without rounded corners and at full width; no tap indicator on the
+section nav's buttons. Built, installed (debug APK `0342f909…aa93`, app code `9311c73e`) and
+verified on the A16. Receipt:
+[`feed-tweaks-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/feed-tweaks-2026-10-02.json).
+
+| Commit | Change | Device result |
+| --- | --- | --- |
+| `2d902fc6` | **Comments above the dock.** Cause measured: every phone section has `contain: layout paint` and a `view-transition-name` (the section cross-fade), and each makes the section the stacking context of the fixed comments sheet, so it was laid out inside the Feed (8 px in from each side) and painted under the dock (z 180). With only `contain` lifted the dock stayed on top; with both lifted the sheet was on top. The sheet now mounts at the shell root (`MobileOverlayLayer`, next to `renderInMobileOverlayRoot`, which `MobileBottomSheet` already uses); desktop renders it in place. **Back closes the comments** (found while verifying: Back left the Feed for the previous section with them open). **Pictures** run the card's full width, square, unframed. Binding re-recorded: `FeedSection.jsx` | Topmost at the dock's centre: the sheet (was the dock); sheet 0–384 px (was 8–376); a recording shows it above the dock while opening, open and closing (`ux-feed-comments-sheet-over-dock.png`). Back: comments close, Feed stays. Picture wrapper 337.2 px = the card's width inside its borders (was 317.2, inset 10), radius 0 (was 14) |
+| `9311c73e` | **No tap flash on the dock.** It was Android's default tap highlight, a blue box over the tapped button for ~100 ms. The dock buttons set `-webkit-tap-highlight-color: transparent`; on phones they also no longer lift a pixel on the `:hover` a touch leaves behind | Recorded before: the box in two frames (`ux-dock-tap-before.png`); after: none (`ux-dock-tap-after.png`); computed highlight transparent |
+
+**Checks:** `test:mobile` 75/75, `test:main-type` and `test:theme-contrast` OK, `brandAssets
+--check` and legal integrity pass, all 306 bindings match at both commits, eslint nothing new.
+Not run: the iPhone (both changes are shared code).
+
 ## 7. Open items
 
 | Item | Status | Owner |
 | --- | --- | --- |
 | Phone connected and authorized | **done** (Galaxy A16, Android 16) | — |
 | Push permission, registration, DM delivery and taps | **done on laptop debug builds** (6.6). Still to run: force-stopped delivery, lock screen in person, permission denial and the Settings return, account switch | This laptop + owner |
-| Signed build 3 for the release-path re-check | to request from the server session **from the branch head, app code `9431a163`** (supersedes the earlier `5a1368b5`, `3f1b46e2`, `4970f034`, `afe6c3ee` and `f645a325` requests; relay updated) | Server, via owner |
+| Signed build 3 for the release-path re-check | to request from the server session **from the branch head, app code `9311c73e`** (supersedes the earlier `9431a163`, `5a1368b5`, `3f1b46e2`, `4970f034`, `afe6c3ee` and `f645a325` requests; relay updated) | Server, via owner |
 | Owner-present checks on the merged build (6.9, 6.10) | gesture-navigation mode (switch to swipe gestures, try edge swipes in a DM, Settings, a profile and Create, then switch back to buttons); a real DM from the iPhone with the app in the background, tapped from the shade (and the notification icon's look); **the new app icon on the home screen** (star at the Verse hub button's size, 6.10); the swipe-back and sheet feel in the hand | Owner + this laptop |
 | **@rora profile picture missing** (6.10) | the account's picture object returns 404 from the media gateway and its Aesthetics subaccount references the same object; the app now shows the default avatar. Restore or re-upload the file | Server |
 | Profile background load (6.10) | a friend's profile background arrived ~6 s after the profile opened (blob fetch); not changed | Server / perf |
@@ -604,7 +625,7 @@ the iPhone too.
 | Owner decisions | the unfinished Verse Library instruction ("Then in the verse library section."); comment previews on web/tablet; the Messages list swipe direction; whether swipe-back from a profile or Verse preview should pop history instead of replacing it (6.9 observation); swipe-to-reply on phones is now a swipe **left** so it never competes with swipe back (6.10; shared with the iPhone) | Owner |
 | **D3 integration** (`android/phase8b-d3-logout-scope` @ `d193c920`) | re-record the `mainController.js` release binding, merge and deploy. Until then, a sign-out anywhere still detaches every device | Server session |
 | **D4 on the live website** | the loop also exists in the deployed web bundle; whether `483d8959` goes to `main` as a hotfix is the owner's and the server's call | Server / owner |
-| iPhone parity for this branch | **current packet:** [`phase8b-update-packet-laptop-to-imac-2026-10-02.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md): fast-forward to the branch head, rebuild, and run its iPhone list for 6.10 (Feed, Overview, Profile, sheets, swipe back and reply-left, the in-memory returns, the new app icon). It also sets the standing sync rule: each side compares its build with the other's latest commit and matches the difference. The earlier list ([`…-2026-10-01.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-01.md)) still stands. The iOS native launch screen still shows the old `favi1` star until the iMac matches it with `splash_mark.png` | iMac, via owner |
+| iPhone parity for this branch | **current packet:** [`phase8b-update-packet-laptop-to-imac-2026-10-02.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md) plus its brief addendum [`phase8b-brief-addendum-2026-10-02.md`](../mobile/phase8b-brief-addendum-2026-10-02.md) (6.11: app code `9311c73e`): fast-forward to the branch head, rebuild, and run its iPhone list for 6.10 and 6.11 (Feed, Overview, Profile, sheets, swipe back and reply-left, the in-memory returns, the new app icon). It also sets the standing sync rule: each side compares its build with the other's latest commit and matches the difference. The earlier list ([`…-2026-10-01.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-01.md)) still stands. The iOS native launch screen still shows the old `favi1` star until the iMac matches it with `splash_mark.png` | iMac, via owner |
 | C2 (4 attachments refused), C4 (tap after Log out) | to reproduce on the phone | This laptop |
 | Rest of the checklist | uploads, camera and pickers, a sensitive post (narrowest audience, deleted at once), protected media, share and export, drafts and retries, offline and reconnect, calls, accessibility, performance (5 cold / 10 warm), signed-out link → login | This laptop + owner |
 | Tutorial contract's stale font assertion (6.8) | fails on `main` too; recommend checking the bundled stylesheet instead | Integration |
