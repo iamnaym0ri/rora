@@ -1470,6 +1470,15 @@ body.main-shell-viewport-lock {
     border-color: transparent;
     background: transparent;
     color: var(--rora-type-a56);
+    /* No tap flash: Android drew its blue highlight box over a tapped dock
+       button for about 100 ms (owner). The active state is the feedback. */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* A touch screen keeps :hover on the last button tapped, which left it
+     lifted a pixel. */
+  .main-shell-root.is-phone .main-dock-btn:hover {
+    transform: none;
   }
 
   .main-shell-root.is-phone .main-dock-btn svg {
