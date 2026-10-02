@@ -136,9 +136,14 @@ public class RoraDevicePlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cleanupCaptures", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "startScreenShown", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "startScreenShown", returnType: CAPPluginReturnPromise),
+        // Conversation notifications (RoraNotifications.swift).
+        CAPPluginMethod(name: "notificationCapabilities", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setNotificationCredential", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearNotificationState", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setBadgeCount", returnType: CAPPluginReturnPromise)
     ]
-    private func trusted(_ call: CAPPluginCall) -> Bool {
+    func trusted(_ call: CAPPluginCall) -> Bool {
         // The bridge's own bundled document, whatever host it is configured with.
         guard let url = bridge?.webView?.url, let local = bridge?.config.localURL,
               url.scheme == local.scheme, url.host == local.host, url.port == nil else {

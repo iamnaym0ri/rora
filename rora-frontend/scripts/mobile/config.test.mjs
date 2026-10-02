@@ -24,6 +24,8 @@ test('release links cover the app host and existing website links without claimi
     'app.rorasocial.com', 'production', { appId: 'com.rorasocial.app', allowProduction: true, webHost: 'rorasocial.com' });
   assert.match(resources.entitlements, /applinks:app\.rorasocial\.com/);
   assert.match(resources.entitlements, /applinks:rorasocial\.com/);
+  assert.match(resources.entitlements, /<key>com\.apple\.developer\.usernotifications\.communication<\/key><true\/>/);
+  assert.match(resources.entitlements, /<key>keychain-access-groups<\/key><array><string>\$\(AppIdentifierPrefix\)\$\(RORA_APP_ID\)<\/string><string>\$\(AppIdentifierPrefix\)\$\(RORA_APP_ID\)\.notifications<\/string><\/array>/);
   assert.equal(resources.android[0].target.package_name, 'com.rorasocial.app');
   const paths = resources.apple.applinks.details[0].components.map(c => c['/']);
   assert.ok(paths.includes('/p/*'));

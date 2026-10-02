@@ -101,7 +101,12 @@ export function associationResources(teamId, fingerprint, host, apsEnvironment =
     // Two files would mean whichever was copied last silently dropped the
     // other's capability — an app that opens links but never registers for
     // notifications, or the reverse, with nothing saying why.
-    entitlements: `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>com.apple.developer.associated-domains</key><array>${hosts.map(value => `<string>applinks:${value}</string>`).join('')}</array><key>aps-environment</key><string>${apsEnvironment}</string></dict></plist>\n`,
+    // Conversation notifications (contract v2) add two: the Communication
+    // Notifications capability (the sender's name and picture), and a keychain
+    // group shared with the notification service extension for its display
+    // credential. The app's own identifier stays first, so the app's default
+    // keychain group does not change. Xcode expands both build settings.
+    entitlements: `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>com.apple.developer.associated-domains</key><array>${hosts.map(value => `<string>applinks:${value}</string>`).join('')}</array><key>aps-environment</key><string>${apsEnvironment}</string><key>com.apple.developer.usernotifications.communication</key><true/><key>keychain-access-groups</key><array><string>$(AppIdentifierPrefix)$(RORA_APP_ID)</string><string>$(AppIdentifierPrefix)$(RORA_APP_ID).notifications</string></array></dict></plist>\n`,
   };
 }
 

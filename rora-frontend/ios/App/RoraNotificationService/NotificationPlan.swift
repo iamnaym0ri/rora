@@ -1,0 +1,141 @@
+import Foundation
+
+/// What the notification service extension decides, kept free of UIKit and
+/// Intents so fixtures can exercise it on any Mac (ios/App/Tests/
+/// NotificationPlanFixtures, run by scripts/mobile/notificationPlan.test.mjs).
+/// Notification contract v2, r1.
+
+/// A v2 conversation push (section 5): string fields under "r".
+struct RoraConversationPush: Equatable {
+    let event: String
+    let attachmentTag: String
+    let group: String
+    let count: Int
+    let alerts: Bool
+    let badge: Int?
+
+    /// Nil for anything that is not a well-formed v2 conversation push,
+    /// including every v1 push, which the extension leaves exactly as sent.
+    init?(userInfo: [AnyHashable: Any]) {
+        guard let fields = userInfo["r"] as? [String: Any], fields["v"] as? String == "2",
+              let event = fields["e"] as? String, !event.isEmpty, event.count <= 128,
+              let tag = fields["a"] as? String, !tag.isEmpty,
+              fields["c"] as? String == "directMessages",
+              let group = fields["g"] as? String, group.range(of: "^[0-9a-f]{32}$", options: .regularExpression) != nil,
+              let count = (fields["n"] as? String).flatMap(Int.init), count >= 0
+        else { return nil }
+        self.event = event
+        attachmentTag = tag
+        self.group = group
+        self.count = count
+        alerts = fields["s"] as? String == "1"
+        badge = (fields["b"] as? String).flatMap(Int.init).flatMap { $0 >= 0 ? $0 : nil }
+    }
+}
+
+/// The display details answer (section 4).
+struct RoraDisplayDetails: Equatable {
+    enum Kind: String { case dm, group }
+    let kind: Kind
+    let unread: Int
+    let title: String
+    let body: String
+    let hasAvatar: Bool
+    let badge: Int?
+
+    init?(json: Data) {
+        guard let object = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
+              object["v"] as? Int == 2,
+              let kind = (object["kind"] as? String).flatMap(Kind.init(rawValue:)),
+              let unread = object["unread"] as? Int, unread >= 0,
+              let text = object["text"] as? [String: Any],
+              let title = (text["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty,
+              let body = (text["body"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !body.isEmpty
+        else { return nil }
+        self.kind = kind
+        self.unread = unread
+        self.title = String(title.prefix(120))
+        self.body = String(body.prefix(200))
+        hasAvatar = object["avatar"] as? Bool == true
+        badge = (object["badge"] as? Int).flatMap { $0 >= 0 ? $0 : nil }
+    }
+}
+
+enum RoraNotificationPlan {
+    /// The extension's total budget for one notification, of the roughly 30 s
+    /// iOS gives it; each request also has its own limit below.
+    static let budget: TimeInterval = 25
+    /// Details answering later than this are treated as unavailable (section 4).
+    static let detailsTimeout: TimeInterval = 4
+    static let avatarTimeout: TimeInterval = 4
+    static let avatarMaxBytes = 2 * 1024 * 1024
+
+    enum Route: Equatable {
+        /// Not a v2 conversation push: delivered exactly as sent.
+        case asSent
+        /// The payload's own generic text. `dropBadge` when the push belongs to
+        /// another account on this phone, whose count must not show here.
+        case generic(dropBadge: Bool)
+        /// Fetch the details with this credential.
+        case fetch(RoraConversationPush, RoraNotificationCredential)
+    }
+
+    static func route(userInfo: [AnyHashable: Any], credential: RoraNotificationCredential?, now: Date) -> Route {
+        guard let push = RoraConversationPush(userInfo: userInfo) else { return .asSent }
+        // Nothing stored (signed out, or the phone not unlocked since it
+        // started): the generic notification, without guessing an account.
+        guard let credential else { return .generic(dropBadge: false) }
+        // Sent for an earlier account on this phone. iOS cannot withhold it
+        // without Apple's filtering entitlement, so it stays generic and its
+        // badge is not applied.
+        guard push.attachmentTag == credential.attachmentTag else { return .generic(dropBadge: true) }
+        // Expired: generic until the next foreground registration refreshes it.
+        guard credential.expiresAt > now else { return .generic(dropBadge: false) }
+        return .fetch(push, credential)
+    }
+
+    enum DetailsOutcome: Equatable {
+        case render(RoraDisplayDetails)
+        case generic
+        /// Generic, and the stored credential is deleted: its binding was
+        /// replaced (logout, account switch, revoke-all, deletion).
+        case genericAndForget
+    }
+
+    /// The table in section 4. `status` is nil for no answer (timeout, offline).
+    static func detailsOutcome(status: Int?, body: Data?) -> DetailsOutcome {
+        guard let status else { return .generic }
+        switch status {
+        case 200:
+            // Already read elsewhere (unread 0): iOS cannot withdraw a delivered
+            // push without the filtering entitlement, so it shows generic.
+            guard let body, let details = RoraDisplayDetails(json: body), details.unread >= 1 else { return .generic }
+            return .render(details)
+        case 401:
+            return errorCode(body) == "credential_revoked" ? .genericAndForget : .generic
+        default:
+            // 404 unavailable (never says why), 429, 5xx and anything else.
+            return .generic
+        }
+    }
+
+    enum AvatarOutcome: Equatable {
+        case picture(Data)
+        /// No picture to show (204, or the picture could not be used): the
+        /// bundled Rora icon.
+        case roraIcon
+    }
+
+    static func avatarOutcome(status: Int?, mimeType: String?, body: Data?) -> AvatarOutcome {
+        guard status == 200, let body, !body.isEmpty, body.count <= avatarMaxBytes,
+              let type = mimeType?.lowercased(),
+              ["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif"].contains(type)
+        else { return .roraIcon }
+        return .picture(body)
+    }
+
+    private static func errorCode(_ body: Data?) -> String? {
+        guard let body, let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else { return nil }
+        return object["code"] as? String
+    }
+}

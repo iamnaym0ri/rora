@@ -318,6 +318,11 @@ async function main() {
   // The App Store icon must be opaque and square; iOS applies its own mask.
   emit(resolve(IOS, "AppIcon.appiconset/AppIcon-512@2x.png"),
     await sharp(await iconOnField(1024, ICON_STAR_SHARE)).flatten({ background: FIELD }).png().toBuffer());
+  // A conversation notification without a picture of its own (notification
+  // contract v2: the avatar route answers 204) shows the app icon's face; the
+  // notification service extension carries it.
+  emit(resolve(FRONTEND, "ios/App/RoraNotificationService/RoraIcon.png"),
+    await sharp(await iconOnField(256, ICON_STAR_SHARE)).flatten({ background: FIELD }).png().toBuffer());
   // The launch screen is the start screen, star and "Rora" together, the
   // same picture as Android's: splashMark.mjs renders it (with Chrome) from
   // startScreen.mjs into Android's splash_mark.png, and iOS carries those
