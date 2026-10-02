@@ -1,0 +1,70 @@
+{
+ "branches": {
+  "server/phase8b-notifications-v2": "bc8dd05f5e303e7ca2689751586109552407d3fb",
+  "server/phase8b-closure-fixes": "bcbf767af6dce0d5516c580e7fcc6a4489e9cf02",
+  "server/phase8b-build-hygiene": "2ca3d1148da148e5bd18ec3a53da80ef5b3bb4ed",
+  "server/phase8b-rollout-candidate (code)": "d7cf72002a22036ad705163c26a3daa442b6fed7"
+ },
+ "suites": [
+  {
+   "cmd": "npm run test:push",
+   "where": "notifications branch and candidate",
+   "result": "130/130 (93 existing + 37 new in tests/pushNotificationsV2.test.mjs)"
+  },
+  {
+   "cmd": "npm run test:push:v2-stack (node --test tests/pushNotificationsV2.pgproof.mjs)",
+   "where": "notifications branch and candidate",
+   "result": "15/15",
+   "stack": "public.ecr.aws/supabase/postgres:17.6.1.165 + postgrest/postgrest:v14.12, internal docker network, real TRACK_B_2026-09-23_push_delivery.sql + TRACK_B_2026-10-02_push_protocol_v2.sql, the backend's own supabase client through a /rest/v1 proxy; providers faked"
+  },
+  {
+   "cmd": "node --test tests/phase8bClosureFixes.pgproof.mjs",
+   "where": "closure branch and candidate",
+   "result": "7/7 incl. positive control",
+   "mutationCheck": "reverting each fix (doorbell guard, seat check, Verse gate) fails exactly the 4 targeted tests; the control and the unaffected tests still pass"
+  },
+  {
+   "cmd": "npx vitest run tests/mainPostAudience.test.mjs tests/outreachDraftExclusion.test.mjs tests/profileVerseCommentVisibility.test.mjs tests/outreachDraftGenerate.test.mjs",
+   "where": "closure branch and candidate",
+   "result": "4 files, 50/50"
+  },
+  {
+   "cmd": "node tests/messageInternalSharing.contract.mjs; tests/realtimeMechanicalBackend.contract.mjs; tests/inboxEventVocabulary.contract.mjs",
+   "result": "19/19; 9/9; 31/31"
+  },
+  {
+   "cmd": "npm run test:command-panel-phase2",
+   "where": "hygiene branch (cherry-picked Windows-safe imports)",
+   "result": "18/18 operations contract; freeze 9526/9526"
+  },
+  {
+   "cmd": "assertLegalArtifactIntegrity({verifySources:true}) (the vite build gate)",
+   "where": "every branch head and every commit touching a bound file",
+   "result": "OK; 306 bindings; re-recorded: mainController.js, messagingService.js, backend-logic/package.json"
+  }
+ ],
+ "initialFailuresThatMattered": [
+  {
+   "suite": "pushNotificationsV2.test.mjs first run",
+   "result": "36/37",
+   "cause": "the published conversation-key test vector was a placeholder",
+   "fix": "computed independently with Python hmac (221d4689dd4b807b1fe3d619f93ebcc0) and asserted"
+  },
+  {
+   "suite": "pushNotificationsV2.pgproof.mjs first run",
+   "result": "14/15",
+   "cause": "test design: the two-worker test used batch 4 and left deliveries queued, which the next test drained",
+   "fix": "the concurrent test now drains the queue to empty and asserts exactly one audible push"
+  },
+  {
+   "suite": "phase8bClosureFixes.pgproof.mjs first run",
+   "result": "5/6",
+   "cause": "the doorbell capture read only the frame name (hub write is (frameName, data)), so every 'rings nobody' assertion was vacuous",
+   "fix": "capture both arguments, add a positive control, then mutation-check the fixes"
+  }
+ ],
+ "preExistingFailureNotCausedHere": {
+  "suite": "node tests/profileVerseLibrary.contract.mjs",
+  "result": "fails identically on a tree with main's frontend (expects the frontend copy /\u2019s Verse library/); untouched by this work"
+ }
+}

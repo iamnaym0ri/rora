@@ -1,0 +1,79 @@
+{
+ "checkedAt": "2026-10-02",
+ "sources": [
+  {
+   "url": "https://firebase.google.com/docs/cloud-messaging/android/message-priority",
+   "quotes": [
+    "High priority messages on Android are meant for time sensitive, user visible content, and should result in user-facing notifications. If FCM detects a pattern in which messages don't result in user-facing notifications, your messages may be deprioritized to normal priority",
+    "There is a brief exemption for expedited jobs scheduled immediately after a high priority FCM onMessageReceived is dispatched."
+   ],
+   "applied": "first-of-run high, quiet updates normal; renderer posts without network, enriches in an expedited job"
+  },
+  {
+   "url": "https://firebase.google.com/docs/cloud-messaging/android/receive",
+   "quotes": [
+    "The onMessageReceived callback has a short execution window",
+    "avoid long-running tasks (such as fetching images from a server to display in a notification) in onMessageReceived"
+   ],
+   "applied": "contract \u00a77.1, Android handoff \u00a72"
+  },
+  {
+   "url": "https://developer.android.com/develop/ui/views/notifications/build-notification",
+   "quotes": [
+    "Android applies a rate limit when updating a notification. If you post updates to a notification too frequently\u2014many in less than one second\u2014the system might drop updates.",
+    "VISIBILITY_PRIVATE ... setPublicVersion() ... 'You have 3 new text messages'"
+   ],
+   "applied": "at most payload + one enrichment per push; lock = public version"
+  },
+  {
+   "url": "https://developer.android.com/develop/ui/views/notifications/badges",
+   "quotes": [
+    "you can call setNumber() ... useful if you're using just one notification to represent multiple new messages"
+   ],
+   "applied": "setNumber(n)"
+  },
+  {
+   "url": "developer.apple.com/documentation/usernotifications/modifying-content-in-newly-delivered-notifications",
+   "quotes": [
+    "has only about 30 seconds",
+    "The payload must include the mutable-content key with a value of 1",
+    "The payload must include an alert dictionary with title, subtitle, or body information.",
+    "If you fail to call the completion handler from either method, the system displays the original contents of the notification."
+   ],
+   "applied": "v2 carries mutable-content and a generic alert; failure shows generic"
+  },
+  {
+   "url": "developer.apple.com/documentation/usernotifications/implementing-communication-notifications",
+   "quotes": [
+    "Enable the Communication Notifications capability",
+    "ensure the NSUserActivityTypes array includes the string INSendMessageIntent",
+    "Call updating(from:) on the received notification content."
+   ],
+   "applied": "iMac handoff \u00a71b"
+  },
+  {
+   "url": "developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns",
+   "quotes": [
+    "The value of this key must not exceed 64 bytes.",
+    "If the notification requires immediate action from the user, set notification priority to 10; otherwise use 5."
+   ],
+   "applied": "g is 32 bytes; quiet updates priority 5"
+  },
+  {
+   "url": "developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.usernotifications.filtering",
+   "quotes": [
+    "allows a notification service extension to receive remote notifications without displaying the notification",
+    "To apply for this entitlement, see Request Notification Service Entitlement"
+   ],
+   "applied": "owner option, not in scope"
+  },
+  {
+   "url": "https://services.gradle.org/distributions/gradle-8.14.3-all.zip.sha256 and https://gradle.org/release-checksums/",
+   "quotes": [
+    "ed1a8d686605fd7c23bdf62c7fc7add1c5b23b2bbc3721e661934ef4a4911d7c (both)",
+    "Wrapper JAR Checksum: 7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172"
+   ],
+   "applied": "distributionSha256Sum pin"
+  }
+ ]
+}
