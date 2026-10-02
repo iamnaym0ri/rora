@@ -152,6 +152,51 @@ async function engagementFor(verseIds, viewerUserId) {
 }
 
 /**
+ * The hero parts with the owner's own uploaded images removed.
+ *
+ * A profile card may be published to people who cannot read the Verse's
+ * design images: the media authority serves them only for a public Verse or
+ * to its owner and active members (`authorize_owned_media_v4`). Handing such a
+ * viewer the URL produced a 404 on every profile open (8B, 2026-10-02: an
+ * invite-only Verse's hero on a friend's profile, fetched once per open). The
+ * card falls back to the template's stock art instead, and keeps its colour.
+ */
+export function withoutOwnerImages({ builderConfig, heroUi }) {
+  const config = { ...builderConfig };
+  if (config.showcase && typeof config.showcase === "object" && !Array.isArray(config.showcase)) {
+    const { heroImageUrl, backgroundImageUrl, browseAnimationUrl, ...showcase } = config.showcase;
+    config.showcase = showcase;
+  }
+  if (String(config.hero?.type || "").toLowerCase() === "image") {
+    const { value, ...hero } = config.hero;
+    config.hero = hero;
+  }
+  let ui = null;
+  if (heroUi && typeof heroUi === "object") {
+    const { heroImageUrl, backgroundImageUrl, browseAnimationUrl, ...rest } = heroUi;
+    ui = rest;
+    if (String(rest.heroType || "").toLowerCase() === "image") delete ui.heroValue;
+  }
+  return { builderConfig: config, heroUi: ui };
+}
+
+/** The non-public Verses on this page whose design images the viewer may read. */
+export async function designReadableVerseIds(page, viewerUserId, ownerId) {
+  const viewerId = positiveInt(viewerUserId);
+  if (viewerId === ownerId) return null; // the owner reads everything
+  const membersOnly = page.filter((row) => row.visibility !== "public").map((row) => Number(row.verse_id));
+  if (!membersOnly.length || !viewerId) return new Set();
+  const { data, error } = await supabase
+    .from("verse_memberships")
+    .select("verse_id")
+    .eq("user_id", viewerId)
+    .eq("status", "active")
+    .in("verse_id", membersOnly);
+  if (error) throw error;
+  return new Set((data || []).map((row) => Number(row.verse_id)));
+}
+
+/**
  * Profile publication is independently controllable, while the database guard
  * guarantees it can only narrow the Verse's canonical visibility.
  */
@@ -224,16 +269,19 @@ export async function fetchProfileVerseLibrary({
     return { items: [], hasMore: false, nextCursor: null, totalCount: Number(count || 0) };
   }
   const verseIds = page.map((row) => Number(row.verse_id));
-  const [counts, commentPreviews, metadataByKey] = await Promise.all([
+  const [counts, commentPreviews, metadataByKey, designReadable] = await Promise.all([
     engagementFor(verseIds, viewerUserId),
     loadCommentPreviews(verseIds, viewerUserId),
     getAllVerseMetadata(),
+    designReadableVerseIds(page, viewerUserId, ownerId),
   ]);
 
   const items = page.map((row) => {
     const config = cleanBuilderConfig(effectiveBuilderSurface(row));
     const meta = metadataByKey.get(row.template_key) || null;
-    const hero = resolveHeroFromParts({ builderConfig: config, heroUi: row.heroUi, verseMeta: meta });
+    const ownImagesReadable = designReadable === null || row.visibility === "public" || designReadable.has(Number(row.verse_id));
+    const heroParts = ownImagesReadable ? { builderConfig: config, heroUi: row.heroUi } : withoutOwnerImages({ builderConfig: config, heroUi: row.heroUi });
+    const hero = resolveHeroFromParts({ ...heroParts, verseMeta: meta });
     const verseId = Number(row.verse_id);
     const publication = publicationOf(row);
     return {
@@ -258,8 +306,9 @@ export async function fetchProfileVerseLibrary({
       },
       heroImageUrl: hero.heroImageUrl,
       backgroundImageUrl: hero.backgroundImageUrl,
-      heroImagePosition: config.showcase?.heroImagePosition || null,
-      backgroundImagePosition: config.showcase?.backgroundImagePosition || null,
+      // A position belongs to the owner's image; template art keeps its own.
+      heroImagePosition: (ownImagesReadable && config.showcase?.heroImagePosition) || null,
+      backgroundImagePosition: (ownImagesReadable && config.showcase?.backgroundImagePosition) || null,
       accentColor: hero.accentColor || meta?.accentColor || null,
       heroPalette: resolvePaletteFromParts({ builderConfig: config, heroUi: row.heroUi }),
       stats: counts.get(verseId) || {

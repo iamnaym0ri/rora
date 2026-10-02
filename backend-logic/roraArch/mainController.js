@@ -1912,7 +1912,10 @@ router.get("/profile/public/:userId", async (req, res) => {
   }
 });
 
-router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 10), async (req, res) => {
+// Its own bucket: a profile open spends one resolve AND one profile read, so
+// sharing the bucket allowed five opens a minute (8B profile-path trace,
+// 2026-10-02). Each route keeps its own 10 per minute.
+router.get("/profile/resolve/:username", requireAuth, rateLimit("profile-resolve", 60, 10), async (req, res) => {
   try {
     const viewerUserId = req.session.user.id;
     const rawUsername = String(req.params.username || "").trim();
