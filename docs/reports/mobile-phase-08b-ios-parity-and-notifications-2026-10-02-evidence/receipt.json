@@ -1,0 +1,94 @@
+{
+  "what": "Phase 8B iMac: iPhone parity with Android through c519cb8b, two shared fixes, and the iOS native half of notification contract v2 r3",
+  "report": "docs/reports/mobile-phase-08b-ios-parity-and-notifications-2026-10-02.md",
+  "date": "2026-10-02 (times UTC unless marked)",
+  "kind": "parity checkpoint; not the converged candidate (Android has not merged this branch; server v2 not deployed)",
+  "device": { "model": "iPhone 11", "ios": "27.0", "screen": "notch; safe area 48 pt top, 34 pt bottom; 414x896 pt", "connection": "USB, Developer Mode" },
+  "accounts": "iPhone iamnaym0ri; Galaxy mr.jj (display name hack3r); both owner-controlled",
+  "branch": "ios/phase-8b-device-testing",
+  "source": {
+    "candidate": "7dec8bd533dcb6cd2db6ae249dd5dc83db13ad35",
+    "lastAppCode": "852a14a8d15685f36dac0605f730ec677b2138e6",
+    "lastImacAppCode": "2a756c2dfe322f7a3c016505cc0cdd3fd1ea25d2",
+    "lastNativeIos": "5920966b31244b87581ca923843010d6e6fc6690",
+    "androidTipContained": "c519cb8b18229a3c2ceddf645dabcda195ab25cc",
+    "remoteIosBefore": "512f88a738153a3bcea7e7cffb6e8423c276b057",
+    "contract": { "revision": "r3", "ref": "origin/server/phase8b-notifications-v2", "sha": "bc8dd05f5e303e7ca2689751586109552407d3fb" }
+  },
+  "imacCommits": [
+    { "sha": "1ae72cebe6311414a485a9e246d75daa80ba725c", "what": "a message's menu opens upward when it would not fit below (M1)", "scope": "shared JS" },
+    { "sha": "2a756c2dfe322f7a3c016505cc0cdd3fd1ea25d2", "what": "the latest message stays in view when the keyboard opens (K1)", "scope": "shared JS" },
+    { "sha": "21c556178f51c0e2ee1e7edb51c313be3cb8e2cc", "what": "iOS conversation notifications, contract r1: service extension, keychain credential store, RoraDevice methods, entitlements, fixtures", "scope": "iOS native, generator scripts, tests" },
+    { "sha": "5920966b31244b87581ca923843010d6e6fc6690", "what": "iOS side brought to contract r3: credential null deletes, clearConversationNotifications, setActiveConversation with foreground suppression, unread 0 silent, group without picture", "scope": "iOS native, tests" }
+  ],
+  "merges": [
+    { "sha": "5fca0c9355e881ad2cf6ea54ef4372434bdf33da", "android": "8269151e (app code b6a3fa75, batch 9)", "conflict": "release.json axios.jsx binding, recomputed" },
+    { "sha": "96a8c190e489159b8ad4d6bc9d47e0af4306837e", "android": "d3fd3097", "conflict": "none" },
+    { "sha": "852a14a8d15685f36dac0605f730ec677b2138e6", "android": "ecb248b8", "conflict": "none" },
+    { "sha": "7dec8bd533dcb6cd2db6ae249dd5dc83db13ad35", "android": "c519cb8b", "conflict": "none (release.json took both sides)" }
+  ],
+  "checks": {
+    "test:mobile": "110/110 (includes the Swift notification fixtures, 53/53, on this Mac)",
+    "test:account-state": "41/41",
+    "legalGuard": "pass, 306 bindings",
+    "brandAssets --check": "pass (adds ios/App/RoraNotificationService/RoraIcon.png, 256 px app-icon face)",
+    "eslint": "no new problems (pre-existing ProfileSection.jsx warning)",
+    "build:mobile": "Command Panel contract 18/18; freeze 9526/9526"
+  },
+  "finalCandidate": {
+    "source": "7dec8bd533dcb6cd2db6ae249dd5dc83db13ad35",
+    "configuration": "Debug, Apple Development signing, team 9W8CN9V8NR, no diagnostic harness",
+    "bundle": "com.rorasocial.app 1.0.0 (1); extension com.rorasocial.app.NotificationService 1.0.0 (1)",
+    "installed": "2026-10-02 18:50 CDT (23:50Z), devicectl install, app data kept",
+    "sha256": {
+      "App": "507dae9d0072a1421f72feb6febfc7302de2d3f6dc119dc8ae55d7987ebd17df",
+      "App.debug.dylib": "92f4a5db4bbdea9b3e781565c6ac2e35dd5d036467a401664404afc8c9921608",
+      "RoraNotificationService": "8fc35ac3d048f066fa984d4ac08d8308e3549e4c551dd4e7941cf2928b351790",
+      "RoraNotificationService.debug.dylib": "c447fedd1b65bad1a2516789c949bae3a3c9c8f8285315c5dc82f90615cba7d5",
+      "public/index.html": "b67da6bf5a1a7b94f1a1851c08fdcc7591450d4e54420bd83abc81ded0832464",
+      "webBundleManifest (159 files)": "415c38c57303e1017ef96bfe1e39e6a0ce24ae96e390dd5e4b154a33867bd169"
+    },
+    "entitlements": {
+      "app": ["aps-environment development", "associated-domains applinks:app.rorasocial.com, applinks:rorasocial.com", "com.apple.developer.usernotifications.communication", "keychain-access-groups <team>.com.rorasocial.app, <team>.com.rorasocial.app.notifications"],
+      "extension": ["keychain-access-groups <team>.com.rorasocial.app.notifications"]
+    },
+    "diagnosticStrings": "0 in the app and extension binaries; one 'rora-cmd' match in the web bundle is the product CSS class rora-cmd-launcher"
+  },
+  "releaseArchive": {
+    "purpose": "IP17 inspection only; not exported, uploaded or installed",
+    "source": "7dec8bd533dcb6cd2db6ae249dd5dc83db13ad35",
+    "result": "Release, development-signed; same entitlements on both targets; extension embedded; no debug dylibs; same web bundle manifest 415c38c5...; PrivacyInfo.xcprivacy and RoraIcon.png present; 0 diagnostic strings"
+  },
+  "deviceResults": {
+    "observationType": "automated on the real phone through the debug-only harness (DOM geometry, screenshots read on this Mac), unless marked owner",
+    "feedTopBar": { "build": "5fca0c93+harness", "result": "Rora.JoinedFeed whole, clear of the actions; no web toaster" },
+    "dmLayout": { "build": "5fca0c93+harness", "result": "opens 0 px from the bottom; top bar translateY -105; chat header y 48; composer 801-896; jump button to 0" },
+    "menuM1": { "build": "1ae72ceb+harness", "utc": "22:42", "before": "menu 710-919 under the composer (list ends 801)", "after": "last message menu 589-759 inside list 112-801; top message downward 171-341" },
+    "swipeReply": { "utc": "22:42:51", "result": "armed 'Replying to ...'; cancelled; nothing sent" },
+    "swipeBack": { "utc": "22:43:04", "result": "list view; top bar transform none" },
+    "inlineNotices": { "utc": "22:43:38 / 22:44:24", "result": "failure 'Could not copy that.' at the message (no gesture, WebKit refused); success 'Copied' at the message with a gesture; no floating toast; physical tap pending owner" },
+    "keyboardK1": { "build": "2a756c2d+harness", "utc": "22:50:13-22:50:40", "before": "list 689->300 px, 389 px from the bottom, no jump button", "after": "0 px from the bottom; header 48; composer 412-481 above the keyboard; closed 0; scrolled-up place kept with jump button" },
+    "previewVerse": { "utc": "23:28:12", "result": "134x36 inside its card; label 132/132 px" },
+    "versesSavedSwipe": { "utc": "23:28:59", "result": "-40 px settles back; -240 px switches to Saved" },
+    "savedCard": { "utc": "23:29:29-23:29:52", "result": "long text fits with actions; tall 731x1300 picture whole (contain), card y 76-667, actions 758-835" },
+    "notificationSettings": { "utc": "23:27:17", "result": "authorized; banners; sound; badge; lock screen; Notification Center; Show Previews When Unlocked; Direct Messages on; time-sensitive not supported; scheduled summary off" },
+    "bridge": { "utc": "23:09:32-23:09:53 and 23:45:00", "result": "capabilities {notifications:2, extension:true, credentialStorage:true}; invalid credentials refused; fixture stored and cleared; badge 3 applied (badge setting enabled); r3: credential null deletes, keys validated, clearConversationNotifications removed 0" },
+    "registrationTodayServer": { "utc": "23:47:09", "result": "POST /rora/main/push/installations 200, body keys capabilities/installationId/platform/token, capabilities {notifications:2}; answer without protocol or display (protocol 1)" },
+    "badgeRouteTodayServer": { "utc": "23:47:08", "result": "GET /rora/main/push/badge 404 (not deployed); badge left alone" },
+    "d3Cookies": { "utc": "23:27:11 and 23:44:45", "result": "api.rorasocial.com: XSRF-TOKEN path / secure, not httpOnly, None, session; connect.sid path / secure httpOnly None persistent; rora_push_install path /rora/main/logout secure httpOnly None persistent (names and flags only)" }
+  },
+  "measurements": {
+    "idleDm60s": { "utc": "23:30:29-23:31:29", "total": 18, "deliveryStatusPolls": 11, "callsActive": 4, "unreadCount": 1, "presenceHeartbeat": 1, "threadPoll": 1, "note": "one delivery ticket (from the DM's read POST; the server attaches one whenever the global media generation advanced during a write) was polled 16 times over ~80 s, then stopped; without it 7 per minute" },
+    "friendProfileFromFriendsList": { "utc": "~23:48:55", "resolveMs": 985, "profileMs": 1997, "firstPictureVisibleMs": 2244, "requests": 5, "pullUser": 0, "interactionCalls": 0 },
+    "friendProfileFromDmHeader": { "utc": "~23:48:20", "requests12s": 15, "pullUser": 1, "interactionCalls": 0, "firstPictureVisibleMs": 3273, "imageGetsPerUrl": 1 },
+    "coldLaunch": { "utc": "23:33-23:35", "samples": 5, "nativeToPageMs": "138-152", "startScreenFromNativeMs": "279-310", "firstContentFromNativeMs": [3794, 3493, 3421, 3584, 3433], "medianMs": 3493, "build": "21c55617+harness, Debug" },
+    "warmResume": { "utc": "23:35:40-23:36:58", "samples": 10, "foregroundToActiveMs": "343-387 (median 368)", "sameDocument": true, "startScreenOnResume": false }
+  },
+  "simulator": { "utc": "23:18-23:25", "runtime": "iOS 26.3, Xcode 26.3", "result": "extension registered (pluginkit) but simctl push delivered v2 unchanged with provisional and with full authorization; no extension process; fixture server got no request; simulator erased afterwards" },
+  "notRun": [
+    "real v2 APNs delivery and every IP10/IP11 row (server not deployed, migrated or activated)",
+    "owner-present: badge visual, physical copy tap, airplane-mode send, v1 push with the extension embedded, sign-out/in (login height, logout clears badge, D3)",
+    "calls (IP15), VoiceOver and Dynamic Type (IP16), media pickers re-run (IP13)"
+  ],
+  "privacy": "No credentials, cookie values, push tokens, device identifiers, signed media URLs, delivery tickets, message bodies or other members' content recorded. Screenshots stayed on the Mac. The fixture credential was a made-up rpd1 string, cleared."
+}
