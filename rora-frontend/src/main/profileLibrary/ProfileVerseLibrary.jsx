@@ -27,6 +27,7 @@ import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import { buildProfileVerseTimeline } from "./profileVerseTimeline.js";
 import SavedContentFocusOverlay from "./SavedContentFocusOverlay.jsx";
 import { useMain } from "../useMain.js";
+import useMobileViewport from "../mobile/useMobileViewport.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
 import { getVerseMeta } from "../utils/verseVisuals.js";
 import {
@@ -380,6 +381,7 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
     status: "published",
   });
   const canManage = Number(viewer?.id) > 0 && Number(viewer.id) === Number(owner?.userId || owner?.id);
+  const { isPhone } = useMobileViewport();
 
   const parentComments = useMemo(() => comments.filter((row) => row.parentCommentId == null), [comments]);
   const repliesByParent = useMemo(() => {
@@ -391,7 +393,9 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
     }
     return grouped;
   }, [comments]);
-  const overlayComments = parentComments.slice(0, 4);
+  // On a phone the rotating comment preview covered the card's title, so
+  // comments stay in the thread under the card (the comment button opens it).
+  const overlayComments = isPhone ? [] : parentComments.slice(0, 4);
 
   useEffect(() => {
     if (overlayComments.length < 2) return undefined;
