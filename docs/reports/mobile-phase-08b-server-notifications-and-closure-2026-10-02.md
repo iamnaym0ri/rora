@@ -4,16 +4,18 @@ Executor: the server session. Brief: `docs/parking.md` successor "Rora Phase 8B 
 
 Evidence: [`mobile-phase-08b-server-notifications-and-closure-2026-10-02-evidence/`](mobile-phase-08b-server-notifications-and-closure-2026-10-02-evidence/).
 
-Nothing in this report was deployed, migrated or activated. Production is exactly as the morning's deploys left it (§2). This is **not** Phase 8B completion: the iMac still needs parity and device evidence, and both stores need their final signed-path checks.
+**Update, 23:49–23:55Z:** with the owner's approval, the rollout candidate was **deployed** (`main` `ff126043`) and the migration **applied**. Notifications v2 is live but **not active**: no cohort, so every installation still receives protocol 1. Receipts and live checks are in §13. Sections 1–12 describe the state before the deploy and are kept as written.
+
+This is **not** Phase 8B completion: the iMac still needs parity and device evidence, and both stores need their final signed-path checks.
 
 ## 0. Status at a glance
 
 | | Notifications v2 | Closure fixes | Build hygiene | Evidence |
 | --- | --- | --- | --- | --- |
 | **Implemented** | Yes: server code, contract r3, handoffs | Yes: read doorbells, Verse-post access, hero URLs, resolve bucket | Yes: Gradle pin, `.gitattributes`, Windows-safe test imports | D3 correlation, doorbell trace, profile/media perf |
-| **Live** | No | No | No | n/a |
-| **Phone-proven** | No (needs deploy, migration, cohort, then the phone builds) | No (server-side; the phones see fewer reloads after deploy) | n/a | D3 was phone-observed by the laptop session before this task |
-| **Waiting on owner** | Deploy approval, migration approval, cohort env on two services | Deploy approval | Bundled with the deploy, or merged by Android | — |
+| **Live** | **Deployed and migrated, not active** (`ff126043`, column applied 23:52Z, cohort unset) | **Yes**, since 23:51Z; checked live (§13) | **Yes** on `main`; the laptop merged it too | n/a |
+| **Phone-proven** | No: needs the cohort, then capable builds. The A16's capable debug build passed every display-answer row against the laptop's local fixture only | Partly: the phones kept working through the deploy. Reload counts are for the laptop to re-measure | n/a | D3 was phone-observed by the laptop session before this task |
+| **Waiting on owner** | **Activation:** `RORA_PUSH_V2_COHORT=28,30` on both services | — | — | D3 same-account run (mr.jj on both phones) |
 
 ## 1. SHAs
 
@@ -46,7 +48,7 @@ Live, read-only at about 23:20Z (`evidence/live-state.json`):
 - `RORA_PUSH_V2_COHORT` is absent on both services.
 - `push_installations.protocol` does not exist in production.
 
-So **every change in this report is branch-only.** The morning's live work is unchanged: D3, D4, the server fixes, public media before the session, @rora public, the child-safety contact.
+So, at the time of writing, **every change in this report was branch-only.** The morning's live work was unchanged: D3, D4, the server fixes, public media before the session, @rora public, the child-safety contact. **Superseded at 23:51Z**: everything here except activation is now live (§13).
 
 A merge of the candidate to `main` would redeploy, through their watch paths (`/backend-logic/**`, `/shared/**`):
 - `rora` (API), `push dispatcher`, `scrapper`, `verse rec worker` and `growth daily`;
@@ -337,6 +339,11 @@ Plus grouping: one notification per recipient and conversation.
   - FCM/APNs failure codes.
 - **Rollback limitation:** a deploy rollback does not recall pushes already sent. After P4, v2 notifications already on phones stay until replaced or dismissed.
 
+**Package status after the 23:49Z deploy:**
+- P0, P1, P2 and P5 are **live** (`ff126043`);
+- P3 is **applied** (23:52:15Z);
+- P4 (activation) **waits for the owner**.
+
 ## 10. Android signed candidate (S5): waiting on convergence
 
 **Not built.** The brief requires the Android+iMac convergence record naming the shared full SHA first, and there is none yet. When it exists, I build from that SHA:
@@ -362,7 +369,7 @@ P5's Gradle pin should be in that converged SHA: Android merges `server/phase8b-
    - cold and warm taps;
    - open-thread suppression;
    - a group with two senders.
-2. **D3 same-account scenario** (§4).
+2. **D3 same-account scenario** (§4). The owner no longer has access to mr.test, so it runs **with mr.jj on both phones**: the iPhone temporarily signs in as mr.jj. Steps are in the update briefs (§13).
 3. **Closure fixes:**
    - one incoming DM with the conversation open: count the full reloads; expect 1 thread reload plus the coalesced follow-up on the new client builds;
    - a friend's invite-only Verse card shows template art (no 404).
@@ -374,3 +381,75 @@ P5's Gradle pin should be in that converged SHA: Android merges `server/phase8b-
 - Installation ids are 8-character prefixes; one object key is truncated.
 - `SESSION_SECRET` was compared by hash only.
 - The display credentials minted in tests came from throwaway keys in disposable containers.
+
+## 13. Deployment, migration and live verification (2026-10-02, 23:45–23:55Z)
+
+**Approval.** The owner: "approved, deploy it and run the migration". The cohort was not part of that approval and is **not set**.
+
+**Release.** A fast-forward push of `main`, `b0013b3e` → `ff1260433040a72759a46ef2bdbabb260079f6d6`, at 23:49:31Z. I checked the remote SHA first and did not force. I told the owner before pushing, as asked.
+
+**Services** (`evidence/deploy-receipt-ff126043.json`, `deploy-watch-ff126043.txt`):
+
+| Service | Deployment | Result |
+| --- | --- | --- |
+| API `rora` | `585e1523` | SUCCESS, live by 23:51:36Z; `/health` ok, `deployedSha ff126043…` |
+| `push dispatcher` | `c1c629af` | SUCCESS; started 23:50:39Z |
+| `scrapper`, `verse rec worker`, `growth daily` | `c34bd9a9`, `23d3ad68`, `edc838f9` | SUCCESS |
+| `adorable-analysis`, `builder` | — | SKIPPED, by design |
+| Vercel | `dpl_AR83kNKhsGw9y5XfcWysi2q9aL6M` | READY; website 200 |
+
+The rollback target is the previous code `5f4a57a2` (API `1f9f4ebc`, dispatcher `41175445`).
+
+**Live checks** (`evidence/live-deploy-checks-ff126043.jsonl`; controlled account `testing` (78), session minted and dropped):
+
+| Check | Result |
+| --- | --- |
+| `/push/display`, no credential / forged credential; `/push/display/avatar`, none | `401 credential_invalid`, `private, no-store` |
+| `/push/badge` (session) | 200 `{badge, messages, inbox}`, all numbers, badge = messages + inbox |
+| `/push/state` | 200 (unchanged route) |
+| `POST /messages/threads/2/read` as a non-member | **404** (before the fix: 200, and it rang every open view of the owner's conversation) |
+| Invite-only Verse post 874: interactions and likes as a non-member | **404 / 404** (before: 200, the comments readable) |
+| Public Verse post 1417: interactions (control) | 200 |
+
+**Migration** (`evidence/migration-receipt-push-protocol-v2.jsonl`):
+- The file's sha256 `f73647ff…ba1a7` is identical to `origin/main`.
+- Preflight: role `postgres` owns the table, the column is absent, 3 rows, no long transactions, the primary.
+- Applied 2026-10-02T23:52:14.986Z in 121 ms.
+- After:
+  - relfilenode `112347` unchanged (no rewrite), fast default;
+  - `smallint not null default 1`, `CHECK (protocol = ANY (ARRAY[1, 2]))`, comment present;
+  - 3 rows = protocol 1;
+  - RLS still on; grantees `postgres` and `service_role` only.
+- The **runtime identity** (service role through PostgREST) reads the column.
+
+**Traffic after the deploy.** 23:51:32–23:54:43Z on the new API: 62 requests (A16 29, iPhone 22, my checks 11), only 200/204 from the phones, no 5xx. Installation rows are unchanged: A16 `65115cdb` user 30 rev 9, iPhone `b4a82301` user 28 rev 11, both protocol 1, plus an older detached Android row. No deliveries yet; no DM had been sent.
+
+**The Android laptop's packet** (`phase8b-android-to-server-notifications-2026-10-02.md`, branch head `eb3a2c55`, app code `199a1625`), received during the rollout.
+
+What it had already done:
+- implemented the shared JS and the Android renderer per contract r2/r3;
+- the conversation key vector passes;
+- every §4 answer row passes on the A16 against a **local fixture**, not production;
+- merged the hygiene branch (Gradle pin in, APK byte-identical);
+- shipped the profile-path fix (pullUser and the 24 calls gone: 31 → 6 requests per first open, profile at about 2.3 s instead of 2.8–3.6 s, n = 3 each);
+- shipped the doorbell coalescer.
+
+How its questions were settled (contract **r4**):
+- accepted: the JobScheduler expedited job, the iOS-only badge call, the optional `reconcileNotifications()`, module-memory secret, activity-bound suppression, and silent updates;
+- deferred: the attachments route/multer mismatch (4 vs 3) and an operation id on the insert doorbell;
+- declined, with reasons: putting reader identity in thread frames.
+
+The profile resolve bucket it asked for is now live.
+
+**Update briefs for the running sessions** (the owner pastes them; neither session is reachable from this server):
+- `docs/mobile/phase8b-server-update-to-android-2026-10-02-late.md`
+- `docs/mobile/phase8b-server-update-to-imac-2026-10-02-late.md`
+
+**Still open after the rollout:**
+- the owner's activation decision;
+- the iMac's iOS native work and the merge onto the laptop's shared source;
+- the convergence record, then the signed Android candidate (version code 4 or higher);
+- the D3 same-account run with mr.jj on both phones;
+- the phone tests in §11;
+- the deferred items in the register.
+

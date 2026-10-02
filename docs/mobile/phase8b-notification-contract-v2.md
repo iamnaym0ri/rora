@@ -1,12 +1,16 @@
 # Phase 8B notification contract v2: conversation notifications, display details, badge
 
-**Revision r3, 2026-10-02.** Owner: the server session. Branch `server/phase8b-notifications-v2`.
+**Revision r4, 2026-10-02.** Owner: the server session. Code is on `main`.
 
 **Status:**
-- **Implemented on the branch and tested:** server code `27a6d271`, plus the priority-lane change listed under r3. 37 unit tests pass, plus 15 end-to-end tests against real PostgreSQL 17 + PostgREST v14.
-- **Not deployed, not migrated, not active.** §9 lists what the owner must authorize.
+- **Deployed** (owner-approved): `main` `ff126043` since 23:51Z, 2026-10-02 (API `585e1523`, dispatcher `c1c629af`). 37 unit tests pass, plus 15 end-to-end tests against real PostgreSQL 17 + PostgREST v14.
+- **Migrated:** `push_installations.protocol` was applied at 23:52:15Z. There was no table rewrite, and the backend's runtime identity reads the column.
+- **Not active:** `RORA_PUSH_V2_COHORT` is unset on both services, so **every installation receives protocol 1**. A capable build's registration is stored as protocol 2 and answered `protocol: 1` until the owner sets the cohort.
+- **Live now:**
+  - `GET /push/badge` answers the real total (session);
+  - the display routes refuse without a valid credential (`401 credential_invalid`).
 
-Consumers build against r3. Revisions append at the end. r3 changes no field and no client parsing: it adds a server-side priority choice and §7.1, the platform constraints.
+Consumers build against r4. Revisions append at the end. r4 changes no field: it records the live state and settles the Android laptop's questions (r4 entry at the end).
 
 **Who reads it**
 - The Android laptop session: shared JS (Android owns it) and the Android native renderer.
@@ -274,7 +278,8 @@ These are methods on the existing `RoraDevice` Capacitor plugin. JS calls them a
 | `clearNotificationState()` | On logout and on every account change: delete the credential and tag, set the badge to 0, remove all delivered Rora notifications, clear any avatar cache, and clear the active conversation |
 | `setBadgeCount({ count })` | iOS: the app-icon badge (0 clears). Android: may no-op; launchers derive it from notifications and `setNumber` |
 | `clearConversationNotifications({ groupKey })` | **New in r2.** Remove the delivered notification(s) whose tag (Android) or `threadIdentifier` (iOS) equals `groupKey` |
-| `setActiveConversation({ groupKey })` | **New in r2.** The conversation currently open on screen, or `null`. Native suppresses presentation for that `g` while the app is in the foreground (Android: do not post; iOS: `willPresent` returns no options). Open-thread suppression stays a JS decision; native only applies it |
+| `setActiveConversation({ groupKey })` | **New in r2.** The conversation currently open on screen, or `null`. Native suppresses presentation for that `g` while the app is in the foreground (Android: do not post; iOS: `willPresent` returns no options). Open-thread suppression stays a JS decision; native only applies it, and only between the activity's resume and pause, so a late `null` cannot suppress a backgrounded phone |
+| `reconcileNotifications()` | **Android-only, optional, r4.** On foreground (15 s cooldown) re-read the conversation notifications on screen (at most 8, one shared 4 s budget) through the display route: read or withdrawn ones are cancelled, the rest update quietly. It stands in for the read-sync push r4 still does not send. Each call costs one details request per shown conversation, inside the 60/min-per-installation limit |
 
 **JS (shared, Android-owned):**
 1. Send `capabilities: await RoraDevice.notificationCapabilities()` on registration. When the plugin method is missing (old native shell), send nothing, which is protocol 1.
@@ -292,7 +297,7 @@ These are methods on the existing `RoraDevice` Capacitor plugin. JS calls them a
 8. After a read succeeds:
    - call `clearConversationNotifications({ groupKey })`;
    - call `GET /push/badge` → `setBadgeCount`.
-9. On every foreground: call `GET /push/badge` → `setBadgeCount`.
+9. On every foreground: call `GET /push/badge` → `setBadgeCount`. **iOS.** Android may skip it, because `setBadgeCount` is a no-op there (r4).
 10. Compute `g` with WebCrypto, `crypto.subtle.importKey('raw', secret, {name:'HMAC', hash:'SHA-256'}, false, ['sign'])` then `sign`. Check it against the §5.1 vector in a unit test.
 
 **Android native (laptop):**
@@ -333,7 +338,7 @@ These are methods on the existing `RoraDevice` Capacitor plugin. JS calls them a
   - open-thread suppression is the main remaining non-visible case. Keep it to the conversation actually on screen.
 - **Short `onMessageReceived` window.** Firebase says it has "a short execution window" and advises against "fetching images from a server to display in a notification" inside it. Recommended renderer shape:
   1. Inside `onMessageReceived`, with no network: post or update the notification at once. Use the cached identity for `g` (name and avatar from the last enrichment, kept in app-private storage and cleared by `clearNotificationState`) when present, otherwise the generic text. The body can be built locally from `n` with the exact grammar in Appendix A.
-  2. Enrich with an **expedited WorkManager job**: fetch details and avatar, then re-post under the same tag with `setOnlyAlertOnce(true)`. Firebase documents "a brief exemption for expedited jobs scheduled immediately after a high priority FCM `onMessageReceived` is dispatched."
+  2. Enrich with an **expedited job**: fetch details and avatar, then re-post under the same tag with `setOnlyAlertOnce(true)`. Firebase documents "a brief exemption for expedited jobs scheduled immediately after a high priority FCM `onMessageReceived` is dispatched." A JobScheduler expedited job, which is what WorkManager's expedited work becomes on Android 12+, is accepted (r4). It avoids the `RECEIVE_BOOT_COMPLETED` and `FOREGROUND_SERVICE` permissions WorkManager would add.
 
   For a normal-priority quiet update, the cached identity alone is enough; enrichment may run later or be skipped.
 - **Update rate limit.** "If you post updates to a notification too frequently—many in less than one second—the system might drop updates." Post at most once from the payload and once from enrichment per push. Server coalescing already merges bursts.
@@ -383,8 +388,8 @@ Inventories:
 - **release preflight:** deliberately not extended, because nothing needs the column at boot.
 
 **Deployment sequence** (each step needs the owner where marked):
-1. **Deploy the backend code** to `rora` and `push dispatcher` *(owner approval)*. It is dormant: no cohort, and no column.
-2. **Apply the migration** *(owner approval)*. Still dormant without the cohort.
+1. **Deploy the backend code** to `rora` and `push dispatcher` *(owner approval)*. **Done**: `ff126043`, live 23:51Z on 2026-10-02.
+2. **Apply the migration** *(owner approval)*. **Done**: 23:52:15Z. Still dormant without the cohort.
 3. **Install phone builds** that advertise `notifications: 2`. They work against protocol 1 too.
 4. **Set `RORA_PUSH_V2_COHORT`** to the controlled accounts on both services *(owner approval: an environment variable)*.
 5. **Run the phone tests** in §10.
@@ -478,3 +483,13 @@ FCM (the HTTP v1 `message`):
   - Quiet updates (`s:"0"`) are sent at APNs priority 5 and FCM normal priority; first-of-run stays at 10 and high. Unit-tested on the wire.
   - §7.1 records the official platform constraints and the renderer shape they imply: no network inside `onMessageReceived`, an expedited job for enrichment, cached identity for quiet updates, and the update rate limit.
   - The iOS filtering entitlement is listed as an owner option.
+- **r4, 2026-10-02 (late):** no field change. Deployed, migrated, not active (status block).
+  - **Settled from the Android laptop's packet** (`phase8b-android-to-server-notifications-2026-10-02.md` §4):
+    - (a) a JobScheduler expedited job instead of WorkManager: accepted;
+    - (b) the foreground badge call is iOS-only, and Android may skip it: accepted;
+    - (c) `reconcileNotifications()`: added as an optional Android method;
+    - (d) the conversation secret in module memory: as intended;
+    - (e) open-thread suppression bound to the activity's resume and pause: adopted into §7;
+    - (f) a quiet notification stays silent through updates (`setSilent` group): fine.
+  - **Deferred server items:** (g) the `/messages/send` route admits 4 attachments while multer allows 3; clients keep to 3.
+  - **Doorbells:** the reader's own read still rings its own open view. No reader identity is added to a thread frame, because frames stay content-free and other participants must not learn read timing. Not ringing the reader's own subscriptions would break their other devices; fold the echo client-side.

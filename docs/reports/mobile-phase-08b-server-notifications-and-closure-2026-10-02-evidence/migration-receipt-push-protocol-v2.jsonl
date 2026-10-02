@@ -1,0 +1,5 @@
+{"step":"file","sha256":"f73647ff269e0aec4edcabefe5531956f5d5e21b45daec69129aec2ca59ba1a7","identicalToOriginMain":true}
+{"step":"before","current_user":"postgres","relfilenode":112347,"has_protocol":false,"rows":3}
+{"step":"apply","ok":true,"ms":121,"appliedAt":"2026-10-02T23:52:14.986Z"}
+{"step":"after","relfilenode":112347,"column":{"data_type":"smallint","is_nullable":"NO","column_default":"1"},"constraint_def":"CHECK ((protocol = ANY (ARRAY[1, 2])))","fast_default":true,"protocol_counts":{"1":3},"rls_enabled":true,"grantees":["postgres","service_role"],"commented":true,"relfilenodeUnchanged":true}
+{"step":"runtime_read_service_role_postgrest","ok":true,"rows":3,"protocols":[1]}

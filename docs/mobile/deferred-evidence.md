@@ -1,6 +1,13 @@
 # Deferred setup and evidence register
 
-> **2026-10-02 evening server update.** Nothing new is live; production is still `5f4a57a2`.
+> **2026-10-02 late server update (supersedes the evening line below).**
+> - **Deployed with the owner's approval:** `main` `ff126043` has been live since 23:51Z: API `585e1523`, dispatcher `c1c629af` and three workers, plus a website rebuild.
+> - **Migration applied** 23:52:15Z: `push_installations.protocol`, no rewrite, runtime read proven.
+> - **Notifications v2 is deployed but not active:** `RORA_PUSH_V2_COHORT` is unset, so everyone stays protocol 1. Activation (`28,30` on both services) is the owner's next decision.
+> - Every item below marked "branch-only" or "awaiting deploy" is now **live**.
+> - See §13 of the report, contract **r4**, and the two late update briefs (`phase8b-server-update-to-android|imac-2026-10-02-late.md`).
+>
+> **2026-10-02 evening server update.** At the time: nothing new was live; production was `5f4a57a2`.
 >
 > - **Notifications v2:** implemented, tested and **dormant on a branch** (`server/phase8b-notifications-v2`), with contract r3 and the Android and iMac handoffs. Going live needs three owner approvals: deploy, migration `TRACK_B_2026-10-02_push_protocol_v2.sql` (unapplied, rehearsed), and `RORA_PUSH_V2_COHORT` on both the API and the dispatcher. After that come the capable phone builds and the phone tests.
 > - **Closure fixes, branch-only, awaiting deploy:**
