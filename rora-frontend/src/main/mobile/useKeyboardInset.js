@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { nativeKeyboardCover, nativeKeyboardReports, onNativeKeyboard } from "../../platform/nativeKeyboard.js";
 
 // The layout viewport's height. iOS keeps it when the keyboard opens and moves
 // only the visual viewport, but its `innerHeight` shrinks as the visual
@@ -48,6 +49,25 @@ export default function useKeyboardInset({ enabled = true, targetRef = null } = 
       target?.style?.removeProperty("--mobile-visible-top");
       target?.style?.removeProperty("--mobile-visible-height");
     };
+
+    // Android: the app is never resized for the keyboard (MainActivity), so the
+    // viewport cannot show it; the app reports how much it covers instead, and
+    // the visible area is the page above it.
+    if (enabled && typeof window !== "undefined" && nativeKeyboardReports()) {
+      const apply = (covered) => {
+        setKeyboardInset(covered);
+        setKeyboardHeight(covered);
+        target?.style?.setProperty("--mobile-keyboard-inset", `${covered}px`);
+        target?.style?.setProperty("--mobile-visible-top", "0px");
+        target?.style?.setProperty("--mobile-visible-height", `${Math.max(0, window.innerHeight - covered)}px`);
+      };
+      apply(nativeKeyboardCover());
+      const stop = onNativeKeyboard(apply);
+      return () => {
+        stop();
+        clear();
+      };
+    }
 
     if (!enabled || typeof window === "undefined" || !window.visualViewport) {
       setKeyboardInset(0);

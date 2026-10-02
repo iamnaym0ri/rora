@@ -1,13 +1,18 @@
 package com.rorasocial.trial;
 
+import android.content.pm.PackageInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.WebView;
+import androidx.core.graphics.Insets;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.core.splashscreen.SplashScreenViewProvider;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.Logger;
 
@@ -53,6 +58,7 @@ public class MainActivity extends BridgeActivity {
         SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
         registerPlugin(RoraDevicePlugin.class);
         super.onCreate(savedInstanceState);
+        keepKeyboardOverTheApp();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Android adds the launch screen to the window before drawing it there,
             // and only tells the exit listener after that first frame; catch it as
@@ -105,6 +111,76 @@ public class MainActivity extends BridgeActivity {
         // Nothing drawn beneath yet (the limit ran out): fade instead.
         view.animate().alpha(0f).translationY(0f).setDuration(LAUNCH_SCREEN_FADE_MS)
             .withEndAction(provider::remove).start();
+    }
+
+    /**
+     * The keyboard slides over the app instead of resizing it (owner, 8B:
+     * "whenever the keyboard comes up it should not compress the screen at all
+     * or push anything up"). Capacitor's SystemBars padded the window by the
+     * keyboard's height, which squeezed every screen into the space above it
+     * (and, on the login page, tripped its short-screen layout). This takes
+     * over the window's insets (SystemBars' handling is off in
+     * capacitor.config.ts): the system bars are handled as SystemBars handled
+     * them, the keyboard never pads anything, and the page is told how much of
+     * it the keyboard covers, so it lifts only what has to stay in view (a DM's
+     * composer, a sheet), as the iPhone app does (nativeKeyboard.js).
+     *
+     * WebView 140+ draws the page edge to edge (the app's viewport-fit=cover)
+     * and the page reads the bars from env(safe-area-inset-*), so their insets
+     * pass through; on older WebViews the window is padded for the bars and
+     * the page sees none. The keyboard's insets never reach the page, so the
+     * WebView does not resize or pan for it either.
+     */
+    private void keepKeyboardOverTheApp() {
+        View window = getWindow().getDecorView();
+        ViewCompat.setOnApplyWindowInsetsListener(window, (view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            boolean keyboard = insets.isVisible(WindowInsetsCompat.Type.ime());
+            boolean edgeToEdge = webViewMajorVersion() >= 140;
+            WindowInsetsCompat.Builder forPage = new WindowInsetsCompat.Builder(insets);
+            int coveredPx;
+            if (edgeToEdge) {
+                view.setPadding(0, 0, 0, 0);
+                coveredPx = keyboard ? ime.bottom : 0;
+            } else {
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                coveredPx = keyboard ? Math.max(0, ime.bottom - bars.bottom) : 0;
+                forPage.setInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout(), Insets.NONE);
+            }
+            try {
+                forPage.setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE);
+                forPage.setVisible(WindowInsetsCompat.Type.ime(), false);
+            } catch (IllegalArgumentException ignored) {
+                // Older Android cannot rebuild the keyboard's insets; it never had them to pass.
+            }
+            reportKeyboardCover(coveredPx);
+            return forPage.build();
+        });
+    }
+
+    private int lastKeyboardCover = -1;
+
+    /** Main thread. Tells the page, in CSS px, how much of its bottom the keyboard covers (0: closed). */
+    private void reportKeyboardCover(int coveredPx) {
+        int cover = Math.round(coveredPx / getResources().getDisplayMetrics().density);
+        if (cover == lastKeyboardCover || getBridge() == null || getBridge().getWebView() == null) return;
+        lastKeyboardCover = cover;
+        getBridge().getWebView().evaluateJavascript(
+            "window.__roraKeyboardCover=" + cover + ";window.dispatchEvent(new CustomEvent('rora:keyboard',{detail:{cover:" + cover + "}}));",
+            null
+        );
+    }
+
+    private int webViewMajorVersion() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return 0;
+        PackageInfo info = WebView.getCurrentWebViewPackage();
+        if (info == null || info.versionName == null) return 0;
+        try {
+            return Integer.parseInt(info.versionName.split("\\.")[0]);
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
     }
 
     @Override public void onDestroy() {
