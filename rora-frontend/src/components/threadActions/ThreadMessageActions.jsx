@@ -14,6 +14,31 @@ import {
 import { copyTextToClipboard, isSaveableAttachment, saveAttachmentToDevice } from "./attachmentSave.js";
 import "./threadActions.css";
 
+/*
+ * Opens the menu upward when it would not fit below its trigger in the part of
+ * the list that can be seen (`data-drop="up"` in threadActions.css). Without
+ * it, a message near the bottom of a phone chat opened its menu under the
+ * composer, and only its first item showed.
+ */
+function placeMenu(details, trigger, menu) {
+  if (!details?.open || !trigger || !menu) return;
+  const viewport = window.visualViewport;
+  let top = viewport ? viewport.offsetTop : 0;
+  let bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+  // Every scroller or clip around the row cuts the menu off at its edge.
+  for (let node = details.parentElement; node; node = node.parentElement) {
+    if (!/auto|scroll|hidden|clip/.test(window.getComputedStyle(node).overflowY)) continue;
+    const box = node.getBoundingClientRect();
+    top = Math.max(top, box.top);
+    bottom = Math.min(bottom, box.bottom);
+  }
+  const anchor = trigger.getBoundingClientRect();
+  const below = bottom - anchor.bottom;
+  const above = anchor.top - top;
+  if (below < menu.offsetHeight + 8 && above > below) details.dataset.drop = "up";
+  else delete details.dataset.drop;
+}
+
 /**
  * The one message-action menu, for every thread surface on the platform.
  *
@@ -65,6 +90,8 @@ export default function ThreadMessageActions({
   onCancelDelete,
 }) {
   const detailsRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
   const menuId = useId();
   const [savingUrl, setSavingUrl] = useState("");
 
@@ -78,12 +105,22 @@ export default function ThreadMessageActions({
     onOpenChange?.(next);
   }, [onOpenChange]);
 
+  const place = useCallback(() => {
+    placeMenu(detailsRef.current, triggerRef.current, menuRef.current);
+  }, []);
+
   // A parent can force the menu open — that is how a long-press on the row
   // reaches a control the finger never actually touched.
   useEffect(() => {
     if (controlledOpen === undefined || !detailsRef.current) return;
     detailsRef.current.open = !!controlledOpen;
-  }, [controlledOpen]);
+    place();
+  }, [controlledOpen, place]);
+
+  // Asking to confirm a delete adds a row, which may no longer fit below.
+  useEffect(() => {
+    place();
+  }, [confirmingDelete, place]);
 
   useEffect(() => {
     const closeFromOutside = (event) => {
@@ -135,9 +172,13 @@ export default function ThreadMessageActions({
     <details
       ref={detailsRef}
       className={`rora-msg-actions${size === "compact" ? " is-compact" : ""}`}
-      onToggle={(event) => onOpenChange?.(event.currentTarget.open)}
+      onToggle={(event) => {
+        place();
+        onOpenChange?.(event.currentTarget.open);
+      }}
     >
       <summary
+        ref={triggerRef}
         className="rora-msg-actions-trigger"
         aria-label="Message actions"
         aria-haspopup="menu"
@@ -149,7 +190,7 @@ export default function ThreadMessageActions({
           : <Ellipsis size={size === "compact" ? 14 : 16} aria-hidden="true" />}
       </summary>
 
-      <div className="rora-msg-actions-popover" id={menuId} role="menu">
+      <div ref={menuRef} className="rora-msg-actions-popover" id={menuId} role="menu">
         {canReply && !hideReply ? (
           <button type="button" role="menuitem" onClick={() => runAndClose(onReply)}>
             <Reply size={14} aria-hidden="true" /> Reply
