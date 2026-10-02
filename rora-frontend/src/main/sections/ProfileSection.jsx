@@ -3336,20 +3336,29 @@ export default function ProfileSection() {
     return () => clearInterval(timer);
   }, []);
 
+  // A Verse library profile lists Verses, not posts. Its cards carry their
+  // own stats and comment previews, and the ids normalised into "posts" here
+  // are Verse ids, so asking the post interactions route about them read
+  // other posts' (empty) interactions: 24 calls on every friend's profile
+  // open (8B server trace, 2026-10-02).
+  const profileIsVerseLibrary = profile?.content?.contentModel === "profile_verse_library_v1";
+
   useEffect(() => {
+    if (profileIsVerseLibrary) return;
     for (const post of contentPosts) {
       loadPostInteractions(post.rawPostId || post.id, { likeCountHint: Number(post.likeCount || 0) });
     }
-  }, [contentPosts, loadPostInteractions]);
+  }, [contentPosts, loadPostInteractions, profileIsVerseLibrary]);
 
   useEffect(() => {
+    if (profileIsVerseLibrary) return;
     for (const tweet of contentTweets) {
       loadPostInteractions(tweet.rawPostId || tweet.id, { likeCountHint: Number(tweet.likeCount || 0) });
     }
-  }, [contentTweets, loadPostInteractions]);
+  }, [contentTweets, loadPostInteractions, profileIsVerseLibrary]);
 
   useEffect(() => {
-    if (mode !== "saved") return;
+    if (mode !== "saved" || profileIsVerseLibrary) return;
     for (const item of savedTimelineItems) {
       if (item.kind !== "post" && item.kind !== "tweet") continue;
       loadPostInteractions(item.rawPostId || item.id, {
@@ -3357,7 +3366,7 @@ export default function ProfileSection() {
         forceLikeActorFetch: true,
       });
     }
-  }, [loadPostInteractions, mode, savedTimelineItems]);
+  }, [loadPostInteractions, mode, profileIsVerseLibrary, savedTimelineItems]);
 
   useEffect(() => {
     if (friendsPanelMode !== "posts") return;
@@ -4524,7 +4533,9 @@ export default function ProfileSection() {
             className="main-profile-friend-row"
             onClick={() => {
               setPhoneFriendsOpen(false);
-              void openProfileForUser(friend.userId);
+              // The row already knows the username: straight to the profile,
+              // whose resolve makes every check (pullUser only mapped id to name).
+              if (!friend?.username || !openProfileByUsername(friend.username)) void openProfileForUser(friend.userId);
             }}
           >
             <span className="main-profile-friend-avatar-wrap">
