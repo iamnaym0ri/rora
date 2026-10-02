@@ -1338,8 +1338,11 @@ router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), uploadChat.
 router.post("/messages/forward", requireAuth, rateLimit("msg", 60, 30), validate(mainMessageForwardSchema), messaging.forwardMessage);
 router.patch("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageEditSchema), messaging.editMessage);
 router.delete("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageDeleteSchema), messaging.deleteMessage);
-router.post("/messages/threads/:threadId/read", requireAuth, messaging.markThreadRead);
-router.post("/messages/read", requireAuth, messaging.markThreadRead);
+// Reads ring every open view of the thread, so they are bounded like every
+// other write here. Generous: an open conversation credits about one read per
+// incoming message.
+router.post("/messages/threads/:threadId/read", requireAuth, rateLimit("message-read", 60, 120), messaging.markThreadRead);
+router.post("/messages/read", requireAuth, rateLimit("message-read", 60, 120), messaging.markThreadRead);
 
 // Per-side closure. Closing hides the thread from the caller's rail only; the
 // thread is destroyed outright once every seat on it is closed.

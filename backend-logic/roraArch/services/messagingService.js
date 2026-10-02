@@ -851,6 +851,8 @@ export async function sendMessage(req, res) {
       await messagingModel.markThreadRead({
         threadId: resolvedThreadId,
         userId,
+        // The insert above already rang this thread for this send.
+        announce: false,
       });
     } catch (err) {
       logger.warn({ err, context: "messaging.sendMessage.markRead", threadId: resolvedThreadId }, "Sender read marker after delivery failed");
@@ -1009,7 +1011,8 @@ export async function forwardMessage(req, res) {
       await deleteOwnedMainAttachments({ attachments }, { threadId: targetThreadId, userId });
       throw writeError;
     }
-    await messagingModel.markThreadRead({ threadId: targetThreadId, userId });
+    // The forwarded message's insert already rang the target thread.
+    await messagingModel.markThreadRead({ threadId: targetThreadId, userId, announce: false });
 
     moderateMainDm({ ...forwarded, sender_id: userId }).catch((error) => logger.error(
       { err: error, context: "messaging.forwardMessage.moderation", messageId: forwarded.id },
