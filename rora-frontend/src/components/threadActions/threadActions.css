@@ -30,6 +30,14 @@
   left: auto;
   z-index: 26;
   font-family: inherit;
+  /* The closed box itself takes no taps; its trigger does once revealed (the
+     rules below). An invisible box in every row's corner used to swallow taps
+     meant for whatever lay beneath it, such as a DM's jump-to-latest button. */
+  pointer-events: none;
+}
+
+.rora-msg-actions[open] {
+  pointer-events: auto;
 }
 
 .rora-msg-actions > summary.rora-msg-actions-trigger {

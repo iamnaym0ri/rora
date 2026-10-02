@@ -155,6 +155,12 @@ app.use(cors({
     return cb(null, false);
   },
   credentials: true,
+  // Let browsers cache each preflight. Without Access-Control-Max-Age, Chromium
+  // and WebKit keep a preflight for only 5 s, so every poll slower than that
+  // (all of them) pays an OPTIONS round trip first. 600 s is WebKit's own
+  // ceiling (iOS WKWebView); Chromium would accept up to 7200 s. Origin
+  // matching, credentials and the reflected request headers are unchanged.
+  maxAge: 600,
   exposedHeaders: [
     "Retry-After",
     "X-Request-ID",

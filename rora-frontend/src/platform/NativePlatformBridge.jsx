@@ -10,6 +10,8 @@ import { cleanupNativeCaptures } from './devicePicker.js';
 import { protectedAttachmentUrl } from './attachmentTransfer.js';
 import { apiOrigin } from './nativeMedia.js';
 import { setMediaActive } from "./mediaLifecycle.js";
+// Registers the Android keyboard report before any screen needs it (login included).
+import './nativeKeyboard.js';
 import { useEffect, useRef, useState } from 'react';
 import { PushNotifications } from '@capacitor/push-notifications';
 import NativeTrialControls from './NativeTrialControls.jsx';

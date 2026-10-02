@@ -39,6 +39,8 @@ import {
   packetFromSaved,
 } from "../profileLibrary/savedContentPresentation.js";
 import OAuthProviderIcon from "../components/OAuthProviderIcon.jsx";
+import { isNativeTrial } from "../../platform/native.js";
+import { clearTranslate, overlayOpen, settleTranslate, startsOnSideways, trackSidewaysSwipe } from "../mobile/swipeGestures.js";
 
 const PROFILE_EDIT_CLOSE_MS = 190;
 
@@ -1066,7 +1068,6 @@ export default function ProfileSection() {
   // dirties style, and that recalc is what made the handoff drop frames.
   const profileStreamGeometryRef = useRef({ ready: false, contentHeight: -1, pinScrollTop: 0, stickyTop: 45, activeHeight: 420 });
   const initialModeMountRef = useRef(true);
-  const profileModeSwipeRef = useRef(null);
   const profileTabletDrawerRef = useRef(null);
   const profileTabletActionsRef = useRef(null);
   const ownerMenuRef = useRef(null);
@@ -3419,35 +3420,59 @@ export default function ProfileSection() {
     savedPosts,
   ]);
 
-  const onProfileModeSwipeStart = useCallback((event) => {
-    const limitedPrivateProfile = routeProfileState.status === "private" && !isSelf;
-    if (!isPhone || limitedPrivateProfile || profileEditOpen || phoneActionsOpen || phoneFriendsOpen || phonePostViewerOpen) return;
-    if (isProfileModeSwipeExcludedTarget(event.target)) {
-      profileModeSwipeRef.current = null;
-      return;
-    }
-    const touch = event.touches?.[0];
-    if (!touch) return;
-    profileModeSwipeRef.current = { x: touch.clientX, y: touch.clientY };
-  }, [isPhone, isSelf, phoneActionsOpen, phoneFriendsOpen, phonePostViewerOpen, profileEditOpen, routeProfileState.status]);
-
-  const onProfileModeSwipeEnd = useCallback((event) => {
-    if (!isPhone) return;
-    const start = profileModeSwipeRef.current;
-    profileModeSwipeRef.current = null;
-    const touch = event.changedTouches?.[0];
-    if (!start || !touch) return;
-
-    const deltaX = touch.clientX - start.x;
-    const deltaY = touch.clientY - start.y;
-    if (Math.abs(deltaX) < 60 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.3) return;
-
-    if (mode === "content" && deltaX < 0) {
-      selectProfileMode("saved");
-    } else if (mode === "saved" && deltaX > 0) {
-      selectProfileMode("content");
-    }
-  }, [isPhone, mode, selectProfileMode]);
+  // Phone: a sideways swipe on the stream moves between the Verses and Saved
+  // tabs, and the list leans with the finger before the next tab slides in
+  // (owner, 8B: the switch was too instant). The app's left edge stays the
+  // back gesture, and on someone else's profile a swipe right is back, never a
+  // tab, so the two cannot both run.
+  const [streamShell, setStreamShell] = useState(null);
+  const attachStreamShell = useCallback((node) => {
+    streamWrapperRef.current = node;
+    setStreamShell(node);
+  }, []);
+  const profileModeSwipe = useRef(null);
+  useEffect(() => {
+    profileModeSwipe.current = {
+      mode,
+      select: selectProfileMode,
+      blocked: (routeProfileState.status === "private" && !isSelf)
+        || profileEditOpen || phoneActionsOpen || phoneFriendsOpen || phonePostViewerOpen,
+      rightIsBack: !isSelf,
+    };
+  });
+  useEffect(() => {
+    if (!isPhone || !streamShell) return undefined;
+    let pane = null;
+    return trackSidewaysSwipe(streamShell, {
+      canStart: (target, touch) => {
+        const state = profileModeSwipe.current;
+        if (!state || state.blocked || overlayOpen()) return false;
+        if (isNativeTrial() && touch.clientX <= 32) return false;
+        return !isProfileModeSwipeExcludedTarget(target) && !startsOnSideways(target, streamShell);
+      },
+      onDrag: (dx) => {
+        const state = profileModeSwipe.current;
+        pane = pane || streamShell.querySelector(".main-profile-stream-pane");
+        if (!pane || (state.rightIsBack && dx > 0)) return;
+        const atEnd = (state.mode === "content" && dx > 0) || (state.mode === "saved" && dx < 0);
+        pane.style.transition = "none";
+        pane.style.translate = `${Math.round(dx * (atEnd ? 0.12 : 0.4))}px 0`;
+      },
+      onRelease: (dx, speed) => {
+        const state = profileModeSwipe.current;
+        const leaned = pane;
+        pane = null;
+        const far = Math.abs(dx) > 70 || (Math.abs(dx) > 35 && speed > 0.45);
+        const next = !far ? null
+          : dx < 0 && state.mode === "content" ? "saved"
+            : dx > 0 && state.mode === "saved" && !state.rightIsBack ? "content"
+              : null;
+        // The leaned pane leaves with its tab; the next one slides in (main.css).
+        if (next) state.select(next);
+        else if (leaned) settleTranslate(leaned, 0, () => clearTranslate(leaned));
+      },
+    });
+  }, [isPhone, streamShell]);
 
   const cancelProfileStreamInertia = useCallback(() => {
     const inertia = profileStreamInertiaRef.current;
@@ -5692,10 +5717,7 @@ export default function ProfileSection() {
 
               <div
                 className={`main-profile-stream-shell${profileStreamPinned ? " is-scroll-active" : ""}${showInlinePostFocus ? " is-focused-posts" : ""}`}
-                ref={streamWrapperRef}
-                onTouchStart={isPhone ? onProfileModeSwipeStart : undefined}
-                onTouchEnd={isPhone ? onProfileModeSwipeEnd : undefined}
-                onTouchCancel={isPhone ? () => { profileModeSwipeRef.current = null; } : undefined}
+                ref={attachStreamShell}
               >
                 {showInlinePostFocus ? (
                   <>

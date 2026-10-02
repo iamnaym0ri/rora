@@ -1,0 +1,7 @@
+{"at":"2026-10-02T16:35:00.794Z","step":"open","url":"https://rorasocial.com/main/verses"}
+{"at":"2026-10-02T16:35:33.478Z","step":"loaded","entryAsset":"/assets/index-icbSRWzc.js","openThreadVisible":1}
+{"at":"2026-10-02T16:36:18.503Z","step":"idle_with_thread_open_45s","readsDelta":0,"fullLoadsDelta":0,"sinceLoadsDelta":10,"streamsDelta":0,"http5xxDelta":0,"totals":{"reads":1,"fullLoads":2,"sinceLoads":12,"streams":1,"http5xx":0}}
+{"at":"2026-10-02T16:36:19.715Z","step":"sender_message_sent","status":201}
+{"at":"2026-10-02T16:37:04.753Z","step":"after_one_new_message_45s","readsDelta":1,"fullLoadsDelta":1,"sinceLoadsDelta":10,"streamsDelta":0,"http5xxDelta":0,"totals":{"reads":2,"fullLoads":5,"sinceLoads":22,"streams":1,"http5xx":0}}
+{"at":"2026-10-02T16:37:04.753Z","step":"result","reads":2,"readStatuses":[200,200],"fullLoads":5,"sinceLoads":22,"streams":1,"http5xx":0,"aborted":false}
+{"at":"2026-10-02T16:37:06.060Z","step":"cleanup_done"}

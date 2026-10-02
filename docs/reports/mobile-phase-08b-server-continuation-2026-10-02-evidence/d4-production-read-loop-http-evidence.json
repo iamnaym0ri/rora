@@ -1,0 +1,253 @@
+{
+ "source": "Railway HTTP logs for service rora (api.rorasocial.com), deployments dd638957 (72f6ba7a) and 8e5fcccb (637f7fe2); fetched read-only 2026-10-02",
+ "window": [
+  "2026-10-01T18:50:02.762872829Z",
+  "2026-10-02T07:19:40.083774931Z"
+ ],
+ "clientClassification": "by User-Agent family only; no account identifiers are present in HTTP logs",
+ "totalRequests": 252393,
+ "readPostsTotal": 48588,
+ "readPostsByThread": {
+  "66": 2,
+  "2": 48586
+ },
+ "readPostsByClient": {
+  "desktop-web(Windows)": 30532,
+  "android-app(A16)": 1856,
+  "ios-app(iPhone)": 16200
+ },
+ "readPostsPer10MinByClient": {
+  "2026-10-01T19:00Z": {
+   "desktop-web(Windows)": 329,
+   "android-app(A16)": 240,
+   "ios-app(iPhone)": 2
+  },
+  "2026-10-01T19:10Z": {
+   "android-app(A16)": 29,
+   "desktop-web(Windows)": 482
+  },
+  "2026-10-01T19:20Z": {
+   "desktop-web(Windows)": 256,
+   "ios-app(iPhone)": 1523,
+   "android-app(A16)": 71
+  },
+  "2026-10-01T19:30Z": {
+   "desktop-web(Windows)": 413,
+   "android-app(A16)": 74,
+   "ios-app(iPhone)": 2973
+  },
+  "2026-10-01T19:40Z": {
+   "ios-app(iPhone)": 11659,
+   "android-app(A16)": 1373
+  },
+  "2026-10-01T19:50Z": {
+   "android-app(A16)": 5
+  },
+  "2026-10-01T20:00Z": {
+   "ios-app(iPhone)": 3
+  },
+  "2026-10-01T20:10Z": {
+   "android-app(A16)": 7,
+   "ios-app(iPhone)": 3
+  },
+  "2026-10-01T20:20Z": {
+   "ios-app(iPhone)": 6,
+   "android-app(A16)": 8
+  },
+  "2026-10-01T20:30Z": {
+   "desktop-web(Windows)": 325,
+   "ios-app(iPhone)": 4
+  },
+  "2026-10-01T20:40Z": {
+   "desktop-web(Windows)": 684,
+   "ios-app(iPhone)": 10,
+   "android-app(A16)": 3
+  },
+  "2026-10-01T20:50Z": {
+   "desktop-web(Windows)": 699
+  },
+  "2026-10-01T21:00Z": {
+   "desktop-web(Windows)": 698
+  },
+  "2026-10-01T21:10Z": {
+   "desktop-web(Windows)": 704
+  },
+  "2026-10-01T21:20Z": {
+   "desktop-web(Windows)": 700
+  },
+  "2026-10-01T21:30Z": {
+   "desktop-web(Windows)": 696
+  },
+  "2026-10-01T21:40Z": {
+   "desktop-web(Windows)": 698
+  },
+  "2026-10-01T21:50Z": {
+   "desktop-web(Windows)": 695
+  },
+  "2026-10-01T22:00Z": {
+   "desktop-web(Windows)": 695,
+   "android-app(A16)": 2
+  },
+  "2026-10-01T22:10Z": {
+   "desktop-web(Windows)": 684,
+   "android-app(A16)": 1
+  },
+  "2026-10-01T22:20Z": {
+   "desktop-web(Windows)": 692
+  },
+  "2026-10-01T22:30Z": {
+   "desktop-web(Windows)": 577
+  },
+  "2026-10-01T22:40Z": {
+   "desktop-web(Windows)": 427
+  },
+  "2026-10-01T22:50Z": {
+   "desktop-web(Windows)": 432
+  },
+  "2026-10-01T23:00Z": {
+   "desktop-web(Windows)": 693,
+   "ios-app(iPhone)": 6
+  },
+  "2026-10-01T23:10Z": {
+   "desktop-web(Windows)": 712,
+   "ios-app(iPhone)": 4,
+   "android-app(A16)": 1
+  },
+  "2026-10-01T23:20Z": {
+   "desktop-web(Windows)": 717,
+   "android-app(A16)": 1
+  },
+  "2026-10-01T23:30Z": {
+   "desktop-web(Windows)": 707,
+   "android-app(A16)": 1
+  },
+  "2026-10-01T23:40Z": {
+   "desktop-web(Windows)": 722
+  },
+  "2026-10-01T23:50Z": {
+   "desktop-web(Windows)": 711,
+   "ios-app(iPhone)": 1,
+   "android-app(A16)": 1
+  },
+  "2026-10-02T00:00Z": {
+   "desktop-web(Windows)": 716
+  },
+  "2026-10-02T00:10Z": {
+   "desktop-web(Windows)": 708
+  },
+  "2026-10-02T00:20Z": {
+   "desktop-web(Windows)": 703,
+   "android-app(A16)": 3
+  },
+  "2026-10-02T00:30Z": {
+   "desktop-web(Windows)": 704,
+   "android-app(A16)": 3
+  },
+  "2026-10-02T00:40Z": {
+   "desktop-web(Windows)": 704,
+   "android-app(A16)": 3
+  },
+  "2026-10-02T00:50Z": {
+   "desktop-web(Windows)": 704,
+   "android-app(A16)": 6
+  },
+  "2026-10-02T01:00Z": {
+   "desktop-web(Windows)": 714
+  },
+  "2026-10-02T01:10Z": {
+   "desktop-web(Windows)": 704,
+   "android-app(A16)": 1
+  },
+  "2026-10-02T01:20Z": {
+   "desktop-web(Windows)": 702
+  },
+  "2026-10-02T01:30Z": {
+   "desktop-web(Windows)": 704
+  },
+  "2026-10-02T01:40Z": {
+   "desktop-web(Windows)": 708,
+   "android-app(A16)": 4
+  },
+  "2026-10-02T01:50Z": {
+   "desktop-web(Windows)": 702,
+   "android-app(A16)": 1
+  },
+  "2026-10-02T02:00Z": {
+   "desktop-web(Windows)": 705,
+   "android-app(A16)": 1
+  },
+  "2026-10-02T02:10Z": {
+   "desktop-web(Windows)": 699
+  },
+  "2026-10-02T02:20Z": {
+   "desktop-web(Windows)": 706
+  },
+  "2026-10-02T02:30Z": {
+   "desktop-web(Windows)": 699
+  },
+  "2026-10-02T02:40Z": {
+   "desktop-web(Windows)": 704
+  },
+  "2026-10-02T02:50Z": {
+   "desktop-web(Windows)": 707
+  },
+  "2026-10-02T03:00Z": {
+   "desktop-web(Windows)": 587,
+   "android-app(A16)": 1
+  },
+  "2026-10-02T03:10Z": {
+   "desktop-web(Windows)": 567,
+   "ios-app(iPhone)": 1
+  },
+  "2026-10-02T03:20Z": {
+   "desktop-web(Windows)": 613,
+   "ios-app(iPhone)": 1,
+   "android-app(A16)": 1
+  },
+  "2026-10-02T03:30Z": {
+   "desktop-web(Windows)": 452,
+   "ios-app(iPhone)": 1
+  },
+  "2026-10-02T03:40Z": {
+   "desktop-web(Windows)": 417,
+   "ios-app(iPhone)": 1
+  },
+  "2026-10-02T03:50Z": {
+   "desktop-web(Windows)": 55,
+   "android-app(A16)": 5
+  },
+  "2026-10-02T04:10Z": {
+   "android-app(A16)": 1
+  },
+  "2026-10-02T04:20Z": {
+   "android-app(A16)": 3
+  },
+  "2026-10-02T04:30Z": {
+   "android-app(A16)": 2
+  },
+  "2026-10-02T04:40Z": {
+   "android-app(A16)": 2
+  },
+  "2026-10-02T05:00Z": {
+   "android-app(A16)": 1
+  },
+  "2026-10-02T07:00Z": {
+   "ios-app(iPhone)": 1
+  },
+  "2026-10-02T07:10Z": {
+   "android-app(A16)": 1,
+   "ios-app(iPhone)": 1
+  }
+ },
+ "http5xxByMinute": {
+  "2026-10-01T19:38": 1,
+  "2026-10-01T19:41": 310,
+  "2026-10-01T19:42": 99,
+  "2026-10-01T19:43": 2,
+  "2026-10-01T19:44": 226,
+  "2026-10-01T23:24": 1,
+  "2026-10-01T23:51": 1,
+  "2026-10-02T02:04": 1
+ },
+ "http5xxTotal": 641
+}

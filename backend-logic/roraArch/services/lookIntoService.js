@@ -13,7 +13,7 @@
 
 import { supabase } from "../../shared/db.js";
 import * as blockModel from "../models/blockModel.js";
-import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
+import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { buildLookIntoSummary, sortLookIntoSummaries } from "../contracts/lookIntoContract.js";
 import {
   buildCommunicationTargetId,
@@ -188,6 +188,40 @@ function parseCursor(cursor) {
   const idx = cursor.lastIndexOf("|");
   if (idx < 0) return { ts: cursor, id: null };
   return { ts: cursor.slice(0, idx), id: cursor.slice(idx + 1) };
+}
+
+// Seats are independent: each reads the batched maps built once per request
+// plus its own recipe adapter. Awaiting them one after another made the wait
+// the SUM of every seat's round trips (an account with 47 servable seats paid
+// ~110 sequential provider round trips per poll). Same remedy as
+// verseService's FEED_FEATURE_CHUNK_CONCURRENCY: bounded concurrency, so the
+// wait approaches the slowest seat instead. Bounded, not unbounded, so one
+// request cannot open dozens of simultaneous provider calls.
+const LOOK_INTO_SEAT_CONCURRENCY = 6;
+
+// Order-preserving worker pool. Results land at their input index, so callers
+// see exactly the order a serial loop would have produced. The first rejection
+// stops further work and rejects the call, as an exception escaping the old
+// serial loop did.
+async function mapInOrderWithConcurrency(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  let failed = false;
+  const worker = async () => {
+    while (!failed && next < items.length) {
+      const index = next;
+      next += 1;
+      try {
+        results[index] = await fn(items[index], index);
+      } catch (error) {
+        failed = true;
+        throw error;
+      }
+    }
+  };
+  const workers = Math.max(1, Math.min(limit, items.length));
+  await Promise.all(Array.from({ length: workers }, worker));
+  return results;
 }
 
 // ─── GET /rora/main/messages/look-into ──────────────────────────────
@@ -406,15 +440,24 @@ export async function getLookIntoSummaries(req, res) {
       membershipsBySa.get(key).push(m);
     }
 
-    // 3. Batch: get ALL threads for all thread IDs at once
+    // 3 + 4. Batch: get ALL threads, and ALL dm_members for thread-level
+    // member resolution. Both depend only on allThreadIds, so they share one
+    // round trip instead of two.
     const allThreadIds = [...new Set((allMemberships || []).map((m) => m.thread_id))];
     let threadsMap = new Map();
+    let allDmMembers = [];
     if (allThreadIds.length > 0) {
-      const { data: allThreads } = await supabase
-        .from("dm_threads")
-        .select("id, title, last_message_text, last_message_text_enc, last_message_at, last_sender_subaccount_id, verse_type, is_group")
-        .in("id", allThreadIds)
-        .order("last_message_at", { ascending: false });
+      const [{ data: allThreads }, { data: threadMemberRows }] = await Promise.all([
+        supabase
+          .from("dm_threads")
+          .select("id, title, last_message_text, last_message_text_enc, last_message_at, last_sender_subaccount_id, verse_type, is_group")
+          .in("id", allThreadIds)
+          .order("last_message_at", { ascending: false }),
+        supabase
+          .from("dm_members")
+          .select("thread_id, subaccount_id")
+          .in("thread_id", allThreadIds),
+      ]);
 
       // A sealed preview lives in `last_message_text_enc`. The rows are opened
       // here, once, so every summary below reads plain text and no envelope
@@ -422,16 +465,7 @@ export async function getLookIntoSummaries(req, res) {
       for (const t of openThreadRows({ rows: allThreads || [] })) {
         threadsMap.set(String(t.id), t);
       }
-    }
-
-    // 4. Batch: get ALL dm_members for thread-level member resolution
-    let allDmMembers = [];
-    if (allThreadIds.length > 0) {
-      const { data } = await supabase
-        .from("dm_members")
-        .select("thread_id, subaccount_id")
-        .in("thread_id", allThreadIds);
-      allDmMembers = data || [];
+      allDmMembers = threadMemberRows || [];
     }
     const dmMembersByThread = new Map();
     for (const m of allDmMembers) {
@@ -462,12 +496,16 @@ export async function getLookIntoSummaries(req, res) {
       }
     }
 
-    // 6. Batch: count unread messages per thread for each subaccount
-    // Use a single query per subaccount instead of per-thread
-    const summaries = [];
+    // 6. Per seat: one summary (or null). Unread counts stay one query per
+    // subaccount instead of per thread. Seats run with bounded concurrency
+    // (see mapInOrderWithConcurrency); results keep seat order, so the stable
+    // sortLookIntoSummaries breaks ties exactly as the serial loop did.
+    // Metadata is read once (5-minute in-memory cache) rather than per seat,
+    // so concurrent seats cannot stampede a cold cache.
+    const metadataByKey = await getAllVerseMetadata();
 
-    for (const sa of servableSubaccounts) {
-      const verseMeta = await getVerseMetadata(sa.versetype);
+    const buildSeatSummary = async (sa) => {
+      const verseMeta = metadataByKey.get(sa.versetype) || null;
       const memberships = membershipsBySa.get(String(sa.id)) || [];
       const verseRow = versesById.get(Number(sa.verse_id)) || null;
       const communicationProfile = communicationBySubaccount.get(String(sa.id));
@@ -504,7 +542,7 @@ export async function getLookIntoSummaries(req, res) {
         // Unknown/future self-Verse recipes are intentionally absent until they
         // register an adapter. Falling back to template DMs would invent a
         // communication product the Verse does not own.
-        continue;
+        return null;
       }
 
       if (communicationProfile.medium !== LOOK_INTO_MEDIUM.DIRECT_MESSAGE) {
@@ -517,7 +555,7 @@ export async function getLookIntoSummaries(req, res) {
           });
           // Reply targets are participation-driven. A joined Verse with no
           // interaction does not emit a fake empty channel/discussion row.
-          if (!targets.length) continue;
+          if (!targets.length) return null;
           const topTarget = targets[0];
           const capabilityFlags = {
             canReply: targets.some((target) => target?.capabilities?.canReply === true),
@@ -550,7 +588,7 @@ export async function getLookIntoSummaries(req, res) {
             surface: instanceFields.defaultSurface,
             querySurface: communicationProfile.medium,
           });
-          summaries.push(summary);
+          return summary;
         } catch (adapterError) {
           logger.warn({
             err: adapterError,
@@ -558,8 +596,8 @@ export async function getLookIntoSummaries(req, res) {
             verseId: instanceFields.verseId,
             recipeKey: instanceFields.recipeKey,
           }, "Recipe communication targets could not be projected");
+          return null;
         }
-        continue;
       }
 
       // Instance-aware capabilities: for self-verses the grant is bound to this
@@ -597,7 +635,7 @@ export async function getLookIntoSummaries(req, res) {
         // A DM medium has reply targets only when the viewer belongs to an
         // actual thread. Do not manufacture the old "Direct thread / No
         // messages yet" placeholder from Verse membership alone.
-        continue;
+        return null;
       }
 
       const lastReadMap = new Map(memberships.map((m) => [String(m.thread_id), m.last_read_at]));
@@ -614,7 +652,7 @@ export async function getLookIntoSummaries(req, res) {
         });
 
       if (threads.length === 0) {
-        continue;
+        return null;
       }
 
       // Batch unread count: one query for all threads of this subaccount
@@ -728,8 +766,14 @@ export async function getLookIntoSummaries(req, res) {
       summary.capabilities = { ...capabilityFlags };
       summary.enterVerseUrl = enterUrlFor(lastMessage?.threadId || null);
 
-      summaries.push(summary);
-    }
+      return summary;
+    };
+
+    const summaries = (await mapInOrderWithConcurrency(
+      servableSubaccounts,
+      LOOK_INTO_SEAT_CONCURRENCY,
+      buildSeatSummary,
+    )).filter(Boolean);
 
     const sorted = projectMediaDeep(sortLookIntoSummaries(summaries));
     return res.json({ summaries: sorted });

@@ -16492,23 +16492,31 @@ body.main-shell-viewport-lock {
 }
 
 /* On a phone the tabs sit side by side, so the new one slides in from its
-   side: Saved from the right, Verses from the left. */
+   side: Saved from the right, Verses from the left. It travels far enough to
+   read as a slide, and a swipe leans the old one with the finger first
+   (ProfileSection; owner, 8B: 22px was too instant). */
 @media (max-width: 599.98px) {
   .main-shell-root.is-phone .main-profile-stream-pane[data-enter-from="right"] {
-    animation: main-profile-stream-from-right .28s cubic-bezier(.32, .72, 0, 1) both;
+    animation: main-profile-stream-from-right .34s cubic-bezier(.32, .72, 0, 1) both;
   }
   .main-shell-root.is-phone .main-profile-stream-pane[data-enter-from="left"] {
-    animation: main-profile-stream-from-left .28s cubic-bezier(.32, .72, 0, 1) both;
+    animation: main-profile-stream-from-left .34s cubic-bezier(.32, .72, 0, 1) both;
+  }
+}
+
+@media (max-width: 599.98px) and (prefers-reduced-motion: reduce) {
+  .main-shell-root.is-phone .main-profile-stream-pane[data-enter-from] {
+    animation: main-profile-stream-fade-in .2s ease both;
   }
 }
 
 @keyframes main-profile-stream-from-right {
-  from { opacity: 0; transform: translateX(22px); }
+  from { opacity: 0; transform: translateX(28%); }
   to   { opacity: 1; transform: none; }
 }
 
 @keyframes main-profile-stream-from-left {
-  from { opacity: 0; transform: translateX(-22px); }
+  from { opacity: 0; transform: translateX(-28%); }
   to   { opacity: 1; transform: none; }
 }
 /* The stream is a fixed-height sticky viewport from first paint. Pinning the
@@ -30876,17 +30884,35 @@ body.main-shell-viewport-lock {
     justify-content: flex-start;
     gap: 2px;
   }
+  /* Sized so the whole row fits inside the card: at 23px icons and 9px
+     padding "Preview Verse" ran 4px past the card's right edge (owner: it
+     was clipping). */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions > div button {
     flex: 0 0 auto;
     min-height: 36px;
-    padding: 6px 7px;
+    padding: 6px 5px;
+    gap: 4px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions > div button svg {
+    width: 20px;
+    height: 20px;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn {
     flex: 0 0 auto;
     width: fit-content;
     min-height: 36px;
-    padding: 6px 9px;
+    padding: 6px 8px;
+    gap: 4px;
+    font-size: .72rem;
     white-space: nowrap;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn svg:last-child {
+    width: 12px;
+    height: 12px;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comments-head {
     display: none;
@@ -36632,5 +36658,209 @@ small.main-thread-restricted {
 @media (prefers-reduced-motion: reduce) {
   html.is-swipe-back-returning .main-shell-root.is-phone .main-shell-stage > .main-section {
     animation: none;
+  }
+}
+/* ── DMs: sending, grouping, the message menu and the jump button (8B) ──────
+   A message on its way shows greyed until the server has it; one the server
+   refused, or that ran out of retries, says so and offers another try
+   (MessagesSection, sendMainMessage). */
+.main-chat-row.is-pending .main-chat-text,
+.main-chat-row.is-pending .main-chat-media,
+.main-chat-row.is-failed .main-chat-text,
+.main-chat-row.is-failed .main-chat-media,
+.main-native-message.is-pending .main-chat-text {
+  opacity: .45;
+  transition: opacity .2s ease;
+}
+
+/* Qualified by the row: `.main-shell-root button` (0,1,1) would otherwise set
+   its colour back to inherit. */
+.main-chat-row .main-chat-row-failed {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--rora-hue-ff4d69-a1);
+  font-size: .7rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The round "back to the latest message" button (useMessageScroll): it rides
+   the bottom of the visible list, above the composer, at the right. */
+.main-chat-jump-dock {
+  position: sticky;
+  bottom: 0;
+  height: 0;
+  /* Above the rows' menus (.rora-msg-actions, 26), which can sit under it. */
+  z-index: 40;
+}
+
+.main-chat-jump {
+  position: absolute;
+  right: 4px;
+  bottom: 12px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rora-edge-a14);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .86);
+  color: var(--rora-type-a94);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: main-chat-jump-in .18s cubic-bezier(.32, .72, 0, 1) both;
+}
+
+.main-chat-jump:active {
+  transform: scale(.94);
+}
+
+@keyframes main-chat-jump-in {
+  from { opacity: 0; transform: translateY(8px) scale(.92); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 599.98px) {
+  /* Discord-style groups (owner): the rest of a run from one person is text
+     lines under its first message, close together. The gutter keeps the text
+     aligned with the first message's and shows a tapped line's time. */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-grouped {
+    padding-top: 0;
+    padding-bottom: 2px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-gutter {
+    flex: 0 0 38px;
+    width: 38px;
+    padding-top: 4px;
+    color: var(--rora-type-a42);
+    font-size: .58rem;
+    line-height: 1.2;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-gutter {
+    flex-basis: 44px;
+    width: 44px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-meta.is-grouped {
+    min-height: 0;
+  }
+
+  /* The message menu (tap a message): smaller, vertical dots, in the very
+     top-right corner of the message (owner). */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions {
+    top: 0;
+    right: 2px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions > summary.rora-msg-actions-trigger {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    max-width: 24px;
+    max-height: 24px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions > summary.rora-msg-actions-trigger svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* An open chat has the whole screen (owner): Rora's top bar steps aside and
+     the chat's own header (with its back button) sits right under the status
+     bar. The conversation list keeps the top bar. During a swipe back, the bar
+     slides in with the swipe and the list underneath keeps the place it will
+     have, so nothing moves when the swipe lands. */
+  .main-shell-root.is-phone .main-mobile-topbar {
+    transition: transform .26s cubic-bezier(.32, .72, 0, 1);
+  }
+
+  .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-mobile-topbar {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-mobile-topbar {
+    transition: none;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-mobile-topbar {
+    transform: translateY(calc((var(--swipe-back-progress, 0) - 1) * 100%));
+  }
+
+  .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-shell-stage {
+    padding-top: var(--mobile-safe-top);
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-messages-section[data-phone-view="thread"] .main-messages-left {
+    padding-top: calc(var(--mobile-topbar-height) + 10px);
+  }
+}
+
+/* ── A saved post's card fits the screen (8B) ───────────────────────────────
+   Owner: a tall picture or a long post ran the card past the screen and cut
+   it off. On phones the card is capped at what the screen shows between the
+   status bar and the navigation bar, and scrolls inside when its comments make
+   it longer. Its picture is fitted into what the card's other parts leave
+   (SavedContentFocusOverlay) and shown whole when it is taller than that room;
+   a long text scrolls in its own frame. */
+@media (max-width: 720px) {
+  .main-shell-root .main-feed-post-overlay-shell.main-profile-saved-focus-shell,
+  .main-shell-root.is-phone .main-feed-post-overlay-shell.main-profile-saved-focus-shell,
+  .main-shell-root.is-phone .main-feed-post-overlay-shell.main-profile-saved-focus-shell:has(.is-showcase-work) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--mobile-safe-top, env(safe-area-inset-top, 0px)) - var(--mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) - 36px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .main-profile-saved-focus-shell > * {
+    flex: 0 0 auto;
+  }
+
+  /* The picture gives way first if the card is still longer than the screen,
+     down to a floor that keeps it worth looking at. */
+  .main-shell-root .main-profile-saved-focus-shell[data-saved-media-fit] > .main-feed-post-overlay-frame {
+    flex-shrink: 1;
+    min-height: min(220px, 34dvh, var(--saved-focus-media-height, 220px));
+    align-self: center;
+  }
+
+  .main-shell-root .main-profile-saved-focus-shell[data-saved-media-fit="minimum"] .main-feed-post-overlay-media {
+    object-fit: contain;
+  }
+
+  .main-shell-root .main-profile-saved-focus-shell > .main-feed-post-overlay-frame:has(> .main-profile-saved-focus-text, > .main-feed-reader-overlay) {
+    max-height: calc(100dvh - var(--mobile-safe-top, env(safe-area-inset-top, 0px)) - var(--mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) - 226px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* A text post's frame already shows its text; the caption under it would
+     repeat all of it and push the actions away. */
+  .main-shell-root .main-profile-saved-focus-shell:has(> .main-feed-post-overlay-frame > .main-profile-saved-focus-text) .main-profile-saved-focus-meta > p {
+    display: none;
+  }
+
+  /* A long caption under a picture scrolls within a few lines. */
+  .main-shell-root .main-profile-saved-focus-shell .main-profile-saved-focus-meta > p {
+    max-height: 6.6em;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }

@@ -1,0 +1,90 @@
+{
+ "package": "phase8b-android-2026-10-02-b3",
+ "producedOn": "remote Rora server (rora-server.tail3e8e6b.ts.net, WSL user iamnaym0ri)",
+ "producedAt": "2026-10-02T16:43:09Z",
+ "build": "signed build 3 (INTERIM: the iMac has not yet matched this app code; not a final cross-platform parity build)",
+ "buildSource": "8575ca8a6ce3c9b0332ade5c465225d9fb768356 (origin/android/phase8b-device-testing; clean, detached worktree)",
+ "branchTipAtBuild": "014644fd20750081e8fb32bb9e171ccce6254e81 (docs only after 8575ca8a)",
+ "candidateChoice": "The brief named app code 9311c73e. The laptop then pushed 8575ca8a (owner-requested profile CSS fix, device-verified on the A16) and its report section 7 re-requested build 3 from 8575ca8a; that is what was built. 8575ca8a = 9311c73e + one CSS-only commit.",
+ "includes": [
+  "483d8959 D4/D5 read credit (same code as the website hotfix f3520821 now on main)",
+  "2d902fc6 + 9311c73e Feed tweaks",
+  "8575ca8a profile fixes",
+  "the owner UX batch and app icon 9431a163",
+  "start screen injected by scripts/mobile/build.mjs"
+ ],
+ "supersedes": "phase8b-android-2026-10-01 (build 2, 86bc71b7), kept in place",
+ "profile": {
+  "channel": "release",
+  "appId": "com.rorasocial.app",
+  "appName": "Rora",
+  "version": "1.0.0",
+  "build": 3,
+  "linkHost": "app.rorasocial.com",
+  "apiOrigin": "https://api.rorasocial.com",
+  "siteOrigin": "https://rorasocial.com"
+ },
+ "toolchain": {
+  "node": "v24.14.1",
+  "jdk": "Temurin 21.0.12.1+1",
+  "androidSdk": "platform 36, build-tools 36.0.0",
+  "gradle": "wrapper from the repository"
+ },
+ "files": {
+  "rora-1.0.0-b3-release-uploadsigned.apk": {
+   "use": "install on the phone (see README: a debug-signed install must be removed first)",
+   "applicationId": "com.rorasocial.app",
+   "version": "1.0.0 (3)",
+   "minSdk": 24,
+   "targetSdk": 36,
+   "debuggable": false,
+   "signature": "APK Signature Scheme v2, 1 signer",
+   "signer": "CN=Rora Social Upload Key, O=Rora Social, C=US",
+   "signerSha256": "4B:7C:F5:6F:16:6D:D5:DD:68:50:21:73:FD:F0:5C:06:C3:B9:A9:8C:6B:5F:EB:42:00:D3:1F:10:D7:C8:4C:A6",
+   "zipalign16KB": true,
+   "sha256": "7aa4e13d2f38b1c08db8392d5043a12771c1e81519d5748462c8a2ad401b2a06",
+   "bytes": 22730526
+  },
+  "rora-1.0.0-b3-release-uploadsigned.aab": {
+   "use": "Play Console only, later; NOT installable directly; nothing was uploaded",
+   "signer": "upload key (jar-signed), SHA-256 4B:7C:...:A6",
+   "sha256": "2bffeb89296cceca489e7bd298998521e7b5fba719fe4c1cd25d92d7bea094bb",
+   "bytes": 21721909
+  },
+  "google-services.json": {
+   "use": "Firebase CLIENT config (not a server credential); copy to rora-frontend/android/app/google-services.json for local builds; gitignored",
+   "projectId": "project-4a46ffd6-fff3-469e-8c0",
+   "projectNumber": "683861559332",
+   "appId": "1:683861559332:android:22e6f7937762de976b70b1",
+   "sha256": "7be0d743d16366f7bada5fae3025376cbf9fee5e55381c341471e83067edefba",
+   "bytes": 1034
+  },
+  "release-provenance.json": {
+   "use": "release runner record of profile, toolchain and artifact checks",
+   "sha256": "9381b482361106bbc512cc8d867249c2830cf8aeefb0ce8418415f6bbb8d6c21",
+   "bytes": 4420
+  }
+ },
+ "checks": [
+  "release runner: profile resolved with no placeholders; RORA_REQUIRE_SIGNING=1",
+  "build gate: command-panel contracts 18/18 and freeze 9526/9526; Vite mobile build with the legal source-binding check",
+  "private-data-plane bundle assertion: 67 text assets, 0 forbidden findings",
+  "artifacts: 159 web assets each, matching dist-mobile (none missing or changed); 4 native libraries, all 16 KB aligned; no issues",
+  "apksigner verify: v2, one signer = upload certificate",
+  "jarsigner -verify on the AAB: verified, upload certificate",
+  "aapt2: com.rorasocial.app 1.0.0 (3), min 24, target 36, not debuggable",
+  "packaged web assets: start screen present; D4 read-credit effect present and the old read-on-load call absent; realtime compiled on; API origin https://api.rorasocial.com; no trial/placeholder host used as an origin (the only '.invalid' strings are URL-parsing bases and property names)",
+  "Firebase app id and project packaged in resources; no keystore, key, .env or service-account file in the APK"
+ ],
+ "notProven": [
+  "nothing here was installed or run on a phone",
+  "Play-distributed signing (Play app-signing key) and its app-link verification are later gates",
+  "not a store artifact; no upload or publication"
+ ],
+ "deliberatelyExcluded": [
+  "upload keystore and passwords (release builds stay on the server)",
+  "FCM/APNs keys, production .env, database or Railway/Vercel credentials",
+  "test-account passwords",
+  "any debug-signed APK"
+ ]
+}

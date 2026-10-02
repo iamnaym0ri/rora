@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { apiOrigin, createProtectedMediaController, isProtectedMediaUrl, nativeMediaMode } from "./nativeMedia.js";
+import { apiOrigin, createProtectedMediaController, createSharedProtectedMediaLoader, isProtectedMediaUrl, nativeMediaMode } from "./nativeMedia.js";
 import { nativeSessionBoundary } from "./sessionBoundary.js";
+
+// One fetch per URL per document, shared by every renderer showing it; purged
+// outright on an account change.
+const sharedProtectedMedia = createSharedProtectedMediaLoader({ boundary: nativeSessionBoundary });
 
 /**
  * The one hook renderers use to turn a server-minted media URL into a `src`.
@@ -25,7 +29,7 @@ export function useProtectedMedia(src, { kind = "image" } = {}) {
 
   const controller = useMemo(() => {
     if (!gated || mode !== "blob") return null;
-    return createProtectedMediaController({ boundary: nativeSessionBoundary });
+    return createProtectedMediaController({ boundary: nativeSessionBoundary, load: sharedProtectedMedia });
   }, [gated, mode]);
   controllerRef.current = controller;
 

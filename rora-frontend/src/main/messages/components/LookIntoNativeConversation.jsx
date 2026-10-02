@@ -212,13 +212,13 @@ export default function LookIntoNativeConversation({
               ) : null}
               <MessageRow
                 as="article"
-                className={`main-native-message${mine ? " is-self" : ""}${discussion && Number(message.depth || 0) > 0 ? " is-discussion-reply" : ""}`}
+                className={`main-native-message${mine ? " is-self" : ""}${discussion && Number(message.depth || 0) > 0 ? " is-discussion-reply" : ""}${message.pending ? " is-pending" : ""}`}
                 selectable={isPhone}
                 replySwipe={isPhone ? "left" : "right"}
+                triggerIcon={isPhone ? "vertical" : undefined}
                 selected={String(selectedActionMessageId || "") === String(id)}
                 onSelectedChange={(next) => onSelectedActionMessageChange?.(next ? String(id) : null)}
                 canReply={target?.capabilities?.canReply !== false}
-                hideReply={isPhone}
                 canEdit={Boolean(canEdit && !isEditing)}
                 canDelete={canManage && !message.pending}
                 messageText={hideBody ? "" : message.text}
@@ -248,10 +248,7 @@ export default function LookIntoNativeConversation({
                 <div className="main-chat-row-body">
                   <div className="main-chat-row-meta">
                     <span className="main-chat-row-name">{name}</span>
-                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatMessageTime(message.createdAt)}</span>
-                    {isPhone && !message.pending && target?.capabilities?.canReply !== false ? (
-                      <button type="button" className="main-chat-row-reply" onClick={() => onReply?.(message)}>Reply</button>
-                    ) : null}
+                    <span className="main-chat-row-time">{formatMessageTime(message.createdAt)}</span>
                     {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                   </div>
                   {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}

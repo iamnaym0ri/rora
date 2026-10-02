@@ -58,7 +58,16 @@ function SavedFocusMedia({ mediaItems, title }) {
     const viewportHeight = Math.max(480, Number(layoutViewport.height || 0));
     const phoneLayout = viewportWidth <= 720;
     const maxWidth = Math.max(260, Math.min(920, viewportWidth - (phoneLayout ? 32 : 72)));
-    const maxHeight = Math.max(220, Math.min(780, viewportHeight - (phoneLayout ? 238 : 190)));
+    let maxHeight = Math.max(220, Math.min(780, viewportHeight - (phoneLayout ? 238 : 190)));
+    // Where the card is capped at what the screen shows (phones, main.css), the
+    // media gets what the card's other parts leave, so a tall picture is
+    // restricted instead of running the card past the screen (owner, 8B).
+    const frame = viewport.closest(".main-feed-post-overlay-frame");
+    const cardCap = Number.parseFloat(getComputedStyle(shell).maxHeight);
+    if (frame && Number.isFinite(cardCap)) {
+      const rest = shell.scrollHeight - frame.offsetHeight;
+      maxHeight = Math.max(160, Math.min(maxHeight, cardCap - rest));
+    }
     const minimumWidth = Math.min(phoneLayout ? maxWidth : 732, maxWidth);
     const scale = Math.min(maxWidth / dimensions.width, maxHeight / dimensions.height);
     const aspectWidth = dimensions.width * scale;

@@ -1,0 +1,102 @@
+{
+ "request": "DM-1 = push event 1711 (SERVER-EVIDENCE-REQUESTS.md); mr.jj Android installation detached_at/detached_reason 19:03Z–19:32Z",
+ "method": "Read-only queries (READ ONLY transaction, rolled back) against production tables inbox_events, push_deliveries, push_installations, main_message_notification_jobs, main_messages (ids/timestamps/states only), plus Railway HTTP logs (method, path, status, User-Agent family). No message bodies, tokens, provider message ids, cookies or session payloads were read into this file.",
+ "accounts": {
+  "30": "mr.jj (owner's account; Android phone A16)",
+  "28": "iamnaym0ri (owner's account; iPhone and desktop web)"
+ },
+ "event1711": {
+  "inboxEvent": {
+   "id": 1711,
+   "recipientUserId": 30,
+   "actorUserId": 28,
+   "eventType": "direct_message_received",
+   "target": "main_message 112",
+   "thread": 2,
+   "createdAt": "2026-10-01T19:03:01.588Z",
+   "statusNow": "read"
+  },
+  "notificationJob": {
+   "messageId": 112,
+   "state": "done",
+   "attempts": 1,
+   "createdAt": "2026-10-01T19:03:01.608Z",
+   "lastErrorCode": null
+  },
+  "pushDelivery": {
+   "id": 1,
+   "installation": "65115cdb… (android, fcm, environment development)",
+   "attachmentRevision": 1,
+   "category": "directMessages",
+   "state": "accepted",
+   "attempts": 1,
+   "providerMessageIdPresent": true,
+   "outcomeUncertain": false,
+   "createdAt": "2026-10-01T19:03:02.453Z",
+   "acceptedAt": "2026-10-01T19:03:04.059Z",
+   "latencyFromMessageMs": 2471
+  },
+  "meaning": "FCM accepted the message for the A16's installation 2.5 s after the DM was written. Provider acceptance is NOT evidence that the phone displayed it; display/tap must come from the phone session."
+ },
+ "mrJjAndroidInstallation": {
+  "row": {
+   "id": 1,
+   "installation": "65115cdb…",
+   "platform": "android",
+   "createdAt": "2026-10-01T18:58:28.872Z",
+   "attachmentRevisionNow": 5,
+   "attachedAtNow": "2026-10-01T20:38:46.018Z",
+   "detachedAtNow": null,
+   "detachedReasonNow": null
+  },
+  "whyNoStoredReason": "attachAccount() clears detached_at/detached_reason on every re-attach, and there is no history table; the 19:2xZ detach values were overwritten at the 19:31:43Z re-attach. The reason below is derived from code paths + revisions + logs, not read from the row.",
+  "revisionLedger": [
+   {
+    "rev": 1,
+    "what": "created+attached (POST /push/installations 201, A16)",
+    "at": "2026-10-01T18:58:28.947Z",
+    "evidence": "deliveries 1 (event 1711) carry revision 1"
+   },
+   {
+    "rev": 2,
+    "what": "DETACHED (revision bump; no client detach call and no deletion/password/revoke-others request in the logs)",
+    "at": "≈2026-10-01T19:26:29.653Z",
+    "evidence": "desktop-web POST /rora/main/logout at 19:26:29.653Z; inbox event 1716 (msg 118, to user 30, 19:27:34Z) got NO push delivery row, i.e. user 30 had no attached installation; the iPhone (user 28) was NOT detached by this logout (its next registration at 19:26:53Z returned 200, not 201)"
+   },
+   {
+    "rev": 3,
+    "what": "re-attached (POST /push/installations 201, A16)",
+    "at": "2026-10-01T19:31:43.861Z",
+    "evidence": "deliveries 7, 9, 11 (20:08–20:22Z) carry revision 3"
+   },
+   {
+    "rev": 4,
+    "what": "DETACHED",
+    "at": "≈2026-10-01T20:35:04.137Z",
+    "evidence": "desktop-web POST /rora/main/logout at 20:35:04.137Z; inbox events 1728 (20:35:24Z) and 1729 (20:36:47Z) to user 30 got no delivery; iPhone registration at 20:35:31Z returned 200 (not detached)"
+   },
+   {
+    "rev": 5,
+    "what": "re-attached (POST /push/installations 201, A16)",
+    "at": "2026-10-01T20:38:46.112Z",
+    "evidence": "matches attached_at now; deliveries 15+ carry revision 5"
+   }
+  ],
+  "otherDesktopLogouts": [
+   {
+    "at": "2026-10-01T19:12:21.228Z",
+    "attributedTo": "user 28 (iPhone re-attached with 201 at 19:12:27Z; deliveries 2–5 to the iPhone carry revision 3 = create→detach→attach)"
+   },
+   {
+    "at": "2026-10-01T19:30:18.355Z",
+    "attributedTo": "user 28 (events 1718/1719 to user 28 had no delivery; iPhone re-attached 201 at 19:36:19Z)"
+   }
+  ],
+  "answer": "In the requested 19:03Z–19:32Z window the A16 installation was detached once, at ≈19:26:29Z, by the desktop website's POST /rora/main/logout of the mr.jj web session (account switch to iamnaym0ri at 19:26:34Z), and re-attached by the phone at 19:31:43Z. Code path: mainController /logout → detachAllForUser(30, \"logout\"), i.e. detached_reason would have been \"logout\" — this is D3. It recurred at ≈20:35:04Z.",
+  "confidence": "Attribution of each desktop logout to an account is by elimination from revision arithmetic, per-account delivery gaps and the iPhone's 200/201 answers; HTTP logs carry no account id. All five independent signals agree; no contradicting signal found.",
+  "relatedObservations": [
+   "Message 117 (19:21:27Z, 28→30) produced no inbox event while mr.jj was signed in on the desktop with the thread open (legitimate read suppression is the likely reason; not investigated further).",
+   "Delivery 6 (event 1717, 19:28:55Z, to user 28) was suppressed with terminal_reason message_read — the desktop (then user 28) had already read it: legitimate suppression."
+  ]
+ }
+}

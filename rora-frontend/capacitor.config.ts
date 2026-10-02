@@ -24,6 +24,9 @@ const config: CapacitorConfig = {
     CapacitorCookies: { enabled: false },
     CapacitorHttp: { enabled: false },
     PushNotifications: { presentationOptions: ['badge', 'sound', 'banner', 'list'] },
+    // Android: MainActivity handles the window's insets so the keyboard never
+    // resizes the app (keepKeyboardOverTheApp); SystemBars keeps its bar styles.
+    SystemBars: { insetsHandling: 'disable' },
   },
 };
 export default config;
