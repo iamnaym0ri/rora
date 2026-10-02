@@ -103,18 +103,33 @@ async function listChannelHubTargets({ verse, subaccount, userId }) {
   const selfSubaccountId = numericId(subaccount?.id);
   if (verseId == null || selfSubaccountId == null) return [];
 
-  const [membership, roomResult, channelResult] = await Promise.all([
+  // Participation is explicit: a Channel becomes a Look Into reply target only
+  // after this Verse subaccount has sent at least one message there. The scan
+  // depends on nothing but the subaccount, so it rides in the first round trip
+  // with the authority reads, and a seat that never posted stops here (it
+  // produced [] before as well, after two more round trips).
+  const [membership, roomResult, channelResult, ownResult] = await Promise.all([
     channelHubWallSummaryModel.getActiveMembership({ verseId, userId }),
     channelHubWallSummaryModel.listActiveRooms({ verseId }),
     channelHubWallSummaryModel.listActiveChannels({ verseId }),
+    supabase
+      .from("verse_chat_messages")
+      .select("channel_id, created_at")
+      .eq("sender_subaccount_id", selfSubaccountId)
+      .not("channel_id", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(MAX_PARTICIPATION_SCAN),
   ]);
+  if (ownResult.error) throw ownResult.error;
+  const ownRows = ownResult.data || [];
+  if (!ownRows.length) return [];
   const rooms = roomResult?.rows || [];
   const channels = channelResult?.rows || [];
   const privateRoomIds = rooms.filter((room) => room?.is_private === true).map((room) => Number(room.id));
-  const privateResult = await channelHubWallSummaryModel.listPrivateRoomMemberships({
-    userId,
-    roomIds: privateRoomIds,
-  });
+  // No private rooms means no private-room admissions to read.
+  const privateResult = privateRoomIds.length
+    ? await channelHubWallSummaryModel.listPrivateRoomMemberships({ userId, roomIds: privateRoomIds })
+    : { rows: [] };
   const authority = evaluateChannelHubReadCandidates({
     verse,
     verseId,
@@ -127,17 +142,7 @@ async function listChannelHubTargets({ verse, subaccount, userId }) {
   const readableById = new Map(authority.readable.map((entry) => [Number(entry.channel.id), entry]));
   if (!readableById.size) return [];
 
-  // Participation is explicit: a Channel becomes a Look Into reply target only
-  // after this Verse subaccount has sent at least one message there.
-  const { data: ownRows, error: ownError } = await supabase
-    .from("verse_chat_messages")
-    .select("channel_id, created_at")
-    .eq("sender_subaccount_id", selfSubaccountId)
-    .not("channel_id", "is", null)
-    .order("created_at", { ascending: false })
-    .limit(MAX_PARTICIPATION_SCAN);
-  if (ownError) throw ownError;
-  const participatedChannelIds = [...new Set((ownRows || [])
+  const participatedChannelIds = [...new Set(ownRows
     .map((row) => numericId(row.channel_id))
     .filter((id) => id != null && readableById.has(id)))]
     .slice(0, MAX_TARGETS_PER_VERSE);
