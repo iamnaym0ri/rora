@@ -74,6 +74,47 @@ async function accessToken({ clientEmail, privateKey }, now = Date.now(), fetchI
 }
 
 /**
+ * The FCM message, from what pushContract built and validated.
+ *
+ * Protocol 1 is a notification message, drawn by Android itself, and is
+ * byte for byte what it always was. A protocol-2 conversation push is
+ * data-only: the app's own renderer draws it (names, picture, count, a public
+ * lock-screen version), and replaces the conversation's notification by tag.
+ * It sets no `collapse_key`, because FCM keeps at most four collapse keys per
+ * device and conversations would evict each other while the phone is offline.
+ */
+export function fcmMessage({ token, payload }) {
+  // A duration string with the `s` suffix, per the message-lifespan docs.
+  const ttl = `${Math.max(1, Number(payload.ttlSeconds) || 0)}s`;
+  if (payload.fcm?.dataOnly === true) {
+    // High only for the first message of a run: FCM may deprioritize an app
+    // whose high-priority data messages do not end in a visible notification.
+    return { token, data: payload.data, android: { priority: payload.fcm.priority === "normal" ? "normal" : "high", ttl } };
+  }
+  return {
+    token,
+    notification: { title: payload.visible.title, body: payload.visible.body },
+    // FCM requires every data value to be a string. pushContract already
+    // builds them that way; this is the contract, not a coercion.
+    data: payload.data,
+    android: {
+      priority: "high",
+      ttl,
+      // Collapses an uncertain retry onto the first attempt while it is still
+      // pending on the device.
+      collapse_key: payload.collapseId,
+      notification: {
+        channel_id: ANDROID_CHANNEL_ID,
+        tag: payload.collapseId,
+        // Android 13+ shows notifications on the lock screen; keep the body
+        // off it. The copy is generic anyway, and this costs nothing.
+        visibility: "PRIVATE",
+      },
+    },
+  };
+}
+
+/**
  * Send one notification.
  *
  * @returns the same shape as the APNs adapter, so the dispatcher never
@@ -93,28 +134,7 @@ export async function sendFcm({ token, payload, config, now = Date.now(), fetchI
     };
   }
 
-  const message = {
-    token,
-    notification: { title: payload.visible.title, body: payload.visible.body },
-    // FCM requires every data value to be a string. pushContract already
-    // builds them that way; this is the contract, not a coercion.
-    data: payload.data,
-    android: {
-      priority: "high",
-      // A duration string with the `s` suffix, per the message-lifespan docs.
-      ttl: `${Math.max(1, Number(payload.ttlSeconds) || 0)}s`,
-      // Collapses an uncertain retry onto the first attempt while it is still
-      // pending on the device.
-      collapse_key: payload.collapseId,
-      notification: {
-        channel_id: ANDROID_CHANNEL_ID,
-        tag: payload.collapseId,
-        // Android 13+ shows notifications on the lock screen; keep the body
-        // off it. The copy is generic anyway, and this costs nothing.
-        visibility: "PRIVATE",
-      },
-    },
-  };
+  const message = fcmMessage({ token, payload });
 
   let response;
   let sent = false;

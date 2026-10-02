@@ -43,6 +43,10 @@ import * as installationModelDefault from "./pushInstallationModel.js";
 import * as deliveryModelDefault from "./pushDeliveryModel.js";
 import { attachmentTag } from "./pushIdentity.js";
 import { pushProviderStatus } from "./providers/providerConfig.js";
+import {
+  PROTOCOL_V1, PROTOCOL_V2, cohortAllows, protocolKeysAvailable, requestedProtocol, writeStoredProtocol,
+} from "./pushProtocol.js";
+import { conversationSecret, issueDisplayCredential } from "./pushDisplayCredential.js";
 
 export const registrationDeps = Object.freeze({
   checkCurrentEvent,
@@ -50,8 +54,59 @@ export const registrationDeps = Object.freeze({
   settingsModel: settingsModelDefault,
   deliveryModel: deliveryModelDefault,
   providerStatus: () => pushProviderStatus(),
+  protocol: {
+    write: (args) => writeStoredProtocol(args),
+    cohortAllows: (userId) => cohortAllows(userId),
+    keysAvailable: () => protocolKeysAvailable(),
+  },
   now: () => Date.now(),
 });
+
+export const DISPLAY_DETAILS_PATH = "/rora/main/push/display";
+export const DISPLAY_AVATAR_PATH = "/rora/main/push/display/avatar";
+
+/**
+ * Negotiate the notification protocol for a registration that succeeded.
+ *
+ * Stores what this registration advertised (latest registration wins, so a
+ * build that stops advertising v2 drops back to 1), then answers protocol 2
+ * only when the stored capability AND the server's activation cohort allow it.
+ * Only then does the answer carry the display credential and the
+ * conversation secret (contract §3-4).
+ *
+ * A failure here never fails the registration: the device is answered
+ * protocol 1, which every build renders.
+ */
+export async function negotiateProtocol({ status, installation, userId, capabilities }, deps = registrationDeps) {
+  const view = registrationView(installation);
+  const requested = requestedProtocol(capabilities);
+  let stored = PROTOCOL_V1;
+  if (deps.protocol) {
+    try {
+      stored = (await deps.protocol.write({ installationId: installation.installation_id, userId, protocol: requested })).protocol;
+    } catch (error) {
+      logger.warn({ context: "push.register", code: error?.code }, "Notification capability could not be stored; answering protocol 1");
+    }
+  }
+  let display = null;
+  if (stored === PROTOCOL_V2 && deps.protocol.cohortAllows(userId) && deps.protocol.keysAvailable()) {
+    const issued = issueDisplayCredential({ installation, now: deps.now() });
+    const secret = conversationSecret({ installationId: installation.installation_id, revision: installation.attachment_revision });
+    if (issued && secret) {
+      display = {
+        credential: issued.credential,
+        expiresAt: issued.expiresAt,
+        detailsPath: DISPLAY_DETAILS_PATH,
+        avatarPath: DISPLAY_AVATAR_PATH,
+        conversationSecret: secret.toString("base64url"),
+      };
+    }
+  }
+  return {
+    status,
+    body: { registration: { ...view, protocol: display ? PROTOCOL_V2 : PROTOCOL_V1, ...(display ? { display } : {}) } },
+  };
+}
 
 /** APNs hands back hex; FCM hands back a longer opaque string. */
 export function tokenLooksRight(platform, token) {
@@ -91,7 +146,7 @@ const STORE_MISSING = {
 };
 
 /** Register this installation and attach it to the account that asked. */
-export async function attachInstallation({ userId, platform, token, installationId }, deps = registrationDeps) {
+export async function attachInstallation({ userId, platform, token, installationId, capabilities }, deps = registrationDeps) {
   const { installationModel } = deps;
 
   if (!tokenLooksRight(platform, token)) {
@@ -142,7 +197,7 @@ export async function attachInstallation({ userId, platform, token, installation
       const created = await installationModel.createAttachedInstallation({
         platform, provider, appNamespace: config.appNamespace, environment: status.environment, token, userId,
       });
-      return { status: 201, body: { registration: registrationView(created) } };
+      return await negotiateProtocol({ status: 201, installation: created, userId, capabilities }, deps);
     }
 
     const sameToken = installation.token_hash === tokenHash;
@@ -152,7 +207,7 @@ export async function attachInstallation({ userId, platform, token, installation
     // answer with the same tag. No new revision, so queued work survives.
     if (sameAccount && sameToken) {
       const touched = await installationModel.touchAttachment({ installationId: installation.installation_id, userId });
-      return { status: 200, body: { registration: registrationView(touched || installation) } };
+      return await negotiateProtocol({ status: 200, installation: touched || installation, userId, capabilities }, deps);
     }
 
     // Ours, new token: a rotation. A new token is not a new device and not a
@@ -160,14 +215,14 @@ export async function attachInstallation({ userId, platform, token, installation
     if (sameAccount && !sameToken) {
       const rotated = await installationModel.replaceToken({ installation, token });
       if (!rotated) return { status: 409, body: { code: "registration_conflict", message: "Registration changed while updating; register again." } };
-      return { status: 200, body: { registration: registrationView(rotated) } };
+      return await negotiateProtocol({ status: 200, installation: rotated, userId, capabilities }, deps);
     }
 
     // Unattached: attach, which bumps the revision and retires everything
     // issued under the previous binding — including account A's queued work.
     const attached = await installationModel.attachAccount({ installation, userId, token: sameToken ? null : token });
     if (!attached) return { status: 409, body: { code: "registration_conflict", message: "Registration changed while updating; register again." } };
-    return { status: 201, body: { registration: registrationView(attached) } };
+    return await negotiateProtocol({ status: 201, installation: attached, userId, capabilities }, deps);
   } catch (error) {
     if (installationModel.isPushStoreMissing(error)) return STORE_MISSING;
     logger.error({ err: error, context: "push.register", userId }, "Push registration failed");
@@ -451,6 +506,7 @@ function withUser(handler) {
 export const registerInstallation = withUser(async (req, userId, res) => {
   const result = await attachInstallation({
     userId, platform: req.body.platform, token: req.body.token, installationId: req.body.installationId,
+    capabilities: req.body.capabilities,
   });
   rememberSessionInstallation(req.session, result, { res, sessionId: req.sessionID });
   return result;

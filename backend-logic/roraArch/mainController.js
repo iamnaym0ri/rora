@@ -47,6 +47,7 @@ import * as backerAds from "./services/backerAdsService.js";
 import * as verseHub from "./services/verseHubService.js";
 import * as inbox from "./services/inboxService.js";
 import * as push from "../pushArch/pushRegistrationService.js";
+import * as pushDisplay from "../pushArch/pushDisplayService.js";
 import * as onboarding from "./services/onboardingService.js";
 
 // Foundation services (redesign prep)
@@ -1269,6 +1270,14 @@ router.post("/push/preferences", requireAuth, rateLimit("push", 60, 20), validat
 // event reference and no destination, so this is where one is produced — and
 // only for the account the notification was actually written for.
 router.post("/push/resolve", requireAuth, rateLimit("push", 60, 60), validate(pushResolveSchema), push.resolvePushTap);
+// Conversation notifications (payload v2, docs/mobile/phase8b-notification-
+// contract-v2.md). The two display routes are the only ones that accept the
+// display credential, a read-only bearer held by the phone's notification
+// renderer; they read no cookie and are rate limited per installation inside
+// the handler. The badge route is the app's own session reconciliation.
+router.get("/push/display", pushDisplay.getDisplayDetails());
+router.get("/push/display/avatar", pushDisplay.getDisplayAvatar());
+router.get("/push/badge", requireAuth, rateLimit("push-badge", 60, 60), pushDisplay.getBadge());
 
 // ─── Main Content V1 (Canonical) ────────────────────────────────────
 
