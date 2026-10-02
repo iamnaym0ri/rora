@@ -36535,3 +36535,67 @@ small.main-thread-restricted {
 @media (max-width: 640px) {
   .main-support-choice-grid { grid-template-columns: 1fr; }
 }
+
+/* ── Swipe back on a phone (main/mobile/swipeGestures.js) ───────────────────
+   While a page follows the finger, html carries `is-swipe-back-active` and
+   `--swipe-back-progress` (0 → 1). The page casts a shadow over what it
+   uncovers; an open DM uncovers its own conversation list, slightly behind and
+   dimmed like a previous screen; a profile's banner (the shell background)
+   leaves with the profile rather than staying behind on its own. When a whole
+   screen has gone back, html carries `is-swipe-back-returning` briefly and the
+   screen it went back to slides in from the left. */
+@media (max-width: 599.98px) {
+  .main-shell-root.is-phone .rora-swipe-page,
+  .main-settings-shell.rora-swipe-page {
+    box-shadow: -16px 0 34px rgba(0, 0, 0, .55);
+    will-change: translate;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-messages-section[data-phone-view="thread"] .main-messaging-core {
+    position: relative;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-messages-section[data-phone-view="thread"] .main-messages-left {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    translate: calc((var(--swipe-back-progress, 0) - 1) * 22%) 0;
+    pointer-events: none;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-messages-section[data-phone-view="thread"] .main-messages-left::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: #000;
+    opacity: calc((1 - var(--swipe-back-progress, 0)) * .5);
+    pointer-events: none;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-messages-section[data-phone-view="thread"] .main-messages-center {
+    position: relative;
+    z-index: 1;
+  }
+
+  html.is-swipe-back-active .main-shell-root:has(.main-profile-section.rora-swipe-page) .main-shell-bg-stack {
+    opacity: calc(1 - var(--swipe-back-progress, 0));
+  }
+
+  html.is-swipe-back-returning .main-shell-root.is-phone .main-shell-stage > .main-section:not(.rora-swipe-page) {
+    animation: rora-swipe-return .3s cubic-bezier(.32, .72, 0, 1) both;
+  }
+}
+
+@keyframes rora-swipe-return {
+  from { translate: -22% 0; opacity: .55; }
+  to { translate: 0 0; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-swipe-back-returning .main-shell-root.is-phone .main-shell-stage > .main-section {
+    animation: none;
+  }
+}

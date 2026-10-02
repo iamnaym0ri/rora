@@ -517,6 +517,7 @@ function MainShellInner({ customStageContent = null }) {
     openOwnProfile,
     openProfileForUser,
     returnFromProfile,
+    profileReturn,
     profileShellBackground,
     verseSettingsOpen,
     setVerseSettingsOpen,
@@ -2058,7 +2059,13 @@ function MainShellInner({ customStageContent = null }) {
   const swipeBackProfilePage = useCallback(() => (
     document.querySelector(".main-shell-stage > .main-profile-section")
   ), []);
-  useSwipeBack({ enabled: isPhone && viewingOtherProfile, element: swipeBackProfilePage, onBack: returnFromProfile });
+  // Back from a profile goes to what opened it. With nothing captured (a
+  // profile opened from a profile) it is the history entry before, and this
+  // same page then shows that profile (returnFromProfile).
+  const profileBackStays = useCallback(() => (
+    !profileReturn?.path && window.history.length > 1
+  ), [profileReturn]);
+  useSwipeBack({ enabled: isPhone && viewingOtherProfile, element: swipeBackProfilePage, onBack: returnFromProfile, stays: profileBackStays });
 
   const clearShellBackgroundTransitionTimers = useCallback(() => {
     for (const timerId of shellBackgroundTransitionTimersRef.current) {

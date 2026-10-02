@@ -68,6 +68,8 @@ export default function MessageRow({
   // typo'd action prop lands as an unknown React warning instead of silently
   // becoming a DOM attribute.
   rowAttrs,
+  // "left" in Rora's phone DMs, where a swipe right is back (useMessageGestures).
+  replySwipe = "right",
   ...actionProps
 }) {
   const rowElementRef = useRef(null);
@@ -138,7 +140,9 @@ export default function MessageRow({
     onReply: actionProps.onReply,
     onLongPress: showActions ? openMenu : undefined,
     onTap: tapSelects ? () => applySelected(!isSelected) : undefined,
+    direction: replySwipe,
   });
+  const shift = replySwipe === "left" ? -offset : offset;
 
   const handleRowClick = (event) => {
     const interactive = event.target instanceof Element
@@ -171,12 +175,13 @@ export default function MessageRow({
       className={`rora-msg-swipe${className ? ` ${className}` : ""}${selectionEnabled && isSelected ? " is-selected" : ""}`}
       aria-selected={selectionEnabled ? isSelected : undefined}
       data-offset={offset > 0 ? "true" : undefined}
-      style={offset > 0 ? { ...(style || {}), transform: `translate3d(${offset}px, 0, 0)` } : style}
+      style={offset > 0 ? { ...(style || {}), transform: `translate3d(${shift}px, 0, 0)` } : style}
     >
       {canSwipeReply ? (
         <span
           className="rora-msg-swipe-hint"
           data-armed={armed ? "true" : "false"}
+          data-side={replySwipe === "left" ? "right" : undefined}
           style={{ opacity: offset > 6 ? 1 : 0 }}
           aria-hidden="true"
         >

@@ -836,7 +836,8 @@ export default function SettingsPage() {
   const settingsPageElement = useCallback(() => (
     contentScrollerRef.current?.closest(".main-settings-shell") || null
   ), []);
-  useSwipeBack({ enabled: isPhone, element: settingsPageElement, onBack: handleBackToPrevious });
+  // An open section closes onto the list: the same page, with new content.
+  useSwipeBack({ enabled: isPhone, element: settingsPageElement, onBack: handleBackToPrevious, stays: () => Boolean(phoneSectionKey) });
   // Android's system Back agrees with the swipe and the header button: an open
   // section closes to the settings list first. Without this, Back from a
   // section left Settings altogether (8B integration test). A no-op on the web
