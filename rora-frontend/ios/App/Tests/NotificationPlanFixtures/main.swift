@@ -1,7 +1,7 @@
 import Foundation
 
 // Fixtures for the notification service extension's decisions (notification
-// contract v2, r1). Compiled together with RoraShared/RoraNotificationStore.swift
+// contract v2, r3). Compiled together with RoraShared/RoraNotificationStore.swift
 // and RoraNotificationService/NotificationPlan.swift (all three listed in
 // scripts/mobile/notificationPlan.test.mjs) and run on a Mac by test:mobile; nothing
 // here needs a phone, a network or the server.
@@ -65,8 +65,12 @@ groupAnswer["text"] = ["title": "Group conversation", "body": "9+ new messages"]
 if case .render(let d) = RoraNotificationPlan.detailsOutcome(status: 200, body: json(groupAnswer)) {
     expect(d.kind == .group && d.title == "Group conversation" && !d.hasAvatar && d.badge == nil, "200: group details, badge unknown")
 } else { expect(false, "200: group details") }
-var read = dm; read["unread"] = 0
-expect(RoraNotificationPlan.detailsOutcome(status: 200, body: json(read)) == .generic, "200 unread 0: generic (iOS cannot withdraw it)")
+let read: [String: Any] = ["v": 2, "kind": "dm", "unread": 0, "text": NSNull(), "lock": NSNull(), "avatar": false, "badge": 4]
+expect(RoraNotificationPlan.detailsOutcome(status: 200, body: json(read)) == .genericSilent(badge: 4), "200 unread 0: generic without sound, newer badge")
+var readUnknown = read; readUnknown["badge"] = NSNull()
+expect(RoraNotificationPlan.detailsOutcome(status: 200, body: json(readUnknown)) == .genericSilent(badge: nil), "200 unread 0, badge unknown: badge left alone")
+var readWithText = dm; readWithText["unread"] = 0
+expect(RoraNotificationPlan.detailsOutcome(status: 200, body: json(readWithText)) == .genericSilent(badge: 7), "200 unread 0 with text: still silent")
 var wrongVersion = dm; wrongVersion["v"] = 3
 expect(RoraNotificationPlan.detailsOutcome(status: 200, body: json(wrongVersion)) == .generic, "unknown version: generic")
 var noTitle = dm; noTitle["text"] = ["title": "  ", "body": "sent you 3 new messages"]
@@ -75,6 +79,7 @@ expect(RoraNotificationPlan.detailsOutcome(status: 200, body: Data("<html>".utf8
 expect(RoraNotificationPlan.detailsOutcome(status: 404, body: json(["code": "unavailable"])) == .generic, "404: generic")
 expect(RoraNotificationPlan.detailsOutcome(status: 401, body: json(["code": "credential_expired"])) == .generic, "401 expired: generic")
 expect(RoraNotificationPlan.detailsOutcome(status: 401, body: json(["code": "credential_revoked"])) == .genericAndForget, "401 revoked: generic and forget")
+expect(RoraNotificationPlan.detailsOutcome(status: 401, body: json(["code": "credential_invalid"])) == .generic, "401 invalid: generic, kept")
 expect(RoraNotificationPlan.detailsOutcome(status: 429, body: nil) == .generic, "429: generic")
 expect(RoraNotificationPlan.detailsOutcome(status: 503, body: nil) == .generic, "5xx: generic")
 expect(RoraNotificationPlan.detailsOutcome(status: nil, body: nil) == .generic, "no answer (timeout, offline): generic")

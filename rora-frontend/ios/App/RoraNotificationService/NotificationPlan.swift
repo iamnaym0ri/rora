@@ -3,7 +3,7 @@ import Foundation
 /// What the notification service extension decides, kept free of UIKit and
 /// Intents so fixtures can exercise it on any Mac (ios/App/Tests/
 /// NotificationPlanFixtures, run by scripts/mobile/notificationPlan.test.mjs).
-/// Notification contract v2, r1.
+/// Notification contract v2, r3.
 
 /// A v2 conversation push (section 5): string fields under "r".
 struct RoraConversationPush: Equatable {
@@ -97,8 +97,12 @@ enum RoraNotificationPlan {
     enum DetailsOutcome: Equatable {
         case render(RoraDisplayDetails)
         case generic
+        /// Read on another device since (unread 0, r2): iOS cannot withdraw a
+        /// delivered push without the filtering entitlement, so it shows the
+        /// generic text without sound, with the server's newer badge if known.
+        case genericSilent(badge: Int?)
         /// Generic, and the stored credential is deleted: its binding was
-        /// replaced (logout, account switch, revoke-all, deletion).
+        /// replaced (logout, account switch, revoke-all, deletion, downgrade).
         case genericAndForget
     }
 
@@ -107,16 +111,26 @@ enum RoraNotificationPlan {
         guard let status else { return .generic }
         switch status {
         case 200:
-            // Already read elsewhere (unread 0): iOS cannot withdraw a delivered
-            // push without the filtering entitlement, so it shows generic.
-            guard let body, let details = RoraDisplayDetails(json: body), details.unread >= 1 else { return .generic }
+            guard let body else { return .generic }
+            if let read = readAnswer(body) { return .genericSilent(badge: read) }
+            guard let details = RoraDisplayDetails(json: body), details.unread >= 1 else { return .generic }
             return .render(details)
         case 401:
+            // credential_revoked forgets it; credential_expired and
+            // credential_invalid only fall back.
             return errorCode(body) == "credential_revoked" ? .genericAndForget : .generic
         default:
-            // 404 unavailable (never says why), 429, 5xx and anything else.
+            // 404 unavailable (never says why), 429, 503 and anything else.
             return .generic
         }
+    }
+
+    /// For a v2 answer with `unread: 0`, its badge (nil when unknown); nil for
+    /// anything else.
+    private static func readAnswer(_ body: Data) -> Int?? {
+        guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+              object["v"] as? Int == 2, object["unread"] as? Int == 0 else { return nil }
+        return .some((object["badge"] as? Int).flatMap { $0 >= 0 ? $0 : nil })
     }
 
     enum AvatarOutcome: Equatable {

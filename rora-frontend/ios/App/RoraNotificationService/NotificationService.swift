@@ -4,7 +4,7 @@ import Intents
 import UserNotifications
 import os
 
-/// Rora's notification service extension (notification contract v2, r1).
+/// Rora's notification service extension (notification contract v2, r3).
 ///
 /// A v2 conversation push arrives with the generic text ("You have 3 new
 /// messages") and no name, picture or message in the payload. Here the phone
@@ -99,6 +99,13 @@ final class NotificationService: UNNotificationServiceExtension {
         switch RoraNotificationPlan.detailsOutcome(status: answer?.status, body: answer?.body) {
         case .render(let value):
             details = value
+        case .genericSilent(let badge):
+            guard let quiet = generic(original, dropBadge: false).mutableCopy() as? UNMutableNotificationContent else {
+                return (generic(original, dropBadge: false), "generic: read elsewhere")
+            }
+            quiet.sound = nil
+            if let badge { quiet.badge = NSNumber(value: badge) }
+            return (quiet, "generic, silent: read elsewhere")
         case .genericAndForget:
             RoraNotificationStore.delete()
             return (generic(original, dropBadge: false), "generic: credential revoked")
@@ -116,7 +123,8 @@ final class NotificationService: UNNotificationServiceExtension {
             }
             pictureOutcome = picture == nil ? "icon" : "picture"
         }
-        let image = picture.map(INImage.init(imageData:)) ?? roraIcon()
+        // A group has no sender picture (r2); a DM without one shows the Rora icon.
+        let image = details.kind == .group ? nil : (picture.map(INImage.init(imageData:)) ?? roraIcon())
 
         guard let content = original.mutableCopy() as? UNMutableNotificationContent else {
             return (generic(original, dropBadge: false), "generic: content not copyable")

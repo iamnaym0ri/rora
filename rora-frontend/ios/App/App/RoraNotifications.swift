@@ -27,9 +27,14 @@ extension RoraDevicePlugin {
 
     /// `registration.display` from the server, handed straight over (the page
     /// keeps no copy), with the registration's attachment tag.
+    /// `{ credential: null }` (a protocol 1 registration) deletes what is stored.
     @objc func setNotificationCredential(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard self.trusted(call) else { return }
+            if call.getString("credential") == nil {
+                if RoraNotificationStore.delete() { call.resolve() } else { call.reject("Notification credential not deleted") }
+                return
+            }
             guard let value = RoraNotificationCredential.validated(
                 credential: call.getString("credential") ?? "",
                 expiresAt: call.getString("expiresAt") ?? "",
@@ -47,11 +52,13 @@ extension RoraDevicePlugin {
 
     /// At logout and at every account change: the credential goes, Rora's
     /// delivered notifications go (with the names and pictures they show),
-    /// the icon badge clears, and the conversations donated to iOS for those
-    /// notifications are deleted. No picture is kept anywhere else.
+    /// the icon badge clears, the conversations donated to iOS for those
+    /// notifications are deleted, and no conversation counts as open. No
+    /// picture is kept anywhere else.
     @objc func clearNotificationState(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard self.trusted(call) else { return }
+            RoraForegroundPresentation.setActiveConversation(nil)
             let cleared = RoraNotificationStore.delete()
             UNUserNotificationCenter.current().removeAllDeliveredNotifications()
             Self.applyBadge(0) { _ in
@@ -79,6 +86,45 @@ extension RoraDevicePlugin {
         }
     }
 
+    /// After this conversation was read here: its notification goes at once.
+    @objc func clearConversationNotifications(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(call) else { return }
+            guard let groupKey = Self.groupKey(call.getString("groupKey")) else {
+                call.reject("A conversation key is required")
+                return
+            }
+            let center = UNUserNotificationCenter.current()
+            center.getDeliveredNotifications { delivered in
+                let ids = delivered.filter { $0.request.content.threadIdentifier == groupKey }.map { $0.request.identifier }
+                if !ids.isEmpty { center.removeDeliveredNotifications(withIdentifiers: ids) }
+                call.resolve(["removed": ids.count])
+            }
+        }
+    }
+
+    /// The conversation open on screen (`null` when none): while the app is in
+    /// front, its notifications are not presented. Which one is open is the
+    /// page's decision; this only applies it.
+    @objc func setActiveConversation(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(call) else { return }
+            let raw = call.getString("groupKey")
+            guard raw == nil || Self.groupKey(raw) != nil else {
+                call.reject("Invalid conversation key")
+                return
+            }
+            RoraForegroundPresentation.install(on: self.bridge)
+            RoraForegroundPresentation.setActiveConversation(raw)
+            call.resolve()
+        }
+    }
+
+    private static func groupKey(_ value: String?) -> String? {
+        guard let value, value.range(of: "^[0-9a-f]{32}$", options: .regularExpression) != nil else { return nil }
+        return value
+    }
+
     private static func applyBadge(_ count: Int, completion: @escaping (Bool) -> Void) {
         if #available(iOS 16.0, *) {
             UNUserNotificationCenter.current().setBadgeCount(count) { error in completion(error == nil) }
@@ -97,6 +143,53 @@ extension RoraDevicePlugin {
         case .notSupported: return "notSupported"
         @unknown default: return "unknown"
         }
+    }
+}
+
+/// Foreground presentation of pushes. Capacitor's NotificationRouter stays
+/// the notification centre's delegate and routes pushes to the push plugin's
+/// handler; this wraps that handler (the router holds it weakly, so the
+/// wrapper is kept here). Every push still reaches the plugin first, so the
+/// page hears it as before; only the banner, list entry and sound are
+/// withheld for the conversation open on screen. Taps pass through unchanged,
+/// and NativePlatformBridge stays their only owner.
+final class RoraForegroundPresentation: NSObject, NotificationHandlerProtocol {
+    private static let lock = NSLock()
+    private static var active: String?
+    private static var installed: RoraForegroundPresentation?
+
+    private let wrapped: NotificationHandlerProtocol
+
+    private init(wrapping handler: NotificationHandlerProtocol) {
+        wrapped = handler
+    }
+
+    static func setActiveConversation(_ groupKey: String?) {
+        lock.lock()
+        active = groupKey
+        lock.unlock()
+    }
+
+    /// Wraps the push plugin's handler once it exists; main thread.
+    static func install(on bridge: CAPBridgeProtocol?) {
+        guard let router = bridge?.notificationRouter, let current = router.pushNotificationHandler,
+              !(current is RoraForegroundPresentation) else { return }
+        let wrapper = RoraForegroundPresentation(wrapping: current)
+        installed = wrapper
+        router.pushNotificationHandler = wrapper
+    }
+
+    func willPresent(notification: UNNotification) -> UNNotificationPresentationOptions {
+        let options = wrapped.willPresent(notification: notification)
+        Self.lock.lock()
+        let open = Self.active
+        Self.lock.unlock()
+        if let open, notification.request.content.threadIdentifier == open { return [] }
+        return options
+    }
+
+    func didReceive(response: UNNotificationResponse) {
+        wrapped.didReceive(response: response)
     }
 }
 

@@ -141,7 +141,9 @@ public class RoraDevicePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "notificationCapabilities", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setNotificationCredential", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clearNotificationState", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "setBadgeCount", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "setBadgeCount", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearConversationNotifications", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setActiveConversation", returnType: CAPPluginReturnPromise)
     ]
     func trusted(_ call: CAPPluginCall) -> Bool {
         // The bridge's own bundled document, whatever host it is configured with.
