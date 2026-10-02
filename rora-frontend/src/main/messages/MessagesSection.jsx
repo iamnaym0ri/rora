@@ -18,7 +18,7 @@ import { emitVerseEnter } from "../verses/verseEvents.js";
 import usePollingLoop from "./hooks/usePollingLoop.js";
 import { useSwipeBack } from "../mobile/swipeGestures.js";
 import useMessageScroll from "./hooks/useMessageScroll.js";
-import { subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
+import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
@@ -79,6 +79,10 @@ const COMPOSER_MAX_HEIGHT = 176;
 const ACTIVE_POLL_MS = 4500;
 const LIST_POLL_MS = 15000;
 const BG_POLL_MS = 60000;
+// While the gateway stream is open, the open thread arrives on its topic, the
+// list on the `messages.unread` doorbell, and every reconnect resyncs both. The
+// polls remain only as a floor against a silently dropped stream (PERF-2).
+const REALTIME_FLOOR_POLL_MS = 60000;
 
 function isGifAttachment(item) {
   return String(item?.type || "").toLowerCase() === "gif";
@@ -840,14 +844,27 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
   }, []);
 
-  const loadLookInto = useCallback(async ({ silent = false } = {}) => {
+  // The list poll fires on a fixed interval whether or not the previous
+  // request has answered, so a slow answer stacked identical requests behind
+  // it. A background poll now skips while a summary request is in flight; an
+  // explicit refresh (mount, after a send or read) still starts a new one, and
+  // only the newest request's answer is applied, so an older, slower poll can
+  // never overwrite a fresher list.
+  const lookIntoLoadRef = useRef({ seq: 0, inFlight: 0 });
+  const loadLookInto = useCallback(async ({ silent = false, background = false } = {}) => {
+    const load = lookIntoLoadRef.current;
+    if (background && load.inFlight > 0) return;
+    load.seq += 1;
+    const seq = load.seq;
+    load.inFlight += 1;
     if (!silent) setLoadingLookInto(true);
     try {
       const res = await axios.get("/rora/main/messages/look-into");
-      setLookInto(res.data?.summaries || []);
+      if (seq === load.seq) setLookInto(res.data?.summaries || []);
     } catch {
-      if (!silent) setLookInto([]);
+      if (!silent && seq === load.seq) setLookInto([]);
     } finally {
+      load.inFlight -= 1;
       if (!silent) setLoadingLookInto(false);
     }
   }, []);
@@ -1189,10 +1206,39 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
+  const lastListPollAtRef = useRef(0);
+  const lastActivePollAtRef = useRef(0);
+  // Decided per tick from the TRANSPORT, as ProfileActivityBar does: a topic
+  // added to an already-open stream reports no SUBSCRIBED until the next
+  // resync. A refused or closed thread topic sets realtimeState to "off", and a
+  // dropped stream stops reading "open", so either restores the full cadence.
+  const realtimeLive = () => realtimeEnabled && realtimeStatus().status === "open";
+
+  useEffect(() => {
+    if (!realtimeEnabled) return undefined;
+    let timer = null;
+    // The dock badge already holds this topic, so this adds a handler, not a
+    // server subscription. Rung on message inserts only, so it cannot echo
+    // read-state changes back (D4).
+    const sub = subscribeToMessageSignals({
+      onSignal: () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          lastListPollAtRef.current = Date.now();
+          refreshThreads({ silent: true });
+          loadLookInto({ silent: true });
+        }, 400);
+      },
+    });
+    return () => { clearTimeout(timer); sub.unsubscribe(); };
+  }, [loadLookInto, realtimeEnabled, refreshThreads]);
+
   usePollingLoop(
     () => {
+      if (realtimeLive() && Date.now() - lastListPollAtRef.current < REALTIME_FLOOR_POLL_MS) return;
+      lastListPollAtRef.current = Date.now();
       refreshThreads({ silent: true });
-      loadLookInto({ silent: true });
+      loadLookInto({ silent: true, background: true });
     },
     {
       enabled: true,
@@ -1203,6 +1249,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   usePollingLoop(
     () => {
+      if (realtimeLive() && realtimeState !== "off"
+        && Date.now() - lastActivePollAtRef.current < REALTIME_FLOOR_POLL_MS) return;
+      lastActivePollAtRef.current = Date.now();
+
       if (activeMode === "main" && selectedThreadId) {
         if (!mainSinceCursorRef.current) return;
         loadThread(selectedThreadId, {
