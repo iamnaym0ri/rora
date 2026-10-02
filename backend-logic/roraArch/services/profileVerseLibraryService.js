@@ -12,6 +12,7 @@ import {
   profileVerseAudiencesForRelation,
 } from "../contracts/profileVerseLibrary.js";
 import { canViewUserProfile } from "../contracts/profileVisibility.js";
+import { resolveProfilePicture } from "../contracts/profileDefaults.js";
 import {
   emitVersePostLiked,
   emitVersePostUnliked,
@@ -35,6 +36,19 @@ const PROFILE_VERSE_SELECT = `
 function positiveInt(value) {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+/**
+ * Commenters this viewer must not see: anyone the viewer blocked or who
+ * blocked the viewer. `getBidirectionalBlockedIds` reads `kind = 'block'`
+ * only, so a restriction never hides a comment. An anonymous viewer has no
+ * block relation. Returns a PostgREST in-list, or null when nothing is hidden.
+ */
+async function hiddenCommenterList(viewerUserId) {
+  const viewerId = positiveInt(viewerUserId);
+  if (!viewerId) return null;
+  const ids = [...new Set((await blockModel.getBidirectionalBlockedIds(viewerId)).map(positiveInt).filter(Boolean))];
+  return ids.length > 0 ? `(${ids.join(",")})` : null;
 }
 
 function cleanBuilderConfig(value) {
@@ -65,10 +79,19 @@ function mapCounts(rows = []) {
   }]));
 }
 
-async function loadCommentPreviews(verseIds) {
+async function loadCommentPreviews(verseIds, viewerUserId = null) {
   if (verseIds.length === 0) return new Map();
 
-  const { data: comments, error } = await supabase
+  let hidden;
+  try {
+    hidden = await hiddenCommenterList(viewerUserId);
+  } catch (err) {
+    // Fail closed: a preview is decoration, but a block we cannot read is not.
+    logger.warn({ err, context: "profileVerseLibrary.commentPreviews.blocks" }, "Profile Verse comment previews withheld");
+    return new Map();
+  }
+
+  let query = supabase
     .from("profile_verse_comments")
     .select("id, verse_id, user_id, parent_comment_id, body, created_at, edited_at")
     .in("verse_id", verseIds)
@@ -76,6 +99,9 @@ async function loadCommentPreviews(verseIds) {
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(Math.min(verseIds.length * 4, 160));
+  // In the query, so the window still yields up to three visible previews.
+  if (hidden) query = query.not("user_id", "in", hidden);
+  const { data: comments, error } = await query;
 
   if (error) {
     logger.warn({ err: error, context: "profileVerseLibrary.commentPreviews" }, "Profile Verse comment previews unavailable");
@@ -90,7 +116,7 @@ async function loadCommentPreviews(verseIds) {
       ])
     : [{ data: [] }, { data: [] }];
   const users = new Map((usersResult.data || []).map((row) => [Number(row.id), row]));
-  const pictures = new Map((profilesResult.data || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
+  const pictures = new Map((profilesResult.data || []).map((row) => [Number(row.user_id), row.profile_picture]));
   const previews = new Map();
 
   for (const row of comments || []) {
@@ -108,7 +134,7 @@ async function loadCommentPreviews(verseIds) {
       editedAt: row.edited_at || null,
       username: actor.username || "member",
       displayName: actor.name || actor.username || "Member",
-      profilePicture: pictures.get(Number(row.user_id)) || null,
+      profilePicture: resolveProfilePicture(pictures.get(Number(row.user_id))),
     });
     previews.set(verseId, current);
   }
@@ -200,7 +226,7 @@ export async function fetchProfileVerseLibrary({
   const verseIds = page.map((row) => Number(row.verse_id));
   const [counts, commentPreviews, metadataByKey] = await Promise.all([
     engagementFor(verseIds, viewerUserId),
-    loadCommentPreviews(verseIds),
+    loadCommentPreviews(verseIds, viewerUserId),
     getAllVerseMetadata(),
   ]);
 
@@ -350,7 +376,7 @@ async function hydrateComments(rows = []) {
       ])
     : [{ data: [] }, { data: [] }];
   const users = new Map((usersResult.data || []).map((row) => [Number(row.id), row]));
-  const pictures = new Map((profilesResult.data || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
+  const pictures = new Map((profilesResult.data || []).map((row) => [Number(row.user_id), row.profile_picture]));
   return rows.map((row) => {
     const actor = users.get(Number(row.user_id)) || {};
     return {
@@ -363,7 +389,7 @@ async function hydrateComments(rows = []) {
       editedAt: row.edited_at || null,
       username: actor.username || "member",
       displayName: actor.name || actor.username || "Member",
-      profilePicture: pictures.get(Number(row.user_id)) || null,
+      profilePicture: resolveProfilePicture(pictures.get(Number(row.user_id))),
     };
   });
 }
@@ -424,15 +450,26 @@ export async function listComments(req, res) {
     const verse = await loadPublishedProfileVerse(verseId, viewerUserId);
     if (!verse) return res.status(404).json({ error: "Verse not found" });
 
-    const { data, error } = await supabase
+    const hidden = await hiddenCommenterList(viewerUserId);
+    let query = supabase
       .from("profile_verse_comments")
       .select("id, verse_id, user_id, parent_comment_id, body, created_at, edited_at")
       .eq("verse_id", verseId)
       .order("created_at", { ascending: true })
       .order("id", { ascending: true })
       .limit(160);
+    if (hidden) query = query.not("user_id", "in", hidden);
+    const { data, error } = await query;
     if (error) throw error;
-    return res.json({ comments: await hydrateComments(data || []) });
+    let rows = data || [];
+    if (hidden) {
+      // A reply lives under its root (the client threads by parent, and a
+      // root's delete cascades to its replies), so a reply whose root was
+      // withheld is withheld with it. Roots sort first, so a kept root is here.
+      const rootIds = new Set(rows.filter((row) => row.parent_comment_id == null).map((row) => Number(row.id)));
+      rows = rows.filter((row) => row.parent_comment_id == null || rootIds.has(Number(row.parent_comment_id)));
+    }
+    return res.json({ comments: await hydrateComments(rows) });
   } catch (err) {
     logger.error({ err, context: "profileVerseLibrary.listComments" }, "Failed to load Profile Verse comments");
     return res.status(500).json({ error: "Failed to load comments" });
@@ -459,6 +496,12 @@ export async function createComment(req, res) {
         .maybeSingle();
       if (parentError) throw parentError;
       if (!parent || Number(parent.verse_id) !== verseId || parent.parent_comment_id != null) {
+        return res.status(400).json({ error: "Invalid reply target" });
+      }
+      // Same rule the rora_comments guard enforces: no reply across a block.
+      // Answered as an invalid target so the reply cannot probe block state.
+      if (Number(parent.user_id) !== Number(viewerUserId)
+        && await blockModel.isBlocked(Number(viewerUserId), Number(parent.user_id))) {
         return res.status(400).json({ error: "Invalid reply target" });
       }
       parentComment = parent;

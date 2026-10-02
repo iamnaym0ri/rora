@@ -1,0 +1,114 @@
+{
+ "capturedAt": "2026-10-02T07:10Z\u201307:40Z",
+ "githubRefsLocal": {
+  "note": "server fetch failed (passphrase-protected GitHub key, no agent after the 2026-10-01 23:48 reboot); values are the last fetched refs (2026-10-01 19:03Z)",
+  "origin/main": "c74d4879d6c119cb78f83adf8e0da0761b4d7cc1",
+  "origin/android/phase8b-device-testing": "0a6ef08f (stale)",
+  "origin/ios/phase-8b-predevice": "00554331"
+ },
+ "website": {
+  "vercelProject": "joshua-nyamoris-projects/rora",
+  "productionDeployment": "dpl_458vkwtjZRMyj65WbGnCRwkUGxpu",
+  "gitSha": "c74d4879d6c119cb78f83adf8e0da0761b4d7cc1",
+  "created": "2026-10-01T19:06:25Z",
+  "aliases": [
+   "rorasocial.com",
+   "www.rorasocial.com",
+   "app.rorasocial.com"
+  ],
+  "entryAsset": "/assets/index-Cv2zb52e.js",
+  "entryAssetSha256": "6c5de2c927ed0a946a86649a96a8babbf4d49ada9b444336b8e5f87cb135a64c",
+  "realtimeCompiled": "VITE_RORA_REALTIME=\"1\" (bundle contains [\"1\",\"true\"].includes(\"1\"\u2026))"
+ },
+ "api": {
+  "railwayService": "rora 6c69ae7e",
+  "deployment": "8e5fcccb-2d2c-491d-b719-361b614fd1c3",
+  "builtCommit": "637f7fe20d5f527765583dc18201f5a00e4db374",
+  "healthDeployedSha": "637f7fe20d5f527765583dc18201f5a00e4db374",
+  "since": "2026-10-01T19:04:58Z",
+  "checks": {
+   "supabase": "healthy",
+   "sessionStore": "healthy",
+   "redis": "healthy"
+  }
+ },
+ "pushDispatcher": {
+  "deployment": "4330774f-d62c-4049-a9e7-9610751c7bcb",
+  "builtCommit": "72f6ba7a3a57f3ddbda33f2877341f0608dbf938",
+  "since": "2026-10-01T02:17Z",
+  "startupSummary": {
+   "enabled": true,
+   "environment": "development",
+   "providers": {
+    "ios": true,
+    "android": true
+   }
+  },
+  "intervalMs": 5000,
+  "batch": 25
+ },
+ "codeEquivalence": "72f6ba7a \u2192 637f7fe2 \u2192 c74d4879 are docs-only commits on every backend path (to be re-verified by diff after fetch)",
+ "otherServices": {
+  "adorable-analysis (worker)": "cdf6705d (unchanged; skipped for docs commits)",
+  "crons scrapper/verse rec worker/growth daily": "skipped for docs commits"
+ },
+ "pushConfig": {
+  "api": {
+   "RORA_PUSH_ENABLED": "true",
+   "RORA_PUSH_ENVIRONMENT": "unset \u2192 development",
+   "RORA_PUSH_ANDROID_PACKAGE": "com.rorasocial.app",
+   "RORA_PUSH_APNS_CONFIG_JSON": "set (inline)",
+   "RORA_PUSH_FCM_SERVICE_ACCOUNT_JSON": "set (inline)"
+  },
+  "dispatcher": "references to the API's values; RORA_PUSH_ENVIRONMENT unset \u2192 development"
+ },
+ "cors": {
+  "RORA_NATIVE_APP_ORIGINS": "https://localhost,capacitor://localhost,capacitor://app.rorasocial.com",
+  "FRONTEND_ALLOWED_ORIGINS": "https://join.rorasocial.com,https://app.rorasocial.com",
+  "FRONTEND_ORIGIN": "https://rorasocial.com",
+  "preflightMaxAge": "absent",
+  "refused": [
+   "https://evil.example",
+   "null"
+  ]
+ },
+ "associations": {
+  "assetlinks (both hosts)": "200 application/json, package com.rorasocial.app, fingerprint 4B:7C:\u2026:A6 (upload key only)",
+  "apple-app-site-association (both hosts, both paths)": "200 application/json, appID 9W8CN9V8NR.com.rorasocial.app"
+ },
+ "androidSigning": {
+  "uploadCertSha256": "4B:7C:F5:6F:16:6D:D5:DD:68:50:21:73:FD:F0:5C:06:C3:B9:A9:8C:6B:5F:EB:42:00:D3:1F:10:D7:C8:4C:A6",
+  "owner": "CN=Rora Social Upload Key, O=Rora Social, C=US",
+  "matchesBrief": true
+ },
+ "firebaseClientConfig": {
+  "sha256": "7be0d743d16366f7bada5fae3025376cbf9fee5e55381c341471e83067edefba",
+  "projectId": "project-4a46ffd6-fff3-469e-8c0",
+  "projectNumber": "683861559332",
+  "appId": "1:683861559332:android:22e6f7937762de976b70b1"
+ },
+ "pushInstallations": [
+  {
+   "id": 1,
+   "platform": "android",
+   "user": 30,
+   "rev": 5,
+   "attached": "2026-10-01T20:38:46Z"
+  },
+  {
+   "id": 2,
+   "platform": "ios",
+   "user": 28,
+   "rev": 9,
+   "attached": "2026-10-02T06:53:05Z"
+  }
+ ],
+ "testAccounts": {
+  "mr.test": 50,
+  "test": 64,
+  "testing": 78,
+  "mr.jj": "30 (owner's real account per the Android report; no actions taken as it)",
+  "iamnaym0ri": "28 (owner)",
+  "rora": 54
+ }
+}

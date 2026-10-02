@@ -171,7 +171,9 @@ test("Look Into drops seats whose Verse is terminal", () => {
   const src = read("roraArch/services/lookIntoService.js");
   assert.match(src, /TERMINAL_STATUS_IN_LIST/);
   assert.match(src, /const servableSubaccounts = subaccounts\.filter/);
-  assert.match(src, /for \(const sa of servableSubaccounts\)/);
+  // Per-seat work fans out over the SERVABLE seats only (bounded concurrency).
+  assert.match(src, /mapInOrderWithConcurrency\(\s*servableSubaccounts,/);
+  assert.doesNotMatch(src, /mapInOrderWithConcurrency\(\s*subaccounts,/);
 });
 
 // ------------------------------------- paths that were ALREADY status-aware --

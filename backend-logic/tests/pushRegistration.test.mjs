@@ -13,10 +13,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import express from "express";
+import session from "express-session";
+import cookieParser from "cookie-parser";
+
 import {
-  attachInstallation, detachInstallationFor, readPushState,
+  attachInstallation, detachInstallationFor, detachSessionInstallation, readPushState,
+  rememberSessionInstallation, sessionInstallationId,
+  SESSION_INSTALLATION_COOKIE, sessionInstallationCookieValue, sessionInstallationFromCookie,
   resolveTap, savePushPreferences, tokenLooksRight,
 } from "../pushArch/pushRegistrationService.js";
+import sessionTimeout from "../middlewares/sessionTimeout.js";
 import { attachmentTag } from "../pushArch/pushIdentity.js";
 
 const IOS_TOKEN = "a".repeat(64);
@@ -321,4 +328,165 @@ test("a tap resolves only for the account the notification was written for", asy
   // A deleted notification and another account's notification answer
   // identically, so neither discloses anything about the other.
   assert.deepEqual(missing.body, theirs.body);
+});
+
+// ─── Signing out detaches only the device that signs out (8B, 2026-10-01) ───
+
+test("a successful registration is remembered in the session that made it", async () => {
+  const h = deps();
+  const result = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN }, h.deps);
+  const session = {};
+  assert.equal(rememberSessionInstallation(session, result), true);
+  assert.equal(sessionInstallationId(session), result.body.registration.installationId);
+
+  const refused = {};
+  assert.equal(rememberSessionInstallation(refused, { status: 400, body: { code: "invalid_token" } }), false);
+  assert.equal(sessionInstallationId(refused), null);
+});
+
+test("signing out of one phone leaves the account's other phone attached", async () => {
+  const h = deps();
+  const phoneA = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN }, h.deps);
+  const phoneB = await attachInstallation({ userId: 11, platform: "ios", token: IOS_TOKEN }, h.deps);
+  const sessionA = {};
+  rememberSessionInstallation(sessionA, phoneA);
+
+  const out = await detachSessionInstallation({ userId: 11, session: sessionA }, h.deps);
+
+  assert.equal(out.detached, true);
+  assert.equal(h.store.rows.get(phoneA.body.registration.installationId).user_id, null, "the phone that signed out is detached");
+  assert.equal(h.store.rows.get(phoneB.body.registration.installationId).user_id, 11, "the other phone keeps its binding");
+});
+
+test("signing out of the website detaches no phone", async () => {
+  const h = deps();
+  const phone = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN }, h.deps);
+  const browserSession = { user: { id: 11 } };
+
+  const out = await detachSessionInstallation({ userId: 11, session: browserSession }, h.deps);
+
+  assert.equal(out.detached, false);
+  assert.equal(h.store.rows.get(phone.body.registration.installationId).user_id, 11);
+});
+
+test("a session cannot detach a device another account now holds", async () => {
+  const h = deps();
+  const a = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN }, h.deps);
+  const id = a.body.registration.installationId;
+  const staleSessionOfA = {};
+  rememberSessionInstallation(staleSessionOfA, a);
+  await detachInstallationFor({ userId: 11, installationId: id }, h.deps);
+  await attachInstallation({ userId: 22, platform: "android", token: ANDROID_TOKEN, installationId: id }, h.deps);
+
+  const out = await detachSessionInstallation({ userId: 11, session: staleSessionOfA }, h.deps);
+
+  assert.equal(out.detached, false);
+  assert.equal(h.store.rows.get(id).user_id, 22, "B's binding survives A's stale session signing out");
+});
+
+// ─── The binding survives concurrent session writes (server integration) ───
+
+const BINDING_SECRET = "push-binding-test-secret";
+
+test("the binding cookie names only this session's installation", () => {
+  const value = sessionInstallationCookieValue({ installationId: "minted-1", sessionId: "sid-a", secret: BINDING_SECRET });
+  assert.match(value, /^v1\.minted-1\.[A-Za-z0-9_-]{43}$/);
+  assert.equal(sessionInstallationFromCookie({ value, sessionId: "sid-a", secret: BINDING_SECRET }), "minted-1");
+  assert.equal(sessionInstallationFromCookie({ value, sessionId: "sid-b", secret: BINDING_SECRET }), null, "another session's cookie names nothing");
+  assert.equal(sessionInstallationFromCookie({ value, sessionId: "sid-a", secret: "another-secret" }), null);
+  const forged = value.replace(/^v1\.minted-1\./, "v1.minted-2.");
+  assert.equal(sessionInstallationFromCookie({ value: forged, sessionId: "sid-a", secret: BINDING_SECRET }), null, "the id cannot be swapped");
+  assert.equal(sessionInstallationFromCookie({ value: "minted-1", sessionId: "sid-a", secret: BINDING_SECRET }), null);
+  assert.equal(sessionInstallationCookieValue({ installationId: "minted-1", sessionId: "sid-a", secret: "" }), null, "no key, no cookie");
+});
+
+/**
+ * The production session path, end to end: express-session (MemoryStore has
+ * the same whole-blob write as the protected store), the real sessionTimeout
+ * (which makes every request a session write), cookie-parser, and routes that
+ * call the real registration and sign-out functions over the fake store.
+ */
+async function sessionHarness() {
+  const h = deps();
+  const store = new session.MemoryStore();
+  const app = express();
+  let releaseSlow;
+  const slowGate = new Promise((resolve) => { releaseSlow = resolve; });
+  let slowEntered;
+  const slowStarted = new Promise((resolve) => { slowEntered = resolve; });
+  app.use(cookieParser());
+  app.use(session({ secret: "express-session-test", resave: false, saveUninitialized: false, rolling: true, store,
+    cookie: { httpOnly: true, secure: false, sameSite: "lax", maxAge: 60_000 } }));
+  app.use(express.json());
+  app.use(sessionTimeout);
+  app.post("/login", (req, res) => { req.session.user = { id: 11 }; res.json({ ok: true }); });
+  app.get("/slow", async (req, res) => { slowEntered(); await slowGate; res.json({ ok: true }); });
+  app.post("/register", async (req, res) => {
+    const result = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN }, h.deps);
+    rememberSessionInstallation(req.session, result, { res, sessionId: req.sessionID, secret: BINDING_SECRET });
+    res.status(result.status).json(result.body);
+  });
+  app.post("/logout", async (req, res) => {
+    const out = await detachSessionInstallation({
+      userId: req.session.user.id, session: req.session, sessionId: req.sessionID,
+      cookieValue: req.cookies?.[SESSION_INSTALLATION_COOKIE], secret: BINDING_SECRET,
+    }, h.deps);
+    req.session.destroy(() => res.json(out));
+  });
+  const server = app.listen(0);
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const jar = new Map();
+  const send = async (method, path, { withPushCookie = true } = {}) => {
+    const cookie = [...jar].filter(([name]) => withPushCookie || name !== SESSION_INSTALLATION_COOKIE)
+      .map(([name, value]) => `${name}=${value}`).join("; ");
+    const res = await fetch(`${base}${path}`, { method, headers: cookie ? { cookie } : {} });
+    for (const line of res.headers.getSetCookie()) {
+      const [pair] = line.split(";");
+      const at = pair.indexOf("=");
+      jar.set(pair.slice(0, at), pair.slice(at + 1));
+    }
+    return { status: res.status, body: await res.json() };
+  };
+  const storedSession = () => new Promise((resolve, reject) => store.all((err, all) => (err ? reject(err) : resolve(Object.values(all || {})[0] || null))));
+  return { h, send, releaseSlow, slowStarted, storedSession, close: () => server.close() };
+}
+
+async function registerDuringASlowRequest(harness) {
+  await harness.send("POST", "/login");
+  const slow = harness.send("GET", "/slow");
+  await harness.slowStarted; // it has loaded the session, without the installation
+  const registered = await harness.send("POST", "/register");
+  harness.releaseSlow();
+  await slow; // and now writes that copy back
+  return registered.body.registration.installationId;
+}
+
+test("a concurrent request erases the session's copy of the binding (why the cookie exists)", async () => {
+  const harness = await sessionHarness();
+  try {
+    await registerDuringASlowRequest(harness);
+    const stored = await harness.storedSession();
+    assert.equal(stored.user.id, 11);
+    assert.equal(stored.pushInstallationId, undefined, "the slow request's write-back dropped the id");
+  } finally { harness.close(); }
+});
+
+test("signing out still detaches its own phone after the session copy was erased", async () => {
+  const harness = await sessionHarness();
+  try {
+    const id = await registerDuringASlowRequest(harness);
+    const out = await harness.send("POST", "/logout");
+    assert.deepEqual(out.body, { detached: true });
+    assert.equal(harness.h.store.rows.get(id).user_id, null, "the signed-out phone no longer receives the account's notifications");
+  } finally { harness.close(); }
+});
+
+test("without the cookie, the erased session copy would have left the phone attached", async () => {
+  const harness = await sessionHarness();
+  try {
+    const id = await registerDuringASlowRequest(harness);
+    const out = await harness.send("POST", "/logout", { withPushCookie: false });
+    assert.deepEqual(out.body, { detached: false }, "no carrier, no detach -- never the whole account");
+    assert.equal(harness.h.store.rows.get(id).user_id, 11);
+  } finally { harness.close(); }
 });

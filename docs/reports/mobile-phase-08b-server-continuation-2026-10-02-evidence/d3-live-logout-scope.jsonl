@@ -1,0 +1,7 @@
+{"at":"2026-10-02T16:15:23.378Z","step":"sessions_minted","user":50,"phoneCsrf":200,"browserCsrf":200}
+{"at":"2026-10-02T16:15:24.125Z","step":"phone_registered","status":201,"installation":"e564fc28…","setCookies":[{"name":"rora_push_install","cleared":false,"path":"/rora/main/logout","httpOnly":true,"secure":true,"sameSite":"None"}]}
+{"at":"2026-10-02T16:15:24.215Z","step":"row_after_register","user_id":"50","attachment_revision":"1","attached":true,"detached_reason":null,"detached":false,"platform":"android","environment":"development"}
+{"at":"2026-10-02T16:15:26.042Z","step":"browser_signed_out","status":200,"row":{"user_id":"50","attachment_revision":"1","attached":true,"detached_reason":null,"detached":false,"platform":"android","environment":"development"}}
+{"at":"2026-10-02T16:15:27.906Z","step":"phone_signed_out","status":200,"clearedCookies":["connect.sid","rora_push_install"],"row":{"user_id":null,"attachment_revision":"2","attached":false,"detached_reason":"logout","detached":true,"platform":"android","environment":"development"}}
+{"at":"2026-10-02T16:15:28.005Z","step":"sessions_remaining_raw_sid_match","n":0}
+{"done":true,"steps":6}

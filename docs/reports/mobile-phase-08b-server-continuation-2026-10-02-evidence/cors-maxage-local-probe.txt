@@ -1,0 +1,9 @@
+# Local replay of server.js cors() options with and without maxAge: 600 (cors 2.8.5, express from backend-logic/node_modules). No production contact.
+maxAge=unset origin=https://rorasocial.com preflight=204 ACAO=https://rorasocial.com ACAC=true ACMA=- | GET ACAO=https://rorasocial.com ACMA=-
+maxAge=unset origin=capacitor://app.rorasocial.com preflight=204 ACAO=capacitor://app.rorasocial.com ACAC=true ACMA=- | GET ACAO=capacitor://app.rorasocial.com ACMA=-
+maxAge=unset origin=https://evil.example preflight=200 ACAO=- ACAC=- ACMA=- | GET ACAO=- ACMA=-
+maxAge=unset origin=null preflight=200 ACAO=- ACAC=- ACMA=- | GET ACAO=- ACMA=-
+maxAge=600 origin=https://rorasocial.com preflight=204 ACAO=https://rorasocial.com ACAC=true ACMA=600 | GET ACAO=https://rorasocial.com ACMA=-
+maxAge=600 origin=capacitor://app.rorasocial.com preflight=204 ACAO=capacitor://app.rorasocial.com ACAC=true ACMA=600 | GET ACAO=capacitor://app.rorasocial.com ACMA=-
+maxAge=600 origin=https://evil.example preflight=200 ACAO=- ACAC=- ACMA=- | GET ACAO=- ACMA=-
+maxAge=600 origin=null preflight=200 ACAO=- ACAC=- ACMA=- | GET ACAO=- ACMA=-

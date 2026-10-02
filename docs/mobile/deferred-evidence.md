@@ -1,5 +1,17 @@
 # Deferred setup and evidence register
 
+> **2026-10-02 server update (corrects the revision line below).**
+> - `main` code is `4b5ace93`. It is live on the API, the push dispatcher and the website (entry `index-icbSRWzc.js`). The worker and crons are unchanged.
+> - D3 is live and live-proven: sign-out detaches only its own device.
+> - D4 is hotfixed on the website.
+> - Server fixes are live: Look Into, profile Verse comments and blocks, CORS preflight cache.
+> - The Apple association is live on both hosts.
+> - Push is enabled in `development` with both providers.
+> - Signed Android build 3 is packaged; it is interim.
+> - Still open: the named child-safety owner, the Apple token migration (still absent in production), the Play app-signing fingerprint, key backups, and iPad D-10.
+>
+> See [the server continuation report](../reports/mobile-phase-08b-server-continuation-2026-10-02.md).
+
 **Single current register, updated by the September 28, 2026 technical rollout.**
 The [rollout and iMac handoff report](../reports/phase8a-technical-rollout-and-imac-handoff.md) supersedes the
 September 27 continuation statuses. **Reviewed code is live; the 8A gate is still open on owner/account items.**
