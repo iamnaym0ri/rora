@@ -97,10 +97,14 @@ const ICONS = { error: AlertCircle, success: Check, blank: Info, custom: Info };
 
 function NoticeBody({ item }) {
   const Icon = ICONS[item.type] || Info;
+  const message = resolveValue(item.message, item);
+  // With server notices off, a failure's own words ("Failed to join verse.")
+  // are all a person sees; when the phone has no connection, say that first.
+  const offline = item.type === "error" && typeof message === "string" && typeof navigator !== "undefined" && navigator.onLine === false;
   return (
     <>
       <Icon size={13} strokeWidth={2.4} aria-hidden="true" />
-      <span>{resolveValue(item.message, item)}</span>
+      <span>{offline ? `You’re offline. ${message}` : message}</span>
     </>
   );
 }
