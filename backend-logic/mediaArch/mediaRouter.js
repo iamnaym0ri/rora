@@ -35,6 +35,37 @@ function wantsAttachment(req) {
   return value === "1" || value === "true";
 }
 
+async function streamDelivery(req, res, parsed, delivery) {
+  const disposition = wantsAttachment(req)
+    // The filename comes from the signed key, never from the query string, so
+    // there is no caller-controlled text anywhere near a response header.
+    ? { type: "attachment", filename: parsed.objectKey.split("/").pop() }
+    : null;
+  const { viewerId } = delivery;
+  const cacheControl = () => deliveryCacheControl(delivery, Boolean(req.query?.v));
+  await streamStorageObject({
+    req,
+    res,
+    bucket: parsed.bucket,
+    objectKey: parsed.objectKey,
+    cacheControl,
+    // Recheck after upstream headers and before any 200/206/304. Bound shared
+    // streams so the durable second purge can drain an in-flight cache fill.
+    beforeResponse: async () => {
+      delivery.object = await authorizeOwnedMedia({ bucket: parsed.bucket, objectKey: parsed.objectKey, viewerId });
+      if (!delivery.object) return false;
+      // The same in-flight recheck the owned-media route makes: a
+      // classification applied mid-stream stops the bytes.
+      const restriction = await restrictionForObject({ bucket: parsed.bucket, objectKey: parsed.objectKey });
+      if (!restriction) return true;
+      return viewerId != null && await viewerMayHaveRestrictedMedia(viewerId, restriction);
+    },
+    maxDurationMs: delivery.publicDelivery ? SHARED_MEDIA_STREAM_LIMIT_MS : null,
+    corp: delivery.publicDelivery ? CORP.PUBLIC : privateCorpPolicy(),
+    disposition,
+  });
+}
+
 async function serveObject(req, res) {
   const parsed = parseObjectReference(req.params.reference);
   if (!parsed) {
@@ -44,38 +75,10 @@ async function serveObject(req, res) {
     return sendMediaFailure(res, new StorageStreamError(MEDIA_ERROR.NOT_FOUND));
   }
 
-  const disposition = wantsAttachment(req)
-    // The filename comes from the signed key, never from the query string, so
-    // there is no caller-controlled text anywhere near a response header.
-    ? { type: "attachment", filename: parsed.objectKey.split("/").pop() }
-    : null;
-
   try {
     const delivery = await resolveMediaDelivery(req, res, { bucket: parsed.bucket, objectKey: parsed.objectKey });
     if (!delivery) throw new StorageStreamError(MEDIA_ERROR.NOT_FOUND);
-    const { viewerId } = delivery;
-    const cacheControl = () => deliveryCacheControl(delivery, Boolean(req.query?.v));
-    await streamStorageObject({
-      req,
-      res,
-      bucket: parsed.bucket,
-      objectKey: parsed.objectKey,
-      cacheControl,
-      // Recheck after upstream headers and before any 200/206/304. Bound shared
-      // streams so the durable second purge can drain an in-flight cache fill.
-      beforeResponse: async () => {
-        delivery.object = await authorizeOwnedMedia({ bucket: parsed.bucket, objectKey: parsed.objectKey, viewerId });
-        if (!delivery.object) return false;
-        // The same in-flight recheck the owned-media route makes: a
-        // classification applied mid-stream stops the bytes.
-        const restriction = await restrictionForObject({ bucket: parsed.bucket, objectKey: parsed.objectKey });
-        if (!restriction) return true;
-        return viewerId != null && await viewerMayHaveRestrictedMedia(viewerId, restriction);
-      },
-      maxDurationMs: delivery.publicDelivery ? SHARED_MEDIA_STREAM_LIMIT_MS : null,
-      corp: delivery.publicDelivery ? CORP.PUBLIC : privateCorpPolicy(),
-      disposition,
-    });
+    await streamDelivery(req, res, parsed, delivery);
   } catch (error) {
     if (!(error instanceof StorageStreamError)) {
       logger.warn({ code: "media_authority_failed" }, "[media] unexpected public object failure");
@@ -84,11 +87,57 @@ async function serveObject(req, res) {
   }
 }
 
+// ─── Public objects, answered before the session ────────────────────────────
+// An object anyone may read is served here, ahead of express-session, so the
+// response carries no rolling Set-Cookie and the edge can cache it -- the
+// shape infra/cloudflare/README.md describes. Mounted after the session (for
+// private audiences), every logged-in request got a Set-Cookie, Cloudflare
+// answered BYPASS, and app avatars paid the full origin path (~1.3 s) on every
+// view. Everything else -- a private audience, a restriction, a malformed
+// reference, a failed lookup -- falls through untouched to the session-aware
+// route below, which decides exactly as before.
+const NO_SESSION = Object.freeze({});
+
+async function servePublicObjectFirst(req, res, next) {
+  const parsed = parseObjectReference(req.params.reference);
+  if (!parsed) return next();
+  let delivery;
+  try {
+    // Without a session this is anonymous authority alone: a public,
+    // unrestricted object, or null.
+    delivery = await resolveMediaDelivery(NO_SESSION, res, { bucket: parsed.bucket, objectKey: parsed.objectKey });
+  } catch {
+    return next();
+  }
+  if (!delivery?.publicDelivery) return next();
+  try {
+    await streamDelivery(req, res, parsed, delivery);
+  } catch (error) {
+    // Before any byte or header, let the session-aware route answer (a viewer
+    // may still be entitled); after, the stream is already committed.
+    if (!res.headersSent) return next();
+    if (!(error instanceof StorageStreamError)) {
+      logger.warn({ code: "media_authority_failed" }, "[media] unexpected public object failure");
+    }
+    sendMediaFailure(res, error);
+  }
+}
+
+const publicRouter = express.Router();
+
 // HEAD is registered explicitly. Express would otherwise route it to the GET
 // handler and discard the body, which would mean pulling a whole object across
 // the private plane to answer a metadata question.
 router.head("/v1/o/:reference", serveObject);
 router.get("/v1/o/:reference", serveObject);
+publicRouter.head("/v1/o/:reference", servePublicObjectFirst);
+publicRouter.get("/v1/o/:reference", servePublicObjectFirst);
+
+/** The public half, mounted BEFORE the session stack (server.js). */
+export function mountPublicMediaGateway(app, mountPath = "/media") {
+  app.use(mountPath, publicRouter);
+  return app;
+}
 
 export function mountMediaGateway(app, mountPath = "/media") {
   logMediaGatewayConfiguration();
