@@ -39,7 +39,7 @@ import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import axios from '../axios.jsx';
 import { isNativeTrial } from './native.js';
-import { PUSH_PAYLOAD_VERSION as PAYLOAD_VERSION } from './pushTap.js';
+import { PUSH_PAYLOAD_VERSIONS as PAYLOAD_VERSIONS } from './pushTap.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 
 // The payload contract lives in pushTap.js, which has no imports, so it can be
@@ -47,13 +47,16 @@ import { nativeSessionBoundary } from './sessionBoundary.js';
 // know about the controller.
 export { PUSH_PAYLOAD_VERSION } from './pushTap.js';
 import { createPushReconciler } from './pushReconciler.js';
+import { clearNotificationState, dropNotificationCredential, notificationCapabilities, storeNotificationCredential } from './notificationBridge.js';
 const controller = createPushReconciler({ plugin: PushNotifications, http: axios, boundary: nativeSessionBoundary,
-  platform: () => Capacitor.getPlatform() === 'ios' ? 'ios' : 'android' });
+  platform: () => Capacitor.getPlatform() === 'ios' ? 'ios' : 'android',
+  notifications: { capabilities: notificationCapabilities, storeCredential: storeNotificationCredential,
+    dropCredential: dropNotificationCredential, clear: clearNotificationState } });
 export const currentAttachment = controller.current;
 export const detachPush = controller.detach;
 export function payloadIsForCurrentAttachment(data) {
   const attachment = controller.current();
-  return Boolean(attachment && String(data?.v) === PAYLOAD_VERSION && data?.a === attachment.attachmentTag);
+  return Boolean(attachment && PAYLOAD_VERSIONS.includes(String(data?.v)) && data?.a === attachment.attachmentTag);
 }
 export async function readPushState() { return (await axios.get('/rora/main/push/state')).data; }
 export async function setPushEnabled(enabled) { return (await axios.post('/rora/main/push/preferences', { enabled })).data; }

@@ -1,8 +1,12 @@
 // Pure registration lifetime; the Bridge still owns the sole TAP listener.
-import { pushFields } from './pushTap.js';
+import { PUSH_PAYLOAD_VERSIONS, pushFields } from './pushTap.js';
 const HINT = 'rora.push.installation.v1';
+// Notification contract v2's native side (notificationBridge.js). Without one,
+// a registration advertises nothing (protocol 1) and nothing is stored.
+const NO_NATIVE_NOTIFICATIONS = { capabilities: async () => null, storeCredential: async () => false,
+  dropCredential: async () => {}, clear: async () => {} };
 export function createPushReconciler({ plugin, http, boundary, platform, storage = () => globalThis.localStorage,
-  now = Date.now, timeoutMs = 15_000, cooldownMs = 60_000 } = {}) {
+  now = Date.now, timeoutMs = 15_000, cooldownMs = 60_000, notifications = NO_NATIVE_NOTIFICATIONS } = {}) {
   let attachment = null, flight = null, owner = null, lastSuccess = 0;
   function hint() {
     try { const value = JSON.parse(storage()?.getItem(HINT) || 'null');
@@ -19,6 +23,9 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
   function reset() {
     retire(owner); owner = null; flight = null; attachment = null; lastSuccess = 0;
     try { storage()?.removeItem(HINT); } catch { /* unavailable */ }
+    // Logout or another account: the display credential, the tag and every
+    // shown notification of the previous account go with it.
+    void notifications.clear().catch(() => {});
   }
   const releaseBoundary = boundary.onReset(reset);
   async function start({ requestPermission = false, onForeground } = {}) {
@@ -56,12 +63,24 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
           if (!valid()) return;
           try {
             const installationId = attachment?.installationId || hint();
+            const capabilities = await notifications.capabilities();
+            if (!valid()) return;
             const { data } = await http.post('/rora/main/push/installations', {
               platform: platform(), token: value, ...(installationId ? { installationId } : {}),
+              ...(capabilities ? { capabilities } : {}),
             }, { signal: run.abort.signal });
             if (!valid()) return;
-            attachment = data.registration;
+            // The display credential goes straight to native storage; the
+            // attachment this module keeps (and current() hands out) has none.
+            const { display, ...registration } = data.registration || {};
+            attachment = registration;
             if (!attachment?.installationId || !attachment?.attachmentTag) { run.finish({ state: 'failed' }); return; }
+            // Protocol 1, or a server that predates it (no field): native drops any credential it holds.
+            if (Number(attachment.protocol) === 2 && display) await notifications.storeCredential(display, attachment.attachmentTag);
+            else await notifications.dropCredential();
+            // The account changed meanwhile: what was just stored was the previous account's.
+            if (!boundary.current(generation)) { void notifications.clear().catch(() => {}); return; }
+            if (!valid()) return;
             saveHint(attachment.installationId); lastSuccess = now();
             run.finish({ state: 'active', registration: attachment });
           } catch (error) {
@@ -74,7 +93,7 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
       if (!valid()) return;
       await add('pushNotificationReceived', notification => {
         const fields = pushFields(notification?.data);
-        if (valid() && String(fields?.v) === '1' && fields?.a === attachment?.attachmentTag) onForeground?.(notification);
+        if (valid() && PUSH_PAYLOAD_VERSIONS.includes(String(fields?.v)) && fields?.a === attachment?.attachmentTag) onForeground?.(notification);
       });
       if (!valid()) return;
       await plugin.register();

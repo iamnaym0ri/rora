@@ -73,3 +73,15 @@ test("requests after a run has finished start a new run", async () => {
   await request("k", async () => { runs += 1; });
   assert.equal(runs, 2);
 });
+
+test("with a leading wait, requests that ring together share the first run", async () => {
+  const gate = deferred();
+  const request = createCoalescedRuns({ leadingMs: 200, wait: () => gate.promise });
+  let runs = 0;
+  const run = async () => { runs += 1; };
+  const calls = [1, 2, 3].map(() => request("thread:2", run));
+  assert.equal(runs, 0, "nothing runs during the wait");
+  gate.resolve();
+  await Promise.all(calls);
+  assert.equal(runs, 1, "one run for the whole burst, no trailing run");
+});

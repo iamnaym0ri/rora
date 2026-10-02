@@ -1,6 +1,9 @@
 // Replay bookkeeping is NOT a read receipt. Only opaque event/binding/status
 // values cross a restart; every attempt authenticates and resolves again.
 export const PUSH_PAYLOAD_VERSION = '1';
+// v2 is a conversation notification (notification contract v2); its tap is
+// resolved exactly like v1's, from the same `e` and `a`.
+export const PUSH_PAYLOAD_VERSIONS = ['1', '2'];
 export const TAP_STORAGE_KEY = 'rora.push.taps.v1';
 const PENDING_TTL = 24 * 3600_000;
 const COMPLETED_TTL = 5 * 60_000;
@@ -15,7 +18,7 @@ export function pushFields(data) {
 export function readTapPayload(data) {
   const fields = pushFields(data);
   if (!fields) return { ok: false, reason: 'malformed' };
-  if (String(fields.v) !== PUSH_PAYLOAD_VERSION) return { ok: false, reason: 'unsupported_version' };
+  if (!PUSH_PAYLOAD_VERSIONS.includes(String(fields.v))) return { ok: false, reason: 'unsupported_version' };
   if (!/^\d{1,19}$/.test(String(fields.e || '')) || !/^[a-f0-9]{16,64}$/.test(String(fields.a || ''))) return { ok: false, reason: 'malformed' };
   return { ok: true, eventRef: String(fields.e), tag: String(fields.a) };
 }
