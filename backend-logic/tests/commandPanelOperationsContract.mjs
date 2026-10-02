@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
   ARCHETYPE_BY_RECIPE,
@@ -20,12 +20,14 @@ import { buildInventory } from "./commandPanelFreeze/inventory.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
 const require = createRequire(import.meta.url);
+// import() takes a URL: a bare absolute path is refused on Windows ("protocol 'c:'").
+const importFromRoot = (relativePath) => import(pathToFileURL(resolve(ROOT, relativePath)).href);
 const compilerContract = require(resolve(ROOT, "backend-logic/verseArch/templateCompiler/commandPanelContract.cjs"));
 const catalog = require(resolve(ROOT, "backend-logic/verseArch/templateCompiler/diversityCatalog.cjs"));
-const registry = await import(resolve(ROOT, "rora-frontend/src/commands/commandRegistry.js"));
-const panelContract = await import(resolve(ROOT, "rora-frontend/src/commands/commandPanelContract.js"));
-const authority = await import(resolve(ROOT, "rora-frontend/src/commands/verseAuthority.js"));
-const resourcesCore = await import(resolve(ROOT, "rora-frontend/src/api/verseResourcesCore.js"));
+const registry = await importFromRoot("rora-frontend/src/commands/commandRegistry.js");
+const panelContract = await importFromRoot("rora-frontend/src/commands/commandPanelContract.js");
+const authority = await importFromRoot("rora-frontend/src/commands/verseAuthority.js");
+const resourcesCore = await importFromRoot("rora-frontend/src/api/verseResourcesCore.js");
 
 let passed = 0;
 function check(label, fn) {
@@ -537,7 +539,7 @@ check("a control surface naming something that does not exist fails the build", 
 // means a declaration passes the build and is then refused at runtime in front
 // of an operator. Same discipline as the verse authority parity proof.
 check("the declared confirmation vocabulary matches the panel's catalogue exactly", async () => {
-  const confirmation = await import(resolve(ROOT, "rora-frontend/src/commands/commandConfirmation.js"));
+  const confirmation = await importFromRoot("rora-frontend/src/commands/commandConfirmation.js");
   assert.deepEqual(
     compilerContract.CONTROL_VOCABULARY.confirmActions.slice().sort(),
     Object.values(confirmation.DESTRUCTIVE_ACTION).slice().sort(),
