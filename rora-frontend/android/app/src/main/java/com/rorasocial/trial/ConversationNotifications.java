@@ -17,17 +17,22 @@ import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.service.notification.StatusBarNotification;
+import android.util.AtomicFile;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.Person;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.IconCompat;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,17 +42,22 @@ import org.json.JSONObject;
 
 /**
  * Conversation notifications, notification contract v2
- * (docs/mobile/phase8b-notification-contract-v2.md, r2; owner-approved 2026-10-02).
+ * (docs/mobile/phase8b-notification-contract-v2.md, r3; owner-approved 2026-10-02).
  *
  * One notification per conversation, tagged with the push's opaque group key
  * `g` and refreshed by every push for it: the first message of a run may alert
  * (`s` 1), the rest update it quietly. Names and pictures are never in a push.
- * They come from Rora's display-details route, read with this installation's
- * display credential within a 4 s budget; anything slower or failing shows the
- * generic Rora wording built from the push's own count, so a notification is
- * never lost over a picture. Work that is known stale (another account's tag,
- * an event Rora no longer shows, a revoked credential) is dropped, never shown
- * generically. Nothing is posted for the conversation open on screen while the
+ *
+ * The shape follows the contract's §7.1 (Firebase gives onMessageReceived a
+ * short window): a push is posted at once, without the network, under the
+ * conversation's last known identity (its name and picture from the last
+ * details answer, kept in app-private storage) or else the generic Rora
+ * wording from the push's own count. Then the display-details route, read with
+ * this installation's credential within a 4 s budget, updates it in place,
+ * quietly; a quiet update for a conversation already known needs no request.
+ * A notification is never lost over a picture. Work that is known stale
+ * (another account's tag, an event Rora no longer shows, a revoked credential)
+ * is dropped. Nothing is posted for the conversation open on screen while the
  * app is in front. A tap carries the same data a v1 tap does to the Capacitor
  * push plugin, so the tap journal, the cold tap and the account check are
  * unchanged.
@@ -61,9 +71,9 @@ final class ConversationNotifications {
     private static final Pattern TAG = Pattern.compile("^[a-f0-9]{16,64}$");
     private static final Pattern GROUP = Pattern.compile("^[a-f0-9]{32}$");
     private static final String[] DATA_KEYS = { "v", "e", "a", "c", "g", "n", "s", "b" };
-    // The newest event settled per conversation in this process: a slower,
-    // older fetch that finishes later never overrides a newer one.
-    private static final Map<String, Long> newestDrawn = new ConcurrentHashMap<>();
+    // The newest event posted per conversation in this process: an older push,
+    // or an older answer that arrives later, never overrides a newer one.
+    private static final Map<String, Long> newestPosted = new ConcurrentHashMap<>();
     // When each conversation was last cleared here (read on this phone): an
     // answer to a request sent before that is not posted.
     private static final Map<String, Long> clearedAt = new ConcurrentHashMap<>();
@@ -87,14 +97,24 @@ final class ConversationNotifications {
         if (binding == null || !a.equals(binding.optString("attachmentTag"))) return;
         // The person is looking at this conversation: nothing to post.
         if (onScreen(g)) return;
-        Details details = Details.fetch(binding, e, System.currentTimeMillis() + BUDGET_MS);
-        settle(context, binding, data, details, "1".equals(data.get("s")), messageId);
+        long event = Long.parseLong(e);
+        if (!claim(g, event)) return;
+        boolean alert = "1".equals(data.get("s"));
+        long startedAt = System.currentTimeMillis();
+        Identity known = Identity.load(context, g);
+        // 1. At once, from the push alone.
+        StatusBarNotification existing = shown(context, g);
+        boolean quiet = alert ? false : existing == null || wasQuiet(existing);
+        post(context, messageId, data, Content.of(context, known, parseCount(n)), alert, quiet);
+        // 2. Then from Rora, unless this is a quiet update for a conversation it already knows.
+        if (!alert && known != null) return;
+        Details details = Details.fetch(binding, e, startedAt + BUDGET_MS);
+        settle(context, binding, data, details, messageId, event, startedAt, known);
     }
 
     /**
-     * Re-reads every conversation notification on show: after a conversation
-     * is read here, and when the app comes to the front. Read or no longer
-     * shown ones go; the rest are redrawn quietly with the current count.
+     * Re-reads every conversation notification on show, when the app comes to
+     * the front: read or withdrawn ones go, the rest update quietly.
      */
     static void reconcile(Context context) {
         final JSONObject binding = NotificationCredentialStore.load(context);
@@ -109,14 +129,15 @@ final class ConversationNotifications {
             Bundle extras = shown.getNotification().extras;
             String e = extras.getString("rora.e"), a = extras.getString("rora.a");
             if (binding == null || a == null || !a.equals(binding.optString("attachmentTag"))) { cancel(context, g); continue; }
-            if (asks.size() >= 8) continue;
+            if (!matches(DIGITS, e) || asks.size() >= 8) continue;
             Map<String, String> data = new HashMap<>();
             data.put("v", "2"); data.put("e", e); data.put("a", a); data.put("c", "directMessages"); data.put("g", g);
             data.put("n", extras.getString("rora.n", "1")); data.put("s", "0");
             Thread ask = new Thread(() -> {
-                Details details = Details.fetch(binding, e, System.currentTimeMillis() + BUDGET_MS);
-                // Could not ask: leave it as it is.
-                if (details.outcome != Outcome.GENERIC) settle(context, binding, data, details, false, "rora-v2-" + e);
+                long startedAt = System.currentTimeMillis();
+                Identity known = Identity.load(context, g);
+                Details details = Details.fetch(binding, e, startedAt + BUDGET_MS);
+                settle(context, binding, data, details, "rora-v2-" + e, Long.parseLong(e), startedAt, known);
             }, "rora-notifications");
             asks.add(ask);
             ask.start();
@@ -132,11 +153,12 @@ final class ConversationNotifications {
         }
     }
 
-    /** Logout or account change: nothing of the previous account stays on screen. */
+    /** Logout or account change: nothing of the previous account stays on screen or on disk. */
     static void clearAll(Context context) {
         activeGroupKey = null;
-        newestDrawn.clear();
+        newestPosted.clear();
         clearedAt.clear();
+        Identity.clearAll(context);
         NotificationManagerCompat.from(context).cancelAll();
     }
 
@@ -158,70 +180,87 @@ final class ConversationNotifications {
         return foreground && g.equals(activeGroupKey);
     }
 
-    private static void settle(Context context, JSONObject binding, Map<String, String> data, Details details, boolean alert, String messageId) {
-        String g = data.get("g");
-        if (details.outcome == Outcome.REVOKED) { NotificationCredentialStore.clear(context); cancel(context, g); return; }
-        // Still the same account when the answer arrives, and nothing newer
-        // settled: an older event's answer, even "read", is older news.
-        JSONObject current = NotificationCredentialStore.load(context);
-        if (current == null || !binding.optString("attachmentTag").equals(current.optString("attachmentTag"))) return;
-        long event = Long.parseLong(data.get("e"));
-        synchronized (newestDrawn) {
-            Long newest = newestDrawn.get(g);
-            if (newest != null && newest > event) return;
-            newestDrawn.put(g, event);
+    /** False when a newer push for this conversation was already posted. */
+    private static boolean claim(String g, long event) {
+        synchronized (newestPosted) {
+            Long newest = newestPosted.get(g);
+            if (newest != null && newest > event) return false;
+            newestPosted.put(g, event);
+            return true;
         }
-        if (details.outcome == Outcome.DROP || details.outcome == Outcome.READ) { cancel(context, g); return; }
-        // Read here, or opened on screen, while the answer was on its way.
-        Long cleared = clearedAt.get(g);
-        if ((cleared != null && cleared >= details.startedAt) || onScreen(g)) return;
-        int count = details.outcome == Outcome.SHOW ? details.unread : parseCount(data.get("n"));
-        post(context, messageId, data, count, alert, details);
     }
 
-    private static void post(Context context, String messageId, Map<String, String> data, int count, boolean alert, Details details) {
+    /** What Rora answered for a push already posted: update it in place, remove it, or leave it. */
+    private static void settle(Context context, JSONObject binding, Map<String, String> data, Details details,
+                               String messageId, long event, long startedAt, Identity known) {
+        String g = data.get("g");
+        if (details.outcome == Outcome.REVOKED) {
+            NotificationCredentialStore.clear(context);
+            Identity.clearAll(context);
+            cancel(context, g);
+            return;
+        }
+        // Could not ask (offline, slow, refused for now): what is shown stays.
+        if (details.outcome == Outcome.GENERIC) return;
+        // Still the same account, and still the newest push for this
+        // conversation: an older event's answer, even "read", is older news.
+        JSONObject current = NotificationCredentialStore.load(context);
+        if (current == null || !binding.optString("attachmentTag").equals(current.optString("attachmentTag"))) return;
+        Long newest = newestPosted.get(g);
+        if (newest != null && newest > event) return;
+        if (details.outcome == Outcome.DROP || details.outcome == Outcome.READ) { cancel(context, g); return; }
+        Identity identity = Identity.save(context, g, details, known);
+        // Read here, or opened on screen, while the answer was on its way.
+        Long cleared = clearedAt.get(g);
+        if ((cleared != null && cleared >= startedAt) || onScreen(g)) return;
+        // Tapped or swiped away meanwhile: not brought back.
+        StatusBarNotification existing = shown(context, g);
+        if (existing == null) return;
+        post(context, messageId, data, Content.of(context, details, identity), false, wasQuiet(existing));
+    }
+
+    /**
+     * Posts or updates the conversation's notification. `alert` lets it sound
+     * (the first message of a run); otherwise it never does. `quiet` marks a
+     * notification that began without sound, so its later updates keep the
+     * same silent state and group instead of moving it.
+     */
+    private static void post(Context context, String messageId, Map<String, String> data, Content content, boolean alert, boolean quiet) {
         ensureChannel(context);
         String g = data.get("g");
-        boolean detailed = details.outcome == Outcome.SHOW;
-        String title = detailed ? details.title : "Rora";
-        String body = detailed ? details.body : genericBody(count);
         PendingIntent tap = tapIntent(context, messageId, data);
         // What a lock screen that hides sensitive content shows instead.
         Notification lockVersion = new NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_rora)
-            .setContentTitle(detailed && !details.lockTitle.isEmpty() ? details.lockTitle : "Rora")
-            .setContentText(detailed && !details.lockBody.isEmpty() ? details.lockBody : genericBody(count))
+            .setContentTitle(content.lockTitle)
+            .setContentText(content.lockBody)
             .build();
         Bundle extras = new Bundle();
         extras.putString("rora.e", data.get("e"));
         extras.putString("rora.a", data.get("a"));
-        extras.putString("rora.n", String.valueOf(count));
+        extras.putString("rora.n", String.valueOf(content.count));
+        extras.putBoolean("rora.quiet", quiet);
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_rora)
-            .setContentTitle(title)
-            .setContentText(body)
+            .setContentTitle(content.title)
+            .setContentText(content.body)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(lockVersion)
-            .setNumber(count)
+            .setNumber(content.count)
             .setAutoCancel(true)
             .setContentIntent(tap)
-            // The first message of a run may sound; updates inside it never do,
-            // even if the person had swiped the notification away.
             .setOnlyAlertOnce(!alert)
-            .setSilent(!alert)
+            .setSilent(quiet)
             .addExtras(extras);
-        if (detailed && "dm".equals(details.kind)) {
-            // The sender's picture, or the bundled Rora icon when there is none to
-            // show (avatar 204) or it could not arrive in time. A group has none.
-            Bitmap picture = details.avatar != null ? details.avatar : bundledIcon(context);
-            Person.Builder sender = new Person.Builder().setName(title).setKey("rora:" + g);
-            if (picture != null) sender.setIcon(IconCompat.createWithBitmap(picture));
+        if (content.messaging) {
+            Person.Builder sender = new Person.Builder().setName(content.title).setKey("rora:" + g);
+            if (content.picture != null) sender.setIcon(IconCompat.createWithBitmap(content.picture));
             builder.setStyle(new NotificationCompat.MessagingStyle(new Person.Builder().setName("You").build())
-                .addMessage(body, System.currentTimeMillis(), sender.build()));
-            if (picture != null) builder.setLargeIcon(picture);
+                .addMessage(content.body, System.currentTimeMillis(), sender.build()));
         }
+        if (content.picture != null) builder.setLargeIcon(content.picture);
         try {
             NotificationManagerCompat.from(context).notify(g, NOTIFICATION_ID, builder.build());
         } catch (SecurityException notAllowed) {
@@ -255,6 +294,19 @@ final class ConversationNotifications {
         manager.createNotificationChannel(channel);
     }
 
+    private static StatusBarNotification shown(Context context, String g) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager == null) return null;
+        for (StatusBarNotification active : manager.getActiveNotifications()) {
+            if (active.getId() == NOTIFICATION_ID && g.equals(active.getTag())) return active;
+        }
+        return null;
+    }
+
+    private static boolean wasQuiet(StatusBarNotification existing) {
+        return existing.getNotification().extras.getBoolean("rora.quiet", false);
+    }
+
     private static void cancel(Context context, String g) {
         NotificationManagerCompat.from(context).cancel(g, NOTIFICATION_ID);
     }
@@ -282,11 +334,23 @@ final class ConversationNotifications {
         }
     }
 
-    /** The contract's generic grammar: 1, 2-9, then 9+. */
+    // The contract's grammar (Appendix A): 1, 2-9, then 9+.
     static String genericBody(int count) {
-        if (count <= 1) return "You have 1 new message";
-        if (count <= 9) return "You have " + count + " new messages";
-        return "You have 9+ new messages";
+        return "You have " + countWords(count);
+    }
+
+    private static String dmBody(int count) {
+        return "sent you " + countWords(count);
+    }
+
+    private static String groupBody(int count) {
+        return countWords(count);
+    }
+
+    private static String countWords(int count) {
+        if (count <= 1) return "1 new message";
+        if (count <= 9) return count + " new messages";
+        return "9+ new messages";
     }
 
     private static int parseCount(String n) {
@@ -297,17 +361,169 @@ final class ConversationNotifications {
         return value != null && pattern.matcher(value).matches();
     }
 
+    /** What one post shows. The lock-screen version never names anyone. */
+    private static final class Content {
+        String title;
+        String body;
+        String lockTitle = "Rora";
+        String lockBody;
+        int count;
+        boolean messaging;
+        Bitmap picture;
+
+        /** From the push alone: the conversation's last known identity, or the generic wording. */
+        static Content of(Context context, Identity known, int count) {
+            Content content = new Content();
+            content.count = count;
+            content.lockBody = genericBody(count);
+            if (known == null) {
+                content.title = "Rora";
+                content.body = genericBody(count);
+                return content;
+            }
+            content.title = known.title;
+            content.messaging = "dm".equals(known.kind);
+            content.body = content.messaging ? dmBody(count) : groupBody(count);
+            // The sender's picture, or the bundled Rora icon when there is none to show. A group has none.
+            if (content.messaging) content.picture = known.avatar != null ? known.avatar : bundledIcon(context);
+            return content;
+        }
+
+        /** From Rora's answer: its wording, its current count. */
+        static Content of(Context context, Details details, Identity identity) {
+            Content content = new Content();
+            content.count = details.unread;
+            content.title = details.title;
+            content.body = details.body;
+            content.lockTitle = details.lockTitle.isEmpty() ? "Rora" : details.lockTitle;
+            content.lockBody = details.lockBody.isEmpty() ? genericBody(details.unread) : details.lockBody;
+            content.messaging = "dm".equals(details.kind);
+            if (content.messaging) content.picture = identity.avatar != null ? identity.avatar : bundledIcon(context);
+            return content;
+        }
+    }
+
+    /**
+     * A conversation's last known name and picture, so the next push for it can
+     * be posted at once without the network. App-private and never backed up;
+     * cleared with everything else on logout and account change.
+     */
+    private static final class Identity {
+        private static final Object LOCK = new Object();
+        private static final int KEPT = 64;
+        final String kind;
+        final String title;
+        final Bitmap avatar;
+
+        private Identity(String kind, String title, Bitmap avatar) {
+            this.kind = kind;
+            this.title = title;
+            this.avatar = avatar;
+        }
+
+        private static File folder(Context context) {
+            return new File(context.getNoBackupFilesDir(), "rora_push_identity");
+        }
+
+        static Identity load(Context context, String g) {
+            synchronized (LOCK) {
+                try {
+                    File meta = new File(folder(context), g + ".json");
+                    if (!meta.isFile()) return null;
+                    JSONObject json = new JSONObject(new String(new AtomicFile(meta).readFully(), StandardCharsets.UTF_8));
+                    String kind = json.optString("kind"), title = json.optString("title");
+                    if (title.isEmpty() || !("dm".equals(kind) || "group".equals(kind))) return null;
+                    File picture = new File(folder(context), g + ".png");
+                    Bitmap avatar = "dm".equals(kind) && picture.isFile() ? BitmapFactory.decodeFile(picture.getPath()) : null;
+                    return new Identity(kind, title, avatar);
+                } catch (Exception unreadable) {
+                    return null;
+                }
+            }
+        }
+
+        /** Records Rora's answer. A picture that could not arrive keeps the one already known. */
+        static Identity save(Context context, String g, Details details, Identity known) {
+            boolean dm = "dm".equals(details.kind);
+            Bitmap avatar = !dm || details.picture == Picture.NONE ? null
+                : details.picture == Picture.SHOWN ? details.avatar
+                : known != null ? known.avatar : null;
+            Identity identity = new Identity(dm ? "dm" : "group", details.title, avatar);
+            synchronized (LOCK) {
+                try {
+                    File folder = folder(context);
+                    if (!folder.isDirectory() && !folder.mkdirs()) return identity;
+                    JSONObject json = new JSONObject().put("kind", identity.kind).put("title", identity.title);
+                    write(new File(folder, g + ".json"), json.toString().getBytes(StandardCharsets.UTF_8));
+                    File picture = new File(folder, g + ".png");
+                    if (avatar == null) {
+                        remove(picture);
+                    } else if (details.picture == Picture.SHOWN) {
+                        ByteArrayOutputStream png = new ByteArrayOutputStream();
+                        avatar.compress(Bitmap.CompressFormat.PNG, 100, png);
+                        write(picture, png.toByteArray());
+                    }
+                    prune(folder);
+                } catch (Exception notKept) {
+                    // Posted all the same; the next push asks again.
+                }
+            }
+            return identity;
+        }
+
+        static void clearAll(Context context) {
+            synchronized (LOCK) {
+                File[] files = folder(context).listFiles();
+                if (files == null) return;
+                for (File file : files) remove(file);
+            }
+        }
+
+        private static void write(File file, byte[] bytes) throws IOException {
+            AtomicFile atomic = new AtomicFile(file);
+            FileOutputStream out = atomic.startWrite();
+            try {
+                out.write(bytes);
+                atomic.finishWrite(out);
+            } catch (IOException failed) {
+                atomic.failWrite(out);
+                throw failed;
+            }
+        }
+
+        /** Keeps the most recently answered conversations only. */
+        private static void prune(File folder) {
+            File[] metas = folder.listFiles((dir, name) -> name.endsWith(".json"));
+            if (metas == null || metas.length <= KEPT) return;
+            Arrays.sort(metas, (x, y) -> Long.compare(x.lastModified(), y.lastModified()));
+            for (int i = 0; i < metas.length - KEPT; i++) {
+                String g = metas[i].getName().substring(0, metas[i].getName().length() - ".json".length());
+                remove(metas[i]);
+                remove(new File(folder, g + ".png"));
+            }
+        }
+
+        private static void remove(File file) {
+            // One that cannot go now is overwritten, pruned or cleared later.
+            //noinspection ResultOfMethodCallIgnored
+            file.delete();
+        }
+    }
+
     private enum Outcome { SHOW, GENERIC, READ, DROP, REVOKED }
+
+    // What the avatar route said: a picture, none to show (204, or a group), or no answer in time.
+    private enum Picture { SHOWN, NONE, UNKNOWN }
 
     private static final class Details {
         Outcome outcome = Outcome.GENERIC;
-        final long startedAt = System.currentTimeMillis();
         String kind = "dm";
         String title = "";
         String body = "";
         String lockTitle = "";
         String lockBody = "";
         int unread = 1;
+        Picture picture = Picture.UNKNOWN;
         Bitmap avatar;
 
         static Details fetch(JSONObject binding, String event, long deadline) {
@@ -328,7 +544,7 @@ final class ConversationNotifications {
                 JSONObject text = json.optJSONObject("text");
                 JSONObject lock = json.optJSONObject("lock");
                 if (unread < 1 || text == null || lock == null) return details;
-                details.kind = json.optString("kind", "dm");
+                details.kind = "group".equals(json.optString("kind")) ? "group" : "dm";
                 details.title = text.optString("title");
                 details.body = text.optString("body");
                 details.lockTitle = lock.optString("title");
@@ -336,17 +552,23 @@ final class ConversationNotifications {
                 details.unread = unread;
                 if (details.title.isEmpty() || details.body.isEmpty()) return details;
                 details.outcome = Outcome.SHOW;
-                if (json.optBoolean("avatar") && System.currentTimeMillis() < deadline) {
+                if (!json.optBoolean("avatar") || "group".equals(details.kind)) {
+                    details.picture = Picture.NONE;
+                } else if (System.currentTimeMillis() < deadline) {
                     try {
                         Response picture = get(origin + binding.optString("avatarPath") + "?e=" + event, credential, deadline);
-                        if (picture.status == 200 && picture.body.length > 0) details.avatar = circle(picture.body);
+                        if (picture.status == 204) details.picture = Picture.NONE;
+                        else if (picture.status == 200 && picture.body.length > 0) {
+                            details.avatar = circle(picture.body);
+                            if (details.avatar != null) details.picture = Picture.SHOWN;
+                        }
                     } catch (Exception noPicture) {
-                        // Shown without a picture rather than late.
+                        // Shown without a new picture rather than late.
                     }
                 }
                 return details;
             } catch (Exception unavailable) {
-                // Offline, a timeout or an unreadable answer: the generic notification.
+                // Offline, a timeout or an unreadable answer: what is shown stays.
                 return details;
             }
         }
