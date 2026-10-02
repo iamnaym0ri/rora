@@ -1,0 +1,26 @@
+{
+ "branch": "server/phase8b-build-hygiene 2ca3d1148da148e5bd18ec3a53da80ef5b3bb4ed (from main b0013b3e)",
+ "windowsSafeTestImports": {
+  "commit": "53e15c98 (cherry-pick -x of the laptop's d758e819283e7ba52ca460ee9772874cf655d323)",
+  "files": 3,
+  "bound": 0,
+  "test": "test:command-panel-phase2 passes on Linux (18/18, 9526/9526)"
+ },
+ "gradleChecksumPin": {
+  "commit": "abcc8e8331f645cbe5239915379d3ef76511a455",
+  "value": "ed1a8d686605fd7c23bdf62c7fc7add1c5b23b2bbc3721e661934ef4a4911d7c",
+  "positive": "fresh GRADLE_USER_HOME: downloaded, verified, 'Gradle 8.14.3'",
+  "negative": "wrong value: 'Verification of Gradle distribution failed!'",
+  "wrapperJar": "committed gradle-wrapper.jar sha256 7d3a4ac4\u20266172 = Gradle's published value"
+ },
+ "gitattributes": {
+  "commit": "2ca3d1148da148e5bd18ec3a53da80ef5b3bb4ed",
+  "rules": "* text=auto eol=lf; *.bat/*.cmd eol=crlf; seven CRLF-committed files -text",
+  "renormalize": "git add --renormalize . stages nothing (no index change, no binding change)",
+  "reproduction": {
+   "main cloned with core.autocrlf=true": "legal integrity FAIL (source_mismatch on bound files, CRLF working tree)",
+   "this branch cloned with core.autocrlf=true": "legal integrity OK; gradlew.bat CRLF"
+  }
+ },
+ "notDone": "no repo-wide renormalization; the seven CRLF files keep their bytes"
+}

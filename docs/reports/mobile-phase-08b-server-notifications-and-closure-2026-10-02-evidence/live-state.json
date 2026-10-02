@@ -1,0 +1,80 @@
+{
+ "capturedAt": "2026-10-02T23:20Z",
+ "readOnly": true,
+ "health": {
+  "url": "https://api.rorasocial.com/health",
+  "status": "ok",
+  "deployedSha": "5f4a57a2e5e33bdd44b8fafc72bb288c4e8111a9",
+  "checks": {
+   "supabase": "healthy",
+   "sessionStore": "healthy",
+   "redis": "healthy"
+  }
+ },
+ "railway": {
+  "rora (API)": {
+   "deployment": "1f9f4ebc",
+   "status": "SUCCESS",
+   "sha": "5f4a57a2e5e3",
+   "at": "2026-10-02T17:59:01Z"
+  },
+  "push dispatcher": {
+   "deployment": "41175445",
+   "status": "SUCCESS",
+   "sha": "5f4a57a2e5e3",
+   "at": "2026-10-02T17:59:01Z"
+  },
+  "scrapper": {
+   "deployment": "a1209077",
+   "status": "SUCCESS",
+   "sha": "5f4a57a2e5e3"
+  },
+  "verse rec worker": {
+   "deployment": "b6ec84c0",
+   "status": "SUCCESS",
+   "sha": "5f4a57a2e5e3"
+  },
+  "growth daily": {
+   "deployment": "7623cb70",
+   "status": "SUCCESS",
+   "sha": "5f4a57a2e5e3"
+  },
+  "adorable-analysis": {
+   "note": "skips main changes"
+  },
+  "builder": {
+   "note": "skips main changes"
+  },
+  "b0013b3e (docs)": "SKIPPED on every service"
+ },
+ "environmentNamesChecked": {
+  "method": "Railway GraphQL variables, NAMES only; SESSION_SECRET compared by sha256 of each value, values never printed or stored",
+  "rora": [
+   "SESSION_SECRET",
+   "REDIS_URL",
+   "SUPABASE_URL",
+   "RORA_PUSH_ENABLED",
+   "RORA_DATA_KEY_*",
+   "RORA_INDEX_KEY_*",
+   "RORA_PUSH_APNS_CONFIG_JSON",
+   "RORA_PUSH_FCM_SERVICE_ACCOUNT_JSON",
+   "RORA_PUSH_ANDROID_PACKAGE"
+  ],
+  "push dispatcher": [
+   "SESSION_SECRET",
+   "REDIS_URL",
+   "SUPABASE_URL",
+   "RORA_PUSH_ENABLED",
+   "RORA_PUSH_DISPATCH_BATCH",
+   "RORA_PUSH_DISPATCH_INTERVAL_MS",
+   "RORA_DATA_KEY_*",
+   "RORA_INDEX_KEY_*",
+   "RORA_PUSH_APNS_CONFIG_JSON",
+   "RORA_PUSH_FCM_SERVICE_ACCOUNT_JSON",
+   "RORA_PUSH_ANDROID_PACKAGE"
+  ],
+  "SESSION_SECRET identical on rora and push dispatcher": true,
+  "RORA_PUSH_V2_COHORT": "absent on both (activation off)"
+ },
+ "migrationState": "push_installations.protocol NOT present in production (the migration is unapplied; the dormant code reads its absence as protocol 1)"
+}
