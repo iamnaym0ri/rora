@@ -21,6 +21,13 @@ export const pushRegisterSchema = z.object({
   // an FCM registration token is a longer opaque string. Both are checked
   // again, per platform, in the service.
   token: z.string().min(32).max(4096).regex(/^[^\s\u0000-\u001f]+$/, "token contains whitespace or control characters"),
+  // What this build can render (docs/mobile/phase8b-notification-contract-v2.md
+  // §3). Optional and forgiving: a malformed value means "protocol 1", never a
+  // failed registration, because a phone that cannot register gets no
+  // notifications at all.
+  capabilities: z.object({
+    notifications: z.number().int().min(1).max(99).optional(),
+  }).optional().catch(undefined),
 });
 
 export const pushDetachSchema = z.object({

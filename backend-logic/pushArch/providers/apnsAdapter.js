@@ -87,6 +87,27 @@ export function closeApnsSessions() {
 }
 
 /**
+ * The request body, from what pushContract built and validated.
+ *
+ * A protocol-1 payload carries no `apns` options and produces exactly the
+ * bytes it always has. `apns` (protocol 2, and the badge for a protocol-2
+ * iPhone) can only add the four presentation keys the contract allows.
+ */
+export function apnsBody(payload) {
+  const options = payload.apns || {};
+  const aps = { alert: { title: payload.visible.title, body: payload.visible.body } };
+  // A quiet update is the only payload without a sound.
+  if (options.sound !== false) aps.sound = "default";
+  aps["thread-id"] = payload.threadId;
+  if (Number.isInteger(options.badge)) aps.badge = options.badge;
+  // Lets the notification service extension fetch the names and picture.
+  if (options.mutableContent === true) aps["mutable-content"] = 1;
+  if (options.interruptionLevel) aps["interruption-level"] = options.interruptionLevel;
+  // Rora's own data, exactly what pushContract built and validated.
+  return JSON.stringify({ aps, r: payload.data });
+}
+
+/**
  * Send one notification.
  *
  * @returns {Promise<{ accepted: boolean, uncertain: boolean, messageId: string|null,
@@ -107,15 +128,7 @@ export async function sendApns({ token, payload, config, environment, now = Date
   // means here.
   const expiration = Math.floor(now / 1000) + Math.max(1, Number(payload.ttlSeconds) || 0);
 
-  const body = JSON.stringify({
-    aps: {
-      alert: { title: payload.visible.title, body: payload.visible.body },
-      sound: "default",
-      "thread-id": payload.threadId,
-    },
-    // Rora's own data, exactly what pushContract built and validated.
-    r: payload.data,
-  });
+  const body = apnsBody(payload);
 
   let authorization;
   try {
