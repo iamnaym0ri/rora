@@ -1,0 +1,97 @@
+{
+  "what": "Phase 8B Android: the owner's UX batch (Feed, avatar fallback, Overview, Profile, half-sheet swipes, swipe back and in-memory returns) and the launcher/app icon, built, installed and verified on the Galaxy A16",
+  "report": "docs/reports/mobile-phase-08b-android-device-testing.md section 6.10",
+  "date": "2026-10-01 evening to 2026-10-02 (America/Chicago)",
+  "device": { "model": "SM-A166U (Galaxy A16)", "android": "16 / One UI 8", "webview": "134.0.6998.135", "navigation": "three-button (owner's setting, unchanged)" },
+  "account": "the owner's account on the phone; DM and profile checks only with the owner's own second account; one non-friend check by rewriting that account's profile response in flight (viewerRelation friend -> outsider), nothing sent",
+  "branch": "android/phase8b-device-testing",
+  "base": "83ffa4c0",
+  "commits": [
+    { "sha": "b878f1ee", "what": "Feed: Rora.JoinedFeed, Friends in the top bar, verse post actions and the ... menu", "bindingsRerecorded": ["rora-frontend/src/main/sections/FeedSection.jsx", "rora-frontend/src/main/MainShell.jsx (title hunks only; final value in fa08cff3)"] },
+    { "sha": "08cf8a94", "what": "a profile picture that fails to load shows the default avatar", "bindingsRerecorded": ["rora-frontend/src/utils/mediaFallback.js"] },
+    { "sha": "9e9e374c", "what": "Overview: Unread untinted, the card follows the rail, the panel without backdrop blur", "bindingsRerecorded": [] },
+    { "sha": "6d7ba090", "what": "Profile: buttons and stats fit, friend request beside Share, sticky stream stays put, half-height empty tabs, own profile remembered", "bindingsRerecorded": [] },
+    { "sha": "0f5116f6", "what": "every half sheet swipes away toward its edge (MobileBottomSheet, useSwipeDownToClose)", "bindingsRerecorded": [] },
+    { "sha": "fa08cff3", "what": "swipe back settles off screen until swapped, DM list underlay, edge = back, reply = swipe left, `stays`; Messages and Verse hub remembered", "bindingsRerecorded": ["rora-frontend/src/main/MainShell.jsx", "rora-frontend/src/main/settings/SettingsPage.jsx", "rora-frontend/src/main/sections/VersesSection.jsx"] },
+    { "sha": "9431a163", "what": "launcher and app icons: the vector Verse hub star at 48.7% of the visible face, centred", "bindingsRerecorded": [] }
+  ],
+  "legalBindings": "306 source bindings match their blobs at each of the 7 commits (checked from git objects per commit); no legal text changed in any re-recorded file",
+  "finalBuild": {
+    "appCode": "9431a163",
+    "apk": "debug, laptop-signed, release profile build 2",
+    "apkSha256": "5a9a5eb17434ec21222c46225fed35117b2d81670d30a4745d8ed282eee3bf9c",
+    "installedMatches": true
+  },
+  "deviceResults": {
+    "feed": {
+      "topBar": "Rora.JoinedFeed; Search, Friends (with its unseen-count badge), inbox, more; the 'Joined Verse Feed' row is not rendered on the phone",
+      "verseCard": "like, comment, share on the left, Enter alone on the right; ... in the corner opens Save / Report; a tap outside, Back and Escape close it",
+      "roraAvatar": "the @rora post header shows the black default avatar (its picture object returns 404 from the media gateway; server data)",
+      "evidence": ["ux-feed-topbar-joinedfeed-friends.png", "ux-feed-card-header-default-avatar.png", "ux-feed-post-more-menu.png", "ux-feed-card-actions.png"]
+    },
+    "overview": {
+      "unreadTile": "background transparent, text rgba(255,255,255,.56): no tint",
+      "railSwipe": "swipe left: selected 0 -> 1 of 3, card slides in as next; swipe right: back to 0, card as previous",
+      "panel": "open h=419 -> drag up on the header: expanded h=740 -> drag down: h=419 -> drag down from the body (scrollTop 0): closed; backdrop-filter none",
+      "switchWrapper": "wrapper height 369 = card height 369 (flex 1 1 0)"
+    },
+    "profile": {
+      "own": "Edit profile 105 px wide, not clipped; SUBACCOUNTS label whole; empty tab 276 px (half the stream); gap under the pinned switcher 12 px",
+      "friend": "Message 105 px, not clipped; back pill not shown; pinned at max scroll 523 with the gap 12 px; the stream scrolls inside",
+      "nonFriend": "Add friend 105 px (not clipped) to the left of Share 90 px, then ... 38 px; nothing left in the heading. Requested and Accept use the same button, labels not longer, not device-checked",
+      "friendsSheet": "own profile -> Friends -> a friend: the sheet closes; their profile opens with no sheet (0.7 s and 4.7 s after the tap)",
+      "evidence": ["ux-profile-own-actions-stats-before.png", "ux-profile-own-actions-stats-after.png", "ux-profile-friend-actions-stats-before.png", "ux-profile-friend-actions-stats-after.png", "ux-profile-nonfriend-actions-stats-after.png"]
+    },
+    "halfSheets": {
+      "method": "input swipe started on each sheet's body",
+      "search": "top sheet: drag up 520 px from a recent-search row -> closed (the row's search did not run)",
+      "friendsCorner": "drag down 620 px from the body -> closed",
+      "attachmentChooser": "drag down 620 px starting on an option -> closed, no picker opened, Rora stayed in front",
+      "profileActions": "drag down 620 px starting on an action row -> closed, no action ran"
+    },
+    "swipeBackHeld": {
+      "method": "finger held mid-swipe with input motionevent; DOM read while held",
+      "dmFromMessage": "progress 0.463; DM pane at 177.8 px with shadow; list underneath (absolute, x -45 px = (0.463 - 1) x 22% of 384); released: list, no reply bar, no loading",
+      "dmFromEdge": "start x 12 device px: progress 0.730, list at x -23; released: list",
+      "shortDrag": "120 device px and let go: stays in the DM, translate cleared",
+      "replyLeft": "swipe left on a message: reply bar shown; cancelled",
+      "profile": "progress 0.483, shadow; released: back to the DM",
+      "versePreview": "progress 0.483, shadow; released: back to the hub"
+    },
+    "returnTimelines": {
+      "method": "an in-page recorder sampling every frame for 3 s from just before the finger lifts; times include about 150-250 ms of adb latency",
+      "friendProfileToDm": "page off screen at 432 px (width + shadow), never back on screen; Messages at 787 ms with 40 remembered messages; no loading frame; returning class held to 1211 ms so the slide-in completes",
+      "versePreviewToHub": "hub with its 3 tiles at 530 ms; no loading frame (before the hub fix: 'loading verse hub' for about 1 s)",
+      "settingsSectionToList": "same page reused: back in from the left with the list at 475 ms",
+      "settingsListOut": "profile at 532 ms; no loading frame (before the own-profile memory: 'Loading' for about 2.1 s)",
+      "friendFromOwnProfileBack": "same page reused: back in from the left at 704 ms as the own profile (view self); no loading frame (before: about 1.8 s)"
+    },
+    "icon": {
+      "generated": "star spans 48.6-50% of the visible face at every density (parity rounding), centre exact (216.0 of 216.0 at xxxhdpi); iOS 1024: 48.8%, centre 512.0",
+      "onDevice": "One UI 8 app drawer: face 165 px, the star's coloured height 82 px = 49.7%, vertical centre 113.0 against the face's 113.5; the gradient's darker right tip makes the coloured extent read about 2 px left of centre, the shape itself is centred",
+      "evidence": ["launcher-icon-sizes-before.png", "launcher-icon-new-vs-verse-hub.png", "launcher-icon-themed-monochrome.png", "launcher-icon-a16-app-drawer.png"]
+    }
+  },
+  "checks": {
+    "test:mobile": "75/75",
+    "test:account-state": "41/41",
+    "test:main-type": "OK",
+    "test:theme-contrast": "OK, 32 pairings",
+    "brandAssets --check": "pass",
+    "bundleFonts --check": "pass",
+    "legalIntegrity": "pass",
+    "eslint": "no new problems in the changed files; pre-existing only: FeedSection.jsx 4 unused variables, ProfileSection.jsx 1 warning, SettingsPage.jsx 1 warning (each also at 83ffa4c0)"
+  },
+  "observations": [
+    "The @rora account's profile picture object returns 404 from the media gateway; its Aesthetics subaccount references the same object. Server data: restore or re-upload.",
+    "A friend's profile background (shell background, fetched as a blob) appeared about 6 s after the profile opened; not changed here.",
+    "On a phone, swipe-to-reply in DMs is now a swipe left (shared code: the iPhone too)."
+  ],
+  "notRun": [
+    "gesture-navigation mode (the phone stays on three-button navigation, the owner's setting)",
+    "the home-screen icon in person (checked on the device in the app drawer; Rora is not on home pages 1-2)",
+    "Requested and Accept friend-request states on a device",
+    "iPhone: everything (see the iMac packet)"
+  ],
+  "privacy": "Evidence is crops only, reviewed: no other member's photo, caption, name or message. Full captures stayed private and were deleted, as were three earlier screen recordings left in adb's scratch folder on the phone. No credentials or device tokens recorded."
+}

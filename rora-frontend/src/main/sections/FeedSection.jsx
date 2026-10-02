@@ -31,7 +31,9 @@ import MentionRichText from "../components/MentionRichText.jsx";
 import { useUserModeration } from "../moderation/userModerationContext.js";
 import { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
+import PostMoreMenu from "../components/PostMoreMenu.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
+import { normalizeAvatarSource } from "../utils/profileDefaults.js";
 import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
 import {
@@ -40,7 +42,7 @@ import {
   getPacketVerseIdentity,
 } from "../feed/joinedVerseBundles.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
-import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
+import { MobileBottomSheet, MobileOverlayLayer } from "../mobile/MobileOverlayPrimitives.jsx";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
@@ -592,6 +594,9 @@ function JoinedVerseMediaTile({
         },
       }
     : {};
+  // Android's Back closes the comments, as it closes the app's other sheets.
+  // It used to leave the Feed for the previous section instead.
+  useDismissLayer(mobileMode && commentsOpen, () => setCommentsOpen(false));
 
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [carouselBaselineHeight, setCarouselBaselineHeight] = useState(null);
@@ -921,13 +926,8 @@ function JoinedVerseMediaTile({
   const timestamp = formatShortDate(packet?.meta?.createdAt);
   const renderCommentAvatar = (comment = {}) => {
     const username = String(comment?.username || "user").replace(/^@/, "") || "user";
-    const avatar = comment.pfp ? (
-      <img src={comment.pfp} alt={username} />
-    ) : (
-      <span className="main-media-comment-avatar-fallback">
-        {String(username || "U").charAt(0).toUpperCase()}
-      </span>
-    );
+    // No picture means the black default, as everywhere else (owner).
+    const avatar = <img src={normalizeAvatarSource(comment.pfp)} alt={username} />;
     const isClickable = canOpenCommentProfile?.(comment?.userId) === true;
     if (!isClickable) return avatar;
     return (
@@ -958,6 +958,57 @@ function JoinedVerseMediaTile({
     );
   };
 
+  const isSaved = !!packet?.meta?.isSaved;
+  const reportPost = () => void reportSubject(REPORT_SUBJECT_TYPES.POST, reportPostId, {
+    userId: postAuthorUserId || null,
+    username: authorUsername,
+  });
+  const likeButton = (
+    <button
+      type="button"
+      className={`main-media-tile-action${likedByMe ? " is-on is-liked" : ""}`}
+      onClick={onToggleLike}
+      disabled={likePending || !likeAction?.endpoint}
+      aria-label="Like post"
+    >
+      <Heart size={14} fill={likedByMe ? "currentColor" : "none"} />
+      {formatCount(likeCount)}
+    </button>
+  );
+  const commentButton = (
+    <button
+      type="button"
+      className={`main-media-tile-action${commentsOpen ? " is-on" : ""}`}
+      onClick={onToggleComments}
+      aria-label={commentsOpen ? "Close comments" : "Open comments"}
+    >
+      <MessageCircle size={14} />
+      {formatCount(commentCount)}
+    </button>
+  );
+  const shareButton = (
+    <button
+      type="button"
+      className="main-media-tile-action"
+      onClick={() => onOpenShare?.(packet)}
+      aria-label="Share post"
+    >
+      <Share2 size={14} />
+      {formatCount(shareCount)}
+    </button>
+  );
+  const enterButton = (
+    <button
+      type="button"
+      className="main-media-tile-action is-enter"
+      onClick={() => onEnterVerse?.(packet)}
+      aria-label="Enter verse"
+    >
+      <ExternalLink size={14} />
+      Enter
+    </button>
+  );
+
   return (
     <article className={`main-media-tile${mobileMode ? " is-mobile-feed-card" : ""}`}>
       <header className="main-media-tile-head">
@@ -966,25 +1017,46 @@ function JoinedVerseMediaTile({
           className="main-media-tile-author"
           onClick={() => onOpenAuthorProfile?.(packet?.meta?.authorUserId)}
         >
-          {packet?.content?.authorPfp || meta?.iconUrl ? (
-            <img
-              src={packet?.content?.authorPfp || meta?.iconUrl || ""}
-              alt={authorUsername}
-              className="main-media-tile-avatar"
-            />
-          ) : (
-            <span className="main-media-author-fallback">{authorUsername.charAt(0).toUpperCase()}</span>
-          )}
+          {/* No picture (or one the server can no longer find) is the black
+              default, never a letter or the Verse's icon (owner). */}
+          <img
+            src={normalizeAvatarSource(packet?.content?.authorPfp)}
+            alt={authorUsername}
+            className="main-media-tile-avatar"
+          />
           <span>
             <strong>@{authorUsername}</strong>
             <small>{timestamp}</small>
           </span>
         </button>
-        <span className="main-media-tile-verse-pill" data-verse={normalizeVerseKey(verseKey)}>
-          <span aria-hidden="true">{verseDecor}</span>
-          <span>{verseName}</span>
-          <span aria-hidden="true">{verseDecor}</span>
-        </span>
+        {/* On a phone the corner holds Save and Report behind one button, so
+            the action row keeps like, comment and share with Enter apart. */}
+        {mobileMode ? (
+          <PostMoreMenu
+            items={[
+              {
+                key: "save",
+                label: isSaved ? "Unsave" : "Save",
+                active: isSaved,
+                icon: <Bookmark size={15} fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />,
+                onClick: () => onToggleSave?.(packet),
+              },
+              canReportPost ? {
+                key: "report",
+                label: "Report",
+                destructive: true,
+                icon: <Flag size={15} aria-hidden="true" />,
+                onClick: reportPost,
+              } : null,
+            ]}
+          />
+        ) : (
+          <span className="main-media-tile-verse-pill" data-verse={normalizeVerseKey(verseKey)}>
+            <span aria-hidden="true">{verseDecor}</span>
+            <span>{verseName}</span>
+            <span aria-hidden="true">{verseDecor}</span>
+          </span>
+        )}
       </header>
 
       <div
@@ -1019,208 +1091,185 @@ function JoinedVerseMediaTile({
       ) : null}
 
       <div className="main-media-tile-actions">
-        <button
-          type="button"
-          className={`main-media-tile-action${likedByMe ? " is-on is-liked" : ""}`}
-          onClick={onToggleLike}
-          disabled={likePending || !likeAction?.endpoint}
-          aria-label="Like post"
-        >
-          <Heart size={14} fill={likedByMe ? "currentColor" : "none"} />
-          {formatCount(likeCount)}
-        </button>
-
-        <button
-          type="button"
-          className={`main-media-tile-action${commentsOpen ? " is-on" : ""}`}
-          onClick={onToggleComments}
-          aria-label={commentsOpen ? "Close comments" : "Open comments"}
-        >
-          <MessageCircle size={14} />
-          {formatCount(commentCount)}
-        </button>
-
-        <button
-          type="button"
-          className={`main-media-tile-action${packet?.meta?.isSaved ? " is-on is-saved" : ""}`}
-          onClick={() => onToggleSave?.(packet)}
-          aria-label={packet?.meta?.isSaved ? "Unsave post" : "Save post"}
-        >
-          <Bookmark size={14} fill={packet?.meta?.isSaved ? "currentColor" : "none"} />
-          {packet?.meta?.isSaved ? "Saved" : "Save"}
-        </button>
-
-        <button
-          type="button"
-          className="main-media-tile-action"
-          onClick={() => onOpenShare?.(packet)}
-          aria-label="Share post"
-        >
-          <Share2 size={14} />
-          {formatCount(shareCount)}
-        </button>
-
-        <button
-          type="button"
-          className="main-media-tile-action"
-          onClick={() => onEnterVerse?.(packet)}
-          aria-label="Enter verse"
-        >
-          <ExternalLink size={14} />
-          Enter
-        </button>
-
-        {canReportPost ? (
-          <button
-            type="button"
-            className="main-media-tile-action"
-            onClick={() => void reportSubject(REPORT_SUBJECT_TYPES.POST, reportPostId, {
-              userId: postAuthorUserId || null,
-              username: authorUsername,
-            })}
-            aria-label="Report post"
-          >
-            <Flag size={14} />
-            Report
-          </button>
-        ) : null}
-      </div>
-
-      <div className={`main-media-tile-comments${commentsOpen ? " is-open" : ""}`}>
-        <div
-          className={`main-media-tile-comments-inner${commentsDragging ? " is-dragging" : ""}`}
-          style={mobileMode && (commentsDragY || commentsDragging)
-            ? { transform: `translateY(${commentsDragY}px)`, transition: commentsDragging ? "none" : undefined }
-            : undefined}
-        >
-          {mobileMode ? (
-            <>
-              <span className="main-media-comments-handle" aria-hidden="true" {...commentsGrabHandlers} />
-              <div className="main-media-comments-mobile-head" {...commentsGrabHandlers}>
-                <div>
-                  <p>Comments</p>
-                  <span>{formatCount(commentCount)} total</span>
-                </div>
-              </div>
-            </>
-          ) : null}
-          {commentsLoading ? (
-            <LoadingState compact className="main-muted-copy" />
-          ) : commentsError ? (
-            <p className="main-muted-copy">{commentsError}</p>
-          ) : parents.length === 0 ? (
-            <p className="main-muted-copy">No comments yet.</p>
-          ) : (
-            <div className="main-media-comments-list">
-              {parents.map((comment) => {
-                const replies = repliesByParent[comment.id] || [];
-                return (
-                  <div key={`comment-${packet?.packetId}-${comment.id}`} className="main-media-comment-item">
-                    <div className="main-media-comment-head">
-                      {renderCommentAvatar(comment)}
-                      <div>
-                        {renderCommentAuthor(comment)}
-                        <small>{formatShortDate(comment.createdAt)}{comment.editedAt ? " · edited" : ""}</small>
-                      </div>
-                    </div>
-                    {String(editingCommentId || "") === String(comment.id) ? (
-                      <form className="main-media-comment-edit" onSubmit={(event) => { event.preventDefault(); void saveCommentEdit(comment); }}>
-                        <textarea value={commentEditDraft} onChange={(event) => setCommentEditDraft(event.target.value)} maxLength={2000} autoFocus />
-                        <div><button type="submit" disabled={!commentEditDraft.trim() || String(mutatingCommentId || "") === String(comment.id)}>Save</button><button type="button" onClick={() => setEditingCommentId(null)}>Cancel</button></div>
-                      </form>
-                    ) : (
-                      <p className="main-media-comment-text">
-                        <MentionRichText text={comment.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
-                      </p>
-                    )}
-                    <div className="main-media-comment-actions">
-                      <button type="button" className="main-media-comment-reply" onClick={() => setReplyTarget({ id: comment.id, username: comment.username })}>Reply</button>
-                      {Number(comment.userId) === Number(viewerUserId) && String(editingCommentId || "") !== String(comment.id) ? (
-                        <button type="button" onClick={() => { setConfirmDeleteCommentId(null); setEditingCommentId(String(comment.id)); setCommentEditDraft(comment.text); }}>Edit</button>
-                      ) : null}
-                      {Number(comment.userId) === Number(viewerUserId) ? (
-                        String(confirmDeleteCommentId || "") === String(comment.id) ? (
-                          <><button type="button" className="is-danger" onClick={() => void deleteComment(comment)} disabled={String(mutatingCommentId || "") === String(comment.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
-                        ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(comment.id)); }}>Delete</button>
-                      ) : null}
-                      {Number(comment.userId) && Number(comment.userId) !== Number(viewerUserId) ? (
-                        <button type="button" onClick={() => void reportSubject(REPORT_SUBJECT_TYPES.COMMENT, comment.id, comment)}>Report</button>
-                      ) : null}
-                    </div>
-
-                    {replies.length > 0 ? (
-                      <div className="main-media-comment-replies">
-                        {replies.map((reply) => (
-                          <div key={`reply-${packet?.packetId}-${reply.id}`} className="main-media-comment-item is-reply">
-                            <div className="main-media-comment-head">
-                              {renderCommentAvatar(reply)}
-                              <div>
-                                {renderCommentAuthor(reply)}
-                                <small>{formatShortDate(reply.createdAt)}{reply.editedAt ? " · edited" : ""}</small>
-                              </div>
-                            </div>
-                            {String(editingCommentId || "") === String(reply.id) ? (
-                              <form className="main-media-comment-edit" onSubmit={(event) => { event.preventDefault(); void saveCommentEdit(reply); }}>
-                                <textarea value={commentEditDraft} onChange={(event) => setCommentEditDraft(event.target.value)} maxLength={2000} autoFocus />
-                                <div><button type="submit" disabled={!commentEditDraft.trim() || String(mutatingCommentId || "") === String(reply.id)}>Save</button><button type="button" onClick={() => setEditingCommentId(null)}>Cancel</button></div>
-                              </form>
-                            ) : (
-                              <p className="main-media-comment-text">
-                                <MentionRichText text={reply.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
-                              </p>
-                            )}
-                            {/* A reply used to show an action row only to its
-                                own author, so a reply from someone else had
-                                no actions at all — and therefore nowhere to
-                                report it from. */}
-                            {Number(reply.userId) ? (
-                              <div className="main-media-comment-actions">
-                                {Number(reply.userId) === Number(viewerUserId) ? <>
-                                  {String(editingCommentId || "") !== String(reply.id) ? <button type="button" onClick={() => { setConfirmDeleteCommentId(null); setEditingCommentId(String(reply.id)); setCommentEditDraft(reply.text); }}>Edit</button> : null}
-                                  {String(confirmDeleteCommentId || "") === String(reply.id) ? (
-                                    <><button type="button" className="is-danger" onClick={() => void deleteComment(reply)} disabled={String(mutatingCommentId || "") === String(reply.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
-                                  ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(reply.id)); }}>Delete</button>}
-                                </> : (
-                                  <button type="button" onClick={() => void reportSubject(REPORT_SUBJECT_TYPES.COMMENT, reply.id, reply)}>Report</button>
-                                )}
-                              </div>
-                            ) : null}
-                          </div>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })}
+        {mobileMode ? (
+          <>
+            <div className="main-media-tile-actions-main">
+              {likeButton}
+              {commentButton}
+              {shareButton}
             </div>
-          )}
-
-          <div className="main-media-comment-composer">
-            {replyTarget ? (
-              <p className="main-media-comment-replying">
-                Replying to @{replyTarget.username}
-                <button type="button" onClick={() => setReplyTarget(null)}>Cancel</button>
-              </p>
-            ) : null}
-            {commentDraft.notice ? <p role="status">{commentDraft.notice}</p> : null}
-            {supportsReliableComment ? <RecoveryActions action={reliableComment} /> : null}
-            <textarea
-              value={draftText}
-              onChange={(event) => setDraftText(event.target.value)}
-              onKeyDown={onComposerKeyDown}
-              placeholder={replyTarget ? "Write a reply..." : "Write a comment..."}
-            />
+            {enterButton}
+          </>
+        ) : (
+          <>
+            {likeButton}
+            {commentButton}
             <button
               type="button"
-              className="main-media-comment-submit"
-              onClick={onSubmitComment}
-              disabled={postingComment || Boolean(supportsReliableComment && reliableComment.pending) || !String(draftText || "").trim()}
+              className={`main-media-tile-action${isSaved ? " is-on is-saved" : ""}`}
+              onClick={() => onToggleSave?.(packet)}
+              aria-label={isSaved ? "Unsave post" : "Save post"}
             >
-              {postingComment ? "Posting..." : "Post"}
+              <Bookmark size={14} fill={isSaved ? "currentColor" : "none"} />
+              {isSaved ? "Saved" : "Save"}
             </button>
+            {shareButton}
+            {enterButton}
+            {canReportPost ? (
+              <button
+                type="button"
+                className="main-media-tile-action"
+                onClick={reportPost}
+                aria-label="Report post"
+              >
+                <Flag size={14} />
+                Report
+              </button>
+            ) : null}
+          </>
+        )}
+      </div>
+
+      {/* On a phone the comments mount at the shell root, like the app's other
+          sheets: every phone section is paint-contained for view transitions,
+          so this fixed sheet was drawn inside the Feed and under the dock. */}
+      <MobileOverlayLayer enabled={mobileMode}>
+        <div className={`main-media-tile-comments${commentsOpen ? " is-open" : ""}`}>
+          <div
+            className={`main-media-tile-comments-inner${commentsDragging ? " is-dragging" : ""}`}
+            style={mobileMode && (commentsDragY || commentsDragging)
+              ? { transform: `translateY(${commentsDragY}px)`, transition: commentsDragging ? "none" : undefined }
+              : undefined}
+          >
+            {mobileMode ? (
+              <>
+                <span className="main-media-comments-handle" aria-hidden="true" {...commentsGrabHandlers} />
+                <div className="main-media-comments-mobile-head" {...commentsGrabHandlers}>
+                  <div>
+                    <p>Comments</p>
+                    <span>{formatCount(commentCount)} total</span>
+                  </div>
+                </div>
+              </>
+            ) : null}
+            {commentsLoading ? (
+              <LoadingState compact className="main-muted-copy" />
+            ) : commentsError ? (
+              <p className="main-muted-copy">{commentsError}</p>
+            ) : parents.length === 0 ? (
+              <p className="main-muted-copy">No comments yet.</p>
+            ) : (
+              <div className="main-media-comments-list">
+                {parents.map((comment) => {
+                  const replies = repliesByParent[comment.id] || [];
+                  return (
+                    <div key={`comment-${packet?.packetId}-${comment.id}`} className="main-media-comment-item">
+                      <div className="main-media-comment-head">
+                        {renderCommentAvatar(comment)}
+                        <div>
+                          {renderCommentAuthor(comment)}
+                          <small>{formatShortDate(comment.createdAt)}{comment.editedAt ? " · edited" : ""}</small>
+                        </div>
+                      </div>
+                      {String(editingCommentId || "") === String(comment.id) ? (
+                        <form className="main-media-comment-edit" onSubmit={(event) => { event.preventDefault(); void saveCommentEdit(comment); }}>
+                          <textarea value={commentEditDraft} onChange={(event) => setCommentEditDraft(event.target.value)} maxLength={2000} autoFocus />
+                          <div><button type="submit" disabled={!commentEditDraft.trim() || String(mutatingCommentId || "") === String(comment.id)}>Save</button><button type="button" onClick={() => setEditingCommentId(null)}>Cancel</button></div>
+                        </form>
+                      ) : (
+                        <p className="main-media-comment-text">
+                          <MentionRichText text={comment.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
+                        </p>
+                      )}
+                      <div className="main-media-comment-actions">
+                        <button type="button" className="main-media-comment-reply" onClick={() => setReplyTarget({ id: comment.id, username: comment.username })}>Reply</button>
+                        {Number(comment.userId) === Number(viewerUserId) && String(editingCommentId || "") !== String(comment.id) ? (
+                          <button type="button" onClick={() => { setConfirmDeleteCommentId(null); setEditingCommentId(String(comment.id)); setCommentEditDraft(comment.text); }}>Edit</button>
+                        ) : null}
+                        {Number(comment.userId) === Number(viewerUserId) ? (
+                          String(confirmDeleteCommentId || "") === String(comment.id) ? (
+                            <><button type="button" className="is-danger" onClick={() => void deleteComment(comment)} disabled={String(mutatingCommentId || "") === String(comment.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
+                          ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(comment.id)); }}>Delete</button>
+                        ) : null}
+                        {Number(comment.userId) && Number(comment.userId) !== Number(viewerUserId) ? (
+                          <button type="button" onClick={() => void reportSubject(REPORT_SUBJECT_TYPES.COMMENT, comment.id, comment)}>Report</button>
+                        ) : null}
+                      </div>
+
+                      {replies.length > 0 ? (
+                        <div className="main-media-comment-replies">
+                          {replies.map((reply) => (
+                            <div key={`reply-${packet?.packetId}-${reply.id}`} className="main-media-comment-item is-reply">
+                              <div className="main-media-comment-head">
+                                {renderCommentAvatar(reply)}
+                                <div>
+                                  {renderCommentAuthor(reply)}
+                                  <small>{formatShortDate(reply.createdAt)}{reply.editedAt ? " · edited" : ""}</small>
+                                </div>
+                              </div>
+                              {String(editingCommentId || "") === String(reply.id) ? (
+                                <form className="main-media-comment-edit" onSubmit={(event) => { event.preventDefault(); void saveCommentEdit(reply); }}>
+                                  <textarea value={commentEditDraft} onChange={(event) => setCommentEditDraft(event.target.value)} maxLength={2000} autoFocus />
+                                  <div><button type="submit" disabled={!commentEditDraft.trim() || String(mutatingCommentId || "") === String(reply.id)}>Save</button><button type="button" onClick={() => setEditingCommentId(null)}>Cancel</button></div>
+                                </form>
+                              ) : (
+                                <p className="main-media-comment-text">
+                                  <MentionRichText text={reply.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
+                                </p>
+                              )}
+                              {/* A reply used to show an action row only to its
+                                  own author, so a reply from someone else had
+                                  no actions at all — and therefore nowhere to
+                                  report it from. */}
+                              {Number(reply.userId) ? (
+                                <div className="main-media-comment-actions">
+                                  {Number(reply.userId) === Number(viewerUserId) ? <>
+                                    {String(editingCommentId || "") !== String(reply.id) ? <button type="button" onClick={() => { setConfirmDeleteCommentId(null); setEditingCommentId(String(reply.id)); setCommentEditDraft(reply.text); }}>Edit</button> : null}
+                                    {String(confirmDeleteCommentId || "") === String(reply.id) ? (
+                                      <><button type="button" className="is-danger" onClick={() => void deleteComment(reply)} disabled={String(mutatingCommentId || "") === String(reply.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
+                                    ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(reply.id)); }}>Delete</button>}
+                                  </> : (
+                                    <button type="button" onClick={() => void reportSubject(REPORT_SUBJECT_TYPES.COMMENT, reply.id, reply)}>Report</button>
+                                  )}
+                                </div>
+                              ) : null}
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="main-media-comment-composer">
+              {replyTarget ? (
+                <p className="main-media-comment-replying">
+                  Replying to @{replyTarget.username}
+                  <button type="button" onClick={() => setReplyTarget(null)}>Cancel</button>
+                </p>
+              ) : null}
+              {commentDraft.notice ? <p role="status">{commentDraft.notice}</p> : null}
+              {supportsReliableComment ? <RecoveryActions action={reliableComment} /> : null}
+              <textarea
+                value={draftText}
+                onChange={(event) => setDraftText(event.target.value)}
+                onKeyDown={onComposerKeyDown}
+                placeholder={replyTarget ? "Write a reply..." : "Write a comment..."}
+              />
+              <button
+                type="button"
+                className="main-media-comment-submit"
+                onClick={onSubmitComment}
+                disabled={postingComment || Boolean(supportsReliableComment && reliableComment.pending) || !String(draftText || "").trim()}
+              >
+                {postingComment ? "Posting..." : "Post"}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </MobileOverlayLayer>
     </article>
   );
 }
@@ -1286,6 +1335,14 @@ export default function FeedSection({ versePriorityContext = null }) {
   const feedAutoLoadLockRef = useRef(false);
   const { isPhone: isPhoneFeedLayout } = useMobileViewport();
   useBodyScrollLock(isPhoneFeedLayout && mobileFriendsOpen);
+  // On a phone Friends Corner opens from the top bar, between search and the
+  // inbox, and the Feed's own heading row is gone, so the feed starts right
+  // under the bar (owner). The slot is MainShell's (the Verse Library filter
+  // uses it the same way).
+  const [phoneTopbarSlot, setPhoneTopbarSlot] = useState(null);
+  useEffect(() => {
+    setPhoneTopbarSlot(isPhoneFeedLayout ? document.getElementById("main-mobile-topbar-slot") : null);
+  }, [isPhoneFeedLayout]);
   const viewerFriendIdSet = useMemo(
     () => new Set(
       (friends || [])
@@ -1613,6 +1670,10 @@ export default function FeedSection({ versePriorityContext = null }) {
   }, [expandedFriendId, loadFriendVerses, markFriendSeen, startClosingAnimation]);
 
   const orderedFriends = useMemo(() => friends, [friends]);
+  const unseenFriendUpdates = useMemo(
+    () => orderedFriends.reduce((sum, friend) => sum + Number(friend.unseenCount || 0), 0),
+    [orderedFriends]
+  );
   const feedBundles = useMemo(() => buildJoinedVerseBundles(packets, {
     preferredVerseId: defaultPriorityVerseId,
     preferredVerseKey: defaultPriorityVerse,
@@ -2381,25 +2442,28 @@ export default function FeedSection({ versePriorityContext = null }) {
       </div>
       <div className="main-feed-grid">
         <div className="main-feed-stream" data-tutorial-anchor="feed-stream">
-          <div className="main-section-head main-feed-head">
-            <div>
-              <h2>Joined Verse Feed</h2>
+          {isPhoneFeedLayout ? null : (
+            <div className="main-section-head main-feed-head">
+              <div>
+                <h2>Joined Verse Feed</h2>
+              </div>
             </div>
-            {isPhoneFeedLayout ? (
-              <button
-                type="button"
-                className="main-feed-mobile-friends-btn"
-                onClick={() => setMobileFriendsOpen(true)}
-                aria-label="Open Friends Corner"
-                title="Friends Corner"
-              >
-                <UsersRound size={17} aria-hidden="true" />
-                {orderedFriends.some((friend) => Number(friend.unseenCount || 0) > 0) ? (
-                  <strong>{orderedFriends.reduce((sum, friend) => sum + Number(friend.unseenCount || 0), 0)}</strong>
-                ) : null}
-              </button>
-            ) : null}
-          </div>
+          )}
+          {phoneTopbarSlot ? createPortal(
+            <button
+              type="button"
+              className="main-mobile-icon-btn main-feed-topbar-friends"
+              onClick={() => setMobileFriendsOpen(true)}
+              aria-label="Open Friends Corner"
+              title="Friends Corner"
+            >
+              <UsersRound size={18} aria-hidden="true" />
+              {unseenFriendUpdates > 0 ? (
+                <span>{unseenFriendUpdates > 99 ? "99+" : unseenFriendUpdates}</span>
+              ) : null}
+            </button>,
+            phoneTopbarSlot,
+          ) : null}
 
           {loadingFeed ? (
             <div className="main-empty-state">

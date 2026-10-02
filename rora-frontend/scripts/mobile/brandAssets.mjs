@@ -39,12 +39,25 @@
  * proportions and its own black field; the only thing that changes is that the
  * circle becomes the square a launcher actually wants, so the white corners
  * stop being part of the icon.
+ *
+ * ─── THE LAUNCHER AND APP ICONS ────────────────────────────────────────────
+ *
+ * These draw the star as a vector instead: the outline and gradient the app's
+ * start screen draws (startScreen.mjs STAR, fitted to the Verse hub button's
+ * image), rendered at each icon's own pixel size, so every density gets clean
+ * edges. And at the Verse hub button's size: the star spans ICON_STAR_SHARE of
+ * the icon's visible face, centred. At 70% of the icon (iOS) and 90% of an
+ * adaptive icon's visible face (Android) it reached the edges and looked
+ * clipped on the home screen (owner, 2026-10-01: "it should literally be the
+ * size of the one used in verse hub only cleaner, and at the center"). The
+ * notification icon and the splash images still use the lifted mark.
  */
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { dirname, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { STAR } from "./startScreen.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FRONTEND = resolve(here, "../..");
@@ -74,10 +87,16 @@ const LO = 4;
 const HI = 28;
 /** The star stays within this fraction of the source's width from its centre; the circle's edge does not. */
 const MARK_RADIUS = 0.40;
-/** The star fills this much of a full-bleed icon, as it does in the source. */
-const FULL_BLEED_SCALE = 0.70;
-/** Adaptive icons reserve the middle 72 of 108dp. Stay inside it. */
-const SAFE_ZONE_SCALE = 0.60;
+/**
+ * How much of a launcher icon's visible face the star spans, tip to tip: the
+ * Verse hub button's own proportion. In src/assets/starr.png the star is 32.4%
+ * of the image's height; the dock covers its round button with that image and
+ * scales it 1.5x (main.css .main-dock-star-icon), so the star spans 48.7% of
+ * the button.
+ */
+const ICON_STAR_SHARE = 0.487;
+/** An adaptive icon shows the middle 72dp of its 108dp layers. */
+const ADAPTIVE_VISIBLE = 72 / 108;
 
 /**
  * Lift the mark out of the source as a tightly-cropped RGBA image: original
@@ -128,15 +147,43 @@ async function extractMark() {
   return sharp(cropped).rotate(-90).png().toBuffer();
 }
 
-/** The mark centred on its field, filling `scale` of a `size` square. */
-async function onField(mark, size, scale, { background = FIELD, alpha = 1 } = {}) {
-  const inner = Math.round(size * scale);
-  const resized = await sharp(mark).resize(inner, inner, { fit: "contain",
-    background: { r: 0, g: 0, b: 0, alpha: 0 } }).toBuffer();
-  const offset = Math.round((size - inner) / 2);
+/** The vector star (startScreen.mjs) rendered as a `size` square. */
+async function vectorStar(size) {
+  const svg = STAR.replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" `);
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
+/** The star's side at `share` of a `size` square, with the square's parity so both margins are equal. */
+function starSide(size, share) {
+  const side = Math.round(size * share);
+  return side % 2 === size % 2 ? side : side + 1;
+}
+
+/** The vector star centred on its field (alpha 0: on nothing), spanning `share` of a `size` square. */
+async function iconOnField(size, share, { alpha = 1 } = {}) {
+  const side = starSide(size, share);
+  const offset = (size - side) / 2;
+  return sharp({ create: { width: size, height: size, channels: 4, background: { ...FIELD, alpha } } })
+    .composite([{ input: await vectorStar(side), top: offset, left: offset }])
+    .png()
+    .toBuffer();
+}
+
+/** The vector star's shape alone, for themed icons: white at the star's own alpha. */
+async function iconSilhouette(size, share) {
+  const side = starSide(size, share);
+  const { data, info } = await sharp(await vectorStar(side)).ensureAlpha().raw()
+    .toBuffer({ resolveWithObject: true });
+  const white = Buffer.alloc(info.width * info.height * 4);
+  for (let i = 0; i < info.width * info.height; i += 1) {
+    white[i * 4] = 255; white[i * 4 + 1] = 255; white[i * 4 + 2] = 255;
+    white[i * 4 + 3] = data[i * info.channels + 3];
+  }
+  const offset = (size - side) / 2;
   return sharp({ create: { width: size, height: size, channels: 4,
-    background: { ...background, alpha } } })
-    .composite([{ input: resized, top: offset, left: offset }])
+    background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: await sharp(white, { raw: { width: info.width, height: info.height, channels: 4 } })
+      .png().toBuffer(), top: offset, left: offset }])
     .png()
     .toBuffer();
 }
@@ -232,15 +279,15 @@ async function main() {
 
   // ── Android launcher ─────────────────────────────────────────────────────
   for (const density of LAUNCHER_DENSITIES) {
-    const icon = await onField(mark, density.launcher, FULL_BLEED_SCALE);
+    const icon = await iconOnField(density.launcher, ICON_STAR_SHARE);
     emit(resolve(RES, `mipmap-${density.name}/ic_launcher.png`), icon);
     emit(resolve(RES, `mipmap-${density.name}/ic_launcher_round.png`), icon);
-    // Adaptive foreground: transparent, mark inside the 72dp safe zone.
+    // Adaptive foreground: transparent, the star at its share of the visible 72dp.
     emit(resolve(RES, `mipmap-${density.name}/ic_launcher_foreground.png`),
-      await onField(mark, density.foreground, SAFE_ZONE_SCALE, { alpha: 0 }));
+      await iconOnField(density.foreground, ICON_STAR_SHARE * ADAPTIVE_VISIBLE, { alpha: 0 }));
     // Themed (monochrome) icons, Android 13+. Shape only; the system tints it.
     emit(resolve(RES, `mipmap-${density.name}/ic_launcher_monochrome.png`),
-      await silhouette(mark, density.foreground, SAFE_ZONE_SCALE));
+      await iconSilhouette(density.foreground, ICON_STAR_SHARE * ADAPTIVE_VISIBLE));
   }
 
   // ── Android notification ────────────────────────────────────────────────
@@ -270,7 +317,7 @@ async function main() {
   // ── iOS ─────────────────────────────────────────────────────────────────
   // The App Store icon must be opaque and square; iOS applies its own mask.
   emit(resolve(IOS, "AppIcon.appiconset/AppIcon-512@2x.png"),
-    await sharp(await onField(mark, 1024, FULL_BLEED_SCALE)).flatten({ background: FIELD }).png().toBuffer());
+    await sharp(await iconOnField(1024, ICON_STAR_SHARE)).flatten({ background: FIELD }).png().toBuffer());
   // The launch screen is the start screen, star and "Rora" together, the
   // same picture as Android's: splashMark.mjs renders it (with Chrome) from
   // startScreen.mjs into Android's splash_mark.png, and iOS carries those
@@ -285,10 +332,10 @@ async function main() {
       for (const path of drifted) console.error(`  ${path}`);
       process.exit(1);
     }
-    console.log("brand assets: every generated file matches its source (public/favi1.png; iOS's launch mark, splash_mark.png)");
+    console.log("brand assets: every generated file matches its source (public/favi1.png and the start screen's star; iOS's launch mark, splash_mark.png)");
     return;
   }
-  console.log(`Generated ${written.length} branding assets from ${relative(FRONTEND, SOURCE)}:`);
+  console.log(`Generated ${written.length} branding assets from ${relative(FRONTEND, SOURCE)} and the start screen's star:`);
   for (const path of written) console.log(`  ${path}`);
 }
 

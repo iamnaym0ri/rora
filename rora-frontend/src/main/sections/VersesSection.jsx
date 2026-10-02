@@ -532,6 +532,16 @@ function resolveOwnedShowcase(verseRow) {
   };
 }
 
+// The last Verse hub this account loaded, in memory only (never stored). The
+// hub remounts every time you come back to it (from a Verse preview, a Verse,
+// another tab), and used to sit on "loading verse hub" for over a second each
+// time; with this it shows at once and refreshes quietly (owner: navigating
+// should feel smooth). Another account never reads it.
+const hubMemory = { userId: null, hub: null, favourites: null, favouriteOrder: null };
+function rememberedHubFor(userId) {
+  return userId != null && hubMemory.userId === String(userId) && hubMemory.hub ? hubMemory : null;
+}
+
 export default function VersesSection({ versePriorityContext = null }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -571,7 +581,8 @@ export default function VersesSection({ versePriorityContext = null }) {
   } = useMain();
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
-  const [hub, setHub] = useState({
+  const [rememberedHub] = useState(() => rememberedHubFor(user?.id));
+  const [hub, setHub] = useState(() => rememberedHub?.hub || {
     joined: [],
     recommended: [],
     directory: [],
@@ -582,9 +593,9 @@ export default function VersesSection({ versePriorityContext = null }) {
   const [likesSet, setLikesSet] = useState(new Set());
   const [pendingLikesSet, setPendingLikesSet] = useState(new Set());
   const pendingLikeKeysRef = useRef(new Set());
-  const [favouritesSet, setFavouritesSet] = useState(new Set());
-  const [favouriteOrder, setFavouriteOrder] = useState([]);
-  const [loadingHub, setLoadingHub] = useState(true);
+  const [favouritesSet, setFavouritesSet] = useState(() => new Set(rememberedHub?.favourites || []));
+  const [favouriteOrder, setFavouriteOrder] = useState(() => rememberedHub?.favouriteOrder || []);
+  const [loadingHub, setLoadingHub] = useState(() => !rememberedHub);
   const [hubError, setHubError] = useState("");
   const [focusVerseKey, setFocusVerseKey] = useState("");
   const [updatingVerse, setUpdatingVerse] = useState("");
@@ -633,7 +644,7 @@ export default function VersesSection({ versePriorityContext = null }) {
   userIdRef.current = user?.id;
   const ownedRequestRef = useRef(0);
   const hubRequestRef = useRef(0);
-  const hubHydratedRef = useRef(false);
+  const hubHydratedRef = useRef(Boolean(rememberedHub));
   const favouritePendingRef = useRef(null);
   const [myVersesError, setMyVersesError] = useState("");
   const fetchMyVerses = useCallback(async () => {
@@ -778,11 +789,16 @@ export default function VersesSection({ versePriorityContext = null }) {
           .filter(Boolean)
       );
       setFavouritesSet(favs);
-      setFavouriteOrder(mergeFavouriteOrder(
+      const nextFavouriteOrder = mergeFavouriteOrder(
         res.data?.settingsContext?.favouriteVerseOrder,
         legacyFavouriteOrder(settingsFavs, settingsFavIds.map((value) => Number(String(value).slice(6)))),
         rowFavs,
-      ));
+      );
+      setFavouriteOrder(nextFavouriteOrder);
+      hubMemory.userId = String(userId);
+      hubMemory.hub = nextHub;
+      hubMemory.favourites = [...favs];
+      hubMemory.favouriteOrder = nextFavouriteOrder;
       const hasRequestedFocus = !!(
         verseHubIntent?.verseId || verseHubIntent?.slug || verseHubIntent?.verseKey
       );
@@ -828,16 +844,22 @@ export default function VersesSection({ versePriorityContext = null }) {
     }
   }, [metaMap]);
 
+  // A change of account starts the hub from empty. Mounting with this
+  // account's remembered hub keeps it on screen while it refreshes.
+  const hubOwnerRef = useRef(rememberedHub ? String(user?.id) : null);
   useEffect(() => {
-    hubHydratedRef.current = false;
     const requests = [ownedRequestRef, hubRequestRef];
-    setMyVerses({ owned: [] });
-    setHub({ joined: [], recommended: [], directory: [], trending: [], hiddenRecommendations: [], buckets: {}, settingsContext: {} });
-    setFavouritesSet(new Set());
-    setFavouriteOrder([]);
-    setUpdatingVerse("");
-    setOwnedIndex(0);
-    setFocusVerseKey("");
+    if (hubOwnerRef.current !== String(user?.id)) {
+      hubOwnerRef.current = String(user?.id);
+      hubHydratedRef.current = false;
+      setMyVerses({ owned: [] });
+      setHub({ joined: [], recommended: [], directory: [], trending: [], hiddenRecommendations: [], buckets: {}, settingsContext: {} });
+      setFavouritesSet(new Set());
+      setFavouriteOrder([]);
+      setUpdatingVerse("");
+      setOwnedIndex(0);
+      setFocusVerseKey("");
+    }
     return () => { requests.forEach(counter => { counter.current++; }); };
   }, [user?.id]);
 

@@ -1,0 +1,39 @@
+{
+  "what": "Phase 8B Android: the owner's last Feed tweaks (comments above the section dock, full-width square pictures, no tap flash on the dock), built, installed and verified on the Galaxy A16",
+  "report": "docs/reports/mobile-phase-08b-android-device-testing.md section 6.11",
+  "date": "2026-10-02 (America/Chicago)",
+  "device": { "model": "SM-A166U (Galaxy A16)", "android": "16 / One UI 8", "webview": "134.0.6998.135" },
+  "base": "eba27cb2 (app code 9431a163)",
+  "commits": [
+    { "sha": "2d902fc6", "what": "Feed: comments sheet mounted at the shell root (MobileOverlayLayer) so it sits above the dock; Android Back closes it; pictures full card width, square, unframed", "bindingsRerecorded": ["rora-frontend/src/main/sections/FeedSection.jsx"] },
+    { "sha": "9311c73e", "what": "dock buttons: no tap highlight, no hover lift on phones", "bindingsRerecorded": [] }
+  ],
+  "legalBindings": "306 source bindings match their blobs at both commits; no legal text changed",
+  "finalBuild": {
+    "appCode": "9311c73e",
+    "apk": "debug, laptop-signed, release profile build 2",
+    "apkSha256": "0342f90931d5b0f4575d2cd146d9302e3e6cc5324bf325b0b9ad75662c38aa93",
+    "installedMatches": true
+  },
+  "cause": {
+    "commentsUnderDock": "every phone section has contain: layout paint and a view-transition-name (main.css, the section cross-fade). Each makes the section the stacking context, and contain also the containing block, of fixed descendants. The Feed's comments sheet (position fixed, z-index overlay + 2) was laid out inside the Feed (left 8, width 368) and painted under the dock (z 180, outside the section). Measured with comments open: at the dock's centre the topmost element was the dock. Lifting only contain left the dock on top; lifting both put the sheet on top, which identified both. The fix mounts the sheet at the shell root, as renderInMobileOverlayRoot already does for MobileBottomSheet."
+  },
+  "deviceResults": {
+    "comments": "sheet parent .main-shell-root.is-phone; inner panel 0..384 px wide (was 8..376); topmost element at the dock's centre: the comments sheet (was the dock). A recording of open and close shows the sheet above the dock while it slides up, while open and while it slides away; the dock shows again only after it has gone. Evidence: ux-feed-comments-sheet-over-dock.png (a post with no comments)",
+    "back": "comments open -> Back -> comments closed, still on /main/feed (before: Back left the Feed for the previous section, /main/overview, with the comments open)",
+    "pictures": "media wrapper 337.2 px = the card's 338.6 px minus its two 0.7 px borders (was 317.2 px, inset 10 px); border-radius 0 (was 14 px); no border; the image fills it (object-fit cover). Measured, no crop (the pictures are members' photos)",
+    "dockTap": "computed -webkit-tap-highlight-color rgba(0, 0, 0, 0). Recording before: a blue box over the tapped button in the 2460 and 2493 ms frames; after: the frame after the tap is the button's active state, no box. Evidence: ux-dock-tap-before.png, ux-dock-tap-after.png (dock band only)"
+  },
+  "checks": {
+    "test:mobile": "75/75",
+    "test:main-type": "OK",
+    "test:theme-contrast": "OK",
+    "brandAssets --check": "pass",
+    "legalIntegrity": "pass",
+    "eslint": "no new problems (FeedSection.jsx: the same 4 pre-existing unused variables)"
+  },
+  "notRun": [
+    "iPhone: everything. Both changes are shared code: the comments mount applies there too, and WebKit's own tap highlight on the dock buttons should go as well (expected, not verified)"
+  ],
+  "privacy": "Crops only, reviewed: the dock band and a comments sheet with no comments. No member photo, caption, name or message. The recordings and screenshots were private and deleted, on the laptop and the phone."
+}

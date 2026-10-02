@@ -6,7 +6,7 @@ import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Bookmark, Check, CheckCheck, ChevronLeft, ChevronRight, EllipsisVertical, Heart, Image as ImageIcon, ImagePlus, MessageCircle, RotateCcw, Send, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, UserRound, Wallpaper, X } from "lucide-react";
+import { ArrowUpRight, Bookmark, Check, CheckCheck, ChevronLeft, ChevronRight, EllipsisVertical, Heart, Image as ImageIcon, ImagePlus, MessageCircle, RotateCcw, Send, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, UserPlus, UserRound, Wallpaper, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import axios from "../../axios.jsx";
@@ -898,6 +898,22 @@ function isProfileModeSwipeExcludedTarget(target) {
   ].join(", "));
 }
 
+// The account's own profile as it last loaded, in memory only (never stored).
+// Coming back to it (the dock, out of Settings, back from a friend's profile)
+// shows it at once and refreshes it quietly, instead of two seconds of
+// "Loading" every time (8B device test; owner: navigating should feel
+// smooth). Only the viewer's own profile: anyone else's always loads fresh.
+const ownProfileMemory = { userId: null, payload: null };
+function rememberedOwnProfile(userId) {
+  return userId != null && ownProfileMemory.userId === String(userId) ? ownProfileMemory.payload : null;
+}
+function opensOwnProfile(routeUsername, profileTargetUserId, user) {
+  if (!user?.id) return false;
+  const routeName = normalizeHandle(routeUsername).toLowerCase();
+  if (routeName) return routeName === normalizeHandle(user.username || "").toLowerCase();
+  return Number(profileTargetUserId || user.id) === Number(user.id);
+}
+
 export default function ProfileSection() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -925,8 +941,10 @@ export default function ProfileSection() {
   const [phoneFriendsOpen, setPhoneFriendsOpen] = useState(false);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
-  const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState(() => (
+    opensOwnProfile(routeUsernameParam, profileTargetUserId, user) ? rememberedOwnProfile(user?.id) : null
+  ));
+  const [loading, setLoading] = useState(() => !profile);
   const [error, setError] = useState("");
   const [mode, setMode] = useState("content");
   const [profileStreamPinned, setProfileStreamPinned] = useState(false);
@@ -940,10 +958,16 @@ export default function ProfileSection() {
       return;
     }
     const stream = streamWrapperRef.current;
-    const tabs = profileTabsRef.current;
-    if (!stream || !tabs || typeof tabs.scrollIntoView !== "function") return;
+    if (!stream) return;
     stream.scrollTo?.({ top: 0, behavior: "auto" });
-    tabs.scrollIntoView({ block: "start", behavior: "smooth" });
+    // On a phone the profile stays where it is: scrolling the switcher to the
+    // top on every switch moved the whole page and read as rough with the
+    // header in view (owner). The new tab still reads from its own top.
+    if (isPhone) return;
+    const tabs = profileTabsRef.current;
+    if (tabs && typeof tabs.scrollIntoView === "function") tabs.scrollIntoView({ block: "start", behavior: "smooth" });
+    // isPhone is read at the switch; a layout change alone must not scroll.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
   const [friendsCollapsed, setFriendsCollapsed] = useState(true);
   const [friendsPanelMode, setFriendsPanelMode] = useState("friends");
@@ -1105,7 +1129,23 @@ export default function ProfileSection() {
     const stickyEdge = toLayoutLength(outer.getBoundingClientRect().top) + borderTop + pinInset + tabsStickyTop;
     const pinScrollTop = Math.max(0, Math.round(outer.scrollTop + tabsFlowTop - stickyEdge));
     const stickyTop = Math.round(tabsStickyTop + tabsHeight + 12);
-    const activeHeight = Math.max(280, Math.round(outer.clientHeight - stickyTop - bottomInset - 12));
+
+    // Everything the profile scrolls after the stream: the panel's clearance
+    // for the dock and the profile's own bottom padding. The stream must end
+    // exactly that far above the bottom, so the profile cannot scroll past the
+    // pin point. It used to subtract only the profile's padding (plus 12px),
+    // which left the dock clearance (~84px) to scroll: once the switcher had
+    // pinned, the stream kept moving up and slid under it (owner: "the
+    // container holding the verse posts should not be moving after the
+    // stickiness activates").
+    const previousStreamPosition = stream.style.position;
+    stream.style.position = "static";
+    const streamFlowBottom = toLayoutLength(stream.getBoundingClientRect().bottom);
+    stream.style.position = previousStreamPosition;
+    const outerContentTop = toLayoutLength(outer.getBoundingClientRect().top) + borderTop;
+    const trailing = Math.max(0, outer.scrollHeight - (outer.scrollTop + streamFlowBottom - outerContentTop));
+    const fallbackTrailing = bottomInset + 12;
+    const activeHeight = Math.max(280, Math.round(outer.clientHeight - stickyTop - (Number.isFinite(trailing) ? trailing : fallbackTrailing)));
 
     geometry.ready = true;
     geometry.contentHeight = outer.scrollHeight;
@@ -1224,6 +1264,14 @@ export default function ProfileSection() {
   const viewerRelation = profile?.viewerRelation || (targetUserId === Number(user?.id) ? "self" : "outsider");
   const isSelf = viewerRelation === "self";
   const isFriend = viewerRelation === "friend";
+  // The remembered own profile (ownProfileMemory) is the one on screen, edits,
+  // deletions and loaded pages included.
+  useEffect(() => {
+    if (!profile || isGuestProfileShareMode || !user?.id) return;
+    if (Number(profile?.core?.userId ?? profile?.core?.id) !== Number(user.id)) return;
+    ownProfileMemory.userId = String(user.id);
+    ownProfileMemory.payload = profile;
+  }, [isGuestProfileShareMode, profile, user?.id]);
   const profileHeaderBadgeState = useMemo(() => {
     const core = profile?.core && typeof profile.core === "object" ? profile.core : null;
     if (!isSelf) return core;
@@ -1509,8 +1557,11 @@ export default function ProfileSection() {
       username: routeUsername,
       canonicalUsername: routeUsername,
     }));
-    setProfile(null);
-    setLoading(true);
+    // Your own profile, remembered, stays on screen while it is looked up.
+    const viewer = { id: user?.id, username: user?.username };
+    const remembered = opensOwnProfile(routeUsername, null, viewer) ? rememberedOwnProfile(viewer.id) : null;
+    setProfile(remembered);
+    setLoading(!remembered);
     setError("");
 
     try {
@@ -1600,7 +1651,7 @@ export default function ProfileSection() {
         canonicalUsername: routeUsername,
       });
     }
-  }, [isGuestProfileShareMode, isRouteDrivenProfile, navigate, routeUsername, setProfileTargetUserId, user?.id]);
+  }, [isGuestProfileShareMode, isRouteDrivenProfile, navigate, routeUsername, setProfileTargetUserId, user?.id, user?.username]);
 
   const loadProfile = useCallback(async ({
     contentBefore = null,
@@ -1614,7 +1665,13 @@ export default function ProfileSection() {
       ? overrideUserId
       : targetUserId;
     if (!Number.isFinite(effectiveTargetUserId) || effectiveTargetUserId <= 0) return;
-    if (!append) {
+    const ownProfile = !isGuestProfileShareMode && effectiveTargetUserId === Number(user?.id);
+    // Your own profile, remembered, shows at once and this load refreshes it.
+    const remembered = !append && ownProfile ? rememberedOwnProfile(user?.id) : null;
+    if (remembered) {
+      setProfile((prev) => (Number(prev?.core?.userId ?? prev?.core?.id) === effectiveTargetUserId ? prev : remembered));
+      setError("");
+    } else if (!append) {
       setLoading(true);
       setError("");
     } else {
@@ -1657,12 +1714,13 @@ export default function ProfileSection() {
         };
       });
     } catch (err) {
-      setError(err?.response?.data?.error || "Failed to load profile.");
+      // A remembered profile that could not be refreshed stays as it was.
+      if (!remembered) setError(err?.response?.data?.error || "Failed to load profile.");
     } finally {
       setLoading(false);
       setLoadingMore(false);
     }
-  }, [isGuestProfileShareMode, targetUserId]);
+  }, [isGuestProfileShareMode, targetUserId, user?.id]);
 
   const reloadProfileSurface = useCallback(async () => {
     if (isRouteDrivenProfile) {
@@ -2190,6 +2248,11 @@ export default function ProfileSection() {
 
   // ── Profile reset: fires when targetUserId changes ──
   useEffect(() => {
+    // Sheets belong to the profile they opened on. Opening a friend from your
+    // Friends sheet used to land on their profile with the sheet still open,
+    // now titled "Mutual Friends", so it looked like it opened by itself.
+    setPhoneFriendsOpen(false);
+    setPhoneActionsOpen(false);
     setMode("content");
     setFriendsPanelMode("friends");
     setFriendsCollapsedBeforePosts(true);
@@ -4434,7 +4497,10 @@ export default function ProfileSection() {
             key={`friend-${friend.userId}`}
             type="button"
             className="main-profile-friend-row"
-            onClick={() => openProfileForUser(friend.userId)}
+            onClick={() => {
+              setPhoneFriendsOpen(false);
+              void openProfileForUser(friend.userId);
+            }}
           >
             <span className="main-profile-friend-avatar-wrap">
               {friend.profilePicture ? (
@@ -5358,7 +5424,9 @@ export default function ProfileSection() {
                     </span>
                   ) : null}
                 </h2>
-                {!isSelf && !isFriend ? (
+                {/* On a phone the request sits in the action row beside Share,
+                    where Edit profile sits on your own profile (owner). */}
+                {!isSelf && !isFriend && !isPhone ? (
                   friendRequestState === "sent" ? (
                     <div className="main-profile-friend-request-stack">
                       <button
@@ -5479,12 +5547,41 @@ export default function ProfileSection() {
                       </button>
                     </>
                   ) : (
-                    <button type="button" className="main-profile-mobile-action is-primary" onClick={shareProfilePage}>
-                      <Share2 size={15} />
-                      <span>Share profile</span>
-                    </button>
+                    <>
+                      {friendRequestState === "sent" ? (
+                        <button type="button" className="main-profile-mobile-action is-requested" disabled>
+                          <Check size={15} />
+                          <span>Requested</span>
+                        </button>
+                      ) : friendRequestState === "incoming" ? (
+                        <button
+                          type="button"
+                          className="main-profile-mobile-action is-primary"
+                          onClick={acceptIncomingFriendRequest}
+                          disabled={friendActionBusy}
+                        >
+                          <Check size={15} />
+                          <span>{friendActionBusy ? "Accepting…" : "Accept"}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="main-profile-mobile-action is-primary"
+                          onClick={sendFriendRequest}
+                          disabled={friendActionBusy}
+                          aria-label="Send friend request"
+                        >
+                          <UserPlus size={15} />
+                          <span>{friendActionBusy ? "Sending…" : "Add friend"}</span>
+                        </button>
+                      )}
+                      <button type="button" className="main-profile-mobile-action" onClick={shareProfilePage}>
+                        <Share2 size={15} />
+                        <span>Share</span>
+                      </button>
+                    </>
                   )}
-                  {(isSelf || isFriend || showFriendsPanel) ? (
+                  {(isSelf || isFriend || showFriendsPanel || friendRequestState === "sent" || friendRequestState === "incoming") ? (
                     <button
                       type="button"
                       className="main-profile-mobile-action is-more"
@@ -5618,7 +5715,7 @@ export default function ProfileSection() {
                   </>
                 ) : (
                   <div className="main-profile-stream" data-mode={mode}>
-                    <div key={mode} className="main-profile-stream-pane">
+                    <div key={mode} className="main-profile-stream-pane" data-enter-from={mode === "saved" ? "right" : "left"}>
                 {profile.content?.contentModel === "profile_verse_library_v1" ? (
                   <ProfileVerseLibrary
                     mode={mode}
@@ -7207,6 +7304,26 @@ export default function ProfileSection() {
                     disabled: friendActionBusy,
                     closeOnSelect: false,
                     onClick: unfriendProfileUser,
+                  }]
+                : []),
+              // The action row shows "Requested" or "Accept"; the way back out
+              // of either lives here.
+              ...(!isSelf && !isFriend && friendRequestState === "sent"
+                ? [{
+                    key: "unsend",
+                    label: friendActionBusy ? "Unsending…" : "Unsend friend request",
+                    variant: "destructive",
+                    disabled: friendActionBusy,
+                    onClick: unsendFriendRequest,
+                  }]
+                : []),
+              ...(!isSelf && !isFriend && friendRequestState === "incoming"
+                ? [{
+                    key: "reject",
+                    label: friendActionBusy ? "Rejecting…" : "Reject friend request",
+                    variant: "destructive",
+                    disabled: friendActionBusy,
+                    onClick: rejectIncomingFriendRequest,
                   }]
                 : []),
             ]}

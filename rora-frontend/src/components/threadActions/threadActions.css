@@ -290,3 +290,9 @@
   background: var(--rora-ink-a20);
   color: var(--rora-type-a96);
 }
+
+/* Swiped left to reply (Rora's phone DMs): the hint waits on the right. */
+.rora-msg-swipe-hint[data-side="right"] {
+  left: auto;
+  right: 4px;
+}

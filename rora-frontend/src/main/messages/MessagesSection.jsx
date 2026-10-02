@@ -5,7 +5,7 @@ import { useReliableAction } from '../../platform/useReliableAction.js';
 import RecoveryActions from '../../platform/RecoveryActions.jsx';
 import { useDismissLayer } from '../../platform/useDismissLayer.js';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Ban, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
@@ -97,7 +97,10 @@ function threadIdFromUrl() {
 }
 
 // Things in an open DM a swipe back must not start on: carousels that move
-// sideways themselves, and the composer.
+// sideways themselves, and the composer. A message itself does not count: on
+// a phone its reply is a swipe LEFT (PHONE_REPLY_SWIPE), so a swipe right is
+// back from anywhere, as on every other screen. Both used to be a swipe right,
+// and one gesture ran both (a swipe back also armed a reply).
 const PHONE_THREAD_SWIPE_IGNORE = [
   "[data-message-carousel='true']",
   ".shared-post-card-media",
@@ -106,6 +109,38 @@ const PHONE_THREAD_SWIPE_IGNORE = [
   ".main-message-composer",
   ".main-chat-compose",
 ].join(", ");
+const PHONE_REPLY_SWIPE = "left";
+
+// The conversation list and the latest messages of recent conversations, for
+// the account on screen, kept in memory only (never stored). Coming back to
+// Messages, or to a conversation from someone's profile, then shows them at
+// once and refreshes quietly, instead of two seconds of "Loading" after every
+// return (8B device test; owner: navigating should feel smooth). Another
+// account never reads it, and nothing here marks anything read: read credit
+// still waits for a real load (loadedThreadRef).
+const CONVERSATION_MEMORY_MESSAGES = 40;
+const CONVERSATION_MEMORY_THREADS = 12;
+const conversationMemory = { userId: null, threads: null, messages: new Map() };
+function conversationsFor(userId) {
+  return userId != null && conversationMemory.userId === String(userId) ? conversationMemory : null;
+}
+function rememberConversations(userId, { threads, threadId, messages } = {}) {
+  if (userId == null) return;
+  if (conversationMemory.userId !== String(userId)) {
+    conversationMemory.userId = String(userId);
+    conversationMemory.threads = null;
+    conversationMemory.messages = new Map();
+  }
+  if (threads) conversationMemory.threads = threads;
+  if (threadId != null && messages) {
+    const key = String(threadId);
+    conversationMemory.messages.delete(key);
+    conversationMemory.messages.set(key, messages.slice(-CONVERSATION_MEMORY_MESSAGES));
+    while (conversationMemory.messages.size > CONVERSATION_MEMORY_THREADS) {
+      conversationMemory.messages.delete(conversationMemory.messages.keys().next().value);
+    }
+  }
+}
 
 function isMessagePhoneSwipeExcludedTarget(target) {
   const node = target instanceof Element ? target : null;
@@ -391,13 +426,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const phoneNestedSheetTimerRef = useRef(null);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
-  const [threads, setThreads] = useState([]);
+  const [threads, setThreads] = useState(() => conversationsFor(user?.id)?.threads || []);
   const [contacts, setContacts] = useState([]);
   const [selectedThreadId, setSelectedThreadId] = useState(threadIdFromUrl);
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(() => (
+    selectedThreadId != null ? conversationsFor(user?.id)?.messages.get(String(selectedThreadId)) || [] : []
+  ));
   const [pagination, setPagination] = useState({ hasMore: false, nextBefore: null, nextSince: null, limit: 40 });
   const [threadError, setThreadError] = useState("");
-  const [loadingThreads, setLoadingThreads] = useState(true);
+  const [loadingThreads, setLoadingThreads] = useState(() => !conversationsFor(user?.id)?.threads);
   const [loadingThread, setLoadingThread] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [sending, setSending] = useState(false);
@@ -994,9 +1031,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   useEffect(() => {
     loadMetadata();
-    refreshThreads();
+    // A remembered list is already on screen: refresh it without a spinner.
+    refreshThreads({ silent: Boolean(conversationsFor(user?.id)?.threads) });
     loadContacts("");
     loadLookInto();
+    // The account is fixed for this mount (a switch remounts the shell).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadContacts, loadLookInto, loadMetadata, refreshThreads]);
 
   useEffect(() => {
@@ -1006,13 +1046,39 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return () => clearTimeout(timer);
   }, [contactQuery, loadContacts]);
 
+  // A conversation seen recently opens on its remembered messages, before the
+  // first paint, while the load below refreshes them without a spinner.
+  const rememberedThreadRef = useRef(null);
+  useLayoutEffect(() => {
+    rememberedThreadRef.current = null;
+    if (activeMode !== "main" || !selectedThreadId) return;
+    if (loadedThreadRef.current === String(selectedThreadId)) return;
+    const remembered = conversationsFor(user?.id)?.messages.get(String(selectedThreadId));
+    if (!remembered?.length) return;
+    rememberedThreadRef.current = String(selectedThreadId);
+    setMessages(remembered);
+    // The account is fixed for this mount (a switch remounts the shell).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeMode, selectedThreadId]);
+  useEffect(() => {
+    if (activeMode !== "main" || !selectedThreadId) return;
+    if (loadedThreadRef.current !== String(selectedThreadId)) return;
+    rememberConversations(user?.id, { threadId: selectedThreadId, messages });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages]);
+  useEffect(() => {
+    if (!loadingThreads && threads.length) rememberConversations(user?.id, { threads });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [threads, loadingThreads]);
+
   useEffect(() => {
     if (activeMode !== "main") return;
     if (!selectedThreadId) return;
     const summary = (threadsRef.current || []).find((row) => String(row?.id) === String(selectedThreadId));
     const unreadCount = Number(summary?.unreadCount || 0);
     let cancelled = false;
-    loadThread(selectedThreadId, { before: null, appendOlder: false, since: null }).then((rows) => {
+    const quiet = rememberedThreadRef.current === String(selectedThreadId);
+    loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: quiet }).then((rows) => {
       if (cancelled) return;
       if (unreadCount > 0 && rows.length > 0) {
         const idx = Math.max(0, rows.length - unreadCount);
@@ -3621,6 +3687,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 as="article"
                                 className={`main-chat-row${mine ? " is-self" : ""}`}
                                 selectable={isPhone}
+                                replySwipe={isPhone ? PHONE_REPLY_SWIPE : "right"}
                                 selected={String(selectedActionMessageId || "") === String(message.id)}
                                 onSelectedChange={(next) => setSelectedActionMessageId(next ? String(message.id) : null)}
                                 canReply={!message.pending}
@@ -3864,6 +3931,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 as="article"
                                 className={`main-chat-row${mine ? " is-self" : ""}`}
                                 selectable={isPhone}
+                                replySwipe={isPhone ? PHONE_REPLY_SWIPE : "right"}
                                 selected={String(selectedActionMessageId || "") === String(messageId)}
                                 onSelectedChange={(next) => setSelectedActionMessageId(next ? String(messageId) : null)}
                                 canReply={!message.pending}
