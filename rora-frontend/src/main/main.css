@@ -36810,3 +36810,57 @@ small.main-thread-restricted {
     padding-top: calc(var(--mobile-topbar-height) + 10px);
   }
 }
+
+/* ── A saved post's card fits the screen (8B) ───────────────────────────────
+   Owner: a tall picture or a long post ran the card past the screen and cut
+   it off. On phones the card is capped at what the screen shows between the
+   status bar and the navigation bar, and scrolls inside when its comments make
+   it longer. Its picture is fitted into what the card's other parts leave
+   (SavedContentFocusOverlay) and shown whole when it is taller than that room;
+   a long text scrolls in its own frame. */
+@media (max-width: 720px) {
+  .main-shell-root .main-feed-post-overlay-shell.main-profile-saved-focus-shell,
+  .main-shell-root.is-phone .main-feed-post-overlay-shell.main-profile-saved-focus-shell,
+  .main-shell-root.is-phone .main-feed-post-overlay-shell.main-profile-saved-focus-shell:has(.is-showcase-work) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--mobile-safe-top, env(safe-area-inset-top, 0px)) - var(--mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) - 36px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .main-profile-saved-focus-shell > * {
+    flex: 0 0 auto;
+  }
+
+  /* The picture gives way first if the card is still longer than the screen,
+     down to a floor that keeps it worth looking at. */
+  .main-shell-root .main-profile-saved-focus-shell[data-saved-media-fit] > .main-feed-post-overlay-frame {
+    flex-shrink: 1;
+    min-height: min(220px, 34dvh, var(--saved-focus-media-height, 220px));
+    align-self: center;
+  }
+
+  .main-shell-root .main-profile-saved-focus-shell[data-saved-media-fit="minimum"] .main-feed-post-overlay-media {
+    object-fit: contain;
+  }
+
+  .main-shell-root .main-profile-saved-focus-shell > .main-feed-post-overlay-frame:has(> .main-profile-saved-focus-text, > .main-feed-reader-overlay) {
+    max-height: calc(100dvh - var(--mobile-safe-top, env(safe-area-inset-top, 0px)) - var(--mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) - 226px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* A text post's frame already shows its text; the caption under it would
+     repeat all of it and push the actions away. */
+  .main-shell-root .main-profile-saved-focus-shell:has(> .main-feed-post-overlay-frame > .main-profile-saved-focus-text) .main-profile-saved-focus-meta > p {
+    display: none;
+  }
+
+  /* A long caption under a picture scrolls within a few lines. */
+  .main-shell-root .main-profile-saved-focus-shell .main-profile-saved-focus-meta > p {
+    max-height: 6.6em;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
