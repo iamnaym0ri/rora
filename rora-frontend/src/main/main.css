@@ -32424,13 +32424,44 @@ body.main-shell-viewport-lock {
     color: var(--rora-type-a96);
   }
 
-  .main-shell-root.is-phone .main-overview-mobile-chip.is-unread {
-    background: rgba(255, 79, 115, .1);
-    color: var(--rora-hue-ffd7e0-a1);
+  /* The Unread tile reads like the other three; its count says enough (the
+     rose wash it had read as a stray highlight; owner). */
+
+  /* The selected membership slides in from the side the rail moved toward,
+     instead of swapping in place. */
+  /* Takes the card's place in the stage: the card fills the rest of the
+     screen (flex 1 1 0), so this wrapper has to as well. */
+  .main-shell-root.is-phone .main-overview-switch {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    animation: main-overview-switch-fade .26s cubic-bezier(.32, .72, 0, 1) both;
   }
 
-  .main-shell-root.is-phone .main-overview-mobile-chip.is-unread strong {
-    color: var(--rora-tonetype-ffffff-a1);
+  .main-shell-root.is-phone .main-overview-switch.is-next {
+    animation-name: main-overview-switch-next;
+  }
+
+  .main-shell-root.is-phone .main-overview-switch.is-prev {
+    animation-name: main-overview-switch-prev;
+  }
+
+  @keyframes main-overview-switch-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes main-overview-switch-next {
+    from { opacity: 0; transform: translateX(28px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes main-overview-switch-prev {
+    from { opacity: 0; transform: translateX(-28px); }
+    to { opacity: 1; transform: none; }
   }
 
   /* ---------------- Subaccount switcher (search + slot rail) ----------------
@@ -33144,10 +33175,15 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-overview-subaccount-sheet {
     height: min(56dvh, 470px);
     max-height: min(56dvh, 470px);
+    /* No backdrop blur on this sheet: it is 92% opaque, so the blur hardly
+       shows, and re-blurring the whole panel on every frame of an open, close
+       or expand is what made it stutter. */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     transition:
-      transform .28s cubic-bezier(.32, .72, 0, 1),
-      height .34s cubic-bezier(.32, .72, 0, 1),
-      max-height .34s cubic-bezier(.32, .72, 0, 1);
+      transform .3s cubic-bezier(.32, .72, 0, 1),
+      height .36s cubic-bezier(.32, .72, 0, 1),
+      max-height .36s cubic-bezier(.32, .72, 0, 1);
   }
 
   .main-shell-root.is-phone .main-overview-subaccount-sheet.is-expanded {
