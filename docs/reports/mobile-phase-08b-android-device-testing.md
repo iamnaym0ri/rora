@@ -5,15 +5,21 @@ owner's **physical Windows laptop** (`JOSH-LAPTOP`, console session, not Remote-
 under the owner's brief (`docs/parking.md`, kept uncommitted) and
 `docs/mobile/phase8b-android-laptop-handoff.md`.
 
-**Status (updated 2026-10-01, evening): device testing in progress on a Samsung Galaxy A16
+**Status (updated 2026-10-01, late evening): device testing in progress on a Samsung Galaxy A16
 (Android 16).** Build 2 was installed, signed in and tested (6.2–6.5). Since then the phone
 runs laptop debug builds of this branch. Push delivery, notification taps and the start
 screen were tested on the device (6.6–6.7). Fixed and device-verified on the branch: D1, O1,
-D2, D4–D7, and the start screen and launch screen the owner asked for. D3 is fixed on a
-separate branch and waits for server integration. Nothing below is a device result unless a
-section says so with evidence. Machine-readable receipts:
+D2, D4–D7, and the start screen and launch screen the owner asked for. **The iOS branch
+(`512f88a7`) is merged in and retested on the phone (6.9)**: three system-Back defects, a dead
+Library filter and a launch hand-over double image were found and fixed, and five more owner
+requests were built and verified. D3 is fixed on a separate branch and waits for server
+integration. Nothing below is a device result unless a section says so with evidence.
+Machine-readable receipts:
 [`preparation-receipt.json`](mobile-phase-08b-android-device-testing-evidence/preparation-receipt.json),
-[`start-screen-and-cold-tap.json`](mobile-phase-08b-android-device-testing-evidence/start-screen-and-cold-tap.json).
+[`start-screen-and-cold-tap.json`](mobile-phase-08b-android-device-testing-evidence/start-screen-and-cold-tap.json),
+[`integration-retest-2026-10-01.json`](mobile-phase-08b-android-device-testing-evidence/integration-retest-2026-10-01.json).
+The update packet for the iPhone session is
+[`docs/mobile/phase8b-update-packet-laptop-to-imac-2026-10-01.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-01.md).
 
 | Revision | Value | Meaning |
 | --- | --- | --- |
@@ -22,8 +28,10 @@ section says so with evidence. Machine-readable receipts:
 | Deployed backend | `72f6ba7a3a57f3ddbda33f2877341f0608dbf938` | `https://api.rorasocial.com/health` → `deployedSha`, read 2026-10-01 02:30Z (`main`'s two later commits are docs) |
 | **Installed-build source (build 2)** | `86bc71b7309031c06ee778c586f02be5bf946fe0` | Code inside the build-2 upload-signed APK; includes the iMac's app-host link fix `c1cea129`. `git log 86bc71b7..origin/main` touches no app path |
 | Build 1 source (superseded) | `6e32766e1cc465b915c5322ad2c5672ccc590afb` | The first package, verified in §3–4.1 and never installed |
-| **Device branch app head** | `3f1b46e2` | Pushed to `origin/android/phase8b-device-testing`. Base `637f7fe2` plus the commits in §6.4 and §6.7. Later commits on the branch touch only this report and its evidence |
-| **Installed on the phone now** | debug APK from `3f1b46e2`, sha256 `a94f5ba13979b70e707e7889418e00ba84ffaf674809f4b319e681196a026e86` | Laptop debug signer, release profile, build number 2. The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
+| Integrated iOS head | `512f88a7` | `origin/ios/phase-8b-device-testing`, merged by merge commit `8dfcc7f5f506496079a23b83e89a2e37b3efa492` (no rebase, no force-push). `512f88a7` is an ancestor of the branch head, so the iOS branch can fast-forward |
+| **Device branch app head** | `5a1368b5ad54b22af30ff38e3a6fa3e54a411b41` | Pushed to `origin/android/phase8b-device-testing` (`27075289..5a1368b5`). The merge plus the five commits in §6.9. Later commits on the branch touch only reports and evidence |
+| Previous app head | `3f1b46e2` | Before the merge (debug APK `a94f5ba1…6e86`) |
+| **Installed on the phone now** | debug APK from the app code of `5a1368b5`, sha256 `f572dfb6005a7aca5b4750d3770143143694856dd24b2d26cec7dc8792da941e` | Laptop debug signer, release profile, build number 2, `com.rorasocial.app` 1.0.0 (2). The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
 | D3 branch | `android/phase8b-d3-logout-scope` @ `d193c920` | Backend only, pushed, not merged. Needs a release-binding re-record and a deploy (§6.4, §7) |
 
 ---
@@ -428,16 +436,114 @@ Raw numbers: `evidence/performance-debug-4970f034.json` in the Downloads evidenc
 | `src/main/tutorial/__tests__/tutorial.contract.mjs` | **56/57, a pre-existing audit mismatch**: it asserts that `index.html` contains `Cormorant+Garamond`, a Google Fonts URL. The fonts were bundled in `0a9cf8a3`, so it fails identically at `HEAD` and on `main`. Not changed here |
 | Mobile build (`build:mobile`, private-data-plane assertion, legal source bindings) and `assembleDebug` | pass; no hash-bound file changed on this branch |
 
+### 6.9 Integration retest: iOS `512f88a7` merged (2026-10-01, evening)
+
+Under the integration brief and the iMac's update packet. Machine-readable:
+[`integration-retest-2026-10-01.json`](mobile-phase-08b-android-device-testing-evidence/integration-retest-2026-10-01.json).
+
+**Merge.** `origin/ios/phase-8b-device-testing` (`512f88a7`, 14 commits) was merged into this
+branch with a merge commit, `8dfcc7f5`. One conflict, as the iMac's trial merge predicted:
+`MessagesSection.jsx`, where both top-level declarations were kept, `threadIdFromUrl()` (D6)
+and `PHONE_THREAD_SWIPE_IGNORE` (iOS swipe-back). The auto-merged CSS was reviewed: all 15
+`html[data-rora-app]` rules from 6.7a survived. Kept as required: Android's bundled origin, the
+exact link origins and auth gates (`safeNavigation` only adds the iOS `capacitor:` host),
+iOS's file menu gated by `isNativeIOS()` while Android keeps Rora's chooser, and none of the
+iMac's cookie or debug probes, which were never on the iOS branch head. The not-to-merge
+branches (`ios/messages-threadid-on-483d8959`, `ios/verify-with-android-483d8959`) were left
+out. The regenerated icons and splash images were inspected: the launcher icon, the adaptive
+foreground and the monochrome icon are the four-point Verse hub star on black, the
+notification icon is a white silhouette of the same star (all four points, 4 px padding at
+96 px), and the legacy `splash.png` (Android 11 and older) is the star alone. Android 12+
+uses `splash_mark.png`, unchanged.
+
+**Five commits after the merge** (all pushed; legal bindings in the receipt):
+
+| Commit | What |
+| --- | --- |
+| `f3c43ea7` | **System Back defects** (found here, below). Bindings re-recorded: `SettingsPage.jsx`, `VerseGenerateFlow.jsx` |
+| `16e213fd` | **Owner:** Rora's own dropdown in place of Android's full-screen `<select>` dialog, and the attachment chooser redesigned. Also fixes the dead Library filter |
+| `1eef1698` | **Owner:** a private account in people search opens its (limited) profile. Binding re-recorded: `MainShell.jsx` |
+| `79d99117` | **Owner:** accounts without a picture show a black default, not the Rora star |
+| `5a1368b5` | **Owner:** the start screen only while the app is opening; the launch hand-over double image fixed |
+
+**Defects found in the retest**
+
+| # | Defect | Fix, device result |
+| --- | --- | --- |
+| R1 | **System Back in an open DM left Messages.** Feed → Messages → a DM → Back landed on Feed (from a notification tap it minimised the app): opening a conversation adds no history entry. The new swipe-back closed to the list correctly | `useDismissLayer` (`f3c43ea7`). DM → Back → list, → Back → Feed |
+| R2 | **System Back in a Settings section skipped the section list** | Same. Section → list → Profile; the swipe does the same |
+| R3 | **System Back did nothing in Verse Create.** The dialog handles no Escape, so `escapeTopModal` addressed it and stopped | Same. One Back closes it (after the keyboard, if up); the back arrow too |
+| R4 | **The Verse Library filter never opened a picker on Android.** The icon button's hit-area `::after` covered the invisible `<select>`; a tap focused it and nothing more (iOS opens its picker on focus) | The `<select>` sits above it (`16e213fd`). Picker, filtering (34 → 1 card) and reset verified |
+| R5 | **The launch screen double-imaged for ~70 ms.** Android centres its launch image on the screen, the web start screen centres below the status bar, about 13 px higher; the hand-over faded while sliding, so both showed (`retest-launch-handover-double-image-BEFORE.png`) | The launch image now slides into alignment and is then removed (`5a1368b5`). The recording shows a constant star and wordmark through the hand-over |
+
+**Owner requests built in this retest** (quotes from the owner)
+
+| Request | Built | Device result |
+| --- | --- | --- |
+| "native dropdowns … should have size limits and shouldnt be covering the entire screen" | `NativeSelectMenu`: in the Android app a tap on a single-choice `<select>` opens Rora's menu, anchored to the control, at most half the visible height, scrolling inside, glass with the accent check. The `<select>` stays the source of truth (`input`/`change` as a system pick), so all ~80 selects keep their handlers. Back, a tap outside and Escape close it. Website and iOS unchanged | System dialog suppressed (0 rows). Library filter: 220×360 px, 48% of the screen, 5 px under the control (`retest-android-dropdown-library-filter.png`). Settings Appearance: matches the select's 319 px width. Pick, outside tap, Back (closes only the menu) and focus return verified |
+| "redesign the attach image overlay … match roras theme and UI/UX design" | The chooser (and the export dialog sharing its styles) is a bottom sheet in the app's sheet language: handle, title, icon rows with a line of detail, pill Cancel. A tap outside closes the chooser (not the export dialog, so a download is not dropped by a stray tap). Same choices and handlers | `retest-attachment-chooser-sheet.png`. Back closes only the sheet; the photo picker opens and cancels; Remove still works |
+| "for accounts with no pfp … the black pfp image not the rora star symbol" | `/brand/default-avatar.png` is now drawn by `brandAssets.mjs`: black field, plain grey head and shoulders (original artwork). Same URL the server falls back to and rows store, so nothing else changes | A no-picture account in search renders it (512×512, black corner, grey figure); the bundled file's hash matches |
+| "when searching for users i should be able to click the user and then it will navigate me to their profile" | Public accounts already opened. Private accounts offered only "Send Friend Request"; their picture and name now open the profile, which is the server's limited view ("This profile is private"). Phone sheet and both desktop lists | With the search response rewritten in flight so that only the owner's own test account was involved: the row keeps its request button, and the 175 px picture-and-name target opens the profile and closes search |
+| "The rora logo and title screen should only ever [show] when the app is opened after being closed completely … in app loading is handled by spinner loading states" | `appOpening.js`: `LoadingState` draws the start screen only while the app is opening, until the first real screen is up (it ends 400 ms after the last start screen unmounts). Later full-screen waits are the spinner. A document loaded again in the same WebView (sign-out, account switch) is marked by `index.html` from `sessionStorage` and skips it | Cold open, and reopen after swiping Rora out of Recents: start screen from the first frame until the app. Moving through the 5 dock tabs, a DM, another profile and a Verse preview: no start screen. Same-session reload: spinner. Notification tap with the app in the foreground or background: spinner cover. Back at the Feed only minimises (as Instagram does), so reopening resumes without it |
+
+**The brief's Android checks on the merged build**
+
+| Area | Result |
+| --- | --- |
+| 1. Launch and icons | **Pass**: star and wordmark together from the first frame; 0 black frames; R5 fixed. Home-screen icon in person: **not run** (owner) |
+| 2. Login and links | **Pass**: L1–L6 from both hosts on the merged build, a foreign host refused. App links show state 1024 on a debug build; OS verification needs signed build 3 |
+| 3. Push and threads | **Pass** with simulated FCM taps (flat data, `pushFields()`): cold, background, Messages open, duplicate refused, stale binding refused, account isolation by tag. A real DM from the iPhone on this build: **not run** (owner) |
+| 4. DM keyboard | **Pass**. `useKeyboardInset` reports "closed" on Android because the WebView resizes instead; harmless in a DM, and Verse Create's header stays at the top with the keyboard up |
+| 5. Dock and scrolling | **Pass**: Feed, Verse hub, Messages list, Profile; blur 18 px; the last content clears the dock |
+| 6. Back gestures | Swipe: DM, Settings, another profile (from the header; the activity deck scrolls sideways and is ignored by design) and Verse preview **pass**. System Back: R1–R3 **fixed**, preview **pass**. Gesture-navigation mode: **not run**, the phone is on three-button navigation (owner to switch, then restore) |
+| 7. Gesture conflicts | **Pass**: a swipe from the composer or a message carousel stays in the DM; a mostly vertical drag scrolls; with the details sheet open a swipe does nothing and Back closes only the sheet; at the Feed root a swipe does nothing and Back minimises. No range input sits inside a swipe-back page (only in the composer's editors, which are overlays). No blanket gesture capture added |
+| 8. Verse hub and Create | Tab title **pass** (`Rora.Joined`, `Rora.VerseLibrary`, `Rora.Owned 0`); tab swipes **pass**, stopping at both ends; a swipe on a Library shelf scrolls it (0 → 373 px) and keeps the tab; filter R4 **fixed**; Create back R3 **fixed**; image slots **pass** (chooser, photo picker, 26×26 circular Remove); keyboard **pass** |
+| 9. Profile and wider layouts | Phone Verse cards: code-verified that phones get no rotating comment preview; the owner's profile showed no Verse cards to observe. The new phone CSS is inside the phone media query or `html[data-rora-app]`; the desktop search rows changed only for private accounts (CSS reviewed, not rendered) |
+
+**Measured** (no debugger attached for the timings):
+
+- **PERF-2 in context.** Idle in Messages: **3.43 requests/s** on the list and **3.52/s** with a DM
+  open. Per minute: about 73 `GET /messages/threads`, 84 `GET /messages/threads/:id` and 31 CORS
+  `OPTIONS`. On Feed: 0.07/s. The preflights repeat every ~4–5 s per URL, which is Chrome's
+  behaviour without `Access-Control-Max-Age`. For the server (§7).
+- **Cold open to first content:** about 4–5 s on this debug build; the start screen covers it.
+
+**Observations, not changed:**
+
+- Swiping back from another profile or from a Verse preview *replaces* the history entry (index
+  unchanged), exactly as their on-screen back arrows always have (`returnFromProfile`,
+  `resolveVersePreviewReturn`). System Back pops instead. Same destination either way.
+- On an empty Owned tab the hub swipe works on the tabs and the content, not on the blank space
+  below, which is outside the hub element.
+- A full document load of a path whose last segment contains a dot (`/profile/mr.jj`) shows the
+  WebView's "Webpage not available": Capacitor's local server treats it as a file. Only a test's
+  `location.assign` did this; in-app navigation never loads a document, and the app's own
+  reloads go to `/app` or `/login`.
+- The Settings Appearance `<select>` has no accessible name (pre-existing); the dropdown reads
+  "Choose an option" for it.
+
+**Checks on this laptop (at `5a1368b5`):** `test:mobile` 75/75; Verse Create contract 44/44;
+eslint 0 errors (one pre-existing warning, `SettingsPage.jsx:767`); `brandAssets --check`,
+`bundleFonts --check` and the private-data-plane assertion pass; legal integrity passes, and
+all 306 source bindings match their blobs at every commit from `8dfcc7f5` to `5a1368b5`.
+
 ## 7. Open items
 
 | Item | Status | Owner |
 | --- | --- | --- |
 | Phone connected and authorized | **done** (Galaxy A16, Android 16) | — |
 | Push permission, registration, DM delivery and taps | **done on laptop debug builds** (6.6). Still to run: force-stopped delivery, lock screen in person, permission denial and the Settings return, account switch | This laptop + owner |
-| Signed build 3 for the release-path re-check | to request from the server session **from the branch head, app code `3f1b46e2`** (supersedes the earlier `f645a325`, `afe6c3ee` and `4970f034` requests; relay updated) | Server, via owner |
+| Signed build 3 for the release-path re-check | to request from the server session **from the branch head, app code `5a1368b5`** (supersedes the earlier `3f1b46e2`, `4970f034`, `afe6c3ee` and `f645a325` requests; relay updated) | Server, via owner |
+| Owner-present checks on the merged build (6.9) | gesture-navigation mode (switch to swipe gestures, try edge swipes in a DM, Settings, a profile and Create, then switch back to buttons); a real DM from the iPhone with the app in the background, tapped from the shade (and the notification icon's look); the home-screen icon in person | Owner + this laptop |
+| **PERF-2** (measured 6.9) | idle in Messages the app makes ~3.4 requests/s (thread list ~every 0.8 s, the thread ~every 0.7 s) against 0.07/s on Feed, plus a CORS preflight every ~4–5 s per URL. Server: send `Access-Control-Max-Age`; client/server: decide the polling cadence, or poll only while realtime is down | Server / owner |
+| PERF-1, Look Into timeouts | as reported earlier; not re-measured here | Server |
+| **Profile Verse comment images** | `loadCommentPreviews` / `hydrateComments` return comment authors' pictures without `resolveProfilePicture()` | Server |
+| **Comment previews and `listComments` omit blocked-commenter filtering** | potential privacy defect: a viewer may see comments from someone they blocked or who blocked them. For server review; nothing changed client-side | Server (privacy) |
+| Default avatar caching | `/brand/default-avatar.png` keeps its URL with new content (79d99117); a CDN or browser cache can show the star until it revalidates | Server (web deploy) |
+| Owner decisions | the unfinished Verse Library instruction ("Then in the verse library section."); comment previews on web/tablet; the Messages list swipe direction; whether swipe-back from a profile or Verse preview should pop history instead of replacing it (6.9 observation) | Owner |
 | **D3 integration** (`android/phase8b-d3-logout-scope` @ `d193c920`) | re-record the `mainController.js` release binding, merge and deploy. Until then, a sign-out anywhere still detaches every device | Server session |
 | **D4 on the live website** | the loop also exists in the deployed web bundle; whether `483d8959` goes to `main` as a hotfix is the owner's and the server's call | Server / owner |
-| iPhone parity for this branch | iMac to re-check: the app start screen (in the shared `dist-mobile`), the tap cover and fast replay (`NativePlatformBridge`, native-only, so iOS too), D2/D4–D6. The iOS native launch screen still shows the old `favi1` star until the iMac matches it; `splash_mark.png` / `splashMark.mjs` give the same star-and-word image for iOS. The app-only Messages adjustments (6.7a) apply on the iPhone app too. On iOS, the start screen's `startScreenShown` call finds no such method and is caught silently | iMac, via owner |
+| iPhone parity for this branch | the iPhone retest list is in [`phase8b-update-packet-laptop-to-imac-2026-10-01.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-01.md): merge or fast-forward to `5a1368b5`, then the start screen only on an opening, the iOS pickers still native, the restyled export sheet, people search, the black default avatar, and the shared items from before (the tap cover, D2/D4–D6, 6.7a). The iOS native launch screen still shows the old `favi1` star until the iMac matches it with `splash_mark.png` | iMac, via owner |
 | C2 (4 attachments refused), C4 (tap after Log out) | to reproduce on the phone | This laptop |
 | Rest of the checklist | uploads, camera and pickers, a sensitive post (narrowest audience, deleted at once), protected media, share and export, drafts and retries, offline and reconnect, calls, accessibility, performance (5 cold / 10 warm), signed-out link → login | This laptop + owner |
 | Tutorial contract's stale font assertion (6.8) | fails on `main` too; recommend checking the bundled stylesheet instead | Integration |
