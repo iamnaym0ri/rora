@@ -40,6 +40,7 @@ import {
 import { buildBackendUrl } from "../utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS, isAuthProviderEnabled } from "../utils/authProviders.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
+import { useSwipeBack } from "../mobile/swipeGestures.js";
 import "../main.css";
 
 /**
@@ -828,6 +829,13 @@ export default function SettingsPage() {
 
     navigate("/app", { replace: true });
   }, [isPhone, location.state?.settingsReturnTo, navigate, phoneSectionKey]);
+
+  // On a phone a swipe right does what the back button does: from a section
+  // back to the settings list, and from the list to the page before Settings.
+  const settingsPageElement = useCallback(() => (
+    contentScrollerRef.current?.closest(".main-settings-shell") || null
+  ), []);
+  useSwipeBack({ enabled: isPhone, element: settingsPageElement, onBack: handleBackToPrevious });
 
   const phoneSectionTitle = useMemo(() => (
     railSections.find((section) => section.key === phoneSectionKey)?.label || "Settings"

@@ -29,6 +29,7 @@ import { isComingSoonVerse } from "../main/utils/verseAvailability.js";
 import { resolveVersePreviewReturn } from "../main/utils/versePreviewRoute.js";
 import SupportQuickActionButtons from "../main/support/SupportQuickActionButtons.jsx";
 import useMobileViewport from "../main/mobile/useMobileViewport.js";
+import { useSwipeBack } from "../main/mobile/swipeGestures.js";
 import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
 import { MobileBottomSheet } from "../main/mobile/MobileOverlayPrimitives.jsx";
 import "../main/main.css";
@@ -149,7 +150,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   useBodyScrollLock(overlayDetails && !embeddedShell && previewDrawerOpen);
   const tabletActionsRef = useRef(null);
   const previewDrawerDragRef = useRef(null);
-  const previewSectionSwipeRef = useRef(null);
+  const previewSectionRef = useRef(null);
 
   const returnFromPreview = useCallback(() => {
     if (!embeddedShell && !location.state?.versePreviewOrigin && window.history.length > 1) {
@@ -177,23 +178,9 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     else if (deltaY < -48) setPreviewDrawerOpen(true);
   }, []);
 
-  // Swipe RIGHT anywhere on the preview returns to the surface that opened it.
-  const onPreviewSectionTouchStart = useCallback((event) => {
-    if (!isPhone) return;
-    const touch = event.touches?.[0];
-    if (!touch) return;
-    previewSectionSwipeRef.current = { x: touch.clientX, y: touch.clientY };
-  }, [isPhone]);
-  const onPreviewSectionTouchEnd = useCallback((event) => {
-    if (!isPhone) return;
-    const start = previewSectionSwipeRef.current;
-    previewSectionSwipeRef.current = null;
-    const touch = event.changedTouches?.[0];
-    if (!start || !touch) return;
-    const deltaX = touch.clientX - start.x;
-    const deltaY = touch.clientY - start.y;
-    if (deltaX > 70 && Math.abs(deltaX) > Math.abs(deltaY) * 1.3) returnFromPreview();
-  }, [isPhone, returnFromPreview]);
+  // Swipe RIGHT anywhere on the preview returns to the surface that opened it
+  // (the app-wide swipe back).
+  useSwipeBack({ enabled: isPhone, element: previewSectionRef, onBack: returnFromPreview });
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
@@ -624,8 +611,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const content = (
     <section
       className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}${isTabletLayout ? " is-tablet-layout" : ""}${isPhone ? " is-phone-preview" : ""}${isPhone && previewDrawerOpen ? " is-phone-drawer-open" : ""}${isDormant ? " is-dormant" : ""}`}
-      onTouchStart={isPhone ? onPreviewSectionTouchStart : undefined}
-      onTouchEnd={isPhone ? onPreviewSectionTouchEnd : undefined}
+      ref={previewSectionRef}
     >
       {!usesShellBackground && backgroundImageUrl ? (
         <div

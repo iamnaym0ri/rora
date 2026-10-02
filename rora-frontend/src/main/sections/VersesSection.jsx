@@ -59,6 +59,7 @@ import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx"
 // no generation adapter yet.
 import VerseGenerateFlow from "../../pages/VerseGenerateFlow.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
+import { overlayOpen, settleTranslate, clearTranslate, startsOnSideways, trackSidewaysSwipe } from "../mobile/swipeGestures.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileActionSheet, MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
@@ -1781,6 +1782,46 @@ export default function VersesSection({ versePriorityContext = null }) {
     setHubTab("discover");
   }, [setVerseBrowseMode, setVerseSearchScope]);
 
+  // Phone: a sideways swipe anywhere on the hub moves between Joined, Library
+  // and Owned (Create stays a tap). A swipe that starts on a shelf, or on
+  // anything else that scrolls sideways, scrolls that instead, and none run
+  // while a sheet or the creator is open. The content leans with the finger.
+  const [phoneHub, setPhoneHub] = useState(null);
+  const phoneHubSwipe = useRef(null);
+  useEffect(() => {
+    phoneHubSwipe.current = {
+      view: phoneVerseView,
+      select: selectPhoneVerseView,
+      blocked: Boolean(phoneDetail || phoneActions || creatorFlowOpen),
+    };
+  });
+  useEffect(() => {
+    if (!phoneHub) return undefined;
+    const order = ["joined", "discover", "owned"];
+    let stage = null;
+    return trackSidewaysSwipe(phoneHub, {
+      canStart: (target) => !phoneHubSwipe.current?.blocked && !overlayOpen() && !startsOnSideways(target, phoneHub),
+      onDrag: (dx) => {
+        stage = stage || phoneHub.querySelector(".main-verses-mobile-stage");
+        if (!stage) return;
+        const index = order.indexOf(phoneHubSwipe.current.view);
+        const atEnd = (dx > 0 && index <= 0) || (dx < 0 && index >= order.length - 1);
+        stage.style.transition = "none";
+        stage.style.translate = `${Math.round(dx * (atEnd ? 0.12 : 0.4))}px 0`;
+      },
+      onRelease: (dx, speed) => {
+        const current = phoneHubSwipe.current;
+        const next = Math.abs(dx) > 70 || (Math.abs(dx) > 35 && speed > 0.45)
+          ? order[order.indexOf(current.view) + (dx < 0 ? 1 : -1)]
+          : null;
+        const leaned = stage;
+        stage = null;
+        if (leaned) settleTranslate(leaned, 0, () => clearTranslate(leaned));
+        if (next) current.select(next);
+      },
+    });
+  }, [phoneHub]);
+
   const recommendationPanelContent = isTabletVersesLayout || !verseBrowseMode ? (
     <>
       <div className={`main-section-head${isTabletVersesLayout ? " main-verse-rec-tablet-head" : ""}`}>
@@ -2494,7 +2535,7 @@ export default function VersesSection({ versePriorityContext = null }) {
 
     return (
       <section className="main-section main-verses-section is-phone-verses" data-phone-verse-view={phoneVerseView} data-tutorial-anchor="verse-hub">
-        <div className="main-verses-mobile">
+        <div ref={setPhoneHub} className="main-verses-mobile">
           {/* The Library filter is an icon button over the native <select>,
               so a tap opens the system picker. It stays mounted on every tab
               and folds away off the Library, so it can animate both ways. */}

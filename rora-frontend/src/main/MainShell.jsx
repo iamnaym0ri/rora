@@ -63,6 +63,7 @@ import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
 import useBodyScrollLock from "./mobile/useBodyScrollLock.js";
 import useKeyboardInset from "./mobile/useKeyboardInset.js";
 import useMobileViewport from "./mobile/useMobileViewport.js";
+import { useSwipeBack } from "./mobile/swipeGestures.js";
 import useMessagesUnread from "./messages/useMessagesUnread.js";
 import { MobileActionSheet, MobileBottomSheet, MobileOverlayStack } from "./mobile/MobileOverlayPrimitives.jsx";
 import TutorialHost, { MAIN_SEARCH_FOCUS_EVENT } from "./tutorial/TutorialHost.jsx";
@@ -2049,6 +2050,14 @@ function MainShellInner({ customStageContent = null }) {
         && routeProfileUsername.toLowerCase() !== String(user?.username || "").replace(/^@/, "").trim().toLowerCase()
       )
     );
+
+  // Someone else's profile is a full-screen page with a way back, so on a
+  // phone a swipe right takes it (Settings, an open DM and a Verse preview
+  // register their own).
+  const swipeBackProfilePage = useCallback(() => (
+    document.querySelector(".main-shell-stage > .main-profile-section")
+  ), []);
+  useSwipeBack({ enabled: isPhone && viewingOtherProfile, element: swipeBackProfilePage, onBack: returnFromProfile });
 
   const clearShellBackgroundTransitionTimers = useCallback(() => {
     for (const timerId of shellBackgroundTransitionTimersRef.current) {

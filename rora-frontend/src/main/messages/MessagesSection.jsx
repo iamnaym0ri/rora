@@ -15,6 +15,7 @@ import { useAuth } from "../../useAuth.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 import usePollingLoop from "./hooks/usePollingLoop.js";
+import { useSwipeBack } from "../mobile/swipeGestures.js";
 import useMessageScroll from "./hooks/useMessageScroll.js";
 import { subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
@@ -81,6 +82,17 @@ const BG_POLL_MS = 60000;
 function isGifAttachment(item) {
   return String(item?.type || "").toLowerCase() === "gif";
 }
+
+// Things in an open DM a swipe back must not start on: carousels that move
+// sideways themselves, and the composer.
+const PHONE_THREAD_SWIPE_IGNORE = [
+  "[data-message-carousel='true']",
+  ".shared-post-card-media",
+  ".shared-post-overlay-media",
+  ".shared-post-carousel-btn",
+  ".main-message-composer",
+  ".main-chat-compose",
+].join(", ");
 
 function isMessagePhoneSwipeExcludedTarget(target) {
   const node = target instanceof Element ? target : null;
@@ -3126,13 +3138,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (leftRailTab === "dms" && deltaX > 0) switchToLookIntoRail();
     else if (leftRailTab === "lookInto" && deltaX < 0) switchToDmRail();
   }, [isPhone, leftRailTab, switchToDmRail, switchToLookIntoRail]);
-  // Chat screen: swipe left → back to whichever list the chat came from.
-  const onPhoneThreadSwipeEnd = useCallback((event) => {
-    if (!isPhone || !phoneThreadOpen) return;
-    const deltaX = readPhoneSwipe(event);
-    if (deltaX == null) return;
-    if (deltaX < 0) closePhoneThread();
-  }, [closePhoneThread, isPhone, phoneThreadOpen]);
+  // Chat screen: swipe right, from anywhere in the chat, goes back to
+  // whichever list it came from (the app-wide swipe back).
+  const phoneThreadPaneRef = useRef(null);
+  useSwipeBack({
+    enabled: phoneThreadScreen,
+    element: phoneThreadPaneRef,
+    onBack: closePhoneThread,
+    ignore: PHONE_THREAD_SWIPE_IGNORE,
+  });
 
   return (
     <section className={`main-section main-messages-section${isPhone ? " is-phone-messages" : ""}`} data-phone-view={isPhone ? (phoneThreadScreen ? "thread" : "list") : undefined}>
@@ -3282,11 +3296,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
             )}
           </aside>
 
-          <div
-            className="main-messages-center"
-            onTouchStart={isPhone ? onPhoneSwipeStart : undefined}
-            onTouchEnd={isPhone ? onPhoneThreadSwipeEnd : undefined}
-          >
+          <div ref={phoneThreadPaneRef} className="main-messages-center">
             {!showComposer ? (
               <div className="main-empty-state">
                 <p>Select a conversation to start chatting or make some friends :)</p>
