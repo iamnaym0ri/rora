@@ -37,6 +37,21 @@ const SERVICE_STATUS_TOAST_ID = "rora-service-status";
 const SERVICE_STATUS_EVENT = "rora:service-status";
 
 const SAFE_METHODS = new Set(["get", "head", "options"]);
+// When the page was last hidden, that is, the app went to the background. A
+// request that started before then and failed without a response was cut off
+// by the phone suspending the app, not by the server (serviceError:
+// app_suspended), so it does not raise the outage notice.
+let lastHiddenAt = typeof document !== "undefined" && document.hidden ? Date.now() : 0;
+if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) lastHiddenAt = Date.now();
+    });
+}
+function interruptedByBackground(config) {
+    if (typeof document !== "undefined" && document.hidden) return true;
+    const startedAt = Number(config?.roraStartedAt) || 0;
+    return startedAt > 0 && lastHiddenAt >= startedAt;
+}
 let lastMediaWarningAt = -Infinity;
 const trackMediaDelivery = createMediaDeliveryTracker({
     fetchStatus: async ticket => {
@@ -124,7 +139,7 @@ function emitServiceStatus(detail) {
 }
 
 function reportServiceFailure(error) {
-    const details = classifyServiceError(error);
+    const details = classifyServiceError(error, { suspended: interruptedByBackground(error?.config) });
     error.roraServiceError = details;
     if (!details.notify) return details;
 
@@ -153,6 +168,7 @@ function reportServiceRecovery(response) {
 }
 
 axios.interceptors.request.use(async (config) => {
+    config.roraStartedAt = Date.now();
     config.headers = config.headers || {};
     if (typeof FormData !== 'undefined' && config.data instanceof FormData && !config.headers['Idempotency-Key']) {
         if (!uploadAttempts.has(config.data)) uploadAttempts.set(config.data, requestId());
