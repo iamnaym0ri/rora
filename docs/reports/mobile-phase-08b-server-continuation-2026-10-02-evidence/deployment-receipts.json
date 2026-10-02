@@ -5,8 +5,16 @@
       "name": "D3 sign-out scope (authorized by the brief)",
       "main": "c74d4879d6c119cb78f83adf8e0da0761b4d7cc1 -> 15d464226e66a171b5b6ae250bd6320c28a32a69",
       "pushedAt": "2026-10-02T16:10:59Z",
-      "commits": ["7aecb3d2 fix(push): signing out detaches only the device that signs out (cherry-pick of d193c920, content identical)", "81ced107 fix(push): the sign-out binding survives concurrent session writes", "15d46422 fix(legal): re-record mainController.js after the D3 sign-out change"],
-      "railway": {"rora": "df3fd3f5 SUCCESS; /health deployedSha 15d46422 at 16:13:55Z, supabase/sessionStore/redis healthy", "push dispatcher": "a061034b SUCCESS; startup 16:13:23Z enabled=true environment=development providers ios+android", "adorable-analysis": "SKIPPED (no worker path)"},
+      "commits": [
+        "7aecb3d2 fix(push): signing out detaches only the device that signs out (cherry-pick of d193c920, content identical)",
+        "81ced107 fix(push): the sign-out binding survives concurrent session writes",
+        "15d46422 fix(legal): re-record mainController.js after the D3 sign-out change"
+      ],
+      "railway": {
+        "rora": "df3fd3f5 SUCCESS; /health deployedSha 15d46422 at 16:13:55Z, supabase/sessionStore/redis healthy",
+        "push dispatcher": "a061034b SUCCESS; startup 16:13:23Z enabled=true environment=development providers ios+android",
+        "adorable-analysis": "SKIPPED (no worker path)"
+      },
       "vercel": "dpl_2gM6ii1ka4hwQ7gG5KpZapqWZM8K READY; entry asset unchanged /assets/index-Cv2zb52e.js (frontend source unchanged)",
       "rollback": "API: redeploy 8e5fcccb (637f7fe2); dispatcher: redeploy 4330774f (72f6ba7a); or git revert of the three commits"
     },
@@ -14,8 +22,14 @@
       "name": "D4 website hotfix (owner-approved at the release step, 2026-10-02)",
       "main": "15d46422 -> 238b01aab988e3559abd4f79ab1d517551e258e0",
       "pushedAt": "2026-10-02T16:26:15Z",
-      "commits": ["f3520821 fix(messages): credit a read once per new message, only while it is on screen (cherry-pick of 483d8959, content identical)", "238b01aa test(messages): read credit once per visible new message (D4/D5 regression)"],
-      "railway": {"rora": "1e40fa06 SKIPPED", "push dispatcher": "38286666 SKIPPED"},
+      "commits": [
+        "f3520821 fix(messages): credit a read once per new message, only while it is on screen (cherry-pick of 483d8959, content identical)",
+        "238b01aa test(messages): read credit once per visible new message (D4/D5 regression)"
+      ],
+      "railway": {
+        "rora": "1e40fa06 SKIPPED",
+        "push dispatcher": "38286666 SKIPPED"
+      },
       "vercel": "dpl_BAzEwQLoa2rVV1aitZKJYY2GX159 READY 16:28:20Z; rorasocial.com and app.rorasocial.com serve /assets/index-icbSRWzc.js (sha256 c559bb4b7805977f138582d442a8ff1f75855a6bd64677e5a95913f21fe0cd12); the read POST appears only inside the on-screen credit effect",
       "rollback": "Vercel: promote dpl_2gM6ii1ka4hwQ7gG5KpZapqWZM8K (15d46422), instant alias switch"
     },
@@ -23,11 +37,47 @@
       "name": "Server findings: profile Verse comments, Look Into concurrency, CORS preflight cache (owner-approved at the release step)",
       "main": "238b01aa -> 4b5ace93e6ab29d39cb83e2132c1b021e7ea1cb1",
       "pushedAt": "2026-10-02T16:37:27Z",
-      "commits": ["f9f8e49f fix(profile-verses): commenter pictures resolve canonically; blocks hide comments", "09dcc704 fix(look-into): build seat summaries concurrently; skip seats that never posted", "4b5ace93 perf(cors): let browsers cache preflights for ten minutes"],
-      "railway": {"rora": "9b13ce11 SUCCESS 16:39:36Z; /health deployedSha 4b5ace93, healthy", "push dispatcher": "77c459f2 SUCCESS"},
+      "commits": [
+        "f9f8e49f fix(profile-verses): commenter pictures resolve canonically; blocks hide comments",
+        "09dcc704 fix(look-into): build seat summaries concurrently; skip seats that never posted",
+        "4b5ace93 perf(cors): let browsers cache preflights for ten minutes"
+      ],
+      "railway": {
+        "rora": "9b13ce11 SUCCESS 16:39:36Z; /health deployedSha 4b5ace93, healthy",
+        "push dispatcher": "77c459f2 SUCCESS"
+      },
       "vercel": "dpl_6WS7dz3pp13eXx38ay4W8ck1zVw8 READY; entry asset unchanged /assets/index-icbSRWzc.js",
       "rollback": "API and dispatcher: redeploy df3fd3f5 / a061034b (15d46422 state)"
+    },
+    {
+      "name": "Owner follow-up: public media answered before the session (logged-in image caching) + child-safety contact docs (owner-instructed 2026-10-02)",
+      "main": "4c861f69 -> 5f4a57a2e5e33bdd44b8fafc72bb288c4e8111a9",
+      "pushedAt": "2026-10-02T17:58:58Z",
+      "commits": [
+        "a983cc93 test(media): the authority fixture answers the restriction lookup again",
+        "c4ed0997 perf(media): answer public objects before the session so the edge caches them",
+        "2b002d2d fix(legal): re-record server.js and mediaRouter.js after the public media route",
+        "5f4a57a2 docs(safety): the account holder is the named child-safety contact"
+      ],
+      "railway": {
+        "rora": "1f9f4ebc SUCCESS ~18:00:21Z; /health deployedSha 5f4a57a2, healthy",
+        "push dispatcher": "41175445 SUCCESS; startup 18:02:27Z enabled=true environment=development providers ios+android"
+      },
+      "vercel": "dpl_DK5zQoACswT2x16MmgEhLUMWt7DE READY (website unchanged)",
+      "rollback": "API and dispatcher: redeploy 9b13ce11 / 77c459f2 (4b5ace93 state); edge entries expire on their own (s-maxage 300 s; 3600 s for ?v=)"
     }
   ],
-  "unchanged": ["no environment variable changed", "no migration", "embed worker and crons skipped", "push environment remains development (RORA_PUSH_ENVIRONMENT unset on API and dispatcher)"]
+  "unchanged": [
+    "no environment variable changed",
+    "no migration",
+    "embed worker and crons skipped",
+    "push environment remains development (RORA_PUSH_ENVIRONMENT unset on API and dispatcher)"
+  ],
+  "dataChanges": [
+    {
+      "what": "@rora (54) Main privacy.profileVisibility friends -> public",
+      "at": "2026-10-02T17:58:29Z",
+      "how": "PATCH /rora/main/settings as @rora (owner-instructed), section privacy, only profileVisibility; the service materialized the section's existing defaults; DM and friend-request policies unchanged"
+    }
+  ]
 }

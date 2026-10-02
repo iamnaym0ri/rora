@@ -297,3 +297,53 @@ None blocked this work. Store readiness is **not** claimed.
 | `rora-p8b-integration` | D3 / D4 / report branches |
 | `rora-p8b-build3` | Detached `8575ca8a`; `google-services.json` placed, gitignored |
 | `rora-p8b-client-perf` | `server/phase8b-client-perf` |
+
+---
+
+## 8. Owner follow-up (2026-10-02, 17:58–18:03Z)
+
+The owner gave these instructions after reading §§1–7:
+- make @rora public;
+- enable image caching for logged-in viewers;
+- name the owner as the child-safety contact;
+- the A16's app data goes to the Android agent;
+- the remaining gates wait.
+
+The deploy was announced to the owner before it ran, because the Android agent was active.
+
+**@rora public.** At 17:58:29Z, through the app's own `PATCH /rora/main/settings` as @rora (owner-instructed), only `privacy.profileVisibility` changed: `friends` → `public`.
+- The service also wrote the privacy section's existing defaults into the stored row; behaviour is unchanged.
+- The DM policy (`friends`) and friend-request policy (`friends_of_friends`) are unchanged.
+- `authorize_owned_media_v4` now grants the picture anonymously. The gateway returns 200 `image/png`: MISS, then HIT.
+- §5's @rora row is resolved this way. No object was repaired or replaced.
+
+**Image caching for logged-in viewers.**
+
+| Commit | Change |
+| --- | --- |
+| `c4ed0997` | `mountPublicMediaGateway` answers an anonymously readable, unrestricted `/media/v1/o` object **before** the session stack, so the response carries no rolling `Set-Cookie` and Cloudflare caches it. Anything else falls through untouched to the session-aware route: a private audience, a restriction, a malformed reference, a failed lookup, or a failure before headers. This restores the shape `infra/cloudflare/README.md` describes |
+| `a983cc93` | Repairs the shared media test fixture. Its stub lacked `limit()`, so 9 of 12 media cases had been failing on `main` for an unrelated reason |
+| `2b002d2d` | Re-records `server.js` and `mediaArch/mediaRouter.js` only |
+
+- **Tests:** new `mediaPublicBeforeSession` 6/6 (the public case fails with the old mount order); media suites 36/36; gateway contract 57/57; push 93/93; website build.
+- **Cache keying:** before enabling, Cloudflare was probed and confirmed to key these entries by `Origin`. Each app origin keeps its own CORS headers.
+- **Deployed:** pushed at 17:58:58Z. API `1f9f4ebc` (`/health` `5f4a57a2`); dispatcher `41175445` (18:02:27Z: enabled, `development`, ios + android); Vercel `dpl_DK5zQoAC…`, website unchanged.
+- **Live** ([`media-edge-cache-after-deploy.jsonl`](mobile-phase-08b-server-continuation-2026-10-02-evidence/media-edge-cache-after-deploy.jsonl)), logged in as `mr.test` on a never-cached key:
+
+  | Request | Result |
+  | --- | --- |
+  | First | MISS, **no `Set-Cookie`**, 744 ms |
+  | Then | HIT at 161 ms and 62 ms, still no `Set-Cookie`, right ACAO, `cross-origin` CORP |
+  | Malformed reference | Still falls through: 404 `no-store` with `Set-Cookie`, as before |
+
+  Private media is unchanged (`private, no-store`, `Vary: Cookie`).
+
+**Child-safety contact.** `5f4a57a2` records the account holder as the named contact in `docs/runbooks/child-safety-escalation.md` and the deferred register. Still open: entering the contact in Play Console, the external reporting channel, a response time, and coverage with a backup.
+
+**Deferred by the owner ("later"):** key backups, the Play app-signing fingerprint, the Apple token migration's review, iPad D-10.
+
+**Corrections to §5 and §7:**
+- The slow-background and duplicate-avatar server proposal is now **done**.
+- @rora is now **public**.
+- The child-safety contact is now **named**.
+
