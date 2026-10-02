@@ -1,0 +1,22 @@
+{
+  "capturedAt": "2026-10-02T08:0xZ",
+  "method": "Controlled probes of ONE public Verse hero image (brand content) through https://api.rorasocial.com/media/v1/o/…, anonymous and as the designated test account mr.test (id 50) via the existing scripts/intelligence/e2eSession.mjs (one session minted per run, deleted afterwards). Timings from this server; no cookies, URLs or member media recorded.",
+  "edge": "api.rorasocial.com is served through Cloudflare (server: cloudflare, cf-cache-status present)",
+  "warmKeyRun": {
+    "anonymous sequential x5": {"ttfbP50Ms": 48, "totalP50Ms": 58, "cf": ["MISS (first)", "HIT"]},
+    "authenticated sequential x5": {"ttfbP50Ms": 42, "totalP50Ms": 60, "cf": ["HIT"], "setCookie": false},
+    "authenticated concurrent burst x25": {"ttfbP50Ms": 200, "totalP50Ms": 319, "totalMaxMs": 351, "cf": ["HIT"]},
+    "anonymous concurrent burst x25": {"ttfbP50Ms": 104, "totalP50Ms": 167, "totalMaxMs": 283, "cf": ["HIT"]}
+  },
+  "freshKeyRun": [
+    {"step": "authenticated, fresh cache key", "ms": 1005, "cf": "BYPASS", "setCookie": true},
+    {"step": "authenticated, same key", "ms": 645, "cf": "BYPASS", "setCookie": true},
+    {"step": "authenticated + request no-cache", "ms": 547, "cf": "BYPASS", "setCookie": true},
+    {"step": "anonymous, same key", "ms": 480, "cf": "MISS", "setCookie": false},
+    {"step": "anonymous, same key", "ms": 63, "cf": "HIT"},
+    {"step": "authenticated after anonymous fill", "ms": 41, "cf": "HIT", "setCookie": false},
+    {"step": "authenticated + request no-cache after fill", "ms": 60, "cf": "HIT"}
+  ],
+  "finding": "A logged-in request that reaches the origin gets a rolling session Set-Cookie (the media gateway is mounted after the session middleware), so Cloudflare answers BYPASS and does not store it. Objects that only logged-in clients view (avatars, profile backgrounds) therefore never enter the edge cache, and every app fetch pays the full origin path (session read+write, two authorization passes, private-plane Storage fetch): app fetch p50 1.25-1.37 s in the Oct 1-2 logs versus ~0.04-0.06 s once cached.",
+  "notAFinding": "Request-side no-cache headers (what fetch(cache:'no-store') sends) do not bypass a filled edge cache."
+}
