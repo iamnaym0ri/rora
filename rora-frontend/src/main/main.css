@@ -30690,9 +30690,6 @@ body.main-shell-viewport-lock {
     border: 1px solid var(--rora-edge-a20);
     border-radius: 999px;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell.is-scroll-active {
-    padding-bottom: calc(var(--mobile-safe-bottom) + 8px);
-  }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs button {
     flex: 1 1 0;
     min-width: 0;
@@ -30712,6 +30709,19 @@ body.main-shell-viewport-lock {
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell {
     border-color: var(--rora-edge-a20);
+  }
+  /* The stream reaches down to 12px above the bottom of the screen, with the
+     dock floating over its end (owner: "comes from the bottom of the screen
+     like it did before"). The dock's clearance is inside the stream, pinned
+     or not, so its last post still scrolls clear of the dock (a pinned-only
+     rule used to leave 8px), and only 12px of the panel follows it, so the
+     profile still cannot scroll on once the switcher has pinned
+     (measureProfileStreamLayout sizes the stream from what follows). */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-content-panel:has(> .main-profile-stream-shell) {
+    padding-bottom: 12px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell {
+    padding-bottom: calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 6px);
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell.is-focused-posts {
     display: flex;
@@ -30811,17 +30821,22 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-card {
     border-color: var(--rora-edge-a20);
   }
+  /* The owner's picture is 35% smaller (64 → 41.6px) and sits nearer the
+     card's top-left corner with the name beside it; the "..." is on the same
+     line at the top right (owner). The header keeps its height for the shade
+     behind it, and its one row sits at the top. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner {
-    grid-template-columns: 64px minmax(0, 1fr) 38px;
+    grid-template-columns: 41.6px minmax(0, 1fr) 36px;
+    align-content: start;
     min-height: 86px;
-    padding: 11px 12px;
-    gap: 10px;
+    padding: 8px;
+    gap: 9px;
     align-items: center;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner > img,
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner > span {
-    width: 64px;
-    height: 64px;
+    width: 41.6px;
+    height: 41.6px;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner > div:not(.main-profile-verse-owner-meta) {
     align-self: center;
@@ -31081,6 +31096,7 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-library-empty) {
     height: calc(var(--profile-stream-active-height, 420px) / 2);
     min-height: 0;
+    padding-bottom: 12px;
   }
 
   /* Friends bottom-sheet list */
