@@ -1627,6 +1627,21 @@ export default function ProfileSection() {
       if (resolveGenerationRef.current !== generation) return buildRouteProfileState();
 
       const status = Number(err?.response?.status || 0);
+      // Your own profile, remembered, stays on screen when the lookup fails
+      // for now (the profile rate limit, the server, the network), as
+      // loadProfile keeps it; the next visit looks it up again. On the A16 a
+      // 429 on the way back from a friend's profile had replaced it with
+      // "Something went wrong" (8B follow-through).
+      if (remembered && status !== 404 && status !== 403) {
+        const keptState = buildRouteProfileState({
+          status: "error",
+          username: routeUsername,
+          canonicalUsername: routeUsername,
+        });
+        setRouteProfileState(keptState);
+        setLoading(false);
+        return keptState;
+      }
       const nextError = status === 404
         ? "Profile not found."
         : status === 403
