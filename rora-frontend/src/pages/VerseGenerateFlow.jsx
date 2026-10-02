@@ -28,6 +28,7 @@ import { ArrowLeft, ArrowRight, Blocks, Check, ImagePlus, Move, RefreshCw, X } f
 import axios from "../axios.jsx";
 import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
 import useMobileViewport from "../main/mobile/useMobileViewport.js";
+import { useDismissLayer } from "../platform/useDismissLayer.js";
 import {
   assemblyErrorCopy,
   descriptionCanGenerate,
@@ -145,6 +146,9 @@ function useStage(active) {
 export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null }) {
   const navigate = useNavigate();
   useBodyScrollLock(true);
+  // Android's system Back leaves the creator the way its back arrow does.
+  // The dialog has no Escape handling, so without this Back did nothing.
+  useDismissLayer(true, onClose);
   const { isPhone } = useMobileViewport();
   const rootRef = useRef(null);
   // iOS keeps the layout viewport when the keyboard opens and scrolls the

@@ -3,6 +3,7 @@ import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecyc
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { useReliableAction } from '../../platform/useReliableAction.js';
 import RecoveryActions from '../../platform/RecoveryActions.jsx';
+import { useDismissLayer } from '../../platform/useDismissLayer.js';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Ban, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";
@@ -3205,6 +3206,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     onBack: closePhoneThread,
     ignore: PHONE_THREAD_SWIPE_IGNORE,
   });
+  // Android's system Back does the same: an open DM closes to its list. Opening
+  // a conversation adds no history entry, so without this Back left Messages
+  // altogether (Feed -> Messages -> a DM -> Back landed on Feed; from a
+  // notification tap it minimised the app). A no-op on the web and on iOS,
+  // which have no hardware back (useDismissLayer).
+  useDismissLayer(phoneThreadScreen, closePhoneThread);
 
   return (
     <section className={`main-section main-messages-section${isPhone ? " is-phone-messages" : ""}`} data-phone-view={isPhone ? (phoneThreadScreen ? "thread" : "list") : undefined}>

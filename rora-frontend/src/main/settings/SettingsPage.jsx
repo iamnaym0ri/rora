@@ -29,6 +29,7 @@ import useMainSettings from "./hooks/useMainSettings.js";
 import { describeOAuthError, describeConnectSuccess } from "../utils/oauthErrorCopy.js";
 import { isNativeTrial } from "../../platform/native.js";
 import { startMobileOAuth } from "../../platform/mobileOAuth.js";
+import { useDismissLayer } from "../../platform/useDismissLayer.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import {
   composeVerseTokens,
@@ -836,6 +837,11 @@ export default function SettingsPage() {
     contentScrollerRef.current?.closest(".main-settings-shell") || null
   ), []);
   useSwipeBack({ enabled: isPhone, element: settingsPageElement, onBack: handleBackToPrevious });
+  // Android's system Back agrees with the swipe and the header button: an open
+  // section closes to the settings list first. Without this, Back from a
+  // section left Settings altogether (8B integration test). A no-op on the web
+  // and on iOS, which have no hardware back (useDismissLayer).
+  useDismissLayer(isPhone && Boolean(phoneSectionKey), () => setPhoneSectionKey(""));
 
   const phoneSectionTitle = useMemo(() => (
     railSections.find((section) => section.key === phoneSectionKey)?.label || "Settings"
