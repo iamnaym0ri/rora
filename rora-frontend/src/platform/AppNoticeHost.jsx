@@ -1,0 +1,206 @@
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import toast, { resolveValue, useToaster } from "react-hot-toast";
+import { AlertCircle, Check, Info } from "lucide-react";
+import "./appNotices.css";
+
+/**
+ * The app's own messages (owner, 8B): "no more toasts since they are a web
+ * feature, they should remain in the web ... error messages should be
+ * displayed natively within the app to match the theme". In the app this takes
+ * the place of react-hot-toast's <Toaster /> (main.jsx) and shows what the
+ * shared code raises in the app's way:
+ *  - a message that follows a tap shows at what was tapped, as a small line in
+ *    the app's colours (an error in red, a success with a check); if that
+ *    control has gone, at the item it belonged to (a message whose menu
+ *    closed, a card);
+ *  - anything else, and anything from the app's own bars, shows in a slim line
+ *    under the screen's header.
+ * A screen that already shows a failure in place (a DM that was not sent)
+ * raises nothing here. Server-side notices stay off (serverNotices.js).
+ */
+
+const INTERACTIVE = "button, a[href], [role=\"button\"], [role=\"menuitem\"], [role=\"tab\"], [role=\"switch\"], summary, label, input, select, textarea";
+// Taps on the app's own bars say nothing about where a message belongs.
+const CHROME = ".main-mobile-dock, .main-mobile-topbar";
+// Headers a line can sit under, the topmost visible one winning.
+const HEADERS = ".main-mobile-topbar, .main-chat-head, .main-settings-mobile-head";
+// A message this long after a tap no longer belongs to it.
+const TAP_MS = 15000;
+const GAP_PX = 6;
+
+let lastTap = null;
+function rememberTap(event) {
+  const control = event.target instanceof Element ? event.target.closest(INTERACTIVE) : null;
+  if (!control) {
+    lastTap = null;
+    return;
+  }
+  const path = [];
+  for (let node = control; node && node !== document.body; node = node.parentElement) path.push(node);
+  lastTap = { path, at: Date.now(), chrome: Boolean(control.closest(CHROME)) };
+}
+
+// What a message is shown at: the first element of the tapped control's path
+// that is still on screen at a sensible size. A closed menu keeps a layout box
+// for its items, so visibility is asked of the browser; something too small to
+// point at (a menu's hidden corner) gives way to the item it belongs to.
+function usableAnchor(path) {
+  for (const node of path) {
+    if (!node.isConnected) continue;
+    const visible = typeof node.checkVisibility === "function"
+      ? node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+      : getComputedStyle(node).visibility !== "hidden";
+    if (!visible) continue;
+    const rect = node.getBoundingClientRect();
+    if (rect.width < 28 || rect.height < 16 || rect.height > window.innerHeight * 0.7) continue;
+    return rect;
+  }
+  return null;
+}
+
+// Android 13 and later confirm a copy themselves ("Copied."); the app does not
+// say it twice there. The iPhone has no such confirmation.
+const androidVersion = Number((/Android (\d+)/.exec(typeof navigator === "undefined" ? "" : navigator.userAgent) || [])[1] || 0);
+const SYSTEM_CONFIRMS_COPY = androidVersion >= 13;
+const saysCopied = (item) => item.type === "success" && typeof item.message === "string" && /\bcopied\b/i.test(item.message);
+
+function safeArea() {
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
+  document.body.appendChild(probe);
+  const style = getComputedStyle(probe);
+  const area = { top: Number.parseFloat(style.paddingTop) || 0, bottom: Number.parseFloat(style.paddingBottom) || 0 };
+  probe.remove();
+  return area;
+}
+
+function headerBottom(area) {
+  let bottom = null;
+  for (const node of document.querySelectorAll(HEADERS)) {
+    const rect = node.getBoundingClientRect();
+    if (rect.height <= 0 || rect.bottom <= 0 || rect.top > 160 || getComputedStyle(node).visibility === "hidden") continue;
+    bottom = Math.max(bottom ?? 0, rect.bottom);
+  }
+  return bottom ?? area.top + GAP_PX;
+}
+
+// The lowest point a message may reach: above the dock while it shows.
+function lowestPoint(area) {
+  const dock = document.querySelector(".main-mobile-dock");
+  const rect = dock?.getBoundingClientRect();
+  if (rect && rect.height > 0 && rect.top < window.innerHeight && getComputedStyle(dock).visibility !== "hidden") return rect.top - GAP_PX;
+  return window.innerHeight - area.bottom - GAP_PX;
+}
+
+const ICONS = { error: AlertCircle, success: Check, blank: Info, custom: Info };
+
+function NoticeBody({ item }) {
+  const Icon = ICONS[item.type] || Info;
+  return (
+    <>
+      <Icon size={13} strokeWidth={2.4} aria-hidden="true" />
+      <span>{resolveValue(item.message, item)}</span>
+    </>
+  );
+}
+
+function AtControl({ item, path, area }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    let frame = 0;
+    const place = () => {
+      const node = ref.current;
+      if (node) {
+        const rect = usableAnchor(path);
+        if (!rect) {
+          node.style.visibility = "hidden";
+        } else {
+          const width = node.offsetWidth;
+          const height = node.offsetHeight;
+          const below = rect.bottom + GAP_PX;
+          const top = below + height <= lowestPoint(area) ? below : Math.max(area.top + GAP_PX, rect.top - GAP_PX - height);
+          const left = Math.min(Math.max(8, rect.left + rect.width / 2 - width / 2), window.innerWidth - 8 - width);
+          node.style.translate = `${Math.round(left)}px ${Math.round(top)}px`;
+          node.style.visibility = "visible";
+        }
+      }
+      frame = window.requestAnimationFrame(place);
+    };
+    place();
+    return () => window.cancelAnimationFrame(frame);
+  }, [area, path]);
+  return (
+    <div
+      ref={ref}
+      className={`rora-app-notice is-${item.type}`}
+      role={item.type === "error" ? "alert" : "status"}
+      onClick={() => toast.dismiss(item.id)}
+    >
+      <NoticeBody item={item} />
+    </div>
+  );
+}
+
+function UnderHeader({ item, area }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    let frame = 0;
+    const place = () => {
+      if (ref.current) ref.current.style.top = `${Math.round(headerBottom(area))}px`;
+      frame = window.requestAnimationFrame(place);
+    };
+    place();
+    return () => window.cancelAnimationFrame(frame);
+  }, [area]);
+  return (
+    <div
+      ref={ref}
+      className={`rora-app-notice-line is-${item.type}`}
+      role={item.type === "error" ? "alert" : "status"}
+      onClick={() => toast.dismiss(item.id)}
+    >
+      <NoticeBody item={item} />
+    </div>
+  );
+}
+
+export default function AppNoticeHost() {
+  const { toasts } = useToaster({ duration: 4000 });
+  const placements = useRef(new Map());
+  const area = useRef(null);
+  if (!area.current && typeof document !== "undefined") area.current = safeArea();
+
+  useEffect(() => {
+    document.addEventListener("click", rememberTap, true);
+    return () => document.removeEventListener("click", rememberTap, true);
+  }, []);
+
+  // A loading message has no place in the app: its screen shows the wait.
+  const shown = toasts.filter((item) => item.visible && item.type !== "loading"
+    && !(SYSTEM_CONFIRMS_COPY && saysCopied(item)));
+  for (const item of shown) {
+    if (placements.current.has(item.id)) continue;
+    const tap = lastTap;
+    const fromTap = tap && !tap.chrome && item.createdAt >= tap.at && item.createdAt - tap.at < TAP_MS;
+    placements.current.set(item.id, fromTap ? { path: tap.path } : { header: true });
+  }
+  for (const id of placements.current.keys()) {
+    if (!toasts.some((item) => item.id === id)) placements.current.delete(id);
+  }
+
+  // One line under the header at a time: the newest.
+  const headerItems = shown.filter((item) => placements.current.get(item.id)?.header);
+  const headerItem = headerItems[0] || null;
+
+  return createPortal(
+    <>
+      {shown.map((item) => {
+        const place = placements.current.get(item.id);
+        return place?.path ? <AtControl key={item.id} item={item} path={place.path} area={area.current} /> : null;
+      })}
+      {headerItem ? <UnderHeader key={headerItem.id} item={headerItem} area={area.current} /> : null}
+    </>,
+    document.body,
+  );
+}

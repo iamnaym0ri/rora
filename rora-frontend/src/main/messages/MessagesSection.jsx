@@ -18,6 +18,7 @@ import usePollingLoop from "./hooks/usePollingLoop.js";
 import { useSwipeBack } from "../mobile/swipeGestures.js";
 import useMessageScroll from "./hooks/useMessageScroll.js";
 import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
+import { isNativeTrial } from "../../platform/native.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
@@ -2448,9 +2449,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (failure) {
       failedSendsRef.current.set(String(job.optimisticId), job);
       setMessages((prev) => prev.map((row) => (
-        String(row.id) === String(job.optimisticId) ? { ...row, pending: false, failed: true } : row
+        String(row.id) === String(job.optimisticId) ? { ...row, pending: false, failed: true, failReason: refusal } : row
       )));
-      if (refusal) toast.error(refusal);
+      // The reason is on the row itself; the website also says it in a toast.
+      if (refusal && !isNativeTrial()) toast.error(refusal);
       return;
     }
     job.files.forEach(revokeComposerDraft);
@@ -2569,7 +2571,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!job) return;
     failedSendsRef.current.delete(String(message.id));
     setMessages((prev) => prev.map((row) => (
-      String(row.id) === String(message.id) ? { ...row, pending: true, failed: false, createdAt: new Date().toISOString() } : row
+      String(row.id) === String(message.id) ? { ...row, pending: true, failed: false, failReason: null, createdAt: new Date().toISOString() } : row
     )));
     enqueueMainMessage({ optimisticId: job.optimisticId, threadId: job.threadId, payload: job.payload, files: job.files });
   }, [enqueueMainMessage]);
@@ -4150,7 +4152,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                           retryFailedMainMessage(message);
                                         }}
                                       >
-                                        Not sent · Tap to try again
+                                        {message.failReason ? `Not sent · ${message.failReason} Tap to try again` : "Not sent · Tap to try again"}
                                       </button>
                                     ) : null}
                                   </>
