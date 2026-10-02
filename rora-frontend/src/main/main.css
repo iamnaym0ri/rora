@@ -16492,23 +16492,31 @@ body.main-shell-viewport-lock {
 }
 
 /* On a phone the tabs sit side by side, so the new one slides in from its
-   side: Saved from the right, Verses from the left. */
+   side: Saved from the right, Verses from the left. It travels far enough to
+   read as a slide, and a swipe leans the old one with the finger first
+   (ProfileSection; owner, 8B: 22px was too instant). */
 @media (max-width: 599.98px) {
   .main-shell-root.is-phone .main-profile-stream-pane[data-enter-from="right"] {
-    animation: main-profile-stream-from-right .28s cubic-bezier(.32, .72, 0, 1) both;
+    animation: main-profile-stream-from-right .34s cubic-bezier(.32, .72, 0, 1) both;
   }
   .main-shell-root.is-phone .main-profile-stream-pane[data-enter-from="left"] {
-    animation: main-profile-stream-from-left .28s cubic-bezier(.32, .72, 0, 1) both;
+    animation: main-profile-stream-from-left .34s cubic-bezier(.32, .72, 0, 1) both;
+  }
+}
+
+@media (max-width: 599.98px) and (prefers-reduced-motion: reduce) {
+  .main-shell-root.is-phone .main-profile-stream-pane[data-enter-from] {
+    animation: main-profile-stream-fade-in .2s ease both;
   }
 }
 
 @keyframes main-profile-stream-from-right {
-  from { opacity: 0; transform: translateX(22px); }
+  from { opacity: 0; transform: translateX(28%); }
   to   { opacity: 1; transform: none; }
 }
 
 @keyframes main-profile-stream-from-left {
-  from { opacity: 0; transform: translateX(-22px); }
+  from { opacity: 0; transform: translateX(-28%); }
   to   { opacity: 1; transform: none; }
 }
 /* The stream is a fixed-height sticky viewport from first paint. Pinning the
