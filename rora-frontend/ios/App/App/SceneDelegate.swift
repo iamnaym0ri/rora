@@ -47,6 +47,53 @@ class TrialBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(TrialAuthPlugin())
         bridge?.registerPluginInstance(RoraDevicePlugin())
     }
+
+    // The launch screen (LaunchScreen.storyboard) is the start screen itself:
+    // the star and "Rora" on black, the image Android's launch screen shows
+    // (SplashMark). The bundled page paints that same start screen once it has
+    // loaded, and until it has, a copy of the launch screen covers the
+    // WebView, so the hand-over has no blank or white frame. The page reports
+    // its start screen drawn (RoraDevice.startScreenShown, as on Android) and
+    // the cover fades out over it; if that never comes, the cover lifts after
+    // 2.5 s. The WebView is black too, not the system background (white in
+    // light mode), for the moments before a document paints.
+    private var launchCover: UIView?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        webView?.isOpaque = false
+        webView?.backgroundColor = .black
+        webView?.scrollView.backgroundColor = .black
+
+        let cover = UIView(frame: view.bounds)
+        cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        cover.backgroundColor = .black
+        let mark = UIImageView(image: UIImage(named: "SplashMark"))
+        mark.contentMode = .scaleAspectFit
+        mark.translatesAutoresizingMaskIntoConstraints = false
+        cover.addSubview(mark)
+        // As in LaunchScreen.storyboard: 288 points square, centred on the
+        // whole screen, where the start screen centres the star and wordmark.
+        NSLayoutConstraint.activate([
+            mark.widthAnchor.constraint(equalToConstant: 288),
+            mark.heightAnchor.constraint(equalToConstant: 288),
+            mark.centerXAnchor.constraint(equalTo: cover.centerXAnchor),
+            mark.centerYAnchor.constraint(equalTo: cover.centerYAnchor),
+        ])
+        view.addSubview(cover)
+        launchCover = cover
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
+            self?.startScreenShown()
+        }
+    }
+
+    func startScreenShown() {
+        guard let cover = launchCover else { return }
+        launchCover = nil
+        UIView.animate(withDuration: 0.15, animations: { cover.alpha = 0 }, completion: { _ in
+            cover.removeFromSuperview()
+        })
+    }
 }
 
 @objc(TrialAuthPlugin)
@@ -88,7 +135,8 @@ public class RoraDevicePlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "RoraDevice"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "cleanupCaptures", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "cleanupCaptures", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "startScreenShown", returnType: CAPPluginReturnPromise)
     ]
     private func trusted(_ call: CAPPluginCall) -> Bool {
         // The bridge's own bundled document, whatever host it is configured with.
@@ -104,6 +152,15 @@ public class RoraDevicePlugin: CAPPlugin, CAPBridgedPlugin {
             UIApplication.shared.open(url, options: [:]) { opened in
                 if opened { call.resolve() } else { call.reject("Settings unavailable") }
             }
+        }
+    }
+    // The page has drawn its start screen (scripts/mobile/startScreen.mjs), so
+    // the launch cover over the WebView can go.
+    @objc func startScreenShown(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(call) else { return }
+            (self.bridge?.viewController as? TrialBridgeViewController)?.startScreenShown()
+            call.resolve()
         }
     }
     @objc func cleanupCaptures(_ call: CAPPluginCall) {

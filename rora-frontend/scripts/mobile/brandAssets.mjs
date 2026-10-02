@@ -271,10 +271,13 @@ async function main() {
   // The App Store icon must be opaque and square; iOS applies its own mask.
   emit(resolve(IOS, "AppIcon.appiconset/AppIcon-512@2x.png"),
     await sharp(await onField(mark, 1024, FULL_BLEED_SCALE)).flatten({ background: FIELD }).png().toBuffer());
-  const iosSplash = await splash(mark, 2732, 2732);
-  for (const name of ["splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732-2.png"]) {
-    emit(resolve(IOS, `Splash.imageset/${name}`), iosSplash);
-  }
+  // The launch screen is the start screen, star and "Rora" together, the
+  // same picture as Android's: splashMark.mjs renders it (with Chrome) from
+  // startScreen.mjs into Android's splash_mark.png, and iOS carries those
+  // exact bytes, laid out by LaunchScreen.storyboard. Not drawn here: after a
+  // start screen change, run splashMark.mjs and then this.
+  emit(resolve(IOS, "SplashMark.imageset/splash_mark.png"),
+    readFileSync(resolve(RES, "drawable-xxxhdpi/splash_mark.png")));
 
   if (check) {
     if (drifted.length) {
@@ -282,7 +285,7 @@ async function main() {
       for (const path of drifted) console.error(`  ${path}`);
       process.exit(1);
     }
-    console.log("brand assets: every generated file matches public/favi1.png");
+    console.log("brand assets: every generated file matches its source (public/favi1.png; iOS's launch mark, splash_mark.png)");
     return;
   }
   console.log(`Generated ${written.length} branding assets from ${relative(FRONTEND, SOURCE)}:`);

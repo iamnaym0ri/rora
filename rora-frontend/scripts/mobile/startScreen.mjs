@@ -17,18 +17,19 @@
  * - A preload of the wordmark's face, declared again as "Rora Splash" with
  *   font-display: block, so "Rora" is never drawn in a fallback font and then
  *   swapped.
- * - A signal to Android's launch screen once this has been drawn, wordmark
+ * - A signal to the native launch screen once this has been drawn, wordmark
  *   included, so it gives way to it rather than to the WebView's empty first
- *   frame (MainActivity, RoraDevicePlugin.startScreenShown). On iOS there is
- *   no such method yet; the call is rejected and the rejection caught.
+ *   frame (RoraDevice.startScreenShown: Android's MainActivity; on iOS the
+ *   launch cover TrialBridgeViewController keeps over the WebView).
  * - A mark on a document that loads again while the app stays open, which
  *   then skips the start screen (WARM_START below): it is for opening the
  *   app only, never an in-app loading screen (owner, 2026-10-01).
  *
- * The star is the same vector as LoadingState.jsx draws. Android's launch
- * screen shows this same start screen, star and wordmark together, as one
- * image rendered from these definitions (splashMark.mjs ->
- * res/drawable-xxxhdpi/splash_mark.png). Change them together.
+ * The star is the same vector as LoadingState.jsx draws. Both launch screens
+ * show this same start screen, star and wordmark together, as one image
+ * rendered from these definitions (splashMark.mjs ->
+ * res/drawable-xxxhdpi/splash_mark.png, which brandAssets.mjs copies into
+ * iOS's SplashMark.imageset). Change them together.
  *
  * Layout: the star and "Rora" are centred as one group, not the star alone.
  * Android crops its launch-screen icon to a circle 192dp across, and only a

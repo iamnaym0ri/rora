@@ -4,7 +4,8 @@
  *   node scripts/mobile/splashMark.mjs
  *
  * Writes android/app/src/main/res/drawable-xxxhdpi/splash_mark.png. The output
- * is committed; run this again only when the start screen changes.
+ * is committed; run this again only when the start screen changes, then run
+ * brandAssets.mjs, which copies it into iOS's launch screen (SplashMark).
  *
  * Why an image, and why this one. Android 12+ shows its launch screen the
  * moment the icon is tapped, before the app can draw anything, and it can show
