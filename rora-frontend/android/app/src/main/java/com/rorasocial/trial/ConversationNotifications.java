@@ -16,6 +16,7 @@ import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PersistableBundle;
 import android.service.notification.StatusBarNotification;
 import android.util.AtomicFile;
 import androidx.core.app.NotificationCompat;
@@ -52,8 +53,9 @@ import org.json.JSONObject;
  * short window): a push is posted at once, without the network, under the
  * conversation's last known identity (its name and picture from the last
  * details answer, kept in app-private storage) or else the generic Rora
- * wording from the push's own count. Then the display-details route, read with
- * this installation's credential within a 4 s budget, updates it in place,
+ * wording from the push's own count. Then an expedited job
+ * (ConversationEnrichJob) reads the display-details route with this
+ * installation's credential within a 4 s budget and updates it in place,
  * quietly; a quiet update for a conversation already known needs no request.
  * A notification is never lost over a picture. Work that is known stale
  * (another account's tag, an event Rora no longer shows, a revoked credential)
@@ -106,10 +108,29 @@ final class ConversationNotifications {
         StatusBarNotification existing = shown(context, g);
         boolean quiet = alert ? false : existing == null || wasQuiet(existing);
         post(context, messageId, data, Content.of(context, known, parseCount(n)), alert, quiet);
-        // 2. Then from Rora, unless this is a quiet update for a conversation it already knows.
+        // 2. Then from Rora, in an expedited job, unless this is a quiet update
+        // for a conversation it already knows.
         if (!alert && known != null) return;
-        Details details = Details.fetch(binding, e, startedAt + BUDGET_MS);
-        settle(context, binding, data, details, messageId, event, startedAt, known);
+        ConversationEnrichJob.schedule(context, messageId, data, startedAt);
+    }
+
+    /** The job's half: Rora's answer for a push posted at `postedAt`. */
+    static void enrich(Context context, PersistableBundle job) {
+        Map<String, String> data = new HashMap<>();
+        for (String key : DATA_KEYS) {
+            String value = job.getString(key);
+            if (value != null) data.put(key, value);
+        }
+        String e = data.get("e"), a = data.get("a"), g = data.get("g");
+        if (!matches(DIGITS, e) || !matches(TAG, a) || !matches(GROUP, g)) return;
+        JSONObject binding = NotificationCredentialStore.load(context);
+        if (binding == null || !a.equals(binding.optString("attachmentTag"))) return;
+        long event = Long.parseLong(e);
+        Long newest = newestPosted.get(g);
+        if (newest != null && newest > event) return;
+        Identity known = Identity.load(context, g);
+        Details details = Details.fetch(binding, e, System.currentTimeMillis() + BUDGET_MS);
+        settle(context, binding, data, details, job.getString("messageId"), event, job.getLong("postedAt"), known);
     }
 
     /**
