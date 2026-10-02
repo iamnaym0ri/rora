@@ -271,7 +271,7 @@
     "rora-frontend/src/blocks/features/settingsBlock.jsx": "5a805543bd92e74a765d1657b7c3d9eab2d146b545f1239189e5f92aa6f212f1",
     "rora-frontend/src/components/DeletionRecovery.jsx": "8461bda75dacb8c3e97dc81867dc9e174b6c6a590eb0fee90822cb43291ab928",
     "rora-frontend/src/main.jsx": "b4e74f75e9a4a8d4026e5ade6e5c33a954c667c8ba84e126968a40dcd968827f",
-    "rora-frontend/src/main/MainShell.jsx": "c692a1341c1fa58d13ba4c3d347931d788a3b17c6939cac2a8e1aba333c93339",
+    "rora-frontend/src/main/MainShell.jsx": "8d61fdf7fc510e682eb703fe445bba831d868cffeb9cc7252aa48e1367121a61",
     "rora-frontend/src/main/composer/steps/PublishSettingsStep.jsx": "6664bc3a34c3d82dfc0837c979f8add2c45fe2247234eef14dff73fe0d809075",
     "rora-frontend/src/main/composer/steps/PublishStep.jsx": "032dbb2a67898540b0f45fc43c0f40b2c02a7537d5f0eb72f6376ed10cd88def",
     "rora-frontend/src/main/moderation/ReportUserModal.jsx": "f633ce842b9cd8dad09a8338e732cf1fee7f6ee358dea5ae2fa2ffcf9f8bec8b",

@@ -2343,9 +2343,20 @@ function MainShellInner({ customStageContent = null }) {
                         );
                       }
 
+                      // A private account opens too: its profile is the limited
+                      // view (picture, name, counts, friend request) the server
+                      // already serves to anyone with the link.
                       return (
                         <div key={`user-inline-${row.id}`} className="main-search-user-row is-private">
-                          <div className="main-search-user-main">
+                          <button
+                            type="button"
+                            className="main-search-user-main main-search-user-open"
+                            onClick={() => {
+                              rememberRecentSearch(topChromeTrimmedSearch, "users");
+                              openProfileByUsername(username);
+                              clearSearchUi();
+                            }}
+                          >
                             {avatar ? (
                               <img src={avatar} alt="" />
                             ) : (
@@ -2357,7 +2368,7 @@ function MainShellInner({ customStageContent = null }) {
                               <strong>@{username}</strong>
                               <small>{displayName}</small>
                             </span>
-                          </div>
+                          </button>
                           <button
                             type="button"
                             className="main-search-user-action-btn"
@@ -2834,9 +2845,18 @@ function MainShellInner({ customStageContent = null }) {
                       );
                     }
 
+                    // Private accounts open to their limited profile (see above).
                     return (
                       <div key={`user-${row.id}`} className="main-search-user-row is-private">
-                        <div className="main-search-user-main">
+                        <button
+                          type="button"
+                          className="main-search-user-main main-search-user-open"
+                          onClick={() => {
+                            rememberRecentSearch(topChromeTrimmedSearch, "users");
+                            openProfileByUsername(username);
+                            clearSearchUi();
+                          }}
+                        >
                           {avatar ? (
                             <img src={avatar} alt={username} />
                           ) : (
@@ -2848,7 +2868,7 @@ function MainShellInner({ customStageContent = null }) {
                             <strong>@{username}</strong>
                             <small>{displayName}</small>
                           </span>
-                        </div>
+                        </button>
                         <button
                           type="button"
                           className="main-search-user-action-btn"
@@ -2978,19 +2998,30 @@ function MainShellInner({ customStageContent = null }) {
                       );
                     }
 
+                    // Private accounts open to their limited profile (see above).
                     return (
                       <div key={`mobile-user-${row.id}`} className="main-mobile-search-user-row is-private">
-                        {avatar ? (
-                          <ProtectedImage src={avatar} alt="" />
-                        ) : (
-                          <span className="main-mobile-search-avatar-fallback">
-                            {String(username).charAt(0).toUpperCase()}
+                        <button
+                          type="button"
+                          className="main-mobile-search-user-open"
+                          onClick={() => {
+                            rememberRecentSearch(topChromeTrimmedSearch, "users");
+                            openProfileByUsername(username);
+                            closeMobileSearchSheet();
+                          }}
+                        >
+                          {avatar ? (
+                            <ProtectedImage src={avatar} alt="" />
+                          ) : (
+                            <span className="main-mobile-search-avatar-fallback">
+                              {String(username).charAt(0).toUpperCase()}
+                            </span>
+                          )}
+                          <span>
+                            <strong>@{username}</strong>
+                            <small>{displayName}</small>
                           </span>
-                        )}
-                        <span>
-                          <strong>@{username}</strong>
-                          <small>{displayName}</small>
-                        </span>
+                        </button>
                         <button
                           type="button"
                           className="main-mobile-search-request-btn"

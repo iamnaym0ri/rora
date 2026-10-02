@@ -1945,6 +1945,22 @@ body.main-shell-viewport-lock {
     font-weight: 800;
   }
 
+  /* A private account's row: its picture and name open the profile, beside
+     the request button. */
+  .main-shell-root.is-phone .main-mobile-search-user-open {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+
   /* Phase 1 mobile inbox and composer shell handling. */
   .main-shell-root.is-phone .main-inbox-mobile-scrim {
     position: fixed;
@@ -4618,6 +4634,25 @@ body.main-shell-viewport-lock {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+/* A private account's row: its picture and name open the profile, beside the
+   request button. */
+.main-search-user-open {
+  flex: 1 1 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.main-search-user-open:focus-visible {
+  outline: 2px solid var(--rora-edge-a38);
+  outline-offset: 2px;
 }
 
 .main-search-user-main img,
