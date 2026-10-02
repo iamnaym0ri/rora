@@ -318,9 +318,7 @@ body.main-shell-viewport-lock {
 }
 
 /* Native cross-fade via the View Transitions API when supported (modern
-   Safari / Chrome / Android). The topbar and dock declare their own
-   view-transition-names below so they stay put while the section content
-   animates. */
+   Safari / Chrome / Android). */
 ::view-transition-group(main-section-stage) {
   animation-duration: .28s;
   animation-timing-function: cubic-bezier(.32, .72, 0, 1);
@@ -338,20 +336,6 @@ body.main-shell-viewport-lock {
 @keyframes main-vt-section-in {
   0%   { opacity: 0; transform: translate3d(var(--main-section-enter-x, 12px), 0, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-/* Keep the persistent shell chrome from cross-fading with the section. */
-::view-transition-group(main-shell-topbar),
-::view-transition-group(main-shell-dock),
-::view-transition-image-pair(main-shell-topbar),
-::view-transition-image-pair(main-shell-dock) {
-  animation-duration: 0s;
-}
-::view-transition-old(main-shell-topbar),
-::view-transition-new(main-shell-topbar),
-::view-transition-old(main-shell-dock),
-::view-transition-new(main-shell-dock) {
-  animation: none;
-  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1099,13 +1083,11 @@ body.main-shell-viewport-lock {
     will-change: opacity, transform;
   }
 
-  /* Keep the topbar and dock anchored during a section view-transition. */
-  .main-shell-root.is-phone .main-mobile-topbar {
-    view-transition-name: main-shell-topbar;
-  }
-  .main-shell-root.is-phone .main-mobile-dock {
-    view-transition-name: main-shell-dock;
-  }
+  /* The topbar and dock carry no view-transition-name. Section switches run
+     the stage's own entry animation (nothing calls startViewTransition), and
+     in WebKit a named element is a backdrop root: the dock's glass, which
+     sits inside the dock, then had nothing behind it to blur, so the island
+     lost its blur everywhere but the Verse preview, which already unnamed it. */
 
   .main-shell-root.is-phone .main-shell-stage:has(.main-verses-section.is-library-mode) {
     padding-bottom: calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 18px);
@@ -29024,14 +29006,6 @@ body.main-shell-viewport-lock {
      remain uncontained for the desktop-equivalent glass to render. */
   .main-shell-root.is-phone .main-shell-stage > .main-verse-preview-page.is-phone-preview {
     contain: none;
-    view-transition-name: none;
-  }
-
-  /* Named view-transition capture likewise flattens persistent chrome before
-     backdrop-filter is composited. Keep preview chrome live while on this
-     route so the bottom dock samples the artwork beneath it. */
-  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .main-mobile-topbar,
-  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .main-mobile-dock {
     view-transition-name: none;
   }
 
