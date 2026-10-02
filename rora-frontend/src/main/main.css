@@ -638,6 +638,120 @@ body.main-shell-viewport-lock {
     animation: main-feed-like-icon-pop .34s cubic-bezier(.2, .9, .24, 1.28);
   }
 
+  /* Feed cards: like, comment and share together on the left, Enter on its
+     own at the right. Save and Report moved into the corner menu (owner). */
+  .main-shell-root.is-phone .main-media-tile.is-mobile-feed-card .main-media-tile-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-actions-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-media-tile.is-mobile-feed-card .main-media-tile-action {
+    min-width: 54px;
+    min-height: 38px;
+    padding: 0 12px;
+    gap: 6px;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 650;
+  }
+
+  .main-shell-root.is-phone .main-media-tile.is-mobile-feed-card .main-media-tile-action.is-enter {
+    flex: 0 0 auto;
+    padding: 0 15px;
+    border-color: rgba(255, 79, 115, .38);
+    background: rgba(255, 79, 115, .1);
+    color: var(--rora-tonetype-ffffff-a1);
+  }
+
+  /* The card corner's menu button and its small black menu. */
+  .main-shell-root.is-phone .main-post-more {
+    position: relative;
+    flex: 0 0 auto;
+  }
+
+  .main-shell-root.is-phone .main-post-more-btn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--rora-edge-a10);
+    background: var(--rora-ink-a045);
+    color: var(--rora-type-a86);
+    transition: background-color .16s ease, transform .16s ease;
+  }
+
+  .main-shell-root.is-phone .main-post-more.is-open .main-post-more-btn {
+    background: var(--rora-ink-a10);
+    color: var(--rora-tonetype-ffffff-a1);
+  }
+
+  .main-shell-root.is-phone .main-post-more-btn:active {
+    transform: scale(.94);
+  }
+
+  .main-shell-root.is-phone .main-post-more-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 6;
+    min-width: 158px;
+    display: grid;
+    gap: 2px;
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--rora-edge-a13);
+    background: #000;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, .62);
+    transform-origin: top right;
+    animation: main-post-more-open .16s cubic-bezier(.32, .72, 0, 1);
+  }
+
+  .main-shell-root.is-phone .main-post-more-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--rora-type-a92);
+    font: inherit;
+    font-size: .84rem;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .main-shell-root.is-phone .main-post-more-item:active {
+    background: var(--rora-ink-a08);
+  }
+
+  .main-shell-root.is-phone .main-post-more-item.is-active svg {
+    color: var(--mobile-accent);
+  }
+
+  .main-shell-root.is-phone .main-post-more-item.is-destructive {
+    color: var(--rora-hue-ff6c89-a1);
+  }
+
+  @keyframes main-post-more-open {
+    from { opacity: 0; transform: scale(.94) translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+
   .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-load-more {
     display: none;
   }
@@ -1273,7 +1387,8 @@ body.main-shell-viewport-lock {
     border-color: rgba(255, 79, 115, .44);
   }
 
-  .main-shell-root.is-phone .main-mobile-inbox-btn span {
+  .main-shell-root.is-phone .main-mobile-inbox-btn span,
+  .main-shell-root.is-phone .main-feed-topbar-friends span {
     position: absolute;
     top: -4px;
     right: -4px;
@@ -1288,6 +1403,12 @@ body.main-shell-viewport-lock {
     font-size: .56rem;
     font-weight: 800;
     line-height: 1;
+  }
+
+  /* Friends Corner's count can run past one digit; the inbox badge never
+     needs the padding. */
+  .main-shell-root.is-phone .main-feed-topbar-friends span {
+    padding: 0 4px;
   }
 
   .main-shell-root.is-phone .main-mobile-create-btn {

@@ -86,7 +86,8 @@ const SECTION_TRANSITION_ORDER = NAV_ITEMS.reduce((map, item, index) => {
 const SECTION_TRANSITION_MS = 340;
 
 const SECTION_SHELL_META = {
-  feed: { titleSuffix: "Feed", placeholder: "Search users", searchMode: "users" },
+  // The phone top bar names the Feed for what it is (owner: "Rora.JoinedFeed").
+  feed: { titleSuffix: "Feed", phoneTitleSuffix: "JoinedFeed", placeholder: "Search users", searchMode: "users" },
   messages: { titleSuffix: "Messages", placeholder: "Search users", searchMode: "users" },
   verses: { titleSuffix: "Verses", placeholder: "Search verses", searchMode: "verses" },
   overview: { titleSuffix: "Overview", placeholder: "Search users", searchMode: "users" },
@@ -838,7 +839,7 @@ function MainShellInner({ customStageContent = null }) {
       : "Back to Verse Library";
   // The Verse hub names its tab in the phone title ("Rora.Joined"); a verse
   // preview keeps the section's own name.
-  const mobileTitleText = `Rora.${(activeSection === "verses" && !isVersePreviewChrome && verseTopbarLabel) || shellMeta.titleSuffix}`;
+  const mobileTitleText = `Rora.${(activeSection === "verses" && !isVersePreviewChrome && verseTopbarLabel) || shellMeta.phoneTitleSuffix || shellMeta.titleSuffix}`;
   const topChromeSearchValue = shellMeta.searchMode === "verses" ? verseBrowseSearch : searchQuery;
   const setLiveUserSearchQuery = useCallback((value) => {
     const nextQuery = String(value || "");

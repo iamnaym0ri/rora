@@ -31,7 +31,9 @@ import MentionRichText from "../components/MentionRichText.jsx";
 import { useUserModeration } from "../moderation/userModerationContext.js";
 import { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
+import PostMoreMenu from "../components/PostMoreMenu.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
+import { normalizeAvatarSource } from "../utils/profileDefaults.js";
 import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
 import {
@@ -921,13 +923,8 @@ function JoinedVerseMediaTile({
   const timestamp = formatShortDate(packet?.meta?.createdAt);
   const renderCommentAvatar = (comment = {}) => {
     const username = String(comment?.username || "user").replace(/^@/, "") || "user";
-    const avatar = comment.pfp ? (
-      <img src={comment.pfp} alt={username} />
-    ) : (
-      <span className="main-media-comment-avatar-fallback">
-        {String(username || "U").charAt(0).toUpperCase()}
-      </span>
-    );
+    // No picture means the black default, as everywhere else (owner).
+    const avatar = <img src={normalizeAvatarSource(comment.pfp)} alt={username} />;
     const isClickable = canOpenCommentProfile?.(comment?.userId) === true;
     if (!isClickable) return avatar;
     return (
@@ -958,6 +955,57 @@ function JoinedVerseMediaTile({
     );
   };
 
+  const isSaved = !!packet?.meta?.isSaved;
+  const reportPost = () => void reportSubject(REPORT_SUBJECT_TYPES.POST, reportPostId, {
+    userId: postAuthorUserId || null,
+    username: authorUsername,
+  });
+  const likeButton = (
+    <button
+      type="button"
+      className={`main-media-tile-action${likedByMe ? " is-on is-liked" : ""}`}
+      onClick={onToggleLike}
+      disabled={likePending || !likeAction?.endpoint}
+      aria-label="Like post"
+    >
+      <Heart size={14} fill={likedByMe ? "currentColor" : "none"} />
+      {formatCount(likeCount)}
+    </button>
+  );
+  const commentButton = (
+    <button
+      type="button"
+      className={`main-media-tile-action${commentsOpen ? " is-on" : ""}`}
+      onClick={onToggleComments}
+      aria-label={commentsOpen ? "Close comments" : "Open comments"}
+    >
+      <MessageCircle size={14} />
+      {formatCount(commentCount)}
+    </button>
+  );
+  const shareButton = (
+    <button
+      type="button"
+      className="main-media-tile-action"
+      onClick={() => onOpenShare?.(packet)}
+      aria-label="Share post"
+    >
+      <Share2 size={14} />
+      {formatCount(shareCount)}
+    </button>
+  );
+  const enterButton = (
+    <button
+      type="button"
+      className="main-media-tile-action is-enter"
+      onClick={() => onEnterVerse?.(packet)}
+      aria-label="Enter verse"
+    >
+      <ExternalLink size={14} />
+      Enter
+    </button>
+  );
+
   return (
     <article className={`main-media-tile${mobileMode ? " is-mobile-feed-card" : ""}`}>
       <header className="main-media-tile-head">
@@ -966,25 +1014,46 @@ function JoinedVerseMediaTile({
           className="main-media-tile-author"
           onClick={() => onOpenAuthorProfile?.(packet?.meta?.authorUserId)}
         >
-          {packet?.content?.authorPfp || meta?.iconUrl ? (
-            <img
-              src={packet?.content?.authorPfp || meta?.iconUrl || ""}
-              alt={authorUsername}
-              className="main-media-tile-avatar"
-            />
-          ) : (
-            <span className="main-media-author-fallback">{authorUsername.charAt(0).toUpperCase()}</span>
-          )}
+          {/* No picture (or one the server can no longer find) is the black
+              default, never a letter or the Verse's icon (owner). */}
+          <img
+            src={normalizeAvatarSource(packet?.content?.authorPfp)}
+            alt={authorUsername}
+            className="main-media-tile-avatar"
+          />
           <span>
             <strong>@{authorUsername}</strong>
             <small>{timestamp}</small>
           </span>
         </button>
-        <span className="main-media-tile-verse-pill" data-verse={normalizeVerseKey(verseKey)}>
-          <span aria-hidden="true">{verseDecor}</span>
-          <span>{verseName}</span>
-          <span aria-hidden="true">{verseDecor}</span>
-        </span>
+        {/* On a phone the corner holds Save and Report behind one button, so
+            the action row keeps like, comment and share with Enter apart. */}
+        {mobileMode ? (
+          <PostMoreMenu
+            items={[
+              {
+                key: "save",
+                label: isSaved ? "Unsave" : "Save",
+                active: isSaved,
+                icon: <Bookmark size={15} fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />,
+                onClick: () => onToggleSave?.(packet),
+              },
+              canReportPost ? {
+                key: "report",
+                label: "Report",
+                destructive: true,
+                icon: <Flag size={15} aria-hidden="true" />,
+                onClick: reportPost,
+              } : null,
+            ]}
+          />
+        ) : (
+          <span className="main-media-tile-verse-pill" data-verse={normalizeVerseKey(verseKey)}>
+            <span aria-hidden="true">{verseDecor}</span>
+            <span>{verseName}</span>
+            <span aria-hidden="true">{verseDecor}</span>
+          </span>
+        )}
       </header>
 
       <div
@@ -1019,71 +1088,43 @@ function JoinedVerseMediaTile({
       ) : null}
 
       <div className="main-media-tile-actions">
-        <button
-          type="button"
-          className={`main-media-tile-action${likedByMe ? " is-on is-liked" : ""}`}
-          onClick={onToggleLike}
-          disabled={likePending || !likeAction?.endpoint}
-          aria-label="Like post"
-        >
-          <Heart size={14} fill={likedByMe ? "currentColor" : "none"} />
-          {formatCount(likeCount)}
-        </button>
-
-        <button
-          type="button"
-          className={`main-media-tile-action${commentsOpen ? " is-on" : ""}`}
-          onClick={onToggleComments}
-          aria-label={commentsOpen ? "Close comments" : "Open comments"}
-        >
-          <MessageCircle size={14} />
-          {formatCount(commentCount)}
-        </button>
-
-        <button
-          type="button"
-          className={`main-media-tile-action${packet?.meta?.isSaved ? " is-on is-saved" : ""}`}
-          onClick={() => onToggleSave?.(packet)}
-          aria-label={packet?.meta?.isSaved ? "Unsave post" : "Save post"}
-        >
-          <Bookmark size={14} fill={packet?.meta?.isSaved ? "currentColor" : "none"} />
-          {packet?.meta?.isSaved ? "Saved" : "Save"}
-        </button>
-
-        <button
-          type="button"
-          className="main-media-tile-action"
-          onClick={() => onOpenShare?.(packet)}
-          aria-label="Share post"
-        >
-          <Share2 size={14} />
-          {formatCount(shareCount)}
-        </button>
-
-        <button
-          type="button"
-          className="main-media-tile-action"
-          onClick={() => onEnterVerse?.(packet)}
-          aria-label="Enter verse"
-        >
-          <ExternalLink size={14} />
-          Enter
-        </button>
-
-        {canReportPost ? (
-          <button
-            type="button"
-            className="main-media-tile-action"
-            onClick={() => void reportSubject(REPORT_SUBJECT_TYPES.POST, reportPostId, {
-              userId: postAuthorUserId || null,
-              username: authorUsername,
-            })}
-            aria-label="Report post"
-          >
-            <Flag size={14} />
-            Report
-          </button>
-        ) : null}
+        {mobileMode ? (
+          <>
+            <div className="main-media-tile-actions-main">
+              {likeButton}
+              {commentButton}
+              {shareButton}
+            </div>
+            {enterButton}
+          </>
+        ) : (
+          <>
+            {likeButton}
+            {commentButton}
+            <button
+              type="button"
+              className={`main-media-tile-action${isSaved ? " is-on is-saved" : ""}`}
+              onClick={() => onToggleSave?.(packet)}
+              aria-label={isSaved ? "Unsave post" : "Save post"}
+            >
+              <Bookmark size={14} fill={isSaved ? "currentColor" : "none"} />
+              {isSaved ? "Saved" : "Save"}
+            </button>
+            {shareButton}
+            {enterButton}
+            {canReportPost ? (
+              <button
+                type="button"
+                className="main-media-tile-action"
+                onClick={reportPost}
+                aria-label="Report post"
+              >
+                <Flag size={14} />
+                Report
+              </button>
+            ) : null}
+          </>
+        )}
       </div>
 
       <div className={`main-media-tile-comments${commentsOpen ? " is-open" : ""}`}>
@@ -1286,6 +1327,14 @@ export default function FeedSection({ versePriorityContext = null }) {
   const feedAutoLoadLockRef = useRef(false);
   const { isPhone: isPhoneFeedLayout } = useMobileViewport();
   useBodyScrollLock(isPhoneFeedLayout && mobileFriendsOpen);
+  // On a phone Friends Corner opens from the top bar, between search and the
+  // inbox, and the Feed's own heading row is gone, so the feed starts right
+  // under the bar (owner). The slot is MainShell's (the Verse Library filter
+  // uses it the same way).
+  const [phoneTopbarSlot, setPhoneTopbarSlot] = useState(null);
+  useEffect(() => {
+    setPhoneTopbarSlot(isPhoneFeedLayout ? document.getElementById("main-mobile-topbar-slot") : null);
+  }, [isPhoneFeedLayout]);
   const viewerFriendIdSet = useMemo(
     () => new Set(
       (friends || [])
@@ -1613,6 +1662,10 @@ export default function FeedSection({ versePriorityContext = null }) {
   }, [expandedFriendId, loadFriendVerses, markFriendSeen, startClosingAnimation]);
 
   const orderedFriends = useMemo(() => friends, [friends]);
+  const unseenFriendUpdates = useMemo(
+    () => orderedFriends.reduce((sum, friend) => sum + Number(friend.unseenCount || 0), 0),
+    [orderedFriends]
+  );
   const feedBundles = useMemo(() => buildJoinedVerseBundles(packets, {
     preferredVerseId: defaultPriorityVerseId,
     preferredVerseKey: defaultPriorityVerse,
@@ -2381,25 +2434,28 @@ export default function FeedSection({ versePriorityContext = null }) {
       </div>
       <div className="main-feed-grid">
         <div className="main-feed-stream" data-tutorial-anchor="feed-stream">
-          <div className="main-section-head main-feed-head">
-            <div>
-              <h2>Joined Verse Feed</h2>
+          {isPhoneFeedLayout ? null : (
+            <div className="main-section-head main-feed-head">
+              <div>
+                <h2>Joined Verse Feed</h2>
+              </div>
             </div>
-            {isPhoneFeedLayout ? (
-              <button
-                type="button"
-                className="main-feed-mobile-friends-btn"
-                onClick={() => setMobileFriendsOpen(true)}
-                aria-label="Open Friends Corner"
-                title="Friends Corner"
-              >
-                <UsersRound size={17} aria-hidden="true" />
-                {orderedFriends.some((friend) => Number(friend.unseenCount || 0) > 0) ? (
-                  <strong>{orderedFriends.reduce((sum, friend) => sum + Number(friend.unseenCount || 0), 0)}</strong>
-                ) : null}
-              </button>
-            ) : null}
-          </div>
+          )}
+          {phoneTopbarSlot ? createPortal(
+            <button
+              type="button"
+              className="main-mobile-icon-btn main-feed-topbar-friends"
+              onClick={() => setMobileFriendsOpen(true)}
+              aria-label="Open Friends Corner"
+              title="Friends Corner"
+            >
+              <UsersRound size={18} aria-hidden="true" />
+              {unseenFriendUpdates > 0 ? (
+                <span>{unseenFriendUpdates > 99 ? "99+" : unseenFriendUpdates}</span>
+              ) : null}
+            </button>,
+            phoneTopbarSlot,
+          ) : null}
 
           {loadingFeed ? (
             <div className="main-empty-state">
