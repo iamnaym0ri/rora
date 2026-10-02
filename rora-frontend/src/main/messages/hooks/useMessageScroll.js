@@ -17,6 +17,8 @@ const SETTLE_MS = 2000;
  *   while pictures load.
  * - A new message follows the reader down only if they were at the bottom or
  *   sent it; someone reading older messages keeps their place.
+ * - The same holds when the list itself gets shorter or taller (the keyboard,
+ *   a reply bar, a draft growing to more lines).
  * - `awayFromBottom` turns on once the reader is more than about a screen up;
  *   `jumpToBottom` takes them straight back.
  */
@@ -76,8 +78,20 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
       setAwayFromBottom(distance > Math.max(320, scroller.clientHeight * 0.6));
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(read); };
+    // A list that changes height scrolls nothing by itself: without this, the
+    // keyboard opening on the iPhone hid the latest messages under the composer.
+    let height = scroller.clientHeight;
+    const onResize = () => {
+      if (scroller.clientHeight === height) return;
+      height = scroller.clientHeight;
+      if (atBottomRef.current) scroller.scrollTop = scroller.scrollHeight;
+      onScroll();
+    };
+    const resizes = typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null;
+    resizes?.observe(scroller);
     scroller.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      resizes?.disconnect();
       scroller.removeEventListener("scroll", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
