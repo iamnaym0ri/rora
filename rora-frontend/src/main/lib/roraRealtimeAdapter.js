@@ -21,6 +21,7 @@ import {
   realtimeStatus,
   subscribeRealtime,
 } from "./roraRealtimeClient.js";
+import { coalesceRings } from "../../platform/coalesceRings.js";
 
 export { suspendRealtime, resumeRealtime, closeRealtime, realtimeDebugSnapshot, realtimeStatus, REALTIME_REASON };
 
@@ -109,7 +110,18 @@ export function subscribeToProfileActivity({ onChanged, onStatus } = {}) {
  * so that `toMainMessage(payload.new)` — which already accepts this vocabulary —
  * works unchanged. Look Into threads are doorbells and call `onUpdate`, which is
  * what that call site already does with its cursor refetch.
+ *
+ * Doorbell rereads are kept THREAD_DOORBELL_SPACING_MS apart. A doorbell
+ * carries no content, so rings that come together are one reread
+ * (platform/coalesceRings: the first ring is answered at once, later ones fold
+ * into one trailing reread, none is dropped). This caps what another client
+ * can cost: the website's old read loop rang every subscriber of a thread about
+ * once every 0.8 s, and each ring reread the thread and the thread list, about
+ * 2.8 requests a second per phone (8B integration test). A new Main message is
+ * content, not a doorbell, and is never held.
  */
+export const THREAD_DOORBELL_SPACING_MS = 2000;
+
 export function subscribeToThreadInserts({ threadId, mode = "main", onInsert, onUpdate, onDelete, onStatus } = {}) {
   // The legacy call-site shape includes onDelete. Gateway thread-change
   // doorbells intentionally converge edits/deletes/read markers through the
@@ -122,8 +134,9 @@ export function subscribeToThreadInserts({ threadId, mode = "main", onInsert, on
   }
   const isMain = mode === "main";
   const topic = isMain ? roraTopics.messagesThread(threadId) : roraTopics.lookIntoThread(threadId);
+  const reread = coalesceRings((change) => { onUpdate?.(change); }, { spacingMs: THREAD_DOORBELL_SPACING_MS });
 
-  return bridge(topic, {
+  const subscription = bridge(topic, {
     onStatus,
     onEvent: (payload) => {
       const message = payload?.data?.message || null;
@@ -134,12 +147,21 @@ export function subscribeToThreadInserts({ threadId, mode = "main", onInsert, on
         onInsert?.({ new: message, eventType: "INSERT" });
         return;
       }
-      // Anything else on a thread — an edit, a delete, a Look Into message — is
-      // a doorbell, and the consumer's `onUpdate` already refetches.
-      onUpdate?.({ eventType: "UPDATE" });
+      // Anything else on a thread — an edit, a delete, a read marker, a Look
+      // Into message — is a doorbell, and the consumer's `onUpdate` already
+      // refetches.
+      reread({ eventType: "UPDATE" });
     },
-    onResync: () => { onUpdate?.({ eventType: "RESYNC" }); },
+    onResync: () => { reread({ eventType: "RESYNC" }); },
   });
+  // A trailing reread must not run for a thread that is no longer subscribed.
+  return {
+    ...subscription,
+    unsubscribe: () => {
+      reread.cancel();
+      subscription.unsubscribe();
+    },
+  };
 }
 
 // ─── Verse-scoped flows ──────────────────────────────────────────────────────
