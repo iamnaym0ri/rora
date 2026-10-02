@@ -1094,6 +1094,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // A conversation seen recently opens on its remembered messages, before the
   // first paint, while the load below refreshes them without a spinner.
   const rememberedThreadRef = useRef(null);
+  // Rereads skip a conversation that is not on screen and mark it here; it is
+  // reread once when it is back (see rereadOpenConversation).
+  const mainConversationVisibleRef = useRef(false);
+  const staleMainThreadRef = useRef(null);
   useLayoutEffect(() => {
     rememberedThreadRef.current = null;
     if (activeMode !== "main" || !selectedThreadId) return;
@@ -1123,6 +1127,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const unreadCount = Number(summary?.unreadCount || 0);
     let cancelled = false;
     const quiet = rememberedThreadRef.current === String(selectedThreadId);
+    // This full load supersedes a reread owed to it.
+    if (staleMainThreadRef.current === String(selectedThreadId)) staleMainThreadRef.current = null;
     loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: quiet }).then((rows) => {
       if (cancelled) return;
       if (unreadCount > 0 && rows.length > 0) {
@@ -1191,8 +1197,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
     return "";
   }, [messages, user?.id]);
-  const mainConversationOnScreen = activeMode === "main" && Boolean(selectedThreadId) && !loadingThread
+  const mainConversationVisible = activeMode === "main" && Boolean(selectedThreadId)
     && !isHidden && (!isPhone || phoneThreadOpen);
+  const mainConversationOnScreen = mainConversationVisible && !loadingThread;
   useEffect(() => {
     if (!mainConversationOnScreen || !newestMainMessageId) return;
     const threadKey = String(selectedThreadId);
@@ -1274,24 +1281,27 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // dropped stream stops reading "open", so either restores the full cadence.
   const realtimeLive = () => realtimeEnabled && realtimeStatus().status === "open";
 
+  // One list refresh per burst: the messages.unread doorbell and every reread
+  // of the open conversation ask for it, and it runs 400 ms after the last ask.
+  const listRefreshTimerRef = useRef(null);
+  const scheduleListRefresh = useCallback(() => {
+    clearTimeout(listRefreshTimerRef.current);
+    listRefreshTimerRef.current = setTimeout(() => {
+      lastListPollAtRef.current = Date.now();
+      refreshThreads({ silent: true });
+      loadLookInto({ silent: true });
+    }, 400);
+  }, [loadLookInto, refreshThreads]);
+  useEffect(() => () => clearTimeout(listRefreshTimerRef.current), []);
+
   useEffect(() => {
     if (!realtimeEnabled) return undefined;
-    let timer = null;
     // The dock badge already holds this topic, so this adds a handler, not a
     // server subscription. Rung on message inserts only, so it cannot echo
     // read-state changes back (D4).
-    const sub = subscribeToMessageSignals({
-      onSignal: () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          lastListPollAtRef.current = Date.now();
-          refreshThreads({ silent: true });
-          loadLookInto({ silent: true });
-        }, 400);
-      },
-    });
-    return () => { clearTimeout(timer); sub.unsubscribe(); };
-  }, [loadLookInto, realtimeEnabled, refreshThreads]);
+    const sub = subscribeToMessageSignals({ onSignal: scheduleListRefresh });
+    return () => sub.unsubscribe();
+  }, [realtimeEnabled, scheduleListRefresh]);
 
   usePollingLoop(
     () => {
@@ -1431,27 +1441,44 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   // Doorbells for the open conversation (an edit, a read marker, a resync) each
   // asked for a full reread: one incoming DM rang six and made five full loads
-  // at once (8B, A3). A burst now shares one reread in flight and at most one
-  // after it, per account and conversation; the list follows each reread.
+  // at once (8B, A3). A burst now gathers for 200 ms, then shares one reread in
+  // flight and at most one after it, per account and conversation, and asks
+  // for one list refresh. A Main conversation that is not on screen (behind
+  // the phone's list, or the app in the background) is not reread at all: it
+  // is marked, and reread once when it is back (8B server trace: DM 164 made
+  // four full loads of a conversation behind the list).
   const rereadsRef = useRef(null);
-  if (!rereadsRef.current) rereadsRef.current = createCoalescedRuns();
+  if (!rereadsRef.current) rereadsRef.current = createCoalescedRuns({ leadingMs: 200 });
   const rereadOpenConversation = useCallback((mode, threadId) => (
     rereadsRef.current(`${user?.id || ""}:${mode}:${threadId}`, async () => {
       if (mode === "main") {
         if (String(threadId) !== String(selectedThreadIdRef.current)) return false;
+        if (!mainConversationVisibleRef.current) {
+          staleMainThreadRef.current = String(threadId);
+          return false;
+        }
         await loadThread(threadId, { silent: true });
-        await refreshThreads({ silent: true });
+        scheduleListRefresh();
         return true;
       }
       const target = lookIntoThreadRef.current;
       if (!target?.verseKey || String(target.threadId) !== String(threadId)) return false;
       await loadLookIntoThread(target, { silent: true });
-      await loadLookInto({ silent: true });
+      scheduleListRefresh();
       return true;
     }).catch(() => {
       // The polling floor and the next doorbell recover a failed reread.
     })
-  ), [loadLookInto, loadLookIntoThread, loadThread, refreshThreads, user?.id]);
+  ), [loadLookIntoThread, loadThread, scheduleListRefresh, user?.id]);
+
+  useEffect(() => {
+    mainConversationVisibleRef.current = mainConversationVisible;
+    if (!mainConversationVisible) return;
+    const threadKey = String(selectedThreadId);
+    if (staleMainThreadRef.current !== threadKey) return;
+    staleMainThreadRef.current = null;
+    void rereadOpenConversation("main", threadKey);
+  }, [mainConversationVisible, rereadOpenConversation, selectedThreadId]);
 
   useEffect(() => {
     if (!realtimeEnabled) {
