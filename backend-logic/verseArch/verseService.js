@@ -133,7 +133,7 @@ import {
 } from "../moderationArch/moderationHooks.js";
 import { mutateOwnedComment } from "../shared/commentMutationModel.js";
 import { applyContentAccess, guardSingleContent } from "../roraArch/services/contentAccessService.js";
-import { classifyContent } from "../roraArch/contracts/contentEligibility.js";
+import { classifyContent, readEnforcedClassification } from "../roraArch/contracts/contentEligibility.js";
 import { recordPostMediaRestriction } from "../mediaArch/mediaRestrictions.js";
 import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../moderationArch/moderation/publicationGate.js";
 import { EDIT_DECISIONS, metadataWithEditGate, screenPostEdit } from "../moderationArch/moderation/publicationEditGate.js";
@@ -13780,6 +13780,13 @@ export async function createAestheticPost(req, res) {
   }
 }
 
+// `{ contentClassification }` when the stored metadata carries a valid enforced
+// classification, `{}` otherwise. Only moderation writes it; an edit keeps it.
+function enforcedClassificationOf(metadata) {
+  const enforced = readEnforcedClassification(metadata);
+  return enforced ? { contentClassification: enforced } : {};
+}
+
 export async function updateAestheticPost(req, res) {
   try {
     const meta = safeJsonParse(req.body?.meta, {});
@@ -14019,6 +14026,12 @@ export async function updateAestheticPost(req, res) {
             allowComments: meta.allowComments ?? true,
             allowRemix: meta.allowRemix ?? true,
             contentWarning: readContentWarning(meta.contentWarning),
+            // A moderator's enforced classification is not the author's to
+            // drop: the update RPC replaces the whole metadata column, so the
+            // stored value is carried forward (the database guard
+            // rora_posts_enforced_classification keeps it even if this read
+            // raced a moderator's write).
+            ...enforcedClassificationOf(existingPostForMedia?.metadata),
           };
 
     // ── The publication gate, for an edit ──
@@ -14073,10 +14086,13 @@ export async function updateAestheticPost(req, res) {
     // second code path to keep in step. The classification is the STORED one
     // (author warning and any enforced classification), never the request's:
     // a recipe edit that preserves a mature mark must not release its fence.
+    // The row the update RPC returned is what is stored (after the database
+    // guard), so the fence follows it rather than the object this request sent.
+    const storedMetadata = post?.metadata && typeof post.metadata === "object" ? post.metadata : nextMetadata;
     await recordPostMediaRestriction(
       post.id,
-      classifyContent(nextMetadata).effective,
-      { media, metadata: nextMetadata },
+      classifyContent(storedMetadata).effective,
+      { media: post?.media ?? media, metadata: storedMetadata },
     );
 
     // Phase 4B — regenerate Discovery Loop media features after an update:

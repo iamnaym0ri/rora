@@ -1,0 +1,390 @@
+/**
+ * PRIVILEGED REVIEW OF A SUBJECT'S MEDIA — least privilege, audited, private.
+ *
+ * WHY IT EXISTS. The byte authority (`authorize_owned_media_v4`) refuses an
+ * object to EVERYONE, its author included, while any post that publishes it is
+ * held, quarantined, soft-hidden or removed, and while its Verse is
+ * quarantined. That is right for the public gateway and it is not changed here.
+ * It also meant a moderator deciding a held image had no way to see it: the
+ * portal renders the gateway URL and gets 404 (Phase 8A §3H, round-3 §3.5.3).
+ *
+ * WHAT IT GRANTS, AND TO WHOM. One object at a time, to a privileged session,
+ * only while the request is part of authorised review work on the subject that
+ * publishes the object:
+ *
+ *   · the subject is an OPEN review item: its moderation state is in the queue
+ *     (`pending_review` or `flagged`), or a user report on it is open
+ *     (`open`, `under_review`, `escalated`), or an appeal on it is open and the
+ *     actor may action that appeal (the appeal rule the portal already uses:
+ *     admin and above any appeal, a mod only appeals on its own decision);
+ *   · an open queue item assigned to somebody is that person's work alone;
+ *   · the object is one the subject's own row references (resolved here from
+ *     the database, never taken from the request), registered as Rora-owned,
+ *     not erased and not being removed;
+ *   · CHILD-SAFETY MATERIAL IS NEVER SERVED: a subject with a `csam` reason, a
+ *     `csam` report or a child-safety case that was not closed without
+ *     escalation gets no bytes at any tier, matching the case view's rule
+ *     ("object keys are included because an operator acts on them; bytes never
+ *     are", childSafetyCaseService.getCase).
+ *
+ * Nothing is issued: there is no token, signed URL or bearer capability. Every
+ * request (each video Range request included) is re-decided against the
+ * current state, before the upstream fetch and again before the first byte, so
+ * the access ends the moment the item is decided, reassigned or closed — and
+ * with the privileged session itself (mod: 2 h idle, 4 h at most).
+ *
+ * PROTECTED RESPONSES. Served only under the concealed portal path, behind the
+ * privileged session cookie (SameSite=Strict, scoped to the portal path).
+ * `private, no-store`, `Vary: Cookie, Origin, Range`, `Cross-Origin-Resource-
+ * Policy: same-origin`, `Referrer-Policy: no-referrer`, inline only. The edge
+ * bypasses everything on the API host except `/media/v1/o/*`
+ * (infra/cloudflare/cache-rules.json), and this path is never that. The public
+ * gateway and its cache are untouched.
+ *
+ * AUDIT AND RETENTION. The first request for an object in each privileged
+ * session and 10-minute window writes a `subject_media_reviewed` row to
+ * privilege_audit_log BEFORE any byte (fail closed: no row, no bytes). It holds
+ * who (account, tier, session, coarsened network), what (subject type and id,
+ * object index and kind, which review item allowed it, the subject's
+ * moderation state) and when. No object key, URL, filename or content. The
+ * existing `assign_audit_retention` trigger gives it the owner-approved
+ * `security_accountability` rule: restricted, review at 14 days, expiry at 30.
+ * Refusals after the tier gate are recorded best-effort as `permission_denied`.
+ */
+
+import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
+import { canDo } from "./privilegePolicyGate.js";
+import * as auditService from "./privilegeAuditService.js";
+import { ALL_SUBJECT_TYPES, PRIV_AUDIT_TARGETS } from "../shared/contracts.js";
+import { objectsForPost, ownedMediaIdsForPost } from "../../mediaArch/mediaRestrictions.js";
+import { resolveOwnMediaUrl, resolveTrustedStorageUrl } from "../../mediaArch/mediaReference.js";
+import { CACHE_POLICY, MEDIA_ERROR, bucketEntryForName, isSafeObjectKey } from "../../mediaArch/mediaContract.js";
+import { StorageStreamError, sendMediaFailure, streamStorageObject } from "../../mediaArch/storageObjectStream.js";
+
+export const REVIEW_ACTION = "review_subject_media";
+export const REVIEW_AUDIT_ACTION = "subject_media_reviewed";
+export const OPEN_QUEUE_DECISIONS = Object.freeze(["pending_review", "flagged"]);
+export const OPEN_REPORT_STATUSES = Object.freeze(["open", "under_review", "escalated"]);
+export const OPEN_APPEAL_STATUSES = Object.freeze(["open", "under_review", "escalated"]);
+export const AUDIT_WINDOW_MS = 10 * 60 * 1000;
+export const MAX_REVIEW_OBJECTS = 32;
+const CHILD_SAFETY_REASON = "csam";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NUMERIC = /^[1-9][0-9]{0,18}$/;
+// The id shape each subject table uses. Anything else names no subject.
+const SUBJECT_ID_SHAPE = Object.freeze({
+  post: NUMERIC, comment: NUMERIC, main_dm_message: NUMERIC, user_profile: NUMERIC, verse_profile: NUMERIC,
+  verse_dm_message: UUID, verse_chat_message: UUID, seed_asset: UUID,
+});
+
+export function isReviewSubject(subjectType, subjectId) {
+  return ALL_SUBJECT_TYPES.includes(subjectType) && Boolean(SUBJECT_ID_SHAPE[subjectType]?.test(String(subjectId ?? "")));
+}
+
+const deny = (reason) => ({ allowed: false, reason, basis: null, state: null });
+
+async function rowsOf(query) {
+  const { data, error } = await query;
+  if (error) throw Object.assign(new Error("review_state_unavailable"), { code: "review_state_unavailable" });
+  return data;
+}
+
+/**
+ * May this privileged actor see this subject's media right now?
+ * Throws only when the state cannot be read; callers treat that as a refusal.
+ */
+export async function decideSubjectMediaReview({ actor, subjectType, subjectId }, { db = supabase } = {}) {
+  if (!actor?.id || !canDo(actor, REVIEW_ACTION)) return deny("not_permitted");
+  if (!isReviewSubject(subjectType, subjectId)) return deny("unknown_subject");
+  const id = String(subjectId);
+  const [state, reports, appeals, cases] = await Promise.all([
+    rowsOf(db.from("moderation_subject_state")
+      .select("decision_state, visibility_state, reason_codes, assigned_to, actioned_by")
+      .eq("subject_type", subjectType).eq("subject_id", id).maybeSingle()),
+    rowsOf(db.from("content_reports").select("status, reason_code").eq("subject_type", subjectType).eq("subject_id", id).limit(500)),
+    rowsOf(db.from("appeal_submissions").select("status").eq("subject_type", subjectType).eq("subject_id", id).limit(100)),
+    rowsOf(db.from("child_safety_cases").select("state").eq("subject_type", subjectType).eq("subject_id", id).limit(20)),
+  ]);
+
+  const reasons = Array.isArray(state?.reason_codes) ? state.reason_codes : [];
+  if (reasons.includes(CHILD_SAFETY_REASON)
+    || (reports || []).some((r) => r.reason_code === CHILD_SAFETY_REASON)
+    || (cases || []).some((c) => c.state !== "closed_no_escalation")) {
+    return deny("child_safety_bytes_withheld");
+  }
+  if (state && OPEN_QUEUE_DECISIONS.includes(state.decision_state)) {
+    if (state.assigned_to && state.assigned_to !== actor.id) return deny("assigned_elsewhere");
+    return { allowed: true, reason: null, basis: "queue", state };
+  }
+  if ((reports || []).some((r) => OPEN_REPORT_STATUSES.includes(r.status))) {
+    return { allowed: true, reason: null, basis: "report", state: state || null };
+  }
+  if ((appeals || []).some((a) => OPEN_APPEAL_STATUSES.includes(a.status))) {
+    const mayAction = canDo(actor, "action_appeal") || (canDo(actor, "action_appeal_own") && state?.actioned_by === actor.id);
+    return mayAction ? { allowed: true, reason: null, basis: "appeal", state: state || null } : deny("appeal_not_yours");
+  }
+  return deny("no_open_review");
+}
+
+// ─── Which objects a subject publishes ─────────────────────────────────────
+
+// Only the media-bearing columns: a byte request never needs (and never opens)
+// a message body.
+const SUBJECT_MEDIA = Object.freeze({
+  post: { table: "rora_posts", key: "id", columns: "id, media, metadata" },
+  main_dm_message: { table: "main_messages", key: "id", columns: "id, attachments, meta" },
+  verse_dm_message: { table: "dm_messages", key: "id", columns: "id, media_url, media_type, attachments, media_storage_bucket, media_storage_object_key" },
+  verse_chat_message: { table: "verse_chat_messages", key: "id", columns: "id, media_url, media_type, media_storage_bucket, media_storage_object_key" },
+  user_profile: { table: "user_profiles", key: "user_id", columns: "user_id, profile_picture, banner_picture, background_image" },
+  verse_profile: { table: "verse_sub_accounts", key: "id", columns: "id, profiledata" },
+  seed_asset: { table: "verse_seed_assets", key: "id", columns: "id, image_url, thumb_url, storage_object_key" },
+});
+
+const KEY_FIELDS = ["storagePath", "storageObjectKey", "storage_object_key", "objectKey", "object_key"];
+const BUCKET_FIELDS = ["storageBucket", "storage_bucket", "bucket"];
+const URL_FIELDS = ["url", "src", "mediaUrl", "media_url"];
+const TYPE_FIELDS = ["type", "kind", "mimeType", "mime_type", "media_type"];
+const OWNED_PATH = /\/media\/owned\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[?]|$)/i;
+const firstString = (value, fields) => fields.map((f) => value?.[f]).find((v) => typeof v === "string" && v.trim())?.trim() || null;
+const defaultBucket = () => process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
+
+function list(value) {
+  if (Array.isArray(value)) return value;
+  if (value && typeof value === "object" && Array.isArray(value.visualMedia)) return value.visualMedia;
+  return value ? [value] : [];
+}
+
+/** References a non-post subject row makes, in display order. */
+function entriesFor(subjectType, row) {
+  switch (subjectType) {
+    case "main_dm_message": return [...list(row.attachments), ...list(row.meta?.attachments)];
+    case "verse_dm_message":
+    case "verse_chat_message": return [
+      ...(row.media_storage_object_key ? [{ objectKey: row.media_storage_object_key, bucket: row.media_storage_bucket, type: row.media_type }] : []),
+      ...(row.media_url ? [{ url: row.media_url, type: row.media_type }] : []),
+      ...list(row.attachments),
+    ];
+    case "user_profile": return [row.profile_picture, row.banner_picture, row.background_image].filter(Boolean);
+    case "verse_profile": return [row.profiledata?.profilePicture, row.profiledata?.banner].filter(Boolean);
+    case "seed_asset": return [
+      ...(row.storage_object_key ? [{ objectKey: row.storage_object_key }] : []),
+      ...[row.image_url, row.thumb_url].filter(Boolean),
+    ];
+    default: return [];
+  }
+}
+
+function kindOf(objectKey, declared) {
+  const type = String(declared || "").toLowerCase();
+  if (type.startsWith("video")) return "video";
+  if (type.startsWith("audio")) return "audio";
+  if (type.startsWith("image")) return "image";
+  const key = String(objectKey || "").toLowerCase();
+  if (/\.(mp4|m4v|mov|webm|mkv|avi)$/.test(key)) return "video";
+  if (/\.(mp3|m4a|aac|wav|ogg|flac)$/.test(key)) return "audio";
+  return "image";
+}
+
+function referencesOf(subjectType, row) {
+  const found = [];
+  const ownedIds = new Set();
+  const add = (bucket, objectKey, declared) => found.push({ bucket, objectKey, declared: declared || null });
+  if (subjectType === "post") {
+    const types = new Map((row?.metadata?.storageObjects || []).map((o) => [`${o?.bucket}\u0000${o?.objectKey || o?.object_key}`, o?.type]));
+    for (const { bucket, objectKey } of objectsForPost(row)) add(bucket, objectKey, types.get(`${bucket}\u0000${objectKey}`));
+    for (const id of ownedMediaIdsForPost(row)) ownedIds.add(id);
+    return { found, ownedIds };
+  }
+  for (const entry of entriesFor(subjectType, row)) {
+    const value = typeof entry === "string" ? { url: entry } : entry;
+    if (!value || typeof value !== "object") continue;
+    const declared = firstString(value, TYPE_FIELDS);
+    const key = firstString(value, KEY_FIELDS);
+    if (key) add(firstString(value, BUCKET_FIELDS) || defaultBucket(), key, declared);
+    const url = firstString(value, URL_FIELDS);
+    if (!url) continue;
+    const owned = OWNED_PATH.exec(url);
+    if (owned) { ownedIds.add(owned[1].toLowerCase()); continue; }
+    const resolved = resolveOwnMediaUrl(url) || resolveTrustedStorageUrl(url);
+    if (resolved) add(resolved.bucket, resolved.objectKey, declared);
+  }
+  return { found, ownedIds };
+}
+
+/**
+ * The objects a subject publishes that review may serve, in display order.
+ * Returns `{ items: [{ index, bucket, objectKey, kind }], withheld }`; keys never
+ * leave the server.
+ */
+export async function subjectReviewObjects(subjectType, subjectId, { db = supabase } = {}) {
+  const spec = SUBJECT_MEDIA[subjectType];
+  if (!spec || !isReviewSubject(subjectType, subjectId)) return { items: [], withheld: 0 };
+  const row = await rowsOf(db.from(spec.table).select(spec.columns).eq(spec.key, String(subjectId)).maybeSingle());
+  if (!row) return { items: [], withheld: 0 };
+  const { found, ownedIds } = referencesOf(subjectType, row);
+
+  // `/media/owned/<id>` names an object by id; recover its key from the registry.
+  if (ownedIds.size) {
+    const owned = await rowsOf(db.from("owned_media_objects").select("id, bucket, object_key").in("id", [...ownedIds]));
+    for (const o of owned || []) found.push({ bucket: o.bucket, objectKey: o.object_key, declared: null });
+  }
+  const unique = [];
+  const seen = new Set();
+  for (const ref of found) {
+    const k = `${ref.bucket}\u0000${ref.objectKey}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    unique.push(ref);
+  }
+  const candidates = unique.filter((r) => bucketEntryForName(r.bucket) && isSafeObjectKey(r.objectKey)).slice(0, MAX_REVIEW_OBJECTS);
+  if (!candidates.length) return { items: [], withheld: unique.length };
+
+  // Registered, live, not erased, not being removed — the same preconditions the
+  // byte authority applies before any audience rule.
+  const keys = [...new Set(candidates.map((r) => r.objectKey))];
+  const [registered, erased, fenced] = await Promise.all([
+    rowsOf(db.from("owned_media_objects").select("bucket, object_key, deleted_at").in("object_key", keys)),
+    rowsOf(db.from("media_erasure_ledger").select("bucket, object_key").in("object_key", keys)),
+    rowsOf(db.from("media_storage_fences").select("bucket, object_key, state").in("object_key", keys)),
+  ]);
+  const has = (rows, r, extra = () => true) => (rows || []).some((x) => x.bucket === r.bucket && x.object_key === r.objectKey && extra(x));
+  const items = [];
+  for (const r of candidates) {
+    const live = has(registered, r, (x) => x.deleted_at == null) && !has(erased, r) && !has(fenced, r, (x) => x.state !== "live");
+    if (live) items.push({ index: items.length, bucket: r.bucket, objectKey: r.objectKey, kind: kindOf(r.objectKey, r.declared) });
+  }
+  return { items, withheld: unique.length - items.length };
+}
+
+export function reviewMediaPath(subjectType, subjectId, index) {
+  return `/queue/item/${encodeURIComponent(subjectType)}/${encodeURIComponent(String(subjectId))}/media/${index}`;
+}
+
+/**
+ * The portal's view of review access for a subject. Never throws; never
+ * carries an object key.
+ */
+export async function describeSubjectMediaReview({ actor, subjectType, subjectId }, { db = supabase } = {}) {
+  try {
+    const decision = await decideSubjectMediaReview({ actor, subjectType, subjectId }, { db });
+    if (!decision.allowed) return { available: false, reason: decision.reason, basis: null, items: [], withheld: 0 };
+    const { items, withheld } = await subjectReviewObjects(subjectType, subjectId, { db });
+    return {
+      available: true, reason: null, basis: decision.basis, withheld,
+      items: items.map(({ index, kind }) => ({ index, kind, path: reviewMediaPath(subjectType, subjectId, index) })),
+    };
+  } catch (error) {
+    logger.warn({ code: error?.code || "review_unavailable", subjectType, context: "subjectMediaReview" }, "Media review state unavailable");
+    return { available: false, reason: "review_unavailable", basis: null, items: [], withheld: 0 };
+  }
+}
+
+// ─── The byte route ─────────────────────────────────────────────────────────
+
+// One durable row per (privileged session, subject, object) per window. A
+// request that arrives while that row is still being written waits for the same
+// write, so a failed write refuses every request that depended on it.
+const audited = new Map();
+async function ensureAudited(key, at, write) {
+  if (audited.size > 5000) for (const [k, entry] of audited) if (entry.until <= at && !entry.pending) audited.delete(k);
+  const entry = audited.get(key);
+  if (entry && entry.until > at) {
+    if (entry.pending) await entry.pending;
+    return false;
+  }
+  const pending = write();
+  audited.set(key, { until: at + AUDIT_WINDOW_MS, pending });
+  try {
+    await pending;
+    audited.set(key, { until: at + AUDIT_WINDOW_MS, pending: null });
+    return true;
+  } catch (error) {
+    audited.delete(key);
+    throw error;
+  }
+}
+/** Test seam: forget the dedupe window. */
+export function resetReviewAuditWindow() { audited.clear(); }
+
+function refuse(res) {
+  return sendMediaFailure(res, new StorageStreamError(MEDIA_ERROR.NOT_FOUND));
+}
+
+function recordRefusal(req, subjectType, subjectId, reason) {
+  auditService.recordAuditEvent({
+    actorAccountId: req.privilegedActor.id,
+    actorTier: req.privilegedActor.tier,
+    actionType: "permission_denied",
+    targetType: PRIV_AUDIT_TARGETS.CONTENT,
+    targetId: `${subjectType}:${subjectId}`,
+    payload: { action: REVIEW_ACTION, reason },
+    ipAddress: req.ip,
+    sessionId: req.privilegedSession?.id || null,
+  }).catch(() => {});
+}
+
+/**
+ * GET|HEAD …/queue/item/:subjectType/:subjectId/media/:index
+ * The router has already applied the tier gate (`assertCan`).
+ */
+export async function serveSubjectMediaForReview(req, res, { db = supabase, stream = streamStorageObject, now = Date.now } = {}) {
+  const { subjectType, subjectId } = req.params;
+  const index = /^[0-9]{1,2}$/.test(String(req.params.index)) ? Number(req.params.index) : -1;
+  const actor = req.privilegedActor;
+  try {
+    if (index < 0 || !isReviewSubject(subjectType, subjectId)) return refuse(res);
+    const decision = await decideSubjectMediaReview({ actor, subjectType, subjectId }, { db });
+    if (!decision.allowed) {
+      recordRefusal(req, subjectType, subjectId, decision.reason);
+      return refuse(res);
+    }
+    const { items } = await subjectReviewObjects(subjectType, subjectId, { db });
+    const object = items[index];
+    if (!object) return refuse(res);
+
+    // Fail closed: a review nobody can account for is not served.
+    const auditKey = `${req.privilegedSession?.id}\u0000${subjectType}\u0000${subjectId}\u0000${index}`;
+    await ensureAudited(auditKey, now(), () => auditService.recordAuditEventRequired({
+      actorAccountId: actor.id,
+      actorTier: actor.tier,
+      actionType: REVIEW_AUDIT_ACTION,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: `${subjectType}:${subjectId}`,
+      payload: {
+        subjectType, basis: decision.basis, objectIndex: index, kind: object.kind,
+        decisionState: decision.state?.decision_state || null, visibilityState: decision.state?.visibility_state || null,
+        auditWindowSeconds: AUDIT_WINDOW_MS / 1000,
+      },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession?.id || null,
+    }));
+
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+    await stream({
+      req, res, bucket: object.bucket, objectKey: object.objectKey,
+      cacheControl: CACHE_POLICY.PRIVATE,
+      corp: "same-origin",
+      // Decided again once Storage has answered and before the first byte or
+      // validator: a decision, reassignment or closure in between stops it.
+      beforeResponse: async () => {
+        const again = await decideSubjectMediaReview({ actor, subjectType, subjectId }, { db });
+        if (!again.allowed) return false;
+        const current = await subjectReviewObjects(subjectType, subjectId, { db });
+        const same = current.items[index];
+        return Boolean(same && same.bucket === object.bucket && same.objectKey === object.objectKey);
+      },
+    });
+  } catch (error) {
+    if (!(error instanceof StorageStreamError)) {
+      logger.warn({ code: error?.code || "review_media_failed", context: "subjectMediaReview" }, "Review media refused");
+      if (!res.headersSent && error?.code === "privilege_audit_unavailable") {
+        return sendMediaFailure(res, new StorageStreamError(MEDIA_ERROR.UPSTREAM_UNAVAILABLE));
+      }
+      return refuse(res);
+    }
+    return sendMediaFailure(res, error);
+  }
+}
