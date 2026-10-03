@@ -19,7 +19,10 @@ dock, full-width pictures, no tap flash on the dock; then **the profile fixes (6
 owner picture on Verse cards and the stream reaching the bottom again; then **batch 9 (6.13)**: the
 server's client performance fixes integrated and re-measured, the owner's next requests (login,
 keyboard, no toasts in the app, Messages, profile) built and verified, and D3 proven on the phone
-(live on the server since 16:13Z). Nothing below is a device result unless a section says so with evidence.
+(live on the server since 16:13Z); then **the follow-through (6.14)**: send semantics, shared refreshes,
+the profile consumer, attachments, logout taps, evidence corrections, and Android's native
+conversation notifications against the server's contract (dormant in production). Nothing below is a
+device result unless a section says so with evidence.
 Machine-readable receipts:
 [`preparation-receipt.json`](mobile-phase-08b-android-device-testing-evidence/preparation-receipt.json),
 [`start-screen-and-cold-tap.json`](mobile-phase-08b-android-device-testing-evidence/start-screen-and-cold-tap.json),
@@ -27,10 +30,12 @@ Machine-readable receipts:
 [`ux-batch-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/ux-batch-2026-10-02.json),
 [`feed-tweaks-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/feed-tweaks-2026-10-02.json),
 [`profile-fixes-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/profile-fixes-2026-10-02.json),
-[`batch9-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/batch9-2026-10-02.json).
-The current update packet for the iPhone session is
-[`docs/mobile/phase8b-update-packet-laptop-to-imac-2026-10-02-batch9.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02-batch9.md);
-it supersedes the check lists of the earlier packets.
+[`batch9-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/batch9-2026-10-02.json),
+[`follow-through-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/follow-through-2026-10-02.json).
+The current packet for the iPhone session is
+[`docs/mobile/phase8b-android-to-imac-follow-through-2026-10-02.md`](../mobile/phase8b-android-to-imac-follow-through-2026-10-02.md)
+(its check list supersedes batch 9's); the server's is
+[`docs/mobile/phase8b-android-to-server-notifications-2026-10-02.md`](../mobile/phase8b-android-to-server-notifications-2026-10-02.md).
 
 | Revision | Value | Meaning |
 | --- | --- | --- |
@@ -40,11 +45,12 @@ it supersedes the check lists of the earlier packets.
 | **Installed-build source (build 2)** | `86bc71b7309031c06ee778c586f02be5bf946fe0` | Code inside the build-2 upload-signed APK; includes the iMac's app-host link fix `c1cea129`. `git log 86bc71b7..origin/main` touches no app path |
 | Build 1 source (superseded) | `6e32766e1cc465b915c5322ad2c5672ccc590afb` | The first package, verified in §3–4.1 and never installed |
 | Integrated iOS head | `512f88a7` | `origin/ios/phase-8b-device-testing`, merged by merge commit `8dfcc7f5f506496079a23b83e89a2e37b3efa492` (no rebase, no force-push). `512f88a7` is an ancestor of the branch head, so the iOS branch can fast-forward |
-| Deployed backend (now) | `5f4a57a2e5e33bdd44b8fafc72bb288c4e8111a9` | `/health` → `deployedSha`, read 2026-10-02 ~21:10Z. `main` is at `b0013b3e` (docs after it) |
+| Deployed backend (now) | `ff1260433040a72759a46ef2bdbabb260079f6d6` | `/health` → `deployedSha`, read 2026-10-03 ~00:30Z: the server's rollout candidate, live since 23:51Z, migrated 23:52:15Z, notifications v2 inactive (cohort unset). `main` is `d591b799` (docs after it). Before: `5f4a57a2` (read 2026-10-02 ~21:10Z) |
 | Integrated server work (batch 9) | `1fb742abd78bda5051247ef94cf2575a0b4b74fe`, `4c861f69` | `server/phase8b-client-perf` by fast-forward (`6d27f347`, `1fb742ab`); `main` `4c861f69` by merge `87d8f87816d2a664ac34784661056248907bf4dd` |
-| **Device branch app head** | `b6a3fa75ebcaf279ccc967f664fbd85636c06d35` | §6.13 (eight commits from `140cc588` on top of the merge). Later commits on the branch touch only reports, evidence and packets |
-| Previous app heads | `8575ca8a`, `9311c73e`, `9431a163`, `5a1368b5`, `3f1b46e2` | `8575ca8a`: §6.12 (debug APK `b7ce0bad…474e`; also the source of the server's signed build 3). `9311c73e`: §6.11 (debug APK `0342f909…aa93`). `9431a163`: §6.10 (debug APK `5a9a5eb1…bf9c`). `5a1368b5`: the merge and §6.9 (debug APK `f572dfb6…941e`). `3f1b46e2`: before the merge (debug APK `a94f5ba1…6e86`) |
-| **Installed on the phone now** | debug APK from the app code of `b6a3fa75`, sha256 `bd96c4aa00177bb8d772d493aebe8372aa6f401e0ba25a70271825a10f745186` | Laptop debug signer (cert SHA-256 `2883ac87…1556`), release profile, build number 2, `com.rorasocial.app` 1.0.0 (2). The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
+| Integrated server work (follow-through) | `c519cb8b18229a3c2ceddf645dabcda195ab25cc`, `d09dd9147db660d6c6660223c1fa8cd5a316717f` | `server/phase8b-build-hygiene` `2ca3d114`; `main` `d591b799` (deployed `ff126043`). Neither changed a frontend file; 306 bindings match |
+| **Device branch app head** | `8d4c7aca5ce1f58d75d79ecc426b96b5ffd9a917` | §6.14. The merge `d09dd914` and later commits touch no frontend file (server code, reports, evidence, packets) |
+| Previous app heads | `b6a3fa75`, `8575ca8a`, `9311c73e`, `9431a163`, `5a1368b5`, `3f1b46e2` | `b6a3fa75`: §6.13 (debug APK `bd96c4aa…5186`). `8575ca8a`: §6.12 (debug APK `b7ce0bad…474e`; also the source of the server's signed build 3). `9311c73e`: §6.11 (debug APK `0342f909…aa93`). `9431a163`: §6.10 (debug APK `5a9a5eb1…bf9c`). `5a1368b5`: the merge and §6.9 (debug APK `f572dfb6…941e`). `3f1b46e2`: before the merge (debug APK `a94f5ba1…6e86`) |
+| **Installed on the phone now** | debug APK from the app code of `8d4c7aca` (batch10-14), sha256 `72685a5f82adaee64c5141c243b4a73b6b09c7c70556c91912c0a0fb4793c852` | Laptop debug signer (cert SHA-256 `2883ac87…1556`), release profile, build number 2, `com.rorasocial.app` 1.0.0 (2). The installed `base.apk` was pulled back and matches. Installed with `adb install -r`, so app data was kept |
 | D3 branch | `android/phase8b-d3-logout-scope` @ `d193c920` | Superseded: the server integrated and hardened it as `15d46422` on `main`, live since 16:13Z. Do not merge the old branch |
 
 ---
@@ -694,7 +700,7 @@ both.
 | --- | --- | --- |
 | Messages, a DM open, idle 60 s | 27 requests (0.45/s): thread 13, list 4, Look Into 4, calls 4 | **7 (0.12/s)**: thread 1, list 0, Look Into 0, calls 4 |
 | Profile open: image GETs | 33 for 9 URLs, one URL 25 times, p50 2,018 ms | **8 for 8 URLs**, max 1 per URL, p50 325 ms (6 edge hits) |
-| Profile background on screen | 6.9 s (reopen 5.0 s) | **4.9 s** (reopen 3.6 s) |
+| Profile background on screen | 6.9 s (reopen 5.0 s) | **4.9 s** (reopen 3.6 s); spans the server's edge-cache deploy, so not a client-only gain |
 
 The background now waits on a serial chain, not on pictures: `pullUser` 0–1.0 s → username
 resolve 1.1–2.1 s → profile 2.1–3.5 s → pictures 3.6–4.1 s (edge hits) → about 1 s of main-thread
@@ -718,10 +724,10 @@ finish in 100–300 ms); the unit tests cover it, and the account-change purge.
 | D4 | 19:25:03Z open, 19:27:04Z new message | 1 read on open, 1 for the new message, no loop; the message on screen ~0.7 s after its doorbell |
 | A16 signs out, then a DM | out 19:28:46–57Z; DM 19:30–19:40Z | **no notification** at 19:40:26Z; the iPhone kept working (owner) |
 | Sign back in | 19:41:07–40Z | as Registration |
-| Background delivery | 20:50:50Z | posted (with the app on the list in the foreground) |
+| Foreground delivery (corrected in 6.14: was labelled "Background") | 20:50:50Z | posted with the app in the foreground, on the Messages list. A real background case is in 6.14 (FT-1) |
 | Cold tap (owner, from the shade, process killed, `stopped=false`) | 20:53:07Z | start screen ~4.4 s, then the conversation directly; no Profile or list frame; tap handed to the page 1.25 s after process start |
 
-Coverage: different accounts on two phones and the website; it does not prove two installations
+Coverage (gap, restated in 6.14): different accounts on two phones and the website; it does not prove two installations
 of the same account are isolated, and a missing notification is not proof of detachment by
 itself. The server's row and delivery evidence for these times is requested
 ([`phase8b-relay-laptop-to-server-2026-10-02.md`](../mobile/phase8b-relay-laptop-to-server-2026-10-02.md)).
@@ -757,35 +763,253 @@ were blocked on the device and never sent); the owner's DMs for D3, D4 and the l
 sign-out/sign-in cycles on the A16. No saves, relationship or setting changes. The password was
 read inside the sign-in process only and never printed or stored.
 
+### 6.14 Follow-through: send semantics, refresh, native notifications, logout taps (2026-10-02 evening – 10-03 00:40Z)
+
+Brief: the owner's follow-through brief (`docs/parking3.md`, uncommitted), run in parallel with the
+iMac and server sessions. Starting head `8269151e`, app code `b6a3fa75`. App code now
+**`8d4c7aca5ce1f58d75d79ecc426b96b5ffd9a917`**; branch head before these docs
+`d09dd9147db660d6c6660223c1fa8cd5a316717f` (merge of `main` `d591b799`, no frontend change). Installed:
+debug APK **`72685a5f…c852`** (batch10-14, built from `8d4c7aca`'s tree; laptop debug signer, release
+profile, 1.0.0 (2), data kept). Receipt with full SHAs, APK hashes and every measurement:
+[`follow-through-2026-10-02.json`](mobile-phase-08b-android-device-testing-evidence/follow-through-2026-10-02.json).
+Packets: [iMac](../mobile/phase8b-android-to-imac-follow-through-2026-10-02.md),
+[server](../mobile/phase8b-android-to-server-notifications-2026-10-02.md).
+
+**Status, by brief item:**
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| A1 the extra DM, send semantics | **Explained and fixed** (`3f5234d4`) | below; batch10-1/2 |
+| A2 login route, action feedback | **Verified, no change needed for login**; offline prefix added (`d3fd3097`) | keyboard Go submits; offline edit notice |
+| A3 shared refreshes | **Fixed** (`3f5234d4`, `0f69608b`, `8d4c7aca`), plus two defects found and fixed (`7c78e4db`, `199a1625`) | incoming DM 5 → 1 full load |
+| A3 profile consumer | **Fixed** (`af609116`); the server's parallel-load item deferred | 31 → 6 requests per open |
+| A4 C2 attachments | **Fixed** (`3f5234d4`) | 4 → 3 kept, 13 MB refused, with a note |
+| A4 C4 stale tap after logout | **Recorded: fails closed** | logout clears the shade; replayed tap ignored |
+| A5 evidence | **Corrected** in §6.13 and the batch 9 receipt; real background and killed-process deliveries run | FT-1, FT-2 |
+| §3 Android native notifications | **Built against contract r4; dormant in production** (cohort unset) | fixture suites; live negotiation answers 1 |
+| §4 quality pass | **Partly**: see the list at the end | — |
+| §5 convergence | **Pending the iMac**; server code merged (`c519cb8b`, `d09dd914`) | — |
+
+**A1, the eighth DM.** The harness had refused the CORS preflight, so the send got no HTTP answer at
+all. The reliable-actions journal correctly treated that as unknown and retried under the same
+`Idempotency-Key`; the server kept one message. That part was right. The review found real defects
+around it, all fixed in `3f5234d4`:
+- a refusal that answered a *retry* was retried blindly;
+- 401 and 429 had no rule;
+- a tap after an unknown outcome made a **new** submission, which could post twice;
+- a blocked new send looped on the held slot;
+- a leftover row duplicated a recovering one.
+
+The decisions now live in `platform/reliableSendPolicy.js` (unit-tested). On the A16 (batch10-1/2):
+
+| Case | Result |
+| --- | --- |
+| Lost response | 1 POST; the check found it; 1 copy on the server |
+| Reset, then a refusal on the retry | Stopped after 2 POSTs; a tap sent it under the same key, 1 copy |
+| 429 | Next POST after 20 s, same key |
+| 401 | Stopped at once; a tap sent it under the same key |
+| Offline 43 s | "Not confirmed · Tap to retry" (never "Not sent"); a tap online sent it under the same key, 1 copy |
+
+Stopping to wait is not a rollback: an unknown outcome is labelled "Not confirmed", and only a
+refusal says "Not sent". A job owned by another account is never resumed (unit tests
+`recovery.test.mjs`, `lifecycleRecovery.test.mjs`).
+
+**A2.** With the password field focused, the "Log in" button sits behind the keyboard, as the
+requested overlay design leaves it. It is not a dead end:
+- the keyboard shows a **Go** key, and Go submitted the form on the A16 (`POST /login` 200, `/me` 200,
+  push registration 201);
+- the navigation bar's hide-keyboard control reveals the button.
+
+No change was made. With server notices off, the app's own explanations stay where the action
+happened:
+- the row labels ("Not sent · … Tap to try again", "Not confirmed · Tap to retry");
+- the composer's attachment note;
+- the new offline prefix: an offline edit showed "You're offline. Could not edit this message."
+  above its Save and Cancel buttons.
+
+**A3, refreshes.**
+
+| Measured on the A16 | Before | Now |
+| --- | --- | --- |
+| One own send, conversation open | 3 doorbells → 2 full loads | 2 events → **1** (batch10-8) |
+| One incoming DM, conversation open | batch 9: 6 doorbells → 5 full loads | FT-3 on the new server: 4 events → 2 (one for our own read's echo); **FT-6 with the echo fold: 4 events → 1** |
+| One incoming DM, conversation behind the phone's list | — | FT-4: 3 doorbells → **0** full loads; the 60 s floor's since-fetch brought the message |
+| The quiet minute after FT-3 | — | 26 requests, **no thread load**: 19 media delivery-status polls (2 tickets), 4 call checks, 1 unread summary, 1 inbox count, 1 heartbeat |
+
+The coalescer (`platform/coalescedRuns.js`):
+- gathers a burst for 200 ms, then runs one reread with at most one after it, per account and
+  conversation;
+- asks for one list refresh per burst;
+- does not reread a Main conversation that is off screen: it marks it and rereads once when it
+  is back.
+
+The server's deploy (live 23:51Z) removed the sender's auto-read ring. By design it still rings the
+reader's own view, so `platform/ownReadEcho.js` folds exactly one doorbell within 1.5 s of our own
+read. The fold is armed when the read is sent, never applies to a resync, and is unit-tested.
+
+**A3, two defects found while measuring:**
+- **`7c78e4db`, a conversation you come back to is credited as read.** Returning to Messages
+  reloads a remembered conversation quietly. The read credit was gated on a ref that nothing
+  re-checked, so FT-4 stayed unread after a profile detour back into the open conversation
+  (unreadCount 1, no read POST). On batch10-13 the read went 0.1 s after the quiet reload.
+- **`199a1625`, your own profile stays on screen on a transient failure.** A 429 from the then-shared
+  profile bucket had replaced the remembered own profile with "Something went wrong · Retry". On
+  batch10-12, two 429s later the own profile stayed.
+
+**A3, profile consumer (`af609116`).** Three opens of the friend's profile from the friends row:
+
+| | batch10-7 (before) | batch10-8 (after) |
+| --- | --- | --- |
+| Chain | pullUser → resolve → profile | resolve → profile |
+| Profile answered | 3.58, 2.81, 2.78 s | 2.31, 2.27 s |
+| Requests | 65 first, then 31 | 15 first, then 6 |
+| `/content/:id/interactions` | 24 per open | 0 |
+| Preflights on the first open | 28 | 3 |
+
+After the server deploy, an open made 14 requests with **none failing**; the invite-only Verse hero
+404 is gone. The server's parallel `/profile/:id` load stays deferred. Resolve now has its own bucket,
+so it can follow.
+
+**A4.**
+- **C2:** a Main DM or Look Into message keeps 3 files of up to 12 MB. On the A16, 4 pictures kept 3
+  with a note, and 13 MB was refused with a note.
+- **C4, recorded on the A16:**
+  1. FT-5's notification (v1, 00:18:52Z) was left in the shade.
+  2. A sign-out from the menu at 00:20:15.0Z removed all three Rora notifications by 00:20:15.96Z, and
+     removed the push binding, the installation hint and the recovery journal from WebView storage.
+  3. Signing in again (with the keyboard's Go) registered a **new** attachment (201, D3 had detached
+     the old).
+  4. Delivering the exact intent of FT-5's tap reached the plugin, but the binding tag no longer
+     matched: **no navigation**, an empty tap journal, no notice.
+
+  The recovery is simply Messages; after a logout nothing stale is left to tap.
+
+  **Session expiry is different.** It does not detach: the next registration finds the installation
+  by its token, keeps its revision and tag, and taps on that account's notifications still resolve
+  after signing back in.
+
+**A5, evidence corrections.**
+- **The batch 9 20:50:50Z row was a foreground delivery** (the app on the Messages list); relabelled in
+  §6.13 and the batch 9 receipt.
+- **Real background case, FT-1:** stored 23:55:18.6Z with the app's process alive but not in front.
+  The system drew the v1 notification about 3 s later, and the tap went straight to the conversation.
+- **Killed process, FT-2:** `am kill` at 23:56:00.7Z (not force-stop); stored 23:56:15.3Z. The push
+  started the process at 23:56:17.1Z, the notification came ~2 s after storing, and the tap opened
+  the chat directly (owner). This is a UI cold start into a process the push had already started.
+- **Batch 9's 6.9 → 4.9 s profile time spans the server's edge-cache deploy**, so it is not a
+  client-only gain.
+- **D3 gap:** batch 9 covered different accounts on two phones. **Two installations of one account
+  remain unproven**; the server's same-account run (mr.jj on both phones) was offered to the owner
+  and deferred.
+
+**§3, Android native notifications (contract v2, now r4).**
+
+What was built:
+- `RoraMessagingService` replaces the push plugin's service as the one `MESSAGING_EVENT` owner and
+  still hands every push to the plugin.
+- A v2 push is posted at once, without the network, under the conversation's cached identity or the
+  generic text.
+- `ConversationEnrichJob`, an expedited JobScheduler job, then reads Rora's display details within
+  4 s and updates the notification in place, quietly, only while it still shows.
+- The credential is AES-GCM sealed under a Keystore key.
+- The JS bridge sends the native capability, keeps the conversation secret in memory, suppresses
+  the open conversation and clears a conversation on read.
+- `notificationCapabilities` answers **2** on the A16.
+
+The server accepted the four contract differences into r4: a JobScheduler job instead of WorkManager
+(no new permissions), the badge call on iOS only, Android's optional `reconcileNotifications`, and
+suppression bound to the activity. The merged APK's permission set is unchanged.
+
+| Proof | Result |
+| --- | --- |
+| Local fixture, r1 suite S1–S13 (batch10-5/7) | first, quiet, 9+, read elsewhere, 404, slow and 500 generic, foreign tag (0 requests), group, late older answer, reconcile, revoked, clear: all as specified |
+| Local fixture, r2 suite (batch10-7/9/10) | open conversation 0 requests; clear by key, neighbour kept; late answer after a read not posted; bundled icon when there is no picture; credential null then 0 requests |
+| Local fixture, r3 suite (batch10-9/10) | first post shown at 0.7 s ahead of a 3 s answer, then enriched without a second alert; known conversation's quiet updates 0 requests; identity cache 1 → 0 on clear |
+| Lock-screen version | "Rora" / "You have N new messages", no picture (dumpsys). The A16 shows full content on its lock screen by its own setting; the public version shows only where content is hidden. Not looked at in person |
+| Enrichment job latency | 82–754 ms after the push (5 pushes, median ~140 ms, app in front) |
+| Real FCM, protocol 1, new service | FT-1 background + warm tap, FT-2 killed process + tap, FT-4/FT-5 drawn by the plugin in the foreground: as before |
+| Live negotiation (deployed `ff126043`, migrated, cohort unset) | 00:34:58Z: sent `{notifications: 2}`, answered 200 `protocol: 1` with no display block; nothing stored natively |
+| Fixture privacy | bearer on every request, never a cookie |
+
+Every v2 result is from a local fixture on a debuggable build; none proves production. Live v2 waits
+for the owner's cohort approval (`RORA_PUSH_V2_COHORT=28,30` on both services), then the contract's
+§10 on the A16.
+
+**§4, quality pass.**
+- **Done this round:**
+  - in-place feedback for offline, refused and slow sends and edits;
+  - the login submit route;
+  - the logout purge (notifications, push binding, recovery journal) and the fail-closed stale tap;
+  - uploads within 3 × 12 MB;
+  - background, killed-process and foreground deliveries;
+  - an unchanged permission set.
+- **Not done:**
+  - notification permission denial and the Settings return;
+  - the lock screen in person;
+  - an account switch to a different account;
+  - protected media, export and share;
+  - calls;
+  - an accessibility audit;
+  - launch samples (5 cold, 10 warm);
+  - a sensitive-mark flow.
+- **Observations, not changed:**
+  - **System Back from a profile opened in a conversation returns to the list.** It pops history
+    without the return snapshot; the profile's own back button returns to the conversation.
+  - **A mutation answered while the global media generation moved carries a delivery ticket**, which
+    the app polls every 5 s until complete (up to 5 minutes): 19 polls in the quiet minute. This is
+    the server's to scope.
+  - **With v2 active, a session expiry (not a logout) clears the native credential** while the server
+    keeps the binding, so v2 pushes would be dropped until the next sign-in.
+
+**Integration.**
+- `server/phase8b-build-hygiene` merged as `c519cb8b`.
+- `main` `d591b799`, with the deployed `ff126043`, merged as `d09dd914`.
+- Neither touched a frontend file or a binding; 306/306 match.
+- The iOS branch is unchanged at `512f88a7`. Convergence waits for the iMac to merge this head.
+
+**Checks.**
+- `test:mobile` 107/107.
+- eslint clean on every changed file; `ProfileSection.jsx` keeps one old warning at line 1225.
+- Every mobile build passed the legal gate.
+
+**Test traffic.**
+- From the owner: `[8B test]` FT-1…FT-6, iamnaym0ri → mr.jj.
+- From the A16: one `[8B test]` own send (23:27Z), plus A1's sends.
+- One sign-out and sign-in of mr.jj on the A16; the iPhone was untouched.
+- Local fixtures only for v2.
+- No saves, relationship, age or setting changes.
+- The password was read inside the sign-in process and put into the field through the page; it was
+  never printed, written or put on a command line.
+
 ## 7. Open items
 
 | Item | Status | Owner |
 | --- | --- | --- |
 | Phone connected and authorized | **done** (Galaxy A16, Android 16) | — |
-| Push permission, registration, DM delivery and taps | **done on laptop debug builds** (6.6), and on the batch 9 candidate: background delivery and a cold tap from the shade straight to the conversation (6.13). Still to run: lock screen in person, permission denial and the Settings return, account switch | This laptop + owner |
-| Signed build for the release-path re-check | build 3 (app code `8575ca8a`, upload-signed) was issued and is **not installed**: replacing the debug install needs an uninstall, which erases the app's local data (owner decision). Next: a **fresh signed build with a new version code** from the converged head, once the iMac has matched app code `b6a3fa75` and returned anything it changes; not build 3's hash | Owner, then server |
-| Owner-present checks on the merged build (6.9, 6.10) | gesture-navigation mode (switch to swipe gestures, try edge swipes in a DM, Settings, a profile and Create, then switch back to buttons); a real DM from the iPhone with the app in the background, tapped from the shade (and the notification icon's look); **the new app icon on the home screen** (star at the Verse hub button's size, 6.10); the swipe-back and sheet feel in the hand | Owner + this laptop |
+| Push permission, registration, DM delivery and taps | **done on laptop debug builds** (6.6, 6.13), and with Rora's own messaging service (6.14): background delivery and a warm tap (FT-1), a killed process started by the push and a tap straight to the conversation (FT-2), foreground notifications drawn by the plugin (FT-4, FT-5); a sign-out clears every Rora notification. Still to run: the lock screen in person, permission denial and the Settings return, an account switch to a different account; live notifications v2 (contract §10) after the owner's cohort approval | This laptop + owner |
+| Signed build for the release-path re-check | build 3 (app code `8575ca8a`) is **not installed** and is superseded. Next: a **fresh signed build with a new version code (≥ 4)** from the converged full SHA, once the iMac has merged this branch (app code `8d4c7aca`, head `d09dd914` or later) and returned its iOS work; then app links and release-path push on that candidate. Replacing the debug install needs an uninstall, which erases the app's local data (owner decision) | iMac, then owner, then server |
+| Owner-present checks on the merged build (6.9, 6.10) | gesture-navigation mode (switch to swipe gestures, try edge swipes in a DM, Settings, a profile and Create, then switch back to buttons); **the new app icon on the home screen** (star at the Verse hub button's size, 6.10); the swipe-back and sheet feel in the hand. Done in 6.14: a real DM from the iPhone with the app in the background, tapped from the shade | Owner + this laptop |
 | @rora's picture (6.10) | **corrected (6.13)**: friends-only, not missing; the owner made it public at 17:58Z and it loads on the A16 | — |
-| Profile background (6.13) | 4.9 s after the client fixes (was 6.9 s). What remains is the serial `pullUser` → resolve → profile chain (~3.5 s), the edge keeping public pictures only 5 minutes with no WebView caching, and ~1 s of rendering | Server / API |
-| PERF-2 | **re-measured (6.13)**: 0.12 requests/s idle with a DM open (0.45 before; the earlier 3.4 was partly D4). Open: one incoming DM causes 6 doorbells and 5 full thread reloads (no coalescing) | Server (PERF-2 follow-up) |
+| Profile background (6.13) | 4.9 s in batch 9, which spans the server's edge-cache deploy. 6.14: the friend's profile answers at ~2.3 s without `pullUser` and the 24 interaction calls; the remaining chain is resolve → profile (resolve now has its own bucket, so the deferred parallel load can follow) | This laptop (optional) |
+| PERF-2 | **re-measured (6.13)**: 0.12 requests/s idle with a DM open. **Doorbells fixed (6.14)**: one incoming DM with the conversation open makes 1 full load (was 5), 0 behind the list; one own send 1 (was 2) | — |
 | PERF-1, Look Into | **re-measured (6.13)**: one fetch per picture URL (25 → 1); Look Into p50 844 ms on mr.jj | — |
 | Profile Verse comment images | **fixed on the server** (`f9f8e49f`, live) | — |
 | Blocked-commenter filtering in comment previews | **fixed on the server** (`f9f8e49f`); the block scenarios are test-only so far | Server |
 | Default avatar caching | `/brand/default-avatar.png` keeps its URL with new bytes on the device branch (79d99117): an integration concern when the device branches reach `main` | Integration |
-| Owner decisions | **new (6.13):** the notification grouping, lock-screen and badge design ([brief](../mobile/phase8b-notifications-grouping-and-badge-brief-2026-10-02.md)); installing a signed build (uninstall). Earlier: the unfinished Verse Library instruction ("Then in the verse library section."); comment previews on web/tablet; the Messages list swipe direction; whether swipe-back from a profile or Verse preview should pop history instead of replacing it (6.9 observation); swipe-to-reply on phones is a swipe **left** so it never competes with swipe back (6.10; shared with the iPhone) | Owner |
-| D3 | **live on the server** (`15d46422`, from `d193c920` with the cookie hardening); proven on the A16 (6.13): a web sign-out kept the phone, the phone's own sign-out stopped its notifications. Server to read the row and delivery evidence for the 6.13 times | Server |
+| Owner decisions | **new (6.14):** activate notifications v2 for the controlled accounts (`RORA_PUSH_V2_COHORT=28,30` on both services) when the live tests can run; the same-account D3 run (deferred); whether system Back from a profile opened in a conversation should return to the conversation (6.14 observation); installing a signed build (uninstall). The notification design itself was approved on 2026-10-02 and is built. Earlier: the unfinished Verse Library instruction ("Then in the verse library section."); comment previews on web/tablet; the Messages list swipe direction; whether swipe-back from a profile or Verse preview should pop history instead of replacing it (6.9 observation); swipe-to-reply on phones is a swipe **left** so it never competes with swipe back (6.10; shared with the iPhone) | Owner |
+| D3 | **live on the server** (`15d46422`); proven on the A16 (6.13) across different accounts, and in 6.14 an explicit logout detached the A16 (the next sign-in made a new attachment). **Gap: two installations of one account are unproven**; the server's same-account run (mr.jj on both phones) was deferred by the owner | Owner + server |
 | D4 on the website | **hotfixed and live** (`f3520821` = `483d8959`) | — |
-| Notification grouping, lock-screen/unlocked presentation, iPhone badge (owner, 6.13) | not implemented; needs the push dispatcher and both apps. Design, track split and decisions in the [brief](../mobile/phase8b-notifications-grouping-and-badge-brief-2026-10-02.md) | Owner decisions, then server + both device sessions |
+| Notification grouping, lock-screen/unlocked presentation, iPhone badge | **server deployed and migrated, inactive** (contract v2 r4, cohort unset); **Android native built and fixture-proven** (6.14); the iPhone's Notification Service Extension is the iMac's. Live proof needs the owner's activation, then contract §10 on both phones | Owner, then both device sessions |
 | No toasts in the app, phase 2 (6.13) | phase 1 shows every message in place or under the header; phase 2 gives each screen's messages dedicated inline places (forms, lists, cards), screen by screen | This laptop + iMac |
-| Server follow-ups from 6.13 | coalesce doorbell-driven thread reloads; a longer edge lifetime and browser caching for versioned public media; the profile's serial `pullUser` → resolve → profile chain; 24 per-post `interactions` requests per profile; one image URL that 404s (`no-store`) on every open; push re-registration on every reconnect | Server |
-| iPhone parity for this branch | **current packet:** [`phase8b-update-packet-laptop-to-imac-2026-10-02-batch9.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02-batch9.md) (6.13, app code `b6a3fa75`): it deduplicates the earlier lists ([`…-2026-10-02.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-02.md), [`…addendum`](../mobile/phase8b-brief-addendum-2026-10-02.md), [`…profile-fixes`](../mobile/phase8b-imac-brief-profile-fixes-2026-10-02.md), [`…-2026-10-01.md`](../mobile/phase8b-update-packet-laptop-to-imac-2026-10-01.md)) into one check list. The standing sync rule applies. The iOS launch screen still shows the old `favi1` star until matched with `splash_mark.png` | iMac, via owner |
-| C2 (4 attachments refused), C4 (tap after Log out) | to reproduce on the phone | This laptop |
-| Rest of the checklist | uploads, camera and pickers, a sensitive post (narrowest audience, deleted at once), protected media, share and export, drafts and retries, offline and reconnect, calls, accessibility, performance (5 cold / 10 warm), signed-out link → login | This laptop + owner |
+| Server follow-ups | **done (6.14 / server deploy):** doorbell coalescing (client) and the server's ring fixes; `pullUser` dropped and resolve's own bucket; the 24 interaction calls; the 404 hero image; the profile bucket's 429 no longer replaces the own profile. **Open:** media delivery tickets on unrelated mutations (19 polls in a quiet minute); v2 after a session expiry (native credential cleared while the binding stays); the route admitting 4 attachments while multer takes 3 (server deferred); push re-registration on every reconnect | Server |
+| iPhone parity for this branch | **current packet:** [`phase8b-android-to-imac-follow-through-2026-10-02.md`](../mobile/phase8b-android-to-imac-follow-through-2026-10-02.md) (6.14, app code `8d4c7aca`): its check list replaces batch 9's. The standing sync rule applies; convergence on one full SHA precedes the signed build. The iOS launch screen still shows the old `favi1` star until matched with `splash_mark.png` | iMac, via owner |
+| C2 (4 attachments refused), C4 (tap after Log out) | **done (6.14)**: 3 files of up to 12 MB with a note; a sign-out clears the shade and a replayed pre-logout tap is ignored | — |
+| Rest of the checklist | notification permission denial and the Settings return, the lock screen in person, an account switch to a different account, camera and pickers beyond attachments, a sensitive post (narrowest audience, deleted at once), protected media, share and export, calls, accessibility, performance (5 cold / 10 warm), signed-out link → login | This laptop + owner |
 | Tutorial contract's stale font assertion (6.8) | fails on `main` too; recommend checking the bundled stylesheet instead | Integration |
 | Commit identity / first push | **owner approved** `iamnaym0ri <rora.socials77@gmail.com>` and the push of this branch (never `main`) | — |
 | Shared-UI changes D1/O1 | device-confirmed on Android; the iPhone uses the same phone settings layout, so the iMac should re-check Settings → Notifications | iMac, via owner |
 | Optional SSH key for later server-built APK transfers (adds a line to the server's `authorized_keys`) | offered, not done | Owner decision |
-| Committed `.gitattributes` for Windows checkouts (§2.1); `distributionSha256Sum` pin for the Gradle wrapper | recommended, not changed here | Server/integration |
+| Committed `.gitattributes` for Windows checkouts (§2.1); `distributionSha256Sum` pin for the Gradle wrapper | **done by the server** (`server/phase8b-build-hygiene`), merged here as `c519cb8b` | — |
 | Other `backend-logic/tests` files with Windows-incompatible dynamic imports (§2.2) | listed, not on the build path | Server/integration |
 | Play device verification → Play App Signing → app-signing fingerprint into `assetlinks.json` | owner reports age confirmation done; device verification not confirmed here | Owner, then server |
 | Upload-key encrypted backup; child-safety owner; APNs/iOS | unchanged, separately owned | Owner / iMac / server |

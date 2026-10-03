@@ -107,7 +107,8 @@
   },
   "d4": { "build": "batch9-4", "readPosts": "1 on opening the conversation (19:25:03.746Z), 1 for the new message (19:27:04.208Z); no loop; 60 s floor poll seen at 59.8 s" },
   "push": {
-    "backgroundDelivery": "19:22:59Z on batch9-4 (D3 step 3); 20:50:50Z on batch9-8 (posted while the app was in the foreground on the list)",
+    "deliveries": "19:22:59Z on batch9-4 (D3 step 3); 20:50:50Z on batch9-8, a FOREGROUND delivery (the app on the Messages list)",
+    "correction_2026_10_03": "This key was 'backgroundDelivery'; the 20:50:50Z delivery was in the foreground (follow-through A5). The real background case is FT-1 in follow-through-2026-10-02.json (report 6.14).",
     "coldTap": { "build": "batch9-8", "tappedBy": "owner", "process": "started 20:53:07.05Z (device clock); launch screen 07.42; web start screen 07.96; tap event delivered to the page 08.30", "frames": "black window frame, start screen ~4.4 s, then the conversation directly (its header, Rora's top bar hidden, a LOADING spinner ~1 s, then the messages); no Profile or Messages-list frame", "landedOn": "/main/messages?threadId=<id>, thread view" },
     "appLinks": "not re-run: the debug signer cannot verify the release identity's links; run on the next signed build"
   },
