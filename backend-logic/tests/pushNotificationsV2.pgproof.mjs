@@ -37,6 +37,7 @@ const POSTGREST_IMAGE = "postgrest/postgrest:v14.12";
 const SQL = (name) => readFileSync(new URL(`../scripts/sql/${name}`, import.meta.url), "utf8");
 const PUSH_DDL = SQL("TRACK_B_2026-09-23_push_delivery.sql");
 const MIGRATION = SQL("TRACK_B_2026-10-02_push_protocol_v2.sql");
+const SESSION_REF_MIGRATION = SQL("TRACK_B_2026-10-03_push_session_ref.sql");
 
 const RECIPIENT = 11, SENDER = 22, SECOND_SENDER = 33, OTHER_ACCOUNT = 44;
 const DM = 812, GROUP = 900, SIDE = 813;
@@ -240,6 +241,8 @@ test("the migration is additive: no rewrite, existing rows are 1, the constraint
   const before = (await q("select relfilenode from pg_class where oid = 'public.push_installations'::regclass")).rows[0].relfilenode;
   psql(MIGRATION);
   psql(MIGRATION);
+  psql(SESSION_REF_MIGRATION);
+  psql(SESSION_REF_MIGRATION);
   const after = (await q("select relfilenode from pg_class where oid = 'public.push_installations'::regclass")).rows[0].relfilenode;
   assert.equal(after, before, "the table was not rewritten");
   const column = (await q(`select data_type, is_nullable, column_default from information_schema.columns
@@ -480,6 +483,57 @@ test("display details over real rows: names, counts, and read-elsewhere", async 
     values ($1,$2,'direct_message_received','read','main_message','1',jsonb_build_object('route','messages','threadId','812')) returning id`, [OTHER_ACCOUNT, SENDER]);
   const denied = await details(credentialValue, someoneElses.rows[0].id);
   assert.deepEqual([denied.statusCode, denied.body], [404, { code: "unavailable" }]);
+});
+
+// ─── 5. Account boundaries (contract r5 §8) ───────────────────────────
+
+async function binding(credentialValue, { eligible = true } = {}) {
+  const res = fakeRes();
+  await m.routes.getDisplayBinding({ ...routeDeps(), accountEligible: async () => eligible })({ headers: { authorization: `Bearer ${credentialValue}` }, query: {}, get(name) { return this.headers[name.toLowerCase()]; } }, res);
+  return res;
+}
+
+test("r5: the binding route, session_ref logout, and an account switch that cannot enrich the old account's event", async () => {
+  // PostgREST must know session_ref before the model writes it (two
+  // migrations back to back can lose the second reload).
+  for (let i = 0; i < 40; i += 1) {
+    const { error } = await m.db.from("push_installations").update({ session_ref: null }).eq("installation_id", "00000000-0000-4000-8000-000000000000");
+    if (!error) break;
+    if (i % 6 === 0) await q("notify pgrst, 'reload schema'");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  m.installations.resetSessionRefState();
+  process.env.RORA_PUSH_V2_COHORT = `${RECIPIENT},${OTHER_ACCOUNT}`;
+  try {
+    const token = "e".repeat(152);
+    const asOther = await m.registration.attachInstallation({ userId: OTHER_ACCOUNT, platform: "android", token, capabilities: { notifications: 2 } }, registrationDeps());
+    const installationId = asOther.body.registration.installationId;
+    const otherCredential = asOther.body.registration.display.credential;
+    assert.equal(await m.registration.rememberSessionRef({ result: asOther, userId: OTHER_ACCOUNT, sessionId: "proof-session-other" }), true);
+    const { rows: [otherEvent] } = await q(`insert into inbox_events(user_id, actor_id, event_type, status, target_type, target_id, nav_target)
+      values ($1,$2,'direct_message_received','read','main_message','1',jsonb_build_object('route','messages','threadId','812')) returning id`, [OTHER_ACCOUNT, SENDER]);
+
+    const active = await binding(otherCredential);
+    assert.equal(active.statusCode, 200);
+    assert.equal(active.body.status, "active");
+    assert.equal((await binding(otherCredential, { eligible: false })).body.code, "credential_revoked", "restricted account");
+
+    // Logout with both other carriers lost: session_ref alone detaches it.
+    const logout = await m.registration.detachSessionInstallation({ userId: OTHER_ACCOUNT, session: {}, sessionId: "proof-session-other", cookieValue: null }, registrationDeps());
+    assert.deepEqual(logout, { detached: true });
+    assert.deepEqual([(await binding(otherCredential)).statusCode, (await binding(otherCredential)).body.code], [401, "credential_revoked"]);
+
+    // Same phone, another account signs in.
+    const asRecipient = await m.registration.attachInstallation({ userId: RECIPIENT, platform: "android", token, installationId, capabilities: { notifications: 2 } }, registrationDeps());
+    assert.equal(asRecipient.status, 201, "a re-attach to a new account");
+    const recipientCredential = asRecipient.body.registration.display.credential;
+    const enrich = await details(recipientCredential, otherEvent.id);
+    assert.deepEqual([enrich.statusCode, enrich.body], [404, { code: "unavailable" }], "the new account's credential never enriches the old account's event");
+    assert.equal((await details(otherCredential, otherEvent.id)).body.code, "credential_revoked");
+    assert.equal((await binding(recipientCredential)).statusCode, 200);
+  } finally {
+    process.env.RORA_PUSH_V2_COHORT = String(RECIPIENT);
+  }
 });
 
 test("token rotation keeps the credential; logout and account deletion revoke it", async () => {
