@@ -1,0 +1,45 @@
+{"postgres":"PostgreSQL 18.4 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit","postgrest":"real process","scope":"disposable minimal schema, runtime service_role, synthetic bytes/providers"}
+(node:1083117) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1083117) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-f-editgate-old/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-f-editgate-old/package.json.
+[14:34:09.211] WARN: Created content was blocked by moderation
+    service: "rora-backend"
+    context: "mainContent.createContent"
+    postId: 1
+    visibility: "soft_hidden"
+[14:34:09.234] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "1"
+    count: 2
+PASS real Main handler → PostgreSQL insert trigger → preserved hold → PostgREST enqueue (image/video); Verse gate/normalizer enqueue; anonymous denial
+[14:34:09.307] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "2"
+    count: 1
+Object too large to screen inline
+PASS actual queue, Main/Verse all attachments, private byte transport, public embedding boundary, idempotent duplicate release
+PASS mixed attachments, manual, malformed, review and removal cannot partially release
+PASS text/manual/policy/legacy holds and changed text refuse media-only approval
+PASS late pass/review, human remove/quarantine/approval, shared upsert attribution, edited/deleted source fences
+PASS a person's approval survives jobs queued before it; jobs queued after it are still screened
+PASS private-byte missing credentials and byte cap fail closed
+{"timestamp": "2026-10-03T14:34:13", "level": "error", "service": "rora-embed-worker", "message": "CSAM axis fired with no RORA_SAFETY_SYSTEM_ACTOR_ID configured; content is actioned but no child-safety case was opened", "post_id": 21, "reason_codes": ["csam_suspected_derived"]}
+{"timestamp": "2026-10-03T14:34:13", "level": "warning", "service": "rora-embed-worker", "message": "Child-safety case opened from an automated signal", "post_id": 21, "case_reference": "RORA-1254637c-231c-4107-9195-281d1c99447e", "reason_codes": ["csam_suspected_derived"]}
+PASS configured automated safety case, missing actor removal preserved, retry handoff and duplicate case idempotency; no external referral
+{"timestamp": "2026-10-03T14:34:13", "level": "error", "service": "rora-embed-worker", "message": "CSAM axis fired with no RORA_SAFETY_SYSTEM_ACTOR_ID configured; content is actioned but no child-safety case was opened", "post_id": "3", "reason_codes": ["csam_suspected_derived"]}
+{"timestamp": "2026-10-03T14:34:13", "level": "warning", "service": "rora-embed-worker", "message": "Child-safety case opened from an automated signal", "post_id": "3", "case_reference": "RORA-6b94c941-afad-43ba-8223-6c443af39911", "reason_codes": ["csam_suspected_derived"]}
+PASS old message queue late pass/review preserves human actor; missing-actor removal retries case even if next verdict passes
+(node:1083553) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS backend automatic baseline and stale callback cannot replace human state through real PostgREST
+(node:1083566) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS retention registration, runtime DELETE grants, bounded sweep, unexpired/pending records, minimum windows, empty stores, two scheduler instances with durable exclusion; push delivery disabled
+(node:1083585) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS automated case visible through real PostgREST service; mod reads/admin assigns, router policy refuses admin referral, SQL actor floor refuses mod, direct UPDATE denied; no external report
+PASS phase8a disposable PostgreSQL/PostgREST pipeline and retention

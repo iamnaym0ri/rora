@@ -91,7 +91,7 @@ Each is reproduced by the same test run against the old code. The observed value
 
 ### Already resolved earlier (evidence; not re-fixed)
 
-- **A worker result for an older revision cannot release an edited post.** The worker binds every verdict to `checks.sourceRevision` and re-checks a locked snapshot before applying. Phase-8A pipeline proof, on both old and new code: "PASS text/manual/policy/legacy holds and changed text refuse media-only approval" and "PASS late pass/review, human remove/quarantine/approval, shared upsert attribution, edited/deleted source fences" (`phase8a-pipeline-*.log`). This branch relies on it; S9a re-proves it with an edit landing mid-scan.
+- **A worker result for an older revision cannot release an edited post.** The worker binds every verdict to `checks.sourceRevision` and re-checks a locked snapshot before applying. Phase-8A pipeline proof, on both old and new code: "PASS text/manual/policy/legacy holds and changed text refuse media-only approval" and "PASS late pass/review, human remove/quarantine/approval, shared upsert attribution, edited/deleted source fences" (`phase8a-pipeline-*-output.txt`). This branch relies on it; S9a re-proves it with an edit landing mid-scan.
 - **Jobs queued after a Clear are still screened.** Same proof: "PASS a person's approval survives jobs queued before it; jobs queued after it are still screened".
   - Only partly a resolution. The edited post stayed **public** while that job waited, the rule did not cover Restore, and a text-only edit queued no job at all. D2 and D6 close what was left.
 - **Hidden content survives an edit.** A person's removal, a person's hide, and a hold that needs a person already survived an edit on `e5a0297c` (S8a–c pass there). They are kept as non-regression cells.
@@ -189,8 +189,8 @@ sg docker -c "node --experimental-test-module-mocks tests/publicationGateEdits.p
 
 | Code | Result | File |
 |---|---|---|
-| fix `ecc98e5a` | **31/31 PASS**; apply ×2, migration-first, rollback, re-apply all PASS | `edit-gate-pgproof-fix.json/.log` |
-| `e5a0297c` | **12 PASS / 19 FAIL** | `edit-gate-pgproof-baseline-e5a0297c.json/.log` |
+| fix `ecc98e5a` | **31/31 PASS**; apply ×2, migration-first, rollback, re-apply all PASS | `edit-gate-pgproof-fix.json` and `edit-gate-pgproof-fix-output.txt` |
+| `e5a0297c` | **12 PASS / 19 FAIL** | `edit-gate-pgproof-baseline-e5a0297c.json` and `-output.txt` |
 
 The clone and the PostgREST container were removed after each run (`cloneDropped: true`).
 
