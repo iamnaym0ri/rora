@@ -1,0 +1,249 @@
+# Phase 8B round 3: iPhone convergence and device tests (iMac), 2026-10-03
+
+**Recipient:** the central coordinator, through the owner. **Brief:**
+`Rora-Phase-8B-Round-3-iMac-Brief-2026-10-03.md` (owner folder), relaying `8B-R2-SERVER-READY`.
+**Evidence:** `phase8b-round3-ios-convergence-and-device-tests-2026-10-03-evidence/`
+(`r5-ready.json`, `ledger.md`, `receipt.json`). **Status: living report**; the sections marked
+*pending* fill in as the owner session and the v2 activation happen.
+
+## Outcome (first page)
+
+**Status: `R5_READY_PUBLISHED`; owner session and v2 activation pending.**
+
+| | Commit (full SHA) | Status |
+| --- | --- | --- |
+| Round 2 held work published | `aa874722522ac23010549164e982311649d06f71` (`09a12ea2`, `cf0a90fb`, report) | Pushed 17:37:38Z, fast-forward |
+| Merge Android round 2 | `1adba98a2474115368292b6e9cf4b7963bde7930` | Pushed |
+| Merge main (server round 2, contract r5) | `402d3d8329d85872cd93e9aa962c2b63c205c07c` | Pushed |
+| **iOS native r5** | `379ebb70ed6b8e1b6655c07bf07190be69546d55` | Pushed |
+| Merge Android r5 shared JS | `5a67ed43a6136d6b98b7244a3d0d33869e1ebe28` | Pushed |
+| Shared accessibility fixes (5 commits) | merge `9e133280c465f044d506bde97414992471d9c2d6` | Pushed 18:15:15Z |
+| `8B-R3-IOS-R5-READY` record | `080eba185da109a95380b3eee12876fe1afa4ef1` (docs) | Pushed 18:20:57Z |
+| Fallback Feed cards' Like/Comment | `c374304803bd2058ba16f7dbcdfccf2ace663dc9` | Pushed |
+| Merge Android `ac701f1d`, main `68b6bd6f` | `e2a67c0097810b89978842eefb64cd50dc221fc3` | **Branch head**, pushed 18:41:36Z |
+
+**Proven on the iPhone this round (harness builds unless stated; tiers in §2):**
+- **D1 closed** on the integrated shared JS: a cold start keeps the shade, the boundary and
+  the icon; a 440 and a 401 session end each call the native binding check and never clear.
+- **D2 closed:** the icon takes the server total 9 s after a cold start, with no second
+  foreground.
+- **r5 native:** `notificationBindingStatus()` (`none`, production `credential_invalid` →
+  `unknown`, r4-shaped call → `unknown` without a request), the tag-change clear, the exact eleven
+  r5 categories, badge answers for another account dropped.
+- Parity: Back from a DM's profile returns to the same conversation and position; warm and cold
+  links on both hosts; `/p/:token` opens the browser fallback; a draft survives process death;
+  inline unsend confirmation is visible and cancellable; the comments sheet sits above the dock.
+- Launch on the integrated source: cold first content median **2.37 s** (2.16–2.72), start
+  screen 272–300 ms; warm 382 ms. Idle profile: 8 requests in 3 min, no media-delivery polling.
+
+**Not yet proven:** real v2 delivery through the extension (`DEPENDENCY HOLD`: cohort unset,
+effective protocol 1), the owner-physical checks (§7), D3 same-account, calls.
+
+**Corrections to the brief's starting state:**
+1. The installed app at session start was **not** the clean `cf0a90fb`: a pre-session run at
+   17:14:36Z had installed a harness build of the same source (§2.1). Replaced this round.
+2. The SSH key for GitHub was locked (passphrase, empty agent). The owner unlocked it at 17:36:52Z.
+
+## 1. Source and branch state
+
+| Item | Value |
+| --- | --- |
+| Worktree | `/Users/josh/Projects/rora-ios-p8b`, branch `ios/phase-8b-device-testing`; other worktrees untouched |
+| Branch head | `e2a67c0097810b89978842eefb64cd50dc221fc3` (pushed, no force at any point) |
+| Contains | Android `ac701f1d` (round 2 + r5 shared JS `e4c2ac3e` + `069128c3`); main `68b6bd6f` (deployed `f41efaf8` + server round 3 race/media commits) |
+| Shared source vs Android `ac701f1d` | identical except `RendererFamilies.jsx` and `FeedSection.jsx` (`c3743048`, flagged) |
+| Contract | r5, `41dc583d89027331ebcd1c4d12a6bac27ebd1791`, file sha256 `041eacaa9df5dc921d125a13e168abfd3eb62d91909543c50b2e5a5c204e761a` |
+| Live backend | `f41efaf85ab7c414cd220d4b5b36b60b63cdaf1c` (`GET /health`, 18:20:03Z) |
+| Effective protocol | 1 (registration answers `protocol: 1`; observed dropping a staged credential at 17:57:16Z) |
+| Legal bindings | 306, verified after every merge and edit |
+| Tests at head | `test:mobile` 144/144 (Swift fixtures run, 112 decisions inside one test), `test:account-state` 41/41 |
+
+## 2. Builds and artifacts
+
+### 2.1 Installed at session start (correction)
+
+The pre-session "reconnect" run (17:14:23–17:14:41Z) rebuilt the app with the round 2
+`SceneDelegate.probe.swift` harness overlay and installed it in place (container `96DC4702`).
+Its web bundle equals the `cf0a90fb` archive's (159 files); only the app binary carried the
+harness (`App` `c137d29d…`). It answered harness commands at 17:15–17:16Z. So the clean
+`cf0a90fb` was no longer on the phone when this round began.
+
+### 2.2 This round's builds (all Debug, Apple Development, team `9W8CN9V8NR`, data kept)
+
+| Build | Source | Harness | Installed (UTC) | Used for |
+| --- | --- | --- | --- | --- |
+| r3a | `379ebb70` | yes | 17:51:06 | categories, D2 reproduction, native T1–T8 |
+| r3b | `5a67ed43` | yes | 18:02:46 | D1/D2 closure, badge account check |
+| r3c | `9e133280` | yes | 18:16:19 | accessibility DOM/visual checks |
+| **r3c-clean** | **`9e133280`** | **no** | **18:18:29** | **`8B-R3-IOS-R5-READY` record** |
+| r3c2 | `080eba18` (= `9e133280` app) | yes | 18:22:07 | parity, links, draft, launch, idle traffic |
+| r3d | `e2a67c00` | yes | 18:42:20 | fallback-card fix |
+
+The harness (a debug-only command mailbox) lives outside Git and is applied at build time only
+(`probe.patch`); every build script restores and byte-compares `SceneDelegate.swift` afterwards.
+
+**r3c-clean** (`9e133280`): `App` `2c7d304c2b74d2865ca3ebdbb04daa9dcabc6d69f0cb793121081ad23736c0c8`,
+`App.debug.dylib` `3a964db19c35ad9608d5708b04c603dd396f733aa221217d3b5553e573fb5fdd`, extension
+`ebcc6cdfab204dd894f64cbb99d21873cda8573f647b2a38b5deeccb5166fd75` / dylib
+`2d0ff0088e5f1453247f974ecb6627550b74289d3e2fd0f229f0e317c42da3a2`, `index.html`
+`718b1124a6fb90459ea1fa1f83921f9a0db75245c11a8ac86bc6bf5dab80cb20`, web manifest
+`4602cde5a0577d69d19601d7faf922629d3a1f41c4177cc591e19b1854a9c5e4` (159 files). Diagnostic
+strings 0; fixture strings 0; `codesign --verify --deep --strict` OK; extension embedded;
+`PrivacyInfo.xcprivacy` and `RoraIcon.png` present; app entitlements aps development,
+associated domains for both hosts, communication notifications, the two keychain groups;
+extension keychain group only; filtering entitlement absent in both profiles.
+
+**Web manifest definition (round 3):** sha256 over the `LC_ALL=C`-sorted lines
+`<sha256>  <path relative to App.app/public>`. Round 2's `2396060d…` used a formula that was not
+recorded, so the two are not comparable; under this definition the `cf0a90fb` archive is
+`24441d14…`.
+
+**Origins in the bundle:** network origins are `api.rorasocial.com`, `rorasocial.com` and
+`app.rorasocial.com`. `rora.local`, `rora.invalid`, `media.invalid`, `reader.local` and
+`http://localhost` are URL-parsing bases or the router's fallback, unchanged since `cf0a90fb`;
+`127.0.0.1` is the WebRTC adapter's SDP template.
+
+## 3. Native r5 (B), commit `379ebb70`
+
+**What was built:**
+- `RoraDevice.notificationBindingStatus()` in the app (not the extension): one GET of the
+  stored `bindingPath` with the stored credential, on an ephemeral session with no cookie store
+  and no cache, 4 s. `200 active` → `active`; `401 credential_expired` → `expired`;
+  `401 credential_revoked` → `revoked`, after a native clear; no credential → `none`; anything
+  else → `unknown`. The answer is applied only if the stored credential and the boundary
+  generation are unchanged since the request began; otherwise it reads `unknown`, so a late
+  answer cannot clear the next account's binding. The credential never crosses the bridge.
+- `setNotificationCredential` takes `bindingPath` (optional: an r4 page omits it and the check
+  answers `unknown`) and pins the three display routes exactly, as Android does. A credential
+  with a different attachment tag first clears everything the stored binding showed, in the same
+  main-queue turn as the adoption (no plugin call can run between them).
+- Extension: the r5 minimal fallback also covers **no credential** (never stored, dropped,
+  cleared, or unreadable before the first unlock) and **404**. Every non-enriched outcome uses
+  the count-free category; enriched content takes the category of the details' current unread.
+- Categories renamed to the server's ids: `rora.conversation.n1` … `.n9`, `.n9plus`, plus
+  `rora.conversation`.
+
+**Decision on "before the first unlock":** r5 lists "no credential" among the minimal cases and
+the brief says not to broaden any path to get an alert out. An unreadable keychain cannot
+authorize the payload's count, badge or sound, so it is minimal. Consequence: a message arriving
+after a reboot and before the first unlock shows "Rora / You have new messages" silently.
+
+**Extension state table** and the Swift fixtures (112 decisions inside one test, including the
+contract's Appendix A payloads, the binding answer table and a credential stored by an r4 build):
+see `r5-ready.json` `extensionStateTable`.
+
+**Device results (r3a, harness):**
+
+| # | Check | UTC | Result |
+| --- | --- | --- | --- |
+| C1 | Registered categories read back | 17:51:30 | **PASS**: exactly the eleven r5 ids |
+| T1 | Binding check, nothing stored | 17:56:15 | **PASS** `none`, 5 ms |
+| T2/T3 | Made-up `rpd1` credential; production answers `401 credential_invalid` (re-confirmed with the same bearer, `Cache-Control: private, no-store`) | 17:56:26 | **PASS** `unknown`, 425 ms, nothing cleared |
+| — | Foreground registration answers protocol 1 → JS drops the credential | 17:57:16 | **PASS** (r5 §3) |
+| T5 | Adopt tag T2 over stored T1 | 17:57:40 | **PASS**: delivered v1 + v2 removed, icon 2 → 0, boundary 21 → 24 |
+| T6 | Same-tag re-adoptions | 17:58:31 | **PASS**: nothing cleared, one generation per adoption |
+| T7 | `bindingPath` `/rora/main/me` | 17:58:31 | **PASS**: rejected |
+| T8 | r4-shaped call (no `bindingPath`) | 17:58:31 | **PASS**: accepted; check `unknown` in 3 ms, no request |
+| — | `active` / `expired` / `revoked` against a real credential; the revoked-clear fence | — | **DEPENDENCY HOLD** (activation) |
+
+Cleanup: test credential dropped, test notifications removed, icon restored to 2 (17:59:06Z).
+The boundary is now `active` (generation 27) instead of `cleared`; harmless under r5 routing.
+
+## 4. D1 and D2 on the integrated shared JS (r3b, `5a67ed43`; same platform code as the head)
+
+`git diff 5a67ed43 9e133280` touches no file under `src/platform`, `Auth.jsx`, `axios.jsx` or
+`ios/`; `e2a67c00` adds only Android's Messages fix and the Feed cards.
+
+| Check | UTC | Result |
+| --- | --- | --- |
+| D2 reproduced on Android round 2 JS (r3a): icon 0 vs server `{badge 2, account 28}` ~65 s after a cold start; a warm foreground sets 2 | 17:51:07–17:55:46 | Reproduced (pre-fix) |
+| **D2**: icon forced to 0, cold launch, no foreground | 18:02:47 → 18:02:56 | **PASS**: icon 2 at +9 s (`notificationsRegistered` refresh) |
+| **D1 cold start**: delivered v1 notification, app killed, cold launch | 18:03:36 → 18:07:13 | **PASS**: notification kept, boundary 27 unchanged, icon 2, session restored |
+| **D1 440** (`window.onSessionTimeout`) | 18:10:01.523 → .635 | **PASS**: only native call `notificationBindingStatus`; no clear; owner record, boundary, 2 delivered and icon kept; login shown |
+| **D1 401** (`/me` pointed at a real 401 route; resume refresh) | 18:11:04.027 → .494 | **PASS**: as above |
+| Badge answer for another account (`{7, account 30}`) | 18:12:54 | **PASS**: dropped, no `setBadgeCount` |
+| Positive control (`{5, account 28}`) | 18:13:28 | applied `setBadgeCount(5)`; real total restored 18:14:11 |
+| Late / out-of-order badge answers | — | **PASS (unit)**: Android's `badgeSync.test.mjs` (includes the iPhone's sequence fence); not reproduced on device |
+
+Evidence method: a `sessionStorage` spy on `Capacitor.toNative` (a session end swaps in a new
+document, which drops an in-memory spy). The server session itself was never touched.
+
+## 5. Parity on the iPhone (C)
+
+| Area | Status | Evidence |
+| --- | --- | --- |
+| Back from a DM's profile → same conversation and position (iOS in-app Back) | **PASS** | r3c2 18:23Z: scrolled to 0; back at 37 (bottom 787), no reload |
+| Message actions menu placement; destructive confirmation | **PASS** | 18:36Z: menu above the row, clear of the composer; "Confirm delete" + "Cancel" inline; cancelled, message intact |
+| Links, warm: app host `/main/feed`, web host `/profile/mr.jj` | **PASS** | 18:24Z |
+| Links: foreign origin, `..` traversal | **PASS** (ignored) | 18:24Z |
+| Unavailable destination (unknown profile) | **PASS** | "Profile not found. Retry" |
+| Links, cold: app host `/main/messages`, web host `/profile/mr.jj` | **PASS** | 18:25Z |
+| `/p/:token` | **PASS** (by design) | 43-char token → `Browser.open https://rorasocial.com/p/<token>`, page loaded in 0.8 s, no app route; a malformed token is ignored by the shape check |
+| Draft through process death | **PASS** | typed 18:27:16, process killed, restored 18:27:37 in the same DM; cleared after |
+| Comments sheet above the dock | **PASS** (open/closed states) | mid-animation frame: owner glance (§7) |
+| Feed pictures | card width (376 of 414 pt), as in round 1 | — |
+| Fallback Feed cards' Like/Comment | **FIXED** `c3743048`, **PASS** (comment) | 18:43Z: Comment → `/verse/rora-verse/feed`; Like enabled with its count; like toggle NOT RUN (would notify the A16's account) |
+| Launch, cold (n=5) | **MEASURED** | native launch → start screen 272–300 ms → first content median 2368 ms (2162–2716) |
+| Launch, warm (n=5) | **MEASURED** | `willEnterForeground` → `didBecomeActive` median 382 ms (359–400) |
+| Idle traffic, profile, 182 s | **MEASURED** | 8 requests: presence heartbeat 3, inbox unread count 3, messages unread summary 2; no media-delivery polling |
+| Login by keyboard; keyboard-open composer; inline errors | *pending (owner session / D3 window)* | — |
+| Offline browse/reconnect, offline send, uncertain-response retry, 401/429 refusal | *pending (owner session)* | shared policy unit-tested |
+| Real picker 4 → 3, permission, cancel; video seek; export | *pending (owner session)* | — |
+| Calls with the A16 | *pending (owner session)* | — |
+
+## 6. Accessibility (the 25 round 2 findings)
+
+A helper reviewed and fixed them in an isolated worktree; the lead reviewed every diff before
+merging (`9e133280`). All six serious findings are closed in code:
+
+| Finding | Status |
+| --- | --- |
+| H1 message actions unreachable for VoiceOver | Fixed `ea39f47c` (no `visibility:hidden`; unseen and untappable, still in the tree); on device the unselected trigger is opacity 0 / pointer-events none / visible, and only the selected row shows it (screenshot) |
+| H2/H3 count-only Like/Comments/Share names | Fixed `68597c92` ("Like post, N likes", "N comments, open discussion in this Verse") |
+| H4 settings selects; H5 Look Into edit boxes | Already fixed by Android `581441ad` / `e5ee0088` |
+| H6 login errors | Fixed `4b217d52` (`role="alert"`, `aria-invalid`, `aria-describedby`) |
+| Medium/low | dock and inbox counts kept in names (`e3c89459`; on device "Open inbox, 2 unread"); tab pressed states and DM row names (`42119801`); invalid `aria-selected` removed; others listed in the evidence as not taken (structural or need a design decision) |
+
+**The "count-only comment control opened a Verse":** deliberate routing, not a broken path. On
+Reader/Showcase/Atlas/Discovery cards the count opens the work's discussion in its Verse (the
+same destination as "Enter"); the comments sheet exists only for photo posts. The name now says
+so. A product gap remains for the owner: Collection Atlas has no comment UI and Discovery Loop's
+detail shows only a count. A real broken path found nearby (fallback cards' dead Like/Comment)
+is fixed (`c3743048`).
+
+VoiceOver behaviour itself is *pending (owner session)*.
+
+## 7. Owner session (*pending*)
+
+Numbered plan as sent to the owner (about 35 minutes, Android passive except where named):
+hidden-preview placeholders (Show Previews Never, then restore When Unlocked), VoiceOver,
+offline send, real picker, v1 cold tap, calls, comments-sheet glance, D3 same-account with the
+server's correlation run before the restore. Results go here.
+
+## 8. Live v2 (*DEPENDENCY HOLD*)
+
+Activation of cohort `28,30` is the server's, after both readiness records; Android's E1–E7
+matches protocol-1 text only, so it should come after that sitting. Then: one real controlled
+conversation push correlated end to end (installed hashes, provider receipt, the installation's
+bearer-only display/avatar fetch, delivered enriched content/category/badge), and the contract
+§10 matrix.
+
+## 9. Coordinator section
+
+**For Android (integrator):**
+- `9e133280` (already merged by Android at `ac701f1d`) and `c3743048` (not yet): shared UI.
+  Android is running its own round 3 accessibility pass; reconcile the overlaps there.
+- iOS native r5 is complete at `379ebb70`; nothing in shared JS is iOS-forked.
+
+**For the server:** the iPhone writes `session_ref` at its next registration; the D3 same-account
+correlation must run before both phones are restored.
+
+**Rollback:** reinstall the round 2 candidate or revert `379ebb70`; an older extension ignores the
+`bindingPath` and the new categories are replaced by the old app's registration.
+
+## 10. Privacy
+
+No credential, cookie, push token, device identifier, signed media URL or member content was
+recorded. The made-up credentials went only to the binding route (`credential_invalid`) and were
+dropped. Local test notifications and the test draft were removed. Badge, owner record and
+route were restored after every check.
