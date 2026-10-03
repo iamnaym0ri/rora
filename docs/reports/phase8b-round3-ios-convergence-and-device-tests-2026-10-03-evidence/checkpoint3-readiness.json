@@ -1,0 +1,42 @@
+{
+  "receipt": "iPhone readiness for checkpoint 3 (owner windows A/E1-E8 and B/D3)",
+  "recordedAt": "2026-10-03T20:22:00Z",
+  "phone": "iPhone 11, iOS 27.0, signed in as iamnaym0ri (28), DM with mr.jj available",
+  "source": {
+    "installed": "ee95cb766cc9b096ed1b80c26a13640f0c961bdb",
+    "published": "origin/ios/phase-8b-device-testing = ee95cb76 (pushed 20:20:31Z, no force)",
+    "contains": "Android dda95eb7 (incl. b56eb442 and its merge of iOS 0ae76bf2); main 1410cd82 (live); iOS native r5 379ebb70",
+    "sharedSourceVsAndroid": "rora-frontend/src identical to Android dda95eb7",
+    "tests": "test:mobile 144/144 (Swift fixtures run), test:account-state 52/52 (incl. accessibility contract 11/11); legal bindings verified"
+  },
+  "artifact": {
+    "kind": "clean (no harness), Debug, Apple Development, team 9W8CN9V8NR, in-place install, app data kept",
+    "installedAtUtc": "2026-10-03T20:20:15Z",
+    "sha256": {
+      "App": "8890aa901f1d3a5e8aea2e7a3f7854919753ea266320851adaffa2cd0c0ee61c",
+      "App.debug.dylib": "9410f9d6a9041cf5ddf9e7908b6d0a4f21f168b1b4ad312489bac17ff88583d1",
+      "RoraNotificationService": "ebcc6cdfab204dd894f64cbb99d21873cda8573f647b2a38b5deeccb5166fd75",
+      "RoraNotificationService.debug.dylib": "2d0ff0088e5f1453247f974ecb6627550b74289d3e2fd0f229f0e317c42da3a2",
+      "public/index.html": "8f4c9ac1221602b80f1d1846c6921586393a03959fb5065759f5ff61dd206ae8",
+      "webManifest": "b594c40496d8022795d5bf76bc42183cec6418b68c01f83c373dd3d0c75be8c1 (159 files)"
+    },
+    "hygiene": "0 diagnostic strings; 0 fixture strings (rpd1.fixture, r3-imac-fixture, rora-trial.test); production origins only; codesign verify OK"
+  },
+  "backend": { "live": "1410cd823eba4f122e25d484f572913b05d0d8d1", "readFrom": "GET /health", "readAt": "2026-10-03T20:15:39Z" },
+  "contract": "r5 41dc583d / 041eacaa...e761a",
+  "v2Adoption": {
+    "evidenceBuild": "harness build of the same source ee95cb76 (installed 20:17:34Z, replaced by the clean build at 20:20:15Z; same web bundle b594c404, same extension binaries)",
+    "registration": "2026-10-03T20:19:11.645Z: POST /rora/main/push/installations {platform: ios, capabilities: {notifications: 2}} -> 200, protocol 2, display bundle present (fields avatarPath, bindingPath, conversationSecret, credential, detailsPath, expiresAt; values not read), bindingPath /rora/main/push/display/binding, notificationsEnabled true",
+    "nativeStore": "stored, attachment-tag hash 98f00075, not expired, boundary active (generation 29 at 20:17:50Z; same-tag re-adoption -> 30 at 20:19:11Z, nothing cleared)",
+    "bindingCheck": "2026-10-03T20:18:00.193Z: notificationBindingStatus() -> active (645 ms), the first real binding answer with a real credential",
+    "permission": "authorized; badge, alerts, lock screen enabled; icon badge 2",
+    "realNseExecution": "NOT YET PROVEN: needs a real v2 APNs push (E1-E8 / v2 matrix)"
+  },
+  "settingsAtReceipt": "Show Previews for Rora = Never (left from the paused hidden-preview check); owner asked to restore 'When Unlocked' (recorded prior value) before window A",
+  "hiddenPreviewProbe": "18:54-18:57Z local-notification probe, partially run: only the count-free category item fired while locked; the owner saw iOS's generic 'Notification', not Rora's placeholder 'You have new messages'. Open finding; to be checked with real v2 pushes (aps.category rora.conversation.nN) before any conclusion",
+  "duringWindows": "The iMac only observes: no sends, account changes, builds or installs, and no driving of the iPhone, unless Android asks",
+  "reviewFindingsForCoordinator": [
+    "SERVER: v1 pushes (inbox, friend requests) to a protocol-2 iPhone carry aps.badge without mutable-content, so the extension cannot drop it; one queued before a logout can put the previous account's total back on a signed-out iPhone (pushDispatchService.js aps.badge on v1). Suggest: no aps.badge on v1 pushes, or a v1 route through the extension. iOS stopgap planned: zero the badge in the stale sweep while the boundary is cleared",
+    "iOS (to fix after the windows): when the extension learns of a revocation it forgets the credential but the full clear (badge, donated conversations) waits for an explicit logout; a late enrichment racing a clear can leave a donation or post after the clear; stillCurrent treats a dropped credential as current; per-request 4 s and the 2 MB avatar cap are not hard limits"
+  ]
+}

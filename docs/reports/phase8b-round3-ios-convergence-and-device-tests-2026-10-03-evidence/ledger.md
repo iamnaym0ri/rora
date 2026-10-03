@@ -79,6 +79,19 @@ Worktree: /Users/josh/Projects/rora-ios-p8b, branch ios/phase-8b-device-testing.
 - r3d harness (e2a67c00) installed 18:42:20Z (container 62CE080B), manifest a31d46b4..., index c1ef5f7a...
   * Generic card (by @mr.jj) 18:43Z: Like enabled 'Like post, 0 likes'; Comment '0 comments, open discussion in this Verse' -> /verse/rora-verse/feed. PASS. Like toggle NOT RUN (would notify the A16 account).
 
+- Release archive (inspection only, Apple Development) of 0ae76bf2 (app = e2a67c00) 18:46-18:5xZ: ARCHIVE SUCCEEDED; app+NSE 1.0.0 (1); 0 debug dylibs;
+  web manifest a31d46b4... == Debug r3d; 0 diag, 0 fixture strings; PrivacyInfo + RoraIcon present; entitlements as Debug; codesign verify OK.
+  App bc2a0b55..., NSE 4689817f..., index c1ef5f7a.... Not distribution proof.
+- Owner session runbook written: Downloads/roraDev/2026-10-03-phase8b-round3-ios/owner-session-iphone.md
+
+- Review agent (native r5): 2 real defects (#1 SERVER v1 aps.badge resurrection; #2 extension revocation forget without full clear), #3 late-enrichment race, #4 stillCurrent absent(active), #5 soft 4 s / 2 MB limits, #6 fixture gaps. Fix after windows.
+- Hidden-preview probe 18:54:50Z (Show Previews Never verified 18:54:41Z): only D (rora.conversation) delivered while locked 18:56:02Z; owner saw 'Notification' (generic), not 'You have new messages'. A-C fired before lock, E after unlock (foreground local notifications not kept). OPEN finding.
+- CHECKPOINT 3 (coordinator, read 20:1xZ): v2 ACTIVE for 28,30 since 19:11:45Z; live API 1410cd82 (deploy 3516256f 19:34:43Z); Android installed b56eb442 (published dda95eb7). Order: verify protocol 2 -> E1-E8 (Android) -> D3 (Android) -> v2 matrix.
+- Merges: android dda95eb7 (shared a11y batch) + main 1410cd82 -> ee95cb766cc9b096ed1b80c26a13640f0c961bdb. tests 144/144, 52/52 (a11y contract 11/11). shared src == android dda95eb7.
+- r3e harness (ee95cb76) 20:17:34Z: store stored tag 98f00075 active gen 29; REAL binding check 'active' 645 ms 20:18:00Z; registration 20:19:11.645Z -> protocol 2 + display (bindingPath ok), same tag re-adopted gen 30.
+- r3e-clean (ee95cb76, no harness) installed 20:20:15Z (container B199041C): App 8890aa90..., dylib 9410f9d6..., NSE ebcc6cdf/2d0ff008, index 8f4c9ac1..., manifest b594c404...; 0 diag/fixture strings.
+- PUSHED ee95cb76 20:20:31Z. Readiness receipt checkpoint3-readiness.json.
+
 ## Dependency holds
 - Real binding answers active/expired/revoked + revoked-clear fence on device: need a real credential (activation 28,30).
 - Shared JS r5 rule 0 (session_start/session_ended reasons, checkBinding, badge account check, cold-auth badge refresh = D2): Android-owned, not yet published. iOS R5-READY record waits for it.
