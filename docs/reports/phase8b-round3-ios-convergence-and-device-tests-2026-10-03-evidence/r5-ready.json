@@ -1,0 +1,98 @@
+{
+  "checkpoint": "8B-R3-IOS-R5-READY",
+  "recordedAt": "2026-10-03T18:22:00Z",
+  "machine": "borrowed 2017 Intel iMac, macOS 15.7.9, Xcode 26.3 (17C529), devicectl 506.7; worktree /Users/josh/Projects/rora-ios-p8b, branch ios/phase-8b-device-testing",
+  "phone": "iPhone 11 (iPhone12,1), iOS 27.0, account iamnaym0ri (28)",
+  "source": {
+    "installedAppSource": "9e133280c465f044d506bde97414992471d9c2d6",
+    "published": "origin/ios/phase-8b-device-testing = 9e133280 (pushed 2026-10-03T18:15:15Z, fast-forward from aa874722)",
+    "contains": {
+      "androidR5SharedJs": "ab145383 (e4c2ac3e r5 account boundaries, 2e8545e5, 36597619, merge of iOS aa874722)",
+      "serverMain": "2fa5ec78a889b91eea4511b1bc52f5f8caef7742 (deployed f41efaf8, contract r5 41dc583d)",
+      "iosNativeR5": "379ebb70ed6b8e1b6655c07bf07190be69546d55",
+      "sharedA11y": "a11y/r3-ios ea39f47c 68597c92 4b217d52 e3c89459 42119801 (merge 9e133280; flagged to Android as integrator)"
+    },
+    "sharedSourceVsAndroid": "every file under rora-frontend/src is Android ab145383's except the 11 shared-UI files of the five a11y commits; nothing under src/platform, Auth.jsx or axios.jsx differs from Android",
+    "legalBindings": "306, verified on the combined tree"
+  },
+  "artifact": {
+    "kind": "Debug, Apple Development signing (team 9W8CN9V8NR), no harness, app data kept (in-place install)",
+    "installedAtUtc": "2026-10-03T18:18:29Z",
+    "bundle": "com.rorasocial.app 1.0.0 (1); extension com.rorasocial.app.NotificationService 1.0.0 (1)",
+    "sha256": {
+      "App": "2c7d304c2b74d2865ca3ebdbb04daa9dcabc6d69f0cb793121081ad23736c0c8",
+      "App.debug.dylib": "3a964db19c35ad9608d5708b04c603dd396f733aa221217d3b5553e573fb5fdd",
+      "RoraNotificationService": "ebcc6cdfab204dd894f64cbb99d21873cda8573f647b2a38b5deeccb5166fd75",
+      "RoraNotificationService.debug.dylib": "2d0ff0088e5f1453247f974ecb6627550b74289d3e2fd0f229f0e317c42da3a2",
+      "public/index.html": "718b1124a6fb90459ea1fa1f83921f9a0db75245c11a8ac86bc6bf5dab80cb20",
+      "webManifest": "4602cde5a0577d69d19601d7faf922629d3a1f41c4177cc591e19b1854a9c5e4 (159 files)"
+    },
+    "webManifestDefinition": "sha256 over LC_ALL=C-sorted lines '<sha256>  <path relative to App.app/public>' (round 3 definition; round 2's 2396060d used an unrecorded formula, so they are not comparable)",
+    "entitlements": {
+      "app": "aps-environment development; associated domains applinks:app.rorasocial.com, applinks:rorasocial.com; usernotifications.communication; keychain groups <team>.com.rorasocial.app, <team>.com.rorasocial.app.notifications",
+      "extension": "keychain group <team>.com.rorasocial.app.notifications",
+      "filteringEntitlement": "absent in both embedded profiles (approved minimal fallback in place)"
+    },
+    "profiles": "app: iOS Team Provisioning Profile: com.rorasocial.app (aps development, expires 2027-10-02); extension: iOS Team Provisioning Profile: * (expires 2027-10-02)",
+    "contents": "extension embedded; PrivacyInfo.xcprivacy and RoraIcon.png present; codesign --verify --deep --strict OK",
+    "diagnosticStrings": 0,
+    "fixtureStrings": "rpd1.fixture 0, r3-imac-fixture 0, rora-trial.test 0",
+    "origins": "network origins api.rorasocial.com, rorasocial.com, app.rorasocial.com (+ unchanged documentation/library links); rora.local, rora.invalid, media.invalid, reader.local and http://localhost are URL-parsing bases or router fallbacks present unchanged since cf0a90fb; 127.0.0.1 is the WebRTC adapter's SDP template"
+  },
+  "backend": { "deployedSha": "f41efaf85ab7c414cd220d4b5b36b60b63cdaf1c", "readFrom": "GET https://api.rorasocial.com/health", "readAt": "2026-10-03T18:20:03Z" },
+  "contract": { "file": "docs/mobile/phase8b-notification-contract-v2.md", "revision": "r5", "commit": "41dc583d89027331ebcd1c4d12a6bac27ebd1791", "sha256": "041eacaa9df5dc921d125a13e168abfd3eb62d91909543c50b2e5a5c204e761a" },
+  "methods": [
+    "notificationCapabilities() -> {notifications: 2} (extension installed and shared keychain works)",
+    "setNotificationCredential({credential, expiresAt, apiOrigin, detailsPath, avatarPath, bindingPath, attachmentTag}); {credential:null} drops; the three routes pinned exactly; bindingPath optional; a new tag clears the stored binding's state first",
+    "clearNotificationState()",
+    "notificationBindingStatus() -> {status: active|expired|revoked|none|unknown}: one GET of the stored bindingPath, bearer only (ephemeral session, no cookie, no cache), 4 s; revoked clears natively before resolving; an answer about a binding replaced or cleared meanwhile reads unknown",
+    "setBadgeCount({count})",
+    "clearConversationNotifications({groupKey})",
+    "setActiveConversation({groupKey})"
+  ],
+  "categories": {
+    "registered": ["rora.conversation", "rora.conversation.n1", "rora.conversation.n2", "rora.conversation.n3", "rora.conversation.n4", "rora.conversation.n5", "rora.conversation.n6", "rora.conversation.n7", "rora.conversation.n8", "rora.conversation.n9", "rora.conversation.n9plus"],
+    "evidence": "read back from UNUserNotificationCenter on the phone 2026-10-03T17:51:30Z (r3a); exactly these eleven",
+    "selection": "enriched -> category for the details' current unread; every fallback (generic as sent, read elsewhere, minimal) -> rora.conversation; the server's aps.category stands only if the extension never runs"
+  },
+  "extensionStateTable": {
+    "unavailable (before first unlock)": "minimal",
+    "absent (never stored, protocol-1 drop, or cleared)": "minimal",
+    "stored, cleared boundary": "minimal",
+    "stored, foreign tag": "minimal",
+    "stored, expired, same tag": "generic as sent, category rora.conversation",
+    "stored, current": "fetch details (4 s) and avatar (4 s, 2 MB)",
+    "details 200 unread>=1": "enriched communication notification, category .nN",
+    "details 200 unread 0": "generic, no sound, category rora.conversation, newer badge if known",
+    "details 404": "minimal",
+    "details 401 credential_revoked": "forget (label-scoped) + minimal",
+    "details 401 expired/invalid, 429, 5xx, timeout, offline": "generic as sent, category rora.conversation",
+    "rechecks": "after the answers, before INSendMessageIntent donation, before completion, at serviceExtensionTimeWillExpire: a cleared boundary or another tag -> minimal",
+    "minimal": "title Rora, body 'You have new messages', no count, badge nil, sound nil, no attachment, passive, relevance 0, category rora.conversation",
+    "evidence": "Swift fixtures 112/112 decisions in one test (including contract Appendix A payloads); real APNs execution: DEPENDENCY HOLD"
+  },
+  "eligibleClientMinimum": {
+    "rule0SharedJs": "PASS (device, iOS runtime, harness r3b at 5a67ed43, same platform code as 9e133280): window.onSessionTimeout (440 path) 18:10:01.523Z -> notificationBindingStatus 18:10:01.635Z, no clearNotificationState; /me 401 on resume 18:11:04.027Z -> notificationBindingStatus 18:11:04.494Z, no clear; login shown, owner record, boundary generation, delivered notifications and icon kept",
+    "coldStart": "PASS (device): delivered notification, boundary generation 27 and icon kept across a true cold start (18:07:03Z); same-owner session_start keeps",
+    "coldAuthBadge (D2)": "PASS (device): icon forced to 0, cold launch 18:02:47Z, icon = server total 2 at 18:02:56Z with no foreground transition (notificationsRegistered refresh)",
+    "badgeAccountCheck": "PASS (device): an answer naming account 30 (badge 7) was dropped with no setBadgeCount (18:12:54Z); positive control account 28 badge 5 applied setBadgeCount(5) (18:13:28Z); real total 2 restored",
+    "nativeBindingCheck": "PASS (device): nothing stored -> none (5 ms); production answer 401 credential_invalid -> unknown, nothing cleared (425 ms); r4-shaped call without bindingPath -> unknown with no request (3 ms); wrong bindingPath rejected. active/expired/revoked against real credentials: DEPENDENCY HOLD (activation)",
+    "tagChangeClear": "PASS (device): adopting tag T2 over stored T1 removed both delivered notifications and set the icon 0 (17:57:40Z); same-tag re-adoption cleared nothing",
+    "minimalFallbackAndPostFetchRecheck": "PASS (fixtures); real APNs: DEPENDENCY HOLD"
+  },
+  "live": {
+    "advertisedCapability": { "notifications": 2 },
+    "registrationAnswer": "protocol 1, no display bundle: the app's own foreground registration dropped a staged credential at 17:57:16Z and 17:58:20Z (r3a/r3b)",
+    "effectiveProtocol": 1,
+    "liveV2": "UNPROVED: the cohort is unset; nothing here is v2 delivery evidence"
+  },
+  "remainingHardwareDependencies": [
+    "real v2 APNs push through the installed extension (enriched content, category, badge) after cohort 28,30",
+    "real binding answers active / expired / revoked and the revoked-clear fence against a real credential",
+    "hidden-preview placeholders on the real lock screen (owner's eyes; Show Previews Never, then restore When Unlocked)",
+    "VoiceOver pass on the shared accessibility fixes (owner)",
+    "sound / first-alert / 10-minute re-alert (owner's ears)"
+  ],
+  "sequencingNote": "Android's E1-E7 sitting matches protocol-1 notification texts only, so activation should follow it. Activation is the server's after both readiness records.",
+  "privacy": "No credential, cookie, push token, device identifier, signed media URL or member content recorded. Fixture credentials were made-up strings sent only to the binding route (401 credential_invalid) and dropped; local test notifications removed."
+}
