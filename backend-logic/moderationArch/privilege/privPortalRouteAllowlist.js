@@ -10,6 +10,10 @@ export const PRIV_PORTAL_API_PATTERNS = [
   /^\/auth(?:\/.*)?$/,
   /^\/stats$/,
   /^\/queue\/(?:pending|flagged|assign|item\/[^/]+\/[^/]+)$/,
+  // Private review bytes for one object of a subject under open review. GET
+  // only, extensionless (so the request classifier never mistakes it for a
+  // static asset), and bounded: a subject type, its id and an object index.
+  /^\/queue\/item\/[a-z_]{1,32}\/[0-9A-Za-z-]{1,64}\/media\/[0-9]{1,2}$/,
   /^\/actions(?:\/.*)?$/,
   /^\/reports(?:\/(?:transparency|\d+|(?:\d+\/(?:resolve|escalate)))?)?$/,
   // Child-safety cases. The reference format is RORA-<uuid>, so the segment

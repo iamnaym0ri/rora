@@ -1,6 +1,7 @@
 import { executeReviewedErasure } from "./reviewedErasureService.js";
 import { runCaseNoteTask, CASE_NOTES_APPROVED, CASE_NOTES_NOTICE } from "./caseNoteService.js";
 import { lookupTaskContact, CONTACT_LOOKUP_APPROVED } from "./contactAccessService.js";
+import { describeSubjectMediaReview, serveSubjectMediaForReview } from "./subjectMediaReviewService.js";
 import {
   describeClassification,
   isClassification,
@@ -734,6 +735,12 @@ router.get("/queue/item/:subjectType/:subjectId", async (req, res) => {
     // Enrich audit trail with verdict chain fields
     const enrichedTrail = enrichVerdictChain(auditTrail || []);
 
+    // The gateway refuses a held, quarantined or removed subject's bytes to
+    // everyone. When this actor is doing open review work on the subject, the
+    // portal gets private review paths instead (subjectMediaReviewService);
+    // otherwise the reason it gets none. Object keys never leave the server.
+    const mediaReview = await describeSubjectMediaReview({ actor: req.privilegedActor, subjectType, subjectId });
+
     // Projected at the ROUTE, not in the normalizer. `fetchAndNormalize` also
     // feeds the moderation decision engine and the Vision worker, which fetch
     // media by URL server-side and must keep seeing the real Storage URL. The
@@ -745,6 +752,7 @@ router.get("/queue/item/:subjectType/:subjectId", async (req, res) => {
       rawContent: projectMediaDeep(rawContent),
       auditTrail: enrichedTrail,
       reports,
+      mediaReview,
       // A post's author warning and its enforced classification, kept apart.
       ...(subjectType === "post" && rawContent
         ? { classification: describeClassification(rawContent.metadata_snapshot?.metadata) }
@@ -753,6 +761,19 @@ router.get("/queue/item/:subjectType/:subjectId", async (req, res) => {
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
+});
+
+// Private review bytes for one object of a subject under open review. The tier
+// gate is here; the review-work, assignment, child-safety, binding and audit
+// rules are in subjectMediaReviewService. Every refusal is the gateway's 404.
+router.get("/queue/item/:subjectType/:subjectId/media/:index", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_subject_media", { sessionId: req.privilegedSession?.id });
+  } catch {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(404).json({ ok: false, error: "MEDIA_NOT_FOUND" });
+  }
+  return serveSubjectMediaForReview(req, res);
 });
 
 // ─── Moderation Actions ─────────────────────────────────────────────
@@ -3294,7 +3315,12 @@ router.get("/appeals/:appealId", async (req, res) => {
   try {
     assertCan(req.privilegedActor, "review_appeals");
     const detail = await appealService.getAppealDetail(req.params.appealId);
-    return res.json(projectMediaDeep(detail));
+    // Appealed content is usually removed, so the gateway refuses its bytes; an
+    // operator who may action this appeal gets the private review paths.
+    const mediaReview = detail?.appeal
+      ? await describeSubjectMediaReview({ actor: req.privilegedActor, subjectType: detail.appeal.subject_type, subjectId: detail.appeal.subject_id })
+      : null;
+    return res.json({ ...projectMediaDeep(detail), mediaReview });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }

@@ -37,6 +37,13 @@ const ACTION_TIERS = {
   classify_content: "mod",
   declassify_content: "admin",
 
+  // Viewing the media of a subject under OPEN review that the public gateway
+  // refuses (held, quarantined, removed, private audience). The tier is only
+  // the first gate: subjectMediaReviewService also requires an open queue item
+  // (not assigned to somebody else), an open report, or an open appeal the
+  // actor may action, and never serves child-safety material at any tier.
+  review_subject_media: "mod",
+
   // Report handling
   handle_reports: "mod",
   escalate_report: "mod",
