@@ -3,11 +3,13 @@ import { registerPlugin } from '@capacitor/core';
 // The app's own Capacitor plugin (Android: RoraDevicePlugin.java; iOS: its
 // counterpart). One proxy for every caller.
 //
-// Notification contract v2 §7 pins six methods both shells implement:
+// Notification contract v2 §7 (r5) pins seven methods both shells implement:
 //   notificationCapabilities() -> { notifications: 1 | 2 }
-//   setNotificationCredential({ credential, expiresAt, apiOrigin, detailsPath, avatarPath, attachmentTag })
-//     ({ credential: null } deletes everything stored)
+//   setNotificationCredential({ credential, expiresAt, apiOrigin, detailsPath, avatarPath, bindingPath, attachmentTag })
+//     ({ credential: null } deletes everything stored; a new tag clears the previous binding's state first)
 //   clearNotificationState()
+//   notificationBindingStatus() -> { status: "active" | "expired" | "revoked" | "none" | "unknown" }
+//     (one GET of bindingPath with the stored credential; native clears a revoked binding before answering)
 //   setBadgeCount({ count })
 //   clearConversationNotifications({ groupKey })
 //   setActiveConversation({ groupKey })   (null when none is on screen)

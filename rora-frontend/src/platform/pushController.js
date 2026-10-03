@@ -48,13 +48,20 @@ import { RoraDevice } from './roraDevice.js';
 // know about the controller.
 export { PUSH_PAYLOAD_VERSION } from './pushTap.js';
 import { createPushReconciler } from './pushReconciler.js';
-import { clearNotificationState, dropNotificationCredential, notificationCapabilities, storeNotificationCredential } from './notificationBridge.js';
+import { checkNotificationBinding, clearNotificationState, dropNotificationCredential, notificationCapabilities,
+  notificationsRegistered, storeNotificationCredential } from './notificationBridge.js';
 const controller = createPushReconciler({ plugin: PushNotifications, http: axios, boundary: nativeSessionBoundary,
   platform: () => Capacitor.getPlatform() === 'ios' ? 'ios' : 'android',
   notifications: { capabilities: notificationCapabilities, storeCredential: storeNotificationCredential,
-    dropCredential: dropNotificationCredential, clear: clearNotificationState } });
+    dropCredential: dropNotificationCredential, clear: clearNotificationState, checkBinding: checkNotificationBinding,
+    registered: notificationsRegistered } });
 export const currentAttachment = controller.current;
 export const detachPush = controller.detach;
+// A foreground while signed out after a session end asks again whether this
+// installation's notifications still belong to the account (contract r5).
+export function recheckNotificationBinding() {
+  return isNativeTrial() ? controller.recheckBinding() : Promise.resolve('skipped');
+}
 export function payloadIsForCurrentAttachment(data) {
   const attachment = controller.current();
   return Boolean(attachment && PAYLOAD_VERSIONS.includes(String(data?.v)) && data?.a === attachment.attachmentTag);

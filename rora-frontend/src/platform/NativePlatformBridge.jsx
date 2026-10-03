@@ -26,7 +26,7 @@ import { useAuth } from '../useAuth.js';
 import { appLinkOrigins, isNativeTrial, openExternal, trialSiteOrigin } from './native.js';
 import { parseInternalDestination } from './urlPolicy.js';
 import { cancelMobileOAuth, finishMobileOAuth } from './mobileOAuth.js';
-import { currentAttachment, syncPush } from './pushController.js';
+import { currentAttachment, recheckNotificationBinding, syncPush } from './pushController.js';
 import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from './pushTap.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { dismissNativeTop, escapeTopModal } from './backStack.js';
@@ -254,8 +254,9 @@ export default function NativePlatformBridge() {
     void add(App.addListener('appStateChange', ({ isActive }) => {
       void recovery.setActive(isActive);
       // Shown conversation notifications and the iPhone's icon badge follow
-      // what was read elsewhere (notification contract v2).
-      if (isActive) void syncNotificationState();
+      // what was read elsewhere (notification contract v2); signed out after a
+      // session end, the phone asks whether its enrollment still holds (r5).
+      if (isActive) { void syncNotificationState(); void recheckNotificationBinding(); }
     }));
     void add(App.addListener('backButton', () => {
       // One back press closes exactly one layer: the most recently opened
