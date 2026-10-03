@@ -1,3 +1,5 @@
+import { useSettingsRowDescribedBy } from "./settingsRowContext.js";
+
 export default function SettingsTextInput({
   value,
   placeholder,
@@ -6,10 +8,12 @@ export default function SettingsTextInput({
   onChange,
   ariaLabel,
 }) {
+  const describedBy = useSettingsRowDescribedBy();
   return (
     <input
       className="main-settings-input"
       aria-label={ariaLabel}
+      aria-describedby={describedBy}
       value={value ?? ""}
       placeholder={placeholder}
       disabled={disabled}
