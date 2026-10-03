@@ -1,7 +1,7 @@
 import * as sharedModels from "../../shared/sharedModels.js";
 
-export async function upload(media, hashtags, tweet, type, userId) {
-  return await sharedModels.upload(media, hashtags, tweet, type, userId);
+export async function upload(media, hashtags, tweet, type, userId, metadata = {}) {
+  return await sharedModels.upload(media, hashtags, tweet, type, userId, metadata);
 }
 
 export async function allPostsWithUsersAndLikes(userId) {
