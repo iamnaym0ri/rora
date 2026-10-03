@@ -109,6 +109,19 @@ export function imageScreeningAvailable() {
   );
 }
 
+/**
+ * The revision a gate verdict is bound to: the exact text and attachment list.
+ *
+ * The embed worker computes the same digest from the stored row
+ * (`post_source_revision`) and releases a hold only when the two agree, so this
+ * must stay byte-for-byte what the worker hashes.
+ */
+export function sourceRevisionFor({ text = "", mediaUrls = [] } = {}) {
+  const urls = (Array.isArray(mediaUrls) ? mediaUrls : []).map((item) =>
+    typeof item === "string" ? item : String(item?.url || item?.image || item?.src || ""));
+  return createHash("sha256").update(JSON.stringify([String(text || ""), urls])).digest("hex");
+}
+
 /** Formats the image classifier can actually assess. */
 const SCANNABLE_IMAGE = /\.(jpe?g|png|webp|gif|bmp)$/i;
 /** Formats nothing in this deployment can assess. Video and audio have no classifier at all. */
@@ -146,9 +159,7 @@ export async function screenForPublication({
     const payload = String(text || "");
     // Bind the completed text checks to the exact text and attachment list.
     // Legacy holds without this binding remain for a human; no backfill infers a pass.
-    const urls = (Array.isArray(mediaUrls) ? mediaUrls : []).map((item) =>
-      typeof item === "string" ? item : String(item?.url || item?.image || item?.src || ""));
-    checks.sourceRevision = createHash("sha256").update(JSON.stringify([payload, urls])).digest("hex");
+    checks.sourceRevision = sourceRevisionFor({ text: payload, mediaUrls });
     // The real policy reader returns an inactive empty fallback when no row
     // is active. That is unavailable configuration, not a completed check.
     // Existing injected decision-table policies need not implement this reader.

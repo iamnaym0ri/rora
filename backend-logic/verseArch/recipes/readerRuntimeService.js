@@ -12,6 +12,7 @@ import { notePostPublication } from "../health/healthSignalRecorder.js";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { filterComments, moderateSharedContent } from "../../moderationArch/moderationHooks.js";
+import { EDIT_DECISIONS, screenPostEdit } from "../../moderationArch/moderation/publicationEditGate.js";
 import { getBidirectionalBlockedIds } from "../../roraArch/models/blockModel.js";
 import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import * as verseModel from "../verseModel.js";
@@ -1294,6 +1295,7 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
   const existing = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: true });
   const existingReader = isObject(existing.metadata?.reader) ? existing.metadata.reader : null;
   let patch = {};
+  let editGate = null;
   if (operation === "feature") {
     if (typeof body.featured !== "boolean") {
       throw new ReaderRuntimeError("READER_MUTATION_INVALID", "Featured must be a boolean.", 400);
@@ -1320,7 +1322,23 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     // fields, and the SQL authority independently preserves lifecycle fields.
     const nextReader = { ...existingReader, ...reader };
     patch = { body: nextBody, visibility, reader: nextReader };
+    // ── The publication gate, for an edit ──
+    // A work is created through the gated generic path, which screens its body.
+    // An edited body is screened the same way before it is written; a held
+    // edit is hidden by the trigger in the same transaction as the write.
+    editGate = await screenPostEdit({
+      previous: { text: existing.text_content, media: existing.media, metadata: existing.metadata },
+      next: { text: nextBody, media: existing.media },
+      postId: existing.id,
+      surface: "reader_work_edit",
+    });
+    if (editGate.decision === EDIT_DECISIONS.REFUSED) {
+      throw new ReaderRuntimeError("content_refused", editGate.safeReason, 422);
+    }
   }
+  // The fingerprint names the author's change only. The gate block is derived
+  // from it on the server (and carries its own timestamp), so a retry of the
+  // same change still replays instead of reading as a different request.
   const payloadFingerprint = fingerprint({
     verseId: context.verseId,
     workId: Number(workId),
@@ -1329,6 +1347,9 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     expectedUpdatedAt: normalized.expectedUpdatedAt,
     patch,
   });
+  const rpcPatch = editGate && editGate.decision !== EDIT_DECISIONS.UNCHANGED
+    ? { ...patch, moderationGate: editGate.moderationGate || null }
+    : patch;
   const { data, error } = await supabase.rpc("mutate_reader_work_v1", {
     p_verse_id: context.verseId,
     p_work_id: Number(workId),
@@ -1337,7 +1358,7 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     p_idempotency_key: normalized.idempotencyKey,
     p_fingerprint: payloadFingerprint,
     p_operation: operation,
-    p_patch: patch,
+    p_patch: rpcPatch,
   });
   if (error) throw error;
   const semantic = mapMutationOutcome(Array.isArray(data) ? data[0] : data);
@@ -1364,7 +1385,8 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     metadata: { ...(isObject(existing.metadata) ? existing.metadata : {}), reader: acceptedReader },
     updated_at: accepted.updatedAt ?? semantic.currentUpdatedAt ?? existing.updated_at,
   }, curator);
-  return { ...semantic, work };
+  // `review` is additive: present only when the edit is held for review.
+  return { ...semantic, work, ...(editGate?.review ? { review: editGate.review } : {}) };
 }
 
 export async function deleteReaderWork({ verseId, userId, workId, expectedUpdatedAt }) {
