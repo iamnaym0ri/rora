@@ -275,7 +275,7 @@
     "rora-frontend/src/main/composer/steps/PublishSettingsStep.jsx": "6664bc3a34c3d82dfc0837c979f8add2c45fe2247234eef14dff73fe0d809075",
     "rora-frontend/src/main/composer/steps/PublishStep.jsx": "032dbb2a67898540b0f45fc43c0f40b2c02a7537d5f0eb72f6376ed10cd88def",
     "rora-frontend/src/main/moderation/ReportUserModal.jsx": "f633ce842b9cd8dad09a8338e732cf1fee7f6ee358dea5ae2fa2ffcf9f8bec8b",
-    "rora-frontend/src/main/sections/FeedSection.jsx": "355673ff8e3d5431abb1bfbb69c0f7b9cd64e17623abc5fed3099cc66f47aad6",
+    "rora-frontend/src/main/sections/FeedSection.jsx": "6bb20b86dd3d315874f2b2ab2054a3be2ca47b0163171edbaa4895d160ed2bc6",
     "rora-frontend/src/main/sections/VersesSection.jsx": "8436d81fdeb5115e3414071fbd0913278f25f6068e20444a2f154211b0190cbb",
     "rora-frontend/src/main/settings/SettingsPage.jsx": "9461bed2b2ad55853c68b30acb73bb6c3532d0d4c9260a65569f42f4199ea535",
     "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx": "4bf9ef3c6b7d079a028f163414b51984af58a2b2c914ea7b310d8f5060e49c1e",

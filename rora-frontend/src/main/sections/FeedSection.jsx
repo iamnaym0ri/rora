@@ -2247,6 +2247,7 @@ export default function FeedSection({ versePriorityContext = null }) {
         <Renderer
           packet={packet}
           meta={meta}
+          onToggleLike={togglePacketLike}
           onSave={toggleSave}
           onShare={openShareModal}
           onEnterVerse={(nextPacket) => enterVerseFromPacket(nextPacket, { focusId: packetAnchorId })}
