@@ -50,9 +50,33 @@ export function nativeDismissDepth() {
  */
 export function escapeTopModal(doc = typeof document !== "undefined" ? document : null) {
   if (!doc) return false;
-  const modals = doc.querySelectorAll('[aria-modal="true"]');
-  const top = modals[modals.length - 1];
-  if (!top) return false;
-  top.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+  const modals = Array.from(doc.querySelectorAll('[aria-modal="true"]'));
+  // The topmost dialog that is actually showing. One that is mounted but not
+  // showing is not a layer: addressing it swallowed the back press, so Back
+  // did nothing anywhere once a closed sheet carried aria-modal (8B round 3).
+  for (let index = modals.length - 1; index >= 0; index -= 1) {
+    const modal = modals[index];
+    if (!isShowing(modal)) continue;
+    modal.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Whether a dialog is on screen as a layer: connected, rendered and visible,
+ * and not behind another dialog (the modal contract makes everything outside
+ * the open dialog's layer inert, so an inert dialog is a lower one).
+ */
+function isShowing(element) {
+  if (!element || element.isConnected === false) return false;
+  if (typeof element.closest === "function" && element.closest('[inert], [aria-hidden="true"]')) return false;
+  if (typeof element.checkVisibility === "function") {
+    // `visibilityProperty` is the current name; older WebViews know `checkVisibilityCSS`.
+    return element.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true });
+  }
+  const view = element.ownerDocument?.defaultView;
+  if (typeof view?.getComputedStyle === "function" && view.getComputedStyle(element).visibility === "hidden") return false;
+  if (typeof element.getClientRects === "function" && element.getClientRects().length === 0) return false;
   return true;
 }

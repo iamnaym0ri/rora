@@ -623,9 +623,11 @@ function JoinedVerseMediaTile({
   useDismissLayer(mobileMode && commentsOpen, () => setCommentsOpen(false));
   // On a phone the comments are a sheet over the whole app: a dialog to screen
   // readers too, with the shared modal contract (the app behind is inert, focus
-  // moves in and comes back to the comment button, Escape closes). The iPhone
-  // has no Back button, so the sheet also carries a close control that only
-  // screen readers see; its look is unchanged.
+  // moves in and comes back to the comment button, Escape closes). It is a
+  // dialog only while open: the closed sheet stays mounted, and marked modal it
+  // took Android's Back from every screen. The iPhone has no Back button, so
+  // the sheet also carries a close control that only screen readers see; its
+  // look is unchanged.
   const commentsSheetRef = useRef(null);
   useModalFocus({
     active: mobileMode && commentsOpen,
@@ -1174,7 +1176,7 @@ function JoinedVerseMediaTile({
           <div
             ref={commentsSheetRef}
             className={`main-media-tile-comments-inner${commentsDragging ? " is-dragging" : ""}`}
-            {...(mobileMode ? { role: "dialog", "aria-modal": "true", "aria-label": "Comments", tabIndex: -1 } : {})}
+            {...(mobileMode && commentsOpen ? { role: "dialog", "aria-modal": "true", "aria-label": "Comments", tabIndex: -1 } : {})}
             style={mobileMode && (commentsDragY || commentsDragging)
               ? { transform: `translateY(${commentsDragY}px)`, transition: commentsDragging ? "none" : undefined }
               : undefined}
