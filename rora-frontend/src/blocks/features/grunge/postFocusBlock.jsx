@@ -1542,6 +1542,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
               className={`v-postFocus-tabletAction${post?.likedByMe ? " is-on" : ""}`}
               onClick={toggleLike}
               disabled={liking || (isSeedAssetPost && post?.likedByMe)}
+              aria-label={`${post?.likedByMe ? "Unlike" : "Like"} post, ${post?.likeCount ?? 0} like${Number(post?.likeCount) === 1 ? "" : "s"}`}
             >
               <span className="v-postFocus-tabletActionIcon"><HeartI filled={!!post?.likedByMe} /></span>
               <span className="v-postFocus-tabletActionValue">{post?.likeCount ?? 0}</span>
@@ -1552,6 +1553,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   type="button"
                   className="v-postFocus-tabletAction"
                   onClick={openTabletComments}
+                  aria-label={`Comments, ${post?.commentCount ?? 0}`}
                 >
                   <span className="v-postFocus-tabletActionIcon"><CommentI /></span>
                   <span className="v-postFocus-tabletActionValue">{post?.commentCount ?? 0}</span>

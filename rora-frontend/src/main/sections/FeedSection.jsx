@@ -992,7 +992,7 @@ function JoinedVerseMediaTile({
       className={`main-media-tile-action${likedByMe ? " is-on is-liked" : ""}`}
       onClick={onToggleLike}
       disabled={likePending || !likeAction?.endpoint}
-      aria-label="Like post"
+      aria-label={`${likedByMe ? "Unlike" : "Like"} post, ${formatCount(likeCount)} like${Number(likeCount) === 1 ? "" : "s"}`}
     >
       <Heart size={14} fill={likedByMe ? "currentColor" : "none"} />
       {formatCount(likeCount)}
@@ -1003,7 +1003,8 @@ function JoinedVerseMediaTile({
       type="button"
       className={`main-media-tile-action${commentsOpen ? " is-on" : ""}`}
       onClick={onToggleComments}
-      aria-label={commentsOpen ? "Close comments" : "Open comments"}
+      aria-label={`${formatCount(commentCount)} comment${Number(commentCount) === 1 ? "" : "s"}`}
+      aria-expanded={commentsOpen}
     >
       <MessageCircle size={14} />
       {formatCount(commentCount)}
@@ -2270,6 +2271,7 @@ export default function FeedSection({ versePriorityContext = null }) {
         <Renderer
           packet={packet}
           meta={meta}
+          onToggleLike={togglePacketLike}
           onSave={toggleSave}
           onShare={openShareModal}
           onEnterVerse={(nextPacket) => enterVerseFromPacket(nextPacket, { focusId: packetAnchorId })}
