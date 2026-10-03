@@ -43,6 +43,7 @@ import {
 } from "../feed/joinedVerseBundles.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet, MobileOverlayLayer } from "../mobile/MobileOverlayPrimitives.jsx";
+import useModalFocus from "../mobile/useModalFocus.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
@@ -620,6 +621,17 @@ function JoinedVerseMediaTile({
   // Android's Back closes the comments, as it closes the app's other sheets.
   // It used to leave the Feed for the previous section instead.
   useDismissLayer(mobileMode && commentsOpen, () => setCommentsOpen(false));
+  // On a phone the comments are a sheet over the whole app: a dialog to screen
+  // readers too, with the shared modal contract (the app behind is inert, focus
+  // moves in and comes back to the comment button, Escape closes). The iPhone
+  // has no Back button, so the sheet also carries a close control that only
+  // screen readers see; its look is unchanged.
+  const commentsSheetRef = useRef(null);
+  useModalFocus({
+    active: mobileMode && commentsOpen,
+    containerRef: commentsSheetRef,
+    onEscape: () => setCommentsOpen(false),
+  });
 
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [carouselBaselineHeight, setCarouselBaselineHeight] = useState(null);
@@ -1160,13 +1172,16 @@ function JoinedVerseMediaTile({
       <MobileOverlayLayer enabled={mobileMode}>
         <div className={`main-media-tile-comments${commentsOpen ? " is-open" : ""}`}>
           <div
+            ref={commentsSheetRef}
             className={`main-media-tile-comments-inner${commentsDragging ? " is-dragging" : ""}`}
+            {...(mobileMode ? { role: "dialog", "aria-modal": "true", "aria-label": "Comments", tabIndex: -1 } : {})}
             style={mobileMode && (commentsDragY || commentsDragging)
               ? { transform: `translateY(${commentsDragY}px)`, transition: commentsDragging ? "none" : undefined }
               : undefined}
           >
             {mobileMode ? (
               <>
+                <button type="button" className="rora-sr-only" onClick={() => setCommentsOpen(false)}>Close comments</button>
                 <span className="main-media-comments-handle" aria-hidden="true" {...commentsGrabHandlers} />
                 <div className="main-media-comments-mobile-head" {...commentsGrabHandlers}>
                   <div>
@@ -1913,6 +1928,12 @@ export default function FeedSection({ versePriorityContext = null }) {
     setAppealDraft("");
   }, [appealSubmitting]);
 
+  // The post overlay is a dialog with the shared focus contract (its own
+  // Escape handler stays): focus moves in, the app behind is inert, and focus
+  // returns to the post on close.
+  const postOverlayShellRef = useRef(null);
+  useModalFocus({ active: Boolean(postOverlayState), containerRef: postOverlayShellRef });
+
   const closePostOverlay = useCallback(() => {
     if (!postOverlayState) return;
     if (postOverlayCloseTimerRef.current) {
@@ -2643,9 +2664,11 @@ export default function FeedSection({ versePriorityContext = null }) {
           className={`main-feed-post-overlay-backdrop${postOverlayClosing ? " is-closing" : ""}`}
           role="dialog"
           aria-modal="true"
+          aria-label="Post"
           onMouseDown={closePostOverlay}
         >
           <div
+            ref={postOverlayShellRef}
             className="main-feed-post-overlay-shell"
             onMouseDown={(event) => event.stopPropagation()}
           >

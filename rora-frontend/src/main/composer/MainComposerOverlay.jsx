@@ -1,6 +1,7 @@
 import RecoveryActions from '../../platform/RecoveryActions.jsx';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import useModalFocus from "../mobile/useModalFocus.js";
 import toast from "react-hot-toast";
 import { COMPOSER_STEPS, CONTENT_TYPES, postTypeForBackend } from "./lib/composerContracts.js";
 import { bakeImageFile } from "./lib/mediaBake.js";
@@ -107,6 +108,12 @@ export default function MainComposerOverlay({
     if (String(composer.state.caption || "").trim()) return true;
     return false;
   }, [composer.state.caption, composer.state.mediaAssets.length, composer.state.tweetText]);
+
+  // The shared focus contract (its own Escape handler, with the discard
+  // question, stays): focus moves in, the app behind is inert, and focus
+  // returns to the Create button on close.
+  const composerShellRef = useRef(null);
+  useModalFocus({ active: Boolean(open), containerRef: composerShellRef });
 
   useEffect(() => {
     if (!open) return undefined;
@@ -385,7 +392,7 @@ export default function MainComposerOverlay({
         closeWithGuard();
       }}
     >
-      <div className={`main-composer-shell${mobileMode ? " is-mobile-sheet" : ""}`} onMouseDown={(event) => event.stopPropagation()}>
+      <div ref={composerShellRef} className={`main-composer-shell${mobileMode ? " is-mobile-sheet" : ""}`} onMouseDown={(event) => event.stopPropagation()}>
         <ComposerProgressHeader
           stepIndex={composer.state.stepIndex}
           onClose={closeWithGuard}

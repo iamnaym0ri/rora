@@ -7,6 +7,7 @@ import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import useModalFocus from "../mobile/useModalFocus.js";
 import { readLayoutViewport } from "../../displayScale/displayScale.js";
 import {
   BookmarkX,
@@ -232,6 +233,10 @@ export default function SavedContentFocusOverlay({
 
   const requestClose = useCallback(() => finishAfterExit(onClose), [finishAfterExit, onClose]);
   useDismissLayer(true, requestClose);
+  // The shared focus contract (its own Escape handler stays): focus moves in,
+  // the app behind is inert, and focus returns to the opener on close.
+  const shellRef = useRef(null);
+  useModalFocus({ active: true, containerRef: shellRef });
 
   useEffect(() => () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -374,7 +379,7 @@ export default function SavedContentFocusOverlay({
 
   const modal = (
     <div className={`main-feed-post-overlay-backdrop main-profile-saved-focus-backdrop${closing ? " is-closing" : ""}`} role="dialog" aria-modal="true" aria-label={`Saved content: ${title}`} onMouseDown={requestClose}>
-      <div className="main-feed-post-overlay-shell main-profile-saved-focus-shell" onMouseDown={(event) => event.stopPropagation()}>
+      <div ref={shellRef} className="main-feed-post-overlay-shell main-profile-saved-focus-shell" onMouseDown={(event) => event.stopPropagation()}>
         <button type="button" className="main-profile-saved-focus-close" onClick={requestClose} aria-label="Close saved content">
           <X size={18} />
         </button>

@@ -1,5 +1,6 @@
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useRef, useState } from "react";
+import useModalFocus from "../../mobile/useModalFocus.js";
 import { X as XIcon } from "lucide-react";
 import { fetchGifSearch, fetchGifTrending, mapGifProviderError } from "../lib/gifProviderClient.js";
 import LoadingState from "../../../components/LoadingState.jsx";
@@ -123,6 +124,10 @@ export default function GifPickerModal({
     return () => window.removeEventListener("keydown", onEscape);
   }, [open, onClose]);
   useDismissLayer(Boolean(open), onClose);
+  // The shared focus contract (its own Escape handler stays): focus moves in on
+  // open and back to the composer on close, and what is behind is inert.
+  const cardRef = useRef(null);
+  useModalFocus({ active: Boolean(open), containerRef: cardRef });
 
   useEffect(() => {
     if (!open) return;
@@ -142,7 +147,7 @@ export default function GifPickerModal({
 
   return (
     <div className="main-gif-modal" role="dialog" aria-modal="true" aria-label="GIF picker" onClick={onClose}>
-      <div className="main-gif-modal-card" onClick={(event) => event.stopPropagation()}>
+      <div ref={cardRef} className="main-gif-modal-card" onClick={(event) => event.stopPropagation()}>
         <header>
           <h4>GIF Picker</h4>
           <button type="button" className="main-gif-close-btn" onClick={onClose} aria-label="Close GIF picker">
