@@ -49,6 +49,7 @@ export default function ThreadList({
             value={contactQuery}
             onChange={(e) => onChangeContactQuery?.(e.target.value)}
             placeholder="Search contacts"
+            aria-label="Search contacts"
           />
           <button
             type="button"
@@ -107,10 +108,11 @@ export default function ThreadList({
                 tabIndex={0}
               >
                 <div className="main-thread-row-body">
+                  {/* The name is right beside it: VoiceOver read it twice. */}
                   {avatar ? (
-                    <ProtectedImage src={avatar} alt={name} className="main-thread-avatar" />
+                    <ProtectedImage src={avatar} alt="" className="main-thread-avatar" />
                   ) : (
-                    <span className="main-thread-avatar is-fallback">{String(name || "U").charAt(0).toUpperCase()}</span>
+                    <span className="main-thread-avatar is-fallback" aria-hidden="true">{String(name || "U").charAt(0).toUpperCase()}</span>
                   )}
                   <div className="main-thread-row-copy">
                     <div className="main-thread-row-top">

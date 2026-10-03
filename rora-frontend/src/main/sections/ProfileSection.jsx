@@ -4837,6 +4837,7 @@ export default function ProfileSection() {
                     onClick={() => {
                       void togglePostLike(postKey, { postKind: "post", authorUserId: postActor.userId });
                     }}
+                    aria-label={`${viewerLiked ? "Unlike" : "Like"} post, ${likeFallbackCount} like${likeFallbackCount === 1 ? "" : "s"}`}
                   >
                     <Heart size={14} fill={viewerLiked ? "currentColor" : "none"} />
                     {likeFallbackCount}
@@ -4851,6 +4852,7 @@ export default function ProfileSection() {
                       }
                       void openCommentComposer(postKey, { postKind: "post", authorUserId: postActor.userId });
                     }}
+                    aria-label={`${commentsCount} comment${commentsCount === 1 ? "" : "s"}`}
                   >
                     <MessageCircle size={14} />
                     {commentsCount}
@@ -5729,13 +5731,16 @@ export default function ProfileSection() {
                 className={`main-profile-tabs${profileStreamPinned ? " is-scroll-active" : ""}`}
                 data-tutorial-anchor={isSelf ? "profile-verses" : undefined}
               >
-                <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => selectProfileMode("content")}>
+                {/* The active view was carried by the class alone; the pressed
+                    state says it to VoiceOver and TalkBack. */}
+                <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => selectProfileMode("content")} aria-pressed={mode === "content"}>
                   {profile.core?.username}’s verses
                 </button>
                 <button
                   type="button"
                   className={mode === "saved" ? "is-active" : ""}
                   onClick={() => selectProfileMode("saved")}
+                  aria-pressed={mode === "saved"}
                 >
                   Saved
                 </button>
@@ -6640,6 +6645,7 @@ export default function ProfileSection() {
                             onClick={() => {
                               void togglePostLike(postKey, { postKind: "post", authorUserId: postActor.userId });
                             }}
+                            aria-label={`${viewerLiked ? "Unlike" : "Like"} post, ${likeFallbackCount} like${likeFallbackCount === 1 ? "" : "s"}`}
                           >
                             <Heart size={14} fill={viewerLiked ? "currentColor" : "none"} />
                             {likeFallbackCount}
@@ -6654,6 +6660,7 @@ export default function ProfileSection() {
                               }
                               void openCommentComposer(postKey, { postKind: "post", authorUserId: postActor.userId });
                             }}
+                            aria-label={`${commentsCount} comment${commentsCount === 1 ? "" : "s"}`}
                           >
                             <MessageCircle size={14} />
                             {commentsCount}

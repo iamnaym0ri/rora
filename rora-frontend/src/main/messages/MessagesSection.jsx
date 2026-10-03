@@ -3815,12 +3815,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     <ChevronLeft size={16} />
                   </button>
                 ) : null}
+                {/* Which list is showing was carried by the class alone; the
+                    pressed state says it to VoiceOver and TalkBack. */}
                 <div className="main-message-rail-tabs" data-active-tab={leftRailTab} data-tutorial-anchor="messages-tabs">
                   <button
                     type="button"
                     className={leftRailTab === "dms" ? "is-active" : ""}
                     onClick={switchToDmRail}
                     aria-label={`Direct messages, ${threads.length} open`}
+                    aria-pressed={leftRailTab === "dms"}
                   >
                     <span>Direct messages</span>
                     <span className="main-message-rail-count" aria-hidden="true">{threads.length}</span>
@@ -3829,6 +3832,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     type="button"
                     className={leftRailTab === "lookInto" ? "is-active" : ""}
                     onClick={switchToLookIntoRail}
+                    aria-pressed={leftRailTab === "lookInto"}
                   >
                     Look Into
                   </button>
