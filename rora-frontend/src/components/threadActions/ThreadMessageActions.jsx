@@ -17,6 +17,11 @@ import { firstMenuItem, focusIsOnMenuItem, isTextEntry } from "./menuFocus.js";
 import { useDismissLayer } from "../../platform/useDismissLayer.js";
 import "./threadActions.css";
 
+// From when the app loads, not from the first menu that mounts: the tap that
+// opens a conversation comes before any menu exists, and it is what tells the
+// menus a finger is in use.
+trackInputModality();
+
 /*
  * Opens the menu upward when it would not fit below its trigger in the part of
  * the list that can be seen (`data-drop="up"` in threadActions.css). Without
@@ -158,10 +163,6 @@ export default function ThreadMessageActions({
   useEffect(() => {
     place();
   }, [confirmingDelete, place]);
-
-  useEffect(() => {
-    trackInputModality();
-  }, []);
 
   useEffect(() => {
     // While focus is in here, its styling follows whichever input is in use
