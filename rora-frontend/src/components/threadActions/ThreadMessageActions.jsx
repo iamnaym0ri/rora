@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   Copy,
   Download,
@@ -103,6 +103,7 @@ export default function ThreadMessageActions({
   const detailsRef = useRef(null);
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
+  const confirmRef = useRef(null);
   const menuId = useId();
   const [savingUrl, setSavingUrl] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -163,6 +164,15 @@ export default function ThreadMessageActions({
   useEffect(() => {
     place();
   }, [confirmingDelete, place]);
+
+  // ...and swaps out the item that asked, so focus on it would fall to
+  // <body> with nothing said. Focus moves to the confirmation before paint,
+  // and its name says what it confirms. Not from a text field (menuFocus.js).
+  useLayoutEffect(() => {
+    if (!confirmingDelete || !detailsRef.current?.open) return;
+    if (typeof document === "undefined" || isTextEntry(document.activeElement)) return;
+    confirmRef.current?.focus({ preventScroll: true });
+  }, [confirmingDelete]);
 
   useEffect(() => {
     // While focus is in here, its styling follows whichever input is in use
@@ -307,10 +317,14 @@ export default function ThreadMessageActions({
           confirmingDelete ? (
             <>
               <button
+                ref={confirmRef}
                 type="button"
                 role="menuitem"
                 className="is-danger"
                 disabled={busy}
+                // The text stays "Confirm delete"; the name says which delete
+                // ("Confirm: Unsend for everyone" in Rora Main DMs).
+                aria-label={busy ? undefined : `Confirm: ${deleteLabel}`}
                 onClick={() => runAndClose(onConfirmDelete)}
               >
                 <Trash2 size={14} aria-hidden="true" /> {busy ? "Working…" : "Confirm delete"}

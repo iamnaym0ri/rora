@@ -154,3 +154,17 @@ test("the message menu is on the back stack and hands focus back before an item 
   assert.match(messageActions, /const runAndClose = \(handler\) => \{\s*returnFocusToTrigger\(\);\s*handler\?\.\(\);/);
   assert.match(messageActions, /if \(open\) focusFirstItem\(\);/);
 });
+
+test("a delete confirmation takes focus and says what it confirms; its visible text is unchanged", () => {
+  // Message menu: the confirmation replaces the item that asked for it.
+  assert.match(messageActions, /useLayoutEffect\(\(\) => \{\s*if \(!confirmingDelete \|\| !detailsRef\.current\?\.open\) return;[\s\S]*?confirmRef\.current\?\.focus/);
+  assert.match(messageActions, /aria-label=\{busy \? undefined : `Confirm: \$\{deleteLabel\}`\}/);
+  assert.match(messageActions, /\{busy \? "Working…" : "Confirm delete"\}/);
+
+  // Feed comments and replies: the same swap, the same fix.
+  const feed = read("../sections/FeedSection.jsx");
+  for (const kind of ["comment", "reply"]) {
+    assert.match(feed, new RegExp(`<button ref=\{focusConfirmation\} type="button" className="is-danger" aria-label="Confirm: Delete ${kind}"[^\n]*?>Confirm delete</button>`));
+  }
+  assert.equal((feed.match(/focusDeleteAfterCancel\(event\.currentTarget\); setConfirmDeleteCommentId\(null\);/g) || []).length, 2);
+});
