@@ -46,6 +46,9 @@ const MIGRATIONS = [
   "TRACK_B_2026-10-03_media_invalidation_closure.sql",
   "TRACK_B_2026-10-03_push_session_ref.sql",
   ...(process.env.RORA_PROOF_SKIP_MEDIA_AUTHORITY_CLOSURE === "1" ? [] : ["TRACK_B_2026-10-03_media_byte_authority_closure.sql"]),
+  // A ban hides the account's content (8B round 3); no fixture here is banned,
+  // so every cell is unchanged by it -- the proof runs on production's schema.
+  ...(process.env.RORA_PROOF_SKIP_MEDIA_AUTHORITY_CLOSURE === "1" ? [] : ["TRACK_B_2026-10-03_ban_hides_content.sql"]),
 ];
 const docker = (args) => execFileSync("docker", args, { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
 
