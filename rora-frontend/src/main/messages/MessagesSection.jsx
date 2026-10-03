@@ -1175,7 +1175,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (activeMode !== "main" || !selectedThreadId) return;
     if (loadedThreadRef.current === String(selectedThreadId)) return;
     const remembered = conversationsFor(user?.id)?.messages.get(String(selectedThreadId));
-    if (!remembered?.length) return;
+    if (!remembered?.length) {
+      // Its opening load starts in an effect, after the first paint: until
+      // then it is loading, never "No messages yet." (8B round 3, a cold
+      // open). That load, or a newer full load superseding it, ends it.
+      setLoadingThread(true);
+      return;
+    }
     rememberedThreadRef.current = String(selectedThreadId);
     setMessages(remembered);
     // The account is fixed for this mount (a switch remounts the shell).
