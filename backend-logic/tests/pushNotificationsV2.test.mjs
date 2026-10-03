@@ -589,9 +589,10 @@ test("a capable build in the cohort is answered protocol 2 with the display bund
   assert.equal(result.status, 201);
   const { registration } = result.body;
   assert.equal(registration.protocol, 2);
-  assert.deepEqual(Object.keys(registration.display).sort(), ["avatarPath", "conversationSecret", "credential", "detailsPath", "expiresAt"]);
+  assert.deepEqual(Object.keys(registration.display).sort(), ["avatarPath", "bindingPath", "conversationSecret", "credential", "detailsPath", "expiresAt"]);
   assert.equal(registration.display.detailsPath, "/rora/main/push/display");
   assert.equal(registration.display.avatarPath, "/rora/main/push/display/avatar");
+  assert.equal(registration.display.bindingPath, "/rora/main/push/display/binding", "r5: native's post-session binding check");
   const parsed = credential.parseDisplayCredential(registration.display.credential, { now: NOW });
   assert.equal(parsed.ok, true);
   assert.equal(parsed.revision, 1);

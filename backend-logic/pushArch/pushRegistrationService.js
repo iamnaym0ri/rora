@@ -65,6 +65,9 @@ export const registrationDeps = Object.freeze({
 
 export const DISPLAY_DETAILS_PATH = "/rora/main/push/display";
 export const DISPLAY_AVATAR_PATH = "/rora/main/push/display/avatar";
+// r5: where native asks whether this enrollment still holds after the web
+// session ends (contract §4 binding route, §8).
+export const DISPLAY_BINDING_PATH = "/rora/main/push/display/binding";
 
 /**
  * Negotiate the notification protocol for a registration that succeeded.
@@ -99,6 +102,7 @@ export async function negotiateProtocol({ status, installation, userId, capabili
         expiresAt: issued.expiresAt,
         detailsPath: DISPLAY_DETAILS_PATH,
         avatarPath: DISPLAY_AVATAR_PATH,
+        bindingPath: DISPLAY_BINDING_PATH,
         conversationSecret: secret.toString("base64url"),
       };
     }
