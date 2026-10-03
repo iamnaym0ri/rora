@@ -1,0 +1,319 @@
+{
+ "started": "2026-10-03T21:22:26.370Z",
+ "dry": false,
+ "steps": {
+  "open": {
+   "opened": true,
+   "view": {
+    "route": "/main/messages",
+    "view": "thread",
+    "composer": true
+   }
+  },
+  "s3": {
+   "cue": {
+    "body": "[8B test] ok 3b · Back works again. In about 10 s, reply H4",
+    "timeline": [
+     "21:22:33.054Z [\"pending\"]",
+     "21:22:34.125Z [\"sent\"]"
+    ],
+    "final": "[\"sent\"]"
+   },
+   "viewAfterBack": {
+    "route": "/main/messages",
+    "view": "list",
+    "composer": true
+   },
+   "listShowedUnread": {
+    "at": "21:26:37.869Z",
+    "preview": "1 new message",
+    "badge": "1"
+   },
+   "notificationBehindList": {
+    "at": "21:26:42.813Z",
+    "waitedMs": 4944,
+    "record": {
+     "when": "1791062803057",
+     "channel": "rora_notifications",
+     "title": "<named>",
+     "text": "<name> sent you 1 new message",
+     "vis": "PRIVATE",
+     "tag": "bd7b69f9",
+     "event": "1801",
+     "count": "1",
+     "quiet": false,
+     "onlyAlertOnce": false
+    }
+   },
+   "newestIncomingIs": {
+    "thread": 2,
+    "H4": [
+     203
+    ]
+   },
+   "afterOpen": {
+    "view": {
+     "route": "/main/messages",
+     "view": "thread",
+     "composer": true
+    },
+    "shown": true,
+    "readCredits": 1
+   },
+   "notificationsAfterOpen": [],
+   "listAfterRead": {
+    "view": {
+     "route": "/main/messages",
+     "view": "list",
+     "composer": true
+    },
+    "row": {
+     "row": true,
+     "preview": "<text>",
+     "badge": null,
+     "unread": false
+    },
+    "settledMs": 29
+   },
+   "expected": "v2: the list shows the reply as unread; a conversation notification is posted (the conversation is not on screen); opening credits the read and removes the notification; back on the list the row reads as read"
+  },
+  "sC": {
+   "cue": {
+    "body": "[8B test] ok C · the A16 now closes Rora. In about 15 s, reply H5",
+    "timeline": [
+     "21:26:53.992Z [\"pending\"]",
+     "21:26:54.804Z [\"sent\"]"
+    ],
+    "final": "[\"sent\"]"
+   },
+   "killedBy": "am kill",
+   "processAfterKill": "gone",
+   "notification": {
+    "at": "21:27:23.225Z",
+    "waitedMs": 25480,
+    "record": {
+     "when": "1791062843630",
+     "channel": "rora_notifications",
+     "title": "<named>",
+     "text": "<name> sent you 1 new message",
+     "vis": "PRIVATE",
+     "tag": "bd7b69f9",
+     "event": "1803",
+     "count": "1",
+     "quiet": false,
+     "onlyAlertOnce": false
+    }
+   },
+   "processStartedByPush": true,
+   "recordBefore": [
+    {
+     "when": "1791062846988",
+     "channel": "rora_notifications",
+     "title": "<named>",
+     "text": "<name> sent you 1 new message",
+     "vis": "PRIVATE",
+     "tag": "bd7b69f9",
+     "event": "1803",
+     "count": "1",
+     "quiet": false,
+     "onlyAlertOnce": true
+    }
+   ],
+   "recordingFrom": "21:27:27.575Z",
+   "tap": {
+    "tapped": true,
+    "at": "21:27:36.846Z",
+    "spot": {
+     "x": 439,
+     "y": 456
+    }
+   },
+   "landed": {
+    "view": {
+     "route": "/main/messages",
+     "view": "thread",
+     "composer": true
+    },
+    "shown": true
+   },
+   "notificationAfter": [],
+   "expected": "v2: the push starts the killed process and posts the notification; the tap goes straight to the DM (no start screen, Feed or list on the way), reply shown, notification removed"
+  },
+  "sL": {
+   "cue": {
+    "body": "[8B test] ok L · the A16 now locks. Please reply H6 in about 30 s. Its screen then turns on and off by itself for about half a minute; unlock it after that",
+    "timeline": [
+     "21:27:48.907Z [\"pending\"]",
+     "21:27:49.987Z [\"sent\"]"
+    ],
+    "final": "[\"sent\"]"
+   },
+   "styleForCheck": "0",
+   "lockedAt": "21:27:58.165Z",
+   "keyguardBefore": true,
+   "notification": {
+    "at": "21:28:47.529Z",
+    "waitedMs": 49154,
+    "record": {
+     "when": "1791062927980",
+     "channel": "rora_notifications",
+     "title": "<named>",
+     "text": "<name> sent you 1 new message",
+     "vis": "PRIVATE",
+     "tag": "bd7b69f9",
+     "event": "1805",
+     "count": "1",
+     "quiet": false,
+     "onlyAlertOnce": false
+    }
+   },
+   "recordAfterEnrichment": [
+    {
+     "when": "1791062931519",
+     "channel": "rora_notifications",
+     "title": "<named>",
+     "text": "<name> sent you 1 new message",
+     "vis": "PRIVATE",
+     "tag": "bd7b69f9",
+     "event": "1805",
+     "count": "1",
+     "quiet": false,
+     "onlyAlertOnce": true
+    }
+   ],
+   "previewOn": {
+    "namedVersion": [
+     "<name> sent you 1 new message"
+    ],
+    "publicVersion": [],
+    "hiddenNote": [],
+    "roraLabel": false,
+    "textNodes": 16,
+    "keyguard": true
+   },
+   "previewOff": {
+    "namedVersion": [],
+    "publicVersion": [
+     "You have 1 new message"
+    ],
+    "hiddenNote": [],
+    "roraLabel": true,
+    "textNodes": 14,
+    "keyguard": true
+   },
+   "previewRestored": {
+    "namedVersion": [
+     "<name> sent you 1 new message"
+    ],
+    "publicVersion": [],
+    "hiddenNote": [],
+    "roraLabel": false,
+    "textNodes": 16,
+    "keyguard": true
+   },
+   "settingsNow": {
+    "preview": "1",
+    "style": "1"
+   },
+   "expected": "v2 (VISIBILITY_PRIVATE with a public version): previews on shows the named version; previews off shows only the public version \"You have N new messages\"; restored shows the named version again",
+   "unlocked": true,
+   "resumed": {
+    "view": {
+     "route": "/main/messages",
+     "view": "thread",
+     "composer": true
+    },
+    "shown": true,
+    "readCredits": 1
+   },
+   "notificationsAfterResume": [],
+   "ids": {
+    "thread": 2,
+    "H4": [
+     203
+    ],
+    "H5": [
+     205
+    ],
+    "H6": [
+     207
+    ]
+   }
+  }
+ },
+ "network": [
+  "21:22:30.451Z thread fetch (full)",
+  "21:22:33.021Z send POST key=66f5f59d",
+  "21:22:33.872Z realtime \"ev\"",
+  "21:22:34.078Z thread fetch (full)",
+  "21:22:35.833Z realtime \"ev\"",
+  "21:22:37.967Z realtime \"hb\"",
+  "21:23:02.953Z realtime \"hb\"",
+  "21:23:13.018Z thread fetch (since)",
+  "21:23:28.135Z realtime \"hb\"",
+  "21:23:52.923Z realtime \"hb\"",
+  "21:24:16.018Z thread fetch (since)",
+  "21:24:18.004Z realtime \"hb\"",
+  "21:24:42.992Z realtime \"hb\"",
+  "21:25:07.984Z realtime \"hb\"",
+  "21:25:19.017Z thread fetch (since)",
+  "21:25:33.068Z realtime \"hb\"",
+  "21:25:58.052Z realtime \"hb\"",
+  "21:26:22.015Z thread fetch (since)",
+  "21:26:22.922Z realtime \"hb\"",
+  "21:26:36.452Z realtime \"ev\"",
+  "21:26:36.596Z realtime \"ev\"",
+  "21:26:37.072Z realtime \"ev\"",
+  "21:26:43.623Z thread fetch (full)",
+  "21:26:44.621Z thread fetch (full)",
+  "21:26:45.330Z read credit POST",
+  "21:26:46.391Z realtime \"ev\"",
+  "21:26:46.392Z thread fetch (since)",
+  "21:26:46.600Z thread fetch (full)",
+  "21:26:48.038Z realtime \"hb\"",
+  "21:26:53.971Z send POST key=83a58a4d",
+  "21:26:54.667Z realtime \"ev\"",
+  "21:26:54.937Z thread fetch (full)",
+  "21:27:48.856Z send POST key=12075a3d",
+  "21:27:49.665Z realtime \"ev\"",
+  "21:27:49.862Z thread fetch (full)",
+  "21:31:01.581Z session check /me",
+  "21:31:01.686Z thread fetch (since)",
+  "21:31:02.696Z realtime \"ready\"",
+  "21:31:02.764Z read credit POST",
+  "21:31:02.807Z realtime \"subscribed\"",
+  "21:31:02.899Z thread fetch (full)",
+  "21:31:03.127Z realtime \"ev\"",
+  "21:31:03.128Z thread fetch (since)",
+  "21:31:03.596Z thread fetch (full)",
+  "21:31:08.147Z thread fetch (full)"
+ ],
+ "originalPreviewSetting": "1",
+ "originalLockStyle": "1",
+ "source": {
+  "pid": "32175"
+ },
+ "protocolAtStart": {
+  "bindingStatus": "active",
+  "at": "21:22:27.626Z"
+ },
+ "run": {
+  "prefix": "H"
+ },
+ "baseline": {
+  "H4": 0,
+  "H5": 0,
+  "H6": 0
+ },
+ "protocolAtEnd": {
+  "bindingStatus": "active",
+  "at": "21:31:09.350Z"
+ },
+ "settingsAtEnd": {
+  "preview": "1",
+  "style": "1",
+  "doze": "ACTIVE",
+  "reverse": "none"
+ },
+ "finished": "2026-10-03T21:31:09.965Z"
+}

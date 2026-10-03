@@ -1,0 +1,168 @@
+{
+ "label": "before-9cecb964",
+ "at": "2026-10-03T23:33:36.402Z",
+ "runs": [
+  {
+   "n": 1,
+   "states": [
+    {
+     "at": 3929,
+     "state": "no-section"
+    },
+    {
+     "at": 7364,
+     "state": "view:thread EMPTY"
+    },
+    {
+     "at": 7688,
+     "state": "view:thread loading"
+    },
+    {
+     "at": 8703,
+     "state": "view:thread messages"
+    }
+   ],
+   "requests": [
+    {
+     "start": 7662,
+     "kind": "full",
+     "end": 8521
+    },
+    {
+     "start": 8706,
+     "kind": "full",
+     "end": 9449
+    },
+    {
+     "start": 11890,
+     "kind": "since",
+     "end": 12723
+    }
+   ],
+   "realtime": [
+    {
+     "at": 8406,
+     "event": "ready"
+    },
+    {
+     "at": 8522,
+     "event": "subscribed"
+    }
+   ],
+   "killed": true,
+   "linkAt": 2447,
+   "attachedAt": 3674,
+   "sawEmpty": true,
+   "messagesAt": 8703,
+   "linkToMessagesMs": 6399
+  },
+  {
+   "n": 2,
+   "states": [
+    {
+     "at": 3461,
+     "state": "no-section"
+    },
+    {
+     "at": 5935,
+     "state": "view:thread EMPTY"
+    },
+    {
+     "at": 6184,
+     "state": "view:thread loading"
+    },
+    {
+     "at": 7144,
+     "state": "view:thread messages"
+    }
+   ],
+   "requests": [
+    {
+     "start": 6177,
+     "kind": "full",
+     "end": 6902
+    },
+    {
+     "start": 7341,
+     "kind": "full",
+     "end": 8014
+    },
+    {
+     "start": 10459,
+     "kind": "since",
+     "end": 11288
+    }
+   ],
+   "realtime": [
+    {
+     "at": 7143,
+     "event": "ready"
+    },
+    {
+     "at": 7144,
+     "event": "subscribed"
+    }
+   ],
+   "killed": true,
+   "linkAt": 2372,
+   "attachedAt": 3294,
+   "sawEmpty": true,
+   "messagesAt": 7144,
+   "linkToMessagesMs": 4874
+  },
+  {
+   "n": 3,
+   "states": [
+    {
+     "at": 3400,
+     "state": "no-section"
+    },
+    {
+     "at": 5422,
+     "state": "view:thread EMPTY"
+    },
+    {
+     "at": 5715,
+     "state": "view:thread loading"
+    },
+    {
+     "at": 6626,
+     "state": "view:thread messages"
+    }
+   ],
+   "requests": [
+    {
+     "start": 5642,
+     "kind": "full",
+     "end": 6462
+    },
+    {
+     "start": 6628,
+     "kind": "full",
+     "end": 7338
+    },
+    {
+     "start": 9943,
+     "kind": "since",
+     "end": 10790
+    }
+   ],
+   "realtime": [
+    {
+     "at": 6380,
+     "event": "ready"
+    },
+    {
+     "at": 6521,
+     "event": "subscribed"
+    }
+   ],
+   "killed": true,
+   "linkAt": 2328,
+   "attachedAt": 3331,
+   "sawEmpty": true,
+   "messagesAt": 6626,
+   "linkToMessagesMs": 4403
+  }
+ ]
+}

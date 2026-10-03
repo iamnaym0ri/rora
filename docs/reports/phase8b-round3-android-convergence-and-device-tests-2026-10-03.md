@@ -1,19 +1,24 @@
 # Phase 8B round 3: Android convergence and device tests (laptop, Galaxy A16), 2026-10-03
 
-**Status: LIVING REPORT, checkpoint 3 (21:10Z).** Protocol 2 is adopted on the A16 and owner window A
-(E1–E8, protocol 2) has run: 6 of its scenarios PASS on real deliveries, 2 are not yet proven (behind the
-list; lock-screen presentation). It found a regression of mine: since `0fa65a78`, Android Back did nothing
-once the Feed had mounted. Fixed in `9cecb964`, verified on the phone. iOS `8d23fc8b` and server
-`1410cd82` are merged (`e7110885`). Next: window A2 (the two unproven scenarios plus a recorded cold tap),
-window B (D3), the live v2 matrix, then C. This is not Phase 8B completion or store readiness.
+**Status: LIVING REPORT, checkpoint 4 (23:45Z).** Protocol 2 is adopted on the A16. Owner windows A
+(E1–E8) and A2 have run: every E scenario now PASSes on real deliveries, including behind the list and the
+lock-screen presentation (A2), and a cold tap was recorded frame by frame. The windows found two defects,
+both fixed and verified on the phone:
+
+- a regression of mine (`0fa65a78`, Android Back), fixed in `9cecb964`;
+- a false "No messages yet." while a conversation opens (two causes), fixed in `d6703458` and `69939a05`.
+
+Server `1410cd82` and iOS `8d23fc8b` are merged (`e7110885`). Window B (D3) is armed on the A16 and
+waiting for the owner; the first attempt timed out unused at 21:50Z. Then the live v2 matrix, then C. This
+is not Phase 8B completion or store readiness.
 
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT.
 
 | | |
 |---|---|
 | Machine | Owner's Windows laptop, `C:\Users\Joshua\projects\rora-android-testing`, branch `android/phase8b-device-testing` |
-| Published head | this checkpoint's docs commit, on `e71108855bdee25e3c9766343537e25f64e64045` (merge of iOS `8d23fc8b`, which carries server `main` `1410cd82`), on `9cecb9647af57263a11767ba820787116819d6df` (the Back fix). Previously `dda95eb7` |
-| Installed on the A16 | app source `9cecb964` (the Android app's inputs are identical at `e7110885`: no file under `rora-frontend/src`, `rora-frontend/android` or `shared/` differs), APK `4e2266953c7387260fdeb9ef37b3cb2f95e0707976d68b4b36e071ee1a4765f5`, 25,024,626 bytes, laptop debug signer `2883ac87…1556`, 1.0.0 (2), installed 20:57:40Z, data kept; packaged web assets 159 files, digest `3427ec72…e766`, identical to the synced copy (`build-provenance-r3-backfix.json`) |
+| Published head | this checkpoint's docs commit, on `69939a054353fa7de8c68d240be70d520b6c40bc` and `d6703458` (the opening-conversation fixes), on `9324bdf2` (checkpoint 3), which carries `e7110885` (merge of iOS `8d23fc8b` with server `main` `1410cd82`) and `9cecb964` (the Back fix). Previously `9324bdf2`, before that `dda95eb7` |
+| Installed on the A16 | app source `69939a054353fa7de8c68d240be70d520b6c40bc`, APK `205b2cbbbdcc1fcf6e9cbc1e5444b341656d87cab28583730be59af489c910e8`, 25,024,670 bytes, laptop debug signer `2883ac87…1556`, 1.0.0 (2), installed 23:38:06Z, data kept; packaged web assets 159 files, digest `4bd50435…f6b1`, identical to the synced copy (`build-provenance-r3-noflash.json`). Owner windows A2 and C2 ran on `9cecb964` (APK `4e226695…`, `build-provenance-r3-backfix.json`) |
 | Backend live | `1410cd823eba4f122e25d484f572913b05d0d8d1` (server `main`: a ban hides the account's content; the containment writer; backend only) |
 | Contract | r5, `41dc583d`, sha256 `041eacaa9df5dc921d125a13e168abfd3eb62d91909543c50b2e5a5c204e761a` |
 | Effective push | **protocol 2** for accounts 28 and 30 since 19:11:45Z (server). A16 adopted at 20:12:10.834Z: the registration answered protocol 2 with the display paths, native stored the credential, binding `active` at 20:12Z, 20:14:44Z, 20:42:39Z, 21:04:13Z and 21:04:40Z (`v2-adoption-a16.json`); installation `65115cdb…`, tag `916cd437…`, account 30; no `adb reverse`, no fixture |
@@ -131,12 +136,12 @@ titles and names are redacted in the evidence. Build `b56eb442` (installed APK `
 |---|---|---|---|
 | 1 | Chat open: E1 and E2 back to back | PASS | E1 (message 184) shown 20:40:08.916Z, E2 (185) 2.98 s later; read credited 20:40:11.854Z; no notification while the conversation was on screen |
 | 2 | Own send with its response lost, then E3 | PASS, with an open defect | The send's response was cut after the server's 201 (DevTools, `ConnectionReset`). One copy on the server and one on screen at the end; the retry checked the operation (20:40:17.927Z) and settled the row; E3 (187) shown 20:40:26.245Z. **Defect (§6.3):** for about 2.2 s the conversation showed the cue twice |
-| 3 | Behind the list: E4 with the list on screen, then open | **NOT PROVEN** | Run 1: harness fault (the list check matched the A16's own cue "… reply E4"; an unread preview reads "1 new message", never the word). Run 2: Back did not leave the conversation (§6.2), so G4 (193) arrived with the conversation on screen: credited at 20:43:04.447Z and no notification, which is right for that state but not the scenario. Rerun in A2 |
+| 3 | Behind the list: E4 with the list on screen, then open | **PASS in A2** (§6.4); not proven in window A | Run 1: harness fault (the list check matched the A16's own cue "… reply E4"; an unread preview reads "1 new message", never the word). Run 2: Back did not leave the conversation (§6.2), so G4 (193) arrived with the conversation on screen: credited at 20:43:04.447Z and no notification, which is right for that state but not the scenario |
 | 4 | Warm tap (process alive) | PASS | G5 notification 20:43:36.953Z: named "… sent you 1 new message", event 1793, count 1, `VISIBILITY_PRIVATE`, alerting; tapped 20:43:43.957Z, the DM in 3.75 s, same process; notification removed |
-| 5 | Cold tap after real process death | PASS (timing only) | `am kill` (process gone); G6's push started the process; notification 20:44:17.693Z, event 1795; tapped, the DM in 6.53 s, new process 29131; notification removed. Not yet recorded frame by frame (A2) |
+| 5 | Cold tap after real process death | PASS; frame by frame in C2 (§6.4) | `am kill` (process gone); G6's push started the process; notification 20:44:17.693Z, event 1795; tapped, the DM in 6.53 s, new process 29131; notification removed |
 | 6 | Launcher resume | PASS | G7 notification 20:44:56.993Z, event 1797; resumed from the launcher, the DM in 1.70 s; read credited; notification removed |
 | 7a | Doze: delivery in forced deep idle | PASS | Deep idle forced at 20:45:15.851Z with the keyguard up; G8's notification posted 20:46:52.750Z while still IDLE, event 1799, named; the enrichment re-post was quiet (`onlyAlertOnce`); Doze released (ACTIVE) |
-| 7b | Lock-screen presentation, previews on and off | **NOT PROVEN** | The A16's lock screen uses One UI's "icons only" style (`system lockscreen_minimizing_notification=1`), which shows no notification text; and the keyguard reader matched text from its start, which a card never has (it starts with the sender's name). Both fixed in A2's script |
+| 7b | Lock-screen presentation, previews on and off | **PASS in A2** (§6.4); not proven in window A | The A16's lock screen uses One UI's "icons only" style (`system lockscreen_minimizing_notification=1`), which shows no notification text; and the keyguard reader matched text from its start, which a card never has (it starts with the sender's name). Both fixed in A2's script |
 | — | Grouping (v2): two replies, one conversation notification | PASS | E4 and E5 (190, 191) in one notification, count 2, "… sent you 2 new messages", event 1789 |
 
 Message ids (thread 2): E1 184, E2 185, E3 187, E4 190, E5 191, G4 193, G5 195, G6 197, G7 199. G8's id
@@ -198,24 +203,76 @@ coordinator ruled out. Options, in order of preference:
 
 Not changed in this pass (the reliable-send path; coordinator's call), DEFERRED.
 
-### 6.4 Next windows
+### 6.4 Owner window A2 (21:22–21:31Z) and the recorded cold tap C2 (21:33–21:35Z)
 
-1. **A2 (Android, about 6 minutes; the owner replies H4, H5, H6 on the iPhone and unlocks the A16 once):**
-   step 3 rerun (now with Back working, and the row checked as read after Back), a cold tap recorded frame
-   by frame (the owner's rule: a tap lands straight in the DM), and the lock-screen presentation with One
-   UI's "Details" style set for the check, previews on / off / on, every setting restored
-   (`owner-window-r3a2.mjs`, dry run PASS at 21:04:40Z).
-2. **B, same-account D3** (server plan `d3-same-account-window.md`): both phones as mr.jj, website
-   iamnaym0ri sends `[8B test] D3-a`; the A16 signs out; D3-b; accounts restored; UTC and ids recorded for
-   the server's correlation.
-3. **The live v2 matrix** (contract §10) on both phones, then the platform matrices.
+Build `9cecb964`. Scripts `owner-window-r3a2.mjs` (generated by `make-owner-window-a2.cjs`) and
+`cold-tap-c2.mjs` (`make-cold-tap-c2.cjs`); results `owner-window-a2.json`, `cold-tap-c2.json`. The owner
+replied H4–H7 on the iPhone (iamnaym0ri). Binding `active` at the start and the end of both.
+
+| Step | Status | Evidence (UTC) |
+|---|---|---|
+| 3. Behind the list (rerun) | **PASS** | Back reached the list. H4 (203) showed on the list as unread at 21:26:37.869Z ("1 new message", badge 1). Its conversation notification was posted behind the list at 21:26:42.813Z: named, event 1801, count 1, `VISIBILITY_PRIVATE`, alerting (4.9 s after the realtime doorbell had updated the list). Opening the conversation credited the read and removed the notification; back on the list the row read as read within 29 ms |
+| C. Cold tap (process killed) | PASS (landing); recording too short | `am kill` (gone); H5's (205) push started the process; notification 21:27:23.225Z, event 1803; the tap landed in the DM with H5 shown and the notification removed. The recording, however, ended on the launch screen 4.6 s after the tap: finding the notification in the shade during the recording put the tap 9.3 s into a 14 s recording. Redone as C2 |
+| C2. Cold tap, frame by frame | **PASS (lands directly)**, one defect found | H7 (209) started the killed process; notification 21:33:43.118Z, event 1807. The notification was found before recording, so the tap came 1.2 s into a 30 s recording. In order after the tap: black 1.1 s; the launch screen (star centred, steady) 4.4 s; the DM's own frame with its loading state; then **"No messages yet." for 0.73 s** (§6.5); then the messages, avatars 57 ms later. No start screen, Feed or list on the way. Tap to messages 7.1 s. Android: `Displayed …MainActivity +856ms`. Notification removed; the A16 left on the list |
+| L. Lock-screen presentation, previews on / off / on | **PASS** | One UI style set to "Details" for the check. H6's (207) notification was posted at 21:28:47.529Z with the keyguard up, event 1805, then quietly enriched. Previews on: the named version "<name> sent you 1 new message" on the keyguard. Previews off: only the public version, "Rora / You have 1 new message", no name. Restored: the named version again. Both settings restored (previews 1, style 1); then the owner unlocked, Rora resumed in the DM, H6 was credited and its notification removed |
+
+Frames were read privately and deleted (the shade's frames, which show the owner's other notifications,
+were never saved). Settings at the end: lock-screen content on (1), style icons only (1), Doze ACTIVE, no
+`adb reverse`.
+
+### 6.5 Fixed: "No messages yet." while a conversation opens (`d6703458`, `69939a05`)
+
+C2's frames showed a conversation that has messages saying "No messages yet." for 0.73 s before
+showing them. Reproduced without the owner by opening the DM cold from a Rora link three times, with the
+chat body sampled every 40 ms and the thread requests timed (`flash-check.mjs`). There are two causes,
+both in `MessagesSection.jsx`:
+
+1. **Before the opening load starts.** The opening load starts in an effect after the first paint, so a
+   conversation with nothing remembered painted "No messages yet." first: about 0.3 s, in 3 of 3 runs.
+   Fixed in `69939a05`: the selection's layout effect, which already shows a remembered conversation
+   before paint, marks one with nothing remembered as loading.
+2. **A superseded opening load.** The realtime stream connects during the opening load, and its resync
+   rereads the open conversation in full. The opening load, now superseded, has its answer dropped (only
+   the newest full load lands), but it still ended the loading state, with nothing on screen until the
+   reread landed. This was C2's 0.73 s. Fixed in `d6703458`: only the newest full load ends the loading
+   state, silent or not, and a superseded one shows no error over the newer one.
+
+What lands is unchanged in both.
+
+| Cold link open of the DM | "No messages yet." seen | Link to messages | Evidence |
+|---|---|---|---|
+| `9cecb964` (before) | **3 of 3** (before the opening load began) | 6.4 / 4.9 / 4.4 s | `no-messages-flash-before-9cecb964.json` |
+| `69939a05` (after) | **0 of 3**: loading, then messages | 6.1 / 4.9 / 5.7 s | `no-messages-flash-after-69939a05.json` |
+
+In the third run after the fix, the reread started at 7.02 s while the opening load was still in flight
+(it ended at 7.16 s). The loading state held until the reread landed (messages at 7.91 s); before the
+fix, that gap was C2's "No messages yet." Tests: `src/main/contracts/messagesLoading.test.mjs`, 5
+assertions, 2 of which fail on the code before `d6703458`. `test:mobile` 145 pass, 1 skipped;
+`test:account-state` 58/58; ESLint clean.
+
+Not changed (proposal, §8): the connect resync's full reread during the opening load costs a second full
+load on every cold open and delays the messages by up to about 0.75 s. The `subscribed` resync already
+owes a since load after the opening load instead; treating the first connect the same way would remove it.
+
+### 6.6 Next windows
+
+1. **B, same-account D3** (server plan `d3-same-account-window.md`). The first attempt (21:34–21:50Z) timed
+   out: no D3-a was sent (`d3-attempt1-timed-out.json`). Re-armed at 23:40:17Z on `69939a05`, waiting up
+   to 60 min. Both phones are mr.jj; the website (iamnaym0ri) sends `[8B test] D3-a`; the A16 signs itself
+   out; D3-b; then the accounts are restored. UTC and ids are recorded for the server's correlation.
+2. **The live v2 matrix** (contract §10) on both phones, then the platform matrices.
 
 ## 7. Convergence and signing (F)
 
 - The iPhone runs `ee95cb76`, whose shared source is identical to `dda95eb7` (its receipt). Since then the
-  shared source has changed once: `9cecb964` (the Back fix: `backStack.js`, `FeedSection.jsx`, tests,
-  `release.json`). The iMac must merge `e7110885` or later; the iPhone's behaviour does not change (the
-  fix is Android-path only), but C needs one shared tree.
+  shared source has changed three times:
+  - `9cecb964`, the Back fix (`backStack.js`, `FeedSection.jsx`, tests, `release.json`);
+  - `d6703458` and `69939a05`, the opening-conversation fixes (`MessagesSection.jsx`, not legal-bound,
+    and a contract test).
+
+  The iMac must merge this checkpoint's head. The Back fix changes nothing on the iPhone. The
+  conversation fixes do: the iPhone shares `MessagesSection` and opens conversations the same way, and
+  should show loading, then messages, never "No messages yet." first.
 - C is not proposed yet: A2, B and the v2 matrix may still change shared code. It will be proposed as the
   first commit after them that both sides build, with the iMac's acknowledgement.
 - Android version code **4** is reserved by the server and set through `RORA_APP_BUILD` at build time, so no
@@ -237,6 +294,12 @@ Not changed in this pass (the reliable-send path; coordinator's call), DEFERRED.
    operation as soon as a reread shows a new own message. Coordinator's call; not changed.
 6. Correlation request: G8 (event 1799, posted on the A16 at 20:46:52.750Z, during forced deep idle) has no
    recorded message id here.
+7. Client proposal (§6.5): the stream's first connect rereads the open conversation in full while its
+   opening load is still on its way, so every cold open makes two full loads and shows its messages up to
+   about 0.75 s later. The `subscribed` resync already owes one since load after the opening load
+   instead; the first connect could do the same. Not changed (the refresh path; the coordinator's call).
+8. Push timing (observed, no action): behind the list, the FCM notification came 4.9 s after the realtime
+   doorbell had updated the list (A2 step 3).
 
 ## 9. Device state
 
@@ -244,6 +307,7 @@ Fixture server stopped and `adb reverse` removed after every run; no fixture cre
 or Rora notification left; private screenshots, keyguard and shade dumps and the sign-in helper's
 screenshot deleted; no `rora-*` file on the phone; settings as the owner had them (buttons navigation, font
 1.0, lock-screen content on (1), lock-screen style icons only (1), Doze ACTIVE); mr.jj signed in;
-notification binding `active` (21:04:40Z). Sent from the A16 this round: the 8 window-A cues (§6.1). One
-Feed like request was attempted earlier and failed at DevTools; the Back check opened and closed a post's
-comments without changing anything.
+notification binding `active` (23:40:14Z). Sent from the A16 this round: 12 "[8B test]" cues (8 in
+window A, 3 in A2, 1 in C2), one copy each. One Feed like request was attempted earlier and failed at
+DevTools; the Back check opened and closed a post's comments without changing anything; the flash checks
+opened the DM six times (reads only). The D3 window is running on the A16 (§6.6).
