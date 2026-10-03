@@ -4,7 +4,7 @@ import Intents
 import UserNotifications
 import os
 
-/// Rora's notification service extension (notification contract v2, r4).
+/// Rora's notification service extension (notification contract v2, r5).
 ///
 /// A v2 conversation push arrives with the generic text ("You have 3 new
 /// messages") and no name, picture or message in the payload. Here the phone
@@ -13,16 +13,18 @@ import os
 /// notification. Every other push (payload v1) passes through untouched.
 ///
 /// What a v2 push becomes:
-/// - **Enriched:** the details answered for the account on this phone.
-/// - **Generic, as sent:** enrichment could not finish (no credential yet,
-///   expired, not readable before the first unlock, offline, slow, refused):
-///   the push's own text, count, badge and sound. A notification is never
-///   lost over its details.
-/// - **Minimal:** the push is known not to belong to the account now on this
-///   phone (another account's tag; a logout, account change or revoked
-///   binding since). "Rora / You have new messages", with no count, badge,
-///   sound, picture or identity. iOS shows it anyway: withholding it needs
-///   Apple's filtering entitlement, which this extension does not have.
+/// - **Enriched:** the details answered for the account on this phone, under
+///   the category for their current unread count.
+/// - **Generic, as sent:** enrichment could not finish for this account's own
+///   push (expired credential, offline, slow, refused): the push's own text,
+///   count, badge and sound, under the count-free category. A notification is
+///   never lost over its details.
+/// - **Minimal:** the push cannot be authorized for the account now on this
+///   phone (another account's tag; no credential, including before the first
+///   unlock; a logout, account change or revoked binding since; `404`).
+///   "Rora / You have new messages", with no count, badge, sound, picture or
+///   identity. iOS shows it anyway: withholding it needs Apple's filtering
+///   entitlement, which this extension does not have.
 ///
 /// The account binding is checked when the push arrives and again after the
 /// answers, before donating the conversation and before completing, so a
@@ -50,9 +52,9 @@ final class NotificationService: UNNotificationServiceExtension {
         case .asSent:
             finish(original, outcome: "as sent")
         case .generic:
-            finish(Self.generic(original), outcome: "generic: no usable credential")
-        case .stale:
-            finish(Self.minimal(original), outcome: "minimal: not this account's")
+            finish(Self.generic(original), outcome: "generic: credential expired")
+        case .minimal:
+            finish(Self.minimal(original), outcome: "minimal: not authorized for this account")
         case .fetch(let push, let credential):
             let task = Task {
                 let (content, outcome) = await Self.enrich(original, push: push, credential: credential)
@@ -92,13 +94,13 @@ final class NotificationService: UNNotificationServiceExtension {
 
     // MARK: - Content
 
-    /// The push's own generic text, under the category whose hidden-preview
-    /// text carries its count. Badge, sound and level stay as sent. v1 pushes
-    /// never come here.
+    /// The push's own generic text. Badge, sound and level stay as sent; the
+    /// category is the count-free one, since the payload's count (the one the
+    /// server put in `aps.category`) may be stale by now. v1 pushes never
+    /// come here.
     private static func generic(_ content: UNNotificationContent) -> UNNotificationContent {
         guard let copy = content.mutableCopy() as? UNMutableNotificationContent else { return content }
-        let count = RoraConversationPush(userInfo: content.userInfo)?.count ?? 0
-        copy.categoryIdentifier = RoraNotificationCategory.forUnread(count)
+        copy.categoryIdentifier = RoraNotificationCategory.conversation
         return copy
     }
 
@@ -152,9 +154,11 @@ final class NotificationService: UNNotificationServiceExtension {
             quiet.sound = nil
             if let badge { quiet.badge = NSNumber(value: badge) }
             return (quiet, "generic, silent: read elsewhere")
-        case .genericAndForget:
+        case .minimalAndForget:
             RoraNotificationStore.forget(attachmentTag: credential.attachmentTag)
             return (minimal(original), "minimal: credential revoked")
+        case .minimal:
+            return (minimal(original), "minimal: details unavailable")
         case .generic:
             guard stillCurrent(push) else { return (minimal(original), "minimal: cleared during details") }
             return (generic(original), "generic: details \(answer.map { String($0.status) } ?? "unanswered")")

@@ -3,7 +3,7 @@ import Foundation
 /// What the notification service extension decides, kept free of UIKit and
 /// Intents so fixtures can exercise it on any Mac (ios/App/Tests/
 /// NotificationPlanFixtures, run by scripts/mobile/notificationPlan.test.mjs).
-/// Notification contract v2, r4.
+/// Notification contract v2, r5.
 
 /// A v2 conversation push (section 5): string fields under "r".
 struct RoraConversationPush: Equatable {
@@ -73,16 +73,18 @@ enum RoraNotificationPlan {
     enum Route: Equatable {
         /// Not a v2 conversation push: delivered exactly as sent.
         case asSent
-        /// The push's own generic text, for the account on this phone: its
-        /// count, badge and sound (the credential is missing, expired or not
-        /// yet readable).
+        /// The push's own generic text, for the account on this phone (its
+        /// tag matches a stored credential that has expired): its count,
+        /// badge and sound, under the count-free category.
         case generic
-        /// Known not to belong to the account now on this phone: another
-        /// account's tag, or an explicit clear since (logout, account change,
-        /// a revoked binding). The minimal alert: no count, badge, sound or
+        /// Cannot be authorized for the account now on this phone (r5 minimal
+        /// fallback): another account's tag, no credential (never stored,
+        /// dropped, cleared by a logout or account change, or not readable
+        /// before the first unlock), or a credential left behind a clear.
+        /// "Rora / You have new messages": no count, badge, sound or
         /// identity. iOS cannot withhold it without Apple's filtering
         /// entitlement, which this extension does not have.
-        case stale
+        case minimal
         /// Fetch the details with this credential.
         case fetch(RoraConversationPush, RoraNotificationCredential)
     }
@@ -90,15 +92,15 @@ enum RoraNotificationPlan {
     static func route(userInfo: [AnyHashable: Any], reading: RoraNotificationReading, now: Date) -> Route {
         guard let push = RoraConversationPush(userInfo: userInfo) else { return .asSent }
         switch reading {
-        case .unavailable:
-            // Before the first unlock since the phone started, nothing can be
-            // checked. The server only sends to the binding it holds, so this
-            // is most likely the account on the phone: generic, as sent.
-            return .generic
-        case .absent(let boundary):
-            return boundary?.state == .cleared ? .stale : .generic
+        case .unavailable, .absent:
+            // Nothing to check the push's tag against. Before the first
+            // unlock since the phone started the keychain cannot be read; a
+            // push queued before a logout or an account change can still
+            // arrive; so the payload's count, badge and sound may not be this
+            // account's. Not broadened to get an alert out.
+            return .minimal
         case .stored(let credential, let boundary):
-            guard boundary?.state != .cleared, push.attachmentTag == credential.attachmentTag else { return .stale }
+            guard boundary?.state != .cleared, push.attachmentTag == credential.attachmentTag else { return .minimal }
             // Expired: generic until the next foreground registration refreshes it.
             guard credential.expiresAt > now else { return .generic }
             return .fetch(push, credential)
@@ -123,14 +125,20 @@ enum RoraNotificationPlan {
 
     enum DetailsOutcome: Equatable {
         case render(RoraDisplayDetails)
+        /// Enrichment unavailable (credential_invalid or _expired, 429, 5xx,
+        /// timeout, offline): the push's own generic text, count-free category.
         case generic
         /// Read on another device since (unread 0, r2): iOS cannot withdraw a
         /// delivered push without the filtering entitlement, so it shows the
         /// generic text without sound, with the server's newer badge if known.
         case genericSilent(badge: Int?)
-        /// Generic, and the stored credential is deleted: its binding was
-        /// replaced (logout, account switch, revoke-all, deletion, downgrade).
-        case genericAndForget
+        /// Not shown to this account (404 unavailable, which never says why):
+        /// the minimal fallback (r5).
+        case minimal
+        /// The minimal fallback, and the stored credential is deleted: its
+        /// binding was replaced (logout, account switch, revoke-all,
+        /// deletion, restriction, downgrade).
+        case minimalAndForget
     }
 
     /// The table in section 4. `status` is nil for no answer (timeout, offline).
@@ -145,9 +153,11 @@ enum RoraNotificationPlan {
         case 401:
             // credential_revoked forgets it; credential_expired and
             // credential_invalid only fall back.
-            return errorCode(body) == "credential_revoked" ? .genericAndForget : .generic
+            return errorCode(body) == "credential_revoked" ? .minimalAndForget : .generic
+        case 404:
+            return .minimal
         default:
-            // 404 unavailable (never says why), 429, 503 and anything else.
+            // 429, 503 and anything else.
             return .generic
         }
     }
