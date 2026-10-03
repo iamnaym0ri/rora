@@ -83,6 +83,13 @@ final class ConversationNotifications {
     private static volatile String activeGroupKey;
     private static volatile boolean foreground;
     private static volatile Bitmap bundledIcon;
+    // Bumped by clearAll (logout, account change, a revoked credential). Work
+    // that began under an older generation posts nothing and caches nothing,
+    // so a late answer cannot put the previous account back on screen or on
+    // disk; posting and clearing take the same lock, so neither can slip
+    // between the other's check and its effect.
+    private static final Object POSTING = new Object();
+    private static long generation;
 
     private ConversationNotifications() {}
 
@@ -92,6 +99,7 @@ final class ConversationNotifications {
 
     /** One v2 push, on the messaging service's worker thread. */
     static void deliver(Context context, String messageId, Map<String, String> data) {
+        final long gen = generation();
         String e = data.get("e"), a = data.get("a"), g = data.get("g"), n = data.get("n");
         if (!matches(DIGITS, e) || !matches(TAG, a) || !matches(GROUP, g) || !matches(DIGITS, n)) return;
         JSONObject binding = NotificationCredentialStore.load(context);
@@ -103,19 +111,30 @@ final class ConversationNotifications {
         if (!claim(g, event)) return;
         boolean alert = "1".equals(data.get("s"));
         long startedAt = System.currentTimeMillis();
+        if (alert) {
+            // After a read the next message starts a new run, which alerts.
+            clearedAt.remove(g);
+        } else if (clearedAt.containsKey(g)) {
+            // Read here since this conversation's last run began: a quiet push
+            // may be older news delivered late (normal priority waits for Doze).
+            // Posted only if Rora still counts it unread.
+            ConversationEnrichJob.schedule(context, messageId, data, startedAt, true);
+            return;
+        }
         Identity known = Identity.load(context, g);
         // 1. At once, from the push alone.
         StatusBarNotification existing = shown(context, g);
         boolean quiet = alert ? false : existing == null || wasQuiet(existing);
-        post(context, messageId, data, Content.of(context, known, parseCount(n)), alert, quiet);
+        post(context, messageId, data, Content.of(context, known, parseCount(n)), alert, quiet, gen, startedAt);
         // 2. Then from Rora, in an expedited job, unless this is a quiet update
         // for a conversation it already knows.
         if (!alert && known != null) return;
-        ConversationEnrichJob.schedule(context, messageId, data, startedAt);
+        ConversationEnrichJob.schedule(context, messageId, data, startedAt, false);
     }
 
     /** The job's half: Rora's answer for a push posted at `postedAt`. */
     static void enrich(Context context, PersistableBundle job) {
+        final long gen = generation();
         Map<String, String> data = new HashMap<>();
         for (String key : DATA_KEYS) {
             String value = job.getString(key);
@@ -130,7 +149,7 @@ final class ConversationNotifications {
         if (newest != null && newest > event) return;
         Identity known = Identity.load(context, g);
         Details details = Details.fetch(binding, e, System.currentTimeMillis() + BUDGET_MS);
-        settle(context, binding, data, details, job.getString("messageId"), event, job.getLong("postedAt"), known);
+        settle(context, binding, data, details, job.getString("messageId"), event, job.getLong("postedAt"), known, gen, job.getBoolean("verify", false));
     }
 
     /**
@@ -138,6 +157,7 @@ final class ConversationNotifications {
      * the front: read or withdrawn ones go, the rest update quietly.
      */
     static void reconcile(Context context) {
+        final long gen = generation();
         final JSONObject binding = NotificationCredentialStore.load(context);
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager == null) return;
@@ -158,7 +178,7 @@ final class ConversationNotifications {
                 long startedAt = System.currentTimeMillis();
                 Identity known = Identity.load(context, g);
                 Details details = Details.fetch(binding, e, startedAt + BUDGET_MS);
-                settle(context, binding, data, details, "rora-v2-" + e, Long.parseLong(e), startedAt, known);
+                settle(context, binding, data, details, "rora-v2-" + e, Long.parseLong(e), startedAt, known, gen, false);
             }, "rora-notifications");
             asks.add(ask);
             ask.start();
@@ -176,17 +196,36 @@ final class ConversationNotifications {
 
     /** Logout or account change: nothing of the previous account stays on screen or on disk. */
     static void clearAll(Context context) {
-        activeGroupKey = null;
-        newestPosted.clear();
-        clearedAt.clear();
+        synchronized (POSTING) {
+            generation++;
+            activeGroupKey = null;
+            newestPosted.clear();
+            clearedAt.clear();
+            NotificationManagerCompat.from(context).cancelAll();
+        }
         Identity.clearAll(context);
-        NotificationManagerCompat.from(context).cancelAll();
+    }
+
+    private static long generation() {
+        synchronized (POSTING) {
+            return generation;
+        }
     }
 
     /** The conversation was read here: its notification goes, and answers already on their way stay unposted. */
     static void clearConversation(Context context, String g) {
-        clearedAt.put(g, System.currentTimeMillis());
-        cancel(context, g);
+        synchronized (POSTING) {
+            clearedAt.put(g, System.currentTimeMillis());
+            cancel(context, g);
+        }
+    }
+
+    /** A protocol 1 registration: cached names and pictures go; shown notifications stay. */
+    static void forgetIdentities(Context context) {
+        synchronized (POSTING) {
+            generation++;
+        }
+        Identity.clearAll(context);
     }
 
     static void setActiveConversation(String g) {
@@ -213,12 +252,14 @@ final class ConversationNotifications {
 
     /** What Rora answered for a push already posted: update it in place, remove it, or leave it. */
     private static void settle(Context context, JSONObject binding, Map<String, String> data, Details details,
-                               String messageId, long event, long startedAt, Identity known) {
+                               String messageId, long event, long startedAt, Identity known, long gen, boolean verify) {
         String g = data.get("g");
         if (details.outcome == Outcome.REVOKED) {
-            NotificationCredentialStore.clear(context);
-            Identity.clearAll(context);
-            cancel(context, g);
+            // The binding was replaced (logout elsewhere, revoke-all, deletion):
+            // nothing of it stays, this conversation or any other. Only while it
+            // is still the stored binding: an answer for an older one leaves a
+            // newer account alone.
+            if (generation() == gen && NotificationCredentialStore.clearIf(context, binding.optString("credential"))) clearAll(context);
             return;
         }
         // Could not ask (offline, slow, refused for now): what is shown stays.
@@ -230,14 +271,15 @@ final class ConversationNotifications {
         Long newest = newestPosted.get(g);
         if (newest != null && newest > event) return;
         if (details.outcome == Outcome.DROP || details.outcome == Outcome.READ) { cancel(context, g); return; }
-        Identity identity = Identity.save(context, g, details, known);
+        Identity identity = Identity.save(context, g, details, known, gen);
         // Read here, or opened on screen, while the answer was on its way.
         Long cleared = clearedAt.get(g);
         if ((cleared != null && cleared >= startedAt) || onScreen(g)) return;
-        // Tapped or swiped away meanwhile: not brought back.
+        // Tapped or swiped away meanwhile: not brought back. A verified quiet
+        // push had posted nothing yet, so it posts now, quietly.
         StatusBarNotification existing = shown(context, g);
-        if (existing == null) return;
-        post(context, messageId, data, Content.of(context, details, identity), false, wasQuiet(existing));
+        if (existing == null && !verify) return;
+        post(context, messageId, data, Content.of(context, details, identity), false, existing == null || wasQuiet(existing), gen, startedAt);
     }
 
     /**
@@ -246,7 +288,7 @@ final class ConversationNotifications {
      * notification that began without sound, so its later updates keep the
      * same silent state and group instead of moving it.
      */
-    private static void post(Context context, String messageId, Map<String, String> data, Content content, boolean alert, boolean quiet) {
+    private static void post(Context context, String messageId, Map<String, String> data, Content content, boolean alert, boolean quiet, long gen, long startedAt) {
         ensureChannel(context);
         String g = data.get("g");
         PendingIntent tap = tapIntent(context, messageId, data);
@@ -282,10 +324,18 @@ final class ConversationNotifications {
                 .addMessage(content.body, System.currentTimeMillis(), sender.build()));
         }
         if (content.picture != null) builder.setLargeIcon(content.picture);
-        try {
-            NotificationManagerCompat.from(context).notify(g, NOTIFICATION_ID, builder.build());
-        } catch (SecurityException notAllowed) {
-            // Notifications are off for Rora: the OS has the last word.
+        Notification built = builder.build();
+        synchronized (POSTING) {
+            // Cleared (logout, another account, revoked) since this push began,
+            // or this conversation read here since.
+            if (gen != generation) return;
+            Long readHere = clearedAt.get(g);
+            if (readHere != null && readHere >= startedAt) return;
+            try {
+                NotificationManagerCompat.from(context).notify(g, NOTIFICATION_ID, built);
+            } catch (SecurityException notAllowed) {
+                // Notifications are off for Rora: the OS has the last word.
+            }
         }
     }
 
@@ -464,13 +514,15 @@ final class ConversationNotifications {
         }
 
         /** Records Rora's answer. A picture that could not arrive keeps the one already known. */
-        static Identity save(Context context, String g, Details details, Identity known) {
+        static Identity save(Context context, String g, Details details, Identity known, long gen) {
             boolean dm = "dm".equals(details.kind);
             Bitmap avatar = !dm || details.picture == Picture.NONE ? null
                 : details.picture == Picture.SHOWN ? details.avatar
                 : known != null ? known.avatar : null;
             Identity identity = new Identity(dm ? "dm" : "group", details.title, avatar);
             synchronized (LOCK) {
+                // Cleared since this answer was asked for: it is not kept.
+                if (generation() != gen) return identity;
                 try {
                     File folder = folder(context);
                     if (!folder.isDirectory() && !folder.mkdirs()) return identity;

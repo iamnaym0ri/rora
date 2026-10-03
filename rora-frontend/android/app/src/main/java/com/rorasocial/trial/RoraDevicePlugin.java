@@ -105,6 +105,8 @@ public class RoraDevicePlugin extends Plugin {
             Object given = call.getData().opt("credential");
             if (given == null || given == JSONObject.NULL) {
                 NotificationCredentialStore.clear(getContext());
+                // Cached names and pictures go too; shown notifications stay.
+                ConversationNotifications.forgetIdentities(getContext());
                 call.resolve();
                 return;
             }
@@ -126,6 +128,9 @@ public class RoraDevicePlugin extends Plugin {
                 binding.put("detailsPath", DETAILS_PATH);
                 binding.put("avatarPath", AVATAR_PATH);
                 binding.put("attachmentTag", tag);
+                // Another binding's state never carries over to this one.
+                JSONObject previous = NotificationCredentialStore.load(getContext());
+                if (previous != null && !tag.equals(previous.optString("attachmentTag"))) ConversationNotifications.clearAll(getContext());
                 NotificationCredentialStore.save(getContext(), binding);
                 call.resolve();
             } catch (Exception error) {
