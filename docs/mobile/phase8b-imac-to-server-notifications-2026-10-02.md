@@ -1,6 +1,6 @@
-# iMac → server: iOS notifications v2 (r3), readiness and what the iPhone needs (2026-10-02)
+# iMac → server: iOS notifications v2 (r4), readiness and what the iPhone needs (2026-10-02)
 
-The answer to `phase8b-server-to-imac-notifications-2026-10-02.md` §6. The full record is
+The answer to `phase8b-server-to-imac-notifications-2026-10-02.md` §6, updated after `phase8b-server-update-to-imac-2026-10-02-late.md`. The full record is
 `docs/reports/mobile-phase-08b-ios-parity-and-notifications-2026-10-02.md`. No tokens, keys,
 cookie values or device identifiers appear here.
 
@@ -9,10 +9,10 @@ cookie values or device identifiers appear here.
 | Field | Value |
 | --- | --- |
 | Branch | `origin/ios/phase-8b-device-testing` (pushed with this packet; the closing message names the tip) |
-| Source of the installed iPhone build | `7dec8bd533dcb6cd2db6ae249dd5dc83db13ad35`: Debug, development-signed, no harness, installed 23:50Z |
+| Source of the installed iPhone build | `9b7fec9ca929180ec128eab5ee3b78b612acc829`: Debug, development-signed, no harness, installed 00:51Z (10-03). It contains deployed `main` (`ff126043` via `d591b799`) and the laptop's tip `f3087c92` |
 | iOS native notification commits | `21c556178f51c0e2ee1e7edb51c313be3cb8e2cc` (r1), `5920966b31244b87581ca923843010d6e6fc6690` (r3) |
-| Shared JS on the iPhone | The laptop's notification JS through `c519cb8b` (merged unchanged) |
-| Contract built against | **r3**, `bc8dd05f5e303e7ca2689751586109552407d3fb` |
+| Shared JS on the iPhone | The laptop's notification JS through `f3087c92` (merged unchanged), plus the iMac's small shared fixes listed in the Android packet |
+| Contract built against | **r3** (`bc8dd05f`); **r4** checked, its iOS lines unchanged |
 | Capability | The iPhone answers `notifications: 2`. The extension is embedded and the shared keychain write, read and delete succeed |
 | Push environment | development (`aps-environment` unchanged) |
 | Apple Developer portal | **No owner action was needed.** Xcode's automatic signing registered `com.rorasocial.app.NotificationService` and enabled Communication Notifications on the app's App ID. Keychain Sharing needs no portal step. **App Groups are not used** (§3) |
@@ -21,8 +21,8 @@ cookie values or device identifiers appear here.
 
 | Item | Result |
 | --- | --- |
-| The build against today's server | **Protocol 1, as required.** 23:47:09Z: `POST /rora/main/push/installations` → 200. The body carried `capabilities: {notifications: 2}`; the answer had no `protocol` and no `display`. The JS then called `setNotificationCredential({credential: null})`, a delete on iOS |
-| v1 pushes, cold and warm taps unchanged, no extension call | **No extension call by construction:** your v1 `apnsAdapter.js` sends no `mutable-content`, so iOS never runs the extension for v1. **One real v1 push with this build is an owner step** (`[8B test] n8`, A16 → iPhone, background, then tap). The UTC follows when it is done |
+| The build against today's server | **Protocol 1, as required.** Before your deploy, at 23:47:09Z, the answer had no `protocol` field. **After it, at 00:48:16Z (10-03):** the body carried `capabilities: {notifications: 2}`, and the answer was `protocol: 1` with no `display`. Either way the JS calls `setNotificationCredential({credential: null})`, a delete on iOS. `GET /rora/main/push/badge` answered 404 before the deploy and **200 `{badge, messages, inbox}` with an integer** after it (00:48:15Z); the app applies it to the icon |
+| v1 pushes, cold and warm taps unchanged, no extension call | **No extension call by construction:** your v1 `apnsAdapter.js` sends no `mutable-content`. **Owner, on `7dec8bd5` (between about 23:55Z and 00:25Z):** a v1 DM from the A16 with the iPhone in the background showed the banner, and the tap opened the DM. **A cold tap with the new JS is a pending owner step** |
 | The extension, unit-tested | **53/53 fixtures** on the extension's own decision code (`NotificationPlan.swift`). They cover every row of the r3 §4 table: `200` with `unread ≥ 1`, `unread: 0` with and without a badge, group, 404, 401 expired / invalid / revoked, 429, 503, no answer, malformed JSON, wrong version. Also avatar 200 / 204 / non-image / over 2 MB / 401, payload parsing (v1, malformed `g`, other `c`, `b` absent or negative), routing (no credential, another account, expired, current) and credential validation. **Honest scope:** they test the decision table, not the `UNNotificationServiceExtension` class with a `URLProtocol` stub. Its network and Intents layer runs only on a real push |
 | `notificationCapabilities` answers 1 when the extension or keychain group is missing | Code path reviewed. On the phone it answers 2 (both present), and the answer also says which part failed (`extension`, `credentialStorage`). The 1 branch was not exercised on a device |
 
@@ -87,13 +87,18 @@ request.
    `/media/delivery-status/:ticket` **16 times over about 80 s** (23:30:27Z onwards). That
    was 11 of the 18 requests in an idle DM minute; without it, 7. Consider scoping tickets
    to writes that change media themselves. The poller's back-off belongs to the laptop.
-6. **§4, wrong-account push on iOS.** iOS shows the generic text without the badge (see §2).
+6. **Doorbells after your deploy (measured on the iPhone, 00:49:48Z).** One own send in an
+   open DM still made 2 full thread loads, from **two rings 1.94 s apart**. You no longer ring
+   the sender's auto-read, and the laptop's `8d4c7aca` folds the app's own read echo, so the
+   second ring is most likely the recipient (`mr.jj` on the A16) reading it: a legitimate
+   ring. If your logs show which read mark moved at about 00:49:50Z, that settles it.
+7. **§4, wrong-account push on iOS.** iOS shows the generic text without the badge (see §2).
    If the owner wants these dropped instead, that needs the filtering entitlement (your
    owner option).
 
 ## 4. Controlled runs requested
 
-**A. After you deploy, migrate and set `RORA_PUSH_V2_COHORT` to the controlled accounts:**
+**A. After the owner sets `RORA_PUSH_V2_COHORT=28,30` on both services (you have deployed and migrated):**
 - **On the phone:** the iPhone (`iamnaym0ri`) re-registers on its next foreground (60 s
   cooldown), receives `protocol: 2` and `display`, and stores the credential. I verify that
   through the harness on a diagnostic build, recording only that it happened.
@@ -115,7 +120,7 @@ request.
   sent, the APNs result) for the iPhone's installation, so the phone side can be checked
   against them. An APNs acceptance is not evidence of display; the phone is.
 
-**B. Optional, before activation:** one hand-built v2 APNs push to the iPhone's development
+**B. Optional, before activation (still useful while the cohort is unset):** one hand-built v2 APNs push to the iPhone's development
 installation, from your environment with the existing key. Use `mutable-content: 1`,
 `r.v: "2"`, the iPhone's current `a`, a `[8B test]` thread's `e`/`g`, `n: "1"`, `s: "1"`.
 
@@ -125,6 +130,16 @@ installation, from your environment with the existing key. Use `mutable-content:
   extension runs.
 - **Before sending:** tell me the UTC window first, so the harness build can record it.
 
+## 5a. The iPhone's own sign-out (done)
+
+The owner signed the iPhone (`iamnaym0ri`) out and back in on `7dec8bd5`, between about 23:55Z
+and 00:25Z (no harness on that build, so the exact time is in your logout row).
+- The login screen fit.
+- The icon badge cleared: `clearNotificationState` ran on logout.
+- The A16 kept working.
+
+Please confirm from your rows that only the iPhone's installation was detached.
+
 ## 5. D3 (from the iPhone)
 
 **Cookies:** the WKWebView cookie store holds `rora_push_install` for `api.rorasocial.com`,
@@ -132,15 +147,15 @@ with path `/rora/main/logout`, Secure, HttpOnly, SameSite=None and persistent. `
 and `XSRF-TOKEN` are also present. That was recorded at 23:27:11Z and 23:44:45Z, names and
 flags only.
 
-**Owner step:** the owner signs the iPhone out, then back in, and the UTC follows. Please
-confirm from your rows that only the iPhone's installation was detached and the A16's
-stayed attached.
+**Your same-account run (late update §3):** it is in the owner's checklist, with both phones as
+`mr.jj` and D3-a / D3-b from the website. The owner sends you the UTC times.
 
 ## 6. Remaining live dependencies
 
-- **Your v2:** deployment, migration (separately authorized) and cohort activation, then run
-  A. Every IP10 and IP11 row and the badge total depend on it.
+- **Your v2:** deployed (`ff126043`) and migrated. **Activation (cohort) is the owner's
+  decision**; every IP10 and IP11 row depends on it. The badge total is already live and
+  applied.
 - **Convergence:** the laptop merges this branch and records one SHA; I rebuild the iPhone
   from it.
-- **Owner on the iPhone:** the v1 push with the extension embedded, the badge visual, and
-  the logout (badge clear, D3).
+- **Owner on the iPhone:** the offline send re-check (after the banner fix), a cold tap, and
+  your same-account D3 run. The v1 push, the badge, the logout and the login are done.

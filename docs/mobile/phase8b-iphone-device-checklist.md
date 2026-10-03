@@ -5,7 +5,7 @@
 - **Accounts:** the controlled pair is the iPhone's `iamnaym0ri` and the Galaxy's `mr.jj`, owner-confirmed; the table in §2 is the September plan.
 - **Screen:** the iPhone 11 has a **notch** (safe area 48 pt top, 34 pt bottom), not a Dynamic Island.
 - **Screenshots:** debug-only test builds can drive and snapshot the WebView from the Mac through a harness that is never committed; system surfaces (Home Screen, banners, lock screen) still need the owner.
-- **Notifications v2:** the iOS native side (contract r3) is installed; its rows wait for the server's activation (report §5).
+- **Notifications v2:** the iOS native side (contract r3/r4) is installed. The server deployed and migrated v2 on 2026-10-02 (`ff126043`); its rows wait for the owner's cohort activation (report §5).
 
 Prepared September 30, 2026 (America/Chicago) on the borrowed iMac, before the iPhone was connected. The original status line read: nothing below has run on a phone. A row passes only with an observation from this device (or a clearly attributed owner observation), never from a simulator, browser, bundle inspection or provider response alone.
 
