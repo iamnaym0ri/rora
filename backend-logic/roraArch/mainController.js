@@ -1277,6 +1277,7 @@ router.post("/push/resolve", requireAuth, rateLimit("push", 60, 60), validate(pu
 // the handler. The badge route is the app's own session reconciliation.
 router.get("/push/display", pushDisplay.getDisplayDetails());
 router.get("/push/display/avatar", pushDisplay.getDisplayAvatar());
+router.get("/push/display/binding", pushDisplay.getDisplayBinding());
 router.get("/push/badge", requireAuth, rateLimit("push-badge", 60, 60), pushDisplay.getBadge());
 
 // ─── Main Content V1 (Canonical) ────────────────────────────────────

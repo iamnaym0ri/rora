@@ -352,6 +352,63 @@ export async function readToken(installationId, db = supabase) {
   }
 }
 
+// ─── Which session registered the installation (contract r5 §8) ───────────
+//
+// Ending one session from the account-security page must stop that device's
+// notifications; nothing else on the row says which session registered it.
+// `session_ref` is the session store's row key (a lookup hash of the session
+// id, never the id). Added by TRACK_B_2026-10-03_push_session_ref.sql; until
+// it exists both functions are no-ops, which is exactly the old behaviour.
+
+let sessionRefMissingUntil = 0;
+
+function isSessionRefMissing(error) {
+  const code = String(error?.code || "").toUpperCase();
+  const message = String(error?.message || "").toLowerCase();
+  return code === "42703" || code === "PGRST204" || (message.includes("session_ref") && (message.includes("does not exist") || message.includes("could not find")));
+}
+
+/** Record the registering session. Writes only when it changed; never throws for a missing column. */
+export async function recordSessionRef({ installationId, userId, sessionRef }, db = supabase, now = Date.now()) {
+  if (!installationId || !userId || !sessionRef || sessionRefMissingUntil > now) return false;
+  const { error } = await db
+    .from("push_installations").update({ session_ref: sessionRef })
+    .eq("installation_id", installationId).eq("user_id", userId)
+    .filter("session_ref", "isdistinct", sessionRef);
+  if (error) {
+    if (isSessionRefMissing(error)) { sessionRefMissingUntil = now + 60_000; return false; }
+    throw error;
+  }
+  return true;
+}
+
+/**
+ * Detach this account's installations registered by any of these sessions
+ * (row keys). Revision-conditional like every other detach, so a device that
+ * has since been re-attached by a newer binding is left alone.
+ */
+export async function detachForSessionRefs({ userId, sessionRefs, reason }, db = supabase, now = Date.now()) {
+  const refs = [...new Set((sessionRefs || []).filter((ref) => typeof ref === "string" && ref.length >= 16))];
+  if (!userId || !refs.length || sessionRefMissingUntil > now) return 0;
+  const { data, error } = await db
+    .from("push_installations").select("installation_id, attachment_revision")
+    .eq("user_id", userId).in("session_ref", refs);
+  if (error) {
+    if (isSessionRefMissing(error)) { sessionRefMissingUntil = now + 60_000; return 0; }
+    throw error;
+  }
+  let detached = 0;
+  for (const row of data || []) {
+    const result = await detachAccount({ installationId: row.installation_id, expectedRevision: row.attachment_revision, reason }, db);
+    if (result) detached += 1;
+  }
+  return detached;
+}
+
+export function resetSessionRefState() {
+  sessionRefMissingUntil = 0;
+}
+
 /** Account deletion and the retention sweep. */
 export async function purgeForUser(userId, db = supabase) {
   const { error } = await db.from("push_installations").delete().eq("user_id", userId);

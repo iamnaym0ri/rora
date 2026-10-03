@@ -850,10 +850,10 @@ test("routes: the badge route reads the session account and reports unknown hone
   assert.equal(anonymous.statusCode, 401);
   const known = fakeRes();
   await routes.getBadge(routeDeps())({ session: { user: { id: 11 } } }, known);
-  assert.deepEqual(known.body, { badge: 3, messages: 2, inbox: 1 });
+  assert.deepEqual(known.body, { badge: 3, messages: 2, inbox: 1, account: 11 }, "r5: the account lets a client drop a late answer from a previous session");
   const unknown = fakeRes();
   await routes.getBadge(routeDeps({ badge: { badge: null } }))({ session: { user: { id: 11 } } }, unknown);
-  assert.deepEqual(unknown.body, { badge: null });
+  assert.deepEqual(unknown.body, { badge: null, account: 11 });
 });
 
 test("routes: a store failure is a 503, never a crash", async () => {
