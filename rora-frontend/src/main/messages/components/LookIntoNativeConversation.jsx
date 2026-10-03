@@ -254,7 +254,7 @@ export default function LookIntoNativeConversation({
                   {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}
                   {isEditing ? (
                     <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); onSaveEdit?.(message); }}>
-                      <textarea value={editDraft || ""} onChange={(event) => onEditDraftChange?.(event.target.value)} rows={2} maxLength={discussion ? 2000 : 5000} autoFocus />
+                      <textarea aria-label="Edit message" value={editDraft || ""} onChange={(event) => onEditDraftChange?.(event.target.value)} rows={2} maxLength={discussion ? 2000 : 5000} autoFocus />
                       <div className="main-chat-inline-edit-actions"><button type="submit" disabled={isMutating || !String(editDraft || "").trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" onClick={onCancelEdit}>Cancel</button></div>
                     </form>
                   ) : (

@@ -678,6 +678,7 @@ export default function SettingsPage() {
         <SettingsSelect
           value={value ?? ""}
           disabled={disabled || field.readOnly}
+          ariaLabel={field.label}
           options={field.options || []}
           onChange={(next) => setFieldValue(section.key, field.key, next)}
         />
@@ -706,6 +707,7 @@ export default function SettingsPage() {
           options={verseOptions}
           multiple={multiple}
           emptyLabel="No default verse"
+          ariaLabel={field.label}
           disabled={disabled || field.readOnly}
           onChange={(next) => setVerseSelection(section.key, field.key, next)}
         />
@@ -759,6 +761,7 @@ export default function SettingsPage() {
     return (
       <SettingsTextInput
         value={value ?? ""}
+        ariaLabel={field.label}
         disabled={disabled}
         readOnly={field.readOnly}
         onChange={(next) => setFieldValue(section.key, field.key, next)}

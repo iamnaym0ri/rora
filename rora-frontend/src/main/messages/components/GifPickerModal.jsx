@@ -141,7 +141,7 @@ export default function GifPickerModal({
   const hasResults = results.length > 0;
 
   return (
-    <div className="main-gif-modal" role="dialog" aria-modal="true" onClick={onClose}>
+    <div className="main-gif-modal" role="dialog" aria-modal="true" aria-label="GIF picker" onClick={onClose}>
       <div className="main-gif-modal-card" onClick={(event) => event.stopPropagation()}>
         <header>
           <h4>GIF Picker</h4>
@@ -160,6 +160,7 @@ export default function GifPickerModal({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search GIFs"
+              aria-label="Search GIFs"
             />
             {loading ? (
               <div className="main-empty-state">
@@ -171,10 +172,11 @@ export default function GifPickerModal({
               </div>
             ) : hasResults ? (
               <div className="main-gif-grid">
-                {results.map((gif) => (
+                {results.map((gif, index) => (
                   <button
                     key={`gif-${gif.providerId}`}
                     type="button"
+                    aria-label={gif.title || `GIF ${index + 1}`}
                     onClick={() => {
                       onSelect?.(gif);
                       onClose?.();

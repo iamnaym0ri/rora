@@ -457,6 +457,7 @@ function VerseSettingsPanel({
             </div>
             <select
               className="main-verse-settings-select"
+              aria-label="Default verse"
               value={defaultVerse ? verseSettingValue(defaultVerse) : ""}
               onChange={(event) => {
                 const target = resolveSelectedVerse(String(event.target.value || ""));
@@ -476,6 +477,7 @@ function VerseSettingsPanel({
             <p>Pin a verse</p>
             <select
               className="main-verse-settings-select"
+              aria-label="Pin a verse"
               value=""
               onChange={(event) => {
                 const target = resolveSelectedVerse(String(event.target.value || ""));

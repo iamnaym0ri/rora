@@ -4,10 +4,12 @@ export default function SettingsTextInput({
   disabled = false,
   readOnly = false,
   onChange,
+  ariaLabel,
 }) {
   return (
     <input
       className="main-settings-input"
+      aria-label={ariaLabel}
       value={value ?? ""}
       placeholder={placeholder}
       disabled={disabled}

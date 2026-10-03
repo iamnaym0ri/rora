@@ -106,6 +106,7 @@ export default function MessageComposer({
 
         <textarea
           ref={composerInputRef}
+          aria-label="Message"
           value={composerText}
           onSelect={e => onSelectionChange?.(e.target.selectionStart)}
           onChange={(e) => onChangeComposerText?.(e.target.value)}
