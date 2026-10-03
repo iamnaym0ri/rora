@@ -29,6 +29,21 @@ async function expectNoHorizontalOverflow(page) {
   expect(metrics.sectionScrollWidth).toBeLessThanOrEqual(metrics.sectionClientWidth + 1);
 }
 
+// An unselected row's ellipsis is unseen and takes no taps, but it is never
+// `visibility: hidden`, so VoiceOver still reaches the message actions.
+// Playwright counts `opacity: 0` as visible, so the states are read directly.
+async function expectTriggerConcealed(trigger) {
+  await expect(trigger).toHaveCSS("opacity", "0");
+  await expect(trigger).toHaveCSS("pointer-events", "none");
+  await expect(trigger).toHaveCSS("visibility", "visible");
+}
+
+async function expectTriggerRevealed(trigger) {
+  await expect(trigger).toBeVisible();
+  await expect(trigger).toHaveCSS("opacity", "0.9");
+  await expect(trigger).toHaveCSS("pointer-events", "auto");
+}
+
 async function preparePhoneMessages(page, viewport, { withMessages = true } = {}) {
   await page.setViewportSize(viewport);
   await mockAuthenticatedApi(page, {
@@ -221,7 +236,7 @@ test.describe("mobile-messages-phase3", () => {
     await expect(page.locator(".main-conversation-menu-trigger")).toHaveCount(0);
     const firstMessage = page.locator(".main-chat-row").first();
     const firstMessageMenu = firstMessage.locator(".rora-msg-actions-trigger");
-    await expect(firstMessageMenu).toBeHidden();
+    await expectTriggerConcealed(firstMessageMenu);
     const firstMessageText = firstMessage.locator(".main-chat-text");
     await firstMessageText.dispatchEvent("touchstart", {
       touches: [{ identifier: 1, clientX: 180, clientY: 260 }],
@@ -234,7 +249,7 @@ test.describe("mobile-messages-phase3", () => {
     // click. The newly revealed control must remain interactive even during
     // that synthetic-click suppression window.
     await expect(firstMessage).toHaveClass(/is-selected/);
-    await expect(firstMessageMenu).toBeVisible();
+    await expectTriggerRevealed(firstMessageMenu);
     await firstMessageMenu.dispatchEvent("click");
     await expect(firstMessage.locator(".rora-msg-actions-popover")).toBeVisible();
     await firstMessageMenu.dispatchEvent("click");
@@ -267,7 +282,7 @@ test.describe("mobile-messages-phase3", () => {
       touches: [],
     });
     await expect(firstMessage).not.toHaveClass(/is-selected/);
-    await expect(firstMessageMenu).toBeHidden();
+    await expectTriggerConcealed(firstMessageMenu);
 
     // Media-bearing rows use the same action path. Their tall attachment must
     // not cover or clip the menu after the row is selected.
