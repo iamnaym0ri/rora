@@ -1,0 +1,66 @@
+{
+ "at": "2026-10-03T23:56:09.241Z",
+ "serverVersion": "17.6",
+ "md5": {
+  "public.mark_main_thread_read(bigint,bigint)": "68e28228d3890d8c944fe74c5fa1dea3",
+  "public.mark_dm_thread_read(uuid,bigint)": "9eb760b6c6b3c2b8f7e9908e996749ae",
+  "public.guard_media_thread_removal_v1()": "88c115a811285d5dee28177ad57c8486",
+  "public.mutate_owned_main_message_v1(bigint,bigint,bigint,text,text,text)": "5e72ec38d7ef96efad472b6584585497",
+  "public.mutate_owned_dm_message_v1(uuid,bigint,text,text,text)": "b612459f00a47fe63da30fc80456217e",
+  "public.allocate_main_message_id_v1()": "d83efdd292b513e7399529048d162bff"
+ },
+ "beforeInsertTriggers": {
+  "main_messages": [
+   "guard_account_content_write",
+   "guard_media_thread_removal",
+   "media_reference_fence",
+   "risk_block_contact"
+  ],
+  "dm_messages": [
+   "guard_account_content_write",
+   "media_reference_fence",
+   "risk_block_contact"
+  ]
+ },
+ "commitOrderFunctionPresent": false,
+ "owners": [
+  {
+   "relname": "dm_messages",
+   "owner": "postgres"
+  },
+  {
+   "relname": "main_message_threads",
+   "owner": "postgres"
+  },
+  {
+   "relname": "main_messages",
+   "owner": "postgres"
+  }
+ ],
+ "indexes": [
+  {
+   "idx": "dm_messages_pkey",
+   "def": "CREATE UNIQUE INDEX dm_messages_pkey ON public.dm_messages USING btree (id)"
+  },
+  {
+   "idx": "dm_messages_thread_created_idx",
+   "def": "CREATE INDEX dm_messages_thread_created_idx ON public.dm_messages USING btree (thread_id, created_at DESC)"
+  },
+  {
+   "idx": "idx_dm_messages_thread_created",
+   "def": "CREATE INDEX idx_dm_messages_thread_created ON public.dm_messages USING btree (thread_id, created_at DESC)"
+  },
+  {
+   "idx": "idx_main_messages_sender",
+   "def": "CREATE INDEX idx_main_messages_sender ON public.main_messages USING btree (sender_id)"
+  },
+  {
+   "idx": "idx_main_messages_thread",
+   "def": "CREATE INDEX idx_main_messages_thread ON public.main_messages USING btree (thread_id, created_at DESC)"
+  },
+  {
+   "idx": "main_messages_pkey",
+   "def": "CREATE UNIQUE INDEX main_messages_pkey ON public.main_messages USING btree (id)"
+  }
+ ]
+}

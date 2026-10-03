@@ -1,0 +1,5731 @@
+{
+ "server": "deployed",
+ "client": {
+  "commit": "9324bdf2",
+  "variant": "proposed",
+  "files": {
+   "rora-frontend/src/platform/ownReadEcho.js": {
+    "source": "override"
+   },
+   "rora-frontend/src/platform/coalescedRuns.js": {
+    "source": "9324bdf2",
+    "blob": "878a9e9535fd5bbb426afc5f134fbcbc990128e5"
+   },
+   "rora-frontend/src/platform/threadLoadOrder.js": {
+    "source": "9324bdf2",
+    "blob": "69929fdfa056e3d6d023d6ac0cd9840dac9733cb"
+   },
+   "rora-frontend/src/main/lib/roraRealtimeAdapter.js": {
+    "source": "override"
+   },
+   "rora-frontend/src/main/lib/roraRealtimeClient.js": {
+    "source": "9324bdf2",
+    "blob": "bc397a87326d24f883352aa52a669226b8bce6d4"
+   },
+   "rora-frontend/src/main/messages/lib/cursorUtils.js": {
+    "source": "9324bdf2",
+    "blob": "af85782e5f76ba1bc1b29a3111bc84c34623c9ab"
+   }
+  }
+ },
+ "cases": [
+  {
+   "case": "smoke",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000001",
+     "body": "first from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000002",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000001",
+     "body": "first from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000002",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 3,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 17,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 17,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 17,
+     "kind": "reread_requested",
+     "threadId": "9410001"
+    },
+    {
+     "t": 94,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000001"
+     ],
+     "cursor": "2026-10-03T23:51:13.411+00:00|5000001"
+    },
+    {
+     "t": 95,
+     "kind": "expect",
+     "threadKey": "9410001"
+    },
+    {
+     "t": 95,
+     "kind": "read_post",
+     "credit": "5000001",
+     "armed": true
+    },
+    {
+     "t": 113,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 113,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 114,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 218,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 260,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000001"
+     ],
+     "cursor": "2026-10-03T23:51:13.411+00:00|5000001"
+    },
+    {
+     "t": 1269,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1269,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1269,
+     "kind": "reread_requested",
+     "threadId": "9410001"
+    },
+    {
+     "t": 1470,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1510,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000001",
+      "5000002"
+     ],
+     "cursor": "2026-10-03T23:51:14.713+00:00|5000002"
+    },
+    {
+     "t": 1510,
+     "kind": "expect",
+     "threadKey": "9410001"
+    },
+    {
+     "t": 1510,
+     "kind": "read_post",
+     "credit": "5000002",
+     "armed": true
+    },
+    {
+     "t": 1521,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1521,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1521,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    }
+   ]
+  },
+  {
+   "case": "insert rings before the read's answer, change first",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000003",
+     "body": "first from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000004",
+     "body": "second from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000005",
+     "body": "a new message from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000003",
+     "body": "first from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000004",
+     "body": "second from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000005",
+     "body": "a new message from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 11,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 11,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 11,
+     "kind": "reread_requested",
+     "threadId": "9410002"
+    },
+    {
+     "t": 60,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000003"
+     ],
+     "cursor": "2026-10-03T23:51:15.554+00:00|5000003"
+    },
+    {
+     "t": 60,
+     "kind": "expect",
+     "threadKey": "9410002"
+    },
+    {
+     "t": 60,
+     "kind": "read_post",
+     "credit": "5000003",
+     "armed": true
+    },
+    {
+     "t": 71,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 71,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 72,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 211,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 245,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000003"
+     ],
+     "cursor": "2026-10-03T23:51:15.554+00:00|5000003"
+    },
+    {
+     "t": 1310,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1310,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1311,
+     "kind": "reread_requested",
+     "threadId": "9410002"
+    },
+    {
+     "t": 1511,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1561,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000003",
+      "5000004"
+     ],
+     "cursor": "2026-10-03T23:51:16.858+00:00|5000004"
+    },
+    {
+     "t": 1561,
+     "kind": "expect",
+     "threadKey": "9410002"
+    },
+    {
+     "t": 1561,
+     "kind": "read_post",
+     "credit": "5000004",
+     "armed": true
+    },
+    {
+     "t": 1624,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1624,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1624,
+     "kind": "reread_requested",
+     "threadId": "9410002"
+    },
+    {
+     "t": 1624,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1624,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1625,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1825,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1868,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000003",
+      "5000004",
+      "5000005"
+     ],
+     "cursor": "2026-10-03T23:51:17.178+00:00|5000005"
+    },
+    {
+     "t": 1868,
+     "kind": "expect",
+     "threadKey": "9410002"
+    },
+    {
+     "t": 1868,
+     "kind": "read_post",
+     "credit": "5000005",
+     "armed": true
+    },
+    {
+     "t": 1876,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    }
+   ]
+  },
+  {
+   "case": "insert rings before the read's answer, echo first",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000006",
+     "body": "first from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000007",
+     "body": "second from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000008",
+     "body": "a new message from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000006",
+     "body": "first from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000007",
+     "body": "second from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000008",
+     "body": "a new message from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 10,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 10,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 10,
+     "kind": "reread_requested",
+     "threadId": "9410003"
+    },
+    {
+     "t": 77,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000006"
+     ],
+     "cursor": "2026-10-03T23:51:18.032+00:00|5000006"
+    },
+    {
+     "t": 78,
+     "kind": "expect",
+     "threadKey": "9410003"
+    },
+    {
+     "t": 78,
+     "kind": "read_post",
+     "credit": "5000006",
+     "armed": true
+    },
+    {
+     "t": 88,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 88,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 89,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 210,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 270,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000006"
+     ],
+     "cursor": "2026-10-03T23:51:18.032+00:00|5000006"
+    },
+    {
+     "t": 1276,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1276,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1276,
+     "kind": "reread_requested",
+     "threadId": "9410003"
+    },
+    {
+     "t": 1477,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1538,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000006",
+      "5000007"
+     ],
+     "cursor": "2026-10-03T23:51:19.323+00:00|5000007"
+    },
+    {
+     "t": 1538,
+     "kind": "expect",
+     "threadKey": "9410003"
+    },
+    {
+     "t": 1538,
+     "kind": "read_post",
+     "credit": "5000007",
+     "armed": true
+    },
+    {
+     "t": 1599,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1599,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1599,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1599,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1599,
+     "kind": "reread_requested",
+     "threadId": "9410003"
+    },
+    {
+     "t": 1599,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1799,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1863,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000006",
+      "5000007",
+      "5000008"
+     ],
+     "cursor": "2026-10-03T23:51:19.631+00:00|5000008"
+    },
+    {
+     "t": 1863,
+     "kind": "expect",
+     "threadKey": "9410003"
+    },
+    {
+     "t": 1863,
+     "kind": "read_post",
+     "credit": "5000008",
+     "armed": true
+    },
+    {
+     "t": 1879,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    }
+   ]
+  },
+  {
+   "case": "insert rings after the read's answer, change first",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000009",
+     "body": "first from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000010",
+     "body": "second from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000011",
+     "body": "a new message from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000009",
+     "body": "first from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000010",
+     "body": "second from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000011",
+     "body": "a new message from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 8,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 8,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 8,
+     "kind": "reread_requested",
+     "threadId": "9410004"
+    },
+    {
+     "t": 49,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000009"
+     ],
+     "cursor": "2026-10-03T23:51:20.548+00:00|5000009"
+    },
+    {
+     "t": 49,
+     "kind": "expect",
+     "threadKey": "9410004"
+    },
+    {
+     "t": 49,
+     "kind": "read_post",
+     "credit": "5000009",
+     "armed": true
+    },
+    {
+     "t": 58,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 59,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 59,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 208,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 263,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000009"
+     ],
+     "cursor": "2026-10-03T23:51:20.548+00:00|5000009"
+    },
+    {
+     "t": 1298,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1298,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1298,
+     "kind": "reread_requested",
+     "threadId": "9410004"
+    },
+    {
+     "t": 1498,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1559,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000009",
+      "5000010"
+     ],
+     "cursor": "2026-10-03T23:51:21.846+00:00|5000010"
+    },
+    {
+     "t": 1559,
+     "kind": "expect",
+     "threadKey": "9410004"
+    },
+    {
+     "t": 1559,
+     "kind": "read_post",
+     "credit": "5000010",
+     "armed": true
+    },
+    {
+     "t": 1619,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1629,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1629,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1629,
+     "kind": "reread_requested",
+     "threadId": "9410004"
+    },
+    {
+     "t": 1629,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1629,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1829,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1900,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000009",
+      "5000010",
+      "5000011"
+     ],
+     "cursor": "2026-10-03T23:51:22.165+00:00|5000011"
+    },
+    {
+     "t": 1900,
+     "kind": "expect",
+     "threadKey": "9410004"
+    },
+    {
+     "t": 1900,
+     "kind": "read_post",
+     "credit": "5000011",
+     "armed": true
+    },
+    {
+     "t": 1909,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    }
+   ]
+  },
+  {
+   "case": "insert rings after the read's answer, echo first",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000012",
+     "body": "first from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000013",
+     "body": "second from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000014",
+     "body": "a new message from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000012",
+     "body": "first from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000013",
+     "body": "second from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000014",
+     "body": "a new message from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 23,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 23,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 23,
+     "kind": "reread_requested",
+     "threadId": "9410005"
+    },
+    {
+     "t": 59,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000012"
+     ],
+     "cursor": "2026-10-03T23:51:23.112+00:00|5000012"
+    },
+    {
+     "t": 59,
+     "kind": "expect",
+     "threadKey": "9410005"
+    },
+    {
+     "t": 59,
+     "kind": "read_post",
+     "credit": "5000012",
+     "armed": true
+    },
+    {
+     "t": 68,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 68,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 68,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 223,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 270,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000012"
+     ],
+     "cursor": "2026-10-03T23:51:23.112+00:00|5000012"
+    },
+    {
+     "t": 1236,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1236,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1236,
+     "kind": "reread_requested",
+     "threadId": "9410005"
+    },
+    {
+     "t": 1436,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1489,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000012",
+      "5000013"
+     ],
+     "cursor": "2026-10-03T23:51:24.371+00:00|5000013"
+    },
+    {
+     "t": 1489,
+     "kind": "expect",
+     "threadKey": "9410005"
+    },
+    {
+     "t": 1489,
+     "kind": "read_post",
+     "credit": "5000013",
+     "armed": true
+    },
+    {
+     "t": 1547,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1557,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1557,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1557,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1557,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1557,
+     "kind": "reread_requested",
+     "threadId": "9410005"
+    },
+    {
+     "t": 1757,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1826,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000012",
+      "5000013",
+      "5000014"
+     ],
+     "cursor": "2026-10-03T23:51:24.659+00:00|5000014"
+    },
+    {
+     "t": 1827,
+     "kind": "expect",
+     "threadKey": "9410005"
+    },
+    {
+     "t": 1827,
+     "kind": "read_post",
+     "credit": "5000014",
+     "armed": true
+    },
+    {
+     "t": 1839,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    }
+   ]
+  },
+  {
+   "case": "edit rings before the read's answer, change first",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000015",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:27.12063+00:00"
+    },
+    {
+     "id": "5000016",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000015",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:27.12063+00:00"
+    },
+    {
+     "id": "5000016",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 0,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 8,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 8,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 8,
+     "kind": "reread_requested",
+     "threadId": "9410006"
+    },
+    {
+     "t": 47,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000015"
+     ],
+     "cursor": "2026-10-03T23:51:25.569+00:00|5000015"
+    },
+    {
+     "t": 47,
+     "kind": "expect",
+     "threadKey": "9410006"
+    },
+    {
+     "t": 47,
+     "kind": "read_post",
+     "credit": "5000015",
+     "armed": true
+    },
+    {
+     "t": 56,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 57,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 57,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 209,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 263,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000015"
+     ],
+     "cursor": "2026-10-03T23:51:25.569+00:00|5000015"
+    },
+    {
+     "t": 1270,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1270,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1270,
+     "kind": "reread_requested",
+     "threadId": "9410006"
+    },
+    {
+     "t": 1470,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1499,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000015",
+      "5000016"
+     ],
+     "cursor": "2026-10-03T23:51:26.834+00:00|5000016"
+    },
+    {
+     "t": 1500,
+     "kind": "expect",
+     "threadKey": "9410006"
+    },
+    {
+     "t": 1500,
+     "kind": "read_post",
+     "credit": "5000016",
+     "armed": true
+    },
+    {
+     "t": 1532,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1532,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1532,
+     "kind": "reread_requested",
+     "threadId": "9410006"
+    },
+    {
+     "t": 1532,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1532,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1532,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1732,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1801,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000015",
+      "5000016"
+     ],
+     "cursor": "2026-10-03T23:51:26.834+00:00|5000016"
+    }
+   ]
+  },
+  {
+   "case": "edit rings before the read's answer, echo first",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000017",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:29.491982+00:00"
+    },
+    {
+     "id": "5000018",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000017",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:29.491982+00:00"
+    },
+    {
+     "id": "5000018",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 8,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 8,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 8,
+     "kind": "reread_requested",
+     "threadId": "9410007"
+    },
+    {
+     "t": 42,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000017"
+     ],
+     "cursor": "2026-10-03T23:51:27.954+00:00|5000017"
+    },
+    {
+     "t": 42,
+     "kind": "expect",
+     "threadKey": "9410007"
+    },
+    {
+     "t": 42,
+     "kind": "read_post",
+     "credit": "5000017",
+     "armed": true
+    },
+    {
+     "t": 50,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 50,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 51,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 209,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 255,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000017"
+     ],
+     "cursor": "2026-10-03T23:51:27.954+00:00|5000017"
+    },
+    {
+     "t": 1247,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1247,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1247,
+     "kind": "reread_requested",
+     "threadId": "9410007"
+    },
+    {
+     "t": 1447,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1488,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000017",
+      "5000018"
+     ],
+     "cursor": "2026-10-03T23:51:29.212+00:00|5000018"
+    },
+    {
+     "t": 1488,
+     "kind": "expect",
+     "threadKey": "9410007"
+    },
+    {
+     "t": 1488,
+     "kind": "read_post",
+     "credit": "5000018",
+     "armed": true
+    },
+    {
+     "t": 1519,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1519,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1519,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1519,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1519,
+     "kind": "reread_requested",
+     "threadId": "9410007"
+    },
+    {
+     "t": 1520,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1720,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1750,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000017",
+      "5000018"
+     ],
+     "cursor": "2026-10-03T23:51:29.212+00:00|5000018"
+    }
+   ]
+  },
+  {
+   "case": "edit rings after the read's answer, change first",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000019",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:31.836512+00:00"
+    },
+    {
+     "id": "5000020",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000019",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:31.836512+00:00"
+    },
+    {
+     "id": "5000020",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 10,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 10,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 10,
+     "kind": "reread_requested",
+     "threadId": "9410008"
+    },
+    {
+     "t": 47,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000019"
+     ],
+     "cursor": "2026-10-03T23:51:30.331+00:00|5000019"
+    },
+    {
+     "t": 48,
+     "kind": "expect",
+     "threadKey": "9410008"
+    },
+    {
+     "t": 48,
+     "kind": "read_post",
+     "credit": "5000019",
+     "armed": true
+    },
+    {
+     "t": 55,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 55,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 55,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 210,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 239,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000019"
+     ],
+     "cursor": "2026-10-03T23:51:30.331+00:00|5000019"
+    },
+    {
+     "t": 1213,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1213,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1213,
+     "kind": "reread_requested",
+     "threadId": "9410008"
+    },
+    {
+     "t": 1413,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1452,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000019",
+      "5000020"
+     ],
+     "cursor": "2026-10-03T23:51:31.561+00:00|5000020"
+    },
+    {
+     "t": 1453,
+     "kind": "expect",
+     "threadKey": "9410008"
+    },
+    {
+     "t": 1453,
+     "kind": "read_post",
+     "credit": "5000020",
+     "armed": true
+    },
+    {
+     "t": 1480,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1491,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1491,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1491,
+     "kind": "reread_requested",
+     "threadId": "9410008"
+    },
+    {
+     "t": 1491,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1491,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1691,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1760,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000019",
+      "5000020"
+     ],
+     "cursor": "2026-10-03T23:51:31.561+00:00|5000020"
+    }
+   ]
+  },
+  {
+   "case": "edit rings after the read's answer, echo first",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000021",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:34.187644+00:00"
+    },
+    {
+     "id": "5000022",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000021",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:34.187644+00:00"
+    },
+    {
+     "id": "5000022",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 7,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 7,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 7,
+     "kind": "reread_requested",
+     "threadId": "9410009"
+    },
+    {
+     "t": 43,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000021"
+     ],
+     "cursor": "2026-10-03T23:51:32.664+00:00|5000021"
+    },
+    {
+     "t": 43,
+     "kind": "expect",
+     "threadKey": "9410009"
+    },
+    {
+     "t": 43,
+     "kind": "read_post",
+     "credit": "5000021",
+     "armed": true
+    },
+    {
+     "t": 51,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 51,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 51,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 207,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 241,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000021"
+     ],
+     "cursor": "2026-10-03T23:51:32.664+00:00|5000021"
+    },
+    {
+     "t": 1219,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1219,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1219,
+     "kind": "reread_requested",
+     "threadId": "9410009"
+    },
+    {
+     "t": 1420,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1476,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000021",
+      "5000022"
+     ],
+     "cursor": "2026-10-03T23:51:33.894+00:00|5000022"
+    },
+    {
+     "t": 1476,
+     "kind": "expect",
+     "threadKey": "9410009"
+    },
+    {
+     "t": 1476,
+     "kind": "read_post",
+     "credit": "5000022",
+     "armed": true
+    },
+    {
+     "t": 1507,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1518,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1518,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1518,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1518,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1518,
+     "kind": "reread_requested",
+     "threadId": "9410009"
+    },
+    {
+     "t": 1720,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1769,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000021",
+      "5000022"
+     ],
+     "cursor": "2026-10-03T23:51:33.894+00:00|5000022"
+    }
+   ]
+  },
+  {
+   "case": "delete rings before the read's answer, change first",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000024",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000024",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 8,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 8,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 8,
+     "kind": "reread_requested",
+     "threadId": "9410010"
+    },
+    {
+     "t": 44,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000023"
+     ],
+     "cursor": "2026-10-03T23:51:35.016+00:00|5000023"
+    },
+    {
+     "t": 44,
+     "kind": "expect",
+     "threadKey": "9410010"
+    },
+    {
+     "t": 44,
+     "kind": "read_post",
+     "credit": "5000023",
+     "armed": true
+    },
+    {
+     "t": 53,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 53,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 53,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 209,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 268,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000023"
+     ],
+     "cursor": "2026-10-03T23:51:35.016+00:00|5000023"
+    },
+    {
+     "t": 1290,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1290,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1290,
+     "kind": "reread_requested",
+     "threadId": "9410010"
+    },
+    {
+     "t": 1490,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1526,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000023",
+      "5000024"
+     ],
+     "cursor": "2026-10-03T23:51:36.298+00:00|5000024"
+    },
+    {
+     "t": 1526,
+     "kind": "expect",
+     "threadKey": "9410010"
+    },
+    {
+     "t": 1526,
+     "kind": "read_post",
+     "credit": "5000024",
+     "armed": true
+    },
+    {
+     "t": 1553,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1553,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1553,
+     "kind": "reread_requested",
+     "threadId": "9410010"
+    },
+    {
+     "t": 1553,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1553,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1553,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1753,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1781,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000024"
+     ],
+     "cursor": "2026-10-03T23:51:36.298+00:00|5000024"
+    }
+   ]
+  },
+  {
+   "case": "delete rings before the read's answer, echo first",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000026",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000026",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 7,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 7,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 7,
+     "kind": "reread_requested",
+     "threadId": "9410011"
+    },
+    {
+     "t": 42,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000025"
+     ],
+     "cursor": "2026-10-03T23:51:37.41+00:00|5000025"
+    },
+    {
+     "t": 43,
+     "kind": "expect",
+     "threadKey": "9410011"
+    },
+    {
+     "t": 43,
+     "kind": "read_post",
+     "credit": "5000025",
+     "armed": true
+    },
+    {
+     "t": 51,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 51,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 51,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 207,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 245,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000025"
+     ],
+     "cursor": "2026-10-03T23:51:37.41+00:00|5000025"
+    },
+    {
+     "t": 1272,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1272,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1272,
+     "kind": "reread_requested",
+     "threadId": "9410011"
+    },
+    {
+     "t": 1473,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1516,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000025",
+      "5000026"
+     ],
+     "cursor": "2026-10-03T23:51:38.688+00:00|5000026"
+    },
+    {
+     "t": 1516,
+     "kind": "expect",
+     "threadKey": "9410011"
+    },
+    {
+     "t": 1516,
+     "kind": "read_post",
+     "credit": "5000026",
+     "armed": true
+    },
+    {
+     "t": 1547,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1547,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1547,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1547,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1547,
+     "kind": "reread_requested",
+     "threadId": "9410011"
+    },
+    {
+     "t": 1547,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1747,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1837,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000026"
+     ],
+     "cursor": "2026-10-03T23:51:38.688+00:00|5000026"
+    }
+   ]
+  },
+  {
+   "case": "delete rings after the read's answer, change first",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000028",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000028",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 12,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 12,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 12,
+     "kind": "reread_requested",
+     "threadId": "9410012"
+    },
+    {
+     "t": 49,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000027"
+     ],
+     "cursor": "2026-10-03T23:51:39.871+00:00|5000027"
+    },
+    {
+     "t": 49,
+     "kind": "expect",
+     "threadKey": "9410012"
+    },
+    {
+     "t": 49,
+     "kind": "read_post",
+     "credit": "5000027",
+     "armed": true
+    },
+    {
+     "t": 58,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 58,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 59,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 214,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 276,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000027"
+     ],
+     "cursor": "2026-10-03T23:51:39.871+00:00|5000027"
+    },
+    {
+     "t": 1235,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1235,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1235,
+     "kind": "reread_requested",
+     "threadId": "9410012"
+    },
+    {
+     "t": 1437,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1506,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000027",
+      "5000028"
+     ],
+     "cursor": "2026-10-03T23:51:41.122+00:00|5000028"
+    },
+    {
+     "t": 1506,
+     "kind": "expect",
+     "threadKey": "9410012"
+    },
+    {
+     "t": 1506,
+     "kind": "read_post",
+     "credit": "5000028",
+     "armed": true
+    },
+    {
+     "t": 1551,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1562,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1562,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1562,
+     "kind": "reread_requested",
+     "threadId": "9410012"
+    },
+    {
+     "t": 1562,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1562,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1762,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1793,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000028"
+     ],
+     "cursor": "2026-10-03T23:51:41.122+00:00|5000028"
+    }
+   ]
+  },
+  {
+   "case": "delete rings after the read's answer, echo first",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000030",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000030",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 7,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 8,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 8,
+     "kind": "reread_requested",
+     "threadId": "9410013"
+    },
+    {
+     "t": 48,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000029"
+     ],
+     "cursor": "2026-10-03T23:51:42.239+00:00|5000029"
+    },
+    {
+     "t": 49,
+     "kind": "expect",
+     "threadKey": "9410013"
+    },
+    {
+     "t": 49,
+     "kind": "read_post",
+     "credit": "5000029",
+     "armed": true
+    },
+    {
+     "t": 58,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 58,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 58,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 208,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 237,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000029"
+     ],
+     "cursor": "2026-10-03T23:51:42.239+00:00|5000029"
+    },
+    {
+     "t": 1213,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1213,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1213,
+     "kind": "reread_requested",
+     "threadId": "9410013"
+    },
+    {
+     "t": 1413,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1445,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000029",
+      "5000030"
+     ],
+     "cursor": "2026-10-03T23:51:43.45+00:00|5000030"
+    },
+    {
+     "t": 1445,
+     "kind": "expect",
+     "threadKey": "9410013"
+    },
+    {
+     "t": 1445,
+     "kind": "read_post",
+     "credit": "5000030",
+     "armed": true
+    },
+    {
+     "t": 1470,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1480,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1480,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1480,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1480,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1480,
+     "kind": "reread_requested",
+     "threadId": "9410013"
+    },
+    {
+     "t": 1681,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1707,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000030"
+     ],
+     "cursor": "2026-10-03T23:51:43.45+00:00|5000030"
+    }
+   ]
+  },
+  {
+   "case": "coalesced bells",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000031",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:46.809836+00:00"
+    },
+    {
+     "id": "5000033",
+     "body": "fourth from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000034",
+     "body": "fifth from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000031",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:46.809836+00:00"
+    },
+    {
+     "id": "5000033",
+     "body": "fourth from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000034",
+     "body": "fifth from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 5,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 8,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 8,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 8,
+     "kind": "reread_requested",
+     "threadId": "9410014"
+    },
+    {
+     "t": 76,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000031"
+     ],
+     "cursor": "2026-10-03T23:51:44.542+00:00|5000031"
+    },
+    {
+     "t": 77,
+     "kind": "expect",
+     "threadKey": "9410014"
+    },
+    {
+     "t": 77,
+     "kind": "read_post",
+     "credit": "5000031",
+     "armed": true
+    },
+    {
+     "t": 85,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 85,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 85,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 208,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 233,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000031"
+     ],
+     "cursor": "2026-10-03T23:51:44.542+00:00|5000031"
+    },
+    {
+     "t": 1191,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1191,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1191,
+     "kind": "reread_requested",
+     "threadId": "9410014"
+    },
+    {
+     "t": 1392,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1431,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000031",
+      "5000032"
+     ],
+     "cursor": "2026-10-03T23:51:45.751+00:00|5000032"
+    },
+    {
+     "t": 1431,
+     "kind": "expect",
+     "threadKey": "9410014"
+    },
+    {
+     "t": 1431,
+     "kind": "read_post",
+     "credit": "5000032",
+     "armed": true
+    },
+    {
+     "t": 1438,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1438,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1438,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1965,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1965,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1965,
+     "kind": "reread_requested",
+     "threadId": "9410014"
+    },
+    {
+     "t": 2166,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 2220,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000031",
+      "5000032",
+      "5000033"
+     ],
+     "cursor": "2026-10-03T23:51:46.521+00:00|5000033"
+    },
+    {
+     "t": 2220,
+     "kind": "expect",
+     "threadKey": "9410014"
+    },
+    {
+     "t": 2220,
+     "kind": "read_post",
+     "credit": "5000033",
+     "armed": true
+    },
+    {
+     "t": 2315,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 2315,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 2315,
+     "kind": "reread_requested",
+     "threadId": "9410014"
+    },
+    {
+     "t": 2315,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 2315,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 2315,
+     "kind": "reread_requested",
+     "threadId": "9410014"
+    },
+    {
+     "t": 2315,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 2315,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 2315,
+     "kind": "reread_requested",
+     "threadId": "9410014"
+    },
+    {
+     "t": 2315,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 2315,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 2315,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 2515,
+     "kind": "load_start",
+     "load": 5,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 2547,
+     "kind": "load_land",
+     "load": 5,
+     "as": "full",
+     "ids": [
+      "5000031",
+      "5000033",
+      "5000034"
+     ],
+     "cursor": "2026-10-03T23:51:46.856+00:00|5000034"
+    },
+    {
+     "t": 2547,
+     "kind": "expect",
+     "threadKey": "9410014"
+    },
+    {
+     "t": 2547,
+     "kind": "read_post",
+     "credit": "5000034",
+     "armed": true
+    },
+    {
+     "t": 2554,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    }
+   ]
+  },
+  {
+   "case": "two rapid messages, reverse answers",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000035",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:49.526073+00:00"
+    },
+    {
+     "id": "5000036",
+     "body": "rapid one",
+     "editedAt": null
+    },
+    {
+     "id": "5000037",
+     "body": "rapid two",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000035",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:49.526073+00:00"
+    },
+    {
+     "id": "5000036",
+     "body": "rapid one",
+     "editedAt": null
+    },
+    {
+     "id": "5000037",
+     "body": "rapid two",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 5,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 7,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 7,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 7,
+     "kind": "reread_requested",
+     "threadId": "9410015"
+    },
+    {
+     "t": 45,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000035"
+     ],
+     "cursor": "2026-10-03T23:51:47.675+00:00|5000035"
+    },
+    {
+     "t": 45,
+     "kind": "expect",
+     "threadKey": "9410015"
+    },
+    {
+     "t": 45,
+     "kind": "read_post",
+     "credit": "5000035",
+     "armed": true
+    },
+    {
+     "t": 54,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 54,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 54,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 208,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 264,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000035"
+     ],
+     "cursor": "2026-10-03T23:51:47.675+00:00|5000035"
+    },
+    {
+     "t": 1268,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1268,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1268,
+     "kind": "reread_requested",
+     "threadId": "9410015"
+    },
+    {
+     "t": 1468,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1495,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000035",
+      "5000036"
+     ],
+     "cursor": "2026-10-03T23:51:48.954+00:00|5000036"
+    },
+    {
+     "t": 1495,
+     "kind": "expect",
+     "threadKey": "9410015"
+    },
+    {
+     "t": 1495,
+     "kind": "read_post",
+     "credit": "5000036",
+     "armed": true
+    },
+    {
+     "t": 1502,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1502,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1533,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1533,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1533,
+     "kind": "reread_requested",
+     "threadId": "9410015"
+    },
+    {
+     "t": 1733,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1796,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000035",
+      "5000036",
+      "5000037"
+     ],
+     "cursor": "2026-10-03T23:51:49.226+00:00|5000037"
+    },
+    {
+     "t": 1797,
+     "kind": "expect",
+     "threadKey": "9410015"
+    },
+    {
+     "t": 1797,
+     "kind": "read_post",
+     "credit": "5000037",
+     "armed": true
+    },
+    {
+     "t": 1805,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1805,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1825,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1825,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1825,
+     "kind": "reread_requested",
+     "threadId": "9410015"
+    },
+    {
+     "t": 1826,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1826,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 2026,
+     "kind": "load_start",
+     "load": 5,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 2085,
+     "kind": "load_land",
+     "load": 5,
+     "as": "full",
+     "ids": [
+      "5000035",
+      "5000036",
+      "5000037"
+     ],
+     "cursor": "2026-10-03T23:51:49.226+00:00|5000037"
+    }
+   ]
+  },
+  {
+   "case": "stream drop and reconnect",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000038",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:52.896551+00:00"
+    },
+    {
+     "id": "5000039",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000038",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:52.896551+00:00"
+    },
+    {
+     "id": "5000039",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 0,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 6,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 6,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 6,
+     "kind": "reread_requested",
+     "threadId": "9410016"
+    },
+    {
+     "t": 43,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000038"
+     ],
+     "cursor": "2026-10-03T23:51:50.365+00:00|5000038"
+    },
+    {
+     "t": 44,
+     "kind": "expect",
+     "threadKey": "9410016"
+    },
+    {
+     "t": 44,
+     "kind": "read_post",
+     "credit": "5000038",
+     "armed": true
+    },
+    {
+     "t": 51,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 51,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 51,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 207,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 236,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000038"
+     ],
+     "cursor": "2026-10-03T23:51:50.365+00:00|5000038"
+    },
+    {
+     "t": 1206,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1206,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1206,
+     "kind": "reread_requested",
+     "threadId": "9410016"
+    },
+    {
+     "t": 1407,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1463,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000038",
+      "5000039"
+     ],
+     "cursor": "2026-10-03T23:51:51.585+00:00|5000039"
+    },
+    {
+     "t": 1463,
+     "kind": "expect",
+     "threadKey": "9410016"
+    },
+    {
+     "t": 1463,
+     "kind": "read_post",
+     "credit": "5000039",
+     "armed": true
+    },
+    {
+     "t": 1476,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 2469,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 2469,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 2469,
+     "kind": "reread_requested",
+     "threadId": "9410016"
+    },
+    {
+     "t": 2506,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 2506,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 2506,
+     "kind": "reread_requested",
+     "threadId": "9410016"
+    },
+    {
+     "t": 2670,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 2715,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000038",
+      "5000039"
+     ],
+     "cursor": "2026-10-03T23:51:51.585+00:00|5000039"
+    }
+   ]
+  },
+  {
+   "case": "hidden to visible",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000040",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:55.487669+00:00"
+    },
+    {
+     "id": "5000041",
+     "body": "while away",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000040",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:55.487669+00:00"
+    },
+    {
+     "id": "5000041",
+     "body": "while away",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 3,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 8,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 8,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 8,
+     "kind": "reread_requested",
+     "threadId": "9410017"
+    },
+    {
+     "t": 46,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000040"
+     ],
+     "cursor": "2026-10-03T23:51:53.702+00:00|5000040"
+    },
+    {
+     "t": 46,
+     "kind": "expect",
+     "threadKey": "9410017"
+    },
+    {
+     "t": 46,
+     "kind": "read_post",
+     "credit": "5000040",
+     "armed": true
+    },
+    {
+     "t": 55,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 55,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 55,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 210,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 255,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000040"
+     ],
+     "cursor": "2026-10-03T23:51:53.702+00:00|5000040"
+    },
+    {
+     "t": 1186,
+     "kind": "visible",
+     "value": false
+    },
+    {
+     "t": 1722,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1722,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1722,
+     "kind": "reread_requested",
+     "threadId": "9410017"
+    },
+    {
+     "t": 1757,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1757,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1757,
+     "kind": "reread_requested",
+     "threadId": "9410017"
+    },
+    {
+     "t": 1923,
+     "kind": "reread_deferred_hidden"
+    },
+    {
+     "t": 2390,
+     "kind": "visible",
+     "value": true
+    },
+    {
+     "t": 2390,
+     "kind": "stale_reread_on_visible"
+    },
+    {
+     "t": 2390,
+     "kind": "reread_requested",
+     "threadId": "9410017"
+    },
+    {
+     "t": 2591,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 2668,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000040",
+      "5000041"
+     ],
+     "cursor": "2026-10-03T23:51:55.436+00:00|5000041"
+    },
+    {
+     "t": 2668,
+     "kind": "expect",
+     "threadKey": "9410017"
+    },
+    {
+     "t": 2668,
+     "kind": "read_post",
+     "credit": "5000041",
+     "armed": true
+    },
+    {
+     "t": 2678,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 2678,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 2678,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    }
+   ]
+  },
+  {
+   "case": "hidden after an armed read",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000042",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:58.584686+00:00"
+    },
+    {
+     "id": "5000043",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000042",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:51:58.584686+00:00"
+    },
+    {
+     "id": "5000043",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 8,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 8,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 8,
+     "kind": "reread_requested",
+     "threadId": "9410018"
+    },
+    {
+     "t": 45,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000042"
+     ],
+     "cursor": "2026-10-03T23:51:56.99+00:00|5000042"
+    },
+    {
+     "t": 46,
+     "kind": "expect",
+     "threadKey": "9410018"
+    },
+    {
+     "t": 46,
+     "kind": "read_post",
+     "credit": "5000042",
+     "armed": true
+    },
+    {
+     "t": 54,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 54,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 54,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 209,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 254,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000042"
+     ],
+     "cursor": "2026-10-03T23:51:56.99+00:00|5000042"
+    },
+    {
+     "t": 1268,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1268,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1268,
+     "kind": "reread_requested",
+     "threadId": "9410018"
+    },
+    {
+     "t": 1469,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1545,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000042",
+      "5000043"
+     ],
+     "cursor": "2026-10-03T23:51:58.257+00:00|5000043"
+    },
+    {
+     "t": 1545,
+     "kind": "expect",
+     "threadKey": "9410018"
+    },
+    {
+     "t": 1545,
+     "kind": "read_post",
+     "credit": "5000043",
+     "armed": true
+    },
+    {
+     "t": 1545,
+     "kind": "visible",
+     "value": false
+    },
+    {
+     "t": 1571,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1571,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1571,
+     "kind": "reread_requested",
+     "threadId": "9410018"
+    },
+    {
+     "t": 1578,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1578,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1578,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1772,
+     "kind": "reread_deferred_hidden"
+    },
+    {
+     "t": 2230,
+     "kind": "visible",
+     "value": true
+    },
+    {
+     "t": 2230,
+     "kind": "stale_reread_on_visible"
+    },
+    {
+     "t": 2230,
+     "kind": "reread_requested",
+     "threadId": "9410018"
+    },
+    {
+     "t": 2430,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 2476,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000042",
+      "5000043"
+     ],
+     "cursor": "2026-10-03T23:51:58.257+00:00|5000043"
+    }
+   ]
+  },
+  {
+   "case": "other device reads (A1)",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000044",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:52:02.863583+00:00"
+    },
+    {
+     "id": "5000045",
+     "body": "for both devices",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000044",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:52:02.863583+00:00"
+    },
+    {
+     "id": "5000045",
+     "body": "for both devices",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 8,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 8,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 8,
+     "kind": "reread_requested",
+     "threadId": "9410019"
+    },
+    {
+     "t": 43,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000044"
+     ],
+     "cursor": "2026-10-03T23:52:00.106+00:00|5000044"
+    },
+    {
+     "t": 44,
+     "kind": "expect",
+     "threadKey": "9410019"
+    },
+    {
+     "t": 44,
+     "kind": "read_post",
+     "credit": "5000044",
+     "armed": true
+    },
+    {
+     "t": 52,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 52,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 52,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 208,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 237,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000044"
+     ],
+     "cursor": "2026-10-03T23:52:00.106+00:00|5000044"
+    },
+    {
+     "t": 2449,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 2449,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 2449,
+     "kind": "reread_requested",
+     "threadId": "9410019"
+    },
+    {
+     "t": 2650,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 2704,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000044",
+      "5000045"
+     ],
+     "cursor": "2026-10-03T23:52:02.565+00:00|5000045"
+    },
+    {
+     "t": 2704,
+     "kind": "expect",
+     "threadKey": "9410019"
+    },
+    {
+     "t": 2704,
+     "kind": "read_post",
+     "credit": "5000045",
+     "armed": true
+    },
+    {
+     "t": 2717,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 2717,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 2717,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 2719,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 2719,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 2719,
+     "kind": "reread_requested",
+     "threadId": "9410019"
+    },
+    {
+     "t": 2731,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 2731,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 2731,
+     "kind": "reread_requested",
+     "threadId": "9410019"
+    },
+    {
+     "t": 2920,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 2970,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000044",
+      "5000045"
+     ],
+     "cursor": "2026-10-03T23:52:02.565+00:00|5000045"
+    }
+   ]
+  },
+  {
+   "case": "other device reads (A2)",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000044",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:52:02.863583+00:00"
+    },
+    {
+     "id": "5000045",
+     "body": "for both devices",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000044",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:52:02.863583+00:00"
+    },
+    {
+     "id": "5000045",
+     "body": "for both devices",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 3,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 13,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 13,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 13,
+     "kind": "reread_requested",
+     "threadId": "9410019"
+    },
+    {
+     "t": 64,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000044"
+     ],
+     "cursor": "2026-10-03T23:52:00.106+00:00|5000044"
+    },
+    {
+     "t": 64,
+     "kind": "expect",
+     "threadKey": "9410019"
+    },
+    {
+     "t": 64,
+     "kind": "read_post",
+     "credit": "5000044",
+     "armed": true
+    },
+    {
+     "t": 75,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 213,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 272,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000044"
+     ],
+     "cursor": "2026-10-03T23:52:00.106+00:00|5000044"
+    },
+    {
+     "t": 1269,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1269,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1269,
+     "kind": "reread_requested",
+     "threadId": "9410019"
+    },
+    {
+     "t": 1470,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1527,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000044",
+      "5000045"
+     ],
+     "cursor": "2026-10-03T23:52:02.565+00:00|5000045"
+    },
+    {
+     "t": 1528,
+     "kind": "expect",
+     "threadKey": "9410019"
+    },
+    {
+     "t": 1528,
+     "kind": "read_post",
+     "credit": "5000045",
+     "armed": true
+    },
+    {
+     "t": 1536,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1536,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1536,
+     "kind": "reread_requested",
+     "threadId": "9410019"
+    },
+    {
+     "t": 1538,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1538,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 1538,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1550,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1550,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1550,
+     "kind": "reread_requested",
+     "threadId": "9410019"
+    },
+    {
+     "t": 1736,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1788,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000044",
+      "5000045"
+     ],
+     "cursor": "2026-10-03T23:52:02.565+00:00|5000045"
+    }
+   ]
+  },
+  {
+   "case": "other device sends",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000046",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:52:05.813842+00:00"
+    },
+    {
+     "id": "5000047",
+     "body": "second from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000048",
+     "body": "from my other phone",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000046",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:52:05.813842+00:00"
+    },
+    {
+     "id": "5000047",
+     "body": "second from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000048",
+     "body": "from my other phone",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 4,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 9,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 9,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 9,
+     "kind": "reread_requested",
+     "threadId": "9410020"
+    },
+    {
+     "t": 44,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000046"
+     ],
+     "cursor": "2026-10-03T23:52:04.218+00:00|5000046"
+    },
+    {
+     "t": 44,
+     "kind": "expect",
+     "threadKey": "9410020"
+    },
+    {
+     "t": 44,
+     "kind": "read_post",
+     "credit": "5000046",
+     "armed": true
+    },
+    {
+     "t": 52,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 52,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 52,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 210,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 255,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000046"
+     ],
+     "cursor": "2026-10-03T23:52:04.218+00:00|5000046"
+    },
+    {
+     "t": 1263,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1263,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1263,
+     "kind": "reread_requested",
+     "threadId": "9410020"
+    },
+    {
+     "t": 1463,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1500,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000046",
+      "5000047"
+     ],
+     "cursor": "2026-10-03T23:52:05.492+00:00|5000047"
+    },
+    {
+     "t": 1500,
+     "kind": "expect",
+     "threadKey": "9410020"
+    },
+    {
+     "t": 1500,
+     "kind": "read_post",
+     "credit": "5000047",
+     "armed": true
+    },
+    {
+     "t": 1536,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1536,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1536,
+     "kind": "reread_requested",
+     "threadId": "9410020"
+    },
+    {
+     "t": 1555,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1570,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1570,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1570,
+     "kind": "reread_requested",
+     "threadId": "9410020"
+    },
+    {
+     "t": 1737,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1790,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000046",
+      "5000047",
+      "5000048"
+     ],
+     "cursor": "2026-10-03T23:52:05.769+00:00|5000048"
+    }
+   ]
+  },
+  {
+   "case": "CE1 one read's confirmation covers another read's fold",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000049",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:52:08.154618+00:00"
+    },
+    {
+     "id": "5000050",
+     "body": "second from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000051",
+     "body": "third from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000049",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:52:08.154618+00:00"
+    },
+    {
+     "id": "5000050",
+     "body": "second from P",
+     "editedAt": null
+    },
+    {
+     "id": "5000051",
+     "body": "third from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 5,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 8,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 8,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 8,
+     "kind": "reread_requested",
+     "threadId": "9410021"
+    },
+    {
+     "t": 41,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000049"
+     ],
+     "cursor": "2026-10-03T23:52:06.594+00:00|5000049"
+    },
+    {
+     "t": 41,
+     "kind": "expect",
+     "threadKey": "9410021"
+    },
+    {
+     "t": 41,
+     "kind": "read_post",
+     "credit": "5000049",
+     "armed": true
+    },
+    {
+     "t": 48,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 49,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 49,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 208,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 234,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000049"
+     ],
+     "cursor": "2026-10-03T23:52:06.594+00:00|5000049"
+    },
+    {
+     "t": 1211,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1211,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1211,
+     "kind": "reread_requested",
+     "threadId": "9410021"
+    },
+    {
+     "t": 1411,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1475,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1475,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1475,
+     "kind": "reread_requested",
+     "threadId": "9410021"
+    },
+    {
+     "t": 1482,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000049",
+      "5000050"
+     ],
+     "cursor": "2026-10-03T23:52:07.815+00:00|5000050"
+    },
+    {
+     "t": 1482,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1483,
+     "kind": "expect",
+     "threadKey": "9410021"
+    },
+    {
+     "t": 1483,
+     "kind": "read_post",
+     "credit": "5000050",
+     "armed": true
+    },
+    {
+     "t": 1535,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1535,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1535,
+     "kind": "reread_requested",
+     "threadId": "9410021"
+    },
+    {
+     "t": 2767,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 2767,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 2767,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 2778,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000049",
+      "5000050",
+      "5000051"
+     ],
+     "cursor": "2026-10-03T23:52:08.085+00:00|5000051"
+    },
+    {
+     "t": 2778,
+     "kind": "load_start",
+     "load": 5,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 2779,
+     "kind": "expect",
+     "threadKey": "9410021"
+    },
+    {
+     "t": 2779,
+     "kind": "read_post",
+     "credit": "5000051",
+     "armed": true
+    },
+    {
+     "t": 2793,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 2848,
+     "kind": "load_land",
+     "load": 5,
+     "as": "full",
+     "ids": [
+      "5000049",
+      "5000050",
+      "5000051"
+     ],
+     "cursor": "2026-10-03T23:52:08.085+00:00|5000051"
+    }
+   ]
+  },
+  {
+   "case": "CE2 background and back inside the window",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000052",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:52:11.853638+00:00"
+    },
+    {
+     "id": "5000053",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000052",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:52:11.853638+00:00"
+    },
+    {
+     "id": "5000053",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 5,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 8,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 8,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 8,
+     "kind": "reread_requested",
+     "threadId": "9410022"
+    },
+    {
+     "t": 43,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000052"
+     ],
+     "cursor": "2026-10-03T23:52:10.014+00:00|5000052"
+    },
+    {
+     "t": 43,
+     "kind": "expect",
+     "threadKey": "9410022"
+    },
+    {
+     "t": 43,
+     "kind": "read_post",
+     "credit": "5000052",
+     "armed": true
+    },
+    {
+     "t": 51,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 51,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 51,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 209,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 256,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000052"
+     ],
+     "cursor": "2026-10-03T23:52:10.014+00:00|5000052"
+    },
+    {
+     "t": 1257,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1257,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1257,
+     "kind": "reread_requested",
+     "threadId": "9410022"
+    },
+    {
+     "t": 1458,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1514,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000052",
+      "5000053"
+     ],
+     "cursor": "2026-10-03T23:52:11.278+00:00|5000053"
+    },
+    {
+     "t": 1514,
+     "kind": "expect",
+     "threadKey": "9410022"
+    },
+    {
+     "t": 1514,
+     "kind": "read_post",
+     "credit": "5000053",
+     "armed": true
+    },
+    {
+     "t": 1514,
+     "kind": "visible",
+     "value": false
+    },
+    {
+     "t": 1536,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1547,
+     "kind": "visible",
+     "value": true
+    },
+    {
+     "t": 1551,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1551,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 1551,
+     "kind": "reread_requested",
+     "threadId": "9410022"
+    },
+    {
+     "t": 1751,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1790,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000052",
+      "5000053"
+     ],
+     "cursor": "2026-10-03T23:52:11.278+00:00|5000053"
+    },
+    {
+     "t": 1815,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1815,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1815,
+     "kind": "reread_requested",
+     "threadId": "9410022"
+    },
+    {
+     "t": 2015,
+     "kind": "load_start",
+     "load": 5,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 2045,
+     "kind": "load_land",
+     "load": 5,
+     "as": "full",
+     "ids": [
+      "5000052",
+      "5000053"
+     ],
+     "cursor": "2026-10-03T23:52:11.278+00:00|5000053"
+    }
+   ]
+  },
+  {
+   "case": "CE3 slow-client resync inside the window",
+   "server": "deployed",
+   "client": "proposed",
+   "converged": true,
+   "seen": [
+    {
+     "id": "5000054",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:52:14.4195+00:00"
+    },
+    {
+     "id": "5000055",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "truth": [
+    {
+     "id": "5000054",
+     "body": "first from P, edited",
+     "editedAt": "2026-10-03T23:52:14.4195+00:00"
+    },
+    {
+     "id": "5000055",
+     "body": "second from P",
+     "editedAt": null
+    }
+   ],
+   "loads": {
+    "full": 5,
+    "since": 0
+   },
+   "log": [
+    {
+     "t": 1,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 7,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 7,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 7,
+     "kind": "reread_requested",
+     "threadId": "9410023"
+    },
+    {
+     "t": 44,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000054"
+     ],
+     "cursor": "2026-10-03T23:52:12.685+00:00|5000054"
+    },
+    {
+     "t": 44,
+     "kind": "expect",
+     "threadKey": "9410023"
+    },
+    {
+     "t": 44,
+     "kind": "read_post",
+     "credit": "5000054",
+     "armed": true
+    },
+    {
+     "t": 52,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 52,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "echo"
+    },
+    {
+     "t": 52,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 207,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 234,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000054"
+     ],
+     "cursor": "2026-10-03T23:52:12.685+00:00|5000054"
+    },
+    {
+     "t": 1187,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1187,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1187,
+     "kind": "reread_requested",
+     "threadId": "9410023"
+    },
+    {
+     "t": 1388,
+     "kind": "load_start",
+     "load": 3,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1435,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000054",
+      "5000055"
+     ],
+     "cursor": "2026-10-03T23:52:13.889+00:00|5000055"
+    },
+    {
+     "t": 1435,
+     "kind": "expect",
+     "threadKey": "9410023"
+    },
+    {
+     "t": 1435,
+     "kind": "read_post",
+     "credit": "5000055",
+     "armed": true
+    },
+    {
+     "t": 1444,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 1445,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1446,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "slow_client",
+     "verdict": "resync"
+    },
+    {
+     "t": 1446,
+     "kind": "reread_requested",
+     "threadId": "9410023"
+    },
+    {
+     "t": 1646,
+     "kind": "load_start",
+     "load": 4,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1682,
+     "kind": "load_land",
+     "load": 4,
+     "as": "full",
+     "ids": [
+      "5000054",
+      "5000055"
+     ],
+     "cursor": "2026-10-03T23:52:13.889+00:00|5000055"
+    },
+    {
+     "t": 1709,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 1709,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 1709,
+     "kind": "reread_requested",
+     "threadId": "9410023"
+    },
+    {
+     "t": 1909,
+     "kind": "load_start",
+     "load": 5,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 1937,
+     "kind": "load_land",
+     "load": 5,
+     "as": "full",
+     "ids": [
+      "5000054",
+      "5000055"
+     ],
+     "cursor": "2026-10-03T23:52:13.889+00:00|5000055"
+    }
+   ]
+  }
+ ],
+ "serverCommit": "dd945a78aab31910be318290b9328054ede22034",
+ "uncommittedFiles": 3,
+ "database": {
+  "name": "msg_echo_deployed_proposed",
+  "applied": [
+   "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+   "TRACK_B_2026-10-03_push_session_ref.sql",
+   "TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+   "TRACK_B_2026-10-03_ban_hides_content.sql",
+   "TRACK_B_2026-10-03_message_commit_order.sql"
+  ]
+ }
+}

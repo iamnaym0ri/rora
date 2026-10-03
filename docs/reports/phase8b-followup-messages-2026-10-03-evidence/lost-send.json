@@ -1,0 +1,339 @@
+{
+ "client": "9324bdf2",
+ "cases": [
+  {
+   "case": "installed",
+   "fix": "installed",
+   "duplicateWindowsMs": [
+    1327
+   ],
+   "storedCopies": 1,
+   "shownAtEnd": 1,
+   "timeline": [
+    {
+     "t": 0,
+     "pending": 1,
+     "delivered": 0
+    },
+    {
+     "t": 329,
+     "pending": 1,
+     "delivered": 1
+    },
+    {
+     "t": 1656,
+     "pending": 0,
+     "delivered": 1
+    }
+   ],
+   "log": [
+    {
+     "t": 18,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 108,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000001"
+     ],
+     "cursor": "2026-10-03T23:48:19.481+00:00|5000001"
+    },
+    {
+     "t": 121,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 312,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000001"
+     ],
+     "cursor": "2026-10-03T23:48:19.481+00:00|5000001"
+    },
+    {
+     "t": 791,
+     "kind": "send_start",
+     "optimisticId": "tmp_1791071300328_8k38hb",
+     "operationId": "ebe213f0-679e-44de-bd6f-c8b8dcb43335"
+    },
+    {
+     "t": 841,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 853,
+     "kind": "send_unknown",
+     "optimisticId": "tmp_1791071300328_8k38hb",
+     "attempt": 0,
+     "retryInMs": 1500
+    },
+    {
+     "t": 1120,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000001",
+      "5000002"
+     ],
+     "cursor": "2026-10-03T23:48:20.361+00:00|5000002"
+    },
+    {
+     "t": 2447,
+     "kind": "send_settled",
+     "optimisticId": "tmp_1791071300328_8k38hb",
+     "id": "5000002",
+     "reconciled": true
+    }
+   ]
+  },
+  {
+   "case": "check-now",
+   "fix": "check-on-own-row",
+   "duplicateWindowsMs": [
+    39
+   ],
+   "storedCopies": 1,
+   "shownAtEnd": 1,
+   "timeline": [
+    {
+     "t": 1,
+     "pending": 1,
+     "delivered": 0
+    },
+    {
+     "t": 361,
+     "pending": 1,
+     "delivered": 1
+    },
+    {
+     "t": 400,
+     "pending": 0,
+     "delivered": 1
+    }
+   ],
+   "log": [
+    {
+     "t": 11,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 59,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000003"
+     ],
+     "cursor": "2026-10-03T23:48:22.58+00:00|5000003"
+    },
+    {
+     "t": 70,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 291,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000003"
+     ],
+     "cursor": "2026-10-03T23:48:22.58+00:00|5000003"
+    },
+    {
+     "t": 767,
+     "kind": "send_start",
+     "optimisticId": "tmp_1791071303398_tililv",
+     "operationId": "2972b816-c85d-45f1-8707-e83f1a9cbbdf"
+    },
+    {
+     "t": 865,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 875,
+     "kind": "send_unknown",
+     "optimisticId": "tmp_1791071303398_tililv",
+     "attempt": 0,
+     "retryInMs": 1500
+    },
+    {
+     "t": 1127,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000003",
+      "5000004"
+     ],
+     "cursor": "2026-10-03T23:48:23.467+00:00|5000004"
+    },
+    {
+     "t": 1127,
+     "kind": "send_check_now"
+    },
+    {
+     "t": 1166,
+     "kind": "send_settled",
+     "optimisticId": "tmp_1791071303398_tililv",
+     "id": "5000004",
+     "reconciled": true
+    }
+   ]
+  },
+  {
+   "case": "operation-key",
+   "fix": "operation-key",
+   "duplicateWindowsMs": [],
+   "storedCopies": 1,
+   "shownAtEnd": 1,
+   "timeline": [
+    {
+     "t": 1,
+     "pending": 1,
+     "delivered": 0
+    },
+    {
+     "t": 320,
+     "pending": 0,
+     "delivered": 1
+    }
+   ],
+   "log": [
+    {
+     "t": 12,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 59,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000005"
+     ],
+     "cursor": "2026-10-03T23:48:24.365+00:00|5000005"
+    },
+    {
+     "t": 71,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 271,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000005"
+     ],
+     "cursor": "2026-10-03T23:48:24.365+00:00|5000005"
+    },
+    {
+     "t": 743,
+     "kind": "send_start",
+     "optimisticId": "tmp_1791071305157_je7av0",
+     "operationId": "14afb613-cc07-46df-853d-a95617015106"
+    },
+    {
+     "t": 826,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 836,
+     "kind": "send_unknown",
+     "optimisticId": "tmp_1791071305157_je7av0",
+     "attempt": 0,
+     "retryInMs": 1500
+    },
+    {
+     "t": 1062,
+     "kind": "load_land",
+     "load": 3,
+     "as": "full",
+     "ids": [
+      "5000005",
+      "5000006"
+     ],
+     "cursor": "2026-10-03T23:48:25.203+00:00|5000006"
+    },
+    {
+     "t": 1062,
+     "kind": "send_folded_by_operation",
+     "optimisticId": "tmp_1791071305157_je7av0",
+     "id": "5000006"
+    }
+   ]
+  }
+ ],
+ "serverCommit": "dd945a78aab31910be318290b9328054ede22034",
+ "uncommittedFiles": 0,
+ "files": {
+  "rora-frontend/src/platform/ownReadEcho.js": {
+   "source": "9324bdf2",
+   "blob": "b571837428a25a014b42b6f0c1ac4c4d47324f2c"
+  },
+  "rora-frontend/src/platform/coalescedRuns.js": {
+   "source": "9324bdf2",
+   "blob": "878a9e9535fd5bbb426afc5f134fbcbc990128e5"
+  },
+  "rora-frontend/src/platform/threadLoadOrder.js": {
+   "source": "9324bdf2",
+   "blob": "69929fdfa056e3d6d023d6ac0cd9840dac9733cb"
+  },
+  "rora-frontend/src/main/lib/roraRealtimeAdapter.js": {
+   "source": "9324bdf2",
+   "blob": "4104ad2b0d84c9ac7fd8919523cb3a7097dd9d06"
+  },
+  "rora-frontend/src/main/lib/roraRealtimeClient.js": {
+   "source": "9324bdf2",
+   "blob": "bc397a87326d24f883352aa52a669226b8bce6d4"
+  },
+  "rora-frontend/src/main/messages/lib/cursorUtils.js": {
+   "source": "9324bdf2",
+   "blob": "af85782e5f76ba1bc1b29a3111bc84c34623c9ab"
+  }
+ },
+ "database": {
+  "name": "msg_lost_send",
+  "applied": [
+   "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+   "TRACK_B_2026-10-03_push_session_ref.sql",
+   "TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+   "TRACK_B_2026-10-03_ban_hides_content.sql",
+   "TRACK_B_2026-10-03_message_commit_order.sql"
+  ]
+ }
+}

@@ -1,0 +1,10 @@
+{"afterOpen":{"hasMore":true,"nextBefore":"2026-10-03T23:44:46.669577+00:00"},"afterSince":{"hasMore":false,"nextBefore":"2026-10-03T23:44:46.669577+00:00"}}
+✔ a since load hides 'Load older' in a conversation longer than one page (3019.404826ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7176.304719
