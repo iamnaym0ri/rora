@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import { logger } from "./logger.js";
 import { boundedTimeoutMs, createBoundedFetch } from "./boundedFetch.js";
+import { attributeDatabaseFetch } from "./requestContext.js";
 
 /**
  * 🔒 ENV VALIDATION (fail fast)
@@ -32,10 +33,14 @@ const SUPABASE_REQUEST_TIMEOUT_MS = boundedTimeoutMs(
   10_000,
   { minMs: 1_000, maxMs: 30_000 },
 );
-const supabaseFetch = createBoundedFetch({
+// Calls made while serving an HTTP request carry that request's opaque id, so
+// the media invalidation trigger can attribute its generation to the request
+// that caused it (shared/requestContext.js). Calls outside a request are
+// unchanged.
+const supabaseFetch = attributeDatabaseFetch(createBoundedFetch({
   fetchImpl: globalThis.fetch,
   timeoutMs: SUPABASE_REQUEST_TIMEOUT_MS,
-});
+}));
 
 /**
  * 🔗 Create Supabase server client (service_role)

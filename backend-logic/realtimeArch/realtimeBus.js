@@ -24,13 +24,20 @@
 // One Redis channel carries every topic. Fan-out is O(instances), not
 // O(topics), and each instance filters against its own subscriber map — which
 // it must consult regardless.
+//
+// The same channel carries one control message: SESSIONS ENDED, so a sign-out
+// or a revocation handled by one instance also closes that session's streams
+// on the others. It carries opaque session tags and an account id, never a
+// session id or a cookie. An instance that predates it reads it as an event
+// for no topic, which reaches nobody.
 
 import crypto from "node:crypto";
 
 import { logger } from "../shared/logger.js";
-import { publishLocal } from "./realtimeHub.js";
+import { closeSessionConnections, publishLocal } from "./realtimeHub.js";
 
 const BUS_CHANNEL = "rora:realtime:v1";
+const KIND_SESSIONS_ENDED = "sessions.ended";
 // Identifies frames this instance published, so it does not deliver its own
 // events twice when they come back around the loop.
 const INSTANCE_ID = crypto.randomUUID();
@@ -72,6 +79,11 @@ async function connect() {
     let frame;
     try { frame = JSON.parse(raw); } catch { return; }
     if (!frame || frame.from === INSTANCE_ID) return;
+    if (frame.kind === KIND_SESSIONS_ENDED) {
+      // Both fields must be present: a message that omits them closes nothing.
+      closeSessionConnections({ userId: frame.userId, sessionTags: frame.sessionTags, keepTags: frame.keepTags ?? null });
+      return;
+    }
     publishLocal({
       topic: frame.topic,
       event: frame.event,
@@ -130,6 +142,29 @@ export function emit({ topic, event, data = null, audienceUserId = null }) {
     );
   }
   return delivered;
+}
+
+/**
+ * Close the streams of sessions that have ended, on every instance.
+ *
+ * The same shape as `emit`: this instance first and unconditionally, then the
+ * others best-effort. A lost hop is bounded by each stream's own session check
+ * on its heartbeat (`realtimeRoutes.js`), so it costs at most one interval.
+ */
+export function endSessionsEverywhere({ userId, sessionTags, keepTags = [] }) {
+  const closed = closeSessionConnections({ userId, sessionTags, keepTags });
+
+  if (publisher && redisReady) {
+    const message = JSON.stringify({ from: INSTANCE_ID, kind: KIND_SESSIONS_ENDED, userId, sessionTags, keepTags });
+    publisher.publish(BUS_CHANNEL, message).then(
+      () => { counters.published += 1; },
+      (error) => {
+        counters.publishFailures += 1;
+        logger.debug({ err: error }, "[realtime] bus publish failed");
+      },
+    );
+  }
+  return closed;
 }
 
 export function realtimeBusSnapshot() {

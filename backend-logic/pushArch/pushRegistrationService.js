@@ -47,6 +47,7 @@ import {
   PROTOCOL_V1, PROTOCOL_V2, cohortAllows, protocolKeysAvailable, requestedProtocol, writeStoredProtocol,
 } from "./pushProtocol.js";
 import { conversationSecret, issueDisplayCredential } from "./pushDisplayCredential.js";
+import { sessionRowKey } from "../roraArch/services/protectedSessionStore.js";
 
 export const registrationDeps = Object.freeze({
   checkCurrentEvent,
@@ -64,6 +65,9 @@ export const registrationDeps = Object.freeze({
 
 export const DISPLAY_DETAILS_PATH = "/rora/main/push/display";
 export const DISPLAY_AVATAR_PATH = "/rora/main/push/display/avatar";
+// r5: where native asks whether this enrollment still holds after the web
+// session ends (contract §4 binding route, §8).
+export const DISPLAY_BINDING_PATH = "/rora/main/push/display/binding";
 
 /**
  * Negotiate the notification protocol for a registration that succeeded.
@@ -98,6 +102,7 @@ export async function negotiateProtocol({ status, installation, userId, capabili
         expiresAt: issued.expiresAt,
         detailsPath: DISPLAY_DETAILS_PATH,
         avatarPath: DISPLAY_AVATAR_PATH,
+        bindingPath: DISPLAY_BINDING_PATH,
         conversationSecret: secret.toString("base64url"),
       };
     }
@@ -225,7 +230,9 @@ export async function attachInstallation({ userId, platform, token, installation
     return await negotiateProtocol({ status: 201, installation: attached, userId, capabilities }, deps);
   } catch (error) {
     if (installationModel.isPushStoreMissing(error)) return STORE_MISSING;
-    logger.error({ err: error, context: "push.register", userId }, "Push registration failed");
+    // The logger keeps no error message (privacy), so the code is what makes a
+    // failure diagnosable: one unexplained 500 on 2026-10-02 23:56:25Z had none.
+    logger.error({ err: error, code: error?.code || error?.name || null, context: "push.register", userId }, "Push registration failed");
     return { status: 500, body: { code: "push_registration_failed" } };
   }
 }
@@ -338,6 +345,24 @@ export function rememberSessionInstallation(session, result, { res = null, sessi
   return true;
 }
 
+/**
+ * After a successful registration, the installation row remembers which
+ * session registered it (the store's row key, never the id), so ending that
+ * one session elsewhere -- or this session's own logout -- detaches exactly
+ * this device. Never fails the registration (contract r5 §8).
+ */
+export async function rememberSessionRef({ result, userId, sessionId }, deps = registrationDeps) {
+  const installationId = result?.body?.registration?.installationId;
+  if (result?.status >= 300 || typeof installationId !== "string" || !userId || !sessionId
+    || typeof deps.installationModel?.recordSessionRef !== "function") return false;
+  try {
+    return await deps.installationModel.recordSessionRef({ installationId, userId, sessionRef: sessionRowKey(sessionId) });
+  } catch (error) {
+    logger.warn({ context: "push.register", code: error?.code }, "Registering session not recorded; logout and device revoke use the other carriers");
+    return false;
+  }
+}
+
 /** The installation this session registered, if any. */
 export function sessionInstallationId(session) {
   const value = session?.[SESSION_INSTALLATION_KEY];
@@ -356,11 +381,22 @@ export async function detachSessionInstallation({ userId, session, sessionId = n
     sessionInstallationId(session),
     sessionInstallationFromCookie({ value: cookieValue, sessionId, secret }),
   ].filter(Boolean))];
-  if (!userId || installationIds.length === 0) return { detached: false };
+  if (!userId) return { detached: false };
   let detached = false;
   for (const installationId of installationIds) {
     const result = await detachInstallationFor({ userId, installationId, reason: "logout" }, deps);
     detached = detached || result.body?.detached === true;
+  }
+  // Third carrier: the installation row names the session that registered it
+  // (r5). It survives both of the above being lost, and still detaches only
+  // this session's device. A browser session matches nothing.
+  if (sessionId && typeof deps.installationModel?.detachForSessionRefs === "function") {
+    try {
+      const count = await deps.installationModel.detachForSessionRefs({ userId, sessionRefs: [sessionRowKey(sessionId)], reason: "logout" });
+      detached = detached || count > 0;
+    } catch (error) {
+      logger.warn({ context: "push.logout", code: error?.code }, "Session-ref detach failed; the other carriers already ran");
+    }
   }
   return { detached };
 }
@@ -509,6 +545,7 @@ export const registerInstallation = withUser(async (req, userId, res) => {
     capabilities: req.body.capabilities,
   });
   rememberSessionInstallation(req.session, result, { res, sessionId: req.sessionID });
+  await rememberSessionRef({ result, userId, sessionId: req.sessionID });
   return result;
 });
 

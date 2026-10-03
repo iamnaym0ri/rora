@@ -79,6 +79,7 @@ import { listSystems } from "../../controlPlaneArch/systemRegistry.js";
 import { discoverOperations, executeOperation, previewOperation } from "../../controlPlaneArch/operationEngine.js";
 import { inspectConfirmationBlast, inspectReopenBlast } from "../../controlPlaneArch/adapters/fulfillmentAdapter.js";
 import { MATCH_MODE, escapeLikePattern, matchesRegistryTerm, parseUserQuery } from "./privSearchContract.js";
+import { endAccountStreams } from "../../realtimeArch/realtimeSessions.js";
 import {
   ACTOR_TIER_VOCABULARY,
   AUDIT_ACTION_VOCABULARY,
@@ -202,6 +203,9 @@ async function revokeMainUserSessions(userId, context) {
       p_user_id: Number(userId),
     });
     if (error) throw error;
+    // The deleted rows sign out every later request; the account's open
+    // realtime streams are closed now too, rather than at their next check.
+    endAccountStreams({ userId });
     logger.info({ userId, sessionsRevoked: data, context }, "Sessions revoked after user account action");
     return {
       sessionsRevoked: data ?? 0,

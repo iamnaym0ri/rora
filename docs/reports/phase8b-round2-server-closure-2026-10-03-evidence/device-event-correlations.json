@@ -1,0 +1,2695 @@
+{
+ "meta": {
+  "title": "Phase 8B R2 server correlations for the 2026-10-02/03 device trial (read-only)",
+  "generatedAt": "2026-10-03 (UTC); database read at 2026-10-03T02:41:50Z",
+  "readOnly": "Every SQL statement ran inside BEGIN TRANSACTION READ ONLY and was rolled back. Railway access was limited to httpLogs, deploymentLogs and deployments queries. No API requests, logins, writes, deploys or env reads.",
+  "sources": {
+   "database": [
+    "push_installations (token_hash/token_sealed never selected)",
+    "push_deliveries (provider_message_id reduced to a presence boolean)",
+    "inbox_events (message/body_preview never selected)",
+    "main_messages (id, thread_id, sender_id, created_at, edited_at, attachment presence only; body/body_enc/meta never selected)",
+    "main_message_participants"
+   ],
+   "httpLogs": {
+    "585e1523-211b-49d6-8a78-50ca7f454b76": "2990 rows, 2026-10-02T23:51:32.18Z..2026-10-03T00:59:59.23Z (API, commit ff126043, live)",
+    "1f9f4ebc-e1f8-4f35-a5ff-9b89aa7be9f4": "268 rows, 2026-10-02T23:45:15.02Z..23:51:31.69Z (API, commit 5f4a57a2, removed 23:51:37Z)"
+   },
+   "consoleLogs": {
+    "api 585e1523": "sampled windows only. Coverage is incomplete (e.g. no lines around 00:48:05-00:48:20Z), so these logs serve only as corroboration",
+    "push dispatcher c1c629af-f830-4468-afaf-2b30f634a2f2 (commit ff126043, live since 23:50:36.856Z)": "all lines 23:50Z-01:00Z (14 lines; one summary per non-empty pass)"
+   },
+   "code": "git show ff126043:<path>, read-only, for semantics (pushRegistrationService.js, pushInstallationModel.js, pushProtocol.js, pushDispatchService.js, pushEligibility.js, runPushDispatcher.mjs, messagingModel.js, mainController.js /logout)",
+   "migrationReceipt": "evidence/migration-receipt-push-protocol-v2.jsonl (protocol column applied 2026-10-02T23:52:14.986Z, default 1, CHECK (1,2), counts {\"1\":3} after apply)"
+  },
+  "clientIdentification": "HTTP user agent containing Android = Galaxy A16 (Rora app, account mr.jj, user 30). iPhone = iPhone 11 (Rora app, account iamnaym0ri, user 28). No Windows (website) requests in the window. A few node/curl requests came from the server session's own live checks.",
+  "conventions": {
+   "timestamps": "UTC. HTTP \"end\" is when the Railway edge finished the response. \"startApprox\" = end - totalDuration.",
+   "txBytes": "response body bytes. Verified: the 500 body {\"code\":\"push_registration_failed\"} = 35 B and the logout body {\"message\":\"Successfully logged out :)\"} = 40 B. rxBytes include request headers (they vary by about 55 B with header differences), so they are not used.",
+   "fullVsSince": "GET /rora/main/messages/threads/2 responses are bimodal: 16,623-16,753 B = full reload, 1,378-2,657 B = since-fetch.",
+   "clockAgreement": "Edge and DB clocks agree: every DB write timestamp checked (attached_at, last_seen_at) falls inside the matching request's edge span.",
+   "dispatcherLogTimes": "Dispatcher times use the logger's own \"time\" field. Railway ingest timestamps lag it by 2.3-4.0 s."
+  },
+  "sanitization": "Installation ids are 8-character prefixes. No message bodies, tokens, token hashes, provider message ids, cookies, IP addresses, emails or user agents. Media delivery-status path tokens are replaced with <token>. The only account ids/usernames are 28 (iamnaym0ri) and 30 (mr.jj). Edge request ids are Railway HTTP-log ids.",
+  "deployments": {
+   "api": {
+    "1f9f4ebc": "commit 5f4a57a2, served until ~23:51:31Z",
+    "585e1523": "commit ff126043, created 23:49:33.947Z, serving from 23:51:32Z (live)"
+   },
+   "pushDispatcher": {
+    "41175445": "commit 5f4a57a2, removed 23:50:46Z",
+    "c1c629af": "commit ff126043, started 23:50:36.856Z (live)"
+   }
+  }
+ },
+ "task1": {
+  "facts": {
+   "installationRowsNow": [
+    {
+     "installation": "65115cdb",
+     "device": "Galaxy A16",
+     "platform": "android",
+     "provider": "fcm",
+     "environment": "development",
+     "userId": 30,
+     "username": "mr.jj",
+     "attachmentRevision": 11,
+     "protocol": 2,
+     "state": "attached",
+     "attachedAt": "2026-10-03T00:20:41.827Z",
+     "detachedAt": null,
+     "detachedReason": null,
+     "notificationsEnabled": true,
+     "lastSeenAt": "2026-10-03T00:35:00.229Z",
+     "expiresAt": "2027-01-01T00:35:00.229Z",
+     "tokenUpdatedAt": "2026-10-01T18:58:28.847Z",
+     "createdAt": "2026-10-01T18:58:28.872Z",
+     "failureCount": 0,
+     "disabledAt": null
+    },
+    {
+     "installation": "b4a82301",
+     "device": "iPhone 11",
+     "platform": "ios",
+     "provider": "apns",
+     "environment": "development",
+     "userId": 28,
+     "username": "iamnaym0ri",
+     "attachmentRevision": 13,
+     "protocol": 2,
+     "state": "attached",
+     "attachedAt": "2026-10-03T00:22:20.449Z",
+     "detachedAt": null,
+     "detachedReason": null,
+     "notificationsEnabled": true,
+     "lastSeenAt": "2026-10-03T00:52:02.952Z",
+     "expiresAt": "2027-01-01T00:52:02.952Z",
+     "tokenUpdatedAt": "2026-10-01T19:09:24.875Z",
+     "createdAt": "2026-10-01T19:09:24.898Z",
+     "failureCount": 0,
+     "disabledAt": null
+    },
+    {
+     "installation": "e564fc28",
+     "note": "third row (android/fcm). Not one of the two trial phones in this window",
+     "userId": null,
+     "attachmentRevision": 2,
+     "protocol": 1,
+     "state": "detached",
+     "detachedAt": "2026-10-02T16:15:26.112Z",
+     "detachedReason": "logout",
+     "lastSeenAt": "2026-10-02T16:15:23.821Z"
+    }
+   ],
+   "tokenRotation": "None in the window. On both phone rows token_updated_at equals the row creation instant (2026-10-01), so neither token has changed since the row was created. Both 201 re-attaches in the window therefore kept the stored token, because attachAccount rewrites the token fields only when the presented token differs.",
+   "protocolColumnHistory": "Added 2026-10-02T23:52:14.986Z with default 1. Immediately after the apply, all 3 rows were protocol 1 (migration receipt). Now: 65115cdb = 2, b4a82301 = 2, e564fc28 = 1. No history table exists, so earlier values are not recorded.",
+   "a16RegistrationNear_00_34_58Z": {
+    "device": "A16",
+    "method": "POST",
+    "path": "/rora/main/push/installations",
+    "status": 200,
+    "startApprox": "2026-10-03T00:34:59.961Z",
+    "end": "2026-10-03T00:35:00.342Z",
+    "durationMs": 381,
+    "txBytes": 231,
+    "edgeRequestId": "fNJx7ewNRL2eAsW5nPRhug",
+    "note": "The only A16 registration between 00:29:14.435Z and 01:00Z. DB last_seen_at 00:35:00.229Z falls inside its span, and it is still the row's last_seen_at at 02:41:50Z, so it is the A16's latest registration. A16 realtime stream opened at about 00:34:59.905Z, 0.06 s before it."
+   },
+   "iphoneRegistrationNear_00_48_16Z": {
+    "device": "iPhone",
+    "method": "POST",
+    "path": "/rora/main/push/installations",
+    "status": 200,
+    "startApprox": "2026-10-03T00:48:16.478Z",
+    "end": "2026-10-03T00:48:16.846Z",
+    "durationMs": 368,
+    "txBytes": 226,
+    "edgeRequestId": "umHW4awEQgSkJxxe9o6EoQ",
+    "note": "Followed by one more iPhone registration, ending 00:52:03.083Z (200, 407 ms, 227 B). DB last_seen_at 00:52:02.952Z falls inside that later span, which makes 00:52:03Z the iPhone's latest registration."
+   },
+   "revisionAtThoseRegistrations": {
+    "a16At_00_35_00Z": 11,
+    "iphoneAt_00_48_16Z": 13,
+    "basis": "Neither row has been re-attached since (attached_at is still 00:20:41.827Z and 00:22:20.449Z), both are still attached, and a 200 never bumps the revision. A16 deliveries 59 and 60 (00:33:45.789Z, 00:36:08.781Z) are stamped revision 11."
+   },
+   "allRegistrationsInWindow": {
+    "a16": [
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-02T23:48:39.698Z",
+      "end": "2026-10-02T23:48:40.094Z",
+      "durationMs": 396,
+      "txBytes": 218,
+      "edgeRequestId": "qM2QXAdjTPKk_4if9I3ezw",
+      "servedBy": "1f9f4ebc (commit 5f4a57a2, pre-protocol code)"
+     },
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:28.215Z",
+      "end": "2026-10-02T23:55:28.583Z",
+      "durationMs": 368,
+      "txBytes": 231,
+      "edgeRequestId": "wbUO6rhpT2W1uwDYn6XIxQ",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 500,
+      "startApprox": "2026-10-02T23:56:24.880Z",
+      "end": "2026-10-02T23:56:25.337Z",
+      "durationMs": 457,
+      "txBytes": 35,
+      "edgeRequestId": "lvhFaa-UTUeuNm0onPRhug",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:07:02.888Z",
+      "end": "2026-10-03T00:07:03.270Z",
+      "durationMs": 382,
+      "txBytes": 231,
+      "edgeRequestId": "cEJTjXB9REq6uSaOn6XIxQ",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 201,
+      "startApprox": "2026-10-03T00:20:41.567Z",
+      "end": "2026-10-03T00:20:41.936Z",
+      "durationMs": 369,
+      "txBytes": 231,
+      "edgeRequestId": "lrUPue_1SEOnuoF06WHkDg",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:29:14.039Z",
+      "end": "2026-10-03T00:29:14.435Z",
+      "durationMs": 396,
+      "txBytes": 230,
+      "edgeRequestId": "ojSwOqJcSm-mANyIpHNmDw",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:34:59.961Z",
+      "end": "2026-10-03T00:35:00.342Z",
+      "durationMs": 381,
+      "txBytes": 231,
+      "edgeRequestId": "fNJx7ewNRL2eAsW5nPRhug",
+      "servedBy": "585e1523 (commit ff126043)"
+     }
+    ],
+    "iphone": [
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-02T23:47:09.132Z",
+      "end": "2026-10-02T23:47:09.491Z",
+      "durationMs": 359,
+      "txBytes": 214,
+      "edgeRequestId": "DtKLXCYUQRm7ZcfUljLL4A",
+      "servedBy": "1f9f4ebc (commit 5f4a57a2, pre-protocol code)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-02T23:50:43.194Z",
+      "end": "2026-10-02T23:50:43.814Z",
+      "durationMs": 620,
+      "txBytes": 213,
+      "edgeRequestId": "sb7GbxijSo6Tm3hP6WHkDg",
+      "servedBy": "1f9f4ebc (commit 5f4a57a2, pre-protocol code)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:00:35.969Z",
+      "end": "2026-10-03T00:00:36.388Z",
+      "durationMs": 419,
+      "txBytes": 227,
+      "edgeRequestId": "GX4xdZ2mRfevF3B5Y53eZw",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:12:29.015Z",
+      "end": "2026-10-03T00:12:29.405Z",
+      "durationMs": 390,
+      "txBytes": 226,
+      "edgeRequestId": "67ddVEVaQXeURvTtWUN5dQ",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:16:44.838Z",
+      "end": "2026-10-03T00:16:45.226Z",
+      "durationMs": 388,
+      "txBytes": 227,
+      "edgeRequestId": "I_Kl2w6PTkmkafIb9fVATg",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:18:13.032Z",
+      "end": "2026-10-03T00:18:13.444Z",
+      "durationMs": 412,
+      "txBytes": 227,
+      "edgeRequestId": "PPj7YtOTQ3OzC-iHxtoGcA",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:20:18.587Z",
+      "end": "2026-10-03T00:20:18.953Z",
+      "durationMs": 366,
+      "txBytes": 227,
+      "edgeRequestId": "SxcywvhATsSychHxnpoFkQ",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:21:34.034Z",
+      "end": "2026-10-03T00:21:34.387Z",
+      "durationMs": 353,
+      "txBytes": 227,
+      "edgeRequestId": "qxkwM6u1QLmlpfhfjq4OvQ",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 201,
+      "startApprox": "2026-10-03T00:22:20.205Z",
+      "end": "2026-10-03T00:22:20.559Z",
+      "durationMs": 354,
+      "txBytes": 227,
+      "edgeRequestId": "VxIl7-mnQEyvr9Xp2h0iww",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:28:36.330Z",
+      "end": "2026-10-03T00:28:36.687Z",
+      "durationMs": 357,
+      "txBytes": 226,
+      "edgeRequestId": "AH1mrzTWRRCcd4jiWUN5dQ",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:29:43.104Z",
+      "end": "2026-10-03T00:29:43.460Z",
+      "durationMs": 356,
+      "txBytes": 227,
+      "edgeRequestId": "7NSl8M-LT_69xB7aWUN5dQ",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:31:28.527Z",
+      "end": "2026-10-03T00:31:29.013Z",
+      "durationMs": 486,
+      "txBytes": 227,
+      "edgeRequestId": "2svkKCe5RZa3ZTVdn6XIxQ",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:35:39.292Z",
+      "end": "2026-10-03T00:35:39.682Z",
+      "durationMs": 390,
+      "txBytes": 226,
+      "edgeRequestId": "wYllca9rQVCHjKGlCYBc-A",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:42:39.039Z",
+      "end": "2026-10-03T00:42:39.389Z",
+      "durationMs": 350,
+      "txBytes": 227,
+      "edgeRequestId": "HqOsRpATQJSI_msrljLL4A",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:46:51.722Z",
+      "end": "2026-10-03T00:46:52.111Z",
+      "durationMs": 389,
+      "txBytes": 227,
+      "edgeRequestId": "pewy9zmlShK1HNqRnPRhug",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:48:16.478Z",
+      "end": "2026-10-03T00:48:16.846Z",
+      "durationMs": 368,
+      "txBytes": 226,
+      "edgeRequestId": "umHW4awEQgSkJxxe9o6EoQ",
+      "servedBy": "585e1523 (commit ff126043)"
+     },
+     {
+      "device": "iPhone",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-03T00:52:02.676Z",
+      "end": "2026-10-03T00:52:03.083Z",
+      "durationMs": 407,
+      "txBytes": 227,
+      "edgeRequestId": "IYwhynRSTLWgOXg4-_9nXA",
+      "servedBy": "585e1523 (commit ff126043)"
+     }
+    ]
+   },
+   "registrationResponseSizes": "Pre-deploy (old code, no protocol field): A16 218 B, iPhone 214 B and 213 B. Post-deploy (ff126043): A16 230-231 B, iPhone 226-227 B. The +13 B difference is exactly len(',\"protocol\":1').",
+   "displayRoutes": "No request from either phone to /rora/main/push/display or /rora/main/push/display/avatar between 23:45Z and 01:00Z. The only hits were the server session's own node checks at 23:51:57Z, all 401.",
+   "codeSemantics_ff126043": [
+    "negotiateProtocol runs on every successful registration (200 or 201). writeStoredProtocol stores requestedProtocol(capabilities): 2 if capabilities.notifications >= 2, else 1. It writes only when the value changes (.neq), only on the session account's row, and never touches attachment_revision.",
+    "The answer says protocol 2, with a display block (credential, expiresAt, detailsPath, avatarPath, conversationSecret), only if the stored value is 2 AND cohortAllows(user) (RORA_PUSH_V2_COHORT) AND SESSION_SECRET keys exist. Otherwise the answer is protocol 1 with no display block.",
+    "201 = new installation minted, or an unattached row re-attached (revision bump). 200 = same account with the same token (touch: last_seen_at/expires_at) or a token rotation (no revision bump)."
+   ]
+  },
+  "inferences": [
+   "Both phone rows went from protocol 1 (all rows at 23:52:15Z) to 2, so at least one registration from each phone after the migration advertised notifications >= 2. The latest registration wins and the write is change-only. A current value of 2 therefore means each phone's latest successful registration advertised >= 2: the A16 at 00:35:00.342Z (the registration asked about) and the iPhone at 00:52:03.083Z. The only exception would be a failed capability write, which logs a warning; none appears in the sampled console logs, but their coverage is incomplete.",
+   "Both phones were answered effective protocol 1. Every post-deploy registration response is 13 B longer than the pre-deploy ones, which matches ',\"protocol\":1'. A protocol-2 answer would also carry a display block of well over 100 B. No phone ever fetched /push/display. Together these are consistent with the cohort not including users 28/30 (unset), as reported. The env var itself was not read.",
+   "Storing protocol 2 did not change either revision (the code never touches the revision on a capability write). The revisions at the registrations asked about were 11 (A16) and 13 (iPhone).",
+   "The A16's device-reported 00:34:58Z vs the edge start of about 00:34:59.961Z (and the similar offsets in task 3 and task 5) suggests the A16's reported times run about 1-2 s behind the server clock."
+  ],
+  "cannotProve": [
+   "Request and response bodies are not logged, so the capability actually sent and the protocol value actually answered cannot be seen. The response-size argument is indirect.",
+   "Which registration first stored protocol 2, and whether intermediate registrations (e.g. the iPhone's at 00:48:16Z) advertised 2. Writes are change-only and there is no history table.",
+   "The cohort setting. Environment variables were deliberately not read.",
+   "rxBytes include headers, so they cannot reveal whether a request carried capabilities or an installationId."
+  ]
+ },
+ "task2": {
+  "facts": {
+   "message": {
+    "messageId": 172,
+    "threadId": 2,
+    "senderId": 28,
+    "senderUsername": "iamnaym0ri",
+    "recipientId": 30,
+    "recipientUsername": "mr.jj",
+    "createdAt": "2026-10-02T23:55:18.631Z",
+    "edited": false,
+    "hasAttachments": false
+   },
+   "iphoneSend": {
+    "device": "iPhone",
+    "method": "POST",
+    "path": "/rora/main/messages/send",
+    "status": 201,
+    "startApprox": "2026-10-02T23:55:18.037Z",
+    "end": "2026-10-02T23:55:18.828Z",
+    "durationMs": 791,
+    "txBytes": 190,
+    "edgeRequestId": "96JrTbGyRW6AKWRd9o6EoQ"
+   },
+   "dmEvent": {
+    "eventId": 1770,
+    "userId": 30,
+    "actorId": 28,
+    "eventType": "direct_message_received",
+    "status": "read",
+    "targetType": "main_message",
+    "targetId": "172",
+    "navThreadId": "2",
+    "createdAt": "2026-10-02T23:55:18.631Z",
+    "idempotencyKey": "dm:172:30",
+    "readAt": null
+   },
+   "pushDeliveries": [
+    {
+     "deliveryId": 51,
+     "eventId": 1770,
+     "userId": 30,
+     "installation": "65115cdb",
+     "attachmentRevision": 9,
+     "category": "directMessages",
+     "state": "accepted",
+     "attempts": 1,
+     "outcomeUncertain": false,
+     "providerMessageIdPresent": true,
+     "lastErrorCode": null,
+     "createdAt": "2026-10-02T23:55:19.432Z",
+     "nextAttemptAt": "2026-10-02T23:55:19.432Z",
+     "acceptedAt": "2026-10-02T23:55:23.006Z",
+     "terminalAt": "2026-10-02T23:55:23.006Z",
+     "terminalReason": "accepted"
+    }
+   ],
+   "deliveryCountForEvent": 1,
+   "dispatcherPass": {
+    "appTime": "2026-10-02T23:55:23.016Z",
+    "claimed": 1,
+    "accepted": 1,
+    "suppressed": 0,
+    "retried": 0,
+    "failed": 0,
+    "uncertain": 0,
+    "dmRecoveryClaimed": 0
+   },
+   "timing": {
+    "messageToEnqueueS": 0.801,
+    "enqueueToProviderAcceptedS": 3.574,
+    "messageToProviderAcceptedS": 4.375
+   },
+   "a16Http": {
+    "realtimeStreamBefore": "GET /rora/realtime/v1/stream, opened about 23:51:32.838Z, ended 23:55:18.217Z (0.414 s before message 172 was stored)",
+    "silentGap": "No A16 request of any kind (OPTIONS and polls included) from 23:55:18.217Z to 23:55:27.695Z",
+    "resumeAndTapSequence": [
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/me",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:27.724Z",
+      "end": "2026-10-02T23:55:27.813Z",
+      "durationMs": 89,
+      "txBytes": 762
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/onboarding",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:27.695Z",
+      "end": "2026-10-02T23:55:28.075Z",
+      "durationMs": 380,
+      "txBytes": 398
+     },
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:28.215Z",
+      "end": "2026-10-02T23:55:28.583Z",
+      "durationMs": 368,
+      "txBytes": 231
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:28.476Z",
+      "end": "2026-10-02T23:55:28.786Z",
+      "durationMs": 310,
+      "txBytes": 35
+     },
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/push/resolve",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:28.468Z",
+      "end": "2026-10-02T23:55:29.276Z",
+      "durationMs": 808,
+      "txBytes": 76
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:29.620Z",
+      "end": "2026-10-02T23:55:29.978Z",
+      "durationMs": 358,
+      "txBytes": 35
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/contacts",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:29.751Z",
+      "end": "2026-10-02T23:55:30.081Z",
+      "durationMs": 330,
+      "txBytes": 306
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:29.592Z",
+      "end": "2026-10-02T23:55:30.187Z",
+      "durationMs": 595,
+      "txBytes": 3116
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:29.764Z",
+      "end": "2026-10-02T23:55:30.223Z",
+      "durationMs": 459,
+      "txBytes": 4092
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:29.756Z",
+      "end": "2026-10-02T23:55:30.265Z",
+      "durationMs": 509,
+      "txBytes": 16662
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:30.116Z",
+      "end": "2026-10-02T23:55:30.481Z",
+      "durationMs": 365,
+      "txBytes": 35
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/contacts",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:30.206Z",
+      "end": "2026-10-02T23:55:30.544Z",
+      "durationMs": 338,
+      "txBytes": 306
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:30.380Z",
+      "end": "2026-10-02T23:55:30.889Z",
+      "durationMs": 509,
+      "txBytes": 16662
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:30.517Z",
+      "end": "2026-10-02T23:55:30.949Z",
+      "durationMs": 432,
+      "txBytes": 4092
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:30.512Z",
+      "end": "2026-10-02T23:55:31.038Z",
+      "durationMs": 526,
+      "txBytes": 3116
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/onboarding",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:31.433Z",
+      "end": "2026-10-02T23:55:31.698Z",
+      "durationMs": 265,
+      "txBytes": 398
+     },
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/read",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:31.352Z",
+      "end": "2026-10-02T23:55:31.713Z",
+      "durationMs": 361,
+      "txBytes": 35
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:31.539Z",
+      "end": "2026-10-02T23:55:31.940Z",
+      "durationMs": 401,
+      "txBytes": 4092
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:31.453Z",
+      "end": "2026-10-02T23:55:31.970Z",
+      "durationMs": 517,
+      "txBytes": 3116
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:32.061Z",
+      "end": "2026-10-02T23:55:32.555Z",
+      "durationMs": 494,
+      "txBytes": 16662
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:33.210Z",
+      "end": "2026-10-02T23:55:33.660Z",
+      "durationMs": 450,
+      "txBytes": 4092
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:33.211Z",
+      "end": "2026-10-02T23:55:33.759Z",
+      "durationMs": 548,
+      "txBytes": 3116
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:34.423Z",
+      "end": "2026-10-02T23:55:34.826Z",
+      "durationMs": 403,
+      "txBytes": 1392
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "status": 200,
+      "startApprox": "2026-10-02T23:55:44.797Z",
+      "end": "2026-10-02T23:55:45.333Z",
+      "durationMs": 536,
+      "txBytes": 2657
+     }
+    ],
+    "pushResolveEdgeRequestId": "b3NKRui2RcyZ1bNejq4OvQ",
+    "absentFromResumeBurst": "No OPTIONS /me, GET /settings or GET /legal/consent-status. All three appear in the FT-2 cold start."
+   }
+  },
+  "inferences": [
+   "When message 172 was stored the A16 was not connected in the foreground: its stream had closed 0.41 s earlier and it made no requests for 9.5 s. This fits a background notification.",
+   "FCM accepted the push at 23:55:23.006Z. The app came back at about 23:55:27.7Z, 4.7 s later. POST /push/resolve (23:55:28.468-23:55:29.276Z, 200) is the notification tap being resolved. The resume burst has no CORS preflight for /me and no settings/consent fetch, which is consistent with a warm process (WebView still alive).",
+   "The 3.574 s wait between enqueue and acceptance fits waiting for the next dispatcher pass (loop interval defaults to 5 s, env-overridable and not read). next_attempt_at equals created_at, so there was no deliberate delay."
+  ],
+  "cannotProve": [
+   "\"accepted\" means FCM accepted the message. It does not prove the phone received or displayed it. The first sign of the tap visible to the server is the A16's request burst at 23:55:27.695Z / push/resolve.",
+   "The time the notification arrived or was displayed on the device, and the exact tap instant.",
+   "The dispatcher interval actually configured."
+  ]
+ },
+ "task3": {
+  "facts": {
+   "message": {
+    "messageId": 173,
+    "threadId": 2,
+    "senderId": 28,
+    "senderUsername": "iamnaym0ri",
+    "recipientId": 30,
+    "recipientUsername": "mr.jj",
+    "createdAt": "2026-10-02T23:56:15.333Z",
+    "edited": false,
+    "hasAttachments": false
+   },
+   "iphoneSend": {
+    "device": "iPhone",
+    "method": "POST",
+    "path": "/rora/main/messages/send",
+    "status": 201,
+    "startApprox": "2026-10-02T23:56:14.871Z",
+    "end": "2026-10-02T23:56:15.599Z",
+    "durationMs": 728,
+    "txBytes": 190,
+    "edgeRequestId": "Dsxxv1bhStWRcuNCxtoGcA"
+   },
+   "dmEvent": {
+    "eventId": 1771,
+    "userId": 30,
+    "actorId": 28,
+    "eventType": "direct_message_received",
+    "status": "read",
+    "targetType": "main_message",
+    "targetId": "173",
+    "navThreadId": "2",
+    "createdAt": "2026-10-02T23:56:15.333Z",
+    "idempotencyKey": "dm:173:30",
+    "readAt": null
+   },
+   "pushDeliveries": [
+    {
+     "deliveryId": 52,
+     "eventId": 1771,
+     "userId": 30,
+     "installation": "65115cdb",
+     "attachmentRevision": 9,
+     "category": "directMessages",
+     "state": "accepted",
+     "attempts": 1,
+     "outcomeUncertain": false,
+     "providerMessageIdPresent": true,
+     "lastErrorCode": null,
+     "createdAt": "2026-10-02T23:56:16.163Z",
+     "nextAttemptAt": "2026-10-02T23:56:16.163Z",
+     "acceptedAt": "2026-10-02T23:56:17.934Z",
+     "terminalAt": "2026-10-02T23:56:17.934Z",
+     "terminalReason": "accepted"
+    }
+   ],
+   "deliveryCountForEvent": 1,
+   "dispatcherPass": {
+    "appTime": "2026-10-02T23:56:17.944Z",
+    "claimed": 1,
+    "accepted": 1,
+    "suppressed": 0,
+    "retried": 0,
+    "failed": 0,
+    "uncertain": 0,
+    "dmRecoveryClaimed": 0
+   },
+   "timing": {
+    "messageToEnqueueS": 0.83,
+    "enqueueToProviderAcceptedS": 1.771,
+    "messageToProviderAcceptedS": 2.601
+   },
+   "deviceEvidenceAsGiven": {
+    "amKill": "23:56:00.7Z",
+    "pushStartedProcess": "23:56:17.1Z"
+   },
+   "a16Http": {
+    "lastRequestBeforeGap": {
+     "device": "A16",
+     "method": "GET",
+     "path": "/rora/main/calls/active",
+     "status": 200,
+     "startApprox": "2026-10-02T23:56:01.832Z",
+     "end": "2026-10-02T23:56:02.210Z",
+     "durationMs": 378,
+     "txBytes": 19,
+     "edgeRequestId": "TVzVO8JlSFCFcs-dWUN5dQ"
+    },
+    "streamEnd": "GET /rora/realtime/v1/stream opened about 23:55:29.620Z, ended 23:56:15.726Z (0.393 s after message 173 was stored)",
+    "silentGap": "Apart from that stream end, no A16 request from 23:56:02.210Z until OPTIONS /rora/main/me at 23:56:22.790Z",
+    "coldStartSequence": [
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/me",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:22.790Z",
+      "end": "2026-10-02T23:56:22.792Z",
+      "durationMs": 2,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/me",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:22.971Z",
+      "end": "2026-10-02T23:56:23.141Z",
+      "durationMs": 170,
+      "txBytes": 762
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/legal/consent-status",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:23.367Z",
+      "end": "2026-10-02T23:56:23.369Z",
+      "durationMs": 2,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/settings",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:23.369Z",
+      "end": "2026-10-02T23:56:23.370Z",
+      "durationMs": 1,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/settings",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:23.529Z",
+      "end": "2026-10-02T23:56:23.803Z",
+      "durationMs": 274,
+      "txBytes": 2081
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:23.516Z",
+      "end": "2026-10-02T23:56:23.804Z",
+      "durationMs": 288,
+      "txBytes": 590
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/me",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:24.013Z",
+      "end": "2026-10-02T23:56:24.142Z",
+      "durationMs": 129,
+      "txBytes": 762
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/csrf",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:24.327Z",
+      "end": "2026-10-02T23:56:24.328Z",
+      "durationMs": 1,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/csrf",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:24.471Z",
+      "end": "2026-10-02T23:56:24.532Z",
+      "durationMs": 61,
+      "txBytes": 65
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/push/resolve",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:24.731Z",
+      "end": "2026-10-02T23:56:24.732Z",
+      "durationMs": 1,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/push/installations",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:24.734Z",
+      "end": "2026-10-02T23:56:24.742Z",
+      "durationMs": 8,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/messages/unread-summary",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:24.782Z",
+      "end": "2026-10-02T23:56:24.783Z",
+      "durationMs": 1,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "status": 500,
+      "startApprox": "2026-10-02T23:56:24.880Z",
+      "end": "2026-10-02T23:56:25.337Z",
+      "durationMs": 457,
+      "txBytes": 35
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:24.952Z",
+      "end": "2026-10-02T23:56:25.427Z",
+      "durationMs": 475,
+      "txBytes": 35
+     },
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/push/resolve",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:24.885Z",
+      "end": "2026-10-02T23:56:25.826Z",
+      "durationMs": 941,
+      "txBytes": 76
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:25.566Z",
+      "end": "2026-10-02T23:56:25.891Z",
+      "durationMs": 325,
+      "txBytes": 35
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/messages/contacts",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:26.209Z",
+      "end": "2026-10-02T23:56:26.210Z",
+      "durationMs": 1,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/messages/threads",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:26.210Z",
+      "end": "2026-10-02T23:56:26.211Z",
+      "durationMs": 1,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/messages/look-into",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:26.210Z",
+      "end": "2026-10-02T23:56:26.211Z",
+      "durationMs": 1,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/messages/threads/2",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:26.215Z",
+      "end": "2026-10-02T23:56:26.221Z",
+      "durationMs": 6,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/messages/contacts",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:26.356Z",
+      "end": "2026-10-02T23:56:26.359Z",
+      "durationMs": 3,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:26.241Z",
+      "end": "2026-10-02T23:56:26.575Z",
+      "durationMs": 334,
+      "txBytes": 35
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/contacts",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:26.380Z",
+      "end": "2026-10-02T23:56:26.698Z",
+      "durationMs": 318,
+      "txBytes": 306
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:26.356Z",
+      "end": "2026-10-02T23:56:26.822Z",
+      "durationMs": 466,
+      "txBytes": 4092
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:26.383Z",
+      "end": "2026-10-02T23:56:26.879Z",
+      "durationMs": 496,
+      "txBytes": 16656
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:26.381Z",
+      "end": "2026-10-02T23:56:26.946Z",
+      "durationMs": 565,
+      "txBytes": 3116
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:26.716Z",
+      "end": "2026-10-02T23:56:27.043Z",
+      "durationMs": 327,
+      "txBytes": 35
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/contacts",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:26.831Z",
+      "end": "2026-10-02T23:56:27.290Z",
+      "durationMs": 459,
+      "txBytes": 306
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:27.030Z",
+      "end": "2026-10-02T23:56:27.578Z",
+      "durationMs": 548,
+      "txBytes": 4092
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:27.029Z",
+      "end": "2026-10-02T23:56:27.642Z",
+      "durationMs": 613,
+      "txBytes": 16656
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:27.105Z",
+      "end": "2026-10-02T23:56:27.675Z",
+      "durationMs": 570,
+      "txBytes": 3116
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/messages/threads/2/read",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:27.890Z",
+      "end": "2026-10-02T23:56:27.891Z",
+      "durationMs": 1,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/read",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:28.024Z",
+      "end": "2026-10-02T23:56:28.399Z",
+      "durationMs": 375,
+      "txBytes": 35
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:28.190Z",
+      "end": "2026-10-02T23:56:28.596Z",
+      "durationMs": 406,
+      "txBytes": 4092
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:28.190Z",
+      "end": "2026-10-02T23:56:28.748Z",
+      "durationMs": 558,
+      "txBytes": 3116
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:28.793Z",
+      "end": "2026-10-02T23:56:29.303Z",
+      "durationMs": 510,
+      "txBytes": 16656
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:29.868Z",
+      "end": "2026-10-02T23:56:30.357Z",
+      "durationMs": 489,
+      "txBytes": 4092
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:29.868Z",
+      "end": "2026-10-02T23:56:30.481Z",
+      "durationMs": 613,
+      "txBytes": 3116
+     },
+     {
+      "device": "A16",
+      "method": "OPTIONS",
+      "path": "/rora/main/messages/threads/2",
+      "status": 204,
+      "startApprox": "2026-10-02T23:56:30.631Z",
+      "end": "2026-10-02T23:56:30.632Z",
+      "durationMs": 1,
+      "txBytes": 0
+     },
+     {
+      "device": "A16",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "status": 200,
+      "startApprox": "2026-10-02T23:56:30.775Z",
+      "end": "2026-10-02T23:56:31.174Z",
+      "durationMs": 399,
+      "txBytes": 1392
+     }
+    ],
+    "registration500": {
+     "edgeRequestId": "lvhFaa-UTUeuNm0onPRhug",
+     "body": "{\"code\":\"push_registration_failed\"} (35 B)",
+     "consoleLog": "API \"Push registration failed\", context push.register, userId 30, app time 23:56:25.263Z; err serialized as {\"type\":\"Error\",\"frames\":[]} (no message or code)",
+     "onlyFiveHundredInWindow": true
+    }
+   },
+   "bindingAfter500": "Unchanged. Deliveries 54-56 (00:00:37.674Z-00:18:50.684Z) are still stamped revision 9, and the next A16 registration (00:07:03.270Z) answered 200.",
+   "tokenHashDuplicates": "None. A boolean comparison shows no two push_installations rows share a token hash."
+  },
+  "inferences": [
+   "Android FCM can deliver to an app whose process was killed (am kill, or the OS reclaiming memory): the app is not in the force-stopped state, so FCM may start its process to handle the message. A force-stopped app receives nothing until the user launches it. The server cannot see process state. It records only FCM's acceptance (23:56:17.934Z). The process start produced no HTTP request, because all API calls come from the WebView, and the WebView loaded only at about 23:56:22.8Z.",
+   "Clock: the device says the kill was at 23:56:00.7Z, yet an A16 request reached the edge at about 23:56:01.832Z. Two other A16 events show the same lag: logout at device 00:20:15Z vs edge start 00:20:17.077Z, and registration at device 00:34:58Z vs edge start 00:34:59.961Z. The A16's reported times appear to run about 1-2 s behind the server. With that offset, the device's 23:56:17.1Z process start is about 23:56:18-19Z server time, after the 23:56:17.934Z acceptance. With no offset, it would precede the recorded acceptance by 0.83 s, which is only possible if FCM delivered before its HTTP response reached the dispatcher.",
+   "The stream ending 0.39 s after message 173 fits the server's first write after the kill (the message doorbell) discovering the dead connection.",
+   "The startup differs from FT-1: it opens with a CORS preflight (OPTIONS /me) plus /settings and /legal/consent-status, which fits a fresh WebView. That WebView start (after the notification tap) is when the app made its first API calls. push/resolve (23:56:24.885-23:56:25.826Z, 200) is the tap being resolved.",
+   "The registration 500 was an exception inside attachInstallation's lookups or writes. A duplicate live token hash is ruled out. It ran concurrently with push/resolve. A transient store error is plausible but unconfirmed. It did not alter the binding."
+  ],
+  "cannotProve": [
+   "Process kill and start times. They are device-side only.",
+   "Whether and when the notification was displayed, and the exact tap instant.",
+   "The root cause of the 23:56:25Z registration 500. The logger kept no message or code.",
+   "The device clock offset. It is inferred only."
+  ]
+ },
+ "task4": {
+  "facts": {
+   "reloadSizeClasses": {
+    "a16": "thread 2 GETs 23:45Z-01:00Z: 32 full (16,636-16,753 B), 65 since-fetches (1,391-2,657 B)",
+    "iphone": "33 full (16,623-16,740 B), 44 since-fetches (1,378-1,379 B)"
+   },
+   "ft3_message174": {
+    "messageId": 174,
+    "messageCreatedAt": "2026-10-02T23:57:23.121Z",
+    "windowStart": "2026-10-02T23:57:18.121Z",
+    "windowEnd": "2026-10-02T23:57:28.121Z",
+    "a16": {
+     "threadReads": [
+      {
+       "device": "A16",
+       "method": "POST",
+       "path": "/rora/main/messages/threads/2/read",
+       "status": 200,
+       "startApprox": "2026-10-02T23:57:24.655Z",
+       "end": "2026-10-02T23:57:24.994Z",
+       "durationMs": 339,
+       "txBytes": 35
+      }
+     ],
+     "fullThreadReloads": [
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-02T23:57:23.796Z",
+       "end": "2026-10-02T23:57:24.296Z",
+       "durationMs": 500,
+       "txBytes": 16653
+      },
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-02T23:57:25.297Z",
+       "end": "2026-10-02T23:57:25.792Z",
+       "durationMs": 495,
+       "txBytes": 16653
+      }
+     ],
+     "sinceFetches": [],
+     "listRefreshes": [
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-02T23:57:24.000Z",
+       "end": "2026-10-02T23:57:24.550Z",
+       "durationMs": 550,
+       "txBytes": 3116
+      },
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-02T23:57:25.039Z",
+       "end": "2026-10-02T23:57:25.616Z",
+       "durationMs": 577,
+       "txBytes": 3116
+      },
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-02T23:57:26.628Z",
+       "end": "2026-10-02T23:57:27.166Z",
+       "durationMs": 538,
+       "txBytes": 3116
+      }
+     ]
+    },
+    "iphone": {
+     "threadReads": [],
+     "fullThreadReloads": [
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-02T23:57:23.698Z",
+       "end": "2026-10-02T23:57:24.202Z",
+       "durationMs": 504,
+       "txBytes": 16640
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-02T23:57:25.709Z",
+       "end": "2026-10-02T23:57:26.206Z",
+       "durationMs": 497,
+       "txBytes": 16640
+      }
+     ],
+     "sinceFetches": [],
+     "listRefreshes": [
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-02T23:57:23.671Z",
+       "end": "2026-10-02T23:57:24.261Z",
+       "durationMs": 590,
+       "txBytes": 4902
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-02T23:57:25.161Z",
+       "end": "2026-10-02T23:57:25.717Z",
+       "durationMs": 556,
+       "txBytes": 4902
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-02T23:57:27.374Z",
+       "end": "2026-10-02T23:57:27.937Z",
+       "durationMs": 563,
+       "txBytes": 4902
+      }
+     ],
+     "sends": [
+      {
+       "device": "iPhone",
+       "method": "POST",
+       "path": "/rora/main/messages/send",
+       "status": 201,
+       "startApprox": "2026-10-02T23:57:22.618Z",
+       "end": "2026-10-02T23:57:23.371Z",
+       "durationMs": 753,
+       "txBytes": 190
+      }
+     ]
+    },
+    "counts": {
+     "a16FullReloads": 2,
+     "a16SinceFetches": 0,
+     "a16Reads": 1,
+     "a16ListRefreshes": 3,
+     "iphoneFullReloads": 2
+    }
+   },
+   "ft3_delivery": {
+    "deliveryId": 53,
+    "eventId": 1772,
+    "userId": 30,
+    "installation": "65115cdb",
+    "attachmentRevision": 9,
+    "category": "directMessages",
+    "state": "suppressed",
+    "attempts": 1,
+    "outcomeUncertain": false,
+    "providerMessageIdPresent": false,
+    "lastErrorCode": null,
+    "createdAt": "2026-10-02T23:57:23.944Z",
+    "nextAttemptAt": "2026-10-02T23:57:23.944Z",
+    "acceptedAt": null,
+    "terminalAt": "2026-10-02T23:57:27.569Z",
+    "terminalReason": "message_read"
+   },
+   "ft6_message179": {
+    "messageId": 179,
+    "messageCreatedAt": "2026-10-03T00:32:00.214Z",
+    "windowStart": "2026-10-03T00:31:55.214Z",
+    "windowEnd": "2026-10-03T00:32:05.214Z",
+    "a16": {
+     "threadReads": [
+      {
+       "device": "A16",
+       "method": "POST",
+       "path": "/rora/main/messages/threads/2/read",
+       "status": 200,
+       "startApprox": "2026-10-03T00:32:01.450Z",
+       "end": "2026-10-03T00:32:01.781Z",
+       "durationMs": 331,
+       "txBytes": 35
+      }
+     ],
+     "fullThreadReloads": [
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-03T00:32:00.682Z",
+       "end": "2026-10-03T00:32:01.250Z",
+       "durationMs": 568,
+       "txBytes": 16639
+      }
+     ],
+     "sinceFetches": [],
+     "listRefreshes": [
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:32:01.017Z",
+       "end": "2026-10-03T00:32:01.564Z",
+       "durationMs": 547,
+       "txBytes": 3117
+      },
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:32:01.809Z",
+       "end": "2026-10-03T00:32:02.356Z",
+       "durationMs": 547,
+       "txBytes": 3117
+      }
+     ]
+    },
+    "iphone": {
+     "threadReads": [],
+     "fullThreadReloads": [
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-03T00:32:00.662Z",
+       "end": "2026-10-03T00:32:01.154Z",
+       "durationMs": 492,
+       "txBytes": 16626
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-03T00:32:02.692Z",
+       "end": "2026-10-03T00:32:03.241Z",
+       "durationMs": 549,
+       "txBytes": 16626
+      }
+     ],
+     "sinceFetches": [],
+     "listRefreshes": [
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:32:00.567Z",
+       "end": "2026-10-03T00:32:01.153Z",
+       "durationMs": 586,
+       "txBytes": 4903
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:32:01.715Z",
+       "end": "2026-10-03T00:32:02.299Z",
+       "durationMs": 584,
+       "txBytes": 4903
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:32:03.807Z",
+       "end": "2026-10-03T00:32:04.403Z",
+       "durationMs": 596,
+       "txBytes": 4903
+      }
+     ],
+     "sends": [
+      {
+       "device": "iPhone",
+       "method": "POST",
+       "path": "/rora/main/messages/send",
+       "status": 201,
+       "startApprox": "2026-10-03T00:31:59.740Z",
+       "end": "2026-10-03T00:32:00.401Z",
+       "durationMs": 661,
+       "txBytes": 192
+      }
+     ]
+    },
+    "counts": {
+     "a16FullReloads": 1,
+     "a16SinceFetches": 0,
+     "a16Reads": 1,
+     "a16ListRefreshes": 2,
+     "iphoneFullReloads": 2
+    }
+   },
+   "ft6_delivery": {
+    "deliveryId": 58,
+    "eventId": 1777,
+    "userId": 30,
+    "installation": "65115cdb",
+    "attachmentRevision": 11,
+    "category": "directMessages",
+    "state": "suppressed",
+    "attempts": 1,
+    "outcomeUncertain": false,
+    "providerMessageIdPresent": false,
+    "lastErrorCode": null,
+    "createdAt": "2026-10-03T00:32:00.997Z",
+    "nextAttemptAt": "2026-10-03T00:32:00.997Z",
+    "acceptedAt": null,
+    "terminalAt": "2026-10-03T00:32:02.988Z",
+    "terminalReason": "message_read"
+   },
+   "ft6_followUp_message180": {
+    "messageId": 180,
+    "messageCreatedAt": "2026-10-03T00:33:44.946Z",
+    "windowStart": "2026-10-03T00:33:39.946Z",
+    "windowEnd": "2026-10-03T00:33:49.946Z",
+    "a16": {
+     "threadReads": [
+      {
+       "device": "A16",
+       "method": "POST",
+       "path": "/rora/main/messages/threads/2/read",
+       "status": 200,
+       "startApprox": "2026-10-03T00:33:46.841Z",
+       "end": "2026-10-03T00:33:47.202Z",
+       "durationMs": 361,
+       "txBytes": 35
+      }
+     ],
+     "fullThreadReloads": [
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-03T00:33:45.660Z",
+       "end": "2026-10-03T00:33:46.219Z",
+       "durationMs": 559,
+       "txBytes": 16696
+      }
+     ],
+     "sinceFetches": [],
+     "listRefreshes": [
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:33:45.856Z",
+       "end": "2026-10-03T00:33:46.386Z",
+       "durationMs": 530,
+       "txBytes": 3146
+      },
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:33:47.111Z",
+       "end": "2026-10-03T00:33:47.685Z",
+       "durationMs": 574,
+       "txBytes": 3146
+      }
+     ]
+    },
+    "iphone": {
+     "threadReads": [],
+     "fullThreadReloads": [
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-03T00:33:45.431Z",
+       "end": "2026-10-03T00:33:45.949Z",
+       "durationMs": 518,
+       "txBytes": 16683
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-03T00:33:47.522Z",
+       "end": "2026-10-03T00:33:48.015Z",
+       "durationMs": 493,
+       "txBytes": 16683
+      }
+     ],
+     "sinceFetches": [],
+     "listRefreshes": [
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:33:45.302Z",
+       "end": "2026-10-03T00:33:45.852Z",
+       "durationMs": 550,
+       "txBytes": 4932
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:33:46.516Z",
+       "end": "2026-10-03T00:33:47.074Z",
+       "durationMs": 558,
+       "txBytes": 4932
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:33:48.576Z",
+       "end": "2026-10-03T00:33:49.164Z",
+       "durationMs": 588,
+       "txBytes": 4932
+      }
+     ],
+     "sends": [
+      {
+       "device": "iPhone",
+       "method": "POST",
+       "path": "/rora/main/messages/send",
+       "status": 201,
+       "startApprox": "2026-10-03T00:33:44.456Z",
+       "end": "2026-10-03T00:33:45.128Z",
+       "durationMs": 672,
+       "txBytes": 220
+      }
+     ]
+    },
+    "counts": {
+     "a16FullReloads": 1,
+     "a16SinceFetches": 0,
+     "a16Reads": 1,
+     "a16ListRefreshes": 2,
+     "iphoneFullReloads": 2
+    }
+   },
+   "ft6_followUp_message180_delivery": {
+    "deliveryId": 59,
+    "eventId": 1778,
+    "userId": 30,
+    "installation": "65115cdb",
+    "attachmentRevision": 11,
+    "category": "directMessages",
+    "state": "suppressed",
+    "attempts": 1,
+    "outcomeUncertain": false,
+    "providerMessageIdPresent": false,
+    "lastErrorCode": null,
+    "createdAt": "2026-10-03T00:33:45.789Z",
+    "nextAttemptAt": "2026-10-03T00:33:45.789Z",
+    "acceptedAt": null,
+    "terminalAt": "2026-10-03T00:33:48.042Z",
+    "terminalReason": "message_read"
+   },
+   "ft6_final_message181": {
+    "messageId": 181,
+    "messageCreatedAt": "2026-10-03T00:36:07.969Z",
+    "windowStart": "2026-10-03T00:36:02.969Z",
+    "windowEnd": "2026-10-03T00:36:12.969Z",
+    "a16": {
+     "threadReads": [
+      {
+       "device": "A16",
+       "method": "POST",
+       "path": "/rora/main/messages/threads/2/read",
+       "status": 200,
+       "startApprox": "2026-10-03T00:36:09.170Z",
+       "end": "2026-10-03T00:36:09.511Z",
+       "durationMs": 341,
+       "txBytes": 35
+      }
+     ],
+     "fullThreadReloads": [
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-03T00:36:08.491Z",
+       "end": "2026-10-03T00:36:08.990Z",
+       "durationMs": 499,
+       "txBytes": 16724
+      }
+     ],
+     "sinceFetches": [],
+     "listRefreshes": [
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:36:08.806Z",
+       "end": "2026-10-03T00:36:09.390Z",
+       "durationMs": 584,
+       "txBytes": 3146
+      },
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:36:09.551Z",
+       "end": "2026-10-03T00:36:10.098Z",
+       "durationMs": 547,
+       "txBytes": 3146
+      }
+     ]
+    },
+    "iphone": {
+     "threadReads": [],
+     "fullThreadReloads": [
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-03T00:36:08.487Z",
+       "end": "2026-10-03T00:36:08.990Z",
+       "durationMs": 503,
+       "txBytes": 16711
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-03T00:36:09.812Z",
+       "end": "2026-10-03T00:36:10.311Z",
+       "durationMs": 499,
+       "txBytes": 16711
+      }
+     ],
+     "sinceFetches": [],
+     "listRefreshes": [
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:36:08.333Z",
+       "end": "2026-10-03T00:36:08.904Z",
+       "durationMs": 571,
+       "txBytes": 4932
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:36:09.572Z",
+       "end": "2026-10-03T00:36:10.098Z",
+       "durationMs": 526,
+       "txBytes": 4932
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:36:10.973Z",
+       "end": "2026-10-03T00:36:11.524Z",
+       "durationMs": 551,
+       "txBytes": 4932
+      }
+     ],
+     "sends": [
+      {
+       "device": "iPhone",
+       "method": "POST",
+       "path": "/rora/main/messages/send",
+       "status": 201,
+       "startApprox": "2026-10-03T00:36:07.459Z",
+       "end": "2026-10-03T00:36:08.175Z",
+       "durationMs": 716,
+       "txBytes": 220
+      }
+     ]
+    },
+    "counts": {
+     "a16FullReloads": 1,
+     "a16SinceFetches": 0,
+     "a16Reads": 1,
+     "a16ListRefreshes": 2,
+     "iphoneFullReloads": 2
+    }
+   },
+   "ft6_final_message181_delivery": {
+    "deliveryId": 60,
+    "eventId": 1779,
+    "userId": 30,
+    "installation": "65115cdb",
+    "attachmentRevision": 11,
+    "category": "directMessages",
+    "state": "suppressed",
+    "attempts": 1,
+    "outcomeUncertain": false,
+    "providerMessageIdPresent": false,
+    "lastErrorCode": null,
+    "createdAt": "2026-10-03T00:36:08.781Z",
+    "nextAttemptAt": "2026-10-03T00:36:08.781Z",
+    "acceptedAt": null,
+    "terminalAt": "2026-10-03T00:36:13.111Z",
+    "terminalReason": "message_read"
+   },
+   "finalIncomingOverall_message182": {
+    "messageId": 182,
+    "messageCreatedAt": "2026-10-03T00:49:49.191Z",
+    "windowStart": "2026-10-03T00:49:44.191Z",
+    "windowEnd": "2026-10-03T00:49:54.191Z",
+    "a16": {
+     "threadReads": [
+      {
+       "device": "A16",
+       "method": "POST",
+       "path": "/rora/main/messages/threads/2/read",
+       "status": 200,
+       "startApprox": "2026-10-03T00:49:50.892Z",
+       "end": "2026-10-03T00:49:51.225Z",
+       "durationMs": 333,
+       "txBytes": 35
+      }
+     ],
+     "fullThreadReloads": [
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-03T00:49:49.940Z",
+       "end": "2026-10-03T00:49:50.498Z",
+       "durationMs": 558,
+       "txBytes": 16753
+      }
+     ],
+     "sinceFetches": [],
+     "listRefreshes": [
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:49:44.711Z",
+       "end": "2026-10-03T00:49:45.304Z",
+       "durationMs": 593,
+       "txBytes": 3146
+      },
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:49:50.031Z",
+       "end": "2026-10-03T00:49:50.579Z",
+       "durationMs": 548,
+       "txBytes": 3146
+      },
+      {
+       "device": "A16",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:49:51.090Z",
+       "end": "2026-10-03T00:49:51.727Z",
+       "durationMs": 637,
+       "txBytes": 3146
+      }
+     ]
+    },
+    "iphone": {
+     "threadReads": [],
+     "fullThreadReloads": [
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-03T00:49:49.671Z",
+       "end": "2026-10-03T00:49:50.153Z",
+       "durationMs": 482,
+       "txBytes": 16740
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads/2",
+       "status": 200,
+       "startApprox": "2026-10-03T00:49:51.589Z",
+       "end": "2026-10-03T00:49:52.104Z",
+       "durationMs": 515,
+       "txBytes": 16740
+      }
+     ],
+     "sinceFetches": [],
+     "listRefreshes": [
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:49:49.664Z",
+       "end": "2026-10-03T00:49:50.205Z",
+       "durationMs": 541,
+       "txBytes": 4932
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:49:50.772Z",
+       "end": "2026-10-03T00:49:51.329Z",
+       "durationMs": 557,
+       "txBytes": 4932
+      },
+      {
+       "device": "iPhone",
+       "method": "GET",
+       "path": "/rora/main/messages/threads",
+       "status": 200,
+       "startApprox": "2026-10-03T00:49:52.727Z",
+       "end": "2026-10-03T00:49:53.324Z",
+       "durationMs": 597,
+       "txBytes": 4932
+      }
+     ],
+     "sends": [
+      {
+       "device": "iPhone",
+       "method": "POST",
+       "path": "/rora/main/messages/send",
+       "status": 201,
+       "startApprox": "2026-10-03T00:49:48.733Z",
+       "end": "2026-10-03T00:49:49.431Z",
+       "durationMs": 698,
+       "txBytes": 220
+      }
+     ]
+    },
+    "counts": {
+     "a16FullReloads": 1,
+     "a16SinceFetches": 0,
+     "a16Reads": 1,
+     "a16ListRefreshes": 3,
+     "iphoneFullReloads": 2
+    }
+   },
+   "finalIncomingOverall_message182_delivery": {
+    "deliveryId": 61,
+    "eventId": 1780,
+    "userId": 30,
+    "installation": "65115cdb",
+    "attachmentRevision": 11,
+    "category": "directMessages",
+    "state": "suppressed",
+    "attempts": 1,
+    "outcomeUncertain": false,
+    "providerMessageIdPresent": false,
+    "lastErrorCode": null,
+    "createdAt": "2026-10-03T00:49:50.059Z",
+    "nextAttemptAt": "2026-10-03T00:49:50.059Z",
+    "acceptedAt": null,
+    "terminalAt": "2026-10-03T00:49:53.147Z",
+    "terminalReason": "message_read"
+   },
+   "after182": "The next A16 full reload was at 00:50:01.849Z (16753 B), 12.7 s later. It followed a since-fetch at 00:49:59.901Z and the end of the A16 realtime stream at exactly 900,000 ms (00:49:59.905Z, the only 900 s stream in the window). No read and no iPhone reload followed it.",
+   "contrast_messages175to177": "For 175 (00:00:36.816Z), 176 (00:16:45.269Z) and 177 (00:18:49.878Z) the A16 made one list refresh each and no thread reload or read. Their deliveries (54-56) were accepted.",
+   "codeSemantics_ff126043": "markThreadRead emits the thread doorbell only when the read mark moved (readMarkMoved, changed !== false). The send path calls it with announce:false, because the message insert has already rung."
+  },
+  "inferences": [
+   "FT-3 (23:57Z): the A16's first full reload (start 23:57:23.796Z) follows the message insert. Its second full reload (start 23:57:25.297Z, 0.30 s after its own read ended at 23:57:24.994Z) and the iPhone's second full reload (start 23:57:25.709Z) fit the A16's read moving its mark and ringing both seats.",
+   "FT-6 onward (179, 180, 181, 182): each incoming DM produced exactly one A16 full reload, no since-fetch, one read and two list refreshes within +/-5 s. After the A16's read, only the iPhone reloaded in full again. The A16 did not reload after its own read, unlike FT-3.",
+   "The final incoming DM produced one full A16 reload. This holds for 181 (last of the FT-6 session) and for 182 (last incoming DM to the A16 overall).",
+   "Every A16 read landed before the next dispatcher pass, so deliveries 53, 58, 59, 60 and 61 were suppressed (message_read). This fits the A16 having the thread open."
+  ],
+  "cannotProve": [
+   "HTTP logs carry no account ids or query strings. Full vs since-fetch rests on response size alone.",
+   "The realtime frames themselves (what was sent on which stream) are not logged. Doorbell causation is inferred from timing plus code.",
+   "Why the A16's post-read thread reload seen in FT-3 is absent from FT-6 onward (client version, client state or timing)."
+  ]
+ },
+ "task5": {
+  "facts": {
+   "logout": {
+    "device": "A16",
+    "method": "POST",
+    "path": "/rora/main/logout",
+    "status": 200,
+    "startApprox": "2026-10-03T00:20:17.077Z",
+    "end": "2026-10-03T00:20:17.172Z",
+    "durationMs": 95,
+    "txBytes": 40,
+    "edgeRequestId": "AO_zKAk_TWWI6ppApHNmDw",
+    "note": "The only A16 POST /rora/main/logout between 23:45Z and 01:00Z. In-flight A16 polls got 401 at 00:20:17.5-17.7Z, followed by the login screen fetches at about 00:20:18.7Z."
+   },
+   "login": {
+    "device": "A16",
+    "method": "POST",
+    "path": "/rora/main/login",
+    "status": 200,
+    "startApprox": "2026-10-03T00:20:39.372Z",
+    "end": "2026-10-03T00:20:39.894Z",
+    "durationMs": 522,
+    "txBytes": 782,
+    "edgeRequestId": "vmPdatdaRLS5VE6slt7tkg"
+   },
+   "nextRegistration": {
+    "device": "A16",
+    "method": "POST",
+    "path": "/rora/main/push/installations",
+    "status": 201,
+    "startApprox": "2026-10-03T00:20:41.567Z",
+    "end": "2026-10-03T00:20:41.936Z",
+    "durationMs": 369,
+    "txBytes": 231,
+    "edgeRequestId": "lrUPue_1SEOnuoF06WHkDg",
+    "dbAttachedAt": "2026-10-03T00:20:41.827Z (inside this request's span)"
+   },
+   "a16RevisionLedgerFromDeliveries": [
+    {
+     "deliveryId": 51,
+     "createdAt": "2026-10-02T23:55:19.432Z",
+     "installation": "65115cdb",
+     "revision": 9
+    },
+    {
+     "deliveryId": 52,
+     "createdAt": "2026-10-02T23:56:16.163Z",
+     "installation": "65115cdb",
+     "revision": 9
+    },
+    {
+     "deliveryId": 53,
+     "createdAt": "2026-10-02T23:57:23.944Z",
+     "installation": "65115cdb",
+     "revision": 9
+    },
+    {
+     "deliveryId": 54,
+     "createdAt": "2026-10-03T00:00:37.674Z",
+     "installation": "65115cdb",
+     "revision": 9
+    },
+    {
+     "deliveryId": 55,
+     "createdAt": "2026-10-03T00:16:46.094Z",
+     "installation": "65115cdb",
+     "revision": 9
+    },
+    {
+     "deliveryId": 56,
+     "createdAt": "2026-10-03T00:18:50.684Z",
+     "installation": "65115cdb",
+     "revision": 9
+    },
+    {
+     "deliveryId": 58,
+     "createdAt": "2026-10-03T00:32:00.997Z",
+     "installation": "65115cdb",
+     "revision": 11
+    },
+    {
+     "deliveryId": 59,
+     "createdAt": "2026-10-03T00:33:45.789Z",
+     "installation": "65115cdb",
+     "revision": 11
+    },
+    {
+     "deliveryId": 60,
+     "createdAt": "2026-10-03T00:36:08.781Z",
+     "installation": "65115cdb",
+     "revision": 11
+    },
+    {
+     "deliveryId": 61,
+     "createdAt": "2026-10-03T00:49:50.059Z",
+     "installation": "65115cdb",
+     "revision": 11
+    }
+   ],
+   "a16RowNow": {
+    "installation": "65115cdb",
+    "userId": 30,
+    "attachmentRevision": 11,
+    "attachedAt": "2026-10-03T00:20:41.827Z",
+    "detachedAt": null,
+    "detachedReason": null
+   },
+   "iphoneAcrossA16Logout": {
+    "deliveries": [
+     {
+      "deliveryId": 50,
+      "createdAt": "2026-10-02T23:27:48.191Z",
+      "revision": 11,
+      "state": "accepted"
+     },
+     {
+      "deliveryId": 57,
+      "createdAt": "2026-10-03T00:21:26.501Z",
+      "revision": 11,
+      "state": "accepted",
+      "acceptedAt": "2026-10-03T00:21:28.246Z"
+     }
+    ],
+    "registrationsAfterA16Logout": [
+     {
+      "end": "2026-10-03T00:20:18.953Z",
+      "status": 200
+     },
+     {
+      "end": "2026-10-03T00:21:34.387Z",
+      "status": 200
+     }
+    ]
+   },
+   "thirdRow": "e564fc28 unchanged since 2026-10-02T16:15:26Z (revision 2, detached).",
+   "otherDetachPaths": "Neither phone called POST /rora/main/push/installations/detach. The API console logs for 00:20:14-00:20:46Z contain no \"Push detach on logout failed\" warning.",
+   "codeSemantics_ff126043": "POST /logout detaches only the installation this session registered, read from the session key and the session-bound rora_push_install cookie, and only if it is attached to the signed-in account. detachAccount bumps the revision and sets detached_reason \"logout\". attachAccount (a 201) bumps it again and sets detached_at/detached_reason to null."
+  },
+  "inferences": [
+   "Revision 9 to 11 across the logout and login means two bumps: the detach at the 00:20:17Z logout (to 10, reason \"logout\") and the re-attach at the 00:20:41Z 201 (to 11). The 201 itself shows the row was unattached at that moment. The same token re-attached to user 30 would otherwise have answered 200. The request log shows no other detach route.",
+   "Only the A16 installation was detached. The iPhone row kept revision 11 across the A16 logout, kept receiving pushes (delivery 57 accepted), and its registrations kept answering 200 (still attached to user 28).",
+   "The re-attach erased the detach metadata. The row itself no longer shows the 00:20:17Z detach. What remains is the revision delta and the HTTP log."
+  ],
+  "cannotProve": [
+   "The exact detach instant, the intermediate revision 10, and detached_reason \"logout\". All were overwritten at 00:20:41.827Z, and there is no history table.",
+   "Which carrier (session key or session-bound cookie) identified the installation at logout.",
+   "Same-account isolation. The iPhone belongs to a different account (28), so this does not test it."
+  ]
+ },
+ "task6": {
+  "facts": {
+   "iphoneLogouts_23_45Z_to_01_00Z": [
+    {
+     "device": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/logout",
+     "status": 200,
+     "startApprox": "2026-10-03T00:21:50.263Z",
+     "end": "2026-10-03T00:21:50.355Z",
+     "durationMs": 92,
+     "txBytes": 40,
+     "edgeRequestId": "S8tKXHvCQAe4LDOVY53eZw"
+    }
+   ],
+   "count": 1,
+   "before": "FCM/APNs accepted the iPhone push for message 178 (from the A16) at 00:21:28.246Z (delivery 57, revision 11). iPhone POST /push/resolve 200 ran 00:21:34.817-00:21:35.655Z, then its thread read 00:21:35.548-00:21:35.899Z.",
+   "after": [
+    {
+     "what": "GET /rora/main/push/badge 401 (no session)",
+     "end": "2026-10-03T00:21:56.925Z"
+    },
+    {
+     "device": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/login",
+     "status": 200,
+     "startApprox": "2026-10-03T00:22:18.572Z",
+     "end": "2026-10-03T00:22:18.977Z",
+     "durationMs": 405,
+     "txBytes": 709,
+     "edgeRequestId": "7WkjKv8VRjOIgPwhxtoGcA",
+     "what": "login"
+    },
+    {
+     "device": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/push/installations",
+     "status": 201,
+     "startApprox": "2026-10-03T00:22:20.205Z",
+     "end": "2026-10-03T00:22:20.559Z",
+     "durationMs": 354,
+     "txBytes": 227,
+     "edgeRequestId": "VxIl7-mnQEyvr9Xp2h0iww",
+     "what": "first registration after logout = 201 re-attach",
+     "dbAttachedAt": "2026-10-03T00:22:20.449Z (inside span)"
+    }
+   ],
+   "laterIphoneRegistrations": "All 200: 00:28:36.687Z, 00:29:43.460Z, 00:31:29.013Z, 00:35:39.682Z, 00:42:39.389Z, 00:46:52.111Z, 00:48:16.846Z, 00:52:03.083Z.",
+   "iphoneRevisionLedger": {
+    "beforeLogout": {
+     "deliveryId": 57,
+     "createdAt": "2026-10-03T00:21:26.501Z",
+     "revision": 11
+    },
+    "now": {
+     "attachmentRevision": 13,
+     "attachedAt": "2026-10-03T00:22:20.449Z",
+     "userId": 28
+    }
+   },
+   "a16RowDuringIphoneLogout": {
+    "attachedAt": "2026-10-03T00:20:41.827Z (before the iPhone logout, never changed since)",
+    "revisionAfter": "deliveries 58-61 (00:32:00.997Z-00:49:50.059Z) stamped 11",
+    "a16RegistrationAfter": {
+     "end": "2026-10-03T00:29:14.435Z",
+     "status": 200
+    }
+   },
+   "otherDetachPaths": "No POST /push/installations/detach. The API console logs for 00:21:47-00:22:26Z contain no push warnings."
+  },
+  "inferences": [
+   "iPhone revision 11 to 13 means two bumps: the detach at the 00:21:50Z logout (to 12) and the re-attach at the 00:22:20Z 201 (to 13).",
+   "The A16 row was not touched by the iPhone logout or re-attach. Its attached_at predates the iPhone logout, its revision stayed 11, and its next registration answered 200."
+  ],
+  "cannotProve": [
+   "This does NOT prove same-account isolation. The A16 (user 30) and the iPhone (user 28) are different accounts, so even the old account-wide detach (detachAllForUser for the signing-out account) would have left the other phone attached. Testing it needs two installations attached to one account, with one of them signing out.",
+   "The intermediate revision 12 and its detached_at/detached_reason. The re-attach erased them."
+  ]
+ },
+ "task7": {
+  "facts": {
+   "message": {
+    "messageId": 182,
+    "threadId": 2,
+    "senderId": 28,
+    "senderUsername": "iamnaym0ri",
+    "recipientId": 30,
+    "recipientUsername": "mr.jj",
+    "createdAt": "2026-10-03T00:49:49.191Z"
+   },
+   "dmEvent": {
+    "eventId": 1780,
+    "userId": 30,
+    "actorId": 28,
+    "eventType": "direct_message_received",
+    "status": "read",
+    "targetType": "main_message",
+    "targetId": "182",
+    "navThreadId": "2",
+    "createdAt": "2026-10-03T00:49:49.191Z",
+    "idempotencyKey": "dm:182:30",
+    "readAt": null
+   },
+   "pushDelivery": {
+    "deliveryId": 61,
+    "eventId": 1780,
+    "userId": 30,
+    "installation": "65115cdb",
+    "attachmentRevision": 11,
+    "category": "directMessages",
+    "state": "suppressed",
+    "attempts": 1,
+    "outcomeUncertain": false,
+    "providerMessageIdPresent": false,
+    "lastErrorCode": null,
+    "createdAt": "2026-10-03T00:49:50.059Z",
+    "nextAttemptAt": "2026-10-03T00:49:50.059Z",
+    "acceptedAt": null,
+    "terminalAt": "2026-10-03T00:49:53.147Z",
+    "terminalReason": "message_read"
+   },
+   "dispatcherPass": {
+    "appTime": "2026-10-03T00:49:53.156Z",
+    "claimed": 1,
+    "suppressed": 1,
+    "accepted": 0
+   },
+   "readMarksNow_thread2": [
+    {
+     "userId": 28,
+     "lastReadAt": "2026-10-03T00:49:49.191Z"
+    },
+    {
+     "userId": 30,
+     "lastReadAt": "2026-10-03T00:49:49.191Z"
+    }
+   ],
+   "requests_00_49_45Z_to_00_49_55Z": [
+    {
+     "device": "A16",
+     "method": "GET",
+     "path": "/rora/main/calls/active",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:44.711Z",
+     "end": "2026-10-03T00:49:45.137Z",
+     "durationMs": 426,
+     "txBytes": 19
+    },
+    {
+     "device": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/look-into",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:44.709Z",
+     "end": "2026-10-03T00:49:45.215Z",
+     "durationMs": 506,
+     "txBytes": 4092
+    },
+    {
+     "device": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:44.711Z",
+     "end": "2026-10-03T00:49:45.304Z",
+     "durationMs": 593,
+     "txBytes": 3146
+    },
+    {
+     "device": "iPhone",
+     "method": "OPTIONS",
+     "path": "/rora/main/messages/send",
+     "status": 204,
+     "startApprox": "2026-10-03T00:49:48.446Z",
+     "end": "2026-10-03T00:49:48.447Z",
+     "durationMs": 1,
+     "txBytes": 0
+    },
+    {
+     "device": "iPhone",
+     "method": "GET",
+     "path": "/rora/realtime/v1/stream",
+     "status": 200,
+     "startApprox": "2026-10-03T00:42:59.336Z",
+     "end": "2026-10-03T00:49:49.347Z",
+     "durationMs": 410011,
+     "txBytes": 1148
+    },
+    {
+     "device": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/messages/send",
+     "status": 201,
+     "startApprox": "2026-10-03T00:49:48.733Z",
+     "end": "2026-10-03T00:49:49.431Z",
+     "durationMs": 698,
+     "txBytes": 220
+    },
+    {
+     "device": "A16",
+     "method": "OPTIONS",
+     "path": "/rora/main/messages/threads/2",
+     "status": 204,
+     "startApprox": "2026-10-03T00:49:49.791Z",
+     "end": "2026-10-03T00:49:49.792Z",
+     "durationMs": 1,
+     "txBytes": 0
+    },
+    {
+     "device": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/unread-summary",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:49.631Z",
+     "end": "2026-10-03T00:49:49.996Z",
+     "durationMs": 365,
+     "txBytes": 35
+    },
+    {
+     "device": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/2",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:49.671Z",
+     "end": "2026-10-03T00:49:50.153Z",
+     "durationMs": 482,
+     "txBytes": 16740
+    },
+    {
+     "device": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:49.664Z",
+     "end": "2026-10-03T00:49:50.205Z",
+     "durationMs": 541,
+     "txBytes": 4932
+    },
+    {
+     "device": "A16",
+     "method": "GET",
+     "path": "/rora/main/inbox/unread-count",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:50.126Z",
+     "end": "2026-10-03T00:49:50.408Z",
+     "durationMs": 282,
+     "txBytes": 11
+    },
+    {
+     "device": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/look-into",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:50.033Z",
+     "end": "2026-10-03T00:49:50.491Z",
+     "durationMs": 458,
+     "txBytes": 4092
+    },
+    {
+     "device": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/2",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:49.940Z",
+     "end": "2026-10-03T00:49:50.498Z",
+     "durationMs": 558,
+     "txBytes": 16753
+    },
+    {
+     "device": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:50.031Z",
+     "end": "2026-10-03T00:49:50.579Z",
+     "durationMs": 548,
+     "txBytes": 3146
+    },
+    {
+     "device": "A16",
+     "method": "OPTIONS",
+     "path": "/rora/main/messages/threads/2/read",
+     "status": 204,
+     "startApprox": "2026-10-03T00:49:50.726Z",
+     "end": "2026-10-03T00:49:50.728Z",
+     "durationMs": 2,
+     "txBytes": 0
+    },
+    {
+     "device": "iPhone",
+     "method": "GET",
+     "path": "/media/delivery-status/<token>",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:50.672Z",
+     "end": "2026-10-03T00:49:50.790Z",
+     "durationMs": 118,
+     "txBytes": 84
+    },
+    {
+     "device": "A16",
+     "method": "POST",
+     "path": "/rora/main/messages/threads/2/read",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:50.892Z",
+     "end": "2026-10-03T00:49:51.225Z",
+     "durationMs": 333,
+     "txBytes": 35
+    },
+    {
+     "device": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:50.772Z",
+     "end": "2026-10-03T00:49:51.329Z",
+     "durationMs": 557,
+     "txBytes": 4932
+    },
+    {
+     "device": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/look-into",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:51.090Z",
+     "end": "2026-10-03T00:49:51.545Z",
+     "durationMs": 455,
+     "txBytes": 4092
+    },
+    {
+     "device": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:51.090Z",
+     "end": "2026-10-03T00:49:51.727Z",
+     "durationMs": 637,
+     "txBytes": 3146
+    },
+    {
+     "device": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/2",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:51.589Z",
+     "end": "2026-10-03T00:49:52.104Z",
+     "durationMs": 515,
+     "txBytes": 16740
+    },
+    {
+     "device": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/look-into",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:50.783Z",
+     "end": "2026-10-03T00:49:52.246Z",
+     "durationMs": 1463,
+     "txBytes": 29218
+    },
+    {
+     "device": "A16",
+     "method": "GET",
+     "path": "/media/delivery-status/<token>",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:52.415Z",
+     "end": "2026-10-03T00:49:52.532Z",
+     "durationMs": 117,
+     "txBytes": 84
+    },
+    {
+     "device": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:52.727Z",
+     "end": "2026-10-03T00:49:53.324Z",
+     "durationMs": 597,
+     "txBytes": 4932
+    },
+    {
+     "device": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/calls/active",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:53.146Z",
+     "end": "2026-10-03T00:49:53.509Z",
+     "durationMs": 363,
+     "txBytes": 19
+    },
+    {
+     "device": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/look-into",
+     "status": 200,
+     "startApprox": "2026-10-03T00:49:52.740Z",
+     "end": "2026-10-03T00:49:54.224Z",
+     "durationMs": 1484,
+     "txBytes": 29218
+    }
+   ],
+   "keyRows": {
+    "iphoneSend": {
+     "start": "00:49:48.733Z",
+     "end": "00:49:49.431Z",
+     "status": 201,
+     "edgeRequestId": "jAhVheaeTv-G81Ms2prcFg"
+    },
+    "iphoneFirstFullReload": {
+     "start": "00:49:49.671Z",
+     "end": "00:49:50.153Z",
+     "txBytes": 16740
+    },
+    "a16FullReload": {
+     "start": "00:49:49.940Z",
+     "end": "00:49:50.498Z",
+     "txBytes": 16753
+    },
+    "a16Read": {
+     "start": "00:49:50.892Z",
+     "end": "00:49:51.225Z",
+     "status": 200,
+     "durationMs": 333,
+     "edgeRequestId": "uC0pDYSbTFW5jEG19fVATg"
+    },
+    "iphoneSecondFullReload": {
+     "start": "00:49:51.589Z",
+     "end": "00:49:52.104Z",
+     "txBytes": 16740,
+     "gapAfterA16ReadEndS": 0.364
+    }
+   },
+   "readsAround": "The iPhone's last read before the send was 00:49:39.794-00:49:40.155Z, and it posted no read afterward through 01:00Z. The A16 read above is the only read in the window. No read by any client between 00:49:51.225Z and 01:00Z.",
+   "after": "The iPhone's next thread 2 fetch was a since-fetch (1379 B) at 00:50:45.867Z. The A16's were a since-fetch (1392 B) at 00:49:59.901Z and one full reload at 00:50:01.849Z, after its realtime stream reached 900,000 ms at 00:49:59.905Z. No read follows either."
+  },
+  "inferences": [
+   "Yes, the recipient posted a read: A16 POST /rora/main/messages/threads/2/read, 200, 00:49:50.892-00:49:51.225Z server time. It moved the A16 mark to 00:49:49.191Z, up from at most 00:36:07.969Z (message 181), since 182 did not exist before. A moved mark rings thread 2 for both seats. The iPhone's second full reload started 0.364 s after the read finished, which fits that legitimate ring. The device's \"about 00:49:50Z\" is roughly 1.6 s earlier than the server-side start.",
+   "The iPhone's first full reload (00:49:49.671Z) follows its own send (the insert doorbell). The send moved the iPhone's own mark to 00:49:49.191Z silently (announce:false). The iPhone posted no read, so nothing rang a third time.",
+   "No loop: one read produced one resulting iPhone reload, followed by quiet (only since-fetches and the A16's stream-reconnect reload, none of which triggered reads)."
+  ],
+  "cannotProve": [
+   "The realtime frames delivered to each phone are not logged. The read-to-ring-to-reload link is inferred from timing and code.",
+   "The A16's read mark immediately before the read. It was overwritten and is inferred to be at most 00:36:07.969Z."
+  ]
+ }
+}

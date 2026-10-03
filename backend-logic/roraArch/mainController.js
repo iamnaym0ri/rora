@@ -3,7 +3,7 @@ import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAud
 import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import express from "express";
-import { upload, uploadChat } from "../middlewares/multer.js";
+import { upload, uploadChat, CHAT_ATTACHMENT_LIMITS } from "../middlewares/multer.js";
 import requireAuth from "../middlewares/requireAuth.js";
 import checkHeaders from "../middlewares/checkHeaders.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
@@ -48,6 +48,7 @@ import * as verseHub from "./services/verseHubService.js";
 import * as inbox from "./services/inboxService.js";
 import * as push from "../pushArch/pushRegistrationService.js";
 import * as pushDisplay from "../pushArch/pushDisplayService.js";
+import { endSessionStreams } from "../realtimeArch/realtimeSessions.js";
 import * as onboarding from "./services/onboardingService.js";
 
 // Foundation services (redesign prep)
@@ -892,7 +893,15 @@ router.post("/logout", (req, res) => {
     });
   }
   const pushCookieOptions = push.sessionInstallationCookieOptions(req.session?.cookie);
+  const sessionId = req.sessionID;
   req.session.destroy(() => {
+    // Signing out reaches this session's realtime streams too: a stream is one
+    // long request that would not otherwise notice the deleted row until its
+    // own next check. Only THIS session's streams; the account's other tabs
+    // and devices stay connected. After the destroy, not before it, so a
+    // stream registering concurrently either receives this or finds no
+    // session when it checks.
+    if (Number.isInteger(userId) && userId > 0) endSessionStreams({ userId, session: sessionId });
     res.clearCookie("connect.sid");
     res.clearCookie(push.SESSION_INSTALLATION_COOKIE, pushCookieOptions);
     res.status(200).json({ message: "Successfully logged out :)" });
@@ -1277,6 +1286,7 @@ router.post("/push/resolve", requireAuth, rateLimit("push", 60, 60), validate(pu
 // the handler. The badge route is the app's own session reconciliation.
 router.get("/push/display", pushDisplay.getDisplayDetails());
 router.get("/push/display/avatar", pushDisplay.getDisplayAvatar());
+router.get("/push/display/binding", pushDisplay.getDisplayBinding());
 router.get("/push/badge", requireAuth, rateLimit("push-badge", 60, 60), pushDisplay.getBadge());
 
 // ─── Main Content V1 (Canonical) ────────────────────────────────────
@@ -1343,7 +1353,7 @@ router.get("/messages/threads", requireAuth, messaging.getThreads);
 router.get("/messages/unread-summary", requireAuth, messaging.getUnreadSummary);
 router.get("/messages/threads/:threadId", requireAuth, messaging.getThread);
 router.post("/messages/thread", requireAuth, validate(createThreadSchema), messaging.createThread);
-router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), uploadChat.array("attachments", 4), validate(sendMessageSchema), messaging.sendMessage);
+router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(sendMessageSchema), messaging.sendMessage);
 router.post("/messages/forward", requireAuth, rateLimit("msg", 60, 30), validate(mainMessageForwardSchema), messaging.forwardMessage);
 router.patch("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageEditSchema), messaging.editMessage);
 router.delete("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageDeleteSchema), messaging.deleteMessage);
@@ -1559,7 +1569,7 @@ router.get("/feed/joined-verses", requireAuth, contentDelivery.getJoinedVerseFee
 
 router.get("/messages/look-into", requireAuth, lookInto.getLookIntoSummaries);
 router.get("/messages/look-into/thread", requireAuth, lookInto.getLookIntoThread);
-router.post("/messages/look-into/send", requireAuth, uploadChat.array("attachments", 4), validate(sendLookIntoMessageSchema), lookInto.sendLookIntoMessage);
+router.post("/messages/look-into/send", requireAuth, uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(sendLookIntoMessageSchema), lookInto.sendLookIntoMessage);
 router.post("/messages/look-into/read", requireAuth, lookInto.markLookIntoRead);
 
 // ─── Verse Likes (Popularity + Recommendation Signal) ───────────────
