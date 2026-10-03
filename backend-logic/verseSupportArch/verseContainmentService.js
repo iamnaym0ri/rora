@@ -43,10 +43,12 @@ export function createContainmentService({ db = supabase } = {}) {
   }
 
   async function verseExists(verseId) {
-    // Reads IDENTITY only — id and name. §52: containment may not read owner
-    // configuration, and this is the platform envelope's own column set, the
-    // same two fields the Admin Verses list already shows.
-    const { data, error } = await db.from("verses").select("verse_id, verse_name").eq("verse_id", verseId).maybeSingle();
+    // Reads IDENTITY only — id and slug. §52: containment may not read owner
+    // configuration, and these are the platform envelope's own columns.
+    // `verses` has no `verse_name` column (the display name lives in owner
+    // configuration, builder_config, which §52 keeps out of reach); selecting
+    // it failed every preview and apply with 503 in production (8B round 3).
+    const { data, error } = await db.from("verses").select("verse_id, slug").eq("verse_id", verseId).maybeSingle();
     if (error) throw Object.assign(new Error(error.message), { code: "verse_lookup_failed", status: 503 });
     return data || null;
   }
@@ -56,7 +58,7 @@ export function createContainmentService({ db = supabase } = {}) {
     if (!verse) throw invalid("verse_unknown", "No such Verse.");
     const current = await containmentFor(verseId, { useCache: false });
     return {
-      verse: { id: String(verse.verse_id), name: verse.verse_name },
+      verse: { id: String(verse.verse_id), name: verse.slug },
       current: current.state,
       proposed: state,
       reason: String(reason || "").slice(0, 2000),
