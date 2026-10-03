@@ -11,6 +11,8 @@ import { isNativeTrial } from "./native.js";
  * before a build goes out. With it off, in the app:
  *  - the service-status toasts (Rora unreachable, degraded, "responding again")
  *    and the media-delivery warning never show (axios.jsx);
+ *  - neither does the warm-session "Rora can't be reached" banner with its
+ *    Retry (protect.jsx); the session state recovers by itself;
  *  - a server-side failure (5xx, 408, 429, a timeout or no connection) carries
  *    no server or transport text into the screen that asked, so that screen's
  *    own message for people shows ("Failed to send message.");

@@ -7,6 +7,7 @@ import ConnectivityBanner from "../../components/ConnectivityBanner.jsx";
 import { getCurrentClientPath, withNextQuery } from "../../main/utils/authNext.js";
 import { clearPendingOAuthIntent, getPendingOAuthIntent } from "../../main/utils/oauthIntent.js";
 import { GATE, resolveGateDecision } from "../../main/contracts/accountGate.js";
+import { serverNoticesHidden } from "../../platform/serverNotices.js";
 
 /**
  * The protected-route gate.
@@ -17,6 +18,13 @@ import { GATE, resolveGateDecision } from "../../main/contracts/accountGate.js";
  * offline gets an offline screen with a retry; a session that was already on
  * screen keeps it and gets an inline retry. Only a decisive "no session" from
  * the server sends anyone to sign-in.
+ *
+ * In the app that inline retry (ConnectivityBanner) stays off with the other
+ * server notices (serverNotices.js; owner, 8B: it covered the open DM, and the
+ * screen that failed already says what happened, such as a message's "Not
+ * confirmed · Tap to retry"). The state still recovers by itself: every
+ * return to the app refreshes the session, and so does the phone coming back
+ * online.
  */
 export default function Protect({ children }) {
     const { accountState, retryAccountState, logout } = useAuth();
@@ -42,6 +50,15 @@ export default function Protect({ children }) {
             clearPendingOAuthIntent();
         }
     }, [decision.kind, decision.clearPendingOAuth, pendingOAuth?.trace, pendingOAuth?.provider, pendingOAuth?.intent]);
+
+    const offlineBanner = decision.banner === "offline";
+    const quietOffline = offlineBanner && serverNoticesHidden();
+    useEffect(() => {
+        if (!quietOffline) return undefined;
+        const retry = () => { void retryAccountState(); };
+        window.addEventListener("online", retry);
+        return () => window.removeEventListener("online", retry);
+    }, [quietOffline, retryAccountState]);
 
     if (decision.kind === GATE.LOADING) {
         return <LoadingState fullScreen />;
@@ -73,7 +90,7 @@ export default function Protect({ children }) {
     return (
         <>
             {children}
-            {decision.banner === "offline" ? <ConnectivityBanner onRetry={retryAccountState} /> : null}
+            {offlineBanner && !quietOffline ? <ConnectivityBanner onRetry={retryAccountState} /> : null}
         </>
     );
 }
