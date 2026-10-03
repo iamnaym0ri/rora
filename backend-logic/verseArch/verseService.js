@@ -14002,6 +14002,23 @@ export async function updateAestheticPost(req, res) {
       existingMetadataForDiscoveryLoop = existingMetadata;
     }
 
+    // Showcase Works never reach this writer — see the typed-route gate above.
+    // Named, because the byte fence below must follow exactly what is stored:
+    // the Atlas and Discovery Loop branches keep the existing metadata (and its
+    // contentWarning / contentClassification) while their composers never send
+    // `meta.contentWarning`.
+    const nextMetadata = collectionAtlasUpdateMeta
+      ? { ...existingMetadataForAtlas, collectionAtlas: collectionAtlasUpdateMeta }
+      : discoveryLoopUpdateMeta
+        ? { ...existingMetadataForDiscoveryLoop, discoveryLoop: discoveryLoopUpdateMeta }
+        : {
+            primaryAesthetic: meta.primaryAesthetic || null,
+            vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
+            style: meta.style || {},
+            allowComments: meta.allowComments ?? true,
+            allowRemix: meta.allowRemix ?? true,
+            contentWarning: readContentWarning(meta.contentWarning),
+          };
     const post = await verseModel.updateVersePost({
       userId,
       postId,
@@ -14011,19 +14028,7 @@ export async function updateAestheticPost(req, res) {
       media,
       hashtags,
       visibility: meta.visibility || "public",
-      // Showcase Works never reach this writer — see the typed-route gate above.
-      metadata: collectionAtlasUpdateMeta
-        ? { ...existingMetadataForAtlas, collectionAtlas: collectionAtlasUpdateMeta }
-        : discoveryLoopUpdateMeta
-          ? { ...existingMetadataForDiscoveryLoop, discoveryLoop: discoveryLoopUpdateMeta }
-          : {
-              primaryAesthetic: meta.primaryAesthetic || null,
-              vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
-              style: meta.style || {},
-              allowComments: meta.allowComments ?? true,
-              allowRemix: meta.allowRemix ?? true,
-              contentWarning: readContentWarning(meta.contentWarning),
-            },
+      metadata: nextMetadata,
       ...v2Update,
       // Keep Atlas entries text_image/masonry/contextual on every update.
       ...(collectionAtlasUpdateMeta ? COLLECTION_ATLAS_FEED_V2 : {}),
@@ -14041,11 +14046,13 @@ export async function updateAestheticPost(req, res) {
     // add or remove the mark, and the media set may change under it. The
     // recorder rewrites the whole post's rows rather than diffing, so removing
     // the mark releases the fence and removing an image drops its row, with no
-    // second code path to keep in step.
+    // second code path to keep in step. The classification is the STORED one
+    // (author warning and any enforced classification), never the request's:
+    // a recipe edit that preserves a mature mark must not release its fence.
     await recordPostMediaRestriction(
       post.id,
-      classifyContent({ contentWarning: readContentWarning(meta.contentWarning) }).effective,
-      { media },
+      classifyContent(nextMetadata).effective,
+      { media, metadata: nextMetadata },
     );
 
     // Phase 4B — regenerate Discovery Loop media features after an update:

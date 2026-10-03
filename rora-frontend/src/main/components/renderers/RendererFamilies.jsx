@@ -83,10 +83,10 @@ function PacketHeader({ packet, meta, onOpenAuthorProfile }) {
   );
 }
 
-// Like and comment act as on a recipe card (RecipePacketCards): the like goes
-// through the Feed's own handler, and the comment count opens the post's
-// discussion in its Verse. Both did nothing before (8B round 3 audit), and
-// were named only by their number.
+// Like and comment act as they do on the recipe cards (RecipeActions): the
+// like toggles through the post's own like action, and the comment count
+// opens the post's discussion in its Verse. Both used to be buttons that did
+// nothing when pressed.
 function PacketActions({ packet, onToggleLike, onSave, onShare, onEnterVerse }) {
   const [likePending, setLikePending] = useState(false);
   const stats = packet?.payload?.stats || {};
@@ -103,21 +103,13 @@ function PacketActions({ packet, onToggleLike, onSave, onShare, onEnterVerse }) 
   };
   return (
     <div className="vf-actions">
-      <button
-        className={`vf-action${liked ? " is-active" : ""}`}
-        type="button"
-        onClick={() => { void toggleLike(); }}
-        aria-label={`${liked ? "Unlike" : "Like"} post, ${metric(stats.likeCount)} like${Number(stats.likeCount) === 1 ? "" : "s"}`}
-      >
+      <button className={`vf-action${liked ? " is-active" : ""}`} type="button" onClick={toggleLike}
+        disabled={likePending || !onToggleLike || !likeAction?.endpoint}
+        aria-label={`${liked ? "Unlike" : "Like"} post, ${metric(stats.likeCount)} like${Number(stats.likeCount) === 1 ? "" : "s"}`}>
         <Heart size={14} fill={liked ? "currentColor" : "none"} /> {metric(stats.likeCount)}
       </button>
-      <button
-        className="vf-action"
-        type="button"
-        onClick={() => onEnterVerse?.(packet)}
-        title="Open discussion in this Verse"
-        aria-label={`${metric(stats.commentCount)} comment${Number(stats.commentCount) === 1 ? "" : "s"}, open discussion in this Verse`}
-      >
+      <button className="vf-action" type="button" onClick={() => onEnterVerse?.(packet)} title="Open discussion in this Verse"
+        aria-label={`${metric(stats.commentCount)} comment${Number(stats.commentCount) === 1 ? "" : "s"}, open discussion in this Verse`}>
         <MessageCircle size={14} /> {metric(stats.commentCount)}
       </button>
       <button className="vf-action" type="button" onClick={() => onSave?.(packet)}>

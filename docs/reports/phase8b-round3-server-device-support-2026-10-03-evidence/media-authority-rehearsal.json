@@ -1,0 +1,347 @@
+{
+ "at": "2026-10-03T18:09:06.846Z",
+ "database": "r3_media_rehearsal",
+ "template": "schema_current",
+ "network": "rora-schema-proof-182726-murssm65",
+ "migration": {
+  "file": "TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+  "sha256": "bd4442990ab2e78e8472dd8230df23a6de7ae6a9780e7af6d853b65c61f2136c"
+ },
+ "rollback": {
+  "file": "TRACK_B_2026-10-03_media_byte_authority_closure.rollback.sql",
+  "sha256": "240a10611b36738e709725f041fa83bbd76dc6c545caf3e53dc1743fe6ce98ec"
+ },
+ "productionState": [
+  {
+   "file": "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+   "sha256": "39d3460efcea5af9e289647eb640b9f7e2bb8393335953ed005467d257d38dc1"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_push_session_ref.sql",
+   "sha256": "1a56e1dde4b061c0d1754af22b20e6bb9bd94cbc638bec86b075323377dffe8d"
+  }
+ ],
+ "productionMd5BeforeMigration": {
+  "public.media_verse_is_available_v1(bigint)": "11a92b2bc588ac3c9a83f765cbe704aa",
+  "public.authorize_owned_media_v4(uuid,bigint)": "730ec4a9c0a95dfe862726f4000b6b17",
+  "public.media_authority_change_v2()": "6f2dffae4027165d4d62fbe8f668b7b5",
+  "public.media_cache_runtime_missing_v1()": "b67d890b8146ea3ca29718c10bd2d2f0"
+ },
+ "md5": {
+  "previous": {
+   "public.media_verse_is_available_v1(bigint)": "11a92b2bc588ac3c9a83f765cbe704aa",
+   "public.authorize_owned_media_v4(uuid,bigint)": "730ec4a9c0a95dfe862726f4000b6b17",
+   "public.media_authority_change_v2()": "6f2dffae4027165d4d62fbe8f668b7b5",
+   "public.media_cache_runtime_missing_v1()": "b67d890b8146ea3ca29718c10bd2d2f0"
+  },
+  "afterApply": {
+   "public.media_verse_is_available_v1(bigint)": "a2dd7cfe64b00fb92383e5a4e61b7c67",
+   "public.authorize_owned_media_v4(uuid,bigint)": "0d7af67adec30da54e3951c61651b310",
+   "public.media_authority_change_v2()": "f53600c68fe32a0cd9070a7630e4ef91",
+   "public.media_cache_runtime_missing_v1()": "e243569eaaa4d2d6d6ff8f522afb5afc"
+  },
+  "afterRollback": {
+   "public.media_verse_is_available_v1(bigint)": "11a92b2bc588ac3c9a83f765cbe704aa",
+   "public.authorize_owned_media_v4(uuid,bigint)": "730ec4a9c0a95dfe862726f4000b6b17",
+   "public.media_authority_change_v2()": "6f2dffae4027165d4d62fbe8f668b7b5",
+   "public.media_cache_runtime_missing_v1()": "b67d890b8146ea3ca29718c10bd2d2f0"
+  },
+  "afterReapply": {
+   "public.media_verse_is_available_v1(bigint)": "a2dd7cfe64b00fb92383e5a4e61b7c67",
+   "public.authorize_owned_media_v4(uuid,bigint)": "0d7af67adec30da54e3951c61651b310",
+   "public.media_authority_change_v2()": "f53600c68fe32a0cd9070a7630e4ef91",
+   "public.media_cache_runtime_missing_v1()": "e243569eaaa4d2d6d6ff8f522afb5afc"
+  }
+ },
+ "steps": [
+  {
+   "name": "fresh_clone_at_production_state",
+   "pass": true,
+   "ms": 336,
+   "template": "schema_current",
+   "applied": [
+    "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+    "TRACK_B_2026-10-03_push_session_ref.sql"
+   ],
+   "equalsProduction": true,
+   "ready": true,
+   "missing": [],
+   "authority_tables": 32,
+   "readiness_list": 32,
+   "containment_triggers": [],
+   "truthy_exists": false
+  },
+  {
+   "name": "seeded",
+   "pass": true,
+   "ms": 195,
+   "users": 6,
+   "objects": 12,
+   "thread": 5000001
+  },
+  {
+   "name": "apply_twice",
+   "pass": true,
+   "ms": 155,
+   "md5AfterApply": {
+    "public.media_verse_is_available_v1(bigint)": "a2dd7cfe64b00fb92383e5a4e61b7c67",
+    "public.authorize_owned_media_v4(uuid,bigint)": "0d7af67adec30da54e3951c61651b310",
+    "public.media_authority_change_v2()": "f53600c68fe32a0cd9070a7630e4ef91",
+    "public.media_cache_runtime_missing_v1()": "e243569eaaa4d2d6d6ff8f522afb5afc"
+   },
+   "idempotent": true
+  },
+  {
+   "name": "catalog_after_apply",
+   "pass": true,
+   "ms": 6,
+   "ready": true,
+   "missing": [],
+   "authority_tables": 33,
+   "readiness_list": 33,
+   "containment_triggers": [
+    {
+     "name": "media_cache_invalidation",
+     "enabled": true,
+     "function": "media_authority_change_v2"
+    }
+   ],
+   "truthy_exists": true,
+   "grants": {
+    "service_role": true,
+    "anon": false,
+    "authenticated": false,
+    "public_execute": false,
+    "v4_acl": "db23e67d6fad77fdfa003856d807d6af"
+   }
+  },
+  {
+   "name": "runtime_identity_postgrest_service_role",
+   "pass": true,
+   "ms": 1107,
+   "postgrest": "v14.12, per-run JWT secret (never printed)",
+   "control": {
+    "status": 200,
+    "rows": 1
+   },
+   "archivedAnonymous": {
+    "status": 200,
+    "rows": 0
+   },
+   "archivedAuthor": {
+    "status": 200,
+    "rows": 1
+   },
+   "truthyServiceRole": 200,
+   "truthyAnon": 401,
+   "authorityAnon": 401
+  },
+  {
+   "name": "behaviour_controls_unchanged",
+   "pass": true,
+   "ms": 41,
+   "cells": [
+    "MAIN/ANON=allowed",
+    "MAIN/NON=allowed",
+    "VERSE/ANON=allowed",
+    "VERSE/NON=allowed",
+    "VERSE/MEM=allowed",
+    "PROFILE/ANON=allowed",
+    "DM/PART=allowed",
+    "DM/NON=denied",
+    "DM/ANON=denied"
+   ]
+  },
+  {
+   "name": "behaviour_archive_author_only",
+   "pass": true,
+   "ms": 12,
+   "cells": [
+    "ARCH/ANON=denied",
+    "ARCH/NON=denied",
+    "ARCH/MEM=denied",
+    "ARCH/AUTH=allowed"
+   ]
+  },
+  {
+   "name": "behaviour_private_author_predefined_followers_d8",
+   "pass": true,
+   "ms": 35,
+   "cells": [
+    "PRIV/ANON=denied",
+    "PRIV/NON=denied",
+    "PRIV/MEM=denied",
+    "PRIV/PRIV=allowed",
+    "PPRIV/MEM=denied",
+    "PPRIV/PPRIV=allowed",
+    "PFOL/MEM=denied",
+    "PFOL/ANON=denied",
+    "PFOL/AUTH=allowed",
+    "PVO/MEM=denied",
+    "PVO/AUTH=allowed",
+    "D8/ANON=denied",
+    "D8/AUTH=denied"
+   ]
+  },
+  {
+   "name": "containment_insert_update_delete",
+   "pass": true,
+   "ms": 51,
+   "writes": [
+    {
+     "write": "INSERT quarantined",
+     "generationBefore": "2426",
+     "generationAfter": "2427",
+     "advanced": true,
+     "post": {
+      "ANON": false,
+      "MEM": false,
+      "AUTH": false
+     },
+     "resource": false
+    },
+    {
+     "write": "UPDATE to restricted",
+     "generationBefore": "2427",
+     "generationAfter": "2428",
+     "advanced": true,
+     "post": {
+      "ANON": true,
+      "MEM": true,
+      "AUTH": true
+     },
+     "resource": true
+    },
+    {
+     "write": "UPDATE to quarantined",
+     "generationBefore": "2428",
+     "generationAfter": "2429",
+     "advanced": true,
+     "post": {
+      "ANON": false,
+      "MEM": false,
+      "AUTH": false
+     },
+     "resource": false
+    },
+    {
+     "write": "DELETE (lift)",
+     "generationBefore": "2429",
+     "generationAfter": "2430",
+     "advanced": true,
+     "post": {
+      "ANON": true,
+      "MEM": true,
+      "AUTH": true
+     },
+     "resource": true
+    }
+   ]
+  },
+  {
+   "name": "rollback_restores_previous_definitions",
+   "pass": true,
+   "ms": 112,
+   "md5AfterRollback": {
+    "public.media_verse_is_available_v1(bigint)": "11a92b2bc588ac3c9a83f765cbe704aa",
+    "public.authorize_owned_media_v4(uuid,bigint)": "730ec4a9c0a95dfe862726f4000b6b17",
+    "public.media_authority_change_v2()": "6f2dffae4027165d4d62fbe8f668b7b5",
+    "public.media_cache_runtime_missing_v1()": "b67d890b8146ea3ca29718c10bd2d2f0"
+   },
+   "ready": true,
+   "missing": [],
+   "authority_tables": 32,
+   "readiness_list": 32,
+   "containment_triggers": [],
+   "truthy_exists": false,
+   "previousBehaviour": [
+    {
+     "object": "ARCH",
+     "viewer": "ANON",
+     "expected": true,
+     "observed": true
+    },
+    {
+     "object": "PRIV",
+     "viewer": "ANON",
+     "expected": true,
+     "observed": true
+    },
+    {
+     "object": "PFOL",
+     "viewer": "MEM",
+     "expected": true,
+     "observed": true
+    },
+    {
+     "object": "D8",
+     "viewer": "ANON",
+     "expected": true,
+     "observed": true
+    }
+   ],
+   "containmentWithoutTrigger": {
+    "generationBefore": "2430",
+    "generationAfter": "2430",
+    "quarantinedServed": true
+   }
+  },
+  {
+   "name": "reapply_after_rollback",
+   "pass": true,
+   "ms": 169,
+   "md5AfterReapply": {
+    "public.media_verse_is_available_v1(bigint)": "a2dd7cfe64b00fb92383e5a4e61b7c67",
+    "public.authorize_owned_media_v4(uuid,bigint)": "0d7af67adec30da54e3951c61651b310",
+    "public.media_authority_change_v2()": "f53600c68fe32a0cd9070a7630e4ef91",
+    "public.media_cache_runtime_missing_v1()": "e243569eaaa4d2d6d6ff8f522afb5afc"
+   },
+   "ready": true,
+   "authority_tables": 33,
+   "cells": [
+    "ARCH/ANON=denied",
+    "ARCH/AUTH=allowed",
+    "PRIV/ANON=denied",
+    "PRIV/NON=denied",
+    "PRIV/MEM=denied",
+    "PRIV/PRIV=allowed",
+    "PPRIV/MEM=denied",
+    "PPRIV/PPRIV=allowed",
+    "PFOL/MEM=denied",
+    "PFOL/ANON=denied",
+    "PFOL/AUTH=allowed",
+    "PVO/MEM=denied",
+    "PVO/AUTH=allowed",
+    "D8/ANON=denied",
+    "D8/AUTH=denied",
+    "MAIN/ANON=allowed",
+    "MAIN/NON=allowed",
+    "VERSE/ANON=allowed",
+    "VERSE/NON=allowed",
+    "VERSE/MEM=allowed",
+    "PROFILE/ANON=allowed",
+    "DM/PART=allowed",
+    "DM/NON=denied",
+    "DM/ANON=denied"
+   ],
+   "restoredWorkServedAnonymously": true
+  }
+ ],
+ "catalogBefore": {
+  "ready": true,
+  "missing": [],
+  "authority_tables": 32,
+  "readiness_list": 32,
+  "containment_triggers": [],
+  "truthy_exists": false
+ },
+ "seeded": {
+  "users": 6,
+  "objects": 12,
+  "thread": 5000001
+ },
+ "result": "PASS",
+ "cloneDropped": true,
+ "finishedAt": "2026-10-03T18:09:09.536Z",
+ "totalMs": 2690
+}
