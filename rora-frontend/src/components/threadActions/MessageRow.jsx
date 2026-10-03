@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Reply } from "lucide-react";
 import ThreadMessageActions from "./ThreadMessageActions.jsx";
 import useMessageGestures from "./useMessageGestures.js";
+import { innerControlTarget } from "./innerControl.js";
 
 /**
  * Whether this device can point at something without touching it.
@@ -63,10 +64,13 @@ export default function MessageRow({
   selected,
   onSelectedChange,
   rowRef,
-  // Extra DOM attributes for the row element — `role`, `tabIndex`, `title`,
-  // `onKeyDown`. Passed as one object rather than spread from the rest, so a
-  // typo'd action prop lands as an unknown React warning instead of silently
-  // becoming a DOM attribute.
+  // Extra DOM attributes for the row element — `title`, `data-*`. Passed as
+  // one object rather than spread from the rest, so a typo'd action prop lands
+  // as an unknown React warning instead of silently becoming a DOM attribute.
+  // Not `role="button"`: a row that is a button wraps the controls inside it,
+  // swallows their keys, and turns off the row's own touch gestures
+  // (useMessageGestures leaves anything inside a [role=button] alone). Give
+  // the row's action a control of its own instead (chatBlock's avatar).
   rowAttrs,
   // "left" in Rora's phone DMs, where a swipe right is back (useMessageGestures).
   replySwipe = "right",
@@ -155,7 +159,10 @@ export default function MessageRow({
       event.preventDefault();
       return;
     }
-    onRowClick?.(event);
+    // The row's own action (a Verse chat row opens the sender's profile) is
+    // for the row, never for a control inside it: the actions, Reply, a link,
+    // a mention, the edit field.
+    if (!innerControlTarget(event.target, event.currentTarget)) onRowClick?.(event);
     if (!tapSelects || event.defaultPrevented) return;
     if (!interactive) applySelected(!isSelected);
   };

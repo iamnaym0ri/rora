@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { inputMarker, noteInput } from "../../components/threadActions/inputModality.js";
 import { firstMenuItem, focusIsOnMenuItem, isTextEntry } from "../../components/threadActions/menuFocus.js";
 import { focusReturnPath, restoreFocusAlong } from "../mobile/useModalFocus.js";
+import { INNER_CONTROL_SELECTOR, innerControlTarget } from "../../components/threadActions/innerControl.js";
 
 /**
  * Screen-reader and keyboard reachability on the shared surfaces.
@@ -167,4 +168,28 @@ test("a delete confirmation takes focus and says what it confirms; its visible t
     assert.match(feed, new RegExp(`<button ref=\{focusConfirmation\} type="button" className="is-danger" aria-label="Confirm: Delete ${kind}"[^\n]*?>Confirm delete</button>`));
   }
   assert.equal((feed.match(/focusDeleteAfterCancel\(event\.currentTarget\); setConfirmDeleteCommentId\(null\);/g) || []).length, 2);
+});
+
+test("a tap on a control inside a clickable row belongs to that control, never to the row", () => {
+  const row = { contains: (node) => node === button || node === text || node === row };
+  const button = { closest: () => button };
+  const text = { closest: () => row }; // a row that is a control of its own
+  const elsewhere = { closest: () => ({}) };
+  assert.equal(innerControlTarget(button, row), button);
+  assert.equal(innerControlTarget(text, row), null, "the row itself never counts");
+  assert.equal(innerControlTarget(elsewhere, row), null, "a control outside the row is not this row's");
+  assert.equal(innerControlTarget(null, row), null);
+  for (const part of ["summary", "[role='menuitem']", "[role='button']", "textarea", "[contenteditable]"]) {
+    assert.ok(INNER_CONTROL_SELECTOR.includes(part), part);
+  }
+  assert.ok(messageRow.includes("if (!innerControlTarget(event.target, event.currentTarget)) onRowClick?.(event);"));
+  assert.match(read("../../blocks/features/feedBlock.jsx"), /if \(innerControlTarget\(event\.target, event\.currentTarget\)\) return;\s*onClick\(\);/);
+});
+
+test("a Verse chat row is not a button; its avatar opens the profile", () => {
+  const chat = read("../../blocks/features/chatBlock.jsx");
+  assert.ok(chat.includes('rowAttrs={{ title: "Open profile" }}'));
+  assert.doesNotMatch(chat, /rowAttrs=\{\{[^}]*role:/);
+  assert.match(chat, /const avatarOpensProfile = m\.senderSubAccId \? \{\s*role: "button",\s*tabIndex: 0,\s*"aria-label": `Open /);
+  assert.ok(chat.includes('<div className="v-chat-avatarWrap" {...avatarOpensProfile}>'));
 });
