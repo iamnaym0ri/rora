@@ -4837,6 +4837,7 @@ export default function ProfileSection() {
                     onClick={() => {
                       void togglePostLike(postKey, { postKind: "post", authorUserId: postActor.userId });
                     }}
+                    aria-label={`${viewerLiked ? "Unlike" : "Like"} post, ${likeFallbackCount} like${likeFallbackCount === 1 ? "" : "s"}`}
                   >
                     <Heart size={14} fill={viewerLiked ? "currentColor" : "none"} />
                     {likeFallbackCount}
@@ -4851,6 +4852,7 @@ export default function ProfileSection() {
                       }
                       void openCommentComposer(postKey, { postKind: "post", authorUserId: postActor.userId });
                     }}
+                    aria-label={`${commentsCount} comment${commentsCount === 1 ? "" : "s"}`}
                   >
                     <MessageCircle size={14} />
                     {commentsCount}
@@ -6640,6 +6642,7 @@ export default function ProfileSection() {
                             onClick={() => {
                               void togglePostLike(postKey, { postKind: "post", authorUserId: postActor.userId });
                             }}
+                            aria-label={`${viewerLiked ? "Unlike" : "Like"} post, ${likeFallbackCount} like${likeFallbackCount === 1 ? "" : "s"}`}
                           >
                             <Heart size={14} fill={viewerLiked ? "currentColor" : "none"} />
                             {likeFallbackCount}
@@ -6654,6 +6657,7 @@ export default function ProfileSection() {
                               }
                               void openCommentComposer(postKey, { postKind: "post", authorUserId: postActor.userId });
                             }}
+                            aria-label={`${commentsCount} comment${commentsCount === 1 ? "" : "s"}`}
                           >
                             <MessageCircle size={14} />
                             {commentsCount}

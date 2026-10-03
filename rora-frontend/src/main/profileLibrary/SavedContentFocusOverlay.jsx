@@ -208,6 +208,10 @@ export default function SavedContentFocusOverlay({
   const stats = packet?.payload?.stats || {};
   const likeAction = getSavedPacketAction(packet, "like");
   const liked = likeAction?.active === true;
+  // The like and comment buttons show only a number; their names say what it
+  // counts (VoiceOver read "3, button").
+  const likeLabel = `${liked ? "Unlike" : "Like"} post, ${compactCount(stats.likeCount)} like${Number(stats.likeCount) === 1 ? "" : "s"}`;
+  const commentsLabel = `${compactCount(stats.commentCount)} comment${Number(stats.commentCount) === 1 ? "" : "s"}`;
   const interactionEndpoints = useMemo(() => getSavedInteractionEndpoints(packet, item), [item, packet]);
   const commentScope = `comment:${interactionEndpoints.postEndpoint || packet?.packetId}`;
   const [draft, setDraft, commentDraft] = useDurableDraft(commentScope, '', { accountId: viewer?.id });
@@ -386,11 +390,11 @@ export default function SavedContentFocusOverlay({
         </div>
 
         <div className="main-profile-saved-focus-actions" aria-label="Saved content actions">
-          <button type="button" className={liked ? "is-active" : ""} onClick={() => void toggleLike()} disabled={likePending}>
+          <button type="button" className={liked ? "is-active" : ""} onClick={() => void toggleLike()} disabled={likePending} aria-label={likeLabel}>
             {likePending ? <Loader2 size={15} className="spin" /> : <Heart size={15} fill={liked ? "currentColor" : "none"} />}
             <span>{compactCount(stats.likeCount)}</span>
           </button>
-          <button type="button" className={commentsOpen ? "is-active" : ""} onClick={toggleComments}>
+          <button type="button" className={commentsOpen ? "is-active" : ""} onClick={toggleComments} aria-label={commentsLabel} aria-expanded={commentsOpen}>
             <MessageCircle size={15} />
             <span>{compactCount(stats.commentCount)}</span>
           </button>
@@ -421,7 +425,7 @@ export default function SavedContentFocusOverlay({
             {commentDraft.notice ? <p role="status">{commentDraft.notice}</p> : null}
             {supportsReliableComment ? <RecoveryActions action={reliableComment} /> : null}
             <form onSubmit={submitComment}>
-              <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder="Add a comment…" />
+              <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder="Add a comment…" aria-label="Add a comment" />
               <button type="submit" disabled={commentPending || Boolean(supportsReliableComment && reliableComment.pending) || !draft.trim()} aria-label="Post comment">
                 {commentPending ? <Loader2 size={15} className="spin" /> : <SendHorizontal size={15} />}
               </button>
