@@ -30,7 +30,28 @@ const RESTRICTIVE = new Set(["mature", "prohibited"]);
  * rendered URLs in `media`, so those are run back through the two inverse
  * resolvers the gateway already uses — the same functions that stop a client
  * persisting a gateway URL into the database.
+ *
+ * It must see at least everything the SQL authority binds to the post
+ * (`media_value_references_v1` over `media`, `metadata.media` and
+ * `metadata.attachments`), or an object can be served under the post's
+ * audience while carrying no fence. So explicit key fields count too — Verse
+ * entries always carry `storagePath`, including when the upload fell back to
+ * `/media/owned/<id>`, which no URL resolver can turn into a key.
  */
+const KEY_FIELDS = ["storagePath", "storageObjectKey", "storage_object_key", "objectKey"];
+const BUCKET_FIELDS = ["storageBucket", "storage_bucket"];
+const OWNED_PATH = /\/media\/owned\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[?]|$)/i;
+
+function mediaEntries(value) {
+  if (Array.isArray(value)) return value;
+  if (value && typeof value === "object" && Array.isArray(value.visualMedia)) return value.visualMedia;
+  return [];
+}
+function postMediaEntries(post) {
+  return [...mediaEntries(post?.media), ...mediaEntries(post?.metadata?.media), ...mediaEntries(post?.metadata?.attachments)];
+}
+const firstString = (value, fields) => fields.map((field) => value?.[field]).find((v) => typeof v === "string" && v.trim())?.trim() || null;
+
 export function objectsForPost(post) {
   const found = new Map();
   const add = (bucket, objectKey) => {
@@ -42,9 +63,12 @@ export function objectsForPost(post) {
     add(entry?.bucket, entry?.objectKey || entry?.object_key);
   }
 
-  const media = post?.media;
-  const urls = Array.isArray(media) ? media : (media?.visualMedia || []);
-  for (const value of urls) {
+  const defaultBucket = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
+  for (const value of postMediaEntries(post)) {
+    if (value && typeof value === "object") {
+      const key = firstString(value, KEY_FIELDS);
+      if (key) add(firstString(value, BUCKET_FIELDS) || defaultBucket, key);
+    }
     const url = typeof value === "string" ? value : (value?.url || value?.src || null);
     if (!url) continue;
     const own = resolveOwnMediaUrl(url);
@@ -54,6 +78,31 @@ export function objectsForPost(post) {
   }
 
   return [...found.values()];
+}
+
+/** Owned-object ids named only by the upload fallback URL `/media/owned/<id>`. */
+export function ownedMediaIdsForPost(post) {
+  const ids = new Set();
+  for (const value of postMediaEntries(post)) {
+    const url = typeof value === "string" ? value : (value?.url || value?.src || null);
+    const match = typeof url === "string" ? OWNED_PATH.exec(url) : null;
+    if (match) ids.add(match[1].toLowerCase());
+  }
+  return [...ids];
+}
+
+async function fencedObjectsForPost(post) {
+  const objects = objectsForPost(post);
+  const ids = ownedMediaIdsForPost(post);
+  if (!ids.length) return objects;
+  const { data, error } = await supabase.from("owned_media_objects").select("bucket, object_key").in("id", ids);
+  if (error) throw error;
+  const seen = new Set(objects.map((o) => `${o.bucket}\u0000${o.objectKey}`));
+  for (const row of data || []) {
+    const key = `${row.bucket}\u0000${row.object_key}`;
+    if (!seen.has(key)) { seen.add(key); objects.push({ bucket: row.bucket, objectKey: row.object_key }); }
+  }
+  return objects;
 }
 
 /**
@@ -73,7 +122,7 @@ export async function recordPostMediaRestriction(postId, classification, post) {
   if (!Number.isFinite(id) || id <= 0) return { ok: false, reason: "invalid_post" };
   try {
     const restrictive = RESTRICTIVE.has(classification);
-    const objects = restrictive ? objectsForPost(post) : [];
+    const objects = restrictive ? await fencedObjectsForPost(post) : [];
 
     const { error: clearError } = await supabase.from("media_content_restrictions").delete().eq("post_id", id);
     if (clearError) throw clearError;
