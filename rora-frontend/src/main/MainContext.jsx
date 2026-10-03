@@ -96,11 +96,13 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
     return next;
   }, [effectiveSection, location.hash, location.pathname, location.search, location.state]);
 
-  const openProfileByUsername = useCallback((rawUsername) => {
+  // `options.returnTo`: where Rora's own back from the profile goes, as for
+  // openProfileForUser (a conversation passes its return snapshot).
+  const openProfileByUsername = useCallback((rawUsername, options = {}) => {
     const username = normalizeUsername(rawUsername);
     if (!username) return false;
 
-    const returnTarget = rememberProfileReturn() || profileReturn;
+    const returnTarget = rememberProfileReturn(options?.returnTo || null) || profileReturn;
 
     const ownUsername = normalizeUsername(user?.username || "");
     if (ownUsername && ownUsername.toLowerCase() === username.toLowerCase() && Number.isFinite(Number(user?.id))) {
