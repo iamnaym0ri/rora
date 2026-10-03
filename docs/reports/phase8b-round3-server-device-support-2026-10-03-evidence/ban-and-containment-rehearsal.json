@@ -1,0 +1,219 @@
+{
+ "at": "2026-10-03T19:13:56.402Z",
+ "database": "r3_ban_rehearsal",
+ "template": "schema_current",
+ "network": "rora-schema-proof-182726-murssm65",
+ "migration": {
+  "file": "TRACK_B_2026-10-03_ban_hides_content.sql",
+  "sha256": "9c97061d5d70e18a5178a0a53c1226927954c3af3e2383da03b09067dec07904"
+ },
+ "rollback": {
+  "file": "TRACK_B_2026-10-03_ban_hides_content.rollback.sql",
+  "sha256": "0885eae2eb7b51d543a2c33588a32aeef849c6a1b523c568056f68ab1ed2ab0a"
+ },
+ "productionState": [
+  {
+   "file": "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+   "sha256": "39d3460efcea5af9e289647eb640b9f7e2bb8393335953ed005467d257d38dc1"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_push_session_ref.sql",
+   "sha256": "1a56e1dde4b061c0d1754af22b20e6bb9bd94cbc638bec86b075323377dffe8d"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+   "sha256": "bd4442990ab2e78e8472dd8230df23a6de7ae6a9780e7af6d853b65c61f2136c"
+  }
+ ],
+ "productionMd5BeforeMigration": {
+  "public.lifecycle_hidden_existing_subjects(text,text[])": "266564b8e73aec4e1454408dabd46182",
+  "public.media_account_unavailable_v1(bigint)": "ce8d438ac29ffe5e8f0f6d938b3fedbd",
+  "public.media_verse_is_available_v1(bigint)": "a2dd7cfe64b00fb92383e5a4e61b7c67"
+ },
+ "md5": {
+  "previous": {
+   "public.lifecycle_hidden_existing_subjects(text,text[])": "266564b8e73aec4e1454408dabd46182",
+   "public.media_account_unavailable_v1(bigint)": "ce8d438ac29ffe5e8f0f6d938b3fedbd",
+   "public.media_verse_is_available_v1(bigint)": "a2dd7cfe64b00fb92383e5a4e61b7c67"
+  },
+  "afterApply": {
+   "public.lifecycle_hidden_existing_subjects(text,text[])": "58e2d92f7704df8739cb6d7cccae163a",
+   "public.media_account_unavailable_v1(bigint)": "edd9845d85bfeb1e157b791ed86ec78b",
+   "public.media_verse_is_available_v1(bigint)": "59297ec0310ee92affc215388ef0277b"
+  },
+  "afterReapply": {
+   "public.lifecycle_hidden_existing_subjects(text,text[])": "58e2d92f7704df8739cb6d7cccae163a",
+   "public.media_account_unavailable_v1(bigint)": "edd9845d85bfeb1e157b791ed86ec78b",
+   "public.media_verse_is_available_v1(bigint)": "59297ec0310ee92affc215388ef0277b"
+  }
+ },
+ "steps": [
+  {
+   "name": "fresh_clone_at_production_state",
+   "pass": true,
+   "ms": 494,
+   "template": "schema_current",
+   "applied": [
+    "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+    "TRACK_B_2026-10-03_push_session_ref.sql",
+    "TRACK_B_2026-10-03_media_byte_authority_closure.sql"
+   ],
+   "equalsProduction": true
+  },
+  {
+   "name": "seeded",
+   "pass": true,
+   "ms": 150,
+   "users": 5,
+   "posts": 7,
+   "objects": 8
+  },
+  {
+   "name": "before_ban_hides_nothing",
+   "pass": true,
+   "ms": 43,
+   "banWriteEnqueuedPurge": true,
+   "surface": {
+    "bannedMainPost": true,
+    "bannedVersePost": true,
+    "bannedComment": true,
+    "commentOnBannedPost": true,
+    "bannedDm": true,
+    "bannedProfile": true,
+    "bannedPersona": true,
+    "bannedResource": true,
+    "bannedMainBytesAnon": true,
+    "bannedMainBytesViewer": true,
+    "bannedProfileBytes": true,
+    "bannedVerseBytes": true,
+    "bannedSelfVerseAvailable": true,
+    "cleanMainPost": true,
+    "cleanVersePost": true,
+    "viewerCommentOnClean": true,
+    "viewerDm": true,
+    "cleanProfile": true,
+    "cleanPersona": true,
+    "cleanMainBytes": true,
+    "cleanVerseBytes": true,
+    "cleanSelfVerseAvailable": true
+   }
+  },
+  {
+   "name": "apply_twice",
+   "pass": true,
+   "ms": 152,
+   "md5AfterApply": {
+    "public.lifecycle_hidden_existing_subjects(text,text[])": "58e2d92f7704df8739cb6d7cccae163a",
+    "public.media_account_unavailable_v1(bigint)": "edd9845d85bfeb1e157b791ed86ec78b",
+    "public.media_verse_is_available_v1(bigint)": "59297ec0310ee92affc215388ef0277b"
+   },
+   "idempotent": true,
+   "grants": {
+    "banned_service": true,
+    "banned_anon": false,
+    "banned_authenticated": false,
+    "hidden_service": true,
+    "hidden_anon": false,
+    "hidden_authenticated": false,
+    "account_is_hidden_md5": "cf7e8f77c138761f55fdcd4fb9c1ea26"
+   },
+   "ready": {
+    "ready": true,
+    "missing": []
+   }
+  },
+  {
+   "name": "ban_hides_existing_content",
+   "pass": true,
+   "ms": 21,
+   "surface": {
+    "bannedMainPost": false,
+    "bannedVersePost": false,
+    "bannedComment": false,
+    "commentOnBannedPost": false,
+    "bannedDm": false,
+    "bannedProfile": false,
+    "bannedPersona": false,
+    "bannedResource": false,
+    "bannedMainBytesAnon": false,
+    "bannedMainBytesViewer": false,
+    "bannedProfileBytes": false,
+    "bannedVerseBytes": false,
+    "bannedSelfVerseAvailable": false,
+    "cleanMainPost": true,
+    "cleanVersePost": true,
+    "viewerCommentOnClean": true,
+    "viewerDm": true,
+    "cleanProfile": true,
+    "cleanPersona": true,
+    "cleanMainBytes": true,
+    "cleanVerseBytes": true,
+    "cleanSelfVerseAvailable": true
+   }
+  },
+  {
+   "name": "suspension_lift_and_non_ban_states",
+   "pass": true,
+   "ms": 40,
+   "suspendedFutureVisible": false,
+   "suspendedPastVisible": true,
+   "suspendedUnreadableVisible": false,
+   "suspendedNoEndVisible": false,
+   "lazilyLiftedVisible": true,
+   "controlPlaneRestrictionVisible": false,
+   "liftedRestrictionVisible": true,
+   "softHiddenProfilePostsVisible": true,
+   "liftedBanAllVisible": true
+  },
+  {
+   "name": "runtime_identity_and_containment_writer",
+   "pass": true,
+   "ms": 1152,
+   "contentHiddenViaPostgrest": true,
+   "lifecycleViaPostgrest": true,
+   "anonRefused": {
+    "banned": 401,
+    "contentHidden": 401
+   },
+   "containment": {
+    "previewName": "slug",
+    "applied": "quarantined",
+    "purgeEnqueued": true,
+    "bytesDuringQuarantine": false,
+    "events": 1,
+    "liftRestored": true
+   }
+  },
+  {
+   "name": "rollback_restores_previous_definitions",
+   "pass": true,
+   "ms": 107,
+   "md5AfterRollback": {
+    "public.lifecycle_hidden_existing_subjects(text,text[])": "266564b8e73aec4e1454408dabd46182",
+    "public.media_account_unavailable_v1(bigint)": "ce8d438ac29ffe5e8f0f6d938b3fedbd",
+    "public.media_verse_is_available_v1(bigint)": "a2dd7cfe64b00fb92383e5a4e61b7c67"
+   },
+   "gapReturned": true
+  },
+  {
+   "name": "reapply_after_rollback",
+   "pass": true,
+   "ms": 101,
+   "md5AfterReapply": {
+    "public.lifecycle_hidden_existing_subjects(text,text[])": "58e2d92f7704df8739cb6d7cccae163a",
+    "public.media_account_unavailable_v1(bigint)": "edd9845d85bfeb1e157b791ed86ec78b",
+    "public.media_verse_is_available_v1(bigint)": "59297ec0310ee92affc215388ef0277b"
+   },
+   "closedAgain": true
+  }
+ ],
+ "seeded": {
+  "users": 5,
+  "posts": 7,
+  "objects": 8
+ },
+ "result": "PASS",
+ "cloneDropped": true,
+ "finishedAt": "2026-10-03T19:13:59.112Z",
+ "totalMs": 2710
+}

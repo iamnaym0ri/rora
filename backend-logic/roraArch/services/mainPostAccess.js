@@ -31,17 +31,28 @@ async function rows(query) {
   return data || [];
 }
 
-// `account_is_hidden` for the owners of a page's self-Verses — the function
-// `media_verse_is_available_v1` itself calls (service_role may execute it but
-// not the wrapper). One call per distinct owner, concurrently: the owners are
-// the page's self-Verses, not its posts, and the function stays the authority
-// rather than a JS copy of its four tables that could drift from it.
+// `account_content_hidden_v1` for the owners of a page's self-Verses — the
+// function `media_verse_is_available_v1` itself calls (service_role may execute
+// it but not the wrapper): the lifecycle states of `account_is_hidden` plus a
+// ban or suspension in force (8B round 3, TRACK_B_2026-10-03_ban_hides_content).
+// One call per distinct owner, concurrently: the owners are the page's
+// self-Verses, not its posts, and the function stays the authority rather than
+// a JS copy of its tables that could drift from it. Without that function (the
+// migration rolled back on its own) the previous predicate answers, so a Verse
+// page never fails for want of it.
+let contentHiddenMissing = false;
+const isFunctionMissing = (error) => ['PGRST202', '42883'].includes(String(error?.code || '').toUpperCase());
+
 async function hiddenAccountIds(userIds, database) {
   const hidden = new Set();
   await Promise.all(userIds.map(async (userId) => {
-    const { data, error } = await database.rpc('account_is_hidden', { p_user_id: userId });
-    if (error) throw error;
-    if (data === true) hidden.add(String(userId));
+    let answer = contentHiddenMissing ? null : await database.rpc('account_content_hidden_v1', { p_user_id: userId });
+    if (!answer || isFunctionMissing(answer.error)) {
+      if (answer) contentHiddenMissing = true;
+      answer = await database.rpc('account_is_hidden', { p_user_id: userId });
+    }
+    if (answer.error) throw answer.error;
+    if (answer.data === true) hidden.add(String(userId));
   }));
   return hidden;
 }
