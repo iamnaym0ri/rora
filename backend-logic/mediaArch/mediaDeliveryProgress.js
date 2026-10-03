@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { mediaRpc } from './mediaInvalidation.js';
 import { logger } from '../shared/logger.js';
+import { runWithRequestContext } from '../shared/requestContext.js';
 
 const HEADER = 'X-Rora-Media-Delivery';
 function ticketKey() {
@@ -26,28 +27,38 @@ export function readDeliveryTicket(ticket, now = Date.now()) {
 
 // Preserve existing response bodies. The exposed header is an encrypted,
 // short-lived progress receipt containing no user, object or private URL.
-export function createMediaDeliveryProgress({ rpc = mediaRpc } = {}) {
-  return async (req, res, next) => {
+//
+// A receipt names the media change THIS request caused, nothing else. The
+// database client tags every PostgREST call made while serving the request
+// with an opaque request id (shared/requestContext.js); the invalidation
+// trigger records the generation its own transactions produced against that
+// id; the response asks for exactly that generation. The previous version
+// compared the GLOBAL generation before and after any mutation, so a thread
+// read or a presence heartbeat that overlapped somebody else's media change got
+// a receipt and polled for a whole two-pass drain (Phase 8B round 2: 19 polls
+// in a quiet minute on Android, 16 over ~80 s on the iPhone).
+const MUTATIONS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+export function createMediaDeliveryProgress({ rpc = mediaRpc, newRequestId = () => randomBytes(18).toString('base64url') } = {}) {
+  return (req, res, next) => {
     if(req.path==='/rora/main/logout')return next();
-    if (!['POST','PUT','PATCH','DELETE'].includes(req.method) || !/^\/(rora|verses|p)(\/|$)/.test(req.path)) return next();
-    let before;
+    if (!MUTATIONS.has(req.method) || !/^\/(rora|verses|p)(\/|$)/.test(req.path)) return next();
     try {
-      before = await rpc('media_delivery_generation_v1');
-      if (before === null) throw new Error('Missing media generation');
       ticketKey();
     } catch {
       return res.status(503).set('Cache-Control', 'no-store').json({ code: 'media_delivery_unavailable', message: 'Changes are temporarily unavailable. Please try again.' });
     }
+    const context = { requestId: newRequestId(), wrote: false };
     const send = res.json.bind(res);
     let sending = false;
     res.json = body => {
       if (sending) return res;
       sending = true;
+      // No database write, no media change of this request's to wait for.
+      if (!context.wrote) return send(body);
       void (async () => {
         try {
-          const after = await rpc('media_delivery_generation_v1');
-          if (after === null) throw new Error('Missing media generation');
-          if (BigInt(after) > BigInt(before)) res.set(HEADER, makeDeliveryTicket(after));
+          const generation = await rpc('media_request_generation_v1', { p_request_id: context.requestId });
+          if (generation !== null && generation !== undefined) res.set(HEADER, makeDeliveryTicket(generation));
         } catch {
           res.set(HEADER, 'unconfirmed');
           logger.error({ code: 'media_delivery_progress_unconfirmed' }, 'Mutation returned without confirmed delivery progress');
@@ -56,7 +67,7 @@ export function createMediaDeliveryProgress({ rpc = mediaRpc } = {}) {
       })();
       return res;
     };
-    return next();
+    return runWithRequestContext(context, next);
   };
 }
 export function createDeliveryStatusHandler({ rpc = mediaRpc } = {}) {
