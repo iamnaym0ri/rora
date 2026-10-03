@@ -187,7 +187,7 @@
     "backend-logic/shared/logPrivacy.js": "0ce9191538382ea9d69aaa2bc04f08975bdcc152e7dce03ecbcd5e380ea14d5b",
     "backend-logic/shared/logger.js": "bb62af41de6121be53aa07f39b5c5364245900c1e484faf1f7e33f58d52101f4",
     "backend-logic/shared/mediaUpload.js": "01aa1ce6a9656cfd1f8b5e0a3dd65bfac3c8126094cb6656f86bfbbd2f514b5e",
-    "backend-logic/shared/minimizeAuditPayload.js": "ba5b29a6df09883042ab125e907962cf21585f24c83da6a388773c9b6a6748a8",
+    "backend-logic/shared/minimizeAuditPayload.js": "93156b110703d84473dbbb07f50ab431ba698302b2dc92ba3f504a708460f95e",
     "backend-logic/shared/operatorMediaUpload.js": "03a1f28a51c4ecc1bcd7688c3586188510643f25f66066a79b9f1ec0aac141bc",
     "backend-logic/shared/privacyResponse.js": "ee6ffb0192420e93e83585597cc3b9f115e17408ef5dad825c6a6a8db6d274a1",
     "backend-logic/shared/publicAssetFetch.js": "3da084f36b9478a70b5b2f0eda9df3d515fe6d28ccf3a68294216ed542cb5d12",
