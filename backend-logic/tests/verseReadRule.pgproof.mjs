@@ -441,13 +441,14 @@ test("ROUTES: participation — readers without a seat get 403 VERSE_MEMBERSHIP_
   const refusedEdit = await call(m.content.editInteraction, U.AUTH, { params: { postId: String(P(15)), commentId: String(C.C4) }, body: { text: "edited" } });
   rows.push({ case: "P15 AUTH edits own C4", status: refusedEdit.statusCode, pass: refusedEdit.statusCode === 404 });
   assert.deepEqual([refusedEdit.statusCode, refusedEdit.body], [404, { error: "Comment not found" }]);
-  // Pre-existing, not changed here: the reliable (Idempotency-Key) comment path
-  // asks reliableCommentAccess first, which compares a name label with the
-  // integer `verses.verse_id`. Recorded, not asserted.
-  const reliablePredefined = await call(m.feed.createInteractionV2, U.PNON, { params: { postId: String(P(13)) }, body: { text: "reliable predefined" },
-    headers: { "idempotency-key": randomUUID() } });
-  evidence.preexisting.push({ case: "reliable V2 comment on name-keyed P13 by a predefined participant", observedStatus: reliablePredefined.statusCode,
-    cause: "reliableCommentAccess: verses.verse_id = 'aesthetics' (integer column)" });
+  // The reliable (Idempotency-Key) comment path used to ask the integer
+  // `verses.verse_id` for the name label and fail with a 500 (fixed in
+  // reliableCommentAccess): a predefined participant now comments, and a
+  // reader without a seat still gets the seat refusal.
+  await expectStatus("P13 PNON V2 comment, reliable (name-keyed)", m.feed.createInteractionV2, U.PNON, P(13), 201, { text: "reliable predefined" },
+    { "idempotency-key": randomUUID() });
+  await expectStatus("P13 NON V2 comment, reliable (name-keyed, no seat)", m.feed.createInteractionV2, U.NON, P(13), 403, { text: "reliable no seat" },
+    { "idempotency-key": randomUUID() });
   evidence.sections.participation = { cases: rows.length, pass: rows.filter((r) => r.pass).length, rows };
 });
 
