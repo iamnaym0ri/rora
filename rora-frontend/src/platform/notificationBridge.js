@@ -1,9 +1,11 @@
 import { Capacitor } from '@capacitor/core';
 import axios from '../axios.jsx';
+import { createBadgeSync } from './badgeSync.js';
 import { conversationKey } from './conversationKey.js';
 import { isNativeTrial } from './native.js';
 import { apiOrigin } from './nativeMedia.js';
 import { RoraDevice } from './roraDevice.js';
+import { nativeSessionBoundary } from './sessionBoundary.js';
 
 /**
  * The JS half of notification contract v2's native bridge
@@ -132,15 +134,17 @@ export async function syncNotificationState() {
 
 // GET /rora/main/push/badge -> setBadgeCount. An unknown total ({ badge: null })
 // or a server without the route leaves the badge as it is; it is never set to
-// a made-up 0.
+// a made-up 0. An answer from before a logout or account change, or older than
+// one already applied, is dropped (badgeSync.js).
+const syncBadge = createBadgeSync({
+  boundary: nativeSessionBoundary,
+  fetchTotal: async () => (await axios.get('/rora/main/push/badge')).data?.badge,
+  apply: count => RoraDevice.setBadgeCount({ count }),
+});
+
 async function refreshBadge({ force = false } = {}) {
   if (!isNativeTrial() || Capacitor.getPlatform() !== 'ios') return;
   if (!force && Date.now() - lastBadgeSync < FOREGROUND_COOLDOWN_MS) return;
   lastBadgeSync = Date.now();
-  try {
-    const { data } = await axios.get('/rora/main/push/badge');
-    if (Number.isInteger(data?.badge) && data.badge >= 0) await RoraDevice.setBadgeCount({ count: data.badge });
-  } catch {
-    // Unknown: the badge stays as it is.
-  }
+  await syncBadge();
 }
