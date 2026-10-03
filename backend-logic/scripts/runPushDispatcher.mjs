@@ -21,7 +21,7 @@ import { recoverDmNotifications } from "../pushArch/dmNotificationProducer.js";
  */
 import { hostname } from "node:os";
 import { logger } from "../shared/logger.js";
-import { runDispatchPass, reconcileMissedEvents } from "../pushArch/pushDispatchService.js";
+import { runDispatchPass, reconcileMissedEvents, settleUnconfirmedBindings } from "../pushArch/pushDispatchService.js";
 import { pushProviderStatus } from "../pushArch/providers/providerConfig.js";
 import { closeApnsSessions } from "../pushArch/providers/apnsAdapter.js";
 
@@ -50,6 +50,12 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // step over a notification forever.
 let recoveryCursor = null;
 
+// Bindings a registration could neither confirm nor undo are settled about
+// once a minute (pushDispatchService.settleUnconfirmedBindings): never sent
+// to meanwhile, then confirmed or detached from the rows themselves.
+const SETTLE_EVERY_MS = 60_000;
+let lastSettle = 0;
+
 async function pass() {
   // The sweep that closes the event-commit/enqueue gap. Cheap — the read
   // filters out work that is already queued, so the budget is spent on holes.
@@ -69,8 +75,13 @@ async function pass() {
     logger.warn({ context: "push.dispatcher", reason: reconciled.unavailable }, "Push recovery is not available");
   }
   if (reconcileOnly) return { dm, reconciled };
+  let settled = null;
+  if (Date.now() - lastSettle >= SETTLE_EVERY_MS) {
+    lastSettle = Date.now();
+    settled = await settleUnconfirmedBindings();
+  }
   const summary = await runDispatchPass({ worker, batch });
-  return { dm, reconciled, ...summary };
+  return { dm, reconciled, ...(settled ? { settled } : {}), ...summary };
 }
 
 try {

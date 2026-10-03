@@ -51,7 +51,7 @@ function fakeStore(seed = []) {
         }
         return null;
       },
-      async createAttachedInstallation({ platform, provider, appNamespace, environment, token, userId, sessionRef = null }) {
+      async createAttachedInstallation({ platform, provider, appNamespace, environment, token, userId, sessionRef = null, unconfirmed = false }) {
         // push_installations_live_token_idx: one live row per token.
         for (const row of rows.values()) {
           if (row.token_hash === hashToken(token) && !row.disabled_at) throw Object.assign(new Error("duplicate key"), { code: "23505" });
@@ -65,14 +65,19 @@ function fakeStore(seed = []) {
           disabled_at: null, expires_at: new Date(Date.now() + 86400000).toISOString(),
           last_seen_at: new Date().toISOString(),
           session_ref: sessionRef,
+          ...(unconfirmed ? { binding_confirmed_at: null } : {}),
         };
         rows.set(row.installation_id, row);
         return { ...row };
       },
-      async attachAccount({ installation, userId, token, sessionRef = null }) {
+      async attachAccount({ installation, userId, token, sessionRef = null, from = null, unconfirmed = false }) {
         const row = rows.get(installation.installation_id);
         // The condition the SQL enforces.
         if (!row || row.attachment_revision !== installation.attachment_revision) return null;
+        // A transfer's extra conditions: still the holder's, live, same label.
+        if (from && (Number(row.user_id) !== from.userId || row.disabled_at
+          || (from.sessionRef !== undefined && (row.session_ref ?? null) !== from.sessionRef))) return null;
+        if (unconfirmed) row.binding_confirmed_at = null;
         row.user_id = userId;
         row.attachment_revision += 1;
         row.disabled_at = null;
@@ -80,9 +85,10 @@ function fakeStore(seed = []) {
         if (sessionRef) row.session_ref = sessionRef;
         return { ...row };
       },
-      async replaceToken({ installation, token, sessionRef = null }) {
+      async replaceToken({ installation, token, sessionRef = null, unconfirmed = false }) {
         const row = rows.get(installation.installation_id);
         if (!row || row.attachment_revision !== installation.attachment_revision) return null;
+        if (unconfirmed) row.binding_confirmed_at = null;
         row.token_hash = hashToken(token);
         row.token_updated_at = new Date().toISOString();
         if (sessionRef) row.session_ref = sessionRef;
@@ -97,12 +103,20 @@ function fakeStore(seed = []) {
         row.attachment_revision += 1;
         return { ...row };
       },
-      async touchAttachment({ installationId, userId, sessionRef = null }) {
+      async touchAttachment({ installationId, userId, sessionRef = null, unconfirmed = false }) {
         const row = rows.get(installationId);
         if (!row || Number(row.user_id) !== userId) return null;
+        if (unconfirmed) row.binding_confirmed_at = null;
         row.last_seen_at = new Date().toISOString();
         if (sessionRef) row.session_ref = sessionRef;
         return { ...row };
+      },
+      async confirmBinding({ installationId, expectedRevision, userId, sessionRef = null }) {
+        const row = rows.get(installationId);
+        if (!row || row.attachment_revision !== expectedRevision || Number(row.user_id) !== userId
+          || row.binding_confirmed_at !== null || (sessionRef && row.session_ref !== sessionRef)) return false;
+        row.binding_confirmed_at = new Date().toISOString();
+        return true;
       },
       async listForUser(userId) {
         return [...rows.values()].filter((row) => Number(row.user_id) === userId);
@@ -636,14 +650,178 @@ test("a renewal that loses its row to a sign-out mid-flight is decided again, an
   assert.equal(store.rows.get("inst-1").user_id, null);
 });
 
-test("a token still live on another account's binding answers 409, not 500", async () => {
+test("a token another account's LIVE session still holds answers 409 token_in_use, not 500, and moves nothing", async () => {
   const h = deps({ store: fakeStore([unattached({ user_id: 22, session_ref: REF_B })]) });
   const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1",
-    sessionRef: REF_A, sessionLive: async () => true }, h.deps);
+    sessionRef: REF_A, sessionLive: async () => true, sessionKeyLive: async (key) => { assert.equal(key, REF_B); return true; } }, h.deps);
   assert.equal(out.status, 409);
   assert.equal(out.body.code, "registration_conflict");
+  assert.equal(out.body.reason, "token_in_use");
+  assert.equal(h.store.rows.get("inst-1").attachment_revision, 3, "nothing written");
   assert.equal(h.store.rows.get("inst-1").user_id, 22, "it stays theirs until they detach");
   assert.equal(h.store.rows.size, 1, "no second live row for the token");
+});
+
+// ─── Account replacement on one phone, and confirmation (8B follow-up) ─────
+// Real-stack proof: tests/pushAccountReplacement.pgproof.mjs.
+
+const REF_C = "session-ref-cccccccccccccccccccccccccccccccc";
+const heldBy = (userId, overrides = {}) => unattached({ user_id: userId, session_ref: REF_B, ...overrides });
+
+test("account replacement after the previous account's session ended: the phone moves to the account signing in", async () => {
+  const h = deps({ store: fakeStore([heldBy(22)]) });
+  const sessionLive = looks("live");
+  const keys = [];
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, sessionRef: REF_A, sessionLive,
+    sessionKeyLive: async (key) => { keys.push(key); return false; } }, h.deps);
+  assert.equal(out.status, 201);
+  const row = h.store.rows.get("inst-1");
+  assert.equal(h.store.rows.size, 1, "the same installation moves; no second row for the token");
+  assert.equal(row.user_id, 11);
+  assert.equal(row.attachment_revision, 4, "a new revision: the previous account's queued work and display credential stop applying");
+  assert.equal(row.session_ref, REF_A, "labelled by the session that took it");
+  assert.equal(typeof row.binding_confirmed_at, "string", "confirmed after the look after the write");
+  assert.deepEqual(keys, [REF_B], "the previous holder's session was checked");
+  assert.deepEqual(sessionLive.calls, ["live", "live"], "this session looked at before and after the move");
+  assert.notEqual(out.body.registration.attachmentTag, attachmentTag({ installationId: "inst-1", revision: 3 }));
+});
+
+test("the previous account's installation id never moves a phone; the token does", async () => {
+  const otherToken = "y".repeat(150);
+  const h = deps({ store: fakeStore([heldBy(22)]) });
+  const byId = await attachInstallation({ userId: 11, platform: "android", token: otherToken, installationId: "inst-1", sessionRef: REF_A,
+    sessionLive: looks("live"), sessionKeyLive: async () => false }, h.deps);
+  assert.equal(byId.status, 201);
+  assert.notEqual(byId.body.registration.installationId, "inst-1", "another device's id alone: a new installation, nothing moved");
+  assert.equal(h.store.rows.get("inst-1").user_id, 22);
+  const byToken = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1", sessionRef: REF_A,
+    sessionLive: looks("live"), sessionKeyLive: async () => false }, h.deps);
+  assert.equal(byToken.status, 201);
+  assert.equal(byToken.body.registration.installationId, "inst-1");
+  assert.equal(h.store.rows.get("inst-1").user_id, 11);
+});
+
+test("a binding that names no session (written before labels existed) moves without a session check", async () => {
+  const h = deps({ store: fakeStore([heldBy(22, { session_ref: null })]) });
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, sessionRef: REF_A, sessionLive: looks("live"),
+    sessionKeyLive: async () => { throw new Error("not consulted"); } }, h.deps);
+  assert.equal(out.status, 201);
+  assert.equal(h.store.rows.get("inst-1").user_id, 11);
+});
+
+test("the previous holder's session cannot be checked: nothing moves, and the answer is 503", async () => {
+  const h = deps({ store: fakeStore([heldBy(22)]) });
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, sessionRef: REF_A, sessionLive: looks("live"),
+    sessionKeyLive: async () => { throw Object.assign(new Error("down"), { code: "08006" }); } }, h.deps);
+  assert.equal(out.status, 503);
+  assert.equal(h.store.rows.get("inst-1").user_id, 22);
+  assert.equal(h.store.rows.get("inst-1").attachment_revision, 3);
+});
+
+test("this request's own session already ended: nothing moves, and the answer is 401", async () => {
+  const h = deps({ store: fakeStore([heldBy(22)]) });
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, sessionRef: REF_A, sessionLive: looks("ended"),
+    sessionKeyLive: async () => false }, h.deps);
+  assert.equal(out.status, 401);
+  assert.equal(h.store.rows.get("inst-1").user_id, 22);
+});
+
+test("a move whose session ends before it looks again is undone: nobody holds the phone, not even the previous account", async () => {
+  const h = deps({ store: fakeStore([heldBy(22)]) });
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, sessionRef: REF_A, sessionLive: looks("live", "ended"),
+    sessionKeyLive: async () => false }, h.deps);
+  assert.equal(out.status, 401);
+  const row = h.store.rows.get("inst-1");
+  assert.equal(row.user_id, null);
+  assert.equal(row.attachment_revision, 5, "move (3 -> 4) then undo (4 -> 5)");
+});
+
+test("once moved, a stale request from the previous account cannot take the phone back", async () => {
+  const h = deps({ store: fakeStore([heldBy(22)]) });
+  await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, sessionRef: REF_A, sessionLive: looks("live"),
+    sessionKeyLive: async () => false }, h.deps);
+  // The previous account's request, its session (REF_B) somehow still live: the new holder's (REF_A) is live too.
+  const stale = await attachInstallation({ userId: 22, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1", sessionRef: REF_B,
+    sessionLive: looks("live"), sessionKeyLive: async (key) => key === REF_A }, h.deps);
+  assert.equal(stale.status, 409);
+  assert.equal(stale.body.reason, "token_in_use");
+  assert.equal(h.store.rows.get("inst-1").user_id, 11);
+  // And with its session ended, as it is after a sign-in replaced it: refused before anything is read about the holder.
+  const ended = await attachInstallation({ userId: 22, platform: "android", token: ANDROID_TOKEN, sessionRef: REF_B,
+    sessionLive: looks("ended"), sessionKeyLive: async () => false }, h.deps);
+  assert.equal(ended.status, 401);
+  assert.equal(h.store.rows.get("inst-1").user_id, 11);
+});
+
+test("a move is conditional on the holder as read: a binding re-labelled in between is decided again", async () => {
+  const store = fakeStore([heldBy(22)]);
+  const attach = store.model.attachAccount;
+  let relabelled = false;
+  store.model.attachAccount = async (args) => {
+    if (!relabelled) { relabelled = true; store.rows.get("inst-1").session_ref = REF_C; }
+    return attach(args);
+  };
+  const h = deps({ store });
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, sessionRef: REF_A, sessionLive: looks("live"),
+    sessionKeyLive: async (key) => key === REF_C }, h.deps);
+  assert.equal(out.status, 409, "the re-read finds a live holder");
+  assert.equal(store.rows.get("inst-1").user_id, 22);
+  assert.equal(store.rows.get("inst-1").session_ref, REF_C);
+});
+
+test("a binding a registration writes is unconfirmed until the look after the write, then confirmed", async () => {
+  const h = deps();
+  const seen = [];
+  const sessionLive = async () => {
+    for (const row of h.store.rows.values()) seen.push(row.binding_confirmed_at);
+    return true;
+  };
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, sessionRef: REF_A, sessionLive }, h.deps);
+  assert.equal(out.status, 201);
+  assert.deepEqual(seen, [null], "at the look after the write, the new binding is not yet deliverable");
+  const [row] = h.store.rows.values();
+  assert.equal(typeof row.binding_confirmed_at, "string");
+});
+
+test("the undo fails twice: the binding stays, but unconfirmed (never sent to), and the answer is 401", async () => {
+  const store = fakeStore([unattached()]);
+  store.model.detachAccount = async () => { throw Object.assign(new Error("gateway down"), { code: "PGRST000" }); };
+  const h = deps({ store });
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1", sessionRef: REF_A,
+    sessionLive: looks("live", "ended") }, h.deps);
+  assert.equal(out.status, 401);
+  const row = store.rows.get("inst-1");
+  assert.equal(row.user_id, 11, "the residual binding exists");
+  assert.equal(row.binding_confirmed_at, null, "and is not deliverable: the dispatcher retries, the sweep detaches it");
+});
+
+test("the confirmation fails twice: the registration still succeeds, and the binding waits for the sweep", async () => {
+  const store = fakeStore([unattached()]);
+  store.model.confirmBinding = async () => { throw Object.assign(new Error("gateway down"), { code: "PGRST000" }); };
+  const h = deps({ store });
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1", sessionRef: REF_A,
+    sessionLive: looks("live") }, h.deps);
+  assert.equal(out.status, 201);
+  assert.equal(store.rows.get("inst-1").binding_confirmed_at, null);
+});
+
+test("a renewal of an unconfirmed binding by the session that wrote it looks after, and confirms", async () => {
+  const h = deps({ store: fakeStore([unattached({ user_id: 11, session_ref: REF_A, binding_confirmed_at: null })]) });
+  const sessionLive = looks("live");
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1", sessionRef: REF_A, sessionLive }, h.deps);
+  assert.equal(out.status, 200);
+  assert.deepEqual(sessionLive.calls, ["live"], "no look before (it re-labels nothing), one after");
+  assert.equal(typeof h.store.rows.get("inst-1").binding_confirmed_at, "string");
+});
+
+test("a re-label stores the binding unconfirmed until its look after the write", async () => {
+  const h = deps({ store: fakeStore([unattached({ user_id: 11, session_ref: REF_B })]) });
+  const seen = [];
+  const sessionLive = async () => { seen.push(h.store.rows.get("inst-1").binding_confirmed_at); return true; };
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1", sessionRef: REF_A, sessionLive }, h.deps);
+  assert.equal(out.status, 200);
+  assert.deepEqual(seen, [undefined, null], "confirmed (old row) at the look before; unconfirmed at the look after");
+  assert.equal(typeof h.store.rows.get("inst-1").binding_confirmed_at, "string");
 });
 
 test("a sign-out's detach leaves alone a binding a newer session renewed, and takes one that names no session", async () => {

@@ -32,7 +32,7 @@
 import { test, before, after, mock } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { createHmac, randomBytes } from "node:crypto";
 import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
@@ -165,6 +165,11 @@ before(async () => {
   psql(SQL("TRACK_B_2026-09-23_push_delivery.sql"));
   psql(SQL("TRACK_B_2026-10-02_push_protocol_v2.sql"));
   psql(SQL("TRACK_B_2026-10-03_push_session_ref.sql"));
+  // The binding-confirmation migration (8B follow-up) when this code ships it;
+  // RORA_RACE_WITHOUT_CONFIRMATION=1 runs the orderings on the schema without
+  // it (the code's fallback, e.g. after its rollback).
+  const confirmation = "TRACK_B_2026-10-03_push_binding_confirmation.sql";
+  if (existsSync(new URL(`../scripts/sql/${confirmation}`, import.meta.url)) && process.env.RORA_RACE_WITHOUT_CONFIRMATION !== "1") psql(SQL(confirmation));
   await q("grant select, insert, update, delete on all tables in schema public to service_role");
 
   const jwtSecret = randomBytes(48).toString("base64url");

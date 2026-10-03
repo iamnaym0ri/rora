@@ -189,6 +189,28 @@ const STORE_MISSING = {
  * A conditional write that matched nothing means the binding changed between
  * this request's read and its write (a sign-out, a revoke, another
  * registration); the decision is taken again once from a fresh read.
+ *
+ * ─── CONFIRMED BEFORE IT IS DELIVERED TO (8B follow-up) ────────────────────
+ *
+ * The undo above is a write too, and it can fail (twice). So every write that
+ * creates, attaches, transfers or re-labels a binding stores it as NOT
+ * confirmed, and only the look after the write -- session still live --
+ * confirms it (`confirmBinding`). The dispatcher does not send to an
+ * unconfirmed binding, and its sweep settles one left behind: confirmed if the
+ * session that wrote it is still live, detached otherwise. A request that
+ * could neither confirm nor undo therefore leaves a binding nobody is
+ * notified through, instead of one that is notified for 90 days.
+ *
+ * ─── ACCOUNT REPLACEMENT ON ONE PHONE (8B follow-up) ───────────────────────
+ *
+ * The same provider token is the same app on the same phone. When it is still
+ * another account's live binding, the phone has changed accounts without the
+ * old one signing out on the server (its session expired, was revoked, or was
+ * replaced by this sign-in), and the binding moves to the account that asks
+ * (`transferOnce`) -- only when the old binding's session has ended. A binding
+ * whose session is still live stays where it is (409 `token_in_use`): that is
+ * also what stops a stale request from the previous account taking the phone
+ * back after the move, because the moved binding names this live session.
  */
 export async function attachInstallation({
   userId, platform, token, installationId, capabilities, sessionRef = null, sessionLive = null, sessionKeyLive = null,
@@ -233,13 +255,18 @@ export async function attachInstallation({
     for (let attempt = 1; ; attempt += 1) {
       const outcome = await bindOnce({ userId, platform, token, installationId, provider, config, status, sessionRef, look, sessionKeyLive }, deps);
       if (outcome.refused) return refused(outcome.refused);
+      if (outcome.held) {
+        return { status: 409, body: { code: "registration_conflict", reason: "token_in_use", message: "This device is still registered to another signed-in account." } };
+      }
       if (outcome.written) {
-        // Created, or re-labelled to this session: look again after the write.
+        // Created, attached, transferred or re-labelled to this session (and
+        // stored unconfirmed): look again after the write.
         const verdict = look ? await look() : "live";
         if (verdict !== "live") {
           await undoOwnWrite(outcome.written, sessionRef, deps);
           return refused(verdict);
         }
+        await confirmOwnWrite(outcome.written, userId, sessionRef, deps);
         return await negotiateProtocol({ status: outcome.status, installation: outcome.written, userId, capabilities }, deps);
       }
       if (outcome.renewed) return await negotiateProtocol({ status: 200, installation: outcome.renewed, userId, capabilities }, deps);
@@ -258,8 +285,9 @@ export async function attachInstallation({
 /**
  * Undo exactly one write this request made: its revision, its session. A
  * newer binding (another registration, another account) has moved the
- * revision or the label and is left alone. Tried twice; a binding left
- * behind here would outlive its sign-out until the attachment expires.
+ * revision or the label and is left alone. Tried twice. A binding left behind
+ * here was stored unconfirmed: nothing is sent to it, and the dispatcher's
+ * sweep detaches it once its session is found ended.
  */
 async function undoOwnWrite(written, sessionRef, deps) {
   for (let attempt = 1; attempt <= 2; attempt += 1) {
@@ -272,9 +300,78 @@ async function undoOwnWrite(written, sessionRef, deps) {
       });
       return;
     } catch (error) {
-      if (attempt === 2) logger.error({ err: error, code: error?.code || null, context: "push.register" }, "A binding written by an ended session could not be undone; it expires with the attachment");
+      if (attempt === 2) logger.error({ err: error, code: error?.code || null, context: "push.register" }, "A binding written by an ended session could not be undone; it stays unconfirmed (not notified) until the dispatcher's sweep detaches it");
     }
   }
+}
+
+/**
+ * The look after the write saw this request's session live: the binding it
+ * wrote may now be delivered to. Conditional on the write's own revision,
+ * account and label (see `confirmBinding`). Tried twice; a binding left
+ * unconfirmed here is only delayed -- the dispatcher's sweep confirms it while
+ * its session is live.
+ */
+async function confirmOwnWrite(written, userId, sessionRef, deps) {
+  if (typeof deps.installationModel?.confirmBinding !== "function") return;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      await deps.installationModel.confirmBinding({
+        installationId: written.installation_id,
+        expectedRevision: written.attachment_revision,
+        userId,
+        sessionRef,
+      });
+      return;
+    } catch (error) {
+      if (attempt === 2) logger.warn({ code: error?.code || null, context: "push.register" }, "A binding could not be confirmed; the dispatcher's sweep confirms it while its session is live");
+    }
+  }
+}
+
+/**
+ * Whether the session that last wrote another account's binding of this very
+ * token has ended: `true`, `false` (still live), or "unknown" (the store could
+ * not answer). A binding that names no session was written before bindings
+ * named one; the move then names this live session, which is what any later
+ * stale request is checked against. Without a store lookup there is nothing
+ * to decide with, and the binding stays (`false`).
+ */
+async function holderSessionEnded(holder, sessionKeyLive) {
+  if (typeof sessionKeyLive !== "function") return false;
+  const label = holder.session_ref;
+  if (typeof label !== "string" || !label) return true;
+  try {
+    return !(await sessionKeyLive(label));
+  } catch (error) {
+    logger.warn({ context: "push.register", code: error?.code || null }, "Previous holder's session could not be checked; not moving the device");
+    return "unknown";
+  }
+}
+
+/**
+ * Account replacement on one phone: this token is `holder`'s live binding,
+ * another account's. Moved to this account -- a new revision, which retires
+ * the previous account's queued work and its display credential -- only when
+ * this request's session is live and the holder's session has ended. The
+ * write is conditional on the holder's account, revision and label as read.
+ */
+async function transferOnce({ holder, userId, sessionRef, lookFirst, sessionKeyLive }, deps) {
+  const verdict = await lookFirst();
+  if (verdict !== "live") return { refused: verdict };
+  const ended = await holderSessionEnded(holder, sessionKeyLive);
+  if (ended === "unknown") return { refused: "unknown" };
+  if (!ended) {
+    logger.warn({ context: "push.register", userId }, "Registration presented a token another account's live session still holds; not moved");
+    return { held: true };
+  }
+  const moved = await deps.installationModel.attachAccount({
+    installation: holder, userId, sessionRef, unconfirmed: true,
+    from: { userId: Number(holder.user_id), sessionRef: holder.session_ref },
+  });
+  if (!moved) return { conflict: true };
+  logger.info({ context: "push.register", userId }, "Device moved from an ended session's account to the account signing in");
+  return { status: 201, written: moved };
 }
 
 /**
@@ -296,12 +393,22 @@ async function releaseEndedDevice(installation, sessionRef, sessionKeyLive, deps
   const boundTo = label === undefined ? null
     : label === null ? (sessionRef ? { sessionRef, allowUnknown: true } : null)
       : { sessionRef: label };
-  await deps.installationModel.detachAccount({
-    installationId: installation.installation_id,
-    expectedRevision: installation.attachment_revision,
-    reason: "session_ended",
-    boundTo,
-  }).catch((error) => logger.warn({ context: "push.register", code: error?.code || null }, "Signed-out device could not be detached; it expires with the attachment"));
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      await deps.installationModel.detachAccount({
+        installationId: installation.installation_id,
+        expectedRevision: installation.attachment_revision,
+        reason: "session_ended",
+        boundTo,
+      });
+      return;
+    } catch (error) {
+      // Not this request's write: the binding was confirmed by the session
+      // that wrote it, so the sweep does not settle it. It stays until the
+      // phone's next sign-in moves or re-labels it, a revoke, or its expiry.
+      if (attempt === 2) logger.warn({ context: "push.register", code: error?.code || null }, "Signed-out device could not be detached; it stays until the phone signs in again or the attachment expires");
+    }
+  }
 }
 
 /**
@@ -317,37 +424,42 @@ async function bindOnce({ userId, platform, token, installationId, provider, con
 
   // 1. The installation the client says it is — usable only when it is
   //    unattached or already this account's. Otherwise it belongs to
-  //    someone else, and presenting its id must not move it.
+  //    someone else, and presenting its id must not move it: only the token
+  //    below can (an installation id is a reference, never a credential).
   let installation = installationId ? await installationModel.findByInstallationId(installationId) : null;
   if (installation && installation.user_id != null && Number(installation.user_id) !== userId) {
-    logger.warn({ context: "push.register", userId }, "Registration presented an installation attached to another account; minting a new one");
+    logger.warn({ context: "push.register", userId }, "Registration presented an installation attached to another account; not using it");
     installation = null;
   }
 
   const tokenHash = installationModel.hashToken(token);
 
   // 2. Otherwise, a live row already holding this exact token: the reinstall
-  //    and OS-restore case, where the id is new but the token is not.
+  //    and OS-restore case, where the id is new but the token is not -- and
+  //    the account-replacement case, where the token is another account's.
+  let holder = null;
   if (!installation) {
     const byToken = await installationModel.findLiveByTokenHash({
       provider, appNamespace: config.appNamespace, environment: status.environment, tokenHash,
     });
-    // Adoptable when unattached or already ours. A token that is still
-    // another account's live registration stays theirs until they detach;
-    // taking it over here would let a stale token move a binding.
+    // Adoptable when unattached or already ours. Another account's live
+    // binding of this token moves only through `transferOnce`.
     if (byToken && (byToken.user_id == null || Number(byToken.user_id) === userId)) installation = byToken;
+    else if (byToken) holder = byToken;
   }
+
+  if (!installation && holder) return transferOnce({ holder, userId, sessionRef, lookFirst, sessionKeyLive }, deps);
 
   if (!installation) {
     const verdict = await lookFirst();
     if (verdict !== "live") return { refused: verdict };
     try {
       return { status: 201, written: await installationModel.createAttachedInstallation({
-        platform, provider, appNamespace: config.appNamespace, environment: status.environment, token, userId, sessionRef,
+        platform, provider, appNamespace: config.appNamespace, environment: status.environment, token, userId, sessionRef, unconfirmed: true,
       }) };
     } catch (error) {
-      // This token is still another binding's live registration (the live-
-      // token unique index): it stays theirs until they detach.
+      // This token became another binding's live registration after the read
+      // above (the live-token unique index): decide again from a fresh read.
       if (String(error?.code) === "23505") return { conflict: true };
       throw error;
     }
@@ -359,8 +471,11 @@ async function bindOnce({ userId, platform, token, installationId, provider, con
   if (sameAccount) {
     // This account's binding. Renewing a binding this session already names
     // needs no look; one another session wrote (or one with no label, or a
-    // row read without the column) is re-labelled, so it looks first.
+    // row read without the column) is re-labelled, so it looks first. A
+    // binding not yet confirmed (its writer is in flight, or could neither
+    // confirm nor undo) is looked at after the renewal too, like a write.
     const relabels = Boolean(sessionRef) && installation.session_ref !== sessionRef;
+    const unconfirmed = installation.binding_confirmed_at === null;
     if (relabels) {
       const verdict = await lookFirst();
       if (verdict === "ended") await releaseEndedDevice(installation, sessionRef, sessionKeyLive, deps);
@@ -370,17 +485,17 @@ async function bindOnce({ userId, platform, token, installationId, provider, con
     // the same tag. A new token: a rotation, which is not a new device and
     // not a new person. Neither changes the revision, so queued work survives.
     const renewed = sameToken
-      ? await installationModel.touchAttachment({ installationId: installation.installation_id, userId, sessionRef })
-      : await installationModel.replaceToken({ installation, token, sessionRef });
+      ? await installationModel.touchAttachment({ installationId: installation.installation_id, userId, sessionRef, unconfirmed: relabels })
+      : await installationModel.replaceToken({ installation, token, sessionRef, unconfirmed: relabels });
     if (!renewed) return { conflict: true };
-    return relabels ? { status: 200, written: renewed } : { renewed };
+    return relabels || unconfirmed ? { status: 200, written: renewed } : { renewed };
   }
 
   // Unattached: attach, which bumps the revision and retires everything
   // issued under the previous binding — including account A's queued work.
   const verdict = await lookFirst();
   if (verdict !== "live") return { refused: verdict };
-  const attached = await installationModel.attachAccount({ installation, userId, token: sameToken ? null : token, sessionRef });
+  const attached = await installationModel.attachAccount({ installation, userId, token: sameToken ? null : token, sessionRef, unconfirmed: true });
   return attached ? { status: 201, written: attached } : { conflict: true };
 }
 
