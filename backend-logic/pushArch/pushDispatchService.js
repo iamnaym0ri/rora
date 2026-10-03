@@ -46,12 +46,17 @@ import * as settingsModel from "../roraArch/models/settingsModel.js";
 import { settingForEvent } from "../roraArch/contracts/inboxEventVocabulary.js";
 import {
   FAILURE_CLASS, BASE_BACKOFF_SECONDS, PUSHABLE_EVENT_TYPES,
-  buildPushPayload, assertPayloadIsPrivacySafe, isPushableEvent,
-  isRetryableFailure, retiresRegistration, ttlSecondsFor,
+  buildPushPayload, buildConversationPayload, assertPayloadIsPrivacySafe, isPushableEvent,
+  isRetryableFailure, retiresRegistration, ttlSecondsFor, withBadge,
 } from "./pushContract.js";
 import * as installationModel from "./pushInstallationModel.js";
 import * as deliveryModel from "./pushDeliveryModel.js";
 import { attachmentTag } from "./pushIdentity.js";
+import { effectiveProtocol, PROTOCOL_V1, PROTOCOL_V2 } from "./pushProtocol.js";
+import { conversationKey } from "./pushDisplayCredential.js";
+import {
+  DM_EVENT_TYPE, alertDecision, badgeTotal, conversationUnread, supersededByNewer, threadIdOf,
+} from "./pushConversation.js";
 import { assertSendableBinding, pushProviderStatus } from "./providers/providerConfig.js";
 import { invalidTokenAppliesToCurrentRow } from "./providers/providerClassification.js";
 import { sendApns } from "./providers/apnsAdapter.js";
@@ -71,6 +76,15 @@ export const defaultDeps = Object.freeze({
   authority: {
     checkCurrentEvent,
     getSettingsRow: (userId) => settingsModel.getSettingsRow(userId),
+  },
+  // Protocol 2 (conversation notifications). With the cohort unset,
+  // `protocolFor` answers 1 without a query and nothing below it runs.
+  conversation: {
+    protocolFor: (installation, db) => effectiveProtocol(installation, { db }),
+    superseded: supersededByNewer,
+    unread: conversationUnread,
+    alertDecision,
+    badgeTotal: (userId) => badgeTotal(userId),
   },
   now: () => Date.now(),
 });
@@ -199,6 +213,55 @@ export async function evaluateEligibility({ delivery, installation, event }, dep
 }
 
 /**
+ * The payload for one eligible delivery.
+ *
+ * Protocol 1 (every installation unless both the device and the cohort say
+ * otherwise): exactly the v1 payload. Protocol 2: a DM becomes the
+ * conversation's current notification -- dropped when a newer one has already
+ * replaced it or the conversation is read, otherwise carrying the unread
+ * count, the run's alert decision and the badge. Other categories stay v1 and
+ * gain the badge on an iPhone.
+ *
+ * Returns `{ payload, protocol, alert }` or `{ suppress: reason }`; throws
+ * when a read fails.
+ */
+export async function payloadFor({ delivery, installation, event }, deps = defaultDeps) {
+  const tag = attachmentTag({
+    installationId: installation.installation_id,
+    revision: installation.attachment_revision,
+  });
+  // A caller without the conversation dependencies (the v1 test harnesses)
+  // is protocol 1, as every installation was before v2.
+  const protocol = deps.conversation ? await deps.conversation.protocolFor(installation, deps.db) : PROTOCOL_V1;
+
+  if (protocol === PROTOCOL_V2 && event.event_type === DM_EVENT_TYPE) {
+    const threadId = threadIdOf(event);
+    if (!threadId) return { suppress: "not_pushable" };
+    if (await deps.conversation.superseded({ event, installationId: installation.installation_id, db: deps.db })) {
+      return { suppress: "superseded" };
+    }
+    const unread = await deps.conversation.unread({ userId: Number(event.user_id), threadId, db: deps.db });
+    if (unread < 1) return { suppress: "already_seen" };
+    const { alert } = await deps.conversation.alertDecision({ delivery, event, installationId: installation.installation_id, db: deps.db });
+    const { badge } = await deps.conversation.badgeTotal(Number(event.user_id));
+    const groupKey = conversationKey({
+      installationId: installation.installation_id, revision: installation.attachment_revision, threadId,
+    });
+    if (!groupKey) return { suppress: "not_pushable" };
+    return {
+      protocol, alert,
+      payload: buildConversationPayload({ eventId: event.id, attachmentTag: tag, groupKey, unread, alert, badge }),
+    };
+  }
+
+  let payload = buildPushPayload({ eventType: event.event_type, eventId: event.id, attachmentTag: tag, category: delivery.category });
+  if (payload && protocol === PROTOCOL_V2 && installation.provider === "apns") {
+    payload = withBadge(payload, (await deps.conversation.badgeTotal(Number(event.user_id))).badge);
+  }
+  return { protocol, payload };
+}
+
+/**
  * One delivery, end to end. Returns the outcome for the caller's summary; the
  * durable state transition has already been written before it returns.
  */
@@ -236,15 +299,21 @@ export async function sendOne(delivery, deps = defaultDeps) {
     return { outcome: "retry", reason: binding.reason };
   }
 
-  const payload = buildPushPayload({
-    eventType: event.event_type,
-    eventId: event.id,
-    attachmentTag: attachmentTag({
-      installationId: installation.installation_id,
-      revision: installation.attachment_revision,
-    }),
-    category: delivery.category,
-  });
+  let built;
+  try {
+    built = await payloadFor({ delivery, installation, event }, deps);
+  } catch (error) {
+    // The protocol, count or run could not be read. Retry rather than send a
+    // guess: a wrong guess splits one conversation into two notifications.
+    logger.warn({ code: error?.code, context: "push.send" }, "Conversation state unavailable; retrying");
+    await deps.deliveryModel.failDelivery({ id: delivery.id, code: "conversation_unavailable", retryable: true }, deps.db);
+    return { outcome: "retry", reason: "conversation_unavailable" };
+  }
+  if (built.suppress) {
+    await deps.deliveryModel.suppressDelivery({ id: delivery.id, reason: built.suppress }, deps.db);
+    return { outcome: "suppressed", reason: built.suppress };
+  }
+  const { payload } = built;
   if (!payload) {
     await deps.deliveryModel.suppressDelivery({ id: delivery.id, reason: "not_pushable" }, deps.db);
     return { outcome: "suppressed", reason: "not_pushable" };
@@ -266,7 +335,7 @@ export async function sendOne(delivery, deps = defaultDeps) {
     await deps.deliveryModel.completeDelivery({
       id: delivery.id, providerMessageId: result.messageId, uncertain: false,
     }, deps.db);
-    return { outcome: "accepted" };
+    return built.protocol === PROTOCOL_V2 ? { outcome: "accepted", protocol: PROTOCOL_V2, alert: built.alert } : { outcome: "accepted" };
   }
 
   if (retiresRegistration(result.failureClass)) {

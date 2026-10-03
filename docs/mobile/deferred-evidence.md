@@ -1,5 +1,55 @@
 # Deferred setup and evidence register
 
+> **2026-10-02 late server update (supersedes the evening line below).**
+> - **Deployed with the owner's approval:** `main` `ff126043` has been live since 23:51Z: API `585e1523`, dispatcher `c1c629af` and three workers, plus a website rebuild.
+> - **Migration applied** 23:52:15Z: `push_installations.protocol`, no rewrite, runtime read proven.
+> - **Notifications v2 is deployed but not active:** `RORA_PUSH_V2_COHORT` is unset, so everyone stays protocol 1. Activation (`28,30` on both services) is the owner's next decision.
+> - Every item below marked "branch-only" or "awaiting deploy" is now **live**.
+> - See §13 of the report, contract **r4**, and the two late update briefs (`phase8b-server-update-to-android|imac-2026-10-02-late.md`).
+>
+> **2026-10-02 evening server update.** At the time: nothing new was live; production was `5f4a57a2`.
+>
+> - **Notifications v2:** implemented, tested and **dormant on a branch** (`server/phase8b-notifications-v2`), with contract r3 and the Android and iMac handoffs. Going live needs three owner approvals: deploy, migration `TRACK_B_2026-10-02_push_protocol_v2.sql` (unapplied, rehearsed), and `RORA_PUSH_V2_COHORT` on both the API and the dispatcher. After that come the capable phone builds and the phone tests.
+> - **Closure fixes, branch-only, awaiting deploy:**
+>   - read doorbells only on a real move by a seated caller;
+>   - **security:** Verse posts in non-public Verses are closed to non-members on Main routes;
+>   - no unreadable hero URLs on profile cards;
+>   - a resolve rate bucket.
+> - **Build hygiene, branch-only:** a Gradle checksum pin, `.gitattributes`, and Windows-safe test imports.
+> - **Settled:** the five owner notification decisions and the earlier completed decisions (table below). The media cache lifetime is kept, with reasons.
+> - **Closed by evidence:**
+>   - D3 history: a website sign-out left the same account's phone attached (the discriminating case);
+>   - the repeated 404 is a correct denial;
+>   - re-registration writes measured at about 7 per hour per device and kept.
+> - **Still open:**
+>   - D3 with two installations of the **same** account (a bounded phone scenario is defined);
+>   - Android signed candidate ≥ 4 (waits for the Android and iMac convergence SHA);
+>   - Apple token migration (absent in production);
+>   - Play app-signing fingerprint;
+>   - APNs and upload key backups;
+>   - iPad D-10;
+>   - child-safety channel, response time and coverage.
+> - **New owner options, deferred:**
+>   - Apple's notification filtering entitlement (to drop instead of showing generic content on iOS);
+>   - a purge trigger on `media_content_restrictions`;
+>   - purge-runbook drift;
+>   - closing realtime streams on `/logout`;
+>   - the Main moderation filter for Verse posts (a Track A question).
+>
+> | Decision (owner) | Settled | Date |
+> | --- | --- | --- |
+> | Notification names and pictures | Fetched by the phone, never in a push; generic fallback | 2026-10-02 |
+> | Run length, and does a read end it | 10 minutes; reading ends the run | 2026-10-02 |
+> | Alerts inside a run | First message only; quiet updates; no critical or time-sensitive | 2026-10-02 |
+> | Badge number | Unread messages + other unread activity, no DM double count; 0 clears; logout drops it | 2026-10-02 |
+> | "9+" | Notification text only; the iOS badge shows the real number | 2026-10-02 |
+> | Grouping | One notification per recipient and conversation | 2026-10-02 |
+> | @rora profile | Public (owner, 17:58Z); its image loads | 2026-10-02 (done) |
+> | Image caching for logged-in viewers | Public media answered before the session and edge-cached; deployed about 17:59–18:03Z | 2026-10-02 (done) |
+> | Child-safety owner | The account holder | 2026-10-02 (done; channel, response time and coverage still open) |
+>
+> See [the notifications and closure report](../reports/mobile-phase-08b-server-notifications-and-closure-2026-10-02.md).
+
 > **2026-10-02 server update (corrects the revision line below).**
 > - `main` code is `4b5ace93`. It is live on the API, the push dispatcher and the website (entry `index-icbSRWzc.js`). The worker and crons are unchanged.
 > - D3 is live and live-proven: sign-out detaches only its own device.

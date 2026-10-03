@@ -1,0 +1,406 @@
+{
+ "generatedAt": "2026-10-02T22:4xZ",
+ "scope": "READ-ONLY. Railway HTTP logs for API deployment 1f9f4ebc-e1f8-4f35-a5ff-9b89aa7be9f4 (origin/main 5f4a57a2 deploy; b0013b3e docs-only, SKIPPED), window 2026-10-02T18:00Z-22:00Z; read-only SQL (READ ONLY txn, rolled back); code at origin/main b0013b3e and app branch origin/android/phase8b-device-testing 8269151e. No sessions minted, no probes sent, no member content/usernames/emails/tokens recorded.",
+ "logSemantics": {
+  "timestamp": "response completion (proved: OPTIONS /profile/:id completes before the dependent GET begins; under start semantics the preflight would precede the id being known). start = timestamp - totalDuration.",
+  "path": "Railway path excludes the query string (profile/:id logged without contentLimit), so ?v= variants are not distinguishable."
+ },
+ "rows": {
+  "total": 11272,
+  "a16_SM_A166U": 5284
+ },
+ "item1_serial_profile_path": {
+  "route_latency_a16": {
+   "POST /rora/main/pullUser": {
+    "n": 11,
+    "p50_ms": 592,
+    "p90_ms": 619,
+    "max_ms": 661,
+    "status": {
+     "200": 11
+    }
+   },
+   "GET /rora/main/profile/resolve/:handle": {
+    "n": 37,
+    "p50_ms": 573,
+    "p90_ms": 703,
+    "max_ms": 799,
+    "status": {
+     "200": 37
+    }
+   },
+   "GET /rora/main/profile/28 (friend, 24 library items)": {
+    "n": 11,
+    "p50_ms": 1048,
+    "p90_ms": 1078,
+    "max_ms": 1078,
+    "status": {
+     "200": 11
+    }
+   },
+   "GET /rora/main/profile/30 (own)": {
+    "n": 24,
+    "p50_ms": 677,
+    "p90_ms": 727,
+    "max_ms": 745,
+    "status": {
+     "200": 24
+    }
+   },
+   "GET /rora/main/content/:id/interactions": {
+    "n": 268,
+    "p50_ms": 444,
+    "p90_ms": 493,
+    "max_ms": 531,
+    "status": {
+     "200": 264,
+     "404": 4
+    }
+   },
+   "OPTIONS /rora/main/content/:id/interactions": {
+    "n": 220,
+    "p50_ms": 5,
+    "p90_ms": 27,
+    "max_ms": 35,
+    "status": {
+     "204": 220
+    }
+   },
+   "GET /rora/main/profile/:id/activity": {
+    "n": 24,
+    "p50_ms": 608,
+    "p90_ms": 784,
+    "max_ms": 802,
+    "status": {
+     "200": 24
+    }
+   },
+   "GET /media/v1/o/<ref>": {
+    "n": 117,
+    "p50_ms": 382,
+    "p90_ms": 624,
+    "max_ms": 809,
+    "status": {
+     "200": 64,
+     "304": 42,
+     "404": 11
+    }
+   }
+  },
+  "chains": {
+   "pullUser_led_friend_opens": {
+    "n": 11,
+    "median_s_from_pullUser_start": {
+     "pullUser": [
+      0,
+      0.592
+     ],
+     "resolve": [
+      1.084,
+      1.743
+     ],
+     "profile": [
+      2.081,
+      3.123
+     ],
+     "interactions_burst": [
+      3.798,
+      4.433
+     ],
+     "first_media_start": 3.556,
+     "last_media_end": 4.208
+    },
+    "median_gap_resolve_end_to_profile_start_s": 0.32,
+    "median_resolve_start_to_profile_end_s": 2.023,
+    "opens_with_cold_preflights": 9,
+    "profile_txBytes": [
+     42438
+    ],
+    "interactions_per_open": [
+     24
+    ],
+    "interaction_preflights_per_open": [
+     0,
+     24
+    ],
+    "media_404_per_open": [
+     1
+    ]
+   },
+   "route_only_opens_no_pullUser": {
+    "n": 25,
+    "median_resolve_ms": 504,
+    "median_gap_resolve_end_to_profile_start_s": 0.319,
+    "median_profile_ms": 677,
+    "median_resolve_start_to_profile_end_s": 1.531,
+    "interactions_per_open": {
+     "0": 25
+    },
+    "note": "24 own-profile (user 30) opens + 1 open of user 54 (866-byte response)"
+   }
+  }
+ },
+ "item2_interactions": {
+  "calls": 268,
+  "distinct_ids": 26,
+  "calls_per_id": {
+   "11": 24,
+   "2": 2
+  },
+  "response_txBytes": {
+   "19": 264,
+   "29": 4
+  },
+  "note_19_bytes": "{\"interactions\":[]} is exactly 19 bytes",
+  "404_ids": [
+   "990001",
+   "990002"
+  ]
+ },
+ "item2_sql": {
+  "ids_requested_are_verse_ids_owned_by_user": 28,
+  "verse_ids_matched": "24/24",
+  "also_exist_as_rora_posts_id": "24/24",
+  "colliding_rora_posts_owner_user_id": 54,
+  "colliding_posts_verse_type_not_null": "24/24",
+  "colliding_posts_visibility": "public",
+  "rora_comments_on_colliding_ids": 0,
+  "synthetic_ids_990001_990002": "not verses, not posts -> 404",
+  "preexisting_gap": {
+   "verse_type_rora_posts_in_invite_only_verses": 39,
+   "with_comments": 1,
+   "comments": 4,
+   "why": "visiblePostReferences passes verse_type rows without audience/moderation (mainPostAccess.js:19); getInteractions/getLikeActors add no Verse authority"
+  }
+ },
+ "item3_media_404": {
+  "a16_404_count": 11,
+  "distinct_refs": 1,
+  "refs": [
+   {
+    "decoded_version": "1",
+    "alias": "m",
+    "bucket": "rora-media (alias m; confirmed by the owned_media_objects row)",
+    "object_key": "verse/215/design/hero/8b45321e-….jpeg",
+    "a16_404s": 11
+   }
+  ],
+  "a16_404_duration_ms": {
+   "p50": 633,
+   "min": 542,
+   "max": 745
+  },
+  "same_exact_path_other_clients": {
+   "iPhone UA:200": 6,
+   "A16:404": 11
+  },
+  "a16_404_times_utc": [
+   "18:08:23",
+   "18:47:49",
+   "18:52:40",
+   "18:53:06",
+   "18:55:01",
+   "18:56:23",
+   "18:57:54",
+   "20:05:06",
+   "20:35:55",
+   "20:36:57",
+   "20:37:11"
+  ],
+  "note_other_client": "The identical signed path returned 200 to an iPhone session 6 times in the same window; authorize_owned_media_v4 returns a row only for owner 28, so that session is consistent with the owner (not verifiable from HTTP logs)."
+ },
+ "item3_sql": {
+  "storage_objects_row": true,
+  "owned_media_objects": {
+   "rows": 1,
+   "audience": "owner",
+   "deleted": false,
+   "owner_user_id": 28,
+   "provenance": "upload"
+  },
+  "media_storage_fences_state": "live",
+  "media_erasure_ledger_rows": 0,
+  "authorize_owned_media_v4_count": {
+   "anonymous_null": 0,
+   "viewer_30": 0,
+   "owner_28": 1
+  },
+  "binding": {
+   "table": "verses",
+   "verse_id": 215,
+   "owner_user_id": 28,
+   "column": "compiled_payload",
+   "json_path": "routes.feed.features[0].props.ui.heroImageUrl",
+   "builder_config_references": false,
+   "other_references": {
+    "verses": 0,
+    "user_profiles_fields": 0,
+    "rora_posts": 0
+   }
+  },
+  "verse_215": {
+   "visibility": "invite_only",
+   "status": "active",
+   "profile_publication_audience": "friends",
+   "viewer30_active_member": false,
+   "owner28_active_member": true,
+   "viewer30_mutual_friend_of_28": true
+  },
+  "user28_library_for_viewer30": {
+   "invite_only_friends_published": 17,
+   "public": 7,
+   "viewer30_member_of_invite_only": 0,
+   "invite_only_with_owned_object_hero": 1
+  },
+  "classification": "correct denial (object present and live; authority grants owner only) surfaced by a profile-library URL the viewer can never read"
+ },
+ "item4_invalidation": {
+  "accepted_namespace_purges_18_22Z": 28,
+  "purge_times_utc": [
+   "18:03:56",
+   "18:05:10",
+   "18:05:23",
+   "18:06:39",
+   "18:16:40",
+   "18:17:55",
+   "18:18:09",
+   "18:19:24",
+   "18:32:24",
+   "18:33:39",
+   "18:33:53",
+   "18:35:10",
+   "18:44:09",
+   "18:45:25",
+   "19:22:54",
+   "19:24:09",
+   "19:24:23",
+   "19:25:39",
+   "19:27:13",
+   "19:28:24",
+   "19:39:54",
+   "19:41:09",
+   "20:03:09",
+   "20:04:24",
+   "20:50:54",
+   "20:52:09",
+   "20:53:24",
+   "20:54:39"
+  ],
+  "gaps_s": [
+   73,
+   13,
+   75,
+   600,
+   75,
+   14,
+   74,
+   779,
+   75,
+   14,
+   76,
+   538,
+   75,
+   2249,
+   74,
+   14,
+   75,
+   94,
+   71,
+   689,
+   75,
+   1319,
+   75,
+   2789,
+   74,
+   75,
+   75
+  ],
+  "purge_failures": 0,
+  "unconfigured": 0,
+  "scheduler_heartbeats": 886,
+  "retry_required_logs_during_drain": 74,
+  "outbox_state_at_22_33Z": {
+   "generation": 2511,
+   "processed_generation": 2505,
+   "last_error_code": null
+  },
+  "triggers": "media_authority_change_v2 on 30 tables (account_deactivation_requests, account_deletion_requests, account_erasure_ledger, dm_members, dm_messages, friends, main_message_participants, main_messages, media_delivery_reviews, media_erasure_ledger, media_legacy_context_aliases, media_trusted_origins, moderation_subject_state, owned_media_objects, rora_main_settings, rora_posts, user_blocks, user_profiles, verse_boards, verse_chat_channels, verse_chat_memberships, verse_chat_messages, verse_chat_room_members, verse_chat_rooms, verse_memberships, verse_resource_links, verse_resources, verse_sub_accounts, verse_user_settings, verses) + media_invalidation_trigger_v1 on rora(eligibility_review_required)",
+  "not_triggered": [
+   "media_content_restrictions (mature/prohibited byte fence)",
+   "media_storage_fences (covered by removal checkpoints instead)",
+   "profile_verse_publications (not a media authority input)"
+  ],
+  "media_cache_runtime_ready_v1": "SELECT true (no outbox-lag gating)"
+ },
+ "legal_source_bindings": {
+  "bound": [
+   "backend-logic/roraArch/mainController.js",
+   "backend-logic/roraArch/services/mainContentService.js",
+   "backend-logic/roraArch/services/identityService.js",
+   "backend-logic/server.js",
+   "backend-logic/middlewares/requireAuth.js",
+   "backend-logic/mediaArch/mediaContract.js",
+   "backend-logic/mediaArch/ownedMedia.js",
+   "backend-logic/mediaArch/mediaRouter.js",
+   "backend-logic/mediaArch/mediaInvalidation.js",
+   "backend-logic/mediaArch/mediaRuntime.js",
+   "backend-logic/mediaArch/cdnPurge.js",
+   "backend-logic/mediaArch/mediaReference.js",
+   "backend-logic/mediaArch/storageObjectStream.js",
+   "backend-logic/moderationArch/moderation/readFilter.js",
+   "backend-logic/roraArch/services/contactBoundary.js",
+   "rora-frontend/src/axios.jsx",
+   "infra/cloudflare/purge-runbook.md",
+   "infra/cloudflare/README.md"
+  ],
+  "free": [
+   "backend-logic/roraArch/services/profileVerseLibraryService.js",
+   "backend-logic/roraArch/services/mainPostAccess.js",
+   "backend-logic/roraArch/models/mainContentModel.js",
+   "backend-logic/verseArch/shared/verseHeroImage.js",
+   "backend-logic/mediaArch/mediaRestrictions.js",
+   "backend-logic/mediaArch/mediaProjection.js",
+   "backend-logic/moderationArch/moderationHooks.js",
+   "rora-frontend/src/main/sections/ProfileSection.jsx",
+   "rora-frontend/src/main/MainContext.jsx",
+   "rora-frontend/src/platform/nativeMedia.js",
+   "rora-frontend/src/platform/useProtectedMedia.js"
+  ]
+ },
+ "codeRefs": {
+  "app_8269151e": {
+   "MainContext.jsx:116-153": "openProfileForUser: POST /pullUser (line 129) to turn an id into a username, then navigate(/profile/<username>) (145)",
+   "ProfileSection.jsx:1547-1655": "resolveRouteProfile: GET /profile/resolve/:username (1569-1572); uses only canonicalUsername/userId/isPrivate (1575-1625)",
+   "ProfileSection.jsx:1264,2251-2309": "canLoadAggregatedProfile waits for status ready; reset effect then calls loadProfile -> second serial call",
+   "ProfileSection.jsx:1657-1724": "loadProfile: GET /profile/:id?contentLimit=24&savedLimit=24",
+   "ProfileSection.jsx:710-746": "every content item becomes kind \"post\" with rawPostId=row.id (a verse id under profile_verse_library_v1)",
+   "ProfileSection.jsx:3339-3349": "effects fire loadPostInteractions for every contentPosts/contentTweets item",
+   "ProfileSection.jsx:2346-2409": "loadPostInteractions: GET /content/:id/interactions (+/likes when likeCountHint>0)",
+   "ProfileSection.jsx:5741-5769": "profile_verse_library_v1 renders ProfileVerseLibrary, which never reads postInteractionsById",
+   "ProfileSection.jsx:4516-4528": "friend row has friend.username but calls openProfileForUser(friend.userId)",
+   "ProfileVerseLibrary.jsx:524-526": "card image = verse.heroImageUrl || verse.backgroundImageUrl via ProtectedImage",
+   "nativeMedia.js:52-57,91": "credentialed fetch with cache:'no-store'; failures never cached",
+   "axios.jsx:169-178": "X-Requested-With / X-Request-ID / installed-client headers make every API call preflighted (preflight cache is per URL)"
+  },
+  "backend_b0013b3e": {
+   "mainController.js:13-21": "rateLimit; resolve and profile/:id share the profile:<viewer> bucket (10/60s)",
+   "mainController.js:1912-2065": "GET /profile/resolve/:username: canonical lookup, dormant, block(403), privacy(200 isPrivate), partial aggregate",
+   "mainController.js:2069-2295": "GET /profile/:userId: dormant, block(403; error 500), canViewUserProfile(403 redacted), full aggregate + verse library + saved",
+   "mainController.js:215-228": "countProfileVerseSeats with outreachDraftGuard",
+   "mainController.js:717-718 / identityService.js:921-981": "POST /pullUser = searchUser (id->user, block, relationship, canViewUserProfile)",
+   "requireAuth.js:65-111": "5 sequential DB reads per authenticated request (age row, lifecycle, settings, legal catalog, legal events)",
+   "mainController.js:1283 / mainContentService.js:524-550": "GET /content/:postId/interactions",
+   "mainPostAccess.js:8-31": "visiblePostReferences (batch) / accessiblePostReference; verse_type rows pass at line 19",
+   "profileVerseLibraryService.js:27-34,226-273": "library select (heroUi from compiled_payload), items id=verseId, stats, commentPreview, heroImageUrl",
+   "verseHeroImage.js:82-102": "heroImageUrl from ui.heroImageUrl; backgroundImageUrl falls back to heroImageUrl",
+   "mediaRouter.js:38-67,101-124": "public-first serving and beforeResponse re-authorization",
+   "ownedMedia.js:23-80": "authorizeOwnedMedia, resolveMediaDelivery, deliveryCacheControl",
+   "mediaContract.js:199-210": "CACHE_POLICY, publicCacheControl, SHARED_MEDIA_STREAM_LIMIT_MS=30s",
+   "mediaInvalidation.js:12-31,93-115": "runMediaInvalidation (entire namespace), dispatch, sweep",
+   "mediaRuntime.js:7-41": "assertMediaRuntimeReady (env + media_cache_runtime_ready_v1), 15 s scheduler",
+   "cdnPurge.js:26-71": "namespace prefix <host>/media/, purge_cache by prefix",
+   "server.js:163,173,462,482,518": "CORS maxAge 600; media runtime boundary; public/private media mounts; scheduler start"
+  },
+  "note": "Backend line numbers are for origin/main b0013b3e (production). During this investigation another session moved the rora-p8b-notifications worktree to 70577f8e and added uncommitted push edits; that shifts mainController.js by +1 line after line 49 and +9 after line 1272 (resolve route is 1921 and /profile/:userId 2078 in that working tree). No file was edited by this investigation."
+ }
+}

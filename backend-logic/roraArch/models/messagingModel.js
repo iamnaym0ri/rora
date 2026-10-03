@@ -945,6 +945,20 @@ export async function mutateOwnedMessage(args) {
 }
 
 async function markThreadReadInDb({ threadId, userId, readAt = null }) {
+  // The caller's seat first. `mark_main_thread_read` returns a timestamp for
+  // ANY caller, seated or not, so without this a signed-in account could
+  // "read" a thread it is not in, get a 200, and ring every open view of it
+  // (8B doorbell trace, 2026-10-02). No seat: no read, no doorbell, and the
+  // route answers 404 as it already does for a null marker.
+  const { data: seat, error: seatError } = await supabase
+    .from("main_message_participants")
+    .select("last_read_at")
+    .eq("thread_id", threadId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (seatError) throw seatError;
+  if (!seat) return null;
+
   // Use RPC for DB server time (avoids clock skew between app and DB)
   const { data: lastReadAt, error: rpcErr } = await supabase.rpc("mark_main_thread_read", {
     p_thread_id: Number(threadId),
@@ -962,10 +976,17 @@ async function markThreadReadInDb({ threadId, userId, readAt = null }) {
       .select("thread_id, user_id, last_read_at")
       .maybeSingle();
     if (error) throw error;
-    return data;
+    return data ? { ...data, changed: readMarkMoved(seat.last_read_at, data.last_read_at) } : null;
   }
 
-  return { thread_id: threadId, user_id: userId, last_read_at: lastReadAt };
+  return { thread_id: threadId, user_id: userId, last_read_at: lastReadAt, changed: readMarkMoved(seat.last_read_at, lastReadAt) };
+}
+
+// Both values come from PostgREST in the same format, so an identical string
+// is the same instant. Anything else counts as a move: an unneeded doorbell
+// costs a reload, a missing one leaves another device stale.
+function readMarkMoved(before, after) {
+  return before == null || after == null || String(before) !== String(after);
 }
 
 async function markThreadReadInFile({ threadId, userId, readAt = null }) {
@@ -980,7 +1001,14 @@ async function markThreadReadInFile({ threadId, userId, readAt = null }) {
   return row;
 }
 
-export async function markThreadRead({ threadId, userId, readAt = null }) {
+/**
+ * `announce: false` is for the send and forward paths. Their insert already
+ * rang this thread's doorbell for the same action a few milliseconds earlier;
+ * the sender's own read position is invisible to every client (own messages
+ * are never unread, and no client renders another seat's read mark), so a
+ * second doorbell only cost every open device one more full reload.
+ */
+export async function markThreadRead({ threadId, userId, readAt = null, announce = true }) {
   const mode = await detectMode();
   let marker;
   if (mode === "file") {
@@ -996,8 +1024,10 @@ export async function markThreadRead({ threadId, userId, readAt = null }) {
   }
 
   // Read state is shared thread state, but the event remains a doorbell. A
-  // missing seat produces no marker and therefore no notification.
-  if (marker?.last_read_at || marker?.lastReadAt) {
+  // missing seat produces no marker and therefore no notification, and a read
+  // that moved nothing (a repeated credit, an old client crediting its own
+  // send) rings nobody.
+  if (announce && (marker?.last_read_at || marker?.lastReadAt) && marker?.changed !== false) {
     emitMainThreadChanged({ threadId });
   }
   return marker;

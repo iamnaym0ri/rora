@@ -1,0 +1,37 @@
+{
+ "file": "backend-logic/scripts/sql/TRACK_B_2026-10-02_push_protocol_v2.sql",
+ "applied": {
+  "production": false,
+  "rehearsal": true
+ },
+ "rehearsal": {
+  "database": "disposable PostgreSQL 17.6 (data-plane image), real push DDL TRACK_B_2026-09-23_push_delivery.sql applied with psql ON_ERROR_STOP",
+  "beforeMigration": {
+   "PostgREST select of protocol": "error 42703",
+   "PostgREST update of protocol": "error PGRST204",
+   "registration with capabilities 2": "201, protocol 1, no display (dormant path)"
+  },
+  "applied": "psql ON_ERROR_STOP twice (idempotent)",
+  "relfilenodeUnchanged": true,
+  "fastDefault(atthasmissing)": true,
+  "column": {
+   "data_type": "smallint",
+   "is_nullable": "NO",
+   "column_default": "1"
+  },
+  "constraint": "push_installations_protocol_known rejects 3",
+  "existingRows": "read 1",
+  "runtimeIdentity": "service_role JWT through PostgREST v14 reads and writes the column after notify pgrst",
+  "anon": "HTTP 401 on push_installations"
+ },
+ "inventories": {
+  "deletion (accountDeletion.js)": "unchanged: table purged by user_id",
+  "retention (mobileRetentionService)": "unchanged: rows deleted",
+  "release preflight (mobile_release_prerequisites_v1)": "deliberately not extended: no boot dependency on the column"
+ },
+ "productionPreflightPlanned": [
+  "select column_name from information_schema.columns where table_name='push_installations' and column_name='protocol' (expect none before)",
+  "select count(*) from push_installations (size; rows observed today: 2)"
+ ],
+ "rollback": "not needed for safety; if required after unsetting the cohort: alter table public.push_installations drop column protocol"
+}

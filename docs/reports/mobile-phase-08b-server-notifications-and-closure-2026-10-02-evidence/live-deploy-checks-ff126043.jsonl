@@ -1,0 +1,11 @@
+{"check":"health","status":"ok","deployedSha":"ff1260433040a72759a46ef2bdbabb260079f6d6"}
+{"check":"display_without_credential","status":401,"code":"credential_invalid","cacheControl":"private, no-store, max-age=0, must-revalidate"}
+{"check":"display_forged_credential","status":401,"code":"credential_invalid"}
+{"check":"avatar_without_credential","status":401,"code":"credential_invalid"}
+{"check":"badge_session","status":200,"keys":["badge","messages","inbox"],"types":{"badge":"number","messages":"number","inbox":"number"},"consistent":true}
+{"check":"push_state_unchanged_route","status":200}
+{"check":"non_member_read_mark","thread":2,"status":404,"expect":404}
+{"check":"invite_only_verse_post_interactions_as_non_member","post":874,"status":404,"expect":404}
+{"check":"invite_only_verse_post_likes_as_non_member","post":874,"status":404,"expect":404}
+{"check":"public_verse_post_interactions_control","post":1417,"status":200,"expect":200}
+{"sessionDropped":true}

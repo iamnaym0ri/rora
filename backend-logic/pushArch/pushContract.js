@@ -268,6 +268,91 @@ export function buildPushPayload({ eventType, eventId, attachmentTag, category }
   };
 }
 
+// ─── v2: conversation notifications (docs/mobile/phase8b-notification-contract-v2.md) ───
+//
+// Sent only to installations that registered protocol 2 while the server
+// cohort allows it. Everything above stays the v1 contract for every other
+// installation and every other category.
+//
+// Still nothing personal crosses the wire: the conversation is an opaque keyed
+// digest, the count and badge are numbers, and the visible copy is a fixed
+// grammar over that number. Names and pictures are fetched by the phone from
+// Rora (the display-details routes), never carried by Apple or Google.
+
+export const PUSH_PAYLOAD_VERSION_V2 = 2;
+export const CONVERSATION_CATEGORY = "directMessages";
+/** A run of messages ends after this long with no new incoming message. */
+export const ALERT_RUN_GAP_MS = 10 * 60 * 1000;
+const V2_TITLE = "Rora";
+
+/** 1-9 as is, then "9+". Wording only: the iPhone badge carries the real number. */
+export function countLabel(count) {
+  const value = Math.max(0, Math.floor(Number(count) || 0));
+  return value > 9 ? "9+" : String(value);
+}
+
+/** "1 new message", "3 new messages", "9+ new messages". */
+export function newMessagesPhrase(count) {
+  const label = countLabel(count);
+  return label === "1" ? "1 new message" : `${label} new messages`;
+}
+
+/** The generic (lock-screen / fallback) text for a conversation notification. */
+export function genericConversationText(count) {
+  return { title: V2_TITLE, body: `You have ${newMessagesPhrase(count)}` };
+}
+
+/**
+ * One conversation's current notification.
+ *
+ * `alert` is the run decision (first of a run may sound; updates are quiet).
+ * `badge` is the authoritative total, or null when unknown -- never a fake 0.
+ */
+export function buildConversationPayload({ eventId, attachmentTag, groupKey, unread, alert, badge = null }) {
+  const count = Math.floor(Number(unread));
+  if (eventId == null || String(eventId).length === 0 || !attachmentTag || !groupKey || !(count >= 1)) return null;
+  const data = {
+    v: String(PUSH_PAYLOAD_VERSION_V2),
+    e: String(eventId),
+    a: String(attachmentTag),
+    c: CONVERSATION_CATEGORY,
+    g: String(groupKey),
+    n: String(Math.min(count, 9999)),
+    s: alert ? "1" : "0",
+  };
+  const knownBadge = Number.isInteger(badge) && badge >= 0;
+  if (knownBadge) data.b = String(Math.min(badge, 99999));
+  return {
+    visible: genericConversationText(count),
+    data,
+    // Same key for replacement (collapse) and stacking (thread): one current
+    // notification per conversation.
+    collapseId: String(groupKey),
+    threadId: String(groupKey),
+    ttlSeconds: ttlSecondsFor(CONVERSATION_CATEGORY),
+    // Both providers reserve their urgent lane for something the person should
+    // notice now: Apple's 10 is for a notification that "requires immediate
+    // action", otherwise 5; FCM may deprioritize an app whose high-priority
+    // data messages do not end in a visible notification. A quiet update only
+    // refreshes a count already on screen, so it takes the power-efficient lane.
+    apns: {
+      mutableContent: true,
+      sound: Boolean(alert),
+      interruptionLevel: alert ? "active" : "passive",
+      priority: alert ? 10 : 5,
+      ...(knownBadge ? { badge: Number(data.b) } : {}),
+    },
+    // The app draws it (picture, name, count, public lock-screen version).
+    fcm: { dataOnly: true, priority: alert ? "high" : "normal" },
+  };
+}
+
+/** A v1 payload for a protocol-2 iPhone, carrying the badge snapshot. */
+export function withBadge(payload, badge) {
+  if (!payload || !(Number.isInteger(badge) && badge >= 0)) return payload;
+  return { ...payload, apns: { ...(payload.apns || {}), badge: Math.min(badge, 99999) } };
+}
+
 /**
  * The keys a payload may contain, and the things it may never contain.
  *
@@ -282,8 +367,66 @@ const FORBIDDEN_SUBSTRINGS = [
   "slug", "username", "email", "@", "http://", "https://",
 ];
 
+const ALLOWED_DATA_KEYS_V2 = new Set(["v", "e", "a", "c", "g", "n", "s", "b"]);
+const ALLOWED_APNS_KEYS = new Set(["badge", "sound", "interruptionLevel", "mutableContent", "priority"]);
+
+function assertProviderOptionsAreSafe(payload, version) {
+  if (payload.apns !== undefined) {
+    if (!payload.apns || typeof payload.apns !== "object") throw new Error("push_payload_bad_apns");
+    const extra = Object.keys(payload.apns).filter((key) => !ALLOWED_APNS_KEYS.has(key));
+    if (extra.length) throw new Error(`push_payload_unexpected_apns:${extra.join(",")}`);
+    const { badge, sound, interruptionLevel, mutableContent, priority } = payload.apns;
+    if (badge !== undefined && !(Number.isInteger(badge) && badge >= 0 && badge <= 99999)) throw new Error("push_payload_bad_badge");
+    if (sound !== undefined && typeof sound !== "boolean") throw new Error("push_payload_bad_sound");
+    if (interruptionLevel !== undefined && !["active", "passive"].includes(interruptionLevel)) throw new Error("push_payload_bad_interruption");
+    if (mutableContent !== undefined && typeof mutableContent !== "boolean") throw new Error("push_payload_bad_mutable");
+    if (priority !== undefined && priority !== 10 && priority !== 5) throw new Error("push_payload_bad_priority");
+    if (version === 1 && (sound !== undefined || interruptionLevel !== undefined || mutableContent !== undefined || priority !== undefined)) {
+      throw new Error("push_payload_v1_presentation_fixed");
+    }
+  }
+  if (payload.fcm !== undefined) {
+    if (!payload.fcm || typeof payload.fcm !== "object" || Object.keys(payload.fcm).some((key) => key !== "dataOnly" && key !== "priority")) {
+      throw new Error("push_payload_bad_fcm");
+    }
+    if (payload.fcm.priority !== undefined && !["high", "normal"].includes(payload.fcm.priority)) throw new Error("push_payload_bad_priority");
+    // Data-only delivery needs the native renderer, which only a v2 installation has.
+    if ((payload.fcm.dataOnly === true || payload.fcm.priority !== undefined) && version !== 2) {
+      throw new Error("push_payload_data_only_requires_v2");
+    }
+  }
+}
+
+function assertConversationPayloadIsSafe(payload) {
+  const keys = Object.keys(payload.data || {});
+  const unexpected = keys.filter((key) => !ALLOWED_DATA_KEYS_V2.has(key));
+  if (unexpected.length) throw new Error(`push_payload_unexpected_keys:${unexpected.join(",")}`);
+  const d = payload.data;
+  if (!d.e || !d.a || !d.g || !d.n || !d.s) throw new Error("push_payload_incomplete");
+  if (!/^\d+$/.test(d.e)) throw new Error("push_payload_bad_event_ref");
+  if (!/^[a-f0-9]{16,64}$/.test(d.a)) throw new Error("push_payload_bad_tag");
+  if (d.c !== CONVERSATION_CATEGORY) throw new Error("push_payload_bad_category");
+  if (!/^[a-f0-9]{32}$/.test(d.g)) throw new Error("push_payload_bad_group");
+  if (!/^[1-9]\d{0,3}$/.test(d.n)) throw new Error("push_payload_bad_count");
+  if (!/^[01]$/.test(d.s)) throw new Error("push_payload_bad_alert_flag");
+  if (d.b !== undefined && !/^\d{1,5}$/.test(d.b)) throw new Error("push_payload_bad_badge");
+  if (payload.apns?.badge !== undefined && String(payload.apns.badge) !== d.b) throw new Error("push_payload_badge_mismatch");
+  // The visible copy is exactly the fixed grammar over the count, nothing else.
+  const expected = genericConversationText(Number(d.n));
+  if (payload.visible?.title !== expected.title || payload.visible?.body !== expected.body) {
+    throw new Error("push_payload_visible_not_declared");
+  }
+  const visible = `${payload.visible.title} ${payload.visible.body}`.toLowerCase();
+  for (const needle of FORBIDDEN_SUBSTRINGS) {
+    if (visible.includes(needle)) throw new Error(`push_payload_visible_leak:${needle}`);
+  }
+  assertProviderOptionsAreSafe(payload, 2);
+  return true;
+}
+
 export function assertPayloadIsPrivacySafe(payload) {
   if (!payload || typeof payload !== "object") throw new Error("push_payload_missing");
+  if (payload.data?.v === String(PUSH_PAYLOAD_VERSION_V2)) return assertConversationPayloadIsSafe(payload);
 
   const keys = Object.keys(payload.data || {});
   const unexpected = keys.filter((key) => !ALLOWED_DATA_KEYS.has(key));
@@ -310,6 +453,7 @@ export function assertPayloadIsPrivacySafe(payload) {
     (policy) => policy.push && policy.title === payload.visible?.title && policy.body === payload.visible?.body,
   );
   if (!known) throw new Error("push_payload_visible_not_declared");
+  assertProviderOptionsAreSafe(payload, 1);
 
   return true;
 }
