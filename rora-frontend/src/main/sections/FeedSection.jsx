@@ -49,6 +49,7 @@ import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
 import { getSafeNavigationTarget, toClientPath } from "../utils/safeNavigation.js";
 import { useDoubleTapAction } from "../../utils/useDoubleTapAction.js";
+import { isTextEntry } from "../../components/threadActions/menuFocus.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 import { resolveMediaUrl } from "../../blocks/features/showcase/showcaseMedia.js";
@@ -69,6 +70,28 @@ const RECIPE_NATIVE_RENDERERS = new Set([
   "CollectionAtlasEntryCard",
   "DiscoveryLoopSignalCard",
 ]);
+
+// A comment's "Confirm delete" replaces the Delete button that asked for it,
+// and focus on the removed button would fall to <body> with nothing said.
+// The confirmation takes focus as it appears (a stable callback ref, so React
+// calls it only then), unless someone is typing: that would drop the
+// keyboard.
+function focusConfirmation(node) {
+  if (!node || typeof document === "undefined" || isTextEntry(document.activeElement)) return;
+  node.focus({ preventScroll: true });
+}
+
+// Cancel swaps the confirmation back to Delete; focus follows it there if it
+// fell to <body> on the way.
+function focusDeleteAfterCancel(cancelButton) {
+  const actions = cancelButton?.parentElement;
+  if (!actions || typeof window === "undefined") return;
+  window.requestAnimationFrame(() => {
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    actions.querySelector("button.is-danger")?.focus({ preventScroll: true });
+  });
+}
 
 function renderFeedFocusOverlay(content) {
   if (typeof document === "undefined") return content;
@@ -1188,7 +1211,7 @@ function JoinedVerseMediaTile({
                         ) : null}
                         {Number(comment.userId) === Number(viewerUserId) ? (
                           String(confirmDeleteCommentId || "") === String(comment.id) ? (
-                            <><button type="button" className="is-danger" onClick={() => void deleteComment(comment)} disabled={String(mutatingCommentId || "") === String(comment.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
+                            <><button ref={focusConfirmation} type="button" className="is-danger" aria-label="Confirm: Delete comment" onClick={() => void deleteComment(comment)} disabled={String(mutatingCommentId || "") === String(comment.id)}>Confirm delete</button><button type="button" onClick={(event) => { focusDeleteAfterCancel(event.currentTarget); setConfirmDeleteCommentId(null); }}>Cancel</button></>
                           ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(comment.id)); }}>Delete</button>
                         ) : null}
                         {Number(comment.userId) && Number(comment.userId) !== Number(viewerUserId) ? (
@@ -1226,7 +1249,7 @@ function JoinedVerseMediaTile({
                                   {Number(reply.userId) === Number(viewerUserId) ? <>
                                     {String(editingCommentId || "") !== String(reply.id) ? <button type="button" onClick={() => { setConfirmDeleteCommentId(null); setEditingCommentId(String(reply.id)); setCommentEditDraft(reply.text); }}>Edit</button> : null}
                                     {String(confirmDeleteCommentId || "") === String(reply.id) ? (
-                                      <><button type="button" className="is-danger" onClick={() => void deleteComment(reply)} disabled={String(mutatingCommentId || "") === String(reply.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
+                                      <><button ref={focusConfirmation} type="button" className="is-danger" aria-label="Confirm: Delete reply" onClick={() => void deleteComment(reply)} disabled={String(mutatingCommentId || "") === String(reply.id)}>Confirm delete</button><button type="button" onClick={(event) => { focusDeleteAfterCancel(event.currentTarget); setConfirmDeleteCommentId(null); }}>Cancel</button></>
                                     ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(reply.id)); }}>Delete</button>}
                                   </> : (
                                     <button type="button" onClick={() => void reportSubject(REPORT_SUBJECT_TYPES.COMMENT, reply.id, reply)}>Report</button>

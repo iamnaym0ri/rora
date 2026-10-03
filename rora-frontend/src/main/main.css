@@ -28199,11 +28199,13 @@ body.main-shell-viewport-lock {
     transition: transform .1s ease, background-color .1s ease, border-color .1s ease;
   }
 
+  /* Focus reveals it as well, when a key or assistive technology brought it
+     there (threadActions.css explains the marker). */
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-selected .rora-msg-actions > summary.rora-msg-actions-trigger,
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-native-message.is-selected .rora-msg-actions > summary.rora-msg-actions-trigger,
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .rora-msg-actions[open] > summary.rora-msg-actions-trigger,
-  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row .rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible,
-  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-native-message .rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions:where(:not([data-input="pointer"])) > summary.rora-msg-actions-trigger:focus,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions:where(:not([data-input="pointer"])):focus-within > summary.rora-msg-actions-trigger {
     opacity: .9;
     pointer-events: auto;
     transform: none;

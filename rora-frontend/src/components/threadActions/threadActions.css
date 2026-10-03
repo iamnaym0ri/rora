@@ -79,11 +79,18 @@
 .rora-msg-actions > summary::-webkit-details-marker { display: none; }
 .rora-msg-actions > summary::marker { content: ""; }
 
-/* Revealed by SELECTING the row (a tap), by keyboard focus, or once the menu
-   is already open. These hold on every device. */
+/* Revealed by SELECTING the row (a tap), once the menu is already open, or by
+   focus on it or in its menu. These hold on every device.
+
+   Focus reveals it only when a key or assistive technology brought it there.
+   Focus that follows a tap (`data-input="pointer"`, see inputModality.js)
+   leaves it to selection, so a touch user sees exactly what they did before
+   the trigger joined the accessibility tree. `:where()` keeps each selector's
+   weight what it was without the marker. */
 .rora-msg-swipe.is-selected > .rora-msg-actions > summary.rora-msg-actions-trigger,
 .rora-msg-actions[open] > summary.rora-msg-actions-trigger,
-.rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
+.rora-msg-actions:where(:not([data-input="pointer"])) > summary.rora-msg-actions-trigger:focus,
+.rora-msg-actions:where(:not([data-input="pointer"])):focus-within > summary.rora-msg-actions-trigger {
   opacity: 1;
   pointer-events: auto;
   transform: none;
@@ -144,9 +151,14 @@
   color: var(--rora-tonetype-ffffff-a1);
 }
 
-.rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
+.rora-msg-actions:where(:not([data-input="pointer"])) > summary.rora-msg-actions-trigger:focus-visible {
   outline: 2px solid var(--rora-edge-a50);
   outline-offset: 2px;
+}
+
+/* No ring at all for focus that followed a tap, including the browser's own. */
+.rora-msg-actions:where([data-input="pointer"]) > summary.rora-msg-actions-trigger:focus-visible {
+  outline: none;
 }
 
 /* ── The menu ──────────────────────────────────────────────────────── */
@@ -216,6 +228,8 @@
 .rora-msg-actions .rora-msg-actions-popover button:hover:not(:disabled) { background: var(--rora-ink-a09); }
 .rora-msg-actions .rora-msg-actions-popover button:focus-visible {
   outline: none;
+}
+.rora-msg-actions:where(:not([data-input="pointer"])) .rora-msg-actions-popover button:focus-visible {
   background: var(--rora-ink-a12);
 }
 .rora-msg-actions .rora-msg-actions-popover button.is-danger { color: var(--rora-hue-ff929c-a95); }

@@ -1311,21 +1311,32 @@ export default function ChatBlock({
           const isEditing = String(editingMessageId || "") === String(m.id);
           const isDeleting = String(deleteConfirmId || "") === String(m.id);
           const isMutating = String(messageMutationId || "") === String(m.id);
+          // The avatar is the control that opens the sender's profile, the way
+          // the phone runtime's avatar is (AestheticPhoneMessages). A <div>
+          // with a role rather than a <button>, so it keeps its exact look.
+          const avatarOpensProfile = m.senderSubAccId ? {
+            role: "button",
+            tabIndex: 0,
+            "aria-label": `Open ${m.displayName || (m.userHandle ? `@${m.userHandle}` : "user")}'s profile`,
+            onClick: () => openProfileFromMessage(m),
+            onKeyDown: (event) => {
+              if (event.target !== event.currentTarget) return;
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              openProfileFromMessage(m);
+            },
+          } : {};
           return (
           <MessageRow
             key={m.id}
             className={`v-chat-msg ${m.id === justSentId ? "is-justsent" : ""}`}
+            // A tap anywhere on the message opens the sender's profile; the
+            // row is not a button, though. As one it wrapped the actions,
+            // links and edit field, and its Enter/Space handler took those
+            // keys from them (a space typed while editing was lost). Screen
+            // readers and keyboards open the profile from the avatar.
             onRowClick={() => openProfileFromMessage(m)}
-            rowAttrs={{
-              role: "button",
-              tabIndex: 0,
-              title: "Open profile",
-              onKeyDown: (event) => {
-                if (event.key !== "Enter" && event.key !== " ") return;
-                event.preventDefault();
-                openProfileFromMessage(m);
-              },
-            }}
+            rowAttrs={{ title: "Open profile" }}
             canReply={!isEditing}
             canEdit={Boolean(canEditMessage && !isEditing)}
             canDelete={isSelfMessage && !isEditing}
@@ -1366,7 +1377,7 @@ export default function ChatBlock({
               },
             })}
           >
-            <div className="v-chat-avatarWrap">
+            <div className="v-chat-avatarWrap" {...avatarOpensProfile}>
               {m.pfp ? (
                 <CardContain
                   dataType="image"
