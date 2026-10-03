@@ -1,0 +1,158 @@
+{
+ "readAt": "2026-10-03 (read-only transaction, rolled back; pg_catalog/information_schema only, no rows)",
+ "query": "md5(pg_get_functiondef) for the functions this change touches or depends on, md5(pg_get_triggerdef) for every trigger on rora_posts and moderation_subject_state",
+ "clone": "schema_current + TRACK_B_2026-10-03_media_invalidation_closure, _push_session_ref, _media_byte_authority_closure, _ban_hides_content",
+ "equal": true,
+ "count": 24,
+ "rows": [
+  {
+   "object": "account_is_hidden(bigint)",
+   "production": "cf7e8f77c138761f55fdcd4fb9c1ea26",
+   "clone": "cf7e8f77c138761f55fdcd4fb9c1ea26",
+   "equal": true
+  },
+  {
+   "object": "create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)",
+   "production": "9cbade6fb705ece473441bb6d109753a",
+   "clone": "9cbade6fb705ece473441bb6d109753a",
+   "equal": true
+  },
+  {
+   "object": "delete_owned_verse_post_v1(bigint,bigint,bigint,text,text)",
+   "production": "65cfcb88596b4020e24b49d6f7e7da89",
+   "clone": "65cfcb88596b4020e24b49d6f7e7da89",
+   "equal": true
+  },
+  {
+   "object": "finalize_media_upload_reference_v1()",
+   "production": "f6987f7140d9688f2ddcae112616e62a",
+   "clone": "f6987f7140d9688f2ddcae112616e62a",
+   "equal": true
+  },
+  {
+   "object": "get_verse_post(integer,bigint)",
+   "production": "2943e622feeb8ab5b09f9c8831a8f6ca",
+   "clone": "2943e622feeb8ab5b09f9c8831a8f6ca",
+   "equal": true
+  },
+  {
+   "object": "guard_account_content_write()",
+   "production": "e9b00b7ed3eaa571d0db7ec0e49f911f",
+   "clone": "e9b00b7ed3eaa571d0db7ec0e49f911f",
+   "equal": true
+  },
+  {
+   "object": "lifecycle_hidden_existing_subjects(text,text[])",
+   "production": "58e2d92f7704df8739cb6d7cccae163a",
+   "clone": "58e2d92f7704df8739cb6d7cccae163a",
+   "equal": true
+  },
+  {
+   "object": "media_authority_change_v2()",
+   "production": "f53600c68fe32a0cd9070a7630e4ef91",
+   "clone": "f53600c68fe32a0cd9070a7630e4ef91",
+   "equal": true
+  },
+  {
+   "object": "media_reference_guard_v1()",
+   "production": "d342a0c9f854356cc47dfe63a84e3fcc",
+   "clone": "d342a0c9f854356cc47dfe63a84e3fcc",
+   "equal": true
+  },
+  {
+   "object": "media_reference_write_v1()",
+   "production": "aad9074328b81ec4dc414359c0f3218e",
+   "clone": "aad9074328b81ec4dc414359c0f3218e",
+   "equal": true
+  },
+  {
+   "object": "mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)",
+   "production": "afca3c9dfa3bb0990f7489833596edeb",
+   "clone": "afca3c9dfa3bb0990f7489833596edeb",
+   "equal": true
+  },
+  {
+   "object": "mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)",
+   "production": "529654637be8ab0b17f5c94a48d2138f",
+   "clone": "529654637be8ab0b17f5c94a48d2138f",
+   "equal": true
+  },
+  {
+   "object": "promote_seed_asset_to_post(uuid,bigint,bigint,text,text,jsonb,text[],jsonb)",
+   "production": "d97f63cd138d9c3814a245c1f5f9dd21",
+   "clone": "d97f63cd138d9c3814a245c1f5f9dd21",
+   "equal": true
+  },
+  {
+   "object": "record_client_operation_v1()",
+   "production": "389817f5fa8edafa948c222b5bc833af",
+   "clone": "389817f5fa8edafa948c222b5bc833af",
+   "equal": true
+  },
+  {
+   "object": "rora_post_publication_hold_v1()",
+   "production": "5a723672a9463798747dc3ea1b19248a",
+   "clone": "5a723672a9463798747dc3ea1b19248a",
+   "equal": true
+  },
+  {
+   "object": "trigger:guard_account_content_write",
+   "production": "11e64ef031230c7fbfc9bfaa6fea3174",
+   "clone": "11e64ef031230c7fbfc9bfaa6fea3174",
+   "equal": true
+  },
+  {
+   "object": "trigger:media_cache_invalidation",
+   "production": "a964faf24555c5ebb8c103dea7f112ec",
+   "clone": "a964faf24555c5ebb8c103dea7f112ec",
+   "equal": true
+  },
+  {
+   "object": "trigger:media_reference_fence",
+   "production": "27ec7680a77b114dd576599dabc71ede",
+   "clone": "27ec7680a77b114dd576599dabc71ede",
+   "equal": true
+  },
+  {
+   "object": "trigger:media_reference_index",
+   "production": "337552a064b59e1793b6fbf20605f62c",
+   "clone": "337552a064b59e1793b6fbf20605f62c",
+   "equal": true
+  },
+  {
+   "object": "trigger:media_upload_finalize",
+   "production": "38ada81849790ac44bf705e3c52c2cc7",
+   "clone": "38ada81849790ac44bf705e3c52c2cc7",
+   "equal": true
+  },
+  {
+   "object": "trigger:record_client_operation",
+   "production": "68063f6729e621a3ea20adc2c9bcaf4c",
+   "clone": "68063f6729e621a3ea20adc2c9bcaf4c",
+   "equal": true
+  },
+  {
+   "object": "trigger:rora_posts_publication_hold",
+   "production": "a819d796d72652a291727006eeb0ba4b",
+   "clone": "a819d796d72652a291727006eeb0ba4b",
+   "equal": true
+  },
+  {
+   "object": "trigger_mss:media_cache_invalidation",
+   "production": "b799092d8b48df4e6d6a284a66ba0d98",
+   "clone": "b799092d8b48df4e6d6a284a66ba0d98",
+   "equal": true
+  },
+  {
+   "object": "update_verse_post(integer,bigint,text,jsonb,text[],text,jsonb,text,text,text,text,text)",
+   "production": "9e2846dbade68b3194e2bc461a6c3be4",
+   "clone": "9e2846dbade68b3194e2bc461a6c3be4",
+   "equal": true
+  }
+ ],
+ "columnTypes": {
+  "public.rora_posts.updated_at": "timestamp without time zone",
+  "public.rora_posts.created_at": "timestamp without time zone",
+  "note": "production, information_schema; see the report, finding F-2"
+ }
+}
