@@ -2,7 +2,7 @@ import { reliableCommentAccess } from '../reliability/reliableCommentAccess.js';
 import { sendRecipeCompatibilityFailure } from '../../verseArch/shared/recipeCompatibilityGate.js';
 import { requestOperation, readOperationResult, insertOperationRow, operationError } from '../reliability/operationIdentity.js';
 import { collectSharedPostMedia } from "../contracts/sharedPostMedia.js";
-import { accessiblePostReference } from "./mainPostAccess.js";
+import { accessiblePostReference, versePostParticipation, verseMembershipRequired } from "./mainPostAccess.js";
 import * as mainContent from "./mainContentService.js";
 /**
  * Feed Interaction Service (V2)
@@ -38,27 +38,6 @@ import {
 } from "../contracts/joinedVerseFeed.js";
 
 // ─── Helpers ─────────────────────────────────────────────────
-
-/**
- * Resolve the user's active subaccount for a given verse type.
- * Returns null for Main-native posts (no verse_type).
- */
-async function resolveSubaccount(userId, verseType) {
-  if (!verseType) return null;
-
-  const { data, error } = await supabase
-    .from("verse_sub_accounts")
-    .select("id")
-    .eq("user_id", userId)
-    .eq("versetype", verseType)
-    .is("deactivated_at", null)
-    .order("id", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (error || !data) return null;
-  return data.id;
-}
 
 function parseMaybeJson(value) {
   if (typeof value !== "string") return value;
@@ -207,16 +186,12 @@ export async function toggleLikeV2(req, res) {
       return mainContent.toggleLike(req, res);
     }
 
-    const subaccountId = await resolveSubaccount(userId, postMeta.verse_type);
-
-    // Verse membership gate: must have a subaccount to interact with verse posts
-    if (postMeta.verse_type && !subaccountId) {
-      return res.status(403).json({
-        error: "You must join this verse to interact with its content.",
-        code: "VERSE_MEMBERSHIP_REQUIRED",
-        verseType: postMeta.verse_type,
-      });
-    }
+    // Verse membership gate: a seat in the Verse the post resolves to. It used
+    // to look a persona up by the post's `verse_type`, which never matches a
+    // self-Verse member (`self_verse` against `aesthetic_club`).
+    const seat = await versePostParticipation(postMeta, userId);
+    if (!seat.participant) return res.status(403).json(verseMembershipRequired(postMeta));
+    const subaccountId = seat.subaccountId;
 
     // Check if like already exists (PK is post_id + user_id)
     const { data: existing } = await supabase
@@ -333,16 +308,11 @@ export async function createInteractionV2(req, res) {
 
     const reliable = req.get?.('Idempotency-Key') || req.headers?.['idempotency-key'];
     const authority = reliable ? await reliableCommentAccess(req, postMeta, userId) : null;
-    const subaccountId = authority?.subaccountId || await resolveSubaccount(userId, postMeta.verse_type);
 
-    // Verse membership gate
-    if (postMeta.verse_type && !subaccountId) {
-      return res.status(403).json({
-        error: "You must join this verse to interact with its content.",
-        code: "VERSE_MEMBERSHIP_REQUIRED",
-        verseType: postMeta.verse_type,
-      });
-    }
+    // Verse membership gate, through the post's own Verse (see toggleLikeV2).
+    const seat = await versePostParticipation(postMeta, userId);
+    if (!seat.participant) return res.status(403).json(verseMembershipRequired(postMeta));
+    const subaccountId = authority?.subaccountId || seat.subaccountId;
 
     const operation = await requestOperation(req, userId, 'main_comment');
     const previous = await readOperationResult(operation);
