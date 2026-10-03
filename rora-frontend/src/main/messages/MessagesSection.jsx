@@ -21,6 +21,7 @@ import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } f
 import { isNativeTrial } from "../../platform/native.js";
 import { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";
 import { createCoalescedRuns } from "../../platform/coalescedRuns.js";
+import { createOwnReadEchoFold } from "../../platform/ownReadEcho.js";
 import { conversationGroupKey, conversationRead, setActiveConversation } from "../../platform/notificationBridge.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
@@ -446,6 +447,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // quietly (no loading state), so nothing else re-ran it: new messages there
   // stayed unread until another one arrived (8B follow-through).
   const [loadedThreadKey, setLoadedThreadKey] = useState(null);
+  // Our own read rings our own open view; that one doorbell is not reread.
+  const ownReadEchoRef = useRef(null);
+  if (!ownReadEchoRef.current) ownReadEchoRef.current = createOwnReadEchoFold();
   const lookIntoSinceCursorRef = useRef(null);
   const lookIntoThreadRef = useRef(null);
   const tabletActionPillRef = useRef(null);
@@ -1214,6 +1218,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (loadedThreadKey !== threadKey) return;
     if (readCreditRef.current.get(threadKey) === newestMainMessageId) return;
     readCreditRef.current.set(threadKey, newestMainMessageId);
+    ownReadEchoRef.current.expect(threadKey);
     axios.post(`/rora/main/messages/threads/${threadKey}/read`).then(() => {
       // Its notification goes at once and the iPhone badge follows.
       void conversationRead(threadKey);
@@ -1227,6 +1232,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         return changed ? next : prev;
       });
     }).catch(() => {
+      ownReadEchoRef.current.cancel(threadKey);
       // Not credited, so a later reload or reopen tries again.
       if (readCreditRef.current.get(threadKey) === newestMainMessageId) readCreditRef.current.delete(threadKey);
     });
@@ -1559,9 +1565,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         });
         loadLookInto({ silent: true });
       },
-      onUpdate: async () => {
+      onUpdate: async (event) => {
         setRealtimeState("on");
         setRealtimeFallback(false);
+        // The echo of our own read credit: nothing new to fetch.
+        if (mode === "main" && event?.eventType === "UPDATE" && ownReadEchoRef.current.consume(threadId)) return;
         await rereadOpenConversation(mode, threadId);
       },
       onDelete: async () => {
