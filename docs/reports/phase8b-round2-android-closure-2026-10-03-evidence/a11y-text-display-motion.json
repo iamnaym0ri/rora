@@ -1,0 +1,342 @@
+{
+ "originals": {
+  "font_scale": "1.0",
+  "density": "physical, no override",
+  "animator_duration_scale": "null",
+  "transition_animation_scale": "1.0",
+  "window_animation_scale": "1.0"
+ },
+ "baseline": {
+  "label": "font 1.0, density 450",
+  "rows": [
+   {
+    "route": "/main/feed",
+    "line16px": 20.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 0,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "/main/messages",
+    "line16px": 20.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 0,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": true
+   },
+   {
+    "route": "/main/verses",
+    "line16px": 20.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 2,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "/main/overview",
+    "line16px": 20.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 3,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "/profile/mr.jj",
+    "line16px": 20.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 0,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "/settings",
+    "line16px": 20.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 0,
+    "clippedClasses": [],
+    "dockInView": false,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "conversation",
+    "line16px": 20.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 0,
+    "clippedClasses": [],
+    "dockInView": false,
+    "dockLabelsCut": 0,
+    "sendButtonInView": true
+   }
+  ]
+ },
+ "motionDefault": {
+  "prefersReducedMotion": false,
+  "runningAnimationsAfterSwitch": 16
+ },
+ "largeText": {
+  "label": "font 1.3, density 450",
+  "rows": [
+   {
+    "route": "/main/feed",
+    "line16px": 26.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 0,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "/main/messages",
+    "line16px": 26.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 1,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": true
+   },
+   {
+    "route": "/main/verses",
+    "line16px": 26.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 2,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "/main/overview",
+    "line16px": 26.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 3,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "/profile/mr.jj",
+    "line16px": 26.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 5,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "/settings",
+    "line16px": 26.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 0,
+    "clippedClasses": [],
+    "dockInView": false,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "conversation",
+    "line16px": 26.3,
+    "viewport": "384x832",
+    "dpr": 2.8125,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 1,
+    "clippedClasses": [],
+    "dockInView": false,
+    "dockLabelsCut": 0,
+    "sendButtonInView": true
+   }
+  ]
+ },
+ "largeDisplay": {
+  "label": "font 1.0, density 510",
+  "rows": [
+   {
+    "route": "/main/feed",
+    "line16px": 20.1,
+    "viewport": "338x734",
+    "dpr": 3.1875,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 0,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "/main/messages",
+    "line16px": 20.1,
+    "viewport": "338x734",
+    "dpr": 3.1875,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 1,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": true
+   },
+   {
+    "route": "/main/verses",
+    "line16px": 20.1,
+    "viewport": "338x734",
+    "dpr": 3.1875,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 2,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "/main/overview",
+    "line16px": 20.1,
+    "viewport": "338x734",
+    "dpr": 3.1875,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 3,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "/profile/mr.jj",
+    "line16px": 20.1,
+    "viewport": "338x734",
+    "dpr": 3.1875,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 6,
+    "clippedClasses": [],
+    "dockInView": true,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "/settings",
+    "line16px": 20.1,
+    "viewport": "338x734",
+    "dpr": 3.1875,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 0,
+    "clippedClasses": [],
+    "dockInView": false,
+    "dockLabelsCut": 0,
+    "sendButtonInView": null
+   },
+   {
+    "route": "conversation",
+    "line16px": 20.1,
+    "viewport": "338x734",
+    "dpr": 3.1875,
+    "horizontalOverflow": false,
+    "hardClipped": 0,
+    "truncatedWithEllipsis": 1,
+    "clippedClasses": [],
+    "dockInView": false,
+    "dockLabelsCut": 0,
+    "sendButtonInView": true
+   }
+  ]
+ },
+ "motionReducedLive": {
+  "prefersReducedMotion": false,
+  "runningAnimationsAfterSwitch": 16
+ },
+ "motionReducedAfterReload": {
+  "prefersReducedMotion": false,
+  "runningAnimationsAfterSwitch": 16
+ },
+ "restored": {
+  "font_scale": "1.0",
+  "density": "Physical density: 450",
+  "animator_duration_scale": "null",
+  "transition_animation_scale": "1.0",
+  "window_animation_scale": "1.0",
+  "motion": {
+   "prefersReducedMotion": false,
+   "runningAnimationsAfterSwitch": 16
+  },
+  "feed": {
+   "route": "/main/messages",
+   "line16px": 20.3,
+   "viewport": "384x832",
+   "dpr": 2.8125,
+   "horizontalOverflow": false,
+   "hardClipped": 0,
+   "truncatedWithEllipsis": 0,
+   "clippedClasses": [],
+   "dockInView": true,
+   "dockLabelsCut": 0,
+   "sendButtonInView": true
+  }
+ },
+ "motionAfterProcessRestart": {
+  "animationsOff": {
+   "prefersReducedMotion": true
+  },
+  "afterRestore": {
+   "prefersReducedMotion": false
+  },
+  "note": "motion-restart-probe.mjs: the WebView reads \"Remove animations\" at process start; a live toggle applies from the next launch"
+ }
+}

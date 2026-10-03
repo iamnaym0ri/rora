@@ -41,6 +41,7 @@ import axios from '../axios.jsx';
 import { isNativeTrial } from './native.js';
 import { PUSH_PAYLOAD_VERSIONS as PAYLOAD_VERSIONS } from './pushTap.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
+import { RoraDevice } from './roraDevice.js';
 
 // The payload contract lives in pushTap.js, which has no imports, so it can be
 // tested without a Capacitor runtime. Re-exported here for callers that only
@@ -72,6 +73,18 @@ export function syncPush({ onForeground } = {}) {
 export { openDeviceSettings } from './devicePicker.js';
 export async function pushPermission() {
   if (!isNativeTrial()) return 'unsupported';
-  try { return (await PushNotifications.checkPermissions()).receive; } catch { return 'unsupported'; }
+  let receive;
+  try { receive = (await PushNotifications.checkPermissions()).receive; } catch { return 'unsupported'; }
+  // Android: the push plugin cannot see notifications turned off for Rora in
+  // the phone's settings. It answers "granted" below Android 13 and "prompt"
+  // from 13, as for a phone never asked. Off on a phone set up before means
+  // only the phone's settings can turn them back on (8B round 2).
+  if (Capacitor.getPlatform() === 'android' && (receive === 'granted' || receive === 'prompt')) {
+    try {
+      const phone = await RoraDevice.notificationsEnabled();
+      if (phone?.enabled === false && (receive === 'granted' || phone.setUpBefore === true)) return 'denied';
+    } catch { /* an older shell: keep the plugin's answer */ }
+  }
+  return receive;
 }
 export async function __resetPushController() { controller.reset(); }

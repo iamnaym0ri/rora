@@ -26,13 +26,15 @@ public class ConversationEnrichJob extends JobService {
     private static final int JOB_BASE = 0x52000000;
     private static final String[] KEYS = { "v", "e", "a", "c", "g", "n", "s", "b" };
 
-    static void schedule(Context context, String messageId, Map<String, String> data, long postedAt) {
+    static void schedule(Context context, String messageId, Map<String, String> data, long postedAt, boolean verify) {
         JobScheduler scheduler = context.getSystemService(JobScheduler.class);
         if (scheduler == null) return;
         PersistableBundle extras = new PersistableBundle();
         if (messageId != null) extras.putString("messageId", messageId);
         for (String key : KEYS) if (data.get(key) != null) extras.putString(key, data.get(key));
         extras.putLong("postedAt", postedAt);
+        // Nothing was posted from the push itself: post only what Rora confirms.
+        extras.putBoolean("verify", verify);
         JobInfo.Builder job = new JobInfo.Builder(JOB_BASE | (data.get("g").hashCode() & 0x00ffffff),
             new ComponentName(context, ConversationEnrichJob.class))
             .setExtras(extras)

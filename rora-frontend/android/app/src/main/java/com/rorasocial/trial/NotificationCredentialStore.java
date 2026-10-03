@@ -61,6 +61,17 @@ final class NotificationCredentialStore {
         }
     }
 
+    /**
+     * Clears the stored binding only if it still holds the given credential: a
+     * refusal answered for an older binding must not remove a newer one.
+     */
+    static synchronized boolean clearIf(Context context, String credential) {
+        JSONObject current = load(context);
+        if (current == null || credential == null || !credential.equals(current.optString("credential"))) return false;
+        clear(context);
+        return true;
+    }
+
     static synchronized void clear(Context context) {
         prefs(context).edit().remove(BLOB).commit();
     }

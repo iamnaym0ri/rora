@@ -21,8 +21,8 @@ import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } f
 import { isNativeTrial } from "../../platform/native.js";
 import { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";
 import { createCoalescedRuns } from "../../platform/coalescedRuns.js";
-import { createOwnReadEchoFold } from "../../platform/ownReadEcho.js";
-import { conversationGroupKey, conversationRead, setActiveConversation } from "../../platform/notificationBridge.js";
+import { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownReadEcho.js";
+import { conversationRead, setActiveThread } from "../../platform/notificationBridge.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
@@ -423,6 +423,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     clearInboxFocusIntent,
     setVerseSettingsOpen,
     openProfileForUser,
+    openProfileByUsername,
     pushInboxFocusIntent,
   } = useMain();
   const navigate = useNavigate();
@@ -455,6 +456,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const tabletActionPillRef = useRef(null);
   const tabletCollapsedRailSwipeRef = useRef(null);
   const restoredThreadIntentRef = useRef("");
+  // Where a conversation's list was when a profile was opened from it, for
+  // coming back to the same place (useMessageScroll).
+  const scrollRestoreRef = useRef(null);
   const phoneNestedSheetTimerRef = useRef(null);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
@@ -623,26 +627,36 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (phoneNestedSheetTimerRef.current) window.clearTimeout(phoneNestedSheetTimerRef.current);
   }, []);
 
-  const openProfileFromConversation = useCallback((userId) => {
+  const openProfileFromConversation = useCallback((userId, username = "") => {
     const returnToken = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const previousState = location.state && typeof location.state === "object" ? location.state : {};
-    return openProfileForUser(userId, {
-      returnTo: {
-        section: "messages",
-        path: `${location.pathname || "/main/messages"}${location.search || ""}${location.hash || ""}`,
-        state: {
-          ...previousState,
-          messageThreadReturn: {
-            token: returnToken,
-            mode: activeMode,
-            threadId: activeMode === "main" ? selectedThreadId : (lookIntoThread?.threadId || null),
-            instanceKey: activeMode === "lookInto" ? (lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "") : "",
-            phoneThreadOpen: isPhone ? phoneThreadOpen : false,
-          },
-        },
+    const path = `${location.pathname || "/main/messages"}${location.search || ""}${location.hash || ""}`;
+    const state = {
+      ...previousState,
+      messageThreadReturn: {
+        token: returnToken,
+        mode: activeMode,
+        threadId: activeMode === "main" ? selectedThreadId : (lookIntoThread?.threadId || null),
+        instanceKey: activeMode === "lookInto" ? (lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "") : "",
+        phoneThreadOpen: isPhone ? phoneThreadOpen : false,
+        scrollFromBottom: (() => {
+          const scroller = chatBodyRef.current;
+          return scroller ? Math.max(0, Math.round(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight)) : 0;
+        })(),
       },
-    });
-  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, openProfileForUser, phoneThreadOpen, selectedThreadId]);
+    };
+    // The phone's system Back pops history to this entry, so it carries the
+    // same snapshot as the profile's own back button and swipe: both return to
+    // this conversation, and the next Back closes it to the list (owner, 8B
+    // round 2). Already applied here, so it restores only after a remount.
+    restoredThreadIntentRef.current = returnToken;
+    navigate(path, { replace: true, state });
+    const returnTo = { section: "messages", path, state };
+    // The thread already names the person: open by username, which the
+    // profile's own resolve authorizes, without the pullUser round trip.
+    if (username && openProfileByUsername(username, { returnTo })) return Promise.resolve(true);
+    return openProfileForUser(userId, { returnTo });
+  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, navigate, openProfileByUsername, openProfileForUser, phoneThreadOpen, selectedThreadId]);
   const {
     roomStatus,
     participants: roomParticipants,
@@ -1179,6 +1193,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const lastActiveMessage = activeMode === "main" ? messages[messages.length - 1] : lookIntoMessages[lookIntoMessages.length - 1];
   const { bottomRef, awayFromBottom, jumpToBottom } = useMessageScroll({
     scrollerRef: chatBodyRef,
+    restoreRef: scrollRestoreRef,
     conversationKey: activeConversationKey,
     // The list renders only once its thread has loaded, and on a phone only while
     // the conversation panel is open; both loading flags change only on full
@@ -1216,9 +1231,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!mainConversationOnScreen || !newestMainMessageId) return;
     const threadKey = String(selectedThreadId);
     if (loadedThreadKey !== threadKey) return;
-    if (readCreditRef.current.get(threadKey) === newestMainMessageId) return;
+    const previousCredit = readCreditRef.current.get(threadKey);
+    if (previousCredit === newestMainMessageId) return;
     readCreditRef.current.set(threadKey, newestMainMessageId);
-    ownReadEchoRef.current.expect(threadKey);
+    // Only a read past an earlier credit from this view surely moves the read
+    // mark, which is what makes the server ring this view again; a first
+    // credit after opening may move nothing and ring nobody.
+    if (previousCredit) ownReadEchoRef.current.expect(threadKey);
     axios.post(`/rora/main/messages/threads/${threadKey}/read`).then(() => {
       // Its notification goes at once and the iPhone badge follows.
       void conversationRead(threadKey);
@@ -1242,14 +1261,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // push for it shows nothing while the app is in front (contract v2 §7).
   useEffect(() => {
     if (!mainConversationOnScreen || !selectedThreadId) return undefined;
-    let live = true;
-    void conversationGroupKey(selectedThreadId).then((groupKey) => {
-      if (live && groupKey) void setActiveConversation(groupKey);
-    });
-    return () => {
-      live = false;
-      void setActiveConversation(null);
-    };
+    void setActiveThread(selectedThreadId);
+    return () => { void setActiveThread(null); };
   }, [mainConversationOnScreen, selectedThreadId]);
 
   const syncComposerHeight = useCallback(() => {
@@ -1568,8 +1581,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       onUpdate: async (event) => {
         setRealtimeState("on");
         setRealtimeFallback(false);
-        // The echo of our own read credit: nothing new to fetch.
-        if (mode === "main" && event?.eventType === "UPDATE" && ownReadEchoRef.current.consume(threadId)) return;
+        // Most likely the echo of our own read: fetch only what is newer than
+        // the cursor, so a message that rang at the same moment still arrives
+        // (a later doorbell or resync rereads everything).
+        if (mode === "main" && classifyThreadEvent(ownReadEchoRef.current, threadId, event?.eventType) === "echo") {
+          if (mainSinceCursorRef.current) await loadThread(threadId, { since: mainSinceCursorRef.current, silent: true });
+          return;
+        }
         await rereadOpenConversation(mode, threadId);
       },
       onDelete: async () => {
@@ -2061,6 +2079,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       ));
       if (!matchingRow) return;
       restoredThreadIntentRef.current = token;
+      scrollRestoreRef.current = { key: `lookInto:${matchingRow.verseKey || ""}:${matchingRow.threadId || ""}`, fromBottom: Number(intent.scrollFromBottom) || 0 };
       setPhoneThreadOpen(intent.phoneThreadOpen === true);
       void openLookIntoThread(matchingRow, { preserveReplyTarget: true });
       return;
@@ -2068,6 +2087,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
     if (!intent.threadId) return;
     restoredThreadIntentRef.current = token;
+    scrollRestoreRef.current = { key: `main:${intent.threadId}`, fromBottom: Number(intent.scrollFromBottom) || 0 };
     setActiveMode("main");
     setLeftRailTab("dms");
     setSelectedThreadId(intent.threadId);
@@ -2285,6 +2305,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const target = composerFiles.find(row => row.id === draftId);
     if (target) revokeComposerDraft(target);
     const next = composerFiles.filter(row => row.id !== draftId);
+    // The note was about the files left out when these were picked; once the
+    // selection changes it no longer describes it.
+    setAttachmentsNotice("");
     setComposerFiles(next);
     setSavedDraft(old => ({ ...old, files: next.map(file => ({ name: file.name, size: file.size })) }));
   }, [composerFiles, setSavedDraft]);
@@ -3797,7 +3820,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           <button
                             type="button"
                             className="main-chat-head-profile-link"
-                            onClick={() => void openProfileFromConversation(selectedMainThreadUserId)}
+                            onClick={() => void openProfileFromConversation(selectedMainThreadUserId, selectedThread?.counterpart?.username)}
                           >
                             {selectedMainThreadName}
                           </button>
@@ -4018,6 +4041,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           const isMutating = String(mutatingMessageId || "") === String(message.id);
                           const displayName = mine ? "You" : (senderProfile?.name || senderProfile?.username || selectedMainThreadName);
                           const displayHandle = mine ? selfHandle : (senderProfile?.username ? `@${senderProfile.username}` : selectedMainThreadHandle);
+                          const senderUsername = mine ? "" : (senderProfile?.username || (selectedThread?.kind !== "group" ? selectedThread?.counterpart?.username : "") || "");
                           const displayAvatar = mine
                             ? (user?.pfp || user?.profilePicture || user?.avatar || "")
                             : (senderProfile?.pfp || selectedMainThreadAvatar);
@@ -4093,7 +4117,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   <button
                                     type="button"
                                     className="main-chat-row-avatar-link"
-                                    onClick={() => void openProfileFromConversation(message.senderId)}
+                                    onClick={() => void openProfileFromConversation(message.senderId, senderUsername)}
                                     aria-label={`Open ${displayName}'s profile`}
                                   >
                                     {displayAvatar ? (
@@ -4124,7 +4148,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       <button
                                         type="button"
                                         className="main-chat-row-profile-link"
-                                        onClick={() => void openProfileFromConversation(message.senderId)}
+                                        onClick={() => void openProfileFromConversation(message.senderId, senderUsername)}
                                       >
                                         <span className="main-chat-row-name">{displayName}</span>
                                         {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
@@ -4391,7 +4415,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 ) : null}
                                 {isEditing ? (
                                   <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); void saveLookIntoMessageEdit(message); }}>
-                                    <textarea value={messageEditDraft} onChange={(event) => setMessageEditDraft(event.target.value)} rows={2} maxLength={5000} autoFocus />
+                                    <textarea aria-label="Edit message" value={messageEditDraft} onChange={(event) => setMessageEditDraft(event.target.value)} rows={2} maxLength={5000} autoFocus />
                                     <div className="main-chat-inline-edit-actions"><button type="submit" disabled={isMutating || !messageEditDraft.trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" onClick={cancelEditingMainMessage}>Cancel</button></div>
                                   </form>
                                 ) : <>

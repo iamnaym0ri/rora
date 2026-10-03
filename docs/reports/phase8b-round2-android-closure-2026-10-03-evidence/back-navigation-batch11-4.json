@@ -1,0 +1,74 @@
+{
+ "steps": [
+  {
+   "label": "chat open, scrolled up 600",
+   "route": "/main/messages",
+   "view": "thread",
+   "idx": 1,
+   "scroll": 215
+  },
+  {
+   "label": "profile from the header",
+   "route": "/profile/iamnaym0ri",
+   "view": null,
+   "idx": 2,
+   "scroll": null
+  },
+  {
+   "label": "profile actions sheet open",
+   "route": "/profile/iamnaym0ri",
+   "view": null,
+   "idx": 2,
+   "scroll": null
+  },
+  {
+   "label": "Back 1: sheet closed",
+   "route": "/profile/iamnaym0ri",
+   "view": null,
+   "idx": 2,
+   "scroll": null
+  },
+  {
+   "label": "Back: from the profile",
+   "route": "/main/messages",
+   "view": "thread",
+   "idx": 1,
+   "scroll": 251
+  },
+  {
+   "label": "Back: from the conversation",
+   "route": "/main/messages",
+   "view": "list",
+   "idx": 1,
+   "scroll": null
+  },
+  {
+   "label": "Back: from the list",
+   "route": "/profile/mr.jj",
+   "view": null,
+   "idx": 0,
+   "scroll": null
+  },
+  {
+   "label": "friend profile from the own profile",
+   "route": "/profile/iamnaym0ri",
+   "view": null,
+   "idx": 2,
+   "scroll": null
+  },
+  {
+   "label": "Back: from that profile",
+   "route": "/profile/mr.jj",
+   "view": null,
+   "idx": 1,
+   "scroll": null
+  }
+ ],
+ "headerProfile": {
+  "routeAfterMs": 230,
+  "requests": [
+   "GET /rora/main/profile/resolve/:name",
+   "GET /rora/main/profile/:id"
+  ]
+ }
+}

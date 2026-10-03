@@ -1,13 +1,16 @@
 package com.rorasocial.trial;
 
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Environment;
 import android.provider.Settings;
+import androidx.core.app.NotificationManagerCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -105,6 +108,8 @@ public class RoraDevicePlugin extends Plugin {
             Object given = call.getData().opt("credential");
             if (given == null || given == JSONObject.NULL) {
                 NotificationCredentialStore.clear(getContext());
+                // Cached names and pictures go too; shown notifications stay.
+                ConversationNotifications.forgetIdentities(getContext());
                 call.resolve();
                 return;
             }
@@ -126,6 +131,9 @@ public class RoraDevicePlugin extends Plugin {
                 binding.put("detailsPath", DETAILS_PATH);
                 binding.put("avatarPath", AVATAR_PATH);
                 binding.put("attachmentTag", tag);
+                // Another binding's state never carries over to this one.
+                JSONObject previous = NotificationCredentialStore.load(getContext());
+                if (previous != null && !tag.equals(previous.optString("attachmentTag"))) ConversationNotifications.clearAll(getContext());
                 NotificationCredentialStore.save(getContext(), binding);
                 call.resolve();
             } catch (Exception error) {
@@ -170,6 +178,25 @@ public class RoraDevicePlugin extends Plugin {
 
     @Override protected void handleOnPause() {
         ConversationNotifications.setForeground(false);
+    }
+
+    /**
+     * Whether Android will show Rora's notifications at all, and whether they
+     * were set up on this install before. The push plugin cannot tell "never
+     * asked" from "turned off in Settings" and answers "prompt" for both (and
+     * "granted" below Android 13). Rora creates its channel only once
+     * notifications were allowed, so the channel marks a phone set up before.
+     */
+    @PluginMethod public void notificationsEnabled(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("enabled", NotificationManagerCompat.from(getContext()).areNotificationsEnabled());
+        boolean setUpBefore = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager manager = getContext().getSystemService(NotificationManager.class);
+            setUpBefore = manager != null && manager.getNotificationChannel(ConversationNotifications.CHANNEL_ID) != null;
+        }
+        result.put("setUpBefore", setUpBefore);
+        call.resolve(result);
     }
 
     /** Android launchers count notifications themselves; the iPhone sets its icon badge. */

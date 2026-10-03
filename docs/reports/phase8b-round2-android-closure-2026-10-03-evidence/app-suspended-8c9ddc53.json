@@ -1,0 +1,63 @@
+{
+ "background": {
+  "background": true,
+  "held": "/rora/main/verses/metadata",
+  "hiddenWhenFailed": true,
+  "events": [],
+  "serviceNotice": false
+ },
+ "foregroundControl": {
+  "background": false,
+  "held": "/rora/main/verses/metadata",
+  "hiddenWhenFailed": false,
+  "events": [
+   {
+    "state": null,
+    "reason": null,
+    "notify": null
+   },
+   {
+    "state": null,
+    "reason": null,
+    "notify": null
+   },
+   {
+    "state": null,
+    "reason": null,
+    "notify": null
+   },
+   {
+    "state": null,
+    "reason": null,
+    "notify": null
+   }
+  ],
+  "serviceNotice": false
+ },
+ "afterRecovery": {
+  "events": [
+   {
+    "state": null,
+    "reason": null,
+    "notify": null
+   },
+   {
+    "state": null,
+    "reason": null,
+    "notify": null
+   },
+   {
+    "state": null,
+    "reason": null,
+    "notify": null
+   },
+   {
+    "state": null,
+    "reason": null,
+    "notify": null
+   }
+  ],
+  "serviceNotice": false
+ },
+ "note": "event detail is { status, error }; the probe read other names, hence null fields. Background: 0 events; foreground control: events fired. Server notices are off in the app outside debugging (serverNotices.js)."
+}

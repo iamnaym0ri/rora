@@ -21,11 +21,17 @@ const SETTLE_MS = 2000;
  *   a reply bar, a draft growing to more lines).
  * - `awayFromBottom` turns on once the reader is more than about a screen up;
  *   `jumpToBottom` takes them straight back.
+ * - Coming back to a conversation (Back from a profile opened in it) puts the
+ *   view where it was: `restoreRef` holds `{ key, fromBottom }` once, and that
+ *   distance from the bottom is held while pictures settle, until the reader
+ *   scrolls.
  */
-export default function useMessageScroll({ scrollerRef, conversationKey, ready, messageCount, lastMessageMine = false }) {
+export default function useMessageScroll({ scrollerRef, conversationKey, ready, messageCount, lastMessageMine = false, restoreRef = null }) {
   const bottomRef = useRef(null);
   const atBottomRef = useRef(true);
   const settleUntilRef = useRef(0);
+  // The distance from the bottom held while settling: 0 is the bottom itself.
+  const holdFromBottomRef = useRef(0);
   const [awayFromBottom, setAwayFromBottom] = useState(false);
 
   const jumpToBottom = useCallback(() => {
@@ -39,7 +45,20 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
   useLayoutEffect(() => {
     if (!ready) return;
     settleUntilRef.current = performance.now() + SETTLE_MS;
+    const restore = restoreRef?.current;
+    const scroller = scrollerRef.current;
+    if (restore && restore.key === conversationKey && restore.fromBottom > AT_BOTTOM_PX && scroller) {
+      restoreRef.current = null;
+      holdFromBottomRef.current = restore.fromBottom;
+      scroller.scrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight - restore.fromBottom);
+      atBottomRef.current = false;
+      setAwayFromBottom(restore.fromBottom > Math.max(320, scroller.clientHeight * 0.6));
+      return;
+    }
+    holdFromBottomRef.current = 0;
     jumpToBottom();
+    // restoreRef is a ref: read when the conversation opens, not a trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationKey, ready, jumpToBottom]);
 
   // Pictures finishing inside the list (load does not bubble, so capture it).
@@ -47,7 +66,11 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
     const scroller = scrollerRef.current;
     if (!scroller || !ready) return undefined;
     const keepAtBottom = () => {
-      if (performance.now() < settleUntilRef.current || atBottomRef.current) scroller.scrollTop = scroller.scrollHeight;
+      if (performance.now() < settleUntilRef.current) {
+        scroller.scrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight - holdFromBottomRef.current);
+      } else if (atBottomRef.current) {
+        scroller.scrollTop = scroller.scrollHeight;
+      }
     };
     scroller.addEventListener("load", keepAtBottom, true);
     return () => scroller.removeEventListener("load", keepAtBottom, true);
@@ -60,7 +83,7 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
     if (!ready || !grew) return;
     const scroller = scrollerRef.current;
     if (!scroller) return;
-    if (atBottomRef.current || lastMessageMine || performance.now() < settleUntilRef.current) {
+    if (atBottomRef.current || lastMessageMine || (performance.now() < settleUntilRef.current && holdFromBottomRef.current === 0)) {
       scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
     }
   }, [messageCount, lastMessageMine, ready, scrollerRef]);
@@ -73,8 +96,8 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
       frame = 0;
       const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
       atBottomRef.current = distance <= AT_BOTTOM_PX;
-      // The reader scrolled away: stop holding the view at the bottom.
-      if (!atBottomRef.current) settleUntilRef.current = 0;
+      // The reader scrolled away from where the view is held: stop holding it.
+      if (!atBottomRef.current && Math.abs(distance - holdFromBottomRef.current) > 24) settleUntilRef.current = 0;
       setAwayFromBottom(distance > Math.max(320, scroller.clientHeight * 0.6));
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(read); };

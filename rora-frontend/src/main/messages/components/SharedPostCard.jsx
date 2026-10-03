@@ -200,6 +200,7 @@ export default function SharedPostCard({ sharedContent, messageBody, createdAt, 
               <button
                 type="button"
                 className="shared-post-carousel-btn shared-post-carousel-btn--left"
+                aria-label="Previous image"
                 onClick={handlePrev}
               >
                 <ChevronLeft size={16} />
@@ -207,6 +208,7 @@ export default function SharedPostCard({ sharedContent, messageBody, createdAt, 
               <button
                 type="button"
                 className="shared-post-carousel-btn shared-post-carousel-btn--right"
+                aria-label="Next image"
                 onClick={handleNext}
               >
                 <ChevronRight size={16} />

@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import axios from '../axios.jsx';
-import { createBadgeSync } from './badgeSync.js';
+import { createBadgeRefresher } from './badgeRefresh.js';
 import { conversationKey } from './conversationKey.js';
 import { isNativeTrial } from './native.js';
 import { apiOrigin } from './nativeMedia.js';
@@ -21,6 +21,18 @@ import { nativeSessionBoundary } from './sessionBoundary.js';
  * - clearNotificationState runs on every logout and account change.
  */
 let conversationSecret = null;
+// The Main conversation on screen (Messages), kept here so native hears about
+// it as soon as a key can be computed, however late the secret arrives.
+let activeThreadId = null;
+// Conversations read here while no secret was known yet; cleared once it is.
+const readsAwaitingKey = new Set();
+
+function secretChanged(next) {
+  conversationSecret = next;
+  if (!next) readsAwaitingKey.clear();
+  void announceActiveThread();
+  if (next) void flushReadsAwaitingKey();
+}
 
 export async function notificationCapabilities() {
   if (!isNativeTrial()) return null;
@@ -32,10 +44,15 @@ export async function notificationCapabilities() {
   }
 }
 
-/** A protocol 2 registration: the credential to native, the secret kept here. */
+/**
+ * A protocol 2 registration: the credential to native, the secret kept here.
+ * The secret is replaced, never blanked first: every foreground registers
+ * again, and a read credited meanwhile still clears its notification.
+ */
 export async function storeNotificationCredential(display, attachmentTag) {
-  conversationSecret = null;
-  if (!isNativeTrial() || !display?.credential || !attachmentTag) return false;
+  if (!isNativeTrial() || !display?.credential || !attachmentTag) { secretChanged(null); return false; }
+  const next = typeof display.conversationSecret === 'string' ? display.conversationSecret : null;
+  if (next !== conversationSecret) secretChanged(next);
   try {
     await RoraDevice.setNotificationCredential({
       credential: display.credential,
@@ -45,7 +62,6 @@ export async function storeNotificationCredential(display, attachmentTag) {
       avatarPath: display.avatarPath,
       attachmentTag,
     });
-    conversationSecret = typeof display.conversationSecret === 'string' ? display.conversationSecret : null;
     return true;
   } catch {
     return false;
@@ -54,7 +70,7 @@ export async function storeNotificationCredential(display, attachmentTag) {
 
 /** A protocol 1 registration (activation off, or an older server): native drops what it holds. */
 export async function dropNotificationCredential() {
-  conversationSecret = null;
+  if (conversationSecret) secretChanged(null);
   if (!isNativeTrial()) return;
   try {
     await RoraDevice.setNotificationCredential({ credential: null });
@@ -64,7 +80,8 @@ export async function dropNotificationCredential() {
 }
 
 export async function clearNotificationState() {
-  conversationSecret = null;
+  activeThreadId = null;
+  secretChanged(null);
   if (!isNativeTrial()) return;
   try {
     await RoraDevice.clearNotificationState();
@@ -96,22 +113,54 @@ export async function setActiveConversation(groupKey) {
   }
 }
 
-/** After a read here: that conversation's notification goes at once, and the badge follows. */
-export async function conversationRead(threadId) {
+/**
+ * The Main conversation on screen (a thread id), or null when none is: native
+ * posts nothing for it while the app is in front. Sent again whenever the key
+ * becomes computable (a secret that arrives after the thread opened).
+ */
+export async function setActiveThread(threadId) {
+  activeThreadId = threadId ? String(threadId) : null;
+  await announceActiveThread();
+}
+
+async function announceActiveThread() {
+  const threadId = activeThreadId;
+  const groupKey = threadId ? await conversationGroupKey(threadId) : null;
+  // Another thread opened, or none, while the key was computed.
+  if (threadId !== activeThreadId) return;
+  await setActiveConversation(groupKey);
+}
+
+async function clearConversationByThread(threadId) {
   const groupKey = await conversationGroupKey(threadId);
-  if (groupKey && isNativeTrial()) {
+  if (!groupKey) return false;
+  if (isNativeTrial()) {
     try {
       await RoraDevice.clearConversationNotifications({ groupKey });
     } catch {
       // A shell without the method keeps it until the next push.
     }
   }
+  return true;
+}
+
+async function flushReadsAwaitingKey() {
+  for (const threadId of [...readsAwaitingKey]) {
+    if (await clearConversationByThread(threadId)) readsAwaitingKey.delete(threadId);
+  }
+}
+
+/** After a read here: that conversation's notification goes at once, and the badge follows. */
+export async function conversationRead(threadId) {
+  if (!(await clearConversationByThread(threadId)) && threadId != null) {
+    // No secret yet (the registration is still on its way): cleared when it lands.
+    if (readsAwaitingKey.size < 32) readsAwaitingKey.add(String(threadId));
+  }
   await refreshBadge({ force: true });
 }
 
 const FOREGROUND_COOLDOWN_MS = 15_000;
 let lastForegroundSync = 0;
-let lastBadgeSync = 0;
 
 /**
  * When the app comes to the front. The iPhone's icon badge takes the
@@ -132,19 +181,21 @@ export async function syncNotificationState() {
   }
 }
 
-// GET /rora/main/push/badge -> setBadgeCount. An unknown total ({ badge: null })
-// or a server without the route leaves the badge as it is; it is never set to
-// a made-up 0. An answer from before a logout or account change, or older than
-// one already applied, is dropped (badgeSync.js).
-const syncBadge = createBadgeSync({
+// GET /rora/main/push/badge -> setBadgeCount (badgeRefresh.js): an unknown
+// total leaves the badge as it is, and an answer that lands after a logout or
+// an account switch is dropped.
+const refreshIconBadge = createBadgeRefresher({
+  fetchBadge: async () => (await axios.get('/rora/main/push/badge')).data?.badge,
+  setBadge: (count) => RoraDevice.setBadgeCount({ count }),
   boundary: nativeSessionBoundary,
-  fetchTotal: async () => (await axios.get('/rora/main/push/badge')).data?.badge,
-  apply: count => RoraDevice.setBadgeCount({ count }),
+  cooldownMs: FOREGROUND_COOLDOWN_MS,
 });
 
 async function refreshBadge({ force = false } = {}) {
   if (!isNativeTrial() || Capacitor.getPlatform() !== 'ios') return;
-  if (!force && Date.now() - lastBadgeSync < FOREGROUND_COOLDOWN_MS) return;
-  lastBadgeSync = Date.now();
-  await syncBadge();
+  try {
+    await refreshIconBadge({ force });
+  } catch {
+    // A shell without setBadgeCount: the badge stays as it is.
+  }
 }

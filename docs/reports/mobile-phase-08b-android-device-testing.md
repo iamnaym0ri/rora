@@ -23,6 +23,14 @@ keyboard, no toasts in the app, Messages, profile) built and verified, and D3 pr
 the profile consumer, attachments, logout taps, evidence corrections, and Android's native
 conversation notifications against the server's contract (dormant in production). Nothing below is a
 device result unless a section says so with evidence.
+
+> **Round 2 correction (2026-10-03).** The iOS branch is no longer at `512f88a7`: the iMac published
+> through `9987fb33` (its notification extension, contract v2 r3; the new launch screen; five shared
+> fixes), and this branch fast-forwarded to it before round 2's own work. The server has deployed and
+> migrated notifications v2; activation and end-to-end proof remain. The child-safety owner has been
+> named. Signed build 3 (`8575ca8a`) is obsolete and is not a candidate. Round 2:
+> [`phase8b-round2-android-closure-2026-10-03.md`](phase8b-round2-android-closure-2026-10-03.md).
+> The entries below are kept as they were recorded.
 Machine-readable receipts:
 [`preparation-receipt.json`](mobile-phase-08b-android-device-testing-evidence/preparation-receipt.json),
 [`start-screen-and-cold-tap.json`](mobile-phase-08b-android-device-testing-evidence/start-screen-and-cold-tap.json),
@@ -45,7 +53,9 @@ The current packet for the iPhone session is
 | **Installed-build source (build 2)** | `86bc71b7309031c06ee778c586f02be5bf946fe0` | Code inside the build-2 upload-signed APK; includes the iMac's app-host link fix `c1cea129`. `git log 86bc71b7..origin/main` touches no app path |
 | Build 1 source (superseded) | `6e32766e1cc465b915c5322ad2c5672ccc590afb` | The first package, verified in §3–4.1 and never installed |
 | Integrated iOS head | `512f88a7` | `origin/ios/phase-8b-device-testing`, merged by merge commit `8dfcc7f5f506496079a23b83e89a2e37b3efa492` (no rebase, no force-push). `512f88a7` is an ancestor of the branch head, so the iOS branch can fast-forward |
+| Integrated iOS head (round 2 correction, 2026-10-03) | `9987fb333772c477ff0ab84364a81bc1270c62b7` | The row above is historical. Round 2 fast-forwarded this branch to the iOS branch's published tip, then added its own commits (round 2 report) |
 | Deployed backend (now) | `ff1260433040a72759a46ef2bdbabb260079f6d6` | `/health` → `deployedSha`, read 2026-10-03 ~00:30Z: the server's rollout candidate, live since 23:51Z, migrated 23:52:15Z, notifications v2 inactive (cohort unset). `main` is `d591b799` (docs after it). Before: `5f4a57a2` (read 2026-10-02 ~21:10Z) |
+| Deployed backend (round 2 observation, 2026-10-03 08:14Z) | `f41efaf85ab7c414cd220d4b5b36b60b63cdaf1c` | `/health` → `deployedSha`; the "(now)" row above is historical. Observed during the server's round 2 work, so it is not read as the server's completion gate |
 | Integrated server work (batch 9) | `1fb742abd78bda5051247ef94cf2575a0b4b74fe`, `4c861f69` | `server/phase8b-client-perf` by fast-forward (`6d27f347`, `1fb742ab`); `main` `4c861f69` by merge `87d8f87816d2a664ac34784661056248907bf4dd` |
 | Integrated server work (follow-through) | `c519cb8b18229a3c2ceddf645dabcda195ab25cc`, `d09dd9147db660d6c6660223c1fa8cd5a316717f` | `server/phase8b-build-hygiene` `2ca3d114`; `main` `d591b799` (deployed `ff126043`). Neither changed a frontend file; 306 bindings match |
 | **Device branch app head** | `8d4c7aca5ce1f58d75d79ecc426b96b5ffd9a917` | §6.14. The merge `d09dd914` and later commits touch no frontend file (server code, reports, evidence, packets) |
@@ -420,6 +430,9 @@ bound by the legal release, and both builds stopped with `source_mismatch`. It w
 re-recording bindings is the server's job. The iPhone app gets the start screen too: it is
 built from the same `dist-mobile`. Its native launch screen is unchanged (§7).
 
+> **Round 2 correction (2026-10-03):** no longer so. The iMac's `b1abb978` made the iPhone's launch
+> screen the start screen, handed over with no blank frame. This branch contains it since round 2.
+
 ### 6.7a Messages, app-only adjustments (owner requests, `cb1090ea`)
 
 All of these are scoped to `html[data-rora-app]`. `NativePlatformBridge` sets that marker
@@ -433,6 +446,10 @@ the device over DevTools:
 | Info sheet (the button beside call and video): everything fits, no scroll | a DM's details ran 27px past the 413px body and scrolled | content 381px, **scrolls 0px**, 32px to spare before it would. Detail text about 11.5px, rows 4px apart, cards 9px apart, action buttons 36px (were 43). Nothing removed |
 
 ### 6.7b Launch performance (debug build `4970f034`; baseline, re-measure on signed build 3)
+
+> **Round 2 correction (2026-10-03):** signed build 3 (`8575ca8a`) is obsolete. The re-measure belongs
+> to the next signed build from the converged source. Round 2's own samples (5 cold, 10 warm) are in
+> its report.
 
 The phone was cool (thermal status 0), charging at 100%, 30.8°C.
 
@@ -510,7 +527,7 @@ uses `splash_mark.png`, unchanged.
 | Area | Result |
 | --- | --- |
 | 1. Launch and icons | **Pass**: star and wordmark together from the first frame; 0 black frames; R5 fixed. Home-screen icon in person: **not run** (owner) |
-| 2. Login and links | **Pass**: L1–L6 from both hosts on the merged build, a foreign host refused. App links show state 1024 on a debug build; OS verification needs signed build 3 |
+| 2. Login and links | **Pass**: L1–L6 from both hosts on the merged build, a foreign host refused. App links show state 1024 on a debug build; OS verification needs signed build 3 (**round 2 correction:** build 3 is obsolete; the next signed build from the converged source) |
 | 3. Push and threads | **Pass** with simulated FCM taps (flat data, `pushFields()`): cold, background, Messages open, duplicate refused, stale binding refused, account isolation by tag. A real DM from the iPhone on this build: **not run** (owner) |
 | 4. DM keyboard | **Pass**. `useKeyboardInset` reports "closed" on Android because the WebView resizes instead; harmless in a DM, and Verse Create's header stays at the top with the keyboard up |
 | 5. Dock and scrolling | **Pass**: Feed, Verse hub, Messages list, Profile; blur 18 px; the last content clears the dock |
@@ -673,6 +690,8 @@ baseline the phone had dropped to LTE without connectivity; Wi-Fi was reconnecte
 bindings match. `main` has since moved to `b0013b3e` (public media answered before the session,
 the legal re-record of `server.js` and `mediaRouter.js`, docs): server-only, not merged, no app
 effect. The iMac has pushed nothing since `512f88a7`, which this branch contains.
+(**Round 2 correction, 2026-10-03:** it has since published through `9987fb33`, which round 2
+integrated.)
 
 | Owner request | Commit | Where it applies | A16 result |
 | --- | --- | --- | --- |
@@ -966,6 +985,8 @@ for the owner's cohort approval (`RORA_PUSH_V2_COHORT=28,30` on both services), 
 - `main` `d591b799`, with the deployed `ff126043`, merged as `d09dd914`.
 - Neither touched a frontend file or a binding; 306/306 match.
 - The iOS branch is unchanged at `512f88a7`. Convergence waits for the iMac to merge this head.
+  - **Round 2 correction (2026-10-03):** the iMac merged this head (`9b7fec9c`) and published
+    `9987fb33`. Round 2 fast-forwarded to it.
 
 **Checks.**
 - `test:mobile` 107/107.
@@ -1013,6 +1034,7 @@ for the owner's cohort approval (`RORA_PUSH_V2_COHORT=28,30` on both services), 
 | Other `backend-logic/tests` files with Windows-incompatible dynamic imports (§2.2) | listed, not on the build path | Server/integration |
 | Play device verification → Play App Signing → app-signing fingerprint into `assetlinks.json` | owner reports age confirmation done; device verification not confirmed here | Owner, then server |
 | Upload-key encrypted backup; child-safety owner; APNs/iOS | unchanged, separately owned | Owner / iMac / server |
+| (Round 2 correction, 2026-10-03) | The child-safety owner has been named. On the iPhone, signing, Communication Notifications and the extension registration are done; it uses a shared Keychain group, and no App Group is needed. Still open: the owner's upload-key encrypted backup | Owner |
 
 Not claimed: device behaviour beyond what §6 records with evidence, iOS anything, Play or
 store readiness.

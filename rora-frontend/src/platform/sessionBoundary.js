@@ -9,13 +9,16 @@ export function createSessionBoundary() {
     current: version => version === generation,
     onReset(callback) { observers.add(callback); return () => observers.delete(callback); },
     register(cleanup) { cleanups.add(cleanup); return () => cleanups.delete(cleanup); },
-    reset(nextAccount = null) {
+    // `reason` says why (Auth.jsx): "logout", "signed_in", "account_change",
+    // "session_expired" (the server's idle-expiry 440), "unauthenticated" (a
+    // 401 it does not explain), "account_missing", "restricted", "signed_out".
+    reset(nextAccount = null, { reason = null } = {}) {
       const previousAccount = account;
       generation += 1;
       account = nextAccount;
       for (const cleanup of cleanups) { try { cleanup(); } catch { /* continue clearing the boundary */ } }
       cleanups.clear();
-      for (const callback of observers) { try { callback({ previousAccount, nextAccount: account, generation }); } catch { /* keep clearing */ } }
+      for (const callback of observers) { try { callback({ previousAccount, nextAccount: account, generation, reason }); } catch { /* keep clearing */ } }
     },
     account: () => account,
   };

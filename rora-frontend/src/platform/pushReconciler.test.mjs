@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPushReconciler } from './pushReconciler.js';
+import { createPushReconciler, notificationStateOnReset } from './pushReconciler.js';
 import { createSessionBoundary } from './sessionBoundary.js';
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
 function harness(overrides={}) {
@@ -115,4 +115,111 @@ test('v2: the foreground listener takes v1 and v2 pushes for this attachment onl
  received({data:{v:'3',e:'24',a:'b'.repeat(32)}});
  assert.deepEqual(seen,['21','22']);
  h.controller.dispose();
+});
+
+// Session boundaries and the phone's notification state (owner default 4, 8B round 2).
+
+test('reset policy: a launch or sign-in by the owner keeps the state; an idle expiry keeps it; the rest clears', () => {
+ assert.equal(notificationStateOnReset({ reason: 'signed_in', previousAccount: null, nextAccount: 'A' }, 'A'), 'keep', 'app launch, same account');
+ assert.equal(notificationStateOnReset({ reason: 'signed_in', previousAccount: null, nextAccount: 'B' }, 'A'), 'clear', 'another account');
+ assert.equal(notificationStateOnReset({ reason: 'signed_in', previousAccount: null, nextAccount: 'A' }, null), 'clear', 'no recorded owner: cautious');
+ assert.equal(notificationStateOnReset({ reason: 'session_expired', previousAccount: 'A', nextAccount: null }, 'A'), 'keep');
+ assert.equal(notificationStateOnReset({ reason: 'session_expired', previousAccount: null }, 'A'), 'clear', 'no account to keep it for');
+ for (const reason of ['logout', 'account_change', 'unauthenticated', 'account_missing', 'restricted', 'signed_out', null]) {
+  assert.equal(notificationStateOnReset({ reason, previousAccount: 'A', nextAccount: null }, 'A'), 'clear', String(reason));
+ }
+ assert.equal(notificationStateOnReset(undefined, 'A'), 'clear', 'detach and dispose call reset() with no event');
+});
+
+function ownerHarness() {
+ const store = new Map();
+ const storage = () => ({ getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) });
+ const cleared = [];
+ const make = (boundary) => {
+  const listeners = new Map();
+  const plugin = { checkPermissions: async () => ({ receive: 'granted' }), requestPermissions: async () => ({ receive: 'granted' }), createChannel: async () => {},
+   addListener: async (name, callback) => { listeners.set(name, callback); return { remove: async () => {} }; },
+   register: async () => { listeners.get('registration')({ value: 'token' }); }, unregister: async () => {} };
+  const http = { post: async () => ({ data: { registration: { installationId: '11111111-1111-4111-8111-111111111111', attachmentTag: 'b'.repeat(32), protocol: 1 } } }) };
+  const notifications = { capabilities: async () => ({ notifications: 2 }), storeCredential: async () => true, dropCredential: async () => {}, clear: async () => { cleared.push(1); } };
+  return createPushReconciler({ plugin, http, boundary, platform: () => 'android', storage, timeoutMs: 100, notifications });
+ };
+ return { store, cleared, make };
+}
+
+test('v2: the notification state survives app launches and an idle expiry of its owner, and nothing else', async () => {
+ const h = ownerHarness();
+ // Page 1: first launch on this build (no owner yet), registers as A.
+ let boundary = createSessionBoundary(); let controller = h.make(boundary);
+ boundary.reset('A', { reason: 'signed_in' });
+ assert.equal(h.cleared.length, 1, 'no recorded owner: cleared once');
+ await controller.sync();
+ assert.match(h.store.get('rora.push.notificationOwner.v1'), /"A"/);
+ // (A reload just drops the page: nothing calls dispose().)
+ const afterFirst = h.cleared.length;
+ // Page 2: an app launch by A.
+ boundary = createSessionBoundary(); controller = h.make(boundary);
+ boundary.reset('A', { reason: 'signed_in' });
+ assert.equal(h.cleared.length, afterFirst, 'launch: kept');
+ // Idle expiry, then the page reloads to the login screen, then A signs in.
+ boundary.reset(null, { reason: 'session_expired' });
+ assert.equal(h.cleared.length, afterFirst, 'expiry: kept');
+ boundary = createSessionBoundary(); controller = h.make(boundary);
+ boundary.reset('A', { reason: 'signed_in' });
+ assert.equal(h.cleared.length, afterFirst, 'A back after the expiry: kept');
+ // An unexplained 401 clears and forgets the owner.
+ boundary.reset(null, { reason: 'unauthenticated' });
+ assert.equal(h.cleared.length, afterFirst + 1);
+ assert.equal(h.store.has('rora.push.notificationOwner.v1'), false);
+ // A signs in again (nothing recorded: cleared once), registers; then expires; then B signs in.
+ boundary = createSessionBoundary(); controller = h.make(boundary);
+ boundary.reset('A', { reason: 'signed_in' });
+ assert.equal(h.cleared.length, afterFirst + 2, 'no owner after the 401: cleared once');
+ await controller.sync();
+ const beforeSwitch = h.cleared.length;
+ boundary.reset(null, { reason: 'session_expired' });
+ boundary = createSessionBoundary(); controller = h.make(boundary);
+ boundary.reset('B', { reason: 'signed_in' });
+ assert.equal(h.cleared.length, beforeSwitch + 1, 'B after A expired: cleared');
+ boundary.reset(null, { reason: 'logout' });
+ assert.equal(h.cleared.length, beforeSwitch + 2, 'logout: cleared');
+ controller.dispose();
+});
+
+test('v2: logout and sign-in in quick succession while registering: nothing of the first run lands', async () => {
+ let release; const stores = [];
+ const h = v2Harness({ protocol: 2, display: DISPLAY }, { storeCredential: (display, tag) => new Promise((resolve) => { stores.push(tag); release = resolve; }) });
+ const pending = h.controller.sync();
+ for (let i = 0; i < 5 && !release; i++) await tick();
+ const first = release;
+ h.boundary.reset(null, { reason: 'logout' });
+ h.boundary.reset('A', { reason: 'signed_in' });
+ const clearedBeforeLateStore = h.cleared.length;
+ first(true); await tick(); await tick();
+ assert.equal((await pending).state, 'account_changed');
+ assert.equal(h.cleared.length, clearedBeforeLateStore + 1, 'the late store of the retired run is cleared again');
+ assert.equal(h.controller.current(), null, 'no attachment from the retired run');
+ h.controller.dispose();
+});
+
+test('v2: rapid token rotations register one after another and the newest answer is the one kept', async () => {
+ const answers = [];
+ const listeners = new Map();
+ const boundary = createSessionBoundary(); boundary.reset('A');
+ const plugin = { checkPermissions: async () => ({ receive: 'granted' }), requestPermissions: async () => ({ receive: 'granted' }), createChannel: async () => {},
+  addListener: async (name, callback) => { listeners.set(name, callback); return { remove: async () => {} }; },
+  register: async () => { listeners.get('registration')({ value: 'token-1' }); }, unregister: async () => {} };
+ let n = 0;
+ const http = { post: async (_path, body) => { n += 1; const mine = n; await new Promise((r) => setTimeout(r, mine === 1 ? 20 : 1)); answers.push(body.token);
+  return { data: { registration: { installationId: '11111111-1111-4111-8111-111111111111', attachmentTag: String(mine).repeat(32).slice(0, 32), protocol: 1 } } }; } };
+ const controller = createPushReconciler({ plugin, http, boundary, platform: () => 'android', storage: () => null, timeoutMs: 200 });
+ const result = controller.sync();
+ await tick();
+ listeners.get('registration')({ value: 'token-2' });
+ listeners.get('registration')({ value: 'token-3' });
+ await result;
+ await new Promise((r) => setTimeout(r, 60));
+ assert.deepEqual(answers, ['token-1', 'token-2', 'token-3'], 'serialized in order');
+ assert.equal(controller.current().attachmentTag, '3'.repeat(32), 'the newest registration answer wins');
+ controller.dispose();
 });

@@ -42,6 +42,7 @@ export default function SettingsEmailDigest({ value, disabled = false, onChange 
             value={digest.frequency || "daily"}
             disabled={disabled}
             options={FREQUENCIES}
+            ariaLabel="Email digest frequency"
             onChange={(next) => onChange({ ...digest, frequency: next })}
           />
           <p className="main-settings-connected-note">{formatSent(digest.lastSentAt)}</p>

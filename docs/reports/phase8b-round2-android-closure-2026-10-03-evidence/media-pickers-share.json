@@ -1,0 +1,67 @@
+{
+ "result": {
+  "attach": {
+   "before": {
+    "attachments": 0,
+    "note": false,
+    "composer": true
+   },
+   "panel": {
+    "panel": true,
+    "options": [
+     "Take photo",
+     "Choose photos or videos",
+     "Choose files"
+    ]
+   },
+   "panelAfterBack": false,
+   "focusAfterPanelBack": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "photos": {
+    "label": "Choose photos or videos",
+    "panel": true,
+    "chosen": true,
+    "pickerInFront": "com.google.android.photopicker/com.android.photopicker.PhotopickerGetContentActivity",
+    "inFrontAfterBack": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "panelStillOpen": false,
+    "composer": {
+     "attachments": 0,
+     "note": false,
+     "composer": true
+    }
+   },
+   "files": {
+    "label": "Choose files",
+    "panel": true,
+    "chosen": true,
+    "pickerInFront": "com.google.android.documentsui/com.android.documentsui.picker.PickActivity",
+    "inFrontAfterBack": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "panelStillOpen": false,
+    "composer": {
+     "attachments": 0,
+     "note": false,
+     "composer": true
+    }
+   },
+   "after": {
+    "attachments": 0,
+    "note": false,
+    "composer": true
+   }
+  },
+  "share": {
+   "clicked": true,
+   "roraSheetOpen": true,
+   "nativeButton": "clicked",
+   "inFront": "com.android.intentresolver/.ChooserActivityLauncher",
+   "inFrontAfterBack": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "roraSheetStillOpen": true,
+   "roraSheetAfterBack": false,
+   "route": "/main/feed"
+  },
+  "errorNotices": 0
+ },
+ "harnessRuns": {
+  "run1": "the attach button opens Rora's own chooser panel first",
+  "run2": "a DevTools click carries no user activation, so Chromium opens no file chooser; run 3 taps with adb"
+ }
+}
