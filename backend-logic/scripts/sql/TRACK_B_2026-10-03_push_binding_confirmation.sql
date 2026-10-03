@@ -76,7 +76,9 @@ BEGIN
        AND i.last_seen_at < now() - make_interval(secs => GREATEST(COALESCE(p_min_age_seconds, 120), 30))
      ORDER BY i.last_seen_at
      LIMIT GREATEST(1, LEAST(COALESCE(p_limit, 200), 1000))
-       FOR UPDATE SKIP LOCKED
+       -- NO KEY: the updates below change no referenced key, so concurrent
+       -- push_deliveries inserts (their foreign-key checks) are not blocked.
+       FOR NO KEY UPDATE SKIP LOCKED
   LOOP
     IF r.session_ref IS NOT NULL AND EXISTS (
          SELECT 1 FROM public.session s

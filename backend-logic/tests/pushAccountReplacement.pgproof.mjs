@@ -276,6 +276,18 @@ before(async () => {
       hold.released.then(() => super.destroy(sid, callback));
       return undefined;
     }
+    // `/logout` deletes through `signOut` (the delete and its push revocation in
+    // one transaction) when the store has it; the same holds and failures apply.
+    async signOut(sid, options) {
+      const failures = storeDeleteFailures.get(String(sid)) || 0;
+      if (failures > 0) {
+        storeDeleteFailures.set(String(sid), failures - 1);
+        throw Object.assign(new Error("injected delete failure"), { code: "57P01" });
+      }
+      const hold = storeHolds.get(String(sid));
+      if (hold) { storeHolds.delete(String(sid)); hold.signal(); await hold.released; }
+      return super.signOut(sid, options);
+    }
     get(sid, callback) {
       const n = (getCounts.get(String(sid)) || 0) + 1;
       getCounts.set(String(sid), n);
@@ -819,5 +831,149 @@ raceCase("mechanism: a confirmation that fails twice only delays -- the sweep co
     assert.deepEqual(observed.sweep, { confirmed: 1, detached: 0 });
     assert.equal(observed.confirmationAfterSweep, "confirmed");
     assert.equal(observed.deliveryAfterSweep, "sendable");
+  });
+});
+
+// ─── Cases from the independent review of 9763f9cd ──────────────────────────
+// P1/P1b: a renewal under an old session, written late, must not re-label a
+// binding a newer sign-in has rewritten. P2*: an explicit sign-out's detach
+// must not be lost when every follow-up write through PostgREST fails.
+
+raceCase("defect: a stale renewal landing after a logout and a new sign-in cannot re-label the phone to the dead session (the next logout still detaches it)", async () => {
+  const a = await account();
+  const { phone, token, installationId } = await phoneOf(a); // session S1
+  const s1 = phone.sessionRef();
+  const stale = phone.clone("A's slow renewal under S1");
+  const hold = holdGateway({ method: "PATCH", query: `installation_id=eq.${installationId}`, body: `"session_ref":"${s1}"`, phase: "request" });
+  const late = stale.register({ token, installationId });
+  const reached = await firstOf(hold, late);
+  const out1 = await phone.logout();
+  await quiesce();
+  await phone.login(a); // S2
+  const s2 = phone.sessionRef();
+  const reg2 = await phone.register({ token });
+  await quiesce();
+  hold.release();
+  const lateAnswer = await late;
+  await quiesce();
+  const afterStale = await row(installationId);
+  const out2 = await phone.logout();
+  await quiesce();
+  const afterLogout2 = await row(installationId);
+  const observed = { reached, out1: out1.status, reg2: reg2.status, staleAnswer: lateAnswer.status, labelAfterStale: afterStale.session_ref === s2 ? "S2" : afterStale.session_ref === s1 ? "S1" : String(afterStale.session_ref),
+    out2: out2.status, holderAfterSecondLogout: afterLogout2.user_id };
+  verify("stale_renewal_after_relogin", "S1 renewal held after its read -> logout S1 -> login S2 -> register S2 -> S1 renewal writes -> logout S2", { kind: "defect", ...observed }, () => {
+    assert.equal(observed.reached, "held");
+    assert.equal(observed.reg2, 201);
+    assert.ok(observed.staleAnswer >= 400, `the stale renewal succeeded (${observed.staleAnswer})`);
+    assert.equal(observed.labelAfterStale, "S2", "the binding still names the live sign-in");
+    assert.equal(observed.holderAfterSecondLogout, null, "the second logout detaches the phone");
+  });
+});
+
+raceCase("defect: a stale renewal landing between a new sign-in's write and its confirmation does not get the live phone detached by the sweep", async () => {
+  const a = await account();
+  const { phone, token, installationId } = await phoneOf(a);
+  const s1 = phone.sessionRef();
+  const stale = phone.clone("A's slow renewal under S1");
+  const hold = holdGateway({ method: "PATCH", query: `installation_id=eq.${installationId}`, body: `"session_ref":"${s1}"`, phase: "request" });
+  const late = stale.register({ token, installationId });
+  const reached = await firstOf(hold, late);
+  await phone.logout();
+  await quiesce();
+  await phone.login(a); // S2
+  const s2 = phone.sessionRef();
+  const confirmHold = holdGateway({ method: "PATCH", query: `installation_id=eq.${installationId}`, body: '"binding_confirmed_at":"', phase: "request" });
+  const reg2p = phone.register({ token });
+  const confirmReached = await firstOf(confirmHold, reg2p);
+  hold.release();
+  const lateAnswer = await late;
+  confirmHold.release();
+  const reg2 = await reg2p;
+  await quiesce();
+  const beforeSweep = await row(installationId);
+  await ageBinding(installationId, 5);
+  const sweep = await settle();
+  const afterSweep = await row(installationId);
+  const observed = { reached, confirmReached, staleAnswer: lateAnswer.status, reg2: reg2.status, labelIsS2: beforeSweep.session_ref === s2,
+    confirmation: beforeSweep.confirmation, sweep, holderAfterSweep: afterSweep.user_id, s2Live: await store.hasLiveKey(s2) };
+  verify("stale_renewal_before_confirm", "S1 renewal held -> logout S1 -> login S2 -> S2 attach writes, confirm held -> S1 renewal writes -> S2 confirms -> sweep", { kind: "defect", ...observed }, () => {
+    assert.equal(observed.reached, "held");
+    assert.equal(observed.reg2, 201);
+    assert.ok(observed.s2Live);
+    assert.ok(observed.labelIsS2, "the stale renewal did not re-label it");
+    assert.equal(observed.confirmation, "confirmed");
+    assert.equal(observed.holderAfterSweep, a, "the live phone keeps its binding");
+  });
+});
+
+/** Every follow-up detach write through PostgREST for this installation fails (the gateway answers 503). */
+const failDetaches = (installationId) => failGateway({ method: "PATCH", query: `installation_id=eq.${installationId}`, body: '"user_id":null', times: 20 });
+
+raceCase("defect: a logout whose follow-up detach writes all fail still leaves the phone detached (revoked with the session delete)", async () => {
+  const a = await account();
+  const { phone, installationId, credential } = await phoneOf(a);
+  const queued = await queue(a, installationId);
+  const fail = failDetaches(installationId);
+  const out = await phone.logout();
+  await quiesce();
+  const left = await row(installationId);
+  const observed = { logout: out.status, followUpFailures: fail.hits, holder: left.user_id, detachedReason: left.detached_reason,
+    delivery: await verdict(queued), credential: await bindingAnswer(credential), expiresInDays: left.expiresInDays };
+  verify("logout_follow_up_detach_fails", "register -> logout; every PostgREST detach write fails", { kind: "defect", ...observed }, () => {
+    assert.equal(observed.logout, 200);
+    assert.equal(observed.holder, null, `the signed-out phone stays attached and ${observed.delivery} for ${observed.expiresInDays} days`);
+    assert.equal(observed.detachedReason, "logout");
+    assert.notEqual(observed.delivery, "sendable");
+    assert.equal(observed.credential?.state, "credential_revoked");
+  });
+});
+
+raceCase("defect: ending one session from another device, with every follow-up detach failing, still detaches that phone only", async () => {
+  const a = await account();
+  const { phone, installationId } = await phoneOf(a);
+  const other = await phoneOf(a, "A's other phone");
+  const browser = device("A's browser");
+  await browser.login(a);
+  const fail = failDetaches(installationId);
+  const revoked = await browser.send("DELETE", `/rora/main/account/sessions/${encodeURIComponent(phone.sessionRef())}`);
+  await quiesce();
+  const observed = { revoked: revoked.status, followUpFailures: fail.hits, phone: (await row(installationId)).user_id, otherPhone: (await row(other.installationId)).user_id,
+    detachedReason: (await row(installationId)).detached_reason };
+  verify("revoke_one_follow_up_detach_fails", "register x2 -> browser ends phone 1's session; every PostgREST detach write for phone 1 fails", { kind: "defect", ...observed }, () => {
+    assert.equal(observed.revoked, 200);
+    assert.equal(observed.phone, null);
+    assert.equal(observed.detachedReason, "session_revoked");
+    assert.equal(observed.otherPhone, a, "the account's other phone is untouched");
+  });
+});
+
+raceCase("defect: signing out every other device, with every follow-up detach failing, still detaches them", async () => {
+  const a = await account();
+  const first = await phoneOf(a, "A's phone 1");
+  const second = await phoneOf(a, "A's phone 2");
+  const browser = device("A's browser");
+  await browser.login(a);
+  const fails = [failDetaches(first.installationId), failDetaches(second.installationId)];
+  const out = await browser.send("POST", "/rora/main/account/sessions/revoke-others");
+  await quiesce();
+  const observed = { status: out.status, revoked: out.body?.revoked ?? null, followUpFailures: fails.map((f) => f.hits),
+    phone1: (await row(first.installationId)).user_id, phone2: (await row(second.installationId)).user_id };
+  verify("revoke_others_follow_up_detach_fails", "two phones -> browser signs out every other device; every PostgREST detach write fails", { kind: "defect", ...observed }, () => {
+    assert.equal(observed.status, 200);
+    assert.equal(observed.phone1, null);
+    assert.equal(observed.phone2, null);
+  });
+});
+
+raceCase("invariant: a sign-in's regenerate and an idle expiry revoke nothing (r5), even with the transactional sign-out", async () => {
+  const a = await account();
+  const { phone, installationId } = await phoneOf(a);
+  await expireSession(phone.sessionId());
+  await phone.login(a); // regenerate destroys the expired row: not a sign-out
+  await quiesce();
+  const observed = { holder: (await row(installationId)).user_id };
+  verify("regenerate_and_expiry_revoke_nothing", "register -> idle expiry -> sign in again (regenerate)", { kind: "invariant", ...observed }, () => {
+    assert.equal(observed.holder, a);
   });
 });

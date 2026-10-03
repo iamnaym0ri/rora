@@ -88,6 +88,8 @@ function fakeStore(seed = []) {
       async replaceToken({ installation, token, sessionRef = null, unconfirmed = false }) {
         const row = rows.get(installation.installation_id);
         if (!row || row.attachment_revision !== installation.attachment_revision) return null;
+        // The label as read (the model's scopedToRead).
+        if (installation.session_ref !== undefined && (row.session_ref ?? null) !== (installation.session_ref ?? null)) return null;
         if (unconfirmed) row.binding_confirmed_at = null;
         row.token_hash = hashToken(token);
         row.token_updated_at = new Date().toISOString();
@@ -103,9 +105,12 @@ function fakeStore(seed = []) {
         row.attachment_revision += 1;
         return { ...row };
       },
-      async touchAttachment({ installationId, userId, sessionRef = null, unconfirmed = false }) {
+      async touchAttachment({ installationId, userId, sessionRef = null, unconfirmed = false, expectedRevision, expectedLabel }) {
         const row = rows.get(installationId);
         if (!row || Number(row.user_id) !== userId) return null;
+        // The binding as read (the model's scopedToRead).
+        if (expectedRevision !== undefined && expectedRevision !== null && row.attachment_revision !== expectedRevision) return null;
+        if (expectedLabel !== undefined && (row.session_ref ?? null) !== expectedLabel) return null;
         if (unconfirmed) row.binding_confirmed_at = null;
         row.last_seen_at = new Date().toISOString();
         if (sessionRef) row.session_ref = sessionRef;
@@ -701,12 +706,36 @@ test("the previous account's installation id never moves a phone; the token does
   assert.equal(h.store.rows.get("inst-1").user_id, 11);
 });
 
-test("a binding that names no session (written before labels existed) moves without a session check", async () => {
+test("a binding that names no session (written before labels existed) does not move on knowledge of the token alone", async () => {
   const h = deps({ store: fakeStore([heldBy(22, { session_ref: null })]) });
   const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, sessionRef: REF_A, sessionLive: looks("live"),
     sessionKeyLive: async () => { throw new Error("not consulted"); } }, h.deps);
-  assert.equal(out.status, 201);
-  assert.equal(h.store.rows.get("inst-1").user_id, 11);
+  assert.equal(out.status, 409);
+  assert.equal(out.body.reason, "token_in_use");
+  assert.equal(h.store.rows.get("inst-1").user_id, 22);
+});
+
+test("a renewal is conditional on the binding as read: one that lands after a newer sign-in rewrote it is decided again and refused", async () => {
+  // Session A's renewal read the binding (labelled A, revision 3); before its
+  // write, the phone signed out and back in, and the new session B rewrote it.
+  const store = fakeStore([unattached({ user_id: 11, session_ref: REF_A })]);
+  const touch = store.model.touchAttachment;
+  let rewritten = false;
+  store.model.touchAttachment = async (args) => {
+    if (!rewritten) {
+      rewritten = true;
+      Object.assign(store.rows.get("inst-1"), { attachment_revision: 5, session_ref: REF_B, binding_confirmed_at: "2026-10-03T21:00:00Z" });
+    }
+    return touch(args);
+  };
+  const h = deps({ store });
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1", sessionRef: REF_A,
+    sessionLive: looks("ended"), sessionKeyLive: async (key) => key === REF_B }, h.deps);
+  assert.equal(out.status, 401, "re-read: the binding names the live session B, and this session has ended");
+  const row = store.rows.get("inst-1");
+  assert.equal(row.session_ref, REF_B, "never re-labelled to the ended session");
+  assert.equal(row.user_id, 11);
+  assert.equal(row.binding_confirmed_at, "2026-10-03T21:00:00Z", "B's confirmation stands");
 });
 
 test("the previous holder's session cannot be checked: nothing moves, and the answer is 503", async () => {

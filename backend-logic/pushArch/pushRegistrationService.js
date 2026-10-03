@@ -207,10 +207,11 @@ const STORE_MISSING = {
  * another account's live binding, the phone has changed accounts without the
  * old one signing out on the server (its session expired, was revoked, or was
  * replaced by this sign-in), and the binding moves to the account that asks
- * (`transferOnce`) -- only when the old binding's session has ended. A binding
- * whose session is still live stays where it is (409 `token_in_use`): that is
- * also what stops a stale request from the previous account taking the phone
- * back after the move, because the moved binding names this live session.
+ * (`transferOnce`) -- only when the old binding names its session and that
+ * session has ended. A binding whose session is still live, or that names no
+ * session, stays where it is (409 `token_in_use`): that is also what stops a
+ * stale request from the previous account taking the phone back after the
+ * move, because the moved binding names this live session.
  */
 export async function attachInstallation({
   userId, platform, token, installationId, capabilities, sessionRef = null, sessionLive = null, sessionKeyLive = null,
@@ -331,16 +332,17 @@ async function confirmOwnWrite(written, userId, sessionRef, deps) {
 
 /**
  * Whether the session that last wrote another account's binding of this very
- * token has ended: `true`, `false` (still live), or "unknown" (the store could
- * not answer). A binding that names no session was written before bindings
- * named one; the move then names this live session, which is what any later
- * stale request is checked against. Without a store lookup there is nothing
- * to decide with, and the binding stays (`false`).
+ * token has ended: `true`, `false` (still live, or not knowable), or "unknown"
+ * (the store could not answer). A binding that names no session (written
+ * before bindings named one, or read without the column) gives nothing to
+ * decide with: it stays, as it did before, rather than moving on knowledge of
+ * the token alone. Every binding written since names its session. Without a
+ * store lookup there is nothing to decide with either.
  */
 async function holderSessionEnded(holder, sessionKeyLive) {
   if (typeof sessionKeyLive !== "function") return false;
   const label = holder.session_ref;
-  if (typeof label !== "string" || !label) return true;
+  if (typeof label !== "string" || !label) return false;
   try {
     return !(await sessionKeyLive(label));
   } catch (error) {
@@ -485,7 +487,13 @@ async function bindOnce({ userId, platform, token, installationId, provider, con
     // the same tag. A new token: a rotation, which is not a new device and
     // not a new person. Neither changes the revision, so queued work survives.
     const renewed = sameToken
-      ? await installationModel.touchAttachment({ installationId: installation.installation_id, userId, sessionRef, unconfirmed: relabels })
+      ? await installationModel.touchAttachment({
+        installationId: installation.installation_id, userId, sessionRef, unconfirmed: relabels,
+        // Conditional on the binding as read: a renewal that lands after a
+        // sign-out and a newer sign-in rewrote it matches nothing (decided
+        // again), instead of putting this session's label back on it.
+        expectedRevision: installation.attachment_revision, expectedLabel: installation.session_ref,
+      })
       : await installationModel.replaceToken({ installation, token, sessionRef, unconfirmed: relabels });
     if (!renewed) return { conflict: true };
     return relabels || unconfirmed ? { status: 200, written: renewed } : { renewed };
@@ -671,6 +679,26 @@ export async function detachSessionInstallation({ userId, session, sessionId = n
     }
   }
   return { detached };
+}
+
+/**
+ * `/logout`'s revocation, for the session store to run in the SAME transaction
+ * as the session delete (`ProtectedSessionStore.signOut`): this session's
+ * bindings, by its label and by the two carriers for a binding that names no
+ * session. The detach after the delete (`detachSignedOutSession`) still runs
+ * and is what finds a binding a registration wrote in between; this one is
+ * what a failure after the delete can no longer lose. Null when there is
+ * nothing to revoke with.
+ */
+export function signOutRevocation({ userId, session, sessionId = null, cookieValue = null, secret } = {}, deps = registrationDeps) {
+  if (!userId || typeof deps.installationModel?.revokeSignedOutBindings !== "function") return null;
+  const installationIds = [...new Set([
+    sessionInstallationId(session),
+    sessionInstallationFromCookie({ value: cookieValue, sessionId, secret }),
+  ].filter(Boolean))];
+  const sessionRefs = sessionId ? [sessionRowKey(sessionId)] : [];
+  if (!sessionRefs.length && !installationIds.length) return null;
+  return (client) => deps.installationModel.revokeSignedOutBindings(client, { userId, sessionRefs, installationIds, reason: "logout" });
 }
 
 /** How long a sign-out waits for its device's detach before answering anyway. */

@@ -192,11 +192,14 @@ export async function replaceToken({ installation, token, sessionRef = null, unc
     disabled_at: null,
     disabled_reason: null,
     ...(unconfirmed ? { binding_confirmed_at: null } : {}),
-  }, sessionRef, (values) => db
+  }, sessionRef, (values) => scopedToRead(db
     .from("push_installations").update(values)
-    .eq("installation_id", installation.installation_id)
-    .eq("attachment_revision", installation.attachment_revision)
-    .select(SAFE_COLUMNS).maybeSingle());
+    .eq("installation_id", installation.installation_id), {
+    expectedRevision: installation.attachment_revision,
+    // The label as read, too: a rotation written late must not re-label a
+    // binding a newer sign-in has since written.
+    expectedLabel: installation.session_ref,
+  }).select(SAFE_COLUMNS).maybeSingle());
   if (error) throw error;
   return data || null;
 }
@@ -316,18 +319,35 @@ export async function setDevicePreference({ installationId, userId, notification
  * unbounded one: a device that keeps checking in keeps its binding, and one
  * that stops eventually stops being notified.
  */
-export async function touchAttachment({ installationId, userId, sessionRef = null, unconfirmed = false }, db = supabase) {
+export async function touchAttachment({
+  installationId, userId, sessionRef = null, unconfirmed = false, expectedRevision = undefined, expectedLabel = undefined,
+}, db = supabase) {
   const { data, error } = await withSessionRef({
     last_seen_at: new Date().toISOString(),
     expires_at: attachmentExpiry(),
     ...(unconfirmed ? { binding_confirmed_at: null } : {}),
-  }, sessionRef, (values) => db
+  }, sessionRef, (values) => scopedToRead(db
     .from("push_installations").update(values)
     .eq("installation_id", installationId)
-    .eq("user_id", userId)
+    .eq("user_id", userId), { expectedRevision, expectedLabel })
     .select(SAFE_COLUMNS).maybeSingle());
   if (error) throw error;
   return data || null;
+}
+
+/**
+ * Narrow a write to the binding as the caller read it: its revision and the
+ * session that labelled it (null matches a binding that names none; undefined
+ * -- read without the column -- adds no label condition). A renewal written
+ * late, after a sign-out and a newer sign-in rewrote the binding, then matches
+ * nothing instead of putting its own (dead) session's label back on it.
+ */
+function scopedToRead(query, { expectedRevision = undefined, expectedLabel = undefined } = {}) {
+  let scoped = query;
+  if (expectedRevision !== undefined && expectedRevision !== null) scoped = scoped.eq("attachment_revision", expectedRevision);
+  if (expectedLabel === null) scoped = scoped.is("session_ref", null);
+  else if (expectedLabel !== undefined) scoped = scoped.eq("session_ref", expectedLabel);
+  return scoped;
 }
 
 /**
@@ -567,6 +587,40 @@ export async function detachForSessionRefs({ userId, sessionRefs, reason }, db =
     if (result) detached += 1;
   }
   return detached;
+}
+
+/**
+ * The push half of an explicit sign-out, run by the session store INSIDE the
+ * transaction that deletes the session row(s) (`ProtectedSessionStore.signOut`,
+ * `deleteForUser`, `deleteOthersForUser`), on that transaction's own
+ * connection. Detaches -- revision bump, which also revokes display
+ * credentials -- the account's bindings that:
+ *   - name one of the ended sessions (`sessionRefs`, row keys), or
+ *   - name no session and are one of `installationIds` (the logout carriers
+ *     for bindings written before bindings named their session), or
+ *   - all of them, when `all` (sign out everywhere, password change or reset).
+ * Same scope as the follow-up detaches through PostgREST, which still run
+ * afterwards; this one cannot be lost between the delete and them. Never
+ * called for a sign-in's regenerate or an idle expiry (contract r5).
+ */
+export async function revokeSignedOutBindings(client, { userId, sessionRefs = [], installationIds = [], all = false, reason }) {
+  const id = Number(userId);
+  if (!Number.isInteger(id) || id <= 0) return 0;
+  const refs = [...new Set((sessionRefs || []).filter((ref) => typeof ref === "string" && SESSION_REF_SHAPE.test(ref)))];
+  const ids = [...new Set((installationIds || []).filter((value) => typeof value === "string" && /^[A-Za-z0-9-]{1,64}$/.test(value)))];
+  if (!all && !refs.length && !ids.length) return 0;
+  await client.query("SET LOCAL lock_timeout = '3s'");
+  const { rowCount } = await client.query(
+    `UPDATE public.push_installations
+        SET user_id = NULL, attached_at = NULL, detached_at = now(),
+            detached_reason = $5, attachment_revision = attachment_revision + 1
+      WHERE user_id = $1
+        AND ($2::boolean
+             OR session_ref = ANY($3::text[])
+             OR (session_ref IS NULL AND installation_id::text = ANY($4::text[])))`,
+    [id, Boolean(all), refs, ids, String(reason || "signed_out").slice(0, 120)],
+  );
+  return rowCount;
 }
 
 export function resetSessionRefState() {
