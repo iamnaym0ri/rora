@@ -918,14 +918,21 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       return nextMessages;
     } catch (error) {
-      if (!since && !silent) {
+      // A full load superseded on its way speaks for nothing: its answer would
+      // have been dropped too.
+      if (!since && !silent && (!full || seq === threadLoadRef.current.seq)) {
         setThreadError(error?.response?.data?.message || "Failed to load conversation.");
       }
       return [];
     } finally {
-      if (!silent) {
-        if (appendOlder) setLoadingOlder(false);
-        else if (!since) setLoadingThread(false);
+      if (appendOlder) {
+        if (!silent) setLoadingOlder(false);
+      } else if (full && seq === threadLoadRef.current.seq) {
+        // Only the newest full load ends the loading state, silent or not. One
+        // superseded on its way (a doorbell's reread started meanwhile) had its
+        // answer dropped above; ending the loading state for it showed "No
+        // messages yet." until the newer load landed (8B round 3, cold tap).
+        setLoadingThread(false);
       }
     }
   }, []);
