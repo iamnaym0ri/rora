@@ -43,7 +43,7 @@ import org.json.JSONObject;
 
 /**
  * Conversation notifications, notification contract v2
- * (docs/mobile/phase8b-notification-contract-v2.md, r3; owner-approved 2026-10-02).
+ * (docs/mobile/phase8b-notification-contract-v2.md, r5; owner-approved 2026-10-02).
  *
  * One notification per conversation, tagged with the push's opaque group key
  * `g` and refreshed by every push for it: the first message of a run may alert
@@ -191,6 +191,44 @@ final class ConversationNotifications {
                 Thread.currentThread().interrupt();
                 return;
             }
+        }
+    }
+
+    /**
+     * Contract r5 §7: whether this installation's binding still holds, asked
+     * after the web session ends. One GET of the binding route with the stored
+     * credential, within the 4 s budget: "active"; "expired" (refreshed at the
+     * next registration); "revoked", cleared here before answering, so the
+     * cleanup never depends on the WebView staying alive; "none" with nothing
+     * stored; "unknown" for anything else (offline, slow, 429, 5xx, an
+     * unrecognised answer, no binding route stored), which changes nothing.
+     */
+    static String bindingStatus(Context context) {
+        final long gen = generation();
+        JSONObject binding = NotificationCredentialStore.load(context);
+        if (binding == null) return "none";
+        String path = binding.optString("bindingPath");
+        if (!RoraDevicePlugin.BINDING_PATH.equals(path)) return "unknown";
+        String credential = binding.optString("credential");
+        try {
+            Response answer = get(binding.optString("apiOrigin") + path, credential, System.currentTimeMillis() + BUDGET_MS);
+            if (answer.status == 200) {
+                JSONObject json = new JSONObject(new String(answer.body, StandardCharsets.UTF_8));
+                return "active".equals(json.optString("status")) ? "active" : "unknown";
+            }
+            if (answer.status != 401) return "unknown";
+            String code = codeOf(answer.body);
+            if ("credential_expired".equals(code)) return "expired";
+            if (!"credential_revoked".equals(code)) return "unknown";
+            // Only while it is still the stored binding: an answer about an
+            // older one leaves a newer account alone.
+            if (generation() == gen && NotificationCredentialStore.clearIf(context, credential)) {
+                clearAll(context);
+                return "revoked";
+            }
+            return NotificationCredentialStore.load(context) == null ? "revoked" : "unknown";
+        } catch (Exception unavailable) {
+            return "unknown";
         }
     }
 
@@ -654,6 +692,9 @@ final class ConversationNotifications {
 
     private static Response get(String url, String credential, long deadline) throws Exception {
         int remaining = (int) Math.max(1, deadline - System.currentTimeMillis());
+        // The credential is the only authority sent: no WebView cookie goes
+        // out, and none that comes back is kept (DisplayCookieGuard).
+        DisplayCookieGuard.install();
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         try {
             connection.setConnectTimeout(remaining);
