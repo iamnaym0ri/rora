@@ -879,29 +879,33 @@ router.post("/logout", (req, res) => {
   // "Sign out everywhere", password changes and deletion still detach every
   // device.
   const userId = Number(req.session?.user?.id);
-  if (Number.isInteger(userId) && userId > 0) {
-    // Before session.destroy (the session is read synchronously), and
-    // deliberately not awaited — a failure here must never keep someone signed
-    // in. The attachment's own expiry is the backstop if this write is lost.
-    push.detachSessionInstallation({
-      userId,
-      session: req.session,
-      sessionId: req.sessionID,
-      cookieValue: req.cookies?.[push.SESSION_INSTALLATION_COOKIE],
-    }).catch((error) => {
-      logger.warn({ err: error, context: "push.logout" }, "Push detach on logout failed; the attachment will expire on its own");
-    });
-  }
-  const pushCookieOptions = push.sessionInstallationCookieOptions(req.session?.cookie);
+  const signedIn = Number.isInteger(userId) && userId > 0;
+  // Captured before destroy(), which takes req.session away. The session
+  // object itself keeps the installation id the detach reads.
+  const session = req.session;
   const sessionId = req.sessionID;
-  req.session.destroy(() => {
-    // Signing out reaches this session's realtime streams too: a stream is one
-    // long request that would not otherwise notice the deleted row until its
-    // own next check. Only THIS session's streams; the account's other tabs
-    // and devices stay connected. After the destroy, not before it, so a
-    // stream registering concurrently either receives this or finds no
-    // session when it checks.
-    if (Number.isInteger(userId) && userId > 0) endSessionStreams({ userId, session: sessionId });
+  const cookieValue = req.cookies?.[push.SESSION_INSTALLATION_COOKIE];
+  const pushCookieOptions = push.sessionInstallationCookieOptions(req.session?.cookie);
+  req.session.destroy(async () => {
+    try {
+      // Signing out reaches this session's realtime streams too: a stream is one
+      // long request that would not otherwise notice the deleted row until its
+      // own next check. Only THIS session's streams; the account's other tabs
+      // and devices stay connected. After the destroy, not before it, so a
+      // stream registering concurrently either receives this or finds no
+      // session when it checks.
+      if (signedIn) endSessionStreams({ userId, session: sessionId });
+      // The push detach, likewise AFTER the session row is gone, and awaited
+      // (bounded) before answering. A registration that loaded this session
+      // before the sign-out either finds the session gone when it looks again
+      // and undoes its own attach, or wrote its binding (every binding names
+      // its session) before this detach looks for it -- so the signed-out phone
+      // ends detached either way (8B round 3). Never a failed sign-out: a slow
+      // or failed detach is logged, and the attachment's expiry is the backstop.
+      if (signedIn) await push.detachSignedOutSession({ userId, session, sessionId, cookieValue });
+    } catch (error) {
+      logger.warn({ err: error, context: "push.logout" }, "Sign-out cleanup failed; the session is gone and the attachment will expire on its own");
+    }
     res.clearCookie("connect.sid");
     res.clearCookie(push.SESSION_INSTALLATION_COOKIE, pushCookieOptions);
     res.status(200).json({ message: "Successfully logged out :)" });
