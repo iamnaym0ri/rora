@@ -85,3 +85,21 @@ test("with a leading wait, requests that ring together share the first run", asy
   await Promise.all(calls);
   assert.equal(runs, 1, "one run for the whole burst, no trailing run");
 });
+
+test("a run that throws still lets the trailing run happen, and only a final failure is reported", async () => {
+  const request = createCoalescedRuns();
+  const gate = deferred();
+  let runs = 0;
+  const run = async () => {
+    runs += 1;
+    if (runs === 1) { await gate.promise; throw new Error("offline"); }
+  };
+  const first = request("k", run);
+  const second = request("k", run);
+  gate.resolve();
+  await assert.doesNotReject(first, "the trailing run succeeded");
+  await second;
+  assert.equal(runs, 2, "the request that waited still got its run");
+  const lone = createCoalescedRuns();
+  await assert.rejects(lone("k", async () => { throw new Error("offline"); }), /offline/);
+});

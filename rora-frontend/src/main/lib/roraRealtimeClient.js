@@ -58,6 +58,11 @@ let reconnectAttempt = 0;
 let reconnectTimer = null;
 let suspended = false;
 let streamGeneration = 0;
+// Topics the server has confirmed on this stream. One it confirms later (a
+// conversation opened while the stream was already open) gets its own resync:
+// anything that changed between the consumer's first read and the
+// subscription taking effect rang nobody (8B round 3).
+let confirmedTopics = new Set();
 
 function emitDebug(event, extra = {}) {
   debugLog.push({ at: Date.now(), event, ...extra });
@@ -109,6 +114,11 @@ async function syncSubscriptions() {
     for (const entry of data?.refused || []) {
       notify(entry.topic, { type: "refused", topic: entry.topic, code: entry.code });
     }
+    const accepted = new Set(Array.isArray(data?.topics) ? data.topics : []);
+    for (const topic of accepted) {
+      if (!confirmedTopics.has(topic)) notify(topic, { type: "resync", topic, reason: "subscribed" });
+    }
+    confirmedTopics = accepted;
   } catch (error) {
     if (generation !== streamGeneration || suspended) return;
     if (error?.response?.status === 409) {
@@ -179,6 +189,7 @@ function open() {
     // is the missed-event recovery: there is no replay log, and none is needed,
     // because each flow's authoritative endpoint is the source of truth.
     notifyAllResync("connected");
+    confirmedTopics = new Set(currentTopics());
     if (currentTopics().join(",") !== initialTopics) void syncSubscriptions();
   });
 

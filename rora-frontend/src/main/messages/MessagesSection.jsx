@@ -22,6 +22,7 @@ import { isNativeTrial } from "../../platform/native.js";
 import { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";
 import { createCoalescedRuns } from "../../platform/coalescedRuns.js";
 import { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownReadEcho.js";
+import { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";
 import { conversationRead, setActiveThread } from "../../platform/notificationBridge.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
@@ -273,6 +274,12 @@ function firstTextId(...values) {
   return "";
 }
 
+// The same Look Into conversation, however much else each copy carries.
+function sameLookIntoThread(a, b) {
+  return Boolean(a && b) && String(a.verseKey || "") === String(b.verseKey || "")
+    && String(a.threadId || "") === String(b.threadId || "");
+}
+
 function buildCursor(createdAt, id) {
   if (!createdAt || id == null) return null;
   return `${createdAt}|${id}`;
@@ -451,6 +458,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // Our own read rings our own open view; that one doorbell is not reread.
   const ownReadEchoRef = useRef(null);
   if (!ownReadEchoRef.current) ownReadEchoRef.current = createOwnReadEchoFold();
+  // Full and since loads of the open conversation can overlap; an older full
+  // load never takes away what a newer since load brought (threadLoadOrder.js).
+  const threadLoadOrderRef = useRef(null);
+  if (!threadLoadOrderRef.current) threadLoadOrderRef.current = createThreadLoadOrder();
+  // rereadOpenConversation, for effects declared before it.
+  const rereadOpenConversationRef = useRef(null);
+  // Main conversations that joined an already open stream and are owed one
+  // since load after their opening load lands (see onUpdate's "subscribed").
+  const sinceAfterOpenRef = useRef(new Set());
   const lookIntoSinceCursorRef = useRef(null);
   const lookIntoThreadRef = useRef(null);
   const tabletActionPillRef = useRef(null);
@@ -810,6 +826,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!threadId) return [];
     const full = !since && !appendOlder;
     const seq = full ? ++threadLoadRef.current.seq : threadLoadRef.current.seq;
+    const load = appendOlder ? 0 : threadLoadOrderRef.current.start();
     if (!silent) {
       if (appendOlder) setLoadingOlder(true);
       else if (!since) setLoadingThread(true);
@@ -830,14 +847,21 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         loadedThreadRef.current = String(threadId);
         setLoadedThreadKey(String(threadId));
       }
+      const owedSince = full && sinceAfterOpenRef.current.delete(String(threadId));
+      if (since) threadLoadOrderRef.current.added(load, nextMessages.map((row) => row.id));
       setMessages((prev) => (
         since
           ? mergeById([...prev, ...nextMessages])
           : appendOlder
             ? mergeById([...nextMessages, ...prev])
             // A full reload keeps this conversation's messages still on their
-            // way (or not sent), which the server cannot know about yet.
-            : [...nextMessages, ...prev.filter((row) => (row.pending || row.failed) && String(row.threadId) === String(threadId))]
+            // way (or not sent), which the server cannot know about yet, and
+            // what a since load that started after it brought.
+            : [
+                ...nextMessages,
+                ...threadLoadOrderRef.current.keepAfterFull(load, prev.filter((row) => !row.pending && !row.failed), nextMessages.map((row) => row.id)),
+                ...prev.filter((row) => (row.pending || row.failed) && String(row.threadId) === String(threadId)),
+              ]
       ));
 
       const nextPagination = res.data?.pagination || { hasMore: false, nextBefore: null, limit: 40 };
@@ -845,13 +869,21 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
       const newest = nextMessages[nextMessages.length - 1];
       const nextSince = nextPagination?.nextSince || buildCursor(newest?.createdAt, newest?.id);
-      if (nextSince) {
-        mainSinceCursorRef.current = nextSince;
-      } else if (!since && nextMessages.length === 0) {
-        mainSinceCursorRef.current = null;
+      // In request order only: a load that started before the one that last
+      // set the cursor knows less, and would move it back past rows on screen.
+      if (!appendOlder && (nextSince || (!since && nextMessages.length === 0)) && threadLoadOrderRef.current.mayMoveCursor(load)) {
+        mainSinceCursorRef.current = nextSince || null;
       }
 
       // Marking read is not done here any more: see the read-credit effect below.
+
+      // This conversation joined the stream after this load had begun: what
+      // landed in between rang nobody, so fetch what is newer once (an empty
+      // conversation has no cursor: reread it).
+      if (owedSince) {
+        if (mainSinceCursorRef.current) void loadThread(threadId, { since: mainSinceCursorRef.current, silent: true });
+        else void rereadOpenConversationRef.current?.("main", threadId);
+      }
 
       if (newest) {
         setThreads((prev) => {
@@ -985,6 +1017,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     try {
       if (isNativeLookIntoTarget(target)) {
         const native = await loadNativeLookIntoConversation(axios, target);
+        // Left, or another conversation opened, while this was on its way.
+        if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return [];
         const rows = native.messages || [];
         setLookIntoMessages(rows);
         setLookIntoSelfSubaccountId(native.selfSubaccountId || target.selfSubaccountId || target.subaccountId || null);
@@ -1013,6 +1047,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           ...(since ? { since } : {}),
         },
       });
+      // Left, or another conversation opened, while this was on its way: its
+      // rows must not replace that one's, nor reopen this one.
+      if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return [];
       const rows = (res.data?.messages || []).map(toLookIntoMessage);
       setLookIntoMessages((prev) => (
         since ? mergeById([...prev, ...rows]) : rows
@@ -1124,6 +1161,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // reread once when it is back (see rereadOpenConversation).
   const mainConversationVisibleRef = useRef(false);
   const staleMainThreadRef = useRef(null);
+  const lookIntoConversationVisibleRef = useRef(false);
+  const staleLookIntoThreadRef = useRef(null);
   useLayoutEffect(() => {
     rememberedThreadRef.current = null;
     if (activeMode !== "main" || !selectedThreadId) return;
@@ -1155,6 +1194,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const quiet = rememberedThreadRef.current === String(selectedThreadId);
     // This full load supersedes a reread owed to it.
     if (staleMainThreadRef.current === String(selectedThreadId)) staleMainThreadRef.current = null;
+    threadLoadOrderRef.current.reset();
     loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: quiet }).then((rows) => {
       if (cancelled) return;
       if (unreadCount > 0 && rows.length > 0) {
@@ -1227,6 +1267,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const mainConversationVisible = activeMode === "main" && Boolean(selectedThreadId)
     && !isHidden && (!isPhone || phoneThreadOpen);
   const mainConversationOnScreen = mainConversationVisible && !loadingThread;
+  // A Look Into conversation on screen: the same test (8B round 3: a Verse DM
+  // closed on the phone was reread in full on every doorbell).
+  const lookIntoConversationVisible = activeMode === "lookInto" && Boolean(lookIntoThread?.threadId)
+    && !isHidden && (!isPhone || phoneThreadOpen);
   useEffect(() => {
     if (!mainConversationOnScreen || !newestMainMessageId) return;
     const threadKey = String(selectedThreadId);
@@ -1234,11 +1278,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const previousCredit = readCreditRef.current.get(threadKey);
     if (previousCredit === newestMainMessageId) return;
     readCreditRef.current.set(threadKey, newestMainMessageId);
-    // Only a read past an earlier credit from this view surely moves the read
-    // mark, which is what makes the server ring this view again; a first
-    // credit after opening may move nothing and ring nobody.
+    // Only a read past an earlier credit from this view can be expected to
+    // move the read mark, which is what makes the server ring this view again;
+    // a first credit after opening may move nothing and ring nobody. Even
+    // then another device may have read first: the read's answer settles it.
     if (previousCredit) ownReadEchoRef.current.expect(threadKey);
-    axios.post(`/rora/main/messages/threads/${threadKey}/read`).then(() => {
+    axios.post(`/rora/main/messages/threads/${threadKey}/read`).then((res) => {
+      // A doorbell has no kind, so a folded one is only our echo if the
+      // server says this read moved the mark (`changed`). Otherwise it may
+      // have been an edit or a delete: reread (ownReadEcho.js).
+      if (ownReadEchoRef.current.settle(threadKey, res?.data?.changed === true)) void rereadOpenConversationRef.current?.("main", threadKey);
       // Its notification goes at once and the iPhone badge follows.
       void conversationRead(threadKey);
       setThreads((prev) => {
@@ -1251,7 +1300,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         return changed ? next : prev;
       });
     }).catch(() => {
-      ownReadEchoRef.current.cancel(threadKey);
+      if (ownReadEchoRef.current.cancel(threadKey)) void rereadOpenConversationRef.current?.("main", threadKey);
       // Not credited, so a later reload or reopen tries again.
       if (readCreditRef.current.get(threadKey) === newestMainMessageId) readCreditRef.current.delete(threadKey);
     });
@@ -1490,6 +1539,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       const target = lookIntoThreadRef.current;
       if (!target?.verseKey || String(target.threadId) !== String(threadId)) return false;
+      if (!lookIntoConversationVisibleRef.current) {
+        staleLookIntoThreadRef.current = String(threadId);
+        return false;
+      }
       await loadLookIntoThread(target, { silent: true });
       scheduleListRefresh();
       return true;
@@ -1497,6 +1550,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       // The polling floor and the next doorbell recover a failed reread.
     })
   ), [loadLookIntoThread, loadThread, scheduleListRefresh, user?.id]);
+  rereadOpenConversationRef.current = rereadOpenConversation;
+
+  useEffect(() => {
+    lookIntoConversationVisibleRef.current = lookIntoConversationVisible;
+    if (!lookIntoConversationVisible) return;
+    const threadKey = String(lookIntoThread?.threadId || "");
+    if (!threadKey || staleLookIntoThreadRef.current !== threadKey) return;
+    staleLookIntoThreadRef.current = null;
+    void rereadOpenConversation("lookInto", threadKey);
+  }, [lookIntoConversationVisible, lookIntoThread?.threadId, rereadOpenConversation]);
 
   useEffect(() => {
     mainConversationVisibleRef.current = mainConversationVisible;
@@ -1581,6 +1644,20 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       onUpdate: async (event) => {
         setRealtimeState("on");
         setRealtimeFallback(false);
+        // This conversation just joined a stream that was already open: one
+        // since load after its opening load covers what landed in between,
+        // without a second full load that would supersede the opening one.
+        if (mode === "main" && event?.eventType === "RESYNC" && event?.reason === "subscribed") {
+          const threadKey = String(threadId);
+          if (loadedThreadRef.current === threadKey && mainSinceCursorRef.current) {
+            await loadThread(threadId, { since: mainSinceCursorRef.current, silent: true });
+          } else if (loadedThreadRef.current === threadKey) {
+            await rereadOpenConversation(mode, threadId);
+          } else {
+            sinceAfterOpenRef.current.add(threadKey);
+          }
+          return;
+        }
         // Most likely the echo of our own read: fetch only what is newer than
         // the cursor, so a message that rang at the same moment still arrives
         // (a later doorbell or resync rereads everything).
@@ -2047,6 +2124,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setLeftRailTab("lookInto");
     setSelectedThreadId(null);
     setLookIntoThread(row);
+    lookIntoThreadRef.current = row;
     lookIntoSinceCursorRef.current = null;
     if (preferredReplyTargetId !== null) {
       setLookIntoReplyTargetSubaccountId(preferredReplyTargetId);
@@ -2588,9 +2666,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     job.files.forEach(revokeComposerDraft);
     const payload = toMainMessage(result?.data?.payload || {});
     if (payload?.id) {
+      // The since cursor stays where the last load left it: jumping it to our
+      // own message skipped a message stamped earlier but stored later (8B
+      // round 3). The next since load brings ours again, deduplicated.
       settleSentMessage(job.optimisticId, payload);
-      const nextCursor = buildCursor(payload.createdAt, payload.id);
-      if (nextCursor && sameThread()) mainSinceCursorRef.current = nextCursor;
     } else {
       // Confirmed by a later check, which answers with the stored result
       // rather than the message: the thread itself shows it.
@@ -2867,8 +2946,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
             ? { ...payload, pending: false }
             : row
         )));
-        const nextCursor = buildCursor(payload.createdAt, payload.messageId || payload.id);
-        if (nextCursor) lookIntoSinceCursorRef.current = nextCursor;
+        // As for Main: the since cursor is not jumped to our own message.
       } else {
         setLookIntoMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
       }

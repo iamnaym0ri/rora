@@ -138,7 +138,9 @@ export function subscribeToThreadInserts({ threadId, mode = "main", onInsert, on
       // a doorbell, and the consumer's `onUpdate` already refetches.
       onUpdate?.({ eventType: "UPDATE" });
     },
-    onResync: () => { onUpdate?.({ eventType: "RESYNC" }); },
+    // The reason says which: "connected" (the stream opened or reopened) or
+    // "subscribed" (this thread joined a stream already open).
+    onResync: (payload) => { onUpdate?.({ eventType: "RESYNC", reason: payload?.reason ?? null }); },
   });
 }
 
