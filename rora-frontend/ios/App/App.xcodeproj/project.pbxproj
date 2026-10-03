@@ -24,6 +24,7 @@
 		B5A100000000000000000005 /* RoraIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = B5A100000000000000000014 /* RoraIcon.png */; };
 		B5A100000000000000000006 /* RoraNotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B5A100000000000000000015 /* RoraNotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B5A100000000000000000007 /* RoraNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A100000000000000000018 /* RoraNotifications.swift */; };
+		B5A100000000000000000008 /* NotificationPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A100000000000000000012 /* NotificationPlan.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -268,6 +269,7 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				B5A100000000000000000007 /* RoraNotifications.swift in Sources */,
 				B5A100000000000000000004 /* RoraNotificationStore.swift in Sources */,
+				B5A100000000000000000008 /* NotificationPlan.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

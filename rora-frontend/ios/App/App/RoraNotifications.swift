@@ -32,7 +32,7 @@ extension RoraDevicePlugin {
         DispatchQueue.main.async {
             guard self.trusted(call) else { return }
             if call.getString("credential") == nil {
-                if RoraNotificationStore.delete() { call.resolve() } else { call.reject("Notification credential not deleted") }
+                if RoraNotificationStore.dropCredential() { call.resolve() } else { call.reject("Notification credential not deleted") }
                 return
             }
             guard let value = RoraNotificationCredential.validated(
@@ -46,7 +46,7 @@ extension RoraDevicePlugin {
                 call.reject("Invalid notification credential")
                 return
             }
-            if RoraNotificationStore.save(value) { call.resolve() } else { call.reject("Notification credential not stored") }
+            if RoraNotificationStore.adopt(value) { call.resolve() } else { call.reject("Notification credential not stored") }
         }
     }
 
@@ -59,7 +59,10 @@ extension RoraDevicePlugin {
         DispatchQueue.main.async {
             guard self.trusted(call) else { return }
             RoraForegroundPresentation.setActiveConversation(nil)
-            let cleared = RoraNotificationStore.delete()
+            // The boundary goes first (RoraNotificationStore.clear), so an
+            // extension already enriching a push sees the account gone at its
+            // next check and cannot bring a name, picture or count back.
+            let cleared = RoraNotificationStore.clear()
             UNUserNotificationCenter.current().removeAllDeliveredNotifications()
             Self.applyBadge(0) { _ in
                 INInteraction.deleteAll { _ in
@@ -195,13 +198,49 @@ final class RoraForegroundPresentation: NSObject, NotificationHandlerProtocol {
 
 enum RoraNotificationCategories {
     /// With previews hidden (Settings > Notifications > Show Previews), iOS
-    /// shows a category's placeholder instead of a notification's text. A
-    /// conversation's says only that there are messages, never whose.
+    /// shows a category's placeholder instead of a notification's text. Each
+    /// count category's placeholder says how many messages there are, never
+    /// whose (RoraNotificationCategory).
     static func register() {
-        let conversation = UNNotificationCategory(identifier: RoraNotificationCategory.conversation,
-                                                  actions: [], intentIdentifiers: [],
-                                                  hiddenPreviewsBodyPlaceholder: "You have new messages",
-                                                  options: [])
-        UNUserNotificationCenter.current().setNotificationCategories([conversation])
+        let categories = RoraNotificationCategory.placeholders.map { category in
+            UNNotificationCategory(identifier: category.identifier, actions: [], intentIdentifiers: [],
+                                   hiddenPreviewsBodyPlaceholder: category.text, options: [])
+        }
+        UNUserNotificationCenter.current().setNotificationCategories(Set(categories))
+    }
+}
+
+/// Removes delivered conversation notifications that are known not to belong
+/// to the account now on this phone: a push that arrived after a logout or an
+/// account change (the extension already showed it minimal, without a name or
+/// count), or one with another binding's tag. Runs whenever the app becomes
+/// active, which is the first moment it can; iOS keeps whatever was shown
+/// until then. Protocol 1 notifications and the current account's are left
+/// alone.
+enum RoraStaleNotifications {
+    private static var observer: NSObjectProtocol?
+
+    static func install() {
+        guard observer == nil else { return }
+        observer = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification,
+                                                          object: nil, queue: .main) { _ in sweep() }
+    }
+
+    static func sweep(completion: ((Int) -> Void)? = nil) {
+        let reading = RoraNotificationStore.reading()
+        let center = UNUserNotificationCenter.current()
+        center.getDeliveredNotifications { delivered in
+            let stale = delivered.filter { item in
+                guard let push = RoraConversationPush(userInfo: item.request.content.userInfo) else { return false }
+                switch reading {
+                case .unavailable: return false
+                case .absent(let boundary): return boundary?.state == .cleared
+                case .stored(let credential, let boundary):
+                    return boundary?.state == .cleared || push.attachmentTag != credential.attachmentTag
+                }
+            }.map { $0.request.identifier }
+            if !stale.isEmpty { center.removeDeliveredNotifications(withIdentifiers: stale) }
+            completion?(stale.count)
+        }
     }
 }

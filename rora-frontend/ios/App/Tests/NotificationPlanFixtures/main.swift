@@ -1,7 +1,7 @@
 import Foundation
 
 // Fixtures for the notification service extension's decisions (notification
-// contract v2, r3). Compiled together with RoraShared/RoraNotificationStore.swift
+// contract v2, r4). Compiled together with RoraShared/RoraNotificationStore.swift
 // and RoraNotificationService/NotificationPlan.swift (all three listed in
 // scripts/mobile/notificationPlan.test.mjs) and run on a Mac by test:mobile; nothing
 // here needs a phone, a network or the server.
@@ -43,14 +43,46 @@ expect(RoraConversationPush(userInfo: push(v2.merging(["c": "inbox"]) { $1 })) =
 expect(RoraConversationPush(userInfo: push(v2.filter { $0.key != "e" })) == nil, "missing event refused")
 expect(RoraConversationPush(userInfo: ["aps": ["alert": "x"]]) == nil, "no r at all")
 
-// ── Before fetching ─────────────────────────────────────────────────────
-expect(RoraNotificationPlan.route(userInfo: push(v2.merging(["v": "1"]) { $1 }), credential: credential(), now: now) == .asSent, "v1 delivered as sent")
-expect(RoraNotificationPlan.route(userInfo: push(v2), credential: nil, now: now) == .generic(dropBadge: false), "no credential: generic")
-expect(RoraNotificationPlan.route(userInfo: push(v2), credential: credential(tag: String(repeating: "a", count: 32)), now: now) == .generic(dropBadge: true), "another account: generic without its badge")
-expect(RoraNotificationPlan.route(userInfo: push(v2), credential: credential(expires: now), now: now) == .generic(dropBadge: false), "expired: generic")
-if case .fetch(let p, let c) = RoraNotificationPlan.route(userInfo: push(v2), credential: credential(), now: now) {
+// ── Before fetching: the account binding as the extension reads it ─────
+let at = Date(timeIntervalSince1970: 1_790_000_000)
+let active = RoraNotificationBoundary(state: .active, generation: 4, at: at)
+let cleared = RoraNotificationBoundary(state: .cleared, generation: 5, at: at)
+let otherTag = String(repeating: "a", count: 32)
+let route = { (reading: RoraNotificationReading) in RoraNotificationPlan.route(userInfo: push(v2), reading: reading, now: now) }
+expect(RoraNotificationPlan.route(userInfo: push(v2.merging(["v": "1"]) { $1 }), reading: .stored(credential(), active), now: now) == .asSent, "v1 delivered as sent")
+expect(route(.unavailable) == .generic, "keychain not readable yet (before first unlock): generic as sent")
+expect(route(.absent(nil)) == .generic, "never stored: generic as sent")
+expect(route(.absent(active)) == .generic, "dropped by a protocol 1 registration: generic as sent")
+expect(route(.absent(cleared)) == .stale, "explicitly cleared (logout, account change): minimal")
+expect(route(.stored(credential(tag: otherTag), active)) == .stale, "another account's tag: minimal")
+expect(route(.stored(credential(), cleared)) == .stale, "credential left behind a clear: minimal")
+expect(route(.stored(credential(expires: now), active)) == .generic, "expired, same account: generic as sent")
+expect(route(.stored(credential(), nil)) == route(.stored(credential(), active)), "a credential stored before boundaries existed counts as active")
+if case .fetch(let p, let c) = route(.stored(credential(), active)) {
     expect(p.event == "evt_1" && c.attachmentTag == tag, "current account: fetch")
 } else { expect(false, "current account: fetch") }
+
+// ── Rechecked after the answers, before donating and before completing ──
+let started = RoraConversationPush(userInfo: push(v2))!
+expect(RoraNotificationPlan.stillCurrent(started, reading: .stored(credential(), active)), "unchanged: still current")
+expect(!RoraNotificationPlan.stillCurrent(started, reading: .absent(cleared)), "logout meanwhile: no longer current")
+expect(!RoraNotificationPlan.stillCurrent(started, reading: .stored(credential(tag: otherTag), active)), "another account signed in meanwhile: no longer current")
+expect(!RoraNotificationPlan.stillCurrent(started, reading: .stored(credential(), cleared)), "cleared meanwhile: no longer current")
+expect(RoraNotificationPlan.stillCurrent(started, reading: .absent(active)), "protocol 1 drop meanwhile (same account): still current")
+expect(RoraNotificationPlan.stillCurrent(started, reading: .unavailable), "unreadable meanwhile: nothing says it changed")
+
+// ── Hidden-preview count categories ─────────────────────────────────────
+expect(RoraNotificationCategory.forUnread(0) == "rora.conversation", "no count: the count-free category")
+expect(RoraNotificationCategory.forUnread(1) == "rora.conversation.1", "1")
+expect(RoraNotificationCategory.forUnread(9) == "rora.conversation.9", "9")
+expect(RoraNotificationCategory.forUnread(10) == RoraNotificationCategory.forUnread(250), "10 and more share the 9+ category")
+let placeholders = Dictionary(uniqueKeysWithValues: RoraNotificationCategory.placeholders.map { ($0.identifier, $0.text) })
+expect(placeholders.count == 11, "11 bounded categories")
+expect(placeholders[RoraNotificationCategory.forUnread(1)] == "You have 1 new message", "singular wording")
+expect(placeholders[RoraNotificationCategory.forUnread(3)] == "You have 3 new messages", "plural wording")
+expect(placeholders[RoraNotificationCategory.forUnread(12)] == "You have 9+ new messages", "9+ wording")
+expect(placeholders[RoraNotificationCategory.conversation] == "You have new messages", "count-free wording")
+expect(placeholders.values.allSatisfy { !$0.contains("%") && !$0.contains("@") }, "no format specifiers, no identity")
 
 // ── Display details (contract section 4) ────────────────────────────────
 let dm: [String: Any] = ["v": 2, "kind": "dm", "unread": 3,

@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import axios from '../axios.jsx';
-import { createBadgeRefresher } from './badgeRefresh.js';
+import { createBadgeSync } from './badgeSync.js';
 import { conversationKey } from './conversationKey.js';
 import { isNativeTrial } from './native.js';
 import { apiOrigin } from './nativeMedia.js';
@@ -202,27 +202,26 @@ export async function syncNotificationState() {
 /**
  * A registration was confirmed: the first one after a launch or a sign-in is
  * where the iPhone's icon badge first learns the account's total, without
- * waiting for the app to leave and come back to the front.
+ * waiting for the app to leave and come back to the front. Not forced: on a
+ * foreground the foreground's own ask has just run, and the cooldown makes
+ * the two one request.
  */
 export async function notificationsRegistered() {
   await refreshBadge();
 }
 
-// GET /rora/main/push/badge -> setBadgeCount (badgeRefresh.js): an unknown
-// total leaves the badge as it is; an answer for another account, or one that
-// lands after a logout or an account switch, is dropped.
-const refreshIconBadge = createBadgeRefresher({
-  fetchBadge: async () => (await axios.get('/rora/main/push/badge')).data,
-  setBadge: (count) => RoraDevice.setBadgeCount({ count }),
+// GET /rora/main/push/badge -> setBadgeCount, through badgeSync.js, the badge's
+// one scheduler: an unknown total leaves the badge as it is; an answer for
+// another account, from before a logout or account change, or older than one
+// already applied, is dropped.
+const syncBadge = createBadgeSync({
   boundary: nativeSessionBoundary,
+  fetchBadge: async () => (await axios.get('/rora/main/push/badge')).data,
+  apply: (count) => RoraDevice.setBadgeCount({ count }),
   cooldownMs: FOREGROUND_COOLDOWN_MS,
 });
 
 async function refreshBadge({ force = false } = {}) {
   if (!isNativeTrial() || Capacitor.getPlatform() !== 'ios') return;
-  try {
-    await refreshIconBadge({ force });
-  } catch {
-    // A shell without setBadgeCount: the badge stays as it is.
-  }
+  await syncBadge({ force });
 }
