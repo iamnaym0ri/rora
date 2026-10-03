@@ -82,12 +82,15 @@ function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse }) 
     }
   };
 
+  // Like and comment show only a number, so their names say what it counts.
+  // The comment count opens the work in its own Verse, not a comments sheet
+  // (Reader and Showcase keep the work's discussion there); its name says so.
   return (
     <div className="main-recipe-card-actions">
-      <button type="button" className={liked ? "is-active" : ""} onClick={toggleLike} disabled={likePending || !likeAction?.endpoint}>
+      <button type="button" className={liked ? "is-active" : ""} onClick={toggleLike} disabled={likePending || !likeAction?.endpoint} aria-label={`${liked ? "Unlike" : "Like"} post, ${compactCount(stats.likeCount)} like${Number(stats.likeCount) === 1 ? "" : "s"}`}>
         <Heart size={13} fill={liked ? "currentColor" : "none"} /> {compactCount(stats.likeCount)}
       </button>
-      <button type="button" onClick={() => onEnterVerse?.(packet)} title="Open discussion in this Verse">
+      <button type="button" onClick={() => onEnterVerse?.(packet)} title="Open discussion in this Verse" aria-label={`${compactCount(stats.commentCount)} comment${Number(stats.commentCount) === 1 ? "" : "s"}, open discussion in this Verse`}>
         <MessageCircle size={13} /> {compactCount(stats.commentCount)}
       </button>
       <button type="button" className={packet?.meta?.isSaved ? "is-active" : ""} onClick={() => onSave?.(packet)}>

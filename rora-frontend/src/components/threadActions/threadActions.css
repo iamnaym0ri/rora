@@ -58,12 +58,11 @@
   box-shadow: 0 4px 14px var(--rora-shade-a34);
   color: var(--rora-tonetype-e9f0fa-a90);
   cursor: pointer;
-  /* Hidden from sight, never from assistive technology. An invisible trigger
-     that still answers taps is a control nobody can see and everybody hits,
-     so it takes no taps until it is revealed. But it is NOT
-     `visibility: hidden`: that removed it from the accessibility tree and the
-     tab order, and TalkBack, VoiceOver and a keyboard have no row to tap or
-     hover first. */
+  /* Hidden means HIDDEN: an invisible trigger that still answers taps is a
+     control nobody can see and everybody hits. Unseen and untappable, but
+     never `visibility: hidden`: that also took it out of the accessibility
+     tree and of keyboard focus, so VoiceOver could not reach Reply, Copy,
+     Edit, Unsend or Report from any row (8B round 2). */
   opacity: 0;
   pointer-events: none;
   transform: scale(.9);
@@ -93,7 +92,6 @@
 .rora-msg-actions:where(:not([data-input="pointer"])) > summary.rora-msg-actions-trigger:focus,
 .rora-msg-actions:where(:not([data-input="pointer"])):focus-within > summary.rora-msg-actions-trigger {
   opacity: 1;
-  visibility: visible;
   pointer-events: auto;
   transform: none;
   transition-delay: 0s;
@@ -115,7 +113,6 @@
   .aph-msg:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
   .rora-msg-host:hover .rora-msg-actions > summary.rora-msg-actions-trigger {
     opacity: 1;
-    visibility: visible;
     pointer-events: auto;
     transform: none;
     transition-delay: 0s;

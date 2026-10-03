@@ -2,42 +2,56 @@ import Foundation
 import Security
 
 /// The display credential for conversation notifications (notification
-/// contract v2, r4, sections 4 and 7): a read-only bearer for the two display
+/// contract v2, r5, sections 4 and 7): a read-only bearer for the three display
 /// routes, bound by the server to this installation, its attachment revision
 /// and the account, valid for 30 days. The app stores it
-/// (RoraDevice.setNotificationCredential) and clears it at every logout and
-/// account change (RoraDevice.clearNotificationState); the notification
-/// service extension reads it, and forgets it when the server says its
-/// binding was revoked.
+/// (RoraDevice.setNotificationCredential), asks whether its binding still
+/// holds after the web session ends (RoraDevice.notificationBindingStatus) and
+/// clears it at logout, at an account change and when the binding is revoked
+/// (RoraDevice.clearNotificationState); the notification service extension
+/// reads it, and forgets it when the server says its binding was revoked.
 ///
 /// Compiled into both targets. Foundation and Security only.
 struct RoraNotificationCredential: Codable, Equatable {
+    /// The contract's routes, pinned: the bearer is sent to these and nowhere
+    /// else, whatever a page hands over.
+    static let detailsRoute = "/rora/main/push/display"
+    static let avatarRoute = "/rora/main/push/display/avatar"
+    static let bindingRoute = "/rora/main/push/display/binding"
+
     let credential: String
     let expiresAt: Date
     let apiOrigin: String
     let detailsPath: String
     let avatarPath: String
+    /// r5. Nil when the registration came through a page older than r5 (no
+    /// `bindingPath`), and in a credential stored before r5: nothing is
+    /// derived, and the binding check answers `unknown`.
+    let bindingPath: String?
     let attachmentTag: String
 
     /// Everything the page hands over is checked before it is stored: a bearer
     /// of the issued form, an https origin with nothing after the host (the
-    /// bearer is never sent anywhere else), the two route shapes and a 32-hex
-    /// attachment tag.
+    /// bearer is never sent anywhere else), the contract's routes exactly
+    /// (`bindingPath` may be absent) and a 32-hex attachment tag.
     static func validated(credential: String, expiresAt: String, apiOrigin: String,
-                          detailsPath: String, avatarPath: String, attachmentTag: String) -> RoraNotificationCredential? {
+                          detailsPath: String, avatarPath: String, bindingPath: String = "",
+                          attachmentTag: String) -> RoraNotificationCredential? {
         guard credential.hasPrefix("rpd1."), credential.count <= 4096,
               credential.unicodeScalars.allSatisfy({ (33...126).contains($0.value) }),
               let expiry = parseDate(expiresAt),
               let origin = URLComponents(string: apiOrigin), origin.scheme == "https",
               let host = origin.host, !host.isEmpty, origin.user == nil, origin.password == nil,
               origin.path.isEmpty || origin.path == "/", origin.query == nil, origin.fragment == nil,
-              isRoute(detailsPath), isRoute(avatarPath),
+              detailsPath == detailsRoute, avatarPath == avatarRoute,
+              bindingPath.isEmpty || bindingPath == bindingRoute,
               attachmentTag.range(of: "^[0-9a-f]{32}$", options: .regularExpression) != nil
         else { return nil }
         let port = origin.port.map { ":\($0)" } ?? ""
         return RoraNotificationCredential(credential: credential, expiresAt: expiry,
                                           apiOrigin: "https://\(host.lowercased())\(port)",
                                           detailsPath: detailsPath, avatarPath: avatarPath,
+                                          bindingPath: bindingPath.isEmpty ? nil : bindingPath,
                                           attachmentTag: attachmentTag)
     }
 
@@ -49,8 +63,9 @@ struct RoraNotificationCredential: Codable, Equatable {
         return URL(string: "\(apiOrigin)\(path)?e=\(encoded)")
     }
 
-    private static func isRoute(_ path: String) -> Bool {
-        path.count <= 200 && path.range(of: "^(/[A-Za-z0-9_-]+)+$", options: .regularExpression) != nil
+    /// The binding route (r5), or nil when the registration did not name it.
+    var bindingURL: URL? {
+        bindingPath.flatMap { URL(string: "\(apiOrigin)\($0)") }
     }
 
     static func parseDate(_ value: String) -> Date? {
@@ -230,22 +245,66 @@ enum RoraNotificationStore {
     }
 }
 
-/// Conversation notification categories. With previews hidden, iOS shows only
-/// the category's placeholder, so the unread count lives in the category: one
-/// per count 1-9 and one for "9+", worded like the server's generic text
-/// (contract section 5). Apple's `%u` counts the notifications in a thread,
-/// and Rora keeps one per conversation, so it cannot stand in for the count.
-/// The app registers them at launch; the extension picks one per push.
+/// Whether this installation's notification binding still holds after the web
+/// session ended (contract r5, `GET /push/display/binding`, section 4). Only a
+/// positive answer moves anything: `revoked` clears, everything unknown keeps.
+enum RoraNotificationBinding {
+    enum Status: String {
+        /// The binding holds: keep the credential and the notifications.
+        case active
+        /// The credential is older than 30 days: keep the enrollment; the
+        /// next registration (it needs a session) refreshes it.
+        case expired
+        /// Logout, account change, device revoke, revoke-all, password
+        /// change, deletion, restriction or downgrade: clear.
+        case revoked
+        /// No credential stored: nothing to check.
+        case none
+        /// Offline, timeout, 429, 5xx, `credential_invalid`, no binding route,
+        /// or an answer about a binding replaced meanwhile: change nothing.
+        case unknown
+    }
+
+    /// One request, answered within this or `unknown` (section 7).
+    static let timeout: TimeInterval = 4
+
+    /// The table in section 4. `status` is nil for no answer (timeout, offline).
+    static func status(httpStatus: Int?, body: Data?) -> Status {
+        let object = body.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+        switch httpStatus {
+        case 200:
+            return object?["v"] as? Int == 2 && object?["status"] as? String == "active" ? .active : .unknown
+        case 401:
+            switch object?["code"] as? String {
+            case "credential_revoked": return .revoked
+            case "credential_expired": return .expired
+            default: return .unknown
+            }
+        default:
+            return .unknown
+        }
+    }
+}
+
+/// Conversation notification categories (contract r5, section 7). With
+/// previews hidden, iOS shows only the category's placeholder, so the unread
+/// count lives in the category: one per count 1-9 and one for "9+", worded
+/// like the server's generic text. The server puts the one for `n` in
+/// `aps.category`; the extension re-sets it from the details' current unread
+/// count, and every fallback uses the count-free one, since the payload's
+/// count may be stale or not this account's. Apple's `%u` counts the
+/// notifications in a thread, and Rora keeps one per conversation, so it
+/// cannot stand in for the count. The app registers them at launch.
 enum RoraNotificationCategory {
-    /// No count: an alert that cannot show one truthfully (a stale push, or
+    /// No count: an alert that cannot show one truthfully (any fallback, or
     /// a conversation read elsewhere since).
     static let conversation = "rora.conversation"
 
     static func forUnread(_ count: Int) -> String {
         switch count {
         case ..<1: return conversation
-        case 1...9: return "\(conversation).\(count)"
-        default: return "\(conversation).9plus"
+        case 1...9: return "\(conversation).n\(count)"
+        default: return "\(conversation).n9plus"
         }
     }
 

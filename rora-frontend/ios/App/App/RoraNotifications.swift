@@ -3,7 +3,7 @@ import Intents
 import UIKit
 import UserNotifications
 
-/// Conversation notifications (notification contract v2, r1, section 7): the
+/// Conversation notifications (notification contract v2, r5, section 7): the
 /// RoraDevice methods the page calls. The notification service extension
 /// (RoraNotificationService) reads what setNotificationCredential stores.
 extension RoraDevicePlugin {
@@ -28,6 +28,10 @@ extension RoraDevicePlugin {
     /// `registration.display` from the server, handed straight over (the page
     /// keeps no copy), with the registration's attachment tag.
     /// `{ credential: null }` (a protocol 1 registration) deletes what is stored.
+    /// A credential for another binding than the one stored (a different tag)
+    /// first clears everything the stored one showed (r5): a new tag is a new
+    /// binding, even when the page could not know the previous account (a
+    /// cold start after the session ended).
     @objc func setNotificationCredential(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard self.trusted(call) else { return }
@@ -41,34 +45,111 @@ extension RoraDevicePlugin {
                 apiOrigin: call.getString("apiOrigin") ?? "",
                 detailsPath: call.getString("detailsPath") ?? "",
                 avatarPath: call.getString("avatarPath") ?? "",
+                bindingPath: call.getString("bindingPath") ?? "",
                 attachmentTag: call.getString("attachmentTag") ?? ""
             ) else {
                 call.reject("Invalid notification credential")
                 return
             }
+            if case .stored(let previous, _) = RoraNotificationStore.reading(), previous.attachmentTag != value.attachmentTag {
+                // Its keychain part is done when this returns, so nothing can
+                // run between the clear and the adoption below.
+                Self.clearEverything { _ in }
+            }
             if RoraNotificationStore.adopt(value) { call.resolve() } else { call.reject("Notification credential not stored") }
         }
     }
 
-    /// At logout and at every account change: the credential goes, Rora's
-    /// delivered notifications go (with the names and pictures they show),
-    /// the icon badge clears, the conversations donated to iOS for those
-    /// notifications are deleted, and no conversation counts as open. No
-    /// picture is kept anywhere else.
+    /// At logout, at every account change, at a restriction and when the
+    /// binding is known to be revoked (never on a web-session 401/440 alone,
+    /// r5): the credential goes, Rora's delivered notifications go (with the
+    /// names and pictures they show), the icon badge clears, the
+    /// conversations donated to iOS for those notifications are deleted, and
+    /// no conversation counts as open. No picture is kept anywhere else.
     @objc func clearNotificationState(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard self.trusted(call) else { return }
-            RoraForegroundPresentation.setActiveConversation(nil)
-            // The boundary goes first (RoraNotificationStore.clear), so an
-            // extension already enriching a push sees the account gone at its
-            // next check and cannot bring a name, picture or count back.
-            let cleared = RoraNotificationStore.clear()
-            UNUserNotificationCenter.current().removeAllDeliveredNotifications()
-            Self.applyBadge(0) { _ in
-                INInteraction.deleteAll { _ in
-                    call.resolve(["credentialCleared": cleared])
+            Self.clearEverything { cleared in call.resolve(["credentialCleared": cleared]) }
+        }
+    }
+
+    /// After the web session ended (r5, section 8): does this installation's
+    /// notification binding still hold? One GET to the binding route the
+    /// registration named, with the stored credential, no cookie, 4 s; the
+    /// credential never crosses the bridge. `revoked` clears everything here,
+    /// before answering, so the cleanup never depends on the page staying
+    /// alive. An answer about a binding replaced or cleared meanwhile changes
+    /// nothing and reads `unknown`, so a late answer cannot clear the next
+    /// account's.
+    @objc func notificationBindingStatus(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(call) else { return }
+            let asked: RoraNotificationCredential
+            let generation: Int?
+            switch RoraNotificationStore.reading() {
+            case .unavailable:
+                call.resolve(["status": RoraNotificationBinding.Status.unknown.rawValue]); return
+            case .absent:
+                call.resolve(["status": RoraNotificationBinding.Status.none.rawValue]); return
+            case .stored(let credential, let boundary):
+                // A credential left behind a clear belongs to no one.
+                guard boundary?.state != .cleared else {
+                    call.resolve(["status": RoraNotificationBinding.Status.none.rawValue]); return
                 }
+                asked = credential
+                generation = boundary?.generation
             }
+            guard let url = asked.bindingURL else {
+                call.resolve(["status": RoraNotificationBinding.Status.unknown.rawValue]); return
+            }
+            var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData,
+                                     timeoutInterval: RoraNotificationBinding.timeout)
+            request.httpMethod = "GET"
+            request.httpShouldHandleCookies = false
+            request.setValue("Bearer \(asked.credential)", forHTTPHeaderField: "Authorization")
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            let session = URLSession(configuration: Self.bindingSessionConfiguration())
+            session.dataTask(with: request) { body, response, _ in
+                session.finishTasksAndInvalidate()
+                let status = RoraNotificationBinding.status(httpStatus: (response as? HTTPURLResponse)?.statusCode, body: body)
+                DispatchQueue.main.async {
+                    guard case .stored(let current, let boundary) = RoraNotificationStore.reading(), current == asked,
+                          boundary?.generation == generation, boundary?.state != .cleared else {
+                        call.resolve(["status": RoraNotificationBinding.Status.unknown.rawValue]); return
+                    }
+                    guard status == .revoked else { call.resolve(["status": status.rawValue]); return }
+                    Self.clearEverything { _ in call.resolve(["status": status.rawValue]) }
+                }
+            }.resume()
+        }
+    }
+
+    /// No cookie store, no cache, nothing waiting for a network: the binding
+    /// check answers within its 4 s or reads `unknown`.
+    private static func bindingSessionConfiguration() -> URLSessionConfiguration {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        configuration.timeoutIntervalForRequest = RoraNotificationBinding.timeout
+        configuration.timeoutIntervalForResource = RoraNotificationBinding.timeout
+        configuration.waitsForConnectivity = false
+        return configuration
+    }
+
+    /// What clearNotificationState removes. The boundary goes first
+    /// (RoraNotificationStore.clear), so an extension already enriching a push
+    /// sees the account gone at its next check and cannot bring a name,
+    /// picture or count back; then the delivered notifications, the badge and
+    /// the donated conversations. The keychain part is done when this
+    /// returns; `completion` follows the rest. Main thread.
+    private static func clearEverything(completion: @escaping (Bool) -> Void) {
+        RoraForegroundPresentation.setActiveConversation(nil)
+        let cleared = RoraNotificationStore.clear()
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        applyBadge(0) { _ in
+            INInteraction.deleteAll { _ in completion(cleared) }
         }
     }
 
