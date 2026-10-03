@@ -20,6 +20,54 @@ function focusableWithin(root) {
 }
 
 /**
+ * The element that had focus when an overlay opened, then each of its
+ * ancestors. Captured at open time: once a subtree is removed it no longer
+ * leads back to the document, so the ancestors that survive can only be
+ * found from here.
+ */
+export function focusReturnPath(node) {
+  const path = [];
+  for (let current = node; current && current.nodeType === 1; current = current.parentElement) {
+    path.push(current);
+  }
+  return path;
+}
+
+/**
+ * Give focus back along `path` (focusReturnPath). The element that had focus
+ * first, whatever it is. When it is gone (removed, or inside a menu that
+ * closed as it opened this overlay), the nearest surviving fallback: the
+ * trigger of a disclosure it sat in (a `<details>`'s summary, which is what
+ * a closed menu's item falls back to), else an ancestor that is itself a
+ * focusable control. Focus never escapes into a region that is inert (another
+ * overlay is still open over it). Returns the element that took focus, or
+ * null when none could, which leaves focus where the browser put it.
+ */
+export function restoreFocusAlong(path, doc = typeof document === "undefined" ? null : document) {
+  for (let index = 0; index < path.length; index += 1) {
+    const node = path[index];
+    if (!node?.isConnected) continue;
+    if (node.closest?.("[inert]")) return null;
+    const candidates = [];
+    if (index === 0) {
+      candidates.push(node);
+    } else {
+      if (node.tagName === "DETAILS") {
+        const summary = Array.from(node.children || []).find((child) => child.tagName === "SUMMARY");
+        if (summary) candidates.push(summary);
+      }
+      if (node.matches?.(FOCUSABLE_SELECTOR)) candidates.push(node);
+    }
+    for (const candidate of candidates) {
+      if (typeof candidate.focus !== "function") continue;
+      candidate.focus({ preventScroll: true });
+      if (doc?.activeElement === candidate) return candidate;
+    }
+  }
+  return null;
+}
+
+/**
  * The modal contract every sheet and drawer shares.
  *
  * While `active`:
@@ -34,7 +82,8 @@ function focusableWithin(root) {
  * On deactivation the siblings are restored and focus returns to the element
  * that had it when the overlay opened, after React has removed the overlay —
  * restoring earlier aims `.focus()` at a node about to unmount and strands
- * focus on <body>.
+ * focus on <body>. If that element has gone in the meantime, focus goes to
+ * the nearest surviving fallback instead (restoreFocusAlong).
  *
  * The keydown listener is on `document` in the CAPTURE phase and never stops
  * propagation: a host that also handles Escape (to clear its own state) still
@@ -50,7 +99,7 @@ export default function useModalFocus({ active, containerRef, onEscape }) {
     const container = containerRef.current;
     if (!container) return undefined;
 
-    const trigger = document.activeElement;
+    const returnPath = focusReturnPath(document.activeElement);
     const layer = container.parentElement;
     const changed = [];
     if (layer?.parentElement) {
@@ -98,9 +147,7 @@ export default function useModalFocus({ active, containerRef, onEscape }) {
       document.removeEventListener("keydown", onKeyDown, true);
       for (const node of changed) node.inert = false;
       window.requestAnimationFrame(() => {
-        if (trigger?.isConnected && typeof trigger.focus === "function" && !trigger.closest?.("[inert]")) {
-          trigger.focus({ preventScroll: true });
-        }
+        restoreFocusAlong(returnPath);
       });
     };
   }, [active, containerRef]);

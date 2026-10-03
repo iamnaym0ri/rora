@@ -1,0 +1,37 @@
+{
+ "about": "Round 3 on-device checks on the A16 (Galaxy A16, Android 16, laptop debug signer). Pixel comparisons are of PRIVATE screencaps of the same screen reached by the same scripted steps (scripts/screen-compare.mjs, surface-capture.mjs, menu-capture.mjs), compared below the status bar (rows 105-2339 of 1080x2340), channel delta > 8 counted; every screenshot was deleted right after its comparison. Facts only, no names or message text.",
+ "noiseBaseline": {
+  "sameBuildTwoCaptures": "0 of 2,413,800 pixels differ (069128c3 web, DM thread); same on ac701f1d warm vs warm and warm vs cold start"
+ },
+ "iosMergeVisualAB": {
+  "builds": "069128c3 web bundle (index.html 94fe486f...) vs ac701f1d (APK 8a5a7fa6..., reproduced byte for byte by a clean rebuild)",
+  "dmThread": "0 of 2,413,800 differ under identical steps (force-stop, launch, Messages, DM, newest message)",
+  "harnessCorrection": "A first comparison found 160,380 differing pixels; the 'before' capture had been taken from the warm state the owner-window dry run left. Repeated under identical steps: 0. The trigger's new opacity-0 rendering (ea39f47c) was also checked directly on one build by forcing visibility:hidden on every trigger: 0 differ, so the hidden trigger paints nothing despite its backdrop-filter."
+ },
+ "a11yMerge3b61948b": {
+  "dmThread": "0 differ vs ac701f1d",
+  "longPressMenuOpen": "0 differ vs ac701f1d (menu open by a real long press, adb swipe in place 900 ms)",
+  "androidBackWithMenuOpen": { "before_ac701f1d": "left the conversation for the list; the menu stayed open", "after_3b61948b": "the menu closed; still in the conversation" },
+  "keyboardAndAssistivePath_3b61948b": {
+   "focusOnTrigger": "revealed (opacity 0.9), marker keys",
+   "enter": "menu open, focus on the first item (Reply)",
+   "escape": "menu closed, focus back on the trigger",
+   "androidBackAfterEnter": "menu closed, focus on the trigger, still in the conversation",
+   "harnessNote": "DevTools key events need text \"\\r\" to activate a summary; run 1 without it opened nothing and is not counted"
+  },
+  "touchLongPressFocus": "focus stays on <body> after a touch long press (the menu still opens and Back closes it); no visible effect. Keyboard/assistive opening moves focus into the menu. Recorded, not changed."
+ },
+ "a11yBatch11c8554b": {
+  "feedTop": "0 differ vs 3b61948b",
+  "feedCommentsSheetOpen": { "pixels": "0 differ vs 3b61948b", "before": { "role": null, "name": null, "focusInSheet": false, "inertSiblings": 0 }, "after": { "role": "dialog", "name": "Comments", "focusInSheet": true, "focus": "Close comments (screen-reader-only)", "inertSiblings": 36, "androidBack": "closed; focus back on the comment button; 0 inert left" } },
+  "settingsNotifications": { "pixels": "0 differ vs 3b61948b", "switchDescribedBy": { "before": null, "after": "the row's description id" } },
+  "genericFeedCard": "see a11y-generic-card-probe.json: names 'Like post, 0 likes' / '0 comments, open discussion in this Verse'; like sent POST /rora/main/feed/posts/:n/like (failed by DevTools before it left the phone: no server change); comment count opened /verse/<slug>/feed"
+ },
+ "messagesOpenPath_069128c3": {
+  "method": "DevTools logpoints in the packaged bundle (scripts/logpoint-probe.mjs) at the realtime client's 'subscribed' resync and the conversation's onUpdate, with the conversation opened by a real tap from the list while the stream was open",
+  "dmWithHistory": "opening full load at +128 ms; subscription POSTs; resync reason 'subscribed' at +1328 ms with the opening load already landed; exactly one since-load (+1520 ms); no second full load",
+  "emptyGroup": "opening full load landed first; resync 'subscribed'; no cursor (0 messages) -> one full reread, as designed",
+  "quietMinute": "9 requests in 60 s with a conversation open (calls/active x4, inbox unread 1, heartbeat 1, threads list 1, look-into 1, one 60 s floor since-poll)"
+ },
+ "settingsHarnessFault": "One capture run showed 'Failed to load settings' with no request sent: the harness had pressed Back at the app's root (Rora minimised; a backgrounded WebView stalls requests and timers). Re-run with the app in front: Settings loaded normally. Not an app defect."
+}

@@ -43,12 +43,14 @@ import {
 } from "../feed/joinedVerseBundles.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet, MobileOverlayLayer } from "../mobile/MobileOverlayPrimitives.jsx";
+import useModalFocus from "../mobile/useModalFocus.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
 import { getSafeNavigationTarget, toClientPath } from "../utils/safeNavigation.js";
 import { useDoubleTapAction } from "../../utils/useDoubleTapAction.js";
+import { isTextEntry } from "../../components/threadActions/menuFocus.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 import { resolveMediaUrl } from "../../blocks/features/showcase/showcaseMedia.js";
@@ -69,6 +71,28 @@ const RECIPE_NATIVE_RENDERERS = new Set([
   "CollectionAtlasEntryCard",
   "DiscoveryLoopSignalCard",
 ]);
+
+// A comment's "Confirm delete" replaces the Delete button that asked for it,
+// and focus on the removed button would fall to <body> with nothing said.
+// The confirmation takes focus as it appears (a stable callback ref, so React
+// calls it only then), unless someone is typing: that would drop the
+// keyboard.
+function focusConfirmation(node) {
+  if (!node || typeof document === "undefined" || isTextEntry(document.activeElement)) return;
+  node.focus({ preventScroll: true });
+}
+
+// Cancel swaps the confirmation back to Delete; focus follows it there if it
+// fell to <body> on the way.
+function focusDeleteAfterCancel(cancelButton) {
+  const actions = cancelButton?.parentElement;
+  if (!actions || typeof window === "undefined") return;
+  window.requestAnimationFrame(() => {
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    actions.querySelector("button.is-danger")?.focus({ preventScroll: true });
+  });
+}
 
 function renderFeedFocusOverlay(content) {
   if (typeof document === "undefined") return content;
@@ -597,6 +621,17 @@ function JoinedVerseMediaTile({
   // Android's Back closes the comments, as it closes the app's other sheets.
   // It used to leave the Feed for the previous section instead.
   useDismissLayer(mobileMode && commentsOpen, () => setCommentsOpen(false));
+  // On a phone the comments are a sheet over the whole app: a dialog to screen
+  // readers too, with the shared modal contract (the app behind is inert, focus
+  // moves in and comes back to the comment button, Escape closes). The iPhone
+  // has no Back button, so the sheet also carries a close control that only
+  // screen readers see; its look is unchanged.
+  const commentsSheetRef = useRef(null);
+  useModalFocus({
+    active: mobileMode && commentsOpen,
+    containerRef: commentsSheetRef,
+    onEscape: () => setCommentsOpen(false),
+  });
 
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [carouselBaselineHeight, setCarouselBaselineHeight] = useState(null);
@@ -969,7 +1004,7 @@ function JoinedVerseMediaTile({
       className={`main-media-tile-action${likedByMe ? " is-on is-liked" : ""}`}
       onClick={onToggleLike}
       disabled={likePending || !likeAction?.endpoint}
-      aria-label="Like post"
+      aria-label={`${likedByMe ? "Unlike" : "Like"} post, ${formatCount(likeCount)} like${Number(likeCount) === 1 ? "" : "s"}`}
     >
       <Heart size={14} fill={likedByMe ? "currentColor" : "none"} />
       {formatCount(likeCount)}
@@ -980,7 +1015,8 @@ function JoinedVerseMediaTile({
       type="button"
       className={`main-media-tile-action${commentsOpen ? " is-on" : ""}`}
       onClick={onToggleComments}
-      aria-label={commentsOpen ? "Close comments" : "Open comments"}
+      aria-label={`${formatCount(commentCount)} comment${Number(commentCount) === 1 ? "" : "s"}`}
+      aria-expanded={commentsOpen}
     >
       <MessageCircle size={14} />
       {formatCount(commentCount)}
@@ -1136,13 +1172,16 @@ function JoinedVerseMediaTile({
       <MobileOverlayLayer enabled={mobileMode}>
         <div className={`main-media-tile-comments${commentsOpen ? " is-open" : ""}`}>
           <div
+            ref={commentsSheetRef}
             className={`main-media-tile-comments-inner${commentsDragging ? " is-dragging" : ""}`}
+            {...(mobileMode ? { role: "dialog", "aria-modal": "true", "aria-label": "Comments", tabIndex: -1 } : {})}
             style={mobileMode && (commentsDragY || commentsDragging)
               ? { transform: `translateY(${commentsDragY}px)`, transition: commentsDragging ? "none" : undefined }
               : undefined}
           >
             {mobileMode ? (
               <>
+                <button type="button" className="rora-sr-only" onClick={() => setCommentsOpen(false)}>Close comments</button>
                 <span className="main-media-comments-handle" aria-hidden="true" {...commentsGrabHandlers} />
                 <div className="main-media-comments-mobile-head" {...commentsGrabHandlers}>
                   <div>
@@ -1188,7 +1227,7 @@ function JoinedVerseMediaTile({
                         ) : null}
                         {Number(comment.userId) === Number(viewerUserId) ? (
                           String(confirmDeleteCommentId || "") === String(comment.id) ? (
-                            <><button type="button" className="is-danger" onClick={() => void deleteComment(comment)} disabled={String(mutatingCommentId || "") === String(comment.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
+                            <><button ref={focusConfirmation} type="button" className="is-danger" aria-label="Confirm: Delete comment" onClick={() => void deleteComment(comment)} disabled={String(mutatingCommentId || "") === String(comment.id)}>Confirm delete</button><button type="button" onClick={(event) => { focusDeleteAfterCancel(event.currentTarget); setConfirmDeleteCommentId(null); }}>Cancel</button></>
                           ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(comment.id)); }}>Delete</button>
                         ) : null}
                         {Number(comment.userId) && Number(comment.userId) !== Number(viewerUserId) ? (
@@ -1226,7 +1265,7 @@ function JoinedVerseMediaTile({
                                   {Number(reply.userId) === Number(viewerUserId) ? <>
                                     {String(editingCommentId || "") !== String(reply.id) ? <button type="button" onClick={() => { setConfirmDeleteCommentId(null); setEditingCommentId(String(reply.id)); setCommentEditDraft(reply.text); }}>Edit</button> : null}
                                     {String(confirmDeleteCommentId || "") === String(reply.id) ? (
-                                      <><button type="button" className="is-danger" onClick={() => void deleteComment(reply)} disabled={String(mutatingCommentId || "") === String(reply.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
+                                      <><button ref={focusConfirmation} type="button" className="is-danger" aria-label="Confirm: Delete reply" onClick={() => void deleteComment(reply)} disabled={String(mutatingCommentId || "") === String(reply.id)}>Confirm delete</button><button type="button" onClick={(event) => { focusDeleteAfterCancel(event.currentTarget); setConfirmDeleteCommentId(null); }}>Cancel</button></>
                                     ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(reply.id)); }}>Delete</button>}
                                   </> : (
                                     <button type="button" onClick={() => void reportSubject(REPORT_SUBJECT_TYPES.COMMENT, reply.id, reply)}>Report</button>
@@ -1888,6 +1927,12 @@ export default function FeedSection({ versePriorityContext = null }) {
     setAppealModalState({ open: false, appealMeta: null });
     setAppealDraft("");
   }, [appealSubmitting]);
+
+  // The post overlay is a dialog with the shared focus contract (its own
+  // Escape handler stays): focus moves in, the app behind is inert, and focus
+  // returns to the post on close.
+  const postOverlayShellRef = useRef(null);
+  useModalFocus({ active: Boolean(postOverlayState), containerRef: postOverlayShellRef });
 
   const closePostOverlay = useCallback(() => {
     if (!postOverlayState) return;
@@ -2619,9 +2664,11 @@ export default function FeedSection({ versePriorityContext = null }) {
           className={`main-feed-post-overlay-backdrop${postOverlayClosing ? " is-closing" : ""}`}
           role="dialog"
           aria-modal="true"
+          aria-label="Post"
           onMouseDown={closePostOverlay}
         >
           <div
+            ref={postOverlayShellRef}
             className="main-feed-post-overlay-shell"
             onMouseDown={(event) => event.stopPropagation()}
           >

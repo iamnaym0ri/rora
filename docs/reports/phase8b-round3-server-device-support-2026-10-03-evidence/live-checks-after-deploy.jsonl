@@ -1,0 +1,15 @@
+{"at":"2026-10-03T18:36:58.076Z","check":"health","status":"ok","deployedSha":"68b6bd6f3a7f","checks":{"supabase":"healthy","sessionStore":"healthy","redis":"healthy"}}
+{"at":"2026-10-03T18:37:00.530Z","check":"s1_register","status":201,"protocol":1,"display":false,"installation":"8100b7df"}
+{"at":"2026-10-03T18:37:00.794Z","check":"s1_binding_names_session","attachedTo":78,"namesThisSession":true}
+{"at":"2026-10-03T18:37:01.306Z","check":"s4_streams_open","a":200,"b":200}
+{"at":"2026-10-03T18:37:01.986Z","check":"s1_logout_answers_after_detach","status":200,"ms":417,"attachedWhenAnswered":null,"reason":"logout"}
+{"at":"2026-10-03T18:37:01.986Z","check":"s4_requests_in_flight_across_signout","statuses":[200,200,200]}
+{"at":"2026-10-03T18:37:01.987Z","check":"s4_signed_out_stream_ends","ended":true,"msAfterLogoutAnswer":-116,"frames":1}
+{"at":"2026-10-03T18:37:04.254Z","check":"s4_signed_out_session_row","rowsNow":0}
+{"at":"2026-10-03T18:37:04.491Z","check":"s4_old_cookie_me","status":401}
+{"at":"2026-10-03T18:37:04.660Z","check":"s4_old_cookie_new_stream","status":401}
+{"at":"2026-10-03T18:37:04.824Z","check":"s1_old_cookie_register","status":401}
+{"at":"2026-10-03T18:37:05.068Z","check":"s1_installation_after_all","attachedTo":null}
+{"at":"2026-10-03T18:37:37.401Z","check":"s4_other_stream_stays","open":true,"framesBefore":1,"framesAfter":2,"rows":1}
+{"at":"2026-10-03T18:37:37.726Z","check":"s4_other_session_me","status":200}
+{"at":"2026-10-03T18:37:38.971Z","check":"s4_signed_out_session_row_final","rows":0}

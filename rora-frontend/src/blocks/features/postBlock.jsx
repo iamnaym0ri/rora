@@ -172,6 +172,7 @@ function PostItem({ data, variant, canInteract, onOpenProfile, onOpenComments, o
             onClick={toggleLike}
             disabled={!canInteract || busy}
             title="Like"
+            aria-label={`${liked ? "Unlike" : "Like"}, ${likeCount ?? 0} like${Number(likeCount) === 1 ? "" : "s"}`}
           >
             <HeartI />
             <span className="v-post-actionCount">{likeCount}</span>
@@ -183,6 +184,7 @@ function PostItem({ data, variant, canInteract, onOpenProfile, onOpenComments, o
             onClick={() => onOpenComments?.(data.id)}
             disabled={!canInteract}
             title="Comments"
+            aria-label={`Comments, ${data.comment_count ?? 0}`}
           >
             <CommentI />
             <span className="v-post-actionCount">{data.comment_count ?? 0}</span>

@@ -18,6 +18,7 @@ import {
   getPacketPostType,
   getPacketSubaccountId,
 } from "../../main/contracts/contentPacket.js";
+import { innerControlTarget } from "../../components/threadActions/innerControl.js";
 import "../../verse.css";
 
 const FEED_EVENT_ENDPOINT = "/verses/feed/event";
@@ -1004,7 +1005,11 @@ function FeedCard({
       className={`feed-card card-${card} type-${item.postType} family-${contentFamily} layout-${layoutFamily} focus-${focusMode}${compositionMode ? ` composition-${compositionMode}` : ""}${isSensitiveBlurred ? " is-sensitive" : ""}`}
       data-feed-entity-id={entityId}
       data-feed-entity-kind={entityKind}
-      onClick={onClick}
+      // The card opens its post; a control inside it (the author) acts alone.
+      onClick={(event) => {
+        if (innerControlTarget(event.target, event.currentTarget)) return;
+        onClick();
+      }}
       onPointerDown={startLongPress}
       onPointerUp={cancelLongPress}
       onPointerLeave={cancelLongPress}

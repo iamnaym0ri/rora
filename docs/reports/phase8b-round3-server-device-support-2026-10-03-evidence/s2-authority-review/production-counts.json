@@ -1,0 +1,28 @@
+[
+ {
+  "verses_has_verse_name": false,
+  "containment_rows": "0",
+  "containment_events": "0",
+  "reader_works": "45",
+  "reader_works_archived": "0",
+  "reader_works_with_media": "0",
+  "fence_rows": "0",
+  "posts_content_warning": "0",
+  "posts_enforced_classification": "0",
+  "atlas_loop_posts_marked": "0",
+  "posts_media_owned_url_form": "0",
+  "posts_metadata_media_or_attachments": "0",
+  "visible_pending_review": "0",
+  "private_verse_user_settings": "0",
+  "private_personas": "0",
+  "predefined_nonpublic_name_keyed": "0",
+  "predefined_nonpublic_numeric": "0",
+  "dormant_verses": "0",
+  "invalidation_queue_drained": "1",
+  "containment_triggers": "0",
+  "v4_md5": "730ec4a9c0a95dfe862726f4000b6b17",
+  "mac_v2_md5": "6f2dffae4027165d4d62fbe8f668b7b5",
+  "verse_available_md5": "11a92b2bc588ac3c9a83f765cbe704aa",
+  "resource_v3_md5": "059a77220838dc4669d697aa9d8786f8"
+ }
+]

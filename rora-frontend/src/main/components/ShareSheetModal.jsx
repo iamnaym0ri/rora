@@ -1,5 +1,5 @@
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Check,
@@ -21,6 +21,7 @@ import LoadingState from "../../components/LoadingState.jsx";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { isNativeTrial, shareCanonicalLink } from '../../platform/native.js';
 import { registerNativeDismiss } from '../../platform/backStack.js';
+import useModalFocus from '../mobile/useModalFocus.js';
 
 function normalizeFriendRow(row = {}) {
   const userId = Number(row?.userId ?? row?.friend_id ?? row?.friendId ?? row?.id ?? 0);
@@ -289,6 +290,11 @@ export default function ShareSheetModal({
 }) {
   const [shareLoading, setShareLoading] = useState(false);
   useEffect(() => open && isNativeTrial() ? registerNativeDismiss(onClose) : undefined, [open, onClose]);
+  // The shared focus contract (its own Escape handler stays): focus moves in on
+  // open and back to the opener on close, and the page behind is inert.
+  const sheetCardRef = useRef(null);
+  const sheetTitleId = useId();
+  useModalFocus({ active: Boolean(open && target), containerRef: sheetCardRef });
   const [shareError, setShareError] = useState("");
   const [resolvedShare, setResolvedShare] = useState(null);
   const [canonicalUrl, setCanonicalUrl] = useState("");
@@ -961,9 +967,11 @@ export default function ShareSheetModal({
       className="main-share-sheet-overlay"
       role="dialog"
       aria-modal="true"
+      aria-labelledby={sheetTitleId}
       onPointerDown={() => onClose?.()}
     >
       <div
+        ref={sheetCardRef}
         className={`main-share-sheet-card${isProfileShare ? " is-profile-sheet" : ""}`}
         data-dragging={dragY > 0 ? "true" : "false"}
         style={dragY > 0 ? { transform: `translate3d(0, ${dragY}px, 0)`, transition: "none" } : undefined}
@@ -978,9 +986,9 @@ export default function ShareSheetModal({
         >
           <div className={`main-share-sheet-head-copy${isProfileShare ? " is-profile-head-copy" : ""}`}>
             {isProfileShare ? (
-              <h3>{profileHeading}</h3>
+              <h3 id={sheetTitleId}>{profileHeading}</h3>
             ) : (
-              <h3>{genericHeading}</h3>
+              <h3 id={sheetTitleId}>{genericHeading}</h3>
             )}
           </div>
           <button

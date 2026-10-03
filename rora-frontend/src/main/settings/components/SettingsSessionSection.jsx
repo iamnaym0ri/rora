@@ -91,6 +91,7 @@ function PasswordChangeForm() {
         type="password"
         className="main-settings-text-input"
         placeholder="Current password"
+        aria-label="Current password"
         autoComplete="current-password"
         value={currentPassword}
         disabled={busy}
@@ -100,6 +101,7 @@ function PasswordChangeForm() {
         type="password"
         className="main-settings-text-input"
         placeholder="New password"
+        aria-label="New password"
         autoComplete="new-password"
         value={newPassword}
         disabled={busy}
@@ -109,6 +111,7 @@ function PasswordChangeForm() {
         type="password"
         className="main-settings-text-input"
         placeholder="Confirm new password"
+        aria-label="Confirm new password"
         autoComplete="new-password"
         value={confirmPassword}
         disabled={busy}

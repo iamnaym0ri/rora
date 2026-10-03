@@ -1,5 +1,6 @@
 import useDismissLayer from "../../platform/useDismissLayer.js";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
+import useModalFocus from "../mobile/useModalFocus.js";
 import { XI } from "../../assets/svg.jsx";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 
@@ -17,6 +18,11 @@ export default function MainSurfaceModal({
   // Real-modal contract: lock the page behind the modal while it's open.
   useBodyScrollLock(!!open);
   useDismissLayer(!!open, onClose);
+  // ...and the shared focus contract: focus moves in on open and back to the
+  // opener on close, the page behind is inert, Escape closes.
+  const cardRef = useRef(null);
+  const titleId = useId();
+  useModalFocus({ active: !!open, containerRef: cardRef, onEscape: () => onClose?.() });
 
   // Phone-only swipe-down-to-close. Drag is captured on the header grip zone so
   // it never fights the scrollable body. Harmless on desktop (a deliberate
@@ -54,9 +60,11 @@ export default function MainSurfaceModal({
       className={`main-surface-modal-overlay${overlayClassName ? ` ${overlayClassName}` : ""}`}
       role="dialog"
       aria-modal="true"
+      aria-labelledby={title ? titleId : undefined}
       onMouseDown={onClose}
     >
       <div
+        ref={cardRef}
         className={`main-surface-modal-card${cardClassName ? ` ${cardClassName}` : ""}`}
         data-dragging={dragY > 0 ? "true" : "false"}
         style={dragY > 0 ? { transform: `translate3d(0, ${dragY}px, 0)`, transition: "none" } : undefined}
@@ -70,7 +78,7 @@ export default function MainSurfaceModal({
           onPointerDown={handleDragStart}
         >
           <div>
-            <h3>{title}</h3>
+            <h3 id={titleId}>{title}</h3>
             {subtitle ? <p>{subtitle}</p> : null}
           </div>
           <button type="button" className="main-surface-modal-close" onClick={onClose} aria-label="Close modal">

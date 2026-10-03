@@ -297,7 +297,7 @@ test.describe("mobile-messages-phase3", () => {
       touches: [],
     });
     await expect(mediaMessage).toHaveClass(/is-selected/);
-    await expect(mediaMessageMenu).toBeVisible();
+    await expectTriggerRevealed(mediaMessageMenu);
     await mediaMessageMenu.dispatchEvent("touchstart", {
       touches: [{ identifier: 4, clientX: 370, clientY: 340 }],
     });

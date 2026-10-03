@@ -1008,6 +1008,7 @@ export default function SettingsPage() {
                       type="text"
                       className="main-settings-text-input"
                       placeholder="Enter backer code"
+                      aria-label="Backer code"
                       value={backerCode}
                       disabled={backerRedeemStatus === "loading"}
                       onChange={(e) => {
