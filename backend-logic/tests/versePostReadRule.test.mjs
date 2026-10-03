@@ -187,7 +187,7 @@ function fakeDatabase(tables, { hidden = [] } = {}) {
   };
   const rpc = async (name, args) => {
     calls.push(`rpc:${name}`);
-    if (name !== 'account_is_hidden') throw new Error(`unexpected rpc ${name}`);
+    if (name !== 'account_content_hidden_v1') throw new Error(`unexpected rpc ${name}`);
     return { data: hidden.includes(Number(args.p_user_id)), error: null };
   };
   return { from, rpc, calls };
@@ -239,7 +239,7 @@ describe('mainPostAccess composition', () => {
     const count = (name) => database.calls.filter((c) => c === name).length;
     expect({ posts: count('rora_posts'), personas: count('verse_sub_accounts'), verses: count('verses'), aliases: count('media_legacy_context_aliases'),
       containment: count('verse_platform_containment'), verseModeration: count('moderation_subject_state'), memberships: count('verse_memberships'),
-      settings: count('verse_user_settings'), age: count('rora'), owners: count('rpc:account_is_hidden') })
+      settings: count('verse_user_settings'), age: count('rora'), owners: count('rpc:account_content_hidden_v1') })
       .toEqual({ posts: 1, personas: 1, verses: 1, aliases: 1, containment: 1, verseModeration: 1, memberships: 1, settings: 1, age: 0, owners: 2 });
     const mainOnly = fakeDatabase(base());
     await access.visiblePostReferences([7], 5, { database: mainOnly, moderate: async (rows) => rows });

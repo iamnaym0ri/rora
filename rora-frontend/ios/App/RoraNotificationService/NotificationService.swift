@@ -217,7 +217,13 @@ final class NotificationService: UNNotificationServiceExtension {
             enriched = content
             outcome = "\(details.kind.rawValue) details, plain"
         }
-        guard stillCurrent(push) else { return (minimal(original), "minimal: cleared before completion") }
+        guard stillCurrent(push) else {
+            // The account went while the conversation was being donated: the
+            // app's clear may already have deleted the donations, so this
+            // one goes here.
+            try? await INInteraction.delete(with: [interaction.identifier])
+            return (minimal(original), "minimal: cleared before completion")
+        }
         return (enriched, outcome)
     }
 
@@ -236,7 +242,7 @@ final class NotificationService: UNNotificationServiceExtension {
         request.setValue("Bearer \(credential.credential)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json, image/*", forHTTPHeaderField: "Accept")
         do {
-            let (body, response) = try await session.data(for: request)
+            let (body, response) = try await session.data(for: request, delegate: NoRedirects.shared)
             guard let http = response as? HTTPURLResponse else { return nil }
             return Answer(status: http.statusCode, mimeType: http.mimeType, body: body)
         } catch {
@@ -251,7 +257,9 @@ final class NotificationService: UNNotificationServiceExtension {
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.timeoutIntervalForRequest = RoraNotificationPlan.detailsTimeout
-        configuration.timeoutIntervalForResource = RoraNotificationPlan.budget
+        // Per request, from start to the last byte: a slow answer that keeps
+        // trickling cannot hold the notification past its 4 s.
+        configuration.timeoutIntervalForResource = RoraNotificationPlan.detailsTimeout
         configuration.waitsForConnectivity = false
         return URLSession(configuration: configuration)
     }
@@ -279,5 +287,16 @@ final class NotificationService: UNNotificationServiceExtension {
         guard let url = Bundle.main.url(forResource: "RoraIcon", withExtension: "png"),
               let data = try? Data(contentsOf: url) else { return nil }
         return INImage(imageData: data)
+    }
+}
+
+/// The bearer goes to the pinned route only: a redirect is not followed (the
+/// answer is the redirect itself, which reads as unavailable).
+private final class NoRedirects: NSObject, URLSessionTaskDelegate {
+    static let shared = NoRedirects()
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
     }
 }

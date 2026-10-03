@@ -24,7 +24,10 @@ test('iOS notification extension: payload, details, avatar and credential fixtur
       const binary = join(dir, 'fixtures');
       execFileSync('xcrun', ['swiftc', '-o', binary, ...SOURCES], { stdio: 'pipe' });
       const output = execFileSync(binary, { encoding: 'utf8' });
-      assert.match(output, /notification plan fixtures: (\d+)\/\1 passed/);
+      const [, passed] = output.match(/notification plan fixtures: (\d+)\/\1 passed/) || [];
+      assert.ok(passed, output);
+      // A floor, so a deleted decision cannot pass unnoticed (round 3: 128).
+      assert.ok(Number(passed) >= 128, `only ${passed} decisions ran`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

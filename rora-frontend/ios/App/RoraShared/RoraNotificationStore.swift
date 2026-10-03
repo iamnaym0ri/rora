@@ -84,13 +84,24 @@ struct RoraNotificationBoundary: Codable, Equatable {
     enum State: String, Codable {
         /// A credential was stored for the account now signed in.
         case active
-        /// Logout, account change or a revoked binding: pushes still on their
-        /// way belong to no one on this phone.
+        /// Logout, account change or a revoked binding, and the app has
+        /// cleared what that binding showed: pushes still on their way belong
+        /// to no one on this phone.
         case cleared
+        /// The extension learned that the binding was revoked
+        /// (`credential_revoked`) and forgot its credential; the app has not
+        /// yet cleared what that binding showed (badge, delivered
+        /// notifications, donated conversations). It does at its next chance
+        /// (RoraStaleNotifications, notificationBindingStatus), then marks
+        /// `cleared`. An older build reading this reads no boundary.
+        case revoked
     }
     let state: State
     let generation: Int
     let at: Date
+
+    /// The binding has ended on this phone (cleared, or revoked and about to be).
+    var ended: Bool { state != .active }
 }
 
 /// What the shared keychain holds, as the extension can see it.
@@ -162,27 +173,48 @@ enum RoraNotificationStore {
 
     // MARK: - The extension's side
 
+    /// The boundary is read before and after the credential: the app writes
+    /// them as a pair (clear: boundary then credential; adopt: credential then
+    /// boundary), so a boundary that changed in between means the pair was
+    /// caught mid-write. Read again; if it keeps changing, report no
+    /// credential, which every caller treats as not this account's.
     static func reading() -> RoraNotificationReading {
-        let credential = read(account)
-        let boundary = read(boundaryAccount)
-        if credential == .locked || boundary == .locked { return .unavailable }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        var known: RoraNotificationBoundary?
-        if case .data(let data) = boundary { known = try? decoder.decode(RoraNotificationBoundary.self, from: data) }
-        if case .data(let data) = credential, let value = try? decoder.decode(RoraNotificationCredential.self, from: data) {
-            return .stored(value, known)
+        var latest: RoraNotificationBoundary?
+        for _ in 0..<3 {
+            let before = read(boundaryAccount)
+            let credential = read(account)
+            let boundary = read(boundaryAccount)
+            if credential == .locked || boundary == .locked || before == .locked { return .unavailable }
+            var known: RoraNotificationBoundary?
+            if case .data(let data) = boundary { known = try? decoder.decode(RoraNotificationBoundary.self, from: data) }
+            latest = known
+            guard before == boundary else { continue }
+            if case .data(let data) = credential, let value = try? decoder.decode(RoraNotificationCredential.self, from: data) {
+                return .stored(value, known)
+            }
+            return .absent(known)
         }
-        return .absent(known)
+        return .absent(latest)
+    }
+
+    /// The boundary as last written (nil when never written or unreadable).
+    static func boundary() -> RoraNotificationBoundary? {
+        guard case .data(let data) = read(boundaryAccount) else { return nil }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try? decoder.decode(RoraNotificationBoundary.self, from: data)
     }
 
     /// The server says this binding was replaced (`credential_revoked`). Only
     /// a credential still stored for that binding goes, so a late answer about
-    /// an earlier account cannot remove the next one's.
+    /// an earlier account cannot remove the next one's. The boundary becomes
+    /// `revoked`: the app clears what the binding showed at its next chance.
     static func forget(attachmentTag: String) {
         guard var request = query(account) else { return }
         request[kSecAttrLabel as String] = attachmentTag
-        if SecItemDelete(request as CFDictionary) == errSecSuccess { mark(.cleared) }
+        if SecItemDelete(request as CFDictionary) == errSecSuccess { mark(.revoked) }
     }
 
     // MARK: -
