@@ -1,0 +1,657 @@
+{
+ "at": "2026-10-03T21:37:52.122Z",
+ "database": "gate_edit_proof",
+ "template": "schema_current",
+ "codeUnderTest": "fix-ecc98e5adc93a11d0294e741591e78b159549e57",
+ "migration": {
+  "file": "TRACK_B_2026-10-03_publication_gate_edits.sql",
+  "sha256": "3a1da316e97c47aa8ee9056c87248327ccf43d26199f0350361fe8b719e8c0bb",
+  "rollback": {
+   "file": "TRACK_B_2026-10-03_publication_gate_edits.rollback.sql",
+   "sha256": "e5657cf1ab4c14c0b236bbcae551966301a0328844d3f7bc75e0001e913a2652"
+  }
+ },
+ "productionState": [
+  {
+   "file": "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+   "sha256": "39d3460efcea5af9e289647eb640b9f7e2bb8393335953ed005467d257d38dc1"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_push_session_ref.sql",
+   "sha256": "1a56e1dde4b061c0d1754af22b20e6bb9bd94cbc638bec86b075323377dffe8d"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+   "sha256": "bd4442990ab2e78e8472dd8230df23a6de7ae6a9780e7af6d853b65c61f2136c"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_ban_hides_content.sql",
+   "sha256": "9c97061d5d70e18a5178a0a53c1226927954c3af3e2383da03b09067dec07904"
+  }
+ ],
+ "productionMd5": {
+  "public.mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "afca3c9dfa3bb0990f7489833596edeb",
+  "public.update_verse_post(integer,bigint,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9e2846dbade68b3194e2bc461a6c3be4",
+  "public.create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9cbade6fb705ece473441bb6d109753a",
+  "public.get_verse_post(integer,bigint)": "2943e622feeb8ab5b09f9c8831a8f6ca",
+  "public.rora_post_publication_hold_v1()": "5a723672a9463798747dc3ea1b19248a",
+  "public.mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "529654637be8ab0b17f5c94a48d2138f",
+  "public.media_authority_change_v2()": "f53600c68fe32a0cd9070a7630e4ef91"
+ },
+ "md5": {
+  "previous": {
+   "public.mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "afca3c9dfa3bb0990f7489833596edeb",
+   "public.update_verse_post(integer,bigint,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9e2846dbade68b3194e2bc461a6c3be4",
+   "public.create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9cbade6fb705ece473441bb6d109753a",
+   "public.get_verse_post(integer,bigint)": "2943e622feeb8ab5b09f9c8831a8f6ca",
+   "public.rora_post_publication_hold_v1()": "5a723672a9463798747dc3ea1b19248a",
+   "public.mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "529654637be8ab0b17f5c94a48d2138f",
+   "public.media_authority_change_v2()": "f53600c68fe32a0cd9070a7630e4ef91"
+  },
+  "afterApply": {
+   "public.mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "81c07179945fa265480985897ea90d20",
+   "public.update_verse_post(integer,bigint,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9e2846dbade68b3194e2bc461a6c3be4",
+   "public.create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9cbade6fb705ece473441bb6d109753a",
+   "public.get_verse_post(integer,bigint)": "2943e622feeb8ab5b09f9c8831a8f6ca",
+   "public.rora_post_publication_hold_v1()": "5a723672a9463798747dc3ea1b19248a",
+   "public.mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "529654637be8ab0b17f5c94a48d2138f",
+   "public.media_authority_change_v2()": "f53600c68fe32a0cd9070a7630e4ef91",
+   "trigger": "16e65ef81d865dccc07ff7c5f161231f",
+   "editHold": "05bc9ee26256fa8330da16f5420870d2",
+   "releasable": "e7a2d0ac82f587970d1508a4071631cd"
+  },
+  "afterRollback": {
+   "public.mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "afca3c9dfa3bb0990f7489833596edeb",
+   "public.update_verse_post(integer,bigint,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9e2846dbade68b3194e2bc461a6c3be4",
+   "public.create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9cbade6fb705ece473441bb6d109753a",
+   "public.get_verse_post(integer,bigint)": "2943e622feeb8ab5b09f9c8831a8f6ca",
+   "public.rora_post_publication_hold_v1()": "5a723672a9463798747dc3ea1b19248a",
+   "public.mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "529654637be8ab0b17f5c94a48d2138f",
+   "public.media_authority_change_v2()": "f53600c68fe32a0cd9070a7630e4ef91"
+  },
+  "afterReapply": {
+   "public.mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "81c07179945fa265480985897ea90d20",
+   "public.update_verse_post(integer,bigint,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9e2846dbade68b3194e2bc461a6c3be4",
+   "public.create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9cbade6fb705ece473441bb6d109753a",
+   "public.get_verse_post(integer,bigint)": "2943e622feeb8ab5b09f9c8831a8f6ca",
+   "public.rora_post_publication_hold_v1()": "5a723672a9463798747dc3ea1b19248a",
+   "public.mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "529654637be8ab0b17f5c94a48d2138f",
+   "public.media_authority_change_v2()": "f53600c68fe32a0cd9070a7630e4ef91"
+  }
+ },
+ "cells": [
+  {
+   "scenario": "1 allowed post edited into review-required text",
+   "name": "before the edit the post is published to other members",
+   "pass": true,
+   "observed": {
+    "viewer": "full",
+    "state": "visible"
+   }
+  },
+  {
+   "scenario": "1 allowed post edited into review-required text",
+   "name": "the edit is held: other members get nothing, the author is told it is in review",
+   "pass": true,
+   "observed": {
+    "status": 200,
+    "review": {
+     "status": "in_review",
+     "reason": "awaiting_human_review"
+    },
+    "state": [
+     "soft_hidden",
+     "pending_review"
+    ],
+    "viewer": "nothing",
+    "author": "under_review_notice"
+   }
+  },
+  {
+   "scenario": "1 allowed post edited into review-required text",
+   "name": "the hold is bound to exactly the stored revision",
+   "pass": true,
+   "observed": {
+    "bound": "1725052e5f7df536883dfdad6a9f563bd89c1ee8500b5d9f54401f6ff3dfea81",
+    "expected": "1725052e5f7df536883dfdad6a9f563bd89c1ee8500b5d9f54401f6ff3dfea81"
+   }
+  },
+  {
+   "scenario": "2 edit into refused content",
+   "name": "refused before the write: the stored text never changes",
+   "pass": true,
+   "observed": {
+    "status": 422,
+    "code": "content_refused",
+    "storedText": "Another harmless caption",
+    "state": "visible"
+   }
+  },
+  {
+   "scenario": "3 replacement media bytes",
+   "name": "the released picture post and its bytes are public",
+   "pass": true,
+   "observed": {
+    "viewer": "full",
+    "bytes": true
+   }
+  },
+  {
+   "scenario": "3 replacement media bytes",
+   "name": "replacing the picture holds the post; the new bytes are refused to other members",
+   "pass": true,
+   "observed": {
+    "state": [
+     "soft_hidden",
+     "pending_review"
+    ],
+    "holdReason": "uncertain_result",
+    "viewer": "nothing",
+    "viewerBytes": false,
+    "authorBytes": false,
+    "review": {
+     "status": "in_review",
+     "reason": "uncertain_result"
+    }
+   }
+  },
+  {
+   "scenario": "3 replacement media bytes",
+   "name": "the new bytes are queued for media review",
+   "pass": true,
+   "observed": {
+    "jobs": [
+     [
+      "s3-original.jpg",
+      "pending"
+     ],
+     [
+      "s3-replacement.jpg",
+      "pending"
+     ]
+    ]
+   }
+  },
+  {
+   "scenario": "3 replacement media bytes",
+   "name": "a clean, complete scan of the stored revision releases it (authorized release)",
+   "pass": true,
+   "observed": {
+    "state": "visible",
+    "viewer": "full",
+    "bytes": true,
+    "worker": [
+     {
+      "job": 5000001,
+      "action": "pass",
+      "completed": 1,
+      "scanned": 1,
+      "released": true
+     },
+     {
+      "job": 5000002,
+      "action": "pass",
+      "completed": 1,
+      "scanned": 1,
+      "released": false
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "3 replacement media bytes",
+   "name": "a replacement the scan flags is quarantined, never published",
+   "pass": true,
+   "observed": {
+    "state": "quarantined",
+    "viewerBytes": false,
+    "worker": [
+     {
+      "job": 5000003,
+      "action": "review",
+      "completed": 0,
+      "scanned": 1
+     },
+     {
+      "job": 5000004,
+      "action": "skipped",
+      "reason": "already_decided"
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "4 text-only edit of an approved picture post (policy: re-screened as a whole)",
+   "name": "held until the whole post is re-screened; the existing job is re-armed",
+   "pass": true,
+   "observed": {
+    "state": [
+     "soft_hidden",
+     "pending_review"
+    ],
+    "jobs": [
+     "pending"
+    ]
+   }
+  },
+  {
+   "scenario": "4 text-only edit of an approved picture post (policy: re-screened as a whole)",
+   "name": "the rescan of the new revision releases it",
+   "pass": true,
+   "observed": {
+    "state": "visible",
+    "worker": [
+     {
+      "job": 5000005,
+      "action": "pass",
+      "completed": 1,
+      "scanned": 1,
+      "released": true
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "5 a re-save of unchanged content (pin, cover, visibility)",
+   "name": "a published post stays published and is not re-screened",
+   "pass": true,
+   "observed": {
+    "state": "visible",
+    "before": "visible",
+    "jobs": [
+     "done"
+    ]
+   }
+  },
+  {
+   "scenario": "5 a re-save of unchanged content (pin, cover, visibility)",
+   "name": "a post still held for its scan stays releasable after the re-save",
+   "pass": true,
+   "observed": {
+    "state": "visible",
+    "worker": [
+     {
+      "job": 5000009,
+      "action": "pass",
+      "completed": 1,
+      "scanned": 1,
+      "released": true
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "6 a person's approval (clear) of old content, then an edit",
+   "name": "after the person's approval the post is public",
+   "pass": true,
+   "observed": {
+    "viewer": "full"
+   }
+  },
+  {
+   "scenario": "6 a person's approval (clear) of old content, then an edit",
+   "name": "the approval does not cover the edit: held, approval kept only as superseded",
+   "pass": true,
+   "observed": {
+    "state": [
+     "soft_hidden",
+     "pending_review"
+    ],
+    "viewer": "nothing",
+    "viewerBytes": false,
+    "superseded": true,
+    "humanClearedAt": null
+   }
+  },
+  {
+   "scenario": "6 a person's approval (clear) of old content, then an edit",
+   "name": "the new revision is released only by its own complete scan",
+   "pass": true,
+   "observed": {
+    "state": "visible",
+    "worker": [
+     {
+      "job": 5000011,
+      "action": "pass",
+      "completed": 1,
+      "scanned": 1,
+      "released": true
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "7 a person's restore (actioned_by) of old content, then an edit adding media",
+   "name": "the restore does not cover the edit: held, the restore kept as superseded",
+   "pass": true,
+   "observed": {
+    "state": [
+     "soft_hidden",
+     "pending_review"
+    ],
+    "actionedBy": null,
+    "superseded": {
+     "actionedBy": "cce88e3d-cb81-42e4-86db-b53a90d5a893",
+     "supersededAt": "2026-10-03T21:37:59.803489+00:00",
+     "decisionState": "clean"
+    },
+    "viewer": "nothing"
+   }
+  },
+  {
+   "scenario": "7 a person's restore (actioned_by) of old content, then an edit adding media",
+   "name": "the added media is actually screened (not skipped as already decided)",
+   "pass": true,
+   "observed": {
+    "state": "quarantined",
+    "worker": [
+     {
+      "job": 5000012,
+      "action": "review",
+      "completed": 0,
+      "scanned": 1
+     }
+    ],
+    "providerCalls": 1
+   }
+  },
+  {
+   "scenario": "8 hidden content stays unavailable until its authorized release",
+   "name": "a person's removal survives an edit",
+   "pass": true,
+   "observed": {
+    "state": "removed",
+    "viewer": "removed"
+   }
+  },
+  {
+   "scenario": "8 hidden content stays unavailable until its authorized release",
+   "name": "a person's hide survives an edit and a clean scan",
+   "pass": true,
+   "observed": {
+    "state": [
+     "soft_hidden",
+     "actioned"
+    ],
+    "viewer": "nothing"
+   }
+  },
+  {
+   "scenario": "8 hidden content stays unavailable until its authorized release",
+   "name": "a hold that needs a person is not turned into an automatic one by editing",
+   "pass": true,
+   "observed": {
+    "state": [
+     "soft_hidden",
+     "pending_review"
+    ],
+    "boundReason": "awaiting_human_review",
+    "worker": [
+     {
+      "job": 5000014,
+      "action": "pass",
+      "completed": 1,
+      "scanned": 1,
+      "released": false
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "8 hidden content stays unavailable until its authorized release",
+   "name": "an edit never releases a pending hold by itself",
+   "pass": true,
+   "observed": {
+    "state": [
+     "soft_hidden",
+     "pending_review"
+    ]
+   }
+  },
+  {
+   "scenario": "8 hidden content stays unavailable until its authorized release",
+   "name": "the edited pending hold is released by a complete scan of the stored revision",
+   "pass": true,
+   "observed": {
+    "state": "visible",
+    "worker": [
+     {
+      "job": 5000015,
+      "action": "pass",
+      "completed": 1,
+      "scanned": 1,
+      "released": true
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "9 late automation versus human decisions",
+   "name": "a: the old scan goes stale; the edit stays held under its own (human-review) block",
+   "pass": true,
+   "observed": {
+    "first": {
+     "job": 5000017,
+     "action": "stale",
+     "reason": "source_or_decision_changed"
+    },
+    "state": [
+     "soft_hidden",
+     "pending_review"
+    ],
+    "boundReason": "awaiting_human_review"
+   }
+  },
+  {
+   "scenario": "9 late automation versus human decisions",
+   "name": "b: a late clean result cannot replace a person's newer removal",
+   "pass": true,
+   "observed": {
+    "state": "removed",
+    "worker": [
+     {
+      "job": 5000018,
+      "action": "stale",
+      "reason": "source_or_decision_changed"
+     },
+     {
+      "job": 5000018,
+      "action": "skipped",
+      "reason": "already_decided"
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "9 late automation versus human decisions",
+   "name": "c: a person's approval of the edited revision survives a job queued before it",
+   "pass": true,
+   "observed": {
+    "state": "visible",
+    "worker": [
+     {
+      "job": 5000020,
+      "action": "skipped",
+      "reason": "human_decision_preserved"
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "9 late automation versus human decisions",
+   "name": "d: the post-write evaluation and the automatic baseline cannot release it",
+   "pass": true,
+   "observed": {
+    "state": [
+     "soft_hidden",
+     "pending_review"
+    ]
+   }
+  },
+  {
+   "scenario": "10 Reader work edit (typed route)",
+   "name": "a body edited into refused content is never written",
+   "pass": true,
+   "observed": {
+    "refused": {
+     "code": "content_refused",
+     "status": 422
+    },
+    "storedBody": "A harmless reader body"
+   }
+  },
+  {
+   "scenario": "10 Reader work edit (typed route)",
+   "name": "a body edited into review-required text is held in the same write",
+   "pass": true,
+   "observed": {
+    "state": [
+     "soft_hidden",
+     "pending_review"
+    ],
+    "viewer": "nothing",
+    "review": {
+     "status": "in_review",
+     "reason": "awaiting_human_review"
+    }
+   }
+  },
+  {
+   "scenario": "11 legacy Main upload route (/rora/upload)",
+   "name": "a review-required legacy post is held from the instant it exists",
+   "pass": true,
+   "observed": {
+    "status": 200,
+    "state": [
+     "soft_hidden",
+     "pending_review"
+    ],
+    "viewer": "nothing"
+   }
+  },
+  {
+   "scenario": "11 legacy Main upload route (/rora/upload)",
+   "name": "refused legacy content is never written",
+   "pass": true,
+   "observed": {
+    "status": 422,
+    "storedRows": 0
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": "fresh_clone_at_production_state",
+   "pass": true,
+   "ms": 532,
+   "template": "schema_current",
+   "applied": [
+    "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+    "TRACK_B_2026-10-03_push_session_ref.sql",
+    "TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+    "TRACK_B_2026-10-03_ban_hides_content.sql"
+   ],
+   "equalsProduction": true
+  },
+  {
+   "name": "apply_twice_idempotent",
+   "pass": true,
+   "ms": 171,
+   "md5AfterApply": {
+    "public.mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "81c07179945fa265480985897ea90d20",
+    "public.update_verse_post(integer,bigint,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9e2846dbade68b3194e2bc461a6c3be4",
+    "public.create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9cbade6fb705ece473441bb6d109753a",
+    "public.get_verse_post(integer,bigint)": "2943e622feeb8ab5b09f9c8831a8f6ca",
+    "public.rora_post_publication_hold_v1()": "5a723672a9463798747dc3ea1b19248a",
+    "public.mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "529654637be8ab0b17f5c94a48d2138f",
+    "public.media_authority_change_v2()": "f53600c68fe32a0cd9070a7630e4ef91",
+    "trigger": "16e65ef81d865dccc07ff7c5f161231f",
+    "editHold": "05bc9ee26256fa8330da16f5420870d2",
+    "releasable": "e7a2d0ac82f587970d1508a4071631cd"
+   },
+   "idempotent": true,
+   "changedFromProduction": [
+    "public.mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)"
+   ],
+   "grants": {
+    "a": false,
+    "b": false,
+    "c": true,
+    "d": false
+   }
+  },
+  {
+   "name": "seeded",
+   "pass": true,
+   "ms": 55,
+   "users": 2,
+   "moderators": 1,
+   "policiesBefore": 0,
+   "readerWork": 99831
+  },
+  {
+   "name": "backend_over_postgrest",
+   "pass": true,
+   "ms": 1459,
+   "postgrest": "v14.12",
+   "proxy": "127.0.0.1",
+   "python": "embed-worker venv (psycopg)"
+  },
+  {
+   "name": "scenarios",
+   "pass": true,
+   "ms": 10769,
+   "cells": 31
+  },
+  {
+   "name": "migration_first_is_backward_compatible",
+   "pass": true,
+   "ms": 8,
+   "oldShapeReaderEdit": "accepted",
+   "stateUnchanged": "visible"
+  },
+  {
+   "name": "rollback_restores_production",
+   "pass": true,
+   "ms": 163,
+   "md5AfterRollback": {
+    "public.mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "afca3c9dfa3bb0990f7489833596edeb",
+    "public.update_verse_post(integer,bigint,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9e2846dbade68b3194e2bc461a6c3be4",
+    "public.create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9cbade6fb705ece473441bb6d109753a",
+    "public.get_verse_post(integer,bigint)": "2943e622feeb8ab5b09f9c8831a8f6ca",
+    "public.rora_post_publication_hold_v1()": "5a723672a9463798747dc3ea1b19248a",
+    "public.mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "529654637be8ab0b17f5c94a48d2138f",
+    "public.media_authority_change_v2()": "f53600c68fe32a0cd9070a7630e4ef91"
+   },
+   "triggerAndFunctionsGone": true,
+   "rollbackIdempotent": true,
+   "newCodeAgainstRolledBackSchema": "refused with error: structure of query does not match function result type"
+  },
+  {
+   "name": "reapply_after_rollback",
+   "pass": true,
+   "ms": 85,
+   "md5AfterReapply": {
+    "public.mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "81c07179945fa265480985897ea90d20",
+    "public.update_verse_post(integer,bigint,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9e2846dbade68b3194e2bc461a6c3be4",
+    "public.create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)": "9cbade6fb705ece473441bb6d109753a",
+    "public.get_verse_post(integer,bigint)": "2943e622feeb8ab5b09f9c8831a8f6ca",
+    "public.rora_post_publication_hold_v1()": "5a723672a9463798747dc3ea1b19248a",
+    "public.mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "529654637be8ab0b17f5c94a48d2138f",
+    "public.media_authority_change_v2()": "f53600c68fe32a0cd9070a7630e4ef91"
+   }
+  }
+ ],
+ "seeded": {
+  "users": 2,
+  "moderators": 1,
+  "policiesBefore": 0,
+  "readerWork": 99831
+ },
+ "passed": 31,
+ "failed": 0,
+ "result": "PASS",
+ "cloneDropped": true,
+ "finishedAt": "2026-10-03T21:38:05.826Z",
+ "totalMs": 13704
+}

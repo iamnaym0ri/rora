@@ -30,7 +30,10 @@ function selfVerseIdFrom(...candidates) {
   return null;
 }
 
-export async function upload(media, hashtags, tweet, type, userId) {
+// `metadata` carries the publication gate's block for a held post; the insert
+// trigger materialises the hold in the same transaction as the row.
+export async function upload(media, hashtags, tweet, type, userId, metadata = {}) {
+  const storedMetadata = metadata && typeof metadata === "object" ? metadata : {};
   const payload =
     type === "post"
       ? {
@@ -43,7 +46,7 @@ export async function upload(media, hashtags, tweet, type, userId) {
           mentions: [],
           post_location: {},
           visibility: "public",
-          metadata: {}
+          metadata: storedMetadata
         }
       : {
           user_id: userId,
@@ -55,7 +58,7 @@ export async function upload(media, hashtags, tweet, type, userId) {
           mentions: [],
           post_location: {},
           visibility: "public",
-          metadata: {}
+          metadata: storedMetadata
         };
 
   const { data, error } = await supabase

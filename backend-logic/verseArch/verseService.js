@@ -136,6 +136,7 @@ import { applyContentAccess, guardSingleContent } from "../roraArch/services/con
 import { classifyContent } from "../roraArch/contracts/contentEligibility.js";
 import { recordPostMediaRestriction } from "../mediaArch/mediaRestrictions.js";
 import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../moderationArch/moderation/publicationGate.js";
+import { EDIT_DECISIONS, metadataWithEditGate, screenPostEdit } from "../moderationArch/moderation/publicationEditGate.js";
 import { logger } from "../shared/logger.js";
 import { beginFeedObservation, FEED_STAGES } from "./shared/feedObservability.js";
 import { parseSeedRef, SEED_KINDS } from "./shared/seedIdentity.js";
@@ -14007,7 +14008,7 @@ export async function updateAestheticPost(req, res) {
     // the Atlas and Discovery Loop branches keep the existing metadata (and its
     // contentWarning / contentClassification) while their composers never send
     // `meta.contentWarning`.
-    const nextMetadata = collectionAtlasUpdateMeta
+    const builtMetadata = collectionAtlasUpdateMeta
       ? { ...existingMetadataForAtlas, collectionAtlas: collectionAtlasUpdateMeta }
       : discoveryLoopUpdateMeta
         ? { ...existingMetadataForDiscoveryLoop, discoveryLoop: discoveryLoopUpdateMeta }
@@ -14019,6 +14020,29 @@ export async function updateAestheticPost(req, res) {
             allowRemix: meta.allowRemix ?? true,
             contentWarning: readContentWarning(meta.contentWarning),
           };
+
+    // ── The publication gate, for an edit ──
+    // Before the write, exactly as on create: an edit can turn an approved post
+    // into anything, and every later hook either runs after the commit or defers
+    // to the decision made about the OLD content. Unchanged content (a pin, a
+    // cover, a visibility change) is not re-screened and keeps its decision;
+    // changed content is refused, or held by the trigger in the same
+    // transaction as the write. See `publicationEditGate.js`.
+    const editGate = await screenPostEdit({
+      previous: existingPostForMedia
+        ? { text: existingPostForMedia.text_content, media: existingPostForMedia.media, metadata: existingPostForMedia.metadata }
+        : null,
+      next: { text: caption, media },
+      postId,
+      surface: "verse_post_edit",
+    });
+    if (editGate.decision === EDIT_DECISIONS.REFUSED) {
+      logger.warn({ context: "updateAestheticPost", userId, postId, reasonCodes: editGate.gate?.reasonCodes || [] },
+        "Edit refused by the publication gate");
+      return res.status(422).json({ ok: false, error: editGate.safeReason, code: "content_refused" });
+    }
+    const nextMetadata = metadataWithEditGate(builtMetadata, editGate, existingPostForMedia?.metadata);
+
     const post = await verseModel.updateVersePost({
       userId,
       postId,
@@ -14072,7 +14096,19 @@ export async function updateAestheticPost(req, res) {
       }
     }
 
-    return res.json({ ok: true, postId: post.id, post: projectVersePostForResponse(post) });
+    // A held edit with pictures waits for the media scan, so wake the worker
+    // the way a create does instead of waiting for the next scheduler tick.
+    if (editGate.decision === EDIT_DECISIONS.HELD && editGate.gate?.checks?.media?.required) {
+      triggerEmbedWorkerProcess({ maxJobs: 3, maxSeconds: 25, traceId: getTraceId(req) })
+        .catch((e) => logger.warn({ err: e, context: 'embedWorker' }, 'Embed worker kick failed'));
+    }
+
+    // `review` is new and additive: present only when the edit is held, so the
+    // author can be told their change is in review rather than published.
+    return res.json({
+      ok: true, postId: post.id, post: projectVersePostForResponse(post),
+      ...(editGate.review ? { review: editGate.review } : {}),
+    });
   } catch (e) {
     logger.error({ err: e, context: 'updateAestheticPost' }, 'Update aesthetic post failed');
     return res.status(400).json({ ok: false, error: e.message || "update failed" });

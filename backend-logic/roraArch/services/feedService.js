@@ -6,6 +6,7 @@ import { emitPostLiked, emitPostUnliked, emitCommentCreated } from "./inboxServi
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { filterPosts, moderateMainPost } from "../../moderationArch/moderationHooks.js";
+import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../../moderationArch/moderation/publicationGate.js";
 
 function resolveAuthorId(post) {
   const candidates = [
@@ -84,12 +85,33 @@ export async function post(req, res) {
 
     const mediaPayload = { visualMedia: urls, caption };
 
+    // ── The publication gate ──
+    // This deprecated route writes a Main post as surely as /content/create
+    // does, so it is screened the same way before the insert: refused content
+    // is never written, held content carries the block the insert trigger
+    // turns into soft_hidden + pending_review. Only what the row stores is
+    // screened — a "post" keeps the caption and pictures, anything else is
+    // stored as a text-only tweet.
+    const storesMedia = type === "post";
+    const gate = await screenForPublication({
+      text: storesMedia ? caption || "" : tweet || "",
+      mediaUrls: storesMedia ? urls : [],
+      surface: "main_post_legacy",
+    });
+    if (gate.outcome === GATE_OUTCOMES.REJECTED) {
+      logger.warn({ context: "feedService.post", userId: parsedUser.id, reasonCodes: gate.reasonCodes },
+        "Publication refused by the gate");
+      return res.status(422).json({ error: gate.safeReason, code: "content_refused" });
+    }
+    const gateBlock = gateBlockFor(gate);
+
     const result = await feedModel.upload(
       mediaPayload,
       hashtagArray,
       tweet,
       type,
-      parsedUser.id
+      parsedUser.id,
+      gateBlock ? { moderationGate: gateBlock } : {}
     );
 
     if (result) {
