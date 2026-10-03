@@ -62,10 +62,9 @@ struct RoraDisplayDetails: Equatable {
 }
 
 enum RoraNotificationPlan {
-    /// The extension's total budget for one notification, of the roughly 30 s
-    /// iOS gives it; each request also has its own limit below.
-    static let budget: TimeInterval = 25
     /// Details answering later than this are treated as unavailable (section 4).
+    /// Each request is held to its limit from start to last byte, so details
+    /// and avatar together stay well inside the roughly 30 s iOS gives.
     static let detailsTimeout: TimeInterval = 4
     static let avatarTimeout: TimeInterval = 4
     static let avatarMaxBytes = 2 * 1024 * 1024
@@ -100,7 +99,7 @@ enum RoraNotificationPlan {
             // account's. Not broadened to get an alert out.
             return .minimal
         case .stored(let credential, let boundary):
-            guard boundary?.state != .cleared, push.attachmentTag == credential.attachmentTag else { return .minimal }
+            guard boundary?.ended != true, push.attachmentTag == credential.attachmentTag else { return .minimal }
             // Expired: generic until the next foreground registration refreshes it.
             guard credential.expiresAt > now else { return .generic }
             return .fetch(push, credential)
@@ -114,12 +113,29 @@ enum RoraNotificationPlan {
     static func stillCurrent(_ push: RoraConversationPush, reading: RoraNotificationReading) -> Bool {
         switch reading {
         case .unavailable:
+            // Readable when the work began; nothing says it changed.
             return true
-        case .absent(let boundary):
-            // Dropped by a protocol 1 registration (same account) or cleared.
-            return boundary?.state != .cleared
+        case .absent:
+            // No credential now (r5: no credential is minimal). A protocol 1
+            // registration carries no tag, so it cannot show that the account
+            // stayed the same.
+            return false
         case .stored(let credential, let boundary):
-            return boundary?.state != .cleared && credential.attachmentTag == push.attachmentTag
+            return boundary?.ended != true && credential.attachmentTag == push.attachmentTag
+        }
+    }
+
+    /// Whether a delivered conversation notification is known not to belong
+    /// to the binding now on this phone, so the app removes it when it next
+    /// runs (RoraStaleNotifications): every one after a clear or a revoke,
+    /// and another binding's. Protocol 1 notifications (no `push`) and the
+    /// current binding's stay; an unreadable keychain decides nothing.
+    static func isStale(_ push: RoraConversationPush, reading: RoraNotificationReading) -> Bool {
+        switch reading {
+        case .unavailable: return false
+        case .absent(let boundary): return boundary?.ended == true
+        case .stored(let credential, let boundary):
+            return boundary?.ended == true || push.attachmentTag != credential.attachmentTag
         }
     }
 

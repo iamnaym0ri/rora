@@ -61,6 +61,7 @@ expect(RoraConversationPush(userInfo: ["aps": ["alert": "x"]]) == nil, "no r at 
 let at = Date(timeIntervalSince1970: 1_790_000_000)
 let active = RoraNotificationBoundary(state: .active, generation: 4, at: at)
 let cleared = RoraNotificationBoundary(state: .cleared, generation: 5, at: at)
+let revoked = RoraNotificationBoundary(state: .revoked, generation: 6, at: at)
 let otherTag = String(repeating: "a", count: 32)
 let route = { (reading: RoraNotificationReading) in RoraNotificationPlan.route(userInfo: push(v2), reading: reading, now: now) }
 expect(RoraNotificationPlan.route(userInfo: push(v2.merging(["v": "1"]) { $1 }), reading: .stored(credential(), active), now: now) == .asSent, "v1 delivered as sent")
@@ -85,8 +86,31 @@ expect(RoraNotificationPlan.stillCurrent(started, reading: .stored(credential(),
 expect(!RoraNotificationPlan.stillCurrent(started, reading: .absent(cleared)), "logout meanwhile: no longer current")
 expect(!RoraNotificationPlan.stillCurrent(started, reading: .stored(credential(tag: otherTag), active)), "another account signed in meanwhile: no longer current")
 expect(!RoraNotificationPlan.stillCurrent(started, reading: .stored(credential(), cleared)), "cleared meanwhile: no longer current")
-expect(RoraNotificationPlan.stillCurrent(started, reading: .absent(active)), "protocol 1 drop meanwhile (same account): still current")
+expect(!RoraNotificationPlan.stillCurrent(started, reading: .absent(active)), "credential dropped meanwhile (no tag to prove the account): no longer current")
+expect(!RoraNotificationPlan.stillCurrent(started, reading: .absent(nil)), "credential gone, no boundary: no longer current")
+expect(!RoraNotificationPlan.stillCurrent(started, reading: .absent(revoked)), "extension learned of a revocation meanwhile: no longer current")
+expect(!RoraNotificationPlan.stillCurrent(started, reading: .stored(credential(), revoked)), "revoked boundary beside a credential: no longer current")
 expect(RoraNotificationPlan.stillCurrent(started, reading: .unavailable), "unreadable meanwhile: nothing says it changed")
+
+// ── A revoked binding (the extension heard credential_revoked) ──────────
+expect(route(.absent(revoked)) == .minimal, "revoked, credential forgotten: minimal")
+expect(route(.stored(credential(), revoked)) == .minimal, "revoked beside a credential: minimal")
+expect(revoked.ended && cleared.ended && !active.ended, "cleared and revoked end the binding; active does not")
+let boundaryCoder = JSONEncoder(); boundaryCoder.dateEncodingStrategy = .iso8601
+let boundaryDecoder = JSONDecoder(); boundaryDecoder.dateDecodingStrategy = .iso8601
+expect((try? boundaryDecoder.decode(RoraNotificationBoundary.self, from: boundaryCoder.encode(revoked))) == revoked, "revoked boundary round-trips")
+expect((try? boundaryDecoder.decode(RoraNotificationBoundary.self, from: Data(#"{"state":"cleared","generation":19,"at":"2026-10-03T17:26:00Z"}"#.utf8)))?.state == .cleared, "a boundary written by round 2 still reads")
+
+// ── The app's stale sweep (RoraStaleNotifications) ──────────────────────
+let stale = { (reading: RoraNotificationReading) in RoraNotificationPlan.isStale(started, reading: reading) }
+expect(!stale(.stored(credential(), active)), "current binding's notification: kept")
+expect(stale(.stored(credential(tag: otherTag), active)), "another binding's notification: removed")
+expect(stale(.absent(cleared)), "after a clear: removed")
+expect(stale(.absent(revoked)), "after a revocation: removed")
+expect(stale(.stored(credential(), cleared)), "credential left behind a clear: removed")
+expect(!stale(.absent(active)), "protocol 1 drop, binding not ended: kept (nothing says it is another account's)")
+expect(!stale(.absent(nil)), "never stored: kept")
+expect(!stale(.unavailable), "unreadable: kept")
 
 // ── Hidden-preview count categories (contract r5 §7: the server's names) ─
 expect(RoraNotificationCategory.forUnread(0) == "rora.conversation", "no count: the count-free category")

@@ -84,6 +84,12 @@ extension RoraDevicePlugin {
     @objc func notificationBindingStatus(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard self.trusted(call) else { return }
+            // The extension already heard `credential_revoked` for this
+            // binding: clear what it showed now, and say so.
+            if RoraNotificationStore.boundary()?.state == .revoked {
+                Self.clearEverything { _ in call.resolve(["status": RoraNotificationBinding.Status.revoked.rawValue]) }
+                return
+            }
             let asked: RoraNotificationCredential
             let generation: Int?
             switch RoraNotificationStore.reading() {
@@ -93,7 +99,7 @@ extension RoraDevicePlugin {
                 call.resolve(["status": RoraNotificationBinding.Status.none.rawValue]); return
             case .stored(let credential, let boundary):
                 // A credential left behind a clear belongs to no one.
-                guard boundary?.state != .cleared else {
+                guard boundary?.ended != true else {
                     call.resolve(["status": RoraNotificationBinding.Status.none.rawValue]); return
                 }
                 asked = credential
@@ -114,7 +120,7 @@ extension RoraDevicePlugin {
                 let status = RoraNotificationBinding.status(httpStatus: (response as? HTTPURLResponse)?.statusCode, body: body)
                 DispatchQueue.main.async {
                     guard case .stored(let current, let boundary) = RoraNotificationStore.reading(), current == asked,
-                          boundary?.generation == generation, boundary?.state != .cleared else {
+                          boundary?.generation == generation, boundary?.ended != true else {
                         call.resolve(["status": RoraNotificationBinding.Status.unknown.rawValue]); return
                     }
                     guard status == .revoked else { call.resolve(["status": status.rawValue]); return }
@@ -144,10 +150,26 @@ extension RoraDevicePlugin {
     /// picture or count back; then the delivered notifications, the badge and
     /// the donated conversations. The keychain part is done when this
     /// returns; `completion` follows the rest. Main thread.
-    private static func clearEverything(completion: @escaping (Bool) -> Void) {
+    ///
+    /// An extension that passed its last check just before the clear can
+    /// still post, set a badge or donate after it (it runs for up to about
+    /// 30 s). So the sweep runs again 5 s and 30 s later, while nothing has
+    /// been adopted since: stale notifications, the donations, and the badge
+    /// unless the page has set one since (RoraBadgeFence).
+    static func clearEverything(completion: @escaping (Bool) -> Void) {
         RoraForegroundPresentation.setActiveConversation(nil)
         let cleared = RoraNotificationStore.clear()
+        RoraBadgeFence.cleared()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        let clearedGeneration = RoraNotificationStore.boundary()?.generation
+        for delay in [5.0, 30.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                guard let boundary = RoraNotificationStore.boundary(), boundary.generation == clearedGeneration,
+                      boundary.ended else { return }
+                RoraStaleNotifications.sweep()
+                INInteraction.deleteAll { _ in }
+            }
+        }
         applyBadge(0) { _ in
             INInteraction.deleteAll { _ in completion(cleared) }
         }
@@ -162,6 +184,7 @@ extension RoraDevicePlugin {
                 call.reject("A count of 0 or more is required")
                 return
             }
+            RoraBadgeFence.pageSet()
             Self.applyBadge(min(count, 99_999)) { applied in
                 UNUserNotificationCenter.current().getNotificationSettings { settings in
                     call.resolve(["applied": applied, "badgeSetting": Self.describe(settings.badgeSetting)])
@@ -209,7 +232,7 @@ extension RoraDevicePlugin {
         return value
     }
 
-    private static func applyBadge(_ count: Int, completion: @escaping (Bool) -> Void) {
+    static func applyBadge(_ count: Int, completion: @escaping (Bool) -> Void) {
         if #available(iOS 16.0, *) {
             UNUserNotificationCenter.current().setBadgeCount(count) { error in completion(error == nil) }
         } else {
@@ -294,10 +317,15 @@ enum RoraNotificationCategories {
 /// Removes delivered conversation notifications that are known not to belong
 /// to the account now on this phone: a push that arrived after a logout or an
 /// account change (the extension already showed it minimal, without a name or
-/// count), or one with another binding's tag. Runs whenever the app becomes
-/// active, which is the first moment it can; iOS keeps whatever was shown
-/// until then. Protocol 1 notifications and the current account's are left
-/// alone.
+/// count), or one with another binding's tag (RoraNotificationPlan.isStale).
+/// Runs whenever the app becomes active, which is the first moment it can;
+/// iOS keeps whatever was shown until then. Protocol 1 notifications and the
+/// current account's are left alone.
+///
+/// Also: a binding the extension learned was revoked is cleared here in full,
+/// as at a logout; and while no binding is current, a badge the page has not
+/// set since the clear goes back to 0 (an `aps.badge` from a late protocol 1
+/// push cannot be told apart from the previous account's).
 enum RoraStaleNotifications {
     private static var observer: NSObjectProtocol?
 
@@ -307,21 +335,37 @@ enum RoraStaleNotifications {
                                                           object: nil, queue: .main) { _ in sweep() }
     }
 
+    /// Main thread.
     static func sweep(completion: ((Int) -> Void)? = nil) {
+        if RoraNotificationStore.boundary()?.state == .revoked {
+            RoraDevicePlugin.clearEverything { _ in completion?(0) }
+            return
+        }
         let reading = RoraNotificationStore.reading()
+        if RoraNotificationStore.boundary()?.ended == true, RoraBadgeFence.untouchedSinceClear {
+            RoraDevicePlugin.applyBadge(0) { _ in }
+        }
         let center = UNUserNotificationCenter.current()
         center.getDeliveredNotifications { delivered in
             let stale = delivered.filter { item in
                 guard let push = RoraConversationPush(userInfo: item.request.content.userInfo) else { return false }
-                switch reading {
-                case .unavailable: return false
-                case .absent(let boundary): return boundary?.state == .cleared
-                case .stored(let credential, let boundary):
-                    return boundary?.state == .cleared || push.attachmentTag != credential.attachmentTag
-                }
+                return RoraNotificationPlan.isStale(push, reading: reading)
             }.map { $0.request.identifier }
             if !stale.isEmpty { center.removeDeliveredNotifications(withIdentifiers: stale) }
             completion?(stale.count)
         }
     }
+}
+
+/// Whether the page has set the icon badge since the last clear. A badge
+/// nobody on this phone set while no binding is current can only be a late
+/// push's, so the sweep may put it back to 0; one the page set (a signed-in
+/// protocol 1 account's total) stays. Main thread; per process, so a fresh
+/// launch counts as untouched until the page sets one.
+enum RoraBadgeFence {
+    private static var pageSetsSinceClear = 0
+
+    static func cleared() { pageSetsSinceClear = 0 }
+    static func pageSet() { pageSetsSinceClear += 1 }
+    static var untouchedSinceClear: Bool { pageSetsSinceClear == 0 }
 }
