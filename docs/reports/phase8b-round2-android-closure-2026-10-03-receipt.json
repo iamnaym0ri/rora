@@ -1,0 +1,395 @@
+{
+ "receipt": "phase8b-round2-android-closure",
+ "date": "2026-10-03",
+ "system": "Android (Windows laptop, Galaxy A16)",
+ "status": "READY_LOCAL_SERVER_HOLD",
+ "serverGate": {
+  "name": "8B-R2-SERVER-READY",
+  "relayed": false,
+  "healthObserved": {
+   "deployedSha": "f41efaf85ab7c414cd220d4b5b36b60b63cdaf1c",
+   "readAt": "2026-10-03T08:14:10Z",
+   "readAsGate": false
+  }
+ },
+ "ownerInstruction": "Testing that needs the owner or the server changes waits until the server work is complete and active (2026-10-03); everything else done now.",
+ "source": {
+  "appSourceSha": "581441ad794d5352ad0b453e255b3bcb6b8e130a",
+  "localHead": "the docs commit on top of 581441ad that adds this receipt (full SHA in the completion message); it changes no app file",
+  "publishedAndroidBase": "f3087c92cec86618667b2a5e07d9c229e74db8f2",
+  "integratedIosTip": {
+   "sha": "9987fb333772c477ff0ab84364a81bc1270c62b7",
+   "how": "fast-forward",
+   "commits": 21,
+   "alreadyPublished": "origin/ios/phase-8b-device-testing"
+  },
+  "round2Commits": [
+   {
+    "sha": "595d70e8de0e5803c6d0fd3758047f7a64e62ebf",
+    "subject": "fix(push): the phone's notification state follows the session boundary"
+   },
+   {
+    "sha": "702bca9fa94b5588dd1839349f65e0c6a6cadd3d",
+    "subject": "fix(android): notification races found in the round 2 review"
+   },
+   {
+    "sha": "e5ee00884627df150f7f0b0b3404ce082ae0f03f",
+    "subject": "fix(messages): Back from a profile returns to the conversation, in place"
+   },
+   {
+    "sha": "de86d8c933e2b7b797426dac0ba079c9158e795f",
+    "subject": "fix(settings): notifications turned off in Android's settings read as off"
+   },
+   {
+    "sha": "581441ad794d5352ad0b453e255b3bcb6b8e130a",
+    "subject": "fix(a11y): name the unnamed controls"
+   }
+  ],
+  "pushed": false,
+  "availableToImac": false,
+  "installedTreeMatches": true,
+  "legalBindings": {
+   "total": 306,
+   "matching": 306,
+   "rerecordedThisRound": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/settings/SettingsPage.jsx"
+   ],
+   "legalTextChanged": false
+  }
+ },
+ "build": {
+  "tag": "r2-final",
+  "builtAtUtc": "2026-10-03T07:44:33.2386561Z",
+  "head": "581441ad794d5352ad0b453e255b3bcb6b8e130a",
+  "appTreeChangesBefore": 0,
+  "legalGate": false,
+  "install": "Success",
+  "apkSha256": "085ba41252b5b8237d267ac9e766a189029e3bb76dc61592bd3b449d77cb9f88",
+  "apkBytes": 25020022,
+  "installedApkSha256": "085ba41252b5b8237d267ac9e766a189029e3bb76dc61592bd3b449d77cb9f88",
+  "installedMatchesBuilt": true,
+  "signer": "Signer #1 certificate DN: C=US, O=Android, CN=Android Debug | Signer #1 certificate SHA-256 digest: 2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "versionName": "1.0.0",
+  "versionCode": "2",
+  "lastUpdateTime": "2026-10-03 02:48:24",
+  "debuggable": true,
+  "assets": {
+   "apkFiles": 159,
+   "syncedFiles": 159,
+   "digest": "6cce583849eb6f99bbeb2ca36d59023bb02fdbf1cd25f81b9b4129ce43d3453c",
+   "apkMatchesSynced": true,
+   "emptyPlaceholders": "cordova.js, cordova_plugins.js (0 bytes, Capacitor)",
+   "indexHtmlSha256": "20d5971c172fae0d2a2cbb6dde2784e7fe07bada0188fc769ca4fadc2da333d7"
+  },
+  "firebase": {
+   "project_id": "project-4a46ffd6-fff3-469e-8c0",
+   "google_app_id": "1:683861559332:android:22e6f7937762de976b70b1",
+   "gcm_defaultSenderId": "683861559332",
+   "apkGoogleAppId": "1:683861559332:android:22e6f7937762de976b70b1"
+  },
+  "appTreeChangesAfter": 0
+ },
+ "guards": {
+  "test:mobile": "115 pass, 1 skipped (iOS Swift fixtures need macOS), 0 fail",
+  "test:account-state": "41/41",
+  "test:main-type": "OK",
+  "test:theme-contrast": "OK (32 pairings)",
+  "brandAssets --check": "OK",
+  "legalIntegrity": "OK, 306 bindings",
+  "privatePlaneBundle": "69 assets, 0 findings",
+  "serviceErrorContract": "pass",
+  "eslint": "clean on changed files; 2 pre-existing warnings"
+ },
+ "imacFixesOnA16": {
+  "1ae72ceb": "PASS",
+  "2a756c2d": "PASS",
+  "97680afd": "PASS",
+  "3e380ca2": "PASS (source, net zero with 9d23da6a)",
+  "5d36d89a": "PASS (probe 0,0)",
+  "8c9ddc53": "PASS",
+  "b1abb978": "iOS only; brand generators pass"
+ },
+ "rows": [
+  {
+   "area": "A2",
+   "item": "Back from a profile opened in a conversation (button and gesture)",
+   "status": "PASS",
+   "evidence": "back-navigation-batch11-4.json, gesture-navigation.json"
+  },
+  {
+   "area": "A2",
+   "item": "Direct link / no return context; nested sheet; no loop",
+   "status": "PASS",
+   "evidence": "back-navigation-batch11-4.json"
+  },
+  {
+   "area": "A2",
+   "item": "Keyboard-first dismissal",
+   "status": "PASS",
+   "evidence": "keyboard-back-and-draft.json"
+  },
+  {
+   "area": "A2",
+   "item": "DM-header profile without pullUser",
+   "status": "PASS",
+   "evidence": "back-navigation-batch11-4.json",
+   "note": "~230 ms; resolve + profile only"
+  },
+  {
+   "area": "A2",
+   "item": "Attachment note clears/updates",
+   "status": "PASS",
+   "evidence": "report section 4"
+  },
+  {
+   "area": "A2",
+   "item": "Own-read echo fold cannot swallow news or a resync",
+   "status": "PASS (unit) / DEPENDENCY HOLD (two-phone scenarios)",
+   "evidence": "ownReadEcho.test.mjs; owner-window.mjs"
+  },
+  {
+   "area": "A2",
+   "item": "Notification auth boundaries (440 keep, same-account keep, 401 clear, logout clear)",
+   "status": "PASS (synthetic), compatibility-held",
+   "evidence": "auth-boundary.json, logout-link-continuation.json"
+  },
+  {
+   "area": "A2",
+   "item": "Async fencing",
+   "status": "PASS",
+   "evidence": "native-suites-final-apk.json; pushReconciler.test.mjs, badgeRefresh.test.mjs"
+  },
+  {
+   "area": "A3",
+   "item": "Protocol-1 background/warm/cold taps on this build",
+   "status": "DEPENDENCY HOLD",
+   "evidence": "owner-window.mjs"
+  },
+  {
+   "area": "A3",
+   "item": "Native cleanup, tag/revision, old events, late enrichment, suppression, pause/resume",
+   "status": "PASS",
+   "evidence": "native-suites-final-apk.json"
+  },
+  {
+   "area": "A3",
+   "item": "Quiet after dismiss/read; delayed/missing enrichment",
+   "status": "PASS",
+   "evidence": "native-suites-final-apk.json (F5, F10, S6, S7, T3)"
+  },
+  {
+   "area": "A3",
+   "item": "Doze",
+   "status": "DEPENDENCY HOLD",
+   "evidence": "needs the screen off, which locks the PIN-protected phone; owner step 7"
+  },
+  {
+   "area": "A3",
+   "item": "OS preview settings",
+   "status": "PASS (synthetic) / DEPENDENCY HOLD (physical, both settings)",
+   "evidence": "native-suites-final-apk.json (PRIVATE + public version)"
+  },
+  {
+   "area": "A3",
+   "item": "JobScheduler / API guards / minSdk 24",
+   "status": "PLATFORM LIMIT",
+   "evidence": "only API 36 physical; compile is not older-device evidence"
+  },
+  {
+   "area": "A3",
+   "item": "Live v2 matrix",
+   "status": "DEPENDENCY HOLD",
+   "evidence": "cohort unset; effective protocol 1 at 08:09Z"
+  },
+  {
+   "area": "A4",
+   "item": "Login: IME Go",
+   "status": "PASS",
+   "evidence": "auth-boundary.json, logout-link-continuation.json"
+  },
+  {
+   "area": "A4",
+   "item": "Expiry vs transient offline",
+   "status": "PASS",
+   "evidence": "auth-boundary.json; offline banner check"
+  },
+  {
+   "area": "A4",
+   "item": "Explicit logout/login",
+   "status": "PASS",
+   "evidence": "logout-link-continuation.json"
+  },
+  {
+   "area": "A4",
+   "item": "Different-account switch",
+   "status": "DEPENDENCY HOLD",
+   "evidence": "second account / D3 window"
+  },
+  {
+   "area": "A4",
+   "item": "OAuth return",
+   "status": "NOT RUN",
+   "evidence": "no OAuth credentials"
+  },
+  {
+   "area": "A4",
+   "item": "Durable sending on this build",
+   "status": "DEPENDENCY HOLD",
+   "evidence": "sends to the iPhone account; reliableActions.js unchanged since f3087c92"
+  },
+  {
+   "area": "A4",
+   "item": "Notification permission deny -> grant",
+   "status": "PASS (after fix de86d8c9)",
+   "evidence": "permission-settings-return.txt"
+  },
+  {
+   "area": "A4",
+   "item": "Gesture navigation",
+   "status": "PASS",
+   "evidence": "gesture-navigation.json"
+  },
+  {
+   "area": "A4",
+   "item": "Three-button navigation, safe areas",
+   "status": "PASS",
+   "evidence": "gesture-navigation.json"
+  },
+  {
+   "area": "A4",
+   "item": "Media pickers (photos, files) open/cancel",
+   "status": "PASS",
+   "evidence": "media-pickers-share.json"
+  },
+  {
+   "area": "A4",
+   "item": "Media 3 files / 12 MB",
+   "status": "PASS",
+   "evidence": "report section 4"
+  },
+  {
+   "area": "A4",
+   "item": "Camera",
+   "status": "NOT RUN",
+   "evidence": "permission never asked; owner decision"
+  },
+  {
+   "area": "A4",
+   "item": "Upload retry; protected video Range/seek; teardown",
+   "status": "DEPENDENCY HOLD / NOT RUN",
+   "evidence": "report section 6"
+  },
+  {
+   "area": "A4",
+   "item": "Share UI open/dismiss",
+   "status": "PASS",
+   "evidence": "media-pickers-share.json"
+  },
+  {
+   "area": "A4",
+   "item": "Moderation",
+   "status": "DEPENDENCY HOLD",
+   "evidence": "controlled second account or fixture"
+  },
+  {
+   "area": "A4",
+   "item": "Calls",
+   "status": "DEPENDENCY HOLD",
+   "evidence": "two controlled participants"
+  },
+  {
+   "area": "A4",
+   "item": "Accessibility names",
+   "status": "PASS",
+   "evidence": "a11y-names.json"
+  },
+  {
+   "area": "A4",
+   "item": "Large text 1.3 / display size 510",
+   "status": "PASS",
+   "evidence": "a11y-text-display-motion.json"
+  },
+  {
+   "area": "A4",
+   "item": "Reduced motion",
+   "status": "PASS at launch / PLATFORM LIMIT live",
+   "evidence": "a11y-text-display-motion.json"
+  },
+  {
+   "area": "A4",
+   "item": "TalkBack order/actions, menu focus",
+   "status": "NOT RUN",
+   "evidence": "interactive TalkBack pass not done"
+  },
+  {
+   "area": "A4",
+   "item": "Performance 5 cold / 10 warm",
+   "status": "PASS",
+   "evidence": "launch-summary.txt, launch-samples.json"
+  },
+  {
+   "area": "A4",
+   "item": "Links: signed-out continuation",
+   "status": "PASS",
+   "evidence": "logout-link-continuation.json"
+  },
+  {
+   "area": "A4",
+   "item": "Links: both hosts warm/cold, inaccessible, foreign",
+   "status": "PASS",
+   "evidence": "batch11-x links test"
+  },
+  {
+   "area": "A4",
+   "item": "Links: OS association",
+   "status": "PLATFORM LIMIT",
+   "evidence": "debug signer, state 1024"
+  }
+ ],
+ "performance": {
+  "coldFirstUsableMs": {
+   "median": 4174,
+   "p90": 5129
+  },
+  "warmFirstUsableMs": {
+   "median": 245,
+   "p90": 262
+  },
+  "coldTotalTimeMs": {
+   "median": 963,
+   "p90": 1305
+  },
+  "requestsFirst10s": {
+   "cold": 38,
+   "warm": 9
+  },
+  "samples": {
+   "cold": 5,
+   "warm": 10,
+   "failed": 0
+  }
+ },
+ "serverRequirements": [
+  "Confirm 440 is idle expiry only (never revocation, deletion, restriction, password change); the client keeps notification state only on 440",
+  "Detach race: await the logout detach and refuse an attach whose session ended (mainController.js:885, pushRegistrationService.js:221-225)",
+  "Align the DM and look-into routes to 3 attachments (multer takes 3; routes admit 4)",
+  "Media delivery tickets on unrelated mutations (open)",
+  "Push re-registration on every reconnect (open)",
+  "v2 cohort activation is the coordinator/owner decision"
+ ],
+ "deferredOwnerSitting": "owner-window.mjs: E1-E7 replies on the iPhone, one unlock; echo scenarios, lost-response send, protocol-1 warm/cold taps, resume, lock screen both settings, Doze",
+ "cleanup": {
+  "fixtureServer": "stopped",
+  "adbReverse8787": "removed",
+  "devtoolsForward": "removed",
+  "fixtureCredential": "none",
+  "cachedIdentities": 0,
+  "roraNotificationsShown": 0,
+  "sdcardLeftovers": 0,
+  "settingsRestored": true,
+  "privateScreenshots": "deleted"
+ },
+ "corrections": "dated round 2 corrections in mobile-phase-08b-android-device-testing.md (iOS head, launch screen, server deploy observation, child-safety owner, signed build 3); original entries kept"
+}

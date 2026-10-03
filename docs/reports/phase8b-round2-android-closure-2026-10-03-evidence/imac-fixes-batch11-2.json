@@ -1,0 +1,62 @@
+{
+ "view": "/main/messages thread",
+ "lastMessageMenu": {
+  "drop": "up",
+  "menuTop": 491,
+  "menuBottom": 649,
+  "visibleTop": 100,
+  "visibleBottom": 723,
+  "fullyVisible": true,
+  "overlapsComposer": null,
+  "items": 4
+ },
+ "upperMessageMenu": {
+  "drop": "down",
+  "menuTop": 170,
+  "menuBottom": 366,
+  "visibleTop": 100,
+  "visibleBottom": 723,
+  "fullyVisible": true,
+  "overlapsComposer": null,
+  "items": 5
+ },
+ "deleteConfirm": {
+  "skipped": "no own message with Delete on screen"
+ },
+ "atBottomBeforeKeyboard": {
+  "distanceFromBottom": 1,
+  "clientHeight": 623,
+  "lastRowBottom": 709,
+  "scrollerBottom": 723,
+  "newestVisible": true,
+  "jumpButton": false
+ },
+ "atBottomWithKeyboard": {
+  "distanceFromBottom": 1,
+  "clientHeight": 305,
+  "lastRowBottom": 391,
+  "scrollerBottom": 405,
+  "newestVisible": true,
+  "jumpButton": false
+ },
+ "keyboardInset": "n/a",
+ "scrolledUp": {
+  "before": {
+   "distanceFromBottom": 816,
+   "clientHeight": 623,
+   "lastRowBottom": 1525,
+   "scrollerBottom": 723,
+   "newestVisible": false,
+   "jumpButton": true
+  },
+  "withKeyboard": {
+   "distanceFromBottom": 1134,
+   "clientHeight": 305,
+   "lastRowBottom": 1525,
+   "scrollerBottom": 405,
+   "newestVisible": false,
+   "jumpButton": true
+  }
+ },
+ "fixedOriginWithKeyboard": "{\"x\":0,\"y\":0,\"visualViewportOffsetTop\":0}"
+}

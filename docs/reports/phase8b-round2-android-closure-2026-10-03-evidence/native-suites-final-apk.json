@@ -1,0 +1,380 @@
+{
+ "apk": "085ba41252b5b8237d267ac9e766a189029e3bb76dc61592bd3b449d77cb9f88",
+ "note": "Local fixture (adb reverse tcp:8787, server run only inside run-final-suites.sh); identical to batch11-4 on every key (r3 24, r2 16, fences F1-F11)",
+ "r3": {
+  "capability": "{\"notifications\":2}",
+  "clearFirst": "\"ok\"",
+  "store": "\"ok\"",
+  "storeBadOrigin": "rejected: Unrecognised notification credential",
+  "T1_atOnce": {
+   "title": "Rora",
+   "text": "You have 2 new messages",
+   "style": "",
+   "number": "2",
+   "onlyAlertOnce": false,
+   "largeIcon": "null",
+   "publicTitle": "Rora",
+   "publicText": "You have 2 new messages",
+   "visibility": "PRIVATE"
+  },
+  "T1_enriched": {
+   "title": "fixture.dm",
+   "text": "sent you 2 new messages",
+   "style": "MessagingStyle",
+   "number": "2",
+   "onlyAlertOnce": true,
+   "largeIcon": "Icon (Icon(typ=BITMAP size=101x101))",
+   "publicTitle": "Rora",
+   "publicText": "You have 2 new messages",
+   "visibility": "PRIVATE"
+  },
+  "S1_first": {
+   "title": "fixture.dm",
+   "text": "sent you 1 new message",
+   "style": "MessagingStyle",
+   "number": "1",
+   "onlyAlertOnce": true,
+   "largeIcon": "Icon (Icon(typ=BITMAP size=96x96))",
+   "publicTitle": "Rora",
+   "publicText": "You have 1 new message",
+   "visibility": "PRIVATE"
+  },
+  "S2_quietUpdateKnown": {
+   "title": "fixture.dm",
+   "text": "sent you 3 new messages",
+   "style": "MessagingStyle",
+   "number": "3",
+   "onlyAlertOnce": true,
+   "largeIcon": "Icon (Icon(typ=BITMAP size=96x96))",
+   "publicTitle": "Rora",
+   "publicText": "You have 3 new messages",
+   "visibility": "PRIVATE",
+   "requests": 0
+  },
+  "S3_nineplusKnown": {
+   "title": "fixture.dm",
+   "text": "sent you 9+ new messages",
+   "style": "MessagingStyle",
+   "number": "12",
+   "onlyAlertOnce": true,
+   "largeIcon": "Icon (Icon(typ=BITMAP size=96x96))",
+   "publicTitle": "Rora",
+   "publicText": "You have 9+ new messages",
+   "visibility": "PRIVATE",
+   "requests": 0
+  },
+  "S4_readElsewhere": null,
+  "S5_unavailable": null,
+  "S6_slowGeneric": {
+   "title": "Rora",
+   "text": "You have 2 new messages",
+   "style": "",
+   "number": "2",
+   "onlyAlertOnce": false,
+   "largeIcon": "null",
+   "publicTitle": "Rora",
+   "publicText": "You have 2 new messages",
+   "visibility": "PRIVATE"
+  },
+  "S7_errorGeneric": {
+   "title": "Rora",
+   "text": "You have 1 new message",
+   "style": "",
+   "number": "1",
+   "onlyAlertOnce": false,
+   "largeIcon": "null",
+   "publicTitle": "Rora",
+   "publicText": "You have 1 new message",
+   "visibility": "PRIVATE"
+  },
+  "S8_otherAccountTag": {
+   "shown": null,
+   "requestsMade": 0
+  },
+  "S9_group": {
+   "title": "Fixture group",
+   "text": "4 new messages",
+   "style": "",
+   "number": "4",
+   "onlyAlertOnce": true,
+   "largeIcon": "null",
+   "publicTitle": "Rora",
+   "publicText": "You have 4 new messages",
+   "visibility": "PRIVATE"
+  },
+  "S10_lateOlderAnswer": {
+   "title": "fixture.dm",
+   "text": "sent you 3 new messages",
+   "style": "MessagingStyle",
+   "number": "3",
+   "onlyAlertOnce": true,
+   "largeIcon": "Icon (Icon(typ=BITMAP size=96x96))",
+   "publicTitle": "Rora",
+   "publicText": "You have 3 new messages",
+   "visibility": "PRIVATE"
+  },
+  "S11_reconcileAfterRead": {
+   "before": true,
+   "after": null
+  },
+  "S12_revoked": null,
+  "S12_afterRevoked": {
+   "shown": null,
+   "requestsMade": 0
+  },
+  "S13_clear": {
+   "shownBeforeClear": true,
+   "cachedBeforeClear": 1,
+   "clear": "\"ok\"",
+   "after": null,
+   "cachedAfter": 0
+  },
+  "S13_afterClearDelivery": null,
+  "T3_quietAfterClear": {
+   "requests": 1,
+   "shown": {
+    "title": "Fixture group",
+    "text": "4 new messages",
+    "style": "",
+    "number": "4",
+    "onlyAlertOnce": true,
+    "largeIcon": "null",
+    "publicTitle": "Rora",
+    "publicText": "You have 4 new messages",
+    "visibility": "PRIVATE"
+   }
+  },
+  "end": "\"ok\"",
+  "endCached": 0,
+  "fixtureLog": [
+   "07:50:06.730 display e=900030 bearer=fixture cookie=false",
+   "07:50:09.743 display/avatar e=900030 bearer=fixture cookie=false",
+   "07:50:11.729 display e=900001 bearer=fixture cookie=false",
+   "07:50:11.734 display/avatar e=900001 bearer=fixture cookie=false",
+   "07:50:18.109 display e=900004 bearer=fixture cookie=false",
+   "07:50:20.881 display e=900005 bearer=fixture cookie=false",
+   "07:50:23.672 display e=900007 bearer=fixture cookie=false",
+   "07:50:29.464 display e=900008 bearer=fixture cookie=false",
+   "07:50:34.554 display e=900009 bearer=fixture cookie=false",
+   "07:50:37.333 display e=900010 bearer=fixture cookie=false",
+   "07:50:37.543 display e=900011 bearer=fixture cookie=false",
+   "07:50:37.547 display/avatar e=900011 bearer=fixture cookie=false",
+   "07:50:39.851 display/avatar e=900010 bearer=fixture cookie=false",
+   "07:50:41.842 display e=900012 bearer=fixture cookie=false",
+   "07:50:41.852 display/avatar e=900012 bearer=fixture cookie=false",
+   "07:50:44.644 display e=900008 bearer=fixture cookie=false",
+   "07:50:44.648 display e=900007 bearer=fixture cookie=false",
+   "07:50:44.648 display e=900009 bearer=fixture cookie=false",
+   "07:50:44.649 display e=900030 bearer=fixture cookie=false",
+   "07:50:44.660 display e=900011 bearer=fixture cookie=false",
+   "07:50:44.664 display/avatar e=900011 bearer=fixture cookie=false",
+   "07:50:44.666 display e=900012 bearer=fixture cookie=false",
+   "07:50:47.681 display/avatar e=900030 bearer=fixture cookie=false",
+   "07:50:47.957 display e=900006 bearer=fixture cookie=false",
+   "07:50:53.043 display e=900020 bearer=fixture cookie=false",
+   "07:50:53.048 display/avatar e=900020 bearer=fixture cookie=false",
+   "07:50:59.456 display e=900009 bearer=fixture cookie=false"
+  ]
+ },
+ "r2": {
+  "capability": "{\"notifications\":2}",
+  "store": "\"ok\"",
+  "R1_setActive": "\"ok\"",
+  "R1_activeConversation": {
+   "shown": null,
+   "requests": 0
+  },
+  "R1_otherConversation": {
+   "shown": true,
+   "requests": 2
+  },
+  "R1_badKey": "rejected: Unrecognised conversation",
+  "R1_afterClosed": true,
+  "R2_clear": "\"ok\"",
+  "R2_clearConversation": {
+   "shownBefore": true,
+   "shownAfter": false,
+   "neighbourKept": true
+  },
+  "R3_lateAnswerAfterRead": {
+   "shown": null
+  },
+  "R4_noPicture": {
+   "title": "fixture.dm",
+   "text": "sent you 2 new messages",
+   "style": "MessagingStyle",
+   "largeIcon": "Icon (Icon(typ=BITMAP size=101x101))",
+   "publicTitle": "Rora",
+   "publicText": "You have 2 new messages",
+   "publicLargeIcon": "null",
+   "visibility": "PRIVATE"
+  },
+  "R4_withPicture": {
+   "title": "fixture.dm",
+   "text": "sent you 1 new message",
+   "style": "MessagingStyle",
+   "largeIcon": "Icon (Icon(typ=BITMAP size=96x96))",
+   "publicTitle": "Rora",
+   "publicText": "You have 1 new message",
+   "publicLargeIcon": "null",
+   "visibility": "PRIVATE"
+  },
+  "R5_drop": "\"ok\"",
+  "R5_afterDrop": {
+   "shown": null,
+   "requests": 0
+  },
+  "clear": "\"ok\"",
+  "leftShown": 0,
+  "fixtureLog": [
+   "07:51:08.516 display e=930002 bearer=fixture cookie=false",
+   "07:51:08.520 display/avatar e=930002 bearer=fixture cookie=false",
+   "07:51:11.317 display e=930003 bearer=fixture cookie=false",
+   "07:51:11.330 display/avatar e=930003 bearer=fixture cookie=false",
+   "07:51:15.510 display e=930004 bearer=fixture cookie=false",
+   "07:51:19.733 display e=930005 bearer=fixture cookie=false",
+   "07:51:22.511 display e=930006 bearer=fixture cookie=false",
+   "07:51:22.515 display/avatar e=930006 bearer=fixture cookie=false"
+  ]
+ },
+ "fence": {
+  "capability": "{\"notifications\":2}",
+  "F1_clearDuringEnrichment": {
+   "shownBeforeClear": true,
+   "shownAfter": false,
+   "cachedIdentities": 0
+  },
+  "F2_switchDuringEnrichment": {
+   "stillGeneric": null,
+   "cachedIdentities": 0
+  },
+  "F3_revoked": {
+   "before": {
+    "g43": true,
+    "cached": 1
+   },
+   "after": {
+    "g43": false,
+    "g44": false,
+    "cached": 0
+   },
+   "nextPushRequests": 0,
+   "nextPushShown": false
+  },
+  "F4_dismissedDuringEnrichment": {
+   "swiped": true,
+   "shownAfterAnswer": false
+  },
+  "F5_quietAfterDismiss": {
+   "firstPost": {
+    "title": "fixture.dm",
+    "flags": "ONLY_ALERT_ONCE|AUTO_CANCEL",
+    "silentGroup": false,
+    "interruptive": null,
+    "sound": "null"
+   },
+   "swiped": true,
+   "quietPost": {
+    "title": "fixture.dm",
+    "flags": "ONLY_ALERT_ONCE|AUTO_CANCEL|SILENT",
+    "silentGroup": false,
+    "interruptive": null,
+    "sound": "null"
+   }
+  },
+  "F6_activityBoundSuppression": {
+   "inFront": {
+    "shown": false,
+    "requests": 0
+   },
+   "inBackground": {
+    "shown": true,
+    "requests": 2
+   }
+  },
+  "F7_olderEvent": {
+   "newerTitle": null,
+   "afterOlder": null,
+   "requestsForOlder": 0
+  },
+  "end": "\"ok\"",
+  "endCached": 0,
+  "endShown": 0,
+  "fixtureLog": [
+   "07:51:32.773 display e=950001 bearer=fixture cookie=false",
+   "07:51:37.511 display e=950002 bearer=fixture cookie=false",
+   "07:51:42.093 display e=950003 bearer=fixture cookie=false",
+   "07:51:42.099 display/avatar e=950003 bearer=fixture cookie=false",
+   "07:51:45.007 display e=900006 bearer=fixture cookie=false",
+   "07:51:50.003 display e=950005 bearer=fixture cookie=false",
+   "07:52:04.140 display e=950006 bearer=fixture cookie=false",
+   "07:52:04.146 display/avatar e=950006 bearer=fixture cookie=false",
+   "07:52:19.883 display e=950009 bearer=fixture cookie=false",
+   "07:52:19.890 display/avatar e=950009 bearer=fixture cookie=false",
+   "07:52:23.323 display e=950009 bearer=fixture cookie=false",
+   "07:52:23.331 display/avatar e=950009 bearer=fixture cookie=false",
+   "07:52:23.331 display e=950007 bearer=fixture cookie=false",
+   "07:52:23.336 display/avatar e=950007 bearer=fixture cookie=false"
+  ]
+ },
+ "f7": {
+  "store": "\"ok\"",
+  "newer": "\"ok\"",
+  "newerText": "sent you 3 new messages",
+  "older": "\"ok\"",
+  "afterOlderText": "sent you 3 new messages",
+  "requestsForOlder": 0,
+  "clear": "\"ok\""
+ },
+ "fence2": {
+  "F8_lateRevokedForOlderBinding": {
+   "newerCredentialStillStored": true,
+   "newerPushAsked": 1,
+   "newerPushShown": true
+  },
+  "F9_newTagClearsOld": {
+   "shownBefore": true,
+   "shownAfter": false,
+   "cachedAfter": 0
+  },
+  "F10_quietAfterLocalRead": {
+   "staleQuiet": {
+    "shown": false,
+    "asked": 1
+   },
+   "confirmedQuiet": {
+    "record": {
+     "text": "sent you 2 new messages",
+     "flags": "ONLY_ALERT_ONCE|AUTO_CANCEL|SILENT"
+    },
+    "asked": 1
+   },
+   "nextAlert": {
+    "text": "sent you 1 new message",
+    "flags": "ONLY_ALERT_ONCE|AUTO_CANCEL"
+   }
+  },
+  "F11_dropForgetsIdentities": {
+   "cachedBefore": 1,
+   "cachedAfter": 0,
+   "credentialStored": false,
+   "stillShown": true
+  },
+  "end": "\"ok\"",
+  "endCached": 0,
+  "fixtureLog": [
+   "07:52:45.023 display e=900006 bearer=fixture cookie=false",
+   "07:52:48.978 display e=970001 bearer=other cookie=false",
+   "07:52:51.792 display e=970002 bearer=fixture cookie=false",
+   "07:52:51.797 display/avatar e=970002 bearer=fixture cookie=false",
+   "07:52:55.812 display e=970003 bearer=fixture cookie=false",
+   "07:52:55.825 display/avatar e=970003 bearer=fixture cookie=false",
+   "07:52:58.918 display e=970004 bearer=fixture cookie=false",
+   "07:53:01.675 display e=970005 bearer=fixture cookie=false",
+   "07:53:04.458 display e=970006 bearer=fixture cookie=false",
+   "07:53:04.462 display/avatar e=970006 bearer=fixture cookie=false",
+   "07:53:07.291 display e=970007 bearer=fixture cookie=false",
+   "07:53:07.296 display/avatar e=970007 bearer=fixture cookie=false"
+  ]
+ }
+}

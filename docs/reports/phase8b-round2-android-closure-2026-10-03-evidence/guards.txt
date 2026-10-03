@@ -1,0 +1,25 @@
+HEAD 581441ad794d5352ad0b453e255b3bcb6b8e130a
+tree vs HEAD (app source): 0 changed paths
+== test:mobile: exit 0
+# Subtest: a known total is applied; unknown, errors and negative numbers leave the badge alone
+ok 16 - a known total is applied; unknown, errors and negative numbers leave the badge alone
+# tests 116
+# pass 115
+# fail 0
+# skipped 1
+== test:account-state: exit 0
+# tests 41
+# pass 41
+# fail 0
+# skipped 0
+== test:main-type: exit 0
+  OK — Rora Main's type roles hold: 18 reading surfaces on the tokens, names in one face, the wordmark untouched.
+== test:theme-contrast: exit 0
+  OK — 32 pairings: text meets WCAG in both modes, light borders hold parity with dark.
+== brandAssets --check: exit 0
+brand assets: every generated file matches its source (public/favi1.png and the start screen's star; iOS's launch mark, splash_mark.png)
+== legal integrity: exit 0
+legal integrity OK, bindings 306
+== private-plane bundle: exit 0
+Private-data-plane bundle assertion passed: 69 text assets, 7600115 bytes, 0 forbidden findings.
+== src/api/__tests__/serviceError.contract.mjs (the iMac 8c9ddc53 contract; not in an npm glob): pass 1, fail 0

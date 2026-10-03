@@ -1,0 +1,35 @@
+Rora launch samples: 5 cold + 10 warm, settle 8 s, window 10 s, launcher-style intent
+device SM-A166U (Android 16, SDK 36), WebView com.google.android.webview 153.0.8010.36; app 1.0.0 (2), debuggable
+battery 100% 30.8 C, thermal 0 (none), available memory 618.1 MB
+JSON: C:\Users\Joshua\AppData\Local\Temp\claude\C--Users-Joshua-projects-rora-android-testing\222ac32e-1e9f-4a7e-ac12-3a8fc16437c8\scratchpad\launch-samples-20261003T034928Z.json
+note: the screen turns off after 30 s without input; pass --stayon if samples fail with the screen off
+[cold 1/5] COLD | TotalTime 1305 WaitTime 1310 ms | usable +5129 ms (nav 3899) | start screen gone +5129 ms | web start screen drawn 1882 ms (log) | 38 requests/10 s | heap 10.2 MB | PSS 255.9 MB
+[cold 2/5] COLD | TotalTime 959 WaitTime 968 ms | usable +4044 ms (nav 3144) | start screen gone +4044 ms | web start screen drawn 1523 ms (log) | 38 requests/10 s | heap 10.1 MB | PSS 256.4 MB
+[cold 3/5] COLD | TotalTime 986 WaitTime 993 ms | usable +4253 ms (nav 3329) | start screen gone +4253 ms | web start screen drawn 1385 ms (log) | 38 requests/10 s | heap 10.1 MB | PSS 258.9 MB
+[cold 4/5] COLD | TotalTime 962 WaitTime 967 ms | usable +4016 ms (nav 3116) | start screen gone +4016 ms | web start screen drawn 1479 ms (log) | 38 requests/10 s | heap 10.3 MB | PSS 261.3 MB
+[cold 5/5] COLD | TotalTime 963 WaitTime 978 ms | usable +4174 ms (nav 3269) | start screen gone +4174 ms | web start screen drawn 1329 ms (log) | 38 requests/10 s | heap 10.1 MB | PSS 278.4 MB
+[warm 1/10] HOT | TotalTime 97 WaitTime 103 ms | usable +229 ms | 8 requests/10 s | heap 9.3 MB | PSS 270.3 MB
+[warm 2/10] HOT | TotalTime 113 WaitTime 123 ms | usable +262 ms | 8 requests/10 s | heap 9.7 MB | PSS 265.8 MB
+[warm 3/10] HOT | TotalTime 110 WaitTime 116 ms | usable +232 ms | 9 requests/10 s | heap 9.5 MB | PSS 268.2 MB
+[warm 4/10] HOT | TotalTime 122 WaitTime 135 ms | usable +261 ms | 8 requests/10 s | heap 9 MB | PSS 267.4 MB
+[warm 5/10] HOT | TotalTime 100 WaitTime 110 ms | usable +192 ms | 10 requests/10 s | heap 9.6 MB | PSS 268.1 MB
+[warm 6/10] HOT | TotalTime 108 WaitTime 117 ms | usable +249 ms | 9 requests/10 s | heap 10 MB | PSS 268.6 MB
+[warm 7/10] HOT | TotalTime 100 WaitTime 107 ms | usable +240 ms | 8 requests/10 s | heap 9.9 MB | PSS 268.5 MB
+[warm 8/10] HOT | TotalTime 102 WaitTime 106 ms | usable +214 ms | 8 requests/10 s | heap 9.8 MB | PSS 267.8 MB
+[warm 9/10] HOT | TotalTime 164 WaitTime 188 ms | usable +275 ms | 9 requests/10 s | heap 9.6 MB | PSS 266.1 MB
+[warm 10/10] HOT | TotalTime 108 WaitTime 113 ms | usable +251 ms | 10 requests/10 s | heap 9.3 MB | PSS 266.5 MB
+
+metric                                      cold median  cold p90   n    warm median  warm p90   n
+am start TotalTime (ms)                             963      1305   5            108       122  10
+am start WaitTime (ms)                              978      1310   5            115       135  10
+first usable, from launch command (ms)             4174      5129   5            245       262  10
+first usable, from navigation start (ms)           3269      3899   5              -         -   0
+start screen gone, from launch cmd (ms)            4174      5129   5              -         -   0
+web start screen drawn, logcat (ms)                1479      1882   5              -         -   0
+requests in the first 10 s                           38        38   5              9        10  10
+JS heap used (MB)                                  10.1      10.3   5            9.6       9.9  10
+app PSS after the sample (MB)                     258.9     278.4   5          268.0     268.6  10
+cold: 5/5 counted, 0 failed; LaunchState COLD x5
+warm: 10/10 counted, 0 failed; LaunchState HOT x10
+
+JSON: C:\Users\Joshua\AppData\Local\Temp\claude\C--Users-Joshua-projects-rora-android-testing\222ac32e-1e9f-4a7e-ac12-3a8fc16437c8\scratchpad\launch-samples-20261003T034928Z.json

@@ -1,0 +1,65 @@
+[
+ {
+  "route": "/settings",
+  "screen": "settings",
+  "controls": 17,
+  "unnamed": 0,
+  "which": []
+ },
+ {
+  "screen": "settings / Appearance",
+  "controls": 4,
+  "unnamed": 1,
+  "which": [
+   "MenuListPopup div"
+  ],
+  "selectNames": "[\"Theme\"]"
+ },
+ {
+  "screen": "settings / Notifications",
+  "skipped": "tab not found"
+ },
+ {
+  "screen": "settings / Account",
+  "skipped": "tab not found"
+ },
+ {
+  "screen": "settings / Privacy",
+  "skipped": "tab not found"
+ },
+ {
+  "route": "/main/messages",
+  "screen": "messages list",
+  "controls": 16,
+  "unnamed": 0,
+  "which": []
+ },
+ {
+  "route": "/main/feed",
+  "screen": "feed",
+  "controls": 199,
+  "unnamed": 0,
+  "which": []
+ },
+ {
+  "route": "/main/verses",
+  "screen": "verse hub",
+  "controls": 28,
+  "unnamed": 0,
+  "which": []
+ },
+ {
+  "route": "/main/overview",
+  "screen": "overview",
+  "controls": 16,
+  "unnamed": 0,
+  "which": []
+ },
+ {
+  "route": "/profile/mr.jj",
+  "screen": "own profile",
+  "controls": 34,
+  "unnamed": 0,
+  "which": []
+ }
+]

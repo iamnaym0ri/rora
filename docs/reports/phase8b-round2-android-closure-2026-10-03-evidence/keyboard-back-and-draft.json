@@ -1,0 +1,41 @@
+{
+ "keyboardBack": {
+  "start": {
+   "route": "/main/messages",
+   "view": "thread",
+   "idx": 7
+  },
+  "keyboardAfterTap": true,
+  "afterBack1": {
+   "keyboard": false,
+   "route": "/main/messages",
+   "view": "thread",
+   "idx": 7
+  },
+  "afterBack2": {
+   "keyboard": false,
+   "route": "/main/messages",
+   "view": "list",
+   "idx": 7
+  }
+ },
+ "draft": {
+  "set": "set",
+  "offlineAfterResume": {
+   "kept": true,
+   "banner": false,
+   "signedIn": true,
+   "route": "/main/messages",
+   "view": "thread",
+   "idx": 8
+  },
+  "online": {
+   "kept": true,
+   "banner": false,
+   "route": "/main/messages",
+   "view": "thread",
+   "idx": 8
+  }
+ },
+ "draftCleared": true
+}
