@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { copyTextToClipboard, isSaveableAttachment, saveAttachmentToDevice } from "./attachmentSave.js";
 import { inputMarker, trackInputModality } from "./inputModality.js";
+import { firstMenuItem, focusIsOnMenuItem, isTextEntry } from "./menuFocus.js";
+import { useDismissLayer } from "../../platform/useDismissLayer.js";
 import "./threadActions.css";
 
 /*
@@ -60,6 +62,9 @@ function placeMenu(details, trigger, menu) {
  *  - `<details>` is the whole open/close mechanism. No portal, no focus trap:
  *    the menu is a popover inside a scrolling list, and a portal would need
  *    to track the row's position on every scroll frame.
+ *  - Focus is managed without a trap: it moves to the first item when the
+ *    menu opens, back to the trigger before the menu closes, and Android's
+ *    back button closes the menu like Escape does.
  */
 export default function ThreadMessageActions({
   canReply = false,
@@ -95,16 +100,46 @@ export default function ThreadMessageActions({
   const menuRef = useRef(null);
   const menuId = useId();
   const [savingUrl, setSavingUrl] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
 
   const saveable = (Array.isArray(attachments) ? attachments : []).filter(isSaveableAttachment);
   const copyText = String(messageText || "").trim();
   const showCopy = canCopy && !!copyText && copyText !== "[attachment]";
   const showReport = !!reportSubject && typeof onReport === "function";
+  const hasAnything = (canReply && !hideReply) || canForward || canEdit || canDelete
+    || showCopy || showReport || saveable.length > 0;
+
+  // Closing the menu removes its items, and focus on one of them would fall
+  // to <body>: a screen reader starts again from the top of the page. Every
+  // close hands focus back to the trigger first, and an item's own action
+  // runs after that, so a sheet it opens remembers the trigger as the place
+  // to return to. Focus that is elsewhere (the composer) is left alone.
+  const returnFocusToTrigger = useCallback(() => {
+    if (typeof document === "undefined") return;
+    if (focusIsOnMenuItem(detailsRef.current, triggerRef.current, document.activeElement)) {
+      triggerRef.current?.focus({ preventScroll: true });
+    }
+  }, []);
 
   const setOpen = useCallback((next) => {
+    if (!next) returnFocusToTrigger();
     if (detailsRef.current) detailsRef.current.open = next;
+    setIsOpen(!!next);
     onOpenChange?.(next);
-  }, [onOpenChange]);
+  }, [onOpenChange, returnFocusToTrigger]);
+
+  // However it opened (a tap, a key, a long press on the row, a screen
+  // reader), focus moves to the first item so the menu is announced and
+  // usable from where focus is. Not from a text field: that would drop the
+  // keyboard (menuFocus.js), and a screen reader reaches the items next
+  // after the trigger anyway.
+  const focusFirstItem = useCallback(() => {
+    if (typeof document === "undefined" || isTextEntry(document.activeElement)) return;
+    firstMenuItem(menuRef.current)?.focus({ preventScroll: true });
+  }, []);
+
+  // Android's back button closes the open menu before it leaves the screen.
+  useDismissLayer(isOpen && hasAnything, () => setOpen(false));
 
   const place = useCallback(() => {
     placeMenu(detailsRef.current, triggerRef.current, menuRef.current);
@@ -114,9 +149,10 @@ export default function ThreadMessageActions({
   // reaches a control the finger never actually touched.
   useEffect(() => {
     if (controlledOpen === undefined || !detailsRef.current) return;
+    if (!controlledOpen) returnFocusToTrigger();
     detailsRef.current.open = !!controlledOpen;
     place();
-  }, [controlledOpen, place]);
+  }, [controlledOpen, place, returnFocusToTrigger]);
 
   // Asking to confirm a delete adds a row, which may no longer fit below.
   useEffect(() => {
@@ -144,8 +180,7 @@ export default function ThreadMessageActions({
     const closeFromEscape = (event) => {
       remark("keys");
       if (event.key !== "Escape" || !detailsRef.current?.open) return;
-      detailsRef.current.open = false;
-      onOpenChange?.(false);
+      setOpen(false);
     };
     window.addEventListener("pointerdown", closeFromOutside);
     window.addEventListener("keydown", closeFromEscape);
@@ -153,20 +188,24 @@ export default function ThreadMessageActions({
       window.removeEventListener("pointerdown", closeFromOutside);
       window.removeEventListener("keydown", closeFromEscape);
     };
-  }, [onOpenChange]);
+  }, [onOpenChange, setOpen]);
 
   const runAndClose = (handler) => {
+    returnFocusToTrigger();
     handler?.();
     setOpen(false);
   };
 
   const handleCopy = async () => {
+    returnFocusToTrigger();
     const ok = await copyTextToClipboard(copyText);
     onCopy?.(ok);
     setOpen(false);
   };
 
   const handleSave = async (attachment) => {
+    // Before the item is disabled ("Saving…"), which would drop its focus.
+    returnFocusToTrigger();
     setSavingUrl(String(attachment?.url || ""));
     try {
       const result = await saveAttachmentToDevice(attachment);
@@ -177,8 +216,6 @@ export default function ThreadMessageActions({
     }
   };
 
-  const hasAnything = (canReply && !hideReply) || canForward || canEdit || canDelete
-    || showCopy || showReport || saveable.length > 0;
   if (!hasAnything) return null;
 
   return (
@@ -189,12 +226,18 @@ export default function ThreadMessageActions({
       // shows (threadActions.css). Set before the browser paints the focus.
       onFocus={(event) => { event.currentTarget.dataset.input = inputMarker(); }}
       onToggle={(event) => {
+        const open = event.currentTarget.open;
         place();
-        onOpenChange?.(event.currentTarget.open);
+        setIsOpen(open);
+        onOpenChange?.(open);
+        if (open) focusFirstItem();
       }}
     >
       <summary
         ref={triggerRef}
+        // Closing from the trigger itself: Safari leaves focus on the item
+        // that had it, which is about to disappear.
+        onClick={() => { if (detailsRef.current?.open) returnFocusToTrigger(); }}
         className="rora-msg-actions-trigger"
         aria-label="Message actions"
         aria-haspopup="menu"
