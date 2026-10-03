@@ -1,0 +1,14 @@
+{"at":"2026-10-03T07:48:38.727Z","mode":"before","check":"health","status":"ok","deployedSha":"ff1260433040a72759a46ef2bdbabb260079f6d6","checks":{"supabase":"healthy","sessionStore":"healthy","redis":"healthy"}}
+{"at":"2026-10-03T07:48:38.822Z","mode":"before","check":"media_runtime_ready","ready":true,"missing":[]}
+{"at":"2026-10-03T07:48:39.988Z","mode":"before","check":"display_route_with_session_cookie_no_credential","path":"/rora/main/push/display","status":401,"code":"credential_invalid","cacheControl":"private, no-store, max-age=0, must-revalidate","sessionCookieRefreshed":true}
+{"at":"2026-10-03T07:48:40.372Z","mode":"before","check":"display_route_with_session_cookie_no_credential","path":"/rora/main/push/display/avatar","status":401,"code":"credential_invalid","cacheControl":"private, no-store, max-age=0, must-revalidate","sessionCookieRefreshed":true}
+{"at":"2026-10-03T07:48:40.603Z","mode":"before","check":"display_route_with_session_cookie_no_credential","path":"/rora/main/push/display/binding","status":404,"cacheControl":"private, no-store, max-age=0, must-revalidate","sessionCookieRefreshed":true}
+{"at":"2026-10-03T07:48:41.186Z","mode":"before","check":"badge_names_account","status":200,"account":null,"keys":["badge","messages","inbox"]}
+{"at":"2026-10-03T07:48:41.794Z","mode":"before","check":"verse_post_interactions","post":"quarantinedNameKeyed","status":200}
+{"at":"2026-10-03T07:48:42.249Z","mode":"before","check":"verse_post_interactions","post":"visibleNameKeyed","status":200}
+{"at":"2026-10-03T07:48:42.731Z","mode":"before","check":"verse_post_interactions","post":"privateWorkInPublicVerse","status":200}
+{"at":"2026-10-03T07:48:43.231Z","mode":"before","check":"heartbeat_receipt","status":200,"receipt":"none"}
+{"at":"2026-10-03T07:48:43.875Z","mode":"before","check":"settings_change_receipt","status":200,"receipt":"present"}
+{"at":"2026-10-03T07:50:04.357Z","mode":"before","check":"receipt_completes_after_drain","complete":true,"state":"complete","seconds":81,"polls":16}
+{"at":"2026-10-03T07:50:05.124Z","mode":"before","check":"setting_reverted","status":200,"receipt":"present"}
+{"at":"2026-10-03T07:50:05.672Z","mode":"before","sessionDropped":true}

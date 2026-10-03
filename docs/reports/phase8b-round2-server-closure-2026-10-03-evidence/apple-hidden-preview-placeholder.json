@@ -1,0 +1,17 @@
+{
+  "question": "Can iOS's hiddenPreviewsBodyPlaceholder %u show Rora's unread-message count?",
+  "checked": "2026-10-03, Apple developer documentation JSON (developer.apple.com/tutorials/data/documentation/...)",
+  "sources": [
+    {
+      "url": "https://developer.apple.com/documentation/usernotifications/unnotificationcategory/hiddenpreviewsbodyplaceholder",
+      "quote": "The string in this property may contain the special characters %u as a placeholder for the number of messages with the same thread identifier."
+    },
+    {
+      "url": "https://developer.apple.com/documentation/usernotifications/unnotificationcategory/init(identifier:actions:intentidentifiers:hiddenpreviewsbodyplaceholder:options:)",
+      "quote": "Include the characters %u (the only supported formatting characters) in the string to represent the number of notifications with the same thread identifier. For example, the string \"%u Messages\" becomes \"2 Messages\" when there are two messages."
+    }
+  ],
+  "roraBehaviour": "A conversation has exactly one current notification: apns-collapse-id = thread-id = g (contract §5), and each update replaces it. So the number of notifications with that thread identifier is 1 whatever the unread count.",
+  "conclusion": "PLATFORM LIMIT for %u: it would present the number of delivered notification objects (1) as the count, which pinned default 6 forbids. Resolution: a bounded set of categories (rora.conversation.n1..n9, n9plus, plus the number-free rora.conversation) each registered with a fixed placeholder; the server sends aps.category for n and the extension re-sets it from the authoritative details unread. Unregistered categories fall back to the system's generic placeholder (approved fallback).",
+  "implementation": "backend-logic/pushArch/pushContract.js conversationCountCategory; apnsAdapter.js apnsBody; tests/pushNotificationsV2.test.mjs"
+}

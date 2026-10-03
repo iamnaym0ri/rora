@@ -1,0 +1,10 @@
+{"at":"2026-10-03T07:40:34.825Z","step":"visibility_public","status":409,"original":"friends"}
+{"at":"2026-10-03T07:40:36.099Z","step":"set_profile_picture","status":200}
+{"at":"2026-10-03T07:40:37.316Z","step":"private_anchor_post","ok":true}
+{"at":"2026-10-03T07:43:09.302Z","step":"A_fence_warm_failed","status":404,"cf":"BYPASS","cacheControl":"no-store"}
+{"at":"2026-10-03T07:43:09.314Z","error":"edge did not cache the public picture"}
+{"at":"2026-10-03T07:43:10.198Z","step":"cleanup_delete_post","status":200}
+{"at":"2026-10-03T07:43:10.883Z","step":"cleanup_picture_none","status":200}
+{"at":"2026-10-03T07:43:11.468Z","step":"cleanup_visibility_restored","status":200,"to":"friends"}
+{"at":"2026-10-03T07:43:12.133Z","step":"end_state","visibility":"friends","no_picture":true,"posts":0,"fence_rows":0,"visibilityRestored":true,"results":{"error":"edge did not cache the public picture"}}
+exit 0

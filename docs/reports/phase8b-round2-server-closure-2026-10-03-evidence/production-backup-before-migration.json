@@ -1,0 +1,277 @@
+{
+ "at": "2026-10-03T03:15:16.937Z",
+ "functions": {
+  "media_authority_change_v2": "CREATE OR REPLACE FUNCTION public.media_authority_change_v2()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE ignore_fields text[]:=ARRAY['updated_at','last_active_at','last_accessed_at','like_count','comment_count','share_count','view_count','save_count'];\nBEGIN\n IF TG_OP='UPDATE' AND public.protected_representation_only_v1(TG_TABLE_NAME,to_jsonb(OLD),to_jsonb(NEW)) THEN RETURN NULL; END IF;\n IF TG_OP='UPDATE' AND (to_jsonb(NEW)-ignore_fields) IS NOT DISTINCT FROM (to_jsonb(OLD)-ignore_fields) THEN RETURN NULL; END IF;\n IF TG_OP='INSERT' AND TG_TABLE_NAME NOT IN ('moderation_subject_state','account_deactivation_requests','account_deletion_requests',\n  'account_erasure_ledger','media_erasure_ledger','user_profiles','rora_main_settings','verse_user_settings','media_delivery_reviews') THEN RETURN NULL; END IF;\n PERFORM enqueue_media_invalidation_v1();RETURN NULL;\nEND $function$\n",
+  "enqueue_media_invalidation_v1": "CREATE OR REPLACE FUNCTION public.enqueue_media_invalidation_v1()\n RETURNS bigint\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n UPDATE media_cache_invalidation SET generation=generation+1,updated_at=clock_timestamp()\n WHERE scope='media' RETURNING generation\n$function$\n",
+  "media_cache_runtime_ready_v1": "CREATE OR REPLACE FUNCTION public.media_cache_runtime_ready_v1()\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$ SELECT true $function$\n"
+ },
+ "triggers": [
+  {
+   "relname": "account_deactivation_requests",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "account_deletion_requests",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "account_erasure_ledger",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "dm_members",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "dm_messages",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "friends",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "main_message_participants",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "main_messages",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "media_delivery_reviews",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "media_erasure_ledger",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "media_legacy_context_aliases",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "media_trusted_origins",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "moderation_subject_state",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "owned_media_objects",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "rora",
+   "tgname": "media_eligibility_invalidation",
+   "proname": "media_invalidation_trigger_v1"
+  },
+  {
+   "relname": "rora_main_settings",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "rora_posts",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "user_blocks",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "user_profiles",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "verse_boards",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "verse_chat_channels",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "verse_chat_memberships",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "verse_chat_messages",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "verse_chat_room_members",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "verse_chat_rooms",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "verse_memberships",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "verse_resource_links",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "verse_resources",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "verse_sub_accounts",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "verse_user_settings",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  },
+  {
+   "relname": "verses",
+   "tgname": "media_cache_invalidation",
+   "proname": "media_authority_change_v2"
+  }
+ ],
+ "pushInstallationColumns": [
+  {
+   "column_name": "id",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "installation_id",
+   "data_type": "uuid",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "platform",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "provider",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "app_namespace",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "environment",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "token_hash",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "token_sealed",
+   "data_type": "text",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "token_updated_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "user_id",
+   "data_type": "bigint",
+   "is_nullable": "YES"
+  },
+  {
+   "column_name": "attachment_revision",
+   "data_type": "bigint",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "attached_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "column_name": "detached_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "column_name": "detached_reason",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "column_name": "notifications_enabled",
+   "data_type": "boolean",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "expires_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "last_seen_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "failure_count",
+   "data_type": "integer",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "disabled_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "YES"
+  },
+  {
+   "column_name": "disabled_reason",
+   "data_type": "text",
+   "is_nullable": "YES"
+  },
+  {
+   "column_name": "created_at",
+   "data_type": "timestamp with time zone",
+   "is_nullable": "NO"
+  },
+  {
+   "column_name": "protocol",
+   "data_type": "smallint",
+   "is_nullable": "NO"
+  }
+ ]
+}

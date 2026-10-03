@@ -1,0 +1,94 @@
+{
+ "at": "2026-10-03T03:15:16.446Z",
+ "ref": "HEAD",
+ "steps": [
+  {
+   "name": "files",
+   "at": "2026-10-03T03:15:16.457Z",
+   "files": [
+    {
+     "file": "backend-logic/scripts/sql/TRACK_B_2026-10-03_media_invalidation_closure.sql",
+     "sha256": "39d3460efcea5af9e289647eb640b9f7e2bb8393335953ed005467d257d38dc1"
+    },
+    {
+     "file": "backend-logic/scripts/sql/TRACK_B_2026-10-03_push_session_ref.sql",
+     "sha256": "1a56e1dde4b061c0d1754af22b20e6bb9bd94cbc638bec86b075323377dffe8d"
+    }
+   ]
+  },
+  {
+   "name": "backup",
+   "at": "2026-10-03T03:15:17.559Z",
+   "functions": {
+    "media_authority_change_v2": "0aa11c4867b51fd674528dbaa9a1ef61",
+    "enqueue_media_invalidation_v1": "3f1bf7fb839a7b5869f6afcc901950e7",
+    "media_cache_runtime_ready_v1": "9c2a97ca69374cd6ef43a27e3f2f8e4c"
+   },
+   "triggers": 31,
+   "pushInstallationColumns": 22
+  },
+  {
+   "name": "preflight",
+   "at": "2026-10-03T03:15:17.698Z",
+   "current_user": "postgres",
+   "superuser": false,
+   "fence_owner": "postgres",
+   "push_owner": "postgres",
+   "requests_table": null,
+   "has_session_ref": false,
+   "push_relfilenode": 112347,
+   "long_xacts": 0,
+   "replica": false,
+   "queue": {
+    "generation": 2553,
+    "processed_generation": 2553,
+    "last_error_code": null
+   },
+   "fence_rows": 0
+  },
+  {
+   "name": "applied",
+   "at": "2026-10-03T03:15:17.845Z",
+   "file": "backend-logic/scripts/sql/TRACK_B_2026-10-03_media_invalidation_closure.sql",
+   "ms": 146
+  },
+  {
+   "name": "applied",
+   "at": "2026-10-03T03:15:17.944Z",
+   "file": "backend-logic/scripts/sql/TRACK_B_2026-10-03_push_session_ref.sql",
+   "ms": 99
+  },
+  {
+   "name": "catalog_after",
+   "at": "2026-10-03T03:15:18.156Z",
+   "ready": true,
+   "missing": [],
+   "fence_trigger": true,
+   "authority_triggers": 32,
+   "requests_rls": true,
+   "requests_grantees": [
+    "postgres",
+    "service_role"
+   ],
+   "lookup_grantees": [
+    "postgres",
+    "service_role"
+   ],
+   "session_ref_type": "text",
+   "push_relfilenode": 112347,
+   "queue": {
+    "generation": 2553,
+    "processed_generation": 2553
+   },
+   "pushRewritten": false
+  },
+  {
+   "name": "runtime_identity_and_schema_cache",
+   "at": "2026-10-03T03:15:18.856Z",
+   "readyRpc": true,
+   "lookupRpc": null,
+   "sessionRefUpdate": "ok"
+  }
+ ],
+ "result": "PASS"
+}
