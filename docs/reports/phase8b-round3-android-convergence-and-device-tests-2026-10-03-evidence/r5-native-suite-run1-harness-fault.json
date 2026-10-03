@@ -1,0 +1,127 @@
+{
+ "at": "2026-10-03T17:35:14.764Z",
+ "capability": "{\"notifications\":2}",
+ "clearFirst": "\"ok\"",
+ "B1_none": {
+  "value": "{\"status\":\"none\"}",
+  "ms": 9,
+  "requests": 0
+ },
+ "B2_r4Store": "\"ok\"",
+ "B2_status": {
+  "value": "{\"status\":\"unknown\"}",
+  "ms": 27,
+  "requests": 0
+ },
+ "B3_wrongPath": "rejected:  Unrecognised notification credential",
+ "B3_absoluteUrl": "rejected:  Unrecognised notification credential",
+ "B4_store": "\"ok\"",
+ "B4_active": {
+  "value": "{\"status\":\"active\"}",
+  "ms": 40,
+  "credentialStored": true
+ },
+ "B5_expired": {
+  "value": "{\"status\":\"expired\"}",
+  "ms": 27,
+  "credentialStored": true
+ },
+ "B6_invalid": {
+  "value": "{\"status\":\"unknown\"}",
+  "ms": 29,
+  "credentialStored": true
+ },
+ "B7_rateLimited": {
+  "value": "{\"status\":\"unknown\"}",
+  "ms": 19,
+  "credentialStored": true
+ },
+ "B7_unavailable": {
+  "value": "{\"status\":\"unknown\"}",
+  "ms": 24,
+  "credentialStored": true
+ },
+ "B7_unrecognised": {
+  "value": "{\"status\":\"unknown\"}",
+  "ms": 47,
+  "credentialStored": true
+ },
+ "B8_slow": {
+  "value": "{\"status\":\"unknown\"}",
+  "ms": 4099,
+  "credentialStored": false
+ },
+ "B9_before": {
+  "credentialStored": false,
+  "cachedIdentities": 0,
+  "shown": null
+ },
+ "B9_revoked": {
+  "value": "{\"status\":\"none\"}",
+  "ms": 10,
+  "credentialStored": false,
+  "cachedIdentities": 0,
+  "shown": null
+ },
+ "B9_again": "{\"status\":\"none\"}",
+ "T1_before": {
+  "credentialStored": true,
+  "cachedIdentities": 1,
+  "shown": {
+   "title": "fixture.dm",
+   "text": "sent you 3 new messages"
+  }
+ },
+ "T1_storeB": "\"ok\"",
+ "T1_after": {
+  "credentialStored": true,
+  "cachedIdentities": 0,
+  "shown": null
+ },
+ "C1_cookies": {
+  "requests": [
+   "/rora/main/push/display cookie=false",
+   "/rora/main/push/display/avatar cookie=false",
+   "/rora/main/push/display/binding cookie=false",
+   "/rora/main/push/display cookie=false",
+   "/rora/main/push/display/avatar cookie=false"
+  ],
+  "requestsWithCookie": 0,
+  "jar": [
+   "fixture_probe"
+  ]
+ },
+ "P1_atOnce": {
+  "title": "Rora",
+  "text": "You have 2 new messages"
+ },
+ "P1_killed": {
+  "pidBefore": "32020",
+  "pidAfter": "32020"
+ },
+ "P1_after": {
+  "shown": {
+   "title": "fixture.dm",
+   "text": "sent you 2 new messages"
+  },
+  "fixtureRequests": [
+   "/rora/main/push/display",
+   "/rora/main/push/display/avatar"
+  ]
+ },
+ "F1_before": {
+  "title": "fixture.dm",
+  "text": "sent you 1 new message"
+ },
+ "F1_afterForceStop": {
+  "shown": null,
+  "credentialStored": true,
+  "cachedIdentities": 2
+ },
+ "cleanup": "\"ok\"",
+ "end": {
+  "credentialStored": false,
+  "cachedIdentities": 0,
+  "roraShown": 0
+ }
+}
