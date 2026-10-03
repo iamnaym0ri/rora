@@ -76,7 +76,7 @@
     "backend-logic/roraArch/contracts/profilePrivacy.js": "c5f38a93ef3e7c0aeef6f0c9688ea38627587646e086c9a36ca7b50ccbf78183",
     "backend-logic/roraArch/contracts/sessionGuard.js": "193a7fd251b6ad86c430dab88d42178de83edd760276f1010ba9fc6f219416ce",
     "backend-logic/roraArch/contracts/sessionUser.js": "e59c2c30822407f93c26e39808941c9fb30b64a7e862bb7209a969db6a458602",
-    "backend-logic/roraArch/mainController.js": "ee9711f586aace7b36c64a5e2d090da84c4c6179fda277bf91c113c0e4621aff",
+    "backend-logic/roraArch/mainController.js": "21e88f92b841030d2a8c268b4594bc49bdaabc522e151f1b46ce088e57df1680",
     "backend-logic/roraArch/models/accountDeletionModel.js": "ea7c4c739557348542672f08c70f59adce1236db2675fe3786740267cd4c32e6",
     "backend-logic/roraArch/models/audienceDailyModel.js": "e5bbb7b6143c258556220e0eefc088655adb1ec7fd1bed6e4fb615ae0dfa8c53",
     "backend-logic/roraArch/models/authOnboardingModel.js": "3a567b225eff52bbe6b95b578fde6575b5fae585c1305001f8f7b0be05c5d393",

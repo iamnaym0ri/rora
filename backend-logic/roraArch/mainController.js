@@ -884,9 +884,23 @@ router.post("/logout", (req, res) => {
   // object itself keeps the installation id the detach reads.
   const session = req.session;
   const sessionId = req.sessionID;
+  const store = req.sessionStore;
   const cookieValue = req.cookies?.[push.SESSION_INSTALLATION_COOKIE];
   const pushCookieOptions = push.sessionInstallationCookieOptions(req.session?.cookie);
-  req.session.destroy(async () => {
+  req.session.destroy(async (destroyError) => {
+    // The sign-out is the deleted session row; everything below relies on it.
+    // A failed delete is retried once. If the row still stands, the answer
+    // says so (503, retry) instead of claiming a sign-out that did not happen,
+    // and nothing is detached: that session is still signed in.
+    let deleteError = destroyError || null;
+    if (deleteError) {
+      deleteError = await new Promise((resolve) => setTimeout(() => store.destroy(sessionId, (error) => resolve(error || null)), 250));
+    }
+    if (deleteError) {
+      logger.error({ context: "logout", code: deleteError?.code || deleteError?.name || null }, "Session could not be deleted; the sign-out did not complete");
+      res.set("Retry-After", "2");
+      return res.status(503).json({ code: "logout_incomplete", retryable: true, message: "Signing out didn't finish. Please try again." });
+    }
     try {
       // Signing out reaches this session's realtime streams too: a stream is one
       // long request that would not otherwise notice the deleted row until its
@@ -897,18 +911,19 @@ router.post("/logout", (req, res) => {
       if (signedIn) endSessionStreams({ userId, session: sessionId });
       // The push detach, likewise AFTER the session row is gone, and awaited
       // (bounded) before answering. A registration that loaded this session
-      // before the sign-out either finds the session gone when it looks again
-      // and undoes its own attach, or wrote its binding (every binding names
-      // its session) before this detach looks for it -- so the signed-out phone
-      // ends detached either way (8B round 3). Never a failed sign-out: a slow
-      // or failed detach is logged, and the attachment's expiry is the backstop.
+      // before the sign-out either finds the session gone when it looks and
+      // writes nothing (or undoes its write), or wrote its binding (every
+      // binding names its session) before this detach looks for it -- so the
+      // signed-out phone ends detached either way (8B round 3). A slow or
+      // failed detach never fails the sign-out: it is logged, and the
+      // attachment's own expiry is the backstop.
       if (signedIn) await push.detachSignedOutSession({ userId, session, sessionId, cookieValue });
     } catch (error) {
       logger.warn({ err: error, context: "push.logout" }, "Sign-out cleanup failed; the session is gone and the attachment will expire on its own");
     }
     res.clearCookie("connect.sid");
     res.clearCookie(push.SESSION_INSTALLATION_COOKIE, pushCookieOptions);
-    res.status(200).json({ message: "Successfully logged out :)" });
+    return res.status(200).json({ message: "Successfully logged out :)" });
   });
 });
 

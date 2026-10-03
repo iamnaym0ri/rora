@@ -193,6 +193,22 @@ export class ProtectedSessionStore extends session.Store {
     return out.sort((l, r) => Number(r.sess?.lastActivity || 0) - Number(l.sess?.lastActivity || 0));
   }
 
+  /**
+   * Whether a live session is stored under this row key. Push installations
+   * name the session that last registered them by exactly this key
+   * (`session_ref`), so a registration can ask whether that session still
+   * holds the device without ever seeing its id.
+   */
+  async hasLiveKey(rowKey) {
+    const key = String(rowKey || "");
+    if (!key) return false;
+    const { rows } = await this.pool.query(
+      `SELECT 1 FROM ${this.table} WHERE sid = $1 AND expire > to_timestamp($2) LIMIT 1`,
+      [key, nowEpoch()],
+    );
+    return rows.length > 0;
+  }
+
   /** Delete one of the account's sessions by its stored key or raw id. */
   async deleteForUser(userId, sidOrKey) {
     const target = String(sidOrKey || "").trim();

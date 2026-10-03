@@ -513,40 +513,112 @@ const unattached = (overrides = {}) => ({
   expires_at: new Date(Date.now() + 86400000).toISOString(), session_ref: null, ...overrides,
 });
 
-test("a binding created by a session that has since ended is undone, and the answer is 401", async () => {
+/** A session that answers each look in turn: `looks("live", "ended")`. Throws for "unknown". */
+function looks(...answers) {
+  const calls = [];
+  const fn = async () => {
+    const answer = answers[calls.length] ?? answers[answers.length - 1];
+    calls.push(answer);
+    if (answer === "unknown") throw Object.assign(new Error("down"), { code: "08006" });
+    return answer === "live";
+  };
+  fn.calls = calls;
+  return fn;
+}
+
+test("a request whose session has already ended writes nothing, and the answer is 401", async () => {
   const h = deps({ store: fakeStore([unattached()]) });
+  const sessionLive = looks("ended");
   const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1",
-    sessionRef: REF_A, sessionLive: async () => false }, h.deps);
+    sessionRef: REF_A, sessionLive }, h.deps);
   assert.equal(out.status, 401);
   assert.deepEqual(out.body, { code: "unauthenticated", reason: "session_ended" });
+  const row = h.store.rows.get("inst-1");
+  assert.equal(row.user_id, null, "nothing attached");
+  assert.equal(row.attachment_revision, 3, "nothing written at all");
+  assert.deepEqual(sessionLive.calls, ["ended"]);
+});
+
+test("a binding created by a session that ends before it looks again is undone, and the answer is 401", async () => {
+  const h = deps({ store: fakeStore([unattached()]) });
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1",
+    sessionRef: REF_A, sessionLive: looks("live", "ended") }, h.deps);
+  assert.equal(out.status, 401);
   const row = h.store.rows.get("inst-1");
   assert.equal(row.user_id, null, "the attach is undone");
   assert.equal(row.attachment_revision, 5, "attach (3 -> 4) then undo (4 -> 5): anything issued under 4 is dead");
 });
 
-test("a session that cannot be re-read after an attach: the attach is undone and the answer is 503", async () => {
-  const h = deps({ store: fakeStore([unattached()]) });
-  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1",
-    sessionRef: REF_A, sessionLive: async () => { throw Object.assign(new Error("down"), { code: "08006" }); } }, h.deps);
-  assert.equal(out.status, 503);
-  assert.equal(h.store.rows.get("inst-1").user_id, null);
+test("a session that cannot be read: nothing is written before, an attach is undone after, and the answer is 503", async () => {
+  const before = deps({ store: fakeStore([unattached()]) });
+  const refused = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1",
+    sessionRef: REF_A, sessionLive: looks("unknown") }, before.deps);
+  assert.equal(refused.status, 503);
+  assert.equal(before.store.rows.get("inst-1").attachment_revision, 3);
+  const after = deps({ store: fakeStore([unattached()]) });
+  const undone = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1",
+    sessionRef: REF_A, sessionLive: looks("live", "unknown") }, after.deps);
+  assert.equal(undone.status, 503);
+  assert.equal(after.store.rows.get("inst-1").user_id, null);
 });
 
 test("a live session keeps the binding it created, and the binding names that session", async () => {
   const h = deps({ store: fakeStore([unattached()]) });
+  const sessionLive = looks("live");
   const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1",
-    sessionRef: REF_A, sessionLive: async () => true }, h.deps);
+    sessionRef: REF_A, sessionLive }, h.deps);
   assert.equal(out.status, 201);
   assert.equal(h.store.rows.get("inst-1").user_id, 11);
   assert.equal(h.store.rows.get("inst-1").session_ref, REF_A);
+  assert.deepEqual(sessionLive.calls, ["live", "live"], "looked before and after the write");
 });
 
-test("a renewal of the account's own binding is not re-checked, and names the renewing session", async () => {
+test("a renewal of a binding this session already names is not looked at (the hot path)", async () => {
   const h = deps({ store: fakeStore([unattached({ user_id: 11, session_ref: REF_A })]) });
+  const sessionLive = looks("unknown");
   const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1",
-    sessionRef: REF_B, sessionLive: async () => { throw new Error("a renewal must not look"); } }, h.deps);
+    sessionRef: REF_A, sessionLive }, h.deps);
   assert.equal(out.status, 200);
-  assert.equal(h.store.rows.get("inst-1").session_ref, REF_B);
+  assert.deepEqual(sessionLive.calls, [], "no session read");
+});
+
+test("re-labelling another session's binding: a live session takes it, looking before and after", async () => {
+  const h = deps({ store: fakeStore([unattached({ user_id: 11, session_ref: REF_B })]) });
+  const sessionLive = looks("live");
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1",
+    sessionRef: REF_A, sessionLive, sessionKeyLive: async () => { throw new Error("not needed"); } }, h.deps);
+  assert.equal(out.status, 200);
+  assert.equal(h.store.rows.get("inst-1").session_ref, REF_A);
+  assert.deepEqual(sessionLive.calls, ["live", "live"]);
+});
+
+test("re-labelling, but this session has ended: a device no live session holds is released (it signed out)", async () => {
+  const h = deps({ store: fakeStore([unattached({ user_id: 11, session_ref: REF_B })]) });
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1",
+    sessionRef: REF_A, sessionLive: looks("ended"), sessionKeyLive: async (key) => { assert.equal(key, REF_B); return false; } }, h.deps);
+  assert.equal(out.status, 401);
+  const row = h.store.rows.get("inst-1");
+  assert.equal(row.user_id, null, "the phone that signed out stops being notified");
+  assert.equal(row.session_ref, REF_B, "and was never re-labelled to the ended session");
+});
+
+test("re-labelling, but this session has ended: a binding a live session holds is left alone (a newer sign-in)", async () => {
+  const h = deps({ store: fakeStore([unattached({ user_id: 11, session_ref: REF_B })]) });
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1",
+    sessionRef: REF_A, sessionLive: looks("ended"), sessionKeyLive: async () => true }, h.deps);
+  assert.equal(out.status, 401);
+  const row = h.store.rows.get("inst-1");
+  assert.equal(row.user_id, 11, "the newer sign-in keeps its binding");
+  assert.equal(row.session_ref, REF_B, "under its own label");
+  assert.equal(row.attachment_revision, 3);
+});
+
+test("a re-label whose session ends before it looks again is undone", async () => {
+  const h = deps({ store: fakeStore([unattached({ user_id: 11, session_ref: REF_B })]) });
+  const out = await attachInstallation({ userId: 11, platform: "android", token: ANDROID_TOKEN, installationId: "inst-1",
+    sessionRef: REF_A, sessionLive: looks("live", "ended"), sessionKeyLive: async () => true }, h.deps);
+  assert.equal(out.status, 401);
+  assert.equal(h.store.rows.get("inst-1").user_id, null, "its own write, under its own label, is taken back");
 });
 
 test("a renewal that loses its row to a sign-out mid-flight is decided again, and the sign-out wins", async () => {

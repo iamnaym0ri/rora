@@ -102,10 +102,13 @@ function takeGatewayHold(method, url, bodyText) {
   return at < 0 ? null : gatewayHolds.splice(at, 1)[0];
 }
 
-// ─── Barrier 3: the session store's DELETE ─────────────────────────────────
-const storeHolds = new Map(); // raw session id -> gate
+// ─── Barrier 3: the session store ──────────────────────────────────────────
+const storeHolds = new Map(); // raw session id -> gate, holding its DELETE
+const storeDeleteFailures = new Map(); // raw session id -> how many DELETEs fail
+const storeGetHolds = new Map(); // raw session id -> { nth, gate }: hold its nth read
 
 let pgdb, restName, proxy, server, base, store, restUrl;
+let countStoreReads = () => 0;
 let inFlight = 0;
 let sessionRowKey;
 const evidence = [];
@@ -224,8 +227,15 @@ before(async () => {
   sessionRowKey = storeModule.sessionRowKey;
   const { default: mainRouter } = await import("../roraArch/mainController.js");
 
+  const getCounts = new Map();
   class HoldableStore extends storeModule.ProtectedSessionStore {
     destroy(sid, callback) {
+      const failures = storeDeleteFailures.get(String(sid)) || 0;
+      if (failures > 0) {
+        storeDeleteFailures.set(String(sid), failures - 1);
+        setImmediate(() => callback?.(Object.assign(new Error("injected delete failure"), { code: "57P01" })));
+        return undefined;
+      }
       const hold = storeHolds.get(String(sid));
       if (!hold) return super.destroy(sid, callback);
       storeHolds.delete(String(sid));
@@ -233,7 +243,18 @@ before(async () => {
       hold.released.then(() => super.destroy(sid, callback));
       return undefined;
     }
+    get(sid, callback) {
+      const n = (getCounts.get(String(sid)) || 0) + 1;
+      getCounts.set(String(sid), n);
+      const hold = storeGetHolds.get(String(sid));
+      if (!hold || hold.nth !== n) return super.get(sid, callback);
+      storeGetHolds.delete(String(sid));
+      hold.gate.signal();
+      hold.gate.released.then(() => super.get(sid, callback));
+      return undefined;
+    }
   }
+  countStoreReads = (sid) => getCounts.get(String(sid)) || 0;
   store = new HoldableStore({ connectionString: pgdb.connectionString, pruneIntervalSeconds: 0, env: process.env });
   storeModule.registerProtectedSessionStore(store);
 
@@ -256,6 +277,7 @@ before(async () => {
 });
 
 after(async () => {
+  for (const title of unfinished) evidence.push({ case: title, pass: false, failure: `did not complete within ${CASE_TIMEOUT_MS / 1000} s (a barrier the code under test never reached)` });
   if (process.env.RORA_RACE_EVIDENCE) writeFileSync(process.env.RORA_RACE_EVIDENCE, `${JSON.stringify(evidence, null, 1)}\n`);
   server?.close();
   proxy?.close();
@@ -301,7 +323,9 @@ function device(label) {
     return raw.startsWith("s:") ? raw.slice(2, raw.lastIndexOf(".")) : null;
   };
   return {
-    label, send, sessionId,
+    label, send, sessionId, jar,
+    /** The same cookies in a separate jar: a stale request's late Set-Cookie must not move the device. */
+    clone(cloneLabel) { const copy = device(cloneLabel); for (const [name, value] of jar) copy.jar.set(name, value); return copy; },
     sessionRef: () => sessionRowKey(sessionId()),
     login: (userId) => send("POST", "/test/login", { body: { userId } }),
     logout: () => send("POST", "/rora/main/logout"),
@@ -353,6 +377,21 @@ async function quiesce() {
   }
 }
 
+/**
+ * A case, bounded: on code that never reaches one of its barriers (the code
+ * before the fix has no look before or after a write) it fails after 30 s
+ * instead of hanging the run, and is recorded as not completed.
+ */
+const CASE_TIMEOUT_MS = 30_000;
+const unfinished = new Set();
+function raceCase(title, fn) {
+  test(title, { timeout: CASE_TIMEOUT_MS }, async () => {
+    unfinished.add(title);
+    const before = evidence.length;
+    try { await fn(); } finally { if (evidence.length > before) unfinished.delete(title); }
+  });
+}
+
 /** Run the case's assertions and record the outcome, pass or fail, as evidence. */
 function verify(name, ordering, observed, assertions) {
   try {
@@ -366,7 +405,7 @@ function verify(name, ordering, observed, assertions) {
 
 // ─── Cases ──────────────────────────────────────────────────────────────────
 
-test("baseline: a registration that finished before the logout is detached by it, and only that phone", async () => {
+raceCase("baseline: a registration that finished before the logout is detached by it, and only that phone", async () => {
   const user = await account();
   const { phone, installationId, otherInstallationId } = await signedInPhones(user);
   const out = await phone.logout();
@@ -380,7 +419,7 @@ test("baseline: a registration that finished before the logout is detached by it
   });
 });
 
-test("a registration in flight across a whole logout cannot re-attach the signed-out phone (the reported ordering)", async () => {
+raceCase("a registration in flight across a whole logout cannot re-attach the signed-out phone (the reported ordering)", async () => {
   const user = await account();
   const { phone, token, installationId, otherInstallationId } = await signedInPhones(user);
   const parked = holdNextAuth();
@@ -405,7 +444,7 @@ test("a registration in flight across a whole logout cannot re-attach the signed
   });
 });
 
-test("a registration that read the row before the detach and writes after it leaves the phone detached", async () => {
+raceCase("a registration that read the row before the detach and writes after it leaves the phone detached", async () => {
   const user = await account();
   const { phone, token, installationId } = await signedInPhones(user);
   const parked = holdNextAuth();
@@ -426,7 +465,7 @@ test("a registration that read the row before the detach and writes after it lea
   });
 });
 
-test("an attach in flight across a logout (installation unattached at the start) does not survive it", async () => {
+raceCase("an attach in flight across a logout (installation unattached at the start) does not survive it", async () => {
   const user = await account();
   const { phone, token, installationId } = await signedInPhones(user);
   assert.equal((await phone.logout()).status, 200);
@@ -447,7 +486,7 @@ test("an attach in flight across a logout (installation unattached at the start)
   });
 });
 
-test("an attach whose write and session check both land before the logout's session delete is still detached by the logout", async () => {
+raceCase("an attach whose write and session check both land before the logout's session delete is still detached by the logout", async () => {
   const user = await account();
   const { phone, token, installationId } = await signedInPhones(user);
   assert.equal((await phone.logout()).status, 200);
@@ -475,7 +514,7 @@ test("an attach whose write and session check both land before the logout's sess
   });
 });
 
-test("a write landing between the logout's session delete and its detach is detached", async () => {
+raceCase("a write landing between the logout's session delete and its detach is detached", async () => {
   const user = await account();
   const { phone, token, installationId } = await signedInPhones(user);
   const parked = holdNextAuth();
@@ -496,7 +535,7 @@ test("a write landing between the logout's session delete and its detach is deta
   });
 });
 
-test("the logout answers only after its detach has run", async () => {
+raceCase("the logout answers only after its detach has run", async () => {
   const user = await account();
   const { phone, installationId } = await signedInPhones(user);
   const detachWrite = holdGateway({ method: "PATCH", query: `installation_id=eq.${installationId}`, body: '"user_id":null', phase: "request" });
@@ -517,7 +556,7 @@ test("the logout answers only after its detach has run", async () => {
   });
 });
 
-test("a logout whose detach stalls still answers within its bound, and the detach completes afterwards", async () => {
+raceCase("a logout whose detach stalls still answers within its bound, and the detach completes afterwards", async () => {
   const user = await account();
   const { phone, installationId } = await signedInPhones(user);
   const detachWrite = holdGateway({ method: "PATCH", query: `installation_id=eq.${installationId}`, body: '"user_id":null', phase: "request" });
@@ -535,7 +574,7 @@ test("a logout whose detach stalls still answers within its bound, and the detac
   });
 });
 
-test("ending a session from another device while that session's registration is in flight", async () => {
+raceCase("ending a session from another device while that session's registration is in flight", async () => {
   const user = await account();
   const { phone, token, installationId } = await signedInPhones(user);
   const browser = device("browser");
@@ -558,7 +597,7 @@ test("ending a session from another device while that session's registration is 
   });
 });
 
-test("a stale logout does not detach the same phone's new sign-in", async () => {
+raceCase("a stale logout does not detach the same phone's new sign-in", async () => {
   const user = await account();
   const { phone, token, installationId } = await signedInPhones(user);
   const detachRead = holdGateway({ method: "GET", query: `installation_id=eq.${installationId}`, phase: "request" });
@@ -580,12 +619,12 @@ test("a stale logout does not detach the same phone's new sign-in", async () => 
   });
 });
 
-test("a new account on the same phone: no stale write of the old account moves the binding back", async () => {
+raceCase("a new account on the same phone: no stale write of the old account moves the binding back", async () => {
   const userA = await account();
   const userB = await account();
   const { phone, token, installationId } = await signedInPhones(userA);
   const parked = holdNextAuth();
-  const staleA = phone.register({ token, installationId }); // A's session, parked
+  const staleA = phone.clone("stale A request").register({ token, installationId }); // A's session, parked
   await parked.entered;
   const out = await phone.logout();
   await quiesce();
@@ -601,12 +640,12 @@ test("a new account on the same phone: no stale write of the old account moves t
     assert.equal(observed.asB, 201);
     assert.equal(observed.phone, userB, "the binding must stay with the account now signed in");
     assert.equal(observed.rowsForAWithThisToken, 0, "no row binds the old account to this phone's token");
-    assert.ok(observed.lateA >= 400);
+    assert.equal(observed.lateA, 401, "the old account's request finds its session gone before it writes");
     assert.deepEqual(observed.bCredential, { status: 200, code: null });
   });
 });
 
-test("a registration that starts after the logout finished is refused", async () => {
+raceCase("a registration that starts after the logout finished is refused", async () => {
   const user = await account();
   const { phone, token, installationId } = await signedInPhones(user);
   assert.equal((await phone.logout()).status, 200);
@@ -615,6 +654,165 @@ test("a registration that starts after the logout finished is refused", async ()
   const observed = { status: answer.status, phone: (await row(installationId)).user_id };
   verify("after_logout", "logout -> register", observed, () => {
     assert.equal(observed.status, 401);
+    assert.equal(observed.phone, null);
+  });
+});
+
+// ─── Bindings retained across a session end (independent review of 86c7f502) ──
+// After an ordinary session end (or a sign-in that regenerates the session),
+// the binding stays attached under the ended session's label (r5 keeps
+// enrollment). The next session's first registration re-labels it. These
+// cases race that first registration, and stale requests of an ended session.
+
+raceCase("E: a new session's first registration racing that session's logout leaves the phone detached", async () => {
+  const user = await account();
+  const { phone, token, installationId } = await signedInPhones(user);
+  await phone.login(user); // S1 ends without a push detach; the binding stays, naming S1
+  await quiesce();
+  const before = await row(installationId);
+  const parked = holdNextAuth();
+  const late = phone.clone("S2 registration").register({ token, installationId });
+  await parked.entered;
+  const out = await phone.logout(); // S2 signs out; nothing yet names S2
+  await quiesce();
+  parked.release();
+  const answer = await late;
+  await quiesce();
+  const final = await row(installationId);
+  const observed = { before: before.user_id, logout: out.status, lateStatus: answer.status, phone: final.user_id, lateCredential: await bindingAnswer(credentialOf(answer)) };
+  verify("E_first_registration_vs_logout", "S1 ends (binding kept) -> S2 registers (parked) -> S2 logs out -> S2's registration", observed, () => {
+    assert.equal(observed.before, user);
+    assert.equal(observed.phone, null, `the signed-out phone is still attached (late answered ${answer.status})`);
+    assert.ok(observed.lateStatus >= 400);
+    assert.ok(!observed.lateCredential || observed.lateCredential.code === "credential_revoked");
+  });
+});
+
+raceCase("E': the same, with the registration's read before the logout and its write after", async () => {
+  const user = await account();
+  const { phone, token, installationId } = await signedInPhones(user);
+  await phone.login(user);
+  await quiesce();
+  const parked = holdNextAuth();
+  const late = phone.clone("S2 registration").register({ token, installationId });
+  await parked.entered;
+  const read = holdGateway({ method: "GET", query: `installation_id=eq.${installationId}`, phase: "response" });
+  parked.release();
+  await read.entered;
+  const out = await phone.logout();
+  read.release();
+  const answer = await late;
+  await quiesce();
+  const observed = { logout: out.status, lateStatus: answer.status, phone: (await row(installationId)).user_id, lateCredential: await bindingAnswer(credentialOf(answer)) };
+  verify("E2_read_before_logout_write_after", "S2 registration reads -> S2 logs out -> S2 registration writes", observed, () => {
+    assert.equal(observed.phone, null, `the signed-out phone is still attached (late answered ${answer.status})`);
+    assert.ok(!observed.lateCredential || observed.lateCredential.code === "credential_revoked");
+  });
+});
+
+raceCase("F: a stale request of an ended session cannot re-label the new sign-in's binding away from it", async () => {
+  const user = await account();
+  const { phone, token, installationId } = await signedInPhones(user);
+  const parked = holdNextAuth();
+  const stalePhone = phone.clone("stale S1 request");
+  const stale = stalePhone.register({ token, installationId }); // S1, parked after loading its session
+  await parked.entered;
+  const out1 = await phone.logout(); // S1 out: detached
+  await quiesce();
+  await phone.login(user); // S2
+  const again = await phone.register({ token, installationId });
+  const s2Ref = phone.sessionRef();
+  parked.release();
+  const staleAnswer = await stale;
+  await quiesce();
+  const mid = await row(installationId);
+  const out2 = await phone.logout(); // S2 out
+  await quiesce();
+  const final = await row(installationId);
+  const observed = { out1: out1.status, again: again.status, staleStatus: staleAnswer.status, stillAttachedForS2: mid.user_id === user,
+    midNamesS2: mid.session_ref === s2Ref, out2: out2.status, phone: final.user_id };
+  verify("F_stale_relabel", "S1 registration parked -> S1 logout -> S2 signs in and registers -> S1 registration -> S2 logout", observed, () => {
+    assert.equal(observed.again, 201);
+    assert.equal(observed.staleStatus, 401);
+    assert.equal(observed.stillAttachedForS2, true, "the stale request must not take the new sign-in's binding");
+    assert.equal(observed.midNamesS2, true, "and must not re-label it");
+    assert.equal(observed.phone, null, "the new session's logout then finds and detaches it");
+  });
+});
+
+raceCase("R: ending a session from another device while its first registration is in flight", async () => {
+  const user = await account();
+  const { phone, token, installationId } = await signedInPhones(user);
+  await phone.login(user); // S1 ends without a push detach
+  await quiesce();
+  const browser = device("browser");
+  await browser.login(user);
+  const parked = holdNextAuth();
+  const late = phone.clone("S2 registration").register({ token, installationId });
+  await parked.entered;
+  const revoked = await browser.send("DELETE", `/rora/main/account/sessions/${encodeURIComponent(phone.sessionRef())}`);
+  await quiesce();
+  parked.release();
+  const answer = await late;
+  await quiesce();
+  const observed = { revoke: revoked.status, lateStatus: answer.status, phone: (await row(installationId)).user_id, lateCredential: await bindingAnswer(credentialOf(answer)) };
+  verify("R_revoke_vs_first_registration", "S1 ends -> S2 registers (parked) -> S2 ended elsewhere -> S2 registration", observed, () => {
+    assert.equal(observed.revoke, 200);
+    assert.equal(observed.phone, null, `the revoked phone is still attached (late answered ${answer.status})`);
+    assert.ok(!observed.lateCredential || observed.lateCredential.code === "credential_revoked");
+  });
+});
+
+raceCase("N: a binding that names no session (written before session_ref existed) is still detached by its logout", async () => {
+  const user = await account();
+  const { phone, installationId } = await signedInPhones(user);
+  await q("update push_installations set session_ref = null where installation_id = $1", [installationId]);
+  const out = await phone.logout();
+  await quiesce();
+  const observed = { logout: out.status, phone: (await row(installationId)).user_id };
+  verify("N_unlabelled_binding", "label cleared -> logout", observed, () => {
+    assert.equal(observed.logout, 200);
+    assert.equal(observed.phone, null);
+  });
+});
+
+raceCase("the binding names its session before the registration looks again (same statement as the write)", async () => {
+  const user = await account();
+  const { phone, token, installationId } = await signedInPhones(user);
+  await phone.logout();
+  await quiesce();
+  await phone.login(user); // a session that has not registered: the attach looks before and after
+  const sid = phone.sessionId();
+  const reads = countStoreReads(sid);
+  const lookAfter = gate();
+  storeGetHolds.set(sid, { nth: reads + 3, gate: lookAfter }); // load, look before, look after
+  const pending = phone.register({ token, installationId });
+  await lookAfter.entered;
+  const atLook = await row(installationId);
+  lookAfter.release();
+  const answer = await pending;
+  await quiesce();
+  const observed = { attachedAtLook: atLook.user_id === user, namesSessionAtLook: atLook.session_ref === phone.sessionRef(), status: answer.status };
+  verify("label_before_look_after", "attach -> (look after held) -> read the row", observed, () => {
+    assert.equal(observed.attachedAtLook, true);
+    assert.equal(observed.namesSessionAtLook, true, "a logout searching by label at this moment must find it");
+    assert.equal(observed.status, 201);
+  });
+});
+
+raceCase("a logout whose session delete keeps failing says so (503), detaches nothing, and a retry completes it", async () => {
+  const user = await account();
+  const { phone, installationId } = await signedInPhones(user);
+  storeDeleteFailures.set(phone.sessionId(), 2); // the delete and its one retry
+  const failed = await phone.logout();
+  await quiesce();
+  const afterFailure = { status: failed.status, code: failed.body?.code ?? null, phone: (await row(installationId)).user_id, sessions: await liveSessions(user) };
+  const retried = await phone.logout();
+  await quiesce();
+  const observed = { afterFailure, retry: retried.status, phone: (await row(installationId)).user_id };
+  verify("logout_delete_failure", "logout (delete fails twice) -> logout again", observed, () => {
+    assert.deepEqual(afterFailure, { status: 503, code: "logout_incomplete", phone: user, sessions: 2 });
+    assert.equal(observed.retry, 200);
     assert.equal(observed.phone, null);
   });
 });

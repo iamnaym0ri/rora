@@ -67,19 +67,19 @@ export function isPushStoreMissing(error) {
 }
 
 export async function findByInstallationId(installationId, db = supabase) {
-  const { data, error } = await db
-    .from("push_installations").select(SAFE_COLUMNS)
-    .eq("installation_id", installationId).maybeSingle();
+  const { data, error } = await withSessionRefColumn((columns) => db
+    .from("push_installations").select(columns)
+    .eq("installation_id", installationId).maybeSingle());
   if (error) throw error;
   return data || null;
 }
 
 export async function findLiveByTokenHash({ provider, appNamespace, environment, tokenHash }, db = supabase) {
-  const { data, error } = await db
-    .from("push_installations").select(SAFE_COLUMNS)
+  const { data, error } = await withSessionRefColumn((columns) => db
+    .from("push_installations").select(columns)
     .eq("provider", provider).eq("app_namespace", appNamespace)
     .eq("environment", environment).eq("token_hash", tokenHash)
-    .is("disabled_at", null).maybeSingle();
+    .is("disabled_at", null).maybeSingle());
   if (error) throw error;
   return data || null;
 }
@@ -381,6 +381,23 @@ let sessionRefMissingUntil = 0;
 const SESSION_REF_SHAPE = /^[A-Za-z0-9_-]{16,128}$/;
 
 /**
+ * Read a binding with the session that last wrote it (`session_ref`), so a
+ * registration can tell renewing its own binding from re-labelling one another
+ * session wrote. The value is a one-way digest and never leaves the server
+ * (`registrationView` picks its own fields). Without the column (an older
+ * schema) the row comes back without the field, which callers read as
+ * "unknown".
+ */
+async function withSessionRefColumn(read, now = Date.now()) {
+  if (sessionRefMissingUntil <= now) {
+    const result = await read(`${SAFE_COLUMNS}, session_ref`);
+    if (!result.error || !isSessionRefMissing(result.error)) return result;
+    sessionRefMissingUntil = now + 60_000;
+  }
+  return read(SAFE_COLUMNS);
+}
+
+/**
  * Write `values` plus the session that is writing them, in the same statement.
  *
  * Every write that creates or renews a binding names its session (r5 §8). A
@@ -400,7 +417,10 @@ async function withSessionRef(values, sessionRef, write, now = Date.now()) {
 function isSessionRefMissing(error) {
   const code = String(error?.code || "").toUpperCase();
   const message = String(error?.message || "").toLowerCase();
-  return code === "42703" || code === "PGRST204" || (message.includes("session_ref") && (message.includes("does not exist") || message.includes("could not find")));
+  // Only an error that names this column. Another column's 42703 must not
+  // switch the session scoping off for a minute.
+  return message.includes("session_ref")
+    && (code === "42703" || code === "PGRST204" || message.includes("does not exist") || message.includes("could not find"));
 }
 
 /** Record the registering session. Writes only when it changed; never throws for a missing column. */
