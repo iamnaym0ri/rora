@@ -2410,7 +2410,7 @@ function MainShellInner({ customStageContent = null }) {
                 }
                 setInboxOpen((prev) => !prev);
               }}
-              aria-label="Open inbox"
+              aria-label={inboxUnreadCount > 0 ? `Open inbox, ${inboxUnreadCount} unread` : "Open inbox"}
               aria-expanded={isGuestProfileShareRoute ? false : inboxOpen}
               aria-controls={isGuestProfileShareRoute ? undefined : "main-inbox-overlay"}
             >
@@ -2741,7 +2741,7 @@ function MainShellInner({ customStageContent = null }) {
                 ref={mobileMailButtonRef}
                 type="button"
                 className={`main-mobile-icon-btn main-mobile-inbox-btn${inboxUnreadCount > 0 ? " has-unread" : ""}`}
-                aria-label="Open inbox"
+                aria-label={inboxUnreadCount > 0 ? `Open inbox, ${inboxUnreadCount} unread` : "Open inbox"}
                 aria-expanded={isGuestProfileShareRoute ? false : inboxOpen}
                 aria-controls={isGuestProfileShareRoute ? undefined : "main-inbox-overlay"}
                 onClick={() => {
@@ -3172,7 +3172,7 @@ function MainShellInner({ customStageContent = null }) {
               type="button"
               className={`main-dock-btn${activeSection === item.key ? " is-active" : ""}${item.key === "verses" ? " is-verse" : ""}`}
               data-tutorial-anchor={`nav-${item.key}`}
-              aria-label={item.label}
+              aria-label={item.key === "messages" && messagesUnreadCount > 0 ? `${item.label}, ${messagesUnreadCount} unread` : item.label}
               aria-current={activeSection === item.key ? "page" : undefined}
               title={item.label}
               onClick={() => {
