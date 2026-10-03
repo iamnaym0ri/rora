@@ -1,10 +1,33 @@
 // Pure registration lifetime; the Bridge still owns the sole TAP listener.
 import { PUSH_PAYLOAD_VERSIONS, pushFields } from './pushTap.js';
 const HINT = 'rora.push.installation.v1';
+// Which account the phone's notification state belongs to. It must outlive the
+// page: an app launch and the reload after an idle expiry start a new page,
+// whose first boundary is "signed in" (sessionBoundary starts with no account).
+const NOTIFICATION_OWNER = 'rora.push.notificationOwner.v1';
 // Notification contract v2's native side (notificationBridge.js). Without one,
 // a registration advertises nothing (protocol 1) and nothing is stored.
 const NO_NATIVE_NOTIFICATIONS = { capabilities: async () => null, storeCredential: async () => false,
   dropCredential: async () => {}, clear: async () => {} };
+/**
+ * What a session boundary does to the phone's notification state (display
+ * credential, tag, shown notifications, identity cache; owner default 4, 8B
+ * round 2). `owner` is the account that state belongs to (persisted).
+ * - An app launch or a sign-in by the account that owns it keeps it (a launch
+ *   is a "signed in" boundary on a new page). With no recorded owner (a first
+ *   launch, storage unavailable) it is cleared once, the cautious side.
+ * - An idle expiry (the server's 440) keeps it: the installation stays opted
+ *   in and its binding valid, so its notifications carry on.
+ * - Everything else clears it: logout, another account, a deleted or
+ *   restricted account, and a 401 the server does not explain (a lapsed
+ *   cookie cannot yet be told from a revoked session).
+ */
+export function notificationStateOnReset({ reason = null, previousAccount = null, nextAccount = null } = {}, owner = null) {
+  if (reason === 'session_expired' && previousAccount != null) return 'keep';
+  if (reason === 'signed_in' && nextAccount != null && owner != null && String(owner) === String(nextAccount)) return 'keep';
+  return 'clear';
+}
+
 export function createPushReconciler({ plugin, http, boundary, platform, storage = () => globalThis.localStorage,
   now = Date.now, timeoutMs = 15_000, cooldownMs = 60_000, notifications = NO_NATIVE_NOTIFICATIONS } = {}) {
   let attachment = null, flight = null, owner = null, lastSuccess = 0;
@@ -14,18 +37,32 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
     } catch { return null; }
   }
   function saveHint(id) { try { storage()?.setItem(HINT, JSON.stringify({ v: 1, id })); } catch { /* optional optimization only */ } }
+  function notificationOwner() {
+    try { const value = JSON.parse(storage()?.getItem(NOTIFICATION_OWNER) || 'null'); return value?.v === 1 && value.account ? String(value.account) : null; }
+    catch { return null; }
+  }
+  function setNotificationOwner(account) {
+    try {
+      if (account != null) storage()?.setItem(NOTIFICATION_OWNER, JSON.stringify({ v: 1, account: String(account) }));
+      else storage()?.removeItem(NOTIFICATION_OWNER);
+    } catch { /* unavailable: the next boundary clears, which is the safe side */ }
+  }
   function retire(run) {
     if (!run) return;
     run.alive = false; run.abort.abort(); run.finish?.({ state: 'account_changed' });
     for (const handle of run.handles) void handle.remove().catch(() => {});
     run.handles = [];
   }
-  function reset() {
+  function reset(boundaryEvent) {
     retire(owner); owner = null; flight = null; attachment = null; lastSuccess = 0;
     try { storage()?.removeItem(HINT); } catch { /* unavailable */ }
     // Logout or another account: the display credential, the tag and every
-    // shown notification of the previous account go with it.
-    void notifications.clear().catch(() => {});
+    // shown notification of the previous account go with it. An idle expiry
+    // keeps them for that account (notificationStateOnReset).
+    if (notificationStateOnReset(boundaryEvent, notificationOwner()) === 'clear') {
+      setNotificationOwner(null);
+      void notifications.clear().catch(() => {});
+    }
   }
   const releaseBoundary = boundary.onReset(reset);
   async function start({ requestPermission = false, onForeground } = {}) {
@@ -82,6 +119,8 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
             if (!boundary.current(generation)) { void notifications.clear().catch(() => {}); return; }
             if (!valid()) return;
             saveHint(attachment.installationId); lastSuccess = now();
+            // The phone's notification state now belongs to this account.
+            setNotificationOwner(boundary.account());
             run.finish({ state: 'active', registration: attachment });
           } catch (error) {
             if (valid()) run.finish({ state: ['push_disabled','provider_not_configured'].includes(error?.response?.data?.reason) ? 'unavailable' : 'failed' });
