@@ -302,6 +302,22 @@ export function genericConversationText(count) {
   return { title: V2_TITLE, body: `You have ${newMessagesPhrase(count)}` };
 }
 
+// iOS hidden previews. With previews off, iOS shows the category's
+// placeholder instead of the body, and its `%u` is the number of notification
+// OBJECTS in the thread -- always 1 here, because a conversation's
+// notification is replaced, not stacked. So the count travels as one of a
+// bounded set of categories, each registered by the app with its fixed
+// placeholder ("You have 3 new messages", "You have 9+ new messages"). The
+// fallback category has no number: "You have new messages".
+export const CONVERSATION_FALLBACK_CATEGORY = "rora.conversation";
+
+/** `rora.conversation.n1` .. `n9`, then `rora.conversation.n9plus`. */
+export function conversationCountCategory(count) {
+  const value = Math.floor(Number(count));
+  if (!(value >= 1)) return CONVERSATION_FALLBACK_CATEGORY;
+  return value > 9 ? `${CONVERSATION_FALLBACK_CATEGORY}.n9plus` : `${CONVERSATION_FALLBACK_CATEGORY}.n${value}`;
+}
+
 /**
  * One conversation's current notification.
  *
@@ -337,6 +353,7 @@ export function buildConversationPayload({ eventId, attachmentTag, groupKey, unr
     // refreshes a count already on screen, so it takes the power-efficient lane.
     apns: {
       mutableContent: true,
+      category: conversationCountCategory(count),
       sound: Boolean(alert),
       interruptionLevel: alert ? "active" : "passive",
       priority: alert ? 10 : 5,
@@ -368,20 +385,20 @@ const FORBIDDEN_SUBSTRINGS = [
 ];
 
 const ALLOWED_DATA_KEYS_V2 = new Set(["v", "e", "a", "c", "g", "n", "s", "b"]);
-const ALLOWED_APNS_KEYS = new Set(["badge", "sound", "interruptionLevel", "mutableContent", "priority"]);
+const ALLOWED_APNS_KEYS = new Set(["badge", "sound", "interruptionLevel", "mutableContent", "priority", "category"]);
 
 function assertProviderOptionsAreSafe(payload, version) {
   if (payload.apns !== undefined) {
     if (!payload.apns || typeof payload.apns !== "object") throw new Error("push_payload_bad_apns");
     const extra = Object.keys(payload.apns).filter((key) => !ALLOWED_APNS_KEYS.has(key));
     if (extra.length) throw new Error(`push_payload_unexpected_apns:${extra.join(",")}`);
-    const { badge, sound, interruptionLevel, mutableContent, priority } = payload.apns;
+    const { badge, sound, interruptionLevel, mutableContent, priority, category } = payload.apns;
     if (badge !== undefined && !(Number.isInteger(badge) && badge >= 0 && badge <= 99999)) throw new Error("push_payload_bad_badge");
     if (sound !== undefined && typeof sound !== "boolean") throw new Error("push_payload_bad_sound");
     if (interruptionLevel !== undefined && !["active", "passive"].includes(interruptionLevel)) throw new Error("push_payload_bad_interruption");
     if (mutableContent !== undefined && typeof mutableContent !== "boolean") throw new Error("push_payload_bad_mutable");
     if (priority !== undefined && priority !== 10 && priority !== 5) throw new Error("push_payload_bad_priority");
-    if (version === 1 && (sound !== undefined || interruptionLevel !== undefined || mutableContent !== undefined || priority !== undefined)) {
+    if (version === 1 && (sound !== undefined || interruptionLevel !== undefined || mutableContent !== undefined || priority !== undefined || category !== undefined)) {
       throw new Error("push_payload_v1_presentation_fixed");
     }
   }
@@ -411,6 +428,10 @@ function assertConversationPayloadIsSafe(payload) {
   if (!/^[01]$/.test(d.s)) throw new Error("push_payload_bad_alert_flag");
   if (d.b !== undefined && !/^\d{1,5}$/.test(d.b)) throw new Error("push_payload_bad_badge");
   if (payload.apns?.badge !== undefined && String(payload.apns.badge) !== d.b) throw new Error("push_payload_badge_mismatch");
+  // The category says the same count as `n`, in the bounded vocabulary only.
+  if (payload.apns?.category !== undefined && payload.apns.category !== conversationCountCategory(Number(d.n))) {
+    throw new Error("push_payload_bad_apns_category");
+  }
   // The visible copy is exactly the fixed grammar over the count, nothing else.
   const expected = genericConversationText(Number(d.n));
   if (payload.visible?.title !== expected.title || payload.visible?.body !== expected.body) {

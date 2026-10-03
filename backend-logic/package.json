@@ -109,7 +109,7 @@
     "verify:intelligence": "node tests/intelligenceTiers.verify.mjs",
     "test:containment": "node tests/verseContainmentCoverage.contract.mjs",
     "test:media": "node tests/mediaGateway.contract.mjs",
-    "test:realtime": "node tests/realtimeGateway.contract.mjs && node tests/realtimeMechanicalBackend.contract.mjs && node tests/realtimeMechanicalFrontend.contract.mjs",
+    "test:realtime": "node tests/realtimeGateway.contract.mjs && node tests/realtimeMechanicalBackend.contract.mjs && node tests/realtimeMechanicalFrontend.contract.mjs && node --experimental-test-module-mocks --test tests/realtimeSessionRevocation.test.mjs",
     "test:connector-bridge:live": "node tests/connectorBridge.liveproof.mjs",
     "test:topology:live": "node tests/serviceTopology.liveproof.mjs",
     "test:realtime:live": "node tests/realtimeGateway.liveproof.mjs",

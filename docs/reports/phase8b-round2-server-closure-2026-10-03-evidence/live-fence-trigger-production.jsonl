@@ -1,0 +1,12 @@
+{"at":"2026-10-03T07:35:36.412Z","step":"set_profile_picture","status":200}
+{"at":"2026-10-03T07:35:37.546Z","step":"create_private_anchor_post","status":201,"gotId":true}
+{"at":"2026-10-03T07:35:37.892Z","step":"warm_1","status":404,"ms":346,"cf":"BYPASS","age":null,"cacheControl":"no-store","setCookie":false,"bytes":38}
+{"at":"2026-10-03T07:35:39.672Z","step":"warm_2","status":404,"ms":278,"cf":"BYPASS","age":null,"cacheControl":"no-store","setCookie":false,"bytes":38,"sameBytesAsOriginal":true}
+{"at":"2026-10-03T07:35:39.940Z","step":"fence_inserted","enqueued":true}
+{"at":"2026-10-03T07:37:09.783Z","step":"fence_polls","deniedAfterSeconds":0,"lastServedAtSeconds":null,"servedAgainAfterDenial":false,"polls":40,"statuses":["404/BYPASS"],"queue":{"generation":"2558","processed_generation":"2558","first_pass":false,"last_error_code":null}}
+{"at":"2026-10-03T07:37:09.783Z","step":"conditional_after_denial","skipped":"no etag"}
+{"at":"2026-10-03T07:40:11.936Z","step":"release_polls","publicAgainAfterSeconds":null,"polls":80,"statuses":["404/BYPASS"]}
+{"at":"2026-10-03T07:40:13.060Z","step":"cleanup_delete_post","status":200}
+{"at":"2026-10-03T07:40:13.847Z","step":"cleanup_reset_picture","status":200}
+{"at":"2026-10-03T07:40:14.518Z","step":"done","leftoverFenceRows":0,"sessionDropped":true,"result":{"checks":{"cachedPublicly":false,"fenceEnqueued":true,"deniedWithinSecondPassBound":true,"neverServedAgainWhileFenced":true,"conditionalNot304":null,"releaseRestoresPublicDelivery":false},"timing":{"deniedAfterSeconds":0,"lastServedAtSeconds":null,"publicAgainAfterSeconds":null}}}
+exit 0

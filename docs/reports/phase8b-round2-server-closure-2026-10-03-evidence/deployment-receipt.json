@@ -1,0 +1,17 @@
+{
+  "release": "Phase 8B round 2 server package",
+  "method": "Fast-forward push to main after checking the remote SHA (no force push). Railway (watch paths /backend-logic/**, /shared/**, /infra/legal-release/**) and Vercel build main automatically. Verified from Railway deployment records, /health, the dispatcher's startup log and the served website entry asset.",
+  "main": "d591b799828b9c41e3a3127c45b7957ea6cc3974 -> f41efaf85ab7c414cd220d4b5b36b60b63cdaf1c",
+  "pushedAt": "2026-10-03T07:57:25Z..07:57:28Z",
+  "railway": {
+    "rora": { "deployment": "451afee7", "status": "SUCCESS", "created": "2026-10-03T07:57:29.722Z", "live": "2026-10-03T07:58:32.564Z", "health": "/health deployedSha f41efaf85ab7c414cd220d4b5b36b60b63cdaf1c; supabase, sessionStore, redis healthy (07:59Z and 08:07:59Z)", "logErrors": 0 },
+    "push dispatcher": { "deployment": "f64262ca", "status": "SUCCESS", "created": "2026-10-03T07:57:29.724Z", "live": "2026-10-03T07:58:38.785Z", "startup": "07:58:37.311Z Push dispatcher starting enabled=true environment=development providers ios+android", "logErrors": 0 },
+    "adorable-analysis": "no deployment (no watched path)"
+  },
+  "vercel": "dpl_CmdhrNX7vLf54qyy3tdbsQuHwyDc READY for f41efaf8; rorasocial.com and app.rorasocial.com still serve /assets/index-icbSRWzc.js (frontend source unchanged; legal build gate passed)",
+  "deployWindow": "API replaced 07:57:29Z..07:58:33Z; dispatcher 07:57:29Z..07:58:39Z",
+  "errorRateAfter": "07:58:35Z..08:10:04Z: 946 requests, 0 5xx (911 2xx, 19 3xx, 16 4xx)",
+  "environment": "no variable changed; RORA_PUSH_V2_COHORT unset on rora and push dispatcher",
+  "migrations": "none in this push (both applied 2026-10-03 03:15:16Z; media_cache_runtime_ready_v1() true, missing [] at 07:48Z and 08:07:59Z)",
+  "rollback": "API: redeploy 585e1523 (ff126043); dispatcher: redeploy c1c629af (ff126043); or git revert d591b799..f41efaf8. The migrations are inert to old code."
+}

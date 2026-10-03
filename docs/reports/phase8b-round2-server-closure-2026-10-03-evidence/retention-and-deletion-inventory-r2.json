@@ -1,0 +1,38 @@
+{
+  "title": "Phase 8B round 2: retention and deletion inventory for new tables and fields (as deployed)",
+  "date": "2026-10-03",
+  "newStores": [
+    {
+      "store": "public.media_invalidation_requests",
+      "migration": "backend-logic/scripts/sql/TRACK_B_2026-10-03_media_invalidation_closure.sql",
+      "columns": {
+        "request_id": "random 18-byte base64url id minted per mutating request (mediaArch/mediaDeliveryProgress.js); not derived from the session, account, IP or device",
+        "generation": "the media invalidation generation that request's own writes enqueued",
+        "recorded_at": "clock_timestamp() at enqueue"
+      },
+      "userIdentifier": false,
+      "purpose": "attribute a media invalidation generation to the request that caused it, so only that request gets a delivery receipt (S2)",
+      "retention": "consumed (deleted) by media_request_generation_v1 when the request's response is sent; any row older than 15 minutes is pruned on every lookup call. Bounded to minutes; never part of an account's data",
+      "access": "RLS on; service_role only (REVOKE ALL from PUBLIC, anon, authenticated)",
+      "deletion": "no change: carries no account identifier, so account deletion has nothing to find; rows expire on their own",
+      "processingRecord": "extends REF-media-removal-retry (media_cache_invalidation coordination) with a request-scoped attribution row; same purpose family, no new data category"
+    },
+    {
+      "store": "public.push_installations.session_ref",
+      "migration": "backend-logic/scripts/sql/TRACK_B_2026-10-03_push_session_ref.sql",
+      "columns": {
+        "session_ref": "sessionRowKey(sid): domain-separated SHA-256 of the session id (43 base64url chars), the same key the session store uses for its row; never the session id itself"
+      },
+      "userIdentifier": "no new identifier: a one-way digest on a row already keyed by user_id",
+      "purpose": "let 'end this session' in account security detach the device that session registered (contract r5, device revoke)",
+      "retention": "overwritten by the next registration; removed with the installation row",
+      "access": "service_role only (table unchanged)",
+      "deletion": "no change: push_installations rows are purged by user_id in the existing deletion worker; the digest cannot be replayed as a cookie"
+    }
+  ],
+  "unchanged": [
+    "media_cache_invalidation (one coordination row, scope='media')",
+    "media_content_restrictions (gained an AFTER INSERT/UPDATE/DELETE row trigger; no column change)",
+    "push_installations.protocol (round 1)"
+  ]
+}

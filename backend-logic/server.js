@@ -18,6 +18,7 @@ import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import attachRoutes from "./routes.js";
 import sessionTimeout, { SESSION_IDLE_MAX_AGE_MS } from "./middlewares/sessionTimeout.js";
+import { unlessSessionless } from "./shared/sessionlessRoutes.js";
 import csrfDoubleSubmit, { mintCsrfToken } from "./middlewares/csrfDoubleSubmit.js";
 import emergencyMiddleware from "./moderationArch/emergencyMiddleware.js";
 import passport from "passport";
@@ -462,7 +463,9 @@ app.get("/health", async (req, res) => {
 mountPublicMediaGateway(app);
 
 const sessionMiddleware = session(sessionConfig);
-app.use((req, res, next) => {
+// Bearer-only routes (the notification display routes) skip the session even
+// when the request carries its cookie: see shared/sessionlessRoutes.js.
+app.use(unlessSessionless((req, res, next) => {
   sessionMiddleware(req, res, (error) => {
     if (error) {
       const sessionError = error instanceof Error
@@ -473,7 +476,7 @@ app.use((req, res, next) => {
     }
     return next();
   });
-});
+}));
 
 app.use(passport.initialize());
 app.use(sessionTimeout);

@@ -1,0 +1,24 @@
+{
+ "window": [
+  "2026-10-03T07:58:35.119133315Z",
+  "2026-10-03T08:10:03.752145821Z"
+ ],
+ "requests": 946,
+ "deliveryStatusPolls": 18,
+ "pollsByClient": {
+  "other": 18
+ },
+ "distinctTickets": 1,
+ "maxPollsPerTicket": 18,
+ "rorMutations": 131,
+ "mutationsByClient": {
+  "android": 128,
+  "other": 3
+ },
+ "pollStatus": {
+  "200": 18
+ },
+ "pollsPerMutation": 0.14,
+ "hours": 0.19,
+ "pollsPerHour": 94.1
+}

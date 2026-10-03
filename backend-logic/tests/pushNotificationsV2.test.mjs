@@ -28,7 +28,7 @@ process.env.SESSION_SECRET = process.env.SESSION_SECRET || "unit-test-session-se
 const contract = await import("../pushArch/pushContract.js");
 const {
   buildPushPayload, buildConversationPayload, assertPayloadIsPrivacySafe, withBadge,
-  countLabel, newMessagesPhrase, genericConversationText, ANDROID_CHANNEL_ID,
+  countLabel, newMessagesPhrase, genericConversationText, conversationCountCategory, CONVERSATION_FALLBACK_CATEGORY, ANDROID_CHANNEL_ID,
 } = contract;
 const { apnsBody, sendApns, resetApnsTokenCache, closeApnsSessions } = await import("../pushArch/providers/apnsAdapter.js");
 const { fcmMessage, sendFcm, resetFcmTokenCache } = await import("../pushArch/providers/fcmAdapter.js");
@@ -69,6 +69,21 @@ test("count wording: 1-9 as is, then 9+, with proper singular and plural", () =>
   assert.deepEqual(genericConversationText(42), { title: "Rora", body: "You have 9+ new messages" });
 });
 
+test("iOS hidden previews: the count travels as one of eleven fixed categories, never as a notification count", () => {
+  assert.deepEqual([1, 2, 9, 10, 9999].map(conversationCountCategory),
+    ["rora.conversation.n1", "rora.conversation.n2", "rora.conversation.n9", "rora.conversation.n9plus", "rora.conversation.n9plus"]);
+  assert.equal(conversationCountCategory(0), CONVERSATION_FALLBACK_CATEGORY, "no count: the generic placeholder");
+  assert.equal(CONVERSATION_FALLBACK_CATEGORY, "rora.conversation");
+  // Every category is a fixed string; with the wording above it is the whole vocabulary.
+  const vocabulary = new Set(Array.from({ length: 12 }, (_, i) => conversationCountCategory(i)));
+  assert.equal(vocabulary.size, 11);
+  for (const unread of [1, 5, 9, 10, 400]) {
+    const payload = buildConversationPayload({ eventId: 1, attachmentTag: TAG, groupKey: GROUP, unread, alert: false });
+    assert.equal(payload.apns.category, conversationCountCategory(unread));
+    assert.equal(JSON.parse(apnsBody(payload)).aps.category, conversationCountCategory(unread));
+  }
+});
+
 test("a conversation payload carries only opaque keys, numbers and the generic text", () => {
   const payload = buildConversationPayload({ eventId: 9001, attachmentTag: TAG, groupKey: GROUP, unread: 12, alert: true, badge: 31 });
   assert.deepEqual(payload.data, { v: "2", e: "9001", a: TAG, c: "directMessages", g: GROUP, n: "12", s: "1", b: "31" });
@@ -76,14 +91,14 @@ test("a conversation payload carries only opaque keys, numbers and the generic t
   assert.equal(payload.collapseId, GROUP);
   assert.equal(payload.threadId, GROUP);
   assert.equal(payload.ttlSeconds, 4 * 3600);
-  assert.deepEqual(payload.apns, { mutableContent: true, sound: true, interruptionLevel: "active", priority: 10, badge: 31 });
+  assert.deepEqual(payload.apns, { mutableContent: true, category: "rora.conversation.n9plus", sound: true, interruptionLevel: "active", priority: 10, badge: 31 });
   assert.deepEqual(payload.fcm, { dataOnly: true, priority: "high" });
   assert.equal(assertPayloadIsPrivacySafe(payload), true);
 
   const quiet = buildConversationPayload({ eventId: 9002, attachmentTag: TAG, groupKey: GROUP, unread: 2, alert: false, badge: null });
   assert.equal(quiet.data.s, "0");
   assert.equal("b" in quiet.data, false, "an unknown badge is omitted, never sent as 0");
-  assert.deepEqual(quiet.apns, { mutableContent: true, sound: false, interruptionLevel: "passive", priority: 5 });
+  assert.deepEqual(quiet.apns, { mutableContent: true, category: "rora.conversation.n2", sound: false, interruptionLevel: "passive", priority: 5 });
   assert.deepEqual(quiet.fcm, { dataOnly: true, priority: "normal" }, "a quiet update takes the power-efficient lane");
   assert.equal(assertPayloadIsPrivacySafe(quiet), true);
 
@@ -112,12 +127,16 @@ test("the privacy assertion refuses anything outside the v2 grammar", () => {
   refuses((p) => { p.fcm.notification = {}; }, /bad_fcm/);
   refuses((p) => { p.apns.priority = 1; }, /bad_priority/);
   refuses((p) => { p.fcm.priority = "urgent"; }, /bad_priority/);
+  refuses((p) => { p.apns.category = "rora.conversation.n4"; }, /bad_apns_category/);
+  refuses((p) => { p.apns.category = "rora.conversation"; }, /bad_apns_category/);
+  refuses((p) => { p.apns.category = "leahspikes"; }, /bad_apns_category/);
 
   const v1 = buildPushPayload({ eventType: "direct_message_received", eventId: 5, attachmentTag: TAG, category: "directMessages" });
   assert.equal(assertPayloadIsPrivacySafe(v1), true);
   assert.throws(() => assertPayloadIsPrivacySafe({ ...v1, fcm: { dataOnly: true } }), /data_only_requires_v2/, "a v1 build has no renderer for data-only");
   assert.throws(() => assertPayloadIsPrivacySafe({ ...v1, apns: { sound: false } }), /v1_presentation_fixed/);
   assert.throws(() => assertPayloadIsPrivacySafe({ ...v1, apns: { priority: 5 } }), /v1_presentation_fixed/);
+  assert.throws(() => assertPayloadIsPrivacySafe({ ...v1, apns: { category: "rora.conversation.n1" } }), /v1_presentation_fixed/);
   assert.throws(() => assertPayloadIsPrivacySafe({ ...v1, fcm: { priority: "normal" } }), /data_only_requires_v2/);
   assert.equal(assertPayloadIsPrivacySafe(withBadge(v1, 7)), true, "a v1 payload may carry the badge for a v2 iPhone");
   assert.equal(withBadge(v1, null), v1, "an unknown badge leaves v1 untouched");
@@ -152,7 +171,7 @@ test("protocol 2: APNs carries the alert decision and the badge; FCM is data-onl
   const loudBody = JSON.parse(apnsBody(loud));
   assert.deepEqual(loudBody.aps, {
     alert: { title: "Rora", body: "You have 2 new messages" }, sound: "default", "thread-id": GROUP,
-    badge: 4, "mutable-content": 1, "interruption-level": "active",
+    badge: 4, "mutable-content": 1, "interruption-level": "active", category: "rora.conversation.n2",
   });
   assert.deepEqual(loudBody.r, loud.data);
 
@@ -570,9 +589,10 @@ test("a capable build in the cohort is answered protocol 2 with the display bund
   assert.equal(result.status, 201);
   const { registration } = result.body;
   assert.equal(registration.protocol, 2);
-  assert.deepEqual(Object.keys(registration.display).sort(), ["avatarPath", "conversationSecret", "credential", "detailsPath", "expiresAt"]);
+  assert.deepEqual(Object.keys(registration.display).sort(), ["avatarPath", "bindingPath", "conversationSecret", "credential", "detailsPath", "expiresAt"]);
   assert.equal(registration.display.detailsPath, "/rora/main/push/display");
   assert.equal(registration.display.avatarPath, "/rora/main/push/display/avatar");
+  assert.equal(registration.display.bindingPath, "/rora/main/push/display/binding", "r5: native's post-session binding check");
   const parsed = credential.parseDisplayCredential(registration.display.credential, { now: NOW });
   assert.equal(parsed.ok, true);
   assert.equal(parsed.revision, 1);
@@ -850,10 +870,10 @@ test("routes: the badge route reads the session account and reports unknown hone
   assert.equal(anonymous.statusCode, 401);
   const known = fakeRes();
   await routes.getBadge(routeDeps())({ session: { user: { id: 11 } } }, known);
-  assert.deepEqual(known.body, { badge: 3, messages: 2, inbox: 1 });
+  assert.deepEqual(known.body, { badge: 3, messages: 2, inbox: 1, account: 11 }, "r5: the account lets a client drop a late answer from a previous session");
   const unknown = fakeRes();
   await routes.getBadge(routeDeps({ badge: { badge: null } }))({ session: { user: { id: 11 } } }, unknown);
-  assert.deepEqual(unknown.body, { badge: null });
+  assert.deepEqual(unknown.body, { badge: null, account: 11 });
 });
 
 test("routes: a store failure is a 503, never a crash", async () => {

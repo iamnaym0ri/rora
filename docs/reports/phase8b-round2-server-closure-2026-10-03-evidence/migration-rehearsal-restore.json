@@ -1,0 +1,81 @@
+{
+ "at": "2026-10-03T03:08:03.937Z",
+ "database": "candidate_sealed",
+ "steps": [
+  {
+   "name": "backup",
+   "functions": {
+    "media_authority_change_v2": "945 chars",
+    "enqueue_media_invalidation_v1": "300 chars",
+    "media_cache_runtime_ready_v1": "187 chars"
+   },
+   "readyBefore": true
+  },
+  {
+   "name": "applied_twice",
+   "ready": true,
+   "missing": [],
+   "fence_trigger": true,
+   "requests_rls": true,
+   "requests_grantees": [
+    "postgres",
+    "service_role"
+   ],
+   "session_ref_type": "text",
+   "pushInstallationsRewritten": false
+  },
+  {
+   "name": "seeded",
+   "user": 5000001,
+   "post": 5000001,
+   "thread": 5000001
+  },
+  {
+   "name": "fence_invalidates_and_attributes",
+   "before": "2422",
+   "after": "2423",
+   "receipt": "2423"
+  },
+  {
+   "name": "fence_release_invalidates"
+  },
+  {
+   "name": "read_mark_ignored_closure_counts"
+  },
+  {
+   "name": "no_attribution_outside_a_request"
+  },
+  {
+   "name": "stale_rows_pruned"
+  },
+  {
+   "name": "readiness_reports_a_disabled_trigger",
+   "ready": false,
+   "missing": [
+    "trigger:friends"
+   ]
+  },
+  {
+   "name": "anon_refused",
+   "status": 401
+  },
+  {
+   "name": "postgrest_schema_cache_has_session_ref",
+   "cacheReady": true
+  },
+  {
+   "name": "session_ref_detaches_exactly_its_device"
+  },
+  {
+   "name": "rollback_restores_previous_definitions",
+   "fence_trigger": false,
+   "requests_table": null,
+   "session_ref_columns": 0,
+   "authority_triggers": 31
+  },
+  {
+   "name": "reapplied_after_rollback"
+  }
+ ],
+ "result": "PASS"
+}

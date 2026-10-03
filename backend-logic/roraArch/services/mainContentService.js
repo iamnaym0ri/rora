@@ -1,7 +1,7 @@
 import { requestOperation, readOperationResult, operationError } from "../reliability/operationIdentity.js";
 import { supabase } from "../../shared/db.js";
 import { canReadMainPost, mainPostAudience, persistedMainVisibility } from "../contracts/mainPostAudience.js";
-import { accessiblePostReference } from "./mainPostAccess.js";
+import { accessiblePostReference, versePostParticipation, verseMembershipRequired } from "./mainPostAccess.js";
 import { dispatchMediaInvalidation } from '../../mediaArch/mediaInvalidation.js';
 /**
  * Main Content Service
@@ -479,6 +479,10 @@ export async function toggleLike(req, res) {
     // Enforcement: check allowLikes
     const postData = await accessiblePostReference(postId, userId);
     if (!postData) return res.status(404).json({ error: "Content not found" });
+    // A like on a Verse post takes a seat in its Verse, not only the right to read it.
+    if (!(await versePostParticipation(postData, userId)).participant) {
+      return res.status(403).json(verseMembershipRequired(postData));
+    }
 
     const policy = resolveContentPolicy(postData.metadata);
     if (!policy.allowLikes) {
@@ -569,6 +573,10 @@ export async function createInteraction(req, res) {
     // Enforcement: check allowComments + replyPermission
     const postData = await accessiblePostReference(postId, userId);
     if (!postData) return res.status(404).json({ error: "Content not found" });
+    // So does a comment: reading a public Verse post is not a seat in its Verse.
+    if (!(await versePostParticipation(postData, userId)).participant) {
+      return res.status(403).json(verseMembershipRequired(postData));
+    }
 
     const policy = resolveContentPolicy(postData.metadata);
 

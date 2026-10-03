@@ -1,0 +1,494 @@
+{
+  "observedAt": "2026-10-03T07:43:29.620Z",
+  "database": "verse_rule_proof",
+  "template": "schema_sealed",
+  "runtime": "v24.14.1",
+  "sections": {
+    "verseSubjectCheck": {
+      "productionSchemaAcceptsVerseSubject": false,
+      "widenedInProofDatabaseOnly": true
+    },
+    "readStateA": {
+      "viewers": 10,
+      "posts": 27,
+      "cells": 270,
+      "pass": 270,
+      "fail": 0,
+      "byPost": {
+        "P01": "pass",
+        "P02": "pass",
+        "P03": "pass",
+        "P04": "pass",
+        "P05": "pass",
+        "P06": "pass",
+        "P07": "pass",
+        "P08": "pass",
+        "P09": "pass",
+        "P10": "pass",
+        "P11": "pass",
+        "P12": "pass",
+        "P13": "pass",
+        "P14": "pass",
+        "P15": "pass",
+        "P16": "pass",
+        "P17": "pass",
+        "P18": "pass",
+        "P19": "pass",
+        "P20": "pass",
+        "P21": "pass",
+        "P23": "pass",
+        "P24": "pass",
+        "P25": "pass",
+        "P26": "pass",
+        "P27": "pass",
+        "P28": "pass"
+      }
+    },
+    "readAuthors": {
+      "checks": 3,
+      "pass": 3
+    },
+    "readStateB": {
+      "viewers": 10,
+      "posts": 2,
+      "cells": 20,
+      "pass": 20,
+      "fail": 0,
+      "byPost": {
+        "P22": "pass",
+        "P22b": "pass"
+      }
+    },
+    "bytes": [
+      {
+        "object": "P22",
+        "viewer": "everyone but BLK",
+        "expected": "allowed",
+        "observed": "allowed",
+        "pass": true,
+        "difference": "D1"
+      },
+      {
+        "object": "P22",
+        "viewer": "BLK",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P22b",
+        "viewer": "AUTH",
+        "expected": "allowed",
+        "observed": "allowed",
+        "pass": true
+      },
+      {
+        "object": "P22b",
+        "viewer": "MUT",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true,
+        "difference": "D1"
+      },
+      {
+        "object": "P01",
+        "viewer": "ANON (delivery)",
+        "expected": "public",
+        "observed": "public",
+        "pass": true
+      },
+      {
+        "object": "P01",
+        "viewer": "NON",
+        "expected": "allowed",
+        "observed": "allowed",
+        "pass": true
+      },
+      {
+        "object": "P01",
+        "viewer": "BLK",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P03",
+        "viewer": "AUTH",
+        "expected": "allowed",
+        "observed": "allowed",
+        "pass": true
+      },
+      {
+        "object": "P03",
+        "viewer": "OWN",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true,
+        "difference": "D2"
+      },
+      {
+        "object": "P09",
+        "viewer": "ANON (delivery)",
+        "expected": "public",
+        "observed": "public",
+        "pass": true,
+        "difference": "D4"
+      },
+      {
+        "object": "P11",
+        "viewer": "ANON (delivery)",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P11",
+        "viewer": "AUTH",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P14",
+        "viewer": "ANON (delivery)",
+        "expected": "public",
+        "observed": "public",
+        "pass": true
+      },
+      {
+        "object": "P15",
+        "viewer": "ANON",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P15",
+        "viewer": "AUTH",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P15",
+        "viewer": "ADU",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P19",
+        "viewer": "ANON (delivery)",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P19",
+        "viewer": "ADU (delivery)",
+        "expected": "private",
+        "observed": "private",
+        "pass": true
+      },
+      {
+        "object": "P19",
+        "viewer": "MIN (delivery)",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P19",
+        "viewer": "UNK (delivery)",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P19",
+        "viewer": "AUTH (delivery)",
+        "expected": "private",
+        "observed": "private",
+        "pass": true
+      },
+      {
+        "object": "P21",
+        "viewer": "AUTH",
+        "expected": "allowed",
+        "observed": "allowed",
+        "pass": true
+      },
+      {
+        "object": "P21",
+        "viewer": "AUTH (delivery)",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P21",
+        "viewer": "ADU (delivery)",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P21",
+        "viewer": "ANON (delivery)",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true
+      },
+      {
+        "object": "P24",
+        "viewer": "ANON (delivery)",
+        "expected": "public",
+        "observed": "public",
+        "pass": true,
+        "difference": "D3"
+      },
+      {
+        "object": "P01",
+        "viewer": "MIN (delivery)",
+        "expected": "denied",
+        "observed": "denied",
+        "pass": true,
+        "difference": "lookup failure → mature"
+      },
+      {
+        "object": "P01",
+        "viewer": "ADU (delivery)",
+        "expected": "private",
+        "observed": "private",
+        "pass": true,
+        "difference": "lookup failure → mature"
+      }
+    ],
+    "routeShapes": {
+      "refusedCells": 155,
+      "readableCells": 88,
+      "handlerCalls": 1349,
+      "pass": 1349,
+      "fail": 0
+    },
+    "commentLevel": {
+      "ADU": [
+        99391,
+        99392,
+        99393
+      ],
+      "AUTH": [
+        99391
+      ],
+      "MIN": [
+        99391,
+        99393
+      ],
+      "v2Identical": true,
+      "pass": true
+    },
+    "participation": {
+      "cases": 28,
+      "pass": 28,
+      "rows": [
+        {
+          "case": "P01 ADU V1 comment",
+          "status": 201,
+          "pass": true
+        },
+        {
+          "case": "P01 MIN V1 comment",
+          "status": 201,
+          "pass": true
+        },
+        {
+          "case": "P01 MIN V1 like",
+          "status": 200,
+          "pass": true
+        },
+        {
+          "case": "P01 ADU V1 like (toggles L1 off)",
+          "status": 200,
+          "pass": true
+        },
+        {
+          "case": "P01 ADU V2 like",
+          "status": 200,
+          "pass": true
+        },
+        {
+          "case": "P01 ADU V2 comment",
+          "status": 201,
+          "pass": true
+        },
+        {
+          "case": "P01 ADU V2 comment, reliable",
+          "status": 201,
+          "pass": true
+        },
+        {
+          "case": "P01 NON V1 like",
+          "status": 403,
+          "pass": true
+        },
+        {
+          "case": "P01 NON V1 comment",
+          "status": 403,
+          "pass": true
+        },
+        {
+          "case": "P01 NON V2 like",
+          "status": 403,
+          "pass": true
+        },
+        {
+          "case": "P01 NON V2 comment",
+          "status": 403,
+          "pass": true
+        },
+        {
+          "case": "P13 PNON V1 like",
+          "status": 200,
+          "pass": true
+        },
+        {
+          "case": "P13 PNON V2 like",
+          "status": 200,
+          "pass": true
+        },
+        {
+          "case": "P13 PNON V1 comment",
+          "status": 201,
+          "pass": true
+        },
+        {
+          "case": "P13 NON V1 like",
+          "status": 403,
+          "pass": true
+        },
+        {
+          "case": "P13 NON V2 like",
+          "status": 403,
+          "pass": true
+        },
+        {
+          "case": "P15 AUTH V1 like",
+          "status": 404,
+          "pass": true
+        },
+        {
+          "case": "P15 AUTH V1 comment",
+          "status": 404,
+          "pass": true
+        },
+        {
+          "case": "P15 AUTH V2 like",
+          "status": 404,
+          "pass": true
+        },
+        {
+          "case": "P15 AUTH V2 comment",
+          "status": 404,
+          "pass": true
+        },
+        {
+          "case": "P19 MIN V1 like",
+          "status": 404,
+          "pass": true
+        },
+        {
+          "case": "P19 MIN V1 comment",
+          "status": 404,
+          "pass": true
+        },
+        {
+          "case": "P19 MIN V2 like",
+          "status": 404,
+          "pass": true
+        },
+        {
+          "case": "P19 MIN V2 comment",
+          "status": 404,
+          "pass": true
+        },
+        {
+          "case": "P01 MIN edits own comment",
+          "status": 200,
+          "pass": true
+        },
+        {
+          "case": "P15 AUTH edits own C4",
+          "status": 404,
+          "pass": true
+        },
+        {
+          "case": "P13 PNON V2 comment, reliable (name-keyed)",
+          "status": 201,
+          "pass": true
+        },
+        {
+          "case": "P13 NON V2 comment, reliable (name-keyed, no seat)",
+          "status": 403,
+          "pass": true
+        }
+      ]
+    },
+    "savesDmInbox": {
+      "toggleSave": {
+        "P19_MIN": 404,
+        "P01_MIN": 200
+      },
+      "savedPage": {
+        "ADU_sees": 2,
+        "MIN_sees": 1
+      },
+      "forward": {
+        "P19_to_MIN": 404,
+        "P01_to_MIN": 201
+      },
+      "share": {
+        "P19_to_MIN": 404,
+        "P19_to_NON": 200,
+        "P19_from_MIN": 404
+      },
+      "cardRefresh": {
+        "MIN": "unavailable",
+        "ADU": "kept",
+        "getThreadMIN": "unavailable"
+      },
+      "inbox": {
+        "keptP01": true,
+        "droppedP19": true
+      },
+      "pass": true
+    },
+    "differences": {
+      "D2": {
+        "mainOwnerReadsPrivateWork": true,
+        "bytesOwner": false
+      },
+      "D3": {
+        "mainReadsArchivedWork": false,
+        "bytesAnonymous": true
+      },
+      "D4": {
+        "mainReadsQuarantinedVerse": false,
+        "bytesAnonymous": true
+      },
+      "D9": {
+        "mainMemberReadsPredefinedFollowers": false
+      }
+    },
+    "cost": {
+      "mixedPage29PostsMember": 17,
+      "mixedPage29PostsAnonymous": 12,
+      "singleVersePost": 13,
+      "singleMaturePostMinor": 14,
+      "singleMainPost": 7
+    }
+  },
+  "deviations": [
+    "C2 is authored by ADU in the spec's seed, so ADU sees it as an under-review notice (existing comment read filter); the refusal is asserted for AUTH and MIN instead."
+  ],
+  "preexisting": []
+}

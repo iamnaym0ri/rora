@@ -46,7 +46,7 @@ import * as settingsModel from "../models/settingsModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
-import { detachAllForUser } from "../../pushArch/pushInstallationModel.js";
+import { detachAllForUser, detachForSessionRefs } from "../../pushArch/pushInstallationModel.js";
 import { VERIFICATION_CODE_TTL_MS, generateVerificationCode, verificationCodeDigest, verificationCodeMatches } from "../contracts/verificationCode.js";
 
 export const PASSWORD_RESET_PURPOSE = "password_reset";
@@ -105,6 +105,14 @@ export async function revokeSession(req, res) {
     if (!removed) {
       return res.status(404).json({ message: "That session no longer exists.", code: "session_not_found" });
     }
+    // The phone that session registered, if any, stops being notified: its
+    // push binding outlives the session, so it is detached here (revision
+    // bump, which also revokes its display credential). The installation row
+    // names its registering session; a browser session registered nothing and
+    // detaches nothing (contract r5 §8).
+    await detachForSessionRefs({ userId, sessionRefs: [sid, sessionRowKey(sid)], reason: "session_revoked" }).catch((error) => {
+      logger.warn({ err: error, userId, context: "revokeSession.push" }, "Session revoked but its push device could not be detached");
+    });
     logger.info({ userId, context: "revokeSession" }, "Session revoked by owner");
     return res.status(200).json({ message: "Session ended.", revoked: 1 });
   } catch (error) {

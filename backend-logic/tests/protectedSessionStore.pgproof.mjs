@@ -7,7 +7,9 @@
 // payload carries only the account id and last-activity metadata in the
 // clear; the express-session contract (get/set/touch/destroy) behaves; a
 // legacy plain row is read once and rewritten sealed; tampering is dropped
-// rather than served; touch never resurrects a revoked session; the owner
+// rather than served; neither touch nor the late write of a request that read
+// the session before it was revoked resurrects it (end to end through
+// express-session and sessionTimeout, too); the owner
 // operations (list, revoke one, revoke others) work across legacy and sealed
 // rows; and the SQL readers that depend on the two plaintext paths still
 // find what they need.
@@ -143,6 +145,78 @@ test("protected session store against PostgreSQL 17.6", async (t) => {
     const { rows } = await db.query("SELECT 1 FROM public.session WHERE sid = $1", [sessionRowKey(sid)]);
     assert.equal(rows.length, 0);
     assert.equal(await p((cb) => store.get(sid, cb)), null);
+  });
+
+  await t.test("a write from a request that read the session before it was deleted does not re-create it", async () => {
+    // express-session builds `req.session` from the stored row through
+    // createSession; that copy is what such a request writes when it ends.
+    const sid = "sid-late-write";
+    await p((cb) => store.set(sid, sessionObject(13), cb));
+    const req = { sessionID: sid, sessionStore: store };
+    const loaded = store.createSession(req, await p((cb) => store.get(sid, cb)));
+
+    await p((cb) => store.destroy(sid, cb));      // a sign-out or revocation lands meanwhile
+    loaded.lastActivity = Date.now();             // sessionTimeout makes every request a write
+    await p((cb) => store.set(sid, loaded, cb));
+
+    const { rows } = await db.query("SELECT 1 FROM public.session WHERE sid = $1", [sessionRowKey(sid)]);
+    assert.equal(rows.length, 0, "the deleted session stays deleted");
+    assert.equal(await p((cb) => store.get(sid, cb)), null);
+  });
+
+  await t.test("a session read from the store is updated in place; a new one is inserted", async () => {
+    const sid = "sid-in-place";
+    await p((cb) => store.set(sid, sessionObject(14), cb)); // never read: a new session
+    const req = { sessionID: sid, sessionStore: store };
+    const loaded = store.createSession(req, await p((cb) => store.get(sid, cb)));
+    loaded.marker = "written-back";
+    await p((cb) => store.set(sid, loaded, cb));
+    assert.equal((await p((cb) => store.get(sid, cb))).marker, "written-back");
+    await p((cb) => store.destroy(sid, cb));
+  });
+
+  await t.test("end to end: a request in flight across sign-out does not sign the session back in", async () => {
+    const { default: express } = await import("express");
+    const { default: session } = await import("express-session");
+    const { default: sessionTimeout } = await import("../middlewares/sessionTimeout.js");
+    let release;
+    const gate = new Promise((done) => { release = done; });
+    let entered;
+    const started = new Promise((done) => { entered = done; });
+
+    const app = express();
+    app.use(session({ secret: "session-store-proof", resave: false, saveUninitialized: false, rolling: true, store,
+      cookie: { httpOnly: true, secure: false, sameSite: "lax", maxAge: 60_000 } }));
+    app.use(sessionTimeout);
+    app.post("/sign-in", (req, res) => { req.session.user = { id: 77 }; res.json({ ok: true }); });
+    app.get("/poll", async (req, res) => { entered(); await gate; res.json({ ok: true }); });
+    app.get("/me", (req, res) => res.status(req.session.user ? 200 : 401).json({}));
+    app.post("/sign-out", (req, res) => req.session.destroy(() => { res.clearCookie("connect.sid"); res.json({ ok: true }); }));
+    const server = app.listen(0, "127.0.0.1");
+    await new Promise((done) => server.once("listening", done));
+    t.after(() => server.close());
+    const base = `http://127.0.0.1:${server.address().port}`;
+
+    const signIn = await fetch(`${base}/sign-in`, { method: "POST" });
+    const cookie = signIn.headers.getSetCookie().map((line) => line.split(";")[0]).find((pair) => pair.startsWith("connect.sid="));
+    const signed = decodeURIComponent(cookie.slice("connect.sid=".length));
+    const key = sessionRowKey(signed.slice(2, signed.lastIndexOf(".")));
+    const rowCount = async () => (await db.query("SELECT 1 FROM public.session WHERE sid = $1", [key])).rows.length;
+    assert.equal(await rowCount(), 1);
+    // An ordinary request's write still lands: sessionTimeout's stamp reaches the row.
+    assert.equal((await fetch(`${base}/me`, { headers: { cookie } })).status, 200);
+    const stamped = await db.query("SELECT sess->>'lastActivity' AS at FROM public.session WHERE sid = $1", [key]);
+    assert.ok(Number(stamped.rows[0].at) > 0, "a live session read from the store is written back in place");
+
+    const poll = fetch(`${base}/poll`, { headers: { cookie } });   // loads the session, then waits
+    await started;
+    assert.equal((await fetch(`${base}/sign-out`, { method: "POST", headers: { cookie } })).status, 200);
+    assert.equal(await rowCount(), 0);
+    release();
+    assert.equal((await poll).status, 200);                       // and now writes its copy back
+
+    assert.equal(await rowCount(), 0, "the poll's write did not re-create the signed-out session");
+    assert.equal((await fetch(`${base}/me`, { headers: { cookie } })).status, 401, "the signed-out cookie stays signed out");
   });
 
   await t.test("destroy removes a sealed row and a legacy row by the same id", async () => {

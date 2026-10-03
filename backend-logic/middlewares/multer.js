@@ -153,11 +153,16 @@ export const upload = multer({
   },
 });
 
+// Main DM and Look Into attachments: what the parser supports is what the
+// routes declare (mainController.js uses CHAT_ATTACHMENT_LIMITS.files), so a
+// route can never promise a file the parser refuses.
+export const CHAT_ATTACHMENT_LIMITS = Object.freeze({ files: 3, fileSize: 12 * 1024 * 1024 });
+
 export const uploadChat = multer({
   storage,
   limits: {
-    fileSize: 12 * 1024 * 1024, // 12MB each
-    files: 3,
+    fileSize: CHAT_ATTACHMENT_LIMITS.fileSize, // 12MB each
+    files: CHAT_ATTACHMENT_LIMITS.files,
     fields: 24,
     parts: 30,
     fieldNestingDepth: 0,

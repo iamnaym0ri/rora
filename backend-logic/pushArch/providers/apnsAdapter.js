@@ -91,7 +91,7 @@ export function closeApnsSessions() {
  *
  * A protocol-1 payload carries no `apns` options and produces exactly the
  * bytes it always has. `apns` (protocol 2, and the badge for a protocol-2
- * iPhone) can only add the four presentation keys the contract allows.
+ * iPhone) can only add the presentation keys the contract allows.
  */
 export function apnsBody(payload) {
   const options = payload.apns || {};
@@ -103,6 +103,8 @@ export function apnsBody(payload) {
   // Lets the notification service extension fetch the names and picture.
   if (options.mutableContent === true) aps["mutable-content"] = 1;
   if (options.interruptionLevel) aps["interruption-level"] = options.interruptionLevel;
+  // The hidden-preview count category (pushContract: conversationCountCategory).
+  if (options.category) aps.category = options.category;
   // Rora's own data, exactly what pushContract built and validated.
   return JSON.stringify({ aps, r: payload.data });
 }

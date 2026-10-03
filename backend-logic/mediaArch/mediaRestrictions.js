@@ -102,8 +102,12 @@ export async function recordPostMediaRestriction(postId, classification, post) {
  * load, and an unrestricted object wrongly served is the thing this exists to
  * prevent. The two are not symmetric and the code should not pretend they are.
  *
- * An object can be published by more than one post; the strongest wins, which
- * falls out of asking for any row at all.
+ * An object can be published by more than one post, and the strongest
+ * classification wins. "Any row" is not enough for that: with one mature and
+ * one prohibited post sharing an object, an unordered `limit(1)` could return
+ * the mature row and serve prohibited bytes to an adult. The table's CHECK
+ * allows exactly `mature` and `prohibited`, and `prohibited` sorts last, so
+ * descending order puts the strongest row first in a single read.
  */
 export async function restrictionForObject({ bucket, objectKey }) {
   if (!bucket || !objectKey) return null;
@@ -112,6 +116,7 @@ export async function restrictionForObject({ bucket, objectKey }) {
       .from("media_content_restrictions")
       .select("classification")
       .eq("bucket", bucket).eq("object_key", objectKey)
+      .order("classification", { ascending: false })
       .limit(1);
     if (error) throw error;
     const row = data?.[0];

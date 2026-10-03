@@ -27,9 +27,11 @@
 //
 // WHAT NEVER HAPPENS HERE: a payload that fails authentication is not served
 // and is not "repaired"; the row is dropped and the request continues as a
-// signed-out request. A `touch` never inserts, so a stale request cannot
-// resurrect a session that was revoked between its read and its write. No
-// key material and no session id ever reaches a log line.
+// signed-out request. Neither `touch` nor `set` for a session that was READ
+// from this store ever inserts, so a stale request cannot resurrect a session
+// that was revoked between its read and its write — and `set` is the write
+// every signed-in request makes, because sessionTimeout stamps lastActivity
+// on each one. No key material and no session id ever reaches a log line.
 
 import session from "express-session";
 import pg from "pg";
@@ -42,6 +44,9 @@ const LOOKUP_LABEL = "session";
 const ENVELOPE_VERSION = 1;
 const DEFAULT_PRUNE_SECONDS = 15 * 60;
 const DEFAULT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+// Marks a session express-session built from a stored row. Its write must
+// find that row still there; only a session minted in this request inserts.
+const READ_FROM_STORE = Symbol("rora.session.readFromStore");
 
 let registered = null;
 
@@ -139,7 +144,17 @@ export class ProtectedSessionStore extends session.Store {
   }
 
   set(sid, sess, callback) {
-    this.#write(sid, sess).then(() => callback?.(null), (err) => callback?.(err));
+    this.#write(sid, sess, { mustExist: Boolean(sess?.[READ_FROM_STORE]) })
+      .then(() => callback?.(null), (err) => callback?.(err));
+  }
+
+  // express-session builds every session it READ through here (a request's
+  // session, a reload); a new or regenerated session never passes through it.
+  // The mark is a symbol, so it is never serialized into the row.
+  createSession(req, sess) {
+    const created = super.createSession(req, sess);
+    Object.defineProperty(created, READ_FROM_STORE, { value: true });
+    return created;
   }
 
   destroy(sid, callback) {
@@ -269,9 +284,18 @@ export class ProtectedSessionStore extends session.Store {
     }
   }
 
-  async #write(sid, sess) {
+  async #write(sid, sess, { mustExist = false } = {}) {
     const key = sessionRowKey(sid);
     const envelope = encodeSessionRow(sess, key, this.env);
+    if (mustExist) {
+      // UPDATE only. A request that read this session before a sign-out or a
+      // revocation deleted it ends here having written nothing.
+      await this.pool.query(
+        `UPDATE ${this.table} SET sess = $2::json, expire = to_timestamp($3) WHERE sid = $1`,
+        [key, JSON.stringify(envelope), expiryEpoch(sess, this.ttlMs)],
+      );
+      return;
+    }
     await this.pool.query(
       `INSERT INTO ${this.table} (sid, sess, expire) VALUES ($1, $2::json, to_timestamp($3)) ON CONFLICT (sid) DO UPDATE SET sess = EXCLUDED.sess, expire = EXCLUDED.expire`,
       [key, JSON.stringify(envelope), expiryEpoch(sess, this.ttlMs)],
