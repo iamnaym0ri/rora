@@ -1,0 +1,724 @@
+{
+  "observedAt": "2026-10-03T17:46:01.973Z",
+  "database": "s2_authority_r3",
+  "template": "schema_current + TRACK_B_2026-10-03_{media_invalidation_closure,push_session_ref}.sql",
+  "runtime": "v24.14.1",
+  "phase": "fix",
+  "scenarios": {
+    "readerArchive": {
+      "writer": "mutate_reader_work_v1(op='archive') — the only writer of metadata.reader.archivedAt (readerMetadata.js:172-178)",
+      "before": {
+        "bytesSql": {
+          "ANON": "allowed",
+          "NON": "allowed",
+          "ADU": "allowed",
+          "OWN": "allowed"
+        },
+        "delivery": {
+          "ANON": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+          "NON": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+          "ADU": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+          "OWN": "public [public, max-age=0, s-maxage=300, must-revalidate]"
+        },
+        "mainMetadata": {
+          "ANON": "readable",
+          "NON": "readable",
+          "ADU": "readable",
+          "OWN": "readable"
+        }
+      },
+      "coverResourceBefore": "public",
+      "write": {
+        "step": "archive",
+        "result": {
+          "outcome": "accepted",
+          "replayed": false
+        },
+        "generationBefore": 2426,
+        "generationAfter": 2427,
+        "purgeEnqueued": true
+      },
+      "archivedAtSet": true,
+      "verseProductPolicyAfter": {
+        "nonMember": "ARCHIVED",
+        "member": "ARCHIVED",
+        "ownerWithArchiveView": "ARCHIVED_OWNER",
+        "shareable": null
+      },
+      "after": {
+        "bytesSql": {
+          "ANON": "denied",
+          "NON": "denied",
+          "ADU": "denied",
+          "OWN": "allowed"
+        },
+        "delivery": {
+          "ANON": "denied(404)",
+          "NON": "denied(404)",
+          "ADU": "denied(404)",
+          "OWN": "private [private, no-store, max-age=0, must-revalidate]"
+        },
+        "mainMetadata": {
+          "ANON": "refused",
+          "NON": "refused",
+          "ADU": "refused",
+          "OWN": "refused"
+        }
+      },
+      "coverResourceAfter": "public"
+    },
+    "containment": {
+      "writer": "createContainmentService().apply (verseSupportArch/verseContainmentService.js:69) → upsert verse_platform_containment + insert verse_platform_containment_events",
+      "before": {
+        "bytesSql": {
+          "ANON": "allowed",
+          "NON": "allowed",
+          "ADU": "allowed",
+          "AUTH": "allowed"
+        },
+        "delivery": {
+          "ANON": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+          "NON": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+          "ADU": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+          "AUTH": "public [public, max-age=0, s-maxage=300, must-revalidate]"
+        },
+        "mainMetadata": {
+          "ANON": "readable",
+          "NON": "readable",
+          "ADU": "readable",
+          "AUTH": "readable"
+        }
+      },
+      "realWriter": {
+        "step": "containmentService.apply (real writer)",
+        "result": {
+          "ok": false,
+          "code": "verse_lookup_failed",
+          "status": 503,
+          "message": "column verses.verse_name does not exist"
+        },
+        "generationBefore": 2427,
+        "generationAfter": 2427,
+        "purgeEnqueued": false
+      },
+      "write": {
+        "step": "quarantine (apply()'s two writes by SQL)",
+        "result": {
+          "state": "quarantined"
+        },
+        "generationBefore": 2427,
+        "generationAfter": 2428,
+        "purgeEnqueued": true
+      },
+      "containedForDirectEntry": true,
+      "after": {
+        "bytesSql": {
+          "ANON": "denied",
+          "NON": "denied",
+          "ADU": "denied",
+          "AUTH": "denied"
+        },
+        "delivery": {
+          "ANON": "denied(404)",
+          "NON": "denied(404)",
+          "ADU": "denied(404)",
+          "AUTH": "denied(404)"
+        },
+        "mainMetadata": {
+          "ANON": "refused",
+          "NON": "refused",
+          "ADU": "refused",
+          "AUTH": "refused"
+        }
+      }
+    },
+    "ageFence": {
+      "writer": "updateAestheticPost → verseModel.updateVersePost (metadata.contentWarning) then recordPostMediaRestriction (verseService.js:14045) → media_content_restrictions",
+      "before": {
+        "bytesSql": {
+          "ANON": "allowed",
+          "AUTH": "allowed",
+          "ADU": "allowed",
+          "MIN": "allowed",
+          "UNK": "allowed",
+          "NON": "allowed"
+        },
+        "delivery": {
+          "ANON": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+          "AUTH": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+          "ADU": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+          "MIN": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+          "UNK": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+          "NON": "public [public, max-age=0, s-maxage=300, must-revalidate]"
+        },
+        "mainMetadata": {
+          "ANON": "readable",
+          "AUTH": "readable",
+          "ADU": "readable",
+          "MIN": "readable",
+          "UNK": "readable",
+          "NON": "readable"
+        }
+      },
+      "writePost": {
+        "step": "post metadata contentWarning=true (update RPC)",
+        "result": 1,
+        "generationBefore": 2428,
+        "generationAfter": 2429,
+        "purgeEnqueued": true
+      },
+      "writeFence": {
+        "step": "recordPostMediaRestriction(mature)",
+        "result": {
+          "ok": true,
+          "restricted": 1
+        },
+        "generationBefore": 2429,
+        "generationAfter": 2430,
+        "purgeEnqueued": true
+      },
+      "after": {
+        "bytesSql": {
+          "ANON": "allowed",
+          "AUTH": "allowed",
+          "ADU": "allowed",
+          "MIN": "allowed",
+          "UNK": "allowed",
+          "NON": "allowed"
+        },
+        "delivery": {
+          "ANON": "denied(404)",
+          "AUTH": "private [private, no-store, max-age=0, must-revalidate]",
+          "ADU": "private [private, no-store, max-age=0, must-revalidate]",
+          "MIN": "denied(404)",
+          "UNK": "denied(404)",
+          "NON": "private [private, no-store, max-age=0, must-revalidate]"
+        },
+        "mainMetadata": {
+          "ANON": "refused",
+          "AUTH": "readable",
+          "ADU": "readable",
+          "MIN": "refused",
+          "UNK": "refused",
+          "NON": "readable"
+        }
+      },
+      "gapA": {
+        "path": "updateAestheticPost Atlas/Discovery Loop branch: metadata={...existingMetadata, collectionAtlas|discoveryLoop}; fence=classifyContent({contentWarning: readContentWarning(meta.contentWarning)}) with meta.contentWarning absent",
+        "storedClassification": "mature",
+        "requestClassification": "general",
+        "write": {
+          "step": "recordPostMediaRestriction(general) from the Atlas/DL update branch",
+          "result": {
+            "ok": true,
+            "restricted": 0
+          },
+          "generationBefore": 2430,
+          "generationAfter": 2431,
+          "purgeEnqueued": true
+        },
+        "after": {
+          "bytesSql": {
+            "ANON": "allowed",
+            "AUTH": "allowed",
+            "ADU": "allowed",
+            "MIN": "allowed",
+            "UNK": "allowed",
+            "NON": "allowed"
+          },
+          "delivery": {
+            "ANON": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "AUTH": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "ADU": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "MIN": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "UNK": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "NON": "public [public, max-age=0, s-maxage=300, must-revalidate]"
+          },
+          "mainMetadata": {
+            "ANON": "refused",
+            "AUTH": "readable",
+            "ADU": "readable",
+            "MIN": "refused",
+            "UNK": "refused",
+            "NON": "readable"
+          }
+        }
+      },
+      "gapB": {
+        "path": "objectsForPost reads only url/src via resolveOwnMediaUrl/resolveTrustedStorageUrl and metadata.storageObjects; the SQL binder also binds '/media/owned/<id>', storagePath/storageObjectKey/objectKey, metadata.media and metadata.attachments",
+        "objectsForPost": 0,
+        "sqlBindsObject": true,
+        "write": {
+          "step": "recordPostMediaRestriction(mature) on a post whose media uses the /media/owned fallback URL",
+          "result": {
+            "ok": true,
+            "restricted": 0
+          },
+          "generationBefore": 2432,
+          "generationAfter": 2432,
+          "purgeEnqueued": false
+        },
+        "fenceRows": 0,
+        "after": {
+          "bytesSql": {
+            "ANON": "allowed",
+            "AUTH": "allowed",
+            "ADU": "allowed",
+            "MIN": "allowed",
+            "UNK": "allowed",
+            "NON": "allowed"
+          },
+          "delivery": {
+            "ANON": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "AUTH": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "ADU": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "MIN": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "UNK": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "NON": "public [public, max-age=0, s-maxage=300, must-revalidate]"
+          },
+          "mainMetadata": {
+            "ANON": "refused",
+            "AUTH": "readable",
+            "ADU": "readable",
+            "MIN": "refused",
+            "UNK": "refused",
+            "NON": "readable"
+          }
+        }
+      }
+    },
+    "held": {
+      "writer": "createAestheticPost → screenForPublication HELD → metadata.moderationGate.hold → AFTER INSERT trigger rora_post_publication_hold_v1 → moderation_subject_state(soft_hidden, pending_review)",
+      "write": {
+        "step": "insert held post",
+        "result": {
+          "visibility_state": "soft_hidden",
+          "decision_state": "pending_review"
+        },
+        "generationBefore": 2432,
+        "generationAfter": 2433,
+        "purgeEnqueued": true
+      },
+      "after": {
+        "bytesSql": {
+          "ANON": "denied",
+          "AUTH": "denied",
+          "ADU": "denied",
+          "NON": "denied"
+        },
+        "delivery": {
+          "ANON": "denied(404)",
+          "AUTH": "denied(404)",
+          "ADU": "denied(404)",
+          "NON": "denied(404)"
+        },
+        "mainMetadata": {
+          "ANON": "refused",
+          "AUTH": "refused",
+          "ADU": "refused",
+          "NON": "refused"
+        }
+      },
+      "quarantineLater": {
+        "writer": "privilegeRouter quarantine / reportingService.escalateToQuarantine / asyncMediaReview → moderation_subject_state(quarantined, pending_review)",
+        "before": {
+          "bytesSql": {
+            "ANON": "allowed",
+            "AUTH": "allowed",
+            "ADU": "allowed",
+            "NON": "allowed"
+          },
+          "delivery": {
+            "ANON": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "AUTH": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "ADU": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "NON": "public [public, max-age=0, s-maxage=300, must-revalidate]"
+          },
+          "mainMetadata": {
+            "ANON": "readable",
+            "AUTH": "readable",
+            "ADU": "readable",
+            "NON": "readable"
+          }
+        },
+        "write": {
+          "step": "quarantine",
+          "result": {
+            "visibility_state": "quarantined",
+            "decision_state": "pending_review"
+          },
+          "generationBefore": 2433,
+          "generationAfter": 2434,
+          "purgeEnqueued": true
+        },
+        "after": {
+          "bytesSql": {
+            "ANON": "denied",
+            "AUTH": "denied",
+            "ADU": "denied",
+            "NON": "denied"
+          },
+          "delivery": {
+            "ANON": "denied(404)",
+            "AUTH": "denied(404)",
+            "ADU": "denied(404)",
+            "NON": "denied(404)"
+          },
+          "mainMetadata": {
+            "ANON": "refused",
+            "AUTH": "refused",
+            "ADU": "refused",
+            "NON": "refused"
+          }
+        },
+        "release": {
+          "step": "moderator clears (visible/clean)",
+          "result": 1,
+          "generationBefore": 2434,
+          "generationAfter": 2435,
+          "purgeEnqueued": true
+        },
+        "afterRelease": {
+          "bytesSql": {
+            "ANON": "allowed"
+          },
+          "delivery": {
+            "ANON": "public [public, max-age=0, s-maxage=300, must-revalidate]"
+          },
+          "mainMetadata": {
+            "ANON": "readable"
+          }
+        }
+      },
+      "d8": {
+        "bytesSql": {
+          "ANON": "denied",
+          "AUTH": "denied",
+          "ADU": "denied",
+          "NON": "denied"
+        },
+        "delivery": {
+          "ANON": "denied(404)",
+          "AUTH": "denied(404)",
+          "ADU": "denied(404)",
+          "NON": "denied(404)"
+        },
+        "mainMetadata": {
+          "ANON": "refused",
+          "AUTH": "readable",
+          "ADU": "refused",
+          "NON": "refused"
+        }
+      }
+    },
+    "dRows": {
+      "D1_predefinedPrivatePublicPost": {
+        "bytesSql": {
+          "ANON": "denied",
+          "AUTH": "allowed",
+          "MUT": "denied",
+          "ADU": "denied",
+          "NON": "denied"
+        },
+        "delivery": {
+          "ANON": "denied(404)",
+          "AUTH": "private [private, no-store, max-age=0, must-revalidate]",
+          "MUT": "denied(404)",
+          "ADU": "denied(404)",
+          "NON": "denied(404)"
+        },
+        "mainMetadata": {
+          "ANON": "refused",
+          "AUTH": "readable",
+          "MUT": "readable",
+          "ADU": "refused",
+          "NON": "refused"
+        }
+      },
+      "D1_predefinedPrivateFollowersPost": {
+        "bytesSql": {
+          "ANON": "denied",
+          "AUTH": "allowed",
+          "MUT": "denied",
+          "ADU": "denied",
+          "NON": "denied"
+        },
+        "delivery": {
+          "ANON": "denied(404)",
+          "AUTH": "private [private, no-store, max-age=0, must-revalidate]",
+          "MUT": "denied(404)",
+          "ADU": "denied(404)",
+          "NON": "denied(404)"
+        },
+        "mainMetadata": {
+          "ANON": "refused",
+          "AUTH": "readable",
+          "MUT": "refused",
+          "ADU": "refused",
+          "NON": "refused"
+        }
+      },
+      "D1_selfVersePrivatePersonaPublicPost": {
+        "bytesSql": {
+          "ANON": "denied",
+          "NON": "denied",
+          "MIN": "denied",
+          "AUTH": "denied"
+        },
+        "delivery": {
+          "ANON": "denied(404)",
+          "NON": "denied(404)",
+          "MIN": "denied(404)",
+          "AUTH": "denied(404)"
+        },
+        "mainMetadata": {
+          "ANON": "refused",
+          "NON": "refused",
+          "MIN": "refused",
+          "AUTH": "refused"
+        }
+      },
+      "D2_privateMemberPostOwnerViewer": {
+        "bytesSql": {
+          "AUTH": "allowed",
+          "OWN": "denied",
+          "ADU": "denied"
+        },
+        "delivery": {
+          "AUTH": "private [private, no-store, max-age=0, must-revalidate]",
+          "OWN": "denied(404)",
+          "ADU": "denied(404)"
+        },
+        "mainMetadata": {
+          "AUTH": "readable",
+          "OWN": "readable",
+          "ADU": "refused"
+        }
+      },
+      "D5_dormantVerse": {
+        "bytesSql": {
+          "ANON": "denied",
+          "AUTH": "denied",
+          "ADU": "denied"
+        },
+        "delivery": {
+          "ANON": "denied(404)",
+          "AUTH": "denied(404)",
+          "ADU": "denied(404)"
+        },
+        "mainMetadata": {
+          "ANON": "refused",
+          "AUTH": "refused",
+          "ADU": "refused"
+        }
+      },
+      "D6_sharedObject": {
+        "viaVisiblePost": {
+          "bytesSql": {
+            "ANON": "denied",
+            "AUTH": "denied",
+            "ADU": "denied"
+          },
+          "delivery": {
+            "ANON": "denied(404)",
+            "AUTH": "denied(404)",
+            "ADU": "denied(404)"
+          },
+          "mainMetadata": {
+            "ANON": "readable",
+            "AUTH": "readable",
+            "ADU": "readable"
+          }
+        }
+      },
+      "D9_predefinedFollowersPost": {
+        "bytesSql": {
+          "ANON": "denied",
+          "MUT": "allowed",
+          "ADU": "denied",
+          "AUTH": "denied",
+          "NON": "denied"
+        },
+        "delivery": {
+          "ANON": "denied(404)",
+          "MUT": "private [private, no-store, max-age=0, must-revalidate]",
+          "ADU": "denied(404)",
+          "AUTH": "denied(404)",
+          "NON": "denied(404)"
+        },
+        "mainMetadata": {
+          "ANON": "refused",
+          "MUT": "readable",
+          "ADU": "refused",
+          "AUTH": "refused",
+          "NON": "refused"
+        }
+      }
+    },
+    "adjacent": {
+      "copyright": {
+        "writer": "copyright_use_restrictions INSERT (no media trigger)",
+        "before": {
+          "bytesSql": {
+            "ANON": "allowed"
+          },
+          "delivery": {
+            "ANON": "public [public, max-age=0, s-maxage=300, must-revalidate]"
+          },
+          "mainMetadata": {
+            "ANON": "readable"
+          }
+        },
+        "write": {
+          "step": "set_copyright_use_restriction_v1 (real writer)",
+          "result": {
+            "purge_generation": "2436"
+          },
+          "generationBefore": 2435,
+          "generationAfter": 2436,
+          "purgeEnqueued": true
+        },
+        "after": {
+          "bytesSql": {
+            "ANON": "denied",
+            "AUTH": "denied"
+          },
+          "delivery": {
+            "ANON": "denied(404)",
+            "AUTH": "denied(404)"
+          },
+          "mainMetadata": {
+            "ANON": "refused",
+            "AUTH": "refused"
+          }
+        }
+      },
+      "ban": {
+        "writer": "privilegeRouter POST /users/:userId/ban → moderation_subject_state(user_profile, removed/actioned)",
+        "before": {
+          "bytesSql": {
+            "ANON": "allowed"
+          },
+          "delivery": {
+            "ANON": "public [public, max-age=0, s-maxage=300, must-revalidate]"
+          },
+          "mainMetadata": {
+            "ANON": "readable"
+          }
+        },
+        "write": {
+          "step": "ban the author",
+          "result": {
+            "visibility_state": "removed"
+          },
+          "generationBefore": 2436,
+          "generationAfter": 2437,
+          "purgeEnqueued": true
+        },
+        "after": {
+          "bytesSql": {
+            "ANON": "allowed",
+            "ADU": "allowed"
+          },
+          "delivery": {
+            "ANON": "public [public, max-age=0, s-maxage=300, must-revalidate]",
+            "ADU": "public [public, max-age=0, s-maxage=300, must-revalidate]"
+          },
+          "mainMetadata": {
+            "ANON": "readable",
+            "ADU": "readable"
+          }
+        },
+        "userSubjectAllowedByCheck": "rejected: moderation_subject_state_subject_type_check"
+      }
+    }
+  },
+  "notes": [],
+  "fixture": {
+    "users": {
+      "OWN": 99701,
+      "AUTH": 99702,
+      "ADU": 99703,
+      "MIN": 99704,
+      "UNK": 99705,
+      "NON": 99706,
+      "MUT": 99707,
+      "BAN": 99708
+    },
+    "verses": {
+      "V1": 99711,
+      "V2": 99712,
+      "V3": 99713,
+      "VP": 99719
+    },
+    "posts": {
+      "ARCH": 99801,
+      "CONT": 99802,
+      "AGE": 99803,
+      "AGE2": 99804,
+      "HOLD": 99805,
+      "MODQ": 99806,
+      "D8": 99807,
+      "D1A": 99811,
+      "D1B": 99812,
+      "D1C": 99813,
+      "D2": 99814,
+      "D5": 99815,
+      "S1": 99816,
+      "S2": 99817,
+      "D9": 99818,
+      "CR": 99819,
+      "BANP": 99820
+    },
+    "objects": {
+      "COVER": {
+        "key": "s2-authority/COVER.jpg"
+      },
+      "ARCH": {
+        "key": "s2-authority/ARCH.jpg"
+      },
+      "CONT": {
+        "key": "s2-authority/CONT.jpg"
+      },
+      "AGE": {
+        "key": "s2-authority/AGE.jpg"
+      },
+      "AGE2": {
+        "key": "s2-authority/AGE2.jpg"
+      },
+      "MODQ": {
+        "key": "s2-authority/MODQ.jpg"
+      },
+      "D8": {
+        "key": "s2-authority/D8.jpg"
+      },
+      "D1A": {
+        "key": "s2-authority/D1A.jpg"
+      },
+      "D1B": {
+        "key": "s2-authority/D1B.jpg"
+      },
+      "D1C": {
+        "key": "s2-authority/D1C.jpg"
+      },
+      "D2": {
+        "key": "s2-authority/D2.jpg"
+      },
+      "D5": {
+        "key": "s2-authority/D5.jpg"
+      },
+      "SHARED": {
+        "key": "s2-authority/SHARED.jpg"
+      },
+      "D9": {
+        "key": "s2-authority/D9.jpg"
+      },
+      "CR": {
+        "key": "s2-authority/CR.jpg"
+      },
+      "BANP": {
+        "key": "s2-authority/BANP.jpg"
+      }
+    }
+  }
+}

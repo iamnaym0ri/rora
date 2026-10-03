@@ -1,0 +1,22 @@
+{
+  "observedAt": "2026-10-03T17:45Z",
+  "database": "s2_authority_r3 (clone of schema_current + round-2 migrations)",
+  "resourceInQuarantinedVerse": {
+    "setup": "public image resource in public Verse 99712 with verse_platform_containment state=quarantined",
+    "authorize_public_resource_media_beforeFix": true,
+    "authorize_public_resource_media_afterProposedSql": false,
+    "liftContainment_generation": "2439 -> 2440 (purge enqueued by the proposed trigger)",
+    "authorize_public_resource_media_afterLift": true
+  },
+  "mainPostRegressionAfterProposedSql": {
+    "mainPublic_anon": 1, "mainPublic_nonFriend": 1,
+    "mainFollowers_anon": 0, "mainFollowers_nonFriend": 0, "mainFollowers_friend": 1,
+    "note": "Main posts unchanged by the proposed SQL"
+  },
+  "unitTests": {
+    "existing tests/mediaRestrictionStrongest.test.mjs": {"unpatchedWorktree": "1/1 pass", "patchedOverlay": "1/1 pass"},
+    "new tests/mediaFenceCoverage.test.mjs (in patch)": {"unpatched": "1 pass / 4 fail", "patched": "5/5 pass"}
+  },
+  "patchDryRun": "patch -p1 --dry-run applies cleanly to copies of the worktree files at 2fa5ec78 (worktree untouched)",
+  "productionReadOnly": "prod_counts.json (counts/booleans/md5 only, READ ONLY transaction rolled back)"
+}
