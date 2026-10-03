@@ -1,15 +1,16 @@
 import { Capacitor } from '@capacitor/core';
 import axios from '../axios.jsx';
-import { createBadgeRefresher } from './badgeRefresh.js';
+import { createBadgeSync } from './badgeSync.js';
 import { conversationKey } from './conversationKey.js';
 import { isNativeTrial } from './native.js';
 import { apiOrigin } from './nativeMedia.js';
+import { createBindingCheck } from './notificationBinding.js';
 import { RoraDevice } from './roraDevice.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 
 /**
  * The JS half of notification contract v2's native bridge
- * (docs/mobile/phase8b-notification-contract-v2.md §7, r2). Android owns this
+ * (docs/mobile/phase8b-notification-contract-v2.md §7, r5). Android owns this
  * shared module; each platform owns its native side.
  *
  * - The capability is the native side's own answer: 2 only once its renderer
@@ -18,7 +19,9 @@ import { nativeSessionBoundary } from './sessionBoundary.js';
  * - The display credential goes from the registration answer straight to
  *   native storage. The conversation secret stays in this module's memory, for
  *   conversation keys. Neither is ever kept in WebView storage or logs.
- * - clearNotificationState runs on every logout and account change.
+ * - clearNotificationState runs on logout, account replacement, a restriction
+ *   and a revoked binding. A session that merely ended asks native about its
+ *   binding first (checkNotificationBinding).
  */
 let conversationSecret = null;
 // The Main conversation on screen (Messages), kept here so native hears about
@@ -60,12 +63,27 @@ export async function storeNotificationCredential(display, attachmentTag) {
       apiOrigin: apiOrigin(),
       detailsPath: display.detailsPath,
       avatarPath: display.avatarPath,
+      bindingPath: display.bindingPath,
       attachmentTag,
     });
     return true;
   } catch {
     return false;
   }
+}
+
+// After a session ends without a logout: is this installation still enrolled?
+// (notificationBinding.js; contract r5 §7 rule 0). Native clears a revoked
+// binding itself; the conversation secret goes here.
+const checkBinding = createBindingCheck({
+  bindingStatus: () => RoraDevice.notificationBindingStatus(),
+  boundary: nativeSessionBoundary,
+  clear: () => clearNotificationState(),
+});
+
+export async function checkNotificationBinding() {
+  if (!isNativeTrial()) return 'none';
+  return checkBinding();
 }
 
 /** A protocol 1 registration (activation off, or an older server): native drops what it holds. */
@@ -181,21 +199,29 @@ export async function syncNotificationState() {
   }
 }
 
-// GET /rora/main/push/badge -> setBadgeCount (badgeRefresh.js): an unknown
-// total leaves the badge as it is, and an answer that lands after a logout or
-// an account switch is dropped.
-const refreshIconBadge = createBadgeRefresher({
-  fetchBadge: async () => (await axios.get('/rora/main/push/badge')).data?.badge,
-  setBadge: (count) => RoraDevice.setBadgeCount({ count }),
+/**
+ * A registration was confirmed: the first one after a launch or a sign-in is
+ * where the iPhone's icon badge first learns the account's total, without
+ * waiting for the app to leave and come back to the front. Not forced: on a
+ * foreground the foreground's own ask has just run, and the cooldown makes
+ * the two one request.
+ */
+export async function notificationsRegistered() {
+  await refreshBadge();
+}
+
+// GET /rora/main/push/badge -> setBadgeCount, through badgeSync.js, the badge's
+// one scheduler: an unknown total leaves the badge as it is; an answer for
+// another account, from before a logout or account change, or older than one
+// already applied, is dropped.
+const syncBadge = createBadgeSync({
   boundary: nativeSessionBoundary,
+  fetchBadge: async () => (await axios.get('/rora/main/push/badge')).data,
+  apply: (count) => RoraDevice.setBadgeCount({ count }),
   cooldownMs: FOREGROUND_COOLDOWN_MS,
 });
 
 async function refreshBadge({ force = false } = {}) {
   if (!isNativeTrial() || Capacitor.getPlatform() !== 'ios') return;
-  try {
-    await refreshIconBadge({ force });
-  } catch {
-    // A shell without setBadgeCount: the badge stays as it is.
-  }
+  await syncBadge({ force });
 }

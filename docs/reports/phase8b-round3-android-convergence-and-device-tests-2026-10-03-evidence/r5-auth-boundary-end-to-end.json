@@ -1,0 +1,101 @@
+{
+ "at": "2026-10-03T17:44:06.502Z",
+ "A_setup": {
+  "route": "/profile/mr.jj",
+  "owner": "set",
+  "credentialStored": true,
+  "cachedIdentities": 1,
+  "fixtureNotificationShown": true,
+  "bindingRequests": []
+ },
+ "B_after401": {
+  "route": "/login",
+  "owner": "set",
+  "credentialStored": true,
+  "cachedIdentities": 1,
+  "fixtureNotificationShown": true,
+  "bindingRequests": [
+   "17:45:08.398 cookie=false",
+   "17:45:14.910 cookie=false"
+  ]
+ },
+ "C_recheckRevoked": {
+  "route": "/login",
+  "owner": "none",
+  "credentialStored": false,
+  "cachedIdentities": 0,
+  "fixtureNotificationShown": false,
+  "bindingRequests": [
+   "17:45:08.398 cookie=false",
+   "17:45:14.910 cookie=false",
+   "17:45:41.846 cookie=false"
+  ]
+ },
+ "D_signIn": {
+  "landedOn": "/app",
+  "landedAfterMs": 1541,
+  "error": null
+ },
+ "D_afterSignIn": {
+  "route": "/profile/mr.jj",
+  "owner": "set",
+  "credentialStored": false,
+  "cachedIdentities": 0,
+  "fixtureNotificationShown": false,
+  "bindingRequests": [
+   "17:45:08.398 cookie=false",
+   "17:45:14.910 cookie=false",
+   "17:45:41.846 cookie=false"
+  ]
+ },
+ "E_before": {
+  "route": "/profile/mr.jj",
+  "owner": "set",
+  "credentialStored": true,
+  "cachedIdentities": 1,
+  "fixtureNotificationShown": true,
+  "bindingRequests": []
+ },
+ "E_after440": {
+  "route": "/login?session=expired",
+  "owner": "set",
+  "credentialStored": true,
+  "cachedIdentities": 1,
+  "fixtureNotificationShown": true,
+  "bindingRequests": [
+   "17:47:14.694 cookie=false"
+  ]
+ },
+ "F_signIn": {
+  "landedOn": "/app",
+  "landedAfterMs": 1526,
+  "error": null
+ },
+ "F_afterSignIn": {
+  "route": "/profile/mr.jj",
+  "owner": "set",
+  "credentialStored": false,
+  "cachedIdentities": 0,
+  "fixtureNotificationShown": true,
+  "bindingRequests": [
+   "17:47:14.694 cookie=false"
+  ]
+ },
+ "cleanup": "\"ok\"",
+ "end": {
+  "route": "/profile/mr.jj",
+  "owner": "set",
+  "credentialStored": false,
+  "cachedIdentities": 0,
+  "fixtureNotificationShown": false
+ },
+ "intercepted": [
+  "17:45:08.241Z 401",
+  "17:45:09.751Z 401",
+  "17:45:14.844Z 401",
+  "17:45:41.761Z 401",
+  "17:47:14.248Z 440",
+  "17:47:15.440Z 440"
+ ],
+ "replyErrors": []
+}

@@ -21,6 +21,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 import org.json.JSONObject;
 
@@ -67,6 +69,10 @@ public class RoraDevicePlugin extends Plugin {
     private static final Pattern FIXTURE_ORIGIN = Pattern.compile("^http://127\\.0\\.0\\.1:\\d{2,5}$");
     private static final String DETAILS_PATH = "/rora/main/push/display";
     private static final String AVATAR_PATH = "/rora/main/push/display/avatar";
+    static final String BINDING_PATH = "/rora/main/push/display/binding";
+    // The binding check's own request budget is 4 s (ConversationNotifications);
+    // the call answers "unknown" at this limit whatever the network does.
+    private static final long BINDING_ANSWER_LIMIT_MS = 4_500;
     private static final Pattern CREDENTIAL = Pattern.compile("^rpd1\\.[A-Za-z0-9._~+/=-]{8,4096}$");
     private static final Pattern ATTACHMENT_TAG = Pattern.compile("^[a-f0-9]{16,64}$");
     private static final Pattern GROUP_KEY = Pattern.compile("^[a-f0-9]{32}$");
@@ -117,9 +123,13 @@ public class RoraDevicePlugin extends Plugin {
             String credential = call.getString("credential", "");
             String origin = call.getString("apiOrigin", "");
             String tag = call.getString("attachmentTag", "");
+            // r5's binding route: pinned when given; absent (an r4 page), none
+            // is derived and the binding check answers "unknown".
+            Object bindingPath = call.getData().opt("bindingPath");
+            boolean bindingPathOk = bindingPath == null || bindingPath == JSONObject.NULL || BINDING_PATH.equals(bindingPath);
             boolean originOk = API_ORIGIN.equals(origin) || (debuggable() && FIXTURE_ORIGIN.matcher(origin).matches());
             if (!CREDENTIAL.matcher(credential).matches() || !originOk || !ATTACHMENT_TAG.matcher(tag).matches()
-                || !DETAILS_PATH.equals(call.getString("detailsPath")) || !AVATAR_PATH.equals(call.getString("avatarPath"))) {
+                || !DETAILS_PATH.equals(call.getString("detailsPath")) || !AVATAR_PATH.equals(call.getString("avatarPath")) || !bindingPathOk) {
                 call.reject("Unrecognised notification credential");
                 return;
             }
@@ -130,6 +140,7 @@ public class RoraDevicePlugin extends Plugin {
                 binding.put("apiOrigin", origin);
                 binding.put("detailsPath", DETAILS_PATH);
                 binding.put("avatarPath", AVATAR_PATH);
+                if (BINDING_PATH.equals(bindingPath)) binding.put("bindingPath", BINDING_PATH);
                 binding.put("attachmentTag", tag);
                 // Another binding's state never carries over to this one.
                 JSONObject previous = NotificationCredentialStore.load(getContext());
@@ -148,6 +159,34 @@ public class RoraDevicePlugin extends Plugin {
             NotificationCredentialStore.clear(getContext());
             ConversationNotifications.clearAll(getContext());
             call.resolve();
+        });
+    }
+
+    /**
+     * Contract r5: after the web session ends, whether this installation is
+     * still enrolled: { status: active | expired | revoked | none | unknown }.
+     * A revoked binding is cleared natively before the answer
+     * (ConversationNotifications.bindingStatus). Answers within
+     * BINDING_ANSWER_LIMIT_MS whatever the network does; a check still running
+     * then finishes on its own, and its cleanup still applies.
+     */
+    @PluginMethod public void notificationBindingStatus(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (!trusted(call)) return;
+            Context context = getContext().getApplicationContext();
+            FutureTask<String> check = new FutureTask<>(() -> ConversationNotifications.bindingStatus(context));
+            new Thread(check, "rora-notifications").start();
+            new Thread(() -> {
+                String status;
+                try {
+                    status = check.get(BINDING_ANSWER_LIMIT_MS, TimeUnit.MILLISECONDS);
+                } catch (Exception slowOrFailed) {
+                    status = "unknown";
+                }
+                JSObject result = new JSObject();
+                result.put("status", status);
+                call.resolve(result);
+            }, "rora-notifications").start();
         });
     }
 

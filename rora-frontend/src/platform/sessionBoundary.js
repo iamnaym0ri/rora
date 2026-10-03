@@ -9,9 +9,12 @@ export function createSessionBoundary() {
     current: version => version === generation,
     onReset(callback) { observers.add(callback); return () => observers.delete(callback); },
     register(cleanup) { cleanups.add(cleanup); return () => cleanups.delete(cleanup); },
-    // `reason` says why (Auth.jsx): "logout", "signed_in", "account_change",
-    // "session_expired" (the server's idle-expiry 440), "unauthenticated" (a
-    // 401 it does not explain), "account_missing", "restricted", "signed_out".
+    // `reason` says why (Auth.jsx; notification contract r5 §7 rule 0):
+    // "logout" (the explicit action), "account_change" (one account replaced
+    // by another), "restricted", "account_missing" (the account no longer
+    // exists), "session_ended" (the session was lost without a logout: a 401
+    // or the idle-expiry 440), "session_start" (no account -> an account:
+    // every launch, every sign-in after a session end).
     reset(nextAccount = null, { reason = null } = {}) {
       const previousAccount = account;
       generation += 1;

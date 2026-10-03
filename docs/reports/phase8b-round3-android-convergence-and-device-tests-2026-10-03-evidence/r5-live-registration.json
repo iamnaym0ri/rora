@@ -1,0 +1,19 @@
+{
+ "registrations": [
+  {
+   "at": "2026-10-03T17:49:30.000Z",
+   "platform": "android",
+   "capabilities": {
+    "notifications": 2
+   },
+   "sentInstallationId": true,
+   "status": 200,
+   "protocol": 1,
+   "hasDisplay": false,
+   "installation": "65115cdb",
+   "tag": "916cd437",
+   "notificationsEnabled": true
+  }
+ ],
+ "capabilityNow": "{\"notifications\":2}"
+}

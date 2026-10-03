@@ -55,16 +55,15 @@ function normalizeLegalStatusPayload(payload) {
   };
 }
 
-// Why a session was lost, for the session boundary (sessionBoundary.js). Only
-// the server's 440 says "idle expiry" (middlewares/sessionTimeout.js); a 401
-// does not say whether a session lapsed or was revoked, so it stays the
-// cautious "unauthenticated".
+// Why a session was lost, for the session boundary (sessionBoundary.js). A
+// 401 or 440 ends the web session, not the phone's notification enrollment:
+// "session_ended" has the phone ask whether its binding still holds
+// (notification contract r5 §8). Only an account that no longer exists is a
+// boundary in itself.
 function sessionLossReason(error) {
-  const status = Number(error?.response?.status || 0);
   const code = String(error?.response?.data?.code || "").trim().toLowerCase();
-  if (status === 440) return "session_expired";
   if (code === "session_user_missing") return "account_missing";
-  return "unauthenticated";
+  return "session_ended";
 }
 
 function shouldInvalidateAuthedSession(error) {
@@ -123,7 +122,7 @@ export default function AuthProvider({ children }) {
         const previousAccount = nativeSessionBoundary.account();
         if (previousAccount !== nativeAccount) {
             nativeSessionBoundary.reset(nativeAccount, {
-                reason: reason || (nativeAccount ? (previousAccount ? "account_change" : "signed_in") : "signed_out"),
+                reason: reason || (nativeAccount ? (previousAccount ? "account_change" : "session_start") : "session_ended"),
             });
             if (isNativeTrial()) void cancelMobileOAuth();
         }
@@ -165,7 +164,7 @@ export default function AuthProvider({ children }) {
     //timeout useEffect
     useEffect(() => {
         window.onSessionTimeout = () =>{
-            setAuthedUser(null, "session", { reason: "session_expired" });
+            setAuthedUser(null, "session", { reason: "session_ended" });
             const nextPath = getCurrentClientPath();
             navigateRef.current(withNextQuery("/login?session=expired", nextPath), { replace: true });
         };

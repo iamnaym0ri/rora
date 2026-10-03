@@ -2,35 +2,37 @@
 import { PUSH_PAYLOAD_VERSIONS, pushFields } from './pushTap.js';
 const HINT = 'rora.push.installation.v1';
 // Which account the phone's notification state belongs to. It must outlive the
-// page: an app launch and the reload after an idle expiry start a new page,
-// whose first boundary is "signed in" (sessionBoundary starts with no account).
+// page: an app launch and the reload after a session end start a new page,
+// whose first boundary is "session_start" (sessionBoundary starts with no account).
 const NOTIFICATION_OWNER = 'rora.push.notificationOwner.v1';
 // Notification contract v2's native side (notificationBridge.js). Without one,
 // a registration advertises nothing (protocol 1) and nothing is stored.
 const NO_NATIVE_NOTIFICATIONS = { capabilities: async () => null, storeCredential: async () => false,
-  dropCredential: async () => {}, clear: async () => {} };
+  dropCredential: async () => {}, clear: async () => {}, checkBinding: async () => 'none' };
 /**
  * What a session boundary does to the phone's notification state (display
- * credential, tag, shown notifications, identity cache; owner default 4, 8B
- * round 2). `owner` is the account that state belongs to (persisted).
- * - An app launch or a sign-in by the account that owns it keeps it (a launch
- *   is a "signed in" boundary on a new page). With no recorded owner (a first
- *   launch, storage unavailable) it is cleared once, the cautious side.
- * - An idle expiry (the server's 440) keeps it: the installation stays opted
- *   in and its binding valid, so its notifications carry on.
- * - Everything else clears it: logout, another account, a deleted or
- *   restricted account, and a 401 the server does not explain (a lapsed
- *   cookie cannot yet be told from a revoked session).
+ * credential, tag, shown notifications, identity cache). Notification
+ * enrollment follows the installation's binding on the server, not the web
+ * session (contract r5 §8). `owner` is the account that state belongs to
+ * (persisted).
+ * - 'check' for a session that ended without a logout (a 401 or 440): ask
+ *   native whether the binding still holds; only a revoked one is cleared.
+ * - 'keep' for a session start (every launch, every sign-in after a session
+ *   end): the registration that follows stores the credential, and native
+ *   clears on a new tag. When the state is recorded as another account's,
+ *   that sign-in is an account replacement: 'clear'.
+ * - 'clear' for everything else: logout, another account, a restricted or
+ *   deleted account, and no event at all (detach, dispose).
  */
-export function notificationStateOnReset({ reason = null, previousAccount = null, nextAccount = null } = {}, owner = null) {
-  if (reason === 'session_expired' && previousAccount != null) return 'keep';
-  if (reason === 'signed_in' && nextAccount != null && owner != null && String(owner) === String(nextAccount)) return 'keep';
+export function notificationStateOnReset({ reason = null, nextAccount = null } = {}, owner = null) {
+  if (reason === 'session_ended') return 'check';
+  if (reason === 'session_start') return owner != null && nextAccount != null && String(owner) !== String(nextAccount) ? 'clear' : 'keep';
   return 'clear';
 }
 
 export function createPushReconciler({ plugin, http, boundary, platform, storage = () => globalThis.localStorage,
-  now = Date.now, timeoutMs = 15_000, cooldownMs = 60_000, notifications = NO_NATIVE_NOTIFICATIONS } = {}) {
-  let attachment = null, flight = null, owner = null, lastSuccess = 0;
+  now = Date.now, timeoutMs = 15_000, cooldownMs = 60_000, bindingCooldownMs = 15_000, notifications = NO_NATIVE_NOTIFICATIONS } = {}) {
+  let attachment = null, flight = null, owner = null, lastSuccess = 0, lastBindingCheck = -Infinity;
   function hint() {
     try { const value = JSON.parse(storage()?.getItem(HINT) || 'null');
       return value?.v === 1 && /^[0-9a-f-]{36}$/i.test(value.id) ? value.id : null;
@@ -53,15 +55,30 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
     for (const handle of run.handles) void handle.remove().catch(() => {});
     run.handles = [];
   }
+  // Asks native whether this installation's binding still holds (r5). Native
+  // clears a revoked binding itself; the owner record goes with it. An answer
+  // that lands after another boundary (a sign-in) changes nothing here.
+  async function checkBinding() {
+    lastBindingCheck = now();
+    const generation = boundary.capture();
+    let status;
+    try { status = await notifications.checkBinding(); } catch { status = 'unknown'; }
+    if (!boundary.current(generation)) return 'stale';
+    if (status === 'revoked' || status === 'unsupported') setNotificationOwner(null);
+    return status;
+  }
   function reset(boundaryEvent) {
     retire(owner); owner = null; flight = null; attachment = null; lastSuccess = 0;
     try { storage()?.removeItem(HINT); } catch { /* unavailable */ }
     // Logout or another account: the display credential, the tag and every
-    // shown notification of the previous account go with it. An idle expiry
-    // keeps them for that account (notificationStateOnReset).
-    if (notificationStateOnReset(boundaryEvent, notificationOwner()) === 'clear') {
+    // shown notification of the previous account go with it. A session end
+    // keeps them unless the binding is revoked (notificationStateOnReset).
+    const action = notificationStateOnReset(boundaryEvent, notificationOwner());
+    if (action === 'clear') {
       setNotificationOwner(null);
       void notifications.clear().catch(() => {});
+    } else if (action === 'check') {
+      void checkBinding();
     }
   }
   const releaseBoundary = boundary.onReset(reset);
@@ -122,6 +139,7 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
             // The phone's notification state now belongs to this account.
             setNotificationOwner(boundary.account());
             run.finish({ state: 'active', registration: attachment });
+            void Promise.resolve().then(() => notifications.registered?.()).catch(() => {});
           } catch (error) {
             if (valid()) run.finish({ state: ['push_disabled','provider_not_configured'].includes(error?.response?.data?.reason) ? 'unavailable' : 'failed' });
           }
@@ -154,6 +172,16 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
       return start(options);
     },
     reset,
+    /**
+     * A foreground while signed out after a session end: ask again whether the
+     * binding still holds (r5 §7 rule 0). Nothing to ask while signed in (the
+     * registration answers) or when nothing is kept; at most every
+     * `bindingCooldownMs`.
+     */
+    recheckBinding() {
+      if (boundary.account() != null || notificationOwner() == null || now() - lastBindingCheck < bindingCooldownMs) return Promise.resolve('skipped');
+      return checkBinding();
+    },
     dispose() { reset(); releaseBoundary(); },
     async detach() {
       const held = attachment; reset();

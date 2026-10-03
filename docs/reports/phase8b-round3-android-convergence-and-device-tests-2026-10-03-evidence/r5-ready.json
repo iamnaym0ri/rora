@@ -1,0 +1,52 @@
+{
+ "checkpoint": "8B-R3-ANDROID-R5-READY",
+ "recordedAt": "2026-10-03T17:55:00Z",
+ "machine": "owner's Windows laptop, C:\\Users\\Joshua\\projects\\rora-android-testing, branch android/phase8b-device-testing",
+ "source": {
+  "installedAppSource": "2e8545e50f8a38d5760f6be5c3d4591e3bbe90e4",
+  "commitsThisRound": {
+   "86e7a2c9": "merge main 2fa5ec78 (deployed f41efaf8, contract r5) into Android; 306/306 legal bindings verify",
+   "e4c2ac3e": "feat(push): r5 account boundaries in the shared app",
+   "2e8545e5": "feat(android): r5 binding check; display requests carry no WebView cookies"
+  },
+  "containsIos": "9987fb333772c477ff0ab84364a81bc1270c62b7 (the iMac's newest PUBLISHED head; its round 2 work 09a12ea2/cf0a90fb is not published yet)",
+  "containsServerMain": "2fa5ec78a889b91eea4511b1bc52f5f8caef7742"
+ },
+ "artifact": {
+  "apkSha256": "15b863cbdd4ed1bd642047466bffe357c7adb27b1274d2497d12e68e40559bfd",
+  "apkBytes": 25020474,
+  "installedCopyPulledBack": "identical",
+  "signer": "Android Debug (laptop), certificate SHA-256 2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "version": "1.0.0 (2), debuggable, release profile (real origins)",
+  "installedAtUtc": "2026-10-03T17:32:52Z",
+  "packagedWebAssets": "159 files, digest 999537ac6b4bb014e7c0610903c0449b5e8f0f0a2b5d1762e07aa7a994425782, identical to the synced assets/public; index.html 90ad6377abd5bb0e8698047f07d41ceb744d80dc79bf10bfc50ef6d89ebd5c05",
+  "firebase": "project-4a46ffd6-fff3-469e-8c0, 1:683861559332:android:22e6f7937762de976b70b1, sender 683861559332 (generated values and the APK agree)"
+ },
+ "backend": { "health": "f41efaf85ab7c414cd220d4b5b36b60b63cdaf1c", "readAt": "2026-10-03T17:49:32Z" },
+ "contract": { "file": "docs/mobile/phase8b-notification-contract-v2.md", "revision": "r5", "commit": "41dc583d89027331ebcd1c4d12a6bac27ebd1791", "sha256": "041eacaa9df5dc921d125a13e168abfd3eb62d91909543c50b2e5a5c204e761a" },
+ "eligibleClientMinimum": {
+  "rule0SharedJs": "PASS: reasons logout/account_change/restricted/account_missing/session_ended/session_start; session_ended -> binding check; session_start keeps (owner mismatch = replacement, clears)",
+  "bindingCheck": "PASS: notificationBindingStatus() on Android; JS checkNotificationBinding with the r4 fallback (UNIMPLEMENTED -> clear) and a boundary fence",
+  "badgeAccountCheck": "PASS (unit): answers for another account or none are never applied; nothing asked while signed out. Android makes no /push/badge call",
+  "tagChangeClear": "PASS: a credential for another tag removed the shown notification and the cached name (T1)"
+ },
+ "checks": {
+  "unit": "test:mobile 124 pass, 1 skipped (iOS Swift fixtures), 0 fail; test:account-state 41/41; eslint clean on the changed files",
+  "r5NativeSuite": "r5-native-suite-run2.json: none, r4-shaped store -> unknown with 0 requests, wrong/absolute bindingPath refused, active, expired, invalid/429/503/unrecognised -> unknown (credential kept), 7 s server -> unknown at 4046 ms (kept), revoked -> cleared BEFORE the answer (credential, cached name, shown notification; 34 ms), tag change clears, process death mid-enrichment keeps the generic post and the job finishes in a new process, force-stop removes the notification (OS). Run 1 was a harness fault (launch registration dropped the fixture credential mid-run; am kill did not kill), kept as r5-native-suite-run1-harness-fault.json",
+  "endToEnd": "r5-auth-boundary-end-to-end.json: 401 -> login, binding active -> all kept; signed-out foreground after the cooldown -> revoked -> all cleared, owner gone; same-account sign-in keeps; 440 -> kept",
+  "cookies": "before (APK 085ba412): 4 of 4 display requests carried the WebView's cookies and the fixture's Set-Cookie was written into the jar (cookies-before-581441ad.json). Now: 0 of 5 display/avatar/binding requests, Set-Cookie not kept (r5-native-suite-run2.json C1)",
+  "regression": "native-regression-r5a.json: round 2 suites r3, r2, F1-F7, F8-F11: 66/68 keys identical; the 2 others are fixture logs with the same requests in another order (concurrent reconcile asks)"
+ },
+ "live": {
+  "registrationAt": "2026-10-03T17:49:30Z",
+  "advertisedCapability": { "notifications": 2 },
+  "answer": "200, protocol 1, no display bundle, installation 65115cdb",
+  "effectiveProtocol": 1,
+  "liveV2": "UNPROVED: the cohort is unset; nothing here is v2 delivery evidence"
+ },
+ "notYetIncluded": [
+  "iMac round 2 work (09a12ea2 native fix, cf0a90fb app, badgeSync.js and its notificationBridge edits): not published on origin/ios at 17:30Z; merged when published",
+  "Messages refresh fixes from the round 3 review (echo fold, cursor, Look Into): next commits",
+  "Shared accessibility fixes from the round 3 audit: next commits"
+ ]
+}
