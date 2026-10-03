@@ -4,26 +4,34 @@ import Intents
 import UserNotifications
 import os
 
-/// Rora's notification service extension (notification contract v2, r3).
+/// Rora's notification service extension (notification contract v2, r4).
 ///
 /// A v2 conversation push arrives with the generic text ("You have 3 new
 /// messages") and no name, picture or message in the payload. Here the phone
 /// asks Rora for the conversation's name, wording and picture with the
 /// installation's display credential, and shows them as a communication
-/// notification. Whenever that cannot finish (no credential, another
-/// account's push, expired or revoked, offline, slow, refused, out of time)
-/// the generic notification is delivered as sent: a notification is never
-/// lost over its details. Every other push (payload v1) passes through
-/// untouched.
+/// notification. Every other push (payload v1) passes through untouched.
 ///
-/// The content handler runs exactly once, with the best content available;
-/// work still running after that is ignored. Nothing is cached on disk: the
-/// picture travels inside the delivered notification. Logs carry outcomes
-/// only, never the credential, the event, the conversation key or a URL.
+/// What a v2 push becomes:
+/// - **Enriched:** the details answered for the account on this phone.
+/// - **Generic, as sent:** enrichment could not finish (no credential yet,
+///   expired, not readable before the first unlock, offline, slow, refused):
+///   the push's own text, count, badge and sound. A notification is never
+///   lost over its details.
+/// - **Minimal:** the push is known not to belong to the account now on this
+///   phone (another account's tag; a logout, account change or revoked
+///   binding since). "Rora / You have new messages", with no count, badge,
+///   sound, picture or identity. iOS shows it anyway: withholding it needs
+///   Apple's filtering entitlement, which this extension does not have.
+///
+/// The account binding is checked when the push arrives and again after the
+/// answers, before donating the conversation and before completing, so a
+/// logout in the meantime cannot bring a name, a picture or a count back.
+/// The content handler runs exactly once; work still running after that is
+/// ignored. Nothing is cached on disk. Logs carry outcomes only, never the
+/// credential, the event, the conversation key or a URL.
 final class NotificationService: UNNotificationServiceExtension {
     private static let log = Logger(subsystem: "com.rorasocial.app.notifications", category: "service")
-    /// The hidden-preview text lives on this category (AppDelegate registers it).
-    static let category = RoraNotificationCategory.conversation
 
     private let lock = NSLock()
     private var contentHandler: ((UNNotificationContent) -> Void)?
@@ -37,15 +45,15 @@ final class NotificationService: UNNotificationServiceExtension {
         delivered = request.content
         lock.unlock()
 
-        switch RoraNotificationPlan.route(userInfo: request.content.userInfo,
-                                          credential: RoraNotificationStore.load(), now: Date()) {
+        let original = request.content
+        switch RoraNotificationPlan.route(userInfo: original.userInfo, reading: RoraNotificationStore.reading(), now: Date()) {
         case .asSent:
-            finish(request.content, outcome: "as sent")
-        case .generic(let dropBadge):
-            finish(Self.generic(request.content, dropBadge: dropBadge),
-                   outcome: dropBadge ? "generic: another account" : "generic: no usable credential")
+            finish(original, outcome: "as sent")
+        case .generic:
+            finish(Self.generic(original), outcome: "generic: no usable credential")
+        case .stale:
+            finish(Self.minimal(original), outcome: "minimal: not this account's")
         case .fetch(let push, let credential):
-            let original = request.content
             let task = Task {
                 let (content, outcome) = await Self.enrich(original, push: push, credential: credential)
                 self.finish(content, outcome: outcome)
@@ -57,12 +65,19 @@ final class NotificationService: UNNotificationServiceExtension {
     }
 
     override func serviceExtensionTimeWillExpire() {
-        // Out of time: the generic notification the push carried.
+        // Out of time: the generic notification the push carried, unless it
+        // stopped being this account's meanwhile.
         lock.lock()
-        let fallback = delivered
+        let original = delivered
         work?.cancel()
         lock.unlock()
-        if let fallback { finish(Self.generic(fallback, dropBadge: false), outcome: "generic: out of time") }
+        guard let original else { return }
+        if let push = RoraConversationPush(userInfo: original.userInfo),
+           !RoraNotificationPlan.stillCurrent(push, reading: RoraNotificationStore.reading()) {
+            finish(Self.minimal(original), outcome: "minimal: out of time, no longer this account's")
+        } else {
+            finish(Self.generic(original), outcome: "generic: out of time")
+        }
     }
 
     private func finish(_ content: UNNotificationContent, outcome: String) {
@@ -75,13 +90,40 @@ final class NotificationService: UNNotificationServiceExtension {
         handler(content)
     }
 
-    /// A v2 push's own generic text, under the category whose hidden-preview
-    /// wording is generic too.
-    private static func generic(_ content: UNNotificationContent, dropBadge: Bool) -> UNNotificationContent {
+    // MARK: - Content
+
+    /// The push's own generic text, under the category whose hidden-preview
+    /// text carries its count. Badge, sound and level stay as sent. v1 pushes
+    /// never come here.
+    private static func generic(_ content: UNNotificationContent) -> UNNotificationContent {
         guard let copy = content.mutableCopy() as? UNMutableNotificationContent else { return content }
-        copy.categoryIdentifier = category
-        if dropBadge { copy.badge = nil }
+        let count = RoraConversationPush(userInfo: content.userInfo)?.count ?? 0
+        copy.categoryIdentifier = RoraNotificationCategory.forUnread(count)
         return copy
+    }
+
+    /// For a push that belongs to no one on this phone now. Built fresh, so
+    /// nothing of the original's text, count, badge, sound or attachments
+    /// survives. The data stays, and the app checks it against the current
+    /// account before a tap goes anywhere.
+    private static func minimal(_ original: UNNotificationContent) -> UNNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = "Rora"
+        content.body = "You have new messages"
+        content.userInfo = original.userInfo
+        content.threadIdentifier = original.threadIdentifier
+        content.categoryIdentifier = RoraNotificationCategory.conversation
+        content.sound = nil
+        content.badge = nil
+        if #available(iOS 15.0, *) {
+            content.interruptionLevel = .passive
+            content.relevanceScore = 0
+        }
+        return content
+    }
+
+    private static func stillCurrent(_ push: RoraConversationPush) -> Bool {
+        RoraNotificationPlan.stillCurrent(push, reading: RoraNotificationStore.reading())
     }
 
     // MARK: - Details
@@ -89,7 +131,7 @@ final class NotificationService: UNNotificationServiceExtension {
     private static func enrich(_ original: UNNotificationContent, push: RoraConversationPush,
                                credential: RoraNotificationCredential) async -> (UNNotificationContent, String) {
         guard let detailsURL = credential.url(credential.detailsPath, event: push.event) else {
-            return (generic(original, dropBadge: false), "generic: no details route")
+            return (generic(original), "generic: no details route")
         }
         let session = Self.session()
         defer { session.invalidateAndCancel() }
@@ -100,23 +142,29 @@ final class NotificationService: UNNotificationServiceExtension {
         case .render(let value):
             details = value
         case .genericSilent(let badge):
-            guard let quiet = generic(original, dropBadge: false).mutableCopy() as? UNMutableNotificationContent else {
-                return (generic(original, dropBadge: false), "generic: read elsewhere")
+            guard stillCurrent(push) else { return (minimal(original), "minimal: cleared during details") }
+            guard let quiet = original.mutableCopy() as? UNMutableNotificationContent else {
+                return (generic(original), "generic: read elsewhere")
             }
+            // Read on another device since: no count to show and nothing to
+            // sound; the server's newer total when it knows one.
+            quiet.categoryIdentifier = RoraNotificationCategory.conversation
             quiet.sound = nil
             if let badge { quiet.badge = NSNumber(value: badge) }
             return (quiet, "generic, silent: read elsewhere")
         case .genericAndForget:
-            RoraNotificationStore.delete()
-            return (generic(original, dropBadge: false), "generic: credential revoked")
+            RoraNotificationStore.forget(attachmentTag: credential.attachmentTag)
+            return (minimal(original), "minimal: credential revoked")
         case .generic:
-            return (generic(original, dropBadge: false), "generic: details \(answer.map { String($0.status) } ?? "unanswered")")
+            guard stillCurrent(push) else { return (minimal(original), "minimal: cleared during details") }
+            return (generic(original), "generic: details \(answer.map { String($0.status) } ?? "unanswered")")
         }
-        guard !Task.isCancelled else { return (generic(original, dropBadge: false), "generic: cancelled") }
+        guard !Task.isCancelled else { return (generic(original), "generic: cancelled") }
+        guard stillCurrent(push) else { return (minimal(original), "minimal: cleared during details") }
 
         var picture: Data?
         var pictureOutcome = "none"
-        if details.hasAvatar, let avatarURL = credential.url(credential.avatarPath, event: push.event) {
+        if details.kind == .dm, details.hasAvatar, let avatarURL = credential.url(credential.avatarPath, event: push.event) {
             let avatar = await get(avatarURL, credential: credential, timeout: RoraNotificationPlan.avatarTimeout, session: session)
             if case .picture(let bytes) = RoraNotificationPlan.avatarOutcome(status: avatar?.status, mimeType: avatar?.mimeType, body: avatar?.body) {
                 picture = thumbnail(bytes)
@@ -127,11 +175,11 @@ final class NotificationService: UNNotificationServiceExtension {
         let image = details.kind == .group ? nil : (picture.map(INImage.init(imageData:)) ?? roraIcon())
 
         guard let content = original.mutableCopy() as? UNMutableNotificationContent else {
-            return (generic(original, dropBadge: false), "generic: content not copyable")
+            return (generic(original), "generic: content not copyable")
         }
         content.title = details.title
         content.body = details.body
-        content.categoryIdentifier = category
+        content.categoryIdentifier = RoraNotificationCategory.forUnread(details.unread)
         if let badge = details.badge { content.badge = NSNumber(value: badge) }
         // The payload's thread-id (the conversation key) and, for a quiet
         // update, its passive level and missing sound stay as sent.
@@ -144,6 +192,9 @@ final class NotificationService: UNNotificationServiceExtension {
         let intent = INSendMessageIntent(recipients: nil, outgoingMessageType: .outgoingMessageText, content: nil,
                                          speakableGroupName: nil, conversationIdentifier: push.group,
                                          serviceName: nil, sender: sender, attachments: nil)
+
+        // Nothing identifying is handed to iOS for an account that has gone.
+        guard stillCurrent(push) else { return (minimal(original), "minimal: cleared before donation") }
         let interaction = INInteraction(intent: intent, response: nil)
         interaction.direction = .incoming
         do {
@@ -151,14 +202,19 @@ final class NotificationService: UNNotificationServiceExtension {
         } catch {
             log.info("notification: donation refused")
         }
+        let enriched: UNNotificationContent
+        let outcome: String
         do {
-            let communication = try content.updating(from: intent)
-            return (communication, "\(details.kind.rawValue) details, \(pictureOutcome)")
+            enriched = try content.updating(from: intent)
+            outcome = "\(details.kind.rawValue) details, \(pictureOutcome)"
         } catch {
             // Without the communication style (capability missing): the same
             // name and wording, without the picture.
-            return (content, "\(details.kind.rawValue) details, plain")
+            enriched = content
+            outcome = "\(details.kind.rawValue) details, plain"
         }
+        guard stillCurrent(push) else { return (minimal(original), "minimal: cleared before completion") }
+        return (enriched, outcome)
     }
 
     private struct Answer {

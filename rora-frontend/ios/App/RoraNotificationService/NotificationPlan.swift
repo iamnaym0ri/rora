@@ -3,7 +3,7 @@ import Foundation
 /// What the notification service extension decides, kept free of UIKit and
 /// Intents so fixtures can exercise it on any Mac (ios/App/Tests/
 /// NotificationPlanFixtures, run by scripts/mobile/notificationPlan.test.mjs).
-/// Notification contract v2, r3.
+/// Notification contract v2, r4.
 
 /// A v2 conversation push (section 5): string fields under "r".
 struct RoraConversationPush: Equatable {
@@ -73,25 +73,52 @@ enum RoraNotificationPlan {
     enum Route: Equatable {
         /// Not a v2 conversation push: delivered exactly as sent.
         case asSent
-        /// The payload's own generic text. `dropBadge` when the push belongs to
-        /// another account on this phone, whose count must not show here.
-        case generic(dropBadge: Bool)
+        /// The push's own generic text, for the account on this phone: its
+        /// count, badge and sound (the credential is missing, expired or not
+        /// yet readable).
+        case generic
+        /// Known not to belong to the account now on this phone: another
+        /// account's tag, or an explicit clear since (logout, account change,
+        /// a revoked binding). The minimal alert: no count, badge, sound or
+        /// identity. iOS cannot withhold it without Apple's filtering
+        /// entitlement, which this extension does not have.
+        case stale
         /// Fetch the details with this credential.
         case fetch(RoraConversationPush, RoraNotificationCredential)
     }
 
-    static func route(userInfo: [AnyHashable: Any], credential: RoraNotificationCredential?, now: Date) -> Route {
+    static func route(userInfo: [AnyHashable: Any], reading: RoraNotificationReading, now: Date) -> Route {
         guard let push = RoraConversationPush(userInfo: userInfo) else { return .asSent }
-        // Nothing stored (signed out, or the phone not unlocked since it
-        // started): the generic notification, without guessing an account.
-        guard let credential else { return .generic(dropBadge: false) }
-        // Sent for an earlier account on this phone. iOS cannot withhold it
-        // without Apple's filtering entitlement, so it stays generic and its
-        // badge is not applied.
-        guard push.attachmentTag == credential.attachmentTag else { return .generic(dropBadge: true) }
-        // Expired: generic until the next foreground registration refreshes it.
-        guard credential.expiresAt > now else { return .generic(dropBadge: false) }
-        return .fetch(push, credential)
+        switch reading {
+        case .unavailable:
+            // Before the first unlock since the phone started, nothing can be
+            // checked. The server only sends to the binding it holds, so this
+            // is most likely the account on the phone: generic, as sent.
+            return .generic
+        case .absent(let boundary):
+            return boundary?.state == .cleared ? .stale : .generic
+        case .stored(let credential, let boundary):
+            guard boundary?.state != .cleared, push.attachmentTag == credential.attachmentTag else { return .stale }
+            // Expired: generic until the next foreground registration refreshes it.
+            guard credential.expiresAt > now else { return .generic }
+            return .fetch(push, credential)
+        }
+    }
+
+    /// Whether a push that was this account's when its work began still is.
+    /// Checked again after the answers arrive, before donating the
+    /// conversation and before completing, so a logout or account change in
+    /// the meantime cannot bring a name, a picture or a count back.
+    static func stillCurrent(_ push: RoraConversationPush, reading: RoraNotificationReading) -> Bool {
+        switch reading {
+        case .unavailable:
+            return true
+        case .absent(let boundary):
+            // Dropped by a protocol 1 registration (same account) or cleared.
+            return boundary?.state != .cleared
+        case .stored(let credential, let boundary):
+            return boundary?.state != .cleared && credential.attachmentTag == push.attachmentTag
+        }
     }
 
     enum DetailsOutcome: Equatable {
