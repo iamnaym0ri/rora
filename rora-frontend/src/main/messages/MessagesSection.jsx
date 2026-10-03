@@ -441,6 +441,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // message already credited as read per thread. See the read-credit effect.
   const loadedThreadRef = useRef(null);
   const readCreditRef = useRef(new Map());
+  // The same as loadedThreadRef, as state, so the read credit runs again when a
+  // load lands. Returning to Messages reloads a remembered conversation
+  // quietly (no loading state), so nothing else re-ran it: new messages there
+  // stayed unread until another one arrived (8B follow-through).
+  const [loadedThreadKey, setLoadedThreadKey] = useState(null);
   const lookIntoSinceCursorRef = useRef(null);
   const lookIntoThreadRef = useRef(null);
   const tabletActionPillRef = useRef(null);
@@ -803,7 +808,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       });
       if (String(threadId) !== String(selectedThreadIdRef.current) || (full && seq !== threadLoadRef.current.seq)) return [];
       const nextMessages = (res.data?.messages || []).map(toMainMessage);
-      if (!since && !appendOlder) loadedThreadRef.current = String(threadId);
+      if (!since && !appendOlder) {
+        loadedThreadRef.current = String(threadId);
+        setLoadedThreadKey(String(threadId));
+      }
       setMessages((prev) => (
         since
           ? mergeById([...prev, ...nextMessages])
@@ -1203,7 +1211,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   useEffect(() => {
     if (!mainConversationOnScreen || !newestMainMessageId) return;
     const threadKey = String(selectedThreadId);
-    if (loadedThreadRef.current !== threadKey) return;
+    if (loadedThreadKey !== threadKey) return;
     if (readCreditRef.current.get(threadKey) === newestMainMessageId) return;
     readCreditRef.current.set(threadKey, newestMainMessageId);
     axios.post(`/rora/main/messages/threads/${threadKey}/read`).then(() => {
@@ -1222,7 +1230,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       // Not credited, so a later reload or reopen tries again.
       if (readCreditRef.current.get(threadKey) === newestMainMessageId) readCreditRef.current.delete(threadKey);
     });
-  }, [mainConversationOnScreen, selectedThreadId, newestMainMessageId]);
+  }, [loadedThreadKey, mainConversationOnScreen, selectedThreadId, newestMainMessageId]);
 
   // The same on-screen test tells the phone which conversation is open, so a
   // push for it shows nothing while the app is in front (contract v2 §7).
