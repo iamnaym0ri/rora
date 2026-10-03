@@ -1,0 +1,899 @@
+{
+ "at": "2026-10-03T21:29:21.677Z",
+ "database": "modr_review_new",
+ "template": "schema_current",
+ "code": {
+  "path": "this branch",
+  "head": "66ed71c0fd0090138b9dff0677c2d1a1e3e3a70e",
+  "dirtyFiles": 0
+ },
+ "schema": "new",
+ "migration": {
+  "file": "TRACK_B_2026-10-03_enforced_classification_writer.sql",
+  "sha256": "bf7755f03fe40750ef5d09dc12bf83a859cd9070105e6e9505dfeb9f1708e1a6",
+  "applied": true
+ },
+ "rollback": {
+  "file": "TRACK_B_2026-10-03_enforced_classification_writer.rollback.sql",
+  "sha256": "2e4e44957c76f8fba235642fcedbd51dca65c610b369ea93a1fb944bb036644e"
+ },
+ "productionState": [
+  {
+   "file": "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+   "sha256": "39d3460efcea5af9e289647eb640b9f7e2bb8393335953ed005467d257d38dc1"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_push_session_ref.sql",
+   "sha256": "1a56e1dde4b061c0d1754af22b20e6bb9bd94cbc638bec86b075323377dffe8d"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+   "sha256": "bd4442990ab2e78e8472dd8230df23a6de7ae6a9780e7af6d853b65c61f2136c"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_ban_hides_content.sql",
+   "sha256": "9c97061d5d70e18a5178a0a53c1226927954c3af3e2383da03b09067dec07904"
+  }
+ ],
+ "steps": [
+  {
+   "name": "fresh_clone_at_production_state",
+   "pass": true,
+   "ms": 678,
+   "template": "schema_current",
+   "applied": [
+    "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+    "TRACK_B_2026-10-03_push_session_ref.sql",
+    "TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+    "TRACK_B_2026-10-03_ban_hides_content.sql",
+    "TRACK_B_2026-10-03_enforced_classification_writer.sql (twice)"
+   ]
+  },
+  {
+   "name": "postgrest_storage_and_app",
+   "pass": true,
+   "ms": 1880,
+   "users": 4,
+   "posts": 16,
+   "objects": 16,
+   "privileged": 4
+  }
+ ],
+ "cells": [
+  {
+   "id": "B1",
+   "title": "a public post's image is public on the ordinary gateway (control)",
+   "pass": true,
+   "expected": "public",
+   "observed": "public"
+  },
+  {
+   "id": "B2",
+   "title": "the ordinary gateway refuses a quarantined post's bytes to everyone, the author included",
+   "pass": true,
+   "expected": {
+    "anonymous": "404",
+    "author": "404",
+    "adult": "404",
+    "otherAuthor": "404"
+   },
+   "observed": {
+    "anonymous": "404",
+    "author": "404",
+    "adult": "404",
+    "otherAuthor": "404"
+   }
+  },
+  {
+   "id": "B3",
+   "title": "a quarantined Verse's post bytes are refused on the gateway",
+   "pass": true,
+   "expected": {
+    "anonymous": "404",
+    "author": "404"
+   },
+   "observed": {
+    "anonymous": "404",
+    "author": "404"
+   }
+  },
+  {
+   "id": "R1",
+   "title": "an unassigned open queue item: the moderator gets the bytes, private and unshareable",
+   "pass": true,
+   "expected": {
+    "status": 200,
+    "sameBytes": true,
+    "cacheControl": "private, no-store, max-age=0, must-revalidate",
+    "corp": "same-origin",
+    "varyCookie": true,
+    "referrer": "no-referrer",
+    "setCookie": false
+   },
+   "observed": {
+    "status": 200,
+    "sameBytes": true,
+    "cacheControl": "private, no-store, max-age=0, must-revalidate",
+    "corp": "same-origin",
+    "varyCookie": true,
+    "referrer": "no-referrer",
+    "setCookie": false
+   }
+  },
+  {
+   "id": "R1b",
+   "title": "who/what/when is recorded once, before the bytes, without the key, under the 30-day accountability rule",
+   "pass": true,
+   "expected": {
+    "rows": 1,
+    "actor": "ca4d1070-ed41-4c6c-b547-9aaa26f24205",
+    "tier": "mod",
+    "session": true,
+    "basis": "queue",
+    "objectIndex": 0,
+    "decisionState": "pending_review",
+    "keyInRow": false,
+    "purpose": "security_accountability",
+    "state": "restricted",
+    "retentionDays": 30,
+    "reviewDays": 14
+   },
+   "observed": {
+    "rows": 1,
+    "actor": "ca4d1070-ed41-4c6c-b547-9aaa26f24205",
+    "tier": "mod",
+    "session": true,
+    "basis": "queue",
+    "objectIndex": 0,
+    "decisionState": "pending_review",
+    "keyInRow": false,
+    "purpose": "security_accountability",
+    "state": "restricted",
+    "retentionDays": 30,
+    "reviewDays": 14
+   }
+  },
+  {
+   "id": "R2",
+   "title": "the same session, object and window: bytes again, no second row",
+   "pass": true,
+   "expected": {
+    "status": 200,
+    "rows": 1
+   },
+   "observed": {
+    "status": 200,
+    "rows": 1
+   }
+  },
+  {
+   "id": "R3",
+   "title": "video seeking works (Range → 206) on the review path",
+   "pass": true,
+   "expected": {
+    "status": 206,
+    "length": 10,
+    "contentRange": "bytes 0-9/4096"
+   },
+   "observed": {
+    "status": 206,
+    "length": 10,
+    "contentRange": "bytes 0-9/4096"
+   }
+  },
+  {
+   "id": "R4",
+   "title": "an item assigned to another moderator is theirs alone",
+   "pass": true,
+   "expected": {
+    "unrelatedMod": 404,
+    "assignee": 200
+   },
+   "observed": {
+    "unrelatedMod": 404,
+    "assignee": 200
+   }
+  },
+  {
+   "id": "R5",
+   "title": "a closed item (cleared, no open report) gets nothing",
+   "pass": true,
+   "expected": 404,
+   "observed": 404
+  },
+  {
+   "id": "R6",
+   "title": "a subject nobody is reviewing gets nothing",
+   "pass": true,
+   "expected": 404,
+   "observed": 404
+  },
+  {
+   "id": "R7",
+   "title": "an open report is review work, also for a private-audience post; resolving it ends access",
+   "pass": true,
+   "expected": {
+    "open": 200,
+    "gatewayAnonymous": "404",
+    "gatewayAdult": "404",
+    "resolved": 404
+   },
+   "observed": {
+    "open": 200,
+    "gatewayAnonymous": "404",
+    "gatewayAdult": "404",
+    "resolved": 404
+   }
+  },
+  {
+   "id": "R8",
+   "title": "an open appeal: the deciding mod and an admin may review, another mod may not",
+   "pass": true,
+   "expected": {
+    "decidingMod": 200,
+    "otherMod": 404,
+    "admin": 200
+   },
+   "observed": {
+    "decidingMod": 200,
+    "otherMod": 404,
+    "admin": 200
+   }
+  },
+  {
+   "id": "R9",
+   "title": "child-safety material is never served, at any tier",
+   "pass": true,
+   "expected": {
+    "mod": 404,
+    "admin": 404,
+    "root": 404
+   },
+   "observed": {
+    "mod": 404,
+    "admin": 404,
+    "root": 404
+   }
+  },
+  {
+   "id": "R10",
+   "title": "a post in a quarantined Verse, under open review: the moderator sees it, the gateway still refuses",
+   "pass": true,
+   "expected": {
+    "review": 200,
+    "gateway": "404"
+   },
+   "observed": {
+    "review": 200,
+    "gateway": "404"
+   }
+  },
+  {
+   "id": "R11",
+   "title": "only the subject's own objects, only known subjects",
+   "pass": true,
+   "expected": {
+    "badIndex": 404,
+    "malformedId": 404,
+    "unknownType": 404
+   },
+   "observed": {
+    "badIndex": 404,
+    "malformedId": 404,
+    "unknownType": 404
+   }
+  },
+  {
+   "id": "R12",
+   "title": "no privileged session, no bytes: ordinary member, its author, another author, nobody, an expired session",
+   "pass": true,
+   "expected": {
+    "author": 401,
+    "otherAuthor": 401,
+    "adult": 401,
+    "unauthenticated": 401,
+    "expired": 401
+   },
+   "observed": {
+    "author": 401,
+    "otherAuthor": 401,
+    "adult": 401,
+    "unauthenticated": 401,
+    "expired": 401
+   }
+  },
+  {
+   "id": "R13",
+   "title": "the portal detail lists review paths and kinds for the assignee, never a key; others get the reason",
+   "pass": true,
+   "expected": {
+    "assignee": {
+     "available": true,
+     "basis": "queue",
+     "items": [
+      {
+       "index": 0,
+       "kind": "image",
+       "path": "/queue/item/post/99862/media/0"
+      }
+     ],
+     "keyInPayload": false
+    },
+    "other": {
+     "available": false,
+     "reason": "assigned_elsewhere"
+    }
+   },
+   "observed": {
+    "assignee": {
+     "available": true,
+     "basis": "queue",
+     "items": [
+      {
+       "index": 0,
+       "kind": "image",
+       "path": "/queue/item/post/99862/media/0"
+      }
+     ],
+     "keyInPayload": false
+    },
+    "other": {
+     "available": false,
+     "reason": "assigned_elsewhere"
+    }
+   }
+  },
+  {
+   "id": "R14",
+   "title": "the appeal detail offers review paths to an operator who may action the appeal",
+   "pass": true,
+   "expected": {
+    "available": true,
+    "basis": "appeal",
+    "items": 1
+   },
+   "observed": {
+    "available": true,
+    "basis": "appeal",
+    "items": 1
+   }
+  },
+  {
+   "id": "R15",
+   "title": "refusals after the tier gate leave a denial record",
+   "pass": true,
+   "expected": {
+    "assignedElsewhere": true,
+    "childSafety": true
+   },
+   "observed": {
+    "assignedElsewhere": true,
+    "childSafety": true
+   }
+  },
+  {
+   "id": "R16",
+   "title": "a decision ends access at once (clearing the held item)",
+   "pass": true,
+   "expected": {
+    "before": 200,
+    "cleared": 200,
+    "after": 404
+   },
+   "observed": {
+    "before": 200,
+    "cleared": 200,
+    "after": 404
+   }
+  },
+  {
+   "id": "R17",
+   "title": "a reassignment ends access at once",
+   "pass": true,
+   "expected": {
+    "before": 200,
+    "assigned": 200,
+    "formerReviewer": 404,
+    "newAssignee": 200
+   },
+   "observed": {
+    "before": 200,
+    "assigned": 200,
+    "formerReviewer": 404,
+    "newAssignee": 200
+   }
+  },
+  {
+   "id": "R18",
+   "title": "Storage was asked only for objects a review was allowed to serve",
+   "pass": true,
+   "expected": {
+    "csam": 0,
+    "closed": 0,
+    "none": 0,
+    "assignedToOther": true
+   },
+   "observed": {
+    "csam": 0,
+    "closed": 0,
+    "none": 0,
+    "assignedToOther": true
+   }
+  },
+  {
+   "id": "C0",
+   "title": "before: no enforced classification and no fence on the control post",
+   "pass": true,
+   "expected": {
+    "enforced": null,
+    "fence": []
+   },
+   "observed": {
+    "enforced": null,
+    "fence": []
+   }
+  },
+  {
+   "id": "C1",
+   "title": "a moderator classifies a post mature: stored, fenced, purge enqueued, audited in the same transaction",
+   "pass": true,
+   "expected": {
+    "status": 200,
+    "changed": true,
+    "enforced": "mature",
+    "effective": "mature",
+    "authorWarning": false,
+    "fenceOk": true,
+    "storedEnforced": "mature",
+    "storedWarning": null,
+    "fence": [
+     "mature"
+    ],
+    "purgeEnqueued": true,
+    "event": {
+     "event_type": "reviewed",
+     "actor_type": "mod",
+     "new": "mature"
+    },
+    "audit": {
+     "rows": 1,
+     "newClassification": "mature",
+     "lowered": false,
+     "purpose": "security_accountability",
+     "retentionDays": 30
+    }
+   },
+   "observed": {
+    "status": 200,
+    "changed": true,
+    "enforced": "mature",
+    "effective": "mature",
+    "authorWarning": false,
+    "fenceOk": true,
+    "storedEnforced": "mature",
+    "storedWarning": null,
+    "fence": [
+     "mature"
+    ],
+    "purgeEnqueued": true,
+    "event": {
+     "event_type": "reviewed",
+     "actor_type": "mod",
+     "new": "mature"
+    },
+    "audit": {
+     "rows": 1,
+     "newClassification": "mature",
+     "lowered": false,
+     "purpose": "security_accountability",
+     "retentionDays": 30
+    }
+   }
+  },
+  {
+   "id": "C2",
+   "title": "every read path follows it: a minor and an anonymous reader are refused, an adult gets it blurred",
+   "pass": true,
+   "expected": {
+    "list": {
+     "minor": "restricted:under_18",
+     "anonymous": "restricted:anonymous",
+     "adult": "allowed:blurred"
+    },
+    "single": {
+     "minor": "refused",
+     "anonymous": "refused",
+     "adult": "allowed"
+    },
+    "references": {
+     "minor": false,
+     "adult": true,
+     "author": true
+    }
+   },
+   "observed": {
+    "list": {
+     "minor": "restricted:under_18",
+     "anonymous": "restricted:anonymous",
+     "adult": "allowed:blurred"
+    },
+    "single": {
+     "minor": "refused",
+     "anonymous": "refused",
+     "adult": "allowed"
+    },
+    "references": {
+     "minor": false,
+     "adult": true,
+     "author": true
+    }
+   }
+  },
+  {
+   "id": "C3",
+   "title": "and the bytes: off the public path, refused to a minor, private to an adult",
+   "pass": true,
+   "expected": {
+    "anonymous": "404",
+    "minor": "404",
+    "adult": "private",
+    "adultNoStore": true
+   },
+   "observed": {
+    "anonymous": "404",
+    "minor": "404",
+    "adult": "private",
+    "adultNoStore": true
+   }
+  },
+  {
+   "id": "C4",
+   "title": "a moderator cannot lower it (tier gate, recorded without the raw client address); nothing changes",
+   "pass": true,
+   "expected": {
+    "status": 403,
+    "enforced": "mature",
+    "fence": [
+     "mature"
+    ],
+    "denialRecorded": true,
+    "rawAddressInPayload": false
+   },
+   "observed": {
+    "status": 403,
+    "enforced": "mature",
+    "fence": [
+     "mature"
+    ],
+    "denialRecorded": true,
+    "rawAddressInPayload": false
+   }
+  },
+  {
+   "id": "C5",
+   "title": "the database floor refuses a mod's lowering on its own",
+   "pass": true,
+   "expected": "classification_lowering_requires_admin",
+   "observed": "classification_lowering_requires_admin"
+  },
+  {
+   "id": "C6a",
+   "title": "an author's Verse edit (the real edit handler) cannot drop or lower a moderator's classification",
+   "pass": true,
+   "expected": {
+    "classified": 200,
+    "edit": 200,
+    "enforced": "mature",
+    "authorWarning": false,
+    "fence": [
+     "mature"
+    ],
+    "minor": "refused"
+   },
+   "observed": {
+    "classified": 200,
+    "edit": 200,
+    "enforced": "mature",
+    "authorWarning": false,
+    "fence": [
+     "mature"
+    ],
+    "minor": "refused"
+   }
+  },
+  {
+   "id": "C6b",
+   "title": "the same, for a classification already stored (independent of the writer): the edit keeps it and its fence",
+   "pass": true,
+   "expected": {
+    "seededFence": true,
+    "edit": 200,
+    "enforced": "mature",
+    "fence": [
+     "mature"
+    ],
+    "anonymousGateway": "404",
+    "minor": "refused"
+   },
+   "observed": {
+    "seededFence": true,
+    "edit": 200,
+    "enforced": "mature",
+    "fence": [
+     "mature"
+    ],
+    "anonymousGateway": "404",
+    "minor": "refused"
+   }
+  },
+  {
+   "id": "C7",
+   "title": "the update RPC itself (as the backend calls it) cannot lower or drop it",
+   "pass": true,
+   "expected": {
+    "lowerStatus": 200,
+    "lowerAttempt": "mature",
+    "dropStatus": 200,
+    "dropAttempt": "mature"
+   },
+   "observed": {
+    "lowerStatus": 200,
+    "lowerAttempt": "mature",
+    "dropStatus": 200,
+    "dropAttempt": "mature"
+   }
+  },
+  {
+   "id": "C8",
+   "title": "approving a held post does not make its mature media reach a minor",
+   "pass": true,
+   "expected": {
+    "classified": 200,
+    "cleared": 200,
+    "state": {
+     "visibility_state": "visible",
+     "decision_state": "clean"
+    },
+    "minorSingle": "refused",
+    "minorBytes": "404",
+    "anonymousBytes": "404",
+    "adultBytes": "private"
+   },
+   "observed": {
+    "classified": 200,
+    "cleared": 200,
+    "state": {
+     "visibility_state": "visible",
+     "decision_state": "clean"
+    },
+    "minorSingle": "refused",
+    "minorBytes": "404",
+    "anonymousBytes": "404",
+    "adultBytes": "private"
+   }
+  },
+  {
+   "id": "C9",
+   "title": "prohibited reaches nobody, adults and the author included",
+   "pass": true,
+   "expected": {
+    "status": 200,
+    "adultSingle": "refused",
+    "adultBytes": "404",
+    "authorReference": false,
+    "fence": [
+     "prohibited"
+    ]
+   },
+   "observed": {
+    "status": 200,
+    "adultSingle": "refused",
+    "adultBytes": "404",
+    "authorReference": false,
+    "fence": [
+     "prohibited"
+    ]
+   }
+  },
+  {
+   "id": "C10",
+   "title": "an admin restores after review: lowered, unfenced, purge enqueued, public again, audited as a lowering",
+   "pass": true,
+   "expected": {
+    "status": 200,
+    "lowered": true,
+    "enforced": "general",
+    "fence": [],
+    "purgeEnqueued": true,
+    "anonymous": "public",
+    "audit": {
+     "tier": "admin",
+     "lowered": true,
+     "previous": "mature"
+    }
+   },
+   "observed": {
+    "status": 200,
+    "lowered": true,
+    "enforced": "general",
+    "fence": [],
+    "purgeEnqueued": true,
+    "anonymous": "public",
+    "audit": {
+     "tier": "admin",
+     "lowered": true,
+     "previous": "mature"
+    }
+   }
+  },
+  {
+   "id": "C11",
+   "title": "the author's own warning stays the author's: an enforced general does not unfence it",
+   "pass": true,
+   "expected": {
+    "status": 200,
+    "authorWarning": true,
+    "enforced": "general",
+    "effective": "mature",
+    "fence": [
+     "mature"
+    ],
+    "minor": "refused",
+    "storedWarning": true
+   },
+   "observed": {
+    "status": 200,
+    "authorWarning": true,
+    "enforced": "general",
+    "effective": "mature",
+    "fence": [
+     "mature"
+    ],
+    "minor": "refused",
+    "storedWarning": true
+   }
+  },
+  {
+   "id": "C12",
+   "title": "the action takes posts and the three values only",
+   "pass": true,
+   "expected": {
+    "comment": 400,
+    "badValue": 400,
+    "missingPost": 404,
+    "badId": 400,
+    "badReason": 400
+   },
+   "observed": {
+    "comment": 400,
+    "badValue": 400,
+    "missingPost": 404,
+    "badId": 400,
+    "badReason": 400
+   }
+  },
+  {
+   "id": "C13",
+   "title": "the portal detail shows the two concepts apart",
+   "pass": true,
+   "expected": {
+    "authorWarning": false,
+    "enforced": "mature",
+    "effective": "mature"
+   },
+   "observed": {
+    "authorWarning": false,
+    "enforced": "mature",
+    "effective": "mature"
+   }
+  },
+  {
+   "id": "M1",
+   "title": "applying twice is a no-op; update_verse_post is untouched",
+   "pass": true,
+   "expected": {
+    "sameAfterSecondApply": true,
+    "trigger": 1,
+    "updateVersePostUnchanged": true
+   },
+   "observed": {
+    "sameAfterSecondApply": true,
+    "trigger": 1,
+    "updateVersePostUnchanged": true
+   }
+  },
+  {
+   "id": "M2",
+   "title": "catalog and grants: the writer is service_role only, the guard is not callable",
+   "pass": true,
+   "expected": {
+    "writerService": true,
+    "writerAnon": false,
+    "writerAuthenticated": false,
+    "guardService": false,
+    "definer": true
+   },
+   "observed": {
+    "writerService": true,
+    "writerAnon": false,
+    "writerAuthenticated": false,
+    "guardService": false,
+    "definer": true
+   }
+  },
+  {
+   "id": "M3",
+   "title": "runtime identity: PostgREST as anon cannot call the writer (the backend's service role did, above)",
+   "pass": true,
+   "expected": {
+    "anonRefused": true
+   },
+   "observed": {
+    "anonRefused": true
+   }
+  },
+  {
+   "id": "M4",
+   "title": "rollback removes exactly the writer and the guard; the gap returns; the classify action fails closed (503)",
+   "pass": true,
+   "expected": {
+    "writer": null,
+    "guard": null,
+    "trigger": 0,
+    "updateVersePostUnchanged": true,
+    "classify": 503,
+    "dropAttempt": null,
+    "readersStillHonour": "refused"
+   },
+   "observed": {
+    "writer": null,
+    "guard": null,
+    "trigger": 0,
+    "updateVersePostUnchanged": true,
+    "classify": 503,
+    "dropAttempt": null,
+    "readersStillHonour": "refused"
+   }
+  },
+  {
+   "id": "M5",
+   "title": "re-applying restores the writer and the guard",
+   "pass": true,
+   "expected": {
+    "writer": true,
+    "guard": true,
+    "trigger": 1,
+    "classify": 200
+   },
+   "observed": {
+    "writer": true,
+    "guard": true,
+    "trigger": 1,
+    "classify": 200
+   }
+  }
+ ],
+ "updateVersePostMd5": "9e2846dbade68b3194e2bc461a6c3be4",
+ "afterFirstApply": {
+  "writer": "be335e90fe837198a32854e3df9c3187",
+  "guard": "8880c7a1ad6789b0d39426030e606acc",
+  "update_verse_post": "9e2846dbade68b3194e2bc461a6c3be4",
+  "trigger": 1
+ },
+ "afterSecondApply": {
+  "writer": "be335e90fe837198a32854e3df9c3187",
+  "guard": "8880c7a1ad6789b0d39426030e606acc",
+  "update_verse_post": "9e2846dbade68b3194e2bc461a6c3be4",
+  "trigger": 1
+ },
+ "appealId": "2d7d143f-038f-40a3-8bdf-5e5df02b4ef1",
+ "result": "PASS",
+ "summary": {
+  "cells": 42,
+  "pass": 42,
+  "fail": []
+ },
+ "restRemoved": true,
+ "cloneDropped": true,
+ "finishedAt": "2026-10-03T21:29:27.398Z"
+}
