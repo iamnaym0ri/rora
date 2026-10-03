@@ -1,0 +1,2137 @@
+{
+ "title": "D3 correlation and the six-doorbell burst, 2026-10-02 (UTC)",
+ "capturedAt": "2026-10-02T22:40:02.595Z",
+ "readOnly": "Every SQL statement ran inside a READ ONLY transaction that was rolled back; Railway HTTP logs were read through the GraphQL API. Nothing was edited, committed, pushed, deployed, sent or minted.",
+ "sanitization": "Only ids, timestamps, states, revisions, reasons, counts, HTTP methods, normalized path patterns, statuses, durations and response sizes. No message bodies, tokens, cookie values, provider message ids, request ids, IP addresses, or handles other than mr.jj and iamnaym0ri. Installation ids are 8-character prefixes.",
+ "accounts": {
+  "30": "mr.jj (A16 app; the website in part of the window)",
+  "28": "iamnaym0ri (iPhone app)"
+ },
+ "installations": {
+  "65115cdb": "row 1, android/fcm/development, the A16",
+  "b4a82301": "row 2, ios/apns/development, the iPhone"
+ },
+ "sources": {
+  "database": "push_installations, push_deliveries, inbox_events, main_messages, main_message_notification_jobs, main_message_participants (safe columns only) and the definition of public.mark_main_thread_read",
+  "markMainThreadReadFunction": "plpgsql, SECURITY DEFINER: v_read_at := COALESCE(MAX(main_messages.created_at) for the thread, NOW()); UPDATE main_message_participants SET last_read_at = v_read_at WHERE thread_id AND user_id (no change check, no seat check); RETURN v_read_at (never null)",
+  "httpLogs": [
+   {
+    "deployment": "8e5fcccb-2d2c-491d-b719-361b614fd1c3",
+    "code": "637f7fe2 (pre-D3-fix: /logout called detachAllForUser(userId,'logout'), mainController.js:876)",
+    "window": "2026-10-02T00:00Z-16:16Z",
+    "note": "00:00-07:19:40Z from the file saved earlier in this session (ops/http-8e5f-late.json); 07:19-16:16Z fetched now; no traffic 08:06-13:26Z"
+   },
+   {
+    "deployment": "df3fd3f5-78be-40c1-9b53-8a62d72709ea",
+    "code": "15d46422 (D3 fix)",
+    "window": "16:10-16:41Z",
+    "rows": 523
+   },
+   {
+    "deployment": "9b13ce11-b920-4652-be9e-ccd7cc37667d",
+    "code": "4b5ace93",
+    "window": "16:39-18:15Z",
+    "rows": 1298
+   },
+   {
+    "deployment": "1f9f4ebc-e1f8-4f35-a5ff-9b89aa7be9f4",
+    "code": "5f4a57a2",
+    "window": "17:55-21:05Z",
+    "rows": 9082
+   }
+  ],
+  "httpRowsForTheDay": 105589,
+  "serverCode": "origin/main b0013b3e read with git show (the worktree at rora-p8b-notifications now has another session's uncommitted push changes, so it was NOT used for references). Backend push/realtime/messaging code is identical in 15d46422, 4b5ace93, 5f4a57a2 and b0013b3e (4b5ace93..b0013b3e only touches media routing, server.js media mount, legal records and docs).",
+  "clientCode": "origin/android/phase8b-device-testing at 8269151e (local ref, not refetched). The realtime and reload handlers cited are byte-identical in 1fb742ab (the PERF-2 build), so they apply to whichever build the A16 ran at 19:27Z (before 740db7db) and at 20:50Z.",
+  "clientClassification": "By User-Agent family only: SM-A166U = A16 app, iPhone = iPhone app, Windows NT = desktop website. HTTP logs carry no account id.",
+  "timestampSemantics": "Railway's HTTP log timestamp is the response completion time; request start = timestamp - totalDuration. Checked against three server-stamped values: A16 attached_at 19:41:12.673Z inside the POST that ended 19:41:12.944Z (566 ms); iPhone attached_at 18:03:05.274Z inside the POST that ended 18:03:05.375Z (459 ms); message 162 created_at 19:27:04.270Z inside the send that ended 19:27:04.451Z (692 ms)."
+ },
+ "task1_D3": {
+  "retainedFacts": {
+   "installationRowsNow": [
+    {
+     "installation": "65115cdb",
+     "platform": "android",
+     "user_id": "30",
+     "attachment_revision": "9",
+     "attached_at": "2026-10-02T19:41:12.673Z",
+     "detached_at": null,
+     "detached_reason": null,
+     "created_at": "2026-10-01T18:58:28.872Z",
+     "token_updated_at": "2026-10-01T18:58:28.847Z",
+     "last_seen_at": "2026-10-02T22:38:59.331Z"
+    },
+    {
+     "installation": "b4a82301",
+     "platform": "ios",
+     "user_id": "28",
+     "attachment_revision": "11",
+     "attached_at": "2026-10-02T18:03:05.274Z",
+     "detached_at": null,
+     "detached_reason": null,
+     "created_at": "2026-10-01T19:09:24.898Z",
+     "token_updated_at": "2026-10-01T19:09:24.875Z",
+     "last_seen_at": "2026-10-02T22:29:10.849Z"
+    }
+   ],
+   "tokenNeverRotated": "token_updated_at equals creation time on both rows (2026-10-01), so every 200 registration today was a plain touch (pushRegistrationService.js:153-156), never a rotation",
+   "a16DeliveriesCreated1750to2100Z": [
+    {
+     "id": "41",
+     "event_id": "1759",
+     "user_id": "30",
+     "installation": "65115cdb",
+     "attachment_revision": "7",
+     "category": "directMessages",
+     "state": "accepted",
+     "attempts": 1,
+     "outcome_uncertain": false,
+     "last_error_code": null,
+     "created_at": "2026-10-02T19:22:55.590Z",
+     "accepted_at": "2026-10-02T19:22:59.350Z",
+     "terminal_at": "2026-10-02T19:22:59.350Z",
+     "terminal_reason": "accepted"
+    },
+    {
+     "id": "42",
+     "event_id": "1760",
+     "user_id": "30",
+     "installation": "65115cdb",
+     "attachment_revision": "7",
+     "category": "directMessages",
+     "state": "suppressed",
+     "attempts": 1,
+     "outcome_uncertain": false,
+     "last_error_code": null,
+     "created_at": "2026-10-02T19:27:05.117Z",
+     "accepted_at": null,
+     "terminal_at": "2026-10-02T19:27:08.991Z",
+     "terminal_reason": "message_read"
+    },
+    {
+     "id": "43",
+     "event_id": "1762",
+     "user_id": "30",
+     "installation": "65115cdb",
+     "attachment_revision": "9",
+     "category": "directMessages",
+     "state": "accepted",
+     "attempts": 1,
+     "outcome_uncertain": false,
+     "last_error_code": null,
+     "created_at": "2026-10-02T20:50:46.552Z",
+     "accepted_at": "2026-10-02T20:50:50.291Z",
+     "terminal_at": "2026-10-02T20:50:50.291Z",
+     "terminal_reason": "accepted"
+    }
+   ],
+   "eventsToUser30Created1750to2100Z": [
+    {
+     "id": "1759",
+     "user_id": 30,
+     "actor_id": 28,
+     "event_type": "direct_message_received",
+     "status": "read",
+     "target_type": "main_message",
+     "target_id": "161",
+     "thread_id": "2",
+     "created_at": "2026-10-02T19:22:54.733Z",
+     "n_deliveries": 1
+    },
+    {
+     "id": "1760",
+     "user_id": 30,
+     "actor_id": 28,
+     "event_type": "direct_message_received",
+     "status": "read",
+     "target_type": "main_message",
+     "target_id": "162",
+     "thread_id": "2",
+     "created_at": "2026-10-02T19:27:04.270Z",
+     "n_deliveries": 1
+    },
+    {
+     "id": "1761",
+     "user_id": 30,
+     "actor_id": 28,
+     "event_type": "direct_message_received",
+     "status": "read",
+     "target_type": "main_message",
+     "target_id": "163",
+     "thread_id": "2",
+     "created_at": "2026-10-02T19:39:42.242Z",
+     "n_deliveries": 0
+    },
+    {
+     "id": "1762",
+     "user_id": 30,
+     "actor_id": 28,
+     "event_type": "direct_message_received",
+     "status": "read",
+     "target_type": "main_message",
+     "target_id": "164",
+     "thread_id": "2",
+     "created_at": "2026-10-02T20:50:45.500Z",
+     "n_deliveries": 1
+    }
+   ],
+   "eventsToUser30Created1929_54to1940_00Z": [
+    {
+     "id": "1761",
+     "user_id": 30,
+     "actor_id": 28,
+     "event_type": "direct_message_received",
+     "status": "read",
+     "target_type": "main_message",
+     "target_id": "163",
+     "thread_id": "2",
+     "created_at": "2026-10-02T19:39:42.242Z",
+     "n_deliveries": 0
+    }
+   ],
+   "eventsToUser28Created1845to2100Z": 0,
+   "messagesFromUser28ToThread2Before2100Z": [
+    {
+     "id": "161",
+     "thread_id": "2",
+     "sender_id": "28",
+     "created_at": "2026-10-02T19:22:54.733Z",
+     "job_state": "done",
+     "job_attempts": 1,
+     "job_created_at": "2026-10-02T19:22:54.751Z",
+     "job_last_error_code": null
+    },
+    {
+     "id": "162",
+     "thread_id": "2",
+     "sender_id": "28",
+     "created_at": "2026-10-02T19:27:04.270Z",
+     "job_state": "done",
+     "job_attempts": 1,
+     "job_created_at": "2026-10-02T19:27:04.288Z",
+     "job_last_error_code": null
+    },
+    {
+     "id": "163",
+     "thread_id": "2",
+     "sender_id": "28",
+     "created_at": "2026-10-02T19:39:42.242Z",
+     "job_state": "done",
+     "job_attempts": 1,
+     "job_created_at": "2026-10-02T19:39:42.259Z",
+     "job_last_error_code": null
+    },
+    {
+     "id": "164",
+     "thread_id": "2",
+     "sender_id": "28",
+     "created_at": "2026-10-02T20:50:45.500Z",
+     "job_state": "done",
+     "job_attempts": 1,
+     "job_created_at": "2026-10-02T20:50:45.516Z",
+     "job_last_error_code": null
+    }
+   ],
+   "deliveriesToTheIphoneToday": [
+    {
+     "id": "20",
+     "event_id": "1736",
+     "attachment_revision": "9",
+     "state": "suppressed",
+     "terminal_reason": "message_read",
+     "created_at": "2026-10-02T07:22:23.790Z",
+     "accepted_at": null
+    },
+    {
+     "id": "21",
+     "event_id": "1737",
+     "attachment_revision": "9",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T07:22:49.060Z",
+     "accepted_at": "2026-10-02T07:22:51.617Z"
+    },
+    {
+     "id": "22",
+     "event_id": "1738",
+     "attachment_revision": "9",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T07:24:10.806Z",
+     "accepted_at": "2026-10-02T07:24:16.497Z"
+    },
+    {
+     "id": "23",
+     "event_id": "1739",
+     "attachment_revision": "9",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T07:30:51.254Z",
+     "accepted_at": "2026-10-02T07:30:56.574Z"
+    },
+    {
+     "id": "24",
+     "event_id": "1740",
+     "attachment_revision": "9",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T07:31:13.974Z",
+     "accepted_at": "2026-10-02T07:31:16.571Z"
+    },
+    {
+     "id": "25",
+     "event_id": "1741",
+     "attachment_revision": "9",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T07:31:32.716Z",
+     "accepted_at": "2026-10-02T07:31:36.543Z"
+    },
+    {
+     "id": "26",
+     "event_id": "1742",
+     "attachment_revision": "9",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T07:32:06.106Z",
+     "accepted_at": "2026-10-02T07:32:11.558Z"
+    },
+    {
+     "id": "27",
+     "event_id": "1743",
+     "attachment_revision": "9",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T07:32:46.827Z",
+     "accepted_at": "2026-10-02T07:32:51.558Z"
+    },
+    {
+     "id": "28",
+     "event_id": "1744",
+     "attachment_revision": "9",
+     "state": "suppressed",
+     "terminal_reason": "message_read",
+     "created_at": "2026-10-02T07:33:15.992Z",
+     "accepted_at": null
+    },
+    {
+     "id": "29",
+     "event_id": "1747",
+     "attachment_revision": "11",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T18:03:47.075Z",
+     "accepted_at": "2026-10-02T18:03:48.589Z"
+    },
+    {
+     "id": "30",
+     "event_id": "1748",
+     "attachment_revision": "11",
+     "state": "suppressed",
+     "terminal_reason": "message_read",
+     "created_at": "2026-10-02T18:04:18.283Z",
+     "accepted_at": null
+    },
+    {
+     "id": "31",
+     "event_id": "1749",
+     "attachment_revision": "11",
+     "state": "suppressed",
+     "terminal_reason": "message_read",
+     "created_at": "2026-10-02T18:04:44.115Z",
+     "accepted_at": null
+    },
+    {
+     "id": "32",
+     "event_id": "1750",
+     "attachment_revision": "11",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T18:16:32.626Z",
+     "accepted_at": "2026-10-02T18:16:33.576Z"
+    },
+    {
+     "id": "33",
+     "event_id": "1751",
+     "attachment_revision": "11",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T18:32:15.031Z",
+     "accepted_at": "2026-10-02T18:32:18.703Z"
+    },
+    {
+     "id": "34",
+     "event_id": "1752",
+     "attachment_revision": "11",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T18:32:17.515Z",
+     "accepted_at": "2026-10-02T18:32:19.386Z"
+    },
+    {
+     "id": "35",
+     "event_id": "1753",
+     "attachment_revision": "11",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T18:32:33.209Z",
+     "accepted_at": "2026-10-02T18:32:38.688Z"
+    },
+    {
+     "id": "36",
+     "event_id": "1754",
+     "attachment_revision": "11",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T18:32:35.598Z",
+     "accepted_at": "2026-10-02T18:32:39.364Z"
+    },
+    {
+     "id": "37",
+     "event_id": "1755",
+     "attachment_revision": "11",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T18:32:37.786Z",
+     "accepted_at": "2026-10-02T18:32:40.043Z"
+    },
+    {
+     "id": "38",
+     "event_id": "1756",
+     "attachment_revision": "11",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T18:32:38.662Z",
+     "accepted_at": "2026-10-02T18:32:43.625Z"
+    },
+    {
+     "id": "39",
+     "event_id": "1757",
+     "attachment_revision": "11",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T18:32:39.556Z",
+     "accepted_at": "2026-10-02T18:32:44.300Z"
+    },
+    {
+     "id": "40",
+     "event_id": "1758",
+     "attachment_revision": "11",
+     "state": "accepted",
+     "terminal_reason": "accepted",
+     "created_at": "2026-10-02T18:43:58.655Z",
+     "accepted_at": "2026-10-02T18:44:03.817Z"
+    },
+    {
+     "id": "44",
+     "event_id": "1763",
+     "attachment_revision": "11",
+     "state": "suppressed",
+     "terminal_reason": "message_read",
+     "created_at": "2026-10-02T22:31:10.724Z",
+     "accepted_at": null
+    },
+    {
+     "id": "45",
+     "event_id": "1764",
+     "attachment_revision": "11",
+     "state": "suppressed",
+     "terminal_reason": "message_read",
+     "created_at": "2026-10-02T22:32:10.400Z",
+     "accepted_at": null
+    },
+    {
+     "id": "46",
+     "event_id": "1765",
+     "attachment_revision": "11",
+     "state": "suppressed",
+     "terminal_reason": "message_read",
+     "created_at": "2026-10-02T22:32:55.212Z",
+     "accepted_at": null
+    },
+    {
+     "id": "47",
+     "event_id": "1766",
+     "attachment_revision": "11",
+     "state": "suppressed",
+     "terminal_reason": "message_read",
+     "created_at": "2026-10-02T22:33:17.529Z",
+     "accepted_at": null
+    },
+    {
+     "id": "48",
+     "event_id": "1767",
+     "attachment_revision": "11",
+     "state": "suppressed",
+     "terminal_reason": "message_read",
+     "created_at": "2026-10-02T22:36:01.936Z",
+     "accepted_at": null
+    },
+    {
+     "id": "49",
+     "event_id": "1768",
+     "attachment_revision": "11",
+     "state": "suppressed",
+     "terminal_reason": "message_read",
+     "created_at": "2026-10-02T22:36:44.257Z",
+     "accepted_at": null
+    }
+   ],
+   "keyHttpLogLines": [
+    {
+     "logTimestamp": "2026-10-02T17:53:40.067Z",
+     "client": "A16",
+     "method": "POST",
+     "path": "/rora/main/push/installations",
+     "status": 200,
+     "durationMs": 413,
+     "note": "last A16 registration before its 17:57Z sign-out: 200 = row attached to the same account, same token, no revision change"
+    },
+    {
+     "logTimestamp": "2026-10-02T17:57:16.666Z",
+     "client": "A16",
+     "method": "POST",
+     "path": "/rora/main/logout",
+     "status": 200,
+     "durationMs": 93,
+     "note": "A16 sign-out #1 (post-fix code: detaches only this session's installation)"
+    },
+    {
+     "logTimestamp": "2026-10-02T17:57:49.384Z",
+     "client": "A16",
+     "method": "POST",
+     "path": "/rora/main/login",
+     "status": 200,
+     "durationMs": 484
+    },
+    {
+     "logTimestamp": "2026-10-02T17:57:50.951Z",
+     "client": "A16",
+     "method": "POST",
+     "path": "/rora/main/push/installations",
+     "status": 201,
+     "durationMs": 350,
+     "note": "201 on an existing row = it was unattached (pushRegistrationService.js:166-170)"
+    },
+    {
+     "logTimestamp": "2026-10-02T18:02:40.600Z",
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/logout",
+     "status": 200,
+     "durationMs": 106,
+     "note": "iPhone sign-out (own installation)"
+    },
+    {
+     "logTimestamp": "2026-10-02T18:03:03.501Z",
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/login",
+     "status": 200,
+     "durationMs": 500
+    },
+    {
+     "logTimestamp": "2026-10-02T18:03:05.375Z",
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/push/installations",
+     "status": 201,
+     "durationMs": 459,
+     "note": "iPhone re-attach; DB attached_at 18:03:05.274Z"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:19:29.842Z",
+     "client": "A16",
+     "method": "POST",
+     "path": "/rora/main/push/installations",
+     "status": 200,
+     "durationMs": 351,
+     "note": "last A16 registration before the website session: attached"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:22:28.106Z",
+     "client": "desktop",
+     "method": "POST",
+     "path": "/rora/main/login",
+     "status": 200,
+     "durationMs": 689,
+     "note": "website sign-in (first desktop request of the evening: OPTIONS /login 19:22:27.206Z)"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:22:36.054Z",
+     "client": "desktop",
+     "method": "POST",
+     "path": "/rora/main/logout",
+     "status": 200,
+     "durationMs": 64,
+     "note": "WEBSITE SIGN-OUT (preflight OPTIONS 19:22:35.845Z)"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:22:47.348Z",
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/push/installations",
+     "status": 200,
+     "durationMs": 403,
+     "note": "iPhone attached (200)"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:22:54.932Z",
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/messages/send",
+     "status": 201,
+     "durationMs": 658,
+     "note": "message 161 (created_at 19:22:54.733Z)"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:24:15.931Z",
+     "client": "A16",
+     "method": "POST",
+     "path": "/rora/main/push/installations",
+     "status": 200,
+     "durationMs": 377,
+     "note": "A16 still attached after the website sign-out (200, not 201)"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:24:50.962Z",
+     "client": "A16",
+     "method": "POST",
+     "path": "/rora/main/push/installations",
+     "status": 200,
+     "durationMs": 425,
+     "note": "A16 still attached (200)"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:27:04.451Z",
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/messages/send",
+     "status": 201,
+     "durationMs": 692,
+     "note": "message 162 (created_at 19:27:04.270Z)"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:28:54.959Z",
+     "client": "A16",
+     "method": "POST",
+     "path": "/rora/main/logout",
+     "status": 200,
+     "durationMs": 97,
+     "note": "A16 SIGN-OUT #2 (preflight OPTIONS 19:28:54.691Z)"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:39:42.429Z",
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/messages/send",
+     "status": 201,
+     "durationMs": 697,
+     "note": "message 163 (created_at 19:39:42.242Z)"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:40:39.059Z",
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/me",
+     "status": 401,
+     "durationMs": 66,
+     "note": "A16 signed out (401)"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:41:10.814Z",
+     "client": "A16",
+     "method": "POST",
+     "path": "/rora/main/login",
+     "status": 200,
+     "durationMs": 514
+    },
+    {
+     "logTimestamp": "2026-10-02T19:41:12.944Z",
+     "client": "A16",
+     "method": "POST",
+     "path": "/rora/main/push/installations",
+     "status": 201,
+     "durationMs": 566,
+     "note": "A16 RE-ATTACH (201); DB attached_at 19:41:12.673Z"
+    },
+    {
+     "logTimestamp": "2026-10-02T19:42:17.011Z",
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/push/installations",
+     "status": 200,
+     "durationMs": 413,
+     "note": "iPhone attached (200)"
+    },
+    {
+     "logTimestamp": "2026-10-02T20:02:02.272Z",
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/push/installations",
+     "status": 200,
+     "durationMs": 452,
+     "note": "iPhone attached (200)"
+    },
+    {
+     "logTimestamp": "2026-10-02T20:50:45.734Z",
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/messages/send",
+     "status": 201,
+     "durationMs": 800,
+     "note": "message 164 (created_at 20:50:45.500Z)"
+    },
+    {
+     "logTimestamp": "2026-10-02T20:53:11.712Z",
+     "client": "A16",
+     "method": "POST",
+     "path": "/rora/main/push/installations",
+     "status": 200,
+     "durationMs": 369,
+     "note": "A16 attached (200) at the notification cold start"
+    }
+   ],
+   "registrationAnswersByInterval": {
+    "A16 00:00-17:57:16Z": {
+     "200": 125
+    },
+    "A16 17:57:17-19:28:54Z": {
+     "201": 1,
+     "200": 15
+    },
+    "A16 19:28:55-21:05Z": {
+     "201": 1,
+     "200": 10
+    },
+    "iPhone 00:00-18:02:40Z": {
+     "200": 20,
+     "201": 2
+    },
+    "iPhone 18:02:41-21:05Z": {
+     "201": 1,
+     "200": 5
+    }
+   },
+   "otherDetachCapableRequestsToday": "none: no POST /push/installations/detach, session revocation, password change/reset or account deletion request from any client 00:00-21:05Z; the only sign-outs are desktop 03:36:29.154Z and 03:50:47.552Z (pre-fix code), A16 17:57:16.666Z, iPhone 18:02:40.600Z, desktop 19:22:36.054Z, A16 19:28:54.959Z, plus the 16:15Z D3 live test (test account 50, node UA)",
+   "logoutCodeAtEachTime": "before 16:13Z (637f7fe2) /logout detached every installation of the signed-out account; from 16:13Z (15d46422 onward, incl. 4b5ace93 and 5f4a57a2) it detaches only the installations named by the signing-out session (pushRegistrationService.js:299-311, called from mainController.js:884, reason 'logout' at :307)"
+  },
+  "a_websiteLogout": {
+   "fact": "POST /rora/main/logout from the Windows UA answered 200 at 19:22:36.054Z (64 ms, so about 19:22:35.990-36.054Z; preflight 19:22:35.845Z). The website signed in at 19:22:28.106Z (POST /login 200, 689 ms). These are the only desktop sign-in/sign-out requests between 03:51Z and 21:05Z.",
+   "inference": "The website session was mr.jj's: the logs carry no account id; this rests on the device session's account of events, and agrees with the website resolving /profile/resolve/mr.jj and /profile/30 right after signing in."
+  },
+  "b_a16AcrossWebsiteLogout": {
+   "facts": [
+    "A16 registration 19:19:29.842Z answered 200 (attached).",
+    "Delivery 41 (event 1759 = message 161 from user 28, created 19:22:54.733Z) was created at 19:22:55.590Z, 19.5 s AFTER the website sign-out, for installation 65115cdb at revision 7; state accepted, 1 attempt, accepted_at 19:22:59.350Z.",
+    "A16 registrations at 19:24:15.931Z and 19:24:50.962Z answered 200, not 201.",
+    "Delivery 42 (event 1760, 19:27:05.117Z) also carries revision 7 (suppressed: message_read; the A16 credited the read at 19:27:05.887Z)."
+   ],
+   "inference": "The A16 stayed attached at revision 7 straight through the website sign-out. A detach then would have bumped the revision, left user_id null (no delivery row for event 1759) and turned the next registration into a 201. This is the D3-discriminating case: under the pre-fix code the same sign-out would have detached it.",
+   "deviceObservation": "notification posted at 19:22:59Z (device report); provider acceptance is 19:22:59.350Z server time"
+  },
+  "c_a16OwnLogout": {
+   "facts": [
+    "POST /rora/main/logout from the A16 UA answered 200 at 19:28:54.959Z (97 ms; preflight 19:28:54.691Z), inside the reported 19:28:46-57Z.",
+    "Revision 7 at 19:27:05Z (delivery 42) and revision 9 at 19:41:12.673Z (row now); the 19:41:12.944Z registration answered 201, which for an existing row means it was unattached.",
+    "The only request from any client between the A16's last 200 registration (19:24:50.962Z) and the 201 (19:41:12.944Z) that can detach is that sign-out.",
+    "Event 1761 (message 163 from user 28, 19:39:42.242Z) is the only event to user 30 created 19:29:54-19:40:00Z; it has 0 delivery rows (its notification job is done, 1 attempt, no error).",
+    "A16 GET /me at 19:40:39.059Z answered 401 (signed out)."
+   ],
+   "inference": "The A16's own sign-out detached its own installation, revision 7 -> 8, at about 19:28:54.9Z (the detach is fire-and-forget beside session.destroy, so its exact DB instant is unknown). With user_id null, enqueueForInboxEvent found no dispatchable installation for user 30 (pushDispatchService.js:109-116), which is why event 1761 has no delivery and nothing reached the phone."
+  },
+  "d_iphoneUnaffected": {
+   "facts": [
+    "Row 2 is at revision 11 with attached_at 18:03:05.274Z and no detach fields; any detach after that would have bumped the revision and either left user_id null or set a later attached_at.",
+    "iPhone registrations at 19:22:47.348Z, 19:42:17.011Z and 20:02:02.272Z answered 200.",
+    "Deliveries to the iPhone carry revision 11 from 18:03:47Z to 18:43:58Z (ids 29-40) and again 22:31-22:36Z (ids 44-49).",
+    "No event to user 28 was created 18:45-21:00Z, so the window itself has no iPhone delivery to inspect."
+   ],
+   "inference": "The iPhone stayed attached at revision 11 from 18:03:05Z through at least 22:36Z, untouched by the website sign-out and by the A16 sign-out. This is a control, not a D3 test: both sign-outs were by user 30, which never reaches user 28's rows under the old code either."
+  },
+  "e_reattach": {
+   "facts": [
+    "POST /login 200 at 19:41:10.814Z (514 ms), GET /me 200 at 19:41:12.014Z, POST /push/installations 201 at 19:41:12.944Z (566 ms).",
+    "Row now: revision 9, attached_at 19:41:12.673Z (inside that request), detached fields null.",
+    "Ten later A16 registrations (19:43:49Z-20:53:11Z) answered 200; delivery 43 (event 1762 = message 164, 20:50:46.552Z) carries revision 9, accepted_at 20:50:50.291Z."
+   ],
+   "inference": "Revision 8 -> 9 by attachAccount (pushInstallationModel.js:128-157), which also cleared the 19:28Z detach's detached_at/detached_reason."
+  },
+  "a16RevisionLedger2026_10_02": [
+   {
+    "rev": 5,
+    "state": "attached to user 30",
+    "from": "2026-10-01T20:38:46Z (201 at 20:38:46.112Z, from the earlier evidence file dm1-event1711-and-mrjj-detachment.json)",
+    "until": "2026-10-02T17:57:16Z",
+    "evidence": "all 125 A16 registrations 00:25:31Z-17:53:40Z answered 200; the 07:10Z snapshot (initial-state.json) showed rev 5; the pre-fix desktop sign-outs at 03:36:29Z and 03:50:47Z did not detach it (A16 answered 200 at 03:44:41Z and 04:18:33Z), so those desktop sessions were not user 30's"
+   },
+   {
+    "rev": 6,
+    "state": "detached",
+    "at": "~17:57:16.6Z",
+    "evidence": "A16 POST /logout 200 at 17:57:16.666Z (post-fix code); the next registration was a 201",
+    "detachedReason": "'logout' per code (pushRegistrationService.js:307); not stored"
+   },
+   {
+    "rev": 7,
+    "state": "attached to user 30",
+    "at": "17:57:50.951Z (201, after POST /login 200 at 17:57:49.384Z)",
+    "evidence": "deliveries 41 and 42 carry rev 7; 15 later registrations up to 19:24:50.962Z answered 200"
+   },
+   {
+    "rev": 8,
+    "state": "detached",
+    "at": "~19:28:54.9Z",
+    "evidence": "A16 POST /logout 200 at 19:28:54.959Z; event 1761 got no delivery; next registration a 201",
+    "detachedReason": "'logout' per code; not stored"
+   },
+   {
+    "rev": 9,
+    "state": "attached to user 30",
+    "at": "19:41:12.944Z (201); DB attached_at 19:41:12.673Z",
+    "evidence": "row now; delivery 43 carries rev 9; still rev 9 at capture (last_seen 22:38:59Z)"
+   }
+  ],
+  "a16RevisionArithmetic": "5 -> 9 = four bumps = two detaches + two attaches, and exactly two A16 sign-outs and two 201s appear in the logs; no other detach-capable request exists.",
+  "iphoneRevisionLedger2026_10_02": [
+   {
+    "rev": 5,
+    "state": "attached to user 28",
+    "until": "03:36:29Z",
+    "evidence": "iPhone deliveries 8, 10, 12, 13, 14 on 2026-10-01 (20:14-20:28Z) carry rev 5; 12 iPhone registrations 20:28Z-24:00Z and 6 from 00:10Z to 03:20Z answered 200"
+   },
+   {
+    "rev": 6,
+    "state": "detached",
+    "at": "~03:36:29Z",
+    "evidence": "desktop POST /logout 200 at 03:36:29.154Z under the PRE-FIX code; attributed to a user-28 web session by elimination (iPhone answered 201 at 03:41:10Z, A16 200 at 03:44:41Z)"
+   },
+   {
+    "rev": 7,
+    "state": "attached",
+    "at": "03:41:10.282Z (201)"
+   },
+   {
+    "rev": 8,
+    "state": "detached",
+    "at": "~03:50:47Z",
+    "evidence": "desktop POST /logout 200 at 03:50:47.552Z (pre-fix; desktop signed in 03:43:49Z); iPhone next answered 201 at 06:53:05Z, A16 200 at 04:18:33Z"
+   },
+   {
+    "rev": 9,
+    "state": "attached",
+    "at": "06:53:05.380Z (201)",
+    "evidence": "07:10Z snapshot rev 9; deliveries 20-28 carry rev 9"
+   },
+   {
+    "rev": 10,
+    "state": "detached",
+    "at": "~18:02:40.6Z",
+    "evidence": "the iPhone's own POST /logout 200 at 18:02:40.600Z (post-fix code)"
+   },
+   {
+    "rev": 11,
+    "state": "attached",
+    "at": "18:03:05.375Z (201); DB attached_at 18:03:05.274Z",
+    "evidence": "row now; deliveries 29-40 and 44-49 carry rev 11"
+   }
+  ],
+  "whatTheHistoryCannotProve": [
+   "The detached_reason (and detached_at) of the 17:57Z and 19:28Z detaches: attachAccount clears both on every re-attach (pushInstallationModel.js:130-134) and there is no history table. 'logout' is what the code path passes, not a stored value.",
+   "The exact DB instant of each detach: the /logout detach is not awaited (mainController.js:884-892), so it is bounded only by the sign-out request (about 19:28:54.86-54.96Z) and, from above, by event 1761 (19:39:42Z) getting no delivery.",
+   "Which carrier (the session key or the session-bound rora_push_install cookie) named the installation at sign-out: neither is logged; only the effect (the revision bump) is retained.",
+   "Account identity in the HTTP logs: there is none. 'Website = mr.jj' and the 03:36Z/03:50Z 'desktop = iamnaym0ri' attributions are reconstructions (device report, profile requests, revision arithmetic), not recorded facts.",
+   "Same-account isolation: each account had exactly one phone installation, so the phone-sign-out-detaches-only-itself rule was not exercised against a second device of the same account. The discriminating fact here is that a browser sign-out of mr.jj left mr.jj's phone attached.",
+   "Display on the phone: 'accepted' is FCM acceptance. The 19:22:59Z notification and the missing one at 19:40Z are device observations.",
+   "Completeness of Railway HTTP logs: the 'no other detach-capable request' argument assumes the logs are complete for these windows (2-4k rows/hour, far below any sampling concern, but not independently verifiable)."
+  ]
+ },
+ "task2_doorbells": {
+  "dmsInScope": {
+   "161": "19:22:54.733Z (A16 had no realtime stream; push delivered)",
+   "162": "19:27:04.270Z (A16 had the conversation open and credited the read)",
+   "163": "19:39:42.242Z (A16 signed out)",
+   "164": "20:50:45.500Z (A16 showed the conversation list; per the device report the app was in the foreground on the list)"
+  },
+  "serverEmissionsForOneMainDm": [
+   {
+    "id": "T-insert",
+    "topic": "messages.thread:<threadId>",
+    "audience": "every connection subscribed to the thread (both seats, all their devices)",
+    "origin": "addMessageInDb -> emitMainThreadMessage (messagingModel.js:740) -> emitMainThreadChanged (realtimeEmit.js:135-147); no payload since the content flow was retired",
+    "fact": "a new message exists"
+   },
+   {
+    "id": "T-senderAutoRead",
+    "topic": "messages.thread:<threadId>",
+    "audience": "same",
+    "origin": "sendMessage auto-read (messagingService.js:851) -> markThreadRead (messagingModel.js:983-1003, emit at :1001)",
+    "fact": "the sender's last_read_at moved to their own message: same send, same topic, a few tens of ms after T-insert"
+   },
+   {
+    "id": "inbox",
+    "topic": "inbox",
+    "audience": "the recipient only (audienceUserId)",
+    "origin": "notifyCommittedMessage (messagingModel.js:741) -> recoverDmNotifications -> createInboxEvent (dmNotificationProducer.js:31) -> emitInboxChanged (inboxModel.js:134, realtimeEmit.js:48-51); async, after the insert",
+    "fact": "a direct_message_received carrier row was written with status 'read' (dmNotificationProducer.js:34), which /inbox/unread-count never counts (inboxModel.js:225-231)"
+   },
+   {
+    "id": "unread",
+    "topic": "messages.unread",
+    "audience": "the recipient only",
+    "origin": "sendMessage -> signalUnread (messagingService.js:875-890) -> emitMessagesUnreadChanged (messageSignalModel.js:54, realtimeEmit.js:62-74); fire-and-forget after the response",
+    "fact": "the recipient has a new unread message"
+   },
+   {
+    "id": "T-readCredit",
+    "topic": "messages.thread:<threadId>",
+    "audience": "every subscriber",
+    "origin": "POST /messages/threads/:id/read (mainController.js:1341-1342, no rate limit) -> messagingService.js:1142 -> messagingModel.js:1001",
+    "fact": "some participant's read position; emitted on EVERY call: mark_main_thread_read always writes and always returns COALESCE(MAX(created_at), NOW()), so an unchanged position, or a caller with no seat, still rings"
+   }
+  ],
+  "notEmittedByAMainDm": "No Look Into emission (emitLookIntoThreadChanged is called only at verseModel.js:929; Look Into unread signals only at lookIntoService.js:1053) and no profile.activity emission. The A16's GET /messages/look-into after each DM is a client side effect of the messages.unread doorbell.",
+  "hub": "publishLocal (realtimeHub.js:190-210) delivers every emission to every subscribed connection with no coalescing or de-duplication; the Redis bus (realtimeBus.js:118-133) only relays across instances.",
+  "clientMapping_androidBranch": [
+   {
+    "topic": "messages.thread:<id>",
+    "subscribedBy": "MessagesSection thread effect (MessagesSection.jsx:1407-1532) whenever a Main thread is SELECTED; it does not check that the conversation is on screen",
+    "handler": "roraRealtimeAdapter.js:113-143: an event without data.message, or a resync, calls onUpdate",
+    "reload": "MessagesSection.jsx:1478-1484: await loadThread(threadId,{silent:true}) = GET /messages/threads/:id?limit=40, a full reload (MessagesSection.jsx:789-795), then refreshThreads() = GET /messages/threads. One reload per doorbell, no single-flight, no debounce."
+   },
+   {
+    "topic": "messages.unread",
+    "subscribedBy": "useMessagesUnread.js:67 (dock badge) and MessagesSection.jsx:1258-1268",
+    "handler": "badge: GET /messages/unread-summary at once; MessagesSection: 400 ms debounce, then refreshThreads + loadLookInto",
+    "reload": "no thread reload"
+   },
+   {
+    "topic": "inbox",
+    "subscribedBy": "useMainInbox.js:314-333",
+    "handler": "GET /inbox/unread-count (+ inbox list only while the inbox is open)",
+    "reload": "no thread reload"
+   },
+   {
+    "topic": "(none) active-thread poll",
+    "subscribedBy": "MessagesSection.jsx:1285-1298",
+    "handler": "with realtime live, a since-fetch at most every REALTIME_FLOOR_POLL_MS = 60 s (seen every ~63 s: 19:26:05Z, 19:27:08Z, 19:28:11Z; 20:45:49Z ... 20:52:07Z), also while a phone shows only the list",
+    "reload": "GET /messages/threads/:id?since=... (~1.4 KB)"
+   },
+   {
+    "topic": "own read credit",
+    "subscribedBy": "MessagesSection.jsx:1166-1207",
+    "handler": "one POST /read per newest message from someone else while the conversation is on screen (since 740db7db). origin/main's MessagesSection.jsx:1022 (the website's source) still credits the newest message including one's own sends, and the iPhone's traffic shows the same rule: two POSTs per send (pending copy, then the settled one)",
+    "reload": "rings T-readCredit to every seat, the poster included"
+   }
+  ],
+  "senderReadCreditsPerSend": {
+   "fact": "Every send in the logs is accompanied by two read POSTs from the SENDING client: one starting with the send (pending copy), one ~0.9-1.0 s after it (settled copy). True for the iPhone at 19:22Z, 19:27Z, 19:39Z and 20:50Z, and for the A16's own sends at 18:03-18:43Z (before 740db7db).",
+   "rows": [
+    {
+     "sendLogTimestamp": "2026-10-02T18:03:46.430Z",
+     "sender": "A16",
+     "status": 201,
+     "sendDurationMs": 720,
+     "senderReadPostsMsFromSendStart": [
+      [
+       24,
+       379
+      ],
+      [
+       939,
+       1287
+      ]
+     ],
+     "otherClientReadPosts": []
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T18:04:17.579Z",
+     "sender": "A16",
+     "status": 201,
+     "sendDurationMs": 632,
+     "senderReadPostsMsFromSendStart": [
+      [
+       -3,
+       428
+      ],
+      [
+       839,
+       1161
+      ]
+     ],
+     "otherClientReadPosts": [
+      {
+       "client": "iPhone",
+       "msFromSendStart": [
+        1503,
+        1821
+       ]
+      }
+     ]
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T18:04:43.441Z",
+     "sender": "A16",
+     "status": 201,
+     "sendDurationMs": 685,
+     "senderReadPostsMsFromSendStart": [
+      [
+       -2,
+       347
+      ],
+      [
+       875,
+       1199
+      ]
+     ],
+     "otherClientReadPosts": [
+      {
+       "client": "iPhone",
+       "msFromSendStart": [
+        1584,
+        1900
+       ]
+      }
+     ]
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T18:16:31.858Z",
+     "sender": "A16",
+     "status": 201,
+     "sendDurationMs": 718,
+     "senderReadPostsMsFromSendStart": [
+      [
+       -14,
+       377
+      ],
+      [
+       909,
+       1231
+      ]
+     ],
+     "otherClientReadPosts": []
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T18:32:14.419Z",
+     "sender": "A16",
+     "status": 201,
+     "sendDurationMs": 802,
+     "senderReadPostsMsFromSendStart": [
+      [
+       -756,
+       -342
+      ],
+      [
+       1327,
+       1779
+      ],
+      [
+       2496,
+       2819
+      ]
+     ],
+     "otherClientReadPosts": []
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T18:32:16.823Z",
+     "sender": "A16",
+     "status": 201,
+     "sendDurationMs": 652,
+     "senderReadPostsMsFromSendStart": [
+      [
+       -1226,
+       -774
+      ],
+      [
+       -57,
+       266
+      ],
+      [
+       2526,
+       2856
+      ]
+     ],
+     "otherClientReadPosts": []
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T18:32:32.477Z",
+     "sender": "A16",
+     "status": 201,
+     "sendDurationMs": 705,
+     "senderReadPostsMsFromSendStart": [
+      [
+       906,
+       1246
+      ],
+      [
+       2203,
+       2540
+      ]
+     ],
+     "otherClientReadPosts": []
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T18:32:34.944Z",
+     "sender": "A16",
+     "status": 201,
+     "sendDurationMs": 675,
+     "senderReadPostsMsFromSendStart": [
+      [
+       -294,
+       43
+      ],
+      [
+       902,
+       1245
+      ],
+      [
+       2157,
+       2507
+      ],
+      [
+       2467,
+       2784
+      ],
+      [
+       2806,
+       3159
+      ]
+     ],
+     "otherClientReadPosts": []
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T18:32:37.103Z",
+     "sender": "A16",
+     "status": 201,
+     "sendDurationMs": 668,
+     "senderReadPostsMsFromSendStart": [
+      [
+       -1264,
+       -921
+      ],
+      [
+       -9,
+       341
+      ],
+      [
+       301,
+       618
+      ],
+      [
+       640,
+       993
+      ],
+      [
+       2646,
+       2971
+      ]
+     ],
+     "otherClientReadPosts": []
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T18:32:37.924Z",
+     "sender": "A16",
+     "status": 201,
+     "sendDurationMs": 668,
+     "senderReadPostsMsFromSendStart": [
+      [
+       -830,
+       -480
+      ],
+      [
+       -521,
+       -204
+      ],
+      [
+       -181,
+       172
+      ],
+      [
+       1824,
+       2149
+      ]
+     ],
+     "otherClientReadPosts": []
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T18:32:38.881Z",
+     "sender": "A16",
+     "status": 201,
+     "sendDurationMs": 669,
+     "senderReadPostsMsFromSendStart": [
+      [
+       -1476,
+       -1159
+      ],
+      [
+       -1137,
+       -784
+      ],
+      [
+       869,
+       1194
+      ]
+     ],
+     "otherClientReadPosts": []
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T18:43:57.911Z",
+     "sender": "A16",
+     "status": 201,
+     "sendDurationMs": 726,
+     "senderReadPostsMsFromSendStart": [
+      [
+       920,
+       1290
+      ]
+     ],
+     "otherClientReadPosts": []
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T19:22:54.932Z",
+     "sender": "iPhone",
+     "status": 201,
+     "sendDurationMs": 658,
+     "senderReadPostsMsFromSendStart": [
+      [
+       -148,
+       199
+      ],
+      [
+       874,
+       1186
+      ]
+     ],
+     "otherClientReadPosts": []
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T19:27:04.451Z",
+     "sender": "iPhone",
+     "status": 201,
+     "sendDurationMs": 692,
+     "senderReadPostsMsFromSendStart": [
+      [
+       -4,
+       352
+      ],
+      [
+       905,
+       1419
+      ]
+     ],
+     "otherClientReadPosts": [
+      {
+       "client": "A16",
+       "msFromSendStart": [
+        1785,
+        2127
+       ]
+      }
+     ]
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T19:39:42.429Z",
+     "sender": "iPhone",
+     "status": 201,
+     "sendDurationMs": 697,
+     "senderReadPostsMsFromSendStart": [
+      [
+       13,
+       321
+      ],
+      [
+       912,
+       1223
+      ]
+     ],
+     "otherClientReadPosts": []
+    },
+    {
+     "sendLogTimestamp": "2026-10-02T20:50:45.734Z",
+     "sender": "iPhone",
+     "status": 201,
+     "sendDurationMs": 800,
+     "senderReadPostsMsFromSendStart": [
+      [
+       -1,
+       452
+      ],
+      [
+       998,
+       1582
+      ]
+     ],
+     "otherClientReadPosts": []
+    }
+   ]
+  },
+  "dm162_timeline_pm3s": {
+   "anchor": "message 162 created_at 2026-10-02T19:27:04.270Z",
+   "offsets": "ms from created_at; start = log timestamp - duration; OPTIONS none in this window",
+   "rows": [
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": -2313,
+     "endOffsetMs": -1618,
+     "durationMs": 695
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/look-into",
+     "status": 200,
+     "startOffsetMs": -2295,
+     "endOffsetMs": -677,
+     "durationMs": 1618
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/calls/active",
+     "status": 200,
+     "startOffsetMs": -1467,
+     "endOffsetMs": -1123,
+     "durationMs": 344
+    },
+    {
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/messages/threads/:threadId/read",
+     "status": 200,
+     "startOffsetMs": -514,
+     "endOffsetMs": -158,
+     "durationMs": 356
+    },
+    {
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/messages/send",
+     "status": 201,
+     "startOffsetMs": -510,
+     "endOffsetMs": 182,
+     "durationMs": 692
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 75,
+     "endOffsetMs": 670,
+     "durationMs": 595,
+     "responseBytes": 16494,
+     "kind": "full reload (~40 messages)"
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 205,
+     "endOffsetMs": 740,
+     "durationMs": 535,
+     "responseBytes": 1863,
+     "kind": "incremental since-fetch"
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 363,
+     "endOffsetMs": 992,
+     "durationMs": 629
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 387,
+     "endOffsetMs": 948,
+     "durationMs": 561,
+     "responseBytes": 16507,
+     "kind": "full reload (~40 messages)"
+    },
+    {
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/messages/threads/:threadId/read",
+     "status": 200,
+     "startOffsetMs": 395,
+     "endOffsetMs": 909,
+     "durationMs": 514
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/unread-summary",
+     "status": 200,
+     "startOffsetMs": 537,
+     "endOffsetMs": 958,
+     "durationMs": 421
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 815,
+     "endOffsetMs": 1442,
+     "durationMs": 627
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/look-into",
+     "status": 200,
+     "startOffsetMs": 863,
+     "endOffsetMs": 1309,
+     "durationMs": 446
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 863,
+     "endOffsetMs": 1445,
+     "durationMs": 582
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/inbox/unread-count",
+     "status": 200,
+     "startOffsetMs": 1038,
+     "endOffsetMs": 1357,
+     "durationMs": 319
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 1067,
+     "endOffsetMs": 1625,
+     "durationMs": 558,
+     "responseBytes": 16507,
+     "kind": "full reload (~40 messages)"
+    },
+    {
+     "client": "A16",
+     "method": "POST",
+     "path": "/rora/main/messages/threads/:threadId/read",
+     "status": 200,
+     "startOffsetMs": 1275,
+     "endOffsetMs": 1617,
+     "durationMs": 342
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/media/delivery-status/:ref",
+     "status": 200,
+     "startOffsetMs": 1368,
+     "endOffsetMs": 1492,
+     "durationMs": 124
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 1582,
+     "endOffsetMs": 2196,
+     "durationMs": 614
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 1797,
+     "endOffsetMs": 2329,
+     "durationMs": 532,
+     "responseBytes": 16506,
+     "kind": "full reload (~40 messages)"
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 2089,
+     "endOffsetMs": 2633,
+     "durationMs": 544,
+     "responseBytes": 16493,
+     "kind": "full reload (~40 messages)"
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 2627,
+     "endOffsetMs": 3264,
+     "durationMs": 637
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 2632,
+     "endOffsetMs": 3207,
+     "durationMs": 575,
+     "responseBytes": 16506,
+     "kind": "full reload (~40 messages)"
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/media/delivery-status/:ref",
+     "status": 200,
+     "startOffsetMs": 2827,
+     "endOffsetMs": 2955,
+     "durationMs": 128
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 2846,
+     "endOffsetMs": 3456,
+     "durationMs": 610
+    }
+   ]
+  },
+  "dm162_a16Burst": [
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads/:threadId",
+    "status": 200,
+    "startOffsetMs": 387,
+    "endOffsetMs": 948,
+    "durationMs": 561,
+    "responseBytes": 16507,
+    "kind": "full reload (~40 messages)"
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/unread-summary",
+    "status": 200,
+    "startOffsetMs": 537,
+    "endOffsetMs": 958,
+    "durationMs": 421
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/look-into",
+    "status": 200,
+    "startOffsetMs": 863,
+    "endOffsetMs": 1309,
+    "durationMs": 446
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads",
+    "status": 200,
+    "startOffsetMs": 863,
+    "endOffsetMs": 1445,
+    "durationMs": 582
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/inbox/unread-count",
+    "status": 200,
+    "startOffsetMs": 1038,
+    "endOffsetMs": 1357,
+    "durationMs": 319
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads/:threadId",
+    "status": 200,
+    "startOffsetMs": 1067,
+    "endOffsetMs": 1625,
+    "durationMs": 558,
+    "responseBytes": 16507,
+    "kind": "full reload (~40 messages)"
+   },
+   {
+    "client": "A16",
+    "method": "POST",
+    "path": "/rora/main/messages/threads/:threadId/read",
+    "status": 200,
+    "startOffsetMs": 1275,
+    "endOffsetMs": 1617,
+    "durationMs": 342
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads",
+    "status": 200,
+    "startOffsetMs": 1582,
+    "endOffsetMs": 2196,
+    "durationMs": 614
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads/:threadId",
+    "status": 200,
+    "startOffsetMs": 1797,
+    "endOffsetMs": 2329,
+    "durationMs": 532,
+    "responseBytes": 16506,
+    "kind": "full reload (~40 messages)"
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads",
+    "status": 200,
+    "startOffsetMs": 2627,
+    "endOffsetMs": 3264,
+    "durationMs": 637
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads/:threadId",
+    "status": 200,
+    "startOffsetMs": 2632,
+    "endOffsetMs": 3207,
+    "durationMs": 575,
+    "responseBytes": 16506,
+    "kind": "full reload (~40 messages)"
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads/:threadId",
+    "status": 200,
+    "startOffsetMs": 3404,
+    "endOffsetMs": 3970,
+    "durationMs": 566,
+    "responseBytes": 16506,
+    "kind": "full reload (~40 messages)"
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads",
+    "status": 200,
+    "startOffsetMs": 3408,
+    "endOffsetMs": 3998,
+    "durationMs": 590
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads/:threadId",
+    "status": 200,
+    "startOffsetMs": 3606,
+    "endOffsetMs": 4037,
+    "durationMs": 431,
+    "responseBytes": 1390,
+    "kind": "incremental since-fetch"
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads",
+    "status": 200,
+    "startOffsetMs": 4155,
+    "endOffsetMs": 4768,
+    "durationMs": 613
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads",
+    "status": 200,
+    "startOffsetMs": 4993,
+    "endOffsetMs": 5600,
+    "durationMs": 607
+   }
+  ],
+  "dm164_timeline_pm3s": {
+   "anchor": "message 164 created_at 2026-10-02T20:50:45.500Z",
+   "offsets": "ms from created_at; 5 iPhone OPTIONS preflights omitted",
+   "rows": [
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": -2599,
+     "endOffsetMs": -2034,
+     "durationMs": 565,
+     "responseBytes": 1379,
+     "kind": "incremental since-fetch"
+    },
+    {
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/messages/threads/:threadId/read",
+     "status": 200,
+     "startOffsetMs": -567,
+     "endOffsetMs": -114,
+     "durationMs": 453
+    },
+    {
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/messages/send",
+     "status": 201,
+     "startOffsetMs": -565,
+     "endOffsetMs": 235,
+     "durationMs": 800
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 78,
+     "endOffsetMs": 742,
+     "durationMs": 664,
+     "responseBytes": 16495,
+     "kind": "full reload (~40 messages)"
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/look-into",
+     "status": 200,
+     "startOffsetMs": 96,
+     "endOffsetMs": 1833,
+     "durationMs": 1737
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 102,
+     "endOffsetMs": 872,
+     "durationMs": 770
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/calls/active",
+     "status": 200,
+     "startOffsetMs": 122,
+     "endOffsetMs": 506,
+     "durationMs": 384
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 420,
+     "endOffsetMs": 1086,
+     "durationMs": 666
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 424,
+     "endOffsetMs": 1073,
+     "durationMs": 649,
+     "responseBytes": 16508,
+     "kind": "full reload (~40 messages)"
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/unread-summary",
+     "status": 200,
+     "startOffsetMs": 431,
+     "endOffsetMs": 868,
+     "durationMs": 437
+    },
+    {
+     "client": "iPhone",
+     "method": "POST",
+     "path": "/rora/main/messages/threads/:threadId/read",
+     "status": 200,
+     "startOffsetMs": 433,
+     "endOffsetMs": 1017,
+     "durationMs": 584
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 832,
+     "endOffsetMs": 1464,
+     "durationMs": 632
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/look-into",
+     "status": 200,
+     "startOffsetMs": 839,
+     "endOffsetMs": 1313,
+     "durationMs": 474
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 894,
+     "endOffsetMs": 1534,
+     "durationMs": 640
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/inbox/unread-count",
+     "status": 200,
+     "startOffsetMs": 1212,
+     "endOffsetMs": 1769,
+     "durationMs": 557
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 1231,
+     "endOffsetMs": 1893,
+     "durationMs": 662,
+     "responseBytes": 16508,
+     "kind": "full reload (~40 messages)"
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/media/delivery-status/:ref",
+     "status": 200,
+     "startOffsetMs": 1414,
+     "endOffsetMs": 1543,
+     "durationMs": 129
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 1687,
+     "endOffsetMs": 2347,
+     "durationMs": 660
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 1995,
+     "endOffsetMs": 2596,
+     "durationMs": 601,
+     "responseBytes": 16508,
+     "kind": "full reload (~40 messages)"
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 2063,
+     "endOffsetMs": 2676,
+     "durationMs": 613,
+     "responseBytes": 16495,
+     "kind": "full reload (~40 messages)"
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 2091,
+     "endOffsetMs": 2555,
+     "durationMs": 464,
+     "responseBytes": 1377,
+     "kind": "incremental since-fetch"
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 2508,
+     "endOffsetMs": 3182,
+     "durationMs": 674
+    },
+    {
+     "client": "A16",
+     "method": "GET",
+     "path": "/rora/main/messages/threads/:threadId",
+     "status": 200,
+     "startOffsetMs": 2806,
+     "endOffsetMs": 3416,
+     "durationMs": 610,
+     "responseBytes": 16508,
+     "kind": "full reload (~40 messages)"
+    },
+    {
+     "client": "iPhone",
+     "method": "GET",
+     "path": "/rora/main/messages/threads",
+     "status": 200,
+     "startOffsetMs": 2825,
+     "endOffsetMs": 3487,
+     "durationMs": 662
+    }
+   ]
+  },
+  "dm164_a16Burst": [
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads/:threadId",
+    "status": 200,
+    "startOffsetMs": 424,
+    "endOffsetMs": 1073,
+    "durationMs": 649,
+    "responseBytes": 16508,
+    "kind": "full reload (~40 messages)"
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/unread-summary",
+    "status": 200,
+    "startOffsetMs": 431,
+    "endOffsetMs": 868,
+    "durationMs": 437
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads",
+    "status": 200,
+    "startOffsetMs": 832,
+    "endOffsetMs": 1464,
+    "durationMs": 632
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/look-into",
+    "status": 200,
+    "startOffsetMs": 839,
+    "endOffsetMs": 1313,
+    "durationMs": 474
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/inbox/unread-count",
+    "status": 200,
+    "startOffsetMs": 1212,
+    "endOffsetMs": 1769,
+    "durationMs": 557
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads/:threadId",
+    "status": 200,
+    "startOffsetMs": 1231,
+    "endOffsetMs": 1893,
+    "durationMs": 662,
+    "responseBytes": 16508,
+    "kind": "full reload (~40 messages)"
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads",
+    "status": 200,
+    "startOffsetMs": 1687,
+    "endOffsetMs": 2347,
+    "durationMs": 660
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads/:threadId",
+    "status": 200,
+    "startOffsetMs": 1995,
+    "endOffsetMs": 2596,
+    "durationMs": 601,
+    "responseBytes": 16508,
+    "kind": "full reload (~40 messages)"
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads",
+    "status": 200,
+    "startOffsetMs": 2508,
+    "endOffsetMs": 3182,
+    "durationMs": 674
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads/:threadId",
+    "status": 200,
+    "startOffsetMs": 2806,
+    "endOffsetMs": 3416,
+    "durationMs": 610,
+    "responseBytes": 16508,
+    "kind": "full reload (~40 messages)"
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads",
+    "status": 200,
+    "startOffsetMs": 3645,
+    "endOffsetMs": 4279,
+    "durationMs": 634
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/unread-summary",
+    "status": 200,
+    "startOffsetMs": 4092,
+    "endOffsetMs": 4505,
+    "durationMs": 413
+   },
+   {
+    "client": "A16",
+    "method": "GET",
+    "path": "/rora/main/messages/threads",
+    "status": 200,
+    "startOffsetMs": 4658,
+    "endOffsetMs": 5286,
+    "durationMs": 628
+   }
+  ],
+  "emissionScheduleDm162": [
+   {
+    "doorbell": "T-readCredit (iPhone, pending copy)",
+    "emittedMs": "<= -158 (its POST ran -514..-158)",
+    "topic": "messages.thread:2",
+    "stateChange": "none: user 28 was already read up to message 161 (set by the 19:22:54Z send's auto-read)",
+    "class": "OTHER CLIENT (sender's build credits its own send), no-op"
+   },
+   {
+    "doorbell": "T-insert",
+    "emittedMs": "0..+182 (inside the send, after the insert)",
+    "topic": "messages.thread:2",
+    "stateChange": "message 162 exists",
+    "class": "LEGITIMATE, the one fact the open thread needs"
+   },
+   {
+    "doorbell": "T-senderAutoRead",
+    "emittedMs": "after T-insert, before +182",
+    "topic": "messages.thread:2",
+    "stateChange": "user 28 read position -> message 162 (own message; never unread to its sender, messagingModel.js:229, and no client renders participants[].lastReadAt)",
+    "class": "REDUNDANT SERVER EMISSION (same send, same topic)"
+   },
+   {
+    "doorbell": "unread",
+    "emittedMs": "before +537 (A16 badge request start)",
+    "topic": "messages.unread (user 30)",
+    "stateChange": "one unread message for user 30",
+    "class": "LEGITIMATE (badge, list); no thread reload"
+   },
+   {
+    "doorbell": "inbox",
+    "emittedMs": "before +1038 (A16 inbox count request start)",
+    "topic": "inbox (user 30)",
+    "stateChange": "a carrier row with status 'read'; the count cannot change",
+    "class": "LEGITIMATE TOPIC, no-op for the badge; no thread reload"
+   },
+   {
+    "doorbell": "T-readCredit (iPhone, settled copy)",
+    "emittedMs": "~ +909 (POST ran +395..+909)",
+    "topic": "messages.thread:2",
+    "stateChange": "none: T-senderAutoRead already set user 28 to message 162",
+    "class": "OTHER CLIENT, no-op"
+   },
+   {
+    "doorbell": "T-readCredit (A16, its own read)",
+    "emittedMs": "~ +1617 (POST ran +1275..+1617)",
+    "topic": "messages.thread:2",
+    "stateChange": "user 30 read position -> message 162 (real; also why delivery 42 was suppressed message_read)",
+    "class": "SELF-ECHO (legitimate for other seats; the A16 reloads on its own echo)"
+   }
+  ],
+  "matchWithDeviceReport": {
+   "facts": [
+    "DM 162: the A16 made 5 full reloads (16.5 KB each) starting +387, +1067, +1797, +2632, +3404 ms and 1 since-fetch (1.39 KB) at +3606 ms, plus 6 list reloads, 1 unread-summary, 1 look-into, 1 inbox count and 1 read POST.",
+    "DM 164 (list on screen, no read credit): 4 full reloads starting +424, +1231, +1995, +2806 ms, 5 list reloads, unread-summary at +431 ms, look-into at +839 ms, inbox count at +1212 ms; no read POST; delivery 43 accepted at 20:50:50.291Z."
+   ],
+   "inference": "The full-reload counts match the messages.thread emissions one-to-one: four per iPhone send (two from the iPhone's own-send read credits, two from the send itself) plus one for the A16's own read echo when it reads (5 vs 4). The device's 'six doorbells' are T-readCredit(pending), T-insert, T-senderAutoRead, unread, inbox and T-readCredit(settled); the seventh is its own read echo. The since-fetch at +3606 ms is the 60 s active-poll floor, not a doorbell. Server-side the six span about 1.1 s (from <= -158 ms to ~+909 ms; the inbox one lands somewhere before +1038 ms); the device's first reaction reached the server ~0.55 s after the earliest emission in both cases, so receipt on the device was likely compressed (not observable server-side). Identical GETs ran back to back (each began 0.1-0.3 s after the previous ended) while list and badge GETs ran in parallel, consistent with the WebView serializing identical in-flight URLs; that is an inference about the client stack.",
+   "notObservable": "The server does not log realtime frames (counters only), so per-device doorbell receipt is inferred from code plus request counts."
+  },
+  "classificationSummary": {
+   "distinctLegitimate": [
+    "T-insert (the only one the open thread needs)",
+    "unread (badge and list)",
+    "inbox (only an open inbox list can change)"
+   ],
+   "redundantServerEmission": [
+    "T-senderAutoRead: the same send rings messages.thread twice (messagingModel.js:740 then :1001 via messagingService.js:851); likewise forwardMessage (messagingService.js:1012)"
+   ],
+   "causedByOtherClients": [
+    "the sender's two own-send read credits (iPhone build; origin/main MessagesSection.jsx:1022 for the website); both are no-op reads that still ring every seat because markThreadRead emits unconditionally"
+   ],
+   "selfEcho": [
+    "the recipient's own read credit rings its own open thread (one more full reload)"
+   ]
+  },
+  "proposedServerDedup_notApplied": {
+   "smallest": {
+    "what": "Stop the sender auto-read from ringing: give messagingModel.markThreadRead an option (e.g. announce=false) that skips emitMainThreadChanged (messagingModel.js:1000-1002) and pass it at messagingService.js:851 (sendMessage) and :1012 (forwardMessage).",
+    "why": "T-insert (messagingModel.js:740) already rang the same topic for the same send tens of ms earlier. The extra state (the sender's position = their own message) changes nothing any client shows: own messages are never unread (messagingModel.js:229) and no Main client reads participants[].lastReadAt (messagingModel.js:135). Devices react 0.3 s+ after a doorbell, after the marker write has landed.",
+    "effect": "one fewer full 40-message reload and list reload per message on every subscribed device of both seats (5 -> 4 for DM 162, 4 -> 3 for DM 164).",
+    "caveat": "if read receipts are ever rendered, emit once after both writes instead (suppress at the insert in the send path and keep the auto-read's doorbell)."
+   },
+   "next": {
+    "what": "Ring a read doorbell only when an existing seat's last_read_at actually moved: read the seat before the RPC (or a v2 function with 'AND last_read_at IS DISTINCT FROM v_read_at' plus FOUND), return null when there is no seat (the handler already answers 404 at messagingService.js:1146), and emit only on change. Add a rate limit to POST /messages/threads/:id/read and /messages/read (mainController.js:1341-1342 have none).",
+    "why": "Silences the old clients' own-send credits and any repeated credit (the D4 loop class) server-side, whatever build is installed; together with the smallest change DM 162 drops to 2 thread doorbells (insert + own read echo) and DM 164 to 1. It also closes a gap: today any signed-in account can POST read for a thread it is not in; the RPC updates nothing but returns a timestamp, so the API answers 200 and rings every open view of that thread (code-derived, not exercised; doorbell only, no data exposed).",
+    "notRecommended": "Time-window coalescing in the hub: it adds latency and per-connection state on the server for what is a client-side burst problem."
+   }
+  },
+  "clientCoalescer_androidOwned": [
+   "Single-flight per thread with one trailing run: while a thread reload is in flight, collapse any number of messages.thread doorbells into one follow-up; add a ~150-250 ms leading debounce so T-insert/T-senderAutoRead (and the badge doorbells) land in one reload.",
+   "Cheapest correct reload first: on a doorbell do a since-fetch from the newest cursor; do a full 40-message reload only on resync (connect, reconnect, slow_client, lifetime) or at most once per burst, since a doorbell cannot say whether it was an insert, an edit/delete or a read.",
+   "Fold the echo of its own read credit into the pending/trailing reload instead of a separate full reload.",
+   "Chain one list refresh per burst (reuse the 400 ms messages.unread debounce, MessagesSection.jsx:1258-1268) instead of refreshThreads after every thread reload (MessagesSection.jsx:1482-1483).",
+   "Do not reload or poll a conversation that is not on screen (phone list view): gate the thread subscription and the active poll (MessagesSection.jsx:1285-1298, 1407-1532) on the same on-screen test as the read credit (MessagesSection.jsx:1185-1186), mark it stale, reload once on open. DM 164 cost 4 full reloads of a hidden conversation.",
+   "Keep 740db7db's rule (no read credit for own sends) and port it to the iOS app and to the website's MessagesSection (origin/main:1022), which still send two credits per send."
+  ],
+  "sideObservations": [
+   "Server-side SSE registrations can outlive the client: the A16 had two overlapping stream registrations 19:24:56-19:28:25Z, and the website's stream (opened as mr.jj at 19:22:29.6Z) stayed registered until 19:22:54.917Z, 18.9 s after the sign-out. /logout does not close the session's realtime connections (mainController.js:861-899); the stream heartbeat re-checks only the account-deletion lifecycle (realtimeRoutes.js:146-155). Frames are content-free (topic and event name), and the web client closes its EventSource on sign-out, so exposure is limited to activity timing for a client that keeps the stream open. Not investigated further.",
+   "The A16's back-to-back reloads lasted 3.6 s (DM 162) and 3.0 s (DM 164) of server time; each full reload was ~16.5 KB and 0.53-0.66 s."
+  ]
+ }
+}

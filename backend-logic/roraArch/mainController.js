@@ -47,6 +47,7 @@ import * as backerAds from "./services/backerAdsService.js";
 import * as verseHub from "./services/verseHubService.js";
 import * as inbox from "./services/inboxService.js";
 import * as push from "../pushArch/pushRegistrationService.js";
+import * as pushDisplay from "../pushArch/pushDisplayService.js";
 import * as onboarding from "./services/onboardingService.js";
 
 // Foundation services (redesign prep)
@@ -1269,6 +1270,14 @@ router.post("/push/preferences", requireAuth, rateLimit("push", 60, 20), validat
 // event reference and no destination, so this is where one is produced — and
 // only for the account the notification was actually written for.
 router.post("/push/resolve", requireAuth, rateLimit("push", 60, 60), validate(pushResolveSchema), push.resolvePushTap);
+// Conversation notifications (payload v2, docs/mobile/phase8b-notification-
+// contract-v2.md). The two display routes are the only ones that accept the
+// display credential, a read-only bearer held by the phone's notification
+// renderer; they read no cookie and are rate limited per installation inside
+// the handler. The badge route is the app's own session reconciliation.
+router.get("/push/display", pushDisplay.getDisplayDetails());
+router.get("/push/display/avatar", pushDisplay.getDisplayAvatar());
+router.get("/push/badge", requireAuth, rateLimit("push-badge", 60, 60), pushDisplay.getBadge());
 
 // ─── Main Content V1 (Canonical) ────────────────────────────────────
 
@@ -1338,8 +1347,11 @@ router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), uploadChat.
 router.post("/messages/forward", requireAuth, rateLimit("msg", 60, 30), validate(mainMessageForwardSchema), messaging.forwardMessage);
 router.patch("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageEditSchema), messaging.editMessage);
 router.delete("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageDeleteSchema), messaging.deleteMessage);
-router.post("/messages/threads/:threadId/read", requireAuth, messaging.markThreadRead);
-router.post("/messages/read", requireAuth, messaging.markThreadRead);
+// Reads ring every open view of the thread, so they are bounded like every
+// other write here. Generous: an open conversation credits about one read per
+// incoming message.
+router.post("/messages/threads/:threadId/read", requireAuth, rateLimit("message-read", 60, 120), messaging.markThreadRead);
+router.post("/messages/read", requireAuth, rateLimit("message-read", 60, 120), messaging.markThreadRead);
 
 // Per-side closure. Closing hides the thread from the caller's rail only; the
 // thread is destroyed outright once every seat on it is closed.
@@ -1909,7 +1921,10 @@ router.get("/profile/public/:userId", async (req, res) => {
   }
 });
 
-router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 10), async (req, res) => {
+// Its own bucket: a profile open spends one resolve AND one profile read, so
+// sharing the bucket allowed five opens a minute (8B profile-path trace,
+// 2026-10-02). Each route keeps its own 10 per minute.
+router.get("/profile/resolve/:username", requireAuth, rateLimit("profile-resolve", 60, 10), async (req, res) => {
   try {
     const viewerUserId = req.session.user.id;
     const rawUsername = String(req.params.username || "").trim();

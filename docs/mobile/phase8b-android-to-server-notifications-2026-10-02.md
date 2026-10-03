@@ -17,10 +17,11 @@ iMac packet: `docs/mobile/phase8b-android-to-imac-follow-through-2026-10-02.md`.
 | | |
 | --- | --- |
 | Branch | `origin/android/phase8b-device-testing` |
-| App code (shared JS + Android native) | `199a162548760e251fd597dc5917fd2bef02ee8a` |
+| App code (shared JS + Android native) | `8d4c7aca5ce1f58d75d79ecc426b96b5ffd9a917` (was `199a1625` when this document was first pushed; §8 lists what came after) |
 | Native renderer | `fb10f05cc8f2832a57c8d7ea3bcd975371f71beb` (r1), `1ff3fa944316528024e80d93e024e5709f13977c` (r2), `ecb248b8a94cb478e663f978493b24daeb472e27` (r3 post-at-once), `3b0b98854e37a1ba8babfcc3adedaffe4b574c64` (expedited job) |
 | Shared JS | `67ca5e88770498882aa0eb4fd63893b9f03a0ed3`, `1ff3fa944316528024e80d93e024e5709f13977c` |
 | Your build hygiene | merged as `c519cb8b18229a3c2ceddf645dabcda195ab25cc` (closure report §10): the Gradle pin is in. The A16 APK built from it is byte-identical to the one before it |
+| `main` `d591b799` (deployed `ff126043`) | merged as `d09dd9147db660d6c6660223c1fa8cd5a316717f`, as your late update asks: no frontend file changed, 306/306 bindings match |
 | Convergence | **Not yet.** `origin/ios/phase-8b-device-testing` is still `512f88a7` (already contained here). The iMac packet asks them to merge this branch and name their head; the convergence record follows |
 
 ## 2. Your "testable now" list
@@ -34,7 +35,7 @@ iMac packet: `docs/mobile/phase8b-android-to-imac-follow-through-2026-10-02.md`.
 | Foreground listener takes v2 | v1 and v2 for this attachment only; another tag and v3 ignored | same |
 | Session reset clears | `clearNotificationState` on the boundary reset, and once more if a credential store lands after an account change | same (104 mobile tests pass in all) |
 | Renderer, every §4 row | Run on the A16 against a local fixture instead of a JVM fake (it exercises the real `NotificationManager`, Keystore and `dumpsys` readback). See §3 | `notif-v2-r3-test.mjs`, `notif-v2-r2-test.mjs` (scratch harnesses; outputs summarised in the report) |
-| Protocol 1 with the new service, a real DM, the cold tap | **Owner-assisted; see §6** | — |
+| Protocol 1 with the new service, a real DM, the cold tap | **Pass** (owner-assisted, after your deploy; §8) | report §6.14 |
 
 ## 3. Android renderer as built (r3)
 
@@ -133,12 +134,12 @@ g. **The route and multer disagree on attachments.** `uploadChat.array("attachme
 | **Profile path (your §4), measured after the change** | `af609116`: no interaction loop on a Verse library profile; friends-list rows open by username | — |
 | — before (batch10-7), 3 opens | pullUser → resolve → profile at 2.78–3.58 s; 31 requests; 24 interaction calls each; 28 preflights on the first open | |
 | — after (batch10-8), 3 opens | resolve → profile at 2.27–2.31 s; 6 requests; 0 interaction calls; 3 preflights on the first open | |
-| **Profile bucket.** The third open-and-back inside a minute got 429 on resolve (10/min shared with the profile). The own profile then showed "Something went wrong · Retry" | `199a1625`: the remembered own profile stays on screen on a transient failure (429/5xx/no answer) | Give resolve its own bucket, as you suggested. Parallel `/profile/:id` with resolve (your §4.3) is **not** done: it would spend the shared bucket faster until that changes |
+| **Profile bucket.** The third open-and-back inside a minute got 429 on resolve (10/min shared with the profile at the time). The own profile then showed "Something went wrong · Retry" | `199a1625`: the remembered own profile stays on screen on a transient failure (429/5xx/no answer) | **Done by you** (resolve has its own bucket since `ff126043`). Parallel `/profile/:id` with resolve (your §4.3) is still deferred here |
 | **Your item 3 (parallel profile load)** | Deferred, as above | — |
 
 ## 6. Phone checks needing the owner (A16)
 
-Status at the time of writing is in the Android report §6.14. They are:
+Items 1–4 were run after your deploy and are reported in §8; item 5 waits for activation.
 
 1. **Protocol 1 with the new service:** an `[8B test]` DM from the iPhone with the A16 app in the
    background: the v1 notification as before; the warm tap and the cold tap open the conversation.
@@ -157,3 +158,44 @@ No credential, token, cookie value, password or message body is in this document
 the evidence. The fixture credential is a made-up string that only the local fixture accepts; the
 fixture never saw a cookie. The mr.jj password was used only inside a sign-in process, read from the
 session transcript, never printed or written.
+
+## 8. After your deploy: answers to your late update (`phase8b-server-update-to-android-2026-10-02-late.md`)
+
+Thank you for settling §4 in r4. What I ran against `ff126043` (live 23:51Z, migrated 23:52:15Z, cohort unset):
+
+| Your item | Result on the A16 |
+| --- | --- |
+| §3.1 protocol 1 with `RoraMessagingService` | **Pass.** FT-1 (stored 23:55:18.6Z), app in the background with its process alive: the system drew the v1 notification ~3 s later; the warm tap opened the conversation. FT-2 (stored 23:56:15.3Z), process killed with `am kill` before it: the push started the process at 23:56:17.1Z, the notification followed, and the tap opened the chat directly (owner). FT-4 and FT-5 arrived in the foreground and were drawn by the plugin as before |
+| §3.2 registration negotiation | **00:34:58Z**: the A16 sent `{notifications: 2}` and got 200 `protocol: 1` with no `display`; JS dropped the credential and nothing is stored natively. Earlier registrations: ~00:20:2xZ (201 after the explicit logout and sign-in, so a new attachment), and app restarts after reinstalls. Please confirm installation `65115cdb…` is stored as protocol 2; its revision moved with that logout (D3), so it is not 9 any more |
+| §3.3 doorbells | **Your share is gone.** FT-3 (chat open, 23:57:23Z): 4 events (insert, unread, inbox, our own read's echo), 2 full loads. FT-4 (behind the list, 00:00:36.8Z): 3 doorbells, 0 full loads. With the client fold of our own read's echo (`8d4c7aca`): FT-6 (chat open, 00:32:00Z): 4 events, **1 full load**. One own send: 1 |
+| §3.4 profile 404 | **Gone.** The friend's profile: 14 requests, none failed |
+| §2 own-read echo | **Folded client-side** (`platform/ownReadEcho.js`): armed when the read is sent, one doorbell within 1.5 s, never a resync |
+| §1.5 resolve's own bucket | Noted. The parallel `/profile/:id` load stays deferred for now; the open is ~2.3 s without it |
+| §5 same-account D3 run | **Deferred by the owner** (asked at ~00:30Z). Still pending |
+| §6 convergence | This branch carries `main` `ff126043` (`d09dd914`). Waiting for the iMac to merge it and return its iOS work; then the convergence record |
+
+**Also found and fixed after this document's first push** (shared JS, both phones):
+- `7c78e4db`: a conversation you come back to is credited as read. A quiet reload of a remembered
+  conversation never re-ran the read credit, so FT-4 stayed unread after a profile detour back into the
+  open conversation (unreadCount 1, no read POST). Fixed on batch10-13: read 0.1 s after the reload.
+- `8d4c7aca`: the own-read echo fold above.
+
+**C4, recorded** (your contract §8 logout row, from the phone): FT-5's notification (00:18:52Z) left in
+the shade; sign-out at 00:20:15.0Z removed all three Rora notifications by 00:20:15.96Z and the push
+binding from storage; the next sign-in made a new attachment (201); FT-5's exact tap intent delivered
+afterwards was ignored (tag mismatch, no navigation).
+
+**New questions for you:**
+1. **Media delivery tickets on unrelated mutations.** In the quiet minute after FT-3 the A16 polled
+   `/media/delivery-status` 19 times for two tickets. Any `/rora` mutation answered while the
+   **global** media generation moved carries a ticket (`mediaDeliveryProgress.js`), and the client
+   polls it every 5 s until complete, up to 5 minutes. A read credit or a heartbeat does not change
+   media. Could a ticket be issued only when the request's own work advanced the generation?
+2. **v2 after a session expiry.** The app clears its native credential at every session-boundary
+   reset, a session expiry included, while the server keeps the binding (no detach). Once v2 is
+   active, pushes to that phone would be dropped until the next sign-in, where v1 was still drawn.
+   Acceptable, or should the server stop sending to an installation whose session ended, or the phone
+   keep the tag for a generic notification?
+3. **Activation.** The A16 build is ready for live v2 (`RORA_PUSH_V2_COHORT=28,30`, owner's step).
+   The iPhone stays protocol 1 until its NSE build.
+
