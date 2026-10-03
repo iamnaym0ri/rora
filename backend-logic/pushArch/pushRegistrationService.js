@@ -150,8 +150,49 @@ const STORE_MISSING = {
   body: { code: "push_unavailable", reason: "store_missing", message: "Notifications are not available yet." },
 };
 
-/** Register this installation and attach it to the account that asked. */
-export async function attachInstallation({ userId, platform, token, installationId, capabilities }, deps = registrationDeps) {
+/**
+ * Register this installation and attach it to the account that asked.
+ *
+ * ─── A REGISTRATION RACING ITS OWN SESSION'S END (8B round 3) ──────────────
+ *
+ * The request loaded its session before it ran, and a sign-out (or "end this
+ * session" from another device) can delete that session while it is in
+ * flight. A look at the session before the write cannot settle it alone: the
+ * session can end between that look and the write. So the order is
+ * write-then-look, against the sign-out's delete-then-look:
+ *
+ *   - every write that creates or renews a binding names its session
+ *     (`session_ref`) in the same statement;
+ *   - a write that CREATES a binding (a new installation, or attaching an
+ *     unattached one) or RE-LABELS one another session wrote is followed by
+ *     `sessionLive()`, a fresh read of the session store. Gone: this request
+ *     undoes exactly its own write (revision and session scoped) and answers
+ *     401; unreadable: it undoes and answers 503;
+ *   - the sign-out deletes its session row first and only then looks for that
+ *     session's bindings (`detachSignedOutSession`).
+ *
+ * If the look after the write still saw the session, the delete came later,
+ * so the sign-out's search (after its delete) sees this write. Either way the
+ * signed-out phone ends detached.
+ *
+ * Those same writes also look BEFORE writing, so a request whose session has
+ * already ended writes nothing. That matters when the binding now belongs to
+ * a newer sign-in on the same phone: a stale request must not re-label it to
+ * its dead session (the newer session's sign-out would then miss it). When
+ * the look before finds this session gone and the binding is this account's
+ * under another label, the phone this request came from has signed out: the
+ * binding is detached, unless its label names a session that is still live
+ * (a newer sign-in holds it). A renewal of a binding this session already
+ * names needs no look: it attaches nothing, and the sign-out finds it by its
+ * label.
+ *
+ * A conditional write that matched nothing means the binding changed between
+ * this request's read and its write (a sign-out, a revoke, another
+ * registration); the decision is taken again once from a fresh read.
+ */
+export async function attachInstallation({
+  userId, platform, token, installationId, capabilities, sessionRef = null, sessionLive = null, sessionKeyLive = null,
+}, deps = registrationDeps) {
   const { installationModel } = deps;
 
   if (!tokenLooksRight(platform, token)) {
@@ -174,60 +215,37 @@ export async function attachInstallation({ userId, platform, token, installation
     };
   }
 
+  // This request's session, read from the store again: "live", "ended" or
+  // "unknown" (the store could not answer).
+  const look = typeof sessionLive === "function" ? async () => {
+    try {
+      return (await sessionLive()) === true ? "live" : "ended";
+    } catch (error) {
+      logger.warn({ context: "push.register", code: error?.code || error?.name || null, userId }, "Session could not be re-read during registration");
+      return "unknown";
+    }
+  } : null;
+  const refused = (verdict) => (verdict === "ended"
+    ? { status: 401, body: { code: "unauthenticated", reason: "session_ended" } }
+    : { status: 503, body: { code: "push_registration_failed" } });
+
   try {
-    // 1. The installation the client says it is — usable only when it is
-    //    unattached or already this account's. Otherwise it belongs to
-    //    someone else, and presenting its id must not move it.
-    let installation = installationId ? await installationModel.findByInstallationId(installationId) : null;
-    if (installation && installation.user_id != null && Number(installation.user_id) !== userId) {
-      logger.warn({ context: "push.register", userId }, "Registration presented an installation attached to another account; minting a new one");
-      installation = null;
+    for (let attempt = 1; ; attempt += 1) {
+      const outcome = await bindOnce({ userId, platform, token, installationId, provider, config, status, sessionRef, look, sessionKeyLive }, deps);
+      if (outcome.refused) return refused(outcome.refused);
+      if (outcome.written) {
+        // Created, or re-labelled to this session: look again after the write.
+        const verdict = look ? await look() : "live";
+        if (verdict !== "live") {
+          await undoOwnWrite(outcome.written, sessionRef, deps);
+          return refused(verdict);
+        }
+        return await negotiateProtocol({ status: outcome.status, installation: outcome.written, userId, capabilities }, deps);
+      }
+      if (outcome.renewed) return await negotiateProtocol({ status: 200, installation: outcome.renewed, userId, capabilities }, deps);
+      if (outcome.conflict && attempt < 2) continue;
+      return { status: 409, body: { code: "registration_conflict", message: "Registration changed while updating; register again." } };
     }
-
-    const tokenHash = installationModel.hashToken(token);
-
-    // 2. Otherwise, a live row already holding this exact token: the reinstall
-    //    and OS-restore case, where the id is new but the token is not.
-    if (!installation) {
-      const byToken = await installationModel.findLiveByTokenHash({
-        provider, appNamespace: config.appNamespace, environment: status.environment, tokenHash,
-      });
-      // Adoptable when unattached or already ours. A token that is still
-      // another account's live registration stays theirs until they detach;
-      // taking it over here would let a stale token move a binding.
-      if (byToken && (byToken.user_id == null || Number(byToken.user_id) === userId)) installation = byToken;
-    }
-
-    if (!installation) {
-      const created = await installationModel.createAttachedInstallation({
-        platform, provider, appNamespace: config.appNamespace, environment: status.environment, token, userId,
-      });
-      return await negotiateProtocol({ status: 201, installation: created, userId, capabilities }, deps);
-    }
-
-    const sameToken = installation.token_hash === tokenHash;
-    const sameAccount = Number(installation.user_id) === userId;
-
-    // Already ours, same token: an ordinary app launch. Renew the window and
-    // answer with the same tag. No new revision, so queued work survives.
-    if (sameAccount && sameToken) {
-      const touched = await installationModel.touchAttachment({ installationId: installation.installation_id, userId });
-      return await negotiateProtocol({ status: 200, installation: touched || installation, userId, capabilities }, deps);
-    }
-
-    // Ours, new token: a rotation. A new token is not a new device and not a
-    // new person, so the binding — and therefore the revision — is unchanged.
-    if (sameAccount && !sameToken) {
-      const rotated = await installationModel.replaceToken({ installation, token });
-      if (!rotated) return { status: 409, body: { code: "registration_conflict", message: "Registration changed while updating; register again." } };
-      return await negotiateProtocol({ status: 200, installation: rotated, userId, capabilities }, deps);
-    }
-
-    // Unattached: attach, which bumps the revision and retires everything
-    // issued under the previous binding — including account A's queued work.
-    const attached = await installationModel.attachAccount({ installation, userId, token: sameToken ? null : token });
-    if (!attached) return { status: 409, body: { code: "registration_conflict", message: "Registration changed while updating; register again." } };
-    return await negotiateProtocol({ status: 201, installation: attached, userId, capabilities }, deps);
   } catch (error) {
     if (installationModel.isPushStoreMissing(error)) return STORE_MISSING;
     // The logger keeps no error message (privacy), so the code is what makes a
@@ -237,8 +255,143 @@ export async function attachInstallation({ userId, platform, token, installation
   }
 }
 
-/** The device's half of signing out. */
-export async function detachInstallationFor({ userId, installationId, reason = "client_detach" }, deps = registrationDeps) {
+/**
+ * Undo exactly one write this request made: its revision, its session. A
+ * newer binding (another registration, another account) has moved the
+ * revision or the label and is left alone. Tried twice; a binding left
+ * behind here would outlive its sign-out until the attachment expires.
+ */
+async function undoOwnWrite(written, sessionRef, deps) {
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      await deps.installationModel.detachAccount({
+        installationId: written.installation_id,
+        expectedRevision: written.attachment_revision,
+        reason: "session_ended",
+        boundTo: sessionRef ? { sessionRef } : null,
+      });
+      return;
+    } catch (error) {
+      if (attempt === 2) logger.error({ err: error, code: error?.code || null, context: "push.register" }, "A binding written by an ended session could not be undone; it expires with the attachment");
+    }
+  }
+}
+
+/**
+ * This request's session has ended, and the binding it came to renew is this
+ * account's under another session's label: the phone it came from signed out
+ * (or was signed out). Detach the binding, unless its label names a session
+ * that is still live -- then a newer sign-in holds it. Scoped to the revision
+ * and the label read, so a binding renewed in between is left alone.
+ */
+async function releaseEndedDevice(installation, sessionRef, sessionKeyLive, deps) {
+  const label = installation.session_ref;
+  try {
+    if (typeof label === "string" && label && typeof sessionKeyLive === "function" && await sessionKeyLive(label)) return;
+  } catch (error) {
+    // Unknown: the conservative answer for a phone that has signed out is to
+    // stop notifying it; a live holder registers again at its next foreground.
+    logger.warn({ context: "push.register", code: error?.code || null }, "Binding holder's session could not be checked; detaching");
+  }
+  const boundTo = label === undefined ? null
+    : label === null ? (sessionRef ? { sessionRef, allowUnknown: true } : null)
+      : { sessionRef: label };
+  await deps.installationModel.detachAccount({
+    installationId: installation.installation_id,
+    expectedRevision: installation.attachment_revision,
+    reason: "session_ended",
+    boundTo,
+  }).catch((error) => logger.warn({ context: "push.register", code: error?.code || null }, "Signed-out device could not be detached; it expires with the attachment"));
+}
+
+/**
+ * One read-decide-write pass. Answers `{ written, status }` (a binding this
+ * request created or re-labelled to its session), `{ renewed }` (a binding
+ * this session already names, renewed), `{ refused }` (this request's session
+ * has ended, or could not be read, before it wrote), or `{ conflict }` (the
+ * row changed between the read and the conditional write).
+ */
+async function bindOnce({ userId, platform, token, installationId, provider, config, status, sessionRef, look, sessionKeyLive }, deps) {
+  const { installationModel } = deps;
+  const lookFirst = async () => (look ? look() : "live");
+
+  // 1. The installation the client says it is — usable only when it is
+  //    unattached or already this account's. Otherwise it belongs to
+  //    someone else, and presenting its id must not move it.
+  let installation = installationId ? await installationModel.findByInstallationId(installationId) : null;
+  if (installation && installation.user_id != null && Number(installation.user_id) !== userId) {
+    logger.warn({ context: "push.register", userId }, "Registration presented an installation attached to another account; minting a new one");
+    installation = null;
+  }
+
+  const tokenHash = installationModel.hashToken(token);
+
+  // 2. Otherwise, a live row already holding this exact token: the reinstall
+  //    and OS-restore case, where the id is new but the token is not.
+  if (!installation) {
+    const byToken = await installationModel.findLiveByTokenHash({
+      provider, appNamespace: config.appNamespace, environment: status.environment, tokenHash,
+    });
+    // Adoptable when unattached or already ours. A token that is still
+    // another account's live registration stays theirs until they detach;
+    // taking it over here would let a stale token move a binding.
+    if (byToken && (byToken.user_id == null || Number(byToken.user_id) === userId)) installation = byToken;
+  }
+
+  if (!installation) {
+    const verdict = await lookFirst();
+    if (verdict !== "live") return { refused: verdict };
+    try {
+      return { status: 201, written: await installationModel.createAttachedInstallation({
+        platform, provider, appNamespace: config.appNamespace, environment: status.environment, token, userId, sessionRef,
+      }) };
+    } catch (error) {
+      // This token is still another binding's live registration (the live-
+      // token unique index): it stays theirs until they detach.
+      if (String(error?.code) === "23505") return { conflict: true };
+      throw error;
+    }
+  }
+
+  const sameToken = installation.token_hash === tokenHash;
+  const sameAccount = Number(installation.user_id) === userId;
+
+  if (sameAccount) {
+    // This account's binding. Renewing a binding this session already names
+    // needs no look; one another session wrote (or one with no label, or a
+    // row read without the column) is re-labelled, so it looks first.
+    const relabels = Boolean(sessionRef) && installation.session_ref !== sessionRef;
+    if (relabels) {
+      const verdict = await lookFirst();
+      if (verdict === "ended") await releaseEndedDevice(installation, sessionRef, sessionKeyLive, deps);
+      if (verdict !== "live") return { refused: verdict };
+    }
+    // Same token: an ordinary app launch. Renew the window and answer with
+    // the same tag. A new token: a rotation, which is not a new device and
+    // not a new person. Neither changes the revision, so queued work survives.
+    const renewed = sameToken
+      ? await installationModel.touchAttachment({ installationId: installation.installation_id, userId, sessionRef })
+      : await installationModel.replaceToken({ installation, token, sessionRef });
+    if (!renewed) return { conflict: true };
+    return relabels ? { status: 200, written: renewed } : { renewed };
+  }
+
+  // Unattached: attach, which bumps the revision and retires everything
+  // issued under the previous binding — including account A's queued work.
+  const verdict = await lookFirst();
+  if (verdict !== "live") return { refused: verdict };
+  const attached = await installationModel.attachAccount({ installation, userId, token: sameToken ? null : token, sessionRef });
+  return attached ? { status: 201, written: attached } : { conflict: true };
+}
+
+/**
+ * The device's half of signing out.
+ *
+ * `sessionRef` (the sign-out's own session) leaves alone a binding that a
+ * newer session has renewed since: the same phone signed in again before a
+ * slow sign-out got here.
+ */
+export async function detachInstallationFor({ userId, installationId, reason = "client_detach", sessionRef = null }, deps = registrationDeps) {
   const { installationModel } = deps;
   try {
     const installation = await installationModel.findByInstallationId(installationId);
@@ -252,6 +405,7 @@ export async function detachInstallationFor({ userId, installationId, reason = "
       installationId: installation.installation_id,
       expectedRevision: installation.attachment_revision,
       reason,
+      ...(sessionRef ? { boundTo: { sessionRef, allowUnknown: true } } : {}),
     });
     return { status: 200, body: { detached: Boolean(detached) } };
   } catch (error) {
@@ -372,9 +526,11 @@ export function sessionInstallationId(session) {
 /**
  * `/logout`'s half: detach only the signing-out session's own device.
  *
- * Both carriers are read before the first await, because the caller destroys
- * the session straight after calling this. No carrier means no detach: a
- * missing mapping never falls back to detaching the whole account.
+ * Both carriers come from the session object and the request's cookie, which
+ * the caller captures before it destroys the session. No carrier means no
+ * detach: a missing mapping never falls back to detaching the whole account.
+ * Each detach is scoped to this session's binding, so a slow sign-out cannot
+ * detach the same phone's newer sign-in.
  */
 export async function detachSessionInstallation({ userId, session, sessionId = null, cookieValue = null, secret } = {}, deps = registrationDeps) {
   const installationIds = [...new Set([
@@ -382,9 +538,10 @@ export async function detachSessionInstallation({ userId, session, sessionId = n
     sessionInstallationFromCookie({ value: cookieValue, sessionId, secret }),
   ].filter(Boolean))];
   if (!userId) return { detached: false };
+  const sessionRef = sessionId ? sessionRowKey(sessionId) : null;
   let detached = false;
   for (const installationId of installationIds) {
-    const result = await detachInstallationFor({ userId, installationId, reason: "logout" }, deps);
+    const result = await detachInstallationFor({ userId, installationId, reason: "logout", sessionRef }, deps);
     detached = detached || result.body?.detached === true;
   }
   // Third carrier: the installation row names the session that registered it
@@ -399,6 +556,40 @@ export async function detachSessionInstallation({ userId, session, sessionId = n
     }
   }
   return { detached };
+}
+
+/** How long a sign-out waits for its device's detach before answering anyway. */
+export const SIGN_OUT_DETACH_WAIT_MS = 4_000;
+
+/**
+ * `/logout`'s push half, as the route runs it: AFTER the session row is
+ * deleted, and awaited (bounded) before the sign-out answers.
+ *
+ * After the delete, because that is what closes the race with a registration
+ * still in flight on this session (see `attachInstallation`). Awaited, so a
+ * phone told "signed out" is detached by then, and does not sign in again
+ * while its old binding is still being taken down. Bounded and never thrown:
+ * a slow or failed detach must not keep anyone signed in; it keeps running,
+ * it is logged, and the attachment's own expiry is the backstop.
+ */
+export async function detachSignedOutSession(args, deps = registrationDeps, { waitMs = SIGN_OUT_DETACH_WAIT_MS } = {}) {
+  const work = detachSessionInstallation(args, deps).catch((error) => {
+    logger.warn({ err: error, code: error?.code || null, context: "push.logout" }, "Push detach on logout failed; the attachment will expire on its own");
+    return { detached: false };
+  });
+  let timer;
+  const bound = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      logger.warn({ context: "push.logout", waitMs }, "Push detach on logout is slow; answering now, the detach continues");
+      resolve({ detached: false, pending: true });
+    }, waitMs);
+    timer.unref?.();
+  });
+  try {
+    return await Promise.race([work, bound]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** What the settings surface needs. */
@@ -539,13 +730,44 @@ function withUser(handler) {
   };
 }
 
+/**
+ * Whether the session this request came in on still exists, read from the
+ * store itself rather than the copy the request loaded when it started.
+ */
+function sessionStillLive(req, userId) {
+  const store = req.sessionStore;
+  if (!store || typeof store.get !== "function" || !req.sessionID) return Promise.resolve(true);
+  return new Promise((resolve, reject) => {
+    store.get(req.sessionID, (error, stored) => (error ? reject(error) : resolve(Number(stored?.user?.id) === userId)));
+  });
+}
+
+/**
+ * Whether a live session is stored under this row key -- the key a binding's
+ * `session_ref` holds. The protected store answers it directly; a store
+ * without that lookup (express-session's MemoryStore, in tests) is scanned.
+ */
+function sessionKeyStillLive(store, rowKey) {
+  if (typeof store?.hasLiveKey === "function") return store.hasLiveKey(rowKey);
+  if (typeof store?.all === "function") {
+    return new Promise((resolve, reject) => store.all((error, sessions) => (error ? reject(error)
+      : resolve(Object.keys(sessions || {}).some((sid) => sessionRowKey(sid) === rowKey)))));
+  }
+  return Promise.resolve(false);
+}
+
 export const registerInstallation = withUser(async (req, userId, res) => {
+  // The binding is written naming this session (`session_ref`, r5 §8), and a
+  // write that creates or re-labels a binding is checked against the session
+  // store before and after (see attachInstallation).
   const result = await attachInstallation({
     userId, platform: req.body.platform, token: req.body.token, installationId: req.body.installationId,
     capabilities: req.body.capabilities,
+    sessionRef: req.sessionID ? sessionRowKey(req.sessionID) : null,
+    sessionLive: () => sessionStillLive(req, userId),
+    sessionKeyLive: (key) => sessionKeyStillLive(req.sessionStore, key),
   });
   rememberSessionInstallation(req.session, result, { res, sessionId: req.sessionID });
-  await rememberSessionRef({ result, userId, sessionId: req.sessionID });
   return result;
 });
 

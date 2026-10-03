@@ -7,17 +7,26 @@
  *   RORA_PROOF_STATE=/abs/private/state.json [RORA_PROOF_DATABASE=verse_rule_proof] \
  *   [RORA_PROOF_EVIDENCE=/abs/evidence.json] node --test tests/verseReadRule.pgproof.mjs
  *
- * The working database is recreated from `schema_sealed` on every run, and a
- * PostgREST for it is started on the proof network with a per-run JWT secret
- * that is never printed; both are discarded at the end (the database stays
- * for inspection until the next run). Seeds the spec's section (b) matrix with
+ * The working database is recreated from `schema_sealed` on every run and
+ * brought to production's schema by applying, as postgres with psql
+ * ON_ERROR_STOP, the round-2 migrations and the round-3 media byte-authority
+ * closure (TRACK_B_2026-10-03_media_byte_authority_closure.sql). A PostgREST
+ * for it is started on the proof network with a per-run JWT secret that is
+ * never printed; both are discarded at the end (the database stays for
+ * inspection until the next run). Seeds the spec's section (b) matrix with
  * synthetic ids 993xx and asserts:
  *
  *   READ    visiblePostReferences for 10 viewers × 29 posts
  *   ROUTES  every refusal answers the route's own not-found; participation
  *           403s; comment-level filtering; saves, DM shares, card refresh, inbox
- *   BYTES   authorize_owned_media + resolveMediaDelivery as they stand, which
- *           encodes the recorded differences D1–D9 (not fixed here)
+ *   BYTES   authorize_owned_media + resolveMediaDelivery after the closure:
+ *           D3 (Reader archive), D4 (quarantine), D1 (private author, every
+ *           tier and Verse kind), D9 (predefined followers) and D8 deny the
+ *           viewers the read rule refuses; the deliberately stricter rows (D2,
+ *           D6, no mutual-follow exception on bytes) stay stricter.
+ *
+ * RORA_PROOF_SKIP_MEDIA_AUTHORITY_CLOSURE=1 leaves the closure out, which is
+ * how the BYTES cells were shown to fail on the pre-migration schema.
  *
  * The evidence file carries counts, ids and pass/fail only.
  */
@@ -32,6 +41,12 @@ import { clone, hs256 } from "./helpers/currentSchemaProofDatabase.mjs";
 
 const STATE = process.env.RORA_PROOF_STATE;
 const DATABASE = process.env.RORA_PROOF_DATABASE || "verse_rule_proof";
+// Production's schema = the sealed template + these, in order (as postgres, psql ON_ERROR_STOP).
+const MIGRATIONS = [
+  "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+  "TRACK_B_2026-10-03_push_session_ref.sql",
+  ...(process.env.RORA_PROOF_SKIP_MEDIA_AUTHORITY_CLOSURE === "1" ? [] : ["TRACK_B_2026-10-03_media_byte_authority_closure.sql"]),
+];
 const docker = (args) => execFileSync("docker", args, { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
 
 // ─── Fixture vocabulary ─────────────────────────────────────────────────────
@@ -86,9 +101,14 @@ before(async () => {
   record = JSON.parse(readFileSync(STATE, "utf8"));
   assert.ok(!Object.values(record.databases || {}).includes(DATABASE) && !DATABASE.startsWith("schema_"),
     `${DATABASE} belongs to the environment, not to this proof`);
-  restName = `${record.network}-verse-rule-rest`;
+  restName = `${record.network}-${DATABASE.replace(/_/g, "-")}-rest`;
   try { docker(["rm", "-f", restName]); } catch { /* none left over */ }
   await clone({ state: STATE, template: "sealed", database: DATABASE });
+  for (const name of MIGRATIONS) {
+    execFileSync("docker", ["exec", "-i", record.containers[0], "psql", "-X", "-U", "postgres", "-d", DATABASE, "-v", "ON_ERROR_STOP=1", "-q"],
+      { input: readFileSync(new URL(`../scripts/sql/${name}`, import.meta.url), "utf8"), encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
+  }
+  evidence.migrations = MIGRATIONS;
   pgc = new pg.Client({ host: record.host, user: "postgres", database: DATABASE });
   await pgc.connect();
 
@@ -184,8 +204,13 @@ async function seed() {
   // The spec's seed gives 99310 no predefined persona, yet expects them to read
   // P22b as a mutual follower; step 6 needs their persona in R, so they get one.
   for (const user of [U.AUTH, U.ADU, U.MIN, U.PNON, U.MUT]) await persona(user, null, "aesthetics");
+  // A seat in the predefined Verse (production has 35): the bytes' D9 members
+  // grant needs one, and the read rule is unchanged by it (predefined
+  // non-public posts are author-only, and a persona already makes ADU a
+  // participant there).
+  await q("INSERT INTO verse_memberships(verse_id, user_id, subaccount_id, role, status) VALUES ($1,$2,$3,'member','active')", [V.PREDEF, U.ADU, pid(U.ADU, null)]);
 
-  for (const label of ["P01", "P03", "P09", "P11", "P14", "P15", "P19", "P21", "P22", "P22b", "P24"]) {
+  for (const label of ["P01", "P03", "P09", "P10", "P11", "P14", "P15", "P16", "P19", "P21", "P22", "P22b", "P24", "P30"]) {
     objects[label] = randomUUID();
     await q("INSERT INTO owned_media_objects(id, bucket, object_key, owner_user_id, provenance) VALUES ($1, 'rora-media', $2, $3, 'upload')",
       [objects[label], `verse-rule-proof/${label}.jpg`, U.AUTH]);
@@ -214,6 +239,9 @@ async function seed() {
   await post(26, { verse: V.PUB, label: "999999" });
   await post(27, { verse: V.PUB, author: U.DEAD });
   await post(28, { verse: undefined });
+  // Bytes-only rows (not in the READ matrix): P30 is a visible post under
+  // pending_review (D8); no writer produces that pair today.
+  await post(30, { verse: V.PUB });
   for (const [label, classification] of [["P19", "mature"], ["P21", "prohibited"]]) {
     await q("INSERT INTO media_content_restrictions(bucket, object_key, classification, post_id) VALUES ('rora-media', $1, $2, $3)",
       [`verse-rule-proof/${label}.jpg`, classification, label === "P19" ? P(19) : P(21)]);
@@ -232,6 +260,7 @@ async function seed() {
   await state("post", P(15), "aesthetics", "quarantined", "pending_review", U.AUTH);
   await state("post", P(18), "self_verse", "removed", "actioned", U.AUTH);
   await state("comment", C.C2, "self_verse", "quarantined", "pending_review", U.ADU);
+  await state("post", P(30), "self_verse", "visible", "pending_review", U.AUTH);
 
   const account = (await q("INSERT INTO privileged_accounts(username, password_hash, totp_secret, tier) VALUES ('verse-rule-proof', 'synthetic', 'synthetic', 'admin') RETURNING id")).rows[0].id;
   for (const [verseId, containment] of [[V.QUAR, "quarantined"], [V.RESTR, "restricted"]]) {
@@ -315,13 +344,24 @@ test("READ: with the author's privacy on, P22 and P22b reach the author and the 
   await q(`INSERT INTO verse_user_settings(user_id, verse_type, settings) VALUES ($1, 'aesthetics', '{"privacy":{"accountPrivate":true}}')`, [U.AUTH]);
   try {
     await assertMatrix(EXPECT_PRIVATE, "readStateB");
-    // Bytes in the same state (D1): the self-Verse privacy key never matches.
+    // Bytes in the same state (D1 closed): the self-Verse privacy is read from
+    // the persona, so O(P22) reaches its author and nobody else. There is still
+    // no mutual-follow exception on bytes (stricter, kept).
     const served = Object.fromEntries(await Promise.all(VIEWERS.map(async (name) => [name, (await allow(objects.P22, viewerId(name))) === 1])));
-    assert.deepEqual(Object.keys(served).filter((name) => !served[name]), ["BLK"],
-      "O(P22) is served to everyone the author has not blocked (D1); the object-level block refuses BLK");
+    const reached = Object.keys(served).filter((name) => served[name]);
+    bytes("P22", "AUTH only (all 10 viewers)", "AUTH", reached.join(",") || "nobody", "D1 closed");
+    assert.deepEqual(reached, ["AUTH"], "O(P22) reaches its private author only (D1 closed)");
+    const p22Anonymous = await delivery(objects.P22, null);
+    bytes("P22", "ANON (delivery)", "denied", p22Anonymous, "D1 closed");
+    assert.equal(p22Anonymous, "denied", "a private author's public image is not anonymous or edge-cacheable");
     assert.equal(await allow(objects.P22b, U.AUTH), 1);
-    assert.equal(await allow(objects.P22b, U.MUT), 0, "no mutual-follow exception on bytes (D1)");
-    bytes("P22", "everyone but BLK", "allowed", "allowed", "D1"); bytes("P22", "BLK", "denied", "denied"); bytes("P22b", "AUTH", "allowed", "allowed"); bytes("P22b", "MUT", "denied", "denied", "D1");
+    assert.equal(await allow(objects.P22b, U.MUT), 0, "no mutual-follow exception on bytes (D1, stricter, kept)");
+    bytes("P22b", "AUTH", "allowed", "allowed"); bytes("P22b", "MUT", "denied", "denied", "D1 stricter, kept");
+    // A private predefined author's `followers` post: no member grant either (D1 + D9 closed).
+    const p16Member = (await allow(objects.P16, U.ADU)) === 1 ? "allowed" : "denied";
+    bytes("P16", "ADU (predefined member, private author)", "denied", p16Member, "D1+D9 closed");
+    assert.equal(p16Member, "denied", "a private predefined author's followers bytes do not reach a member");
+    assert.equal(await allow(objects.P16, U.AUTH), 1);
   } finally {
     await q("UPDATE verse_sub_accounts SET acc_settings = acc_settings - 'verse_settings' WHERE id = $1", [pid(U.AUTH, V.PUB)]);
     await q("DELETE FROM verse_user_settings WHERE user_id = $1", [U.AUTH]);
@@ -515,7 +555,7 @@ async function delivery(object, viewer) {
   return answer ? (answer.publicDelivery ? "public" : "private") : "denied";
 }
 
-test("BYTES: authorize_owned_media and resolveMediaDelivery as they stand (D1–D9 recorded, not fixed)", async () => {
+test("BYTES: authorize_owned_media and resolveMediaDelivery after the media byte-authority closure", async () => {
   const sql = async (label, viewer, expected, difference) => {
     const observed = (await allow(objects[label], viewer)) === 1 ? "allowed" : "denied";
     bytes(label, viewer == null ? "ANON" : Object.keys(U).find((k) => U[k] === viewer), expected, observed, difference);
@@ -527,15 +567,23 @@ test("BYTES: authorize_owned_media and resolveMediaDelivery as they stand (D1–
     assert.equal(observed, expected, `${label} delivery for ${viewer}`);
   };
   await served("P01", null, "public"); await sql("P01", U.NON, "allowed"); await sql("P01", U.BLK, "denied");
-  await sql("P03", U.AUTH, "allowed"); await sql("P03", U.OWN, "denied", "D2");
-  await served("P09", null, "public", "D4");
+  await sql("P03", U.AUTH, "allowed"); await sql("P03", U.OWN, "denied", "D2 stricter, kept");
+  // D4 closed: a quarantined Verse's post bytes reach nobody; 'restricted' keeps serving.
+  await served("P09", null, "denied", "D4 closed"); await sql("P09", U.AUTH, "denied", "D4 closed"); await sql("P09", U.ADU, "denied", "D4 closed");
+  await served("P10", null, "public", "restricted keeps serving");
   await served("P11", null, "denied"); await sql("P11", U.AUTH, "denied");
   await served("P14", null, "public");
   for (const viewer of [null, U.AUTH, U.ADU]) await sql("P15", viewer, "denied");
+  // D9 closed: a predefined `followers` post's bytes stay with its author, as the read rule does.
+  await sql("P16", U.AUTH, "allowed"); await sql("P16", U.ADU, "denied", "D9 closed"); await served("P16", null, "denied");
   await served("P19", null, "denied"); await served("P19", U.ADU, "private"); await served("P19", U.MIN, "denied");
   await served("P19", U.UNK, "denied"); await served("P19", U.AUTH, "private");
   await sql("P21", U.AUTH, "allowed"); await served("P21", U.AUTH, "denied"); await served("P21", U.ADU, "denied"); await served("P21", null, "denied");
-  await served("P24", null, "public", "D3");
+  // D3 closed: an archived Reader work's bytes go to its author only.
+  await served("P24", null, "denied", "D3 closed"); await served("P24", U.AUTH, "private");
+  await sql("P24", U.OWN, "denied", "D3 closed"); await sql("P24", U.ADU, "denied", "D3 closed");
+  // D8 closed (defensive): visible + pending_review denies like a hidden post.
+  await served("P30", null, "denied", "D8 closed"); await sql("P30", U.AUTH, "denied", "D8 closed");
   // A restriction lookup that fails counts as mature: a known adult only.
   await q("REVOKE SELECT ON media_content_restrictions FROM service_role");
   try {
@@ -549,19 +597,20 @@ test("BYTES: authorize_owned_media and resolveMediaDelivery as they stand (D1–
   assert.ok(rows.every((row) => row.pass));
 });
 
-test("BYTES vs Main: the differences the spec records hold on this schema", async () => {
+test("BYTES vs Main: where Main refuses, the bytes refuse too; D2 stays stricter on bytes", async () => {
   const mainSees = async (postId, viewer) => (await visibleSet([postId], viewer)).has(postId);
   const recorded = {
     D2: { mainOwnerReadsPrivateWork: await mainSees(P(3), U.OWN), bytesOwner: (await allow(objects.P03, U.OWN)) === 1 },
     D3: { mainReadsArchivedWork: await mainSees(P(24), null), bytesAnonymous: (await allow(objects.P24, null)) === 1 },
     D4: { mainReadsQuarantinedVerse: await mainSees(P(9), null), bytesAnonymous: (await allow(objects.P09, null)) === 1 },
-    D9: { mainMemberReadsPredefinedFollowers: await mainSees(P(16), U.ADU) },
+    D9: { mainMemberReadsPredefinedFollowers: await mainSees(P(16), U.ADU), bytesMember: (await allow(objects.P16, U.ADU)) === 1 },
   };
-  assert.deepEqual(recorded.D2, { mainOwnerReadsPrivateWork: true, bytesOwner: false });
-  assert.deepEqual(recorded.D3, { mainReadsArchivedWork: false, bytesAnonymous: true });
-  assert.deepEqual(recorded.D4, { mainReadsQuarantinedVerse: false, bytesAnonymous: true });
-  assert.deepEqual(recorded.D9, { mainMemberReadsPredefinedFollowers: false });
   evidence.sections.differences = recorded;
+  // D2 is a deliberate difference: the bytes are stricter (author-only) and stay so.
+  assert.deepEqual(recorded.D2, { mainOwnerReadsPrivateWork: true, bytesOwner: false });
+  assert.deepEqual(recorded.D3, { mainReadsArchivedWork: false, bytesAnonymous: false }, "D3 closed");
+  assert.deepEqual(recorded.D4, { mainReadsQuarantinedVerse: false, bytesAnonymous: false }, "D4 closed");
+  assert.deepEqual(recorded.D9, { mainMemberReadsPredefinedFollowers: false, bytesMember: false }, "D9 closed");
 });
 
 // ─── Cost ───────────────────────────────────────────────────────────────────

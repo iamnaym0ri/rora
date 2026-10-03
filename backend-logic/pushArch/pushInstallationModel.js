@@ -67,19 +67,19 @@ export function isPushStoreMissing(error) {
 }
 
 export async function findByInstallationId(installationId, db = supabase) {
-  const { data, error } = await db
-    .from("push_installations").select(SAFE_COLUMNS)
-    .eq("installation_id", installationId).maybeSingle();
+  const { data, error } = await withSessionRefColumn((columns) => db
+    .from("push_installations").select(columns)
+    .eq("installation_id", installationId).maybeSingle());
   if (error) throw error;
   return data || null;
 }
 
 export async function findLiveByTokenHash({ provider, appNamespace, environment, tokenHash }, db = supabase) {
-  const { data, error } = await db
-    .from("push_installations").select(SAFE_COLUMNS)
+  const { data, error } = await withSessionRefColumn((columns) => db
+    .from("push_installations").select(columns)
     .eq("provider", provider).eq("app_namespace", appNamespace)
     .eq("environment", environment).eq("token_hash", tokenHash)
-    .is("disabled_at", null).maybeSingle();
+    .is("disabled_at", null).maybeSingle());
   if (error) throw error;
   return data || null;
 }
@@ -91,28 +91,24 @@ export async function findLiveByTokenHash({ provider, appNamespace, environment,
  * name its own installation id could name someone else's and take it over.
  */
 export async function createAttachedInstallation({
-  platform, provider, appNamespace, environment, token, userId,
+  platform, provider, appNamespace, environment, token, userId, sessionRef = null,
 }, db = supabase) {
   const installationId = randomUUID();
   const now = new Date().toISOString();
-  const { data, error } = await db
-    .from("push_installations")
-    .insert({
-      installation_id: installationId,
-      platform, provider,
-      app_namespace: appNamespace,
-      environment,
-      token_hash: hashToken(token),
-      token_sealed: sealToken({ installationId, token }),
-      token_updated_at: now,
-      user_id: userId,
-      attached_at: now,
-      attachment_revision: 1,
-      expires_at: attachmentExpiry(),
-      last_seen_at: now,
-    })
-    .select(SAFE_COLUMNS)
-    .single();
+  const { data, error } = await withSessionRef({
+    installation_id: installationId,
+    platform, provider,
+    app_namespace: appNamespace,
+    environment,
+    token_hash: hashToken(token),
+    token_sealed: sealToken({ installationId, token }),
+    token_updated_at: now,
+    user_id: userId,
+    attached_at: now,
+    attachment_revision: 1,
+    expires_at: attachmentExpiry(),
+    last_seen_at: now,
+  }, sessionRef, (row) => db.from("push_installations").insert(row).select(SAFE_COLUMNS).single());
   if (error) throw error;
   return data;
 }
@@ -125,7 +121,7 @@ export async function createAttachedInstallation({
  * delivery, an in-flight detach, a provider answer about the old token — must
  * stop applying.
  */
-export async function attachAccount({ installation, userId, token = null }, db = supabase) {
+export async function attachAccount({ installation, userId, token = null, sessionRef = null }, db = supabase) {
   const now = new Date().toISOString();
   const patch = {
     user_id: userId,
@@ -147,11 +143,11 @@ export async function attachAccount({ installation, userId, token = null }, db =
     patch.token_updated_at = now;
   }
 
-  const { data, error } = await db
-    .from("push_installations").update(patch)
+  const { data, error } = await withSessionRef(patch, sessionRef, (values) => db
+    .from("push_installations").update(values)
     .eq("installation_id", installation.installation_id)
     .eq("attachment_revision", installation.attachment_revision)
-    .select(SAFE_COLUMNS).maybeSingle();
+    .select(SAFE_COLUMNS).maybeSingle());
   if (error) throw error;
   return data || null;
 }
@@ -163,22 +159,21 @@ export async function attachAccount({ installation, userId, token = null }, db =
  * callback fires again on reinstall, on OS restore and on ordinary rotation.
  * The revision is untouched, so queued work for this installation survives.
  */
-export async function replaceToken({ installation, token }, db = supabase) {
+export async function replaceToken({ installation, token, sessionRef = null }, db = supabase) {
   const now = new Date().toISOString();
-  const { data, error } = await db
-    .from("push_installations")
-    .update({
-      token_hash: hashToken(token),
-      token_sealed: sealToken({ installationId: installation.installation_id, token }),
-      token_updated_at: now,
-      last_seen_at: now,
-      failure_count: 0,
-      disabled_at: null,
-      disabled_reason: null,
-    })
+  const { data, error } = await withSessionRef({
+    token_hash: hashToken(token),
+    token_sealed: sealToken({ installationId: installation.installation_id, token }),
+    token_updated_at: now,
+    last_seen_at: now,
+    failure_count: 0,
+    disabled_at: null,
+    disabled_reason: null,
+  }, sessionRef, (values) => db
+    .from("push_installations").update(values)
     .eq("installation_id", installation.installation_id)
     .eq("attachment_revision", installation.attachment_revision)
-    .select(SAFE_COLUMNS).maybeSingle();
+    .select(SAFE_COLUMNS).maybeSingle());
   if (error) throw error;
   return data || null;
 }
@@ -190,22 +185,44 @@ export async function replaceToken({ installation, token }, db = supabase) {
  * during logout may deliver its detach minutes later, after another account
  * has attached; that request carries the OLD revision, matches nothing, and
  * changes nothing.
+ *
+ * `boundTo` narrows it to one session's binding. A renewal (same account,
+ * same token) keeps the revision, so the revision alone cannot tell a stale
+ * sign-out from the same phone's new sign-in; the session that last wrote the
+ * binding can. `{ sessionRef }` matches only that session's binding;
+ * `{ sessionRef, allowUnknown: true }` also matches a binding that names no
+ * session (written before `session_ref` existed).
  */
-export async function detachAccount({ installationId, expectedRevision, reason }, db = supabase) {
-  const now = new Date().toISOString();
-  const { data, error } = await db
-    .from("push_installations")
-    .update({
-      user_id: null,
-      attached_at: null,
-      detached_at: now,
-      detached_reason: String(reason || "detached").slice(0, 120),
-      attachment_revision: Number(expectedRevision) + 1,
-    })
-    .eq("installation_id", installationId)
-    .eq("attachment_revision", expectedRevision)
-    .not("user_id", "is", null)
-    .select(SAFE_COLUMNS).maybeSingle();
+export async function detachAccount({ installationId, expectedRevision, reason, boundTo = null }, db = supabase, now = Date.now()) {
+  const run = (scoped) => {
+    let query = db
+      .from("push_installations")
+      .update({
+        user_id: null,
+        attached_at: null,
+        detached_at: new Date(now).toISOString(),
+        detached_reason: String(reason || "detached").slice(0, 120),
+        attachment_revision: Number(expectedRevision) + 1,
+      })
+      .eq("installation_id", installationId)
+      .eq("attachment_revision", expectedRevision)
+      .not("user_id", "is", null);
+    if (scoped) {
+      query = boundTo.allowUnknown
+        ? query.or(`session_ref.is.null,session_ref.eq.${boundTo.sessionRef}`)
+        : query.eq("session_ref", boundTo.sessionRef);
+    }
+    return query.select(SAFE_COLUMNS).maybeSingle();
+  };
+  const ref = boundTo?.sessionRef;
+  if (ref != null && !SESSION_REF_SHAPE.test(String(ref))) return null; // names no binding this store could hold
+  let { data, error } = await run(ref != null && sessionRefMissingUntil <= now);
+  if (error && ref != null && isSessionRefMissing(error)) {
+    // Before the column existed nothing recorded the session; the revision is
+    // the whole condition, as it always was.
+    sessionRefMissingUntil = now + 60_000;
+    ({ data, error } = await run(false));
+  }
   if (error) throw error;
   return data || null;
 }
@@ -276,13 +293,12 @@ export async function setDevicePreference({ installationId, userId, notification
  * unbounded one: a device that keeps checking in keeps its binding, and one
  * that stops eventually stops being notified.
  */
-export async function touchAttachment({ installationId, userId }, db = supabase) {
-  const { data, error } = await db
-    .from("push_installations")
-    .update({ last_seen_at: new Date().toISOString(), expires_at: attachmentExpiry() })
+export async function touchAttachment({ installationId, userId, sessionRef = null }, db = supabase) {
+  const { data, error } = await withSessionRef({ last_seen_at: new Date().toISOString(), expires_at: attachmentExpiry() }, sessionRef, (values) => db
+    .from("push_installations").update(values)
     .eq("installation_id", installationId)
     .eq("user_id", userId)
-    .select(SAFE_COLUMNS).maybeSingle();
+    .select(SAFE_COLUMNS).maybeSingle());
   if (error) throw error;
   return data || null;
 }
@@ -361,11 +377,50 @@ export async function readToken(installationId, db = supabase) {
 // it exists both functions are no-ops, which is exactly the old behaviour.
 
 let sessionRefMissingUntil = 0;
+// What `sessionRowKey` produces (a lookup hash), and what the column's CHECK allows.
+const SESSION_REF_SHAPE = /^[A-Za-z0-9_-]{16,128}$/;
+
+/**
+ * Read a binding with the session that last wrote it (`session_ref`), so a
+ * registration can tell renewing its own binding from re-labelling one another
+ * session wrote. The value is a one-way digest and never leaves the server
+ * (`registrationView` picks its own fields). Without the column (an older
+ * schema) the row comes back without the field, which callers read as
+ * "unknown".
+ */
+async function withSessionRefColumn(read, now = Date.now()) {
+  if (sessionRefMissingUntil <= now) {
+    const result = await read(`${SAFE_COLUMNS}, session_ref`);
+    if (!result.error || !isSessionRefMissing(result.error)) return result;
+    sessionRefMissingUntil = now + 60_000;
+  }
+  return read(SAFE_COLUMNS);
+}
+
+/**
+ * Write `values` plus the session that is writing them, in the same statement.
+ *
+ * Every write that creates or renews a binding names its session (r5 §8). A
+ * logout that deletes its session and THEN looks for that session's bindings
+ * therefore finds every binding the session wrote, including one written by a
+ * registration that was still in flight. Without the column (an older schema),
+ * the write goes ahead without it.
+ */
+async function withSessionRef(values, sessionRef, write, now = Date.now()) {
+  if (!sessionRef || sessionRefMissingUntil > now || !SESSION_REF_SHAPE.test(String(sessionRef))) return write(values);
+  const result = await write({ ...values, session_ref: sessionRef });
+  if (!result.error || !isSessionRefMissing(result.error)) return result;
+  sessionRefMissingUntil = now + 60_000;
+  return write(values);
+}
 
 function isSessionRefMissing(error) {
   const code = String(error?.code || "").toUpperCase();
   const message = String(error?.message || "").toLowerCase();
-  return code === "42703" || code === "PGRST204" || (message.includes("session_ref") && (message.includes("does not exist") || message.includes("could not find")));
+  // Only an error that names this column. Another column's 42703 must not
+  // switch the session scoping off for a minute.
+  return message.includes("session_ref")
+    && (code === "42703" || code === "PGRST204" || message.includes("does not exist") || message.includes("could not find"));
 }
 
 /** Record the registering session. Writes only when it changed; never throws for a missing column. */
@@ -391,7 +446,7 @@ export async function detachForSessionRefs({ userId, sessionRefs, reason }, db =
   const refs = [...new Set((sessionRefs || []).filter((ref) => typeof ref === "string" && ref.length >= 16))];
   if (!userId || !refs.length || sessionRefMissingUntil > now) return 0;
   const { data, error } = await db
-    .from("push_installations").select("installation_id, attachment_revision")
+    .from("push_installations").select("installation_id, attachment_revision, session_ref")
     .eq("user_id", userId).in("session_ref", refs);
   if (error) {
     if (isSessionRefMissing(error)) { sessionRefMissingUntil = now + 60_000; return 0; }
@@ -399,7 +454,12 @@ export async function detachForSessionRefs({ userId, sessionRefs, reason }, db =
   }
   let detached = 0;
   for (const row of data || []) {
-    const result = await detachAccount({ installationId: row.installation_id, expectedRevision: row.attachment_revision, reason }, db);
+    // Still that session's binding: a renewal by a newer session in between
+    // keeps the revision but names the newer session, and is left alone.
+    const result = await detachAccount({
+      installationId: row.installation_id, expectedRevision: row.attachment_revision, reason,
+      boundTo: { sessionRef: row.session_ref },
+    }, db, now);
     if (result) detached += 1;
   }
   return detached;
