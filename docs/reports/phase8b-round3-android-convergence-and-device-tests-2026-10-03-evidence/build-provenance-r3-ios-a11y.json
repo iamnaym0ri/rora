@@ -1,0 +1,32 @@
+{
+  "tag": "r3-ios-a11y",
+  "builtAtUtc": "2026-10-03T18:21:53.6323151Z",
+  "head": "ac701f1d738ec67852de94ff385f55f7bf19010f",
+  "appTreeChangesBefore": 0,
+  "legalGate": false,
+  "install": "Success",
+  "apkSha256": "8a5a7fa6424f3dbbf3492cf72f46acaf29c9407fd66cf15e66999f9950f9c94b",
+  "apkBytes": 25021802,
+  "installedApkSha256": "8a5a7fa6424f3dbbf3492cf72f46acaf29c9407fd66cf15e66999f9950f9c94b",
+  "installedMatchesBuilt": true,
+  "signer": "Signer #1 certificate DN: C=US, O=Android, CN=Android Debug | Signer #1 certificate SHA-256 digest: 2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "versionName": "1.0.0",
+  "versionCode": "2",
+  "lastUpdateTime": "2026-10-03 13:24:36",
+  "debuggable": true,
+  "assets": {
+    "apkFiles": 159,
+    "apkDigest": "c7cb9de69849a4c1f95781759a1e7930e76b1e3c0026a3eb5a9fad64f5fdfade",
+    "syncedFiles": 159,
+    "syncedDigest": "c7cb9de69849a4c1f95781759a1e7930e76b1e3c0026a3eb5a9fad64f5fdfade",
+    "indexHtmlSha256": "522eb03fc42beab0ae708209c2d69bac99efd421aa6234c8a5249a17e850cc6e",
+    "apkMatchesSynced": true
+  },
+  "firebase": {
+    "project_id": "project-4a46ffd6-fff3-469e-8c0",
+    "google_app_id": "1:683861559332:android:22e6f7937762de976b70b1",
+    "gcm_defaultSenderId": "683861559332",
+    "apkGoogleAppId": "1:683861559332:android:22e6f7937762de976b70b1"
+  },
+  "appTreeChangesAfter": 0
+}

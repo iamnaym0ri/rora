@@ -1,0 +1,387 @@
+// Round 3 owner window (adapted from round 2's), paced by the A16 (mr.jj) in the DM with the owner's iPhone account. Before each step the A16
+// sends a short "[8B test] ok N" cue; the owner replies E1..E7 as it asks. Covers, on the final source:
+//   1  chat open: E1 and E2 back to back around the A16's own read credit (the echo fold must not swallow E2)
+//   2  own send with its response lost (durable sending: one message, found by the check), the iPhone reading it,
+//      then E3 right after (a recipient read must not swallow a new message)
+//   3  behind the list: E4 arrives with the list on screen, then the conversation is opened (read credit)
+//   4  background, process alive: E5's protocol-1 notification, tapped from the shade (warm tap)
+//   5  process killed (am kill; if that leaves it alive, SIGKILL from the app's own uid, as the low-memory killer
+//      does; never force-stop): E6's notification, tapped (cold tap)
+//   6  background, then resumed from the launcher without a tap: E7 shown, credited, notification state recorded
+//   7  lock screen (A3 preview settings): a local fixture v2 notification (the fixture server runs only inside this
+//      step), the phone locked, the Rora row read from the keyguard with "show content" on (the original), off,
+//      and on again; the original is restored in all cases. Then Doze (deviceidle force-idle, screen off and
+//      locked): the owner's E8 must still arrive as a notification; Doze is released; the owner unlocks.
+//      Round 3: no lock-screen screenshots are kept (text from the keyguard dump only, deleted at once).
+// Privacy: only the owner's E-words, Rora's fixed notification copy and fixture text are read; names are redacted.
+// Usage: node owner-window.mjs [--dry]   (--dry: open the DM and check the controls, send nothing)
+import { execFileSync, spawn } from 'node:child_process';
+import { appendFileSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+
+const ADB = 'C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe';
+const PKG = 'com.rorasocial.app';
+const SP = 'C:/Users/Joshua/AppData/Local/Temp/claude/C--Users-Joshua-projects-rora-android-testing/88605867-a2ad-4aee-9a0d-2a562c65bb2f/scratchpad/r3';
+const OUT = `${SP}/private/r3-owner-window${process.argv.includes('--dry') ? '-dry' : ''}.json`;
+const LOG = `${SP}/private/r3-owner-window${process.argv.includes('--dry') ? '-dry' : ''}.log`;
+const DRY = process.argv.includes('--dry');
+const REPLY_WAIT_MS = 8 * 60 * 1000;
+const adb = (...args) => execFileSync(ADB, args, { encoding: 'utf8', maxBuffer: 64 << 20 });
+const adbQuiet = (...args) => { try { return adb(...args); } catch { return ''; } };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const utc = () => new Date().toISOString().slice(11, 23) + 'Z';
+writeFileSync(LOG, '');
+const log = (line) => appendFileSync(LOG, `${utc()} ${line}\n`);
+const result = { started: new Date().toISOString(), dry: DRY, steps: {}, network: [] };
+const save = () => writeFileSync(OUT, JSON.stringify(result, null, 1));
+
+// ── DevTools: one session at a time; re-attached after a cold start (new process, new socket name) ──────────────
+let ws = null, id = 0, fetchHandler = null;
+const pending = new Map();
+function send(method, params = {}, timeoutMs = 8000) {
+  return new Promise((resolve) => {
+    if (!ws || ws.readyState !== WebSocket.OPEN) { resolve({ error: { message: 'no session' } }); return; }
+    const n = ++id;
+    const timer = setTimeout(() => { pending.delete(n); resolve({ error: { message: 'timeout' } }); }, timeoutMs);
+    pending.set(n, (m) => { clearTimeout(timer); resolve(m); });
+    ws.send(JSON.stringify({ id: n, method, params }));
+  });
+}
+const evaluate = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.result?.value;
+function onMessage(sock, ev) {
+  const m = JSON.parse(ev.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); return; }
+  const p = m.params || {};
+  if (m.method === 'Network.requestWillBeSent') {
+    let u; try { u = new URL(p.request.url); } catch { return; }
+    const path = u.pathname, method = p.request.method;
+    if (method === 'POST' && /\/messages\/threads\/[^/]+\/read$/.test(path)) result.network.push(`${utc()} read credit POST`);
+    else if (method === 'GET' && /\/messages\/threads\/[^/]+$/.test(path)) result.network.push(`${utc()} thread fetch (${u.search.includes('since') ? 'since' : 'full'})`);
+    else if (method === 'POST' && path === '/rora/main/messages/send') {
+      const key = Object.entries(p.request.headers || {}).find(([k]) => k.toLowerCase() === 'idempotency-key')?.[1] || 'none';
+      result.network.push(`${utc()} send POST key=${String(key).slice(0, 8)}`);
+    } else if (method === 'GET' && path.startsWith('/rora/main/actions/main_message/')) result.network.push(`${utc()} send check`);
+    else if (method === 'POST' && path === '/rora/main/push/resolve') result.network.push(`${utc()} push resolve`);
+    else if (method === 'GET' && /\/rora\/main\/me$/.test(path)) result.network.push(`${utc()} session check /me`);
+  } else if (m.method === 'Network.eventSourceMessageReceived') {
+    result.network.push(`${utc()} realtime "${p.eventName}"`);
+  } else if (m.method === 'Fetch.requestPaused') {
+    const reply = (method, params) => sock.send(JSON.stringify({ id: ++id, method, params }));
+    if (fetchHandler) fetchHandler(p, reply); else reply('Fetch.continueRequest', { requestId: p.requestId });
+  }
+}
+const pidOf = () => adbQuiet('shell', 'pidof', PKG).trim().split(/\s+/)[0] || null;
+async function attach(timeoutMs = 30000) {
+  const until = Date.now() + timeoutMs;
+  while (Date.now() < until) {
+    try {
+      const pid = pidOf();
+      if (pid) {
+        adb('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`);
+        const list = await (await fetch('http://127.0.0.1:9222/json')).json();
+        const page = list.find((p) => p.type === 'page' && p.url.startsWith('https://localhost'));
+        if (page) {
+          if (ws) { try { ws.close(); } catch { /* gone */ } }
+          const sock = new WebSocket(page.webSocketDebuggerUrl);
+          await new Promise((res, rej) => { sock.onopen = res; sock.onerror = rej; });
+          ws = sock;
+          sock.onmessage = (ev) => onMessage(sock, ev);
+          sock.onclose = () => { if (ws === sock) ws = null; };
+          await send('Network.enable');
+          return pid;
+        }
+      }
+    } catch { /* not ready yet */ }
+    await sleep(600);
+  }
+  return null;
+}
+
+// ── The conversation ──────────────────────────────────────────────────────────────────────────────────────────────
+const NORM = `(s) => String(s || '').replace(/[^a-z0-9]/gi, '').toUpperCase()`;
+const ROWS = `[...document.querySelectorAll('.main-messages-center .main-chat-row')]`;
+const countIncoming = (word) => evaluate(`(() => { const norm = ${NORM}; return ${ROWS}.filter((r) => !r.classList.contains('is-self') && norm(r.querySelector('.main-chat-text')?.textContent) === ${JSON.stringify(word)}).length; })()`);
+const selfRows = (text) => evaluate(`JSON.stringify(${ROWS}.filter((r) => r.classList.contains('is-self') && (r.querySelector('.main-chat-text')?.textContent || '').trim() === ${JSON.stringify(text)}).map((r) => r.classList.contains('is-failed') ? 'failed' : r.classList.contains('is-pending') ? 'pending' : 'sent'))`);
+const view = () => evaluate(`JSON.stringify({ route: location.pathname, view: document.querySelector('.main-messages-section')?.getAttribute('data-phone-view') || null, composer: Boolean(document.querySelector('.main-chat-compose textarea')) })`);
+const go = (path) => evaluate(`(() => { history.pushState({}, '', ${JSON.stringify(path)}); window.dispatchEvent(new PopStateEvent('popstate')); return location.pathname; })()`);
+const THREAD_ROW = `[...document.querySelectorAll('.main-thread-row')].find((x) => /missMakim4|iamnaym0ri/i.test(x.innerText))`;
+const openDm = async () => { await go('/main/messages'); await sleep(2500); const ok = await evaluate(`(() => { const r = ${THREAD_ROW}; if (r) r.click(); return Boolean(r); })()`); await sleep(2500); return ok; };
+const listRowHas = (word) => evaluate(`(() => { const norm = ${NORM}; const r = ${THREAD_ROW}; if (!r) return JSON.stringify({ row: false }); return JSON.stringify({ row: true, shows: [...r.querySelectorAll('*')].some((e) => e.childElementCount === 0 && norm(e.textContent) === ${JSON.stringify(word)}) || new RegExp('(^|[^A-Za-z0-9])' + ${JSON.stringify(word)} + '([^A-Za-z0-9]|$)', 'i').test(r.innerText), unreadMark: Boolean(r.querySelector('[class*=unread], [class*=badge], [class*=dot]')) || /unread/.test(r.className) }); })()`);
+const typeAndSend = (text) => evaluate(`(() => {
+  const t = document.querySelector('.main-chat-compose textarea');
+  if (!t) return 'no composer';
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(t, ${JSON.stringify(text)});
+  t.dispatchEvent(new Event('input', { bubbles: true }));
+  return new Promise((resolve) => setTimeout(() => { const b = document.querySelector('.main-chat-send-btn'); if (!b) { resolve('no send button'); return; } b.click(); resolve('sent'); }, 150));
+})()`);
+async function cue(n, text, { lose = false } = {}) {
+  const body = `[8B test] ok ${n} · ${text}`;
+  if (lose) {
+    let lost = false;
+    fetchHandler = (p, reply) => {
+      if (!lost && p.request.method === 'POST' && p.responseStatusCode) { lost = true; log(`cue ${n}: response lost on purpose (status ${p.responseStatusCode})`); reply('Fetch.failRequest', { requestId: p.requestId, errorReason: 'ConnectionReset' }); }
+      else reply('Fetch.continueRequest', { requestId: p.requestId });
+    };
+    await send('Fetch.enable', { patterns: [{ urlPattern: '*/rora/main/messages/send*', requestStage: 'Response' }] });
+  }
+  const sent = await typeAndSend(body);
+  const timeline = [];
+  let last = '';
+  const until = Date.now() + (lose ? 30000 : 15000);
+  while (Date.now() < until) {
+    const s = await selfRows(body);
+    if (s !== last) { timeline.push(`${utc()} ${s}`); last = s; }
+    if (s === '["sent"]' && (!lose || timeline.length > 1)) break;
+    await sleep(250);
+  }
+  if (lose) { await send('Fetch.disable'); fetchHandler = null; }
+  log(`cue ${n} ${sent}: ${timeline.join(' | ')}`);
+  return { body, timeline, final: last };
+}
+async function waitIncoming(word, baseline, ms = REPLY_WAIT_MS) {
+  const t = Date.now();
+  while (Date.now() - t < ms) {
+    const c = await countIncoming(word);
+    if (Number(c) > baseline) return { shownAt: utc(), waitedMs: Date.now() - t };
+    await sleep(250);
+  }
+  return null;
+}
+
+// ── Notifications (parser from notif-watch.mjs; names redacted) ───────────────────────────────────────────────────
+const FIXED = new Set(['Rora', 'New message', 'You have a new message.']);
+const safe = (s) => (s == null ? null : FIXED.has(s) || /^You have (1|[2-9]|9\+) new messages?$/.test(s) ? s : /sent you/.test(s) ? '<name> ' + s.slice(s.indexOf('sent you')) : '<named>');
+function records() {
+  const text = adb('shell', 'dumpsys', 'notification', '--noredact');
+  const head = 'NotificationRecord(';
+  const found = new Map();
+  const active = text.indexOf('mArchive');
+  const scope = active > 0 ? text.slice(0, active) : text;
+  for (let i = scope.indexOf(head); i >= 0; i = scope.indexOf(head, i + 1)) {
+    const line = scope.slice(i, scope.indexOf('\n', i));
+    if (!line.includes(`pkg=${PKG}`)) continue;
+    const rest = scope.slice(i + head.length);
+    const next = rest.indexOf(head);
+    const block = next < 0 ? rest.slice(0, 12000) : rest.slice(0, next);
+    const key = (line.match(/key=([^:\s]+)/) || [])[1] || line;
+    found.set(key, {
+      when: (block.match(/\bwhen=(\d+)/) || [])[1],
+      channel: (block.match(/channel=([A-Za-z0-9_.-]+)/) || [])[1],
+      title: safe(([...block.matchAll(/android\.title=String \(([^)]*)\)/g)][0] || [])[1] ?? null),
+      text: safe(([...block.matchAll(/android\.text=String \(([^)]*)\)/g)][0] || [])[1] ?? null),
+      vis: (block.match(/vis=([A-Z]+)/) || [])[1] || null,
+    });
+  }
+  return found;
+}
+const snapshot = () => new Map([...records()].map(([k, r]) => [k, JSON.stringify(r)]));
+async function waitNewNotification(before, ms = REPLY_WAIT_MS) {
+  const t = Date.now();
+  while (Date.now() - t < ms) {
+    const now = records();
+    for (const [k, r] of now) if (before.get(k) !== JSON.stringify(r)) return { at: utc(), waitedMs: Date.now() - t, record: r };
+    await sleep(400);
+  }
+  return null;
+}
+function uiDump(name) {
+  adbQuiet('shell', 'uiautomator', 'dump', '/sdcard/rora-ui.xml');
+  adbQuiet('pull', '/sdcard/rora-ui.xml', `${SP}/private/${name}.xml`);
+  adbQuiet('shell', 'rm', '-f', '/sdcard/rora-ui.xml');
+  // Read, then deleted at once: a shade or keyguard dump can hold the owner's other notifications.
+  const file = `${SP}/private/${name}.xml`;
+  let xml = '';
+  try { xml = readFileSync(file, 'utf8'); } catch { /* no dump */ }
+  try { unlinkSync(file); } catch { /* none */ }
+  return xml;
+}
+async function tapNotification() {
+  adbQuiet('shell', 'cmd', 'statusbar', 'expand-notifications');
+  await sleep(1800);
+  const xml = uiDump('owner-window-shade');
+  const at = (re) => { const m = xml.match(re); return m ? { x: Math.round((+m[1] + +m[3]) / 2), y: Math.round((+m[2] + +m[4]) / 2) } : null; };
+  const spot = at(/text="You have a new message\.?"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)
+    || at(/text="New message"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)
+    || at(/text="You have \d+ new messages?"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  if (!spot) { adbQuiet('shell', 'cmd', 'statusbar', 'collapse'); return { tapped: false }; }
+  adb('shell', 'input', 'tap', String(spot.x), String(spot.y));
+  return { tapped: true, at: utc(), spot };
+}
+const home = () => adbQuiet('shell', 'input', 'keyevent', 'KEYCODE_HOME');
+
+// ── The window ────────────────────────────────────────────────────────────────────────────────────────────────────
+const LOCK_KEY = 'lock_screen_allow_private_notifications';
+const originalPreview = adbQuiet('shell', 'settings', 'get', 'secure', LOCK_KEY).trim();
+result.originalPreviewSetting = originalPreview;
+let fixture = null;
+let dozeForced = false;
+try {
+  if (!await attach()) throw new Error('DevTools not reachable');
+  result.source = { pid: pidOf() };
+  result.steps.open = { opened: await openDm(), view: JSON.parse(await view() || '{}') };
+  const base = {};
+  for (const w of ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7']) base[w] = Number(await countIncoming(w)) || 0;
+  result.baseline = base;
+  log(`open ${JSON.stringify(result.steps.open)} baseline ${JSON.stringify(base)}`);
+  if (DRY) { result.dry = { sendButton: await evaluate(`Boolean(document.querySelector('.main-chat-send-btn'))`), notifications: records().size }; throw new Error('dry run: nothing sent'); }
+
+  // 1. Chat open: E1 and E2 back to back.
+  let before = snapshot();
+  const s1 = { cue: await cue(1, 'please reply E1 and E2, back to back') };
+  s1.E1 = await waitIncoming('E1', base.E1);
+  s1.E2 = s1.E1 && await waitIncoming('E2', base.E2, 60000);
+  await sleep(3000);
+  s1.notificationsWhileOpen = [...records()].filter(([k, r]) => before.get(k) !== JSON.stringify(r)).map(([, r]) => r);
+  result.steps.s1 = s1; save(); log(`s1 ${JSON.stringify(s1)}`);
+  if (!s1.E1 || !s1.E2) throw new Error('E1/E2 not received');
+
+  // 2. Own send with the response lost, then E3.
+  const s2 = { cue: await cue(2, 'now reply E3', { lose: true }) };
+  s2.copiesOnScreen = JSON.parse(await selfRows(s2.cue.body) || '[]').length;
+  s2.E3 = await waitIncoming('E3', base.E3);
+  s2.copiesOnServer = await evaluate(`(async () => {
+    const id = new URLSearchParams(location.search).get('threadId') || (await (await fetch('https://api.rorasocial.com/rora/main/messages/threads', { credentials: 'include' })).json()).threads?.find((t) => /missMakim4|iamnaym0ri/i.test(JSON.stringify(t)))?.id;
+    if (!id) return 'thread id unknown';
+    const json = await (await fetch('https://api.rorasocial.com/rora/main/messages/threads/' + id + '?limit=40', { credentials: 'include' })).json();
+    return (json.messages || []).filter((m) => String(m.body || m.text || '').trim() === ${JSON.stringify(s2.cue.body)}).length;
+  })()`);
+  result.steps.s2 = s2; save(); log(`s2 ${JSON.stringify(s2)}`);
+  if (!s2.E3) throw new Error('E3 not received');
+
+  // 3. Behind the list: E4 with the list on screen, then open the conversation.
+  const s3 = { cue: await cue(3, 'in about 10 s, reply E4') };
+  adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+  await sleep(1500);
+  s3.viewAfterBack = JSON.parse(await view() || '{}');
+  const t3 = Date.now();
+  while (Date.now() - t3 < REPLY_WAIT_MS) { const r = JSON.parse(await listRowHas('E4') || '{}'); if (r.shows) { s3.listShowedE4 = { at: utc(), unreadMark: r.unreadMark }; break; } await sleep(300); }
+  const readsBefore = result.network.filter((l) => l.includes('read credit')).length;
+  await evaluate(`(() => { const r = ${THREAD_ROW}; if (r) r.click(); return Boolean(r); })()`);
+  await sleep(3500);
+  s3.afterOpen = { view: JSON.parse(await view() || '{}'), E4shown: Number(await countIncoming('E4')) > base.E4, readCredits: result.network.filter((l) => l.includes('read credit')).length - readsBefore };
+  result.steps.s3 = s3; save(); log(`s3 ${JSON.stringify(s3)}`);
+  if (!s3.listShowedE4) throw new Error('E4 not seen on the list');
+
+  // 4. Background, process alive: E5's notification, tapped (warm).
+  const s4 = { cue: await cue(4, 'in about 10 s, reply E5') };
+  await go('/profile/mr.jj'); await sleep(800);
+  before = snapshot(); home(); await sleep(1200);
+  s4.processAlive = Boolean(pidOf());
+  s4.notification = await waitNewNotification(before);
+  if (!s4.notification) throw new Error('no notification for E5');
+  await sleep(1500);
+  s4.tap = await tapNotification();
+  const t4 = Date.now(); await sleep(1200); await attach();
+  s4.E5 = await waitIncoming('E5', base.E5, 20000);
+  s4.landed = { afterTapMs: Date.now() - t4, ...JSON.parse(await view() || '{}') };
+  s4.samePid = pidOf() === result.source.pid;
+  await sleep(1500);
+  s4.notificationAfter = [...records().values()];
+  result.steps.s4 = s4; save(); log(`s4 ${JSON.stringify(s4)}`);
+
+  // 5. Process killed (am kill, not force-stop): E6's notification, tapped (cold).
+  if (!s4.E5) await openDm();
+  const s5 = { cue: await cue(5, 'in about 15 s, reply E6') };
+  before = snapshot(); home(); await sleep(1000);
+  for (let i = 0; i < 4 && pidOf(); i += 1) { adbQuiet('shell', 'am', 'kill', PKG); await sleep(700); }
+  s5.killedBy = pidOf() ? 'sigkill' : 'am kill';
+  if (pidOf()) { adbQuiet('shell', 'run-as', PKG, 'kill', '-9', pidOf()); await sleep(800); }
+  s5.processAfterKill = pidOf() ? 'alive' : 'gone';
+  if (ws) { try { ws.close(); } catch { /* gone */ } ws = null; }
+  s5.notification = await waitNewNotification(before);
+  s5.processStartedByPush = Boolean(pidOf());
+  if (!s5.notification) throw new Error('no notification for E6');
+  await sleep(1500);
+  s5.tap = await tapNotification();
+  const t5 = Date.now(); await sleep(1500); s5.attachedPid = await attach(30000);
+  s5.E6 = await waitIncoming('E6', base.E6, 25000);
+  s5.landed = { afterTapMs: Date.now() - t5, ...JSON.parse(await view() || '{}') };
+  await sleep(1500);
+  s5.notificationAfter = [...records().values()];
+  result.source.coldPid = pidOf();
+  result.steps.s5 = s5; save(); log(`s5 ${JSON.stringify(s5)}`);
+
+  // 6. Background, then resumed from the launcher (no tap).
+  if (!s5.E6) await openDm();
+  const s6 = { cue: await cue(6, 'in about 10 s, reply E7') };
+  before = snapshot(); home(); await sleep(1000);
+  s6.notification = await waitNewNotification(before);
+  await sleep(2000);
+  const reads6 = result.network.filter((l) => l.includes('read credit')).length;
+  adbQuiet('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1');
+  const t6 = Date.now(); await sleep(1000); await attach();
+  s6.E7 = await waitIncoming('E7', base.E7, 20000);
+  s6.resumed = { afterLaunchMs: Date.now() - t6, ...JSON.parse(await view() || '{}') };
+  await sleep(3000);
+  s6.readCredits = result.network.filter((l) => l.includes('read credit')).length - reads6;
+  s6.notificationAfter = [...records().values()];
+  result.steps.s6 = s6; save(); log(`s6 ${JSON.stringify(s6)}`);
+
+  // 7. Lock screen, both preview settings, original restored.
+  const s7 = { cue: await cue(7, 'the A16 now locks for a lock-screen check. Please reply E8 in about 90 s, then unlock the A16 once E8 has arrived there') };
+  fixture = spawn('node', [`${SP}/notification-fixture-server.mjs`], { cwd: SP, stdio: 'ignore' });
+  for (let i = 0; i < 20; i += 1) { try { if ((await fetch('http://127.0.0.1:8787/__log')).ok) break; } catch { /* starting */ } await sleep(300); }
+  if (!adbQuiet('reverse', '--list').includes('tcp:8787')) adb('reverse', 'tcp:8787', 'tcp:8787');
+  const G = '73'.repeat(16), TAG = 'ab'.repeat(16);
+  await evaluate(`window.Capacitor.Plugins.RoraDevice.setNotificationCredential({ credential: 'rpd1.fixture-credential-0001', expiresAt: '2026-11-01T00:00:00.000Z', apiOrigin: 'http://127.0.0.1:8787', detailsPath: '/rora/main/push/display', avatarPath: '/rora/main/push/display/avatar', bindingPath: '/rora/main/push/display/binding', attachmentTag: '${TAG}' }).then(() => 'stored')`);
+  await evaluate(`window.Capacitor.Plugins.RoraDevice.debugDeliverConversationPush({ data: { v: '2', c: 'directMessages', a: '${TAG}', e: '990001', g: '${G}', n: '1', s: '1' } }).then(() => 'delivered')`);
+  await sleep(4000);
+  s7.fixtureRecord = [...records().values()].find((r) => r.title === '<named>' || /sent you/.test(r.text || '')) || null;
+  const keyguardText = (name) => {
+    const xml = uiDump(name);
+    const texts = [...xml.matchAll(/text="([^"]*)"/g)].map((m) => m[1]);
+    return {
+      fixtureName: texts.some((t) => t === 'fixture.dm'),
+      fixtureBody: texts.filter((t) => /^sent you \d+ new messages?$/.test(t)),
+      publicVersion: texts.filter((t) => /^You have \d+ new messages?$/.test(t) || t === 'Rora'),
+      hiddenNote: texts.filter((t) => /content(s)? hidden|hidden content|sensitive/i.test(t)),
+      keyguard: /isKeyguardShowing=true/.test(adbQuiet('shell', 'dumpsys', 'window')),
+    };
+  };
+  // Past the 5 s "lock after" delay, so the keyguard is really up whatever the side-button setting is.
+  const relock = async () => { adbQuiet('shell', 'input', 'keyevent', 'KEYCODE_SLEEP'); await sleep(6500); adbQuiet('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP'); await sleep(3000); };
+  await relock();
+  s7.previewOn = keyguardText('keyguard-preview-on');
+  adb('shell', 'settings', 'put', 'secure', LOCK_KEY, '0');
+  await relock();
+  s7.previewOff = keyguardText('keyguard-preview-off');
+  adb('shell', 'settings', 'put', 'secure', LOCK_KEY, originalPreview || '1');
+  await relock();
+  s7.previewRestored = keyguardText('keyguard-preview-restored');
+  s7.settingNow = adbQuiet('shell', 'settings', 'get', 'secure', LOCK_KEY).trim();
+  log(`s7 captured ${JSON.stringify(s7)}`);
+  // Doze: screen off and locked, the device forced into deep idle; the owner's E8 must still arrive.
+  const beforeE8 = snapshot();
+  adbQuiet('shell', 'input', 'keyevent', 'KEYCODE_SLEEP'); await sleep(2000);
+  dozeForced = true;
+  s7.doze = { forced: adbQuiet('shell', 'dumpsys', 'deviceidle', 'force-idle').trim().slice(0, 80), stateAfterForce: adbQuiet('shell', 'dumpsys', 'deviceidle', 'get', 'deep').trim(), at: utc() };
+  s7.doze.E8 = await waitNewNotification(beforeE8, 4 * 60 * 1000);
+  s7.doze.stateAtArrival = adbQuiet('shell', 'dumpsys', 'deviceidle', 'get', 'deep').trim();
+  adbQuiet('shell', 'dumpsys', 'deviceidle', 'unforce'); dozeForced = false;
+  s7.doze.stateAfterRelease = adbQuiet('shell', 'dumpsys', 'deviceidle', 'get', 'deep').trim();
+  adbQuiet('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
+  log(`s7 doze ${JSON.stringify(s7.doze)}`);
+  // The owner unlocks.
+  const t7 = Date.now();
+  while (Date.now() - t7 < 10 * 60 * 1000 && /isKeyguardShowing=true/.test(adbQuiet('shell', 'dumpsys', 'window'))) await sleep(1000);
+  s7.unlocked = !/isKeyguardShowing=true/.test(adbQuiet('shell', 'dumpsys', 'window'));
+  await sleep(1500); await attach();
+  s7.fixtureCleared = await evaluate(`window.Capacitor.Plugins.RoraDevice.clearNotificationState().then(() => 'cleared')`);
+  result.steps.s7 = s7; save(); log(`s7 ${JSON.stringify(s7)}`);
+} catch (e) {
+  result.stopped = String(e.message).slice(0, 200);
+  log(`stopped: ${result.stopped}`);
+} finally {
+  // Always: the original preview setting back, no paused requests, the fixture server gone.
+  if (originalPreview && adbQuiet('shell', 'settings', 'get', 'secure', LOCK_KEY).trim() !== originalPreview) adbQuiet('shell', 'settings', 'put', 'secure', LOCK_KEY, originalPreview);
+  result.previewSettingAtEnd = adbQuiet('shell', 'settings', 'get', 'secure', LOCK_KEY).trim();
+  if (fixture) { try { fixture.kill(); } catch { /* gone */ } }
+  if (dozeForced) adbQuiet('shell', 'dumpsys', 'deviceidle', 'unforce');
+  result.dozeAtEnd = adbQuiet('shell', 'dumpsys', 'deviceidle', 'get', 'deep').trim();
+  adbQuiet('reverse', '--remove', 'tcp:8787');
+  await send('Fetch.disable').catch(() => {});
+  result.finished = new Date().toISOString();
+  save();
+  if (ws) { try { ws.close(); } catch { /* gone */ } }
+  console.log(JSON.stringify({ stopped: result.stopped ?? null, steps: Object.keys(result.steps), out: OUT }));
+  process.exit(0);
+}
