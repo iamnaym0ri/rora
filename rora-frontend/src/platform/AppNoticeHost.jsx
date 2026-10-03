@@ -75,6 +75,24 @@ function safeArea() {
   return area;
 }
 
+// Where a `position: fixed` box at 0,0 sits in the coordinates the rects here
+// are read in. Usually 0,0. On the iPhone with the keyboard up, WebKit scrolls
+// the visual viewport and reports rects relative to what is visible, while
+// fixed boxes stay with the layout viewport above it (y −415 on an iPhone 11),
+// which put a notice off the top of the screen. A zero-size fixed probe
+// measures the difference on any engine, without asking which one it is.
+let originProbe = null;
+function fixedOrigin() {
+  if (!originProbe?.isConnected) {
+    originProbe = document.createElement("div");
+    originProbe.setAttribute("aria-hidden", "true");
+    originProbe.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none";
+    document.body.appendChild(originProbe);
+  }
+  const rect = originProbe.getBoundingClientRect();
+  return { x: rect.left, y: rect.top };
+}
+
 function headerBottom(area) {
   let bottom = null;
   for (const node of document.querySelectorAll(HEADERS)) {
@@ -125,7 +143,8 @@ function AtControl({ item, path, area }) {
           const below = rect.bottom + GAP_PX;
           const top = below + height <= lowestPoint(area) ? below : Math.max(area.top + GAP_PX, rect.top - GAP_PX - height);
           const left = Math.min(Math.max(8, rect.left + rect.width / 2 - width / 2), window.innerWidth - 8 - width);
-          node.style.translate = `${Math.round(left)}px ${Math.round(top)}px`;
+          const origin = fixedOrigin();
+          node.style.translate = `${Math.round(left - origin.x)}px ${Math.round(top - origin.y)}px`;
           node.style.visibility = "visible";
         }
       }
@@ -151,7 +170,7 @@ function UnderHeader({ item, area }) {
   useLayoutEffect(() => {
     let frame = 0;
     const place = () => {
-      if (ref.current) ref.current.style.top = `${Math.round(headerBottom(area))}px`;
+      if (ref.current) ref.current.style.top = `${Math.round(headerBottom(area) - fixedOrigin().y)}px`;
       frame = window.requestAnimationFrame(place);
     };
     place();
