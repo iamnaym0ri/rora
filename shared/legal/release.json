@@ -251,7 +251,7 @@
     "embed-worker/rora_embed_worker.py": "e4045679f8a272219b2ec80d3e76f90608e10fc04fe3cb54a06e21da9859c01a",
     "infra/cloudflare/README.md": "e70abd75490e90fa6393f3f87dd3d257c17ffb7ef9aba5ef8f775b2ebc530058",
     "infra/cloudflare/cache-rules.json": "e8cc6ef466cc17c4d5873137a27509b8b93a6357a9f046728635f077f47801d6",
-    "infra/cloudflare/purge-runbook.md": "77b2badcbeada1e554b7ad2712425f85687a1def35c7546460650296fbb6e423",
+    "infra/cloudflare/purge-runbook.md": "2269754c9ac72158d0b246a21e9f047ec6ebf175489b68ab60a8cf838c9102c3",
     "infra/legal-release/backend.Dockerfile": "347532ae918ba6ea56cad6934b6f44bc6b3b6e4698a55761eb79e1a674360316",
     "infra/legal-release/backend.Dockerfile.dockerignore": "ed17bc94019fa2667f9212ef70d9148f38b8205ec94a53553902177e22276b75",
     "infra/legal-release/embed.Dockerfile": "6babb5f6777b6b481af4e1a03146d46a3a34a373f44c3dddf2ad0bdbe7cb5ead",
