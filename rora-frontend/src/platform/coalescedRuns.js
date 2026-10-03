@@ -24,16 +24,26 @@ export function createCoalescedRuns({ leadingMs = 0, wait = (ms) => new Promise(
     const entry = { again: false, done: null };
     active.set(key, entry);
     entry.done = (async () => {
+      // A run that throws still owes the requests that waited on it their
+      // trailing run; only the last run's failure is reported.
+      let failure = null;
       try {
         if (leadingMs > 0) await wait(leadingMs);
         let keepGoing = true;
         do {
           entry.again = false;
-          keepGoing = (await run()) !== false;
+          try {
+            keepGoing = (await run()) !== false;
+            failure = null;
+          } catch (error) {
+            failure = error;
+            keepGoing = true;
+          }
         } while (keepGoing && entry.again);
       } finally {
         active.delete(key);
       }
+      if (failure) throw failure;
     })();
     return entry.done;
   };

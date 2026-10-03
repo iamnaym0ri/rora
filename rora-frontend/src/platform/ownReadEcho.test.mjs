@@ -47,3 +47,58 @@ test("nothing is folded without a read, for another thread, after the window, or
   fold.cancel(2);
   assert.equal(classifyThreadEvent(fold, "2", "UPDATE"), "doorbell", "the read failed: no echo expected");
 });
+
+// 8B round 3: a Main doorbell carries no kind, so a fold is only right when
+// the server confirms the read moved the mark (the read answer's `changed`).
+
+test("a read confirmed to have moved the mark keeps its fold, whichever lands first", () => {
+  const { clock, fold } = clockFold();
+  fold.expect("2");
+  clock.t += 100;
+  assert.equal(classifyThreadEvent(fold, "2", "UPDATE"), "echo", "the echo lands before the read's answer");
+  assert.equal(fold.settle("2", true), false, "confirmed: nothing to reread");
+  fold.expect("2");
+  assert.equal(fold.settle("2", true), false, "the answer lands first");
+  clock.t += 100;
+  assert.equal(classifyThreadEvent(fold, "2", "UPDATE"), "echo", "then the echo is folded");
+});
+
+test("an unconfirmed read rereads a doorbell it already folded: it may have been an edit or a delete", () => {
+  for (const moved of [false, undefined]) {
+    const { clock, fold } = clockFold();
+    fold.expect("2");
+    clock.t += 100;
+    assert.equal(classifyThreadEvent(fold, "2", "UPDATE"), "echo");
+    assert.equal(fold.settle("2", moved), true, `moved ${String(moved)}: the folded doorbell is reread`);
+    assert.equal(fold.settle("2", moved), false, "only once");
+  }
+});
+
+test("an unconfirmed read closes the window: a doorbell after its answer is a full reread", () => {
+  const { clock, fold } = clockFold();
+  fold.expect("2");
+  assert.equal(fold.settle("2", false), false, "nothing folded yet");
+  clock.t += 100;
+  assert.equal(classifyThreadEvent(fold, "2", "UPDATE"), "doorbell");
+});
+
+test("a failed read rereads a doorbell it folded, and a new read starts clean", () => {
+  const { clock, fold } = clockFold();
+  fold.expect("2");
+  clock.t += 100;
+  assert.equal(classifyThreadEvent(fold, "2", "UPDATE"), "echo");
+  assert.equal(fold.cancel("2"), true);
+  fold.expect("2");
+  assert.equal(fold.settle("2", false), false, "the earlier fold belonged to the earlier read");
+});
+
+test("window edges: folded at exactly the window, not one millisecond after", () => {
+  const { clock, fold } = clockFold();
+  fold.expect("2");
+  clock.t += 1500;
+  assert.equal(classifyThreadEvent(fold, "2", "UPDATE"), "echo");
+  fold.expect("2");
+  clock.t += 1501;
+  assert.equal(classifyThreadEvent(fold, "2", "UPDATE"), "doorbell");
+  assert.equal(fold.settle("2", false), false, "an expired window folded nothing");
+});
