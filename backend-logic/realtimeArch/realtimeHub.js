@@ -49,6 +49,7 @@ const counters = {
   resyncsSent: 0,
   slowClients: 0,
   authoritySweeps: 0,
+  sessionClosures: 0,
 };
 
 let sweepTimer = null;
@@ -73,8 +74,13 @@ function removeFrom(map, key, value) {
  *
  * `write(frameName, data)` is supplied by the transport so the hub never needs
  * to know it is speaking SSE — the same hub would serve a WebSocket unchanged.
+ *
+ * `sessionTag` names the session that opened the stream, so ending that
+ * session can end its streams (`closeSessionConnections`). It is an opaque
+ * digest minted by `realtimeSessions.js` — never the session id — and it is
+ * never logged, reported in a snapshot or written to a frame.
  */
-export function openConnection({ userId, write, close }) {
+export function openConnection({ userId, sessionTag = null, write, close }) {
   const limits = realtimeLimits();
   if (connections.size >= limits.maxConnections) {
     return { ok: false, code: "connection_limit" };
@@ -92,6 +98,7 @@ export function openConnection({ userId, write, close }) {
   const connection = {
     id,
     userId,
+    sessionTag: sessionTag || null,
     write,
     close,
     topics: new Set(),
@@ -123,6 +130,41 @@ export function closeConnection(connectionId, reason = "closed") {
 
 export function getConnection(connectionId) {
   return connections.get(connectionId) || null;
+}
+
+/**
+ * Close this instance's streams for sessions that have ended.
+ *
+ * `sessionTags` (an array) names the ended sessions — a sign-out, one device
+ * revoked by its owner. `sessionTags: null` means every session of the account
+ * ended except the ones in `keepTags` — sign out everywhere else, a password
+ * change or reset, deletion, deactivation, a moderation action. Anything else
+ * closes nothing, so a malformed bus message can never widen into an
+ * account-wide close.
+ *
+ * Only the named account's streams are considered, so a tag can never reach
+ * another account's stream. A stream with no tag cannot be attributed to a
+ * session, so it ends only in the account-wide case.
+ */
+export function closeSessionConnections({ userId, sessionTags, keepTags = [], reason = "session_ended" }) {
+  const owner = Number(userId);
+  if (!Number.isInteger(owner) || owner <= 0) return 0;
+  if (sessionTags !== null && !Array.isArray(sessionTags)) return 0;
+  if (!Array.isArray(keepTags)) return 0;
+
+  const only = sessionTags ? new Set(sessionTags) : null;
+  const keep = new Set(keepTags);
+  let closed = 0;
+  for (const [ownerId, ids] of [...byUser]) {
+    if (Number(ownerId) !== owner) continue;
+    for (const connectionId of [...ids]) {
+      const tag = connections.get(connectionId)?.sessionTag || null;
+      const ended = only ? Boolean(tag && only.has(tag)) : !(tag && keep.has(tag));
+      if (ended && closeConnection(connectionId, reason)) closed += 1;
+    }
+  }
+  counters.sessionClosures += closed;
+  return closed;
 }
 
 // ─── Delivery ────────────────────────────────────────────────────────────────

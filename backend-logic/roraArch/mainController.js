@@ -48,6 +48,7 @@ import * as verseHub from "./services/verseHubService.js";
 import * as inbox from "./services/inboxService.js";
 import * as push from "../pushArch/pushRegistrationService.js";
 import * as pushDisplay from "../pushArch/pushDisplayService.js";
+import { endSessionStreams } from "../realtimeArch/realtimeSessions.js";
 import * as onboarding from "./services/onboardingService.js";
 
 // Foundation services (redesign prep)
@@ -892,7 +893,15 @@ router.post("/logout", (req, res) => {
     });
   }
   const pushCookieOptions = push.sessionInstallationCookieOptions(req.session?.cookie);
+  const sessionId = req.sessionID;
   req.session.destroy(() => {
+    // Signing out reaches this session's realtime streams too: a stream is one
+    // long request that would not otherwise notice the deleted row until its
+    // own next check. Only THIS session's streams; the account's other tabs
+    // and devices stay connected. After the destroy, not before it, so a
+    // stream registering concurrently either receives this or finds no
+    // session when it checks.
+    if (Number.isInteger(userId) && userId > 0) endSessionStreams({ userId, session: sessionId });
     res.clearCookie("connect.sid");
     res.clearCookie(push.SESSION_INSTALLATION_COOKIE, pushCookieOptions);
     res.status(200).json({ message: "Successfully logged out :)" });

@@ -39,6 +39,7 @@ import {
   setSubscriptions,
 } from "./realtimeHub.js";
 import { realtimeBusSnapshot } from "./realtimeBus.js";
+import { sessionStillHolds, streamSessionTag } from "./realtimeSessions.js";
 
 const router = express.Router();
 
@@ -80,6 +81,23 @@ router.get(
     const userId = req.user?.id ?? req.session?.user?.id;
     const limits = realtimeLimits();
 
+    // The session as this stream knows it for the rest of its life: a tag so
+    // ending the session can find its streams, and the store and id for the
+    // stream's own re-checks. The id stays in this closure and is never logged.
+    const sessionStore = req.sessionStore;
+    const sessionId = req.sessionID;
+    const sessionTag = streamSessionTag(sessionId);
+    const sessionHolds = () => sessionStillHolds({ store: sessionStore, sessionId, userId });
+    // express-session writes a request's session back when its response ENDS.
+    // For a stream that is a snapshot up to `maxConnectionSeconds` old, saved
+    // over whatever other requests wrote since — and, when the stream is being
+    // closed BECAUSE its session was signed out or revoked, a write that
+    // re-creates the very session that was just deleted. Unsetting it is
+    // express-session's documented way to keep the stored session and ignore
+    // this request's changes (`unset: "keep"`, the default; server.js does not
+    // override it).
+    delete req.session;
+
     res.writeHead(200, {
       "Content-Type": "text/event-stream; charset=utf-8",
       // `no-transform` matters as much as `no-cache`: a proxy that "helpfully"
@@ -102,6 +120,7 @@ router.get(
 
     const opened = openConnection({
       userId,
+      sessionTag,
       write,
       close: () => {
         if (closed) return;
@@ -119,6 +138,20 @@ router.get(
     const connection = opened.connection;
     res.on("drain", () => resumeConnection(connection.id));
     req.on("close", () => { closed = true; closeConnection(connection.id, "client_closed"); });
+
+    // A sign-out that finished while this request was being authorized found
+    // no stream to close. Now that the stream is registered, read the session
+    // once more: whichever came first, the stream does not outlive it.
+    try {
+      if (!(await sessionHolds())) {
+        closeConnection(connection.id, "session_ended");
+        return undefined;
+      }
+    } catch {
+      closeConnection(connection.id, "session_status_unavailable");
+      return undefined;
+    }
+    if (closed) return undefined;
 
     write(FRAME.READY, {
       protocolVersion: REALTIME_PROTOCOL_VERSION,
@@ -142,10 +175,19 @@ router.get(
         logger.warn({ err: error }, "[realtime] initial subscription failed");
       }
     }
+    // The client left during setup: start no timers for a stream that is gone.
+    if (closed) return undefined;
 
     const heartbeat = setInterval(async () => {
       if (closed) return;
       try {
+        // The backstop for a missed sign-out or revocation signal (a lost bus
+        // hop, a revocation made by a process that holds no streams): a stream
+        // whose session no longer exists ends within one interval.
+        if (!(await sessionHolds())) {
+          closeConnection(connection.id, "session_ended");
+          return;
+        }
         if (await getAccountLifecycle(userId)) {
           closeConnection(connection.id, "account_pending_deletion");
           return;
