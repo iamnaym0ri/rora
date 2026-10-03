@@ -336,6 +336,23 @@ export const VERSE_ACCESS_SURFACES = Object.freeze([
       "Every share type that resolves into a Verse, for both the crawler-facing OG entry and the JSON contract the SPA reads. "
       + "A future share type inherits it, because the gate is on the resolver rather than on a route.",
   },
+  // ── /rora/main — a Verse post reached by its id ─────────────────────────
+  {
+    // R2. Main's interaction routes name a POST, never a Verse:
+    // `/content/:postId/*` and `/feed/posts/:postId/*` carry no Verse
+    // coordinate, so `main_verse_router` above never fires for them. The Verse
+    // becomes known only when the post resolves, so the gate sits on the
+    // resolver every such route shares — the same shape as share resolution.
+    surface: "main_post_interactions",
+    mount: "/rora/main",
+    file: "roraArch/services/mainPostAccess.js",
+    site: "visiblePostReferences",
+    accessClass: ACCESS_CLASS.DIRECT_ENTRY,
+    gate: GATE_MECHANISM.CALL_SITE,
+    covers:
+      "Every Main route that reaches a post by id — comments and their list, likes and their list, saves, DM shares and card "
+      + "refresh, the inbox, friend activity, reliable actions and share tracking — for a post whose Verse is quarantined.",
+  },
   // ── Exempt by class ─────────────────────────────────────────────────────
   {
     surface: "moderation_intake",

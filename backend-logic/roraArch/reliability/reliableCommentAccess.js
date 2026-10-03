@@ -7,6 +7,13 @@ export async function reliableCommentAccess(req, post, userId, { db = supabase, 
   if (post.verse_type == null) return null;
   const deny = () => { throw Object.assign(new Error('This comment destination is no longer available.'), { status: 403, code: 'operation_target_unavailable' }); };
   if (!post.verse_id) return deny();
+  // A name-keyed predefined post (`aesthetics`, `grunge`) has no numeric Verse
+  // id to re-resolve here, and asking the int `verses.verse_id` for one failed
+  // the whole write with a 500. Both callers have already applied Main's Verse
+  // read rule (mainPostAccess.js resolves the label as media_resolve_verse_v1
+  // does), the write path then requires a seat in that Verse, and predefined
+  // Verses carry no recipe to check, so there is nothing further to decide.
+  if (!/^[0-9]+$/.test(String(post.verse_id))) return null;
   const verse = await checked(db.from('verses').select('verse_id,owner_user_id,status,is_predefined,compiled_payload').eq('verse_id',post.verse_id).maybeSingle());
   if (!verse || verse.status !== 'active' || !await subjectVisible('post',post.id,db)
     || !await subjectVisible('verse_profile',verse.verse_id,db) || !await accountEligible(post.user_id,db)
