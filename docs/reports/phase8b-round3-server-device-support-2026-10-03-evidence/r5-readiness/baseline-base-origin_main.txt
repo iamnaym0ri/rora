@@ -1,0 +1,52 @@
+
+== origin/main @ 2fa5ec78 2026-10-03T01:12:37-07:00 docs(phase-8b): round 2 report - the 409 on account 78 is the minor-profile protection
+FAIL      js.boundary.reason                       src/platform/sessionBoundary.js:12  -- reset() takes no reason (r4 shape)
+FAIL      js.auth.reasons                          src/Auth.jsx:112,288,313  -- missing reasons: logout, account_change, restricted, session_ended, session_start; 3 reset call(s) pass no reason
+FAIL      js.auth.logoutReason                     src/Auth.jsx:288,294
+FAIL      js.auth.restrictedReason                 src/Auth.jsx:313
+FAIL      js.auth.sessionEndKeepsEnrollment        src/Auth.jsx:153,226,294,304,338,362  -- no reason at all: a 401/440 session end reaches reset() exactly like a logout and the observer clears
+PASS      js.axios.440hook                         src/axios.jsx:221,222
+FAIL      js.reconciler.resetMapping               src/platform/pushReconciler.js:19  -- reset() ignores the reason and never clears
+PASS      js.reconciler.abortAlways                src/platform/pushReconciler.js:19
+REVIEW    js.reconciler.lateStore                  src/platform/pushReconciler.js
+NOT FOUND js.bridge.checkBinding                   
+NOT FOUND js.bridge.compatFallback                 
+NOT FOUND js.bridge.bindingPathForwarded             -- bindingPath not forwarded (native binding check would answer unknown)
+NOT FOUND js.bridge.protocol1Drops                 
+FAIL      js.controller.checkBindingWired          src/platform/pushController.js
+NOT FOUND js.roraDevice.declared                   
+PASS      js.accountRequests.lateAnswers           src/platform/accountRequests.js:8,9,17,31
+NOT FOUND js.rule1.capabilities                    src/platform/pushReconciler.js
+NOT FOUND js.rule5.v2Accepted                      src/platform/pushTap.js
+NOT FOUND js.badge.accountCheck                      -- no module calls /push/badge
+PASS      cross.badge.oneScheduler                 
+NOT FOUND js.binding.foregroundRecheck             src/platform/NativePlatformBridge.jsx  -- no foreground caller of the binding check found outside the reconciler
+NOT FOUND android.bindingStatus.method             android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java
+NOT FOUND android.bindingStatus.mapping            android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java
+NOT FOUND android.bindingStatus.request            android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java
+NOT FOUND android.bindingStatus.revokedClears      android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java
+NOT FOUND android.bindingStatus.staleGuard         android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java
+NOT FOUND android.bindingPath.pinned               android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java  -- binding path constant absent
+NOT FOUND android.setCredential.tagChangeClear     android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java  -- stores over a different binding without clearing its notifications/identity cache
+NOT FOUND android.enrich.recheck                   
+NOT FOUND android.v2.dropsForeign                  
+FAIL      android.messaging.singleOwner            android/app/src/main/AndroidManifest.xml
+NOT FOUND ios.bindingStatus.method                 ios/App/App/SceneDelegate.swift
+NOT FOUND ios.bindingStatus.mapping                
+NOT FOUND ios.bindingStatus.revokedClears          ios/App/App/SceneDelegate.swift
+NOT FOUND ios.bindingStatus.staleGuard             ios/App/App/SceneDelegate.swift
+NOT FOUND ios.bindingPath.validatedPinned            -- validated() has no bindingPath
+NOT FOUND ios.setCredential.bindingPath            
+NOT FOUND ios.setCredential.tagChangeClear         
+NOT FOUND ios.nse.minimalFallback                  
+NOT FOUND ios.nse.minimalCases                       -- no minimal fallback to route to
+NOT FOUND ios.nse.postFetchRecheck                   -- RoraNotificationStore.load() calls in the extension: 0 (the route decision only)
+NOT FOUND ios.categories.match                       -- no category registration
+NOT FOUND ios.nse.revokedDeletes                   
+NOT FOUND record.readiness                         
+FAIL      probe.boundary.reason                    src/platform/sessionBoundary.js
+FAIL      probe.reconciler.mapping                 src/platform/pushReconciler.js
+FAIL      probe.events.semantics                   src/platform/pushReconciler.js
+PASS      probe.events.401keeps                    src/Auth.jsx:304
+VERDICT android: NOT READY  pass=2 fail=8 notFound=11 review=0  blocking: js.boundary.reason FAIL; js.auth.reasons FAIL; js.auth.logoutReason FAIL; js.auth.restrictedReason FAIL; js.auth.sessionEndKeepsEnrollment FAIL; js.reconciler.resetMapping FAIL; js.bridge.checkBinding NOT FOUND; js.bridge.compatFallback NOT FOUND; js.bridge.bindingPathForwarded NOT FOUND; js.controller.checkBindingWired FAIL; js.badge.accountCheck NOT FOUND; js.badge.iosOnly NOT FOUND; android.bindingStatus.method NOT FOUND; android.bindingStatus.mapping NOT FOUND; android.bindingStatus.revokedClears NOT FOUND; android.bindingStatus.staleGuard NOT FOUND; android.bindingPath.pinned NOT FOUND; android.setCredential.tagChangeClear NOT FOUND; android.messaging.singleOwner FAIL
+VERDICT ios: NOT READY  pass=2 fail=7 notFound=14 review=0  blocking: js.boundary.reason FAIL; js.auth.reasons FAIL; js.auth.logoutReason FAIL; js.auth.restrictedReason FAIL; js.auth.sessionEndKeepsEnrollment FAIL; js.reconciler.resetMapping FAIL; js.bridge.checkBinding NOT FOUND; js.bridge.compatFallback NOT FOUND; js.bridge.bindingPathForwarded NOT FOUND; js.controller.checkBindingWired FAIL; js.badge.accountCheck NOT FOUND; js.badge.ordering NOT FOUND; ios.bindingStatus.method NOT FOUND; ios.bindingStatus.mapping NOT FOUND; ios.bindingStatus.revokedClears NOT FOUND; ios.bindingStatus.staleGuard NOT FOUND; ios.bindingPath.validatedPinned NOT FOUND; ios.setCredential.tagChangeClear NOT FOUND; ios.nse.minimalFallback NOT FOUND; ios.nse.postFetchRecheck NOT FOUND

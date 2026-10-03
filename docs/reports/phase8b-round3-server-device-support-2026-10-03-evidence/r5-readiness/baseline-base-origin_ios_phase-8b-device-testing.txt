@@ -1,0 +1,59 @@
+
+== origin/ios/phase-8b-device-testing @ 9987fb33 2026-10-02T19:59:01-05:00 docs(phase-8b): owner results, B1/N1 and the spacing withdrawal, candidate 9b7fec9c
+FAIL      js.boundary.reason                       src/platform/sessionBoundary.js:12  -- reset() takes no reason (r4 shape)
+FAIL      js.auth.reasons                          src/Auth.jsx:112,288,313  -- missing reasons: logout, account_change, restricted, session_ended, session_start; 3 reset call(s) pass no reason
+FAIL      js.auth.logoutReason                     src/Auth.jsx:288,294
+FAIL      js.auth.restrictedReason                 src/Auth.jsx:313
+FAIL      js.auth.sessionEndKeepsEnrollment        src/Auth.jsx:153,226,294,304,338,362  -- no reason at all: a 401/440 session end reaches reset() exactly like a logout and the observer clears
+PASS      js.axios.440hook                         src/axios.jsx:245,246
+FAIL      js.reconciler.resetMapping               src/platform/pushReconciler.js:24,28  -- reset() ignores the reason and clears on every boundary (r4), including session end and every cold start
+PASS      js.reconciler.abortAlways                src/platform/pushReconciler.js:24
+PASS      js.reconciler.lateStore                  src/platform/pushReconciler.js:28,82
+NOT FOUND js.bridge.checkBinding                   src/platform/notificationBridge.js
+NOT FOUND js.bridge.compatFallback                 src/platform/notificationBridge.js
+FAIL      js.bridge.bindingPathForwarded           src/platform/notificationBridge.js:38  -- bindingPath not forwarded (native binding check would answer unknown)
+PASS      js.bridge.protocol1Drops                 src/platform/notificationBridge.js:58
+FAIL      js.controller.checkBindingWired          src/platform/pushController.js:54
+FAIL      js.roraDevice.declared                   src/platform/roraDevice.js
+PASS      js.accountRequests.lateAnswers           src/platform/accountRequests.js:8,9,17,31
+PASS      js.rule1.capabilities                    src/platform/pushReconciler.js:6,66,70
+PASS      js.rule5.v2Accepted                      src/platform/pushTap.js:6
+FAIL      js.badge.accountCheck                    src/platform/notificationBridge.js:141  -- the /push/badge answer is applied without comparing its account to the account on screen
+REVIEW    js.badge.ordering                        src/platform/notificationBridge.js  -- no generation/sequence check in the badge module; only accountRequests.js aborts on a boundary (no ordering between two in-flight badge reads)
+PASS      js.badge.iosOnly                         src/platform/notificationBridge.js:137,141  -- guard in refreshBadge
+PASS      cross.badge.oneScheduler                 src/platform/notificationBridge.js
+NOT FOUND js.binding.foregroundRecheck             src/platform/NativePlatformBridge.jsx  -- no foreground caller of the binding check found outside the reconciler
+NOT FOUND android.bindingStatus.method             android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java
+NOT FOUND android.bindingStatus.mapping            android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java
+NOT FOUND android.bindingStatus.request            android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java
+NOT FOUND android.bindingStatus.revokedClears      android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java
+NOT FOUND android.bindingStatus.staleGuard         android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java
+FAIL      android.bindingPath.pinned               android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java  -- binding path constant absent
+FAIL      android.setCredential.tagChangeClear     android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java:129  -- stores over a different binding without clearing its notifications/identity cache
+PASS      android.enrich.recheck                   android/app/src/main/java/com/rorasocial/trial/ConversationNotifications.java:228,229
+PASS      android.v2.dropsForeign                  android/app/src/main/java/com/rorasocial/trial/ConversationNotifications.java:99
+PASS      android.messaging.singleOwner            android/app/src/main/AndroidManifest.xml:15,18,24
+NOT FOUND ios.bindingStatus.method                 ios/App/App/SceneDelegate.swift
+NOT FOUND ios.bindingStatus.mapping                
+NOT FOUND ios.bindingStatus.revokedClears          ios/App/App/SceneDelegate.swift
+NOT FOUND ios.bindingStatus.staleGuard             ios/App/App/SceneDelegate.swift
+FAIL      ios.bindingPath.validatedPinned          ios/App/RoraShared/RoraNotificationStore.swift  -- validated() has no bindingPath
+FAIL      ios.setCredential.bindingPath            ios/App/App/RoraNotifications.swift
+FAIL      ios.setCredential.tagChangeClear         ios/App/App/RoraNotifications.swift:49
+FAIL      ios.nse.minimalFallback                  ios/App/RoraNotificationService/NotificationService.swift
+FAIL      ios.nse.minimalCases                     ios/App/RoraNotificationService/NotificationService.swift  -- no minimal fallback to route to
+FAIL      ios.nse.postFetchRecheck                 ios/App/RoraNotificationService/NotificationService.swift:41  -- RoraNotificationStore.load() calls in the extension: 1 (the route decision only)
+NOT FOUND ios.categories.match                     ios/App/App/RoraNotifications.swift  -- only the fallback 'rora.conversation' is registered; the count categories are recommended, not required (§2)
+PASS      ios.nse.revokedDeletes                   ios/App/RoraNotificationService/NotificationService.swift:110
+NOT FOUND record.readiness                         
+FAIL      probe.boundary.reason                    src/platform/sessionBoundary.js
+FAIL      probe.reconciler.mapping                 src/platform/pushReconciler.js
+FAIL      probe.events.semantics                   src/platform/pushReconciler.js  -- a generic 401 clears notification state (reason null)
+FAIL      probe.events.401keeps                    src/Auth.jsx:304
+NOT FOUND probe.bridge.checkBinding                src/platform/notificationBridge.js
+FAIL      probe.bridge.storeBindingPath            src/platform/notificationBridge.js
+PASS      probe.badge.android                      src/platform/notificationBridge.js
+FAIL      probe.badge.iosAccount                   src/platform/notificationBridge.js
+REVIEW    probe.badge.iosLateLogout                src/platform/notificationBridge.js  -- module applies late answers; in the app only accountRequests.js aborts protect it
+VERDICT android: NOT READY  pass=4 fail=11 notFound=6 review=0  blocking: js.boundary.reason FAIL; js.auth.reasons FAIL; js.auth.logoutReason FAIL; js.auth.restrictedReason FAIL; js.auth.sessionEndKeepsEnrollment FAIL; js.reconciler.resetMapping FAIL; js.bridge.checkBinding NOT FOUND; js.bridge.compatFallback NOT FOUND; js.bridge.bindingPathForwarded FAIL; js.controller.checkBindingWired FAIL; js.badge.accountCheck FAIL; android.bindingStatus.method NOT FOUND; android.bindingStatus.mapping NOT FOUND; android.bindingStatus.revokedClears NOT FOUND; android.bindingStatus.staleGuard NOT FOUND; android.bindingPath.pinned FAIL; android.setCredential.tagChangeClear FAIL
+VERDICT ios: NOT READY  pass=2 fail=13 notFound=7 review=1  blocking: js.boundary.reason FAIL; js.auth.reasons FAIL; js.auth.logoutReason FAIL; js.auth.restrictedReason FAIL; js.auth.sessionEndKeepsEnrollment FAIL; js.reconciler.resetMapping FAIL; js.bridge.checkBinding NOT FOUND; js.bridge.compatFallback NOT FOUND; js.bridge.bindingPathForwarded FAIL; js.controller.checkBindingWired FAIL; js.badge.accountCheck FAIL; ios.bindingStatus.method NOT FOUND; ios.bindingStatus.mapping NOT FOUND; ios.bindingStatus.revokedClears NOT FOUND; ios.bindingStatus.staleGuard NOT FOUND; ios.bindingPath.validatedPinned FAIL; ios.setCredential.tagChangeClear FAIL; ios.nse.minimalFallback FAIL; ios.nse.postFetchRecheck FAIL

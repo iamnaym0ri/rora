@@ -1,0 +1,112 @@
+{
+ "at": "2026-10-03T18:22:22.875Z",
+ "ref": "68b6bd6f",
+ "steps": [
+  {
+   "name": "files",
+   "at": "2026-10-03T18:22:22.887Z",
+   "migration": {
+    "file": "backend-logic/scripts/sql/TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+    "sha256": "bd4442990ab2e78e8472dd8230df23a6de7ae6a9780e7af6d853b65c61f2136c"
+   },
+   "rollback": {
+    "file": "backend-logic/scripts/sql/TRACK_B_2026-10-03_media_byte_authority_closure.rollback.sql",
+    "sha256": "240a10611b36738e709725f041fa83bbd76dc6c545caf3e53dc1743fe6ce98ec"
+   }
+  },
+  {
+   "name": "recovery_point",
+   "at": "2026-10-03T18:22:24.076Z",
+   "md5": {
+    "media_verse_is_available_v1": "11a92b2bc588ac3c9a83f765cbe704aa",
+    "authorize_owned_media_v4": "730ec4a9c0a95dfe862726f4000b6b17",
+    "media_authority_change_v2": "6f2dffae4027165d4d62fbe8f668b7b5",
+    "media_cache_runtime_missing_v1": "b67d890b8146ea3ca29718c10bd2d2f0"
+   },
+   "equalsRollbackFile": true,
+   "containmentTriggers": 0,
+   "helperExists": false
+  },
+  {
+   "name": "preflight",
+   "at": "2026-10-03T18:22:24.239Z",
+   "current_user": "postgres",
+   "replica": false,
+   "long_xacts": 0,
+   "queue": {
+    "generation": 2575,
+    "processed_generation": 2575,
+    "last_error_code": null
+   },
+   "readiness": {
+    "ready": true,
+    "missing": []
+   }
+  },
+  {
+   "name": "authority_before",
+   "at": "2026-10-03T18:23:02.520Z",
+   "objects": 447,
+   "allowed": {
+    "a0": 132,
+    "a28": 141,
+    "a30": 133,
+    "a54": 132,
+    "a78": 132
+   }
+  },
+  {
+   "name": "applied",
+   "at": "2026-10-03T18:23:02.707Z",
+   "ms": 187
+  },
+  {
+   "name": "catalog_after",
+   "at": "2026-10-03T18:23:03.331Z",
+   "md5": {
+    "media_verse_is_available_v1": "a2dd7cfe64b00fb92383e5a4e61b7c67",
+    "authorize_owned_media_v4": "0d7af67adec30da54e3951c61651b310",
+    "media_authority_change_v2": "f53600c68fe32a0cd9070a7630e4ef91",
+    "media_cache_runtime_missing_v1": "e243569eaaa4d2d6d6ff8f522afb5afc"
+   },
+   "asRehearsed": true,
+   "containmentTriggers": [
+    {
+     "tgname": "media_cache_invalidation",
+     "tgenabled": "O",
+     "proname": "media_authority_change_v2"
+    }
+   ],
+   "helperGrants": {
+    "service_role": true,
+    "anon": false,
+    "authenticated": false
+   },
+   "readiness": {
+    "ready": true,
+    "missing": []
+   }
+  },
+  {
+   "name": "runtime_identity",
+   "at": "2026-10-03T18:23:03.923Z",
+   "readyViaPostgrest": true,
+   "readyError": null,
+   "publicControlStillServed": true,
+   "controlError": null
+  },
+  {
+   "name": "authority_after",
+   "at": "2026-10-03T18:23:42.009Z",
+   "objects": 447,
+   "allowed": {
+    "a0": 132,
+    "a28": 141,
+    "a30": 133,
+    "a54": 132,
+    "a78": 132
+   },
+   "changedCells": 0
+  }
+ ]
+}

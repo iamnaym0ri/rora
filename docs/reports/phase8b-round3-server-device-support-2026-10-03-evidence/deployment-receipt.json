@@ -1,0 +1,47 @@
+{
+  "release": "Phase 8B round 3 server package: S1 logout/registration race (86c7f502 + review follow-up 0e5a516e) and S2 media byte-authority closure (merge 40e2e83d, legal re-record 68b6bd6f)",
+  "method": "Migration applied first (one transaction, refuses to commit unless media readiness holds), then a fast-forward push of main (no force). Railway watch paths /backend-logic/**, /shared/**, /infra/legal-release/**; Vercel builds main. Verified from Railway deployment records and metrics, /health (curl), the API startup log, HTTP logs, pg_stat_statements and live checks on the controlled account 78.",
+  "announcedToOwner": "2026-10-03 ~18:21Z, in the session, before the migration and the push",
+  "migration": {
+    "file": "backend-logic/scripts/sql/TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+    "sha256": "bd4442990ab2e78e8472dd8230df23a6de7ae6a9780e7af6d853b65c61f2136c",
+    "rollbackFile": "backend-logic/scripts/sql/TRACK_B_2026-10-03_media_byte_authority_closure.rollback.sql",
+    "rollbackSha256": "240a10611b36738e709725f041fa83bbd76dc6c545caf3e53dc1743fe6ce98ec",
+    "recoveryPoint": "media-closure-production-backup.json: the four live definitions, md5-equal to the rollback file (11a92b2b\u2026, 730ec4a9\u2026, 6f2dffae\u2026, b67d890b\u2026); no trigger on verse_platform_containment; helper absent",
+    "committed": "2026-10-03T18:23:02.5Z (187 ms)",
+    "catalogAfter": "md5s as rehearsed (a2dd7cfe\u2026, 0d7af67a\u2026, f53600c6\u2026, e243569e\u2026); trigger media_cache_invalidation on verse_platform_containment enabled; media_jsonb_truthy_v1 EXECUTE service_role only (anon, authenticated false); media_cache_runtime_ready_v1() true, missing []",
+    "runtimeIdentity": "media_cache_runtime_ready_v1 and authorize_owned_media_v4 through PostgREST as service_role: ready true; a public control object still served",
+    "behaviour": "authorize_owned_media_v4 over all 447 live objects for viewers anonymous, 28, 30, 54, 78: 0 of 2,235 cells changed (anonymous 132 allowed before and after)",
+    "receipt": "media-closure-production-receipt.json"
+  },
+  "main": "2fa5ec78a889b91eea4511b1bc52f5f8caef7742 -> 68b6bd6f3a7f (pushed 2026-10-03T18:23:51Z, fast-forward)",
+  "railway": {
+    "rora": {
+      "deployment": "5d55e7b0",
+      "status": "SUCCESS",
+      "created": "2026-10-03T18:23:53.444Z",
+      "startup": "18:24:44.961Z [session] Using the protected Postgres session store (narrowRole true, legacyReads false)",
+      "health": "/health deployedSha 68b6bd6f, supabase, sessionStore, redis healthy (18:35:18Z, 18:36:58Z)",
+      "errorLogLines": 0
+    },
+    "push dispatcher": {
+      "deployment": "26ea5663",
+      "status": "SUCCESS",
+      "created": "2026-10-03T18:23:53.443Z",
+      "container": "18:25:28.802Z Starting Container; previous f64262ca 'Push dispatcher stopping' 18:25:37.280Z",
+      "appLogs": "NOT INGESTED: Railway recorded no application line for this instance (not even 'Supabase client initialized'); the same code logs normally locally, with and without REDIS_URL",
+      "liveness": "pg_stat_statements 18:41:27Z..18:42:08Z: push_claim_deliveries_v1, push_find_recoverable_events_v1, push_reclaim_expired_leases_v1, push_expire_deliveries_v1 each +8 in 41 s (one pass every ~5 s); metrics 50-54 MB, CPU ~0.003",
+      "errorLogLines": 0
+    },
+    "scrapper": "905782cc SUCCESS",
+    "verse rec worker": "88a43ad3 SUCCESS",
+    "growth daily": "dc22a2c1 SUCCESS",
+    "adorable-analysis": "SKIPPED (no watched path)",
+    "builder": "SKIPPED (no watched path)"
+  },
+  "errorRateAfter": "API 18:24:49Z..18:38:03Z: 1,082 requests, 0 5xx (1,053 2xx, 22 3xx, 7 4xx); 13 phone registrations 200, 15 badge reads 200",
+  "environment": "no variable changed; RORA_PUSH_V2_COHORT unset on rora and push dispatcher; APNs development",
+  "liveChecks": "live-checks-after-deploy.jsonl (account 78, minted sessions): S1 binding names its session; logout 200 in 417 ms with the installation already detached (reason logout); old cookie: register 401, /me 401, new stream 401. S4: signed-out stream closed before the logout answer; 3 requests in flight across sign-out 200 and the session row stayed deleted (0 at +2 s and at the end); the other session's stream stayed open past a heartbeat and its /me 200",
+  "rollback": "Code: redeploy rora 451afee7 and push dispatcher f64262ca (f41efaf8), or git revert 2fa5ec78..68b6bd6f. Migration: psql -v ON_ERROR_STOP=1 -f the rollback file (restores the four definitions verbatim, drops the trigger and helper; rehearsed). The code and the migration are independent: either can be rolled back alone.",
+  "vercel": "Production deployment for 68b6bd6f Ready (~18:24Z, 43 s build, legal build gate passed); frontend source unchanged; rorasocial.com and app.rorasocial.com still serve /assets/index-icbSRWzc.js"
+}
