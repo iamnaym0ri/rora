@@ -605,6 +605,12 @@ export async function shareContent(req, res) {
     if (normalizedContentType === "board" && !boardData) {
       return res.status(404).json({ error: "Board not found" });
     }
+    // The sender must be able to read a post under Main's rule before anything
+    // else is said about it: the Verse checks below answer 403, and a 403 would
+    // confirm the post to someone the rule refuses.
+    if (postData && !(await accessiblePostReference(postData.id, userId))) {
+      return res.status(404).json({ error: "Content not found" });
+    }
 
     if (postData && Number.isInteger(Number(postData.verse_id)) && Number(postData.verse_id) > 0) {
       const { data: verseRow, error: verseError } = await supabase
@@ -641,8 +647,10 @@ export async function shareContent(req, res) {
       });
     }
 
-    if (postData?.verse_type == null && postData) {
-      for (const viewer of [userId, ...recipientUserIds]) {
+    // And every recipient, Main or Verse post alike: a Verse post a recipient
+    // may not read (held, private, blocked, mature for a minor) is not sent.
+    if (postData) {
+      for (const viewer of recipientUserIds) {
         if (!(await accessiblePostReference(postData.id, viewer))) return res.status(404).json({ error: 'Content not found' });
       }
     }
