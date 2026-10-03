@@ -29,6 +29,14 @@ const ACTION_TIERS = {
   restore_content_any: "admin",
   override_decision: "admin",
 
+  // The enforced classification (metadata.contentClassification), the access
+  // decision every read path and the byte fence honour. Raising it is the safe
+  // direction and sits with the other content actions at mod; lowering it (a
+  // restore after review) can expose material to minors, so it is admin. The
+  // database writer applies the same floor (set_post_content_classification_v1).
+  classify_content: "mod",
+  declassify_content: "admin",
+
   // Report handling
   handle_reports: "mod",
   escalate_report: "mod",
