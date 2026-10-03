@@ -28182,27 +28182,32 @@ body.main-shell-viewport-lock {
   }
 
   /* A phone row exposes its secondary menu only after that row is selected.
-     The inline Reply remains available without entering that secondary menu. */
+     The inline Reply remains available without entering that secondary menu.
+     Unselected, the trigger is unseen and untappable but not
+     `visibility: hidden`, so VoiceOver still reaches it (threadActions.css).
+     Opacity transitions only on the way in (the rule below): it still goes
+     at once, as it did while it was hidden. */
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row .rora-msg-actions > summary.rora-msg-actions-trigger,
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-native-message .rora-msg-actions > summary.rora-msg-actions-trigger {
     opacity: 0;
-    visibility: hidden;
     pointer-events: none;
     transform: scale(.9);
     background: var(--rora-veil-a08);
     backdrop-filter: blur(12px) saturate(1.15);
     -webkit-backdrop-filter: blur(12px) saturate(1.15);
     box-shadow: none;
-    transition: opacity .1s ease, transform .1s ease, background-color .1s ease, border-color .1s ease;
+    transition: transform .1s ease, background-color .1s ease, border-color .1s ease;
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-selected .rora-msg-actions > summary.rora-msg-actions-trigger,
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-native-message.is-selected .rora-msg-actions > summary.rora-msg-actions-trigger,
-  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .rora-msg-actions[open] > summary.rora-msg-actions-trigger {
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .rora-msg-actions[open] > summary.rora-msg-actions-trigger,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row .rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-native-message .rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
     opacity: .9;
-    visibility: visible;
     pointer-events: auto;
     transform: none;
+    transition: opacity .1s ease, transform .1s ease, background-color .1s ease, border-color .1s ease;
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message).is-selected {

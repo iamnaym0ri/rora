@@ -149,7 +149,8 @@ test.describe("inbox — self-Verse events", () => {
 
     // The badge must sit on the Messages button, not float loose. `.main-dock-btn`
     // was `position: static`, which would have anchored it to the page instead.
-    const messagesButton = page.locator('.main-dock-btn[aria-label="Messages"]');
+    // The button's name carries the count: VoiceOver used to read "Messages".
+    const messagesButton = page.locator('.main-dock-btn[aria-label="Messages, 16 unread"]');
     await expect(messagesButton.locator(".main-dock-badge")).toHaveCount(1);
     await expect(messagesButton).toHaveCSS("position", "relative");
 

@@ -173,7 +173,6 @@ export default function MessageRow({
       {...handlers}
       onClick={handleRowClick}
       className={`rora-msg-swipe${className ? ` ${className}` : ""}${selectionEnabled && isSelected ? " is-selected" : ""}`}
-      aria-selected={selectionEnabled ? isSelected : undefined}
       data-offset={offset > 0 ? "true" : undefined}
       style={offset > 0 ? { ...(style || {}), transform: `translate3d(${shift}px, 0, 0)` } : style}
     >

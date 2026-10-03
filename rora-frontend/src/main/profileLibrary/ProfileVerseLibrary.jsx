@@ -564,15 +564,16 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
         ) : null}
       </div>
 
+      {/* Each count shows only a number; the names say what it counts. */}
       <div className="main-profile-verse-actions">
         <div>
-          <button type="button" className={liked ? "is-liked" : ""} onClick={toggleLike} disabled={likePending} aria-label={liked ? "Unlike Verse" : "Like Verse"}>
+          <button type="button" className={liked ? "is-liked" : ""} onClick={toggleLike} disabled={likePending} aria-label={`${liked ? "Unlike" : "Like"} Verse, ${countLabel(likeCount)} like${Number(likeCount) === 1 ? "" : "s"}`}>
             <Heart size={23} fill={liked ? "currentColor" : "none"} /><span>{countLabel(likeCount)}</span>
           </button>
-          <button type="button" onClick={toggleComments} aria-expanded={commentsOpen}>
+          <button type="button" onClick={toggleComments} aria-expanded={commentsOpen} aria-label={`${countLabel(commentCount)} comment${Number(commentCount) === 1 ? "" : "s"}`}>
             <MessageCircle size={23} /><span>{countLabel(commentCount)}</span>
           </button>
-          <button type="button" onClick={openShare}>
+          <button type="button" onClick={openShare} aria-label={`Share Verse, ${countLabel(shareCount)} share${Number(shareCount) === 1 ? "" : "s"}`}>
             <Share2 size={23} /><span>{countLabel(shareCount)}</span>
           </button>
         </div>
@@ -580,6 +581,7 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
           type="button"
           className="main-profile-verse-preview-btn"
           onClick={(event) => onPreview(verse, event.currentTarget.closest(".main-profile-verse-card"))}
+          aria-label={`Preview Verse: ${verse.name}`}
         >
           <Eye size={16} /> Preview Verse <ArrowUpRight size={14} />
         </button>

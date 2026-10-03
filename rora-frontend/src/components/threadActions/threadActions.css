@@ -59,12 +59,14 @@
   color: var(--rora-tonetype-e9f0fa-a90);
   cursor: pointer;
   /* Hidden means HIDDEN: an invisible trigger that still answers taps is a
-     control nobody can see and everybody hits. */
+     control nobody can see and everybody hits. Unseen and untappable, but
+     never `visibility: hidden`: that also took it out of the accessibility
+     tree and of keyboard focus, so VoiceOver could not reach Reply, Copy,
+     Edit, Unsend or Report from any row (8B round 2). */
   opacity: 0;
-  visibility: hidden;
   pointer-events: none;
   transform: scale(.9);
-  transition: opacity .13s ease, transform .13s ease, background .13s ease, border-color .13s ease, visibility 0s linear .13s;
+  transition: opacity .13s ease, transform .13s ease, background .13s ease, border-color .13s ease;
 }
 
 .rora-msg-actions.is-compact > summary.rora-msg-actions-trigger {
@@ -83,7 +85,6 @@
 .rora-msg-actions[open] > summary.rora-msg-actions-trigger,
 .rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
   opacity: 1;
-  visibility: visible;
   pointer-events: auto;
   transform: none;
   transition-delay: 0s;
@@ -105,7 +106,6 @@
   .aph-msg:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
   .rora-msg-host:hover .rora-msg-actions > summary.rora-msg-actions-trigger {
     opacity: 1;
-    visibility: visible;
     pointer-events: auto;
     transform: none;
     transition-delay: 0s;
