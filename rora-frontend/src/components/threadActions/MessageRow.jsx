@@ -172,8 +172,10 @@ export default function MessageRow({
       {...(rowAttrs || {})}
       {...handlers}
       onClick={handleRowClick}
+      // No `aria-selected`: it is only valid on options, rows, grid cells and
+      // tabs, and an article, div or li is none of those. Selection here only
+      // reveals the actions, which assistive technology reaches directly.
       className={`rora-msg-swipe${className ? ` ${className}` : ""}${selectionEnabled && isSelected ? " is-selected" : ""}`}
-      aria-selected={selectionEnabled ? isSelected : undefined}
       data-offset={offset > 0 ? "true" : undefined}
       style={offset > 0 ? { ...(style || {}), transform: `translate3d(${shift}px, 0, 0)` } : style}
     >
@@ -189,11 +191,15 @@ export default function MessageRow({
         </span>
       ) : null}
 
+      {children}
+
+      {/* After the message, so a screen reader reads the message before its
+          actions and Tab reaches them in the same order. The actions are
+          absolutely positioned (threadActions.css), so where they sit in the
+          DOM does not move them on screen. */}
       {showActions ? (
         <ThreadMessageActions {...actionProps} open={menuOpen} onOpenChange={setMenuOpen} />
       ) : null}
-
-      {children}
     </Tag>
   );
 }

@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { copyTextToClipboard, isSaveableAttachment, saveAttachmentToDevice } from "./attachmentSave.js";
+import { inputMarker, trackInputModality } from "./inputModality.js";
 import "./threadActions.css";
 
 /*
@@ -123,13 +124,25 @@ export default function ThreadMessageActions({
   }, [confirmingDelete, place]);
 
   useEffect(() => {
+    trackInputModality();
+  }, []);
+
+  useEffect(() => {
+    // While focus is in here, its styling follows whichever input is in use
+    // (inputModality.js): a tap after keyboard focus hides it again.
+    const remark = (marker) => {
+      const details = detailsRef.current;
+      if (details && details.contains(document.activeElement)) details.dataset.input = marker;
+    };
     const closeFromOutside = (event) => {
+      remark("pointer");
       const details = detailsRef.current;
       if (!details?.open || details.contains(event.target)) return;
       details.open = false;
       onOpenChange?.(false);
     };
     const closeFromEscape = (event) => {
+      remark("keys");
       if (event.key !== "Escape" || !detailsRef.current?.open) return;
       detailsRef.current.open = false;
       onOpenChange?.(false);
@@ -172,6 +185,9 @@ export default function ThreadMessageActions({
     <details
       ref={detailsRef}
       className={`rora-msg-actions${size === "compact" ? " is-compact" : ""}`}
+      // Which input brought focus here decides whether the focus styling
+      // shows (threadActions.css). Set before the browser paints the focus.
+      onFocus={(event) => { event.currentTarget.dataset.input = inputMarker(); }}
       onToggle={(event) => {
         place();
         onOpenChange?.(event.currentTarget.open);

@@ -221,7 +221,11 @@ test.describe("mobile-messages-phase3", () => {
     await expect(page.locator(".main-conversation-menu-trigger")).toHaveCount(0);
     const firstMessage = page.locator(".main-chat-row").first();
     const firstMessageMenu = firstMessage.locator(".rora-msg-actions-trigger");
-    await expect(firstMessageMenu).toBeHidden();
+    // Hidden from sight and from taps, but still in the accessibility tree:
+    // opacity and pointer-events, never `visibility: hidden` (which is all
+    // toBeHidden reads, and which took the control away from TalkBack).
+    await expect(firstMessageMenu).toHaveCSS("opacity", "0");
+    await expect(firstMessageMenu).toHaveCSS("pointer-events", "none");
     const firstMessageText = firstMessage.locator(".main-chat-text");
     await firstMessageText.dispatchEvent("touchstart", {
       touches: [{ identifier: 1, clientX: 180, clientY: 260 }],
@@ -235,6 +239,7 @@ test.describe("mobile-messages-phase3", () => {
     // that synthetic-click suppression window.
     await expect(firstMessage).toHaveClass(/is-selected/);
     await expect(firstMessageMenu).toBeVisible();
+    await expect(firstMessageMenu).toHaveCSS("pointer-events", "auto");
     await firstMessageMenu.dispatchEvent("click");
     await expect(firstMessage.locator(".rora-msg-actions-popover")).toBeVisible();
     await firstMessageMenu.dispatchEvent("click");
@@ -267,7 +272,8 @@ test.describe("mobile-messages-phase3", () => {
       touches: [],
     });
     await expect(firstMessage).not.toHaveClass(/is-selected/);
-    await expect(firstMessageMenu).toBeHidden();
+    await expect(firstMessageMenu).toHaveCSS("opacity", "0");
+    await expect(firstMessageMenu).toHaveCSS("pointer-events", "none");
 
     // Media-bearing rows use the same action path. Their tall attachment must
     // not cover or clip the menu after the row is selected.
@@ -283,6 +289,7 @@ test.describe("mobile-messages-phase3", () => {
     });
     await expect(mediaMessage).toHaveClass(/is-selected/);
     await expect(mediaMessageMenu).toBeVisible();
+    await expect(mediaMessageMenu).toHaveCSS("pointer-events", "auto");
     await mediaMessageMenu.dispatchEvent("touchstart", {
       touches: [{ identifier: 4, clientX: 370, clientY: 340 }],
     });
