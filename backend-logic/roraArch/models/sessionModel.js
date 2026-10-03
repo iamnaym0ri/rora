@@ -12,8 +12,15 @@
  * Deleting a row IS the revocation: express-session reads the store on every
  * request, so the next request from that browser finds nothing and is
  * unauthenticated. No token blocklist is needed.
+ *
+ * The one exception is a realtime stream — a single request that never comes
+ * back to the store — so each delete here also ends the streams of the
+ * sessions it removed, and the stream's own heartbeat re-reads the store as
+ * the backstop (`realtimeArch/realtimeSessions.js`). That call never throws:
+ * the revocation has already happened when it runs.
  */
 import { getProtectedSessionStore } from "../services/protectedSessionStore.js";
+import { endAccountStreams, endSessionStreams } from "../../realtimeArch/realtimeSessions.js";
 
 /**
  * Every unexpired session belonging to a user, newest activity first.
@@ -34,7 +41,9 @@ export async function listSessionsForUser(userId) {
  * @returns {Promise<boolean>} whether a row was actually removed
  */
 export async function deleteSessionForUser(userId, sid) {
-  return getProtectedSessionStore().deleteForUser(userId, sid);
+  const removed = await getProtectedSessionStore().deleteForUser(userId, sid);
+  if (removed) endSessionStreams({ userId, session: sid });
+  return removed;
 }
 
 /**
@@ -47,5 +56,7 @@ export async function deleteSessionForUser(userId, sid) {
  * @returns {Promise<number>} how many were removed
  */
 export async function deleteOtherSessionsForUser(userId, keepSids = []) {
-  return getProtectedSessionStore().deleteOthersForUser(userId, keepSids);
+  const removed = await getProtectedSessionStore().deleteOthersForUser(userId, keepSids);
+  endAccountStreams({ userId, keep: keepSids });
+  return removed;
 }

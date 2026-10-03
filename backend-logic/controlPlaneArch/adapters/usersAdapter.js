@@ -64,6 +64,7 @@ import {
 } from "../../moderationArch/shared/contracts.js";
 import { recordPrivilegedEvent } from "../../moderationArch/shared/audit.js";
 import { assertCan } from "../../moderationArch/privilege/privilegePolicyGate.js";
+import { endAccountStreams } from "../../realtimeArch/realtimeSessions.js";
 import { logger } from "../../shared/logger.js";
 
 const MIN_HOURS = 1;
@@ -172,6 +173,8 @@ async function revokeSessions(userId) {
   try {
     const { data, error } = await supabase.rpc("revoke_user_sessions", { p_user_id: Number(userId) });
     if (error) throw error;
+    // Close the account's open realtime streams with the rows, not at their next check.
+    endAccountStreams({ userId });
     return { sessionsRevoked: data ?? 0, sessionRevocationFailed: false };
   } catch (error) {
     // NOT fatal, and not silent. The suspension state is already written and is
