@@ -92,6 +92,17 @@ Worktree: /Users/josh/Projects/rora-ios-p8b, branch ios/phase-8b-device-testing.
 - r3e-clean (ee95cb76, no harness) installed 20:20:15Z (container B199041C): App 8890aa90..., dylib 9410f9d6..., NSE ebcc6cdf/2d0ff008, index 8f4c9ac1..., manifest b594c404...; 0 diag/fixture strings.
 - PUSHED ee95cb76 20:20:31Z. Readiness receipt checkpoint3-readiness.json.
 
+- 8d23fc8b8d7c4a6d0790a70fbc8d33f121aa721d review fixes (revoked boundary state + full clear at next sweep/binding check; absent not current; torn-read guard;
+  donation undo; late sweeps +5/+30 s; badge fence; hard 4 s per request; no redirects). Swift fixtures 128/128 (floor 128); test:mobile 144/144;
+  extension + app sources typecheck (iphoneos SDK, iOS 15, Capacitor xcframework). PUSHED 20:26:49Z. NOT installed (windows: no rebuild/install).
+
+- 00:11Z (Oct 4) owner: 'almost done, reconnect the iphone completely'. Device: available (paired), wired, tunnel connected, Developer Mode on, DDI on, unlocked;
+  installed still ee95cb76 clean (container B199041C), Rora relaunched during windows (pid 6376).
+- Android 0bfdd776 (checkpoint 4): window A E1-E8 PASS (owner replied on iPhone), A2/C2 PASS; fixes 9cecb964 (Back), d6703458 + 69939a05 (opening conversation, affects iPhone);
+  D3 re-armed 23:40:17Z, both phones mr.jj.
+- Merge 36adbe981dcc7348d1e3896fd402637a47669ad3 (android 0bfdd776): shared src == android; iOS native == 8d23fc8b; legal OK; test:mobile 146/146, account-state 58/58. PUSHED.
+- Build r3f harness (36adbe98) 00:12:38Z: compiled (first real Xcode build of 8d23fc8b): App 1006258f..., NSE 0ff397dd.../c82c4fcc..., index 025329d4..., manifest aa6a061c.... NOT installed: owner says D3 still running.
+
 ## Dependency holds
 - Real binding answers active/expired/revoked + revoked-clear fence on device: need a real credential (activation 28,30).
 - Shared JS r5 rule 0 (session_start/session_ended reasons, checkBinding, badge account check, cold-auth badge refresh = D2): Android-owned, not yet published. iOS R5-READY record waits for it.

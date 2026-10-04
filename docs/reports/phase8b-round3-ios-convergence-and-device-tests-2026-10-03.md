@@ -8,7 +8,7 @@
 
 ## Outcome (first page)
 
-**Status: `R5_READY_PUBLISHED`; owner session and v2 activation pending.**
+**Status: v2 active and adopted on the iPhone; window A done (Android-led); D3 in progress; real NSE proof and the v2 matrix next.**
 
 | | Commit (full SHA) | Status |
 | --- | --- | --- |
@@ -20,7 +20,11 @@
 | Shared accessibility fixes (5 commits) | merge `9e133280c465f044d506bde97414992471d9c2d6` | Pushed 18:15:15Z |
 | `8B-R3-IOS-R5-READY` record | `080eba185da109a95380b3eee12876fe1afa4ef1` (docs) | Pushed 18:20:57Z |
 | Fallback Feed cards' Like/Comment | `c374304803bd2058ba16f7dbcdfccf2ace663dc9` | Pushed |
-| Merge Android `ac701f1d`, main `68b6bd6f` | `e2a67c0097810b89978842eefb64cd50dc221fc3` | **Branch head**, pushed 18:41:36Z |
+| Merge Android `ac701f1d`, main `68b6bd6f` | `e2a67c0097810b89978842eefb64cd50dc221fc3` | Pushed 18:41:36Z |
+| Merge Android `dda95eb7` (shared a11y batch), main `1410cd82` (live) | `ee95cb766cc9b096ed1b80c26a13640f0c961bdb` | Pushed 20:20:31Z; **clean candidate installed 20:20:15Z** |
+| Checkpoint 3 readiness receipt | `105dc7d0` (docs) | Pushed |
+| Native review fixes (revoked state, late-clear sweeps, badge fence, hard 4 s) | `8d23fc8b8d7c4a6d0790a70fbc8d33f121aa721d` | Pushed 20:26:49Z |
+| Merge Android `0bfdd776` (Back fix, conversation-opening fixes) | `36adbe981dcc7348d1e3896fd402637a47669ad3` | **Branch head**, pushed 00:14:08Z (Oct 4); built, install held for D3 |
 
 **Proven on the iPhone this round (harness builds unless stated; tiers in §2):**
 - **D1 closed** on the integrated shared JS: a cold start keeps the shade, the boundary and
@@ -220,13 +224,13 @@ hidden-preview placeholders (Show Previews Never, then restore When Unlocked), V
 offline send, real picker, v1 cold tap, calls, comments-sheet glance, D3 same-account with the
 server's correlation run before the restore. Results go here.
 
-## 8. Live v2 (*DEPENDENCY HOLD*)
+## 8. Live v2 (*in progress*)
 
-Activation of cohort `28,30` is the server's, after both readiness records; Android's E1–E7
-matches protocol-1 text only, so it should come after that sitting. Then: one real controlled
-conversation push correlated end to end (installed hashes, provider receipt, the installation's
-bearer-only display/avatar fetch, delivered enriched content/category/badge), and the contract
-§10 matrix.
+Activated for 28 and 30 at 19:11:45Z (§10) and adopted on the iPhone (`protocol: 2`, binding `active`).
+Still to prove on the iPhone, after D3: one real controlled conversation push correlated end to end
+(installed hashes, provider receipt, the installation's bearer-only display/avatar fetch, delivered
+enriched content, category and badge read back on the phone), then the contract §10 matrix. APNs
+acceptance, local notifications and fixtures do not count as that proof.
 
 ## 9. Coordinator section
 
@@ -241,7 +245,50 @@ correlation must run before both phones are restored.
 **Rollback:** reinstall the round 2 candidate or revert `379ebb70`; an older extension ignores the
 `bindingPath` and the new categories are replaced by the old app's registration.
 
-## 10. Privacy
+## 10. Checkpoints 3 and 4 (v2 active)
+
+**Coordinator checkpoint 3** (owner packet, read 20:1xZ): v2 was activated for accounts 28 and 30 at
+19:11:45Z on both services; live backend `1410cd82` (API `3516256f`, dispatcher `398d59ca`).
+
+**Protocol-2 adoption on the iPhone** (harness build of `ee95cb76`, then the clean build):
+
+| Check | UTC | Result |
+| --- | --- | --- |
+| Keychain after launch | 20:17:50 | stored credential, tag hash `98f00075`, not expired, boundary active |
+| First real binding check | 20:18:00.193 | **`active`**, 645 ms |
+| Registration answer | 20:19:11.645 | `{platform: ios, capabilities: {notifications: 2}}` → 200, **`protocol: 2`**, display bundle with `bindingPath` (values not read); same tag re-adopted, nothing cleared |
+| Clean candidate `ee95cb76` | 20:20:15 | installed; no harness or fixture strings (receipt `checkpoint3-readiness.json`) |
+
+**Owner window A (E1–E8, Android-led, 20:37–20:48Z) and A2/C2:** the owner replied on the iPhone; the
+iMac sent nothing and did not touch the phone. Results are Android's (its checkpoint 4: every E scenario
+PASS on real deliveries; two defects found and fixed in shared code, `9cecb964` and
+`d6703458`/`69939a05`, merged here at `36adbe98`).
+
+**Independent review of the iOS native r5 code** (helper, read-only) → `8d23fc8b`:
+- a binding the extension learns was revoked is now cleared in full by the app (new `revoked` boundary
+  state; the sweep and the binding check act on it);
+- a dropped credential is no longer "current" during enrichment; torn keychain reads are retried;
+- an extension that passes its last check just before a clear deletes its own donation if the final
+  check fails, and the app re-sweeps 5 s and 30 s after a clear;
+- a badge fence: while no binding is current, a badge the page has not set since the clear goes back to
+  0 (stopgap for the server item below);
+- details and avatar requests are held to 4 s from start to last byte; redirects are refused;
+- fixtures 128 decisions (one test), with a floor of 128 in the runner.
+
+**Server item reported:** v1 pushes to a protocol-2 iPhone carry `aps.badge` without `mutable-content`,
+so a v1 push queued before a logout can set the previous account's total on a signed-out iPhone.
+
+**Hidden-preview probe (open finding):** 18:54Z, Show Previews = Never verified on the phone. Only the
+count-free item fired while the phone was locked (the others fired while Rora was in front, where a local
+notification is not kept), and the owner read iOS's generic "Notification", not Rora's placeholder "You
+have new messages". To be re-checked with real v2 pushes (`aps.category` `rora.conversation.nN`) before
+any conclusion; the setting was restored to When Unlocked by the owner afterwards.
+
+**Reconnect (00:11Z, Oct 4):** the iPhone is available, wired, tunnel connected, Developer Mode on;
+still the clean `ee95cb76`. `36adbe98` is built (harness variant compiled: the first full Xcode build of
+`8d23fc8b`); its install waits for the end of D3.
+
+## 11. Privacy
 
 No credential, cookie, push token, device identifier, signed media URL or member content was
 recorded. The made-up credentials went only to the binding route (`credential_invalid`) and were
