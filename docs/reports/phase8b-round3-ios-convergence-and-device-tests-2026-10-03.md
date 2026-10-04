@@ -288,7 +288,61 @@ any conclusion; the setting was restored to When Unlocked by the owner afterward
 still the clean `ee95cb76`. `36adbe98` is built (harness variant compiled: the first full Xcode build of
 `8d23fc8b`); its install waits for the end of D3.
 
-## 11. Privacy
+## 12. After the owner windows: re-verify, real NSE proof, the D3 badge question
+
+**Re-verify** (`36adbe98`, Android `0bfdd776` + iOS `8d23fc8b`, installed 00:30:51Z): account 28; a new
+binding after D3's sign-ins (tag hash `7f358c0d`), stored and active; live binding check `active`
+(00:31:16Z); the eleven r5 categories; Show Previews back to When Unlocked; shade empty. **PASS**.
+
+**Real extension execution** (recorder build `r3g` = the same source plus a debug-only record of what each
+push did in the extension; counters and outcomes only; never in a clean build). The owner sent three
+messages from the A16 while the iPhone was locked:
+
+| Push | Reached the extension | Server payload | Extension result | Badge |
+| --- | --- | --- | --- | --- |
+| badge 1 | 00:40:36.288Z (done +3.3 s) | `s:1`, `n:1`, `b:3`, active, sound, `rora.conversation.n1` | details + picture; active, sound, `.n1` | 3 |
+| badge 2 | 00:41:16.209Z (+3.2 s) | `s:0`, `n:2`, `b:4`, passive, `.n2` | details + picture; passive, silent, `.n2` | 4 |
+| badge 3 | 00:41:56.104Z (+3.1 s) | `s:0`, `n:3`, `b:5`, passive, `.n3` | details + picture; passive, silent, `.n3` | 5 |
+
+The delivered notification read back on the phone: title `hack3r`, body `sent you 3 new messages`,
+category `.n3`, badge 5. The owner saw each arrive on the lock screen with the sender's picture, "Rora"
+and "You have N new messages" (the category's hidden-preview placeholder with real pushes; the earlier
+"Notification" reading was a local-probe artefact). **Real NSE execution: PASS (recorder tier)**;
+server correlation of the bearer-only display/avatar requests at 00:40:36–00:41:59Z requested. To repeat
+on the clean candidate before C closes.
+
+**Observations for the coordinator:**
+- None of the three woke the screen, although the extension left "badge 1" active with sound. That is OS
+  behaviour at the phone (a Focus, Silent mode or orientation; the owner was not sure); the first-alert
+  sound is re-tested with Focus off and the ringer on.
+- With previews hidden, iOS still showed the sender's picture of these communication notifications on
+  the lock screen. OS presentation, recorded as observed.
+
+**Read here: PASS** (03:07:10Z): opening the conversation removed its notification and set the icon 5 → 2
+(server: messages 0, inbox 2).
+
+**The D3 question** ("D3-b raised the badge with no banner; the extra send did not raise it"):
+- **D3-b: as designed.** It was the second unread message of the conversation within ten minutes of D3-a,
+  so the server sent a quiet update (`s:"0"`: APNs priority 5, `passive`, no sound): iOS adds it without a
+  banner and applies `aps.badge`, the new total. The total counts unread messages (`countUnreadThreads`
+  sums them), so each one raises it. Reproduced above: quiet, no banner, badge +1 each time.
+- **The extra send: not reproduced on the iPhone.** Every later quiet update raised the badge within about
+  3 s. During D3 the iPhone ran the clean `ee95cb76` (no recorder), and signing out of `mr.jj` cleared its
+  shade, so no iPhone-side record of that push exists. The candidates, all decided by the server's
+  delivery row for the extra send (window 00:09:00Z–00:24:30Z):
+  1. no delivery to the iPhone was accepted, for instance the dispatcher's connection to Apple timing out
+     again (it had been stuck with `apns_timeout` from about 23:59Z through attempt 3);
+  2. accepted but delivered late (APNs delivers priority 5 "based on power considerations") and landing
+     after the iPhone signed out of `mr.jj`, where the extension shows the minimal form with no badge (r5);
+  3. sent after the iPhone had already switched back to `iamnaym0ri`, the sender's own account.
+  **Needed:** the server's row for that message (iPhone delivery? `s`/`n`/`b`, APNs status and time) and
+  the owner's time for the iPhone's switch back.
+
+**Reconnect after the iMac rebooted** (~03:00Z): `/tmp` (the iMac's tooling) and the SSH agent were lost;
+the phone was not affected (still `r3g`, wired, tunnel connected, unlocked). The control link was
+re-established at 03:05Z; the owner reloaded the key; everything pushed.
+
+## 13. Privacy
 
 No credential, cookie, push token, device identifier, signed media URL or member content was
 recorded. The made-up credentials went only to the binding route (`credential_invalid`) and were
