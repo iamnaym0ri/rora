@@ -1,0 +1,132 @@
+{
+ "started": "2026-10-03T23:39:46.143Z",
+ "requests": [
+  "23:39:46.405Z GET /me 200",
+  "23:39:51.919Z GET /me 200",
+  "23:59:51.064Z GET /me 200",
+  "23:59:52.589Z POST /push/installations 200",
+  "23:59:56.290Z POST /logout 200",
+  "23:59:56.871Z GET /login 200",
+  "23:59:57.829Z GET /me 401",
+  "23:59:59.463Z GET /me 401",
+  "00:00:44.506Z GET /me 401",
+  "00:00:52.322Z POST /login 200",
+  "00:00:53.937Z GET /me 200",
+  "00:00:54.344Z POST /push/installations 201",
+  "00:00:58.466Z GET /me 200"
+ ],
+ "registrations": [
+  {
+   "at": "23:59:52.589Z",
+   "status": 200,
+   "protocol": 2,
+   "installation": "65115cdb",
+   "tag": "916cd437",
+   "display": "present"
+  },
+  {
+   "at": "00:00:54.344Z",
+   "status": 201,
+   "protocol": 2,
+   "installation": "65115cdb",
+   "tag": "ef270165",
+   "display": "present"
+  }
+ ],
+ "pre": {
+  "at": "23:39:46.389Z",
+  "account": {
+   "status": 200,
+   "id": 30,
+   "username": "mr.jj"
+  },
+  "binding": "active",
+  "credentialStored": true,
+  "roraShown": 0
+ },
+ "register": {
+  "at": "23:40:14.001Z",
+  "registered": false,
+  "binding": "active",
+  "route": "/main/messages",
+  "leftOn": "/main/feed",
+  "backgroundedAt": "23:40:17.674Z"
+ },
+ "d3a": {
+  "at": "23:59:23.989Z",
+  "waitedMs": 1146062,
+  "record": {
+   "when": "1791071964784",
+   "channel": "rora_notifications",
+   "title": "<named>",
+   "text": "<name> sent you 1 new message",
+   "vis": "PRIVATE",
+   "tag": "bd7b69f9",
+   "event": "1808",
+   "count": "1",
+   "onlyAlertOnce": false
+  },
+  "recordsAfterEnrichment": [
+   {
+    "when": "1791071967939",
+    "channel": "rora_notifications",
+    "title": "<named>",
+    "text": "<name> sent you 1 new message",
+    "vis": "PRIVATE",
+    "tag": "bd7b69f9",
+    "event": "1808",
+    "count": "1",
+    "onlyAlertOnce": true
+   }
+  ]
+ },
+ "logout": {
+  "clickedAt": "23:59:56.222Z",
+  "clicked": true,
+  "loginScreenAt": "23:59:57.495Z"
+ },
+ "afterLogout": {
+  "at": "23:59:59.002Z",
+  "route": "/login",
+  "roraShown": 0,
+  "credentialStored": false,
+  "owner": "none",
+  "binding": "none",
+  "account": {
+   "status": 401,
+   "id": null,
+   "username": null
+  }
+ },
+ "d3bWatch": {
+  "from": "23:59:59.951Z",
+  "newRecords": [],
+  "homeAt": "00:00:15.763Z",
+  "to": "00:00:43.953Z",
+  "endedBy": "stop file"
+ },
+ "restore": {
+  "signIn": {
+   "filled": "filled",
+   "landedOn": "/main/messages",
+   "landedAfterMs": 1621
+  },
+  "after": {
+   "at": "00:00:58.440Z",
+   "route": "/main/messages",
+   "account": {
+    "status": 200,
+    "id": 30,
+    "username": "mr.jj"
+   },
+   "registered": true,
+   "binding": "active",
+   "credentialStored": true
+  }
+ },
+ "finished": "2026-10-04T00:00:59.534Z",
+ "settingsAtEnd": {
+  "doze": "ACTIVE",
+  "reverse": "none"
+ }
+}
