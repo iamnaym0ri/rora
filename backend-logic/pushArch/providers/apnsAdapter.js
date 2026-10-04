@@ -73,8 +73,11 @@ const sessions = new Map();
 // idle timed out twice on one connection. So an idle session is closed here
 // and the next send opens a fresh one; TCP keepalive probes keep a busy
 // connection's path alive and expose a dead peer; and a session a request
-// timed out on is retired at once.
-const SESSION_IDLE_MS = 5 * 60_000;
+// timed out on is retired at once. Measured on production the same night: a
+// session idle 5 min 41 s still answered (00:07:56Z -> 00:13:37Z); one idle
+// 8 min 24 s did not (00:13:37Z -> 00:22:01Z). Two minutes keeps a wide margin;
+// a reconnect costs one TLS handshake.
+const SESSION_IDLE_MS = 2 * 60_000;
 const KEEPALIVE_MS = 30_000;
 
 function session(host, { idleMs = SESSION_IDLE_MS } = {}) {
