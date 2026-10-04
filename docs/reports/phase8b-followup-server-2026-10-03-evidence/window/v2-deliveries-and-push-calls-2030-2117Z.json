@@ -1,0 +1,802 @@
+{
+ "window": {
+  "since": "2026-10-03T20:30:00Z",
+  "until": "2026-10-03T21:17:00Z"
+ },
+ "note": "Sanitized: installation row ids (1 = A16, account 30; 2 = iPhone, account 28), no tokens, credentials, installation ids or query strings. HTTP rows from Railway httpLogs of API deployment 3516256f (push routes, message sends and read marks, logout).",
+ "deliveries": [
+  {
+   "delivery": 62,
+   "event": 1781,
+   "account": 28,
+   "installationRow": 2,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "accepted",
+   "terminalReason": "accepted",
+   "attempts": 1,
+   "created": "2026-10-03T20:37:55.485Z",
+   "accepted": "2026-10-03T20:37:57.946Z",
+   "terminal": "2026-10-03T20:37:57.946Z"
+  },
+  {
+   "delivery": 63,
+   "event": 1782,
+   "account": 30,
+   "installationRow": 1,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "suppressed",
+   "terminalReason": "message_read",
+   "attempts": 1,
+   "created": "2026-10-03T20:40:09.319Z",
+   "accepted": null,
+   "terminal": "2026-10-03T20:40:11.738Z"
+  },
+  {
+   "delivery": 64,
+   "event": 1783,
+   "account": 30,
+   "installationRow": 1,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "suppressed",
+   "terminalReason": "message_read",
+   "attempts": 1,
+   "created": "2026-10-03T20:40:12.694Z",
+   "accepted": null,
+   "terminal": "2026-10-03T20:40:16.738Z"
+  },
+  {
+   "delivery": 65,
+   "event": 1784,
+   "account": 28,
+   "installationRow": 2,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "suppressed",
+   "terminalReason": "message_read",
+   "attempts": 1,
+   "created": "2026-10-03T20:40:18.077Z",
+   "accepted": null,
+   "terminal": "2026-10-03T20:40:21.722Z"
+  },
+  {
+   "delivery": 66,
+   "event": 1785,
+   "account": 30,
+   "installationRow": 1,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "accepted",
+   "terminalReason": "accepted",
+   "attempts": 1,
+   "created": "2026-10-03T20:40:26.865Z",
+   "accepted": "2026-10-03T20:40:28.160Z",
+   "terminal": "2026-10-03T20:40:28.160Z"
+  },
+  {
+   "delivery": 67,
+   "event": 1786,
+   "account": 28,
+   "installationRow": 2,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "suppressed",
+   "terminalReason": "message_read",
+   "attempts": 1,
+   "created": "2026-10-03T20:40:30.957Z",
+   "accepted": null,
+   "terminal": "2026-10-03T20:40:31.656Z"
+  },
+  {
+   "delivery": 68,
+   "event": 1787,
+   "account": 28,
+   "installationRow": 2,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "suppressed",
+   "terminalReason": "message_read",
+   "attempts": 1,
+   "created": "2026-10-03T20:40:39.690Z",
+   "accepted": null,
+   "terminal": "2026-10-03T20:40:41.727Z"
+  },
+  {
+   "delivery": 69,
+   "event": 1788,
+   "account": 30,
+   "installationRow": 1,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "suppressed",
+   "terminalReason": "superseded",
+   "attempts": 1,
+   "created": "2026-10-03T20:40:51.345Z",
+   "accepted": null,
+   "terminal": "2026-10-03T20:40:58.200Z"
+  },
+  {
+   "delivery": 70,
+   "event": 1789,
+   "account": 30,
+   "installationRow": 1,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "accepted",
+   "terminalReason": "accepted",
+   "attempts": 1,
+   "created": "2026-10-03T20:40:55.610Z",
+   "accepted": "2026-10-03T20:40:57.512Z",
+   "terminal": "2026-10-03T20:40:57.512Z"
+  },
+  {
+   "delivery": 71,
+   "event": 1790,
+   "account": 28,
+   "installationRow": 2,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "suppressed",
+   "terminalReason": "message_read",
+   "attempts": 1,
+   "created": "2026-10-03T20:42:47.649Z",
+   "accepted": null,
+   "terminal": "2026-10-03T20:42:51.749Z"
+  },
+  {
+   "delivery": 72,
+   "event": 1791,
+   "account": 30,
+   "installationRow": 1,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "suppressed",
+   "terminalReason": "message_read",
+   "attempts": 1,
+   "created": "2026-10-03T20:43:05.119Z",
+   "accepted": null,
+   "terminal": "2026-10-03T20:43:06.747Z"
+  },
+  {
+   "delivery": 73,
+   "event": 1792,
+   "account": 28,
+   "installationRow": 2,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "suppressed",
+   "terminalReason": "message_read",
+   "attempts": 1,
+   "created": "2026-10-03T20:43:15.384Z",
+   "accepted": null,
+   "terminal": "2026-10-03T20:43:16.754Z"
+  },
+  {
+   "delivery": 74,
+   "event": 1793,
+   "account": 30,
+   "installationRow": 1,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "accepted",
+   "terminalReason": "accepted",
+   "attempts": 1,
+   "created": "2026-10-03T20:43:32.293Z",
+   "accepted": "2026-10-03T20:43:37.468Z",
+   "terminal": "2026-10-03T20:43:37.468Z"
+  },
+  {
+   "delivery": 75,
+   "event": 1794,
+   "account": 28,
+   "installationRow": 2,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "suppressed",
+   "terminalReason": "message_read",
+   "attempts": 1,
+   "created": "2026-10-03T20:43:52.186Z",
+   "accepted": null,
+   "terminal": "2026-10-03T20:43:56.765Z"
+  },
+  {
+   "delivery": 76,
+   "event": 1795,
+   "account": 30,
+   "installationRow": 1,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "accepted",
+   "terminalReason": "accepted",
+   "attempts": 1,
+   "created": "2026-10-03T20:44:13.558Z",
+   "accepted": "2026-10-03T20:44:17.421Z",
+   "terminal": "2026-10-03T20:44:17.421Z"
+  },
+  {
+   "delivery": 77,
+   "event": 1796,
+   "account": 28,
+   "installationRow": 2,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "suppressed",
+   "terminalReason": "message_read",
+   "attempts": 1,
+   "created": "2026-10-03T20:44:35.790Z",
+   "accepted": null,
+   "terminal": "2026-10-03T20:44:36.745Z"
+  },
+  {
+   "delivery": 78,
+   "event": 1797,
+   "account": 30,
+   "installationRow": 1,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "accepted",
+   "terminalReason": "accepted",
+   "attempts": 1,
+   "created": "2026-10-03T20:44:53.263Z",
+   "accepted": "2026-10-03T20:44:57.470Z",
+   "terminal": "2026-10-03T20:44:57.470Z"
+  },
+  {
+   "delivery": 79,
+   "event": 1798,
+   "account": 28,
+   "installationRow": 2,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "suppressed",
+   "terminalReason": "message_read",
+   "attempts": 1,
+   "created": "2026-10-03T20:45:09.077Z",
+   "accepted": null,
+   "terminal": "2026-10-03T20:45:11.775Z"
+  },
+  {
+   "delivery": 80,
+   "event": 1799,
+   "account": 30,
+   "installationRow": 1,
+   "revision": 13,
+   "category": "directMessages",
+   "state": "accepted",
+   "terminalReason": "accepted",
+   "attempts": 1,
+   "created": "2026-10-03T20:46:50.516Z",
+   "accepted": "2026-10-03T20:46:52.460Z",
+   "terminal": "2026-10-03T20:46:52.460Z"
+  }
+ ],
+ "http": [
+  {
+   "at": "2026-10-03T20:34:13.998527871Z",
+   "method": "GET",
+   "path": "/rora/main/push/badge",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:34:15.246068034Z",
+   "method": "POST",
+   "path": "/rora/main/push/installations",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:37:47.809282000Z",
+   "method": "GET",
+   "path": "/rora/main/push/display/binding",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:37:54.871253449Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:37:59.517376485Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:37:59.614366748Z",
+   "method": "GET",
+   "path": "/rora/main/push/display",
+   "status": 200,
+   "client": "iphone-extension"
+  },
+  {
+   "at": "2026-10-03T20:38:00.068560647Z",
+   "method": "GET",
+   "path": "/rora/main/push/badge",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:38:00.513294178Z",
+   "method": "GET",
+   "path": "/rora/main/push/display/avatar",
+   "status": 204,
+   "client": "iphone-extension"
+  },
+  {
+   "at": "2026-10-03T20:40:08.723697748Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:40:10.443360009Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:40:12.124884112Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:40:13.385011573Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:40:17.469438171Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:40:18.845841582Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:40:19.325432704Z",
+   "method": "GET",
+   "path": "/rora/main/push/badge",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:40:26.312640237Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:40:27.791395590Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:40:30.330865351Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:40:31.590533210Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:40:32.081609343Z",
+   "method": "GET",
+   "path": "/rora/main/push/badge",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:40:39.106174555Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:40:40.540490868Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:40:41.032787520Z",
+   "method": "GET",
+   "path": "/rora/main/push/badge",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:40:50.736289580Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:40:54.897184511Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:40:59.187719571Z",
+   "method": "GET",
+   "path": "/rora/main/push/display",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:41:00.447927933Z",
+   "method": "GET",
+   "path": "/rora/main/push/display/avatar",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:42:37.319426697Z",
+   "method": "GET",
+   "path": "/rora/main/push/display",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:42:37.641333445Z",
+   "method": "POST",
+   "path": "/rora/main/push/installations",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:42:38.483276740Z",
+   "method": "GET",
+   "path": "/rora/main/push/display/avatar",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:42:40.572594617Z",
+   "method": "GET",
+   "path": "/rora/main/push/display/binding",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:42:43.664570885Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:42:47.056668548Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:42:48.281947631Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:42:48.766063680Z",
+   "method": "GET",
+   "path": "/rora/main/push/badge",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:43:04.508921652Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:43:06.010389984Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:43:14.747039740Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:43:16.266510421Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:43:16.802717542Z",
+   "method": "GET",
+   "path": "/rora/main/push/badge",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:43:31.693490066Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:43:39.172534014Z",
+   "method": "GET",
+   "path": "/rora/main/push/display",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:43:40.397176638Z",
+   "method": "GET",
+   "path": "/rora/main/push/display/avatar",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:43:46.375147407Z",
+   "method": "POST",
+   "path": "/rora/main/push/installations",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:43:46.923563402Z",
+   "method": "POST",
+   "path": "/rora/main/push/resolve",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:43:49.200465423Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:43:51.617243606Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:43:52.843439488Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:43:53.362272211Z",
+   "method": "GET",
+   "path": "/rora/main/push/badge",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:44:12.914182504Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:44:19.985836443Z",
+   "method": "GET",
+   "path": "/rora/main/push/display",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:44:21.198715393Z",
+   "method": "GET",
+   "path": "/rora/main/push/display/avatar",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:44:29.916897219Z",
+   "method": "POST",
+   "path": "/rora/main/push/installations",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:44:30.275074876Z",
+   "method": "POST",
+   "path": "/rora/main/push/resolve",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:44:32.629335867Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:44:35.231562910Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:44:36.475504613Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:44:37.119826692Z",
+   "method": "GET",
+   "path": "/rora/main/push/badge",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:44:52.689612637Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:44:59.143178704Z",
+   "method": "GET",
+   "path": "/rora/main/push/display",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:45:00.582186331Z",
+   "method": "GET",
+   "path": "/rora/main/push/display/avatar",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:45:01.942324461Z",
+   "method": "GET",
+   "path": "/rora/main/push/display",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:45:02.643124286Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:45:02.847676863Z",
+   "method": "GET",
+   "path": "/rora/main/push/display/avatar",
+   "status": 204,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:45:08.440224968Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:45:09.703863738Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:45:10.174997505Z",
+   "method": "GET",
+   "path": "/rora/main/push/badge",
+   "status": 200,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:46:49.890949408Z",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "status": 201,
+   "client": "iphone-app"
+  },
+  {
+   "at": "2026-10-03T20:46:54.789590472Z",
+   "method": "GET",
+   "path": "/rora/main/push/display",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:46:56.064696503Z",
+   "method": "GET",
+   "path": "/rora/main/push/display/avatar",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:58:24.935123735Z",
+   "method": "POST",
+   "path": "/rora/main/push/installations",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T20:58:30.411003428Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T21:04:14.413721662Z",
+   "method": "GET",
+   "path": "/rora/main/push/display/binding",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T21:04:17.743503196Z",
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "status": 200,
+   "client": "android"
+  },
+  {
+   "at": "2026-10-03T21:04:41.251969049Z",
+   "method": "GET",
+   "path": "/rora/main/push/display/binding",
+   "status": 200,
+   "client": "android"
+  }
+ ]
+}

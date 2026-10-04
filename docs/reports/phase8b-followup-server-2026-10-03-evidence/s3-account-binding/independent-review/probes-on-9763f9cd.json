@@ -1,0 +1,70 @@
+[
+ {
+  "case": "P1_stale_renewal_relabels_dead_session",
+  "ordering": "S1 renewal read -> held; logout S1; login S2; register S2; S1 renewal writes; logout S2",
+  "observed": {
+   "kind": "probe",
+   "reached": "held",
+   "out1": 200,
+   "afterLogout1": null,
+   "reg2": 201,
+   "reattachLabelIsS2": true,
+   "staleAnswer": 200,
+   "staleLabelIsS1": true,
+   "staleConfirmation": "confirmed",
+   "out2": 200,
+   "holderAfterSecondLogout": 1001,
+   "confirmationAfterSecondLogout": "confirmed",
+   "sweep": {
+    "detached": 0,
+    "confirmed": 0
+   },
+   "verdictAfterSecondLogout": "sendable"
+  },
+  "pass": false,
+  "failure": "signed-out phone still attached (label S1? true, confirmed, stale answered 200, dispatcher: sendable)"
+ },
+ {
+  "case": "P1b_stale_renewal_then_sweep_detaches_live",
+  "ordering": "S1 renewal held; logout S1; login S2; S2 attach writes; S2 confirm held; S1 renewal writes; S2 confirm; sweep",
+  "observed": {
+   "kind": "probe",
+   "reached": "held",
+   "confirmReached": "held",
+   "staleAnswer": 200,
+   "reg2": 201,
+   "labelIsS1": true,
+   "confirmation": "unconfirmed",
+   "verdictBefore": "retry:binding_unconfirmed",
+   "sweep": {
+    "detached": 1,
+    "confirmed": 0
+   },
+   "holderAfterSweep": null,
+   "detachedReason": "binding_unconfirmed",
+   "s2Live": true
+  },
+  "pass": false,
+  "failure": "the live S2 phone lost its binding (label S1? true, unconfirmed, sweep {\"detached\":1,\"confirmed\":0}, reason binding_unconfirmed)"
+ },
+ {
+  "case": "P2_logout_detach_fails",
+  "ordering": "register -> logout (session deleted) -> every detach PATCH fails",
+  "observed": {
+   "kind": "probe",
+   "logout": 200,
+   "failures": 2,
+   "holder": 1003,
+   "confirmation": "confirmed",
+   "sweep": {
+    "detached": 0,
+    "confirmed": 0
+   },
+   "holderAfterSweep": 1003,
+   "verdict": "sendable",
+   "expiresInDays": 90
+  },
+  "pass": false,
+  "failure": "signed-out phone stays confirmed and sendable for 90 days"
+ }
+]

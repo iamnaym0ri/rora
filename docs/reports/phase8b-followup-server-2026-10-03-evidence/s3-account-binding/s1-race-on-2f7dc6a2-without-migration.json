@@ -1,0 +1,235 @@
+[
+ {
+  "case": "baseline",
+  "ordering": "register -> logout",
+  "observed": {
+   "logout": 200,
+   "phone": null,
+   "otherPhone": 1001,
+   "sessions": 1
+  },
+  "pass": true
+ },
+ {
+  "case": "in_flight_across_logout",
+  "ordering": "register loads session -> logout completes -> register reads and writes",
+  "observed": {
+   "logout": 200,
+   "afterLogout": null,
+   "lateStatus": 401,
+   "lateCode": "unauthenticated",
+   "phone": null,
+   "lateCredential": null,
+   "otherPhone": 1002
+  },
+  "pass": true
+ },
+ {
+  "case": "read_before_detach_write_after",
+  "ordering": "register reads -> logout completes -> register writes",
+  "observed": {
+   "logout": 200,
+   "lateStatus": 401,
+   "lateCode": "unauthenticated",
+   "phone": null,
+   "lateCredential": null
+  },
+  "pass": true
+ },
+ {
+  "case": "attach_in_flight_unattached_start",
+  "ordering": "login -> register loads session -> logout (no carrier yet) -> register attaches",
+  "observed": {
+   "logout": 200,
+   "lateStatus": 401,
+   "lateCode": "unauthenticated",
+   "phone": null,
+   "lateCredential": null
+  },
+  "pass": true
+ },
+ {
+  "case": "attach_and_check_before_session_delete",
+  "ordering": "logout reaches DELETE (held) -> register attaches + checks -> DELETE -> logout detaches",
+  "observed": {
+   "lateStatus": 201,
+   "midway": 1005,
+   "logout": 200,
+   "phone": null,
+   "lateCredential": {
+    "status": 401,
+    "code": "credential_revoked"
+   }
+  },
+  "pass": true
+ },
+ {
+  "case": "write_between_delete_and_detach",
+  "ordering": "logout starts -> register renews -> logout detaches",
+  "observed": {
+   "logout": 200,
+   "lateStatus": 401,
+   "phone": null,
+   "lateCredential": null
+  },
+  "pass": true
+ },
+ {
+  "case": "logout_awaits_detach",
+  "ordering": "logout -> detach write held 400 ms (if the follow-up write is the detach)",
+  "observed": {
+   "detachedBy": "the delete's transaction",
+   "answeredBeforeDetach": false,
+   "attachedWhenAnswered": null,
+   "logout": 200,
+   "phone": null
+  },
+  "pass": true
+ },
+ {
+  "case": "logout_detach_bound",
+  "ordering": "logout -> detach write held past the bound",
+  "observed": {
+   "logout": 200,
+   "answeredAfterMs": 0,
+   "attachedWhenAnswered": null,
+   "phone": null
+  },
+  "pass": true
+ },
+ {
+  "case": "revoke_session_in_flight",
+  "ordering": "register loads session -> session ended elsewhere -> register reads and writes",
+  "observed": {
+   "revoke": 200,
+   "afterRevoke": null,
+   "lateStatus": 401,
+   "lateCode": "unauthenticated",
+   "phone": null,
+   "lateCredential": null
+  },
+  "pass": true
+ },
+ {
+  "case": "stale_logout_vs_relogin",
+  "ordering": "logout (detach held) -> login again -> register -> old detach runs",
+  "observed": {
+   "logout": 200,
+   "reRegister": 201,
+   "phone": 1010,
+   "boundToNewSession": true,
+   "newCredential": {
+    "status": 200,
+    "code": null
+   }
+  },
+  "pass": true
+ },
+ {
+  "case": "account_switch",
+  "ordering": "A registers (parked) -> A logs out -> B signs in and registers -> A's stale registration",
+  "observed": {
+   "logout": 200,
+   "asB": 201,
+   "lateA": 401,
+   "phone": 1012,
+   "rowsForAWithThisToken": 0,
+   "bCredential": {
+    "status": 200,
+    "code": null
+   }
+  },
+  "pass": true
+ },
+ {
+  "case": "after_logout",
+  "ordering": "logout -> register",
+  "observed": {
+   "status": 401,
+   "phone": null
+  },
+  "pass": true
+ },
+ {
+  "case": "E_first_registration_vs_logout",
+  "ordering": "S1 ends (binding kept) -> S2 registers (parked) -> S2 logs out -> S2's registration",
+  "observed": {
+   "before": 1014,
+   "logout": 200,
+   "lateStatus": 401,
+   "phone": null,
+   "lateCredential": null
+  },
+  "pass": true
+ },
+ {
+  "case": "E2_read_before_logout_write_after",
+  "ordering": "S2 registration reads -> S2 logs out -> S2 registration writes",
+  "observed": {
+   "logout": 200,
+   "lateStatus": 401,
+   "phone": null,
+   "lateCredential": null
+  },
+  "pass": true
+ },
+ {
+  "case": "F_stale_relabel",
+  "ordering": "S1 registration parked -> S1 logout -> S2 signs in and registers -> S1 registration -> S2 logout",
+  "observed": {
+   "out1": 200,
+   "again": 201,
+   "staleStatus": 401,
+   "stillAttachedForS2": true,
+   "midNamesS2": true,
+   "out2": 200,
+   "phone": null
+  },
+  "pass": true
+ },
+ {
+  "case": "R_revoke_vs_first_registration",
+  "ordering": "S1 ends -> S2 registers (parked) -> S2 ended elsewhere -> S2 registration",
+  "observed": {
+   "revoke": 200,
+   "lateStatus": 401,
+   "phone": null,
+   "lateCredential": null
+  },
+  "pass": true
+ },
+ {
+  "case": "N_unlabelled_binding",
+  "ordering": "label cleared -> logout",
+  "observed": {
+   "logout": 200,
+   "phone": null
+  },
+  "pass": true
+ },
+ {
+  "case": "label_before_look_after",
+  "ordering": "attach -> (look after held) -> read the row",
+  "observed": {
+   "attachedAtLook": true,
+   "namesSessionAtLook": true,
+   "status": 201
+  },
+  "pass": true
+ },
+ {
+  "case": "logout_delete_failure",
+  "ordering": "logout (delete fails twice) -> logout again",
+  "observed": {
+   "afterFailure": {
+    "status": 503,
+    "code": "logout_incomplete",
+    "phone": 1020,
+    "sessions": 2
+   },
+   "retry": 200,
+   "phone": null
+  },
+  "pass": true
+ }
+]
