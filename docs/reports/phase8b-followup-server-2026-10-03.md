@@ -5,7 +5,7 @@ For the coordinator, via the owner. One report for the brief "Rora Phase 8B — 
 - `phase8b-followup-edit-gate-2026-10-03.md`
 - `phase8b-followup-moderator-tools-2026-10-03.md`
 
-**State: everything below is built, merged on the server branch and verified. The deploy waits for the owner's go after the phone window (§7).**
+**State: everything below is built, verified and live (`main` = `235840be`, 2026-10-04 04:29Z). What remains is phone retests and owner decisions (§9, §11).**
 
 ## 0. First page
 
@@ -21,7 +21,7 @@ For the coordinator, via the owner. One report for the brief "Rora Phase 8B — 
 | §5.2 enforced classification writer | **Proven gap, built.** An audited moderator action; lowering is admin-only; a database guard stops any other writer changing it. | §5.2 |
 | §5.3 held-media review | **No path existed; built.** Least-privilege, audited, private and uncached. | §5.3 |
 | Found during the work | APNs stale connection (§6). Exact client IPs in refusal audit payloads (§5.4). | §5.4, §6 |
-| Deploy | **Pending the owner's go.** Four migrations (rehearsed together; production's catalog equals the rehearsal's starting point), then API and dispatcher. | §7 |
+| Deploy | **Done.** Migrations applied 04:14Z (equal to the rehearsal); `main` = `235840be`; API `d01ddc01` and dispatcher `0e3cbe0b` live 04:29Z; the website built. Live checks on account 78 pass. | §7 |
 | C and the version-4 build | Not started. C needs the shared-client items of §8. | §8 |
 
 ## 1. Revisions
@@ -343,7 +343,7 @@ The privilege gate's refusal log copied the request's exact client address into 
 
 Unit: providers 18/18. Evidence: `apns-stale-connection/`.
 
-## 7. Deploy (pending the owner's go, outside the phone window)
+## 7. Deploy — DONE (2026-10-04, after the phone window, on the owner's go)
 
 1. **Migrations, in this order, by `applyFollowupMigrations.mjs`:**
    - `TRACK_B_2026-10-03_push_binding_confirmation.sql`
@@ -368,7 +368,31 @@ Unit: providers 18/18. Evidence: `apns-stale-connection/`.
    - code: revert the deploy;
    - migrations: run the four rollback files in reverse order (rehearsed). Revert the backend before rolling back the edit-gate migration.
 
-*Deployed revisions and receipts are added here after the deploy.*
+**Deployed:**
+
+| Step | When (UTC) | Result |
+|---|---|---|
+| Four migrations | 2026-10-04 04:14:24–04:14:26 | Each about 100 ms. Preflight: production equalled the rehearsal's starting point. Afterwards: equal to the rehearsed end state. 4 rows / 2 attached / 0 unconfirmed; the column readable through PostgREST; the sweep RPC settles nothing (`production/followup-migrations-production-*.json`). |
+| Push to `main` | 04:27:38 | `1410cd82` → `235840be2c72b7d5284076934a9d1fc385adc360` (fast-forward) |
+| API | 04:28:35 listening | Railway `d01ddc01-4aa5-485e-b0c6-53d8ab58c8f8`, SUCCESS; `/health` ok on `235840be2c72` |
+| Push dispatcher | 04:29:24 started | Railway `0e3cbe0b-25d9-4b7d-b900-dc3cb40603f9`, SUCCESS |
+| Website | about 04:28 | Vercel production `rora-l8jk4881t`, Ready (the legal source bindings pass the build) |
+
+**Live checks** (test account 78; `production/live-followup-checks.jsonl`): all pass.
+- **Registration:** answers 201, and the binding is confirmed and names its session.
+- **Logout:** answers 200, and the phone is already detached (`logout`) when the answer arrives.
+- **Signed-out cookie:** registration refuses it (401).
+- **"End this session":** answers 200 and detaches only that session's phone (`session_revoked`).
+- **Sweep:** the new dispatcher is calling it.
+
+**The dispatcher before the deploy.** It went stale a second time: two iPhone pushes to account 28 (events 1818, 1819, 03:30–03:31Z) timed out six times each and were lost at 03:43Z. The owner chose to restart it (04:12:57Z) and then deploy; the deploy installs the fix (§6).
+
+**Still owed (owner and phones):**
+- the iPhone D3-b redo (§9.1), which also verifies the APNs fix live;
+- the §3.6 replacement retest (owner approval to end one session row);
+- the edit-gate and moderator checks on `[8B test]` content of account 54, with a moderator the owner designates.
+
+**Rollback** (rehearsed, if ever needed): revert `main` to `1410cd82` first, then run the four rollback files in reverse order.
 
 ## 8. Shared-client work to settle before C
 
