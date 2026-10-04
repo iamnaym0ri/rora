@@ -18,7 +18,7 @@ import { createServer } from "node:http2";
 import { generateKeyPairSync } from "node:crypto";
 
 import { buildPushPayload, FAILURE_CLASS } from "../pushArch/pushContract.js";
-import { sendApns, resetApnsTokenCache, closeApnsSessions } from "../pushArch/providers/apnsAdapter.js";
+import { sendApns, resetApnsTokenCache, closeApnsSessions, openApnsSessionCount } from "../pushArch/providers/apnsAdapter.js";
 import { sendFcm, resetFcmTokenCache } from "../pushArch/providers/fcmAdapter.js";
 import {
   classifyApnsResponse, classifyFcmResponse,
@@ -161,6 +161,61 @@ test("APNs: a connection dropped after the request went out is UNCERTAIN, not fa
   assert.equal(result.accepted, false);
   assert.equal(result.uncertain, true, "an outcome nobody observed must not be recorded as a clean failure");
   assert.equal(result.failureClass, FAILURE_CLASS.UNCERTAIN);
+});
+
+// A dead path: everything sent on a connection is swallowed and nothing comes
+// back (a NAT that forgot the connection). New connections work. This is the
+// phone 8B D3 window's iPhone send at 2026-10-03 23:59Z.
+function deadPathAfterFirstSession() {
+  const seen = new Map();
+  let sessionsSeen = 0;
+  respond = (stream) => {
+    if (!seen.has(stream.session)) seen.set(stream.session, (sessionsSeen += 1));
+    if (seen.get(stream.session) === 1) return; // swallowed: no status, ever
+    stream.respond({ ":status": 200 });
+    stream.end();
+  };
+  return { sessions: () => sessionsSeen };
+}
+
+test("APNs: a request that gets no answer retires its connection, so the retry connects afresh and is accepted", async () => {
+  reset();
+  closeApnsSessions();
+  const path = deadPathAfterFirstSession();
+  const first = await sendApns({ token: "2".repeat(64), payload, config: apnsConfig, environment: "development", endpoint, requestTimeoutMs: 300 });
+  assert.equal(first.accepted, false);
+  assert.equal(first.code, "apns_timeout");
+  assert.equal(first.uncertain, true, "it went out; whether Apple took it is unknown");
+  const retry = await sendApns({ token: "2".repeat(64), payload, config: apnsConfig, environment: "development", endpoint, requestTimeoutMs: 300 });
+  assert.equal(retry.accepted, true, `the retry reused the dead connection (${retry.code})`);
+  assert.equal(path.sessions(), 2, "a second connection was opened");
+  closeApnsSessions();
+});
+
+test("APNs: a connection idle past its limit is closed, and the next send opens a new one", async () => {
+  reset();
+  closeApnsSessions();
+  const order = new Map();
+  let opened = 0;
+  let firstAnswered = false;
+  respond = (stream) => {
+    if (!order.has(stream.session)) order.set(stream.session, (opened += 1));
+    const n = order.get(stream.session);
+    // The first connection answers once, then its path dies while it sits
+    // idle: anything sent on it later is swallowed.
+    if (n === 1 && firstAnswered) return;
+    if (n === 1) firstAnswered = true;
+    stream.respond({ ":status": 200 });
+    stream.end();
+  };
+  const warm = await sendApns({ token: "3".repeat(64), payload, config: apnsConfig, environment: "development", endpoint, requestTimeoutMs: 300, sessionIdleMs: 150 });
+  assert.equal(warm.accepted, true);
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  assert.equal(openApnsSessionCount(), 0, "the idle connection was closed");
+  const later = await sendApns({ token: "3".repeat(64), payload, config: apnsConfig, environment: "development", endpoint, requestTimeoutMs: 300, sessionIdleMs: 150 });
+  assert.equal(later.accepted, true, `the send after a long idle used the stale connection (${later.code})`);
+  assert.equal(opened, 2, "a new connection carried it");
+  closeApnsSessions();
 });
 
 test("APNs: an unsignable key fails as configuration without reaching the network", async () => {
