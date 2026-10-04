@@ -1,0 +1,31 @@
+✔ smoke: an incoming message reaches the open conversation and is credited (4133.896407ms)
+✔ insert rings before the read's answer, change first (2439.069205ms)
+✔ insert rings before the read's answer, echo first (2557.079243ms)
+✔ insert rings after the read's answer, change first (2470.928095ms)
+✔ insert rings after the read's answer, echo first (2493.397344ms)
+✔ edit rings before the read's answer, change first (2384.315125ms)
+✔ edit rings before the read's answer, echo first (2372.00215ms)
+✔ edit rings after the read's answer, change first (2470.476318ms)
+✔ edit rings after the read's answer, echo first (2524.832576ms)
+✔ delete rings before the read's answer, change first (2463.717836ms)
+✔ delete rings before the read's answer, echo first (2376.185698ms)
+✔ delete rings after the read's answer, change first (2400.317473ms)
+✔ delete rings after the read's answer, echo first (2497.880129ms)
+✔ coalesced bells: an edit, a delete, a new message and the echo in one burst (3290.73751ms)
+✔ two rapid incoming messages, both reads' answers delayed and returned in reverse order (2784.816164ms)
+✔ the stream drops while the read is on its way, and reconnects (3393.166065ms)
+✔ hidden to visible: changes while the app is in the background are reread when it is back (3241.459331ms)
+✔ hidden right after an armed read, a change while hidden, then visible (3106.554628ms)
+✔ the account's other device reads at the same time, and P edits (4156.455643ms)
+✔ the account's other device sends while A1's read is armed (2491.84957ms)
+✔ CE1: delayed answers and a coalesced reread let one read's confirmation cover another read's fold (3553.604728ms)
+✔ CE2: the app goes to the background and back inside the fold's window; the echo rang while it was away (2577.60674ms)
+✔ CE3: the hub drops a slow client's backlog (echo included) and resyncs; a later edit rings inside the window (2647.848118ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66091.866278

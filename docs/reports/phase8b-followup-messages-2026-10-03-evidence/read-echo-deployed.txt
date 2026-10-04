@@ -1,0 +1,31 @@
+✔ smoke: an incoming message reaches the open conversation and is credited (4400.844188ms)
+✔ insert rings before the read's answer, change first (2488.305571ms)
+✔ insert rings before the read's answer, echo first (2411.399221ms)
+✔ insert rings after the read's answer, change first (2312.809221ms)
+✔ insert rings after the read's answer, echo first (2343.481553ms)
+✔ edit rings before the read's answer, change first (2355.894213ms)
+✔ edit rings before the read's answer, echo first (2303.739009ms)
+✔ edit rings after the read's answer, change first (2285.189264ms)
+✔ edit rings after the read's answer, echo first (2351.053295ms)
+✔ delete rings before the read's answer, change first (2299.510621ms)
+✔ delete rings before the read's answer, echo first (2365.601492ms)
+✔ delete rings after the read's answer, change first (2340.331025ms)
+✔ delete rings after the read's answer, echo first (2331.758498ms)
+✔ coalesced bells: an edit, a delete, a new message and the echo in one burst (3367.006943ms)
+✔ two rapid incoming messages, both reads' answers delayed and returned in reverse order (2527.130836ms)
+✔ the stream drops while the read is on its way, and reconnects (3310.733358ms)
+✔ hidden to visible: changes while the app is in the background are reread when it is back (3535.42961ms)
+✔ hidden right after an armed read, a change while hidden, then visible (2999.050958ms)
+✔ the account's other device reads at the same time, and P edits (3972.462857ms)
+✔ the account's other device sends while A1's read is armed (2342.847512ms)
+✔ CE1: delayed answers and a coalesced reread let one read's confirmation cover another read's fold (2233.999806ms)
+✔ CE2: the app goes to the background and back inside the fold's window; the echo rang while it was away (2616.489828ms)
+✔ CE3: the hub drops a slow client's backlog (echo included) and resyncs; a later edit rings inside the window (2538.540396ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66354.218206

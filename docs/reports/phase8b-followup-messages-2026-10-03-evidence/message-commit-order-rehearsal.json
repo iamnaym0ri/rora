@@ -1,0 +1,285 @@
+{
+ "at": "2026-10-03T23:42:42.294Z",
+ "migration": {
+  "file": "TRACK_B_2026-10-03_message_commit_order.sql",
+  "sha256": "0ccd1088e249c68d742647733d585f5bbc4cdc9b3e802bfeaa5ea5a5df7d7878"
+ },
+ "rollback": {
+  "file": "TRACK_B_2026-10-03_message_commit_order.rollback.sql",
+  "sha256": "f012287f7cff4206d98c7de791e3de61dd596181e205b31f53fd42a5b4513f28"
+ },
+ "productionState": [
+  {
+   "file": "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+   "sha256": "39d3460efcea5af9e289647eb640b9f7e2bb8393335953ed005467d257d38dc1"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_push_session_ref.sql",
+   "sha256": "1a56e1dde4b061c0d1754af22b20e6bb9bd94cbc638bec86b075323377dffe8d"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+   "sha256": "bd4442990ab2e78e8472dd8230df23a6de7ae6a9780e7af6d853b65c61f2136c"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_ban_hides_content.sql",
+   "sha256": "9c97061d5d70e18a5178a0a53c1226927954c3af3e2383da03b09067dec07904"
+  }
+ ],
+ "serverCommit": "dd945a78aab31910be318290b9328054ede22034",
+ "uncommittedFiles": 0,
+ "steps": [
+  {
+   "name": "fresh_clone_at_production_state",
+   "pass": true,
+   "ms": 1686,
+   "triggersBefore": {
+    "main_messages": [
+     "guard_account_content_write",
+     "guard_media_thread_removal",
+     "media_reference_fence",
+     "risk_block_contact"
+    ],
+    "dm_messages": [
+     "guard_account_content_write",
+     "media_reference_fence",
+     "risk_block_contact"
+    ]
+   }
+  },
+  {
+   "name": "before_the_late_commit_is_missed",
+   "pass": true,
+   "ms": 666,
+   "main": {
+    "cursorAt": "2026-10-03 23:42:44.017+00",
+    "seenAfterCursor": [],
+    "t1WaitedWhileT2Open": true,
+    "stored": [
+     {
+      "text": "opening",
+      "created_at": "2026-10-03 23:41:44.00214+00"
+     },
+     {
+      "text": "stamped first, committed last",
+      "created_at": "2026-10-03 23:42:43.967+00"
+     },
+     {
+      "text": "stamped second, committed first",
+      "created_at": "2026-10-03 23:42:44.017+00"
+     }
+    ]
+   },
+   "dm": {
+    "cursorAt": "2026-10-03 23:42:44.385681+00",
+    "seenAfterCursor": [],
+    "t1WaitedWhileT2Open": false,
+    "stored": [
+     {
+      "text": "opening",
+      "created_at": "2026-10-03 23:41:44.348414+00"
+     },
+     {
+      "text": "stamped first, committed last",
+      "created_at": "2026-10-03 23:42:44.364352+00"
+     },
+     {
+      "text": "stamped second, committed first",
+      "created_at": "2026-10-03 23:42:44.385681+00"
+     }
+    ]
+   }
+  },
+  {
+   "name": "apply_twice",
+   "pass": true,
+   "ms": 225,
+   "functionMd5": "93e9083e1eb617feb059f177cdeaca6b",
+   "idempotent": true,
+   "triggers": {
+    "main_messages": [
+     "guard_account_content_write",
+     "guard_media_thread_removal",
+     "media_reference_fence",
+     "risk_block_contact",
+     "thread_commit_order"
+    ],
+    "dm_messages": [
+     "a_thread_commit_order",
+     "guard_account_content_write",
+     "media_reference_fence",
+     "risk_block_contact"
+    ]
+   },
+   "definitions": [
+    {
+     "tbl": "dm_messages",
+     "tgname": "a_thread_commit_order",
+     "def": "CREATE TRIGGER a_thread_commit_order BEFORE INSERT ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION message_commit_order_v1()"
+    },
+    {
+     "tbl": "main_messages",
+     "tgname": "thread_commit_order",
+     "def": "CREATE TRIGGER thread_commit_order BEFORE INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION message_commit_order_v1()"
+    }
+   ],
+   "grants": {
+    "anon": false,
+    "authenticated": false,
+    "service_role": false,
+    "security_definer": true,
+    "config": [
+     "search_path=pg_catalog, public"
+    ]
+   },
+   "shape": {
+    "columns": 2727,
+    "tables": 242,
+    "table_grants": 4310,
+    "function_exists": true
+   }
+  },
+  {
+   "name": "after_the_late_commit_is_ordered",
+   "pass": true,
+   "ms": 674,
+   "main": {
+    "cursorAt": "2026-10-03 23:42:44.906+00",
+    "seenAfterCursor": [
+     "stamped first, committed last"
+    ],
+    "t1WaitedWhileT2Open": true,
+    "stored": [
+     {
+      "text": "opening",
+      "created_at": "2026-10-03 23:41:44.892193+00"
+     },
+     {
+      "text": "stamped second, committed first",
+      "created_at": "2026-10-03 23:42:44.906+00"
+     },
+     {
+      "text": "stamped first, committed last",
+      "created_at": "2026-10-03 23:42:44.906001+00"
+     }
+    ]
+   },
+   "dm": {
+    "cursorAt": "2026-10-03 23:42:45.265219+00",
+    "seenAfterCursor": [
+     "stamped first, committed last"
+    ],
+    "t1WaitedWhileT2Open": true,
+    "stored": [
+     {
+      "text": "opening",
+      "created_at": "2026-10-03 23:41:45.22832+00"
+     },
+     {
+      "text": "stamped second, committed first",
+      "created_at": "2026-10-03 23:42:45.265219+00"
+     },
+     {
+      "text": "stamped first, committed last",
+      "created_at": "2026-10-03 23:42:45.26522+00"
+     }
+    ]
+   }
+  },
+  {
+   "name": "after_ordinary_writes_keep_their_stamps_and_places",
+   "pass": true,
+   "ms": 58,
+   "keptStamp": "2026-10-03 23:42:46.572+00",
+   "olderMovedTo": "2026-10-03 23:42:46.572001+00",
+   "editedKeeps": "2026-10-03 23:42:46.572+00",
+   "dmAfterDelete": {
+    "remainingNewest": "2026-10-03 23:42:45.597438+00",
+    "deleted": "2026-10-03 23:42:45.60414+00",
+    "next": "2026-10-03 23:42:45.597439+00"
+   }
+  },
+  {
+   "name": "after_a_reply_racing_the_delete_of_its_target_does_not_deadlock",
+   "pass": true,
+   "ms": 345,
+   "replyWaitedForTheDelete": true,
+   "deleteThreadUpdate": "done",
+   "replyOutcome": "23503"
+  },
+  {
+   "name": "runtime_identity_postgrest_service_role",
+   "pass": true,
+   "ms": 49,
+   "status": 201,
+   "sentStamp": "2026-01-01T00:00:00.000Z",
+   "storedStamp": "2026-10-03 23:41:45.968803+00",
+   "previousNewest": "2026-10-03 23:41:45.968802+00"
+  },
+  {
+   "name": "rollback_twice_restores_the_previous_insert_path",
+   "pass": true,
+   "ms": 850,
+   "shape": {
+    "columns": 2727,
+    "tables": 242,
+    "table_grants": 4310,
+    "function_exists": false
+   },
+   "main": {
+    "delivered": false
+   },
+   "dm": {
+    "delivered": false
+   }
+  },
+  {
+   "name": "reapply_closes_it_again",
+   "pass": true,
+   "ms": 755,
+   "main": {
+    "delivered": true
+   },
+   "dm": {
+    "delivered": true
+   }
+  }
+ ],
+ "database": "msg_commit_order_rehearsal",
+ "applied": [
+  "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+  "TRACK_B_2026-10-03_push_session_ref.sql",
+  "TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+  "TRACK_B_2026-10-03_ban_hides_content.sql"
+ ],
+ "md5Before": {
+  "public.mark_main_thread_read(bigint,bigint)": "68e28228d3890d8c944fe74c5fa1dea3",
+  "public.mark_dm_thread_read(uuid,bigint)": "9eb760b6c6b3c2b8f7e9908e996749ae",
+  "public.guard_media_thread_removal_v1()": "88c115a811285d5dee28177ad57c8486",
+  "public.mutate_owned_main_message_v1(bigint,bigint,bigint,text,text,text)": "5e72ec38d7ef96efad472b6584585497",
+  "public.mutate_owned_dm_message_v1(uuid,bigint,text,text,text)": "b612459f00a47fe63da30fc80456217e",
+  "public.allocate_main_message_id_v1()": "d83efdd292b513e7399529048d162bff"
+ },
+ "triggersBefore": {
+  "main_messages": [
+   "guard_account_content_write",
+   "guard_media_thread_removal",
+   "media_reference_fence",
+   "risk_block_contact"
+  ],
+  "dm_messages": [
+   "guard_account_content_write",
+   "media_reference_fence",
+   "risk_block_contact"
+  ]
+ },
+ "shapeBefore": {
+  "columns": 2727,
+  "tables": 242,
+  "table_grants": 4310,
+  "function_exists": false
+ },
+ "functionMd5": "93e9083e1eb617feb059f177cdeaca6b",
+ "result": "PASS",
+ "cloneDropped": true
+}

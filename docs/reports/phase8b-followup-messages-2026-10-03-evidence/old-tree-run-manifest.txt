@@ -1,0 +1,10 @@
+# Files copied into a detached worktree of e5a0297c (the live production code plus docs) for since-cursor-old*.json/txt.
+# The migration was present only for since-cursor-old-app-with-migration (copied in, then removed).
+# columns: sha256 of the copied file | git blob at dd945a78 | path under backend-logic/
+a267546b0a8790b0efaa351127fdeb69530a5c677e47d43cb5b10353f6cc8119 3c86579379170c5b7b0dd9e952203e9e884ccf13 tests/helpers/messagesProofStack.mjs
+c49fec9f0455de28a1a81f57db53849cf68df17635a10cccf7b64aff8a1abb22 9b973711d36834ea3e4075a312bc55d57f717192 tests/helpers/messagesProofApp.mjs
+645ae722606058b3f783b3e54c102660deff41098ecacf61aa175e3c3d1cfd7e ba50fe5d1ba8a7ea919b32a3f9bf18b5de45f8c8 tests/helpers/sharedClient.mjs
+318e564fa0b3a214848430e4735c497aebb4446493c3b6a111be430e4e07ac7c 46f7f4365d5277ba3232bb46d9e01648909ce41a tests/helpers/sharedClientLoader.mjs
+1e142bc0a9d437f58973e5e38ddd4811e984521e006ca0c8c2414bc6175ee220 b2d6140090ba08eb911bd4e49c86e2eff55f926c tests/helpers/mainConversationHarness.mjs
+3a1519dd9549fe051c929e9924700d5a6e3a2360ac8acd4996ae136198621992 cc549ffd1a70718ecde2c8a42544bb36228233bb tests/messagesSinceCursor.pgproof.mjs
+0ccd1088e249c68d742647733d585f5bbc4cdc9b3e802bfeaa5ea5a5df7d7878 eab2f2ade320ecb1edde50b481820e2db080bbf1 scripts/sql/TRACK_B_2026-10-03_message_commit_order.sql

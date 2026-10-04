@@ -1,0 +1,10 @@
+{"step":"fresh_clone_at_production_state","pass":true,"ms":1686}
+{"step":"before_the_late_commit_is_missed","pass":true,"ms":666}
+{"step":"apply_twice","pass":true,"ms":225}
+{"step":"after_the_late_commit_is_ordered","pass":true,"ms":674}
+{"step":"after_ordinary_writes_keep_their_stamps_and_places","pass":true,"ms":58}
+{"step":"after_a_reply_racing_the_delete_of_its_target_does_not_deadlock","pass":true,"ms":345}
+{"step":"runtime_identity_postgrest_service_role","pass":true,"ms":49}
+{"step":"rollback_twice_restores_the_previous_insert_path","pass":true,"ms":850}
+{"step":"reapply_closes_it_again","pass":true,"ms":755}
+{"result":"PASS","steps":["PASS fresh_clone_at_production_state","PASS before_the_late_commit_is_missed","PASS apply_twice","PASS after_the_late_commit_is_ordered","PASS after_ordinary_writes_keep_their_stamps_and_places","PASS after_a_reply_racing_the_delete_of_its_target_does_not_deadlock","PASS runtime_identity_postgrest_service_role","PASS rollback_twice_restores_the_previous_insert_path","PASS reapply_closes_it_again"],"receipt":"/home/iamnaym0ri/projects/rora-p8b-f-messages/docs/reports/phase8b-followup-messages-2026-10-03-evidence/message-commit-order-rehearsal.json"}

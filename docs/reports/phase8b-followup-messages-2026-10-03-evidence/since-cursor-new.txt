@@ -1,0 +1,17 @@
+✔ Main: a message stamped first and stored last is delivered by the next since load (two senders; the first insert held at the gateway after the API stamped it) (2472.313755ms)
+✔ Main: two transactions -- the one that commits last is never behind a cursor taken between the commits (565.18827ms)
+✔ Main: a read that saw a later stamp does not mark the late message read (unread badge and rail) (313.091592ms)
+✔ Main: every row of an instant that a since page boundary cuts through is delivered (rows from before the fix share timestamps) (166.505638ms)
+✔ Main: overlapping since loads and the sender's own copy merge to one row each (418.72617ms)
+✔ Main: an edit keeps its message's place; a message after a deleted newest one is still delivered (376.647082ms)
+✔ The installed client on its polling fallback shows a message stamped first and stored last (1529.902553ms)
+✔ Look Into: two transactions -- the one that commits last is never behind a cursor taken between the commits (209.096588ms)
+✔ Look Into: every row of an instant that a since page boundary cuts through is delivered (159.657087ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7443.634514
