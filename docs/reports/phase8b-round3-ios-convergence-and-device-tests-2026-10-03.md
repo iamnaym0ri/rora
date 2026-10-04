@@ -288,7 +288,7 @@ any conclusion; the setting was restored to When Unlocked by the owner afterward
 still the clean `ee95cb76`. `36adbe98` is built (harness variant compiled: the first full Xcode build of
 `8d23fc8b`); its install waits for the end of D3.
 
-## 12. After the owner windows: re-verify, real NSE proof, the D3 badge question
+## 11. After the owner windows: re-verify, real NSE proof, the D3 badge question
 
 **Re-verify** (`36adbe98`, Android `0bfdd776` + iOS `8d23fc8b`, installed 00:30:51Z): account 28; a new
 binding after D3's sign-ins (tag hash `7f358c0d`), stored and active; live binding check `active`
@@ -321,28 +321,23 @@ on the clean candidate before C closes.
 **Read here: PASS** (03:07:10Z): opening the conversation removed its notification and set the icon 5 → 2
 (server: messages 0, inbox 2).
 
-**The D3 question** ("D3-b raised the badge with no banner; the extra send did not raise it"):
-- **D3-b: as designed.** It was the second unread message of the conversation within ten minutes of D3-a,
-  so the server sent a quiet update (`s:"0"`: APNs priority 5, `passive`, no sound): iOS adds it without a
-  banner and applies `aps.badge`, the new total. The total counts unread messages (`countUnreadThreads`
-  sums them), so each one raises it. Reproduced above: quiet, no banner, badge +1 each time.
-- **The extra send: not reproduced on the iPhone.** Every later quiet update raised the badge within about
-  3 s. During D3 the iPhone ran the clean `ee95cb76` (no recorder), and signing out of `mr.jj` cleared its
-  shade, so no iPhone-side record of that push exists. The candidates, all decided by the server's
-  delivery row for the extra send (window 00:09:00Z–00:24:30Z):
-  1. no delivery to the iPhone was accepted, for instance the dispatcher's connection to Apple timing out
-     again (it had been stuck with `apns_timeout` from about 23:59Z through attempt 3);
-  2. accepted but delivered late (APNs delivers priority 5 "based on power considerations") and landing
-     after the iPhone signed out of `mr.jj`, where the extension shows the minimal form with no badge (r5);
-  3. sent after the iPhone had already switched back to `iamnaym0ri`, the sender's own account.
-  **Needed:** the server's row for that message (iPhone delivery? `s`/`n`/`b`, APNs status and time) and
-  the owner's time for the iPhone's switch back.
+**The D3 question — corrected 2026-10-04 23:2xZ by the server's delivery rows** (`phase8b-followup-server-2026-10-03.md` §2.4, §6):
+- D3-b (message 214, event 1812, sent 00:22:00.4Z) **never reached Apple for the iPhone**: APNs timeout at
+  00:22:16Z, then suppressed `superseded` at 00:22:47Z. The extra send (215, event 1813, 00:22:45.2Z) timed
+  out twice (last 00:23:34Z) and was suppressed `message_read` at 00:24:30Z. Cause: the dispatcher's HTTP/2
+  connection to Apple had died while idle; fixed and deployed 04:29Z (`e47aa8c4`, `6731bdce`).
+- So the badge rise the owner saw after D3-b was **not a push**. The likely source (inference) is the app's
+  own authoritative refresh (`GET /push/badge` after a foreground or registration, as `mr.jj`), which
+  explains "no banner"; the extra send had no push and no further refresh. My earlier reading above (a
+  delivered quiet update) is withdrawn for D3. The quiet-update behaviour itself is proven separately by
+  the 00:40–00:42Z recorder run.
+- Still needed: the iPhone half of D3-b after the deploy (server §9.1).
 
 **Reconnect after the iMac rebooted** (~03:00Z): `/tmp` (the iMac's tooling) and the SSH agent were lost;
 the phone was not affected (still `r3g`, wired, tunnel connected, unlocked). The control link was
 re-established at 03:05Z; the owner reloaded the key; everything pushed.
 
-## 13. Privacy
+## 12. Privacy
 
 No credential, cookie, push token, device identifier, signed media URL or member content was
 recorded. The made-up credentials went only to the binding route (`credential_invalid`) and were
