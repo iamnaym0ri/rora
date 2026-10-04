@@ -193,3 +193,11 @@ test("a Verse chat row is not a button; its avatar opens the profile", () => {
   assert.match(chat, /const avatarOpensProfile = m\.senderSubAccId \? \{\s*role: "button",\s*tabIndex: 0,\s*"aria-label": `Open /);
   assert.ok(chat.includes('<div className="v-chat-avatarWrap" {...avatarOpensProfile}>'));
 });
+
+test("the Feed's phone comments sheet is a dialog only while it is open", () => {
+  // The sheet stays mounted when closed. Marked aria-modal then, it was the
+  // dialog Android's Back addressed (escapeTopModal), so Back did nothing.
+  const feed = read("../sections/FeedSection.jsx");
+  assert.ok(feed.includes('{...(mobileMode && commentsOpen ? { role: "dialog", "aria-modal": "true", "aria-label": "Comments", tabIndex: -1 } : {})}'));
+  assert.doesNotMatch(feed, /\{\.\.\.\(mobileMode \? \{ role: "dialog"/);
+});

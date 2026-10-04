@@ -1,0 +1,32 @@
+{
+ "at": "2026-10-03T20:12:06.482Z",
+ "postNotificationsGranted": true,
+ "adbReverse": "none",
+ "account": "{\"id\":30,\"username\":\"mr.jj\"}",
+ "phoneNotifications": "{\"enabled\":true,\"setUpBefore\":true}",
+ "capabilityNow": "{\"notifications\":2}",
+ "registrations": [
+  {
+   "at": "2026-10-03T20:12:10.834Z",
+   "capabilities": {
+    "notifications": 2
+   },
+   "sentInstallationId": true,
+   "status": 200,
+   "protocol": 2,
+   "installation": "65115cdb",
+   "tag": "916cd437",
+   "display": {
+    "credential": "present (rpd1.…)",
+    "expiresAt": "2026-11-02T20:12:12.000Z",
+    "detailsPath": "/rora/main/push/display",
+    "avatarPath": "/rora/main/push/display/avatar",
+    "bindingPath": "/rora/main/push/display/binding",
+    "conversationSecret": "present"
+   }
+  }
+ ],
+ "nativeCredentialStored": true,
+ "bindingStatus": "{\"status\":\"active\"}",
+ "roraNotificationsShown": 0
+}

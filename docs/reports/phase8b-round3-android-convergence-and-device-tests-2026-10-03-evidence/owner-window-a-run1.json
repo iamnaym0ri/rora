@@ -1,0 +1,154 @@
+{
+ "started": "2026-10-03T20:37:45.337Z",
+ "dry": false,
+ "steps": {
+  "open": {
+   "opened": true,
+   "view": {
+    "route": "/main/messages",
+    "view": "thread",
+    "composer": true
+   }
+  },
+  "s1": {
+   "cue": {
+    "body": "[8B test] ok 1 · please reply E1 and E2, back to back",
+    "timeline": [
+     "20:37:52.674Z [\"pending\"]",
+     "20:37:54.019Z [\"sent\"]"
+    ],
+    "final": "[\"sent\"]"
+   },
+   "E1": {
+    "shownAt": "20:40:08.916Z",
+    "waitedMs": 134896
+   },
+   "E2": {
+    "shownAt": "20:40:11.900Z",
+    "waitedMs": 2984
+   },
+   "notificationsWhileOpen": [],
+   "expected": "v2: no notification while the conversation is on screen (open-thread suppression); E1 and E2 both shown and credited"
+  },
+  "s2": {
+   "cue": {
+    "body": "[8B test] ok 2 · now reply E3",
+    "timeline": [
+     "20:40:15.604Z [\"pending\"]",
+     "20:40:16.669Z [\"pending\",\"sent\"]",
+     "20:40:17.471Z [\"sent\",\"pending\"]",
+     "20:40:18.823Z [\"sent\"]"
+    ],
+    "final": "[\"sent\"]"
+   },
+   "copiesOnScreen": 1,
+   "E3": {
+    "shownAt": "20:40:26.245Z",
+    "waitedMs": 7410
+   },
+   "copiesOnServer": 1,
+   "expected": "one copy of the cue on the server and on screen (the retry reuses its key); E3 shown"
+  },
+  "s3": {
+   "cue": {
+    "body": "[8B test] ok 3 · in about 10 s, reply E4",
+    "timeline": [
+     "20:40:28.537Z [\"pending\"]",
+     "20:40:29.319Z [\"sent\"]"
+    ],
+    "final": "[\"sent\"]"
+   },
+   "viewAfterBack": {
+    "route": "/main/messages",
+    "view": "list",
+    "composer": true
+   },
+   "listShowedE4": {
+    "at": "20:40:31.363Z",
+    "unreadMark": false
+   },
+   "notificationBehindList": [],
+   "afterOpen": {
+    "view": {
+     "route": "/main/messages",
+     "view": "thread",
+     "composer": true
+    },
+    "E4shown": false,
+    "readCredits": 0
+   },
+   "notificationsAfterOpen": [],
+   "expected": "v2: the list shows E4; a conversation notification is posted (the conversation is not on screen); opening it credits the read and removes that notification"
+  }
+ },
+ "network": [
+  "20:37:52.634Z send POST key=3078db56",
+  "20:37:53.706Z realtime \"ev\"",
+  "20:37:53.910Z thread fetch (full)",
+  "20:37:58.824Z realtime \"ev\"",
+  "20:37:59.027Z thread fetch (full)",
+  "20:38:06.725Z realtime \"hb\"",
+  "20:38:09.790Z thread fetch (since)",
+  "20:38:31.477Z realtime \"hb\"",
+  "20:38:56.471Z realtime \"hb\"",
+  "20:39:12.789Z thread fetch (since)",
+  "20:39:21.460Z realtime \"hb\"",
+  "20:39:46.331Z realtime \"hb\"",
+  "20:40:07.540Z realtime \"ev\"",
+  "20:40:07.699Z realtime \"ev\"",
+  "20:40:07.747Z thread fetch (full)",
+  "20:40:08.149Z realtime \"ev\"",
+  "20:40:08.733Z read credit POST",
+  "20:40:09.304Z realtime \"ev\"",
+  "20:40:09.304Z thread fetch (since)",
+  "20:40:09.588Z thread fetch (full)",
+  "20:40:10.947Z realtime \"ev\"",
+  "20:40:11.069Z realtime \"ev\"",
+  "20:40:11.119Z thread fetch (full)",
+  "20:40:11.316Z realtime \"hb\"",
+  "20:40:11.528Z realtime \"ev\"",
+  "20:40:11.854Z read credit POST",
+  "20:40:12.237Z realtime \"ev\"",
+  "20:40:12.237Z thread fetch (since)",
+  "20:40:12.513Z thread fetch (full)",
+  "20:40:15.585Z send POST key=bfd922cd",
+  "20:40:15.784Z thread fetch (since)",
+  "20:40:16.346Z realtime \"ev\"",
+  "20:40:16.546Z thread fetch (full)",
+  "20:40:17.711Z realtime \"ev\"",
+  "20:40:17.913Z thread fetch (full)",
+  "20:40:17.927Z send check",
+  "20:40:25.249Z realtime \"ev\"",
+  "20:40:25.276Z realtime \"ev\"",
+  "20:40:25.451Z thread fetch (full)",
+  "20:40:26.238Z read credit POST",
+  "20:40:26.682Z realtime \"ev\"",
+  "20:40:26.682Z thread fetch (since)",
+  "20:40:26.933Z thread fetch (full)",
+  "20:40:27.106Z thread fetch (full)",
+  "20:40:28.514Z send POST key=84969568",
+  "20:40:29.125Z realtime \"ev\"",
+  "20:40:29.543Z thread fetch (full)",
+  "20:40:30.451Z realtime \"ev\"",
+  "20:40:31.616Z thread fetch (full)",
+  "20:40:36.436Z realtime \"hb\""
+ ],
+ "originalPreviewSetting": "1",
+ "source": {
+  "pid": "22019"
+ },
+ "protocolAtStart": {
+  "bindingStatus": "active",
+  "at": "20:37:46.939Z"
+ },
+ "baseline": {
+  "E1": 0,
+  "E2": 0,
+  "E3": 0,
+  "E4": 0,
+  "E5": 0,
+  "E6": 0,
+  "E7": 0,
+  "E8": 0
+ }
+}

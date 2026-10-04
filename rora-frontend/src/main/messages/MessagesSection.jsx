@@ -918,14 +918,21 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       return nextMessages;
     } catch (error) {
-      if (!since && !silent) {
+      // A full load superseded on its way speaks for nothing: its answer would
+      // have been dropped too.
+      if (!since && !silent && (!full || seq === threadLoadRef.current.seq)) {
         setThreadError(error?.response?.data?.message || "Failed to load conversation.");
       }
       return [];
     } finally {
-      if (!silent) {
-        if (appendOlder) setLoadingOlder(false);
-        else if (!since) setLoadingThread(false);
+      if (appendOlder) {
+        if (!silent) setLoadingOlder(false);
+      } else if (full && seq === threadLoadRef.current.seq) {
+        // Only the newest full load ends the loading state, silent or not. One
+        // superseded on its way (a doorbell's reread started meanwhile) had its
+        // answer dropped above; ending the loading state for it showed "No
+        // messages yet." until the newer load landed (8B round 3, cold tap).
+        setLoadingThread(false);
       }
     }
   }, []);
@@ -1168,7 +1175,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (activeMode !== "main" || !selectedThreadId) return;
     if (loadedThreadRef.current === String(selectedThreadId)) return;
     const remembered = conversationsFor(user?.id)?.messages.get(String(selectedThreadId));
-    if (!remembered?.length) return;
+    if (!remembered?.length) {
+      // Its opening load starts in an effect, after the first paint: until
+      // then it is loading, never "No messages yet." (8B round 3, a cold
+      // open). That load, or a newer full load superseding it, ends it.
+      setLoadingThread(true);
+      return;
+    }
     rememberedThreadRef.current = String(selectedThreadId);
     setMessages(remembered);
     // The account is fixed for this mount (a switch remounts the shell).
