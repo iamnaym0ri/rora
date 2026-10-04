@@ -8,9 +8,13 @@ both fixed and verified on the phone:
 - a regression of mine (`0fa65a78`, Android Back), fixed in `9cecb964`;
 - a false "No messages yet." while a conversation opens (two causes), fixed in `d6703458` and `69939a05`.
 
-Server `1410cd82` and iOS `8d23fc8b` are merged (`e7110885`). Window B (D3) is armed on the A16 and
-waiting for the owner; the first attempt timed out unused at 21:50Z. Then the live v2 matrix, then C. This
-is not Phase 8B completion or store readiness.
+Server `1410cd82` and iOS `8d23fc8b` are merged (`e7110885`).
+
+**Checkpoint 5 (00:30Z):** window B (D3) has run. Its fourth attempt is the valid one: the first had no
+D3-a sent, and the second and third lost the iPhone's pushes to the server's stuck connection to Apple. On
+the A16 D3 passes. On the iPhone, D3-a showed, and D3-b raised the badge without a banner. The server's
+correlation of that window decides (§6.6). Then the live v2 matrix, then C. This is not Phase 8B
+completion or store readiness.
 
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT.
 
@@ -254,13 +258,54 @@ Not changed (proposal, §8): the connect resync's full reread during the opening
 load on every cold open and delays the messages by up to about 0.75 s. The `subscribed` resync already
 owes a since load after the opening load instead; treating the first connect the same way would remove it.
 
-### 6.6 Next windows
+### 6.6 Window B: D3, the same account on both phones (23:40Z–00:24Z)
 
-1. **B, same-account D3** (server plan `d3-same-account-window.md`). The first attempt (21:34–21:50Z) timed
-   out: no D3-a was sent (`d3-attempt1-timed-out.json`). Re-armed at 23:40:17Z on `69939a05`, waiting up
-   to 60 min. Both phones are mr.jj; the website (iamnaym0ri) sends `[8B test] D3-a`; the A16 signs itself
-   out; D3-b; then the accounts are restored. UTC and ids are recorded for the server's correlation.
-2. **The live v2 matrix** (contract §10) on both phones, then the platform matrices.
+Server plan `d3-same-account-window.md`; script `scripts/d3-window.mjs` (its sign-in password lookup is
+omitted from the evidence copy). Build `69939a05`. Both phones were signed in as mr.jj (30); the owner sent
+from the website as iamnaym0ri (28). The A16 drove: it registered by a real foreground, waited in the
+background for D3-a, signed out through Settings' "Log out", watched for D3-b, and then signed back in as
+mr.jj.
+
+| Attempt | What happened | Valid? |
+|---|---|---|
+| 1 (21:34–21:50Z) | No D3-a sent; timed out (`d3-attempt1-timed-out.json`) | no |
+| 2 (23:40–00:01Z) | D3-a reached the A16 at 23:59:23.989Z (event 1808); the A16 signed out cleanly. The iPhone got nothing, and the owner asked for a redo. The cause was found by the server session: its dispatcher's connection to Apple had been stuck since about 23:59Z (`apns_timeout`). The owner approved a restart of the dispatcher, which the server session carried out (`d3-attempt2-redo-requested.json`) | no (iPhone side) |
+| 3 (00:01–00:08Z) | D3-a reached the A16 at 00:03:18.845Z (event 1809); the A16 signed out cleanly; the iPhone's delivery was still timing out (`d3-attempt3-iphone-apns-stuck.json`) | no (iPhone side) |
+| 4 (00:08–00:24Z) | The measured run, below (`d3-attempt4.json`) | **yes** |
+
+**Attempt 4**, on the A16:
+
+| Check | Status | Evidence (UTC) |
+|---|---|---|
+| Before: signed in as 30, binding active, credential stored, no Rora notification | PASS | 00:08:54.667Z |
+| D3-a posted on the A16 | **PASS** | 00:13:35.981Z, event 1811. Generic at once ("Rora / You have 1 new message"; nothing cached after the fresh sign-in), named 3.7 s later, quietly (`onlyAlertOnce`) |
+| Sign-out from Settings | PASS | "Log out" 00:14:05.929Z; `POST /logout` 200 at 00:14:05.976Z; login screen 00:14:06.874Z |
+| Native state after sign-out | **PASS** | 00:14:08.386Z: no Rora notification (D3-a's cleared), display credential cleared, notification owner marker none, binding check `none`, `/me` 401 |
+| D3-b: nothing on the A16 | **PASS** | No Rora notification from 00:14:09.371Z to 00:24:10.024Z (login screen until 00:14:24.698Z, then the home screen) |
+| Restore: mr.jj back | PASS | Sign-in 00:24:18.564Z (`POST /login` 200); registration 00:24:20.679Z (201, protocol 2, installation `65115cdb` unchanged, new attachment tag `3a97871b`); `/me` 30; binding `active`; credential stored |
+
+On the iPhone (the owner's report):
+
+- **D3-a:** a notification, as on the A16.
+- **D3-b:** no banner, but Rora's icon badge rose by one. A second, extra send after D3-b did not raise it.
+
+A badge that rose means D3-b reached the iPhone, so the iPhone stayed attached when the A16 signed out.
+The missing banner fits v2's quiet update for a second message in the same conversation within the
+re-alert window. Both readings are **pending the server's correlation**, which is the record that decides:
+D3-a accepted for both phones; only the A16 detached, with reason `logout`; D3-b accepted for the iPhone
+only. Window for it: **00:09:00Z → 00:24:30Z**. Three website messages fall in it (D3-a, D3-b and the extra
+send), not the plan's two. The extra send not raising the badge is for the iMac to examine on the iPhone.
+
+Each sign-in gave the A16 a new attachment tag on the same installation (`916cd437` → `ef270165` →
+`0b3b0b28` → `3a97871b`). A foreground within a few minutes of a registration did not register again; one
+later did. Both are as r5 describes. The D3 window sent nothing from the A16.
+
+### 6.7 Next
+
+1. **Server:** D3 correlation for 00:09:00Z → 00:24:30Z (above).
+2. **iMac:** merge this checkpoint's head (`0bfdd776` or later) with its `8d23fc8b`, install, re-verify.
+   Then the real-NSE proof and its half of the v2 matrix, including the D3-b badge and banner question.
+3. **The live v2 matrix** (contract §10) on both phones, then the platform matrices, then C.
 
 ## 7. Convergence and signing (F)
 
@@ -300,6 +345,10 @@ owes a since load after the opening load instead; treating the first connect the
    instead; the first connect could do the same. Not changed (the refresh path; the coordinator's call).
 8. Push timing (observed, no action): behind the list, the FCM notification came 4.9 s after the realtime
    doorbell had updated the list (A2 step 3).
+9. D3 (§6.6): please correlate 00:09:00Z → 00:24:30Z. It contains three website messages, not two (an
+   extra send after D3-b). The A16 side passes. The iPhone showed D3-a, and for D3-b raised its badge
+   without a banner. Attempts 2 and 3 are void for the iPhone: the dispatcher's connection to Apple was
+   stuck from about 23:59Z until the server session restarted the dispatcher with the owner's approval.
 
 ## 9. Device state
 
@@ -307,7 +356,8 @@ Fixture server stopped and `adb reverse` removed after every run; no fixture cre
 or Rora notification left; private screenshots, keyguard and shade dumps and the sign-in helper's
 screenshot deleted; no `rora-*` file on the phone; settings as the owner had them (buttons navigation, font
 1.0, lock-screen content on (1), lock-screen style icons only (1), Doze ACTIVE); mr.jj signed in;
-notification binding `active` (23:40:14Z). Sent from the A16 this round: 12 "[8B test]" cues (8 in
-window A, 3 in A2, 1 in C2), one copy each. One Feed like request was attempted earlier and failed at
-DevTools; the Back check opened and closed a post's comments without changing anything; the flash checks
-opened the DM six times (reads only). The D3 window is running on the A16 (§6.6).
+notification binding `active` (00:24:24Z, after D3). Sent from the A16 this round: 12 "[8B test]" cues (8
+in window A, 3 in A2, 1 in C2), one copy each; none in D3. One Feed like request was attempted earlier and
+failed at DevTools; the Back check opened and closed a post's comments without changing anything; the flash
+checks opened the DM six times (reads only). D3 signed the A16 out and back in as mr.jj three times (§6.6);
+its sign-in used the password the owner gave in round 2, read inside the script only.
