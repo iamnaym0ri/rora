@@ -1,0 +1,321 @@
+[
+ {
+  "case": "expiry_then_other_account",
+  "ordering": "A registers -> A's session expires -> B signs in on the phone -> B registers the same token",
+  "observed": {
+   "kind": "defect",
+   "afterExpiry": {
+    "holder": 1001,
+    "credentialA": {
+     "status": 200,
+     "state": "active"
+    },
+    "deliveryForA": "sendable"
+   },
+   "registrationB": 201,
+   "answerB": null,
+   "sameInstallation": true,
+   "holder": 1002,
+   "labelledByB": true,
+   "confirmation": "no_column",
+   "liveRowsForToken": 1,
+   "credentialA": {
+    "status": 401,
+    "state": "credential_revoked"
+   },
+   "credentialB": {
+    "status": 200,
+    "state": "active"
+   },
+   "deliveryForA": "suppressed:account_changed"
+  },
+  "pass": true
+ },
+ {
+  "case": "replacement_over_previous_cookie",
+  "ordering": "A registers -> B signs in on the phone (A's session destroyed by the sign-in) -> B registers id + token",
+  "observed": {
+   "kind": "defect",
+   "registrationB": 201,
+   "answerB": null,
+   "holder": 1004,
+   "credentialA": {
+    "status": 401,
+    "state": "credential_revoked"
+   },
+   "deliveryForA": "suppressed:account_changed",
+   "liveRowsForToken": 1
+  },
+  "pass": true
+ },
+ {
+  "case": "logout_then_other_account",
+  "ordering": "A registers -> A logs out -> B signs in -> B registers",
+  "observed": {
+   "kind": "invariant",
+   "logout": 200,
+   "afterLogout": null,
+   "registrationB": 201,
+   "holder": 1006,
+   "credentialA": {
+    "status": 401,
+    "state": "credential_revoked"
+   }
+  },
+  "pass": true
+ },
+ {
+  "case": "revoke_then_other_account",
+  "ordering": "A registers -> A ends that session from a browser -> B signs in on the phone -> B registers",
+  "observed": {
+   "kind": "invariant",
+   "revoked": 200,
+   "afterRevoke": {
+    "phone": null,
+    "otherPhone": 1007
+   },
+   "registrationB": 201,
+   "holder": 1008,
+   "otherPhone": 1007
+  },
+  "pass": true
+ },
+ {
+  "case": "expiry_then_same_account",
+  "ordering": "A registers -> A's session expires -> A signs in again -> A registers",
+  "observed": {
+   "kind": "invariant",
+   "registration": 200,
+   "holder": 1009,
+   "sameRevision": true,
+   "labelledByNewSession": true,
+   "confirmation": "no_column",
+   "credentialA": {
+    "status": 200,
+    "state": "active"
+   },
+   "deliveryForA": "sendable"
+  },
+  "pass": true
+ },
+ {
+  "case": "expiry_alone",
+  "ordering": "A registers -> A's session expires",
+  "observed": {
+   "kind": "invariant",
+   "holder": 1010,
+   "credentialA": {
+    "status": 200,
+    "state": "active"
+   },
+   "deliveryForA": "sendable"
+  },
+  "pass": true
+ },
+ {
+  "case": "previous_session_live_not_moved",
+  "ordering": "A registers (A's session live) -> B presents A's token from a jar without A's cookie",
+  "observed": {
+   "kind": "invariant",
+   "registrationB": 409,
+   "answer": "token_in_use",
+   "holder": 1011,
+   "unchanged": true,
+   "liveRowsForToken": 1
+  },
+  "pass": true
+ },
+ {
+  "case": "replacement_with_rotated_token",
+  "ordering": "A registers -> A's session expires -> B signs in -> B registers a NEW token",
+  "observed": {
+   "kind": "invariant",
+   "registrationB": 201,
+   "newInstallation": true,
+   "previousRowHolder": 1013
+  },
+  "pass": true
+ },
+ {
+  "case": "other_installations_untouched",
+  "ordering": "A has phones 1 and 2, B has a phone -> A's phone 1 session expires -> B signs in on phone 1",
+  "observed": {
+   "kind": "defect",
+   "registrationB": 201,
+   "phone1": 1016,
+   "phone2": 1015,
+   "bOwnPhone": 1016,
+   "deliveryForAOnPhone2": "sendable",
+   "deliveryForBOnOwnPhone": "sendable"
+  },
+  "pass": true
+ },
+ {
+  "case": "stale_previous_account_request",
+  "ordering": "A's registration loads A's session -> B signs in and registers -> A's registration proceeds",
+  "observed": {
+   "kind": "defect",
+   "registrationB": 201,
+   "afterB": 1018,
+   "staleAnswer": 401,
+   "holder": 1018,
+   "liveRowsForToken": 1
+  },
+  "pass": true
+ },
+ {
+  "case": "move_racing_new_account_logout",
+  "ordering": "B's move held before its write -> B logs out -> the move writes",
+  "observed": {
+   "kind": "defect",
+   "moveReached": "held",
+   "logout": 200,
+   "registrationB": 401,
+   "holder": null
+  },
+  "pass": true
+ },
+ {
+  "case": "undo_fails_twice",
+  "ordering": "register looks (live) -> INSERT held -> logout completes -> INSERT -> look (ended) -> undo fails x2",
+  "observed": {
+   "kind": "defect",
+   "logout": 200,
+   "registration": 401,
+   "undoFailures": 2,
+   "residualHolder": 1021,
+   "residualConfirmation": "no_column",
+   "attachmentExpiresInDays": 90,
+   "deliveryBeforeSweep": "sendable",
+   "youngSweep": null,
+   "sweep": null,
+   "holderAfterSweep": 1021,
+   "detachedReason": null,
+   "deliveryAfterSweep": "sendable"
+  },
+  "pass": false,
+  "failure": "the signed-out phone would be notified for 90 days"
+ },
+ {
+  "case": "move_undo_fails_twice",
+  "ordering": "B's move held -> B logs out -> move writes -> look (ended) -> undo fails x2",
+  "observed": {
+   "kind": "defect",
+   "moveReached": "held",
+   "registrationB": 401,
+   "undoFailures": 2,
+   "residualHolder": 1023,
+   "residualConfirmation": "no_column",
+   "deliveryBeforeSweep": "sendable",
+   "sweep": null,
+   "holderAfterSweep": 1023
+  },
+  "pass": false,
+  "failure": "Expected values to be strictly equal:"
+ },
+ {
+  "case": "confirm_fails_twice",
+  "ordering": "register (session live) -> confirm fails x2 -> sweep",
+  "observed": {
+   "kind": "mechanism",
+   "registration": 201,
+   "confirmFailures": 0,
+   "confirmation": "no_column",
+   "deliveryBeforeSweep": "sendable",
+   "sweep": null,
+   "confirmationAfterSweep": "no_column",
+   "deliveryAfterSweep": "sendable"
+  },
+  "pass": false,
+  "failure": "Expected values to be strictly equal:"
+ },
+ {
+  "case": "stale_renewal_after_relogin",
+  "ordering": "S1 renewal held after its read -> logout S1 -> login S2 -> register S2 -> S1 renewal writes -> logout S2",
+  "observed": {
+   "kind": "defect",
+   "reached": "held",
+   "out1": 200,
+   "reg2": 201,
+   "staleAnswer": 500,
+   "labelAfterStale": "S2",
+   "out2": 200,
+   "holderAfterSecondLogout": null
+  },
+  "pass": true
+ },
+ {
+  "case": "stale_renewal_before_confirm",
+  "ordering": "S1 renewal held -> logout S1 -> login S2 -> S2 attach writes, confirm held -> S1 renewal writes -> S2 confirms -> sweep",
+  "observed": {
+   "kind": "defect",
+   "reached": "held",
+   "confirmReached": "answered",
+   "staleAnswer": 500,
+   "reg2": 201,
+   "labelIsS2": true,
+   "confirmation": "no_column",
+   "sweep": null,
+   "holderAfterSweep": 1026,
+   "s2Live": true
+  },
+  "pass": false,
+  "failure": "Expected values to be strictly equal:"
+ },
+ {
+  "case": "logout_follow_up_detach_fails",
+  "ordering": "register -> logout; every PostgREST detach write fails",
+  "observed": {
+   "kind": "defect",
+   "logout": 200,
+   "followUpFailures": 0,
+   "holder": null,
+   "detachedReason": "logout",
+   "delivery": "suppressed:account_changed",
+   "credential": {
+    "status": 401,
+    "state": "credential_revoked"
+   },
+   "expiresInDays": 90
+  },
+  "pass": true
+ },
+ {
+  "case": "revoke_one_follow_up_detach_fails",
+  "ordering": "register x2 -> browser ends phone 1's session; every PostgREST detach write for phone 1 fails",
+  "observed": {
+   "kind": "defect",
+   "revoked": 200,
+   "followUpFailures": 0,
+   "phone": null,
+   "otherPhone": 1028,
+   "detachedReason": "session_revoked"
+  },
+  "pass": true
+ },
+ {
+  "case": "revoke_others_follow_up_detach_fails",
+  "ordering": "two phones -> browser signs out every other device; every PostgREST detach write fails",
+  "observed": {
+   "kind": "defect",
+   "status": 200,
+   "revoked": 2,
+   "followUpFailures": [
+    0,
+    0
+   ],
+   "phone1": null,
+   "phone2": null
+  },
+  "pass": true
+ },
+ {
+  "case": "regenerate_and_expiry_revoke_nothing",
+  "ordering": "register -> idle expiry -> sign in again (regenerate)",
+  "observed": {
+   "kind": "invariant",
+   "holder": 1030
+  },
+  "pass": true
+ }
+]
