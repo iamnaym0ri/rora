@@ -1,5 +1,5 @@
 /**
- * Phase 8B follow-up: the DEPLOY rehearsal of the three new migrations
+ * Phase 8B follow-up: the DEPLOY rehearsal of the four new migrations
  * together, in deploy order, on one fresh clone of the current-schema proof
  * environment (production's schema; tests/helpers/currentSchemaProofDatabase.mjs).
  * Each migration has its own behavioural proof; this one proves the set:
@@ -10,6 +10,7 @@
  *        TRACK_B_2026-10-03_push_binding_confirmation.sql
  *        TRACK_B_2026-10-03_enforced_classification_writer.sql
  *        TRACK_B_2026-10-03_publication_gate_edits.sql
+ *        TRACK_B_2026-10-03_message_commit_order.sql
  *      and the catalog after it: the column, the two rora_posts triggers side
  *      by side, the functions, their grants, and that re-applying is a no-op;
  *   3. both rora_posts triggers on one write: an author's metadata edit that
@@ -49,6 +50,7 @@ const DEPLOY = [
   ["TRACK_B_2026-10-03_push_binding_confirmation.sql", "TRACK_B_2026-10-03_push_binding_confirmation.rollback.sql"],
   ["TRACK_B_2026-10-03_enforced_classification_writer.sql", "TRACK_B_2026-10-03_enforced_classification_writer.rollback.sql"],
   ["TRACK_B_2026-10-03_publication_gate_edits.sql", "TRACK_B_2026-10-03_publication_gate_edits.rollback.sql"],
+  ["TRACK_B_2026-10-03_message_commit_order.sql", "TRACK_B_2026-10-03_message_commit_order.rollback.sql"],
 ];
 
 const docker = (args, input) => execFileSync("docker", args, { input, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
@@ -80,9 +82,9 @@ async function catalog() {
      WHERE n.nspname = 'public' AND p.proname = ANY($1::text[]) ORDER BY 1`,
   [["push_settle_unconfirmed_bindings_v1", "guard_enforced_classification_v1", "set_post_content_classification_v1",
     "rora_publication_gate_auto_releasable_v1", "rora_post_publication_edit_hold_v1", "mutate_reader_work_v1",
-    "rora_post_publication_hold_v1"]])).rows;
-  const triggers = (await db.query(`SELECT tgname, pg_get_triggerdef(oid) def FROM pg_trigger
-     WHERE tgrelid = 'public.rora_posts'::regclass AND NOT tgisinternal ORDER BY tgname`)).rows;
+    "rora_post_publication_hold_v1", "message_commit_order_v1"]])).rows;
+  const triggers = (await db.query(`SELECT tgrelid::regclass::text || '.' || tgname tgname, pg_get_triggerdef(oid) def FROM pg_trigger
+     WHERE tgrelid = ANY(ARRAY['public.rora_posts'::regclass, 'public.main_messages'::regclass, 'public.dm_messages'::regclass]) AND NOT tgisinternal ORDER BY 1`)).rows;
   const columns = (await db.query(`SELECT column_name, column_default FROM information_schema.columns
      WHERE table_schema = 'public' AND table_name = 'push_installations' ORDER BY ordinal_position`)).rows;
   const indexes = (await db.query(`SELECT indexname FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'push_installations' ORDER BY 1`)).rows.map((r) => r.indexname);
@@ -113,8 +115,10 @@ try {
     }
     applied = await catalog();
     const names = applied.triggers.map((t) => t.split(":")[0]);
-    assert.ok(names.includes("rora_posts_enforced_classification"), "the classification guard is installed");
-    assert.ok(names.includes("rora_posts_publication_edit_hold"), "the edit hold is installed");
+    assert.ok(names.includes("rora_posts.rora_posts_enforced_classification"), "the classification guard is installed");
+    assert.ok(names.includes("rora_posts.rora_posts_publication_edit_hold"), "the edit hold is installed");
+    assert.ok(names.includes("main_messages.thread_commit_order"), "Main messages are stamped in commit order");
+    assert.ok(names.includes("dm_messages.a_thread_commit_order"), "Verse DMs are stamped in commit order");
     assert.ok(applied.columns.some((c) => c.column_name === "binding_confirmed_at" && c.column_default === "now()"));
     assert.ok(applied.indexes.includes("push_installations_unconfirmed_idx"));
     const grants = await one(`SELECT
