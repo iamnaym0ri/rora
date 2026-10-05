@@ -16,6 +16,7 @@ import express from "express";
 import request from "supertest";
 import { uploadChat, mapUploadError, CHAT_ATTACHMENT_LIMITS } from "../middlewares/multer.js";
 
+const verseController = readFileSync(new URL("../verseArch/verseController.js", import.meta.url), "utf8");
 const controller = readFileSync(new URL("../roraArch/mainController.js", import.meta.url), "utf8");
 
 function app() {
@@ -31,10 +32,10 @@ function app() {
 
 const png = (bytes = 64) => Buffer.alloc(bytes, 7);
 
-test("the chat limits are 3 files of 12 MB, and both routes declare exactly that", () => {
+test("the chat limits are 3 files of 12 MB, and all four shared-parser routes declare exactly that", () => {
   assert.deepEqual(CHAT_ATTACHMENT_LIMITS, { files: 3, fileSize: 12 * 1024 * 1024 });
-  for (const route of ['"/messages/send"', '"/messages/look-into/send"']) {
-    const line = controller.split("\n").find((l) => l.includes(`router.post(${route}`));
+  for (const [source, route] of [[controller, '"/messages/send"'], [controller, '"/messages/look-into/send"'], [verseController, '"/dm/message"'], [verseController, '"/chat/send"']]) {
+    const line = source.split("\n").find((l) => l.includes(`router.post(${route}`));
     assert.ok(line, route);
     assert.match(line, /uploadChat\.array\("attachments", CHAT_ATTACHMENT_LIMITS\.files\)/, route);
   }
@@ -75,3 +76,26 @@ test("the MIME allowlist is unchanged: an executable is refused", async () => {
   assert.equal(res.status, 400);
   assert.equal(res.body.code, "unsupported_media_type");
 });
+
+
+const allowed = [
+  "image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif",
+  "video/mp4", "video/webm", "video/quicktime",
+  "audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg",
+  "application/pdf", "text/plain",
+];
+for (const mime of allowed) {
+  test(`chat parser accepts ${mime} independently of the original filename extension`, async () => {
+    const res = await request(app()).post("/send")
+      .attach("attachments", png(), { filename: "no-extension", contentType: mime });
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+  });
+}
+for (const mime of ["image/heic", "image/avif", "image/svg+xml", "audio/mp4", "audio/aac", "video/x-matroska", "application/zip", "application/msword", "application/json", "text/markdown", "text/csv", "application/octet-stream"]) {
+  test(`chat parser rejects ${mime} even when the filename looks like an accepted extension`, async () => {
+    const res = await request(app()).post("/send")
+      .attach("attachments", png(), { filename: "misleading.jpg", contentType: mime });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.code, "unsupported_media_type");
+  });
+}

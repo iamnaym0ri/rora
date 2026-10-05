@@ -14,7 +14,7 @@ import {
   openMessageRows,
   protectedConversationsMode,
 } from "../contracts/protectedConversations.js";
-import { afterMessageCursor, parseMessageCursor } from "../contracts/messageCursor.js";
+import { afterMessageCursor, beforeMessageCursor, parseMessageCursor } from "../contracts/messageCursor.js";
 
 // The JSON-file store behind `RORA_ALLOW_MAIN_RUNTIME_FALLBACK` is a development
 // artifact: bodies there are never sealed. Only the DB path speaks the codec.
@@ -85,13 +85,23 @@ async function detectMode() {
   return cachedMode;
 }
 
+function compareMessageIds(a, b) {
+  // Main database IDs are bigint. Lexical ordering would put 10 before 9 at
+  // a historical timestamp tie, disagreeing with the cursor's SQL ordering.
+  if (/^\d+$/.test(String(a)) && /^\d+$/.test(String(b))) {
+    const left = BigInt(a), right = BigInt(b);
+    return left < right ? -1 : left > right ? 1 : 0;
+  }
+  return String(a).localeCompare(String(b));
+}
+
 function sortMessagesAsc(rows = []) {
   return [...rows].sort((a, b) => {
     const at = String(a.created_at || a.createdAt || "");
     const bt = String(b.created_at || b.createdAt || "");
     if (at < bt) return -1;
     if (at > bt) return 1;
-    return String(a.id).localeCompare(String(b.id));
+    return compareMessageIds(a.id, b.id);
   });
 }
 
@@ -101,7 +111,7 @@ function sortMessagesDesc(rows = []) {
     const bt = String(b.created_at || b.createdAt || "");
     if (at > bt) return -1;
     if (at < bt) return 1;
-    return String(b.id).localeCompare(String(a.id));
+    return compareMessageIds(b.id, a.id);
   });
 }
 
@@ -390,15 +400,16 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
     };
   }
 
-  // Default mode: paginate backwards from newest
+  // Default mode: paginate backwards from newest, including historical ties.
   let messageQuery = supabase
     .from("main_messages")
     .select("id, thread_id, sender_id, body, body_enc, meta, attachments, created_at, edited_at")
     .eq("thread_id", threadId)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(requestedLimit + 1);
 
-  if (before) messageQuery = messageQuery.lt("created_at", before);
+  if (before) messageQuery = beforeMessageCursor(messageQuery, parseMessageCursor(before));
 
   const { data: messages, error: messageError } = await messageQuery;
   if (messageError) throw messageError;
@@ -407,7 +418,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
   const hasMore = messageRows.length > requestedLimit;
   const pagedRows = messageRows.slice(0, requestedLimit);
   const oldest = pagedRows[pagedRows.length - 1];
-  const nextBefore = hasMore ? (oldest?.created_at || null) : null;
+  const nextBefore = hasMore && oldest ? `${oldest.created_at}|${oldest.id}` : null;
 
   return {
     thread: shapeThreadSummary({
@@ -448,13 +459,17 @@ async function getThreadFromFile(userId, threadId, { limit = 60, before = null }
   const requestedLimit = Math.max(1, Math.min(Number(limit) || 60, 200));
   let messages = state.messages.filter((m) => String(m.threadId) === String(threadId));
   if (before) {
-    messages = messages.filter((m) => String(m.createdAt || "") < String(before));
+    const cursor = parseMessageCursor(before);
+    messages = messages.filter((m) => {
+      const at = String(m.createdAt || "");
+      return at < cursor.ts || (at === cursor.ts && cursor.id != null && compareMessageIds(m.id, cursor.id) < 0);
+    });
   }
   messages = sortMessagesDesc(messages);
   const hasMore = messages.length > requestedLimit;
   const paged = messages.slice(0, requestedLimit);
   const oldest = paged[paged.length - 1];
-  const nextBefore = hasMore ? (oldest?.createdAt || null) : null;
+  const nextBefore = hasMore && oldest ? `${oldest.createdAt}|${oldest.id}` : null;
 
   return {
     thread: shapeThreadSummary({

@@ -13,7 +13,7 @@ import { attachVerseRuntimeContext } from "./shared/verseRuntimeContext.js";
 import { recipeCompatibilityGate } from "./shared/recipeCompatibilityGate.js";
 import { containmentRouterGate } from "../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS } from "../verseSupportArch/verseAccessRegistry.js";
-import { upload, uploadChat, uploadVerseGeneration } from "../middlewares/multer.js";
+import { upload, uploadChat, uploadVerseGeneration, CHAT_ATTACHMENT_LIMITS } from "../middlewares/multer.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
 import { logger } from "../shared/logger.js";
 import { validate } from "../middlewares/validate.js";
@@ -479,7 +479,7 @@ router.post("/dm/thread", requireAuth, validate(createDmThreadSchema), attachVer
 router.get("/dm/messages", requireAuth, attachVerseRuntimeContext, verseService.getDmMessages);
 
 //POST messages
-router.post("/dm/message", requireAuth, rateLimit("vdm", 60, 30), uploadChat.array("attachments", 4), validate(verseDmSendSchema), attachVerseRuntimeContext, verseService.sendDmMessage);
+router.post("/dm/message", requireAuth, rateLimit("vdm", 60, 30), uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(verseDmSendSchema), attachVerseRuntimeContext, verseService.sendDmMessage);
 
 // Sender-owned message mutations. Text-only rows may be edited; every row may
 // be deleted. The service re-proves thread membership and exact authorship.
@@ -512,7 +512,7 @@ router.post("/users/follow/request/respond", requireAuth, validate(respondFollow
 router.get("/chat/messages", requireAuth, attachVerseRuntimeContext, verseService.getChatMessages);
 
 //POST chatroom messages
-router.post("/chat/send", requireAuth, rateLimit("vchat", 60, 60), uploadChat.array("attachments", 4), validate(verseChatSendSchema), attachVerseRuntimeContext, verseService.sendChatMessage);
+router.post("/chat/send", requireAuth, rateLimit("vchat", 60, 60), uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(verseChatSendSchema), attachVerseRuntimeContext, verseService.sendChatMessage);
 
 router.patch("/chat/messages/:messageId", requireAuth, rateLimit("vchat-mutate", 60, 30), validate(verseChatMessageEditSchema), attachVerseRuntimeContext, verseService.editChatMessage);
 router.delete("/chat/messages/:messageId", requireAuth, rateLimit("vchat-mutate", 60, 30), validate(verseChatMessageDeleteSchema), attachVerseRuntimeContext, verseService.deleteChatMessage);
