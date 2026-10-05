@@ -1,0 +1,40 @@
+{
+  "track": "ios",
+  "checkpoint": "1 (orientation, independent work, native fixes published)",
+  "generatedUtc": "2026-10-05T06:55:00Z",
+  "status": "IN_PROGRESS (not LOCAL_COMPLETE, not READY_MAIN)",
+  "worktree": "/Users/josh/Projects/rora-ios-p8b",
+  "branch": "ios/phase-8b-device-testing",
+  "buildSource": "046d6e5ea36e66845eda176b842b2ac8e2ae621a",
+  "reportOnlyTip": "the docs commit carrying this receipt (see git log; docs only)",
+  "dirty": false,
+  "installed": {
+    "build": "mc2", "source": "046d6e5ea36e66845eda176b842b2ac8e2ae621a", "configuration": "Debug, Apple Development, team 9W8CN9V8NR",
+    "installedUtc": "2026-10-05T06:52:58Z", "app": "b0e26cab9999fbdedeca5f2f5cedd752143a1201a508664c943fa4f3fae81007",
+    "nse": "2a17ec9e39ebc8457c163f81729c8e6331d3a1a6c0fc7dd0a908a7d8bcfc3fb8",
+    "webManifest": "aa6a061c05546cfd56a854ee3a7c1efcfe3a89a199838dc42bb8f77ed4cfdc79",
+    "previous": {"build": "mc1", "source": "36adbe981dcc7348d1e3896fd402637a47669ad3", "installedUtc": "2026-10-05T06:25:53Z"}
+  },
+  "releaseArchiveCheck": {"source": "36adbe981dcc7348d1e3896fd402637a47669ad3", "result": "ARCHIVE SUCCEEDED, 0 debug dylibs, entitlements as Debug", "distributionProof": false},
+  "deployedServer": {"sha": "1941fe5ef4d6d41136f347e2a6946315b646930c", "healthUtc": "2026-10-05T06:41:13Z", "checkpoint": "SERVER_MAIN_CONTRACT_READY"},
+  "contract": {"version": "r5", "commit": "41dc583d89027331ebcd1c4d12a6bac27ebd1791", "sha256": "041eacaa9df5dc921d125a13e168abfd3eb62d91909543c50b2e5a5c204e761a", "protocol": 2, "cohort": "28,30", "apns": "development"},
+  "tests": {"swiftFixtures": "131/131", "testMobile": "146/146", "testAccountState": "58/58", "legalBindings": "306, 0 mismatched"},
+  "rows": {
+    "PASS": ["clean build installed and identified (mc1)", "Release archive check (mc1)", "binding active on clean build (mc1, 06:26Z)",
+             "recorder tier: 10-minute re-alert at the extension (04:40:12Z Oct 4)", "recorder tier: 9+ category with real badge 12 (06:45:56Z Oct 4)",
+             "recorder tier: stale-connection repair reached the extension (06:44:21Z Oct 4)"],
+    "NOT_RUN": ["real NSE path on clean build", "first-alert sound/wake", "read elsewhere", "open-thread suppression v2", "warm/cold v2 taps",
+                "delayed enrichment (method found)", "revoked binding", "account replacement", "logout v2", "stale cleanup v2", "multiple conversations",
+                "Main journeys on clean build", "media pickers/camera/export", "calls", "VoiceOver", "larger text/reduce motion"],
+    "DEPENDENCY_HOLD": ["group with two senders (no third adult account)", "lost-answer duplicate, Load older, edit feedback (Android B)", "B/M adoption"],
+    "FIXTURE_TIER_ONLY": ["expired binding (30-day credential)"]
+  },
+  "nativeFixes": {"commit": "046d6e5ea36e66845eda176b842b2ac8e2ae621a", "fixed": ["D1", "D2", "D3", "D4a"], "deferred": ["D4b", "D4c", "D5"], "toTestOnDevice": ["U1 cold tap"]},
+  "sharedFindingsStatic": ["S1 no phone composer entry", "S2 recipe-key mismatch", "S3 block/report from profile", "S4 mailto/email share", "S5 delete posts no-op", "S6 edit feedback", "S7 Load older"],
+  "evidence": ["builds.json", "recorder-nselog-r3g-read-2026-10-05T0619Z.json", "native-review.md", "main-coverage-inventory.md", "server-android-digest.md", "tooling/"],
+  "fixtures": {"created": [], "restored": "app data, account and settings as found; only the app binary changed (mc1, then mc2)"},
+  "pushed": ["d09ad079 (docs)", "046d6e5e (native fixes)"],
+  "unpublished": [],
+  "dependencies": ["Android B including 046d6e5e and server 1941fe5e/62adecf9", "owner: phone unlocked for I-0; windows I-1, I-2, I-3", "server: correlation of the 7 recorder pushes; attempt number for I-1 first alert", "coordinator: third adult account for the two-sender group; product answers for S1, S3"],
+  "smallestOwnerAction": "Unlock the iPhone, set Auto-Lock to Never, open Rora and leave it on the cable for about 20 minutes (session I-0)"
+}
