@@ -12,5 +12,9 @@
     }
   ],
   "encryptedRecoveryRetained": true,
-  "disposableProofContainersRemoved": 4
+  "disposableProofContainersRemoved": 4,
+  "encryptedRecoveryVerified": {
+    "bytes": 164526665,
+    "sha256": "0f447973ce50fe040dc1a35db9a8ff7a3f103d42bd896f835e8ed0ea5dd68e16"
+  }
 }

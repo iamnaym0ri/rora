@@ -1,18 +1,27 @@
 {
-  "at": "2026-10-05T20:36:57.307042+00:00",
-  "status": "BACKEND_STABLE_APPLICATION_REVIEW_ACTIVE",
+  "at": "2026-10-05T21:54:25.946314+00:00",
+  "status": "DEPENDENCY_ONLY",
   "track": "server",
   "stage": "Main",
-  "codeSha": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
-  "localTestedSha": "67da3cb0ec85eda948cc03675c1ca72823f0d2c0",
-  "exactTree": "92c116844b7a2db46d6456ee0ee9925ae0ff1774",
+  "codeSha": "4a2f0b542090ffe3f48935fae3b676febff0ebe4",
+  "localTestedSha": "0fb2829d9e48f75ec6ea218b58604f286aef9b60",
+  "exactTree": "bcb79880e7a512c49d1fdbe4d749849925f6588f",
   "deployment": {
-    "source": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
-    "apiRevision": "471c481a-a0a4-4cb2-8e94-cfabf8d6f240",
-    "dispatcherRevision": "1f35afe1-9ddf-40dc-b1aa-a7e98fe98623",
-    "artifactHash": "unknown; exact Git tree92c116844b7a2db46d6456ee0ee9925ae0ff1774 matches local tested67da3cb0",
-    "health": "200/ok; Supabase/sessionStore/Redis healthy; GitHub deployment contexts all success",
-    "embedding": "unchanged source1941fe5e; watch trigger skipped; not redeployed to equalize SHA"
+    "verifiedAtUtc": "2026-10-05T21:47:28.461Z",
+    "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4",
+    "apiRevision": "921fc395-bfff-4e42-8a56-9e0360863dc2",
+    "dispatcherRevision": "54b37d62-539d-41a0-a520-4729287e1d9b",
+    "apiAndDispatcherState": "SUCCESS",
+    "artifactHash": "Railway artifact digests unavailable; exact published/tested Git tree bcb79880e7a512c49d1fdbe4d749849925f6588f",
+    "webAssets": [
+      {
+        "path": "/assets/index-C3hH-Out.js",
+        "bytes": 4147587,
+        "sha256": "b22bff2ed62d9a88498f24c7300d963da6c8093841931e8af939a9d8f3e94019"
+      }
+    ],
+    "health": "200/ok; Supabase/sessionStore/Redis healthy; all GitHub deployment contexts success",
+    "embedding": "unchanged prior source1941fe5e; watch trigger skipped; no SHA-only redeploy"
   },
   "migration": {
     "at": "2026-10-05T20:28:29.174Z",
@@ -91,28 +100,61 @@
     "Profile router/PostgREST9/9 and inbox13/13 pass",
     "Atomic delete7/7 and independent concurrency/save6/6 pass",
     "Affected Vitest61/61 and collector/legal Node7/7 pass",
-    "306 legal fingerprints verified; only changed mainController fingerprint refreshed; no policy activation",
+    "306 legal bindings verified; changed backend and 10 shared frontend fingerprints refreshed; no policy activation",
     "Two additive service-only RPCs applied; forward/rollback/reapply rehearsal, live catalog and runtime identity verified",
     "Live private create3476 -> fresh browser context discovery200 -> delete200 -> repeat404 -> persistent absence; exact fixture cleaned",
     "Live peer profile read, inbox v2 list/count, legacy inbox, bounds and deleted detail pass; no DM read/action",
     "Real supplied root session200, active root; phone bindings preserved28/rev19 and30/rev21",
-    "GitHub publication tree equals tested local tree; all deployment statuses success"
+    "GitHub publication tree equals tested local tree; all deployment statuses success",
+    "Scoped C0 production build passed; Command Panel9526 and private-plane69 text assets/zero forbidden findings",
+    "Integrated account-state100/100, mobile155/155, reduced-motion source5/5 pass",
+    "Production-bundle browser13 and explicit-origin realtime browser5 pass with synthetic HTTP/SSE; preserved harness failures and corrected reruns",
+    "Live phone-width normal browser28 login/Create/empty composer/cancel/logout pass; no content or DM read writes",
+    "Published Android b864faaa inspected; exact helper counterexample reproduces unsafe fresh-token read-all retry; excluded from production"
   ],
   "remaining": [
     {
-      "id": "COMMON_APPLICATION_CANDIDATE",
-      "state": "C0 interim under scoped server web review; C1 not yet published"
+      "id": "C1_APPLICATION_INTEGRATION",
+      "prerequisite": "Published integration-ready C1 receipt and code",
+      "state": "C0 scoped Main web integration live; Android head b864faaa has new inbox source but receipt still pins C0; no full C1 receipt",
+      "reproduction": "Current C0 does not include durable profile Main posts, inbox v2 UI, profile-return history and remaining text/motion/launcher changes"
+    },
+    {
+      "id": "INBOX_FRESH_TOKEN_RETRY",
+      "source": "b864faaa3cfde267b4ea3de7078841e66167eb89",
+      "state": "Reproduced in published client helper; not deployed; correction and usable receipt pending",
+      "reproduction": "Expire token on non-DM filter; read old hidden message elsewhere and receive a new hidden message so totals stay equal. canRetryAfterRefresh returns true for fresh-token global read-all and can cover unseen new message. Exact module fixture: b864faaa-expiry-review.json"
     },
     {
       "id": "PROFILE_UI_CONTRACT",
+      "prerequisite": "Shared Posts surface integrated against live profile r1",
       "reproduction": "Android initial A-2 receipt proposes legacy/content/list?authorUserId=, which lacks profile privacy/owner review states/bounded filtered paging",
-      "state": "published and deployed replacement/profile/:userId/posts contract r1; integration evidence pending"
+      "state": "Replacement /profile/:userId/posts r1 is published and live; UI integration evidence pending"
+    },
+    {
+      "id": "MATCHING_INSTALLS",
+      "prerequisite": "Final common application source and each actual install/artifact receipt",
+      "state": "A16 reports a8bda457; iPhone carried report B6397f654; iOS new status receipt absent; no same-source claim"
     },
     {
       "id": "DEVICE_CORRELATION",
-      "state": "Named W-A/W-I/W-S/W-M, actual second eligible adult viewer and physical sensory/accessibility/session replacement evidence still pending; server fixtures are not phone proof"
+      "prerequisite": "Owner-reserved W-A/W-I/W-S/W-M, physical phone leads and actual eligible second adult viewer",
+      "state": "Read-only collector prepared; physical sensory/accessibility/session replacement and paired normal phone moderation outcomes pending; server/browser fixtures are not physical-phone proof"
     }
   ],
-  "matchingSource": "Not established: phones report different application sources; no combined integration-ready candidate receipt yet",
-  "readyMain": false
+  "matchingSource": "Not established: installed phone reports differ; C0 was interim; C1 has no usable receipt. Docs-only descendants do not require rebuilds.",
+  "readyMain": false,
+  "checkpoint": "MAIN_SERVER_STABLE",
+  "fixtureRestoration": {
+    "post3476": "absent; exact derived activity cleaned; no media uploaded; audit preserved",
+    "separateBrowserSessions": "logged out",
+    "phoneBindings": "account28 iOS revision19 and account30 Android revision21 preserved; protocol2 development",
+    "privateProofMaterial": "4 disposable containers and task-created decrypted recovery directories removed; encrypted recovery retained and verified"
+  },
+  "testWindow": {
+    "active": null,
+    "reserved": [],
+    "basis": "Android published receipt declares none; iOS receipt absent; no coordinator reservation received",
+    "deploymentHold": false
+  }
 }

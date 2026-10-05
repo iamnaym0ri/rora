@@ -1,0 +1,116 @@
+{
+  "at": "2026-10-05T21:52:35.722Z",
+  "readTransport": "Existing GitHub connector; Git SSH fetch authentication still unavailable",
+  "android": {
+    "branch": "android/phase8b-device-testing",
+    "head": "b864faaa3cfde267b4ea3de7078841e66167eb89",
+    "statusBlob": "7a36ff4c81357853c3da3492e848ae177da0cd51",
+    "status": {
+      "schema": "rora-product-readiness-status/1",
+      "track": "android",
+      "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
+      "stage": "2. Main (active)",
+      "trackState": "WORKING: integration done, shared Main fixes in progress; not MAIN_ANDROID_READY",
+      "updatedAtUtc": "2026-10-05T20:40:00Z",
+      "branch": "android/phase8b-device-testing",
+      "codeTip": {
+        "sha": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6",
+        "what": "merge of the pinned inputs below onto Android a8bda457; no app-code change of its own",
+        "tested": {
+          "test:mobile": "155 pass, 1 skipped, 0 fail",
+          "test:account-state": "150/150",
+          "legalBindings": "306/306 verified (assertLegalArtifactIntegrity), activationAllowed false"
+        }
+      },
+      "inputs": {
+        "server": {
+          "sha": "6b88d0c3a341061a2e078bde50852f3663331330",
+          "mergedVia": "38a910cf85739dd9a7cbfd81f47aa73e2f0c43fb (docs-only successor; every path in 6b88d0c3..38a910cf is under docs/)",
+          "backendTreeCheck": "backend-logic/ byte-identical to 6b88d0c3 after the merge"
+        },
+        "android": "a8bda4575b7af72dc44712ade4980cad3f63f7cc",
+        "ios": {
+          "textSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
+          "checkpointDocs": "5124908aae2600d4367b008e860a20261a454e19",
+          "buildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc (rora-frontend/ios/rora-build.sh; reviewed: public build values only)"
+        },
+        "rejected": []
+      },
+      "ownedFileAreas": [
+        "rora-frontend/src/** (shared JS/CSS)",
+        "rora-frontend/android/** (Android native)",
+        "docs/mobile/product-readiness/android-status.json",
+        "docs/reports/phase8b-product-readiness-android-2026-10-05*"
+      ],
+      "candidate": {
+        "id": "C0 (interim)",
+        "sha": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6",
+        "integrationReady": "interim: usable for iPhone testing of the a8bda457 shared changes with iOS 04ffe41f; superseded by C1",
+        "appCodeVsA16Install": "rora-frontend app code identical to a8bda457 except ios/App/App/SceneDelegate.swift and ios/rora-build.sh; shared/legal/release.json differs only in the server's backend fingerprints",
+        "nextCandidate": "C1 will add: inbox v2 client (list/count/ack/read/read-all/dismiss, grouped identity rows), durable Main posts surface on profiles, text-scale alignment with 04ffe41f and larger-text clipping fixes, reduced-motion sheet gaps, Command Panel launcher click activation, DM history kept across the participant-profile round-trip"
+      },
+      "installed": {
+        "a16": {
+          "device": "Galaxy A16 SM-A166U, Android 16",
+          "build": "mc-n1",
+          "appSource": "a8bda4575b7af72dc44712ade4980cad3f63f7cc",
+          "apkSha256": "efc8d5873d1526d5d862557872bbd8222ba55bbf4c0629a185a8ccadc69618fa",
+          "apkBytes": 25036194,
+          "signer": "laptop debug signer",
+          "version": "1.0.0 (2)",
+          "installedAtUtc": "2026-10-05T18:52:30Z",
+          "verifiedAtUtc": "2026-10-05T20:12:00Z (installed base.apk pulled and hashed)",
+          "account": "mr.jj (30)",
+          "pushBinding": "active, protocol 2 (as of 19:10Z report)"
+        },
+        "iphone": "not reported by this track; see ios-status.json"
+      },
+      "server": {
+        "deployedReported": "6b88d0c3a341061a2e078bde50852f3663331330 (server report; not independently re-verified by this track yet)",
+        "contracts": {
+          "notification": "r5, protocol 2, cohort 28,30, development APNs",
+          "inbox": "docs/mobile/main-inbox-v2-contract-2026-10-05.md"
+        }
+      },
+      "unresolvedFindings": [
+        {
+          "id": "A-1 inbox identity/grouping",
+          "state": "client integration of inbox v2 in progress (server v2 live)",
+          "repro": "Inbox shows one row per DM message without sender identity on legacy /rora/main/inbox"
+        },
+        {
+          "id": "A-2 Main posts unreachable after publishing",
+          "state": "profile 'Main posts' surface in progress against existing GET /rora/main/content/list?authorUserId= (no server dependency found)",
+          "repro": "publish a Main post, close the composer: no surface lists it"
+        },
+        {
+          "id": "A-3 DM history lost on profile round-trip (iPhone repro)",
+          "state": "fix in progress",
+          "repro": "DM, Load older to 80, scrollTop 500, header name -> profile -> Back: 40 messages at scrollTop 0"
+        },
+        {
+          "id": "A-4 larger-text clipping, reduced-motion sheets, Command Panel launcher click",
+          "state": "fixes in progress",
+          "repro": "iOS follow-up report (5124908a) B-1 accessibility rows; launcher has no click handler"
+        }
+      ],
+      "testWindow": {
+        "active": "none",
+        "reserved": "none known; W-A/W-M need the owner (iPhone peer cues, second viewer, TalkBack)"
+      },
+      "nextRunnableWork": [
+        "inbox v2 client and live A16 checks (read-only list first; actions only on [8B test] traffic)",
+        "merge and device-verify the posts, accessibility and history fixes; publish C1"
+      ]
+    },
+    "deltaSinceC0": "b864faaa inbox v2 implementation: not marked integration-ready by receipt; expiry guard defect independently reproduced; excluded from main",
+    "review": "b864faaa-expiry-review.json"
+  },
+  "ios": {
+    "branch": "ios/phase-8b-device-testing",
+    "head": "698541d335a5f715cb8fa8445f2dd7423f58ccbc",
+    "statusReceipt": "404 Not Found; latest existing iOS followup report carried forward; no invented physical acceptance"
+  },
+  "sourceConvergence": false,
+  "remaining": "C1 with usable integration receipt and corrected expiry handling; matching installs and named physical windows"
+}

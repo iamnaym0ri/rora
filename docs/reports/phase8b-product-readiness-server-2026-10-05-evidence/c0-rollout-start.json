@@ -1,0 +1,259 @@
+{
+  "at": "2026-10-05T21:45:18.406Z",
+  "mode": "read_only",
+  "checks": {
+    "source": {
+      "ok": true,
+      "head": "0fb2829d9e48f75ec6ea218b58604f286aef9b60",
+      "branch": "server/phase8b-main-closure",
+      "dirty": false
+    },
+    "health": {
+      "ok": true,
+      "status": "ok",
+      "deployedSha": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
+      "dependencies": {
+        "supabase": "healthy",
+        "sessionStore": "healthy",
+        "redis": "healthy"
+      },
+      "workers": {
+        "essential.legal_expired_records": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:44:00.026Z",
+          "halted": false
+        },
+        "essential.signup_eligibility": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:44:00.250Z",
+          "halted": false
+        },
+        "essential.reviewed_admin_records": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:44:00.437Z",
+          "halted": false
+        },
+        "essential.closed_rights_records": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:44:00.595Z",
+          "halted": false
+        },
+        "essential.audience_snapshots": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:44:00.726Z",
+          "halted": false
+        },
+        "essential.safety_media_holds": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:44:00.825Z",
+          "halted": false
+        },
+        "essential.account_deletion": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:44:00.964Z",
+          "halted": false
+        },
+        "essential.blocked_calls": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:44:01.073Z",
+          "halted": false
+        },
+        "essential.learning_cleanup": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:44:01.179Z",
+          "halted": false
+        },
+        "essential.action_receipts": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:44:01.288Z",
+          "halted": false
+        },
+        "essential.push_retention": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:44:01.428Z",
+          "halted": false
+        },
+        "essential.moderation_media": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:44:01.529Z",
+          "halted": false
+        },
+        "poller": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:45:00.086Z",
+          "halted": false
+        },
+        "drift": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T21:34:04.378Z",
+          "halted": false
+        }
+      }
+    },
+    "railway": {
+      "ok": true,
+      "services": {
+        "api": {
+          "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+          "cohort": "28,30",
+          "deployments": [
+            {
+              "id": "921fc395-bfff-4e42-8a56-9e0360863dc2",
+              "status": "BUILDING",
+              "createdAt": "2026-10-05T21:45:06.151Z",
+              "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+            },
+            {
+              "id": "5c767210-17ce-44d7-a7aa-9a31ec426f82",
+              "status": "SKIPPED",
+              "createdAt": "2026-10-05T20:37:31.141Z",
+              "source": "66690b371198ac3ed6909ab6fc5e839458e9c1b3"
+            },
+            {
+              "id": "471c481a-a0a4-4cb2-8e94-cfabf8d6f240",
+              "status": "SUCCESS",
+              "createdAt": "2026-10-05T20:32:57.514Z",
+              "source": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317"
+            }
+          ]
+        },
+        "dispatcher": {
+          "id": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+          "cohort": "28,30",
+          "deployments": [
+            {
+              "id": "54b37d62-539d-41a0-a520-4729287e1d9b",
+              "status": "QUEUED",
+              "createdAt": "2026-10-05T21:45:06.150Z",
+              "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+            },
+            {
+              "id": "6a42571b-2873-4856-8efc-d4e7b393b6a6",
+              "status": "SKIPPED",
+              "createdAt": "2026-10-05T20:37:31.128Z",
+              "source": "66690b371198ac3ed6909ab6fc5e839458e9c1b3"
+            },
+            {
+              "id": "1f35afe1-9ddf-40dc-b1aa-a7e98fe98623",
+              "status": "SUCCESS",
+              "createdAt": "2026-10-05T20:32:57.514Z",
+              "source": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317"
+            }
+          ]
+        },
+        "embed": {
+          "id": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+          "cohort": null,
+          "deployments": [
+            {
+              "id": "5f8320ba-c4e8-4ca1-9151-8adfcf6c08d5",
+              "status": "SKIPPED",
+              "createdAt": "2026-10-05T21:45:06.847Z",
+              "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+            },
+            {
+              "id": "70bf2b2e-033a-4545-8efc-a9177c7cf725",
+              "status": "SKIPPED",
+              "createdAt": "2026-10-05T20:37:31.140Z",
+              "source": "66690b371198ac3ed6909ab6fc5e839458e9c1b3"
+            },
+            {
+              "id": "41263d99-2782-4e0b-900d-ce058f9ff3da",
+              "status": "SKIPPED",
+              "createdAt": "2026-10-05T20:32:58.303Z",
+              "source": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317"
+            }
+          ]
+        }
+      }
+    },
+    "vercel": {
+      "ok": false,
+      "code": "http_403"
+    },
+    "database": {
+      "ok": true,
+      "bindings": [
+        {
+          "id": "1",
+          "platform": "android",
+          "user_id": "30",
+          "protocol": 2,
+          "attachment_revision": "21",
+          "confirmed": true,
+          "last_seen_at": "2026-10-05T21:02:44.246Z",
+          "environment": "development"
+        },
+        {
+          "id": "2",
+          "platform": "ios",
+          "user_id": "28",
+          "protocol": 2,
+          "attachment_revision": "19",
+          "confirmed": true,
+          "last_seen_at": "2026-10-05T18:53:44.262Z",
+          "environment": "development"
+        }
+      ],
+      "operatorAccess": [
+        {
+          "tier": "admin",
+          "status": "active",
+          "session_rows": 0,
+          "unexpired_sessions": 0,
+          "last_activity": null
+        },
+        {
+          "tier": "root",
+          "status": "active",
+          "session_rows": 36,
+          "unexpired_sessions": 1,
+          "last_activity": "2026-10-05T20:33:47.648Z"
+        }
+      ],
+      "functions": [
+        {
+          "signature": "guard_enforced_classification_v1()",
+          "md5": "8880c7a1ad6789b0d39426030e606acc"
+        },
+        {
+          "signature": "message_commit_order_v1()",
+          "md5": "93e9083e1eb617feb059f177cdeaca6b"
+        },
+        {
+          "signature": "mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)",
+          "md5": "81c07179945fa265480985897ea90d20"
+        },
+        {
+          "signature": "mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)",
+          "md5": "03535200972cf6a3ddeae307ef4b3d4f"
+        },
+        {
+          "signature": "push_settle_unconfirmed_bindings_v1(integer,integer)",
+          "md5": "258cad9f289222d63ed9cdcc1dd9ac10"
+        },
+        {
+          "signature": "rora_post_publication_edit_hold_v1()",
+          "md5": "05bc9ee26256fa8330da16f5420870d2"
+        },
+        {
+          "signature": "rora_post_publication_hold_v1()",
+          "md5": "5a723672a9463798747dc3ea1b19248a"
+        },
+        {
+          "signature": "rora_publication_gate_auto_releasable_v1(jsonb)",
+          "md5": "e7a2d0ac82f587970d1508a4071631cd"
+        },
+        {
+          "signature": "set_post_content_classification_v1(bigint,text,uuid,uuid,text,text[],jsonb)",
+          "md5": "1ae4c42c8ba988df2a42a1588c39563b"
+        }
+      ]
+    },
+    "runtime_read": {
+      "ok": true,
+      "identity": "backend_service_role",
+      "columnsReadable": true
+    }
+  }
+}
