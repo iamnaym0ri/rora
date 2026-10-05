@@ -2,15 +2,23 @@ import { createLifecycleRecovery } from "./lifecycleRecovery.js";
 import { withNextQuery } from '../main/utils/authNext.js';
 import { createLinkDeliveryGuard, dispatchProductDestination } from './linkDelivery.js';
 import NativeTransferHost from './NativeTransferHost.jsx';
+import NativeSelectMenu from './NativeSelectMenu.jsx';
+import { openingCommitted } from './appOpening.js';
 import { exportNativeAttachment, finishDeviceTransfer } from './deviceTransfers.js';
 import { initializeNativeFiles } from './nativeFiles.js';
 import { cleanupNativeCaptures } from './devicePicker.js';
 import { protectedAttachmentUrl } from './attachmentTransfer.js';
 import { apiOrigin } from './nativeMedia.js';
 import { setMediaActive } from "./mediaLifecycle.js";
-import { useEffect, useRef } from 'react';
+// Registers the Android keyboard report before any screen needs it (login included).
+import './nativeKeyboard.js';
+// Marks <html> while the platform draws text larger than the design size (main.css).
+import './textScale.js';
+import { syncNotificationState } from './notificationBridge.js';
+import { useEffect, useRef, useState } from 'react';
 import { PushNotifications } from '@capacitor/push-notifications';
 import NativeTrialControls from './NativeTrialControls.jsx';
+import LoadingState from '../components/LoadingState.jsx';
 import { useLocation, useNavigate } from 'react-router';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
@@ -18,13 +26,50 @@ import toast from 'react-hot-toast';
 import axios from '../axios.jsx';
 import { useAuth } from '../useAuth.js';
 import { appLinkOrigins, isNativeTrial, openExternal, trialSiteOrigin } from './native.js';
-import { parseInternalDestination } from './urlPolicy.js';
+import { mailtoHref, parseInternalDestination } from './urlPolicy.js';
 import { cancelMobileOAuth, finishMobileOAuth } from './mobileOAuth.js';
-import { currentAttachment, syncPush } from './pushController.js';
+import { currentAttachment, recheckNotificationBinding, syncPush } from './pushController.js';
 import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from './pushTap.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { dismissNativeTop, escapeTopModal } from './backStack.js';
 import { suspendRealtime, resumeRealtime } from '../main/lib/roraRealtimeAdapter.js';
+
+// The push binding (installation + tag) this device last confirmed. A cold tap
+// used to wait for the session, then a full push re-registration, just to learn
+// this tag before asking the server where to go. The remembered binding lets the
+// tap be checked and resolved at once; /push/resolve still verifies the event's
+// owner, the device and the tag, so a stale entry can only be refused, never
+// misroute. Cleared whenever the account changes.
+const PUSH_BINDING_KEY = 'rora.push.binding.v1';
+function rememberPushBinding() {
+  const attachment = currentAttachment();
+  if (!attachment?.installationId || !attachment?.attachmentTag) return;
+  try { localStorage.setItem(PUSH_BINDING_KEY, JSON.stringify({ v: 1, installationId: attachment.installationId, tag: attachment.attachmentTag })); } catch { /* optional speed-up only */ }
+}
+function rememberedPushBinding() {
+  try {
+    const value = JSON.parse(localStorage.getItem(PUSH_BINDING_KEY) || 'null');
+    return value?.v === 1 && value.installationId && value.tag ? value : null;
+  } catch { return null; }
+}
+function forgetPushBinding() { try { localStorage.removeItem(PUSH_BINDING_KEY); } catch { /* unavailable */ } }
+const pushBinding = () => {
+  const attachment = currentAttachment();
+  if (attachment?.installationId && attachment?.attachmentTag) return { installationId: attachment.installationId, tag: attachment.attachmentTag };
+  return rememberedPushBinding();
+};
+
+// A cold tap arrives before the signed-in account is restored, and restoring it
+// remounts this bridge: AuthProvider holds its children back while the account's
+// legal status loads (seen on the device as removeListener, then addListener).
+// The cover's deadline lives outside the component so the remounted bridge
+// keeps it up.
+let launchHoldUntil = 0;
+
+// Marks the document as the installed app before the first render (this module
+// loads with main.jsx), so app-only presentation can be styled under
+// html[data-rora-app] without changing the website.
+if (isNativeTrial()) document.documentElement.setAttribute('data-rora-app', '');
 
 export default function NativePlatformBridge() {
   const auth = useAuth();
@@ -32,7 +77,18 @@ export default function NativePlatformBridge() {
   const location = useLocation();
   const current = useRef({ auth, navigate });
   const recoveryRef = useRef(null);
+  // While a notification tap is being resolved, cover the screen instead of
+  // showing whatever route happens to be there. A cold tap waits for the session,
+  // this device's push binding and the server's destination, and meanwhile showed
+  // Profile and then the Messages list before the conversation (8B device test).
+  const [launchHold, setLaunchHold] = useState(() => Date.now() < launchHoldUntil);
+  const launchHoldTimer = useRef(null);
+  const replayHeldTaps = useRef(null);
+  const routeWatchers = useRef(new Set());
   useEffect(() => { current.current = { auth, navigate }; });
+  // The app's first screen is up: unless a start screen is still being drawn
+  // over it, the opening is over and later waits are spinners (appOpening.js).
+  useEffect(() => { openingCommitted(); }, []);
   useEffect(() => () => { if (isNativeTrial()) finishDeviceTransfer(); }, [location.key]);
   useEffect(() => { if (isNativeTrial() && auth.user?.id) void recoveryRef.current?.resume(); }, [auth.user?.id]);
   useEffect(() => {
@@ -41,6 +97,40 @@ export default function NativePlatformBridge() {
     void cleanupNativeCaptures().catch(() => toast.error('Temporary photo cleanup will retry on next launch.'));
     let stopped = false;
     const handles = [];
+    // Bounded: a slow or failed resolution falls back to the ordinary screen.
+    const endHold = () => { launchHoldUntil = 0; setLaunchHold(false); };
+    const holdLaunch = on => {
+      clearTimeout(launchHoldTimer.current);
+      if (stopped) return;
+      launchHoldUntil = on ? Date.now() + 6_000 : 0;
+      setLaunchHold(on);
+      if (on) launchHoldTimer.current = setTimeout(endHold, 6_000);
+    };
+    // A cover carried over a remount ends on the same deadline.
+    if (launchHoldUntil > Date.now()) launchHoldTimer.current = setTimeout(endHold, launchHoldUntil - Date.now());
+    // Deliveries of a tap still running. The cover ends only when none is: the
+    // recovery replay used to find the tap already being resolved by the fast
+    // replay, get 'duplicate', and uncover the app anyway, so Profile showed for
+    // the half second before the conversation opened (8B device test).
+    let deliveries = 0;
+    const releaseHold = () => { if (deliveries === 0) holdLaunch(false); };
+    // Settles once the app has committed a route at `path` and painted it (two
+    // frames on), or after 1.5 s regardless. A tap's delivery is not over until
+    // then, so the cover lifts onto the conversation itself: lifted at dispatch,
+    // it showed the route still underneath (Profile) and the Messages list for a
+    // few frames first (8B device test).
+    const shownAt = path => new Promise(resolve => {
+      const pathname = String(path).split(/[?#]/)[0];
+      let timer;
+      const done = () => {
+        clearTimeout(timer);
+        routeWatchers.current.delete(watch);
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      };
+      const watch = route => { if (route.pathname === pathname) done(); };
+      timer = setTimeout(done, 1_500);
+      routeWatchers.current.add(watch);
+    });
     const add = async promise => { try { const handle = await promise; if (stopped) await handle.remove(); else handles.push(handle); } catch { if (!stopped) toast.error('A phone integration could not start. Reopen the app.'); } };
     const acceptDelivery = createLinkDeliveryGuard({ siteOrigin: trialSiteOrigin(), linkOrigins: appLinkOrigins() });
     const navigateProduct = path => dispatchProductDestination(path, { navigate: current.current.navigate, openBrowser: openExternal, siteOrigin: trialSiteOrigin() });
@@ -84,7 +174,7 @@ export default function NativePlatformBridge() {
     const recovery = createLifecycleRecovery({
       boundary: nativeSessionBoundary,
       refresh: () => current.current.auth.refreshUser({ clearOnError: false }),
-      reconcilePush: () => syncPush(),
+      reconcilePush: async () => { const result = await syncPush(); rememberPushBinding(); return result; },
       resumeRealtime, suspendRealtime, setMediaActive,
       cancelTransfers: finishDeviceTransfer,
       replay: async () => {
@@ -93,6 +183,9 @@ export default function NativePlatformBridge() {
           retainTapBinding(tag);
           for (const tap of pendingPushTaps(tag)) await deliverTap(tap);
         }
+        // A tap held for the session/binding has now been dealt with either way,
+        // unless another path is still resolving it (releaseHold).
+        releaseHold();
       },
     });
     recoveryRef.current = recovery;
@@ -105,15 +198,23 @@ export default function NativePlatformBridge() {
     // session is confirmed and only for the account that owns the event.
     // `pushTap.js` holds the rules; this stays the one place they run.
     const releaseTapBoundary = nativeSessionBoundary.onReset(({ previousAccount, nextAccount }) => {
-      if (previousAccount || !nextAccount) clearTapReplay();
+      if (previousAccount || !nextAccount) { clearTapReplay(); forgetPushBinding(); }
     });
     async function deliverTap(notification) {
+      deliveries += 1;
+      try { return await resolveAndOpenTap(notification); } finally { deliveries -= 1; }
+    }
+    async function resolveAndOpenTap(notification) {
       const outcome = await handlePushTap(notification, {
         capture: nativeSessionBoundary.capture, current: nativeSessionBoundary.current,
-        attachmentTag: () => currentAttachment()?.attachmentTag || null,
+        // While the session is still being restored, report no tag: the tap is
+        // then journaled as pending (it survives the remount that restoring
+        // the account causes) and replayed the moment auth settles, below.
+        attachmentTag: () => (current.current.auth.loading ? null : pushBinding()?.tag) || null,
         refreshUser: () => current.current.auth.refreshUser({ clearOnError: false }),
         resolveTap: async (eventRef) => {
-          const { data } = await axios.post('/rora/main/push/resolve', { eventId: eventRef, installationId: currentAttachment()?.installationId, tag: currentAttachment()?.attachmentTag });
+          const binding = pushBinding();
+          const { data } = await axios.post('/rora/main/push/resolve', { eventId: eventRef, installationId: binding?.installationId, tag: binding?.tag });
           return data;
         },
         navigate: async (destination) => {
@@ -123,7 +224,10 @@ export default function NativePlatformBridge() {
           if (!path || stopped) return false;
           // replace makes a repeated dispatch harmless across a crash between
           // navigation and the journal write. Conversation fetch authorizes.
-          return dispatchProductDestination(path, { navigate: p => current.current.navigate(p, { replace: true }), openBrowser: openExternal, siteOrigin: trialSiteOrigin() });
+          const shown = shownAt(path);
+          const opened = await dispatchProductDestination(path, { navigate: p => current.current.navigate(p, { replace: true }), openBrowser: openExternal, siteOrigin: trialSiteOrigin() });
+          if (opened === true) await shown;
+          return opened;
         },
         notify: (message) => { if (!stopped) toast(message); },
       });
@@ -133,12 +237,29 @@ export default function NativePlatformBridge() {
     }
     void add(PushNotifications.addListener('pushNotificationActionPerformed', ({ notification }) => {
       if (stopped) return;
-      void deliverTap(notification);
+      holdLaunch(true);
+      // 'pending' (session still restoring, or signed out) is journaled and
+      // replayed: as soon as auth settles, or by the recovery replay.
+      void deliverTap(notification).then(outcome => { if (outcome !== 'pending') releaseHold(); }, releaseHold);
     }));
+    replayHeldTaps.current = async () => {
+      const tag = pushBinding()?.tag;
+      if (!tag || stopped) return;
+      const held = pendingPushTaps(tag);
+      if (!held.length) return;
+      for (const tap of held) await deliverTap(tap);
+      releaseHold();
+    };
     void add(App.addListener('appRestoredResult', () => { void cleanupNativeCaptures().catch(() => {}); }));
     void add(App.addListener('appUrlOpen', ({ url }) => { void receiveUrl(url); }));
     void App.getLaunchUrl().then(result => { if (!stopped && result?.url) void receiveUrl(result.url); }).catch(() => {});
-    void add(App.addListener('appStateChange', ({ isActive }) => { void recovery.setActive(isActive); }));
+    void add(App.addListener('appStateChange', ({ isActive }) => {
+      void recovery.setActive(isActive);
+      // Shown conversation notifications and the iPhone's icon badge follow
+      // what was read elsewhere (notification contract v2); signed out after a
+      // session end, the phone asks whether its enrollment still holds (r5).
+      if (isActive) { void syncNotificationState(); void recheckNotificationBinding(); }
+    }));
     void add(App.addListener('backButton', () => {
       // One back press closes exactly one layer: the most recently opened
       // registered layer first; failing that, the topmost modal dialog that
@@ -162,6 +283,10 @@ export default function NativePlatformBridge() {
       const attachmentUrl = protectedAttachmentUrl(anchor.getAttribute('href'), apiOrigin());
       if (attachmentUrl) { event.preventDefault(); void exportNativeAttachment({ url: attachmentUrl, name: anchor.download || anchor.textContent?.trim() }); return; }
       if (anchor.protocol === window.location.protocol && anchor.host === window.location.host) return;
+      // A mail link goes to the phone's mail app: left to the WebView, whose
+      // navigation outside the app Capacitor hands to the OS (Android
+      // ACTION_VIEW, iOS UIApplication.open), instead of being refused below.
+      if (mailtoHref(anchor.href)) return;
       event.preventDefault();
       const path = parseInternalDestination(anchor.href, trialSiteOrigin(), appLinkOrigins());
       if (path) void navigateProduct(path).catch(() => toast.error('This link cannot be opened.'));
@@ -169,9 +294,17 @@ export default function NativePlatformBridge() {
     };
     document.addEventListener('click', click, true);
     const originalOpen = window.open;
-    window.open = value => { const url = String(value); if (protectedAttachmentUrl(url, apiOrigin())) void exportNativeAttachment({ url }); else { const path = parseInternalDestination(url, trialSiteOrigin(), appLinkOrigins()); void (path ? navigateProduct(path) : openExternal(url)).catch(() => toast.error('This link cannot be opened.')); } return null; };
+    window.open = value => {
+      const url = String(value);
+      const mail = mailtoHref(url);
+      // The share sheet's Email: the same hand-over to the OS as a mail link.
+      if (mail) { window.location.assign(mail); return null; }
+      if (protectedAttachmentUrl(url, apiOrigin())) void exportNativeAttachment({ url }); else { const path = parseInternalDestination(url, trialSiteOrigin(), appLinkOrigins()); void (path ? navigateProduct(path) : openExternal(url)).catch(() => toast.error('This link cannot be opened.')); } return null;
+    };
     return () => {
       stopped = true;
+      clearTimeout(launchHoldTimer.current);
+      replayHeldTaps.current = null;
       releaseTapBoundary();
       releaseRecovery();
       recovery.dispose();
@@ -184,5 +317,22 @@ export default function NativePlatformBridge() {
       window.open = originalOpen;
     };
   }, []);
-  return isNativeTrial() ? <><NativeTransferHost />{location.pathname === '/settings' ? <NativeTrialControls /> : null}</> : null;
+  // Replay journaled taps the moment the session is settled, with the remembered
+  // binding, rather than after push re-registration (the recovery replay still
+  // covers a device with no remembered binding). Declared after the effect above
+  // so that, on the remount that restoring the account causes, the replay exists
+  // when this first runs.
+  useEffect(() => {
+    if (!isNativeTrial() || auth.loading || !auth.user?.id) return;
+    void replayHeldTaps.current?.();
+  }, [auth.loading, auth.user?.id]);
+  // Each committed route, to a notification tap waiting for its destination
+  // (shownAt above).
+  useEffect(() => { for (const watch of [...routeWatchers.current]) watch(location); }, [location]);
+  return isNativeTrial() ? <>
+    <NativeTransferHost />
+    <NativeSelectMenu />
+    {location.pathname === '/settings' ? <NativeTrialControls /> : null}
+    {launchHold ? <div className="native-launch-hold"><LoadingState label="Opening" fullScreen /></div> : null}
+  </> : null;
 }

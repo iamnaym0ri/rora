@@ -1,0 +1,86 @@
+/*
+ * The app's own messages (AppNoticeHost.jsx), in place of the website's toasts.
+ * Pure black like the rest of the app's surfaces; an error reads in the same
+ * red as a DM's "Not sent", a success carries a green check.
+ */
+
+.rora-app-notice {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 6px 11px;
+  border: 1px solid var(--rora-edge-a14);
+  border-radius: 12px;
+  background: var(--rora-tone-000000-a1);
+  box-shadow: 0 8px 22px var(--rora-shade-a34);
+  color: var(--rora-type-a94);
+  font-family: inherit;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  visibility: hidden;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  animation: rora-app-notice-in .18s cubic-bezier(.32, .72, 0, 1) both;
+}
+
+.rora-app-notice > svg,
+.rora-app-notice-line > svg {
+  flex: 0 0 auto;
+}
+
+.rora-app-notice.is-error,
+.rora-app-notice-line.is-error {
+  color: var(--rora-hue-ff4d69-a1);
+}
+
+.rora-app-notice.is-success > svg,
+.rora-app-notice-line.is-success > svg {
+  color: var(--rora-hue-4ec78a-a1);
+}
+
+/* Under the screen's header, across its width. */
+.rora-app-notice-line {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--rora-edge-a12);
+  background: var(--rora-tone-000000-a1);
+  color: var(--rora-type-a90);
+  font-family: inherit;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  animation: rora-app-notice-line-in .22s cubic-bezier(.32, .72, 0, 1) both;
+}
+
+@keyframes rora-app-notice-in {
+  from { opacity: 0; scale: .96; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes rora-app-notice-line-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rora-app-notice,
+  .rora-app-notice-line {
+    animation-duration: .01ms;
+  }
+}

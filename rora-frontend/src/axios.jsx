@@ -8,6 +8,7 @@ import {
     classifyServiceError,
     formatServiceErrorNotice,
 } from "./api/serviceError.js";
+import { quietServerFailure, serverNoticesHidden } from "./platform/serverNotices.js";
 
 // Resolved once. A bundled build declares itself; the web build sends nothing,
 // so its requests are byte-identical to before this existed.
@@ -37,6 +38,21 @@ const SERVICE_STATUS_TOAST_ID = "rora-service-status";
 const SERVICE_STATUS_EVENT = "rora:service-status";
 
 const SAFE_METHODS = new Set(["get", "head", "options"]);
+// When the page was last hidden, that is, the app went to the background. A
+// request that started before then and failed without a response was cut off
+// by the phone suspending the app, not by the server (serviceError:
+// app_suspended), so it does not raise the outage notice.
+let lastHiddenAt = typeof document !== "undefined" && document.hidden ? Date.now() : 0;
+if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) lastHiddenAt = Date.now();
+    });
+}
+function interruptedByBackground(config) {
+    if (typeof document !== "undefined" && document.hidden) return true;
+    const startedAt = Number(config?.roraStartedAt) || 0;
+    return startedAt > 0 && lastHiddenAt >= startedAt;
+}
 let lastMediaWarningAt = -Infinity;
 const trackMediaDelivery = createMediaDeliveryTracker({
     fetchStatus: async ticket => {
@@ -52,6 +68,8 @@ const trackMediaDelivery = createMediaDeliveryTracker({
         // person browsing. Only an unresolved update needs a bounded notice.
         if (state === 'complete') toast.dismiss('rora-media-delivery');
         if (state !== 'unconfirmed' || Date.now() - lastMediaWarningAt < 600_000) return;
+        // A server-side notice: off in the app unless debugging (serverNotices.js).
+        if (serverNoticesHidden()) return;
         lastMediaWarningAt = Date.now();
         toast.error('We couldn’t confirm some media updates. Please try again later.', {
             id: 'rora-media-delivery', duration: 8000,
@@ -124,15 +142,18 @@ function emitServiceStatus(detail) {
 }
 
 function reportServiceFailure(error) {
-    const details = classifyServiceError(error);
+    const details = classifyServiceError(error, { suspended: interruptedByBackground(error?.config) });
     error.roraServiceError = details;
     if (!details.notify) return details;
 
     activeServiceFailure = details;
-    toast.error(formatServiceErrorNotice(details), {
-        id: SERVICE_STATUS_TOAST_ID,
-        duration: 10_000,
-    });
+    // Server-side notices are off in the app unless debugging (serverNotices.js).
+    if (!serverNoticesHidden()) {
+        toast.error(formatServiceErrorNotice(details), {
+            id: SERVICE_STATUS_TOAST_ID,
+            duration: 10_000,
+        });
+    }
     emitServiceStatus({ status: "degraded", error: details });
     return details;
 }
@@ -141,10 +162,12 @@ function reportServiceRecovery(response) {
     if (!activeServiceFailure) return;
     const recoveredFrom = activeServiceFailure;
     activeServiceFailure = null;
-    toast.success("Rora's server connection is responding again.", {
-        id: SERVICE_STATUS_TOAST_ID,
-        duration: 3_500,
-    });
+    if (!serverNoticesHidden()) {
+        toast.success("Rora's server connection is responding again.", {
+            id: SERVICE_STATUS_TOAST_ID,
+            duration: 3_500,
+        });
+    }
     emitServiceStatus({
         status: "available",
         recoveredFrom: recoveredFrom.code,
@@ -153,6 +176,7 @@ function reportServiceRecovery(response) {
 }
 
 axios.interceptors.request.use(async (config) => {
+    config.roraStartedAt = Date.now();
     config.headers = config.headers || {};
     if (typeof FormData !== 'undefined' && config.data instanceof FormData && !config.headers['Idempotency-Key']) {
         if (!uploadAttempts.has(config.data)) uploadAttempts.set(config.data, requestId());
@@ -223,7 +247,9 @@ axios.interceptors.response.use(
             }
         }
         reportServiceFailure(err);
-        return Promise.reject(err);
+        // After classifying it: in the app, a server-side failure carries no
+        // server or transport text on to the screen (serverNotices.js).
+        return Promise.reject(quietServerFailure(err));
     }
 );
 

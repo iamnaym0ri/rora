@@ -9,13 +9,19 @@ export function createSessionBoundary() {
     current: version => version === generation,
     onReset(callback) { observers.add(callback); return () => observers.delete(callback); },
     register(cleanup) { cleanups.add(cleanup); return () => cleanups.delete(cleanup); },
-    reset(nextAccount = null) {
+    // `reason` says why (Auth.jsx; notification contract r5 §7 rule 0):
+    // "logout" (the explicit action), "account_change" (one account replaced
+    // by another), "restricted", "account_missing" (the account no longer
+    // exists), "session_ended" (the session was lost without a logout: a 401
+    // or the idle-expiry 440), "session_start" (no account -> an account:
+    // every launch, every sign-in after a session end).
+    reset(nextAccount = null, { reason = null } = {}) {
       const previousAccount = account;
       generation += 1;
       account = nextAccount;
       for (const cleanup of cleanups) { try { cleanup(); } catch { /* continue clearing the boundary */ } }
       cleanups.clear();
-      for (const callback of observers) { try { callback({ previousAccount, nextAccount: account, generation }); } catch { /* keep clearing */ } }
+      for (const callback of observers) { try { callback({ previousAccount, nextAccount: account, generation, reason }); } catch { /* keep clearing */ } }
     },
     account: () => account,
   };

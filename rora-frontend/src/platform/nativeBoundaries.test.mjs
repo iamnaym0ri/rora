@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseInternalDestination, parseOAuthReturn, externalHttps } from './urlPolicy.js';
+import { readFileSync } from 'node:fs';
+import { parseInternalDestination, parseOAuthReturn, externalHttps, mailtoHref } from './urlPolicy.js';
 import { createSessionBoundary, accountDocumentDestination } from './sessionBoundary.js';
 import { registerNativeDismiss, dismissNativeTop } from './backStack.js';
 const site = 'https://mobile-trial.test';
@@ -100,4 +101,34 @@ test('a preview link carries no consequential query state', () => {
   assert.equal(parsed.includes('join='), false);
   assert.equal(parsed.includes('claim='), false);
   assert.equal(parsed.includes('accept='), false);
+});
+
+// Mail links (Contact, Child safety, Delete account, the share sheet's Email)
+// were refused in the app with "This link cannot be opened.": the native link
+// handler sent every off-origin link to openExternal, which takes https only.
+test('a mail link goes to the phone; nothing else is widened', () => {
+  const contact = 'mailto:rora-contact@rorasocial.com?subject=Child%20safety%20report';
+  assert.equal(mailtoHref(contact), contact);
+  const shared = 'mailto:?subject=Shared%20from%20Rora&body=a%0A%0Ahttps%3A%2F%2Frorasocial.com%2Fs%2Fpost%2F1';
+  assert.equal(mailtoHref(shared), shared);
+  const refused = [
+    'https://rorasocial.com/contact', 'javascript:alert(1)', 'tel:+15550100',
+    'mailto:a@b.test?body=raw space', 'mailto:a@b.test\nBcc:x@y.test', 'mailto:a@b.test\u0000',
+    `mailto:${'a'.repeat(2050)}`, '', null, undefined, 42,
+  ];
+  for (const url of refused) assert.equal(mailtoHref(url), null, JSON.stringify(url));
+  // The web-link policy is unchanged: still https only.
+  assert.equal(externalHttps('mailto:rora-contact@rorasocial.com'), null);
+});
+
+test('the native link handler lets a mail link through before refusing anything else', () => {
+  const bridge = readFileSync(new URL('./NativePlatformBridge.jsx', import.meta.url), 'utf8');
+  const click = bridge.slice(bridge.indexOf('const click = event => {'), bridge.indexOf("document.addEventListener('click', click, true);"));
+  const letThrough = click.indexOf('if (mailtoHref(anchor.href)) return;');
+  assert.ok(letThrough > 0, 'the click handler checks mail links');
+  assert.ok(letThrough < click.indexOf('event.preventDefault();', click.indexOf('anchor.host === window.location.host')), 'before the refusal path');
+  const openStart = bridge.indexOf('window.open = value => {');
+  const open = bridge.slice(openStart, bridge.indexOf('};', openStart));
+  assert.ok(open.indexOf('if (mail) { window.location.assign(mail); return null; }') > 0, 'window.open hands a mail link to the OS');
+  assert.ok(open.indexOf('if (mail)') < open.indexOf('openExternal(url)'), 'before openExternal can refuse it');
 });

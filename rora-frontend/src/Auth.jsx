@@ -55,6 +55,17 @@ function normalizeLegalStatusPayload(payload) {
   };
 }
 
+// Why a session was lost, for the session boundary (sessionBoundary.js). A
+// 401 or 440 ends the web session, not the phone's notification enrollment:
+// "session_ended" has the phone ask whether its binding still holds
+// (notification contract r5 §8). Only an account that no longer exists is a
+// boundary in itself.
+function sessionLossReason(error) {
+  const code = String(error?.response?.data?.code || "").trim().toLowerCase();
+  if (code === "session_user_missing") return "account_missing";
+  return "session_ended";
+}
+
 function shouldInvalidateAuthedSession(error) {
   const status = Number(error?.response?.status || 0);
   const code = String(error?.response?.data?.code || "").trim().toLowerCase();
@@ -106,10 +117,13 @@ export default function AuthProvider({ children }) {
         userRef.current = user;
     }, [user]);
 
-    const setAuthedUser = (nextUser, source = "manual") => {
+    const setAuthedUser = (nextUser, source = "manual", { reason = null } = {}) => {
         const nativeAccount = nextUser?.id ? String(nextUser.id) : null;
-        if (nativeSessionBoundary.account() !== nativeAccount) {
-            nativeSessionBoundary.reset(nativeAccount);
+        const previousAccount = nativeSessionBoundary.account();
+        if (previousAccount !== nativeAccount) {
+            nativeSessionBoundary.reset(nativeAccount, {
+                reason: reason || (nativeAccount ? (previousAccount ? "account_change" : "session_start") : "session_ended"),
+            });
             if (isNativeTrial()) void cancelMobileOAuth();
         }
         const nextDocument = isNativeTrial()
@@ -150,7 +164,7 @@ export default function AuthProvider({ children }) {
     //timeout useEffect
     useEffect(() => {
         window.onSessionTimeout = () =>{
-            setAuthedUser(null);
+            setAuthedUser(null, "session", { reason: "session_ended" });
             const nextPath = getCurrentClientPath();
             navigateRef.current(withNextQuery("/login?session=expired", nextPath), { replace: true });
         };
@@ -285,7 +299,7 @@ export default function AuthProvider({ children }) {
 
     //logout
     const logout = async () => {
-        nativeSessionBoundary.reset();
+        nativeSessionBoundary.reset(null, { reason: "logout" });
         if (isNativeTrial()) await cancelMobileOAuth();
         // Close the prior account's stream before the network request. Even if
         // logout fails, no session-bound subscription remains open in this tab.
@@ -301,7 +315,7 @@ export default function AuthProvider({ children }) {
         signal => axios.get("/rora/main/me", { withCredentials: true, signal }),
         res => { setAuthedUser(res.data.user, source); return res.data.user; },
         err => {
-            if (shouldInvalidateAuthedSession(err)) { setAuthedUser(null); return null; }
+            if (shouldInvalidateAuthedSession(err)) { setAuthedUser(null, source, { reason: sessionLossReason(err) }); return null; }
             const status = classifyAuthFailure(err).status;
             if (status === ACCOUNT_STATUS.BACKEND_UNAVAILABLE) {
                 setProbe(previous => ({ settled: true, failure: err, lastKnownUser: previous?.user || userRef.current || null }));
@@ -310,7 +324,7 @@ export default function AuthProvider({ children }) {
             // A confirmed restriction must gate even a non-clearing foreground
             // refresh. Retain that account's drafts, invalidate active work.
             closeRealtime();
-            nativeSessionBoundary.reset(nativeSessionBoundary.account());
+            nativeSessionBoundary.reset(nativeSessionBoundary.account(), { reason: "restricted" });
             setProbe({ settled: true, failure: err, user: null });
             if (clearOnError) setUser(null);
             return null;
@@ -335,7 +349,7 @@ export default function AuthProvider({ children }) {
             return normalized;
         } catch (err) {
             if (shouldInvalidateAuthedSession(err)) {
-                setAuthedUser(null);
+                setAuthedUser(null, "session", { reason: sessionLossReason(err) });
                 return null;
             }
             const message = String(err?.response?.data?.message || "Unable to verify policy acceptance status.");
@@ -359,7 +373,7 @@ export default function AuthProvider({ children }) {
             return normalized;
         } catch (err) {
             if (shouldInvalidateAuthedSession(err)) {
-                setAuthedUser(null);
+                setAuthedUser(null, "session", { reason: sessionLossReason(err) });
                 return null;
             }
             const message = String(err?.response?.data?.message || "Unable to record legal acceptance.");

@@ -16,6 +16,57 @@
   background: var(--rora-tone-000000-a1);
 }
 
+/* The installed app's start screen (its full-screen waits while it is opening,
+   platform/appOpening.js; afterwards, and on the website, the spinner above).
+   Matches the app's pre-boot paint
+   (scripts/mobile/startScreen.mjs) exactly — same black, same star size and
+   position, same wordmark — so the hand-over to React changes no pixel. Black
+   in both themes: the start screen is the brand, not the theme.
+
+   The star and the wordmark are centred as one group, exactly as Android's
+   launch screen draws them (res/drawable-xxxhdpi/splash_mark.png, rendered
+   from scripts/mobile/startScreen.mjs), so both appear at once and the
+   hand-over moves nothing. The numbers are explained in startScreen.mjs. */
+.rora-splash {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  background: #000;
+}
+
+.rora-splash__mark {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 73.4px);
+  width: 96px;
+  height: 96px;
+  margin: 0 0 0 -48px;
+  display: block;
+}
+
+/* "Rora Splash" is Pacifico declared by the app's pre-boot paint with
+   font-display: block, loaded before the first paint, so the wordmark never
+   shows in a fallback face. Plain "Pacifico" is the stylesheet's swap face,
+   kept as the fallback.
+
+   Centred optically, not by its box: the star's right arm fades almost to
+   black, so the eye places the star a few px left of its geometric centre,
+   and the box-centred word read as sitting a little right of it (owner, on
+   the device). The nudge puts the word's centre under the star as seen. The
+   gap from the star's point to the top of the word is 18px. */
+.rora-splash__wordmark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 32.6px);
+  text-align: center;
+  font-family: "Rora Splash", "Pacifico", cursive;
+  font-size: 38px;
+  line-height: 1.25;
+  color: #fff;
+  transform: translateX(-0.08em);
+}
+
 .rora-loading-state--compact {
   min-height: 0;
   padding: 6px 0;

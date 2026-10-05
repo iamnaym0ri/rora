@@ -460,3 +460,18 @@ html:has(.login-page, .signup-page), body:has(.login-page, .signup-page), #root:
     transition: none !important;
   }
 }
+
+/* The app opens straight on the form (owner, 8B): the "Log in" / "Explore
+   Rora" switch and the Explore preview are the website's. The form column
+   takes the whole page, still centred, so the room the switch held is shared
+   out above and below it; it also takes over the switch's status-bar inset. */
+html[data-rora-app] .login-view-switch,
+html[data-rora-app] .login-showcase-side {
+  display: none !important;
+}
+html[data-rora-app] .login-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-rora-app] .login-page .login-form-side {
+  padding-top: max(16px, env(safe-area-inset-top));
+}

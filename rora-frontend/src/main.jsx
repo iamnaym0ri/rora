@@ -38,6 +38,7 @@ import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } 
 import MainFrontDoor from './main/components/MainFrontDoor.jsx';
 import LazyDraftPreviewRoute from './draftPreview/LazyDraftPreviewRoute.jsx';
 import NativePlatformBridge from './platform/NativePlatformBridge.jsx';
+import AppNoticeHost from './platform/AppNoticeHost.jsx';
 import NativeAccountScope from './platform/NativeAccountScope.jsx';
 import { isNativeTrial } from './platform/native.js';
 
@@ -76,7 +77,9 @@ createRoot(document.getElementById('root')).render(
               a modal owned by either would unmount when the other took the
               screen. */}
           <UserModerationProvider>
-          <Toaster toastOptions={{ duration: 4000 }} />
+          {/* Toasts are the website's; the app shows the same messages in place
+              (AppNoticeHost; owner, 8B). */}
+          {isNativeTrial() ? <AppNoticeHost /> : <Toaster toastOptions={{ duration: 4000 }} />}
           <InfoRouteHost>
           <Routes>
             <Route path='/' element={<Login />} />

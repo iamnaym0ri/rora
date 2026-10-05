@@ -1,8 +1,6 @@
-import { registerPlugin } from '@capacitor/core';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { throwIfAborted } from './attachmentTransfer.js';
-
-const Device = registerPlugin('RoraDevice');
+import { RoraDevice as Device } from './roraDevice.js';
 export const openDeviceSettings = () => Device.openSettings();
 export const cleanupNativeCaptures = () => Device.cleanupCaptures();
 let capturing = false;

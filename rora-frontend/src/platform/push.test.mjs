@@ -27,9 +27,11 @@ function harness(overrides = {}) {
 test('a payload is read strictly, or not at all', () => {
   assert.deepEqual(readTapPayload({ v: '1', e: '12', a: TAG }), { ok: true, eventRef: '12', tag: TAG });
 
+  // v2 (a conversation notification, contract v2) taps exactly like v1.
+  assert.deepEqual(readTapPayload({ v: '2', e: '12', a: TAG, g: 'f'.repeat(32), n: '3', s: '0' }), { ok: true, eventRef: '12', tag: TAG });
   // A payload from a newer server. Guessing at an unknown shape is how a
   // client starts routing on fields it does not understand.
-  assert.equal(readTapPayload({ v: '2', e: '12', a: TAG }).reason, 'unsupported_version');
+  assert.equal(readTapPayload({ v: '3', e: '12', a: TAG }).reason, 'unsupported_version');
   assert.equal(readTapPayload({ v: '1', e: 'not-a-number', a: TAG }).reason, 'malformed');
   assert.equal(readTapPayload({ v: '1', e: '12', a: 'nope' }).reason, 'malformed');
   assert.equal(readTapPayload({ v: '1', e: '../admin', a: TAG }).reason, 'malformed');

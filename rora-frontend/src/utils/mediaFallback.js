@@ -1,6 +1,10 @@
+import { DEFAULT_PFP_URL } from '../main/utils/profileDefaults.js';
+import { isProfilePictureMedia } from './avatarMedia.js';
+
 // A presentation fallback only. Never retries a raw Storage origin or changes
 // media authority. Event capture covers shared desktop and mobile image views.
-export function installMediaFallback({ document, backendUrl, fallbackUrl = '/media-unavailable.svg' }) {
+// A profile picture that fails falls back to the default avatar instead.
+export function installMediaFallback({ document, backendUrl, fallbackUrl = '/media-unavailable.svg', avatarFallbackUrl = DEFAULT_PFP_URL }) {
   const allowedOrigins = new Set([document.location.origin]);
   try { allowedOrigins.add(new URL(backendUrl).origin); } catch { /* same-origin app */ }
   const handle = event => {
@@ -11,6 +15,10 @@ export function installMediaFallback({ document, backendUrl, fallbackUrl = '/med
     if (!allowedOrigins.has(url.origin) || !/^\/media\/(?:v1\/o\/|owned\/)/.test(url.pathname)) return;
     // Removing srcset also prevents the browser choosing the failed source again.
     image.removeAttribute('srcset');
+    if (isProfilePictureMedia(url.href, { element: image })) {
+      image.src = avatarFallbackUrl;
+      return;
+    }
     image.src = fallbackUrl;
     if (!image.alt) image.alt = 'Image unavailable';
   };

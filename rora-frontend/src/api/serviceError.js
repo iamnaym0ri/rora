@@ -156,6 +156,21 @@ export function classifyServiceError(error, options = {}) {
     });
   }
 
+  // A request that was still waiting when the app went to the background (a
+  // phone suspends it) can time out or lose its connection without the server
+  // having done anything wrong. That is not an outage to announce: the caller
+  // still gets the error, but no "server timed out" toast follows the person
+  // back into the app (8B iPhone test: every reopen after Home showed one).
+  if (!response && options.suspended && errorCode !== "ERR_CANCELED") {
+    return result(base, {
+      code: "app_suspended",
+      title: "Rora was in the background",
+      message: "This request was interrupted while Rora was in the background.",
+      retryable: true,
+      mayHaveCompleted: !SAFE_METHODS.has(method),
+    });
+  }
+
   if (!response && timedOut) {
     const timeoutMs = positiveInteger(error?.config?.timeout);
     return result(base, {

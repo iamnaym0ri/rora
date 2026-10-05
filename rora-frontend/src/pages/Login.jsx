@@ -489,8 +489,10 @@ export default function Login() {
             <p>{oauthNotice.message}</p>
           </div>
         ) : null}
+        {/* Announced when it appears, as the field errors below are: most of
+            these (banned, suspended, a code that did not work) never toast. */}
         {errors.form ? (
-          <div className="auth-entry-alert is-error">
+          <div className="auth-entry-alert is-error" role="alert">
             <p>{errors.form}</p>
             {errors._suspended ? (
               <Link to="/appeal" className="auth-entry-appeal-link">Submit an appeal</Link>
@@ -597,6 +599,8 @@ export default function Login() {
               <label htmlFor="login-2fa-code">Verification code</label>
               <input
                 id="login-2fa-code"
+                aria-invalid={Boolean(errors.form)}
+                aria-describedby={errors.form ? "login-2fa-code-error" : undefined}
                 inputMode="numeric"
                 maxLength={6}
                 autoFocus
@@ -609,7 +613,8 @@ export default function Login() {
                 }}
                 required
               />
-              {errors.form ? <p className="auth-entry-field-error">{errors.form}</p> : null}
+              {/* The alert above already announces this text. */}
+              {errors.form ? <p className="auth-entry-field-error" id="login-2fa-code-error">{errors.form}</p> : null}
             </div>
 
             <button type="submit" className="auth-entry-submit" disabled={submitting}>
@@ -652,6 +657,8 @@ export default function Login() {
             <input
               ref={identifierRef}
               id="login-identifier"
+              aria-invalid={Boolean(errors.identifier)}
+              aria-describedby={errors.identifier ? "login-identifier-error" : undefined}
               type="text"
               className={errors.identifier ? "is-error" : ""}
               value={identifier}
@@ -662,7 +669,7 @@ export default function Login() {
               autoComplete="username"
               required
             />
-            {errors.identifier ? <p className="auth-entry-field-error">{errors.identifier}</p> : null}
+            {errors.identifier ? <p className="auth-entry-field-error" id="login-identifier-error" role="alert">{errors.identifier}</p> : null}
           </div>
 
           <div className="auth-entry-field">
@@ -671,6 +678,8 @@ export default function Login() {
               <input
                 ref={passwordRef}
                 id="login-password"
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? "login-password-error" : undefined}
                 type={passwordVisible ? "text" : "password"}
                 className={errors.password ? "is-error" : ""}
                 value={password}
@@ -692,7 +701,7 @@ export default function Login() {
                 {passwordVisible ? <EyeOff size={15} strokeWidth={2} /> : <Eye size={15} strokeWidth={2} />}
               </button>
             </div>
-            {errors.password ? <p className="auth-entry-field-error">{errors.password}</p> : null}
+            {errors.password ? <p className="auth-entry-field-error" id="login-password-error" role="alert">{errors.password}</p> : null}
             <div className="auth-entry-password-footer">
               <Link to="/forgot-password" className="auth-entry-link">Forgot password?</Link>
             </div>

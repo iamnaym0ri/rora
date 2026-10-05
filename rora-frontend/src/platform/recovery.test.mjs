@@ -74,6 +74,35 @@ test('receipt access refusal after a lost response never makes the uncertain sen
   assert.equal(actions.get(1, 'refused').state, 'failed'); assert.equal(actions.clear(1, 'refused'), true);
 });
 
+test('peek asks the server by operation ID without the lock, a POST or a journal change', async () => {
+  const store = createRecoveryStore({ storage: memory() }), boundary = createSessionBoundary(); boundary.reset(1);
+  let posts = 0, gets = 0, committed = false; const answer = deferred();
+  const http = {
+    post: async () => { posts++; committed = true; return answer.promise; },
+    get: async url => { gets++; assert.equal(url, '/rora/main/actions/main_message/operation-7'); if (!committed) throw missing(); return { data: { result: { payload: { id: 77 } } } }; },
+  };
+  const actions = createReliableActions({ store, boundary, http, uuid: () => 'operation-7' });
+  assert.equal(await actions.peek(1, 'thread:9'), null, 'nothing journaled');
+  const sending = actions.run(1, 'thread:9', { snapshot: { fields: { text: 'same words' } }, kind: 'main_message', endpoint: '/send' });
+  // The POST is still waiting for its answer: run() would refuse (operation_busy); peek does not.
+  await new Promise(resolve => setTimeout(resolve, 0));
+  await assert.rejects(actions.run(1, 'thread:9', { checkOnly: true }), /already in progress/);
+  const seen = await actions.peek(1, 'thread:9');
+  assert.equal(seen.data.payload.id, 77); assert.equal(seen.reconciled, true);
+  assert.equal(actions.get(1, 'thread:9').state, 'sending', 'the journal is untouched'); assert.equal(posts, 1);
+  answer.resolve({ data: { payload: { id: 77 } } }); await sending;
+  boundary.reset(2); assert.equal(await actions.peek(1, 'thread:9'), null, 'another account never asks');
+  boundary.reset(1);
+  const hanging = (url, body, { signal }) => new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(Error('aborted'))));
+  const never = createReliableActions({ store: createRecoveryStore({ storage: memory() }), boundary, http: { get: async () => { gets++; throw missing(); }, post: hanging }, uuid: () => 'operation-8' });
+  const hung = never.run(1, 'other', { snapshot: {}, kind: 'main_message', endpoint: '/send' });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const before = gets; assert.equal(await never.peek(1, 'other'), null, 'not committed'); assert.equal(gets, before + 1);
+  never.cancel(1, 'other'); await assert.rejects(hung); assert.equal(never.get(1, 'other').state, 'unknown');
+  const failing = createReliableActions({ store, boundary, http: { get: async () => { throw Object.assign(Error('unavailable'), { response: { status: 503, data: {} } }); } } });
+  await assert.rejects(failing.peek(1, 'thread:9'), /unavailable/, 'an unknown answer stays unknown');
+});
+
 test('call leave/background closes tracks; late permission completion cannot reopen the old room', () => {
   const calls = []; const room = name => ({ localParticipant: { trackPublications: new Map([[1, { track: { stop: () => calls.push(`${name}:stop`) } }]]) }, disconnect: () => { calls.push(`${name}:disconnect`); return Promise.resolve(); } });
   const lifetime = createCallLifetime(), old = room('old'), next = room('next');

@@ -82,4 +82,27 @@ function axiosError({ status, data, code, message, method = "get", timeout, head
   assert.equal(details.message, "Check the highlighted values.");
 }
 
+{
+  // Interrupted while the app was in the background: classified, never announced.
+  for (const failure of [
+    axiosError({ code: "ECONNABORTED", message: "timeout of 12000ms exceeded", timeout: 12_000 }),
+    axiosError({ message: "Network Error" }),
+  ]) {
+    const details = classifyServiceError(failure, { suspended: true });
+    assert.equal(details.code, "app_suspended");
+    assert.equal(details.infrastructure, false);
+    assert.equal(details.notify, false);
+    assert.equal(details.retryable, true);
+  }
+  // The same timeout in the foreground is still the server's.
+  const foreground = classifyServiceError(
+    axiosError({ code: "ECONNABORTED", message: "timeout of 12000ms exceeded", timeout: 12_000 }),
+  );
+  assert.equal(foreground.code, "request_timeout");
+  assert.equal(foreground.notify, true);
+  // Offline stays offline, and a server answer is never put down to the background.
+  assert.equal(classifyServiceError(axiosError({ message: "Network Error" }), { suspended: true, online: false }).code, "device_offline");
+  assert.equal(classifyServiceError(axiosError({ status: 503, data: {} }), { suspended: true }).code === "app_suspended", false);
+}
+
 console.log("service error contract: ok");

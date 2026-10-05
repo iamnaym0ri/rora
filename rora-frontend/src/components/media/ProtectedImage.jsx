@@ -1,4 +1,6 @@
 import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
+import { DEFAULT_PFP_URL } from "../../main/utils/profileDefaults.js";
+import { isProfilePictureMedia } from "../../utils/avatarMedia.js";
 
 const UNAVAILABLE_SRC = "/media-unavailable.svg";
 
@@ -34,11 +36,14 @@ export default function ProtectedImage({
     || (Number(width) > 0 && Number(height) > 0 ? `${Number(width)} / ${Number(height)}` : undefined);
   const resolvedStyle = ratio ? { aspectRatio: ratio, ...(style || {}) } : style;
   const failed = media.state === "error" || media.state === "unsupported";
+  // A profile picture the server cannot serve is the default avatar, not the
+  // generic "unavailable" picture.
+  const fallbackSrc = failed && isProfilePictureMedia(src, { className }) ? DEFAULT_PFP_URL : UNAVAILABLE_SRC;
 
   return (
     <img
       {...rest}
-      src={failed ? UNAVAILABLE_SRC : (media.url || undefined)}
+      src={failed ? fallbackSrc : (media.url || undefined)}
       alt={alt}
       className={`${className ? `${className} ` : ""}rora-media-inline`.trim()}
       style={resolvedStyle}
