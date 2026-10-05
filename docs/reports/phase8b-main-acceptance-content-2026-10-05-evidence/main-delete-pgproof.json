@@ -1,0 +1,73 @@
+{
+  "serverCommit": "31b8164926ae211b5e5c247ce201021ddd35f7e1",
+  "uncommittedFiles": 0,
+  "at": "2026-10-05T18:50:34.865Z",
+  "cases": [
+    {
+      "name": "unauthenticated401 and nonauthor404 leave posts/dependencies/queues untouched",
+      "pass": true,
+      "requests": 4
+    },
+    {
+      "name": "mixed/missing/Verse404 and duplicate400 preserve exact precheck boundary",
+      "pass": true,
+      "requests": 4
+    },
+    {
+      "name": "single200 removes post/dependencies; pending invalidation plus object cleanup survives provider503",
+      "pass": true,
+      "status": 200,
+      "body": {
+        "deleted": true,
+        "postId": 5000001
+      },
+      "anonymousAndOtherDenied": true,
+      "ownerObjectPendingCleanup": true,
+      "invalidation": {
+        "generation": "2643",
+        "processed_generation": "2642",
+        "attempts": 669,
+        "last_error_code": "purge_failed"
+      },
+      "cleanupQueued": true
+    },
+    {
+      "name": "single retry404 is effect-idempotent and detail/list no longer contain post",
+      "pass": true,
+      "detailStatuses": [
+        404,
+        404
+      ],
+      "repeatStatus": 404
+    },
+    {
+      "name": "batch200 count2 queues both objects; repeated404 leaves state unchanged",
+      "pass": true,
+      "status": 200,
+      "body": {
+        "deleted": true,
+        "postIds": [
+          5000002,
+          5000003
+        ],
+        "count": 2
+      },
+      "repeatStatus": 404
+    },
+    {
+      "name": "three unrelated fixtures fully preserved",
+      "pass": true,
+      "preserved": [
+        "unrelated_owner",
+        "other_owned",
+        "verse_owned"
+      ],
+      "remainingPosts": 3
+    }
+  ],
+  "users": {
+    "owner": 9490001,
+    "other": 9490002
+  },
+  "cdnFailures": 2
+}
