@@ -1,0 +1,34 @@
+{
+  "purpose": "Controlled production changes made from the A16 in the product-readiness round (brief §4, §8). Continues phase8b-main-acceptance-android-followup-2026-10-05-evidence/fixture-ledger.json. Sanitized references only; no message text, no member post text.",
+  "account": "30 (mr.jj), A16",
+  "entries": [
+    {
+      "what": "Inbox v2 device check: action POSTs (read, read-all, dismiss, ack) intercepted and answered by the harness",
+      "window": "2026-10-05T21:02Z-21:05Z",
+      "effect": "none on the server: no inbox action reached it (list GETs were live and read-only)",
+      "state": "no change"
+    },
+    {
+      "what": "DM history round-trip (conversation 2, 30<->28): opened, Load older, scrolled, profile and back",
+      "windows": ["21:08Z (pr-1, before the fix)", "22:03Z (pr-1, repeated with id keys)", "22:07Z (pr-2, after the fix)"],
+      "effect": "reads only; the conversation's normal read credit when opened (it had no unread messages); no message sent",
+      "state": "no change"
+    },
+    {
+      "what": "Private '[8B test]' Main posts for the Main posts surface check (visibility private: nobody else can see them)",
+      "posts": [
+        { "id": 3477, "kind": "tweet", "created": "22:08:26Z", "removed": "22:12:56Z from the Main posts surface (DELETE 200); GET 404 after" },
+        { "id": 3478, "kind": "tweet", "created": "22:11:24Z", "removed": "22:12:53Z from the Main posts surface (DELETE 200); GET 404 after" },
+        { "id": 3479, "kind": "post with one 64x64 blue square PNG", "created": "22:14:15Z", "review": "held: in_review / uncertain_result (it sat in the moderation review queue until its deletion)", "removed": "22:15:05Z from the Main posts surface (DELETE 200); GET 404 after" }
+      ],
+      "note": "A first run's Post-type publish never left the composer (no create request was sent); the composer was closed by the app restart and keeps no draft in storage",
+      "state": "removed"
+    },
+    {
+      "what": "Entered the Verse 'artwork' (account 30 is a member) for the Command Panel launcher check; panel opened twice and closed; left with Exit Verse",
+      "window": "22:15:55Z-22:16:00Z",
+      "effect": "the account's own Verse activity may record the entry; nothing posted or changed in the Verse",
+      "state": "no change"
+    }
+  ]
+}

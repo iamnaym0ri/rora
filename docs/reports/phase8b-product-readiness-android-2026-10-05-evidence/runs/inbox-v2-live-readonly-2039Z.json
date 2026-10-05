@@ -1,0 +1,595 @@
+{
+ "at": "2026-10-05T20:39:19.502Z",
+ "route": "/profile/rora",
+ "me": 30,
+ "filters": {
+  "all": {
+   "status": 200,
+   "version": 2,
+   "account": 30,
+   "counts": {
+    "activity": 4,
+    "messages": 0,
+    "count": 4
+   },
+   "hasMore": false,
+   "nextCursorLen": 0,
+   "tokenLen": 271,
+   "rows": [
+    {
+     "id": "dm:2",
+     "kind": "conversation",
+     "type": "direct_message_received",
+     "status": "read",
+     "at": "2026-10-04T00:22:45.177+00:00",
+     "activityId": "1813",
+     "eventId": null,
+     "unread": 0,
+     "label": "0",
+     "ack": false,
+     "conv": {
+      "id": "2",
+      "kind": "dm",
+      "title": "@iamnaym0ri",
+      "avatar": true
+     },
+     "actorId": 28,
+     "actorUser": "iamnaym0ri",
+     "actorName": "missMakim4",
+     "pfp": true,
+     "pfpHost": "api.rorasocial.com/media/v1/o/",
+     "identity": "available",
+     "senders": {
+      "n": 0,
+      "names": []
+     },
+     "message": "@iamnaym0ri · Conversation activity",
+     "bodyPreview": null,
+     "nav": {
+      "route": "messages",
+      "threadId": "2"
+     }
+    },
+    {
+     "id": "event:36",
+     "kind": "event",
+     "type": "friend_request_received",
+     "status": "actionable",
+     "at": "2026-03-26T07:15:54.510115+00:00",
+     "activityId": "36",
+     "eventId": 36,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": null,
+     "actorUser": null,
+     "actorName": "Unavailable account",
+     "pfp": false,
+     "pfpHost": null,
+     "identity": "unavailable",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "profile",
+      "threadId": null
+     }
+    },
+    {
+     "id": "event:21",
+     "kind": "event",
+     "type": "friend_request_received",
+     "status": "resolved",
+     "at": "2026-03-23T20:41:53.012067+00:00",
+     "activityId": "21",
+     "eventId": 21,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": 28,
+     "actorUser": "iamnaym0ri",
+     "actorName": "missMakim4",
+     "pfp": true,
+     "pfpHost": "api.rorasocial.com/media/v1/o/",
+     "identity": "available",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "profile",
+      "threadId": null
+     }
+    },
+    {
+     "id": "event:19",
+     "kind": "event",
+     "type": "tweet_replied",
+     "status": "read",
+     "at": "2026-03-23T19:02:55.820652+00:00",
+     "activityId": "19",
+     "eventId": 19,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": 28,
+     "actorUser": "iamnaym0ri",
+     "actorName": "missMakim4",
+     "pfp": true,
+     "pfpHost": "api.rorasocial.com/media/v1/o/",
+     "identity": "available",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": "(present!)",
+     "nav": {
+      "route": "post",
+      "threadId": null
+     }
+    },
+    {
+     "id": "event:8",
+     "kind": "event",
+     "type": "post_commented",
+     "status": "unread",
+     "at": "2026-03-13T03:08:02.402385+00:00",
+     "activityId": "8",
+     "eventId": 8,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": null,
+     "actorUser": null,
+     "actorName": "Unavailable account",
+     "pfp": false,
+     "pfpHost": null,
+     "identity": "unavailable",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "post",
+      "threadId": null
+     }
+    },
+    {
+     "id": "event:7",
+     "kind": "event",
+     "type": "post_liked",
+     "status": "unread",
+     "at": "2026-03-13T03:07:31.198246+00:00",
+     "activityId": "7",
+     "eventId": 7,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": null,
+     "actorUser": null,
+     "actorName": "Unavailable account",
+     "pfp": false,
+     "pfpHost": null,
+     "identity": "unavailable",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "post",
+      "threadId": null
+     }
+    },
+    {
+     "id": "event:2",
+     "kind": "event",
+     "type": "post_liked",
+     "status": "unread",
+     "at": "2026-03-12T06:51:11.947002+00:00",
+     "activityId": "2",
+     "eventId": 2,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": null,
+     "actorUser": null,
+     "actorName": "Unavailable account",
+     "pfp": false,
+     "pfpHost": null,
+     "identity": "unavailable",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "post",
+      "threadId": null
+     }
+    }
+   ]
+  },
+  "unread": {
+   "status": 200,
+   "version": 2,
+   "account": 30,
+   "counts": {
+    "activity": 4,
+    "messages": 0,
+    "count": 4
+   },
+   "hasMore": false,
+   "nextCursorLen": 0,
+   "tokenLen": 272,
+   "rows": [
+    {
+     "id": "event:36",
+     "kind": "event",
+     "type": "friend_request_received",
+     "status": "actionable",
+     "at": "2026-03-26T07:15:54.510115+00:00",
+     "activityId": "36",
+     "eventId": 36,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": null,
+     "actorUser": null,
+     "actorName": "Unavailable account",
+     "pfp": false,
+     "pfpHost": null,
+     "identity": "unavailable",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "profile",
+      "threadId": null
+     }
+    },
+    {
+     "id": "event:8",
+     "kind": "event",
+     "type": "post_commented",
+     "status": "unread",
+     "at": "2026-03-13T03:08:02.402385+00:00",
+     "activityId": "8",
+     "eventId": 8,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": null,
+     "actorUser": null,
+     "actorName": "Unavailable account",
+     "pfp": false,
+     "pfpHost": null,
+     "identity": "unavailable",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "post",
+      "threadId": null
+     }
+    },
+    {
+     "id": "event:7",
+     "kind": "event",
+     "type": "post_liked",
+     "status": "unread",
+     "at": "2026-03-13T03:07:31.198246+00:00",
+     "activityId": "7",
+     "eventId": 7,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": null,
+     "actorUser": null,
+     "actorName": "Unavailable account",
+     "pfp": false,
+     "pfpHost": null,
+     "identity": "unavailable",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "post",
+      "threadId": null
+     }
+    },
+    {
+     "id": "event:2",
+     "kind": "event",
+     "type": "post_liked",
+     "status": "unread",
+     "at": "2026-03-12T06:51:11.947002+00:00",
+     "activityId": "2",
+     "eventId": 2,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": null,
+     "actorUser": null,
+     "actorName": "Unavailable account",
+     "pfp": false,
+     "pfpHost": null,
+     "identity": "unavailable",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "post",
+      "threadId": null
+     }
+    }
+   ]
+  },
+  "requests": {
+   "status": 200,
+   "version": 2,
+   "account": 30,
+   "counts": {
+    "activity": 4,
+    "messages": 0,
+    "count": 4
+   },
+   "hasMore": false,
+   "nextCursorLen": 0,
+   "tokenLen": 271,
+   "rows": [
+    {
+     "id": "event:36",
+     "kind": "event",
+     "type": "friend_request_received",
+     "status": "actionable",
+     "at": "2026-03-26T07:15:54.510115+00:00",
+     "activityId": "36",
+     "eventId": 36,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": null,
+     "actorUser": null,
+     "actorName": "Unavailable account",
+     "pfp": false,
+     "pfpHost": null,
+     "identity": "unavailable",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "profile",
+      "threadId": null
+     }
+    },
+    {
+     "id": "event:21",
+     "kind": "event",
+     "type": "friend_request_received",
+     "status": "resolved",
+     "at": "2026-03-23T20:41:53.012067+00:00",
+     "activityId": "21",
+     "eventId": 21,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": 28,
+     "actorUser": "iamnaym0ri",
+     "actorName": "missMakim4",
+     "pfp": true,
+     "pfpHost": "api.rorasocial.com/media/v1/o/",
+     "identity": "available",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "profile",
+      "threadId": null
+     }
+    }
+   ]
+  },
+  "content": {
+   "status": 200,
+   "version": 2,
+   "account": 30,
+   "counts": {
+    "activity": 4,
+    "messages": 0,
+    "count": 4
+   },
+   "hasMore": false,
+   "nextCursorLen": 0,
+   "tokenLen": 272,
+   "rows": [
+    {
+     "id": "event:19",
+     "kind": "event",
+     "type": "tweet_replied",
+     "status": "read",
+     "at": "2026-03-23T19:02:55.820652+00:00",
+     "activityId": "19",
+     "eventId": 19,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": 28,
+     "actorUser": "iamnaym0ri",
+     "actorName": "missMakim4",
+     "pfp": true,
+     "pfpHost": "api.rorasocial.com/media/v1/o/",
+     "identity": "available",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": "(present!)",
+     "nav": {
+      "route": "post",
+      "threadId": null
+     }
+    },
+    {
+     "id": "event:8",
+     "kind": "event",
+     "type": "post_commented",
+     "status": "unread",
+     "at": "2026-03-13T03:08:02.402385+00:00",
+     "activityId": "8",
+     "eventId": 8,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": null,
+     "actorUser": null,
+     "actorName": "Unavailable account",
+     "pfp": false,
+     "pfpHost": null,
+     "identity": "unavailable",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "post",
+      "threadId": null
+     }
+    },
+    {
+     "id": "event:7",
+     "kind": "event",
+     "type": "post_liked",
+     "status": "unread",
+     "at": "2026-03-13T03:07:31.198246+00:00",
+     "activityId": "7",
+     "eventId": 7,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": null,
+     "actorUser": null,
+     "actorName": "Unavailable account",
+     "pfp": false,
+     "pfpHost": null,
+     "identity": "unavailable",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "post",
+      "threadId": null
+     }
+    },
+    {
+     "id": "event:2",
+     "kind": "event",
+     "type": "post_liked",
+     "status": "unread",
+     "at": "2026-03-12T06:51:11.947002+00:00",
+     "activityId": "2",
+     "eventId": 2,
+     "unread": null,
+     "label": null,
+     "ack": null,
+     "conv": null,
+     "actorId": null,
+     "actorUser": null,
+     "actorName": "Unavailable account",
+     "pfp": false,
+     "pfpHost": null,
+     "identity": "unavailable",
+     "senders": null,
+     "message": "(event text)",
+     "bodyPreview": null,
+     "nav": {
+      "route": "post",
+      "threadId": null
+     }
+    }
+   ]
+  },
+  "mentions": {
+   "status": 200,
+   "version": 2,
+   "account": 30,
+   "counts": {
+    "activity": 4,
+    "messages": 0,
+    "count": 4
+   },
+   "hasMore": false,
+   "nextCursorLen": 0,
+   "tokenLen": 272,
+   "rows": []
+  },
+  "social": {
+   "status": 200,
+   "version": 2,
+   "account": 30,
+   "counts": {
+    "activity": 4,
+    "messages": 0,
+    "count": 4
+   },
+   "hasMore": false,
+   "nextCursorLen": 0,
+   "tokenLen": 272,
+   "rows": [
+    {
+     "id": "dm:2",
+     "kind": "conversation",
+     "type": "direct_message_received",
+     "status": "read",
+     "at": "2026-10-04T00:22:45.177+00:00",
+     "activityId": "1813",
+     "eventId": null,
+     "unread": 0,
+     "label": "0",
+     "ack": false,
+     "conv": {
+      "id": "2",
+      "kind": "dm",
+      "title": "@iamnaym0ri",
+      "avatar": true
+     },
+     "actorId": 28,
+     "actorUser": "iamnaym0ri",
+     "actorName": "missMakim4",
+     "pfp": true,
+     "pfpHost": "api.rorasocial.com/media/v1/o/",
+     "identity": "available",
+     "senders": {
+      "n": 0,
+      "names": []
+     },
+     "message": "@iamnaym0ri · Conversation activity",
+     "bodyPreview": null,
+     "nav": {
+      "route": "messages",
+      "threadId": "2"
+     }
+    }
+   ]
+  }
+ },
+ "unreadCountV2": {
+  "version": 2,
+  "account": 30,
+  "activity": 4,
+  "messages": 0,
+  "count": 4
+ },
+ "unreadCountLegacy": {
+  "count": 4
+ },
+ "messagesUnread": {
+  "direct": 0,
+  "lookInto": 0,
+  "total": 0
+ }
+}

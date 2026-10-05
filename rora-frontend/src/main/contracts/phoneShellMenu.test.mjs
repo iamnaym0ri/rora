@@ -3,28 +3,45 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 /**
- * The Main composer on phones (8B Main closure, the iMac's finding S1).
+ * Main has no tweets or posts (owner decision, 2026-10-05): a Main profile
+ * shows Verse posts, the Verses a member makes, and nothing offers to write a
+ * tweet or a post. This replaces the 8B Main closure's "Create on Main" (S1),
+ * which opened the tweet/post composer from the phone menu, the desktop top
+ * bar and the tablet action pills.
  *
- * The phone shell hides the top chrome, and with it the only Create button
- * (main.css), so a phone had no way to open the Main composer, although Phase 7
- * decided it is reachable from every form factor. The phone menu sheet now
- * carries "Create on Main", wired to the same composer. Source-text assertions:
- * the wiring lives inside the shell component.
+ * Source-text assertions over every place that offered it.
  *
  * Run: node --test src/main/contracts/phoneShellMenu.test.mjs
  */
 
-const shell = readFileSync(new URL("../MainShell.jsx", import.meta.url), "utf8");
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const shell = read("../MainShell.jsx");
 const start = shell.indexOf("function PhoneShellMenuSheet(");
 const sheet = shell.slice(start, shell.indexOf("\nfunction ", start + 10));
+const overview = read("../sections/OverviewSection.jsx");
+const versePreview = read("../../pages/VersePreviewPage.jsx");
 
-test("the phone menu offers Create on Main first", () => {
+test("the phone menu offers no tweet or post composer", () => {
   assert.ok(start > 0);
-  assert.match(sheet, /key: "create",\s*label: "Create on Main",\s*icon: <SquarePen size=\{16\} \/>,\s*onClick: onOpenComposer,/);
-  assert.ok(sheet.indexOf('key: "create"') < sheet.indexOf('key: "settings"'), "first in the menu");
+  assert.doesNotMatch(sheet, /Create on Main|onOpenComposer|key: "create"/);
+  assert.match(sheet, /key: "settings"/, "the menu itself is still there");
+  assert.doesNotMatch(shell, /onOpenComposer=/);
 });
 
-test("the menu's Create opens the same composer as the top bar's", () => {
-  assert.match(shell, /onOpenComposer=\{isGuestProfileShareRoute \? null : \(\) => setComposerOpen\(true\)\}/);
-  assert.match(shell, /className="main-top-create-btn"\s*onClick=\{\(\) => setComposerOpen\(true\)\}/);
+test("the phone menu has no Log out; signing out stays in Settings", () => {
+  // Owner, 2026-10-05: remove the logout button from the menu.
+  assert.doesNotMatch(sheet, /key: "logout"|onLogout|signingOut/);
+  assert.doesNotMatch(shell, /handleShellLogout|onLogout=/);
+  // Nobody is stranded: Settings keeps its header's Log out and Sessions › Sign out.
+  assert.match(read("../settings/SettingsPage.jsx"), /className="main-settings-head-logout"/);
+  assert.match(read("../settings/components/SettingsSessionSection.jsx"), /<SettingsRow label="Sign out" description="Log out from this device\.">/);
+});
+
+test("no top-bar Create and no tablet pill opens the composer", () => {
+  assert.doesNotMatch(shell, /className="main-top-create-btn"/);
+  assert.doesNotMatch(shell, /setComposerOpen\(true\)/);
+  for (const [name, source] of [["OverviewSection", overview], ["VersePreviewPage", versePreview]]) {
+    assert.doesNotMatch(source, /Create on Main/, `${name} offers no Create on Main`);
+    assert.doesNotMatch(source, /setComposerOpen\(true\)/, `${name} opens no composer`);
+  }
 });

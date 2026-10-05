@@ -1,0 +1,50 @@
+{
+ "started": "2026-10-05T22:43:30.560Z",
+ "checks": {
+  "feedChrome": {
+   "topCreate": 0,
+   "createOnMain": 0,
+   "composer": 0
+  },
+  "phoneMenu": [
+   "Settings",
+   "Verse Settings",
+   "Take the tour",
+   "Send feedback",
+   "Report a bug",
+   "Cancel"
+  ],
+  "ownProfileSheet": [
+   "Friends · 1",
+   "Account settings",
+   "Cancel"
+  ],
+  "otherProfileSheet": [
+   "Mutuals · 0",
+   "Unfriend",
+   "Block",
+   "Report",
+   "Cancel"
+  ],
+  "chrome /main/overview": {
+   "topCreate": 0,
+   "createOnMain": 0,
+   "composer": 0
+  },
+  "chrome /main/verses": {
+   "topCreate": 0,
+   "createOnMain": 0,
+   "composer": 0
+  },
+  "chrome /main/messages": {
+   "topCreate": 0,
+   "createOnMain": 0,
+   "composer": 0
+  },
+  "settingsLogout": {
+   "text": "Log out",
+   "visible": true
+  }
+ },
+ "ended": "2026-10-05T22:43:49.831Z"
+}

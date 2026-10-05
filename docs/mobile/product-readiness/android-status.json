@@ -1,0 +1,184 @@
+{
+  "schema": "rora-product-readiness-status/1",
+  "track": "android",
+  "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
+  "stage": "2. Main (active)",
+  "trackState": "WORKING: candidate C3 published and verified on the A16; remaining Main rows need owner windows (W-A traffic, W-M TalkBack/Report/call) or the server (W-S); not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-05T22:44:22Z",
+  "branch": "android/phase8b-device-testing",
+  "ownerDecisions": [
+    {
+      "atUtc": "2026-10-05T~22:17Z",
+      "givenTo": "android track directly (owner); for the coordinator",
+      "decision": "Rora Main has no tweets or posts any more. A Main profile shows only Verse posts (the Verses a member makes, which behave as posts in Main). No option to make or view tweets/posts is shown to members.",
+      "supersedes": "brief §6 'Main posts must remain reachable' (profile Posts surface) and 'Keep Create on Main as the first phone-menu item'",
+      "applied": "53803f26 (Main posts surface reverted whole) + 7c71eb67 (every tweet/post composer entry removed: phone menu, desktop top bar, Overview and Verse-preview tablet pills)"
+    },
+    {
+      "atUtc": "2026-10-05T~22:25Z",
+      "givenTo": "android track directly (owner)",
+      "decision": "Remove the logout button from the menu.",
+      "applied": "7c71eb67 (phone menu sheet's Log out removed; signing out stays in Settings: header Log out and Sessions > Sign out)"
+    }
+  ],
+  "candidate": {
+    "id": "C3",
+    "sha": "ff8380da8d432bab8fc4e640aa6767b583a136ce",
+    "integrationReady": true,
+    "supersedes": "C2 20480424bcea678cb22495c769441ff23737f53e and C1 7c71eb67 (an iPhone that has not taken them can take C3 directly)",
+    "kind": "shared JS/CSS plus the already-published iOS native repairs 01a5e36c; no Android-native change; the iPhone gets everything by merging this SHA (its own 01a5e36c is inside, so the merge brings only shared code to it)",
+    "contents": [
+      "b864faaa + d9f954a1 inbox v2 client per contract r2: one row per conversation with authorized identity and protected picture, exact counts and 9+; every action is sent under the snapshot its rows were shown from; an expired/rejected snapshot re-reads and tells the user, nothing is ever resent automatically (server finding INBOX_FRESH_TOKEN_RETRY fixed; its counterexample is a regression test)",
+      "bc1d372e Command Panel launcher opens on a plain click (screen-reader activation), once per tap, never after a drag",
+      "84193268 DM history: every loaded page, cursors and the reading position survive the participant-profile round-trip",
+      "53803f26 + 7c71eb67 owner decisions: no tweet/post surfaces or Create anywhere; no Log out in the phone menu (Settings keeps it)",
+      "20480424 accessibility: one text scale (iOS text-size-adjust read live; Android probe; never stacked), larger text without clipping, Reduce Motion fades for comments and the inbox panel",
+      "61ff3b96 iOS 01a5e36c merged (D4b, D4c, D5, rora:text-scale dispatch; the dispatch is harmless: no listener, the style change is followed directly)",
+      "ff8380da Android Back inside a self-Verse no longer minimizes Rora (entries without a history index step back; the Verse's own popstate owners decide)"
+    ],
+    "forTheIphone": "state, not a work order: the shared changes since C0 that are WebKit-visible are the inbox v2 rows/actions, the history round-trip, the launcher click, the removed Create/Main posts/Log out entries, the text-scale mark (XXXL -> 1.35 from first load, live to AX3 -> 2, default -> none) and the reduced-motion fades; the Back fix is Android-only behaviour in shared code (the iPhone has no hardware Back; its swipe-back already stepped history)"
+  },
+  "codeTip": {
+    "sha": "ff8380da8d432bab8fc4e640aa6767b583a136ce",
+    "tested": {
+      "test:account-state": "189/189",
+      "test:mobile": "165 pass, 3 skipped (the iOS Swift suites run on the Mac)",
+      "legalBindings": "306/306, activationAllowed false",
+      "eslint": "clean on changed files"
+    }
+  },
+  "inputs": {
+    "server": {
+      "sha": "6b88d0c3a341061a2e078bde50852f3663331330",
+      "mergedVia": "38a910cf85739dd9a7cbfd81f47aa73e2f0c43fb (docs-only successor)"
+    },
+    "android": "a8bda4575b7af72dc44712ade4980cad3f63f7cc",
+    "ios": {
+      "textSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
+      "checkpointDocs": "5124908aae2600d4367b008e860a20261a454e19",
+      "buildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc",
+      "nativeRepairs": "01a5e36cef4535410e2dc644b318985490c42183 (consumed in 61ff3b96)"
+    },
+    "rejected": [],
+    "serverObserved": {
+      "status": "server-status.json at 77ffc6d8: MAIN_SERVER_STABLE, deployed 4a2f0b54 (API 921fc395, dispatcher 54b37d62)",
+      "inboxContract": "r2",
+      "profilePostsContract": "r1 (/rora/main/profile/:userId/posts) has no client after the owner's decision"
+    }
+  },
+  "ownedFileAreas": [
+    "rora-frontend/src/** (shared JS/CSS)",
+    "rora-frontend/android/** (Android native)",
+    "docs/mobile/product-readiness/android-status.json",
+    "docs/reports/phase8b-product-readiness-android-2026-10-05*"
+  ],
+  "installed": {
+    "a16": {
+      "device": "Galaxy A16 SM-A166U, Android 16 (384 x 832 dp, dpr 2.8125)",
+      "build": "pr-6",
+      "appSource": "ff8380da8d432bab8fc4e640aa6767b583a136ce (= C3)",
+      "apkSha256": "f2efe48d280cc5b2f76b9972545218244753415549bd994d5ac4d5a4e58631cc",
+      "apkBytes": 25040178,
+      "webAssets": "159 files, digest a983ce0e...51e5, APK = synced",
+      "signer": "laptop debug signer 2883ac87...1556",
+      "version": "1.0.0 (2)",
+      "installedAtUtc": "2026-10-05T22:42:05Z",
+      "account": "mr.jj (30)",
+      "pushBinding": "active, protocol 2, tag 1a9835e1 (launch probe 22:42Z)"
+    },
+    "iphone": "not reported by this track; see ios-status.json"
+  },
+  "server": {
+    "deployedReported": "6b88d0c3 (server report); the live v2 inbox and content routes answered as documented through the A16 session",
+    "contracts": {
+      "notification": "r5, protocol 2, cohort 28,30, development APNs",
+      "inbox": "docs/mobile/main-inbox-v2-contract-2026-10-05.md"
+    }
+  },
+  "checks": [
+    {
+      "what": "inbox v2 open/rows/identity/pictures/Load more; actions with harness-answered POSTs (read, expired-token resend, changed-no-resend, dismiss, read-all, ack)",
+      "build": "pr-1",
+      "result": "PASS (live list; harness actions)"
+    },
+    {
+      "what": "DM history profile round-trip",
+      "build": "pr-1 FAIL (80 -> 40, scroll 0) / pr-2 PASS (80 kept, same message at the same offset, scrollTop 500)"
+    },
+    {
+      "what": "Command Panel launcher: element.click() and a real tap each open the Verse menu once; Exit Verse leaves",
+      "build": "pr-2",
+      "result": "PASS"
+    },
+    {
+      "what": "held Main create 201 in_review + composer wording; Main posts surface",
+      "build": "pr-2",
+      "result": "PASS, then retired by owner decision (code reverted; fixtures 3477-3479 deleted, 404)"
+    },
+    {
+      "what": "menus: no Create on Main / top Create / composer anywhere; no Log out in the phone menu; no Main posts in profile sheets; Settings keeps Log out",
+      "build": "pr-3",
+      "result": "PASS"
+    },
+    {
+      "what": "accessibility batch: text-scale mark at font 1.0/1.3/2.0, declared 150% read as 1.5 (not stacked), no clipping at any of the three on Verse Hub/profile/Settings, Settings rows reachable, Reduce Motion fades (inbox panel, comments, menu sheet) vs slides at normal motion; phone settings restored",
+      "build": "pr-4",
+      "result": "PASS"
+    },
+    {
+      "what": "inbox r2: expired token -> exactly one POST, live re-read, in-place 'Your inbox was out of date...' notice, no resend; all other inbox cases unchanged",
+      "build": "pr-5 (61ff3b96; inbox code identical in C3)",
+      "result": "PASS"
+    },
+    {
+      "what": "Android Back in a self-Verse via real taps (cold start, dock Verse Hub, Enter): before the fix the launcher became the resumed activity on the first Back (pr-5); after it, Back 1 steps within the Verse and Back 2 returns to the Verse Hub, Rora never leaves the foreground",
+      "build": "pr-5 FAIL / pr-6 PASS"
+    },
+    {
+      "what": "regressions on C3: launcher click/tap, menus (no Create, no Log out, Settings Log out), launch/binding",
+      "build": "pr-6",
+      "result": "PASS"
+    }
+  ],
+  "unresolvedFindings": [
+    {
+      "id": "S-1 (server, observation)",
+      "state": "an old actionable friend request whose sender is now 'Unavailable account' still offers Accept/Reject in inbox v2",
+      "repro": "account 30, event:36"
+    },
+    {
+      "id": "A-6 (shared, default size, not on the A16)",
+      "state": "recorded by the accessibility helper in Chromium phone emulation only: at 360 px, 'Edit profile' and 'Connections' clip a few px at the default size, and on 360x740 Settings rows sit below the fold with no scroll; Overview's membership hero cuts content at 360/384 px and 200 %. Not reproduced on the A16 (384 px): to check on small phones",
+      "repro": "helper report phase8b-a11y-text-scale-clipping-motion-2026-10-05.md"
+    },
+    {
+      "id": "A-5",
+      "state": "dormant Main composer still asks with window.confirm('Discard this draft?'); unreachable since 7c71eb67 (no entry point); kept for a later removal of the whole composer",
+      "repro": "n/a (no entry point)"
+    },
+    {
+      "id": "V-1 (Verse stage, product call)",
+      "state": "the Verse 'seal' lets Showcase's own history entries through, so the second Back from a Showcase Verse returns to the Verse Hub (same as an iPhone swipe back). Before ff8380da Android Back minimized the app instead. Whether Back may return to the origin or must stay sealed is for the Verse stage",
+      "repro": "runs/verse-back-pr-6.json"
+    },
+    {
+      "id": "S-2 (server/product follow-up)",
+      "state": "existing Main tweets/posts stay stored and unreachable in the app after the owner's decision; the profile posts route r1 has no client",
+      "repro": "account 30 has two of its own"
+    },
+    {
+      "id": "S-3 (server, website)",
+      "state": "the website runs the reviewed C0 subset; C3 removes Create on Main/the composer entry everywhere (owner decision) and carries the fixed inbox client; the website follows when the server integrates C3 by its own process",
+      "repro": "server-status.json 77ffc6d8 (C0 website integration, Create live there)"
+    }
+  ],
+  "testWindow": {
+    "active": "none",
+    "reserved": "none known; W-A (inbox live traffic 1/2/10 from the iPhone, sends), W-M (TalkBack, Block/Report submission, call) need the owner"
+  },
+  "nextRunnableWork": [
+    "W-A with the owner: inbox live traffic (iPhone sends 1, then 1, then 8 [8B test] messages to the A16 with the DM closed; then Mark read / Dismiss + 1 more / Mark all read live) using scripts/inbox-live-step.mjs; send/lost-response cases with msgs-closure-check.mjs",
+    "W-M with the owner: real TalkBack pass (Command Panel launcher, inbox, menus), Report submission with the server's moderator, one call, private video seek/export",
+    "Verse/Command Panel inventory (read-only helper running) for the next stage"
+  ]
+}

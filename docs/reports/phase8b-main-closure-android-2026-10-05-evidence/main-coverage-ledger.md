@@ -6,6 +6,13 @@ dock/top bar/menu, the five sections, settings registry, composer, messages, inb
 ledger. A large unit count is not device coverage: unit/fixture results are labelled as such and never counted as a
 device PASS.
 
+> **Update 2026-10-05 22:45Z (C3 `ff8380da`, pr-6 on the A16; report `phase8b-product-readiness-android-2026-10-05.md`).** Supersedes the rows and the 19:10Z block where they differ:
+> - **Owner decision (2026-10-05): Main has no tweets or posts.** C8/C11/C12 rows about the Main composer, Main post delete and second-viewer Main posts are **retired**, not open: every Create entry is removed (`7c71eb67`); the Main posts surface, built and passed live first (held create 201 `in_review` with the composer's wording; durable listing after restart; delete), is reverted (`53803f26`). Log out is removed from the phone menu (owner); Settings keeps it.
+> - **D12 (inbox):** v2 client live (`b864faaa`, `d9f954a1` per contract r2): open sends no POST; identity, protected pictures, unavailable accounts, Load more through opaque cursors PASS (live); Mark read / Dismiss / Mark all read / tap-ack request shapes and the expired-token no-resend path PASS (harness actions). Live traffic rows (1/2/10 → 9+, realtime, live read/dismiss/read-all, read elsewhere, token expiry, account switch) wait for W-A/W-S.
+> - **F7 (history):** the participant-profile round-trip keeps all pages and the reading position: FAIL on pr-1, PASS on pr-2 (`84193268`).
+> - **L3 (accessibility):** text-scale mark, no clipping at font 1.0/1.3/2.0, Reduce Motion fades PASS on pr-4 (`20480424`); Command Panel launcher click PASS on pr-2 (`bc1d372e`); real TalkBack in W-M.
+> - **N-back (new row):** Android Back inside a self-Verse minimized Rora: FAIL on pr-5, PASS on pr-6 (`ff8380da`).
+>
 > **Update 2026-10-05 19:10Z (B-next `a8bda457`, mc-n1 on the A16; follow-up report `phase8b-main-acceptance-android-followup-2026-10-05.md`).** Rows below keep their original text; these supersede them where they differ:
 > - **C8/C11 (Main composer, delete own content):** Create on Main reachable on phones (S1, `6397f654`); a Private tweet published live; author Delete from the composer's "Posted to Main" panel PASS (live, real taps), error path PASS (harness failure, live retry). **Gap:** Main posts appear nowhere after publishing (Feed = joined Verses, profile = Verse library): product decision with the coordinator.
 > - **C12 (edit/create feedback):** held/refused screens PASS (harness answers, mc-b1); held Main create built (`14c6cb58`), DEPENDENCY HOLD on S-next; live held edit DEPENDENCY HOLD on F1.

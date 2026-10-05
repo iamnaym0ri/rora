@@ -1,0 +1,899 @@
+{
+ "started": "2026-10-05T22:26:31.303Z",
+ "scales": {
+  "1.0": {
+   "A": {
+    "attr": null,
+    "cssVar": null,
+    "inline": "",
+    "width": 384,
+    "dpr": 2.8125
+   },
+   "B": {
+    "before": null,
+    "declared": "1.5",
+    "after": null
+   },
+   "verses": {
+    "hubTabs": [
+     {
+      "t": "Joined",
+      "font": "10.88px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Library",
+      "font": "10.88px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Owned",
+      "font": "10.88px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Create",
+      "font": "10.88px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "tabDir": "row",
+    "enter": [
+     {
+      "t": "Enter",
+      "font": "13.76px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Enter",
+      "font": "13.76px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Enter",
+      "font": "13.76px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "stats": [],
+    "statCols": null,
+    "deck": [],
+    "streamTabs": [],
+    "actions": [],
+    "rail": []
+   },
+   "profile": {
+    "hubTabs": [],
+    "tabDir": null,
+    "enter": [],
+    "stats": [
+     {
+      "t": "Friends 1",
+      "font": "8.5px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Subaccounts 3",
+      "font": "8.5px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Verses 3",
+      "font": "8.5px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Verse posts 0",
+      "font": "8.5px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "statCols": 4,
+    "deck": [
+     {
+      "t": "Verse",
+      "font": "11.52px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Connections",
+      "font": "11.52px",
+      "fits": true,
+      "over": 1
+     },
+     {
+      "t": "Friends",
+      "font": "11.52px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "streamTabs": [
+     {
+      "t": "mr.jj’s verses",
+      "font": "11.52px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Saved",
+      "font": "11.52px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "actions": [
+     {
+      "t": "Edit profile",
+      "font": "11.5px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Share",
+      "font": "11.5px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "rail": []
+   },
+   "settings": {
+    "hubTabs": [],
+    "tabDir": null,
+    "enter": [],
+    "stats": [],
+    "statCols": null,
+    "deck": [],
+    "streamTabs": [],
+    "actions": [],
+    "rail": [
+     {
+      "t": "Account",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Appearance",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Privacy",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Notifications",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Social & Feed",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Platform",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Verses",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Platform Intelligence",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Backer Badge",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Backer Privileges",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Support",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Legal",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Connected Accounts",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Sessions & Password",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Account Lifecycle",
+      "font": "14px",
+      "fits": true,
+      "over": 0
+     }
+    ]
+   },
+   "C4": {
+    "overflowY": "hidden",
+    "scrollable": true,
+    "lastLabel": "Account Lifecycle",
+    "lastBottom": 647,
+    "vh": 832,
+    "dockTop": 832
+   }
+  },
+  "1.3": {
+   "A": {
+    "attr": "1.3",
+    "cssVar": "1.3",
+    "inline": "",
+    "width": 384,
+    "dpr": 2.8125
+   },
+   "B": {
+    "before": "1.3",
+    "declared": "1.5",
+    "after": "1.3"
+   },
+   "verses": {
+    "hubTabs": [
+     {
+      "t": "Joined",
+      "font": "14.144px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Library",
+      "font": "14.144px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Owned",
+      "font": "14.144px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Create",
+      "font": "14.144px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "tabDir": "column",
+    "enter": [
+     {
+      "t": "Enter",
+      "font": "17.888px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Enter",
+      "font": "17.888px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Enter",
+      "font": "17.888px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "stats": [],
+    "statCols": null,
+    "deck": [],
+    "streamTabs": [],
+    "actions": [],
+    "rail": []
+   },
+   "profile": {
+    "hubTabs": [],
+    "tabDir": null,
+    "enter": [],
+    "stats": [
+     {
+      "t": "Friends 1",
+      "font": "11.05px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Subaccounts 3",
+      "font": "11.05px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Verses 3",
+      "font": "11.05px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Verse posts 0",
+      "font": "11.05px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "statCols": 2,
+    "deck": [
+     {
+      "t": "Verse",
+      "font": "14.976px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Connections",
+      "font": "14.976px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Friends",
+      "font": "14.976px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "streamTabs": [
+     {
+      "t": "mr.jj’s verses",
+      "font": "14.976px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Saved",
+      "font": "14.976px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "actions": [
+     {
+      "t": "Edit profile",
+      "font": "14.95px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Share",
+      "font": "14.95px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "rail": []
+   },
+   "settings": {
+    "hubTabs": [],
+    "tabDir": null,
+    "enter": [],
+    "stats": [],
+    "statCols": null,
+    "deck": [],
+    "streamTabs": [],
+    "actions": [],
+    "rail": [
+     {
+      "t": "Account",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Appearance",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Privacy",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Notifications",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Social & Feed",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Platform",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Verses",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Platform Intelligence",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Backer Badge",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Backer Privileges",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Support",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Legal",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Connected Accounts",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Sessions & Password",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Account Lifecycle",
+      "font": "18.2px",
+      "fits": true,
+      "over": 0
+     }
+    ]
+   },
+   "C4": {
+    "overflowY": "auto",
+    "scrollable": true,
+    "lastLabel": "Account Lifecycle",
+    "lastBottom": 647,
+    "vh": 832,
+    "dockTop": 832
+   }
+  },
+  "2.0": {
+   "A": {
+    "attr": "2",
+    "cssVar": "2",
+    "inline": "",
+    "width": 384,
+    "dpr": 2.8125
+   },
+   "B": {
+    "before": "2",
+    "declared": "1.5",
+    "after": "2"
+   },
+   "verses": {
+    "hubTabs": [
+     {
+      "t": "Joined",
+      "font": "20.6771px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Library",
+      "font": "20.6771px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Owned",
+      "font": "20.6771px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Create",
+      "font": "20.6771px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "tabDir": "column",
+    "enter": [
+     {
+      "t": "Enter",
+      "font": "27.52px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Enter",
+      "font": "27.52px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Enter",
+      "font": "27.52px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "stats": [],
+    "statCols": null,
+    "deck": [],
+    "streamTabs": [],
+    "actions": [],
+    "rail": []
+   },
+   "profile": {
+    "hubTabs": [],
+    "tabDir": null,
+    "enter": [],
+    "stats": [
+     {
+      "t": "Friends 1",
+      "font": "17px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Subaccounts 3",
+      "font": "17px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Verses 3",
+      "font": "17px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Verse posts 0",
+      "font": "17px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "statCols": 2,
+    "deck": [
+     {
+      "t": "Verse",
+      "font": "23.04px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Connections",
+      "font": "23.04px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Friends",
+      "font": "23.04px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "streamTabs": [
+     {
+      "t": "mr.jj’s verses",
+      "font": "23.04px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Saved",
+      "font": "23.04px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "actions": [
+     {
+      "t": "Edit profile",
+      "font": "23px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Share",
+      "font": "23px",
+      "fits": true,
+      "over": 0
+     }
+    ],
+    "rail": []
+   },
+   "settings": {
+    "hubTabs": [],
+    "tabDir": null,
+    "enter": [],
+    "stats": [],
+    "statCols": null,
+    "deck": [],
+    "streamTabs": [],
+    "actions": [],
+    "rail": [
+     {
+      "t": "Account",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Appearance",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Privacy",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Notifications",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Social & Feed",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Platform",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Verses",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Platform Intelligence",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Backer Badge",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Backer Privileges",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Support",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Legal",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Connected Accounts",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Sessions & Password",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     },
+     {
+      "t": "Account Lifecycle",
+      "font": "28px",
+      "fits": true,
+      "over": 0
+     }
+    ]
+   },
+   "C4": {
+    "overflowY": "auto",
+    "scrollable": true,
+    "lastLabel": "Account Lifecycle",
+    "lastBottom": 647,
+    "vh": 832,
+    "dockTop": 832
+   }
+  }
+ },
+ "original": {
+  "animator": "null",
+  "transition": "1.0",
+  "window": "1.0",
+  "font": "1.0"
+ },
+ "motionDefault": {
+  "D": {
+   "reduce": false,
+   "inboxOpen": {
+    "running": [
+     "main-inbox-section-in",
+     "main-inbox-skeleton",
+     "main-inbox-skeleton",
+     "main-inbox-skeleton",
+     "main-inbox-skeleton",
+     "main-inbox-skeleton"
+    ],
+    "transition": "height, opacity, transform, visibility / 0.34s, 0.22s, 0.34s, 0s"
+   },
+   "inboxClose": [
+    "opacity",
+    "visibility",
+    "opacity",
+    "transform",
+    "visibility",
+    "main-inbox-skeleton",
+    "main-inbox-skeleton",
+    "main-inbox-skeleton",
+    "main-inbox-skeleton",
+    "main-inbox-skeleton"
+   ],
+   "comments": {
+    "running": [
+     "background-color",
+     "border-bottom-color",
+     "border-left-color",
+     "border-right-color",
+     "border-top-color",
+     "transform",
+     "main-mobile-scrim-in",
+     "rora-loading-spin"
+    ],
+    "transition": "transform / 0.28s",
+    "animation": "none 0s"
+   }
+  },
+  "menu": {
+   "opening": [
+    "main-mobile-scrim-fade",
+    "main-mobile-sheet-rise"
+   ],
+   "closed": true
+  }
+ },
+ "motionReduced": {
+  "D": {
+   "reduce": true,
+   "inboxOpen": {
+    "running": [
+     "main-inbox-skeleton",
+     "main-inbox-skeleton",
+     "main-inbox-skeleton",
+     "main-inbox-skeleton",
+     "main-inbox-skeleton"
+    ],
+    "transition": "opacity, visibility / 0.16s, 0s"
+   },
+   "inboxClose": [
+    "opacity",
+    "visibility",
+    "opacity",
+    "visibility",
+    "visibility",
+    "main-inbox-skeleton",
+    "main-inbox-skeleton",
+    "main-inbox-skeleton",
+    "main-inbox-skeleton",
+    "main-inbox-skeleton"
+   ],
+   "comments": {
+    "running": [
+     "background-color",
+     "border-bottom-color",
+     "border-left-color",
+     "border-right-color",
+     "border-top-color",
+     "main-reduced-motion-fade",
+     "main-mobile-scrim-in",
+     "rora-loading-spin"
+    ],
+    "transition": "none / 0s",
+    "animation": "main-reduced-motion-fade 0.16s"
+   }
+  },
+  "menu": {
+   "opening": [
+    "main-mobile-scrim-fade",
+    "main-reduced-motion-fade"
+   ],
+   "closed": true
+  }
+ },
+ "restored": {
+  "animator": "null",
+  "transition": "1.0",
+  "window": "1.0",
+  "font": "1.0"
+ },
+ "afterRestore": {
+  "reduce": false,
+  "attr": null
+ },
+ "ended": "2026-10-05T22:28:16.801Z"
+}
