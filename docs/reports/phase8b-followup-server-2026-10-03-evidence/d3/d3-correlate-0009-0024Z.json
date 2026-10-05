@@ -1,0 +1,105 @@
+{
+ "window": {
+  "from": "2026-10-04T00:09:00Z",
+  "to": "2026-10-04T00:24:30Z"
+ },
+ "installations": [
+  {
+   "installation": "65115cdb",
+   "platform": "android",
+   "user_id": "30",
+   "protocol": 2,
+   "revision": "19",
+   "attached_at": "2026-10-04T00:24:22.598Z",
+   "detached_at": null,
+   "detached_reason": null,
+   "session_ref_set": true,
+   "last_seen_at": "2026-10-04T00:24:22.598Z"
+  }
+ ],
+ "messages": [
+  {
+   "id": "213",
+   "thread_id": "2",
+   "created_at": "2026-10-04T00:13:30.778Z"
+  },
+  {
+   "id": "214",
+   "thread_id": "2",
+   "created_at": "2026-10-04T00:22:00.427Z"
+  },
+  {
+   "id": "215",
+   "thread_id": "2",
+   "created_at": "2026-10-04T00:22:45.177Z"
+  }
+ ],
+ "deliveries": [
+  {
+   "event_id": "1811",
+   "message_id": "213",
+   "installation": "65115cdb",
+   "revision": "17",
+   "state": "accepted",
+   "terminal_reason": "accepted",
+   "accepted_at": "2026-10-04T00:13:36.367Z",
+   "outcome_uncertain": false,
+   "created_at": "2026-10-04T00:13:31.627Z"
+  },
+  {
+   "event_id": "1811",
+   "message_id": "213",
+   "installation": "b4a82301",
+   "revision": "17",
+   "state": "accepted",
+   "terminal_reason": "accepted",
+   "accepted_at": "2026-10-04T00:13:37.435Z",
+   "outcome_uncertain": false,
+   "created_at": "2026-10-04T00:13:31.627Z"
+  },
+  {
+   "event_id": "1812",
+   "message_id": "214",
+   "installation": "b4a82301",
+   "revision": "17",
+   "state": "suppressed",
+   "terminal_reason": "superseded",
+   "accepted_at": null,
+   "outcome_uncertain": true,
+   "created_at": "2026-10-04T00:22:01.268Z"
+  },
+  {
+   "event_id": "1813",
+   "message_id": "215",
+   "installation": "b4a82301",
+   "revision": "17",
+   "state": "suppressed",
+   "terminal_reason": "message_read",
+   "accepted_at": null,
+   "outcome_uncertain": true,
+   "created_at": "2026-10-04T00:22:45.993Z"
+  }
+ ],
+ "checks": [
+  {
+   "name": "two website messages in the window",
+   "pass": false
+  },
+  {
+   "name": "D3-a: accepted for both phones",
+   "pass": true
+  },
+  {
+   "name": "A16 logout detached only the A16 (reason logout) between D3-a and D3-b",
+   "pass": false
+  },
+  {
+   "name": "the iPhone's mr.jj installation was not detached by that logout",
+   "pass": false
+  },
+  {
+   "name": "D3-b: accepted for the iPhone only",
+   "pass": false
+  }
+ ]
+}

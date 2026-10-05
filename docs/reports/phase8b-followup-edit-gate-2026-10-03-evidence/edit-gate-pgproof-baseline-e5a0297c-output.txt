@@ -1,0 +1,363 @@
+{"step":"fresh_clone_at_production_state","pass":true,"ms":518}
+{"step":"seeded","pass":true,"ms":64}
+{"step":"backend_over_postgrest","pass":true,"ms":1505}
+(node:1084640) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1084640) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-f-editgate-old/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-f-editgate-old/package.json.
+[14:34:37.815] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:42687"
+    requestTimeoutMs: 10000
+[14:34:38.010] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[14:34:38.181] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:38.216] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+{"cell":"1 allowed post edited into review-required text :: before the edit the post is published to other members","pass":true}
+{"cell":"1 allowed post edited into review-required text :: the edit is held: other members get nothing, the author is told it is in review","pass":false}
+{"cell":"1 allowed post edited into review-required text :: the hold is bound to exactly the stored revision","pass":false}
+[14:34:38.861] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:38.892] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+{"cell":"2 edit into refused content :: refused before the write: the stored text never changes","pass":false}
+[14:34:39.438] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:39.476] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+[14:34:39.480] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000003"
+    count: 1
+{"cell":"3 replacement media bytes :: the released picture post and its bytes are public","pass":true}
+[14:34:39.858] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000003"
+    count: 1
+{"cell":"3 replacement media bytes :: replacing the picture holds the post; the new bytes are refused to other members","pass":false}
+{"cell":"3 replacement media bytes :: the new bytes are queued for media review","pass":true}
+{"cell":"3 replacement media bytes :: a clean, complete scan of the stored revision releases it (authorized release)","pass":true}
+[14:34:40.220] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:40.246] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+[14:34:40.248] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000004"
+    count: 1
+[14:34:40.600] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000004"
+    count: 1
+{"cell":"3 replacement media bytes :: a replacement the scan flags is quarantined, never published","pass":true}
+[14:34:40.891] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:40.917] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+[14:34:40.921] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000005"
+    count: 1
+[14:34:41.253] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000005"
+    count: 1
+{"cell":"4 text-only edit of an approved picture post (policy: re-screened as a whole) :: held until the whole post is re-screened; the existing job is re-armed","pass":false}
+{"cell":"4 text-only edit of an approved picture post (policy: re-screened as a whole) :: the rescan of the new revision releases it","pass":true}
+[14:34:41.495] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:41.515] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+[14:34:41.518] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000006"
+    count: 1
+[14:34:41.859] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000006"
+    count: 1
+{"cell":"5 a re-save of unchanged content (pin, cover, visibility) :: a published post stays published and is not re-screened","pass":true}
+[14:34:42.086] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:42.106] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+[14:34:42.108] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000007"
+    count: 1
+[14:34:42.396] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000007"
+    count: 1
+{"cell":"5 a re-save of unchanged content (pin, cover, visibility) :: a post still held for its scan stays releasable after the re-save","pass":false}
+[14:34:42.666] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:42.683] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+{"cell":"6 a person's approval (clear) of old content, then an edit :: after the person's approval the post is public","pass":true}
+[14:34:42.994] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000008"
+    count: 1
+{"cell":"6 a person's approval (clear) of old content, then an edit :: the approval does not cover the edit: held, approval kept only as superseded","pass":false}
+{"cell":"6 a person's approval (clear) of old content, then an edit :: the new revision is released only by its own complete scan","pass":false}
+[14:34:43.286] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:43.302] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+[14:34:43.600] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000009"
+    count: 1
+{"cell":"7 a person's restore (actioned_by) of old content, then an edit adding media :: the restore does not cover the edit: held, the restore kept as superseded","pass":false}
+{"cell":"7 a person's restore (actioned_by) of old content, then an edit adding media :: the added media is actually screened (not skipped as already decided)","pass":false}
+[14:34:43.901] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:43.918] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+{"cell":"8 hidden content stays unavailable until its authorized release :: a person's removal survives an edit","pass":true}
+[14:34:44.463] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:44.478] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+[14:34:44.781] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000011"
+    count: 1
+{"cell":"8 hidden content stays unavailable until its authorized release :: a person's hide survives an edit and a clean scan","pass":true}
+[14:34:45.055] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:45.069] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+[14:34:45.388] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000012"
+    count: 1
+{"cell":"8 hidden content stays unavailable until its authorized release :: a hold that needs a person is not turned into an automatic one by editing","pass":true}
+[14:34:45.671] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:45.688] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+[14:34:45.691] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000013"
+    count: 1
+[14:34:45.972] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000013"
+    count: 1
+{"cell":"8 hidden content stays unavailable until its authorized release :: an edit never releases a pending hold by itself","pass":true}
+{"cell":"8 hidden content stays unavailable until its authorized release :: the edited pending hold is released by a complete scan of the stored revision","pass":false}
+[14:34:46.243] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:46.261] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+[14:34:46.264] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000014"
+    count: 1
+{"cell":"9 late automation versus human decisions :: a: the old scan goes stale; the edit stays held under its own (human-review) block","pass":false}
+[14:34:46.648] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:46.669] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+[14:34:46.671] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000015"
+    count: 1
+[14:34:47.019] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000015"
+    count: 1
+{"cell":"9 late automation versus human decisions :: b: a late clean result cannot replace a person's newer removal","pass":false}
+[14:34:47.264] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:47.283] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+[14:34:47.286] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000016"
+    count: 1
+[14:34:47.611] INFO: Queued media for safety review
+    service: "rora-backend"
+    subjectType: "post"
+    subjectId: "5000016"
+    count: 1
+{"cell":"9 late automation versus human decisions :: c: a person's approval of the edited revision survives a job queued before it","pass":false}
+[14:34:47.865] WARN: Predefined post verse_id fall-through (no verseId supplied; using legacy template literal)
+    service: "rora-backend"
+    userId: 99801
+    verseType: "aesthetics"
+    context: "createAestheticPost"
+[14:34:47.883] WARN: Embed worker /process fetch error
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+    err: {
+      "type": "TypeError",
+      "frames": []
+    }
+{"cell":"9 late automation versus human decisions :: d: the post-write evaluation and the automatic baseline cannot release it","pass":false}
+{"cell":"10 Reader work edit (typed route) :: a body edited into refused content is never written","pass":false}
+{"cell":"10 Reader work edit (typed route) :: a body edited into review-required text is held in the same write","pass":false}
+{"cell":"11 legacy Main upload route (/rora/upload) :: a review-required legacy post is held from the instant it exists","pass":false}
+[14:34:48.897] WARN: Legacy feed upload was blocked by moderation
+    service: "rora-backend"
+    context: "feedService.post"
+    postId: 5000019
+    visibility: "removed"
+{"cell":"11 legacy Main upload route (/rora/upload) :: refused legacy content is never written","pass":false}
+{"step":"scenarios","pass":true,"ms":10764}
+{"result":"FAIL","passed":12,"failed":19,"receipt":"/tmp/claude-1000/-home-iamnaym0ri-projects/02ab30f2-e50d-41e8-9534-c3c376b9d171/scratchpad/gate/evidence/edit-gate-pgproof-old.json"}

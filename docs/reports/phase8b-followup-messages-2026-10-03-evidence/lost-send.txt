@@ -1,0 +1,11 @@
+✔ installed: a lost send's answer shows the message twice until the retry's operation check (4953.500265ms)
+✔ proposed, client only: a load that brings an own message runs the unknown send's check at once (1804.693985ms)
+✔ proposed, server additive: own rows carry the operation id and the load folds the pending copy (1680.956351ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9698.885497

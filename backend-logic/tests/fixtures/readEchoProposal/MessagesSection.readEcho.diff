@@ -1,0 +1,51 @@
+--- a/rora-frontend/src/main/messages/MessagesSection.jsx
++++ b/rora-frontend/src/main/messages/MessagesSection.jsx
+@@ -1278,16 +1278,11 @@
+     const previousCredit = readCreditRef.current.get(threadKey);
+     if (previousCredit === newestMainMessageId) return;
+     readCreditRef.current.set(threadKey, newestMainMessageId);
+-    // Only a read past an earlier credit from this view can be expected to
+-    // move the read mark, which is what makes the server ring this view again;
+-    // a first credit after opening may move nothing and ring nobody. Even
+-    // then another device may have read first: the read's answer settles it.
+-    if (previousCredit) ownReadEchoRef.current.expect(threadKey);
+-    axios.post(`/rora/main/messages/threads/${threadKey}/read`).then((res) => {
+-      // A doorbell has no kind, so a folded one is only our echo if the
+-      // server says this read moved the mark (`changed`). Otherwise it may
+-      // have been an edit or a delete: reread (ownReadEcho.js).
+-      if (ownReadEchoRef.current.settle(threadKey, res?.data?.changed === true)) void rereadOpenConversationRef.current?.("main", threadKey);
++    // The read carries a fresh echo id; the one doorbell this read rings (if
++    // it moves the mark) carries that id as its ring, and only that doorbell
++    // is folded (ownReadEcho.js). A read that rings nothing folds nothing.
++    const echo = ownReadEchoRef.current.expect(threadKey);
++    axios.post(`/rora/main/messages/threads/${threadKey}/read`, { echo }).then(() => {
+       // Its notification goes at once and the iPhone badge follows.
+       void conversationRead(threadKey);
+       setThreads((prev) => {
+@@ -1300,7 +1295,7 @@
+         return changed ? next : prev;
+       });
+     }).catch(() => {
+-      if (ownReadEchoRef.current.cancel(threadKey)) void rereadOpenConversationRef.current?.("main", threadKey);
++      ownReadEchoRef.current.cancel(threadKey, echo);
+       // Not credited, so a later reload or reopen tries again.
+       if (readCreditRef.current.get(threadKey) === newestMainMessageId) readCreditRef.current.delete(threadKey);
+     });
+@@ -1658,13 +1653,10 @@
+           }
+           return;
+         }
+-        // Most likely the echo of our own read: fetch only what is newer than
+-        // the cursor, so a message that rang at the same moment still arrives
+-        // (a later doorbell or resync rereads everything).
+-        if (mode === "main" && classifyThreadEvent(ownReadEchoRef.current, threadId, event?.eventType) === "echo") {
+-          if (mainSinceCursorRef.current) await loadThread(threadId, { since: mainSinceCursorRef.current, silent: true });
+-          return;
+-        }
++        // Exactly the echo of our own read (its ring is an id this view
++        // minted): it changed nothing on screen. Every other doorbell, and
++        // every resync, rereads.
++        if (mode === "main" && classifyThreadEvent(ownReadEchoRef.current, threadId, event?.eventType, event?.ring) === "echo") return;
+         await rereadOpenConversation(mode, threadId);
+       },
+       onDelete: async () => {

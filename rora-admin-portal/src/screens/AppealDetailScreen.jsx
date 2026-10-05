@@ -7,6 +7,7 @@ import { extractContentMedia, extractContentText } from "../lib/contentPreview.j
 import { formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 import PageHeading from "../components/PageHeading.jsx";
+import { buildPortalUrl } from "../lib/runtime.js";
 
 function toneForStatus(status) {
   if (status === "overturned") return "accent";
@@ -46,7 +47,13 @@ export default function AppealDetailScreen() {
   const contentDetail = detail?.contentDetail || null;
   const currentState = detail?.currentModerationState || null;
   const events = detail?.events || [];
-  const media = extractContentMedia(contentDetail);
+  // Appealed content is usually removed, so the public gateway refuses its
+  // bytes. An operator who may action this appeal gets private review paths
+  // (session-bound, no-store, each view audited).
+  const reviewItems = detail?.mediaReview?.available && Array.isArray(detail.mediaReview.items) ? detail.mediaReview.items : [];
+  const media = reviewItems.length
+    ? reviewItems.map((item) => ({ url: buildPortalUrl(item.path).toString(), type: item.kind }))
+    : extractContentMedia(contentDetail);
   const contentText = extractContentText(contentDetail);
   const canActionAppeal =
     can("action_appeal") ||
@@ -110,9 +117,9 @@ export default function AppealDetailScreen() {
                 {contentText ? <div className="content-preview">{contentText}</div> : null}
                 {media.length ? (
                   <div className="media-grid">
-                    {media.map((entry) => (
-                      <img key={entry.url} src={entry.url} alt="Appealed content" className="media-grid__item" />
-                    ))}
+                    {media.map((entry) => (String(entry.type || "").startsWith("video")
+                      ? <video key={entry.url} src={entry.url} controls preload="metadata" className="media-grid__item media-grid__item--video" />
+                      : <img key={entry.url} src={entry.url} alt="Appealed content" className="media-grid__item" />))}
                   </div>
                 ) : null}
                 {!contentText && !media.length ? <JsonBlock value={contentDetail} emptyLabel="Content no longer retrievable." /> : null}

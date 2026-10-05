@@ -14,22 +14,26 @@ Statuses used: PASS / FAIL / NOT RUN / DEPENDENCY HOLD / PLATFORM LIMIT.
 **Outcome.**
 - S1 was real: production's logout/registration race could re-attach a signed-out phone with a working v2 credential. It is reproduced, fixed, independently reviewed, and deployed.
 - S2's byte-authority gaps are closed by a rehearsed migration plus code. Both are live, and no production object changed who can fetch it.
-- Both phones' r5 builds are verified against their published source. v2 activation is ready and waits only for the owner to pick the moment, relative to Android's E1–E7 session.
-- The live cached-bytes probe, same-account D3 and the signed builds wait on owner windows or on commit C.
+- Both phones' r5 builds are verified against their published source. **v2 is active for accounts 28 and 30** (19:11:45Z, owner: "activate now").
+- The live cached-bytes denial proof **passes** for fence, post privacy and removal on a dedicated fixture.
+- Owner decisions executed: **a ban now hides the account's existing content**, and **the Verse containment writer is fixed** (both live since 19:34Z).
+- Same-account D3 starts with the phones now. The signed builds wait for commit C.
 
 | Item | Status | Proof |
 |---|---|---|
 | S1 logout/registration race | **PASS**: fixed and deployed (`86c7f502` + `0e5a516e`) | Real-stack race proof **19/19** on the fix vs **5/19** on `origin/main`. Independent review: no blocker; its two should-fix findings are folded in. Live on account 78 after the deploy (§2) |
 | S2a Byte-authority rows D1–D9 | **PASS**: dispositioned; 4 gap rows and 2 fence-writer gaps closed | Migration `TRACK_B_2026-10-03_media_byte_authority_closure.sql`. Verse read-rule proof **10/10** (all 13 leak cells fail on the old schema). Restore rehearsal 11/11. Production: 0 of 2,235 authorization cells changed (§3) |
-| S2b Live denial of already-cached bytes | **NOT RUN**: needs an owner window and approval for the fixture on `rora` (54) | Probe prepared and dry-run; fixture analysis in §3.4 |
+| S2b Live denial of already-cached bytes | **PASS** (all 3 classes, 9 URL variants each) | Fixture on `rora` (54); denied in 2.1–22 s, never re-served, no old-ETag 304 after denial, second purge 74–75 s after the first (§3.4) |
 | S3 r5 readiness records | **PASS**: both installed builds meet the eligible-client minimum on code review | `r5-readiness/manual-review.md` (§4) |
-| S3 v2 activation for 28,30 | **DEPENDENCY HOLD** (timing only) | Cohort holds exactly the two phones. The iMac asks to activate after Android's E1–E7 owner session (§4.4) |
+| S3 v2 activation for 28,30 | **PASS** (server): executed 19:11:45Z · phone protocol-2 adoption **DEPENDENCY HOLD** (next foreground) | Both services redeployed with the cohort; dispatcher enabled, development, iOS and Android; cohort kept through the 19:34Z deploy (§4.4) |
+| Ban hides existing content (owner decision) | **PASS**: live since 19:32:05Z (SQL) and 19:34:43Z (code) | Rehearsal 9/9 with rollback; production 0 bans, every reader-hidden set and byte cell unchanged at apply (§3.6) |
+| Verse containment writer (owner decision) | **PASS**: live since 19:34:43Z | Real module over the production-schema clone: preview, quarantine (bytes refused, purge enqueued), Root lift (§3.7) |
 | S4 Live realtime logout | **PASS** | `live-checks-after-deploy.jsonl` (§5.1) |
-| S4 Same-account D3 | **DEPENDENCY HOLD**: phone window | Plan and correlation script ready (§5.2) |
+| S4 Same-account D3 | **DEPENDENCY HOLD**: cleared to start at 19:36Z; the phones drive | Plan and correlation script ready (§5.2) |
 | S4 No unrelated progress polls on the new code | **PASS** | 116 phone mutations after the deploy, 0 delivery-status polls (§5.3) |
 | S4 Revoked sessions before 07:58Z | **PASS** (note prepared) · member message **NOT SENT** | 0 revocation events in retained logs (§5.4) |
 | S5 Signed Android candidate | **DEPENDENCY HOLD**: commit C | Version code **4** reserved; toolchain and signing present (§6) |
-| Deploy | **PASS** | API `5d55e7b0`, dispatcher `26ea5663`, 0 5xx (§7) |
+| Deploys | **PASS** | 18:24Z (S1+S2), 19:12Z (activation), 19:34Z (ban + containment); 0 5xx, 0 error lines (§7) |
 
 **New defects found and fixed this round:**
 - logout answered before its detach;
@@ -38,13 +42,15 @@ Statuses used: PASS / FAIL / NOT RUN / DEPENDENCY HOLD / PLATFORM LIMIT.
 - first registrations after a re-login were never checked against their session;
 - a failed session delete still answered "logged out";
 - bytes ignored Reader archive, quarantine, persona privacy and predefined audiences;
-- two age-fence writer paths could leave an image unfenced.
+- two age-fence writer paths could leave an image unfenced;
+- a ban hid nothing (no reader consulted the ban state);
+- the Verse containment writer read a column that does not exist (quarantine impossible).
 
-**Owner decisions needed (§8):**
-1. When to activate v2: now, or after E1–E7.
-2. A window and approval for the cached-bytes probe on `rora` (54).
-3. The broken Verse containment writer (quarantine cannot be applied).
-4. Whether a ban should hide existing content.
+**Owner decisions (2026-10-03, about 19:00Z), all executed:**
+- "activate now";
+- "fix the write fix" (the containment writer);
+- "yes ban policy should hide existing content";
+- "after when ur done the phones will begin": D3 starts after this work.
 
 ## 1. Revisions, SHAs and configuration
 
@@ -52,10 +58,10 @@ Statuses used: PASS / FAIL / NOT RUN / DEPENDENCY HOLD / PLATFORM LIMIT.
 |---|---|
 | `main` at the brief | `2fa5ec78a889b91eea4511b1bc52f5f8caef7742` (docs after the deployed `f41efaf8`) |
 | Live before this round | `f41efaf85ab7c414cd220d4b5b36b60b63cdaf1c`: API `451afee7`, dispatcher `f64262ca` |
-| `main` now | **`68b6bd6f3a7f88630ce67aac082d7522a98e6cbd`**, pushed 18:23:51Z (fast-forward, no force) |
-| Live now | API `rora` deployment `5d55e7b0` (live 18:24:45Z), `push dispatcher` `26ea5663` (running since 18:25:29Z); `/health` `deployedSha` `68b6bd6f…` |
-| Migration | `TRACK_B_2026-10-03_media_byte_authority_closure.sql`, sha256 `bd444299…f2136c`, committed 18:23:02Z; rollback file sha256 `240a1061…ce98ec` |
-| Environment | **No variable changed.** `RORA_PUSH_V2_COHORT` unset on both services; APNs development |
+| `main` now | **`1410cd823eba4f122e25d484f572913b05d0d8d1`**, pushed 19:32:59Z. Earlier this round: `68b6bd6f3a7f88630ce67aac082d7522a98e6cbd` (18:23:51Z) and docs `5fe27cc3bf0ea187cb9a83fc6c2b2efd7e450c08`. All fast-forward, no force |
+| Live now | API `rora` deployment `3516256f` (live 19:34:43Z), `push dispatcher` `398d59ca` (started 19:34:05Z); `/health` `deployedSha` `1410cd82…` |
+| Migrations | `TRACK_B_2026-10-03_media_byte_authority_closure.sql` (sha256 `bd444299…f2136c`), committed 18:23:02Z. `TRACK_B_2026-10-03_ban_hides_content.sql` (sha256 `9c97061d…ec07904`), committed 19:32:05Z. Each has a verbatim rollback file |
+| Environment | **`RORA_PUSH_V2_COHORT=28,30`** on `rora` and `push dispatcher` since 19:11:45Z (owner-approved activation). No other variable changed. APNs development |
 | Contract | r5 unchanged: `41dc583d89027331ebcd1c4d12a6bac27ebd1791`, sha256 `041eacaa…e761a`. No r6 was needed |
 | Legal source bindings | 306, all matching. Re-recorded `roraArch/mainController.js` (twice, same commits as the code) and `verseArch/verseService.js` (`68b6bd6f`). No data collection change |
 
@@ -71,6 +77,9 @@ Statuses used: PASS / FAIL / NOT RUN / DEPENDENCY HOLD / PLATFORM LIMIT.
 | `b6d904c13a225f634e9d9d32e0fd5eb9a6a5fc3a` | S2: restore rehearsal of apply, rollback and re-apply |
 | `40e2e83dcc864f060078695caffe4c9b2938a3da` | Merge of S2 into the round branch |
 | `68b6bd6f3a7f88630ce67aac082d7522a98e6cbd` | Legal re-record for `verseService.js` |
+| `5fe27cc3bf0ea187cb9a83fc6c2b2efd7e450c08` | Docs: this report's first version |
+| `dc8a7564bcf966a83ad95ae8dd492c486c2cc99f` | A ban hides the account's existing content (migration, rollback, `mainPostAccess.js`, rehearsal) |
+| `1410cd823eba4f122e25d484f572913b05d0d8d1` | The Verse containment writer reads `slug`, not the missing `verse_name` |
 
 ## 2. S1 — the logout/registration race
 
@@ -197,37 +206,109 @@ Classes:
   - PostgREST as `service_role`: ready, and a public control object is still served.
 - **Behaviour:** `authorize_owned_media_v4` over all **447** live objects × {anonymous, 28, 30, 54, 78}: **0 of 2,235 cells changed** (anonymous 132 allowed before and after). Production counts for every changed state were 0 (`s2-authority-review/production-counts.json`).
 
-### 3.4 Live denial of already-cached bytes: NOT RUN (owner)
+### 3.4 Live denial of already-cached bytes: PASS
 
-The round 2 probe needed account 78 public, which the minor-profile protection correctly refuses. The prepared round 3 probe runs three classes:
-1. a fence row;
-2. the fixture post's own visibility flip (there is no post-edit route; account privacy does not gate post images);
-3. removal.
+**Fixture:** a dedicated `[8B test]` image post on `rora` (54).
+- 54 is public, adult and owner-controlled, with no mutual friends, push off and no Main posts, so the post reached nobody.
+- 30 and 28 are mutual friends, so a post on either would have sent a doorbell to the other test phone.
+- The run sequence:
+  - created 19:14:16Z (post 3469, a gradient PNG);
+  - held for screening (anonymous answer 404 `no-store`, never cached);
+  - released by Vision after 22 s.
+- **Production worker and normal gateway only.** The probe never called a purge or a media RPC itself.
 
-For each class it checks:
-- that the edge was actually serving the fixture bytes (HIT) beforehand;
-- URL variants (Origin and no Origin: Cloudflare keys by Origin; `?v=`; HEAD; Range);
-- that the old ETag gets no 304;
-- that denials are 404 `no-store`;
-- first and second purge timing, with the second at least 60 s later.
+**Before each change**, all 9 URL variants were real edge HITs on the served fixture bytes: four Origins (site, none, Android, iOS), `?v=` (s-maxage 3,600), a query variant, `?dl=1`, an alternate suffix and no suffix. Remaining TTL was 265–3,593 s, and the old ETag was answered 304 HIT.
 
-**Fixture choice: `rora` (54).**
-- It is public, adult and owner-controlled, with no mutual friends, push off and no Main posts, so the post reaches nobody.
-- `mr.jj` (30) and `iamnaym0ri` (28) are mutual friends, so a post on either sends a friend-activity doorbell to the other test phone.
+| Class | Change | Refused after (9 variants) | Before TTL expiry | Re-served | Old ETag 304 after denial | 1st / 2nd purge (gap) |
+|---|---|---|---|---|---|---|
+| A fence | `media_content_restrictions` row (`mature`) | 7.6–13.1 s | yes | never | none | +6.3 s / +81.3 s (75 s) |
+| B privacy | the post's own visibility public → private | 14.9–22.0 s | yes | never | none | +13.6 s / +88.5 s (74.9 s) |
+| C removal | `DELETE /rora/main/content/:id` | 2.1–7.1 s | yes | never | none | +0.8 s / +74.9 s (74.1 s) |
 
-**Side effects:**
-- an `[8B test]` image post for about 15–20 minutes, held for Vision screening first (use a varied image, not a flat grey square);
-- media-wide edge purges, so phones refill images from the origin;
-- a possible "queue pending" operator email.
+In every class:
+- every denial was `404`, `BYPASS`, `no-store` (not cacheable);
+- a fill attempted during the stale window was refused at the origin;
+- after the second pass, two more reads per variant were still refused.
 
-It needs the owner's approval and a window.
+For A and B, the author kept the bytes privately (`200 private, no-store`, `Vary: Cookie`, never cached), and the next anonymous request right after was 404. Releasing the fence and undoing the privacy flip re-published to a public HIT.
+
+**Clean-up and end state, verified:**
+- no post, no fence rows;
+- the object is deleted and its storage removed;
+- the queue is drained (2591/2591);
+- the session is dropped;
+- account 54's posts, objects, settings, profile, friends, push, inbox and activity are unchanged.
+
+**Run 1 failed on a probe bug, not the system.** It compared served bytes with the uploaded PNG, but uploads are re-encoded (39,222 bytes served vs 38,763 uploaded), so no warm-up ever matched. The fix takes the digest from the origin's first served copy (`s2-live-cached-denial/probe-fix-after-run1.diff`). Run 1 cleaned up completely. Both logs are in `s2-live-cached-denial/`.
+
+**Outage bound.** In normal operation an edge copy is refused within about 2–22 s of an authority change, and the deliberate second pass lands about 75 s later. During a purge outage the origin still refuses at once, and exposure is bounded by `s-maxage` (300 s, or 3,600 s for versioned URLs). No cache lifetime was changed.
 
 ### 3.5 Found and not changed (owner/product)
 
-1. **Containment writer.** `verseSupportArch/verseContainmentService.js:49` selects `verses.verse_name`, which does not exist in production, so `apply()` and `preview()` answer 503: Verse quarantine cannot be applied today. The one-line fix selects `slug` as the preview name. It is now safe in either order, because the bytes honour quarantine.
-2. **Bans.** A ban or suspension writes `moderation_subject_state(user_profile, removed)` and revokes sessions. No Main reader or byte authority checks `user_profile`: the byte authority's `subject_type='user'` / `'verse'` / `'resource'` checks can never match, given the column's CHECK. So a banned author's existing content stays visible. No account is banned in production (count 0). Whether a ban should hide content is a policy decision.
+1. **Containment writer:** found broken. Fixed on the owner's decision (§3.7).
+2. **Bans:** found to hide nothing. Fixed on the owner's decision (§3.6). The byte authority's `subject_type='verse'` / `'resource'` checks also can never match the column's CHECK; they stay as dead clauses, harmless.
 3. **Moderators and quarantine.** Moderators now get 404 on a quarantined Verse's media through the gateway, as they already do for moderated posts. No privileged media route exists.
 4. **Other gaps.** Post edits never run the publication gate (create does). Moderator-enforced `contentClassification` has no writer. The client shows the server's age placeholders as "Sensitive content" / "Untitled work".
+
+### 3.6 A ban hides existing content (owner decision, live)
+
+**Before:** a ban or suspension wrote `moderation_subject_state(user_profile, removed)` and revoked sessions, and no content reader consulted it.
+
+**Migration `TRACK_B_2026-10-03_ban_hides_content.sql`:**
+- `account_is_banned_v1(user)` mirrors sign-in (`identityService`): a `removed` profile state is a ban in force, except a suspension whose `suspended_until` has passed. A suspension with no readable end stays in force, as at sign-in.
+- `account_content_hidden_v1(user)` is `account_is_hidden(user) OR account_is_banned_v1(user)`. `account_is_hidden` itself is **unchanged** (md5 `cf7e8f77…`), because it also drives the deletion purge, the content-write guards, AI-learning consent and the restore-privacy contract.
+- Every `account_is_hidden(` call in three functions becomes `account_content_hidden_v1(`. The new definitions were generated from production's own text:
+  - `lifecycle_hidden_existing_subjects`: 9 calls. This covers every reader that filters through `lifecycle_hidden_subjects`: the moderation read filter on Main lists, details and feed packets; the Verse feed; Verse resources.
+  - `media_account_unavailable_v1` (bytes).
+  - `media_verse_is_available_v1` (a banned owner's own Verse).
+- Both predicates are EXECUTE for `service_role` only.
+
+**Code:** `mainPostAccess.js` asks `account_content_hidden_v1` for self-Verse owners (Main's Verse read rule), falling back to `account_is_hidden` if the function is absent.
+
+**What a ban now hides, for every viewer:** the account's posts, comments and the comments on its posts, Main and Verse DMs, Verse chat, profile, personas, resources, media bytes (including already-cached copies, through the ban write's purge), and its own Verse.
+- Lifting a ban restores everything at once. A suspension ends at its time with no write needed.
+- A non-ban profile state (`soft_hidden`) hides no content.
+
+**Rehearsal (`tests/r3BanContentAndContainment.restore.mjs`), 9/9.** Fresh current-schema clone brought to production's state.
+- **Before the migration:** a permanent ban hid nothing, and the ban write did enqueue the edge purge.
+- **After the apply (twice, idempotent):** all 13 banned surfaces are hidden or refused; the 9 controls are unchanged.
+- **Suspension table:**
+
+  | State | Content |
+  |---|---|
+  | Future end | hidden |
+  | Past end | shown |
+  | Unreadable end | hidden |
+  | No end | hidden |
+  | Lazily lifted (`expired`) | shown |
+  | Control-plane timed restriction | hidden |
+  | Lifted restriction | shown |
+  | `soft_hidden` profile | posts shown |
+
+- **Lifted ban:** everything shown.
+- **PostgREST:** as `service_role`, the predicates answer; anon gets 401.
+- **Rollback** restores production's md5s and the gap returns; re-applying closes it again.
+- **Other suites:** `verseReadRule.pgproof` 10/10 on the new schema; `versePostReadRule` 15/15.
+
+**Production apply** (`ban-content-production-receipt.json`):
+- Recovery point equals the rollback file. Preflight: 0 removed profile states.
+- Committed 19:32:05Z, in 94 ms; md5s as rehearsed.
+- Every reader-hidden set across the 8 subject types is identical before and after (14 posts, 2 profiles and 5 personas, for their existing lifecycle reasons). 0 of 2,235 byte cells changed; 0 of 63 Verses changed availability.
+
+**Live after the code deploy, on account 78:** a visible Verse post answers 200; the quarantined and private-work posts answer 404, as before.
+
+### 3.7 The Verse containment writer (owner decision, live)
+
+`verseContainmentService` selected `verses.verse_name`, which does not exist in production, so every preview and apply answered 503 and no Verse could be restricted or quarantined. It now reads `verse_id, slug`, and the preview names the Verse by its slug. The display name lives in owner configuration, which §52 keeps out of reach.
+
+**Proof:** the real module over the production-schema clone's PostgREST.
+- Preview succeeds and names the slug.
+- Quarantine as Root:
+  - enqueues the edge purge (the closure's new trigger);
+  - the Verse's post bytes are refused while it lasts;
+  - one containment event is written.
+- A Root lift restores the bytes.
+- Production has 0 containment rows. The admin portal's quarantine now works and is honoured by the bytes.
 
 ## 4. S3 — r5 readiness and activation
 
@@ -264,20 +345,17 @@ The static verifier (`r5-readiness/verify-r5-readiness.mjs`) reported 11 FAIL an
 
 No other installation would be enrolled by `28,30`. Re-check immediately before activating.
 
-### 4.4 Activation: ready; timing is the owner's
+### 4.4 Activation: EXECUTED (owner: "activate now")
 
-- All prerequisites are met:
-  - installed r5 builds on both phones;
-  - the race is closed and live;
-  - the cohort is exactly the two phones.
-- The iOS record asks to activate **after** Android's E1–E7 owner session, which matches protocol-1 notification texts.
-- **Activation steps:**
-  1. Set `RORA_PUSH_V2_COHORT=28,30` on `rora` and `push dispatcher` (`s3-activation.py apply`, in the evidence folder); Railway restarts each for about a minute.
-  2. Verify revisions and health.
-  3. Each phone brings Rora to the foreground once.
-  4. Record `protocol: 2` and credential adoption (never the credential).
-  5. Correlate the first enrichment's display and avatar requests.
-- **Rollback:** unset on both services. A cohort rollback is not an account revocation.
+- **Order.** The cached-bytes probe (run 1) was allowed to finish first, because an API restart mid-probe would have corrupted its evidence.
+- **Re-check.** Immediately before (19:11Z) the cohort was still exactly the iPhone `b4a82301` (28) and the A16 `65115cdb` (30), both protocol 2.
+- **19:11:45Z.** `RORA_PUSH_V2_COHORT=28,30` set on `rora` and `push dispatcher` (`s3-activation.py apply`). Railway redeployed both: API `b86fc47c` and dispatcher `4bfbce91`, SUCCESS at 19:12:40Z, code `5fe27cc3` (= `68b6bd6f` plus docs).
+- **Dispatcher startup** 19:12:29Z: `enabled=true`, `environment=development`, `providers {ios:true, android:true}`. APNs stays development. RPC loop: one pass per 5 s.
+- **Code deploy 19:34Z.** The cohort survived it (`28,30` on both services).
+- **Phones (DEPENDENCY HOLD).** As of 19:17Z neither had re-registered since activation; they were idle. At the next foreground each registration answers `protocol: 2` with a display credential.
+  - The phones record the protocol and the adoption (never the credential).
+  - The first v2 pushes are correlated per delivery: sender/message, installation and revision, `n`/`b`, the provider result. For the iPhone, the matching display and avatar requests show that the extension ran.
+- **Rollback.** Unset the variable on both services (`s3-activation.py rollback`). Registrations then answer protocol 1, and existing credentials read only their own account's details until a revision change or 30 days. This is not an account revocation.
 
 ## 5. S4
 
@@ -289,7 +367,7 @@ No other installation would be enrolled by `28,30`. Re-check immediately before 
 - The other session's stream stayed open past a heartbeat (1 → 2 frames), and its `/me` answered 200.
 - Production runs **one** API replica (`us-west2`), so the cross-instance bus matters only during deploy overlaps. The local proofs cover it; this is not multi-container evidence.
 
-### 5.2 Same-account D3: DEPENDENCY HOLD
+### 5.2 Same-account D3: DEPENDENCY HOLD (cleared to start 19:36Z, checkpoint 3)
 
 The window plan is `d3-same-account-window.md`:
 1. Both phones sign in as mr.jj.
@@ -341,28 +419,44 @@ Full record: `deployment-receipt.json`.
 - **Workers:** scrapper, verse rec worker and growth daily SUCCESS; `adorable-analysis` and `builder` SKIPPED.
 - **Vercel:** Ready; both origins still serve `/assets/index-icbSRWzc.js`.
 - **After the deploy:** 18:24:49Z–18:38:03Z, 1,082 requests, **0 5xx**; 0 error log lines on both services.
-- **Rollback:**
+- **Rollback (first deploy):**
   - code: redeploy API `451afee7` and dispatcher `f64262ca` (`f41efaf8`), or revert;
   - migration: the rollback file;
   - the two are independent.
 
+**Activation redeploy (19:11:45Z–19:12:40Z).** API `b86fc47c` and dispatcher `4bfbce91`, SUCCESS; `/health` ok on `5fe27cc3`. Dispatcher startup was ingested this time (enabled, development, iOS and Android). See §4.4.
+
+**Third deploy: ban policy and containment.**
+- Announced in the session about 19:31Z.
+- Ban migration committed 19:32:05Z (§3.6).
+- `main` `5fe27cc3` → `1410cd82` at 19:32:59Z.
+- Dispatcher `398d59ca` SUCCESS 19:34:08Z (startup 19:34:05Z: enabled, development, iOS and Android). API `3516256f` SUCCESS 19:34:43Z.
+- `/health` ok on `1410cd82`; 0 error lines on both; dispatcher RPC loop +8/41 s.
+- The cohort is kept.
+- Live reads on 78 are unchanged.
+- **Rollback:** redeploy API `b86fc47c` and dispatcher `4bfbce91` (code `5fe27cc3`, cohort already set), or revert `dc8a7564`/`1410cd82`. The ban rollback file restores the three functions; `mainPostAccess.js` falls back by itself if the predicate is gone.
+
 ## 8. Owner and coordinator actions
 
-1. **v2 activation:** "now" or "after E1–E7". I execute, announce it, and verify.
-2. **Cached-bytes probe:** a window, and approval for one `[8B test]` image post on `rora` (54).
-3. **Containment writer fix** (§3.5.1): yes or no.
-4. **Ban content policy** (§3.5.2).
-5. **D3 window:** the phones drive; the server reads afterwards.
-6. **Commit C** from Android, acknowledged by the iMac, then I build the signed version-4 APK and AAB.
+1. **D3 window:** cleared to start (checkpoint 3). The phones drive; send the server the window's start and end UTC.
+2. **Phones:** foreground once each for protocol 2 (activation), then the v2 matrix in the phones' own windows.
+3. **Commit C** from Android, acknowledged by the iMac. Then the server builds the signed version-4 APK and AAB.
+4. **Optional, owner:** the member message about earlier sign-outs (`operator-note-revoked-sessions.md`). It has not been sent.
 
 ## 9. Fixed, partial, deferred, mismatches
 
-- **Fixed and deployed:** S1 (all 19 orderings), S2 (bytes plus fence writers).
-- **Partial:** S2 live cached-bytes denial (prepared, owner); S3 activation (ready, timing).
-- **Deferred:** D3 (phones), S5 builds (commit C), the containment writer and ban policy (owner).
+- **Fixed and deployed:**
+  - S1 (all 19 orderings);
+  - S2 (bytes plus fence writers), with live cached-bytes denial proved;
+  - the ban policy;
+  - the containment writer.
+- **Executed:** v2 activation for 28 and 30.
+- **Partial:** phone protocol-2 adoption (next foreground).
+- **Deferred:** D3 (phones, cleared to start); S5 builds (commit C).
 - **Mismatches corrected:**
   - Android asked whether 440 marks revocation. It doesn't, and 401 is ambiguous, so the answer is the binding route.
   - The round 2 bytes proof counted the leak cells as passes ("28/28"); it now asserts them closed.
+  - The first S2 probe run failed on its own bug (uploaded vs served bytes). It was fixed and re-run, and the run passed. The probe's evidence states this plainly.
   - The first version of checkpoint 2 gave a full SHA for `68b6bd6f` that I had not resolved from Git. About a minute later, I replaced it with the real one from `git rev-parse` (`68b6bd6f3a7f88630ce67aac082d7522a98e6cbd`) in the same file in the owner folder. Anyone who read it in that minute should use this value.
 
 ## 10. No-secret audit
@@ -373,7 +467,8 @@ Searched this report and every evidence file for:
 Other identifiers that appear:
 - **Installation ids:** 8-character prefixes only.
 - **Account ids:** the owner's and test accounts, plus synthetic ids in disposable databases.
-- **Function definitions:** `media-closure-production-backup.json` holds schema SQL only.
+- **Function definitions:** `media-closure-production-backup.json` and `ban-content-production-backup.json` hold schema SQL only.
+- **Probe logs:** the probe logs contain no URLs, object keys, ETags, cookies or tokens (checked).
 
 The live probes print statuses, timings and booleans only.
 
@@ -381,15 +476,15 @@ The live probes print statuses, timings and booleans only.
 
 ```
 8B-R3-SERVER
-date: 2026-10-03 ~18:50Z
-main/live: 68b6bd6f3a7f88630ce67aac082d7522a98e6cbd; rora 5d55e7b0 (live 18:24:45Z), push dispatcher 26ea5663 (18:25:29Z; RPC loop proven); 0 5xx
-migration: TRACK_B_2026-10-03_media_byte_authority_closure.sql 18:23:02Z; 0/2235 authorization cells changed; rollback rehearsed
+date: 2026-10-03 ~19:40Z
+main/live: 1410cd823eba4f122e25d484f572913b05d0d8d1; rora 3516256f (19:34:43Z), push dispatcher 398d59ca (19:34:05Z); 0 5xx/error lines
+migrations: media_byte_authority_closure 18:23:02Z; ban_hides_content 19:32:05Z; both rehearsed with verbatim rollbacks; 0 production cells changed at apply
 S1 race: CLOSED, deployed (86c7f502 + 0e5a516e); real-stack 19/19 (origin/main 5/19); live 78 PASS
-S2: bytes D1-D9 dispositioned, gaps closed; live cached-bytes probe NOT RUN (owner: approve rora 54 fixture + window)
-S3: ANDROID-R5-READY (2e8545e5) and IOS-R5-READY (9e133280) verified on source; cohort = the two phones; activation READY, timing per owner (iMac: after E1-E7)
-S4: realtime logout live PASS; D3 DEPENDENCY HOLD (phone window); 0 unrelated polls on new code
+S2: D1-D9 dispositioned, gaps closed; LIVE cached-bytes denial PASS (rora 54 fixture; fence/privacy/removal, 9 variants, 2-22 s, no 304, 2nd purge +75 s)
+S3: R5-READY records verified on source; v2 ACTIVATED 28,30 at 19:11:45Z (API+dispatcher, APNs development); phones re-register for protocol 2 at next foreground
+owner decisions executed: ban hides existing content (live); containment writer fixed (live)
+S4: realtime logout live PASS; D3 cleared to start 19:36Z (phones drive); 0 unrelated polls
 S5: versionCode 4 reserved; waiting for C
-env: unchanged; cohort unset; APNs development
-owner decisions: activation timing; cached-bytes fixture; containment writer fix; ban content policy
+env: RORA_PUSH_V2_COHORT=28,30 on rora and push dispatcher; nothing else changed
 not Phase 8B closure, not store readiness
 ```

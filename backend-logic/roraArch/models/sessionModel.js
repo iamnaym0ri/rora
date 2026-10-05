@@ -40,8 +40,10 @@ export async function listSessionsForUser(userId) {
  *
  * @returns {Promise<boolean>} whether a row was actually removed
  */
-export async function deleteSessionForUser(userId, sid) {
-  const removed = await getProtectedSessionStore().deleteForUser(userId, sid);
+export async function deleteSessionForUser(userId, sid, { revoke = null } = {}) {
+  // `revoke` runs in the delete's transaction: the push revocation an explicit
+  // sign-out owes the device that session registered (see the store).
+  const removed = await getProtectedSessionStore().deleteForUser(userId, sid, { revoke });
   if (removed) endSessionStreams({ userId, session: sid });
   return removed;
 }
@@ -55,8 +57,8 @@ export async function deleteSessionForUser(userId, sid) {
  *
  * @returns {Promise<number>} how many were removed
  */
-export async function deleteOtherSessionsForUser(userId, keepSids = []) {
-  const removed = await getProtectedSessionStore().deleteOthersForUser(userId, keepSids);
+export async function deleteOtherSessionsForUser(userId, keepSids = [], { revoke = null } = {}) {
+  const removed = await getProtectedSessionStore().deleteOthersForUser(userId, keepSids, { revoke });
   endAccountStreams({ userId, keep: keepSids });
   return removed;
 }

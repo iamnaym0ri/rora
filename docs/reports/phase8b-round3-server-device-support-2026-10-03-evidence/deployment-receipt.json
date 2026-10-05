@@ -40,8 +40,32 @@
     "builder": "SKIPPED (no watched path)"
   },
   "errorRateAfter": "API 18:24:49Z..18:38:03Z: 1,082 requests, 0 5xx (1,053 2xx, 22 3xx, 7 4xx); 13 phone registrations 200, 15 badge reads 200",
-  "environment": "no variable changed; RORA_PUSH_V2_COHORT unset on rora and push dispatcher; APNs development",
+  "environment": "RORA_PUSH_V2_COHORT=28,30 on rora and push dispatcher since 19:11:45Z (owner-approved activation); nothing else changed; APNs development",
   "liveChecks": "live-checks-after-deploy.jsonl (account 78, minted sessions): S1 binding names its session; logout 200 in 417 ms with the installation already detached (reason logout); old cookie: register 401, /me 401, new stream 401. S4: signed-out stream closed before the logout answer; 3 requests in flight across sign-out 200 and the session row stayed deleted (0 at +2 s and at the end); the other session's stream stayed open past a heartbeat and its /me 200",
   "rollback": "Code: redeploy rora 451afee7 and push dispatcher f64262ca (f41efaf8), or git revert 2fa5ec78..68b6bd6f. Migration: psql -v ON_ERROR_STOP=1 -f the rollback file (restores the four definitions verbatim, drops the trigger and helper; rehearsed). The code and the migration are independent: either can be rolled back alone.",
-  "vercel": "Production deployment for 68b6bd6f Ready (~18:24Z, 43 s build, legal build gate passed); frontend source unchanged; rorasocial.com and app.rorasocial.com still serve /assets/index-icbSRWzc.js"
+  "vercel": "Production deployment for 68b6bd6f Ready (~18:24Z, 43 s build, legal build gate passed); frontend source unchanged; rorasocial.com and app.rorasocial.com still serve /assets/index-icbSRWzc.js",
+  "activation": {
+    "decision": "owner, 2026-10-03 ~19:00Z: 'activate now'",
+    "preCheck": "19:11Z cohort = iPhone b4a82301 (28) and A16 65115cdb (30), both protocol 2; variable unset on both",
+    "set": "RORA_PUSH_V2_COHORT=28,30 on rora 19:11:45Z and push dispatcher 19:11:46Z (s3-activation.py apply)",
+    "redeploys": {
+      "rora": "b86fc47c SUCCESS 19:12:40Z (code 5fe27cc3 = 68b6bd6f + docs)",
+      "push dispatcher": "4bfbce91 SUCCESS 19:12:40Z; startup 19:12:29Z enabled=true environment=development providers ios+android"
+    },
+    "health": "/health ok on 5fe27cc3 at 19:12:41Z; dispatcher RPC loop +8/41 s at 19:13:40Z",
+    "phones": "no re-registration between 19:12:40Z and 19:17:24Z (idle); protocol-2 adoption at next foreground",
+    "rollback": "s3-activation.py rollback (unset on both services); not an account revocation"
+  },
+  "thirdDeploy": {
+    "what": "ban hides existing content (dc8a7564bcf966a83ad95ae8dd492c486c2cc99f) + Verse containment writer (1410cd823eba4f122e25d484f572913b05d0d8d1)",
+    "announced": "in the session ~19:31Z, phones idle (D3 not started)",
+    "migration": "TRACK_B_2026-10-03_ban_hides_content.sql committed 19:32:05Z (94 ms); recovery point = rollback file md5s; md5s as rehearsed; reader-hidden sets (8 types) identical, 0/2235 byte cells, 0/63 Verses changed; receipt ban-content-production-receipt.json",
+    "main": "5fe27cc3bf0ea187cb9a83fc6c2b2efd7e450c08 -> 1410cd823eba4f122e25d484f572913b05d0d8d1 at 19:32:59Z (fast-forward)",
+    "railway": {
+      "push dispatcher": "398d59ca SUCCESS 19:34:08Z, startup 19:34:05Z enabled development ios+android, 0 error lines",
+      "rora": "3516256f SUCCESS 19:34:43Z, startup 19:34:39Z, 0 error lines"
+    },
+    "after": "/health ok on 1410cd82 (19:35:41Z); dispatcher +8/41 s; cohort 28,30 kept on both; live 78: /me 200, Verse post 76 -> 200, 138 -> 404, 3449 -> 404 (live-ban-deploy-checks.mjs)",
+    "rollback": "redeploy rora b86fc47c / dispatcher 4bfbce91 (code 5fe27cc3) or revert; SQL: TRACK_B_2026-10-03_ban_hides_content.rollback.sql"
+  }
 }

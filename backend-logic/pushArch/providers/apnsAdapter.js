@@ -66,18 +66,49 @@ export function resetApnsTokenCache() { signed = null; }
 
 const sessions = new Map();
 
-function session(host) {
+// A connection left idle can be dropped on the way without either end being
+// told (a NAT or load balancer forgets it). A request on it then waits for an
+// answer that never comes, and reusing it fails every retry the same way: the
+// phone 8B D3 window, 2026-10-03 23:59Z, the first iPhone send after 3 h 21 min
+// idle timed out twice on one connection. So an idle session is closed here
+// and the next send opens a fresh one; TCP keepalive probes keep a busy
+// connection's path alive and expose a dead peer; and a session a request
+// timed out on is retired at once. Measured on production the same night: a
+// session idle 5 min 41 s still answered (00:07:56Z -> 00:13:37Z); one idle
+// 8 min 24 s did not (00:13:37Z -> 00:22:01Z). Two minutes keeps a wide margin;
+// a reconnect costs one TLS handshake.
+const SESSION_IDLE_MS = 2 * 60_000;
+const KEEPALIVE_MS = 30_000;
+
+function session(host, { idleMs = SESSION_IDLE_MS } = {}) {
   const existing = sessions.get(host);
   if (existing && !existing.closed && !existing.destroyed) return existing;
   const client = connect(host);
+  client.on("connect", (connected, socket) => {
+    try { socket?.setKeepAlive?.(true, KEEPALIVE_MS); } catch { /* not a TCP socket */ }
+  });
   client.on("error", (error) => {
     logger.warn({ context: "push.apns", err: error }, "APNs connection error; it will be reopened");
-    sessions.delete(host);
+    if (sessions.get(host) === client) sessions.delete(host);
   });
-  client.on("close", () => { sessions.delete(host); });
+  client.on("close", () => { if (sessions.get(host) === client) sessions.delete(host); });
+  client.setTimeout(idleMs, () => retireSession(host, client, { graceful: true }));
   sessions.set(host, client);
   return client;
 }
+
+/**
+ * Stop using a session. Graceful (idle): in-flight streams finish first.
+ * Not graceful (a request timed out on it): it is presumed dead and dropped,
+ * so the retry connects afresh instead of waiting on the same dead path.
+ */
+function retireSession(host, client, { graceful = false } = {}) {
+  if (sessions.get(host) === client) sessions.delete(host);
+  try { if (graceful) client.close(); else client.destroy(); } catch { /* already gone */ }
+}
+
+/** Test seam: how many sessions are open. */
+export function openApnsSessionCount() { return sessions.size; }
 
 export function closeApnsSessions() {
   for (const [host, client] of sessions) {
@@ -116,7 +147,11 @@ export function apnsBody(payload) {
  *                     failureClass: string|null, code: string|null,
  *                     retryAfterSeconds: number|null, providerTimestampMs: number|null }>}
  */
-export async function sendApns({ token, payload, config, environment, now = Date.now(), endpoint = null }) {
+export async function sendApns({
+  token, payload, config, environment, now = Date.now(), endpoint = null,
+  // Test seams, like `endpoint`: function parameters, never configuration.
+  requestTimeoutMs = REQUEST_TIMEOUT_MS, sessionIdleMs = SESSION_IDLE_MS,
+}) {
   // `endpoint` is a function PARAMETER, never configuration and never
   // anything a stored row can set, so no deployment or database value can
   // redirect notifications. The dispatcher never passes it; the contract test
@@ -149,8 +184,10 @@ export async function sendApns({ token, payload, config, environment, now = Date
     const finish = (result) => { if (!settled) { settled = true; resolve(result); } };
 
     let request;
+    let client;
     try {
-      request = session(host).request({
+      client = session(host, { idleMs: sessionIdleMs });
+      request = client.request({
         ":method": "POST",
         ":path": `/3/device/${token}`,
         authorization: `bearer ${authorization}`,
@@ -189,8 +226,12 @@ export async function sendApns({ token, payload, config, environment, now = Date
         providerTimestampMs: null,
       });
     });
-    request.setTimeout(REQUEST_TIMEOUT_MS, () => {
+    request.setTimeout(requestTimeoutMs, () => {
       request.destroy();
+      // No answer at all: presume the connection dead, so the retry does not
+      // wait on it again.
+      retireSession(host, client);
+      logger.warn({ context: "push.apns", code: "apns_timeout" }, "APNs request timed out; its connection is retired");
       finish({
         accepted: false, uncertain: sent, messageId: null,
         failureClass: FAILURE_CLASS.UNCERTAIN, code: "apns_timeout",

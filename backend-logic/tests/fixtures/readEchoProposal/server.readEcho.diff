@@ -1,0 +1,70 @@
+--- a/backend-logic/realtimeArch/realtimeEmit.js
++++ b/backend-logic/realtimeArch/realtimeEmit.js
+@@ -23,6 +23,8 @@
+ //    Rora application message — never a Postgres row, never a table's column
+ //    names, and with its media already projected onto the Media Gateway.
+ 
++import { randomBytes } from "node:crypto";
++
+ import { logger } from "../shared/logger.js";
+ import { projectMediaDeep } from "../mediaArch/mediaProjection.js";
+ import { EVENT, TOPIC, buildTopic, realtimeEnabled } from "./realtimeContract.js";
+@@ -139,11 +141,23 @@
+   return emitMainThreadChanged({ threadId });
+ }
+ 
+-/** A Main thread changed in a way the client must reread (edit, delete, read state). */
+-export function emitMainThreadChanged({ threadId }) {
++// An echo id a reader minted for its own read (8B follow-up): 16 to 64 url-safe characters.
++const ECHO_ID = /^[A-Za-z0-9_-]{16,64}$/;
++
++/**
++ * A Main thread changed in a way the client must reread (edit, delete, read state).
++ *
++ * Every frame carries `data.ring`: an opaque id in one shape for every kind of
++ * change, so a ring tells a participant nothing about what changed or who did
++ * it. A read passes the echo id its reader minted (`ring`), and only that
++ * read's own doorbell carries it: the reader folds exactly that frame and no
++ * other (shared client ownReadEcho.js). Anything else gets a random ring.
++ */
++export function emitMainThreadChanged({ threadId, ring = null }) {
+   if (!threadId) return 0;
+   const topic = buildTopic(TOPIC.MESSAGES_THREAD, threadId);
+-  return topic ? safeEmit({ topic, event: EVENT.MESSAGES_THREAD_CHANGED }) : 0;
++  const id = typeof ring === "string" && ECHO_ID.test(ring) ? ring : randomBytes(16).toString("base64url");
++  return topic ? safeEmit({ topic, event: EVENT.MESSAGES_THREAD_CHANGED, data: { ring: id } }) : 0;
+ }
+ 
+ /**
+--- a/backend-logic/roraArch/models/messagingModel.js
++++ b/backend-logic/roraArch/models/messagingModel.js
+@@ -1005,7 +1005,7 @@
+  * are never unread, and no client renders another seat's read mark), so a
+  * second doorbell only cost every open device one more full reload.
+  */
+-export async function markThreadRead({ threadId, userId, readAt = null, announce = true }) {
++export async function markThreadRead({ threadId, userId, readAt = null, announce = true, echo = null }) {
+   const mode = await detectMode();
+   let marker;
+   if (mode === "file") {
+@@ -1025,7 +1025,8 @@
+   // that moved nothing (a repeated credit, an old client crediting its own
+   // send) rings nobody.
+   if (announce && (marker?.last_read_at || marker?.lastReadAt) && marker?.changed !== false) {
+-    emitMainThreadChanged({ threadId });
++    // The reader's echo id rides on this read's own doorbell only.
++    emitMainThreadChanged({ threadId, ring: echo });
+   }
+   return marker;
+ }
+--- a/backend-logic/roraArch/services/messagingService.js
++++ b/backend-logic/roraArch/services/messagingService.js
+@@ -1145,6 +1145,8 @@
+     const result = await messagingModel.markThreadRead({
+       threadId,
+       userId,
++      // The reader's own echo id (validated where it is emitted); older clients send none.
++      echo: typeof req.body?.echo === "string" ? req.body.echo : null,
+     });
+     if (!result) return res.status(404).json({ message: "Thread not found" });
+ 

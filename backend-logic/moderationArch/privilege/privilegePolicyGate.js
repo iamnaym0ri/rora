@@ -29,6 +29,21 @@ const ACTION_TIERS = {
   restore_content_any: "admin",
   override_decision: "admin",
 
+  // The enforced classification (metadata.contentClassification), the access
+  // decision every read path and the byte fence honour. Raising it is the safe
+  // direction and sits with the other content actions at mod; lowering it (a
+  // restore after review) can expose material to minors, so it is admin. The
+  // database writer applies the same floor (set_post_content_classification_v1).
+  classify_content: "mod",
+  declassify_content: "admin",
+
+  // Viewing the media of a subject under OPEN review that the public gateway
+  // refuses (held, quarantined, removed, private audience). The tier is only
+  // the first gate: subjectMediaReviewService also requires an open queue item
+  // (not assigned to somebody else), an open report, or an open appeal the
+  // actor may action, and never serves child-safety material at any tier.
+  review_subject_media: "mod",
+
   // Report handling
   handle_reports: "mod",
   escalate_report: "mod",

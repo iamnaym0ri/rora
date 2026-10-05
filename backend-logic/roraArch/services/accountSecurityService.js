@@ -46,7 +46,7 @@ import * as settingsModel from "../models/settingsModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
-import { detachAllForUser, detachForSessionRefs } from "../../pushArch/pushInstallationModel.js";
+import { detachAllForUser, detachForSessionRefs, revokeSignedOutBindings } from "../../pushArch/pushInstallationModel.js";
 import { VERIFICATION_CODE_TTL_MS, generateVerificationCode, verificationCodeDigest, verificationCodeMatches } from "../contracts/verificationCode.js";
 
 export const PASSWORD_RESET_PURPOSE = "password_reset";
@@ -101,7 +101,11 @@ export async function revokeSession(req, res) {
   }
 
   try {
-    const removed = await sessionModel.deleteSessionForUser(userId, sid);
+    // The phone that session registered stops being notified in the same
+    // transaction as the delete; the detach below is the follow-up pass.
+    const removed = await sessionModel.deleteSessionForUser(userId, sid, {
+      revoke: (client) => revokeSignedOutBindings(client, { userId, sessionRefs: [sid, sessionRowKey(sid)], reason: "session_revoked" }),
+    });
     if (!removed) {
       return res.status(404).json({ message: "That session no longer exists.", code: "session_not_found" });
     }
@@ -126,7 +130,9 @@ export async function revokeOtherSessions(req, res) {
   if (!userId) return undefined;
 
   try {
-    const revoked = await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID]);
+    const revoked = await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID], {
+      revoke: (client) => revokeSignedOutBindings(client, { userId, all: true, reason: "sessions_revoked" }),
+    });
     // Ending a session does not stop a phone being notified: the push binding
     // outlives it. Detach every device, so the one this owner is revoking
     // cannot keep showing their notifications. They re-register on next use.
@@ -193,7 +199,9 @@ export async function changePassword(req, res) {
 
     // The whole point. A password change that leaves other sessions alive does
     // not remove whoever you changed it because of.
-    const revoked = await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID]);
+    const revoked = await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID], {
+      revoke: (client) => revokeSignedOutBindings(client, { userId, all: true, reason: "password_changed" }),
+    });
     // Same reasoning as revokeOtherSessions: a password change that leaves a
     // push binding alive leaves whoever you changed it because of still being
     // told what arrives.
@@ -327,7 +335,9 @@ export async function confirmPasswordReset(req, res) {
 
     // A reset is always a recovery action — end EVERY session, including any
     // the person doing the reset may still hold. They sign in fresh.
-    const revoked = await sessionModel.deleteOtherSessionsForUser(user.id, []);
+    const revoked = await sessionModel.deleteOtherSessionsForUser(user.id, [], {
+      revoke: (client) => revokeSignedOutBindings(client, { userId: user.id, all: true, reason: "password_reset" }),
+    });
     await detachAllForUser(user.id, "password_reset").catch((error) => {
       logger.warn({ err: error, userId: user.id, context: "confirmPasswordReset.push" }, "Password reset but push devices could not be detached");
     });

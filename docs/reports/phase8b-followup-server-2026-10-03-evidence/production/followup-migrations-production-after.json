@@ -1,0 +1,151 @@
+{
+ "at": "2026-10-04T04:14:25.752Z",
+ "catalog": {
+  "functions": {
+   "guard_enforced_classification_v1()": "8880c7a1ad6789b0d39426030e606acc",
+   "message_commit_order_v1()": "93e9083e1eb617feb059f177cdeaca6b",
+   "mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "81c07179945fa265480985897ea90d20",
+   "push_settle_unconfirmed_bindings_v1(integer,integer)": "258cad9f289222d63ed9cdcc1dd9ac10",
+   "rora_post_publication_edit_hold_v1()": "05bc9ee26256fa8330da16f5420870d2",
+   "rora_post_publication_hold_v1()": "5a723672a9463798747dc3ea1b19248a",
+   "rora_publication_gate_auto_releasable_v1(jsonb)": "e7a2d0ac82f587970d1508a4071631cd",
+   "set_post_content_classification_v1(bigint,text,uuid,uuid,text,text[],jsonb)": "be335e90fe837198a32854e3df9c3187"
+  },
+  "triggers": [
+   "dm_messages.a_thread_commit_order: CREATE TRIGGER a_thread_commit_order BEFORE INSERT ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION message_commit_order_v1()",
+   "dm_messages.aa_envelope_follows_plaintext: CREATE TRIGGER aa_envelope_follows_plaintext BEFORE UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION protected_envelope_follows_plaintext_v1('content', 'content_enc')",
+   "dm_messages.guard_account_content_write: CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('persona', 'sender_subaccount_id')",
+   "dm_messages.media_cache_invalidation: CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()",
+   "dm_messages.media_reference_fence: CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()",
+   "dm_messages.media_reference_index: CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()",
+   "dm_messages.media_upload_finalize: CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()",
+   "dm_messages.risk_block_contact: CREATE TRIGGER risk_block_contact BEFORE INSERT OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION guard_blocked_contact_v1()",
+   "main_messages.aa_envelope_follows_plaintext: CREATE TRIGGER aa_envelope_follows_plaintext BEFORE UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION protected_envelope_follows_plaintext_v1('body', 'body_enc')",
+   "main_messages.guard_account_content_write: CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('user', 'sender_id')",
+   "main_messages.guard_media_thread_removal: CREATE TRIGGER guard_media_thread_removal BEFORE INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION guard_media_thread_removal_v1()",
+   "main_messages.main_message_notification_commit: CREATE TRIGGER main_message_notification_commit AFTER INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION enqueue_main_message_notification_v1()",
+   "main_messages.media_cache_invalidation: CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()",
+   "main_messages.media_reference_fence: CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()",
+   "main_messages.media_reference_index: CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()",
+   "main_messages.media_upload_finalize: CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()",
+   "main_messages.record_client_operation: CREATE TRIGGER record_client_operation AFTER INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION record_client_operation_v1('main_message', 'sender_id')",
+   "main_messages.risk_block_contact: CREATE TRIGGER risk_block_contact BEFORE INSERT OR UPDATE OF body, body_enc ON public.main_messages FOR EACH ROW EXECUTE FUNCTION guard_blocked_main_message_v1()",
+   "main_messages.thread_commit_order: CREATE TRIGGER thread_commit_order BEFORE INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION message_commit_order_v1()",
+   "rora_posts.guard_account_content_write: CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('user', 'user_id')",
+   "rora_posts.media_cache_invalidation: CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()",
+   "rora_posts.media_reference_fence: CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()",
+   "rora_posts.media_reference_index: CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()",
+   "rora_posts.media_upload_finalize: CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()",
+   "rora_posts.record_client_operation: CREATE TRIGGER record_client_operation AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION record_client_operation_v1('main_post', 'user_id')",
+   "rora_posts.rora_posts_enforced_classification: CREATE TRIGGER rora_posts_enforced_classification BEFORE INSERT OR UPDATE OF metadata ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_enforced_classification_v1()",
+   "rora_posts.rora_posts_publication_edit_hold: CREATE TRIGGER rora_posts_publication_edit_hold AFTER UPDATE ON public.rora_posts FOR EACH ROW WHEN (((new.metadata -> 'moderationGate'::text) IS DISTINCT FROM (old.metadata -> 'moderationGate'::text))) EXECUTE FUNCTION rora_post_publication_edit_hold_v1()",
+   "rora_posts.rora_posts_publication_hold: CREATE TRIGGER rora_posts_publication_hold AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION rora_post_publication_hold_v1()"
+  ],
+  "columns": [
+   {
+    "column_name": "id",
+    "column_default": null
+   },
+   {
+    "column_name": "installation_id",
+    "column_default": null
+   },
+   {
+    "column_name": "platform",
+    "column_default": null
+   },
+   {
+    "column_name": "provider",
+    "column_default": null
+   },
+   {
+    "column_name": "app_namespace",
+    "column_default": null
+   },
+   {
+    "column_name": "environment",
+    "column_default": null
+   },
+   {
+    "column_name": "token_hash",
+    "column_default": null
+   },
+   {
+    "column_name": "token_sealed",
+    "column_default": null
+   },
+   {
+    "column_name": "token_updated_at",
+    "column_default": "now()"
+   },
+   {
+    "column_name": "user_id",
+    "column_default": null
+   },
+   {
+    "column_name": "attachment_revision",
+    "column_default": "0"
+   },
+   {
+    "column_name": "attached_at",
+    "column_default": null
+   },
+   {
+    "column_name": "detached_at",
+    "column_default": null
+   },
+   {
+    "column_name": "detached_reason",
+    "column_default": null
+   },
+   {
+    "column_name": "notifications_enabled",
+    "column_default": "true"
+   },
+   {
+    "column_name": "expires_at",
+    "column_default": null
+   },
+   {
+    "column_name": "last_seen_at",
+    "column_default": "now()"
+   },
+   {
+    "column_name": "failure_count",
+    "column_default": "0"
+   },
+   {
+    "column_name": "disabled_at",
+    "column_default": null
+   },
+   {
+    "column_name": "disabled_reason",
+    "column_default": null
+   },
+   {
+    "column_name": "created_at",
+    "column_default": "now()"
+   },
+   {
+    "column_name": "protocol",
+    "column_default": "1"
+   },
+   {
+    "column_name": "session_ref",
+    "column_default": null
+   },
+   {
+    "column_name": "binding_confirmed_at",
+    "column_default": "now()"
+   }
+  ],
+  "indexes": [
+   "push_installations_expiry_idx",
+   "push_installations_installation_id_key",
+   "push_installations_live_token_idx",
+   "push_installations_live_user_idx",
+   "push_installations_pkey",
+   "push_installations_unconfirmed_idx"
+  ]
+ }
+}

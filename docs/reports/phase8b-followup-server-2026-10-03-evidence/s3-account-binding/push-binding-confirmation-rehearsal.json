@@ -1,0 +1,147 @@
+{
+ "at": "2026-10-03T23:36:46.960Z",
+ "database": "p8f_push_confirmation",
+ "template": "schema_current",
+ "network": "rora-schema-proof-182726-murssm65",
+ "migration": {
+  "file": "TRACK_B_2026-10-03_push_binding_confirmation.sql",
+  "sha256": "8adb156973dcb64f35c40ef7677a0246eb635c4be1ce4cd69421020bbb58a141"
+ },
+ "rollback": {
+  "file": "TRACK_B_2026-10-03_push_binding_confirmation.rollback.sql",
+  "sha256": "fe557025aa5578a7c13d8f1c8bdca27acc4527831001dd7faf481590a0af7825"
+ },
+ "productionState": [
+  {
+   "file": "TRACK_B_2026-10-02_push_protocol_v2.sql",
+   "sha256": "f73647ff269e0aec4edcabefe5531956f5d5e21b45daec69129aec2ca59ba1a7"
+  },
+  {
+   "file": "TRACK_B_2026-10-03_push_session_ref.sql",
+   "sha256": "1a56e1dde4b061c0d1754af22b20e6bb9bd94cbc638bec86b075323377dffe8d"
+  }
+ ],
+ "steps": [
+  {
+   "name": "fresh_clone_at_production_state",
+   "pass": true,
+   "ms": 381,
+   "template": "schema_current",
+   "applied": [
+    "TRACK_B_2026-10-02_push_protocol_v2.sql",
+    "TRACK_B_2026-10-03_push_session_ref.sql"
+   ],
+   "equalsProduction": true
+  },
+  {
+   "name": "apply_twice_catalog_only",
+   "pass": true,
+   "ms": 157,
+   "applyMs": 77,
+   "catalog": {
+    "fn_md5": "258cad9f289222d63ed9cdcc1dd9ac10",
+    "column_default": "now()",
+    "fast_default": true,
+    "index_def": "CREATE INDEX push_installations_unconfirmed_idx ON public.push_installations USING btree (last_seen_at) WHERE ((binding_confirmed_at IS NULL) AND (user_id IS NOT NULL))",
+    "filenode": 19119
+   },
+   "grants": {
+    "service": true,
+    "anon": false,
+    "authenticated": false,
+    "public_role": false,
+    "security_definer": true,
+    "config": [
+     "search_path=pg_catalog, public"
+    ]
+   }
+  },
+  {
+   "name": "old_writer_inserts_confirmed",
+   "pass": true,
+   "ms": 2,
+   "confirmedByDefault": true
+  },
+  {
+   "name": "settle_as_service_role",
+   "pass": true,
+   "ms": 14,
+   "settled": {
+    "detached": 3,
+    "confirmed": 1
+   },
+   "again": {
+    "detached": 0,
+    "confirmed": 0
+   },
+   "rows": {
+    "live": {
+     "user_id": "99802",
+     "attachment_revision": "3",
+     "detached_reason": null,
+     "confirmed": true
+    },
+    "gone": {
+     "user_id": null,
+     "attachment_revision": "4",
+     "detached_reason": "binding_unconfirmed",
+     "confirmed": false
+    },
+    "young": {
+     "user_id": "99804",
+     "attachment_revision": "3",
+     "detached_reason": null,
+     "confirmed": false
+    },
+    "foreign": {
+     "user_id": null,
+     "attachment_revision": "4",
+     "detached_reason": "binding_unconfirmed",
+     "confirmed": false
+    },
+    "nolabel": {
+     "user_id": null,
+     "attachment_revision": "4",
+     "detached_reason": "binding_unconfirmed",
+     "confirmed": false
+    },
+    "confirmed": {
+     "user_id": "99807",
+     "attachment_revision": "3",
+     "detached_reason": null,
+     "confirmed": true
+    },
+    "unattached": {
+     "user_id": null,
+     "attachment_revision": "3",
+     "detached_reason": null,
+     "confirmed": false
+    },
+    "old": {
+     "user_id": "99801",
+     "attachment_revision": "3",
+     "detached_reason": null,
+     "confirmed": true
+    }
+   },
+   "anonRefused": true
+  },
+  {
+   "name": "rollback_restores_production_table",
+   "pass": true,
+   "ms": 154,
+   "rolledBack": true,
+   "rollbackIdempotent": true
+  },
+  {
+   "name": "reapply_after_rollback",
+   "pass": true,
+   "ms": 78,
+   "fnMd5": "258cad9f289222d63ed9cdcc1dd9ac10"
+  }
+ ],
+ "result": "PASS",
+ "cloneDropped": true,
+ "finishedAt": "2026-10-03T23:36:47.838Z",
+ "totalMs": 878
+}

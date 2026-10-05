@@ -1,0 +1,67 @@
+✔ Main: a message stamped first and stored last is delivered by the next since load (two senders; the first insert held at the gateway after the API stamped it) (2377.374726ms)
+✔ Main: two transactions -- the one that commits last is never behind a cursor taken between the commits (604.592992ms)
+✔ Main: a read that saw a later stamp does not mark the late message read (unread badge and rail) (303.148953ms)
+✖ Main: every row of an instant that a since page boundary cuts through is delivered (rows from before the fix share timestamps) (169.386616ms)
+✔ Main: overlapping since loads and the sender's own copy merge to one row each (358.17601ms)
+✔ Main: an edit keeps its message's place; a message after a deleted newest one is still delivered (363.677659ms)
+✔ The installed client on its polling fallback shows a message stamped first and stored last (1592.620858ms)
+✔ Look Into: two transactions -- the one that commits last is never behind a cursor taken between the commits (200.485386ms)
+✖ Look Into: every row of an instant that a since page boundary cuts through is delivered (147.03569ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7347.128385
+
+✖ failing tests:
+
+test at tests/messagesSinceCursor.pgproof.mjs:208:1
+✖ Main: every row of an instant that a since page boundary cuts through is delivered (rows from before the fix share timestamps) (169.386616ms)
+  AssertionError [ERR_ASSERTION]: a row at the boundary instant was skipped
+  + actual - expected
+  
+    [
+      'after the instant',
+  -   'same instant 1',
+      'same instant 2',
+      'same instant 3'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-f-messages-old/backend-logic/tests/messagesSinceCursor.pgproof.mjs:230:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'after the instant', 'same instant 2', 'same instant 3' ],
+    expected: [ 'after the instant', 'same instant 1', 'same instant 2', 'same instant 3' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/messagesSinceCursor.pgproof.mjs:348:1
+✖ Look Into: every row of an instant that a since page boundary cuts through is delivered (147.03569ms)
+  AssertionError [ERR_ASSERTION]: a row at the boundary instant was skipped
+  + actual - expected
+  
+    [
+      'after the instant',
+  -   'same instant 1',
+      'same instant 2',
+      'same instant 3'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-f-messages-old/backend-logic/tests/messagesSinceCursor.pgproof.mjs:366:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'after the instant', 'same instant 2', 'same instant 3' ],
+    expected: [ 'after the instant', 'same instant 1', 'same instant 2', 'same instant 3' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

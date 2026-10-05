@@ -1,0 +1,142 @@
+{
+ "at": "2026-10-03T19:31:25.181Z",
+ "ref": "1410cd82",
+ "steps": [
+  {
+   "name": "files",
+   "at": "2026-10-03T19:31:25.191Z",
+   "migration": {
+    "file": "backend-logic/scripts/sql/TRACK_B_2026-10-03_ban_hides_content.sql",
+    "sha256": "9c97061d5d70e18a5178a0a53c1226927954c3af3e2383da03b09067dec07904"
+   },
+   "rollback": {
+    "file": "backend-logic/scripts/sql/TRACK_B_2026-10-03_ban_hides_content.rollback.sql",
+    "sha256": "0885eae2eb7b51d543a2c33588a32aeef849c6a1b523c568056f68ab1ed2ab0a"
+   }
+  },
+  {
+   "name": "recovery_point_and_preflight",
+   "at": "2026-10-03T19:31:26.259Z",
+   "md5": {
+    "public.lifecycle_hidden_existing_subjects(text,text[])": "266564b8e73aec4e1454408dabd46182",
+    "public.media_account_unavailable_v1(bigint)": "ce8d438ac29ffe5e8f0f6d938b3fedbd",
+    "public.media_verse_is_available_v1(bigint)": "a2dd7cfe64b00fb92383e5a4e61b7c67"
+   },
+   "equalsRollbackFile": true,
+   "current_user": "postgres",
+   "replica": false,
+   "long_xacts": 0,
+   "account_is_hidden_md5": "cf7e8f77c138761f55fdcd4fb9c1ea26",
+   "banned_exists": false,
+   "removed_profiles": 0,
+   "ready": true
+  },
+  {
+   "name": "visibility_before",
+   "at": "2026-10-03T19:32:05.434Z",
+   "hidden": {
+    "post": {
+     "total": 3306,
+     "hidden": 14,
+     "digest": "da00c6f05e11591ec17c96dda01accdfe46e0d49bfd5d361ec8bde52193547a5"
+    },
+    "comment": {
+     "total": 64,
+     "hidden": 0,
+     "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "main_dm_message": {
+     "total": 95,
+     "hidden": 0,
+     "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verse_dm_message": {
+     "total": 44,
+     "hidden": 0,
+     "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verse_chat_message": {
+     "total": 49,
+     "hidden": 0,
+     "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "user_profile": {
+     "total": 43,
+     "hidden": 2,
+     "digest": "734e7b58d520e418f9a747204ccefd1930c7b13a0e24dfc6772d037191846981"
+    },
+    "verse_profile": {
+     "total": 134,
+     "hidden": 5,
+     "digest": "af540fcd780e95870f061269032954f8b60a25c135717f675271c06dc7f66b75"
+    },
+    "resource": {
+     "total": 16,
+     "hidden": 0,
+     "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   },
+   "bytes": {
+    "objects": 447,
+    "allowed": {
+     "a0": 132,
+     "a28": 141,
+     "a30": 133,
+     "a54": 132,
+     "a78": 132
+    }
+   },
+   "versesAvailable": 63
+  },
+  {
+   "name": "applied",
+   "at": "2026-10-03T19:32:05.528Z",
+   "ms": 94
+  },
+  {
+   "name": "catalog_after",
+   "at": "2026-10-03T19:32:05.892Z",
+   "md5": {
+    "public.lifecycle_hidden_existing_subjects(text,text[])": "58e2d92f7704df8739cb6d7cccae163a",
+    "public.media_account_unavailable_v1(bigint)": "edd9845d85bfeb1e157b791ed86ec78b",
+    "public.media_verse_is_available_v1(bigint)": "59297ec0310ee92affc215388ef0277b"
+   },
+   "asRehearsed": true,
+   "grants": {
+    "hidden_service": true,
+    "hidden_anon": false,
+    "hidden_authenticated": false,
+    "banned_service": true,
+    "banned_anon": false,
+    "account_is_hidden_md5": "cf7e8f77c138761f55fdcd4fb9c1ea26",
+    "ready": true,
+    "missing": []
+   }
+  },
+  {
+   "name": "runtime_identity",
+   "at": "2026-10-03T19:32:06.413Z",
+   "contentHidden28": false,
+   "error": null,
+   "lifecycleHiddenOwnerAccounts": 0,
+   "lifecycleError": null
+  },
+  {
+   "name": "visibility_after",
+   "at": "2026-10-03T19:32:46.260Z",
+   "hiddenChanged": [],
+   "byteCellsChanged": 0,
+   "versesChanged": 0,
+   "bytes": {
+    "objects": 447,
+    "allowed": {
+     "a0": 132,
+     "a28": 141,
+     "a30": 133,
+     "a54": 132,
+     "a78": 132
+    }
+   }
+  }
+ ]
+}

@@ -1,6 +1,15 @@
 import { executeReviewedErasure } from "./reviewedErasureService.js";
 import { runCaseNoteTask, CASE_NOTES_APPROVED, CASE_NOTES_NOTICE } from "./caseNoteService.js";
 import { lookupTaskContact, CONTACT_LOOKUP_APPROVED } from "./contactAccessService.js";
+import { describeSubjectMediaReview, serveSubjectMediaForReview } from "./subjectMediaReviewService.js";
+import {
+  describeClassification,
+  isClassification,
+  isLowering,
+  parsePostId,
+  readPostClassification,
+  setPostClassification,
+} from "./contentClassificationService.js";
 /**
  * Privilege Router — Hidden Portal API
  *
@@ -726,6 +735,12 @@ router.get("/queue/item/:subjectType/:subjectId", async (req, res) => {
     // Enrich audit trail with verdict chain fields
     const enrichedTrail = enrichVerdictChain(auditTrail || []);
 
+    // The gateway refuses a held, quarantined or removed subject's bytes to
+    // everyone. When this actor is doing open review work on the subject, the
+    // portal gets private review paths instead (subjectMediaReviewService);
+    // otherwise the reason it gets none. Object keys never leave the server.
+    const mediaReview = await describeSubjectMediaReview({ actor: req.privilegedActor, subjectType, subjectId });
+
     // Projected at the ROUTE, not in the normalizer. `fetchAndNormalize` also
     // feeds the moderation decision engine and the Vision worker, which fetch
     // media by URL server-side and must keep seeing the real Storage URL. The
@@ -737,10 +752,28 @@ router.get("/queue/item/:subjectType/:subjectId", async (req, res) => {
       rawContent: projectMediaDeep(rawContent),
       auditTrail: enrichedTrail,
       reports,
+      mediaReview,
+      // A post's author warning and its enforced classification, kept apart.
+      ...(subjectType === "post" && rawContent
+        ? { classification: describeClassification(rawContent.metadata_snapshot?.metadata) }
+        : {}),
     });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
+});
+
+// Private review bytes for one object of a subject under open review. The tier
+// gate is here; the review-work, assignment, child-safety, binding and audit
+// rules are in subjectMediaReviewService. Every refusal is the gateway's 404.
+router.get("/queue/item/:subjectType/:subjectId/media/:index", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_subject_media", { sessionId: req.privilegedSession?.id });
+  } catch {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(404).json({ ok: false, error: "MEDIA_NOT_FOUND" });
+  }
+  return serveSubjectMediaForReview(req, res);
 });
 
 // ─── Moderation Actions ─────────────────────────────────────────────
@@ -1120,6 +1153,63 @@ router.post("/actions/restore", async (req, res) => {
     return res.json({ updated });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ─── Enforced classification ────────────────────────────────────────
+//
+// Sets a post's `metadata.contentClassification` (general | mature |
+// prohibited): the moderator's ACCESS decision, distinct from the author's own
+// `contentWarning`, which this never changes. The effective classification is
+// the stronger of the two, so a moderator raises a post above its author's
+// mark and can never lower it below. Raising is `classify_content` (mod);
+// moving below the stored value is also `declassify_content` (admin), and the
+// database writer refuses a mod's lowering on its own as well. The moderation
+// event and the privilege audit row are written in the same transaction as the
+// value (contentClassificationService / set_post_content_classification_v1);
+// the post's byte fence is rewritten from what was stored.
+router.post("/actions/classify", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    const actor = req.privilegedActor;
+    // Session only: assertCan copies its context into a refusal's payload, and
+    // a raw client address does not belong there (the session row carries the
+    // coarsened network).
+    const gateContext = { sessionId: req.privilegedSession.id };
+    assertCan(actor, "classify_content", gateContext);
+    const { subjectType, subjectId, classification, reasonCodes = [], note = "" } = req.body || {};
+    if (subjectType !== SUBJECT_TYPES.POST) {
+      return res.status(400).json({ code: "classification_post_only", error: "Only posts carry an enforced classification" });
+    }
+    const postId = parsePostId(subjectId);
+    if (!postId) return res.status(400).json({ code: "invalid_subject", error: "subjectId must be a post id" });
+    if (!isClassification(classification)) {
+      return res.status(400).json({ code: "invalid_classification", error: "classification must be general, mature or prohibited" });
+    }
+    if (!Array.isArray(reasonCodes) || reasonCodes.length > ALL_REASON_CODES.length
+      || reasonCodes.some((code) => !ALL_REASON_CODES.includes(code))) {
+      return res.status(400).json({ code: "invalid_reason_codes", error: "Unknown reason code" });
+    }
+    if (typeof note !== "string" || note.length > 1000) {
+      return res.status(400).json({ code: "invalid_note", error: "note must be text of at most 1000 characters" });
+    }
+
+    const current = await readPostClassification(postId);
+    if (!current) return res.status(404).json({ code: "post_not_found", error: "Subject not found" });
+    if (isLowering(current.enforced, classification)) assertCan(actor, "declassify_content", gateContext);
+
+    const result = await setPostClassification({
+      actor,
+      sessionId: req.privilegedSession.id,
+      ipAddress: req.ip,
+      postId,
+      classification,
+      reasonCodes,
+      note: note.trim() || null,
+    });
+    return res.json({ subjectType: SUBJECT_TYPES.POST, subjectId: String(postId), ...result });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code || undefined });
   }
 });
 
@@ -3225,7 +3315,12 @@ router.get("/appeals/:appealId", async (req, res) => {
   try {
     assertCan(req.privilegedActor, "review_appeals");
     const detail = await appealService.getAppealDetail(req.params.appealId);
-    return res.json(projectMediaDeep(detail));
+    // Appealed content is usually removed, so the gateway refuses its bytes; an
+    // operator who may action this appeal gets the private review paths.
+    const mediaReview = detail?.appeal
+      ? await describeSubjectMediaReview({ actor: req.privilegedActor, subjectType: detail.appeal.subject_type, subjectId: detail.appeal.subject_id })
+      : null;
+    return res.json({ ...projectMediaDeep(detail), mediaReview });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
