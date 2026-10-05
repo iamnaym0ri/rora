@@ -201,6 +201,9 @@ final class NotificationService: UNNotificationServiceExtension {
         guard stillCurrent(push) else { return (minimal(original), "minimal: cleared before donation") }
         let interaction = INInteraction(intent: intent, response: nil)
         interaction.direction = .incoming
+        // Grouped by binding, so an account change on this phone can delete
+        // exactly the previous binding's donations (RoraDevicePlugin.clearEverything).
+        interaction.groupIdentifier = push.attachmentTag
         do {
             try await interaction.donate()
         } catch {
@@ -242,7 +245,7 @@ final class NotificationService: UNNotificationServiceExtension {
         request.setValue("Bearer \(credential.credential)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json, image/*", forHTTPHeaderField: "Accept")
         do {
-            let (body, response) = try await session.data(for: request, delegate: NoRedirects.shared)
+            let (body, response) = try await session.data(for: request, delegate: RoraNoRedirects.shared)
             guard let http = response as? HTTPURLResponse else { return nil }
             return Answer(status: http.statusCode, mimeType: http.mimeType, body: body)
         } catch {
@@ -287,16 +290,5 @@ final class NotificationService: UNNotificationServiceExtension {
         guard let url = Bundle.main.url(forResource: "RoraIcon", withExtension: "png"),
               let data = try? Data(contentsOf: url) else { return nil }
         return INImage(imageData: data)
-    }
-}
-
-/// The bearer goes to the pinned route only: a redirect is not followed (the
-/// answer is the redirect itself, which reads as unavailable).
-private final class NoRedirects: NSObject, URLSessionTaskDelegate {
-    static let shared = NoRedirects()
-
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        completionHandler(nil)
     }
 }

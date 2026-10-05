@@ -5,6 +5,12 @@ session (iPhone owner). **Method:** every fact about the server and Android is r
 history (fetched 23:19Z) and the live API's `/health`. Where I infer what another agent is doing now, it is
 marked *inferred*. I cannot see unpublished work on the laptop or the server.
 
+> **Correction 2026-10-05:** the D3 "correction" in this snapshot (§1 last bullet, §3.3, §6 item 4) is itself
+> wrong and is withdrawn. Per the coordinator's reconciled server report, D3-b (message 214/event 1812) reached the
+> iPhone's extension (display 00:22:08.3Z, avatar 00:22:09.6Z, both 200); Apple's HTTP response timed out, so the
+> server's rows called it undelivered. D3's scope passed. Only the extra send (215/1813) was lost. The badge rise
+> after D3-b was the delivered quiet update. See `phase8b-main-closure-ios-2026-10-05.md`.
+
 ## 1. Bottom line
 
 - **Notifications v2 is live and adopted on both phones** (cohort 28,30 since 19:11:45Z Oct 3; APNs

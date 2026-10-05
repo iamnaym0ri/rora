@@ -26,8 +26,9 @@ test('iOS notification extension: payload, details, avatar and credential fixtur
       const output = execFileSync(binary, { encoding: 'utf8' });
       const [, passed] = output.match(/notification plan fixtures: (\d+)\/\1 passed/) || [];
       assert.ok(passed, output);
-      // A floor, so a deleted decision cannot pass unnoticed (round 3: 128).
-      assert.ok(Number(passed) >= 128, `only ${passed} decisions ran`);
+      // A floor, so a deleted decision cannot pass unnoticed (round 3: 128;
+      // Main closure: 131, with the redirect checks).
+      assert.ok(Number(passed) >= 131, `only ${passed} decisions ran`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
