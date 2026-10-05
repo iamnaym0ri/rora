@@ -4,7 +4,7 @@
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
   "stage": "2. Main (active)",
   "trackState": "WORKING: native repairs 01a5e36c published; C0 + native installed on the iPhone (mcc0n1) and checked iMac-alone; waiting for C1 and for reserved windows; not MAIN_IOS_READY",
-  "updatedAtUtc": "2026-10-05T22:25:00Z",
+  "updatedAtUtc": "2026-10-05T22:52:00Z",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
     "sha": "939c501a36d81168b97859d64e670beb689767ef",
@@ -141,6 +141,7 @@
     ]
   },
   "nextRunnableWork": [
+    "iPhone test build of 8af46d8b + iOS 01a5e36c: auto-loading older DM history on the real phone (WebKit), then report",
     "consume C1 when android-status.json marks it integration-ready: merge, Debug build + install, Release archive, repeat the C0 checks plus Main posts list/detail, inbox v2 UI (read-only), history round trip, launcher activation; publish the installed-C receipt",
     "run W-I / W-S / W-M when reserved (scripts prepared)",
     "prepare the Verse/Command Panel device inventory for stage 3 (no V execution before the coordinator opens it)"
@@ -154,5 +155,25 @@
     "inboxV2Snapshot": "one dm row @mr.jj with actor and protected picture, unread 0; counts 2/0/2 = /push/badge 2",
     "dmHistoryRoundTrip": "FAIL as on B (Android A-3): 80 rows at 500 -> profile -> Back -> 40 rows at 0"
   },
-  "report": "docs/reports/phase8b-product-readiness-ios-2026-10-05.md"
+  "report": "docs/reports/phase8b-product-readiness-ios-2026-10-05.md",
+  "sharedChangesForAndroid": [
+    {
+      "what": "DM history loads by itself near the top; no 'Load older messages' button (owner request to the iPhone track, 2026-10-05 ~22:25Z: 'add auto pagination instead of a button ... make sure the android picks up on this change')",
+      "commit": "8af46d8b57f3b5f498e922bbd26526414cc3da14",
+      "branch": "ios/dm-auto-older",
+      "base": "7c71eb67 (Android head at the time); merges cleanly onto it",
+      "files": [
+        "rora-frontend/src/main/messages/lib/olderHistory.js (new)",
+        "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+        "rora-frontend/src/main/messages/MessagesSection.jsx",
+        "rora-frontend/src/main/main.css",
+        "rora-frontend/src/main/contracts/olderHistory.test.mjs (new)",
+        "rora-frontend/tests/visual/messages-profile-return-history.spec.ts"
+      ],
+      "ask": "Android (shared JS owner): please merge into C1 for both phones",
+      "integrationReady": true,
+      "tested": "contracts 6/6; test:account-state 192/192; test:mobile 156/156; eslint clean; Playwright messages-profile-return-history 7/7 Chromium 145 and 7/7 WebKit 26; negative control (landing disabled) fails in WebKit, as it must; not legal-bound",
+      "deviceProof": "iPhone test build next"
+    }
+  ]
 }
