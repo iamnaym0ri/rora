@@ -33,6 +33,21 @@ delivery (a retry goes out quiet).
 **For the owner:** three short sessions are written up in `iphone-owner-sessions.md` (owner folder). The next one, I-0,
 needs only an unlocked phone with Rora open for about 20 minutes.
 
+## Checkpoint 2 (17:50Z): session I-0 done on mc2 (`046d6e5e`)
+
+Owner unlocked the phone; the iMac drove Rora alone from 17:13Z to 17:47Z (no message sent, no account change; one
+iOS system prompt unrelated to Rora appeared and was dismissed by the owner; the screenshot that caught it was deleted).
+Results in §13. **Four shared findings are now device-confirmed (S1–S5), plus a new one (S8)**:
+
+| # | Device result (iPhone, mc2) | Severity for Main |
+| --- | --- | --- |
+| **S2** | **Reader, Showcase and Channel Hub Verses all open on "UPDATE NEEDED ... needs a newer version of the app"** (`/verse/myarchive`, `/verse/caser`, `/verse/chatc`); the built-in Aesthetic Verse renders; Back returns to the Feed. The account's joined list carries `recipeKey` `reader` ×9, `showcase_wall` ×6, `channel_hub` ×15: 30 of 46 joined Verses blocked in the app | **Blocker** for Main's Verse entry and for the Verse phase |
+| S1 | "Create on Main" is in the DOM on every Main tab but never visible at 414 pt; the phone menu has no Create | needs a product answer (intended or not) |
+| S3 | another person's profile: the phone sheet is "Mutuals · 0 / Unfriend / Cancel"; Block and Report hidden | compliance (blocking reachable in-app) |
+| S5 | own profile "Delete posts": the sheet closes, nothing else (no selection, no toolbar, no notice) | dead control |
+| S4 | Email share: two notices at once, "Email share opened." and "This link cannot be opened."; no mail composer | broken share option |
+| **S8 (new)** | Feed card shows "Oct 5 at 5:27 PM" for a post made 17:27Z (12:27 PM Chicago): `GET /rora/main/feed/joined-verses` sends `createdAt: "2026-10-05T17:27:21.134227"` **without a zone**, which the client parses as local time | every non-UTC user sees wrong times on those cards; fix server serialization (append `Z`) or client parse |
+
 ## 1. Source and refs (verified, not copied from reports)
 
 | Item | Value |
@@ -180,19 +195,22 @@ Legend: PASS / FAIL / NOT RUN / DEPENDENCY HOLD / PLATFORM LIMIT. Older passes k
 | Read elsewhere (clears at next push or foreground) | NOT RUN | I-1 step 9 |
 | Foreground / open-thread suppression | NOT RUN (v2) | I-1 steps 5–6; mc2 adds D3 |
 | Warm / cold v2 taps | NOT RUN | I-1 steps 4 and 7 (settles U1) |
-| Delayed enrichment / fallback | NOT RUN | **method found**: the developer "Network Link" condition (2G-poor: 650 ms latency each way) lets APNs deliver for real while the details request misses its 4 s budget; the extension logs its outcome publicly (`notification: generic: details unanswered`). Tier: induced network condition, real APNs. Airplane mode is a different scenario and is not used |
+| Delayed enrichment / fallback | NOT RUN | **Method corrected in I-0:** the developer "Network Link" condition (DVT) reports active but did **not** shape this iPhone's traffic (API XHRs answered in 0.4–0.6 s under "100% loss"), so it cannot be used. Next method: the phone's own Settings > Developer > Network Link Conditioner with a high-latency profile, set by the owner in I-1; the extension logs its outcome publicly (`notification: generic: details unanswered`). If that also fails to delay only enrichment, the row stays fixture tier with the limit stated. Airplane mode before receipt is a different scenario and is not used |
 | Expired vs revoked binding | revoked: NOT RUN (I-2 step 1); expired: **fixture tier only** (30-day credential; no live way to age one without a server change) | |
 | Account replacement on this phone | NOT RUN | I-2 step 3 (server 201 path) |
 | Logout: no pushes, credential cleared, badge 0 | NOT RUN (v2) | I-2 step 2 |
 | Stale cleanup | NOT RUN (v2 device) | I-1 steps 9 and 13 |
 | Group with two senders | **DEPENDENCY HOLD** | no third adult account that is a friend of the creator (54 has none; 78 is a minor) |
 | Preview hidden vs visible | recorder tier PASS (placeholder with real pushes) | clean build: I-1 step 12 |
-| Main journeys (Feed, composer, comments, profiles, Saved, tabs, Verse entry/return, drafts, offline, startup/resume) | NOT RUN on clean build | I-0 (automation) and B |
+| Main journeys (Feed, tabs, profiles, Saved, Verse Hub, search, inbox, Verse entry/return, drafts, startup/resume) | **PASS** on mc2 except S1–S5, S8 (I-0, §13) | repeat the critical subset on B |
+| Offline browse / reconnect | NOT RUN | the induced condition had no effect (above); owner Airplane Mode in I-1 after step 11 |
+| Conversation opens with loading, never "No messages yet." first | **PASS** 5/5 (3 warm, 2 after cold start; the thread was already in memory each time, so the nothing-remembered path was not reached) | B |
 | Lost-answer duplicate, "Load older", edit feedback | DEPENDENCY HOLD | Android B |
 | Media pickers, camera permission, attachment send/retry, playback/export | NOT RUN | owner I-3 |
 | Calls (shipped in Main DMs and groups) | NOT RUN | owner I-3 with the A16 |
-| VoiceOver (real operation) | NOT RUN | owner I-3; the accessibility tree and audit are read from the iMac in I-0 |
-| Larger Text, Reduce Motion | NOT RUN | iMac-only in I-0 (developer accessibility settings; current: text size default step, Reduce Motion off) |
+| VoiceOver (real operation) | NOT RUN | owner I-3. Accessibility tree read in I-0: Feed 422 elements, Messages list 17, no unnamed element; Apple's audit (contrast, hit region, description, clipping, trait, dynamic text) finds only one item per screen, the page title (`Rora.JoinedFeed`, `Rora.Messages`) without a Header trait (classification 1002) |
+| Reduce Motion | **PASS with an observation** | page sees `prefers-reduced-motion: reduce`; 95 reduced-motion CSS rules; but the phone bottom sheets still rise/slide (0.28–0.32 s). Restored |
+| Larger Text | **OBSERVATION (accessibility)** | at AX3 the system body font is 40 px but Rora's text is unchanged (root 16 px; many labels 9–12 px): the web content does not follow iOS text size. A native option exists (map the content-size category to `WKWebView.pageZoom`), but it changes the agreed design: coordinator/owner decision. Restored |
 
 ## 9. Tooling (supported, nothing added to the app)
 
@@ -229,3 +247,35 @@ landscape layout, Verse-specific push taps.
 No credential, cookie, token, device identifier or member text recorded. No message sent, no account or session
 changed, no install on any phone but the iPhone. Fixture ledger for this session: none created yet. Restoration: the
 iPhone's app data, settings and account are as found (only the app binary changed, mc1).
+
+## 13. Session I-0 (17:13–17:47Z Oct 5, mc2 `046d6e5e`, account 28, iMac only)
+
+Method: JavaScript in the WebView through Web Inspector (DOM reads and clicks only; no message sent), screenshots
+(private, deleted after the session), the Rora-only device log, the developer accessibility service. Start and end
+state equal: `/profile/iamnaym0ri`, owner 28, binding `active` (1.3 s / 1.1 s), server badge 2, 0 delivered, text size
+default, Reduce Motion off, no network condition. No crash; no extension activity (no pushes in the window).
+
+| Check | Result |
+| --- | --- |
+| Control re-established | wired, tunnel connected, unlocked; inspectable page `Rora(14310)` in container `18D6137B` (mc2) |
+| S1 composer entry | `.main-top-create-btn` "Create on Main" present, not visible, on `/main/feed`, `/main/messages`, `/main/verses`, `/main/overview`, `/profile`; visible "Create" controls are only "Create a group chat" and the Verse Hub "Create" tab; menu sheet: Settings, Verse Settings, Take the tour, Send feedback, Report a bug, Log out |
+| S3 Block/Report | `/profile/mr.jj`: "Block"/"Report" in the DOM, hidden; "More profile actions" = Mutuals · 0, Unfriend, Cancel |
+| S5 Delete posts | own "More profile actions" = Friends · 4, Account settings, Delete posts, Cancel; Delete posts → sheet closes, 0 selectable items, no toolbar, no notice |
+| S4 Email share | share sheet = Copy Link, Share with another app, Email, X, Reddit, Copy for Discord; Email → "Email share opened." + "This link cannot be opened." |
+| S2 Verse entry | Reader `myarchive`, Showcase `caser`, Channel Hub `chatc`: "UPDATE NEEDED"; Back → `/main/feed`; control `aesthetics` renders. (Entering recorded "Entered caser/chatC" in the account's own Verse activity; no membership created: all were joined) |
+| S8 timestamps | device zone America/Chicago (offset 300); card "Oct 5 at 5:27 PM" for `createdAt "2026-10-05T17:27:21.134227"` (no zone) |
+| Conversation opening | 5/5 with no "No messages yet." (3 warm, 2 after a cold start); 40 rows within 3–4 ms of the tap |
+| Draft through process death | typed (not sent) 17:35:45Z → killed 17:35:51Z → relaunched → restored in the same conversation; cleared, and the clear survived another restart. **PASS** |
+| Tabs | Feed, Messages, Verse Hub, Overview, Profile, Settings render; no error text; no horizontal overflow |
+| Feed paging | 92 → 122 → 152 → 182 → 212 items over four scrolls (30 per page). **PASS** |
+| Saved, Verse Hub | Saved tab selected with its items; Hub tabs Joined/Library/Owned/Create, each renders |
+| Search sheet | opens, focus in the field, closes |
+| Inbox | opens (All / Unread 2 / Requests / Content / Mentions / Social; Mark all read, Select items, Refresh, Close; Load more); closes with "Close inbox"; nothing marked read. Observation: DM items read "You have a new message." from "Someone" (no sender name) |
+| Cold launch (n=3) | launch command → WebView navigation start 1175–1271 ms (devicectl itself ~860 ms); first contentful paint 242–249 ms; profile data ~3.3 s after navigation start behind four sequential requests: `/me` (0.81 s) → settings + consent (0.77 s) → onboarding (0.59 s) → profile batch (0.81 s). Round 3 measured 2.37 s by a different (native) method; the API answers the iMac in 0.2–0.5 s, so the request chain is the lever (shared startup sequencing) |
+| Warm resume (n=2) | launch command → page visible 760–904 ms (mostly devicectl overhead) |
+| Reduce Motion | on → page media query true; 95 reduced-motion rules; bottom sheets still animate 0.28–0.32 s. Off again |
+| Larger Text (AX3) | system body 40 px; Rora unchanged (16 px root; frequent 9–12 px text). Default again |
+| Accessibility tree / audit | Feed 422 elements, Messages list 17; no unnamed element; images described; `aria-haspopup` buttons ("Open menu", "More post actions") listed without the Button word (pop-up buttons; confirm with real VoiceOver); audit: one issue per screen, the title without a Header trait |
+| Offline | **not achieved**: the developer network condition reported active but traffic flowed (XHR `/me` 200 in 384 ms, `/inbox/unread-count` 200 in 558 ms during "100% loss"). Cleared and verified inactive. Moves to the owner (Airplane Mode) |
+
+Evidence: `phase8b-main-closure-ios-2026-10-05-evidence/i0-results.md` (no member content, no screenshots).
