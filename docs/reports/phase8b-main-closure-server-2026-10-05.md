@@ -1,8 +1,8 @@
 # Phase 8B Main closure — server — 2026-10-05
 
-Status: **IN_PROGRESS**. This is the server track for the owner/coordinator, executing the current `/home/iamnaym0ri/projects/rora/docs/parking.md`. It is not a Main baseline acknowledgment or final store release. Android owns shared app/Android changes; iMac owns iOS changes. No direct peer instructions or uncoordinated phone traffic.
+Server checkpoint: **SERVER_MAIN_CONTRACT_READY**. Overall Main status: **LOCAL_COMPLETE_DEPENDENCY_PENDING**. This is the server track for the owner/coordinator, executing the current `/home/iamnaym0ri/projects/rora/docs/parking.md`. It is not a Main baseline acknowledgment or final store release. Android owns shared app/Android changes; iMac owns iOS changes. No direct peer instructions or uncoordinated phone traffic.
 
-## P0: observed source and production
+## P0: starting source and production (historical orientation)
 
 - Original checkout `/home/iamnaym0ri/projects/rora`: `main` at `3bec2537`, 135 commits behind cached `origin/main`, with owner changes in the three parking briefs, light-theme CSS/test/report, and untracked reports. Preserved.
 - Latest prior server checkout `/home/iamnaym0ri/projects/rora-p8b-r3`: `server/phase8b-r3-device-support`, `dd9b2c04`, one unpublished status correction above cached `origin/main` `3b28b1c0`. Preserved.
@@ -18,7 +18,7 @@ Evidence: adjacent `phase8b-main-closure-server-2026-10-05-evidence/orientation.
 
 Vercel's saved API credential currently returns 403, so its deployment ID is not freshly verified. The public site answers 200. Railway explicitly marks the later docs-only `3b28b1c0` deployments SKIPPED; the actual API and dispatcher source remains `235840be`.
 
-## Verification so far
+## Completed implementation and verification
 
 - PASS: restored configuration-only template matches all nine compared live function definitions (`proof-schema-parity.json`).
 - PASS: account replacement/registration/revocation rehearsal, 20/20, with real PostgreSQL/PostgREST and synthetic identities (`account-replacement-rehearsal.json`). Includes old/new owner races, failed compensation, transaction-bound detach, unaffected installations and r5 ordinary-expiry semantics. This is not a physical-phone login test.
@@ -29,7 +29,7 @@ Vercel's saved API credential currently returns 403, so its deployment ID is not
 - PASS: combined SQL apply twice, exact rollback/reapply, atomic failure rollback, runtime grants and metadata-edit/approval interaction. Live catalog matches rehearsed baseline. Reuses the verified encrypted 04:19Z recovery point.
 - PASS: three focused Playwright browser tests (stale decision requires explicit refresh/new review; bulk post clearing blocked; queue preview containment) and rebuilt admin portal. Existing bundle-size advisory remains.
 - PASS: selected legal integrity after updating only three changed implementation fingerprints. Legal documents/activation choices unchanged.
-- Owner confirmed no active or scheduled phone measurement window. No new migration or code has reached production yet.
+- Owner confirmed no active or scheduled phone measurement window. The two migrations and scoped code are now deployed; see the checkpoint below.
 
 ## Coordinator receipt: historical notification corrections
 
@@ -46,18 +46,67 @@ These are reconciled historical results, not tests rerun in this session. Source
 
 The earlier follow-up report's D3-b non-delivery conclusion and mandatory redo are superseded. New logout code still needs its targeted regression. Keep `changed` absent and the safe extra reread; optional exact read-echo optimization stays deferred.
 
-## Concrete scoped contracts (deployment pending)
+## Deployed scoped contracts
 
 - **Read-position privacy:** Main participant entries retain `lastReadAt` only for the requesting account, omit it on peers. Equivalent Verse member/other summaries retain only the requesting subaccount's state. Cached summaries must not bypass this rule. Pagination, unread totals and content-free realtime frames remain intact. Cached published clients have no peer receipt UI dependency.
 - **Moderator reviewed version:** post review detail adds `reviewVersion`; Clear/Restore/Classify and appeal overturn require `expectedReviewVersion`. Missing precondition: 428 `review_precondition_required`; stale review: 409 `review_conflict`, refresh required. Existing mobile routes are unaffected. Exact retries must remain safe.
 - **Recipe metadata:** reuse existing text policy on public authored metadata, through create/edit/partial update paths. Existing 422 `content_refused` and successful `review.status=in_review` semantics apply. Include held-content filtering for typed Reader/Showcase preview/list/detail paths. Bounded fields and writers are detailed in the metadata sub-report.
 
-## Required checkpoints and dependencies
+## Server stability checkpoint — 2026-10-05
 
-1. Complete and integrate three fixes; deterministic regression and migration apply-twice/rollback/reapply rehearsal against production-equivalent schema.
-2. Confirm recovered backup and current catalog, then apply necessary migrations and scoped backend/admin rollout outside coordinated phone windows. Current brief explicitly authorizes this scoped rollout; no production environment change is planned.
-3. Publish **SERVER_MAIN_CONTRACT_READY** only with full deployed-source/service/migration receipt. Do not claim it while deployment is pending.
-4. Live edit/moderator checks require an existing authorized operator session and controlled fixtures. Physical account replacement/logout tests require a named coordinator window and exact controlled device session identified privately. No unrelated session may be ended.
-5. Android proposes B and eventually M through the coordinator; iMac acknowledges source/artifact. Server then checks history/compatibility and records its Main acknowledgment. **READY_MAIN is not yet justified.**
+**SERVER_MAIN_CONTRACT_READY**, following the owner’s confirmation that no phone measurement window was active or scheduled. Full deployed source: `1941fe5ef4d6d41136f347e2a6946315b646930c`, published on Git main and `server/phase8b-main-closure`. Its tree `8c32993fe2e3e775cc2555a30c5d9eedc01e2173` exactly equals tested local integration tip `2cf3d08e0b811476dc02dd2cdaca7ad9509695a9`. The connected GitHub app committed the scoped tree on the existing published main parent; local helper/integration commit history is retained. The later report publication is documentation only; its exact tip is in the owner copy’s `publication.json`.
 
-Later gates remain separate: Verse acceptance, final C, signed distribution/version code 4, stores, Play signing/key-backup custody, Apple token migration and TestFlight/production APNs. No release artifact or cohort expansion is authorized for this round.
+| Component | Actual deployment / verification |
+| --- | --- |
+| API and admin portal | Railway `e5bc992c-a1e9-4485-a980-c32698cdb4db`, SUCCESS, source above; `/health` reports exact source and healthy database/session store/Redis. |
+| Push dispatcher | Railway `d5363011-97f2-4c53-a893-d5cbb36d6d2d`, SUCCESS, same source. |
+| Embedding worker | Railway `874e9ad4-a838-4a4c-897f-893e092eb0ca`, SUCCESS, same source; health and DB configuration pass. Health is not a model inference or provider-classification test. |
+| Admin artifact | Served `index-DSLw5pjr.js` SHA256 `98eb3abc05fb761382fa278375e516dc9c69c324363e439e49c72cd8cac981d6`; CSS hash recorded in receipt. Both match local build bytes. Unauthenticated review detail returns 401. |
+| Vercel main app | `FbZd8M2nJrXFPwcWsXu3zPCjTWse`, reported successful by Vercel’s GitHub deployment status for this exact source. |
+| Vercel landing / waitlist | `8LyVwX15ocXjUGciVKRn7VFs8TNN` / `CMaBHYYcauTX8siw6X2wMuv3avvm`, successful statuses; unchanged app/native source. |
+| Other triggered services | Verse recommendation worker, growth and scraper successful; builder skipped because watched paths did not change. All GitHub deployment checks successful. |
+
+Vercel’s saved direct API credential still returns 403. Its deployment identifiers/statuses above were independently obtained from the connected GitHub app’s commit statuses; that resolves the earlier identifier gap without replacing credentials. No phone UI/native batch, production environment setting, APNs environment, cohort or legal selection was changed.
+
+### Migration and rollback receipt
+
+Applied at 06:21:12Z onward, atomically in one transaction:
+
+1. `TRACK_B_2026-10-05_recipe_publication.sql` — existing Showcase writer/facet functions, including the discovered timestamp conflict correction.
+2. `TRACK_B_2026-10-05_reviewed_post_decisions.sql` — reviewed snapshot/decision functions and fail-closed legacy classification writer.
+
+Applied catalog exactly matches rehearsed function definitions, signatures, owners, security-definer/search-path settings, ACLs and relevant triggers. New review/decision RPCs are executable by the backend service role and denied to anon/authenticated roles. A real PostgREST call using the backend’s runtime identity succeeds. No new table, row backfill or existing-table grant/RLS change. See `live-migration-apply.json`, `live-migration-verify.json` and `combined-migration-rehearsal.json` for SQL/rollback hashes and exact catalogs.
+
+Recovery point `rora-recovery-20261005T041846Z.cms` completed 04:19:01Z, restored to prove the baseline; encrypted artifact bytes/hash are recorded in the apply receipt. Both SQL rollbacks restore the exact prior catalog when run in reverse order. Rollback source is `235840be2c72b7d5284076934a9d1fc385adc360`; reverting this repair reopens the recorded metadata/race/privacy gaps. Coordinate any emergency code/SQL rollback, verify health/catalog and do not change production environment settings. No rollback was needed.
+
+### Coordinator integration receipt
+
+- Android can integrate published server source `1941fe5ef4d6d41136f347e2a6946315b646930c` (or its later documentation-only successor) into proposed B, alongside coordinator-accepted iOS work. No shared app/native source changed here. iMac then builds the agreed B; final M still requires both installed receipts and affected acceptance.
+- Keep notification r5/protocol 2, v2 cohort **28,30**, development APNs and the safe extra reread. Historical D3 remains passed; do not repeat it solely because of stale phone reports.
+- Existing mobile request shapes are unchanged. Android’s edit UI should honor existing 422 `content_refused` and successful `review.status=in_review`; additive feedback now also covers generic/Showcase create and typed retries. Held recipe public previews/facets disappear for other viewers. Do not show peer raw `lastReadAt`; the self read/cursor state remains.
+- Reload the admin portal before reviewing content. It now submits `expectedReviewVersion`, displays stale review conflicts and requires explicit reload/review; old portal clients receive a missing-precondition error. Clear/Restore/Classify and appeal overturn use the reviewed snapshot. Public/mobile endpoints do not acquire this requirement.
+- Test windows remain coordinator-controlled: specify UTC bounds, controller, accounts, installed hashes, backend S and planned traffic. No window is reserved by this report. Server supports read-only timestamp correlation during those windows.
+
+## Live acceptance and Main dependencies
+
+| Row | Status | Exact dependency / retained evidence |
+| --- | --- | --- |
+| Live source, API health, admin assets, anonymous moderator denial, schema and runtime RPC | PASS | Receipts adjacent; authorized operator action is a separate row. |
+| Existing binding/account replacement implementation | PASS rehearsal; physical NOT RUN | 20 current-schema stack cases. Coordinator must identify one controlled phone session privately and arrange normal sign-in/registration; no unrelated session will be ended. |
+| Targeted logout/end-this-session after rollout | DEPENDENCY HOLD | Named phone window and exact controlled session. Historical D3 scope stays passed. |
+| Live edit/refusal/review feedback | DEPENDENCY HOLD | Authenticated access to approved adult fixture account54 or another identified controlled suitable principal, then supported create/edit and second-viewer checks. Existing cached-byte denial proof is retained. |
+| Live held-media operator inspection, enforcement raise/lower and actor audit, stale route | DEPENDENCY HOLD | Owner confirmed root browser session; database verified active root authority. Its browser/private session access method is still missing. The isolated proof uses real route/CSRF/session middleware but synthetic credentials and is not labeled live. |
+| Read privacy / metadata / review races | PASS isolated and integrated | Detailed sub-reports distinguish mocks, real PostgreSQL/PostgREST, worker functions and browser checks. |
+| B/M source and artifact acknowledgment | DEPENDENCY HOLD | Await coordinator’s Android B/M receipt and matching iMac receipt; no M has been acknowledged by this server. |
+
+Available principal references remain iPhone28, A1630, benign adult fixture54 (login not assumed), and minor78 (not repurposed). No production fixtures/messages were created, no phone session/account state was changed, and no privilege was granted. All four disposable proof containers and their synthetic rows were removed; decrypted backup files were removed and the encrypted recovery artifact remains private. See `fixture-cleanup-ledger.json`.
+
+The smallest outstanding owner action is to provide the active root browser’s access method or a private session file path (never credentials in the report/chat). Coordinate the controlled account54 login and phone regressions in a bounded subsequent session. These dependencies do not prevent the device leads from integrating the stable server contract.
+
+**READY_MAIN is not claimed.** Next owner sequence remains Main acceptance/M, then Verse acceptance, then final C/signing/distribution. Android code4 was not built or consumed. Play signing/key-backup custody, Apple token-storage review, TestFlight/production APNs and store/legal activation gates remain later work.
+
+## Evidence and delivery
+
+Primary compact receipt: `phase8b-main-closure-server-2026-10-05-evidence/receipt.json`. Detailed reports: read privacy, moderation, metadata and both independent reviews under `docs/reports/phase8b-main-closure-*-2026-10-05.md`. All deployment/catalog/browser evidence is adjacent. Initial setup failures and Vercel direct-API limitation are distinguished from final passing checks; the initial live bundle probe also ran before API readiness and without the private portal path setting, then passed after readiness using the existing runtime setting privately.
+
+Owner copy: `/mnt/c/Users/roras/Downloads/roraDev/2026-10-05-phase8b-main-closure-server/`. Original dirty checkout and other agents’ work were preserved. No signing material, operator cookies or production tokens are in reports or Git.
