@@ -5,8 +5,11 @@
 **Evidence:** `phase8b-product-readiness-ios-2026-10-05-evidence/`. **Owner copy:**
 `/Users/josh/Downloads/roraDev/2026-10-05-phase8b-main-closure-ios/`. **Living report:** updated in place.
 
-**Track state: WORKING (stage 2, Main).** Not `MAIN_IOS_READY`: no final common candidate (C1) exists yet, and the
-physical windows W-I/W-S/W-M have not been reserved.
+**Track state (23:0xZ): C4 installed and archived; every iMac-alone Main check passes; the rest of Main needs the
+owner's physical windows.** The iPhone runs **C4 = Android `21c6ba73`** (via iOS merge `7e0b1ca7`, non-docs tree
+identical), the A16 runs C4 (`pr-7`, per android-status.json), the server is `4a2f0b54` (MAIN_SERVER_STABLE): **the same
+reviewed application source on both phones.** Not `MAIN_IOS_READY` yet: W-I, W-S and W-M (sound/wake, taps, re-alert,
+binding replacement, VoiceOver, pickers, call, offline) need the owner, and W-S §4a needs the server (§4).
 
 ## 1. Orientation (fresh session, 20:1xZ)
 
@@ -110,6 +113,33 @@ Owner decisions relayed to Android (its commits `53803f26`, `7c71eb67`): Main ha
 making a Verse), and Log out left the phone menu (Settings keeps it). The scripts (`w-sessions-iphone.md`) follow:
 W-M M1 now checks that no Main post entry exists; W-S logs out through Settings.
 
+## 3c. C4 installed on the iPhone (22:53:06Z) — installed-candidate receipt
+
+Android published C1–C4 between 22:24Z and 22:48Z, each integration-ready; **C4 `21c6ba73`** = C3 + the owner's
+auto-loading (`8af46d8b`), and carries iOS `01a5e36c`, the inbox v2 client with the server's retry finding fixed
+(`d9f954a1`), the history round trip, the launcher click, the owner decisions, one text scale with clipping and
+Reduce Motion fixes (`20480424`), and Android's Back-in-Verse fix. iOS consumed it as soon as it was marked ready:
+
+| Step | Result |
+| --- | --- |
+| Merge | `7e0b1ca7` (tree `ffbd3382…`), clean; non-docs files identical to C4; legal bindings 306/0; `test:mobile` 168/168 (C4's 165 + the 3 iOS Swift suites); `test:account-state` 195/195 |
+| Debug build + install | identity OK; App `864a5968…`, NSE `dea4ed70…` (native unchanged since `01a5e36c`), `index.html` `bec1e8de…`, web manifest 159 files `84cc740b…`; in place 22:53:06Z (container `6C819119-…`), launched 22:53:07Z: account 28, `/push/badge` 2, `notifications: 2` |
+| Release archive | ARCHIVE SUCCEEDED, identity OK, 0 debug dylibs; App `a347da17…`, NSE `9ce931ad…`; same web manifest as the installed build. Apple Development: build proof, not distribution |
+
+Checks on C4 (iMac alone; `evidence/device/c4-installed-results.json`):
+
+| Journey | Result |
+| --- | --- |
+| Older DM history loads by itself | **PASS**: nothing asked on open; 80 rows in 920 ms with message 194 unmoved; 120 → 131 to the start; nothing asked after |
+| History after the participant profile | **PASS**: 131 rows, message 16 at −181 px, scrollTop 2500, identical after Back |
+| Phone menu | **PASS**: no Create on Main, no Log out (owner decisions) |
+| Inbox v2 (read-only) | **PASS**: 11 rows; one DM row "hack3r · @mr.jj · No new messages" with picture; no "Someone"; counts unchanged by opening |
+| Command Panel launcher | **PASS** (pointer-free click opens it; Exit Verse → `/main/feed`) |
+| Text size | **PASS**: one scale, no stacking (body 16 → 21.6 → 32 px, profile name 28.98 → 39.12 → 57.96 px); live 135 %/200 %, cold 200 % (FCP 240 ms), back to default unmarked |
+| Larger-text clipping | **PASS**: Feed, Messages, Overview, Profile, Settings clean at 135 % and 200 %, no horizontal overflow; two Verse Hub card descriptions are clamped at every size, 100 % included (design) |
+| Reduce Motion | **PASS** profile sheet and inbox overlay (fades, no slide); comments sheet not located by the probe → W-M visual |
+| Block / Unblock (28 → 54 `rora`) | **PASS**: "Block rora" → relation `block`, "You blocked @rora." + Unblock; "Unblock rora" → relation none (restored 23:00Z). Report submission waits for the server (W-M) |
+
 ## 4. Physical windows: scripts ready, not reserved
 
 `evidence/w-sessions-iphone.md` holds runnable W-I / W-S / W-M scripts drafted from the owner-session notes with the
@@ -128,26 +158,33 @@ cannot do that, it is a precise dependency for the coordinator, not something a 
 
 | Id | Finding | State |
 | --- | --- | --- |
-| I-1 / A-3 | DM history lost returning from the participant profile | fails on C0; **Android `ac14f0e0` passes on the iPhone (T1)**; awaiting C1 |
-| I-2 / A-4 | larger-text clipping at 135/200 % | exact list above, unchanged on Android's head; C1 |
-| I-3 / A-4 | sheets under Reduce Motion | fixed in C0 for the profile sheet; other sheets in W-M/C1 |
-| I-4 / A-4 | Command Panel launcher without click activation | **Android `bc1d372e` passes pointer-free activation on the iPhone (T1)**; VoiceOver in W-M |
-| I-5 / A-1 | inbox identity/grouping | server v2 correct for 28; **Android `b864faaa` UI shows one named DM row with picture on the iPhone (T1, read-only)**; actions after the server's retry finding is fixed |
-| I-6 | owner: no "Load older" button | **`8af46d8b` for Android to merge** (§3a) |
+| I-1 / A-3 | DM history lost returning from the participant profile | **fixed in C4, PASS on the iPhone** |
+| I-2 / A-4 | larger-text clipping at 135/200 % | **fixed in C4, PASS on the iPhone** |
+| I-3 / A-4 | sheets under Reduce Motion | **C4: profile sheet and inbox overlay PASS**; comments sheet visual in W-M |
+| I-4 / A-4 | Command Panel launcher without click activation | **fixed in C4 (pointer-free click PASS)**; real VoiceOver in W-M |
+| I-5 / A-1 | inbox identity/grouping | **C4 read-only PASS** (one named DM row with picture); 1/2/10 counts, swipes and explicit actions need W-I/W-M traffic |
+| I-6 | owner: no "Load older" button | **in C4 (`8af46d8b`), PASS on the iPhone** |
 | U1 | cold tap with the scene-based delegate | W-I step 7; iOS-owned repair if it fails |
 
-Dependencies: C1 from Android (integration-ready receipt); coordinator/owner reservation of W-I, W-S, W-M; for W-S §4a
-the server's session-store end of the named iPhone session.
+Dependencies (all that remains for Main on this track): the coordinator/owner's reservation of W-I, W-S and W-M with the
+owner present; for W-S §4a the server ending exactly the named iPhone session in its session store (no detach), at the
+window's "go".
 
 ## 6. Next runnable work
 
-1. Consume C1 when android-status.json marks it integration-ready (it should carry `8af46d8b` and iOS `01a5e36c`):
-   merge, Debug build + install, Release archive, repeat §3/§3b on it (auto-loading, history, inbox v2 UI read-only,
-   no Main post entries, text-size clipping, launcher), publish the installed-C receipt.
-2. When a window is reserved: run the scripts, then reopen only affected acceptance.
-3. Prepare the Verse/Command Panel device inventory for stage 3 (not started; no V work before the coordinator opens it).
+1. **Owner windows (the remaining Main acceptance):** W-I (~45 min, owner + A16 cues), W-S (~25 min, owner + server
+   for §4a), W-M sections (owner; VoiceOver, pickers/camera, call, playback/export, keyboard, Report with the server).
+   Scripts: `evidence/w-sessions-iphone.md`. They run on C4 as installed (inspectable Debug).
+2. Keep consuming: a C5 marked integration-ready gets the same merge/build/install/archive/checks; docs-only commits
+   do not.
+3. Stage 3 inventory is prepared (`evidence/verse-inventory-iphone.md`); no V work before the coordinator opens it.
 
 ## 7. Fixtures and restoration
 
-Created: none (no message, post, relationship or inbox action). Device settings restored after every check.
+| Fixture | Created | Restored |
+| --- | --- | --- |
+| Block relation 28 → 54 (`rora`; not friends) | 23:00:4xZ through the profile UI | Unblock 23:00:5xZ; relation none verified by `GET /rora/main/settings/blocks/relation/54` |
+| Text size, Reduce Motion | held through the accessibility-audit session during checks | released each time; DYNAMIC_TYPE 0.2727, REDUCE_MOTION false |
+
+No message, post or inbox action. Entering `myarchive` records the account's own Verse activity, as in I-0.
 Owner: discard the unsent "Shared from Rora" compose in iOS Mail (from 18:39:45Z).

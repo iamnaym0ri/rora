@@ -1,0 +1,21 @@
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const api = 'https://api.rorasocial.com';
+const rel = async () => { const r = await fetch(api + '/rora/main/settings/blocks/relation/54', {credentials: 'include'}); let b = null; try { b = await r.json(); } catch {} return b; };
+const out = {at: new Date().toISOString()};
+const d = document.querySelector('[role=dialog], [role=alertdialog]');
+const confirm = d && [...d.querySelectorAll('button')].find(b => /^Block rora$/.test(b.textContent.trim()));
+if (!confirm) return {err: 'no Block rora'};
+confirm.click(); await sleep(2200);
+out.relationAfterBlock = await rel();
+out.dialogOpen = !!document.querySelector('[role=dialog], [role=alertdialog]');
+out.profileText = (document.body.innerText.match(/You blocked @rora[^\n]*/) || [null])[0];
+const unblock = [...document.querySelectorAll('button')].find(b => /^unblock/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && b.getBoundingClientRect().height > 0);
+out.unblockOffered = unblock ? (unblock.getAttribute('aria-label') || unblock.textContent).trim() : null;
+if (!unblock) return out;
+unblock.click(); await sleep(1500);
+const d2 = document.querySelector('[role=dialog], [role=alertdialog]');
+if (d2) { out.unblockDialog = [...d2.querySelectorAll('button')].map(b => b.textContent.trim()); const c2 = [...d2.querySelectorAll('button')].find(b => /^unblock/i.test(b.textContent.trim())); if (c2) { c2.click(); await sleep(2000); } }
+out.relationAfterUnblock = await rel();
+out.profileTextAfter = (document.body.innerText.match(/You blocked @rora[^\n]*/) || [null])[0];
+out.actionsAfter = [...document.querySelectorAll('button[aria-label]')].map(b => b.getAttribute('aria-label')).filter(l => /profile actions|message|follow|friend/i.test(l)).slice(0, 6);
+return out;

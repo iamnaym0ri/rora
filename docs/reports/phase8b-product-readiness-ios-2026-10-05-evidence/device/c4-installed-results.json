@@ -1,0 +1,507 @@
+{
+ "candidate": "C4 = Android 21c6ba73172838347093ef9b8c3755ef9e932e04 (integration-ready per android-status.json, 22:48Z)",
+ "iosMerge": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad (tree ffbd3382b8decd3f8ff9bb488542bb8134be9e3d): every non-docs file identical to C4 (git diff --name-only 21c6ba73 7e0b1ca7 lists docs only)",
+ "checksAtMerge": {
+  "legalBindings": "306, 0 mismatched, 0 missing",
+  "test:mobile": "168/168 (C4's 165 + the three iOS Swift suites)",
+  "test:account-state": "195/195"
+ },
+ "debugBuild": {
+  "builtFrom": "clean tree at 7e0b1ca7 via rora-build.sh",
+  "result": "BUILD SUCCEEDED, identity OK (com.rorasocial.app 1.0.0 (1), team 9W8CN9V8NR, extension com.rorasocial.app.NotificationService, aps-environment development, applinks, communication notifications, keychain groups, web view host app.rorasocial.com)",
+  "sha256": {
+   "App": "864a59683cfb7e82da4dd829b2d3857033e4f7d78a0143d8dcae3294fb6777e5",
+   "NSE": "dea4ed701b60ff527c68ea89aec8523c167567bfc8e48d6a0b37c775dec9a7ba",
+   "index.html": "bec1e8de8d79229dc32498d96081dd03391f144b0949348a119edd125c060f20"
+  },
+  "webManifest": {
+   "files": 159,
+   "sha256": "84cc740b1830c9973d08ff1693baa70e3ab424d2da00132cb356b63a706dd003"
+  },
+  "installedUtc": "2026-10-05T22:53:06Z (in place via devicectl, data kept; bundle container 6C819119-FEDD-43C0-A6CE-8DA8DBDF07E2)",
+  "launchedUtc": "22:53:07Z",
+  "artifactCopy": "~/.cache/rora-ios-tooling/artifacts/c4-7e0b1ca7/App.app (iMac)"
+ },
+ "releaseArchive": {
+  "result": "ARCHIVE SUCCEEDED, identity OK, 0 debug dylibs",
+  "sha256": {
+   "App": "a347da17bd5352586b366852e1e76fcae23265db41ad9999544a3b29dba48187",
+   "NSE": "9ce931ad85045e550c2acb9c2bd6b4f63dc2bb419ca8a0651119e37a1bdc7658",
+   "index.html": "bec1e8de8d79229dc32498d96081dd03391f144b0949348a119edd125c060f20"
+  },
+  "webManifest": "84cc740b (= Debug)",
+  "archive": "~/.cache/rora-ios-tooling/archives/c4-release-7e0b1ca7.xcarchive (iMac)",
+  "distributionProof": false
+ },
+ "tier": "real app on the real iPhone (iOS 27), WebKit DOM driven through Web Inspector, settings through the accessibility-audit session; iMac alone; account 28",
+ "afterLaunch": {
+  "at": "2026-10-05T22:53:31.326Z",
+  "path": "/profile/iamnaym0ri",
+  "account": {
+   "id": 28,
+   "username": "iamnaym0ri"
+  },
+  "badge": {
+   "badge": 2,
+   "messages": 0,
+   "inbox": 2,
+   "account": 28
+  },
+  "caps": {
+   "notifications": 2,
+   "extension": true,
+   "credentialStorage": true
+  },
+  "textAdjust": "",
+  "marker": null
+ },
+ "autoLoadingOlderHistory": {
+  "open_and_first_page": {
+   "at": "2026-10-05T22:53:40.621Z",
+   "steps": [
+    {
+     "opened": {
+      "count": 40,
+      "scrollTop": 1358,
+      "anchorId": "210",
+      "anchorOffset": -16,
+      "older": "more",
+      "note": null,
+      "loadOlderButton": false
+     },
+     "olderRequestsSoFar": 0
+    },
+    {
+     "justAfterScroll": {
+      "count": 40,
+      "scrollTop": 300,
+      "anchorId": "194",
+      "anchorOffset": -5,
+      "older": "loading",
+      "note": "Loading older messages…",
+      "loadOlderButton": false
+     }
+    },
+    {
+     "landedAfterMs": 920,
+     "landed": {
+      "count": 80,
+      "scrollTop": 1822,
+      "anchorId": "194",
+      "anchorOffset": -5,
+      "older": "more",
+      "note": null,
+      "loadOlderButton": false
+     },
+     "newOlderRequests": 1
+    },
+    {
+     "settled": {
+      "count": 80,
+      "scrollTop": 1822,
+      "anchorId": "194",
+      "anchorOffset": -5,
+      "older": "more",
+      "note": null,
+      "loadOlderButton": false
+     }
+    }
+   ]
+  },
+  "toTheStart": {
+   "pages": [
+    {
+     "rows": 120,
+     "requests": 1,
+     "older": "more",
+     "firstId": "20",
+     "scrollTop": 2646
+    },
+    {
+     "rows": 131,
+     "requests": 1,
+     "older": null,
+     "firstId": "8",
+     "scrollTop": 2338
+    }
+   ],
+   "atStartExtraRequests": 0,
+   "olderElement": false,
+   "totalOlderRequests": 3
+  },
+  "result": "PASS"
+ },
+ "dmHistoryProfileRoundTrip": {
+  "left": {
+   "count": 131,
+   "firstId": "8",
+   "scrollTop": 2500,
+   "anchorId": "16",
+   "anchorOffset": -181
+  },
+  "profilePath": "/profile/mr.jj",
+  "backPath": "/main/messages",
+  "back": {
+   "count": 131,
+   "firstId": "8",
+   "scrollTop": 2500,
+   "anchorId": "16",
+   "anchorOffset": -181
+  },
+  "result": "PASS"
+ },
+ "phoneMenuAndInbox": {
+  "menuItems": [
+   "Close",
+   "Settings",
+   "Verse Settings",
+   "Take the tour",
+   "Send feedback",
+   "Report a bug",
+   "Cancel"
+  ],
+  "inboxButton": "Open inbox, 2 unread",
+  "inboxTabs": [
+   "All",
+   "Unread2",
+   "Requests",
+   "Content",
+   "Mentions",
+   "Social"
+  ],
+  "someone": false,
+  "unreadBefore": {
+   "version": 2,
+   "account": 28,
+   "activity": 2,
+   "messages": 0,
+   "count": 2
+  },
+  "unreadAfter": {
+   "version": 2,
+   "account": 28,
+   "activity": 2,
+   "messages": 0,
+   "count": 2
+  },
+  "rows": {
+   "rows": 11,
+   "dmRows": 1,
+   "dm": [
+    "hack3r1d@mr.jj · No new messagesSocialMessageMAIN"
+   ],
+   "dmWithPicture": 1
+  },
+  "result": "PASS: no Create on Main, no Log out; inbox v2 11 rows, one named DM row with picture, no 'Someone', loading read nothing; no inbox action taken"
+ },
+ "commandPanelLauncher": {
+  "launcher": "Open Verse Command Panel",
+  "openedByPointerFreeClick": true,
+  "after": "/main/feed",
+  "result": "PASS at pointer-free click tier; VoiceOver itself in W-M"
+ },
+ "textSize": {
+  "default": {
+   "at": "2026-10-05T22:55:30.209Z",
+   "inline": "",
+   "marker": null,
+   "cssVar": "",
+   "probePx": 16,
+   "dockLabelPx": null,
+   "profileNamePx": 28.98,
+   "bodyPx": 16
+  },
+  "xxxlLive": {
+   "at": "2026-10-05T22:55:51.473Z",
+   "inline": "135%",
+   "marker": "1.35",
+   "cssVar": "1.35",
+   "probePx": 21.59375,
+   "dockLabelPx": null,
+   "profileNamePx": 39.123001,
+   "bodyPx": 21.6
+  },
+  "ax3Live": {
+   "at": "2026-10-05T22:56:56.264Z",
+   "inline": "200%",
+   "marker": "2",
+   "cssVar": "2",
+   "probePx": 32,
+   "dockLabelPx": null,
+   "profileNamePx": 57.959999,
+   "bodyPx": 32
+  },
+  "coldAx3": {
+   "at": "2026-10-05T22:57:34.570Z",
+   "path": "/profile/iamnaym0ri",
+   "inline": "200%",
+   "attr": "2",
+   "events": "not armed (new page)",
+   "sinceNavStartMs": 8690,
+   "fcpMs": 240,
+   "domContentLoadedMs": 233
+  },
+  "backToDefault": {
+   "at": "2026-10-05T22:57:57.827Z",
+   "inline": "",
+   "marker": null,
+   "cssVar": "",
+   "probePx": 16,
+   "dockLabelPx": null,
+   "profileNamePx": 28.98,
+   "bodyPx": 16
+  },
+  "stacking": "none: body 16 -> 21.6 -> 32 px and profile name 28.98 -> 39.12 -> 57.96 px are exactly x1.35 and x2",
+  "result": "PASS (live, cold, restore; one scale)"
+ },
+ "clipping": {
+  "at100": {
+   "scale": null,
+   "tabs": {
+    "Feed": {
+     "path": "/main/feed",
+     "docOverflowX": false,
+     "clipped": 0,
+     "sample": []
+    },
+    "Messages": {
+     "path": "/main/messages",
+     "docOverflowX": false,
+     "clipped": 0,
+     "sample": []
+    },
+    "Verse Hub": {
+     "path": "/main/verses",
+     "docOverflowX": false,
+     "clipped": 2,
+     "sample": [
+      "A visual-first lane for styl [span.]",
+      "A fandom-forward lane for an [span.]"
+     ]
+    },
+    "Overview": {
+     "path": "/main/overview",
+     "docOverflowX": false,
+     "clipped": 0,
+     "sample": []
+    },
+    "Profile": {
+     "path": "/profile/iamnaym0ri",
+     "docOverflowX": false,
+     "clipped": 0,
+     "sample": []
+    }
+   }
+  },
+  "at135": {
+   "scale": "1.35",
+   "tabs": {
+    "Feed": {
+     "path": "/main/feed",
+     "docOverflowX": false,
+     "clipped": 0,
+     "sample": []
+    },
+    "Messages": {
+     "path": "/main/messages",
+     "docOverflowX": false,
+     "clipped": 0,
+     "sample": []
+    },
+    "Verse Hub": {
+     "path": "/main/verses",
+     "docOverflowX": false,
+     "clipped": 2,
+     "sample": [
+      "A visual-first lane for styl [span.]",
+      "A fandom-forward lane for an [span.]"
+     ]
+    },
+    "Overview": {
+     "path": "/main/overview",
+     "docOverflowX": false,
+     "clipped": 0,
+     "sample": []
+    },
+    "Profile": {
+     "path": "/profile/iamnaym0ri",
+     "docOverflowX": false,
+     "clipped": 0,
+     "sample": []
+    }
+   }
+  },
+  "at135Settings": {
+   "path": "/settings",
+   "scale": "1.35",
+   "docOverflowX": false,
+   "clipped": 0,
+   "sample": []
+  },
+  "at200": {
+   "scale": "2",
+   "tabs": {
+    "Feed": {
+     "path": "/main/feed",
+     "docOverflowX": false,
+     "clipped": 0,
+     "sample": []
+    },
+    "Messages": {
+     "path": "/main/messages",
+     "docOverflowX": false,
+     "clipped": 0,
+     "sample": []
+    },
+    "Verse Hub": {
+     "path": "/main/verses",
+     "docOverflowX": false,
+     "clipped": 2,
+     "sample": [
+      "A visual-first lane for styl [span.]",
+      "A fandom-forward lane for an [span.]"
+     ]
+    },
+    "Overview": {
+     "path": "/main/overview",
+     "docOverflowX": false,
+     "clipped": 0,
+     "sample": []
+    },
+    "Profile": {
+     "path": "/profile/iamnaym0ri",
+     "docOverflowX": false,
+     "clipped": 0,
+     "sample": []
+    }
+   }
+  },
+  "at200Settings": {
+   "path": "/settings",
+   "scale": "2",
+   "docOverflowX": false,
+   "clipped": 0,
+   "sample": []
+  },
+  "result": "PASS: Feed, Messages, Overview, Profile, Settings 0 at 135 % and 200 %, no horizontal overflow; the two Verse Hub card descriptions are clamped at every size including 100 % (design preview, not a larger-text defect)"
+ },
+ "reducedMotion": {
+  "inboxAndComments": {
+   "reduce": true,
+   "inboxOpening": {
+    "overlay": {
+     "cls": "main-inbox-overlay is-mobile-sheet",
+     "animation": "none 0s",
+     "transition": "opacity, visibility 0.16s, 0s",
+     "transform": "matrix(1, 0, 0, 1, 0, -594)"
+    },
+    "panel": null
+   },
+   "inboxClosing": {
+    "cls": "main-inbox-overlay is-mobile-sheet",
+    "animation": "none 0s",
+    "transition": "opacity, visibility 0.16s, 0s",
+    "transform": "matrix(1, 0, 0, 1, 0, -601)"
+   },
+   "commentsButton": "0 comments",
+   "commentsOpening": null
+  },
+  "profileSheet": {
+   "reduce": true,
+   "opening": {
+    "animationName": "main-reduced-motion-fade",
+    "animationDuration": "0.16s",
+    "transition": "none 0s",
+    "transform": "none"
+   },
+   "items": [
+    "Friends · 4",
+    "Account settings",
+    "Cancel"
+   ],
+   "closingStyle": {
+    "className": "main-mobile-sheet is-bottom is-swipeable is-closing",
+    "animationName": "none",
+    "transition": "opacity 0.16s",
+    "transform": "none"
+   },
+   "sheetAfter": false
+  },
+  "result": "PASS for the profile sheet (0.16 s fade, no transform) and the inbox overlay (opacity/visibility 0.16 s, no transform transition); the comments sheet was not located by the probe: W-M visual check"
+ },
+ "blockUnblock": {
+  "first": {
+   "at": "2026-10-05T23:00:13.694Z",
+   "relationBefore": {
+    "s": 200,
+    "b": {
+     "relation": null,
+     "blocked": false,
+     "restricted": false,
+     "blockedByTarget": false
+    }
+   },
+   "path": "/profile/rora",
+   "sheetItems": [
+    "Mutuals · 0",
+    "Block",
+    "Report",
+    "Cancel"
+   ],
+   "confirmText": "ConversationBlock or restrictBlock or restrict@roraBlockCut them off completelyRestrictQuieter. They never find outThey can no longer message you, and you can't",
+   "relationAfterBlock": {
+    "s": 200,
+    "b": {
+     "relation": null,
+     "blocked": false,
+     "restricted": false,
+     "blockedByTarget": false
+    }
+   },
+   "profileShowsBlocked": false,
+   "unblockOffered": false,
+   "relationAfterUnblock": {
+    "s": 200,
+    "b": {
+     "relation": null,
+     "blocked": false,
+     "restricted": false,
+     "blockedByTarget": false
+    }
+   },
+   "profileShowsBlockedAfter": false
+  },
+  "confirmAndUnblock": {
+   "at": "2026-10-05T23:00:47.632Z",
+   "relationAfterBlock": {
+    "relation": "block",
+    "blocked": true,
+    "restricted": false,
+    "blockedByTarget": false
+   },
+   "dialogOpen": false,
+   "profileText": "You blocked @rora.",
+   "unblockOffered": "Unblock",
+   "unblockDialog": [
+    "",
+    "",
+    "BlockCut them off completelyActive",
+    "RestrictQuieter. They never find out",
+    "Cancel",
+    "Unblock rora"
+   ],
+   "relationAfterUnblock": {
+    "relation": null,
+    "blocked": false,
+    "restricted": false,
+    "blockedByTarget": false
+   },
+   "profileTextAfter": null,
+   "actionsAfter": [
+    "Messages"
+   ]
+  },
+  "result": "PASS: Block rora -> relation block, profile 'You blocked @rora.' with Unblock; Unblock rora -> relation none (restored 23:00:5xZ). 28 and 54 were not friends; nothing else touched"
+ },
+ "restored": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false; block relation 28->54 none; no message sent; no inbox action; entering myarchive records the account's own Verse activity (as in I-0)"
+}
