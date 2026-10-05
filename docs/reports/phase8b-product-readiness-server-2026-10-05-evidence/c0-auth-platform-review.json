@@ -1,0 +1,304 @@
+{
+  "schema": "rora.phase8b.c0-auth-platform-review.v1",
+  "date": "2026-10-05",
+  "source_commit": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6",
+  "base_commit": "fec33418f65f2e7c755e5299fc0783592c18eced",
+  "implementation_commit": "c830d5be31ed031a7c68541a7e2936d453b13b20",
+  "decision": "Accept the assigned 51 exact C0 files; combined integration dependencies remain explicit below.",
+  "accepted_files": [
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "git_blob_sha": "355e0efbecb337672dc1d866908875e0246d3a6e"
+    },
+    {
+      "path": "rora-frontend/src/api/__tests__/serviceError.contract.mjs",
+      "git_blob_sha": "ad2c30e0ade88f801e21c983350c6837bd3a0eb3"
+    },
+    {
+      "path": "rora-frontend/src/api/serviceError.js",
+      "git_blob_sha": "763023ff31a0dac52c1d345f03b0c82d35b8ef92"
+    },
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "git_blob_sha": "716a06083d2f4e34f97b0811bb816d0d73b71a3d"
+    },
+    {
+      "path": "rora-frontend/src/components/LoadingState.css",
+      "git_blob_sha": "247f22c38d3917acf05218adf3f65e972452df28"
+    },
+    {
+      "path": "rora-frontend/src/components/LoadingState.jsx",
+      "git_blob_sha": "3980c8a06abc55bac2c1fb218375ac9f74680d52"
+    },
+    {
+      "path": "rora-frontend/src/components/media/ProtectedImage.jsx",
+      "git_blob_sha": "c10ae96a6a06fb5180e4268531ff6a72d896df24"
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "git_blob_sha": "3fb424a7b580b54fe4a697a79ad84c208e23ddee"
+    },
+    {
+      "path": "rora-frontend/src/pages/Components/protect.jsx",
+      "git_blob_sha": "6d3330e925dcac29475c886884e02c8795d79291"
+    },
+    {
+      "path": "rora-frontend/src/pages/Login.jsx",
+      "git_blob_sha": "55266782dd9a9e133e29a0b10c9a8eb5a71ff1ee"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/login-layout.css",
+      "git_blob_sha": "2ec12ff62d26ca14b79ca613edfb98c36ee52856"
+    },
+    {
+      "path": "rora-frontend/src/platform/AppNoticeHost.jsx",
+      "git_blob_sha": "8e96795461a086ca267f6b3f8e80a3539163cf6c"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativeFileInput.jsx",
+      "git_blob_sha": "91597cf06e8ee103bf128bd89ec9325694cb29ff"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativePlatformBridge.jsx",
+      "git_blob_sha": "f11f4854c7f20040c1b3d377e17b94d797d8c9cf"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativeSelectMenu.jsx",
+      "git_blob_sha": "a96911cd213e7e42eb3ff9b8afea5e76dd5253e9"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativeTransferHost.jsx",
+      "git_blob_sha": "8e5dacf04f38586a71324e885e39f53e283f679b"
+    },
+    {
+      "path": "rora-frontend/src/platform/appNotices.css",
+      "git_blob_sha": "58d1bf91d16f7f16c63216177625bb9687f1e9ea"
+    },
+    {
+      "path": "rora-frontend/src/platform/appOpening.js",
+      "git_blob_sha": "451cf80ec12c5202acf3accdee2e3a349f6edb2a"
+    },
+    {
+      "path": "rora-frontend/src/platform/backStack.js",
+      "git_blob_sha": "fef74a33677cb28d30744bda07d4c58eddc88538"
+    },
+    {
+      "path": "rora-frontend/src/platform/badgeSync.js",
+      "git_blob_sha": "b1d3609e33bffc007fc05be437c177e565b08306"
+    },
+    {
+      "path": "rora-frontend/src/platform/badgeSync.test.mjs",
+      "git_blob_sha": "ab0346ddbb99692981387ab715c3ca4a5cff791e"
+    },
+    {
+      "path": "rora-frontend/src/platform/deviceIntegration.test.mjs",
+      "git_blob_sha": "2e38f5d2e87444b99711a5dabf4a6b0cd6cca93a"
+    },
+    {
+      "path": "rora-frontend/src/platform/devicePicker.js",
+      "git_blob_sha": "1ae7718a5c469f1ab2e77876e0c80ce1b7060af8"
+    },
+    {
+      "path": "rora-frontend/src/platform/dismissLayer.test.mjs",
+      "git_blob_sha": "eabd412cfa0a0e46054db1bfabab11772c4c67fd"
+    },
+    {
+      "path": "rora-frontend/src/platform/motionPreference.js",
+      "git_blob_sha": "2faa04832ddc8d6aa0c2a434924243f9ca1b9ebb"
+    },
+    {
+      "path": "rora-frontend/src/platform/motionPreference.test.mjs",
+      "git_blob_sha": "818a94fd75afb559c212081f557d5b9742fa0926"
+    },
+    {
+      "path": "rora-frontend/src/platform/native.js",
+      "git_blob_sha": "254ed2b0ae82b64a4b6e83f93d1e4556ea875896"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeBoundaries.test.mjs",
+      "git_blob_sha": "cfe0c2d04ad66b60d275bf9bcb0b50d57d61144a"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeKeyboard.js",
+      "git_blob_sha": "3bb00b7029ddd60d15c9b63ee4189cf141448b34"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeMedia.js",
+      "git_blob_sha": "15fb3dc56f677b95641a9aa9ded08eb069b83a9f"
+    },
+    {
+      "path": "rora-frontend/src/platform/notificationBinding.js",
+      "git_blob_sha": "f1bb6cc408df95b3de4ae9ae3a49af51703f0f27"
+    },
+    {
+      "path": "rora-frontend/src/platform/notificationBinding.test.mjs",
+      "git_blob_sha": "098248f038481e106842aa743c3877c4473735d7"
+    },
+    {
+      "path": "rora-frontend/src/platform/notificationBridge.js",
+      "git_blob_sha": "b71d1e31f9f138e497d2e29cce71327a1b91df9d"
+    },
+    {
+      "path": "rora-frontend/src/platform/protectedMedia.test.mjs",
+      "git_blob_sha": "f778b4d550f3a8f1bc5dcfd0b704006583696d5d"
+    },
+    {
+      "path": "rora-frontend/src/platform/push.test.mjs",
+      "git_blob_sha": "45f813e944c18e01a1f338731c577fcd754a05e9"
+    },
+    {
+      "path": "rora-frontend/src/platform/pushController.js",
+      "git_blob_sha": "c5c35c0ba31eb25c58cda786d7e75e9f1034419b"
+    },
+    {
+      "path": "rora-frontend/src/platform/pushReconciler.js",
+      "git_blob_sha": "f41db71ef82bd9635b758543356306a1bef87896"
+    },
+    {
+      "path": "rora-frontend/src/platform/pushReconciler.test.mjs",
+      "git_blob_sha": "9c88527c3d98090f2d303a103f02d836bb1f97c0"
+    },
+    {
+      "path": "rora-frontend/src/platform/pushReplay.test.mjs",
+      "git_blob_sha": "f2a3202d1c8d45f1b15cb17a4f7ccb2365381e9e"
+    },
+    {
+      "path": "rora-frontend/src/platform/pushTap.js",
+      "git_blob_sha": "9b73c4539727b5a5af2f750e29c7dbdd9e5cfeb8"
+    },
+    {
+      "path": "rora-frontend/src/platform/recovery.test.mjs",
+      "git_blob_sha": "1b4e3ca9eb4dd6f4b30c2eba4e91e019ab96a185"
+    },
+    {
+      "path": "rora-frontend/src/platform/roraDevice.js",
+      "git_blob_sha": "4ad449f1e7c27a9c4120f379c88ebf8567f8e465"
+    },
+    {
+      "path": "rora-frontend/src/platform/serverNotices.js",
+      "git_blob_sha": "c6d3defebc60e96433d3aeb283bca06413600429"
+    },
+    {
+      "path": "rora-frontend/src/platform/sessionBoundary.js",
+      "git_blob_sha": "c4affefb843efe650ad77596565b92a5afa43cb8"
+    },
+    {
+      "path": "rora-frontend/src/platform/textScale.js",
+      "git_blob_sha": "b749eeed40c998fb1cd84b10268c4e1c5cc49504"
+    },
+    {
+      "path": "rora-frontend/src/platform/textScale.test.mjs",
+      "git_blob_sha": "34c1bdcfa3886177b2fc70509b8d9db21c094bb4"
+    },
+    {
+      "path": "rora-frontend/src/platform/urlPolicy.js",
+      "git_blob_sha": "9788b90a52ec1036dda28d5e9408030b3095bfd7"
+    },
+    {
+      "path": "rora-frontend/src/platform/useProtectedMedia.js",
+      "git_blob_sha": "a8a47ed5baa3a44c198c794fe44130c7cef403f2"
+    },
+    {
+      "path": "rora-frontend/src/platform/useSwipeDownToClose.js",
+      "git_blob_sha": "88cc3456723eff9a5551b903353d010a751b41b6"
+    },
+    {
+      "path": "rora-frontend/src/utils/avatarMedia.js",
+      "git_blob_sha": "4896f03da01fc7b570a0b12c9885764e37055757"
+    },
+    {
+      "path": "rora-frontend/src/utils/mediaFallback.js",
+      "git_blob_sha": "41ba7fe48f34e98aba68ee3bfa89726ebc65eafb"
+    }
+  ],
+  "rejected_assigned_files": [],
+  "checks": [
+    {
+      "name": "Exact pinned C0 blob verification",
+      "passed": 51,
+      "failed": 0
+    },
+    {
+      "name": "esbuild transform syntax only (no bundle)",
+      "passed": 48,
+      "failed": 0
+    },
+    {
+      "name": "Service error and independent platform Node tests",
+      "passed": 89,
+      "failed": 0
+    },
+    {
+      "name": "Existing backend mediaFallback Vitest tests",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "name": "Existing authProviderVisibility Node tests",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "name": "deviceIntegration and recovery against isolated base",
+      "passed": 15,
+      "failed": 2,
+      "failures": [
+        "deviceIntegration configured Capacitor host: baseline safeNavigation returns null; requires reviewed C0 src/main/utils/safeNavigation.js.",
+        "recovery action inspection: baseline reliableActions lacks peek; requires reviewed C0 src/platform/reliableActions.js."
+      ]
+    },
+    {
+      "name": "git diff --cached --check for implementation",
+      "result": "pass"
+    }
+  ],
+  "pending_dependencies": [
+    {
+      "paths": [
+        "src/platform/conversationKey.js"
+      ],
+      "reason": "Only unresolved relative import in the assigned slice: notificationBridge.js imports conversationKey.js. Messaging helper owns integration."
+    },
+    {
+      "paths": [
+        "src/platform/reliableActions.js",
+        "src/main/utils/safeNavigation.js"
+      ],
+      "reason": "C0 integration resolves the two isolated dependent-test failures recorded above."
+    },
+    {
+      "paths": [
+        "src/platform/useReliableAction.js",
+        "src/platform/reliableSendPolicy.js",
+        "src/platform/threadLoadOrder.js",
+        "src/platform/coalescedRuns.js",
+        "src/platform/ownReadEcho.js"
+      ],
+      "reason": "Explicitly assigned to the messaging helper; not independently copied by this helper."
+    },
+    {
+      "paths": [
+        "src/main/main.css",
+        "src/mobile/mobileExperience.css",
+        "src/theme/theme.css",
+        "MainContext",
+        "MainShell",
+        "VersePreviewPage",
+        "default avatar asset"
+      ],
+      "reason": "Root owns reviewed combined integration, including native select/picker/opening/text-scale styles and fallback asset."
+    },
+    {
+      "paths": [
+        "shared/legal/release.json"
+      ],
+      "reason": "Root must refresh bound source fingerprints after combined integration. Changed bound files in this slice: Auth.jsx, axios.jsx, pages/Login.jsx, utils/mediaFallback.js. No legal body or activation change made."
+    }
+  ],
+  "limits": [
+    "No full build; root owns combined build and dependency checks.",
+    "No live operations, credentials, deployment, native binary changes, or phone acceptance performed.",
+    "Source review and tests do not establish physical native behavior or provider delivery.",
+    "Inner Verse blocks, recipe setup, and Aesthetic-specific rollout remain outside this Main integration assignment; no phase transition."
+  ]
+}
