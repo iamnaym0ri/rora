@@ -1,0 +1,266 @@
+{
+ "started": "2026-10-05T22:13:53.791Z",
+ "steps": [
+  {
+   "at": "22:14:16.334Z",
+   "label": "Post published",
+   "route": "/main/feed",
+   "composer": true,
+   "published": null,
+   "held": "Your post is in reviewOnly you can see it until it’s checked.",
+   "surface": null,
+   "confirm": null,
+   "audience": "private"
+  },
+  {
+   "at": "22:14:30.840Z",
+   "label": "Main posts after restart",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "list",
+    "cards": [
+     {
+      "id": "3479",
+      "state": "in_review",
+      "text": "(member post, not recorded)",
+      "notice": [
+       "Only you can see it until it’s checked."
+      ],
+      "del": true,
+      "like": false
+     },
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": null
+  },
+  {
+   "at": "22:14:32.105Z",
+   "label": "tweet detail",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "detail",
+    "cards": [
+     {
+      "id": "3479",
+      "state": "in_review",
+      "text": "(member post, not recorded)",
+      "notice": [
+       "Only you can see it until it’s checked."
+      ],
+      "del": true,
+      "like": false
+     },
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "3479",
+      "state": "in_review",
+      "text": "(member post, not recorded)",
+      "notice": [
+       "Only you can see it until it’s checked."
+      ],
+      "del": true,
+      "like": false
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": null
+  },
+  {
+   "at": "22:14:33.167Z",
+   "label": "back to list",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "list",
+    "cards": [
+     {
+      "id": "3479",
+      "state": "in_review",
+      "text": "(member post, not recorded)",
+      "notice": [
+       "Only you can see it until it’s checked."
+      ],
+      "del": true,
+      "like": false
+     },
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": null
+  }
+ ],
+ "requests": [
+  {
+   "at": "22:14:13.722Z",
+   "method": "POST",
+   "path": "/rora/main/content/create",
+   "query": {}
+  },
+  {
+   "at": "22:14:13.884Z",
+   "status": 204,
+   "path": "/rora/main/content/create"
+  },
+  {
+   "at": "22:14:15.343Z",
+   "status": 201,
+   "path": "/rora/main/content/create"
+  },
+  {
+   "at": "22:14:28.888Z",
+   "method": "GET",
+   "path": "/rora/main/content/list",
+   "query": {
+    "authorUserId": "30",
+    "limit": "20"
+   }
+  },
+  {
+   "at": "22:14:29.080Z",
+   "status": 204,
+   "path": "/rora/main/content/list"
+  },
+  {
+   "at": "22:14:29.823Z",
+   "status": 200,
+   "path": "/rora/main/content/list"
+  },
+  {
+   "at": "22:14:33.219Z",
+   "method": "GET",
+   "path": "/rora/main/content/3479",
+   "query": {}
+  },
+  {
+   "at": "22:14:33.975Z",
+   "status": 200,
+   "path": "/rora/main/content/3479"
+  }
+ ],
+ "created": [
+  {
+   "id": 3479,
+   "postType": "post",
+   "review": {
+    "status": "in_review",
+    "reason": "uncertain_result"
+   },
+   "authorUserId": 30,
+   "media": 1
+  }
+ ],
+ "attach": "attached after the chooser opened",
+ "attachedShown": 2,
+ "lastList": {
+  "count": 3,
+  "hasMore": false,
+  "items": [
+   {
+    "id": 3479,
+    "type": "post",
+    "mod": "under_review_notice",
+    "restricted": false,
+    "media": 1
+   },
+   {
+    "id": 13,
+    "type": "tweet",
+    "mod": "full",
+    "restricted": false,
+    "media": 0
+   },
+   {
+    "id": 12,
+    "type": "post",
+    "mod": "full",
+    "restricted": false,
+    "media": 4
+   }
+  ]
+ },
+ "sheetItems": [
+  "Friends · 1",
+  "Main posts",
+  "Account settings",
+  "Cancel"
+ ],
+ "deletedIds": [],
+ "after": {
+  "3479": 200
+ },
+ "listedBeforeDelete": [
+  {
+   "id": "3479",
+   "state": "in_review"
+  },
+  {
+   "id": "13",
+   "state": "visible"
+  },
+  {
+   "id": "12",
+   "state": "visible"
+  }
+ ],
+ "ended": "2026-10-05T22:14:33.975Z"
+}

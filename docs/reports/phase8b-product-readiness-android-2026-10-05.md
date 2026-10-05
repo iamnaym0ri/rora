@@ -5,7 +5,7 @@ Android Claude assignment (`docs/parking.md`, 5 Oct 2026, 14:52–14:54 Chicago)
 `phase8b-product-readiness-android-2026-10-05-evidence/`. **Status file:** `docs/mobile/product-readiness/android-status.json`.
 **Owner copy:** `C:\Users\Joshua\Downloads\roraDev\2026-10-05-phase8b-main-closure-android\`.
 
-**Status: LIVING REPORT, checkpoint 1. Stage 2 (Main), WORKING — not `MAIN_ANDROID_READY`.**
+**Status: LIVING REPORT, checkpoint 2 (22:30Z). Stage 2 (Main), WORKING — not `MAIN_ANDROID_READY`. Candidate C1 = `7c71eb6755e73892097b7efa4eacb2d59cad46af` (published, installed on the A16 as pr-3).**
 
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT. Tiers: *live* (real server, real app on the A16),
 *harness* (an answer injected through DevTools before the server; the case says which), *unit/contract* (node).
@@ -87,14 +87,58 @@ Still needed live, with `[8B test]` traffic (W-A step 6): 1 → 2 → 10 message
 (and the Messages badge), Dismiss then a new message bringing `dm:2` back; read elsewhere; a live expired token (> 15
 min); account switch (W-S); the badge on the inbox icon; two senders when a third adult exists.
 
-### 3.2 Durable Main posts on profiles — in progress
+### 3.2 Main posts: built, passed, then retired by the owner (no tweets or posts in Main)
 
-The existing route `GET /rora/main/content/list?authorUserId=` already has the required authorization (the viewer's own
-posts in any visibility; others' public posts, and friends-only posts only between mutual friends; Verse posts excluded;
-held/soft-hidden posts only to their author, with `_moderation.viewerVisibility` `under_review_notice`/`own_content`;
-removed posts redacted). **No server dependency.** The profile-actions "Main posts" surface is being built against it.
+**Owner decisions, 2026-10-05 (~22:17Z and ~22:25Z, given directly to this track; for the coordinator):**
+1. "Rora main moved away from posts and tweets, the main profile only shows verse posts now which is the verses the user
+   makes which behave as posts in rora main, there is no more tweets or posts and such an option shouldn't be shown to
+   users anymore." This **supersedes** brief §6 "Main posts must remain reachable" (the profile Posts surface) and
+   §6/§10.2 "Keep Create on Main as the first phone-menu item".
+2. "Also remove the logout button from the menu."
 
-### 3.3 DM history across the participant-profile round-trip — in progress
+What was built and proven before decision 1 arrived (kept as evidence, code reverted):
+
+| Item | Result |
+|---|---|
+| API | `GET /rora/main/content/list?authorUserId=` already enforced the right audience (own posts at any visibility; others' public posts, friends-only only between mutual friends; held/soft-hidden only to the author as `under_review_notice`/`own_content`): no server dependency |
+| Surface (`helper/main-posts`, merged `040b5a9c`) | profile actions / corner menus "Main posts" → list/detail, author state, confirmed Delete; 18 unit tests |
+| Live on pr-2 (22:08–22:15Z, `runs/main-posts-pr-2.json`, `runs/main-posts-held-pr-2.json`, `runs/main-posts-cleanup-3479.json`) | **PASS**: private tweet listed after a cold restart, detail and Back, Delete from the surface (DELETE 200, GET 404); a private picture post (64×64 blue square) answered **201 with `review {status: in_review, reason: uncertain_result}`**, the composer said "Your post is in review · Only you can see it until it's checked.", the surface showed it **In review** to its author with Delete and no Like, deleted (404). This is also the live proof of the held-Main create feedback (`14c6cb58`) |
+
+After decision 1 (`53803f26`, `7c71eb67`):
+- The surface is **reverted whole** (`53803f26`, revert of the merge; recoverable from `ebbe21dc`).
+- **Every way into the tweet/post composer is removed**: the phone menu's "Create on Main", the desktop top bar's Create,
+  the Overview and Verse-preview tablet pills (`7c71eb67`). The composer code stays in the tree, unreachable. Members
+  post to Main by making a Verse (Verse hub › Create), unchanged.
+- Decision 2: **Log out is gone from the phone menu**; signing out stays in Settings (header Log out; Sessions › Sign out),
+  asserted by a contract test so nobody is stranded.
+- `MainShell.jsx` legal binding re-recorded (`06c756d9…` → `f7849d6a…`), 306/306.
+- For the server/coordinator: existing Main tweets/posts stay stored (account 30 has two of its own) and are now
+  unreachable in the app; whether to keep, archive or retire them is a server/product follow-up. Main content routes
+  stay for older clients.
+
+### 3.3 DM history across the participant-profile round-trip — FIXED (`84193268`, from `helper/dm-history` `ac14f0e0`)
+
+**Root cause** (lines at `32b75fb0`): `/profile/:username` is its own route outside the shell (`src/main.jsx:115` vs
+`:126-133`), so opening the peer's profile unmounts Messages; the module memory kept only the newest 40 rows
+(`MessagesSection.jsx:146,163`, `messages.slice(-40)`) with no paging or cursors; the remount's load was one page that
+replaced the list (`:853-854`, older cursor reset `:1268-1269`); and the position was restored as a distance from the
+bottom measured on the long list and applied to the short one, clamping to 0 (`hooks/useMessageScroll.js:53`). With
+one page loaded both lists matched, which is why 698 → 698 worked on the iPhone.
+
+**Fix:** `lib/conversationMemory.js` keeps the conversation open last whole (rows, the server's paging answer with its
+opaque `nextBefore`, the since cursor), other recent conversations their newest page; account-scoped, cleared on every
+session reset, bounded (12). The return marks it loaded and its quiet load is the existing covering reread
+(`threadPaging.js`, limit = rows shown ≤ 200: edits and unsends made meanwhile are picked up, no page dropped).
+`lib/readingAnchor.js`: leaving records the first message in view and its offset (server rows carry
+`data-message-id`), coming back puts that message where it sat and holds it while pictures load; rows added above the
+reader no longer pull the view to the bottom. Tests: 18 new (`conversationReturn.test.mjs`) + a Playwright spec that
+fails on the old code and passes on the fix.
+
+**Device (pr-2, 22:07Z, live, `runs/history-roundtrip-pr-2-after-fix.json`): PASS.** 80 rows (`msg 149…228`) parked at
+scrollTop 500 (top row `msg 161`, offset −15) → profile → Back → **80 rows, same first row, `msg 161` at −15,
+scrollTop 500**, at +0.6 s and +3.1 s; "Load older" still offered; the return's reread was one `limit=80` GET.
+Not covered by this fix (recorded): a shared Main/Verse post opened from a DM and Back keeps the pages but not the
+position; the Verse preview's Back goes to the Verse hub, not the conversation.
 
 **Reproduced on the A16 (pr-1, 21:08Z, live, read-only; `scripts/history-profile-roundtrip.mjs`,
 `runs/history-roundtrip-pr-1-before-fix.json`):** conversation 2 opened with 40 rows; "Load older messages" → 80;
@@ -102,13 +146,26 @@ parked at scrollTop 500 (top row a missMakim4 message); header name → `/profil
 **40 rows at scrollTop 0**, the top row now the newest page's first message. Same failure as the iPhone's (80 → 40,
 scroll 0): shared code, not platform.
 
-### 3.4 Accessibility (text scale with iOS `04ffe41f`, larger-text clipping, reduced-motion sheets, Command Panel launcher click) — in progress
+### 3.4 Accessibility
+
+**Command Panel launcher — FIXED (`bc1d372e`).** Confirmed in source: the launcher opened only on pointerup without a
+drag or on Enter/Space keydown; it had no click handler, and VoiceOver/TalkBack activate with a click that carries no
+pointer events. A self-verse seals Back and the panel holds the only Exit Verse, so those users could be trapped. Now
+the button's own click opens it (tap, Enter/Space via native button activation, screen-reader activation), pointer
+events only drag, and only the click right after a real drag is swallowed (500 ms). Contract test 4/4.
+**Device (pr-2, 22:15Z, Verse `artwork`, `runs/launcher-click-pr-2.json`): PASS** — a plain `element.click()` (the
+screen-reader event shape) opened the "Verse menu" dialog exactly once, with Exit Verse; a real tap (adb input at the
+launcher's centre) opened it exactly once; Exit Verse left the Verse. Real TalkBack/VoiceOver remain W-M rows.
+
+**Text scale with iOS `04ffe41f`, larger-text clipping, reduced-motion sheets** — on `helper/a11y-fixes`, under review.
 
 ## 4. Builds on the A16
 
 | Tag | Source | APK SHA-256 | Installed | Notes |
 |---|---|---|---|---|
 | mc-n1 | `a8bda457` | `efc8d587…618fa` | 18:52:30Z | carried from the previous checkpoint; = C0's Android app code |
+| pr-3 = **C1** | `7c71eb67` (owner decisions on `53803f26`) | `daca5825f34eb31cd09d23b4bb035be70b75082563c21bccaf23cffa7d21047a`, 25,039,118 B | 22:22:13Z, in place | web assets 159, digest `bffe4423…80bc` = synced; cold 1.1 s, account 30, binding active. Menus (`runs/menus-pr-3.json`): **PASS** — phone menu Settings / Verse Settings / Take the tour / Send feedback / Report a bug / Cancel (no Create on Main, no Log out); profile sheets without Main posts; no Create or composer on Feed, Overview, Verse Hub, Messages; Settings shows Log out |
+| pr-2 | `040b5a9c` (+ history fix, launcher fix, Main posts) | `7d80d5fd53918dcd15cd3edcbc57a088d10893235a888a64afcbe50fa1f78ddd`, 25,050,954 B | 22:07:14Z, in place | history PASS, launcher PASS, Main posts PASS (§3.2–3.4) |
 | pr-1 | `b864faaa` (inbox v2) | `3d714b5c012e0542d0e86f11c02c7efca91fb9a6660a8bd877a31309ffbc241b`, 25,039,018 B | 20:59:41Z, in place, data kept | debug signer `2883ac87…1556`, 1.0.0 (2); web assets 159, digest `bdb8acc7…8918` = synced; Firebase app id as before. First launch (`runs/launch-pr-1.json`): cold 1.45 s, account 30, registration 200 protocol 2 with display credential, binding `active`, tag `1a9835e1` (unchanged) |
 
 ## 5. Cross-track findings (evidence for the existing owners)

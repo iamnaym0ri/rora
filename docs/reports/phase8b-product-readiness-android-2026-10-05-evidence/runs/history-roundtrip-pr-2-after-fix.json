@@ -1,0 +1,189 @@
+{
+ "started": "2026-10-05T22:07:52.903Z",
+ "presses": 1,
+ "thread": "2",
+ "steps": [
+  {
+   "label": "opened",
+   "open": true,
+   "route": "/main/messages",
+   "header": "present",
+   "rows": 40,
+   "firstKey": "msg 189",
+   "lastKey": "msg 228",
+   "scrollTop": 1494,
+   "scrollHeight": 2116,
+   "clientHeight": 622,
+   "olderButton": true,
+   "topRow": {
+    "key": "msg 212",
+    "offset": -6
+   }
+  },
+  {
+   "label": "after older 1",
+   "open": true,
+   "route": "/main/messages",
+   "header": "present",
+   "rows": 80,
+   "firstKey": "msg 149",
+   "lastKey": "msg 228",
+   "scrollTop": 3020,
+   "scrollHeight": 3642,
+   "clientHeight": 622,
+   "olderButton": true,
+   "topRow": {
+    "key": "msg 212",
+    "offset": -5
+   }
+  },
+  {
+   "label": "parked at 500",
+   "open": true,
+   "route": "/main/messages",
+   "header": "present",
+   "rows": 80,
+   "firstKey": "msg 149",
+   "lastKey": "msg 228",
+   "scrollTop": 500,
+   "scrollHeight": 3642,
+   "clientHeight": 622,
+   "olderButton": true,
+   "topRow": {
+    "key": "msg 161",
+    "offset": -15
+   }
+  },
+  {
+   "label": "on profile",
+   "route": "/profile/iamnaym0ri"
+  },
+  {
+   "label": "back +0.6s",
+   "open": true,
+   "route": "/main/messages",
+   "header": "present",
+   "rows": 80,
+   "firstKey": "msg 149",
+   "lastKey": "msg 228",
+   "scrollTop": 500,
+   "scrollHeight": 3642,
+   "clientHeight": 622,
+   "olderButton": true,
+   "topRow": {
+    "key": "msg 161",
+    "offset": -15
+   }
+  },
+  {
+   "label": "back +3.1s",
+   "open": true,
+   "route": "/main/messages",
+   "header": "present",
+   "rows": 80,
+   "firstKey": "msg 149",
+   "lastKey": "msg 228",
+   "scrollTop": 500,
+   "scrollHeight": 3642,
+   "clientHeight": 622,
+   "olderButton": true,
+   "topRow": {
+    "key": "msg 161",
+    "offset": -15
+   }
+  }
+ ],
+ "routeBefore": "/profile/mr.jj",
+ "verdict": {
+  "rowsKept": true,
+  "rowsBefore": 80,
+  "rowsAfter": 80,
+  "sameTopRow": true,
+  "topRowOffsetDelta": 0,
+  "scrollBefore": 500,
+  "scrollAfter": 500
+ },
+ "requests": [
+  {
+   "method": "GET",
+   "path": "/rora/main/messages/threads",
+   "query": {}
+  },
+  {
+   "method": "GET",
+   "path": "/rora/main/messages/threads",
+   "query": {}
+  },
+  {
+   "method": "GET",
+   "path": "/rora/main/messages/threads/2",
+   "query": {
+    "limit": "40"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rora/main/messages/threads/2",
+   "query": {
+    "limit": "40",
+    "since": "2026-10-04T06:45:50.638+00:00|…"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "query": {}
+  },
+  {
+   "method": "GET",
+   "path": "/rora/main/messages/threads/2",
+   "query": {
+    "limit": "40",
+    "before": "2026-10-03T20:40:38.866+00:00|…"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rora/main/messages/threads/2",
+   "query": {
+    "limit": "40",
+    "since": "2026-10-04T06:45:50.638+00:00|…"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rora/main/messages/threads",
+   "query": {}
+  },
+  {
+   "method": "GET",
+   "path": "/rora/main/messages/threads/2",
+   "query": {
+    "limit": "80"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rora/main/messages/threads/2",
+   "query": {
+    "limit": "80"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rora/main/messages/threads",
+   "query": {}
+  },
+  {
+   "method": "POST",
+   "path": "/rora/main/messages/threads/2/read",
+   "query": {}
+  },
+  {
+   "method": "GET",
+   "path": "/rora/main/messages/threads",
+   "query": {}
+  }
+ ],
+ "ended": "2026-10-05T22:08:06.856Z"
+}

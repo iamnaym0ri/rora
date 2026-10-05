@@ -3,29 +3,53 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "WORKING: integration done, shared Main fixes in progress; not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-05T20:40:00Z",
+  "trackState": "WORKING: candidate C1 published and verified on the A16; accessibility batch (C2) under review; owner windows pending; not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-05T22:30:00Z",
   "branch": "android/phase8b-device-testing",
+  "ownerDecisions": [
+    {
+      "atUtc": "2026-10-05T~22:17Z",
+      "givenTo": "android track directly (owner); for the coordinator",
+      "decision": "Rora Main has no tweets or posts any more. A Main profile shows only Verse posts (the Verses a member makes, which behave as posts in Main). No option to make or view tweets/posts is shown to members.",
+      "supersedes": "brief §6 'Main posts must remain reachable' (profile Posts surface) and 'Keep Create on Main as the first phone-menu item'",
+      "applied": "53803f26 (Main posts surface reverted whole) + 7c71eb67 (every tweet/post composer entry removed: phone menu, desktop top bar, Overview and Verse-preview tablet pills)"
+    },
+    {
+      "atUtc": "2026-10-05T~22:25Z",
+      "givenTo": "android track directly (owner)",
+      "decision": "Remove the logout button from the menu.",
+      "applied": "7c71eb67 (phone menu sheet's Log out removed; signing out stays in Settings: header Log out and Sessions > Sign out)"
+    }
+  ],
+  "candidate": {
+    "id": "C1",
+    "sha": "7c71eb6755e73892097b7efa4eacb2d59cad46af",
+    "integrationReady": true,
+    "kind": "shared JS/CSS only on top of the pinned inputs; no Android-native or iOS-native change since C0, so the iPhone gets all of it by merging this SHA (iOS 04ffe41f and the build helper are already inside)",
+    "contents": [
+      "b864faaa inbox v2 client (list/count/ack/read/read-all/dismiss; one row per conversation with authorized identity and protected picture; exact counts, 9+; snapshot-token expiry handled without acting on unseen messages)",
+      "bc1d372e Command Panel launcher opens on a plain click (screen-reader activation), once per tap, never after a drag",
+      "84193268 DM history: every loaded page, cursors and the reading position survive the participant-profile round-trip",
+      "53803f26 + 7c71eb67 owner decisions above (no tweet/post surfaces or Create; no Log out in the phone menu)"
+    ],
+    "nextCandidate": "C2 = C1 + accessibility batch (text scale read once from iOS text-size-adjust or the Android probe; larger-text clipping in Verse Hub tabs, profile stats/tabs, Settings rail; reduced-motion comment sheet and inbox panel). Shared CSS/JS only."
+  },
   "codeTip": {
-    "sha": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6",
-    "what": "merge of the pinned inputs below onto Android a8bda457; no app-code change of its own",
+    "sha": "7c71eb6755e73892097b7efa4eacb2d59cad46af",
     "tested": {
-      "test:mobile": "155 pass, 1 skipped, 0 fail",
-      "test:account-state": "150/150",
-      "legalBindings": "306/306 verified (assertLegalArtifactIntegrity), activationAllowed false"
+      "test:account-state": "186/186",
+      "test:mobile": "155 pass, 1 skipped",
+      "legalBindings": "306/306 (MainShell.jsx re-recorded 9aad233d -> f7849d6a over b864faaa and 7c71eb67), activationAllowed false",
+      "eslint": "clean on changed files"
     }
   },
   "inputs": {
-    "server": {
-      "sha": "6b88d0c3a341061a2e078bde50852f3663331330",
-      "mergedVia": "38a910cf85739dd9a7cbfd81f47aa73e2f0c43fb (docs-only successor; every path in 6b88d0c3..38a910cf is under docs/)",
-      "backendTreeCheck": "backend-logic/ byte-identical to 6b88d0c3 after the merge"
-    },
+    "server": { "sha": "6b88d0c3a341061a2e078bde50852f3663331330", "mergedVia": "38a910cf85739dd9a7cbfd81f47aa73e2f0c43fb (docs-only successor)" },
     "android": "a8bda4575b7af72dc44712ade4980cad3f63f7cc",
     "ios": {
       "textSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
       "checkpointDocs": "5124908aae2600d4367b008e860a20261a454e19",
-      "buildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc (rora-frontend/ios/rora-build.sh; reviewed: public build values only)"
+      "buildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc"
     },
     "rejected": []
   },
@@ -35,64 +59,42 @@
     "docs/mobile/product-readiness/android-status.json",
     "docs/reports/phase8b-product-readiness-android-2026-10-05*"
   ],
-  "candidate": {
-    "id": "C0 (interim)",
-    "sha": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6",
-    "integrationReady": "interim: usable for iPhone testing of the a8bda457 shared changes with iOS 04ffe41f; superseded by C1",
-    "appCodeVsA16Install": "rora-frontend app code identical to a8bda457 except ios/App/App/SceneDelegate.swift and ios/rora-build.sh; shared/legal/release.json differs only in the server's backend fingerprints",
-    "nextCandidate": "C1 will add: inbox v2 client (list/count/ack/read/read-all/dismiss, grouped identity rows), durable Main posts surface on profiles, text-scale alignment with 04ffe41f and larger-text clipping fixes, reduced-motion sheet gaps, Command Panel launcher click activation, DM history kept across the participant-profile round-trip"
-  },
   "installed": {
     "a16": {
       "device": "Galaxy A16 SM-A166U, Android 16",
-      "build": "mc-n1",
-      "appSource": "a8bda4575b7af72dc44712ade4980cad3f63f7cc",
-      "apkSha256": "efc8d5873d1526d5d862557872bbd8222ba55bbf4c0629a185a8ccadc69618fa",
-      "apkBytes": 25036194,
-      "signer": "laptop debug signer",
+      "build": "pr-3",
+      "appSource": "7c71eb6755e73892097b7efa4eacb2d59cad46af (= C1)",
+      "apkSha256": "daca5825f34eb31cd09d23b4bb035be70b75082563c21bccaf23cffa7d21047a",
+      "apkBytes": 25039118,
+      "webAssets": "159 files, digest bffe4423...80bc, APK = synced",
+      "signer": "laptop debug signer 2883ac87...1556",
       "version": "1.0.0 (2)",
-      "installedAtUtc": "2026-10-05T18:52:30Z",
-      "verifiedAtUtc": "2026-10-05T20:12:00Z (installed base.apk pulled and hashed)",
+      "installedAtUtc": "2026-10-05T22:22:13Z",
       "account": "mr.jj (30)",
-      "pushBinding": "active, protocol 2 (as of 19:10Z report)"
+      "pushBinding": "active, protocol 2, display credential, tag 1a9835e1 (launch probe 22:22Z)"
     },
     "iphone": "not reported by this track; see ios-status.json"
   },
   "server": {
-    "deployedReported": "6b88d0c3a341061a2e078bde50852f3663331330 (server report; not independently re-verified by this track yet)",
-    "contracts": {
-      "notification": "r5, protocol 2, cohort 28,30, development APNs",
-      "inbox": "docs/mobile/main-inbox-v2-contract-2026-10-05.md"
-    }
+    "deployedReported": "6b88d0c3 (server report); the live v2 inbox and content routes answered as documented through the A16 session",
+    "contracts": { "notification": "r5, protocol 2, cohort 28,30, development APNs", "inbox": "docs/mobile/main-inbox-v2-contract-2026-10-05.md" }
   },
-  "unresolvedFindings": [
-    {
-      "id": "A-1 inbox identity/grouping",
-      "state": "client integration of inbox v2 in progress (server v2 live)",
-      "repro": "Inbox shows one row per DM message without sender identity on legacy /rora/main/inbox"
-    },
-    {
-      "id": "A-2 Main posts unreachable after publishing",
-      "state": "profile 'Main posts' surface in progress against existing GET /rora/main/content/list?authorUserId= (no server dependency found)",
-      "repro": "publish a Main post, close the composer: no surface lists it"
-    },
-    {
-      "id": "A-3 DM history lost on profile round-trip (iPhone repro)",
-      "state": "fix in progress",
-      "repro": "DM, Load older to 80, scrollTop 500, header name -> profile -> Back: 40 messages at scrollTop 0"
-    },
-    {
-      "id": "A-4 larger-text clipping, reduced-motion sheets, Command Panel launcher click",
-      "state": "fixes in progress",
-      "repro": "iOS follow-up report (5124908a) B-1 accessibility rows; launcher has no click handler"
-    }
+  "checks": [
+    { "what": "inbox v2 open/rows/identity/pictures/Load more; actions with harness-answered POSTs (read, expired-token resend, changed-no-resend, dismiss, read-all, ack)", "build": "pr-1", "result": "PASS (live list; harness actions)" },
+    { "what": "DM history profile round-trip", "build": "pr-1 FAIL (80 -> 40, scroll 0) / pr-2 PASS (80 kept, same message at the same offset, scrollTop 500)" },
+    { "what": "Command Panel launcher: element.click() and a real tap each open the Verse menu once; Exit Verse leaves", "build": "pr-2", "result": "PASS" },
+    { "what": "held Main create 201 in_review + composer wording; Main posts surface", "build": "pr-2", "result": "PASS, then retired by owner decision (code reverted; fixtures 3477-3479 deleted, 404)" },
+    { "what": "menus: no Create on Main / top Create / composer anywhere; no Log out in the phone menu; no Main posts in profile sheets; Settings keeps Log out", "build": "pr-3", "result": "PASS" }
   ],
-  "testWindow": {
-    "active": "none",
-    "reserved": "none known; W-A/W-M need the owner (iPhone peer cues, second viewer, TalkBack)"
-  },
+  "unresolvedFindings": [
+    { "id": "A-4", "state": "accessibility batch on helper/a11y-fixes (3 commits), under review for C2", "repro": "iOS follow-up 5124908a: clipping at 135/200 %; reduced-motion sheets" },
+    { "id": "A-5", "state": "found, not yet fixed: the dormant Main composer's close asks with window.confirm('Discard this draft?'), a native system dialog; unreachable since 7c71eb67", "repro": "n/a now (no entry point)" },
+    { "id": "S-1 (server, observation)", "state": "an old actionable friend request whose sender is now 'Unavailable account' still offers Accept/Reject in inbox v2", "repro": "account 30, event:36" },
+    { "id": "S-2 (server/product, follow-up)", "state": "existing Main tweets/posts stay stored and are unreachable in the app after the owner decision", "repro": "account 30 has two" }
+  ],
+  "testWindow": { "active": "none", "reserved": "none known; W-A (inbox live traffic 1/2/10 from the iPhone, sends), W-M (TalkBack, Block/Report submission, call) need the owner" },
   "nextRunnableWork": [
-    "inbox v2 client and live A16 checks (read-only list first; actions only on [8B test] traffic)",
-    "merge and device-verify the posts, accessibility and history fixes; publish C1"
+    "review, merge and device-check the accessibility batch; publish C2",
+    "W-A preparation: inbox burst observer and send/lost-response cases on C1/C2"
   ]
 }
