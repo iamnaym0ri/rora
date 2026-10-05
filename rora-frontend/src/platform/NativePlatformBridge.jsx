@@ -24,7 +24,7 @@ import toast from 'react-hot-toast';
 import axios from '../axios.jsx';
 import { useAuth } from '../useAuth.js';
 import { appLinkOrigins, isNativeTrial, openExternal, trialSiteOrigin } from './native.js';
-import { parseInternalDestination } from './urlPolicy.js';
+import { mailtoHref, parseInternalDestination } from './urlPolicy.js';
 import { cancelMobileOAuth, finishMobileOAuth } from './mobileOAuth.js';
 import { currentAttachment, recheckNotificationBinding, syncPush } from './pushController.js';
 import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from './pushTap.js';
@@ -281,6 +281,10 @@ export default function NativePlatformBridge() {
       const attachmentUrl = protectedAttachmentUrl(anchor.getAttribute('href'), apiOrigin());
       if (attachmentUrl) { event.preventDefault(); void exportNativeAttachment({ url: attachmentUrl, name: anchor.download || anchor.textContent?.trim() }); return; }
       if (anchor.protocol === window.location.protocol && anchor.host === window.location.host) return;
+      // A mail link goes to the phone's mail app: left to the WebView, whose
+      // navigation outside the app Capacitor hands to the OS (Android
+      // ACTION_VIEW, iOS UIApplication.open), instead of being refused below.
+      if (mailtoHref(anchor.href)) return;
       event.preventDefault();
       const path = parseInternalDestination(anchor.href, trialSiteOrigin(), appLinkOrigins());
       if (path) void navigateProduct(path).catch(() => toast.error('This link cannot be opened.'));
@@ -288,7 +292,13 @@ export default function NativePlatformBridge() {
     };
     document.addEventListener('click', click, true);
     const originalOpen = window.open;
-    window.open = value => { const url = String(value); if (protectedAttachmentUrl(url, apiOrigin())) void exportNativeAttachment({ url }); else { const path = parseInternalDestination(url, trialSiteOrigin(), appLinkOrigins()); void (path ? navigateProduct(path) : openExternal(url)).catch(() => toast.error('This link cannot be opened.')); } return null; };
+    window.open = value => {
+      const url = String(value);
+      const mail = mailtoHref(url);
+      // The share sheet's Email: the same hand-over to the OS as a mail link.
+      if (mail) { window.location.assign(mail); return null; }
+      if (protectedAttachmentUrl(url, apiOrigin())) void exportNativeAttachment({ url }); else { const path = parseInternalDestination(url, trialSiteOrigin(), appLinkOrigins()); void (path ? navigateProduct(path) : openExternal(url)).catch(() => toast.error('This link cannot be opened.')); } return null;
+    };
     return () => {
       stopped = true;
       clearTimeout(launchHoldTimer.current);

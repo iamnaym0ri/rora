@@ -41,6 +41,19 @@ export function parseInternalDestination(value, siteOrigin, linkOrigins = []) {
     return url.pathname + (params.size ? `?${params}` : '');
   } catch { return null; }
 }
+/**
+ * A mail link the app may hand to the phone's mail app (Contact, Child
+ * safety, Delete account, the share sheet's Email). Only `mailto:`, bounded,
+ * with no raw whitespace or control bytes; nothing here widens which web
+ * links the app opens (externalHttps stays https-only).
+ */
+export function mailtoHref(value) {
+  if (typeof value !== 'string' || value.length > 2048 || /[\\\u0000- \u007f]/.test(value)) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'mailto:' ? url.href : null;
+  } catch { return null; }
+}
 export function externalHttps(value) {
   try {
     const url = new URL(value);
