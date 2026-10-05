@@ -41,7 +41,7 @@ await check("railway", async () => {
     return result.data;
   };
   const services = {};
-  for (const [name, id] of Object.entries({ api: "6c69ae7e-7a42-40a1-9cf7-45936d7e298c", dispatcher: "d1aadb19-79ef-4302-a31b-efa420cf9b0d" })) {
+  for (const [name, id] of Object.entries({ api: "6c69ae7e-7a42-40a1-9cf7-45936d7e298c", dispatcher: "d1aadb19-79ef-4302-a31b-efa420cf9b0d", embed: "93baea88-56c5-4451-b0dd-e87c3256c05a" })) {
     const deployments = (await query("query($s:String!,$e:String!){deployments(first:3,input:{serviceId:$s,environmentId:$e}){edges{node{id status createdAt meta}}}}", { s: id, e: environment })).deployments.edges;
     const v = (await query("query($p:String!,$e:String!,$s:String){variables(projectId:$p,environmentId:$e,serviceId:$s)}", { p: project, e: environment, s: id })).variables;
     services[name] = { id, cohort: v.RORA_PUSH_V2_COHORT || null, deployments: deployments.map(({ node: d }) =>

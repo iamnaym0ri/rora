@@ -10,7 +10,7 @@ Status: **IN_PROGRESS**. This is the server track for the owner/coordinator, exe
 - Live API health reports `235840be2c72b7d5284076934a9d1fc385adc360`, healthy database/session store/Redis. Railway separately confirms API `d01ddc01-4aa5-485e-b0c6-53d8ab58c8f8` and dispatcher `0e3cbe0b-25d9-4b7d-b900-dc3cb40603f9`, both SUCCESS from that source.
 - Both Railway services retain `RORA_PUSH_V2_COHORT=28,30`. Production attached bindings are Android account 30 and iOS account 28, protocol 2, revision 19, confirmed, development environment. No setting changed.
 - GitHub SSH is unavailable: the existing agent socket has no identities. Owner initially asked to unlock existing key; no replacement created. The already connected GitHub app subsequently allowed authoritative reads: published main is `3b28b1c017c3fe642e495f06e8a2be83e5157288`, Android `0dc91c9789c1ae19ef2646efbc5fe5866cf86870`, iOS `cd4021723c9a5b0e8644127f9c3861a5ff88be8c`. The iOS successor changes only two reports relative to cached `a35102c0460cb6b635af0fd5f90d4d44f955f739`; shared-source compatibility proofs remain applicable. Its D3 interpretation is still stale. Publication via the existing connector is being prepared; unlocking SSH is no longer needed for branch inspection.
-- No unexpired privileged operator session exists in production. Owner asked once for private access to an existing authorized session; no synthetic operator or privilege grant will substitute.
+- Operator access: owner confirmed an active root portal session; read-only database check at 06:11:59Z verifies one active, unexpired root session. Browser/session access method is still needed for real live moderator requests. No synthetic operator or privilege grant substitutes for it.
 - The daemon restarted during orientation. All isolated worktrees survived, with no implementation edits yet saved; the three helpers were restarted after verification. No production mutation preceded the restart.
 - Existing daily recovery point completed successfully at 2026-10-05T04:19:01Z (`rora-recovery-20261005T041846Z.cms`). Retrieved encrypted and decrypted privately for a configuration-only schema rehearsal; personal rows are not loaded into the proof template. Backup is same-host and does not prove host-loss recovery.
 
@@ -23,7 +23,13 @@ Vercel's saved API credential currently returns 403, so its deployment ID is not
 - PASS: restored configuration-only template matches all nine compared live function definitions (`proof-schema-parity.json`).
 - PASS: account replacement/registration/revocation rehearsal, 20/20, with real PostgreSQL/PostgREST and synthetic identities (`account-replacement-rehearsal.json`). Includes old/new owner races, failed compensation, transaction-bound detach, unaffected installations and r5 ordinary-expiry semantics. This is not a physical-phone login test.
 - PASS on the baseline: selected legal content and source bindings, using `assertLegalArtifactIntegrity` and `assertLegalServingReady`. The separate future-activation check remains intentionally unresolved (prerequisites, intended selections, release evidence); no legal activation was attempted.
-- Moderation/privacy/metadata implementation and integrated verification are still in progress. No new migration or code has reached production.
+- PASS: read-position privacy, 6/6 real-stack cases (baseline 2/6), 10 unit and 29 realtime checks; published-client receive/edit/delete/SSE compatibility retained.
+- PASS: reviewed moderation decisions, 19/19 integrated PostgreSQL/PostgREST/session/CSRF/router/race/worker checks; 31/31 existing edit/publication regressions, plus 49 unit checks. Independent review closed Clear hierarchy and appeal replay audit findings.
+- PASS: recipe metadata policy, 54 handler/read checks, 71 worker/gate assertions, 10 current-schema cases and 633 existing metadata/canonical assertions. An additional held-retry feedback correction is being verified before rollout.
+- PASS: combined SQL apply twice, exact rollback/reapply, atomic failure rollback, runtime grants and metadata-edit/approval interaction. Live catalog matches rehearsed baseline. Reuses the verified encrypted 04:19Z recovery point.
+- PASS: three focused Playwright browser tests (stale decision requires explicit refresh/new review; bulk post clearing blocked; queue preview containment) and rebuilt admin portal. Existing bundle-size advisory remains.
+- PASS: selected legal integrity after updating only three changed implementation fingerprints. Legal documents/activation choices unchanged.
+- Owner confirmed no active or scheduled phone measurement window. No new migration or code has reached production yet.
 
 ## Coordinator receipt: historical notification corrections
 
@@ -40,11 +46,11 @@ These are reconciled historical results, not tests rerun in this session. Source
 
 The earlier follow-up report's D3-b non-delivery conclusion and mandatory redo are superseded. New logout code still needs its targeted regression. Keep `changed` absent and the safe extra reread; optional exact read-echo optimization stays deferred.
 
-## Pending scoped contracts (not yet deployed)
+## Concrete scoped contracts (deployment pending)
 
 - **Read-position privacy:** Main participant entries retain `lastReadAt` only for the requesting account, omit it on peers. Equivalent Verse member/other summaries retain only the requesting subaccount's state. Cached summaries must not bypass this rule. Pagination, unread totals and content-free realtime frames remain intact. Cached published clients have no peer receipt UI dependency.
-- **Moderator reviewed version:** post review detail adds `reviewVersion`; Clear/Restore/Classify and appeal overturn require `expectedReviewVersion`. Missing precondition: 428 `review_precondition_required`; stale review: 409 `review_conflict`, refresh required. Existing mobile routes are unaffected. Exact retries must remain safe. Contract subject to completed proof.
-- **Recipe metadata:** reuse existing text policy on public authored metadata, through create/edit/partial update paths. Existing 422 `content_refused` and successful `review.status=in_review` semantics apply. Include held-content filtering for typed Reader/Showcase preview/list/detail paths. Final coverage and compatibility follow integration tests.
+- **Moderator reviewed version:** post review detail adds `reviewVersion`; Clear/Restore/Classify and appeal overturn require `expectedReviewVersion`. Missing precondition: 428 `review_precondition_required`; stale review: 409 `review_conflict`, refresh required. Existing mobile routes are unaffected. Exact retries must remain safe.
+- **Recipe metadata:** reuse existing text policy on public authored metadata, through create/edit/partial update paths. Existing 422 `content_refused` and successful `review.status=in_review` semantics apply. Include held-content filtering for typed Reader/Showcase preview/list/detail paths. Bounded fields and writers are detailed in the metadata sub-report.
 
 ## Required checkpoints and dependencies
 
