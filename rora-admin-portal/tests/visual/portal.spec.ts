@@ -320,27 +320,37 @@ test("queue quarantine and remove confirmations require a reason code", async ({
   await expect(page.getByRole("button", { name: "Confirm" })).toBeEnabled();
 });
 
-test("flagged queue exposes bulk clear for false positives", async ({ page }) => {
+test("flagged posts require detail review before clear", async ({ page }) => {
+  let batchWrites = 0;
   await installPortalMock(page, {
     session: buildSession("mod", ACTIONS.mod),
     queuePending: [],
     queueFlagged: [structuredClone({ ...defaultQueueItem, decision_state: "flagged" })],
+    customHandlers: [({ path, request }) => {
+      if (path === "/actions/batch" && request.method() === "POST") batchWrites++;
+    }],
   });
-  await gotoPortal(page, "/queue?tab=flagged");
+  await gotoPortal(page, "/queue");
+  await page.getByRole("button", { name: "Flagged", exact: true }).click();
 
   await expect(page.getByRole("button", { name: "Bulk clear flagged" })).toBeVisible();
   await page.getByRole("button", { name: "Bulk clear flagged" }).click();
 
-  await expect(page.getByText("Select one or more flagged items to enable bulk clear.")).toBeVisible();
-  await page.getByLabel("Select post:post-1").check();
-  const batchBar = page.locator(".batch-bar");
+  await expect(page.getByText("Select rows in the list to act on them together.")).toBeVisible();
+  await page.getByLabel("Select post post-1").check();
+  const batchBar = page.getByRole("complementary", { name: "Batch actions" });
   await expect(batchBar.getByRole("button", { name: "Clear" })).toBeVisible();
 
   await batchBar.getByRole("button", { name: "Clear" }).click();
-  await expect(page.getByText("This will clear 1 item platform-wide.")).toBeVisible();
-  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(batchBar.getByText(/This will clear 1 subject platform-wide/)).toBeVisible();
+  await page.getByRole("button", { name: "Confirm on 1" }).click();
 
-  await expect(page.getByText("Batch action complete. 1 processed, 0 failed.")).toBeVisible();
+  await expect(page.getByText("Open each post's detail and review its current content before clearing it.")).toBeVisible();
+  expect(batchWrites).toBe(0);
+  await batchBar.getByRole("button", { name: "Exit select", exact: true }).click();
+  await page.getByRole("button", { name: "Review", exact: true }).click();
+  await page.getByRole("button", { name: "Review the full subject", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/p/${TEST_PORTAL_TOKEN}/queue/item/post/post-1`));
 });
 
 test("reports row opens content detail with linked report context", async ({ page }) => {

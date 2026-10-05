@@ -11,7 +11,7 @@
  *
  * This applies the create-time gate to the edited content, before the write:
  *
- *   UNCHANGED  the screened content (text and the set of attachments) is the
+ *   UNCHANGED  the screened content (text, recipe prose and attachments) is the
  *              same — a pin, a cover, a visibility change re-posting what it
  *              was rendered with. The existing gate block is carried forward
  *              untouched, so the decision already made still governs it.
@@ -25,8 +25,8 @@
  *   APPROVED   the edit is written without a block. A post that is already
  *              hidden stays hidden: an edit never releases anything.
  *
- * WHAT COUNTS AS A CHANGE. Text is compared exactly. Attachments are compared
- * as a set of object identities, not URL spellings: the update path turns a
+ * WHAT COUNTS AS A CHANGE. Body and public recipe prose are compared exactly.
+ * Attachments are compared as a set of object identities, not URL spellings: the update path turns a
  * re-posted gateway URL back into the stored Storage URL, so a pin toggle
  * re-spells every URL without changing a byte, and treating that as an edit
  * would hide every approved picture post whenever its owner pinned it.
@@ -44,6 +44,7 @@
  * conservative reading of "changed content receives the required checks".
  */
 
+import { recipePublicationText } from "./recipePublicationText.js";
 import { GATE_OUTCOMES, gateBlockFor, screenForPublication, sourceRevisionFor } from "./publicationGate.js";
 import * as policyService from "./policyService.js";
 import * as repository from "./repository.js";
@@ -154,16 +155,18 @@ export async function screenPostEdit({
   const previousText = String(previous?.text ?? "");
   const previousMedia = mediaItemsOf(previous?.media);
 
-  const changed = !previous || previousText !== nextText || !sameAttachmentSet(previousMedia, nextMedia);
+  const nextMetadata = next?.metadata ?? previous?.metadata;
+  const changed = !previous || previousText !== nextText || !sameAttachmentSet(previousMedia, nextMedia)
+    || JSON.stringify(recipePublicationText(previous?.metadata)) !== JSON.stringify(recipePublicationText(nextMetadata));
   if (!changed) {
-    const respelled = sourceRevisionFor({ text: previousText, mediaUrls: previousMedia })
-      !== sourceRevisionFor({ text: nextText, mediaUrls: nextMedia });
+    const respelled = sourceRevisionFor({ text: previousText, mediaUrls: previousMedia, metadata: previous?.metadata })
+      !== sourceRevisionFor({ text: nextText, mediaUrls: nextMedia, metadata: nextMetadata });
     if (!respelled || !isPendingPublicationHold(await readState(postId))) {
       return { decision: EDIT_DECISIONS.UNCHANGED, gate: null, review: null };
     }
   }
 
-  const gate = await screenForPublication({ text: nextText, mediaUrls: nextMedia, surface, policy });
+  const gate = await screenForPublication({ text: nextText, mediaUrls: nextMedia, metadata: nextMetadata, surface, policy });
   if (gate.outcome === GATE_OUTCOMES.REJECTED) {
     return { decision: EDIT_DECISIONS.REFUSED, gate, safeReason: gate.safeReason, review: null };
   }

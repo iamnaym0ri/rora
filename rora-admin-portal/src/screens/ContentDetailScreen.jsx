@@ -192,6 +192,7 @@ export default function ContentDetailScreen() {
     await api.post(ACTION_ENDPOINTS[actionKey], {
       subjectType,
       subjectId,
+      expectedReviewVersion: payload?.reviewVersion,
       reasonCodes,
       note,
     });
@@ -209,6 +210,7 @@ export default function ContentDetailScreen() {
         subjectType,
         subjectId,
         classification: value,
+        expectedReviewVersion: payload?.reviewVersion,
         note: classificationDraft.note.trim() || undefined,
       });
       setNotice(result?.changed
@@ -278,10 +280,11 @@ export default function ContentDetailScreen() {
     );
   }
 
-  if (error || !payload) {
+  if (!payload) {
     return (
       <section className="screen-panel">
         <div className="inline-error" role="alert">{error || "Subject not found."}</div>
+        <button type="button" className="button button--ghost" onClick={loadItem}>Reload content</button>
       </section>
     );
   }
@@ -289,6 +292,7 @@ export default function ContentDetailScreen() {
   return (
     <section className="screen-panel">
       <PageHeading title={`${formatSubjectType(subjectType)} ${subjectId}`}>
+        <button type="button" className="button button--ghost" onClick={loadItem}>Reload content</button>
         <button type="button" className="button button--ghost" onClick={handleBack}>
           {backLabel}
         </button>

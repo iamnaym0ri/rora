@@ -1,0 +1,54 @@
+{
+  "status": "LOCAL_COMPLETE_DEPENDENCY_PENDING",
+  "task": "parking.md S2.C read-position disclosure",
+  "createdAtUtc": "2026-10-05T06:08:40.012790+00:00",
+  "implementationCommit": "6fcb57029b7501633e7722b4fcee1e05a10c6fc3",
+  "baselineCommit": "dd9b2c04cf8ebc0d65e5083fb37438c847739c5e",
+  "sourceSha256": {
+    "backend-logic/roraArch/models/messagingModel.js": "c584eb8c057b6d924a09eb2255f4ee3792e716b1ac084a1e91bb71912d587b73",
+    "backend-logic/verseArch/verseModel.js": "9d3482c0b892b91a61204e5639a261c9ecaf2b6f0b26062e9cfa335ee050b62a",
+    "backend-logic/verseArch/contracts/dmThreadCachePrivacy.js": "83da092af839dd89d18cd1e6105c2a35c67caae9e45fdae9eac9d5923fb9aa81",
+    "backend-logic/roraArch/models/verseHubModel.js": "e73459d26517ab2a057aa7f50d120fd94919cee51c392d9d0543268e22c2ac22",
+    "backend-logic/roraArch/models/identityModel.js": "960f2df360bd5bb185a2ba4059ae4cc8007c7bf7b6babfc1383184c3e42441bc",
+    "backend-logic/verseArch/selfVerse/selfVerseIdentity.js": "4b50e71523daf6c233bd3fd5eab0833b71feb7cc98f8be993fb985af08391415",
+    "backend-logic/tests/messagesReadPrivacy.pgproof.mjs": "bf30595bec0a82a59f815437e8bdc078be46797c82b29431672194419fc5c9a2",
+    "backend-logic/tests/dmThreadCachePrivacy.test.mjs": "070d69c1f93b742514632f0fd70fb0b2cc784a845e1bb4490c6f07865e95c1d3",
+    "shared/legal/release.json": "665cf380c938b2ecc4d8adb5caea29d5c46cfc318a3c39483c7d8092fb8c13d6"
+  },
+  "tests": {
+    "baseline": {
+      "pass": 2,
+      "fail": 4,
+      "meaning": "Main dm/group, Verse DM and old-cache disclosure regressions fail on unfiltered base; both client exercises pass"
+    },
+    "fixedStack": {
+      "pass": 6,
+      "fail": 0
+    },
+    "unitCursorLegal": {
+      "pass": 10,
+      "fail": 0
+    },
+    "realtimeGateway": {
+      "pass": 29,
+      "fail": 0
+    }
+  },
+  "contracts": {
+    "canonicalThreadReadPosition": "lastReadAt present only for requesting account/Verse subaccount; peer key omitted",
+    "cachedDmThreads": "raw member lastReadAt and last_read_at omitted from all acc_settings.dm_threads aliases; live own mark remains authoritative",
+    "mainReadChangedFlag": "absent, unchanged",
+    "threadRealtime": "content-free, unchanged"
+  },
+  "migration": null,
+  "productionMutations": false,
+  "deployed": false,
+  "phoneTests": "NOT RUN; simulated shared modules only",
+  "sharedClientSources": {
+    "android": "0dc91c9789c1ae19ef2646efbc5fe5866cf86870",
+    "iosTested": "a35102c0460cb6b635af0fd5f90d4d44f955f739",
+    "iosCurrentPublicationReportedByLead": "cd4021723c9a5b0e8644127f9c3861a5ff88be8c",
+    "iosPublicationDifference": "Lead verified two docs-only changes; no app source changes"
+  },
+  "integration": "cherry-pick scoped implementation and report commits; refresh verseModel legal binding after any metadata merge; root owns deployment and live tests"
+}

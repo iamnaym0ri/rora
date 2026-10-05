@@ -1,0 +1,60 @@
+{
+  "at": "2026-10-05T06:08:57.036Z",
+  "database": "metadata_publication_proof",
+  "migration": "TRACK_B_2026-10-05_recipe_publication.sql",
+  "cells": [
+    {
+      "name": "apply twice is idempotent; deployed hold trigger unchanged",
+      "pass": true
+    },
+    {
+      "name": "rollback restores original function bodies exactly; reapply succeeds",
+      "pass": true
+    },
+    {
+      "name": "runtime service role commits prose and hold together; sibling preserved",
+      "pass": true
+    },
+    {
+      "name": "held metadata absent from public/member summary facets, count and featured",
+      "pass": true
+    },
+    {
+      "name": "retry replays; stale CAS changes neither prose nor gate",
+      "pass": true
+    },
+    {
+      "name": "invalid gate type refuses without updating the row",
+      "pass": true
+    },
+    {
+      "name": "feature stays compatible and cannot drop a hold",
+      "pass": true
+    },
+    {
+      "name": "approved edit removes gate block without releasing previous hold",
+      "pass": true
+    },
+    {
+      "name": "visible work has facet; held create is excluded by existing insert hold",
+      "pass": true
+    },
+    {
+      "name": "writer execute grant stays service role only",
+      "pass": true
+    }
+  ],
+  "functions": {
+    "before": {
+      "public.mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "529654637be8ab0b17f5c94a48d2138f",
+      "public.showcase_wall_summary_v1(bigint,text)": "97c3520e0d85ca2c6106c969112c0e8b",
+      "public.rora_post_publication_edit_hold_v1()": "05bc9ee26256fa8330da16f5420870d2"
+    },
+    "applied": {
+      "public.mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)": "03535200972cf6a3ddeae307ef4b3d4f",
+      "public.showcase_wall_summary_v1(bigint,text)": "27ef09c877997c7c180bd687f448766b",
+      "public.rora_post_publication_edit_hold_v1()": "05bc9ee26256fa8330da16f5420870d2"
+    }
+  },
+  "passed": 10
+}

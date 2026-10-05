@@ -1,0 +1,19 @@
+(node:92183) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92183) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-main-privacy/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-main-privacy/package.json.
+✔ Main dm: list, full, older and since responses disclose only the requester position (2666.804325ms)
+✔ Main group: list, full, older and since responses disclose only the requester position (371.075215ms)
+✔ Verse DM: list/detail and all member aliases hide peers, including a null peer mark (207.527755ms)
+✔ Old Verse DM cache: own bootstrap, foreign-member rows, settings write answers and Main bridge never re-expose cached positions (119.795537ms)
+✔ Published Android client: receive/edit/delete and content-free SSE remain compatible (3182.788824ms)
+✔ Published iOS client: receive/edit/delete and content-free SSE remain compatible (3198.476205ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11248.804676

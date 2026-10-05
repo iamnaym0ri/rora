@@ -1,0 +1,18 @@
+✔ old cache: every member alias loses raw marks without changing identity, unread or caller-owned input (1.953759ms)
+✔ unidentified and malformed member caches cannot preserve raw positions (0.260341ms)
+✔ legacy JSON string settings are projected; unrelated settings/text and absent caches stay untouched (0.281485ms)
+✔ source drift names the offending file; a reviewed fingerprint repairs the build without activating policies (20.948713ms)
+✔ missing sources and changed policy bodies still fail with specific diagnostics (11.732269ms)
+✔ a cursor is split at its last bar (1.43969ms)
+✔ a cursor with a timestamp and an id selects what follows it in (created_at, id) order (0.346821ms)
+✔ Look Into ids are uuids; microseconds and Z timestamps are accepted (0.286095ms)
+✔ without a usable id the comparison is the one it always was (0.294913ms)
+✔ an unknown id type is a programming error (1.480375ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 118.195816

@@ -13678,6 +13678,8 @@ export async function createAestheticPost(req, res) {
     const gate = await screenForPublication({
       text: caption || "",
       mediaUrls: Array.isArray(media) ? media : [],
+      metadata: { reader: readerMeta, collectionAtlas: collectionAtlasMeta, discoveryLoop: discoveryLoopMeta,
+        vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [] },
       surface: "verse_post",
     });
     if (gate.outcome === GATE_OUTCOMES.REJECTED) {
@@ -13773,7 +13775,8 @@ export async function createAestheticPost(req, res) {
         logger.warn({ err, context: 'createAestheticPost' }, 'Discovery Loop feature enqueue failed (non-blocking)');
       }
     }
-    res.json({ ok: true, postId: post.id, post: projectVersePostForResponse(post) });
+    res.json({ ok: true, postId: post.id, post: projectVersePostForResponse(post),
+      ...(gateBlock?.hold ? { review: { status: "in_review", reason: gateBlock.holdReason } } : {}) });
   } catch (e) {
     logger.error({ err: e, context: 'createAestheticPost' }, 'Create aesthetic post failed');
     res.status(400).json({ ok: false, error: e.message || "create failed" });
@@ -14020,6 +14023,8 @@ export async function updateAestheticPost(req, res) {
       : discoveryLoopUpdateMeta
         ? { ...existingMetadataForDiscoveryLoop, discoveryLoop: discoveryLoopUpdateMeta }
         : {
+            // Partial recipe updates keep accepted metadata when the namespace is omitted.
+            ...(existingPostForMedia?.metadata || {}),
             primaryAesthetic: meta.primaryAesthetic || null,
             vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
             style: meta.style || {},
@@ -14045,7 +14050,7 @@ export async function updateAestheticPost(req, res) {
       previous: existingPostForMedia
         ? { text: existingPostForMedia.text_content, media: existingPostForMedia.media, metadata: existingPostForMedia.metadata }
         : null,
-      next: { text: caption, media },
+      next: { text: caption, media, metadata: builtMetadata },
       postId,
       surface: "verse_post_edit",
     });

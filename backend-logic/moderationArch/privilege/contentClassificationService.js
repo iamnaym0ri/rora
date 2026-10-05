@@ -9,8 +9,8 @@
  * writes: the effective classification is the stronger of the two, so a
  * moderator can raise a post above its author's mark but never below it.
  *
- * The write itself is `set_post_content_classification_v1`
- * (TRACK_B_2026-10-03_enforced_classification_writer.sql): one transaction that
+ * The write itself is `decide_reviewed_post_v1`
+ * (TRACK_B_2026-10-05_reviewed_post_decisions.sql): one transaction that
  * checks the privileged account and session, locks the post, refuses a lowering
  * by a `mod`, changes only that key, and appends the moderation event and the
  * privilege audit row. The database also stops every other writer (an author's
@@ -22,13 +22,13 @@
  * through the media authority triggers; the wake only shortens the wait. A
  * restrictive classification whose fence could not be written answers 503: the
  * read paths already enforce it, the bytes do not yet, and a retry re-fences
- * (the function treats a repeat as no change and records nothing).
+ * (the function replays an identical reviewed request only while the stored
+ * result is unchanged, without recording another decision).
  */
 
+import { decideReviewedPost } from "./reviewedPostService.js";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
-import { minimizeAuditPayload } from "../../shared/minimizeAuditPayload.js";
-import { minimizeStoredAddress } from "../../shared/ipMinimization.js";
 import {
   CONTENT_CLASSIFICATIONS,
   classifyContent,
@@ -75,26 +75,6 @@ export async function readPostClassification(postId, { db = supabase } = {}) {
   return { id: data.id, enforced: readEnforcedClassification(data.metadata), ...describeClassification(data.metadata) };
 }
 
-// Database refusals → HTTP. Anything unrecognised is a 503, never a success.
-const REFUSALS = [
-  ["classification_lowering_requires_admin", 403],
-  ["moderator_session_required", 401],
-  ["moderator_required", 403],
-  ["invalid_classification", 400],
-  ["post_not_found", 404],
-  ["account_pending_deletion", 409],
-];
-function translate(error) {
-  const message = String(error?.message || "");
-  for (const [code, status] of REFUSALS) {
-    if (message.includes(code)) return Object.assign(new Error(code), { status, code });
-  }
-  const missing = ["PGRST202", "42883"].includes(String(error?.code || "").toUpperCase());
-  logger.error({ code: missing ? "classification_writer_missing" : "classification_write_failed", context: "contentClassification" },
-    "Enforced classification could not be written");
-  return Object.assign(new Error("classification_unavailable"), { status: 503, code: "classification_unavailable" });
-}
-
 /**
  * Set a post's enforced classification as a privileged actor.
  *
@@ -102,20 +82,13 @@ function translate(error) {
  * `declassify_content` for a lowering). The database applies its own floor.
  */
 export async function setPostClassification({
-  actor, sessionId, ipAddress = null, postId, classification, reasonCodes = [], note = null,
+  actor, sessionId, ipAddress = null, postId, classification, reasonCodes = [], note = null, expectedReviewVersion,
 }, { db = supabase, recordRestriction = recordPostMediaRestriction, dispatch = dispatchMediaInvalidation } = {}) {
   if (!isClassification(classification)) throw Object.assign(new Error("invalid_classification"), { status: 400, code: "invalid_classification" });
-  const { data, error } = await db.rpc("set_post_content_classification_v1", {
-    p_post_id: postId,
-    p_classification: classification,
-    p_actor: actor.id,
-    p_session: sessionId,
-    p_ip_address: minimizeStoredAddress(ipAddress),
-    p_reason_codes: reasonCodes,
-    // Necessary action details only, minimised like every other audit payload.
-    p_payload: minimizeAuditPayload({ reasonCodes, note: note || null }),
-  });
-  if (error) throw translate(error);
+  const data = await decideReviewedPost({
+    postId, action: "classify", expectedReviewVersion, actor, sessionId, ipAddress,
+    classification, reasonCodes, note,
+  }, { db });
 
   const post = data?.post || {};
   // The fence follows what is STORED, so the author's own mark still counts
@@ -129,6 +102,8 @@ export async function setPostClassification({
   }
   return {
     changed: data?.changed === true,
+    reviewVersion: data?.reviewVersion,
+    replayed: data?.replayed === true,
     previous: data?.previous ?? null,
     classification: stored.enforced,
     lowered: data?.lowered === true,

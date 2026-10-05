@@ -1,3 +1,4 @@
+import { getPostReviewSnapshot, decideReviewedPost } from "./reviewedPostService.js";
 import { executeReviewedErasure } from "./reviewedErasureService.js";
 import { runCaseNoteTask, CASE_NOTES_APPROVED, CASE_NOTES_NOTICE } from "./caseNoteService.js";
 import { lookupTaskContact, CONTACT_LOOKUP_APPROVED } from "./contactAccessService.js";
@@ -723,12 +724,15 @@ router.get("/queue/item/:subjectType/:subjectId", async (req, res) => {
     assertCan(req.privilegedActor, "review_queue");
     const { subjectType, subjectId } = req.params;
 
-    const [modState, rawContent, auditTrail, reports] = await Promise.all([
-      repository.getSubjectState(subjectType, subjectId),
-      fetchAndNormalize(subjectType, subjectId),
+    const [review, auditTrail, reports] = await Promise.all([
+      subjectType === SUBJECT_TYPES.POST ? getPostReviewSnapshot(subjectId)
+        : Promise.all([repository.getSubjectState(subjectType, subjectId), fetchAndNormalize(subjectType, subjectId)])
+          .then(([modState, rawContent]) => ({ modState, rawContent })),
       getSubjectAuditTrail(subjectType, subjectId),
       repository.listReportsForSubject(subjectType, subjectId),
     ]);
+
+    const { modState, rawContent, reviewVersion } = review;
 
     if (!modState) return res.status(404).json({ error: "Subject not found" });
 
@@ -749,6 +753,7 @@ router.get("/queue/item/:subjectType/:subjectId", async (req, res) => {
     // without the analysis path changing at all.
     return res.json({
       modState,
+      ...(reviewVersion ? { reviewVersion } : {}),
       rawContent: projectMediaDeep(rawContent),
       auditTrail: enrichedTrail,
       reports,
@@ -782,6 +787,15 @@ router.post("/actions/clear", async (req, res) => {
   try {
     const { subjectType, subjectId, note = "" } = req.body;
     assertCan(req.privilegedActor, "clear_content");
+
+    if (subjectType === SUBJECT_TYPES.POST) {
+      const result = await decideReviewedPost({
+        postId: subjectId, action: "clear", expectedReviewVersion: req.body.expectedReviewVersion,
+        actor: req.privilegedActor, sessionId: req.privilegedSession.id, ipAddress: req.ip, note,
+      });
+      neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, "clear");
+      return res.json({ updated: result.updated, reviewVersion: result.reviewVersion, replayed: result.replayed });
+    }
 
     let prev;
     let updated;
@@ -853,7 +867,7 @@ router.post("/actions/clear", async (req, res) => {
 
     return res.json({ updated });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
@@ -1095,6 +1109,14 @@ router.post("/actions/restore", async (req, res) => {
       sessionId: req.privilegedSession?.id,
     });
 
+    if (subjectType === SUBJECT_TYPES.POST) {
+      const result = await decideReviewedPost({
+        postId: subjectId, action: "restore", expectedReviewVersion: req.body.expectedReviewVersion,
+        actor: req.privilegedActor, sessionId: req.privilegedSession.id, ipAddress: req.ip, note,
+      });
+      return res.json({ updated: result.updated, reviewVersion: result.reviewVersion, replayed: result.replayed });
+    }
+
     if (isSeedAssetSubjectType(subjectType)) {
       const seedResult = await restoreSeedAssetModerationAction({ subjectId, actor });
       prev = seedResult.prevModState;
@@ -1152,7 +1174,7 @@ router.post("/actions/restore", async (req, res) => {
 
     return res.json({ updated });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
@@ -1204,6 +1226,7 @@ router.post("/actions/classify", async (req, res) => {
       ipAddress: req.ip,
       postId,
       classification,
+      expectedReviewVersion: req.body.expectedReviewVersion,
       reasonCodes,
       note: note.trim() || null,
     });
@@ -3353,9 +3376,13 @@ router.post("/appeals/:appealId/overturn", async (req, res) => {
   try {
     await assertAppealActionAuthority(req.privilegedActor, req.params.appealId);
     const { notes } = req.body;
-    const appeal = await appealService.overturnAppeal(req.params.appealId, notes, req.privilegedActor);
+    let reviewedReplay = false;
+    const appeal = await appealService.overturnAppeal(req.params.appealId, notes, req.privilegedActor, {
+      expectedReviewVersion: req.body.expectedReviewVersion, sessionId: req.privilegedSession.id, ipAddress: req.ip,
+      onReviewedDecision: (result) => { reviewedReplay = result.replayed === true; },
+    });
 
-    auditService.recordAuditEvent({
+    if (!reviewedReplay) auditService.recordAuditEvent({
       actorAccountId: req.privilegedActor.id,
       actorTier: req.privilegedActor.tier,
       actionType: PRIV_AUDIT_ACTIONS.APPEAL_OVERTURNED,
@@ -3368,7 +3395,7 @@ router.post("/appeals/:appealId/overturn", async (req, res) => {
 
     return res.json({ appeal });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
@@ -3659,6 +3686,16 @@ router.post("/actions/batch", async (req, res) => {
         let previousState;
         let newState;
 
+        if (action === "clear" && item.subjectType === SUBJECT_TYPES.POST) {
+          const result = await decideReviewedPost({ postId: item.subjectId, action: "clear",
+            expectedReviewVersion: item.expectedReviewVersion, actor, sessionId: req.privilegedSession.id,
+            ipAddress: req.ip, reasonCodes, note });
+          neutralizeSelfVerseAdaptiveFootprint(item.subjectType, item.subjectId, "clear");
+          results.push({ ...item, success: true, reviewVersion: result.reviewVersion, replayed: result.replayed });
+          processed++;
+          continue;
+        }
+
         if (isSeedAssetSubjectType(item.subjectType)) {
           if (action === "soft-hide") {
             results.push({ ...item, success: false, error: "Soft-hide is not supported for seed assets" });
@@ -3726,7 +3763,7 @@ router.post("/actions/batch", async (req, res) => {
         results.push({ ...item, success: true });
         processed++;
       } catch (itemErr) {
-        results.push({ ...item, success: false, error: itemErr.message });
+        results.push({ ...item, success: false, error: itemErr.message, code: itemErr.code, status: itemErr.status });
         failed++;
       }
     }

@@ -12,6 +12,7 @@
 import { supabase } from "../../shared/db.js";
 import { birthdayColumns, emailColumns, emailIndexCandidates, normalizeEmail, protectedFieldsMode } from "../contracts/protectedFields.js";
 import { createSelfVerseIdentity } from "../../verseArch/selfVerse/selfVerseIdentity.js";
+import { withoutCachedDmReadPositions } from "../../verseArch/contracts/dmThreadCachePrivacy.js";
 import {
   escapeUsernameSearchPattern,
   normalizeUsernameSearchLimit,
@@ -495,7 +496,7 @@ export async function subAccCreation(user, type, verseId, role = "member") {
     throw emptyResultError;
   }
 
-  return created;
+  return withoutCachedDmReadPositions(created);
 }
 
 export async function findUsersByIds(userIds) {

@@ -1,0 +1,105 @@
+{
+  "at": "2026-10-05T06:12:05.406Z",
+  "database": "modreview_main_closure",
+  "migration": "TRACK_B_2026-10-05_reviewed_post_decisions",
+  "cells": [
+    {
+      "name": "migration apply twice, rollback exact original writer, reapply",
+      "pass": true
+    },
+    {
+      "name": "snapshot runtime grants: service role reads; ordinary roles denied",
+      "pass": true
+    },
+    {
+      "name": "missing precondition, including batch clear, cannot publish",
+      "pass": true
+    },
+    {
+      "name": "stale clear after text edit refuses and has no decision audit",
+      "pass": true
+    },
+    {
+      "name": "metadata, media, classification, visibility and moderation changes invalidate review",
+      "pass": true
+    },
+    {
+      "name": "current clear is audited against viewed version; same retry is idempotent",
+      "pass": true
+    },
+    {
+      "name": "current restore obeys atomic hierarchy; stale restore after removal refuses",
+      "pass": true
+    },
+    {
+      "name": "Clear and batch Clear cannot bypass human restore hierarchy",
+      "pass": true
+    },
+    {
+      "name": "classification token and lowering authority; retry preserves one audit",
+      "pass": true
+    },
+    {
+      "name": "appeal overturn binds same snapshot, rejects stale edit, resolves atomically",
+      "pass": true
+    },
+    {
+      "name": "edit holds source lock; waiting approval rereads and conflicts after commit",
+      "pass": true
+    },
+    {
+      "name": "removal holds moderation lock; waiting approval cannot undo removal",
+      "pass": true
+    },
+    {
+      "name": "approval first does not prevent the following removal",
+      "pass": true
+    },
+    {
+      "name": "appeal action pending on lock rechecks changed decision author and assignment",
+      "pass": true
+    },
+    {
+      "name": "approval holds source lock; following edit installs a fresh hold",
+      "pass": true
+    },
+    {
+      "name": "delayed automation using previous state cannot override reviewed clear",
+      "pass": true
+    },
+    {
+      "name": "real worker discards provider verdict if reviewed clear arrives during scan",
+      "pass": true
+    },
+    {
+      "name": "generic repository restore and seed sync cannot release held promoted post",
+      "pass": true
+    },
+    {
+      "name": "audit failure rolls approval back",
+      "pass": true
+    }
+  ],
+  "migrationSha256": "d360f93d3f04cbb6c6e8e864c98e46e7b3e4e7a04fe06ee03b17cc9c514b619b",
+  "rollbackSha256": "498e2fc6bfe48f972f1221ec4abfcd87f8138e884a6dd5832c6c280d8f57f795",
+  "before": "be335e90fe837198a32854e3df9c3187",
+  "grants": [
+    {
+      "role": "anon",
+      "decision": false,
+      "snapshot": false
+    },
+    {
+      "role": "authenticated",
+      "decision": false,
+      "snapshot": false
+    },
+    {
+      "role": "service_role",
+      "decision": true,
+      "snapshot": true
+    }
+  ],
+  "passed": 19,
+  "failed": 0
+}

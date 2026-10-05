@@ -23,6 +23,8 @@
  * applied twice (idempotent), and at the end rolled back (production's md5s
  * return) and re-applied.
  *
+ * Add --current-schema for a current production template that already has the
+ * edit migration: only current behavior is tested; historical rollback is not run.
  * The receipt (cells, md5s, timings; no secrets) is written to --out.
  */
 import { execFileSync, spawn } from "node:child_process";
@@ -51,6 +53,12 @@ const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 const MIGRATION = "TRACK_B_2026-10-03_publication_gate_edits.sql";
 const ROLLBACK = "TRACK_B_2026-10-03_publication_gate_edits.rollback.sql";
 const HAS_MIGRATION = existsSync(sqlPath(MIGRATION));
+// Current production already includes the 2026-10-03 migration. Rehearse its
+// behavior without overwriting newer definitions or rolling the live baseline
+// back to September. Historical apply/rollback mode remains explicit/default.
+const CURRENT_SCHEMA = opts["current-schema"] === "1";
+const REVIEW_MIGRATION = "TRACK_B_2026-10-05_reviewed_post_decisions.sql";
+const HAS_REVIEW = existsSync(sqlPath(REVIEW_MIGRATION));
 const PRODUCTION_STATE = [
   "TRACK_B_2026-10-03_media_invalidation_closure.sql",
   "TRACK_B_2026-10-03_push_session_ref.sql",
@@ -119,6 +127,7 @@ const STORAGE = "https://storage.edit-gate.invalid";
 const HELD_TERM = "edit-gate-held-fixture";
 const REFUSED_TERM = "edit-gate-refused-fixture";
 let MOD; // privileged_accounts id (a person)
+const MOD_SESSION = randomUUID();
 const OBJECTS = new Map(); // url -> owned object id
 
 async function ownedObject(label) {
@@ -145,6 +154,7 @@ async function seed() {
   await db.query("INSERT INTO verse_sub_accounts(id, user_id, verse_id, versetype, acc_settings) VALUES ($1,$2,NULL,'aesthetics','{}')", [SUB, U.AUTHOR]);
   await db.query("INSERT INTO media_trusted_origins(origin, storage_origin, api_origin) VALUES ($1, true, false)", [STORAGE]);
   MOD = (await one("INSERT INTO privileged_accounts(username, password_hash, totp_secret, tier) VALUES ('edit-gate-proof','synthetic','synthetic','root') RETURNING id")).id;
+  await db.query("INSERT INTO privileged_sessions(id,account_id,session_token_hash,tier_at_creation,expires_at) VALUES($1,$2,$3,'root',now()+interval '1 hour')", [MOD_SESSION,MOD,sha256(randomBytes(32))]);
   const policies = (await one("SELECT count(*)::int n FROM moderation_policy_versions")).n;
   // The clone carries no policy rows (configuration data only); a synthetic
   // active policy with one harmless held term and one refused term.
@@ -312,7 +322,12 @@ async function publishedPicturePost(label, caption = "A harmless picture") {
   await scan(postId, { [object.url]: "pass" });
   return { postId, object };
 }
-async function clearByPerson(postId) {
+async function clearByPerson(postId, action = "clear") {
+  if (HAS_REVIEW) {
+    const token = (await one("SELECT get_post_moderation_review_v1($1)->>'reviewVersion' token", [postId])).token;
+    await db.query("SELECT decide_reviewed_post_v1($1,$2,$3,$4,$5)", [postId,action,token,MOD,MOD_SESSION]);
+    return;
+  }
   const prev = await repository.getSubjectState("post", String(postId));
   // The portal's clear, as privilegeRouter /actions/clear writes it.
   await repository.updateSubjectState("post", String(postId), { visibility_state: "visible", decision_state: "clean",
@@ -335,7 +350,7 @@ async function scenarios() {
     });
     await cell(S1, "the hold is bound to exactly the stored revision", async () => {
       const s = await stateOf(postId); const row = await stored(postId);
-      const expected = gateModule.sourceRevisionFor ? gateModule.sourceRevisionFor({ text: row.text_content || "", mediaUrls: row.media || [] }) : null;
+      const expected = gateModule.sourceRevisionFor ? gateModule.sourceRevisionFor({ text: row.text_content || "", mediaUrls: row.media || [], metadata: row.metadata }) : null;
       const bound = s?.metadata?.publicationGate?.checks?.sourceRevision || null;
       return { pass: Boolean(bound) && bound === expected && JSON.stringify(row.metadata?.moderationGate) === JSON.stringify(s?.metadata?.publicationGate), bound, expected };
     });
@@ -444,7 +459,7 @@ async function scenarios() {
   {
     const postId = await createPost({ caption: "Restored words" });
     await repository.updateSubjectState("post", String(postId), { visibility_state: "removed", decision_state: "actioned", actioned_by: MOD });
-    await repository.restoreSubject("post", String(postId), { actorAccountId: MOD, actorTier: "root" });
+    await clearByPerson(postId, "restore");
     const added = await ownedObject("s7-added");
     await editPost(postId, { caption: "Restored words", mediaMeta: [], files: [file("s7-added")] });
     await cell(S7, "the restore does not cover the edit: held, the restore kept as superseded", async () => {
@@ -583,15 +598,16 @@ async function scenarios() {
 try {
   await step("fresh_clone_at_production_state", async () => {
     const cloned = await clone({ state: opts.state, template: "current", database: DATABASE });
-    for (const name of PRODUCTION_STATE) psqlFile(name);
+    if (!CURRENT_SCHEMA) for (const name of PRODUCTION_STATE) psqlFile(name);
     db = new pg.Client({ host: state.host, user: "postgres", database: DATABASE, application_name: "gate_edit_proof" });
     await db.connect();
     receipt.md5.previous = await md5s();
     const equal = JSON.stringify(receipt.md5.previous) === JSON.stringify(PRODUCTION_MD5);
-    if (!equal) throw new Error(`the clone does not carry production's definitions: ${JSON.stringify(receipt.md5.previous)}`);
-    return { template: cloned.template, applied: PRODUCTION_STATE, equalsProduction: true };
+    if (!CURRENT_SCHEMA && !equal) throw new Error(`the clone does not carry production's definitions: ${JSON.stringify(receipt.md5.previous)}`);
+    if (CURRENT_SCHEMA) receipt.productionMd5 = receipt.md5.previous;
+    return { template: cloned.template, applied: CURRENT_SCHEMA ? [] : PRODUCTION_STATE, baseline: CURRENT_SCHEMA ? "current restored schema" : "historical fingerprint verified" };
   });
-  if (HAS_MIGRATION) {
+  if (HAS_MIGRATION && !CURRENT_SCHEMA) {
     await step("apply_twice_idempotent", async () => {
       psqlFile(MIGRATION);
       receipt.md5.afterApply = { ...(await md5s()), trigger: (await one("SELECT md5(pg_get_triggerdef(oid)) m FROM pg_trigger WHERE tgname='rora_posts_publication_edit_hold'")).m,
@@ -609,11 +625,12 @@ try {
       return { md5AfterApply: receipt.md5.afterApply, idempotent: true, changedFromProduction: changed, grants };
     });
   }
+  if (HAS_REVIEW) psqlFile(REVIEW_MIGRATION);
   const seeded = await (async () => { let s; await step("seeded", async () => (s = await seed())); return s; })();
   receipt.seeded = seeded;
   await step("backend_over_postgrest", startBackend);
   await step("scenarios", async () => { await scenarios(); return { cells: receipt.cells.length }; });
-  if (HAS_MIGRATION) {
+  if (HAS_MIGRATION && !CURRENT_SCHEMA) {
     await step("migration_first_is_backward_compatible", async () => {
       // Old code after the migration: a Reader edit without the key is processed as before,
       // and a Verse update that writes no block changes no state.

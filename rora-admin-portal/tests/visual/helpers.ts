@@ -208,6 +208,7 @@ export const defaultReport = {
 };
 
 export const defaultDetail = {
+  reviewVersion: "a".repeat(64),
   modState: defaultQueueItem,
   rawContent: {
     subject_type: "post",
