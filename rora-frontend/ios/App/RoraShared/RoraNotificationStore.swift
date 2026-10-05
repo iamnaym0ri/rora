@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Security
 
@@ -11,7 +12,7 @@ import Security
 /// (RoraDevice.clearNotificationState); the notification service extension
 /// reads it, and forgets it when the server says its binding was revoked.
 ///
-/// Compiled into both targets. Foundation and Security only.
+/// Compiled into both targets. Foundation, Security and CryptoKit only.
 struct RoraNotificationCredential: Codable, Equatable {
     /// The contract's routes, pinned: the bearer is sent to these and nowhere
     /// else, whatever a page hands over.
@@ -68,6 +69,14 @@ struct RoraNotificationCredential: Codable, Equatable {
         bindingPath.flatMap { URL(string: "\(apiOrigin)\($0)") }
     }
 
+    /// Names this exact credential among others with the same tag (a
+    /// reissue under an unchanged attachment revision keeps the tag). Stored
+    /// beside it in the keychain, so a revocation removes only the credential
+    /// it was about. A digest, never the bearer itself.
+    var digest: Data {
+        Data(SHA256.hash(data: Data(credential.utf8)))
+    }
+
     static func parseDate(_ value: String) -> Date? {
         let precise = ISO8601DateFormatter()
         precise.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -113,22 +122,62 @@ enum RoraNotificationReading: Equatable {
     case stored(RoraNotificationCredential, RoraNotificationBoundary?)
 }
 
+/// The keychain calls the store makes. Each is atomic, as SecItem's are: an
+/// update or a delete applies to the items that match every attribute of its
+/// query at that moment, which is what the extension's conditional writes
+/// (RoraNotificationStore.forget) rely on. The phone uses SecItem; fixtures
+/// run the app's and the extension's steps in every order against an
+/// in-memory keychain with the same matching (Tests/NotificationStoreRaces).
+protocol RoraKeychain {
+    func copy(_ query: [String: Any]) -> (status: OSStatus, data: Data?)
+    func update(_ query: [String: Any], _ attributes: [String: Any]) -> OSStatus
+    func add(_ attributes: [String: Any]) -> OSStatus
+    func delete(_ query: [String: Any]) -> OSStatus
+}
+
+struct RoraSystemKeychain: RoraKeychain {
+    func copy(_ query: [String: Any]) -> (status: OSStatus, data: Data?) {
+        var item: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &item)
+        return (status, item as? Data)
+    }
+
+    func update(_ query: [String: Any], _ attributes: [String: Any]) -> OSStatus {
+        SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+    }
+
+    func add(_ attributes: [String: Any]) -> OSStatus {
+        SecItemAdd(attributes as CFDictionary, nil)
+    }
+
+    func delete(_ query: [String: Any]) -> OSStatus {
+        SecItemDelete(query as CFDictionary)
+    }
+}
+
 /// The credential's keychain item and the boundary beside it, in an access
 /// group the app and the extension share (`RoraKeychainGroup` in both
 /// Info.plists, the same value as their `keychain-access-groups`
 /// entitlement). Readable after the first unlock since boot, because a
 /// notification can arrive while the phone is locked; never backed up or
 /// moved to another device.
+///
+/// Attributes that let a write be conditional: the credential item carries its
+/// attachment tag (label) and its digest (generic); the boundary item carries
+/// its generation (label).
 enum RoraNotificationStore {
     private static let service = "rora.notifications.display"
     private static let account = "credential"
     private static let boundaryAccount = "boundary"
 
-    static var accessGroup: String? {
+    /// Replaced only by fixtures.
+    static var keychain: RoraKeychain = RoraSystemKeychain()
+
+    static var accessGroup: String? = {
         guard let group = Bundle.main.object(forInfoDictionaryKey: "RoraKeychainGroup") as? String,
               !group.isEmpty, !group.contains("$(") else { return nil }
         return group
-    }
+    }()
 
     private static func query(_ account: String) -> [String: Any]? {
         guard let group = accessGroup else { return nil }
@@ -150,8 +199,26 @@ enum RoraNotificationStore {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         guard let data = try? encoder.encode(value),
-              write(data, account: account, label: value.attachmentTag) else { return false }
+              write(data, account: account, label: value.attachmentTag, generic: value.digest) else { return false }
         return mark(.active)
+    }
+
+    /// Whether adopting `value` must first clear what the binding before it
+    /// showed (r5): a credential for another binding (a different tag), and
+    /// any credential while the boundary says revoked (the extension deleted
+    /// that binding's credential, so no tag is left to compare, but what it
+    /// showed has not been cleared yet). Decided from one reading: the
+    /// extension marks `revoked` before it deletes, so a revocation landing
+    /// meanwhile is seen either way, as the old tag or as the mark.
+    static func mustClear(before value: RoraNotificationCredential, reading: RoraNotificationReading) -> Bool {
+        switch reading {
+        case .unavailable:
+            return false
+        case .absent(let boundary):
+            return boundary?.state == .revoked
+        case .stored(let previous, let boundary):
+            return boundary?.state == .revoked || previous.attachmentTag != value.attachmentTag
+        }
     }
 
     /// A protocol 1 registration (`{ credential: null }`): the credential goes,
@@ -159,7 +226,7 @@ enum RoraNotificationStore {
     @discardableResult
     static func dropCredential() -> Bool {
         guard let request = query(account) else { return false }
-        let status = SecItemDelete(request as CFDictionary)
+        let status = keychain.delete(request)
         return status == errSecSuccess || status == errSecItemNotFound
     }
 
@@ -207,14 +274,30 @@ enum RoraNotificationStore {
         return try? decoder.decode(RoraNotificationBoundary.self, from: data)
     }
 
-    /// The server says this binding was replaced (`credential_revoked`). Only
-    /// a credential still stored for that binding goes, so a late answer about
-    /// an earlier account cannot remove the next one's. The boundary becomes
-    /// `revoked`: the app clears what the binding showed at its next chance.
-    static func forget(attachmentTag: String) {
-        guard var request = query(account) else { return }
-        request[kSecAttrLabel as String] = attachmentTag
-        if SecItemDelete(request as CFDictionary) == errSecSuccess { mark(.revoked) }
+    /// The server says this credential's binding was replaced
+    /// (`credential_revoked`). The extension heard it about `credential`, read
+    /// together with `boundary`, and acts only while neither has changed since,
+    /// so a late answer about one binding can never end the next one:
+    ///
+    /// 1. The boundary becomes `revoked`, only if it is still the one read with
+    ///    the credential: one keychain update conditional on its generation
+    ///    (or, for a credential stored before boundaries existed, an add that
+    ///    fails if any boundary exists). Every adoption and clear by the app
+    ///    writes a new generation, so after one of them nothing is marked.
+    /// 2. Then the credential goes, only if it is still this exact one: a
+    ///    delete matching its tag and digest. A credential adopted since, even
+    ///    a reissue under the same tag, stays.
+    ///
+    /// The app clears what the binding showed at its next chance
+    /// (RoraStaleNotifications, notificationBindingStatus), and an adoption
+    /// that lands between the two steps sees `revoked` and clears first
+    /// (mustClear). Items written by an earlier build carry no generation or
+    /// digest; nothing is changed for them, and the push stays minimal.
+    static func forget(_ credential: RoraNotificationCredential, readWith boundary: RoraNotificationBoundary?) {
+        guard markRevoked(ifStill: boundary), var request = query(account) else { return }
+        request[kSecAttrLabel as String] = credential.attachmentTag
+        request[kSecAttrGeneric as String] = credential.digest
+        _ = keychain.delete(request)
     }
 
     // MARK: -
@@ -226,22 +309,48 @@ enum RoraNotificationStore {
         let probe = "probe"
         let marker = Data(UUID().uuidString.utf8)
         guard write(marker, account: probe), case .data(let back) = read(probe) else { return false }
-        if let remove = query(probe) { SecItemDelete(remove as CFDictionary) }
+        if let remove = query(probe) { _ = keychain.delete(remove) }
         return back == marker
     }
 
+    /// The app's boundary writes, each a new generation. The app is the only
+    /// writer apart from the extension's conditional `revoked`.
     @discardableResult
     private static func mark(_ state: RoraNotificationBoundary.State) -> Bool {
         var generation = 0
         if case .data(let data) = read(boundaryAccount) {
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            generation = (try? decoder.decode(RoraNotificationBoundary.self, from: data))?.generation ?? 0
+            generation = decodeBoundary(data)?.generation ?? 0
         }
+        guard let data = encodeBoundary(state, generation: generation + 1) else { return false }
+        return write(data, account: boundaryAccount, label: String(generation + 1))
+    }
+
+    private static func markRevoked(ifStill boundary: RoraNotificationBoundary?) -> Bool {
+        guard var match = query(boundaryAccount) else { return false }
+        let generation = (boundary?.generation ?? 0) + 1
+        guard let data = encodeBoundary(.revoked, generation: generation) else { return false }
+        let attributes: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrLabel as String: String(generation),
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+        ]
+        guard let boundary else {
+            return keychain.add(match.merging(attributes) { $1 }) == errSecSuccess
+        }
+        match[kSecAttrLabel as String] = String(boundary.generation)
+        return keychain.update(match, attributes) == errSecSuccess
+    }
+
+    private static func encodeBoundary(_ state: RoraNotificationBoundary.State, generation: Int) -> Data? {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        guard let data = try? encoder.encode(RoraNotificationBoundary(state: state, generation: generation + 1, at: Date())) else { return false }
-        return write(data, account: boundaryAccount)
+        return try? encoder.encode(RoraNotificationBoundary(state: state, generation: generation, at: Date()))
+    }
+
+    private static func decodeBoundary(_ data: Data) -> RoraNotificationBoundary? {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try? decoder.decode(RoraNotificationBoundary.self, from: data)
     }
 
     private enum Item: Equatable {
@@ -254,24 +363,25 @@ enum RoraNotificationStore {
         guard var request = query(account) else { return .missing }
         request[kSecReturnData as String] = true
         request[kSecMatchLimit as String] = kSecMatchLimitOne
-        var item: CFTypeRef?
-        switch SecItemCopyMatching(request as CFDictionary, &item) {
-        case errSecSuccess: return (item as? Data).map(Item.data) ?? .missing
+        let answer = keychain.copy(request)
+        switch answer.status {
+        case errSecSuccess: return answer.data.map(Item.data) ?? .missing
         case errSecInteractionNotAllowed: return .locked
         default: return .missing
         }
     }
 
-    private static func write(_ data: Data, account: String, label: String? = nil) -> Bool {
+    private static func write(_ data: Data, account: String, label: String? = nil, generic: Data? = nil) -> Bool {
         guard let match = query(account) else { return false }
         var update: [String: Any] = [
             kSecValueData as String: data,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
         ]
         if let label { update[kSecAttrLabel as String] = label }
-        var status = SecItemUpdate(match as CFDictionary, update as CFDictionary)
+        if let generic { update[kSecAttrGeneric as String] = generic }
+        var status = keychain.update(match, update)
         if status == errSecItemNotFound {
-            status = SecItemAdd(match.merging(update) { $1 } as CFDictionary, nil)
+            status = keychain.add(match.merging(update) { $1 })
         }
         return status == errSecSuccess
     }

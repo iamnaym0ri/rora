@@ -144,10 +144,14 @@ enum RoraTextSize {
     }
 
     /// 100 % clears the inline value, so the stylesheet's own setting applies
-    /// again, exactly as with no adjustment at all.
+    /// again, exactly as with no adjustment at all. Then `rora:text-scale`
+    /// tells the page (platform/textScale.js) to measure the size text is now
+    /// drawn at and mark or unmark its larger-text layout. The page measures
+    /// once when it starts, so the event only matters for a live change.
     static func script(_ percent: Int) -> String {
         let value = percent == 100 ? "" : "\(percent)%"
         return "document.documentElement.style.webkitTextSizeAdjust='\(value)';"
+            + "window.dispatchEvent(new Event('rora:text-scale'));"
     }
 }
 

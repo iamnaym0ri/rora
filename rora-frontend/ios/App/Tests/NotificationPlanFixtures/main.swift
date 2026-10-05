@@ -75,10 +75,42 @@ expect(route(.stored(credential(), cleared)) == .minimal, "credential left behin
 expect(route(.stored(credential(expires: now), active)) == .generic, "expired, same account: generic as sent")
 expect(route(.stored(credential(expires: now), cleared)) == .minimal, "expired but cleared since: minimal")
 expect(route(.stored(credential(tag: otherTag, expires: now), active)) == .minimal, "expired and another account's tag: minimal")
-expect(route(.stored(credential(), nil)) == route(.stored(credential(), active)), "a credential stored before boundaries existed counts as active")
-if case .fetch(let p, let c) = route(.stored(credential(), active)) {
+if case .fetch(let p0, let c0, _) = route(.stored(credential(), nil)), case .fetch(let p1, let c1, _) = route(.stored(credential(), active)) {
+    expect(p0 == p1 && c0 == c1, "a credential stored before boundaries existed counts as active")
+} else { expect(false, "a credential stored before boundaries existed counts as active") }
+if case .fetch(let p, let c, let b) = route(.stored(credential(), active)) {
     expect(p.event == "evt_1" && c.attachmentTag == tag, "current account: fetch")
+    expect(b == active, "the boundary read with the credential goes along (a revocation is conditional on it)")
 } else { expect(false, "current account: fetch") }
+if case .fetch(_, _, let b) = route(.stored(credential(), nil)) {
+    expect(b == nil, "a credential stored before boundaries existed: fetch, no boundary to condition on")
+} else { expect(false, "pre-boundary credential: fetch") }
+
+// ── Adopting a credential (setNotificationCredential): clear first? ──────
+let otherBinding = credential(tag: otherTag)
+let mustClear = { (reading: RoraNotificationReading) in RoraNotificationStore.mustClear(before: credential(), reading: reading) }
+expect(mustClear(.stored(otherBinding, active)), "another binding's credential stored: clear what it showed first")
+expect(!mustClear(.stored(credential(), active)), "same binding (same tag), active: no clear")
+expect(mustClear(.stored(credential(), revoked)), "same tag but the extension marked it revoked (before deleting): clear first")
+expect(mustClear(.stored(otherBinding, revoked)), "revoked beside another binding's credential: clear first")
+expect(mustClear(.absent(revoked)), "revoked and deleted by the extension: no tag to compare, clear first")
+expect(!mustClear(.absent(cleared)), "already cleared (logout): nothing left to clear")
+expect(!mustClear(.absent(active)), "dropped by a protocol 1 registration: nothing stored to clear")
+expect(!mustClear(.absent(nil)), "never stored: nothing to clear")
+expect(!mustClear(.stored(credential(), nil)), "pre-boundary credential, same tag: no clear")
+expect(mustClear(.stored(otherBinding, nil)), "pre-boundary credential, another tag: clear first")
+expect(!mustClear(.unavailable), "unreadable: decides nothing")
+
+// ── The credential's digest (a revocation removes only that credential) ──
+let reissued = RoraNotificationCredential(credential: "rpd1.reissued", expiresAt: now.addingTimeInterval(86_400),
+                                          apiOrigin: "https://api.rorasocial.com", detailsPath: "/rora/main/push/display",
+                                          avatarPath: "/rora/main/push/display/avatar",
+                                          bindingPath: "/rora/main/push/display/binding", attachmentTag: tag)
+expect(credential().digest.count == 32, "digest: SHA-256, 32 bytes")
+expect(credential().digest == credential().digest, "digest: stable for one credential")
+expect(credential().digest != reissued.digest && credential().attachmentTag == reissued.attachmentTag,
+       "a reissue under the same tag has another digest")
+expect(!credential().digest.elementsEqual(Data("rpd1.fixture".utf8)), "the digest is not the bearer")
 
 // ── Rechecked after the answers, before donating and before completing ──
 let started = RoraConversationPush(userInfo: push(v2))!

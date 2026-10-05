@@ -67,7 +67,11 @@ enum RoraNotificationPlan {
     /// and avatar together stay well inside the roughly 30 s iOS gives.
     static let detailsTimeout: TimeInterval = 4
     static let avatarTimeout: TimeInterval = 4
+    /// Section 4: "clients cap the read at 2 MB and 4 s".
     static let avatarMaxBytes = 2 * 1024 * 1024
+    /// The details are a few hundred bytes of JSON; anything near this is not
+    /// an answer to use, and is not read further.
+    static let detailsMaxBytes = 64 * 1024
 
     enum Route: Equatable {
         /// Not a v2 conversation push: delivered exactly as sent.
@@ -84,8 +88,10 @@ enum RoraNotificationPlan {
         /// identity. iOS cannot withhold it without Apple's filtering
         /// entitlement, which this extension does not have.
         case minimal
-        /// Fetch the details with this credential.
-        case fetch(RoraConversationPush, RoraNotificationCredential)
+        /// Fetch the details with this credential. The boundary read with it
+        /// goes along: a revocation is recorded only if it is still the
+        /// current one (RoraNotificationStore.forget).
+        case fetch(RoraConversationPush, RoraNotificationCredential, RoraNotificationBoundary?)
     }
 
     static func route(userInfo: [AnyHashable: Any], reading: RoraNotificationReading, now: Date) -> Route {
@@ -102,7 +108,7 @@ enum RoraNotificationPlan {
             guard boundary?.ended != true, push.attachmentTag == credential.attachmentTag else { return .minimal }
             // Expired: generic until the next foreground registration refreshes it.
             guard credential.expiresAt > now else { return .generic }
-            return .fetch(push, credential)
+            return .fetch(push, credential, boundary)
         }
     }
 
@@ -204,5 +210,49 @@ enum RoraNotificationPlan {
     private static func errorCode(_ body: Data?) -> String? {
         guard let body, let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else { return nil }
         return object["code"] as? String
+    }
+}
+
+/// An answer read up to a byte limit. `body` is nil when the answer was
+/// larger: it is then not used at all (the avatar falls back to the Rora icon,
+/// the details to the generic text).
+struct RoraBoundedAnswer: Equatable {
+    let status: Int
+    let mimeType: String?
+    let body: Data?
+}
+
+enum RoraBoundedRead {
+    /// One GET, read only as far as `limit` bytes, so an oversized answer is
+    /// never held whole in the extension's small memory: a declared length
+    /// over the limit ends the read at the headers, and a body that keeps
+    /// coming ends at the first byte past the limit; the task is cancelled
+    /// either way. Redirects are not followed. Nil when no answer came (the
+    /// session's 4 s ran out, offline, cancelled).
+    @available(iOS 15.0, macOS 12.0, *)
+    static func get(_ request: URLRequest, limit: Int, session: URLSession) async -> RoraBoundedAnswer? {
+        do {
+            let (bytes, response) = try await session.bytes(for: request, delegate: RoraNoRedirects.shared)
+            guard let http = response as? HTTPURLResponse else {
+                bytes.task.cancel()
+                return nil
+            }
+            if http.expectedContentLength > Int64(limit) {
+                bytes.task.cancel()
+                return RoraBoundedAnswer(status: http.statusCode, mimeType: http.mimeType, body: nil)
+            }
+            var body = Data()
+            if http.expectedContentLength > 0 { body.reserveCapacity(Int(http.expectedContentLength)) }
+            for try await byte in bytes {
+                guard body.count < limit else {
+                    bytes.task.cancel()
+                    return RoraBoundedAnswer(status: http.statusCode, mimeType: http.mimeType, body: nil)
+                }
+                body.append(byte)
+            }
+            return RoraBoundedAnswer(status: http.statusCode, mimeType: http.mimeType, body: body)
+        } catch {
+            return nil
+        }
     }
 }
