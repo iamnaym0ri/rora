@@ -1,0 +1,52 @@
+{
+  "at": "2026-10-05T20:34:27.449Z",
+  "source": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
+  "tier": "live separate controlled browser, not physical phone",
+  "account": 28,
+  "cases": [
+    {
+      "at": "2026-10-05T20:34:28.749Z",
+      "name": "profile_list_requires_session",
+      "http": 401
+    },
+    {
+      "at": "2026-10-05T20:34:29.844Z",
+      "name": "create_private_main",
+      "postId": 3476,
+      "http": 201,
+      "review": null
+    },
+    {
+      "at": "2026-10-05T20:34:30.622Z",
+      "name": "fresh_browser_context_discovers_and_manages_post",
+      "http": 200,
+      "postId": 3476,
+      "publication": "published",
+      "canDelete": true,
+      "withheldBodySafe": true
+    },
+    {
+      "at": "2026-10-05T20:34:32.765Z",
+      "name": "live_atomic_delete_and_persistent_absence",
+      "postId": 3476,
+      "deleted": 200,
+      "repeated": 404,
+      "absentFromProfile": true
+    },
+    {
+      "at": "2026-10-05T20:34:33.215Z",
+      "name": "separate_browser_logged_out",
+      "http": 200,
+      "phoneSessionsOperated": false
+    }
+  ],
+  "complete": false,
+  "failure": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n\n401 !== 404\n"
+  },
+  "fixture": {
+    "postId": 3476,
+    "deleted": true
+  }
+}

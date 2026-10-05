@@ -1,12 +1,13 @@
 # Product readiness — server, 5 October 2026
 
-Living report. **ACTIVE / Main**, not MAIN_SERVER_STABLE, M or product ready.
+Living report. **Backend stable; shared application review active / Main.** Not M or product ready.
 The replacement `rora/docs/parking.md` governs this continuation. Original dirty
 owner checkouts remain preserved. This assigned worktree was clean at startup.
 
-Current deployed source is `6b88d0c3a341061a2e078bde50852f3663331330`, independently
-confirmed through live health. API `cd791c02-64ad-44c0-82d0-670b90ad90f0` and
-dispatcher `6bd19e4a-29e2-41b4-a78f-b8eb9007e66d` retain the prior rollout receipt.
+Current deployed source is `880f9bbfb2e0025ddf16b7f1751b8ff030f6e317`, independently
+confirmed through live health. API `471c481a-a0a4-4cb2-8e94-cfabf8d6f240` and
+dispatcher `1f35afe1-9ddf-40dc-b1aa-a7e98fe98623` are successful. All GitHub
+deployment contexts, including Vercel, are successful.
 The unchanged embedding service retains its previous source. Health is not a
 provider inference or phone acceptance test.
 
@@ -93,3 +94,34 @@ The C0 shared-source review is in progress. Android's A-2 receipt still proposes
 `/content/list?authorUserId=`; that legacy route lacks the new profile privacy,
 owner review notices and bounded filtered paging. The exact new profile contract
 and usable source are published for integration; no peer work order was sent.
+
+## Verified rollout (20:36Z)
+
+`880f9bbfb2e0025ddf16b7f1751b8ff030f6e317` is deployed and healthy. Its exact tree
+`92c116844b7a2db46d6456ee0ee9925ae0ff1774` equals tested local integration
+`67da3cb0ec85eda948cc03675c1ca72823f0d2c0`. Source publication and runtime evidence
+are separate and now both verified. The profile r1 and inbox r2 contracts above
+are usable against this server. Production push remains r5/protocol2/cohort28,30.
+
+A separate normal controlled browser created private Main post3476(201), closed
+and reopened its request context, retrieved it through the profile route(200),
+and deleted it through the existing author endpoint(200). Repeat deletion and
+an authenticated later detail are404; the profile no longer contains it. The
+first runner expected anonymous detail404 but correctly received the existing
+requireAuth401; this harness error remains in `live-main.json`. The follow-up
+corrects that expectation, completes the remaining checks and does not repeat
+the fixture. Live peer-profile GET, v2 list/count, old inbox and limit validation
+passed. No inbox action or DM read was performed.
+
+Fixture3476 and its comments/likes/saves are absent. Four derived activity rows
+were removed only after checking that exact controlled post was gone. No media
+was uploaded; audit records are preserved. Both separate browser sessions were
+logged out. Real supplied root remains active and reachable. Phone bindings remain
+account30/revision21 and account28/revision19, confirmed protocol2/development.
+The same-source physical UI and live eligible second-viewer journey are not
+claimed from these server checks.
+
+Direct Vercel credentials still return403; supported GitHub deployment statuses
+verify the rollout. Railway's old local access token now refuses, but existing
+BUILD_RAILWAY_TOKEN works and the read-only tools support it. No new credential,
+production variable, native setting or privileged substitute was created.

@@ -1,0 +1,43 @@
+{
+  "at": "2026-10-05T20:35:18.870Z",
+  "source": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
+  "tier": "live controlled browser",
+  "cases": [
+    {
+      "route": "/rora/main/profile/30/posts",
+      "http": 200,
+      "items": 2,
+      "restricted": false,
+      "ownerControlsAbsent": true
+    },
+    {
+      "route": "/rora/main/inbox/v2",
+      "http": 200,
+      "rows": 11,
+      "conversations": 1,
+      "noReadAction": true
+    },
+    {
+      "route": "/rora/main/inbox/v2/unread-count",
+      "http": 200,
+      "flatCounts": true,
+      "noReadAction": true
+    },
+    {
+      "route": "/rora/main/inbox",
+      "http": 200
+    },
+    {
+      "name": "profile_limit_bound",
+      "http": 400
+    },
+    {
+      "name": "authenticated_deleted_fixture_detail",
+      "postId": 3476,
+      "http": 404
+    }
+  ],
+  "priorHarnessCorrection": "Private anonymous detail401 is correct: canonical route requiresAuth. Prior fixture3476 successfully deleted; no repeat fixture.",
+  "complete": true,
+  "browserLoggedOut": true
+}

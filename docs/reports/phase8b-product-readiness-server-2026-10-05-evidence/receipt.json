@@ -1,0 +1,118 @@
+{
+  "at": "2026-10-05T20:36:57.307042+00:00",
+  "status": "BACKEND_STABLE_APPLICATION_REVIEW_ACTIVE",
+  "track": "server",
+  "stage": "Main",
+  "codeSha": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
+  "localTestedSha": "67da3cb0ec85eda948cc03675c1ca72823f0d2c0",
+  "exactTree": "92c116844b7a2db46d6456ee0ee9925ae0ff1774",
+  "deployment": {
+    "source": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
+    "apiRevision": "471c481a-a0a4-4cb2-8e94-cfabf8d6f240",
+    "dispatcherRevision": "1f35afe1-9ddf-40dc-b1aa-a7e98fe98623",
+    "artifactHash": "unknown; exact Git tree92c116844b7a2db46d6456ee0ee9925ae0ff1774 matches local tested67da3cb0",
+    "health": "200/ok; Supabase/sessionStore/Redis healthy; GitHub deployment contexts all success",
+    "embedding": "unchanged source1941fe5e; watch trigger skipped; not redeployed to equalize SHA"
+  },
+  "migration": {
+    "at": "2026-10-05T20:28:29.174Z",
+    "mode": "apply",
+    "manifest": {
+      "name": "TRACK_B_2026-10-05_main_content_delete",
+      "sha256": "233fd2d605ca4878cbe246563abc4939869a9c69912a9dd5f1d3d2d2731ebba8",
+      "rollbackSha256": "8efd81fbeaf890e57c5562600493b09d3ef4f740e027e95d8d115bcb454f6849"
+    },
+    "steps": [
+      {
+        "name": "live_catalog_matches_rehearsal",
+        "pass": true
+      },
+      {
+        "name": "apply_additive_functions_atomically",
+        "pass": true
+      },
+      {
+        "name": "service_role_only",
+        "pass": true,
+        "rows": [
+          {
+            "signature": "delete_owned_main_content_v1(bigint,bigint[])",
+            "anon": false,
+            "authenticated": false,
+            "service_role": true
+          },
+          {
+            "signature": "save_main_content_v1(bigint,bigint,text,text,jsonb,jsonb)",
+            "anon": false,
+            "authenticated": false,
+            "service_role": true
+          }
+        ]
+      },
+      {
+        "name": "backend_runtime_identity_reads_new_functions",
+        "pass": true,
+        "identity": "backend_service_role",
+        "rpcCount": 2,
+        "emptyExpectedResults": true
+      }
+    ],
+    "before": [],
+    "backup": {
+      "name": "rora-recovery-20261005T201819Z.cms",
+      "bytes": 164526665,
+      "sha256": "0f447973ce50fe040dc1a35db9a8ff7a3f103d42bd896f835e8ed0ea5dd68e16"
+    },
+    "after": [
+      {
+        "signature": "delete_owned_main_content_v1(bigint,bigint[])",
+        "md5": "0a5b5d9b97eb13fde37d5c64acb7872a",
+        "security_definer": false,
+        "config": [
+          "search_path=\"\""
+        ],
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres"
+      },
+      {
+        "signature": "save_main_content_v1(bigint,bigint,text,text,jsonb,jsonb)",
+        "md5": "7f3a6b439a1bedd3af09a5677e0ae044",
+        "security_definer": false,
+        "config": [
+          "search_path=\"\""
+        ],
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres"
+      }
+    ],
+    "complete": true
+  },
+  "checks": [
+    "Profile router/PostgREST9/9 and inbox13/13 pass",
+    "Atomic delete7/7 and independent concurrency/save6/6 pass",
+    "Affected Vitest61/61 and collector/legal Node7/7 pass",
+    "306 legal fingerprints verified; only changed mainController fingerprint refreshed; no policy activation",
+    "Two additive service-only RPCs applied; forward/rollback/reapply rehearsal, live catalog and runtime identity verified",
+    "Live private create3476 -> fresh browser context discovery200 -> delete200 -> repeat404 -> persistent absence; exact fixture cleaned",
+    "Live peer profile read, inbox v2 list/count, legacy inbox, bounds and deleted detail pass; no DM read/action",
+    "Real supplied root session200, active root; phone bindings preserved28/rev19 and30/rev21",
+    "GitHub publication tree equals tested local tree; all deployment statuses success"
+  ],
+  "remaining": [
+    {
+      "id": "COMMON_APPLICATION_CANDIDATE",
+      "state": "C0 interim under scoped server web review; C1 not yet published"
+    },
+    {
+      "id": "PROFILE_UI_CONTRACT",
+      "reproduction": "Android initial A-2 receipt proposes legacy/content/list?authorUserId=, which lacks profile privacy/owner review states/bounded filtered paging",
+      "state": "published and deployed replacement/profile/:userId/posts contract r1; integration evidence pending"
+    },
+    {
+      "id": "DEVICE_CORRELATION",
+      "state": "Named W-A/W-I/W-S/W-M, actual second eligible adult viewer and physical sensory/accessibility/session replacement evidence still pending; server fixtures are not phone proof"
+    }
+  ],
+  "matchingSource": "Not established: phones report different application sources; no combined integration-ready candidate receipt yet",
+  "readyMain": false
+}
