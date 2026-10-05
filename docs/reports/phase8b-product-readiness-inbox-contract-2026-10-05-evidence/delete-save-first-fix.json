@@ -1,0 +1,56 @@
+{
+  "cases": [
+    {
+      "name": "overlap-sorted-locks-exact-set",
+      "pass": true,
+      "secondResult": null
+    },
+    {
+      "name": "ownership-rechecked-after-lock",
+      "pass": true
+    },
+    {
+      "name": "save-after-delete-authorization-race",
+      "status": 404,
+      "response": {
+        "error": "Content not found"
+      },
+      "orphanCount": 0,
+      "visibleSavedCount": 0
+    },
+    {
+      "name": "save-first-serializes-delete",
+      "pass": true,
+      "runtimeRole": "service_role"
+    },
+    {
+      "name": "accepted-alias-cleanup",
+      "accepted": [
+        "main_post",
+        "main_tweet",
+        "post",
+        "tweet",
+        "verse_post",
+        "verse-post",
+        "verse_media"
+      ],
+      "remaining": [
+        "post",
+        "tweet",
+        "verse_media",
+        "verse-post",
+        "verse_post"
+      ]
+    },
+    {
+      "name": "ordinary-toggle-other-surface-and-grants",
+      "pass": true,
+      "grants": {
+        "anon": false,
+        "authenticated": false,
+        "service_role": true
+      }
+    }
+  ],
+  "migrationSha256": "8ca510a4ca69ac5d8cfc24def240f2a247bda6806e0016a5e03fbfb623c7d8e6"
+}

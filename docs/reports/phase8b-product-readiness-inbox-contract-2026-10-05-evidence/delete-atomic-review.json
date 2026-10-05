@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "overlap-sorted-locks-exact-set",
+      "pass": true,
+      "secondResult": null
+    },
+    {
+      "name": "ownership-rechecked-after-lock",
+      "pass": true
+    },
+    {
+      "name": "save-after-delete-authorization-race",
+      "status": 200,
+      "response": {
+        "saved": true
+      },
+      "orphanCount": 1,
+      "visibleSavedCount": 0
+    }
+  ]
+}

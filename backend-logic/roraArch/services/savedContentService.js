@@ -101,9 +101,23 @@ export async function toggleSave(req, res) {
       row.media_snapshot = canonicalizeMediaDeep(source.media);
       row.author_username = null; row.author_pfp = null;
       row.nav_target = { surface: 'post', params: { postId: source.id } };
+      // Serialize insertion with author deletion on the canonical parent row.
+      // Authorization above still governs which source may be saved; the RPC
+      // prevents a delayed insert from retaining a snapshot after it disappears.
+      const { data: saved, error } = await supabase.rpc("save_main_content_v1", {
+        p_user_id: userId,
+        p_post_id: source.id,
+        p_content_type: contentType,
+        p_title_snapshot: row.title_snapshot,
+        p_media_snapshot: row.media_snapshot,
+        p_nav_target: row.nav_target,
+      });
+      if (error) throw error;
+      if (!saved) return res.status(404).json({ error: 'Content not found' });
+    } else {
+      const { error } = await supabase.from("saved_content").insert(row);
+      if (error) throw error;
     }
-    const { error } = await supabase.from("saved_content").insert(row);
-    if (error) throw error;
 
     return res.json({ saved: true });
   } catch (err) {
