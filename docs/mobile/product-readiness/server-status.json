@@ -1,9 +1,9 @@
 {
-  "updatedAtUtc": "2026-10-05T20:27:08.416315+00:00",
+  "updatedAtUtc": "2026-10-05T20:36:57.307042+00:00",
   "track": "server",
   "stage": "Main",
   "status": "ACTIVE",
-  "testedCodeSha": "5fa47d3d427edc64cca9d139e939e526af3678c6",
+  "testedCodeSha": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
   "inputs": {
     "publishedServerDocs": "38a910cf85739dd9a7cbfd81f47aa73e2f0c43fb",
     "androidObservedHead": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6",
@@ -11,7 +11,8 @@
     "iosObservedHead": "698541d335a5f715cb8fa8445f2dd7423f58ccbc",
     "iosReportedInstalledSource": "6397f654d895604caede416f54693beeedb30b41",
     "iosNativeTextSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
-    "iosBuildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc"
+    "iosBuildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc",
+    "androidStatusObserved": "published C0 receipt; no active or reserved window declared"
   },
   "ownedFileAreas": [
     "backend-logic",
@@ -22,18 +23,18 @@
   ],
   "integrationReadiness": {
     "ready": true,
-    "scope": "additive profile-post endpoint and exact inbox r2 contract",
-    "codeSha": "5fa47d3d427edc64cca9d139e939e526af3678c6",
-    "profilePostsContract": "docs/mobile/main-profile-posts-contract-2026-10-05.md",
-    "deployment": "pending next scoped rollout; live source remains6b88d0c3",
-    "combinedApplicationCandidate": "not yet published in required status receipt"
+    "scope": "profile posts r1, inbox r2, transactional Main save/delete",
+    "codeSha": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
+    "deployment": "verified live",
+    "combinedApplicationCandidate": "C0 interim32b75fb0 under scoped web review; C1 pending"
   },
   "actualDeployment": {
-    "source": "6b88d0c3a341061a2e078bde50852f3663331330",
-    "apiRevision": "cd791c02-64ad-44c0-82d0-670b90ad90f0",
-    "dispatcherRevision": "6bd19e4a-29e2-41b4-a78f-b8eb9007e66d",
-    "artifactHash": "unknown; provider revisions and deployed health source available",
-    "health": "200; Supabase, sessionStore, Redis healthy"
+    "source": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
+    "apiRevision": "471c481a-a0a4-4cb2-8e94-cfabf8d6f240",
+    "dispatcherRevision": "1f35afe1-9ddf-40dc-b1aa-a7e98fe98623",
+    "artifactHash": "unknown; exact Git tree92c116844b7a2db46d6456ee0ee9925ae0ff1774 matches local tested67da3cb0",
+    "health": "200/ok; Supabase/sessionStore/Redis healthy; GitHub deployment contexts all success",
+    "embedding": "unchanged source1941fe5e; watch trigger skipped; not redeployed to equalize SHA"
   },
   "contractRevision": {
     "push": "r5, protocol 2, development cohort 28,30",
@@ -41,43 +42,42 @@
     "profilePosts": "r1: docs/mobile/main-profile-posts-contract-2026-10-05.md"
   },
   "checks": [
-    "Verified clean assigned worktree and exact tree equality to published server docs successor; preserved original owner worktrees",
-    "SSH/HTTPS Git transport unavailable; current remote branches and files read through working GitHub connector",
-    "Read-only live health confirms S-next",
-    "Configuration-only current-schema clone restored; accounts/messages/storage objects zero",
-    "Reproduced delete partial DB failure: HTTP 500 leaves post but removes comments/likes/saves; transactional repair under verification",
-    "Profile actual-router/PostgREST9/9 and adjacent8/8 pass; code sourcea14fd6e7 reproduced in published5fa47d3d",
-    "Inbox actual-router/PostgREST13/13 pass; no runtime change",
-    "Integrated profile/deletion9/9 passes; atomic deletion7/7 passes; concurrent save race separately reproduced and being closed"
+    "Profile router/PostgREST9/9 and inbox13/13 pass",
+    "Atomic delete7/7 and independent concurrency/save6/6 pass",
+    "Affected Vitest61/61 and collector/legal Node7/7 pass",
+    "306 legal fingerprints verified; only changed mainController fingerprint refreshed; no policy activation",
+    "Two additive service-only RPCs applied; forward/rollback/reapply rehearsal, live catalog and runtime identity verified",
+    "Live private create3476 -> fresh browser context discovery200 -> delete200 -> repeat404 -> persistent absence; exact fixture cleaned",
+    "Live peer profile read, inbox v2 list/count, legacy inbox, bounds and deleted detail pass; no DM read/action",
+    "Real supplied root session200, active root; phone bindings preserved28/rev19 and30/rev21",
+    "GitHub publication tree equals tested local tree; all deployment statuses success"
   ],
   "unresolvedFindings": [
     {
-      "id": "MAIN_PROFILE_POSTS",
-      "reproduction": "Current Feed is joined-Verse posts; profile is Verse library; published Main post lacks persistent product entry",
-      "state": "server source and contract published integration-ready5fa47d3d; production deployment pending; UI Android-owned"
+      "id": "COMMON_APPLICATION_CANDIDATE",
+      "state": "C0 interim under scoped server web review; C1 not yet published"
     },
     {
-      "id": "MAIN_DELETE_ATOMICITY",
-      "reproduction": "Force rora_posts DELETE to fail after dependent deletes; post survives with lost interactions",
-      "state": "transactional delete repaired and isolated proof7/7 passes; independent review identified save-after-delete orphan snapshot race, closing before rollout"
+      "id": "PROFILE_UI_CONTRACT",
+      "reproduction": "Android initial A-2 receipt proposes legacy/content/list?authorUserId=, which lacks profile privacy/owner review states/bounded filtered paging",
+      "state": "published and deployed replacement/profile/:userId/posts contract r1; integration evidence pending"
     },
     {
       "id": "DEVICE_CORRELATION",
-      "state": "W-A/W-I/W-S/W-M physical runs and second-viewer outcomes pending named owner windows"
+      "state": "Named W-A/W-I/W-S/W-M, actual second eligible adult viewer and physical sensory/accessibility/session replacement evidence still pending; server fixtures are not phone proof"
     }
   ],
   "testWindow": {
     "active": null,
     "reserved": [],
-    "basis": "No reservation in inspected committed reports; new Android/iOS status files absent at this check",
+    "basis": "Android published receipt declares none; iOS receipt absent; no coordinator reservation received",
     "deploymentHold": false
   },
   "matchingSource": "Not established: phones report different application sources; no combined integration-ready candidate receipt yet",
   "nextRunnableWork": [
-    "finish and publish profile-post query",
-    "finish transactional deletion proof and scoped migration",
-    "clarify executable inbox contract",
-    "prepare sanitized live correlation and Verse inventory",
-    "consume reviewed combined application candidate when published"
+    "complete scoped review/integration of usable C0 shared fixes",
+    "consume C1 and iOS status when published",
+    "support named phone windows using committed read-only collector",
+    "Verse inventory prepared; execution waits coordinator M transition"
   ]
 }
