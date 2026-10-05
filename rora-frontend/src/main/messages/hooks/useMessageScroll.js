@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { readingAnchorOffset, restoreReadingAnchor } from "../lib/readingAnchor.js";
 
 // Within this distance of the bottom a reader is "at the latest message":
 // new messages scroll in for them.
@@ -16,22 +17,30 @@ const SETTLE_MS = 2000;
  *   bottom before it is painted, with no visible scroll, and holds it there
  *   while pictures load.
  * - A new message follows the reader down only if they were at the bottom or
- *   sent it; someone reading older messages keeps their place.
+ *   sent it; someone reading older messages keeps their place. Messages added
+ *   above them ("Load older", a list restored or reread) are not new messages,
+ *   even when the newest one is the reader's own.
  * - The same holds when the list itself gets shorter or taller (the keyboard,
  *   a reply bar, a draft growing to more lines).
  * - `awayFromBottom` turns on once the reader is more than about a screen up;
  *   `jumpToBottom` takes them straight back.
  * - Coming back to a conversation (Back from a profile opened in it) puts the
- *   view where it was: `restoreRef` holds `{ key, fromBottom }` once, and that
- *   distance from the bottom is held while pictures settle, until the reader
- *   scrolls.
+ *   view where it was: `restoreRef` holds `{ key, fromBottom, anchor }` once.
+ *   The anchor's message (readingAnchor.js) goes back where it sat and is held
+ *   there while pictures settle, until the reader scrolls; the distance from
+ *   the bottom stands in only when that message is not in the list, and says
+ *   whether the reader was at the bottom (then they come back to it).
  */
-export default function useMessageScroll({ scrollerRef, conversationKey, ready, messageCount, lastMessageMine = false, restoreRef = null }) {
+export default function useMessageScroll({ scrollerRef, conversationKey, ready, messageCount, lastMessageKey = null, lastMessageMine = false, restoreRef = null }) {
   const bottomRef = useRef(null);
   const atBottomRef = useRef(true);
   const settleUntilRef = useRef(0);
   // The distance from the bottom held while settling: 0 is the bottom itself.
   const holdFromBottomRef = useRef(0);
+  // The message held in place while settling after a restore, or null.
+  const holdAnchorRef = useRef(null);
+  const previousCountRef = useRef(messageCount);
+  const previousLastKeyRef = useRef(lastMessageKey);
   const [awayFromBottom, setAwayFromBottom] = useState(false);
 
   const jumpToBottom = useCallback(() => {
@@ -51,13 +60,21 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
       restoreRef.current = null;
       holdFromBottomRef.current = restore.fromBottom;
       scroller.scrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight - restore.fromBottom);
-      atBottomRef.current = false;
-      setAwayFromBottom(restore.fromBottom > Math.max(320, scroller.clientHeight * 0.6));
+      // The message being read, back where it sat, in a list that may have
+      // come back longer or shorter than the one left.
+      holdAnchorRef.current = restoreReadingAnchor(scroller, restore.anchor) ? restore.anchor : null;
+      // Its messages appearing again are not new ones (the count effect below).
+      previousCountRef.current = messageCount;
+      const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+      atBottomRef.current = distance <= AT_BOTTOM_PX;
+      setAwayFromBottom(distance > Math.max(320, scroller.clientHeight * 0.6));
       return;
     }
     holdFromBottomRef.current = 0;
+    holdAnchorRef.current = null;
     jumpToBottom();
-    // restoreRef is a ref: read when the conversation opens, not a trigger.
+    // restoreRef is a ref and messageCount the count at that moment: read when
+    // the conversation opens, not triggers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationKey, ready, jumpToBottom]);
 
@@ -67,6 +84,11 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
     if (!scroller || !ready) return undefined;
     const keepAtBottom = () => {
       if (performance.now() < settleUntilRef.current) {
+        if (holdAnchorRef.current) {
+          // A held message that left the list (unsent meanwhile) holds nothing.
+          if (!restoreReadingAnchor(scroller, holdAnchorRef.current)) settleUntilRef.current = 0;
+          return;
+        }
         scroller.scrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight - holdFromBottomRef.current);
       } else if (atBottomRef.current) {
         scroller.scrollTop = scroller.scrollHeight;
@@ -76,17 +98,20 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
     return () => scroller.removeEventListener("load", keepAtBottom, true);
   }, [scrollerRef, ready, conversationKey]);
 
-  const previousCountRef = useRef(messageCount);
   useEffect(() => {
     const grew = messageCount > previousCountRef.current;
+    // Only a newest message that is new can be one just sent from here: rows
+    // added above the reader leave the newest one as it was.
+    const newestChanged = lastMessageKey !== previousLastKeyRef.current;
     previousCountRef.current = messageCount;
+    previousLastKeyRef.current = lastMessageKey;
     if (!ready || !grew) return;
     const scroller = scrollerRef.current;
     if (!scroller) return;
-    if (atBottomRef.current || lastMessageMine || (performance.now() < settleUntilRef.current && holdFromBottomRef.current === 0)) {
+    if (atBottomRef.current || (lastMessageMine && newestChanged) || (performance.now() < settleUntilRef.current && holdFromBottomRef.current === 0)) {
       scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
     }
-  }, [messageCount, lastMessageMine, ready, scrollerRef]);
+  }, [messageCount, lastMessageKey, lastMessageMine, ready, scrollerRef]);
 
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -97,7 +122,13 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
       const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
       atBottomRef.current = distance <= AT_BOTTOM_PX;
       // The reader scrolled away from where the view is held: stop holding it.
-      if (!atBottomRef.current && Math.abs(distance - holdFromBottomRef.current) > 24) settleUntilRef.current = 0;
+      if (performance.now() < settleUntilRef.current) {
+        const anchor = holdAnchorRef.current;
+        const drift = anchor
+          ? Math.abs((readingAnchorOffset(scroller, anchor) ?? Infinity) - anchor.offset)
+          : (atBottomRef.current ? 0 : Math.abs(distance - holdFromBottomRef.current));
+        if (drift > 24) settleUntilRef.current = 0;
+      }
       setAwayFromBottom(distance > Math.max(320, scroller.clientHeight * 0.6));
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(read); };
