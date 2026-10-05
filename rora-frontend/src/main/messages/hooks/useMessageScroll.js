@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { readingAnchorOffset, restoreReadingAnchor } from "../lib/readingAnchor.js";
+import { anchorMoved, shouldLoadOlder } from "../lib/olderHistory.js";
+import { readingAnchorOffset, readReadingAnchor, restoreReadingAnchor } from "../lib/readingAnchor.js";
 
 // Within this distance of the bottom a reader is "at the latest message":
 // new messages scroll in for them.
@@ -30,8 +31,25 @@ const SETTLE_MS = 2000;
  *   there while pictures settle, until the reader scrolls; the distance from
  *   the bottom stands in only when that message is not in the list, and says
  *   whether the reader was at the bottom (then they come back to it).
+ * - Older messages load by themselves (olderHistory.js): within about a screen
+ *   of the top, outside a settle window, `onReachTop` is asked for the next
+ *   page while `canLoadOlder`. When it has landed (`loadingOlder` back to
+ *   false) the message being read goes back where it sat and is held there
+ *   while the new pictures settle, as after a restore. `loadOlder` asks the
+ *   same way on request (a retry after a failed page).
  */
-export default function useMessageScroll({ scrollerRef, conversationKey, ready, messageCount, lastMessageKey = null, lastMessageMine = false, restoreRef = null }) {
+export default function useMessageScroll({
+  scrollerRef,
+  conversationKey,
+  ready,
+  messageCount,
+  lastMessageKey = null,
+  lastMessageMine = false,
+  restoreRef = null,
+  canLoadOlder = false,
+  loadingOlder = false,
+  onReachTop = null,
+}) {
   const bottomRef = useRef(null);
   const atBottomRef = useRef(true);
   const settleUntilRef = useRef(0);
@@ -42,6 +60,69 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
   const previousCountRef = useRef(messageCount);
   const previousLastKeyRef = useRef(lastMessageKey);
   const [awayFromBottom, setAwayFromBottom] = useState(false);
+  // An older page asked for and not landed yet: `{ key, anchor, began }`.
+  const olderAskRef = useRef(null);
+  const canLoadOlderRef = useRef(canLoadOlder);
+  const loadingOlderRef = useRef(loadingOlder);
+  const onReachTopRef = useRef(onReachTop);
+  const conversationKeyRef = useRef(conversationKey);
+  useLayoutEffect(() => {
+    canLoadOlderRef.current = canLoadOlder && ready;
+    loadingOlderRef.current = loadingOlder;
+    onReachTopRef.current = onReachTop;
+    conversationKeyRef.current = conversationKey;
+  });
+
+  // The message being read back where it sat, only if it moved: where the
+  // browser anchored by itself (Chrome), nothing is scrolled again. False when
+  // the message is not in the list.
+  const keepAnchor = useCallback((scroller, anchor) => {
+    const offset = readingAnchorOffset(scroller, anchor);
+    if (offset == null) return false;
+    if (anchorMoved(offset, anchor)) restoreReadingAnchor(scroller, anchor);
+    return true;
+  }, []);
+
+  // The page asked for has landed (or failed): the message being read goes
+  // back where it sat, then is held there while the page's pictures decode,
+  // until the reader scrolls.
+  const landOlder = useCallback(() => {
+    const ask = olderAskRef.current;
+    olderAskRef.current = null;
+    const scroller = scrollerRef.current;
+    if (!ask || !scroller || !ask.anchor || ask.key !== conversationKeyRef.current) return;
+    if (!keepAnchor(scroller, ask.anchor)) return;
+    holdAnchorRef.current = ask.anchor;
+    // Held where the reader is, not at the bottom: a hold distance of 0 would
+    // let the rows just added pull the view down (the count effect below).
+    holdFromBottomRef.current = Math.max(1, scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight);
+    settleUntilRef.current = performance.now() + SETTLE_MS;
+  }, [scrollerRef, keepAnchor]);
+
+  // Asks for the next older page, remembering the message being read.
+  // `onReachTop` answers false when it cannot ask, otherwise the load's promise.
+  const loadOlder = useCallback(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller || olderAskRef.current || typeof onReachTopRef.current !== "function") return false;
+    const ask = { key: conversationKeyRef.current, anchor: readReadingAnchor(scroller), began: false };
+    olderAskRef.current = ask;
+    const asked = onReachTopRef.current();
+    if (asked === false) {
+      olderAskRef.current = null;
+      return false;
+    }
+    // Normally the commit that ends the load lands the page (the layout effect
+    // below). Should "loading" never have reached the screen on its own (the
+    // start and the end in one commit), the load's end still lands it.
+    Promise.resolve(asked).finally(() => {
+      if (olderAskRef.current !== ask) return;
+      ask.began = true;
+      window.requestAnimationFrame(() => {
+        if (olderAskRef.current === ask && !loadingOlderRef.current) landOlder();
+      });
+    });
+    return true;
+  }, [scrollerRef, landOlder]);
 
   const jumpToBottom = useCallback(() => {
     const scroller = scrollerRef.current;
@@ -54,6 +135,8 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
   useLayoutEffect(() => {
     if (!ready) return;
     settleUntilRef.current = performance.now() + SETTLE_MS;
+    // A page asked for in the conversation left behind lands nowhere here.
+    olderAskRef.current = null;
     const restore = restoreRef?.current;
     const scroller = scrollerRef.current;
     if (restore && restore.key === conversationKey && restore.fromBottom > AT_BOTTOM_PX && scroller) {
@@ -98,6 +181,18 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
     return () => scroller.removeEventListener("load", keepAtBottom, true);
   }, [scrollerRef, ready, conversationKey]);
 
+  // An older page has landed above the reader: put back before paint, so
+  // nothing is seen moving.
+  useLayoutEffect(() => {
+    const ask = olderAskRef.current;
+    if (!ask) return;
+    if (loadingOlder) {
+      ask.began = true;
+      return;
+    }
+    if (ask.began) landOlder();
+  }, [messageCount, loadingOlder, landOlder]);
+
   useEffect(() => {
     const grew = messageCount > previousCountRef.current;
     // Only a newest message that is new can be one just sent from here: rows
@@ -130,6 +225,13 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
         if (drift > 24) settleUntilRef.current = 0;
       }
       setAwayFromBottom(distance > Math.max(320, scroller.clientHeight * 0.6));
+      if (shouldLoadOlder({
+        canLoadOlder: canLoadOlderRef.current,
+        asking: Boolean(olderAskRef.current),
+        settling: performance.now() < settleUntilRef.current,
+        scrollTop: scroller.scrollTop,
+        clientHeight: scroller.clientHeight,
+      })) loadOlder();
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(read); };
     // A list that changes height scrolls nothing by itself: without this, the
@@ -149,7 +251,7 @@ export default function useMessageScroll({ scrollerRef, conversationKey, ready, 
       scroller.removeEventListener("scroll", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [scrollerRef, ready, conversationKey]);
+  }, [scrollerRef, ready, conversationKey, loadOlder]);
 
-  return { bottomRef, awayFromBottom, jumpToBottom };
+  return { bottomRef, awayFromBottom, jumpToBottom, loadOlder };
 }

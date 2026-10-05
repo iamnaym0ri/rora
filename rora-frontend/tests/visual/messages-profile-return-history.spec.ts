@@ -2,11 +2,18 @@ import { expect, test, type Page } from "@playwright/test";
 import { mockAuthenticatedApi, waitForAppReady } from "./helpers";
 
 // 8B Main closure (iPhone on common B 6397f654; the same shared code runs on
-// Android): with 120 messages loaded ("Load older" twice) and the view parked
+// Android): with 120 messages loaded (two older pages) and the view parked
 // mid-history, the participant's profile and Back from it showed only the
 // newest 40, at scrollTop 0. The profile is its own route, so Messages
-// unmounts; coming back, every loaded page, "Load older" and the message being
-// read must be where they were, with no "Loading" in between.
+// unmounts; coming back, every loaded page, the older history still to load
+// and the message being read must be where they were, with no "Loading" in
+// between.
+//
+// Older pages load by themselves as the reader nears the top (owner,
+// 2026-10-05: no "Load older" button; useMessageScroll, olderHistory.js). Run
+// it in WebKit too (--browser=webkit): WebKit has no scroll anchoring, so a
+// page landing above the reader moves them unless the app puts the message
+// being read back.
 //
 // The thread answers like the server (messagingModel.js getThreadFromDb):
 // newest page first, `nextBefore` = `<created_at>|<id>` while older history
@@ -28,7 +35,14 @@ type Row = {
   meta: Record<string, never>;
   createdAt: string;
 };
-type ThreadServer = { rows: Row[]; requests: Array<{ limit: number; before: string | null; since: string | null }> };
+type ThreadServer = {
+  rows: Row[];
+  requests: Array<{ limit: number; before: string | null; since: string | null }>;
+  // Older pages answer this much later (to look at the list while one loads),
+  // and the next `failOlder` of them fail.
+  olderDelayMs: number;
+  failOlder: number;
+};
 
 function row(index: number, senderId: number): Row {
   const id = FIRST_ID + index;
@@ -63,9 +77,11 @@ async function mockLongThread(page: Page, { newestMine }: { newestMine: boolean 
   const server: ThreadServer = {
     rows: Array.from({ length: TOTAL }, (_, index) => row(index, index === TOTAL - 1 ? (newestMine ? SELF : PEER) : (index % 3 === 0 ? SELF : PEER))),
     requests: [],
+    olderDelayMs: 0,
+    failOlder: 0,
   };
   await page.route("**/rora/realtime/**", (route) => route.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
-  await page.route(`**/rora/main/messages/threads/${THREAD}?**`, (route) => {
+  await page.route(`**/rora/main/messages/threads/${THREAD}?**`, async (route) => {
     const url = new URL(route.request().url());
     const limit = Math.max(1, Math.min(Number(url.searchParams.get("limit")) || 60, 200));
     const before = url.searchParams.get("before");
@@ -77,6 +93,11 @@ async function mockLongThread(page: Page, { newestMine }: { newestMine: boolean 
       const pageRows = newer.slice(0, limit);
       const newest = pageRows[pageRows.length - 1];
       return fulfill({ messages: pageRows, pagination: { hasMore: newer.length > limit, nextSince: newest ? cursorOf(newest) : null, limit } });
+    }
+    if (before && server.olderDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, server.olderDelayMs));
+    if (before && server.failOlder > 0) {
+      server.failOlder -= 1;
+      return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ message: "temporarily unavailable" }) });
     }
     const pool = before ? server.rows.filter((r) => olderThan(r, parseCursor(before))) : server.rows;
     const newestFirst = [...pool].reverse();
@@ -130,7 +151,8 @@ async function readView(page: Page) {
       scrollTop: Math.round(scroller.scrollTop),
       anchorId: idOf(inView),
       anchorOffset: inView ? Math.round(inView.getBoundingClientRect().top - top) : null,
-      loadOlder: Boolean([...scroller.querySelectorAll("button")].find((node) => node.textContent?.includes("Load older"))),
+      older: scroller.querySelector(".main-chat-older")?.getAttribute("data-older") ?? null,
+      loadOlderButton: Boolean([...scroller.querySelectorAll("button")].find((node) => /load older/i.test(node.textContent || ""))),
     };
   });
 }
@@ -146,14 +168,23 @@ async function openLongConversation(page: Page, newestMine: boolean) {
   await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
   const rows = page.locator(".main-chat-body article.main-chat-row");
   await expect(rows).toHaveCount(40);
-  const loadOlder = page.getByRole("button", { name: "Load older messages" });
-  await loadOlder.click();
+  await scrollToTop(page);
   await expect(rows).toHaveCount(80);
-  await loadOlder.click();
+  await scrollToTop(page);
   await expect(rows).toHaveCount(LOADED);
-  await page.evaluate(() => { (document.querySelector(".main-chat-body") as HTMLElement).scrollTop = 500; });
+  // Parked mid-history, more than a screen below the top, where nothing older
+  // is asked for.
+  await page.evaluate((top) => { (document.querySelector(".main-chat-body") as HTMLElement).scrollTop = top; }, PARKED);
   await page.waitForTimeout(400);
+  await expect(rows).toHaveCount(LOADED);
   return server;
+}
+
+const PARKED = 2000;
+
+// The reader scrolling (or flinging) to the top of the list.
+async function scrollToTop(page: Page) {
+  await page.evaluate(() => { (document.querySelector(".main-chat-body") as HTMLElement).scrollTop = 0; });
 }
 
 async function profileRoundTrip(page: Page, server: ThreadServer, { arriveMeanwhile = 0 } = {}) {
@@ -183,11 +214,11 @@ async function profileRoundTrip(page: Page, server: ThreadServer, { arriveMeanwh
 
 test.describe("Back from a DM participant's profile keeps the conversation", () => {
   for (const newestMine of [false, true]) {
-    test(`all ${LOADED} loaded messages, "Load older" and the place being read come back (newest message ${newestMine ? "mine" : "theirs"})`, async ({ page }) => {
+    test(`all ${LOADED} loaded messages, the older history still to load and the place being read come back (newest message ${newestMine ? "mine" : "theirs"})`, async ({ page }) => {
       const server = await openLongConversation(page, newestMine);
       const left = await readView(page);
       expect(left.count).toBe(LOADED);
-      expect(left.scrollTop).toBe(500);
+      expect(left.scrollTop).toBe(PARKED);
 
       const back = await profileRoundTrip(page, server);
       expect.soft(back.view.count, "every loaded page is back").toBe(LOADED);
@@ -195,15 +226,16 @@ test.describe("Back from a DM participant's profile keeps the conversation", () 
       expect.soft(back.view.anchorId, "the message being read is in view").toBe(left.anchorId);
       expect.soft(Math.abs(Number(back.view.anchorOffset) - Number(left.anchorOffset)), "where it sat").toBeLessThanOrEqual(1);
       expect.soft(Math.abs(back.view.scrollTop - left.scrollTop), `scrollTop ${left.scrollTop} -> ${back.view.scrollTop}`).toBeLessThanOrEqual(1);
-      expect.soft(back.view.loadOlder, "Load older is still offered").toBe(true);
+      expect.soft(back.view.older, "older history is still there to load").toBe("more");
+      expect.soft(back.view.loadOlderButton, "no Load older button").toBe(false);
       expect.soft(back.loadingSeen, "no Loading for a conversation just seen").toBe(false);
       expect.soft(back.rereads.map((request) => request.limit), "the refresh rereads everything shown").toEqual([LOADED]);
       expect(test.info().errors).toHaveLength(0);
 
-      // "Load older" goes on from where the loaded history ended, with the
+      // Older history goes on from where the loaded history ended, with the
       // server's own cursor.
       const oldestLoaded = server.rows.find((r) => String(r.id) === left.firstId) as Row;
-      await page.getByRole("button", { name: "Load older messages" }).click();
+      await scrollToTop(page);
       await expect(page.locator(".main-chat-body article.main-chat-row")).toHaveCount(LOADED + 40);
       expect(server.requests.filter((request) => request.before).at(-1)?.before).toBe(cursorOf(oldestLoaded));
     });
@@ -220,5 +252,90 @@ test.describe("Back from a DM participant's profile keeps the conversation", () 
     expect.soft(Math.abs(Number(back.view.anchorOffset) - Number(left.anchorOffset))).toBeLessThanOrEqual(1);
     expect.soft(back.loadingSeen).toBe(false);
     expect(test.info().errors).toHaveLength(0);
+  });
+});
+
+// Opens the long conversation on its newest 40, at the bottom.
+async function openNewest(page: Page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockAuthenticatedApi(page, { useDefaultTabletMessages: true, usePinnedWorkbenchFixture: true });
+  await mockPeerProfile(page);
+  const server = await mockLongThread(page, { newestMine: false });
+  await page.goto("/main/messages");
+  await waitForAppReady(page, ".main-messages-section.is-phone-messages");
+  await page.locator(".main-thread-list .main-thread-row").first().click();
+  await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+  await expect(page.locator(".main-chat-body article.main-chat-row")).toHaveCount(40);
+  return server;
+}
+
+const olderRequests = (server: ThreadServer) => server.requests.filter((request) => request.before);
+
+test.describe("Older messages load by themselves near the top", () => {
+  test("no button; nearing the top loads the next page, and the message being read stays where it was", async ({ page }) => {
+    const server = await openNewest(page);
+    const rows = page.locator(".main-chat-body article.main-chat-row");
+    await expect(page.getByRole("button", { name: /load older/i })).toHaveCount(0);
+    server.olderDelayMs = 700;
+    // Within a screen of the top, not at it: the page is asked for before the
+    // reader gets there.
+    await page.evaluate(() => { (document.querySelector(".main-chat-body") as HTMLElement).scrollTop = 300; });
+    await expect(page.locator(".main-chat-older")).toHaveAttribute("data-older", "loading");
+    await expect(page.locator(".main-chat-older")).toContainText("Loading older messages");
+    const before = await readView(page);
+    expect(before.count).toBe(40);
+    await expect(rows).toHaveCount(80);
+    const after = await readView(page);
+    expect(after.anchorId, "the same message is in view").toBe(before.anchorId);
+    expect(Math.abs(Number(after.anchorOffset) - Number(before.anchorOffset)), `it sat at ${before.anchorOffset}, now ${after.anchorOffset}`).toBeLessThanOrEqual(1);
+    expect(after.scrollTop, "the view moved down by the page's height").toBeGreaterThan(before.scrollTop + 1000);
+    expect(olderRequests(server)).toHaveLength(1);
+  });
+
+  test("opening a conversation asks for nothing older until the reader scrolls", async ({ page }) => {
+    const server = await openNewest(page);
+    await page.waitForTimeout(2600);
+    expect(olderRequests(server)).toHaveLength(0);
+    const view = await readView(page);
+    expect(view.older).toBe("more");
+  });
+
+  test("page by page to the start of the conversation, then nothing more is asked", async ({ page }) => {
+    const server = await openNewest(page);
+    const rows = page.locator(".main-chat-body article.main-chat-row");
+    for (const count of [80, 120, 160, TOTAL]) {
+      await scrollToTop(page);
+      await expect(rows).toHaveCount(count);
+    }
+    const asked = olderRequests(server).length;
+    expect(asked).toBe(4);
+    // Each page from exactly where the loaded history ended.
+    expect(olderRequests(server).map((request) => request.before)).toEqual([160, 120, 80, 40].map((n) => cursorOf(server.rows[n])));
+    await scrollToTop(page);
+    await page.waitForTimeout(600);
+    expect(olderRequests(server)).toHaveLength(asked);
+    await expect(page.locator(".main-chat-older")).toHaveCount(0);
+    const view = await readView(page);
+    expect(view.firstId).toBe(String(FIRST_ID));
+  });
+
+  test("a page that fails leaves the conversation on screen and offers Try again", async ({ page }) => {
+    const server = await openNewest(page);
+    const rows = page.locator(".main-chat-body article.main-chat-row");
+    server.failOlder = 1;
+    await scrollToTop(page);
+    await expect(page.locator(".main-chat-older")).toHaveAttribute("data-older", "failed");
+    await expect(page.locator(".main-chat-older")).toContainText("Couldn’t load older messages.");
+    await expect(rows).toHaveCount(40);
+    await expect(page.locator(".main-chat-body .main-empty-state")).toHaveCount(0);
+    // Not asked again by scrolling alone after a failure.
+    await page.evaluate(() => { (document.querySelector(".main-chat-body") as HTMLElement).scrollTop = 200; });
+    await scrollToTop(page);
+    await page.waitForTimeout(600);
+    expect(olderRequests(server)).toHaveLength(1);
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(rows).toHaveCount(80);
+    expect(olderRequests(server)).toHaveLength(2);
+    await expect(page.locator(".main-chat-older")).toHaveAttribute("data-older", "more");
   });
 });

@@ -481,6 +481,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [loadingThreads, setLoadingThreads] = useState(() => !conversationMemory.threads(user?.id));
   const [loadingThread, setLoadingThread] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  // The last older page did not come: the list stays as it is, with a note.
+  const [olderError, setOlderError] = useState(false);
   // A DM no longer locks the composer while it sends: sendMainMessage queues it.
   const sending = false;
   const [editingMessageId, setEditingMessageId] = useState(null);
@@ -830,7 +832,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!silent) {
       if (appendOlder) setLoadingOlder(true);
       else if (!since) setLoadingThread(true);
-      if (!since) setThreadError("");
+      if (!since) {
+        setThreadError("");
+        setOlderError(false);
+      }
     }
 
     try {
@@ -947,6 +952,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       return nextMessages;
     } catch (error) {
+      // An older page that did not come leaves the conversation on screen as it
+      // was; the note above the list says so and offers to try again. (It used
+      // to replace the whole conversation with "Failed to load conversation.")
+      if (appendOlder) {
+        if (!silent) setOlderError(true);
+        return [];
+      }
       // A full load superseded on its way speaks for nothing: its answer would
       // have been dropped too.
       if (!since && !silent && (!full || seq === threadLoadRef.current.seq)) {
@@ -1301,7 +1313,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const activeThreadLoading = activeMode === "main" ? loadingThread : loadingLookIntoThread;
   const chatBodyRef = useRef(null);
   const lastActiveMessage = activeMode === "main" ? messages[messages.length - 1] : lookIntoMessages[lookIntoMessages.length - 1];
-  const { bottomRef, awayFromBottom, jumpToBottom } = useMessageScroll({
+  // loadOlderMessages is defined further down (it needs the composer's state);
+  // the hook reaches it through this ref.
+  const loadOlderRef = useRef(null);
+  const askOlderPage = useCallback(() => (loadOlderRef.current ? loadOlderRef.current() : false), []);
+  const { bottomRef, awayFromBottom, jumpToBottom, loadOlder: askForOlderPage } = useMessageScroll({
     scrollerRef: chatBodyRef,
     restoreRef: scrollRestoreRef,
     conversationKey: activeConversationKey,
@@ -1315,6 +1331,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     lastMessageKey: lastActiveMessage ? String(lastActiveMessage.id ?? lastActiveMessage.messageId ?? "") : null,
     lastMessageMine: Boolean(lastActiveMessage?.pending)
       || (activeMode === "main" && String(lastActiveMessage?.senderId || "") === String(user?.id || "")),
+    // Older history loads by itself near the top (owner, 2026-10-05: no
+    // "Load older" button); after a failed page only "Try again" asks again.
+    canLoadOlder: activeMode === "main" && Boolean(pagination?.hasMore && pagination?.nextBefore) && !loadingOlder && !olderError,
+    loadingOlder: activeMode === "main" && loadingOlder,
+    onReachTop: askOlderPage,
   });
 
   // Read is credited here: once per newest message, and only while that
@@ -2422,14 +2443,20 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     !!selectedGif
   );
 
-  const loadOlderMessages = useCallback(async () => {
-    if (activeMode !== "main") return;
-    if (!selectedThreadId || !pagination?.hasMore || !pagination?.nextBefore) return;
-    await loadThread(selectedThreadId, {
+  // Asked by useMessageScroll as the reader nears the top (no button, owner
+  // 2026-10-05): false when there is nothing to ask for, otherwise the load's
+  // promise, which tells the hook when the page has landed.
+  const loadOlderMessages = useCallback(() => {
+    if (activeMode !== "main" || loadingOlder) return false;
+    if (!selectedThreadId || !pagination?.hasMore || !pagination?.nextBefore) return false;
+    return loadThread(selectedThreadId, {
       before: pagination.nextBefore,
       appendOlder: true,
     });
-  }, [activeMode, selectedThreadId, pagination, loadThread]);
+  }, [activeMode, loadingOlder, selectedThreadId, pagination, loadThread]);
+  useLayoutEffect(() => {
+    loadOlderRef.current = loadOlderMessages;
+  }, [loadOlderMessages]);
 
   const onPickComposerFiles = useCallback((event) => {
     const picked = Array.from(event.target.files || []);
@@ -4177,10 +4204,26 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     setSelectedActionMessageId(null);
                   }}
                 >
-                  {activeMode === "main" && pagination?.hasMore ? (
-                    <button type="button" className="main-inline-btn" onClick={loadOlderMessages} disabled={loadingOlder}>
-                      {loadingOlder ? "Loading..." : "Load older messages"}
-                    </button>
+                  {activeMode === "main" && (pagination?.hasMore || olderError) ? (
+                    <div className="main-chat-older" role="status" aria-live="polite" data-older={olderError ? "failed" : loadingOlder ? "loading" : "more"}>
+                      {loadingOlder ? (
+                        <span className="main-chat-older-note">Loading older messages…</span>
+                      ) : olderError ? (
+                        <span className="main-chat-older-note is-error">
+                          Couldn’t load older messages.
+                          <button
+                            type="button"
+                            className="main-inline-btn"
+                            onClick={() => {
+                              setOlderError(false);
+                              askForOlderPage();
+                            }}
+                          >
+                            Try again
+                          </button>
+                        </span>
+                      ) : null}
+                    </div>
                   ) : null}
                   {(activeMode === "main" ? loadingThread : loadingLookIntoThread) ? (
                     <div className="main-empty-state">
