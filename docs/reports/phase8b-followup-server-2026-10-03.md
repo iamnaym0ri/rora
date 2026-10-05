@@ -1,5 +1,7 @@
 # Phase 8B follow-up after checkpoint 3 — server (2026-10-03/04)
 
+> **Correction, 2026-10-05 Main-closure orientation:** the historical D3-b non-delivery conclusion below is superseded. Message 214/event 1812 reached the iPhone (NSE display/avatar 200 at 00:22:08.3/09.6Z Oct 4) after A16-only logout; same-account D3 scope passed. Only the separate message 215/event 1813 was lost. Events 1814–1816 and Android G8/event 1799 are correlated. See [the reconciled server status](phase8b-three-way-status-server-view-2026-10-04.md) and [Main-closure coordinator receipt](phase8b-main-closure-server-2026-10-05.md). The owner has now selected the bounded fixes; the current sequence is Main baseline M, Verse acceptance, then final C/distribution. Do not use this report's old pending decisions or mandatory D3 redo as current instructions. Historical evidence below is retained.
+
 For the coordinator, via the owner. One report for the brief "Rora Phase 8B — focused server follow-up after checkpoint 3" (`docs/parking2.md`). The server-wide evidence is in `docs/reports/phase8b-followup-server-2026-10-03-evidence/`. The detailed reports of the three parallel tracks sit next to it:
 - `phase8b-followup-messages-2026-10-03.md`
 - `phase8b-followup-edit-gate-2026-10-03.md`
