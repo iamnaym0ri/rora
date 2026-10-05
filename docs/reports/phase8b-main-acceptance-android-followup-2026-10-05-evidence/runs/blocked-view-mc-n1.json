@@ -1,0 +1,40 @@
+{
+ "started": "2026-10-05T19:02:02.685Z",
+ "before": {
+  "relation": null,
+  "blocked": false
+ },
+ "afterBlock": {
+  "relation": {
+   "relation": "block",
+   "blocked": true
+  },
+  "view": {
+   "route": "/profile/rora",
+   "blockedView": "You blocked @rora.Unblock",
+   "retry": false,
+   "more": false
+  }
+ },
+ "dialog": {
+  "primary": "Unblock rora",
+  "note": "rora is already blocked. Confirming lifts it."
+ },
+ "afterUnblock": {
+  "relation": {
+   "relation": null,
+   "blocked": false
+  },
+  "view": {
+   "route": "/profile/rora",
+   "blockedView": null,
+   "retry": false,
+   "more": true
+  }
+ },
+ "final": {
+  "relation": null,
+  "blocked": false
+ },
+ "ended": "2026-10-05T19:02:24.886Z"
+}

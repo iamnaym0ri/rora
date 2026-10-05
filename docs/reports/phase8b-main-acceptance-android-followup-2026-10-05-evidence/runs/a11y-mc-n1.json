@@ -1,0 +1,63 @@
+{
+ "started": "2026-10-05T18:57:32.486Z",
+ "original": {
+  "animator": "null",
+  "transition": "1.0",
+  "window": "1.0",
+  "font": "1.0"
+ },
+ "default": {
+  "menu": true,
+  "reduceQuery": false,
+  "opening": [
+   "opacity/opacity",
+   "main-mobile-scrim-fade",
+   "main-mobile-sheet-rise"
+  ],
+  "sheetTransition": " ",
+  "closingStyle": {
+   "transform": "translateY(calc(100% + 32px))",
+   "opacity": null
+  },
+  "closed": true
+ },
+ "defaultTextScale": {
+  "attr": null,
+  "cssVar": null,
+  "clipped": [
+   "4"
+  ]
+ },
+ "reduced": {
+  "menu": true,
+  "reduceQuery": true,
+  "opening": [
+   "main-mobile-scrim-fade",
+   "main-reduced-motion-fade"
+  ],
+  "sheetTransition": " ",
+  "closingStyle": {
+   "transform": null,
+   "opacity": "0"
+  },
+  "closed": true
+ },
+ "largeText": {
+  "attr": "2",
+  "cssVar": "2",
+  "clipped": [
+   "4"
+  ]
+ },
+ "restored": {
+  "animator": "null",
+  "transition": "1.0",
+  "window": "1.0",
+  "font": "1.0"
+ },
+ "afterRestore": {
+  "reduce": false,
+  "attr": null
+ },
+ "ended": "2026-10-05T18:58:24.906Z"
+}
