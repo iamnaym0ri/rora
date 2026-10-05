@@ -1,0 +1,15 @@
+--- a/rora-frontend/src/main/lib/roraRealtimeAdapter.js
++++ b/rora-frontend/src/main/lib/roraRealtimeAdapter.js
+@@ -135,8 +135,10 @@
+         return;
+       }
+       // Anything else on a thread — an edit, a delete, a Look Into message — is
+-      // a doorbell, and the consumer's `onUpdate` already refetches.
+-      onUpdate?.({ eventType: "UPDATE" });
++      // a doorbell, and the consumer's `onUpdate` already refetches. `ring`
++      // names this one doorbell (8B follow-up): the consumer folds only the
++      // doorbell whose ring it minted for its own read (ownReadEcho.js).
++      onUpdate?.({ eventType: "UPDATE", ring: typeof payload?.data?.ring === "string" ? payload.data.ring : null });
+     },
+     // The reason says which: "connected" (the stream opened or reopened) or
+     // "subscribed" (this thread joined a stream already open).

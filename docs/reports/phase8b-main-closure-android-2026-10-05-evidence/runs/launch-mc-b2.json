@@ -1,0 +1,44 @@
+{
+ "started": "2026-10-05T17:40:30.977Z",
+ "registrations": [
+  {
+   "atMs": 5999,
+   "capabilities": {
+    "notifications": 2
+   },
+   "status": 200,
+   "protocol": 2,
+   "display": true,
+   "credential": true,
+   "installation": "65115cdb",
+   "tag": "3a97871b"
+  }
+ ],
+ "requests": [
+  "+2972ms GET /rora/main/me",
+  "+2973ms OPTIONS /rora/main/me",
+  "+4726ms GET /rora/main/me",
+  "+5999ms POST /rora/main/push/installations",
+  "+6008ms OPTIONS /rora/main/push/installations",
+  "+16888ms GET /rora/main/me"
+ ],
+ "wasRunning": false,
+ "amStart": {
+  "Status": "ok",
+  "LaunchState": "COLD",
+  "TotalTime": "1425",
+  "WaitTime": "1437"
+ },
+ "pid": "9270",
+ "attachedAfterMs": 1840,
+ "route": "/profile/mr.jj",
+ "me": {
+  "status": 200,
+  "id": 30
+ },
+ "bindingStatus": "{\"status\":\"active\"}",
+ "phoneNotifications": "{\"enabled\":true,\"setUpBefore\":true}",
+ "nativeCredentialStored": true,
+ "adbReverse": "none",
+ "ended": "2026-10-05T17:40:49.308Z"
+}

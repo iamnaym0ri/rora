@@ -21,6 +21,7 @@ import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X, Check, Loader2, Star, ImagePlus, ChevronDown, ChevronRight } from "lucide-react";
+import { EDIT_OUTCOME, createResponseOutcome, editErrorOutcome, editResponseOutcome } from "../../../main/contracts/editOutcome.js";
 import { workImageSrc } from "./showcaseImage.js";
 
 const VISIBILITY = [
@@ -61,6 +62,8 @@ export default function ShowcaseComposer({
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // The draft a refusal was for: Save waits until it changes.
+  const [refusedKey, setRefusedKey] = useState(null);
   const stagedMedia = saved.stagedMedia;
   const setStagedMedia = media => setSaved(old => ({ ...old, stagedMedia: media ? { resourceId: media.resourceId } : null }));
 
@@ -89,12 +92,15 @@ export default function ShowcaseComposer({
   const previewSrc = filePreview || existingCover;
   const hasImage = Boolean(file || stagedMedia || draft.coverResourceId);
 
+  const contentKey = JSON.stringify([draft, file ? [file.name, file.size, file.lastModified] : null]);
+
   const canSubmit = useMemo(() => {
     if (busy) return false;
+    if (refusedKey !== null && refusedKey === contentKey) return false;
     if (!String(draft.title || "").trim()) return false;
     if (!isEdit && !hasImage) return false;
     return true;
-  }, [busy, draft.title, isEdit, hasImage]);
+  }, [busy, refusedKey, contentKey, draft.title, isEdit, hasImage]);
 
   const toggleResource = (id) => {
     const key = String(id);
@@ -162,7 +168,7 @@ export default function ShowcaseComposer({
     };
 
     try {
-      const work = isEdit
+      const result = isEdit
         ? await actions.editWork({
             workId: seedWork.id,
             expectedUpdatedAt: seedWork.updatedAt,
@@ -179,12 +185,23 @@ export default function ShowcaseComposer({
       savedRef.current = true;
       recovery.discard();
       setBusy(false);
-      if (onSaved) onSaved(work);
+      // Saved, or saved but held for review (8B server checkpoint S): the
+      // wall says which, so a held work is never announced as hung.
+      const accepted = isEdit ? editResponseOutcome(result) : createResponseOutcome(result);
+      if (onSaved) onSaved(result?.work || null, accepted);
     } catch (err) {
       setBusy(false);
       const code = err?.response?.data?.code || "";
       if (code === "SHOWCASE_STALE_WRITE") {
         setError("This work was changed somewhere else. Reopen it to see the newer version — your edits here are still on screen.");
+        return;
+      }
+      // A refusal wrote nothing and keeps the draft, but the same draft would
+      // be refused again: Save waits until something in it changes.
+      const failure = editErrorOutcome(err);
+      if (failure.outcome === EDIT_OUTCOME.REFUSED) {
+        setRefusedKey(contentKey);
+        setError(failure.notice);
         return;
       }
       // Every other failure keeps the draft AND the staged image, so pressing

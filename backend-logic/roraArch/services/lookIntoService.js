@@ -44,6 +44,7 @@ import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/mod
 import { logger } from "../../shared/logger.js";
 import * as messageSignalModel from "../models/messageSignalModel.js";
 import { openMessageRows, openThreadRows } from "../contracts/protectedConversations.js";
+import { afterMessageCursor } from "../contracts/messageCursor.js";
 import { listRecipeCommunicationTargets } from "./lookIntoCommunicationService.js";
 import {
   projectMediaDeep,
@@ -823,12 +824,15 @@ export async function getLookIntoThread(req, res) {
         sender:verse_sub_accounts!dm_messages_sender_subaccount_id_fkey (id, profiledata)
       `)
       .eq("thread_id", threadId)
-      .order("created_at", { ascending: true });
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true });
 
+    // Newer is (created_at, id) order: a page that ends inside one instant
+    // resumes inside it (contracts/messageCursor.js).
     if (sinceCursor) {
       const parsed = parseCursor(sinceCursor);
       if (parsed) {
-        q = q.gt("created_at", parsed.ts);
+        q = afterMessageCursor(q, parsed, { id: "uuid" });
       }
     }
 

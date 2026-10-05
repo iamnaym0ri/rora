@@ -1,0 +1,36 @@
+195c195
+<     setCookie: res.headers.has("set-cookie"), digest: digest(body), bytes: body.length, ms: Date.now() - started,
+---
+>     setCookie: res.headers.has("set-cookie"), digest: digest(body), head16: digest(body.subarray(0, 16)), bytes: body.length, ms: Date.now() - started,
+397,398c397,403
+<   const fixtureDigest = digest(image);
+<   const rangeDigest = digest(image.subarray(0, 16));
+---
+>   // What the gateway SERVES is the comparison point, not what was uploaded:
+>   // the upload pipeline re-encodes images, so the served bytes differ from the
+>   // generated PNG (the first live run failed every warm on exactly this). Both
+>   // digests are taken from the origin's first public answer after release.
+>   const uploadedDigest = digest(image);
+>   let fixtureDigest = null;
+>   let rangeDigest = null;
+673c678
+<     out({ step: "anonymous_while_held", ...shape(held), servedFixture: held.status === 200 && held.digest === fixtureDigest });
+---
+>     out({ step: "anonymous_while_held", ...shape(held), servedWhileHeld: held.status === 200 }); // any bytes while held would be a leak
+685a691,706
+> 
+>     // The served fixture: the canonical URL's first public 200 (MISS or HIT).
+>     {
+>       const canon = state.variants[0];
+>       const deadline = Date.now() + LIMIT_S.warm * 1000;
+>       let first = null;
+>       while (Date.now() < deadline) {
+>         first = await edge(canon.url, canon.headers);
+>         if (first.status === 200 && /public/.test(first.cacheControl || "") && first.bytes > 0) break;
+>         await pause(1500);
+>       }
+>       if (!(first?.status === 200 && first.bytes > 0)) throw new Error("the released fixture was never served publicly");
+>       fixtureDigest = first.digest;
+>       rangeDigest = first.head16;
+>       out({ step: "served_fixture_identified", status: first.status, cf: first.cf ?? null, bytes: first.bytes, reencodedOnUpload: first.digest !== uploadedDigest });
+>     }

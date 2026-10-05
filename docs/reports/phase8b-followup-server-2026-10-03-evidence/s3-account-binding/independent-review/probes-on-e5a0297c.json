@@ -1,0 +1,41 @@
+[
+ {
+  "case": "P1_stale_renewal_relabels_dead_session",
+  "ordering": "S1 renewal read -> held; logout S1; login S2; register S2; S1 renewal writes; logout S2",
+  "observed": {
+   "kind": "probe",
+   "reached": "held",
+   "out1": 200,
+   "afterLogout1": null,
+   "reg2": 201,
+   "reattachLabelIsS2": true,
+   "staleAnswer": 200,
+   "staleLabelIsS1": true,
+   "staleConfirmation": "no_column",
+   "out2": 200,
+   "holderAfterSecondLogout": 1001,
+   "confirmationAfterSecondLogout": "no_column",
+   "sweep": "absent",
+   "verdictAfterSecondLogout": "sendable"
+  },
+  "pass": false,
+  "failure": "signed-out phone still attached (label S1? true, no_column, stale answered 200, dispatcher: sendable)"
+ },
+ {
+  "case": "P2_logout_detach_fails",
+  "ordering": "register -> logout (session deleted) -> every detach PATCH fails",
+  "observed": {
+   "kind": "probe",
+   "logout": 200,
+   "failures": 2,
+   "holder": 1002,
+   "confirmation": "no_column",
+   "sweep": "absent",
+   "holderAfterSweep": 1002,
+   "verdict": "sendable",
+   "expiresInDays": 90
+  },
+  "pass": false,
+  "failure": "signed-out phone stays no_column and sendable for 90 days"
+ }
+]

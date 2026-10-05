@@ -5352,7 +5352,11 @@ export default function ProfileSection() {
               >
                 Edit profile
               </button>
-              {!isTabletProfileLayout ? (
+              {/* The Verse library a profile shows (every profile: the server
+                  sends profile_verse_library_v1) has nothing to select, and its
+                  delete toolbar is not rendered, so "Delete posts" would only
+                  hide "Load more" with no way back. Offered for Main posts only. */}
+              {!isTabletProfileLayout && !profileIsVerseLibrary ? (
                 <button
                   type="button"
                   className="main-profile-corner-edit main-profile-corner-delete"
@@ -5634,7 +5638,10 @@ export default function ProfileSection() {
                       </button>
                     </>
                   )}
-                  {(isSelf || isFriend || showFriendsPanel || friendRequestState === "sent" || friendRequestState === "incoming") ? (
+                  {/* Signed in, the sheet always has something: one's own
+                      actions, or at least Block and Report on another member's
+                      profile (an outsider's or a private one's included). */}
+                  {user?.id ? (
                     <button
                       type="button"
                       className="main-profile-mobile-action is-more"
@@ -7348,7 +7355,8 @@ export default function ProfileSection() {
               ...(isSelf
                 ? [
                     { key: "settings", label: "Account settings", onClick: () => navigate("/settings") },
-                    { key: "delete", label: "Delete posts", variant: "destructive", onClick: enterDeleteSelectionMode },
+                    // Main posts only: the Verse library has nothing to select (see the corner menu).
+                    ...(profileIsVerseLibrary ? [] : [{ key: "delete", label: "Delete posts", variant: "destructive", onClick: enterDeleteSelectionMode }]),
                   ]
                 : []),
               ...(isFriend
@@ -7380,6 +7388,15 @@ export default function ProfileSection() {
                     disabled: friendActionBusy,
                     onClick: rejectIncomingFriendRequest,
                   }]
+                : []),
+              // The desktop corner menu's Block and Report: hidden on phones in
+              // favour of this sheet (main.css), so they live here, on every
+              // other member's profile, friend or not, private or not.
+              ...(!isSelf && user?.id
+                ? [
+                    { key: "block", label: "Block", onClick: () => void blockProfileUser() },
+                    { key: "report", label: "Report", variant: "destructive", onClick: () => void reportProfileUser() },
+                  ]
                 : []),
             ]}
           />

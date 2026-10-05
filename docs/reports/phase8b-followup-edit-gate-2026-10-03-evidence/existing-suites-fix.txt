@@ -1,0 +1,23 @@
+# HEAD ecc98e5adc93a11d0294e741591e78b159549e57
+## npm run test:publication-hold
+✔ Main visualMedia payload queues every selected object (3.741242ms)
+✔ filtering an empty attachment does not transfer its type to another object (0.543462ms)
+✔ existing single-object media still queues once (0.389208ms)
+✔ a clean text result cannot erase the publication hold or a later human decision (2.559935ms)
+✔ an ordinary post still gets its clean baseline (0.823192ms)
+✔ a raced human decision is returned instead of the discarded clean evaluation (0.381762ms)
+✔ an observed hold retains the existing write-time behavior (0.358417ms)
+✔ a missing trigger result is an error, never a new visible baseline (1.171044ms)
+✔ non-boolean holds retain the trigger's fail-closed semantics (0.563988ms)
+✔ hard reports and threshold escalation preserve the accepted report when a guarded write loses its race (3.196976ms)
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+## vitest mediaFenceCoverage + versePostReadRule
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+## legalArtifactGuard
+ℹ pass 2
+ℹ fail 0
+## assertLegalArtifactIntegrity (repository)
+integrity OK

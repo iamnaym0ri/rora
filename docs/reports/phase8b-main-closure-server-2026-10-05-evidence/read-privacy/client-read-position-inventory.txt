@@ -1,0 +1,12 @@
+0dc91c9789c1ae19ef2646efbc5fe5866cf86870:rora-frontend/src/blocks/features/channelListBlock.jsx:50:  // latest_message_at > last_read_at. Channels with no message activity
+0dc91c9789c1ae19ef2646efbc5fe5866cf86870:rora-frontend/src/blocks/features/channelListBlock.jsx:57:    for (const r of reads) readBy.set(Number(r.channel_id), r.last_read_at);
+0dc91c9789c1ae19ef2646efbc5fe5866cf86870:rora-frontend/src/blocks/features/chatroomRailBlock.jsx:43:    for (const r of reads) readBy.set(Number(r.channel_id), r.last_read_at);
+0dc91c9789c1ae19ef2646efbc5fe5866cf86870:rora-frontend/src/platform/pushTap.js:1:// Replay bookkeeping is NOT a read receipt. Only opaque event/binding/status
+0dc91c9789c1ae19ef2646efbc5fe5866cf86870:rora-frontend/src/verseNav.jsx:874:      const row = { channel_id: Number(channelId), last_read_at: nowIso };
+0dc91c9789c1ae19ef2646efbc5fe5866cf86870:rora-frontend/src/verseNav.jsx:881:        last_read_at: nowIso,
+a35102c0460cb6b635af0fd5f90d4d44f955f739:rora-frontend/src/blocks/features/channelListBlock.jsx:50:  // latest_message_at > last_read_at. Channels with no message activity
+a35102c0460cb6b635af0fd5f90d4d44f955f739:rora-frontend/src/blocks/features/channelListBlock.jsx:57:    for (const r of reads) readBy.set(Number(r.channel_id), r.last_read_at);
+a35102c0460cb6b635af0fd5f90d4d44f955f739:rora-frontend/src/blocks/features/chatroomRailBlock.jsx:43:    for (const r of reads) readBy.set(Number(r.channel_id), r.last_read_at);
+a35102c0460cb6b635af0fd5f90d4d44f955f739:rora-frontend/src/platform/pushTap.js:1:// Replay bookkeeping is NOT a read receipt. Only opaque event/binding/status
+a35102c0460cb6b635af0fd5f90d4d44f955f739:rora-frontend/src/verseNav.jsx:874:      const row = { channel_id: Number(channelId), last_read_at: nowIso };
+a35102c0460cb6b635af0fd5f90d4d44f955f739:rora-frontend/src/verseNav.jsx:881:        last_read_at: nowIso,

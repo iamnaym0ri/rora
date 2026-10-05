@@ -1,0 +1,46 @@
+{
+  "receipt": "ANDROID_MAIN_BASELINE_PROPOSED (B), checkpoint 1",
+  "writtenAtUtc": "2026-10-05T17:50Z",
+  "track": "Android (Claude Code, Windows laptop, Galaxy A16)",
+  "worktree": "C:\\Users\\Joshua\\projects\\rora-android-testing",
+  "branch": "android/phase8b-device-testing",
+  "proposedB": {
+    "buildSource": "6397f654d895604caede416f54693beeedb30b41",
+    "published": "2026-10-05 ~17:42Z, fast-forward 0dc91c97..6397f654, no force",
+    "reportOnlySuccessor": "the docs commit that adds this receipt (docs only; read its SHA from git, it is not the build source)",
+    "includes": {
+      "serverS": { "deployedSource": "1941fe5ef4d6d41136f347e2a6946315b646930c", "docsTip": "62adecf95a53fdb87aa65c1f46442d877aab3b97", "checkpoint": "SERVER_MAIN_CONTRACT_READY" },
+      "serverFollowUp": "235840be2c72b7d5284076934a9d1fc385adc360 (docs 3b28b1c0)",
+      "ios": { "reviewedRef": "e469579077c3ffa8ab89b97f6d1adf6dd5d34e0d", "nativeFix": "046d6e5ea36e66845eda176b842b2ac8e2ae621a" },
+      "androidFixes": ["444dd18e lost-send duplicate + Load older", "d4bfc1e3 edit feedback", "259685fb S-contract create/Showcase feedback", "a7d54da9 S2 recipe keys", "ee21aab8 S3/S4/S5", "6397f654 S1 Create on Main"]
+    },
+    "dirtyAtBuild": "0 changes under rora-frontend and shared (owner's docs/parking*.md and .claude/settings.json untouched)"
+  },
+  "installedOnA16": {
+    "build": "mc-b2",
+    "source": "6397f654d895604caede416f54693beeedb30b41",
+    "apkSha256": "3b110eb12bebc07264b537f757981d42aff7c412301fc8652fdd1ce83fdb3183",
+    "apkBytes": 25027582,
+    "installedMatchesBuilt": true,
+    "signer": "laptop Android Debug, SHA-256 2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "version": "1.0.0 (2), debuggable, release profile (RORA_APP_BUILD=2; code 4 not consumed)",
+    "installedAtUtc": "2026-10-05T17:40:16Z, in place, data kept",
+    "webAssets": { "files": 159, "digest": "2638ee46161d7913d682335012ffc4a6e78f7793420b7142717688e32de68ceb", "apkMatchesSynced": true, "indexHtmlSha256": "16708f10d4002f6e46372aecc8216b89f39a8f82047922063a4a2349be5b6418" },
+    "firebase": "project-4a46ffd6-fff3-469e-8c0, app 1:683861559332:android:22e6f7937762de976b70b1",
+    "device": "Galaxy A16 SM-A166U, Android 16 (BP4A.251205.006.A166USQSADZI2), WebView 153.0.8010.36",
+    "diagnostics": "none: no adb reverse, no fixture credential or server, no proof flags"
+  },
+  "previousInstalled": { "build": "mc-b1", "source": "259685fbe20fb4a6a0dbe0b25d1f94a2ed56667d", "apkSha256": "6859dac18ae6d510f1f8549409cb40dbc7a49b12ed667f23bc2a16eb554448ab", "before": "69939a05 / 205b2cbb…10e8" },
+  "backendLive": { "source": "1941fe5ef4d6d41136f347e2a6946315b646930c", "api": "Railway e5bc992c", "dispatcher": "Railway d5363011", "readFrom": "server receipt (not re-queried here)" },
+  "push": { "contract": "r5, 41dc583d, sha256 041eacaa9df5dc921d125a13e168abfd3eb62d91909543c50b2e5a5c204e761a", "protocol": 2, "cohort": "28,30", "registrationOnB2": "200 protocol 2, display credential present, installation 65115cdb, binding active (17:41Z)" },
+  "tests": { "testMobile": "148 pass, 1 skipped (iOS Swift fixtures need swiftc), 0 fail", "testAccountState": "99/99", "legalBindings": "306 verified; MainShell.jsx re-recorded f551c60c…→9aad233d…" },
+  "rows": {
+    "PASS": ["Load older survives since loads; older page; reconnect reread covers 80 rows (A16, reads only, mc-b1)", "edit feedback: held screen and Done (harness answer), refused screen keeps text and holds Save (harness answer), visible create returns to feed (live) (mc-b1)", "S2 Showcase Verse renders (mc-b2; FAIL on mc-b1)", "S1 Create on Main in the phone menu (mc-b2)", "S3 Block/Report in profile sheets (mc-b2)", "S4 mail links open Gmail, app stays (mc-b2)", "S5 no Delete posts over the Verse library (mc-b2)", "A7 logout clears binding/credential/notifications; sign-in registers 201, binding active (mc-b2)", "protocol 2 registration on mc-b1 and mc-b2 launches"],
+    "FAIL_SERVER": ["F1: GET /verses/aesthetic/posts/get answers 404 for the author's own new Aesthetic post, so the phone's Edit cannot load it"],
+    "DEPENDENCY_HOLD": ["lost-send duplicate device cases (owner's DM window: iMac mid-test)", "messages regression with peer sends", "v2 rows needing the owner's sends", "calls", "end-this-session and account replacement (second session / server step)", "second-viewer check of a held edit (blocked by F1)"],
+    "NOT_RUN": ["real TalkBack pass", "Main composer posting and likes/comments/saves", "camera permission, private playback/export"]
+  },
+  "evidence": "docs/reports/phase8b-main-closure-android-2026-10-05-evidence/",
+  "fixtures": "fixture-ledger.json: post 3470 created and removed; A16 signed out and back in (restored); Gmail drafts may remain on the A16",
+  "smallestOwnerAction": "signal a ~30 min window in which the iPhone (28) may receive [8B test] DMs from the A16; discard any Gmail drafts the S4 check left on the A16"
+}

@@ -14,6 +14,7 @@ import {
   openMessageRows,
   protectedConversationsMode,
 } from "../contracts/protectedConversations.js";
+import { afterMessageCursor, parseMessageCursor } from "../contracts/messageCursor.js";
 
 // The JSON-file store behind `RORA_ALLOW_MAIN_RUNTIME_FALLBACK` is a development
 // artifact: bodies there are never sealed. Only the DB path speaks the codec.
@@ -132,7 +133,11 @@ function shapeThreadSummary({
     viewerRole: selfParticipant?.role || (thread.kind === "group" ? "member" : null),
     participants: (allParticipants || []).map((p) => ({
       userId: Number(p.user_id || p.userId),
-      lastReadAt: p.last_read_at || p.lastReadAt || null,
+      // Read positions belong to the requesting seat, not its peers. Keep
+      // the own-position contract without exposing another person's reads.
+      ...(Number(p.user_id ?? p.userId) === Number(selfParticipant?.user_id ?? selfParticipant?.userId)
+        ? { lastReadAt: p.last_read_at || p.lastReadAt || null }
+        : {}),
       joinedAt: p.joined_at || p.joinedAt || null,
       role: p.role || (thread.kind === "group" ? "member" : null),
     })),
@@ -335,18 +340,21 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
 
   const requestedLimit = Math.max(1, Math.min(Number(limit) || 60, 200));
 
-  // "since" mode: return only messages newer than cursor (ascending for append)
+  // "since" mode: return only messages newer than cursor (ascending for append).
+  // Newer is (created_at, id) order, so a page that ends inside one instant
+  // resumes inside it (contracts/messageCursor.js).
   if (since) {
-    const sinceParsed = parseSinceCursor(since);
+    const sinceParsed = parseMessageCursor(since);
     let sinceQuery = supabase
       .from("main_messages")
       .select("id, thread_id, sender_id, body, body_enc, meta, attachments, created_at, edited_at")
       .eq("thread_id", threadId)
       .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
       .limit(requestedLimit + 1);
 
     if (sinceParsed) {
-      sinceQuery = sinceQuery.gt("created_at", sinceParsed.ts);
+      sinceQuery = afterMessageCursor(sinceQuery, sinceParsed, { id: "bigint" });
     }
 
     const { data: sinceMessages, error: sinceErr } = await sinceQuery;
@@ -424,13 +432,6 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
       limit: requestedLimit,
     },
   };
-}
-
-function parseSinceCursor(cursor) {
-  if (!cursor) return null;
-  const idx = cursor.lastIndexOf("|");
-  if (idx < 0) return { ts: cursor, id: null };
-  return { ts: cursor.slice(0, idx), id: cursor.slice(idx + 1) };
 }
 
 async function getThreadFromFile(userId, threadId, { limit = 60, before = null } = {}) {

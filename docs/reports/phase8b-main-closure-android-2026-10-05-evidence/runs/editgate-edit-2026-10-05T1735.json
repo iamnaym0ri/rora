@@ -1,0 +1,77 @@
+{
+ "cmd": "edit",
+ "verse": "aesthetics",
+ "postId": "3470",
+ "started": "2026-10-05T17:35:16.420Z",
+ "log": [
+  "17:35:16.657Z attached pid 6416",
+  "17:35:17.692Z reset /verse/aesthetics/feed",
+  "17:35:19.712Z go /verse/aesthetics/compose?postId=3470",
+  "17:35:19.741Z edit load answered from the feed item (harness)",
+  "17:35:24.754Z caption set",
+  "17:35:25.207Z save tapped",
+  "17:35:25.761Z answer {\"at\":\"17:35:25.761Z\",\"path\":\"/verses/aesthetic/posts/update\",\"status\":204,\"ok\":null,\"postId\":null,\"review\":null,\"code\":null}",
+  "17:35:26.383Z answer {\"at\":\"17:35:26.383Z\",\"path\":\"/verses/aesthetic/posts/update\",\"status\":400,\"ok\":null,\"postId\":null,\"review\":null,\"code\":\"validation_error\"}"
+ ],
+ "answers": [
+  {
+   "at": "17:35:25.761Z",
+   "path": "/verses/aesthetic/posts/update",
+   "status": 204,
+   "ok": null,
+   "postId": null,
+   "review": null,
+   "code": null
+  },
+  {
+   "at": "17:35:26.383Z",
+   "path": "/verses/aesthetic/posts/update",
+   "status": 400,
+   "ok": null,
+   "postId": null,
+   "review": null,
+   "code": "validation_error"
+  }
+ ],
+ "pid": "6416",
+ "suppliedGet": {
+  "id": 3470,
+  "hasCaption": true,
+  "media": 0
+ },
+ "loaded": {
+  "route": "/verse/aesthetics/compose?postId=3470",
+  "open": true,
+  "state": "ready",
+  "review": null,
+  "reviewDone": false,
+  "reviewDoneFocused": false,
+  "error": null,
+  "retry": false,
+  "caption": "[8B test] edit gate 17:27:14Z",
+  "publishLabel": "Save",
+  "publishDisabled": false
+ },
+ "nextCaption": "[8B test] edit gate 17:27:14Z retitled",
+ "watch": {
+  "timeline": [
+   "+16ms {\"route\":\"/verse/aesthetics/compose?postId=3470\",\"open\":true,\"state\":\"uploading\",\"review\":null,\"reviewDone\":false,\"reviewDoneFocused\":false,\"error\":null,\"retry\":false,\"caption\":\"[8B test] edit gate 17:27:14Z retitled\",\"publishLabel\":\"0%\",\"publishDisabled\":true}",
+   "+814ms {\"route\":\"/verse/aesthetics/compose?postId=3470\",\"open\":true,\"state\":\"uploading\",\"review\":null,\"reviewDone\":false,\"reviewDoneFocused\":false,\"error\":null,\"retry\":false,\"caption\":\"[8B test] edit gate 17:27:14Z retitled\",\"publishLabel\":\"100%\",\"publishDisabled\":true}",
+   "+1339ms {\"route\":\"/verse/aesthetics/compose?postId=3470\",\"open\":true,\"state\":\"error\",\"review\":null,\"reviewDone\":false,\"reviewDoneFocused\":false,\"error\":\"Invalid request body\",\"retry\":true,\"caption\":\"[8B test] edit gate 17:27:14Z retitled\",\"publishLabel\":\"Save\",\"publishDisabled\":false}"
+  ],
+  "final": {
+   "route": "/verse/aesthetics/compose?postId=3470",
+   "open": true,
+   "state": "error",
+   "review": null,
+   "reviewDone": false,
+   "reviewDoneFocused": false,
+   "error": "Invalid request body",
+   "retry": true,
+   "caption": "[8B test] edit gate 17:27:14Z retitled",
+   "publishLabel": "Save",
+   "publishDisabled": false
+  }
+ },
+ "ended": "2026-10-05T17:35:40.438Z"
+}

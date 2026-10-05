@@ -1,0 +1,52 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-p8b-f-editgate/backend-logic
+
+[14:38:19.093] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > an allowed published post edited into review-required text is held, not published 8ms
+ ✓ tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > an edit into refused content is never written 2ms
+ ✓ tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > replacement media bytes are held for media review and wake the scan 3ms
+ ✓ tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > an attachment added by reference is held for media review 2ms
+ ✓ tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > re-saving unchanged content (a pin, a cover, a visibility change) keeps the stored decision and is not re-screened 1ms
+ ✓ tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > a gateway URL re-posted for the same object is not an edit 2ms
+ ✓ tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > a pending hold whose URLs were re-spelled is re-bound to the stored revision 2ms
+ ✓ tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > in observe mode the edit's verdict is recorded and the edit is published 1ms
+ ✓ tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > an edit the gate approves stores no block (a stale one is dropped) and needs no review 1ms
+ ✓ tests/publicationGateEdits.test.mjs > Collection Atlas entry update (keeps the stored metadata, so a stale block rides along) > a changed note is screened and the stored block is replaced, not carried 2ms
+ ✓ tests/publicationGateEdits.test.mjs > Collection Atlas entry update (keeps the stored metadata, so a stale block rides along) > an unchanged entry keeps its stored block 1ms
+ ✓ tests/publicationGateEdits.test.mjs > Reader work edit (typed route) > a body edited into refused content is never written 3ms
+ ✓ tests/publicationGateEdits.test.mjs > Reader work edit (typed route) > a held body edit carries the gate block in the same write, and a retry still replays 4ms
+ ✓ tests/publicationGateEdits.test.mjs > Reader work edit (typed route) > an edit that leaves the body alone is not re-screened and sends no gate key 1ms
+ ✓ tests/publicationGateEdits.test.mjs > Legacy Main upload route (/rora/upload) > refused content is never written 1ms
+ ✓ tests/publicationGateEdits.test.mjs > Legacy Main upload route (/rora/upload) > review-required content is written with the gate block the insert trigger holds 0ms
+[14:38:20.510] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[14:38:20.514] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[14:38:20.516] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[14:38:20.520] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[14:38:20.532] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "feedService.post"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  14:38:16
+   Duration  3.79s (transform 2.70s, setup 0ms, import 3.61s, tests 33ms, environment 0ms)
+

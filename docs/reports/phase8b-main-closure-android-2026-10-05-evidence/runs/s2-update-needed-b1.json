@@ -1,0 +1,16 @@
+{
+  "check": "S2 before the fix: entering a Showcase Verse on the installed build mc-b1 (source 259685fb)",
+  "at": "2026-10-05T17:21Z",
+  "account": 30,
+  "joinedVerses": [
+    { "verse_id": 306, "slug": "artwork", "template_key": "aesthetic_club", "recipe_key": "showcase_wall" },
+    { "verse_id": 140, "slug": "rora-verse", "template_key": "aesthetic_club", "recipe_key": null },
+    { "verse_id": 1, "slug": "aesthetics", "template_key": "aesthetics", "recipe_key": null }
+  ],
+  "result": {
+    "route": "/verse/artwork",
+    "updateNeeded": true,
+    "updateText": "UPDATE NEEDED / Artwork needs a newer version of the app / This Verse uses a layout this version of Rora can't show yet. Update the app when a new version is available. Until then it still opens on the …"
+  },
+  "after": "mc-b2 (6397f654): updateNeeded false, the Showcase rendered (runs/b2-checks-1.json)"
+}

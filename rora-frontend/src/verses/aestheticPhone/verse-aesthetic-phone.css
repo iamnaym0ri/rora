@@ -3390,6 +3390,12 @@
   border-color: rgba(214, 70, 70, 0.42);
 }
 
+/* An edit saved but held for review: news, not an error. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-composer__alert--review {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--av-glass-border);
+}
+
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-composer__alert button {
   display: inline-flex;
   align-items: center;

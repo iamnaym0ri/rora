@@ -1,3 +1,4 @@
+import { getPostReviewSnapshot, decideReviewedPost } from "../privilege/reviewedPostService.js";
 /**
  * Appeal Service (V2)
  *
@@ -121,12 +122,13 @@ export async function getAppealDetail(appealId) {
   if (error) throw error;
   if (!appeal) throw Object.assign(new Error("Appeal not found"), { status: 404 });
 
+  const snapshot = appeal.subject_type === "post" ? await getPostReviewSnapshot(appeal.subject_id) : null;
   const [contentDetail, currentModState, eventsResult] = await Promise.all([
-    fetchAndNormalize(appeal.subject_type, appeal.subject_id).catch((err) => {
+    snapshot ? snapshot.rawContent : fetchAndNormalize(appeal.subject_type, appeal.subject_id).catch((err) => {
       logger.error({ err, context: "appealService.getAppealDetail", appealId }, "Failed to normalize appealed content");
       return null;
     }),
-    repository.getSubjectState(appeal.subject_type, appeal.subject_id),
+    snapshot ? snapshot.modState : repository.getSubjectState(appeal.subject_type, appeal.subject_id),
     supabase.from("appeal_events").select("*").eq("appeal_id", appealId).order("created_at", { ascending: true }),
   ]);
 
@@ -134,6 +136,7 @@ export async function getAppealDetail(appealId) {
     appeal,
     contentDetail,
     currentModerationState: currentModState,
+    ...(snapshot ? { reviewVersion: snapshot.reviewVersion } : {}),
     events: eventsResult.data || [],
   };
 }
@@ -166,9 +169,17 @@ export async function upholdAppeal(appealId, notes, callerAccount) {
 
 // ─── Overturn ───────────────────────────────────────────────────────
 
-export async function overturnAppeal(appealId, notes, callerAccount) {
+export async function overturnAppeal(appealId, notes, callerAccount, reviewContext = {}) {
   const appeal = await getAppeal(appealId);
   if (!appeal) throw Object.assign(new Error("Appeal not found"), { status: 404 });
+
+  if (appeal.subject_type === "post") {
+    const { onReviewedDecision, ...decisionContext } = reviewContext;
+    const result = await decideReviewedPost({ postId: appeal.subject_id, action: "overturn", appealId,
+      actor: callerAccount, note: notes, ...decisionContext });
+    onReviewedDecision?.(result);
+    return result.appeal;
+  }
 
   // Restore the content via repository-enforced scope check
   const { prev } = await repository.restoreSubject(

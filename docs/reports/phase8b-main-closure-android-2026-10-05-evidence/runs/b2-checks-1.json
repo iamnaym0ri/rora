@@ -1,0 +1,60 @@
+{
+ "started": "2026-10-05T17:40:54.128Z",
+ "checks": {
+  "S2": {
+   "route": "/verse/artwork",
+   "updateNeeded": false,
+   "showcaseRendered": true
+  },
+  "S1": {
+   "menuButton": true,
+   "menuLabels": [
+    "Create on Main",
+    "Settings",
+    "Verse Settings",
+    "Take the tour",
+    "Send feedback",
+    "Report a bug",
+    "Log out",
+    "Cancel"
+   ],
+   "createTapped": true,
+   "afterCreate": {
+    "dialogs": [
+     "Create on Main"
+    ],
+    "menuOpen": false
+   }
+  },
+  "S3": {
+   "iamnaym0ri": {
+    "moreButton": true,
+    "sheet": [
+     "Mutuals · 0",
+     "Unfriend",
+     "Block",
+     "Report",
+     "Cancel"
+    ]
+   },
+   "rora": {
+    "moreButton": true,
+    "sheet": [
+     "Mutuals · 0",
+     "Block",
+     "Report",
+     "Cancel"
+    ]
+   }
+  },
+  "S5": {
+   "moreButton": true,
+   "sheet": [
+    "Friends · 1",
+    "Account settings",
+    "Cancel"
+   ]
+  }
+ },
+ "ended": "2026-10-05T17:41:27.897Z"
+}

@@ -1,0 +1,312 @@
+{
+  "at": "2026-10-05T06:21:12.948Z",
+  "mode": "apply",
+  "manifest": [
+    {
+      "name": "TRACK_B_2026-10-05_recipe_publication",
+      "sha256": "a0244bec8a4c4df24e53d0c6119df9328088a626bd7334979c646895841f4cc8",
+      "rollbackSha256": "8a6711cebd874eb39beffe8248071d2c3e1f7f2d2e0a55fa25c40c4ecb7df2d6"
+    },
+    {
+      "name": "TRACK_B_2026-10-05_reviewed_post_decisions",
+      "sha256": "d360f93d3f04cbb6c6e8e864c98e46e7b3e4e7a04fe06ee03b17cc9c514b619b",
+      "rollbackSha256": "498e2fc6bfe48f972f1221ec4abfcd87f8138e884a6dd5832c6c280d8f57f795"
+    }
+  ],
+  "steps": [
+    {
+      "name": "live_catalog_matches_rehearsal",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "name": "apply_both_atomically",
+      "pass": true,
+      "ms": 672
+    },
+    {
+      "name": "service_role_only_new_rpcs",
+      "pass": true,
+      "ms": 105,
+      "rows": [
+        {
+          "signature": "decide_reviewed_post_v1(bigint,text,text,uuid,uuid,text,text[],jsonb,text,uuid)",
+          "anon": false,
+          "authenticated": false,
+          "service_role": true
+        },
+        {
+          "signature": "get_post_moderation_review_v1(bigint)",
+          "anon": false,
+          "authenticated": false,
+          "service_role": true
+        }
+      ]
+    },
+    {
+      "name": "backend_runtime_identity_reads_new_rpc",
+      "pass": true,
+      "ms": 386,
+      "identity": "backend_service_role",
+      "emptyResultExpected": true
+    }
+  ],
+  "before": {
+    "functions": [
+      {
+        "signature": "guard_enforced_classification_v1()",
+        "md5": "8880c7a1ad6789b0d39426030e606acc",
+        "security_definer": true,
+        "config": [
+          "search_path=public"
+        ],
+        "acl": "{postgres=X/postgres}",
+        "owner": "postgres"
+      },
+      {
+        "signature": "mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)",
+        "md5": "529654637be8ab0b17f5c94a48d2138f",
+        "security_definer": true,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres"
+      },
+      {
+        "signature": "rora_post_publication_edit_hold_v1()",
+        "md5": "05bc9ee26256fa8330da16f5420870d2",
+        "security_definer": true,
+        "config": [
+          "search_path=public"
+        ],
+        "acl": "{postgres=X/postgres}",
+        "owner": "postgres"
+      },
+      {
+        "signature": "set_post_content_classification_v1(bigint,text,uuid,uuid,text,text[],jsonb)",
+        "md5": "be335e90fe837198a32854e3df9c3187",
+        "security_definer": true,
+        "config": [
+          "search_path=public"
+        ],
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres"
+      },
+      {
+        "signature": "showcase_wall_summary_v1(bigint,text)",
+        "md5": "97c3520e0d85ca2c6106c969112c0e8b",
+        "security_definer": true,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres"
+      }
+    ],
+    "triggers": [
+      {
+        "relation": "moderation_subject_state",
+        "tgname": "media_cache_invalidation",
+        "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.moderation_subject_state FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+      },
+      {
+        "relation": "privilege_audit_log",
+        "tgname": "assign_audit_retention",
+        "definition": "CREATE TRIGGER assign_audit_retention AFTER INSERT ON public.privilege_audit_log FOR EACH ROW EXECUTE FUNCTION assign_audit_retention_v1()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "guard_account_content_write",
+        "definition": "CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('user', 'user_id')"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "media_cache_invalidation",
+        "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "media_reference_fence",
+        "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "media_reference_index",
+        "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "media_upload_finalize",
+        "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "record_client_operation",
+        "definition": "CREATE TRIGGER record_client_operation AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION record_client_operation_v1('main_post', 'user_id')"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "rora_posts_enforced_classification",
+        "definition": "CREATE TRIGGER rora_posts_enforced_classification BEFORE INSERT OR UPDATE OF metadata ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_enforced_classification_v1()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "rora_posts_publication_edit_hold",
+        "definition": "CREATE TRIGGER rora_posts_publication_edit_hold AFTER UPDATE ON public.rora_posts FOR EACH ROW WHEN (((new.metadata -> 'moderationGate'::text) IS DISTINCT FROM (old.metadata -> 'moderationGate'::text))) EXECUTE FUNCTION rora_post_publication_edit_hold_v1()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "rora_posts_publication_hold",
+        "definition": "CREATE TRIGGER rora_posts_publication_hold AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION rora_post_publication_hold_v1()"
+      }
+    ]
+  },
+  "backup": {
+    "name": "rora-recovery-20261005T041846Z.cms",
+    "bytes": 164294925,
+    "sha256": "7bb923c7bab957640e1b31971b95f18687e39ae248e987f8d2016efb37bd55db"
+  },
+  "after": {
+    "functions": [
+      {
+        "signature": "decide_reviewed_post_v1(bigint,text,text,uuid,uuid,text,text[],jsonb,text,uuid)",
+        "md5": "98bb5e4a275e5488dfb25f11803ec574",
+        "security_definer": true,
+        "config": [
+          "search_path=public"
+        ],
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres"
+      },
+      {
+        "signature": "get_post_moderation_review_v1(bigint)",
+        "md5": "0183f4b7e78b91b982ae5a59f72db5d8",
+        "security_definer": true,
+        "config": [
+          "search_path=public"
+        ],
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres"
+      },
+      {
+        "signature": "guard_enforced_classification_v1()",
+        "md5": "8880c7a1ad6789b0d39426030e606acc",
+        "security_definer": true,
+        "config": [
+          "search_path=public"
+        ],
+        "acl": "{postgres=X/postgres}",
+        "owner": "postgres"
+      },
+      {
+        "signature": "mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)",
+        "md5": "03535200972cf6a3ddeae307ef4b3d4f",
+        "security_definer": true,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres"
+      },
+      {
+        "signature": "post_review_version_v1(jsonb,jsonb)",
+        "md5": "589e7aa33a39ce6938c0c994e64618fc",
+        "security_definer": false,
+        "config": [
+          "search_path=public"
+        ],
+        "acl": "{postgres=X/postgres}",
+        "owner": "postgres"
+      },
+      {
+        "signature": "rora_post_publication_edit_hold_v1()",
+        "md5": "05bc9ee26256fa8330da16f5420870d2",
+        "security_definer": true,
+        "config": [
+          "search_path=public"
+        ],
+        "acl": "{postgres=X/postgres}",
+        "owner": "postgres"
+      },
+      {
+        "signature": "set_post_content_classification_v1(bigint,text,uuid,uuid,text,text[],jsonb)",
+        "md5": "1ae4c42c8ba988df2a42a1588c39563b",
+        "security_definer": true,
+        "config": [
+          "search_path=public"
+        ],
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres"
+      },
+      {
+        "signature": "showcase_wall_summary_v1(bigint,text)",
+        "md5": "27ef09c877997c7c180bd687f448766b",
+        "security_definer": true,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres"
+      }
+    ],
+    "triggers": [
+      {
+        "relation": "moderation_subject_state",
+        "tgname": "media_cache_invalidation",
+        "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.moderation_subject_state FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+      },
+      {
+        "relation": "privilege_audit_log",
+        "tgname": "assign_audit_retention",
+        "definition": "CREATE TRIGGER assign_audit_retention AFTER INSERT ON public.privilege_audit_log FOR EACH ROW EXECUTE FUNCTION assign_audit_retention_v1()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "guard_account_content_write",
+        "definition": "CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('user', 'user_id')"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "media_cache_invalidation",
+        "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "media_reference_fence",
+        "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "media_reference_index",
+        "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "media_upload_finalize",
+        "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "record_client_operation",
+        "definition": "CREATE TRIGGER record_client_operation AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION record_client_operation_v1('main_post', 'user_id')"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "rora_posts_enforced_classification",
+        "definition": "CREATE TRIGGER rora_posts_enforced_classification BEFORE INSERT OR UPDATE OF metadata ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_enforced_classification_v1()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "rora_posts_publication_edit_hold",
+        "definition": "CREATE TRIGGER rora_posts_publication_edit_hold AFTER UPDATE ON public.rora_posts FOR EACH ROW WHEN (((new.metadata -> 'moderationGate'::text) IS DISTINCT FROM (old.metadata -> 'moderationGate'::text))) EXECUTE FUNCTION rora_post_publication_edit_hold_v1()"
+      },
+      {
+        "relation": "rora_posts",
+        "tgname": "rora_posts_publication_hold",
+        "definition": "CREATE TRIGGER rora_posts_publication_hold AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION rora_post_publication_hold_v1()"
+      }
+    ]
+  },
+  "complete": true
+}

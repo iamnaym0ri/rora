@@ -1,0 +1,84 @@
+{
+ "at": "2026-10-04T04:14:24.044Z",
+ "ref": "HEAD",
+ "steps": [
+  {
+   "name": "files",
+   "at": "2026-10-04T04:14:24.078Z",
+   "files": [
+    {
+     "file": "TRACK_B_2026-10-03_push_binding_confirmation.sql",
+     "sha256": "8adb156973dcb64f35c40ef7677a0246eb635c4be1ce4cd69421020bbb58a141"
+    },
+    {
+     "file": "TRACK_B_2026-10-03_enforced_classification_writer.sql",
+     "sha256": "bf7755f03fe40750ef5d09dc12bf83a859cd9070105e6e9505dfeb9f1708e1a6"
+    },
+    {
+     "file": "TRACK_B_2026-10-03_publication_gate_edits.sql",
+     "sha256": "3a1da316e97c47aa8ee9056c87248327ccf43d26199f0350361fe8b719e8c0bb"
+    },
+    {
+     "file": "TRACK_B_2026-10-03_message_commit_order.sql",
+     "sha256": "0ccd1088e249c68d742647733d585f5bbc4cdc9b3e802bfeaa5ea5a5df7d7878"
+    }
+   ],
+   "rehearsalAt": "2026-10-04T00:01:03.886Z"
+  },
+  {
+   "name": "preflight",
+   "at": "2026-10-04T04:14:24.946Z",
+   "current_user": "postgres",
+   "replica": false,
+   "long_xacts": 0,
+   "equalsRehearsalBaseline": true,
+   "mismatch": []
+  },
+  {
+   "name": "applied",
+   "at": "2026-10-04T04:14:25.046Z",
+   "file": "TRACK_B_2026-10-03_push_binding_confirmation.sql",
+   "ms": 99
+  },
+  {
+   "name": "applied",
+   "at": "2026-10-04T04:14:25.146Z",
+   "file": "TRACK_B_2026-10-03_enforced_classification_writer.sql",
+   "ms": 99
+  },
+  {
+   "name": "applied",
+   "at": "2026-10-04T04:14:25.255Z",
+   "file": "TRACK_B_2026-10-03_publication_gate_edits.sql",
+   "ms": 109
+  },
+  {
+   "name": "applied",
+   "at": "2026-10-04T04:14:25.358Z",
+   "file": "TRACK_B_2026-10-03_message_commit_order.sql",
+   "ms": 102
+  },
+  {
+   "name": "catalog_after",
+   "at": "2026-10-04T04:14:25.752Z",
+   "equalsRehearsalApplied": true,
+   "residual": []
+  },
+  {
+   "name": "runtime_identity",
+   "at": "2026-10-04T04:14:26.364Z",
+   "counts": {
+    "rows": 4,
+    "attached": 2,
+    "unconfirmed": 0
+   },
+   "columnReadable": true,
+   "readError": null,
+   "settle": {
+    "detached": 0,
+    "confirmed": 0
+   },
+   "settleError": null
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+  "at": "2026-10-05T06:25:16.158Z",
+  "expectedSource": "1941fe5ef4d6d41136f347e2a6946315b646930c",
+  "checks": [
+    {
+      "name": "api_health_and_source",
+      "pass": true,
+      "source": "1941fe5ef4d6d41136f347e2a6946315b646930c",
+      "status": "ok",
+      "dependencies": {
+        "supabase": "healthy",
+        "sessionStore": "healthy",
+        "redis": "healthy"
+      }
+    },
+    {
+      "name": "deployed_admin_bundle_exact_bytes",
+      "pass": true,
+      "assets": [
+        {
+          "asset": "assets/index-DSLw5pjr.js",
+          "sha256": "98eb3abc05fb761382fa278375e516dc9c69c324363e439e49c72cd8cac981d6"
+        },
+        {
+          "asset": "assets/index-SruM_Mj3.css",
+          "sha256": "e041d6515d2ff93a5caf73fb77406d155d8b83beea4f2a173c1a54111c1f110d"
+        }
+      ]
+    },
+    {
+      "name": "moderation_detail_denies_unauthenticated",
+      "pass": true,
+      "status": 401
+    },
+    {
+      "name": "embed_worker_health",
+      "pass": true,
+      "ok": true,
+      "hasDatabase": true,
+      "modelLoaded": false
+    }
+  ]
+}

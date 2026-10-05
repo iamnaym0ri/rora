@@ -25,6 +25,7 @@ import { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownRe
 import { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";
 import { conversationRead, setActiveThread } from "../../platform/notificationBridge.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
+import { fullLoadLimit, olderCursorAfter, PAGE_SIZE, pagingAfter } from "./lib/threadPaging.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
   buildLookIntoRows,
@@ -464,6 +465,24 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   if (!threadLoadOrderRef.current) threadLoadOrderRef.current = createThreadLoadOrder();
   // rereadOpenConversation, for effects declared before it.
   const rereadOpenConversationRef = useRef(null);
+  // The DM send queue (see sendMainMessage): the message being delivered
+  // heads it, and stopped ones wait in failedSendsRef for a tap. A pending or
+  // stopped row whose send is in neither is left over (it settled while
+  // another conversation was open, or before Messages was left), and a full
+  // load does not keep it next to the server's copy.
+  const sendQueueRef = useRef([]);
+  const sendWorkerRef = useRef(false);
+  const failedSendsRef = useRef(new Map());
+  // reconcileSends, for loadThread declared before it; and which of our own
+  // messages the open conversation's loads have shown so far.
+  const reconcileSendsRef = useRef(null);
+  const ownShownRef = useRef({ threadId: null, ids: new Set() });
+  const viewerIdRef = useRef(null);
+  viewerIdRef.current = user?.id ?? null;
+  // How many of the server's messages the open conversation shows, and where
+  // the loaded history ends ("Load older" asks from there): see loadThread.
+  const loadedRowsRef = useRef(0);
+  const olderCursorRef = useRef(null);
   // Main conversations that joined an already open stream and are owed one
   // since load after their opening load lands (see onUpdate's "subscribed").
   const sinceAfterOpenRef = useRef(new Set());
@@ -827,6 +846,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const full = !since && !appendOlder;
     const seq = full ? ++threadLoadRef.current.seq : threadLoadRef.current.seq;
     const load = appendOlder ? 0 : threadLoadOrderRef.current.start();
+    // A reread of the conversation on screen covers every message it shows, so
+    // a doorbell takes away neither "Load older" pages nor the top of a long
+    // chat (threadPaging.js; 8B Main closure).
+    const limit = full
+      ? fullLoadLimit({ reread: loadedThreadRef.current === String(threadId), shown: loadedRowsRef.current })
+      : PAGE_SIZE;
     if (!silent) {
       if (appendOlder) setLoadingOlder(true);
       else if (!since) setLoadingThread(true);
@@ -836,12 +861,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     try {
       const res = await axios.get(`/rora/main/messages/threads/${threadId}`, {
         params: {
-          limit: 40,
+          limit,
           ...(before ? { before } : {}),
           ...(since ? { since } : {}),
         },
       });
       if (String(threadId) !== String(selectedThreadIdRef.current) || (full && seq !== threadLoadRef.current.seq)) return [];
+      // An older page asked for before a full load moved where the loaded
+      // history ends would sit above a gap: dropped, and "Load older" asks
+      // again from the new end.
+      if (appendOlder && before !== olderCursorRef.current) return [];
       const nextMessages = (res.data?.messages || []).map(toMainMessage);
       if (!since && !appendOlder) {
         loadedThreadRef.current = String(threadId);
@@ -849,6 +878,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       const owedSince = full && sinceAfterOpenRef.current.delete(String(threadId));
       if (since) threadLoadOrderRef.current.added(load, nextMessages.map((row) => row.id));
+      // A send still on its way, or stopped unconfirmed; any other pending row
+      // is left over (see sendQueueRef).
+      const sendLive = (row) => sendQueueRef.current.some((job) => String(job.optimisticId) === String(row.id))
+        || failedSendsRef.current.has(String(row.id));
       setMessages((prev) => (
         since
           ? mergeById([...prev, ...nextMessages])
@@ -860,12 +893,25 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
             : [
                 ...nextMessages,
                 ...threadLoadOrderRef.current.keepAfterFull(load, prev.filter((row) => !row.pending && !row.failed), nextMessages.map((row) => row.id)),
-                ...prev.filter((row) => (row.pending || row.failed) && String(row.threadId) === String(threadId)),
+                ...prev.filter((row) => (row.pending || row.failed) && String(row.threadId) === String(threadId) && sendLive(row)),
               ]
       ));
 
-      const nextPagination = res.data?.pagination || { hasMore: false, nextBefore: null, limit: 40 };
-      setPagination((prev) => ({ ...prev, ...nextPagination }));
+      // One of ours the conversation had not shown yet: a send waiting for its
+      // answer may be it (reconcileSends asks by its operation ID).
+      if (!appendOlder && viewerIdRef.current != null) {
+        if (ownShownRef.current.threadId !== String(threadId)) ownShownRef.current = { threadId: String(threadId), ids: new Set() };
+        const shown = ownShownRef.current.ids;
+        const arrived = nextMessages.filter((row) => Number(row.senderId) === Number(viewerIdRef.current) && !shown.has(String(row.id)));
+        arrived.forEach((row) => shown.add(String(row.id)));
+        if (arrived.length > 0) reconcileSendsRef.current?.(threadId);
+      }
+
+      const nextPagination = res.data?.pagination || { hasMore: false, nextBefore: null, limit: PAGE_SIZE };
+      // A since answer's hasMore is about newer messages: it leaves "Load
+      // older" alone (threadPaging.js).
+      if (!since) olderCursorRef.current = olderCursorAfter(nextPagination);
+      setPagination((prev) => pagingAfter(prev, nextPagination, since ? "since" : appendOlder ? "older" : "full"));
 
       const newest = nextMessages[nextMessages.length - 1];
       const nextSince = nextPagination?.nextSince || buildCursor(newest?.createdAt, newest?.id);
@@ -1188,6 +1234,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeMode, selectedThreadId]);
   useEffect(() => {
+    loadedRowsRef.current = messages.reduce((count, row) => (row.pending || row.failed ? count : count + 1), 0);
     if (activeMode !== "main" || !selectedThreadId) return;
     if (loadedThreadRef.current !== String(selectedThreadId)) return;
     rememberConversations(user?.id, { threadId: selectedThreadId, messages });
@@ -1208,6 +1255,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // This full load supersedes a reread owed to it.
     if (staleMainThreadRef.current === String(selectedThreadId)) staleMainThreadRef.current = null;
     threadLoadOrderRef.current.reset();
+    // "Load older" still holds the last conversation's cursor until this load lands.
+    olderCursorRef.current = null;
     loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: quiet }).then((rows) => {
       if (cancelled) return;
       if (unreadCount > 0 && rows.length > 0) {
@@ -1625,6 +1674,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           const next = toMainMessage(payload?.new || {});
           if (!next?.id) return;
           setMessages((prev) => dedupeById([...prev, next]));
+          if (Number(next.senderId) === Number(viewerIdRef.current) && ownShownRef.current.threadId === String(threadId) && !ownShownRef.current.ids.has(String(next.id))) {
+            ownShownRef.current.ids.add(String(next.id));
+            reconcileSendsRef.current?.(threadId);
+          }
           const nextCursor = buildCursor(next.createdAt, next.id);
           if (nextCursor) mainSinceCursorRef.current = nextCursor;
           setThreads((prev) => prev.map((row) => (
@@ -2576,10 +2629,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // background under the same idempotency key, so a message can never arrive
   // twice. Only a definite refusal, or running out of retries, leaves it
   // marked "Not sent", with a tap to try again.
-  const sendQueueRef = useRef([]);
-  const sendWorkerRef = useRef(false);
-  const failedSendsRef = useRef(new Map());
-
   const settleSentMessage = useCallback((optimisticId, payload) => {
     setMessages((prev) => (
       prev.some((row) => String(row.id) === String(payload.id))
@@ -2589,7 +2638,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, []);
 
   const deliverQueuedMessage = useCallback(async (job) => {
-    const pause = (ms) => new Promise((resolve) => { window.setTimeout(resolve, ms); });
+    // A retry's wait, cut short by reconcileSends once a load showed this send
+    // committed: the next try checks first, finds it and settles.
+    const pause = (ms) => new Promise((resolve) => {
+      const timer = window.setTimeout(() => { job.wake = null; resolve(); }, ms);
+      job.wake = () => { window.clearTimeout(timer); job.wake = null; resolve(); };
+    });
     const sameThread = () => String(job.threadId) === String(selectedThreadIdRef.current);
     // An earlier message of this conversation still holds its journal slot.
     // One of this session's, stopped unconfirmed: retry it under its own
@@ -2624,6 +2678,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     let slotResolved = false;
     let result = null;
     let stopped = null;
+    // From here a load showing one of ours may be this message (reconcileSends);
+    // nothing carries over from an earlier run of a retried message.
+    Object.assign(job, { started: true, peeking: false, arrivalSeen: false, confirmed: false, wake: null });
     for (let attempt = 0; ; attempt += 1) {
       if (!job.owned()) return;
       try {
@@ -2657,6 +2714,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           break;
         }
         sameOperation = true;
+        // Found committed while this try waited for its answer: try again at
+        // once (the try checks first and finds it). Otherwise, if a load showed
+        // one of ours meanwhile, ask now rather than after the wait.
+        if (job.confirmed) {
+          job.confirmed = false;
+          continue;
+        }
+        if (job.arrivalSeen) reconcileSendsRef.current?.(job.threadId);
         await pause(decision.delayMs);
       }
     }
@@ -2706,6 +2771,53 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
   }, [deliverQueuedMessage]);
 
+  // A load showed a message of ours while a send of that conversation had no
+  // answer yet (its answer lost or late, or the send stopped unconfirmed): ask
+  // the server, by the send's operation ID, whether it has that send, and if
+  // so settle its row at once instead of after the retry wait. By ID, never by
+  // text, so two identical messages stay two. The question is read-only: it
+  // does not disturb a request in flight, and the send's own next try (which
+  // checks first, so nothing is posted twice) settles its journal. A request
+  // still hanging for an answer the server already has is let go. (8B Main
+  // closure: a lost answer showed the message twice for about 2.2 s, and a
+  // hung one could for up to 30 s.)
+  const reconcileSends = useCallback((threadId) => {
+    const head = sendQueueRef.current[0];
+    const jobs = [
+      ...(head?.started ? [head] : []),
+      ...[...failedSendsRef.current.values()].filter((job) => job.recovering),
+    ].filter((job) => String(job.threadId) === String(threadId) && job.actions?.peek);
+    for (const job of jobs) {
+      if (job.peeking) {
+        job.arrivalSeen = true;
+        continue;
+      }
+      job.peeking = true;
+      job.arrivalSeen = false;
+      void job.actions.peek().then((committed) => {
+        const payload = toMainMessage(committed?.data?.payload || {});
+        if (!payload?.id || (job.owned && !job.owned())) return;
+        settleSentMessage(job.optimisticId, payload);
+        if (failedSendsRef.current.get(String(job.optimisticId)) === job) {
+          // Stopped unconfirmed: its own try finds it now and frees the journal.
+          failedSendsRef.current.delete(String(job.optimisticId));
+          sendQueueRef.current.push({ ...job, started: false, owned: recoveryOwner(user?.id) });
+          void drainSendQueue();
+        } else if (job.wake) {
+          job.wake();
+        } else {
+          job.confirmed = true;
+          job.actions.cancel?.();
+        }
+      }).catch(() => {
+        // Still unknown: its retries go on as planned.
+      }).finally(() => {
+        job.peeking = false;
+      });
+    }
+  }, [drainSendQueue, settleSentMessage, user?.id]);
+  reconcileSendsRef.current = reconcileSends;
+
   const enqueueMainMessage = useCallback((job) => {
     sendQueueRef.current.push({
       ...job,
@@ -2715,7 +2827,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       actions: {
         submit: reliableMessage.submit,
         check: reliableMessage.check,
+        peek: reliableMessage.peek,
         retry: reliableMessage.retry,
+        cancel: reliableMessage.cancel,
         clear: reliableMessage.clear,
       },
     });
@@ -2830,7 +2944,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       meta: {},
     }]));
     const payload = { threadId: selectedThreadId, text, ...(fields.replyToMessageId ? { replyToMessageId: fields.replyToMessageId } : {}) };
-    const actions = { submit: reliableMessage.submit, check: reliableMessage.check, retry: reliableMessage.retry, clear: reliableMessage.clear };
+    const actions = { submit: reliableMessage.submit, check: reliableMessage.check, peek: reliableMessage.peek, retry: reliableMessage.retry, cancel: reliableMessage.cancel, clear: reliableMessage.clear };
     if (failed) {
       // The server refused it outright: a tap sends it again as new.
       reliableMessage.clear();

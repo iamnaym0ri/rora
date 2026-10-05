@@ -45,6 +45,7 @@
  * and is not pretended to have been screened.
  */
 
+import { recipePublicationText } from "./recipePublicationText.js";
 import { logger } from "../../shared/logger.js";
 import { createHash } from "node:crypto";
 import * as policyService from "./policyService.js";
@@ -109,6 +110,23 @@ export function imageScreeningAvailable() {
   );
 }
 
+/**
+ * The revision a gate verdict is bound to: text, attachments and public recipe prose.
+ *
+ * The embed worker computes the same digest from the stored row
+ * (`post_source_revision`) and releases a hold only when the two agree, so this
+ * must stay byte-for-byte what the worker hashes.
+ */
+export function sourceRevisionFor({ text = "", mediaUrls = [], metadata = null } = {}) {
+  const urls = (Array.isArray(mediaUrls) ? mediaUrls : []).map((item) =>
+    typeof item === "string" ? item : String(item?.url || item?.image || item?.src || ""));
+  const parts = [String(text || ""), urls];
+  const prose = recipePublicationText(metadata);
+  // Preserve the existing digest for posts without recipe prose.
+  if (prose.length) parts.push(prose);
+  return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
+}
+
 /** Formats the image classifier can actually assess. */
 const SCANNABLE_IMAGE = /\.(jpe?g|png|webp|gif|bmp)$/i;
 /** Formats nothing in this deployment can assess. Video and audio have no classifier at all. */
@@ -134,6 +152,7 @@ function describeMedia(mediaUrls) {
 export async function screenForPublication({
   text = "",
   mediaUrls = [],
+  metadata = null,
   surface = "post",
   // The policy source, injectable so the decision table can be exercised
   // without a database. Production never passes it. It is the only seam in
@@ -143,12 +162,11 @@ export async function screenForPublication({
 } = {}) {
   const checks = {};
   try {
-    const payload = String(text || "");
-    // Bind the completed text checks to the exact text and attachment list.
+    const texts = [String(text || ""), ...recipePublicationText(metadata)];
+    const payload = texts.join("\n");
+    // Bind the completed checks to the text, attachments and public recipe prose.
     // Legacy holds without this binding remain for a human; no backfill infers a pass.
-    const urls = (Array.isArray(mediaUrls) ? mediaUrls : []).map((item) =>
-      typeof item === "string" ? item : String(item?.url || item?.image || item?.src || ""));
-    checks.sourceRevision = createHash("sha256").update(JSON.stringify([payload, urls])).digest("hex");
+    checks.sourceRevision = sourceRevisionFor({ text, mediaUrls, metadata });
     // The real policy reader returns an inactive empty fallback when no row
     // is active. That is unavailable configuration, not a completed check.
     // Existing injected decision-table policies need not implement this reader.
@@ -171,7 +189,7 @@ export async function screenForPublication({
     checks.hardPolicy = { ran: true, patterns: patterns.length };
     for (const pattern of patterns) {
       let matched = false;
-      try { matched = new RegExp(pattern, "i").test(payload); }
+      try { const expression = new RegExp(pattern, "i"); matched = texts.some((value) => expression.test(value)); }
       catch { continue; } // an unparseable stored pattern is a config defect, not a verdict
       if (matched) {
         return {

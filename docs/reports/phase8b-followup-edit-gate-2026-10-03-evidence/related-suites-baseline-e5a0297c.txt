@@ -1,0 +1,16 @@
+0 tests/publicationGate.contract.mjs :: publicationGate.contract: all assertions passed
+0 tests/recipeContentCrud.contract.mjs :: Recipe content CRUD contract — 7/7 passed
+0 tests/readerCanonicalRuntimeContract.mjs :: Reader canonical runtime contract — 16/16 passed
+1 tests/readerParticipationContract.mjs :: Reader participation contract — 11/14 passed
+1 tests/verseLifecycleReadPaths.mjs :: verseLifecycleReadPaths: 13 passed, 1 failed
+0 tests/selfVerseIdentityLifecycleContract.mjs :: Self Verse identity lifecycle contract — 5/5 passed
+0 tests/showcaseDiscussionContract.mjs :: Showcase discussion adapter contract — 14/14 passed
+1 tests/settingsContract.contract.mjs :: 75/76 checks passed
+0 tests/translationPlanValidator.mjs :: translationPlanValidator: 55 passed, 0 failed
+0 tests/translationCoreIsolation.mjs :: translationCoreIsolation: 15 passed, 0 failed
+0 tests/translationResolverDry.mjs :: translationResolverDry: 27 passed, 0 failed
+1 tests/collectionAtlasBackendWiringContract.mjs :: ✗ feed item projects collection atlas
+1 tests/discoveryLoopBackendWiringContract.mjs :: ✗ feed item projects discovery loop
+0 tests/contentWarning.contract.mjs :: content warning contract: passed
+0 tests/readerDiscussionProjectionContract.test.mjs ::       Tests  9 passed (9)
+0 tests/lookIntoChannelHubParticipation.test.mjs ::       Tests  6 passed (6)

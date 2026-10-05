@@ -32,7 +32,7 @@
 import { test, before, after, mock } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { createHmac, randomBytes } from "node:crypto";
 import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
@@ -165,6 +165,11 @@ before(async () => {
   psql(SQL("TRACK_B_2026-09-23_push_delivery.sql"));
   psql(SQL("TRACK_B_2026-10-02_push_protocol_v2.sql"));
   psql(SQL("TRACK_B_2026-10-03_push_session_ref.sql"));
+  // The binding-confirmation migration (8B follow-up) when this code ships it;
+  // RORA_RACE_WITHOUT_CONFIRMATION=1 runs the orderings on the schema without
+  // it (the code's fallback, e.g. after its rollback).
+  const confirmation = "TRACK_B_2026-10-03_push_binding_confirmation.sql";
+  if (existsSync(new URL(`../scripts/sql/${confirmation}`, import.meta.url)) && process.env.RORA_RACE_WITHOUT_CONFIRMATION !== "1") psql(SQL(confirmation));
   await q("grant select, insert, update, delete on all tables in schema public to service_role");
 
   const jwtSecret = randomBytes(48).toString("base64url");
@@ -242,6 +247,18 @@ before(async () => {
       hold.signal();
       hold.released.then(() => super.destroy(sid, callback));
       return undefined;
+    }
+    // `/logout` deletes through `signOut` (the delete and its push revocation in
+    // one transaction) when the store has it; the same holds and failures apply.
+    async signOut(sid, options) {
+      const failures = storeDeleteFailures.get(String(sid)) || 0;
+      if (failures > 0) {
+        storeDeleteFailures.set(String(sid), failures - 1);
+        throw Object.assign(new Error("injected delete failure"), { code: "57P01" });
+      }
+      const hold = storeHolds.get(String(sid));
+      if (hold) { storeHolds.delete(String(sid)); hold.signal(); await hold.released; }
+      return super.signOut(sid, options);
     }
     get(sid, callback) {
       const n = (getCounts.get(String(sid)) || 0) + 1;
@@ -538,19 +555,29 @@ raceCase("a write landing between the logout's session delete and its detach is 
 raceCase("the logout answers only after its detach has run", async () => {
   const user = await account();
   const { phone, installationId } = await signedInPhones(user);
+  // Before the 8B follow-up the detach was a write through PostgREST after the
+  // delete (held here); since, the store detaches in the delete's own
+  // transaction and the follow-up write finds nothing left to do. Either way:
+  // when the logout answers, the phone is already detached.
   const detachWrite = holdGateway({ method: "PATCH", query: `installation_id=eq.${installationId}`, body: '"user_id":null', phase: "request" });
   const logout = phone.logout();
   const state = settledFlag(logout);
-  await detachWrite.entered;
-  await sleep(400);
-  const answeredBeforeDetach = state.settled;
-  const attachedWhenAnswered = answeredBeforeDetach ? (await row(installationId)).user_id : null;
-  detachWrite.release();
+  const reached = await Promise.race([detachWrite.entered.then(() => "held"), logout.then(() => "answered")]);
+  let answeredBeforeDetach = false, attachedWhenAnswered = null;
+  if (reached === "held") {
+    await sleep(400);
+    answeredBeforeDetach = state.settled;
+    attachedWhenAnswered = answeredBeforeDetach ? (await row(installationId)).user_id : null;
+    detachWrite.release();
+  } else {
+    attachedWhenAnswered = (await row(installationId)).user_id;
+  }
   const out = await logout;
   await quiesce();
-  const observed = { answeredBeforeDetach, attachedWhenAnswered, logout: out.status, phone: (await row(installationId)).user_id };
-  verify("logout_awaits_detach", "logout -> detach write held 400 ms", observed, () => {
+  const observed = { detachedBy: reached === "held" ? "follow-up write" : "the delete's transaction", answeredBeforeDetach, attachedWhenAnswered, logout: out.status, phone: (await row(installationId)).user_id };
+  verify("logout_awaits_detach", "logout -> detach write held 400 ms (if the follow-up write is the detach)", observed, () => {
     assert.equal(answeredBeforeDetach, false, "the logout answered success while the phone was still attached");
+    assert.equal(observed.attachedWhenAnswered, null, "attached when the logout answered");
     assert.equal(observed.logout, 200);
     assert.equal(observed.phone, null);
   });
@@ -612,7 +639,10 @@ raceCase("a stale logout does not detach the same phone's new sign-in", async ()
   const final = await row(installationId);
   const observed = { logout: out.status, reRegister: again.status, phone: final.user_id, boundToNewSession: final.session_ref === newRef, newCredential: await bindingAnswer(credentialOf(again)) };
   verify("stale_logout_vs_relogin", "logout (detach held) -> login again -> register -> old detach runs", observed, () => {
-    assert.equal(observed.reRegister, 200);
+    // 200: re-labelled (the old session's detach had not run yet); 201:
+    // re-attached (since the 8B follow-up the old session's phone is detached
+    // with the session delete itself). What matters is the final binding.
+    assert.ok([200, 201].includes(observed.reRegister), `re-registration answered ${observed.reRegister}`);
     assert.equal(observed.phone, user, "the old session's logout detached the new sign-in's binding");
     assert.equal(observed.boundToNewSession, true);
     assert.deepEqual(observed.newCredential, { status: 200, code: null }, "the new sign-in's credential stays valid");

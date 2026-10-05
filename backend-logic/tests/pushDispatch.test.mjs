@@ -175,6 +175,28 @@ test("a superseded binding on the same account is also suppressed", async () => 
   assert.equal(h.calls.sent.length, 0);
 });
 
+test("a binding its writer has not confirmed is never sent to: retried until the writer or the sweep settles it", async () => {
+  // 8B follow-up: a registration that could neither confirm nor undo its write
+  // (its session ended meanwhile) leaves binding_confirmed_at NULL.
+  const h = harness({ installationRow: installation({ binding_confirmed_at: null }) });
+  const result = await sendOne(delivery(), h.deps);
+  assert.equal(result.outcome, "retry");
+  assert.equal(result.reason, "binding_unconfirmed");
+  assert.equal(h.calls.sent.length, 0, "nothing may reach the provider");
+  // A schema without the column reads as confirmed (unchanged behaviour), and so does a confirmed binding.
+  for (const row of [installation(), installation({ binding_confirmed_at: "2026-10-03T21:00:00Z" })]) {
+    const verdict = await evaluateEligibility({ delivery: delivery(), installation: row, event: event() }, harness({ installationRow: row }).deps);
+    assert.notEqual(verdict.reason, "binding_unconfirmed");
+  }
+});
+
+test("an account change still wins over a missing confirmation: the old account's delivery is suppressed, not retried", async () => {
+  const h = harness({ installationRow: installation({ user_id: 22, attachment_revision: 5, binding_confirmed_at: null }) });
+  const result = await sendOne(delivery(), h.deps);
+  assert.equal(result.outcome, "suppressed");
+  assert.equal(result.reason, "account_changed");
+});
+
 test("a notification already read in the app does not buzz the phone", async () => {
   for (const status of ["read", "dismissed", "resolved", "archived"]) {
     const h = harness({ eventRow: event({ status }) });

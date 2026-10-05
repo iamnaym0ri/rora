@@ -1997,7 +1997,30 @@ def post_source_revision(post) -> str:
     if isinstance(media, dict) and media.get("caption"):
         text = "\n".join(str(value) for value in (text, media["caption"]) if value)
     urls = [url for url, _ in extract_screenable_media(media)]
-    return hashlib.sha256(json.dumps([text, urls], ensure_ascii=False,
+    # Ordered mirror of recipePublicationText.js. Only public author prose is
+    # bound: never source/config code, recipe identifiers or Resource ids.
+    fields = {
+        "reader": ["title", "excerpt", "topic", "sourceLabel"],
+        "collectionAtlas": ["title", "note", "sectionLabel", "tags", "sourceLabel", "sourceUrl", "credit"],
+        "discoveryLoop": ["title", "caption", "promptLabel", "dropLabel", "tags", "moodTags", "interestTags", "sourceLabel", "sourceUrl", "credit"],
+        "showcase": ["title", "statement", "medium", "year", "series", "credits", "client", "location", "dimensions", "processNote"],
+    }
+    metadata = post.get("metadata") or {}
+    tags = metadata.get("vibeTags") if isinstance(metadata, dict) else None
+    prose = [value for value in tags if isinstance(value, str) and value] if isinstance(tags, list) else []
+    for namespace, keys in fields.items():
+        recipe = metadata.get(namespace) if isinstance(metadata, dict) else None
+        if not isinstance(recipe, dict):
+            continue
+        for key in keys:
+            value = recipe.get(key)
+            for part in (value if isinstance(value, list) else [value]):
+                if isinstance(part, str) and part:
+                    prose.append(part)
+    parts = [text, urls]
+    if prose:
+        parts.append(prose)
+    return hashlib.sha256(json.dumps(parts, ensure_ascii=False,
                                     separators=(",", ":")).encode("utf-8")).hexdigest()
 
 

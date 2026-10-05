@@ -1,3 +1,4 @@
+import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Reader canonical runtime boundary.
 //
@@ -12,6 +13,7 @@ import { notePostPublication } from "../health/healthSignalRecorder.js";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { filterComments, moderateSharedContent } from "../../moderationArch/moderationHooks.js";
+import { EDIT_DECISIONS, screenPostEdit } from "../../moderationArch/moderation/publicationEditGate.js";
 import { getBidirectionalBlockedIds } from "../../roraArch/models/blockModel.js";
 import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import * as verseModel from "../verseModel.js";
@@ -440,7 +442,7 @@ async function loadReaderProfileSavedWorks(context, targetUserId, limit = 24) {
     .contains("metadata", { reader: { kind: "work" } })
     .is("metadata->reader->>archivedAt", null);
   if (error) throw error;
-  const visibleById = new Map((rows || []).filter((row) =>
+  const visibleById = new Map((await filterRecipePublicationRows(rows, context.userId)).filter((row) =>
     evaluateSelfVersePostVisibility(row, {
       userId: context.userId,
       ownerUserId: context.verse.owner_user_id,
@@ -825,6 +827,7 @@ export function projectReaderWork(row, curator = null, extras = {}) {
     hashtags: Array.isArray(row.hashtags) ? row.hashtags.map(String) : [],
     visibility: String(row.visibility || "public"),
     reader,
+    ...(row._moderation ? { _moderation: row._moderation } : {}),
     author: curator ? { name: curator.displayName, avatar: curator.avatar, subaccountId: curator.subaccountId } : null,
     saved: extras.saved === true,
     presence: extras.presence || { total: 0, members: [] },
@@ -838,7 +841,7 @@ export function projectReaderWork(row, curator = null, extras = {}) {
   };
 }
 
-async function fetchReaderWorkRow({ context, workId, includeArchivedOwner = false }) {
+async function fetchReaderWorkRow({ context, workId, includeArchivedOwner = false, forMutation = false }) {
   const numericWorkId = requirePositiveId(workId, "READER_WORK_INVALID");
   const authorized = await fetchAuthorizedSelfVersePost({
     userId: context.userId,
@@ -858,7 +861,10 @@ async function fetchReaderWorkRow({ context, workId, includeArchivedOwner = fals
   if (!data || projectReaderMetadata(data.metadata)?.kind !== "work") {
     throw new ReaderRuntimeError("READER_WORK_NOT_FOUND", "Work not found.", 404);
   }
-  return data;
+  if (forMutation && context.isOwner) return data;
+  const [visible] = await filterRecipePublicationRows([data], context.userId);
+  if (!visible) throw new ReaderRuntimeError("READER_WORK_NOT_FOUND", "Work not found.", 404);
+  return visible;
 }
 
 function readerPresenceKey(workId) {
@@ -1033,7 +1039,9 @@ export async function listReaderWorks({ verseId, userId, lifecycle = "active", l
     rows = Array.isArray(data) ? data : [];
     hasMore = rows.length > pageSize;
   }
-  const visible = rows.filter((row) => evaluateSelfVersePostVisibility(row, {
+  // Consume the raw page before filtering so a fully held page still advances.
+  const rawPage = rows.slice(0, pageSize);
+  const visible = (await filterRecipePublicationRows(rawPage, context.userId)).filter((row) => evaluateSelfVersePostVisibility(row, {
     userId: context.userId,
     ownerUserId: context.verse.owner_user_id,
     isActiveMember: true,
@@ -1042,7 +1050,7 @@ export async function listReaderWorks({ verseId, userId, lifecycle = "active", l
   const curator = await loadStableCurator(context);
   const extras = await loadReaderWorkExtras(context, page);
   const works = page.map((row) => projectReaderWork(row, curator, extras.get(String(row.id)))).filter(Boolean);
-  const last = page[page.length - 1];
+  const last = rawPage[rawPage.length - 1];
   return {
     works,
     nextCursor: hasMore && last
@@ -1105,7 +1113,7 @@ export async function listReaderSavedWorks({ verseId, userId, limit = 24 }) {
     .contains("metadata", { reader: { kind: "work" } })
     .is("metadata->reader->>archivedAt", null);
   if (error) throw error;
-  const byId = new Map((rows || []).filter((row) => evaluateSelfVersePostVisibility(row, {
+  const byId = new Map((await filterRecipePublicationRows(rows, context.userId)).filter((row) => evaluateSelfVersePostVisibility(row, {
     userId: context.userId, ownerUserId: context.verse.owner_user_id, isActiveMember: true,
   }).canView).map((row) => [String(row.id), row]));
   const ordered = (saves || []).map((save) => byId.get(String(save.content_id))).filter(Boolean);
@@ -1291,9 +1299,10 @@ function mapMutationOutcome(row) {
 export async function mutateReaderWork({ verseId, userId, workId, operation, body }) {
   const context = await resolveReaderRuntimeAuthority({ verseId, userId, requireOwner: true });
   const normalized = normalizeMutationInput(operation, body);
-  const existing = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: true });
+  const existing = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: true, forMutation: true });
   const existingReader = isObject(existing.metadata?.reader) ? existing.metadata.reader : null;
   let patch = {};
+  let editGate = null;
   if (operation === "feature") {
     if (typeof body.featured !== "boolean") {
       throw new ReaderRuntimeError("READER_MUTATION_INVALID", "Featured must be a boolean.", 400);
@@ -1320,7 +1329,23 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     // fields, and the SQL authority independently preserves lifecycle fields.
     const nextReader = { ...existingReader, ...reader };
     patch = { body: nextBody, visibility, reader: nextReader };
+    // ── The publication gate, for an edit ──
+    // The generic create path and this typed edit screen the merged body and
+    // public recipe prose before either is written; a held
+    // edit is hidden by the trigger in the same transaction as the write.
+    editGate = await screenPostEdit({
+      previous: { text: existing.text_content, media: existing.media, metadata: existing.metadata },
+      next: { text: nextBody, media: existing.media, metadata: { ...existing.metadata, reader: nextReader } },
+      postId: existing.id,
+      surface: "reader_work_edit",
+    });
+    if (editGate.decision === EDIT_DECISIONS.REFUSED) {
+      throw new ReaderRuntimeError("content_refused", editGate.safeReason, 422);
+    }
   }
+  // The fingerprint names the author's change only. The gate block is derived
+  // from it on the server (and carries its own timestamp), so a retry of the
+  // same change still replays instead of reading as a different request.
   const payloadFingerprint = fingerprint({
     verseId: context.verseId,
     workId: Number(workId),
@@ -1329,6 +1354,9 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     expectedUpdatedAt: normalized.expectedUpdatedAt,
     patch,
   });
+  const rpcPatch = editGate && editGate.decision !== EDIT_DECISIONS.UNCHANGED
+    ? { ...patch, moderationGate: editGate.moderationGate || null }
+    : patch;
   const { data, error } = await supabase.rpc("mutate_reader_work_v1", {
     p_verse_id: context.verseId,
     p_work_id: Number(workId),
@@ -1337,7 +1365,7 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     p_idempotency_key: normalized.idempotencyKey,
     p_fingerprint: payloadFingerprint,
     p_operation: operation,
-    p_patch: patch,
+    p_patch: rpcPatch,
   });
   if (error) throw error;
   const semantic = mapMutationOutcome(Array.isArray(data) ? data[0] : data);
@@ -1364,7 +1392,11 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     metadata: { ...(isObject(existing.metadata) ? existing.metadata : {}), reader: acceptedReader },
     updated_at: accepted.updatedAt ?? semantic.currentUpdatedAt ?? existing.updated_at,
   }, curator);
-  return { ...semantic, work };
+  // Replay can follow a lost held response (unchanged content now), or a human
+  // clear. Read current state in both cases; a persisted gate is not a decision.
+  const review = !semantic.replayed && editGate?.review
+    ? editGate.review : await getRecipePublicationReview(workId);
+  return { ...semantic, work, ...(review ? { review } : {}) };
 }
 
 export async function deleteReaderWork({ verseId, userId, workId, expectedUpdatedAt }) {
@@ -1373,7 +1405,7 @@ export async function deleteReaderWork({ verseId, userId, workId, expectedUpdate
   if (!Number.isFinite(new Date(expected).getTime())) {
     throw new ReaderRuntimeError("READER_STALE_COORDINATE_INVALID", "A valid work revision is required.", 400);
   }
-  const existing = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: true });
+  const existing = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: true, forMutation: true });
   if (String(existing.updated_at || "") !== expected) {
     throw new ReaderRuntimeError("READER_STALE_WRITE", "This work changed elsewhere. Refresh before deleting it.", 409, {
       currentUpdatedAt: existing.updated_at || null,

@@ -7,6 +7,7 @@ import { extractContentMedia, extractContentText } from "../lib/contentPreview.j
 import { formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 import PageHeading from "../components/PageHeading.jsx";
+import { buildPortalUrl } from "../lib/runtime.js";
 
 function toneForStatus(status) {
   if (status === "overturned") return "accent";
@@ -46,7 +47,13 @@ export default function AppealDetailScreen() {
   const contentDetail = detail?.contentDetail || null;
   const currentState = detail?.currentModerationState || null;
   const events = detail?.events || [];
-  const media = extractContentMedia(contentDetail);
+  // Appealed content is usually removed, so the public gateway refuses its
+  // bytes. An operator who may action this appeal gets private review paths
+  // (session-bound, no-store, each view audited).
+  const reviewItems = detail?.mediaReview?.available && Array.isArray(detail.mediaReview.items) ? detail.mediaReview.items : [];
+  const media = reviewItems.length
+    ? reviewItems.map((item) => ({ url: buildPortalUrl(item.path).toString(), type: item.kind }))
+    : extractContentMedia(contentDetail);
   const contentText = extractContentText(contentDetail);
   const canActionAppeal =
     can("action_appeal") ||
@@ -82,7 +89,9 @@ export default function AppealDetailScreen() {
 
   return (
     <section className="screen-panel">
-      <PageHeading title={appeal?.subject_type ? `Appeal · ${appeal.subject_type} ${appeal.subject_id}` : `Appeal ${appealId}`} />
+      <PageHeading title={appeal?.subject_type ? `Appeal · ${appeal.subject_type} ${appeal.subject_id}` : `Appeal ${appealId}`}>
+        <button type="button" className="button button--ghost" onClick={loadDetail}>Reload content</button>
+      </PageHeading>
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
@@ -108,11 +117,15 @@ export default function AppealDetailScreen() {
                   </div>
                 </div>
                 {contentText ? <div className="content-preview">{contentText}</div> : null}
+                {contentDetail.metadata_snapshot ? <>
+                  <h3>Content metadata</h3>
+                  <JsonBlock value={contentDetail.metadata_snapshot} />
+                </> : null}
                 {media.length ? (
                   <div className="media-grid">
-                    {media.map((entry) => (
-                      <img key={entry.url} src={entry.url} alt="Appealed content" className="media-grid__item" />
-                    ))}
+                    {media.map((entry) => (String(entry.type || "").startsWith("video")
+                      ? <video key={entry.url} src={entry.url} controls preload="metadata" className="media-grid__item media-grid__item--video" />
+                      : <img key={entry.url} src={entry.url} alt="Appealed content" className="media-grid__item" />))}
                   </div>
                 ) : null}
                 {!contentText && !media.length ? <JsonBlock value={contentDetail} emptyLabel="Content no longer retrievable." /> : null}
@@ -203,7 +216,7 @@ export default function AppealDetailScreen() {
                     <button
                       type="button"
                       className={`button ${decisionMode === "overturn" ? "button--accent" : "button--ghost"}`}
-                      onClick={() => runAction(decisionMode, () => api.post(`/appeals/${appealId}/${decisionMode}`, { notes: decisionNotes }))}
+                      onClick={() => runAction(decisionMode, () => api.post(`/appeals/${appealId}/${decisionMode}`, { notes: decisionNotes, expectedReviewVersion: detail?.reviewVersion }))}
                       disabled={busy === decisionMode || !decisionNotes.trim()}
                     >
                       {busy === decisionMode ? "Applying…" : "Confirm"}

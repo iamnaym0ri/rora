@@ -1,0 +1,43 @@
+{
+  "at": "2026-10-05T06:20:20.540900+00:00",
+  "scope": "Read-only metadata/policy/revision/preview and combined migration review",
+  "remainingBlockingFindings": 0,
+  "findings": {
+    "publicVerseRecipePreview": "closed in metadata follow-up",
+    "heldWriteRetryFeedback": "closed in metadata follow-up",
+    "separateMigrationCommit": "closed in atomic bundle runner"
+  },
+  "independentlyReranImplementationTests": false,
+  "targetSourceOrProductionMutation": false,
+  "integrated": {
+    "worktree": "/home/iamnaym0ri/projects/rora-p8b-main",
+    "head": "4a888a3c8864602e07503a3b3b610e5745baa3e5",
+    "files": {
+      "backend-logic/moderationArch/moderation/recipePublicationText.js": "223251e014e0d5489c6402c919e853e8fc1275f57de1c442cacf7fc940f6e93f",
+      "backend-logic/moderationArch/moderation/publicationGate.js": "142a2dfe92af2445ed23667e98d1cf3fb3d4b42450cd4da2b75b08c71cf97f97",
+      "backend-logic/moderationArch/moderation/publicationEditGate.js": "12bb7268f3fd68d7cb53973f7bb66c4bcbd8c33745b4ee7c50e9b2e1d86fb5fe",
+      "embed-worker/rora_embed_worker.py": "35b124004d0b7a6c4852b748d7f5a7bb12c1d4d3c78438389f598b6fdf9ab5ee",
+      "backend-logic/scripts/sql/TRACK_B_2026-10-05_recipe_publication.sql": "a0244bec8a4c4df24e53d0c6119df9328088a626bd7334979c646895841f4cc8",
+      "backend-logic/scripts/sql/TRACK_B_2026-10-05_recipe_publication.rollback.sql": "8a6711cebd874eb39beffe8248071d2c3e1f7f2d2e0a55fa25c40c4ecb7df2d6",
+      "backend-logic/scripts/mainClosureMigrations.mjs": "918b75dfd8ca0dac9b21e223385db42b32fd1e39c772f781e7ae8c60467b2800",
+      "docs/reports/phase8b-main-closure-server-2026-10-05-evidence/combined-migration-rehearsal.json": "a1500193f5a92755aba336f2f6b0557eb181590af2ddf00e962aa4efc32bceff",
+      "docs/reports/phase8b-main-closure-server-2026-10-05-evidence/live-migration-preflight.json": "4315cb3c0c84ca093fdc7dd651f6598d7b5e0671fff8295dd2e4ec49c3f8c8c6"
+    }
+  },
+  "metadataFollowup": {
+    "worktree": "/home/iamnaym0ri/projects/rora-p8b-main-metadata",
+    "head": "6ebd6909cd84ae80f7a2307e4dd410865de86f67",
+    "files": {
+      "backend-logic/shareArch/shareService.js": "3184e2678e9e8a0fc431f8b4a36517d7dc79f9a6051e5950ce6390a8298d131f",
+      "backend-logic/verseArch/recipes/readerRuntimeService.js": "931cac8844da5254ce2e813691ab2c5c3ab5431bf79c81e152468683f5a3cc34",
+      "backend-logic/verseArch/recipes/showcaseRuntimeService.js": "21da5dea1c3ed74d7470f30d251d65d7b382ee44273b5745d70bc954bbe6d710",
+      "backend-logic/verseArch/recipes/recipePublicationRead.js": "aafc988110a1c6a80deca6eead6f34de678814485eb144f490c102edc3d1c08e",
+      "backend-logic/tests/recipePublicationShare.test.mjs": "030de3de50a0edefb4d16e23fbad830e458b0e09e0ab2bdf28d6f386bacdcb4e",
+      "backend-logic/tests/publicationGateEdits.test.mjs": "94564985b3c61229e57e9bd5947a8843d1ee47c01bc64d34ebcc51f144349dc1",
+      "backend-logic/tests/recipePublicationRead.test.mjs": "b6f5fd3cb2c84333b1cf271435fe03af25c4a5a9df3d0b8134ac45e2d721b60f",
+      "docs/reports/phase8b-main-closure-metadata-2026-10-05-evidence/receipt.json": "84c5f44469563738594e4f341d9706b273e34e8b3a9a36da59d7e0a304c2a4c2",
+      "docs/reports/phase8b-main-closure-metadata-2026-10-05-evidence/recipe-publication-pg.json": "857cbdc153887453c589832432e542b5449e12d15bbe2e7e28e112a31946208b",
+      "docs/reports/phase8b-main-closure-metadata-2026-10-05-evidence/retry-preview-tests.log": "51e5d772d47ae557a6193569c693ad45222c27b7ca9095bf5b7f88d63a741d2c"
+    }
+  }
+}

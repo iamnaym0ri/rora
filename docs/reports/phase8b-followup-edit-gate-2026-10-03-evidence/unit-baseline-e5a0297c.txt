@@ -1,0 +1,397 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-p8b-f-editgate-old/backend-logic
+
+[14:37:06.352] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ × tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > an allowed published post edited into review-required text is held, not published 15ms
+   → expected undefined to match object { hold: true, …(2) }
+ × tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > an edit into refused content is never written 3ms
+   → expected 200 to be 422 // Object.is equality
+ × tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > replacement media bytes are held for media review and wake the scan 2ms
+   → expected undefined to match object { hold: true, …(1) }
+ × tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > an attachment added by reference is held for media review 2ms
+   → expected undefined to match object { hold: true, …(1) }
+ × tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > re-saving unchanged content (a pin, a cover, a visibility change) keeps the stored decision and is not re-screened 2ms
+   → expected undefined to deeply equal { hold: true, …(4) }
+ × tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > a gateway URL re-posted for the same object is not an edit 2ms
+   → expected undefined to deeply equal { hold: true, …(4) }
+ × tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > a pending hold whose URLs were re-spelled is re-bound to the stored revision 1ms
+   → expected undefined to match object { hold: true, …(1) }
+ × tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > in observe mode the edit's verdict is recorded and the edit is published 1ms
+   → expected undefined to match object { hold: false, …(2) }
+ ✓ tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > an edit the gate approves stores no block (a stale one is dropped) and needs no review 1ms
+ × tests/publicationGateEdits.test.mjs > Collection Atlas entry update (keeps the stored metadata, so a stale block rides along) > a changed note is screened and the stored block is replaced, not carried 3ms
+   → expected { hold: true, …(4) } to match object { hold: true, …(1) }
+(5 matching properties omitted from actual)
+ ✓ tests/publicationGateEdits.test.mjs > Collection Atlas entry update (keeps the stored metadata, so a stale block rides along) > an unchanged entry keeps its stored block 1ms
+ × tests/publicationGateEdits.test.mjs > Reader work edit (typed route) > a body edited into refused content is never written 5ms
+   → promise resolved "{ replayed: false, …(3) }" instead of rejecting
+ × tests/publicationGateEdits.test.mjs > Reader work edit (typed route) > a held body edit carries the gate block in the same write, and a retry still replays 4ms
+   → expected undefined to match object { hold: true, …(2) }
+ ✓ tests/publicationGateEdits.test.mjs > Reader work edit (typed route) > an edit that leaves the body alone is not re-screened and sends no gate key 1ms
+ × tests/publicationGateEdits.test.mjs > Legacy Main upload route (/rora/upload) > refused content is never written 2ms
+   → expected 200 to be 422 // Object.is equality
+ × tests/publicationGateEdits.test.mjs > Legacy Main upload route (/rora/upload) > review-required content is written with the gate block the insert trigger holds 1ms
+   → Cannot read properties of undefined (reading 'moderationGate')
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > an allowed published post edited into review-required text is held, not published
+AssertionError: expected undefined to match object { hold: true, …(2) }
+
+- Expected:
+{
+  "hold": true,
+  "holdReason": "awaiting_human_review",
+  "reasonCodes": [
+    "targeted_harassment",
+  ],
+}
+
++ Received:
+undefined
+
+ ❯ tests/publicationGateEdits.test.mjs:201:44
+    199|     expect(response.statusCode).toBe(200);
+    200|     const update = lastUpdate();
+    201|     expect(update.metadata.moderationGate).toMatchObject({ hold: true,…
+       |                                            ^
+    202|     // Bound to exactly what is stored, so the worker can only ever ac…
+    203|     expect(update.metadata.moderationGate.checks.sourceRevision).toBe(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > an edit into refused content is never written
+AssertionError: expected 200 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 200
+
+ ❯ tests/publicationGateEdits.test.mjs:209:33
+    207|   test("an edit into refused content is never written", async () => {
+    208|     const response = await updateVersePost({ meta: { caption: "edit-ga…
+    209|     expect(response.statusCode).toBe(422);
+       |                                 ^
+    210|     expect(response.body).toMatchObject({ ok: false, code: "content_re…
+    211|     expect(mocks.updates).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > replacement media bytes are held for media review and wake the scan
+AssertionError: expected undefined to match object { hold: true, …(1) }
+
+- Expected:
+{
+  "hold": true,
+  "holdReason": "uncertain_result",
+}
+
++ Received:
+undefined
+
+ ❯ tests/publicationGateEdits.test.mjs:222:44
+    220|     const update = lastUpdate();
+    221|     expect(update.media.map((m) => m.storagePath)).toEqual(["verse/aes…
+    222|     expect(update.metadata.moderationGate).toMatchObject({ hold: true,…
+       |                                            ^
+    223|     expect(update.metadata.moderationGate.checks.media).toMatchObject(…
+    224|     expect(update.metadata.moderationGate.checks.sourceRevision).toBe(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > an attachment added by reference is held for media review
+AssertionError: expected undefined to match object { hold: true, …(1) }
+
+- Expected:
+{
+  "hold": true,
+  "holdReason": "uncertain_result",
+}
+
++ Received:
+undefined
+
+ ❯ tests/publicationGateEdits.test.mjs:233:50
+    231|     const response = await updateVersePost({ meta: { caption: "A harml…
+    232|     expect(response.statusCode).toBe(200);
+    233|     expect(lastUpdate().metadata.moderationGate).toMatchObject({ hold:…
+       |                                                  ^
+    234|   });
+    235|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > re-saving unchanged content (a pin, a cover, a visibility change) keeps the stored decision and is not re-screened
+AssertionError: expected undefined to deeply equal { hold: true, …(4) }
+
+- Expected:
+{
+  "checks": {
+    "media": {
+      "required": true,
+    },
+    "sourceRevision": "0000000000000000000000000000000000000000000000000000000000000000",
+  },
+  "heldAt": "2026-10-01T00:00:00.000Z",
+  "hold": true,
+  "holdReason": "uncertain_result",
+  "reasonCodes": [],
+}
+
++ Received:
+undefined
+
+ ❯ tests/publicationGateEdits.test.mjs:240:50
+    238|     const response = await updateVersePost({ meta: { caption: "A harml…
+    239|     expect(response.statusCode).toBe(200);
+    240|     expect(lastUpdate().metadata.moderationGate).toEqual(STALE_HOLD);
+       |                                                  ^
+    241|     expect(mocks.policyReads.autoRemove).toBe(0);
+    242|     expect(response.body.review).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > a gateway URL re-posted for the same object is not an edit
+AssertionError: expected undefined to deeply equal { hold: true, …(4) }
+
+- Expected:
+{
+  "checks": {
+    "media": {
+      "required": true,
+    },
+    "sourceRevision": "0000000000000000000000000000000000000000000000000000000000000000",
+  },
+  "heldAt": "2026-10-01T00:00:00.000Z",
+  "hold": true,
+  "holdReason": "uncertain_result",
+  "reasonCodes": [],
+}
+
++ Received:
+undefined
+
+ ❯ tests/publicationGateEdits.test.mjs:255:50
+    253|     expect(response.statusCode).toBe(200);
+    254|     expect(lastUpdate().media[0].url).toBe(ORIGINAL.url);
+    255|     expect(lastUpdate().metadata.moderationGate).toEqual(STALE_HOLD);
+       |                                                  ^
+    256|     expect(mocks.policyReads.autoRemove).toBe(0);
+    257|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > a pending hold whose URLs were re-spelled is re-bound to the stored revision
+AssertionError: expected undefined to match object { hold: true, …(1) }
+
+- Expected:
+{
+  "hold": true,
+  "holdReason": "uncertain_result",
+}
+
++ Received:
+undefined
+
+ ❯ tests/publicationGateEdits.test.mjs:268:44
+    266|     expect(response.statusCode).toBe(200);
+    267|     const update = lastUpdate();
+    268|     expect(update.metadata.moderationGate).toMatchObject({ hold: true,…
+       |                                            ^
+    269|     expect(update.metadata.moderationGate).not.toEqual(STALE_HOLD);
+    270|     expect(update.metadata.moderationGate.checks.sourceRevision).toBe(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Verse post update (also Collection Atlas and Discovery Loop entries) > in observe mode the edit's verdict is recorded and the edit is published
+AssertionError: expected undefined to match object { hold: false, …(2) }
+
+- Expected:
+{
+  "gateMode": "observe",
+  "hold": false,
+  "wouldHold": true,
+}
+
++ Received:
+undefined
+
+ ❯ tests/publicationGateEdits.test.mjs:277:50
+    275|     const response = await updateVersePost({ meta: { caption: "Now wit…
+    276|     expect(response.statusCode).toBe(200);
+    277|     expect(lastUpdate().metadata.moderationGate).toMatchObject({ hold:…
+       |                                                  ^
+    278|     expect(response.body.review).toBeUndefined();
+    279|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Collection Atlas entry update (keeps the stored metadata, so a stale block rides along) > a changed note is screened and the stored block is replaced, not carried
+AssertionError: expected { hold: true, …(4) } to match object { hold: true, …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "hold": true,
+-   "holdReason": "awaiting_human_review",
++   "holdReason": "uncertain_result",
+  }
+
+ ❯ tests/publicationGateEdits.test.mjs:312:44
+    310|     const update = lastUpdate();
+    311|     expect(update.metadata.collectionAtlas).toMatchObject({ title: "En…
+    312|     expect(update.metadata.moderationGate).toMatchObject({ hold: true,…
+       |                                            ^
+    313|     expect(update.metadata.moderationGate.checks.sourceRevision).toBe(…
+    314|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Reader work edit (typed route) > a body edited into refused content is never written
+AssertionError: promise resolved "{ replayed: false, …(3) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "currentUpdatedAt": "2026-10-03T12:00:01.000001+00:00",
++   "replayed": false,
++   "result": {
++     "body": "edit-gate-refused-fixture",
++     "id": "41001",
++     "reader": {
++       "coverResourceId": null,
++       "discussionEnabled": false,
++       "excerpt": "",
++       "featured": false,
++       "kind": "work",
++       "publishedAt": "2026-10-01T00:00:00.000Z",
++       "resourceIds": [],
++       "sourceLabel": null,
++       "title": "Fixture work",
++       "topic": "",
++       "topicKey": "",
++     },
++     "updatedAt": "2026-10-03T12:00:01.000001+00:00",
++     "visibility": "public",
++   },
++   "work": {
++     "author": {
++       "avatar": null,
++       "name": "Fixture",
++       "subaccountId": 9101,
++     },
++     "body": "edit-gate-refused-fixture",
++     "createdAt": "2026-10-01T00:00:00.000Z",
++     "discussion": {
++       "enabled": false,
++       "preview": [],
++       "total": 0,
++     },
++     "hashtags": [],
++     "id": "41001",
++     "media": [],
++     "presence": {
++       "members": [],
++       "total": 0,
++     },
++     "reader": {
++       "archivedAt": null,
++       "coverResourceId": null,
++       "discussionEnabled": false,
++       "excerpt": null,
++       "featured": false,
++       "kind": "work",
++       "publishedAt": "2026-10-01T00:00:00.000Z",
++       "resourceIds": [],
++       "sourceLabel": null,
++       "title": "Fixture work",
++       "topic": null,
++       "topicKey": null,
++     },
++     "saved": false,
++     "updatedAt": "2026-10-03T12:00:01.000001+00:00",
++     "visibility": "public",
++   },
+  }
+
+ ❯ tests/publicationGateEdits.test.mjs:337:52
+    335|
+    336|   test("a body edited into refused content is never written", async ()…
+    337|     await expect(edit("edit-gate-refused-fixture")).rejects.toMatchObj…
+       |                                                    ^
+    338|     expect(mocks.rpcCalls).toHaveLength(0);
+    339|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Reader work edit (typed route) > a held body edit carries the gate block in the same write, and a retry still replays
+AssertionError: expected undefined to match object { hold: true, …(2) }
+
+- Expected:
+{
+  "hold": true,
+  "holdReason": "awaiting_human_review",
+  "reasonCodes": [
+    "targeted_harassment",
+  ],
+}
+
++ Received:
+undefined
+
+ ❯ tests/publicationGateEdits.test.mjs:349:45
+    347|       await edit("A harmless body, now with edit-gate-held-fixture");
+    348|       const [a, b] = mocks.rpcCalls;
+    349|       expect(a.args.p_patch.moderationGate).toMatchObject({ hold: true…
+       |                                             ^
+    350|       expect(a.args.p_patch.moderationGate.checks.sourceRevision)
+    351|         .toBe(sourceRevisionFor({ text: a.args.p_patch.body, mediaUrls…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Legacy Main upload route (/rora/upload) > refused content is never written
+AssertionError: expected 200 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 200
+
+ ❯ tests/publicationGateEdits.test.mjs:378:33
+    376|   test("refused content is never written", async () => {
+    377|     const response = await post({ type: "tweet", tweet: "edit-gate-ref…
+    378|     expect(response.statusCode).toBe(422);
+       |                                 ^
+    379|     expect(response.body).toMatchObject({ code: "content_refused" });
+    380|     expect(mocks.legacyUploads).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > Legacy Main upload route (/rora/upload) > review-required content is written with the gate block the insert trigger holds
+TypeError: Cannot read properties of undefined (reading 'moderationGate')
+ ❯ tests/publicationGateEdits.test.mjs:386:44
+    384|     const response = await post({ type: "tweet", tweet: "Words with ed…
+    385|     expect(response.statusCode).toBe(200);
+    386|     expect(mocks.legacyUploads[0].metadata.moderationGate).toMatchObje…
+       |                                            ^
+    387|   });
+    388| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  13 failed | 3 passed (16)
+   Start at  14:37:04
+   Duration  3.78s (transform 2.66s, setup 0ms, import 3.55s, tests 49ms, environment 0ms)
+

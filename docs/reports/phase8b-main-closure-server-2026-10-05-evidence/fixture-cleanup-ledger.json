@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-05T06:24:13.342314+00:00",
+  "productionFixtureWrites": 0,
+  "principalAccountChanges": 0,
+  "phoneSessionChanges": 0,
+  "pushTrafficGenerated": 0,
+  "productionChanges": [
+    "two rehearsed function migrations",
+    "scoped Git main source publication and normal service rollout"
+  ],
+  "isolatedProofEnvironment": {
+    "syntheticDataOnly": true,
+    "removedContainers": 4,
+    "decryptedBackupDirectoryRemoved": true
+  },
+  "recoveryPoint": "rora-recovery-20261005T041846Z.cms",
+  "encryptedBackupRetainedPrivately": true,
+  "dirtyOwnerCheckout": "preserved"
+}

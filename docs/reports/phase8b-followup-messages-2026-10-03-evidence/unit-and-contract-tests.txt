@@ -1,0 +1,39 @@
+# 2026-10-03T23:49:42Z on dd945a78aab31910be318290b9328054ede22034 (tracked files clean: 0 changed)
+## node --test tests/messageCursor.test.mjs
+✔ a cursor is split at its last bar (1.288616ms)
+✔ a cursor with a timestamp and an id selects what follows it in (created_at, id) order (0.325512ms)
+✔ Look Into ids are uuids; microseconds and Z timestamps are accepted (0.279698ms)
+✔ without a usable id the comparison is the one it always was (0.294936ms)
+✔ an unknown id type is a programming error (1.165709ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+## node --test tests/legalArtifactGuard.test.mjs
+✔ source drift names the offending file; a reviewed fingerprint repairs the build without activating policies (31.034552ms)
+✔ missing sources and changed policy bodies still fail with specific diagnostics (11.045366ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+## assertLegalArtifactIntegrity() on the repository
+integrity ok: every source binding matches
+## node tests/realtimeGateway.contract.mjs
+Rora Realtime Gateway contract — 29/29 checks passed
+## node tests/realtimeMechanicalBackend.contract.mjs
+Realtime mechanical backend contract — 9/9 checks passed
+## node tests/messageInternalSharing.contract.mjs
+messageInternalSharing.contract: 19/19 passed
+## node tests/lookIntoCommunicationContract.mjs
+look-into communication contract: ok
+## vitest run tests/lookIntoSummaryConcurrency.test.mjs (dummy SUPABASE_URL; the test doubles Supabase)
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+## installed shared client's own unit tests (detached worktree of b56eb442; ownReadEcho/threadLoadOrder/coalescedRuns and their tests are the same blobs at 9324bdf2 and 8d23fc8b)
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+## proposed ownReadEcho.js unit tests (backend-logic/tests/fixtures/readEchoProposal, d15b3d3b)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+## proposed server diff applies to d15b3d3b
+git apply --check: ok

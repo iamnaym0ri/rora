@@ -182,6 +182,13 @@ export async function evaluateEligibility({ delivery, installation, event }, dep
   if (Number(installation.attachment_revision) !== Number(delivery.attachment_revision)) {
     return { suppress: true, reason: "binding_superseded" };
   }
+  // The request that wrote this binding has not (yet) seen its session live
+  // after the write: it may be a phone that signed out while registering.
+  // Never sent to; retried until the writer or the sweep settles it (a
+  // detach then suppresses this delivery above). Absent column: confirmed.
+  if (installation.binding_confirmed_at === null) {
+    return { retry: true, reason: "binding_unconfirmed" };
+  }
 
   if (!event) return { suppress: true, reason: "event_gone" };
   if (Number(event.user_id) !== Number(delivery.user_id)) {
@@ -494,6 +501,28 @@ export async function reconcileMissedEvents({
       "Reconciliation queued notifications the inline path missed");
   }
   return summary;
+}
+
+/** How long a binding may stay unconfirmed before the sweep settles it. */
+export const UNCONFIRMED_BINDING_MIN_AGE_SECONDS = 120;
+
+/**
+ * The sweep for bindings their writer could neither confirm nor undo (see
+ * `attachInstallation`): confirmed when the session that wrote one is still
+ * live, detached otherwise. Never throws; answers the counts, or null before
+ * the migration.
+ */
+export async function settleUnconfirmedBindings(deps = defaultDeps, { minAgeSeconds = UNCONFIRMED_BINDING_MIN_AGE_SECONDS } = {}) {
+  try {
+    const settled = await deps.installationModel.settleUnconfirmedBindings({ minAgeSeconds }, deps.db);
+    if (settled && (settled.confirmed || settled.detached)) {
+      logger.info({ context: "push.settle", confirmed: settled.confirmed, detached: settled.detached }, "Unconfirmed push bindings settled");
+    }
+    return settled;
+  } catch (error) {
+    logger.warn({ code: error?.code || null, context: "push.settle" }, "Unconfirmed push bindings could not be settled; the next pass tries again");
+    return null;
+  }
 }
 
 /**

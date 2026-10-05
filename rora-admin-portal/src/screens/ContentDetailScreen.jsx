@@ -6,6 +6,7 @@ import ModerationActionBar from "../components/ModerationActionBar.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { NOTIFICATION_TYPES } from "../lib/constants.js";
+import { buildPortalUrl } from "../lib/runtime.js";
 import {
   formatDateTime,
   formatOrigin,
@@ -22,6 +23,19 @@ const ACTION_ENDPOINTS = {
   quarantine: "/actions/quarantine",
   remove: "/actions/remove",
   restore: "/actions/restore",
+};
+
+// The enforced classification, weakest to strongest (contentEligibility.js).
+const CLASSIFICATIONS = ["general", "mature", "prohibited"];
+const CLASSIFICATION_RANK = { general: 0, mature: 1, prohibited: 2 };
+
+// Why held media is not shown, in the operator's words.
+const MEDIA_REVIEW_REASONS = {
+  no_open_review: "This subject has no open review item, so its held media is not available.",
+  assigned_elsewhere: "This item is assigned to another operator.",
+  appeal_not_yours: "The open appeal is on another moderator's decision.",
+  child_safety_bytes_withheld: "Child-safety material is never shown in the portal. Use the case workflow.",
+  review_unavailable: "Review access could not be checked. Reload to try again.",
 };
 
 function resolveMediaUrl(entry) {
@@ -73,6 +87,8 @@ export default function ContentDetailScreen() {
   });
   const [notifyBusy, setNotifyBusy] = useState(false);
   const [activeMediaIndex, setActiveMediaIndex] = useState(-1);
+  const [classificationDraft, setClassificationDraft] = useState({ value: "", note: "" });
+  const [classificationBusy, setClassificationBusy] = useState(false);
 
   async function loadItem() {
     setLoading(true);
@@ -101,27 +117,44 @@ export default function ContentDetailScreen() {
   const isSeedAsset = subjectType === "seed_asset";
   const topConfidence = getTopConfidence(modState?.confidence_scores);
   const highlightedReport = location.state?.report || null;
-  const mediaEntries = Array.isArray(rawContent?.media_payload) ? rawContent.media_payload : [];
+  // Main stores `{ visualMedia: [...] }`; every other subject an array.
+  const mediaEntries = Array.isArray(rawContent?.media_payload)
+    ? rawContent.media_payload
+    : Array.isArray(rawContent?.media_payload?.visualMedia) ? rawContent.media_payload.visualMedia : [];
+  const mediaReview = payload?.mediaReview || null;
+  const reviewItems = mediaReview?.available && Array.isArray(mediaReview.items) ? mediaReview.items : [];
+  const classification = payload?.classification || null;
   const backTarget = location.state?.from || null;
   const backLabel = String(location.state?.fromLabel || "").trim() || "Back";
   const auditTrail = useMemo(
     () => [...(payload?.auditTrail || [])].sort((left, right) => new Date(left.created_at) - new Date(right.created_at)),
     [payload?.auditTrail],
   );
+  // While this operator has open review work on the subject, its media comes
+  // through the private review path (session-bound, no-store, audited); the
+  // public gateway refuses held, quarantined and removed bytes to everyone.
   const resolvedMediaEntries = useMemo(
-    () => mediaEntries
-      .map((entry, index) => {
-        const mediaUrl = resolveMediaUrl(entry);
-        if (!mediaUrl) return null;
-        return {
-          entry,
-          index,
-          mediaUrl,
-          kind: resolveMediaKind(entry, mediaUrl),
-        };
-      })
-      .filter(Boolean),
-    [mediaEntries],
+    () => (reviewItems.length
+      ? reviewItems.map((item) => ({
+        entry: item,
+        index: item.index,
+        mediaUrl: buildPortalUrl(item.path).toString(),
+        kind: item.kind,
+        review: true,
+      }))
+      : mediaEntries
+        .map((entry, index) => {
+          const mediaUrl = resolveMediaUrl(entry);
+          if (!mediaUrl) return null;
+          return {
+            entry,
+            index,
+            mediaUrl,
+            kind: resolveMediaKind(entry, mediaUrl),
+          };
+        })
+        .filter(Boolean)),
+    [mediaEntries, reviewItems],
   );
   const imageEntries = useMemo(
     () => resolvedMediaEntries.filter((entry) => entry.kind === "image"),
@@ -159,10 +192,37 @@ export default function ContentDetailScreen() {
     await api.post(ACTION_ENDPOINTS[actionKey], {
       subjectType,
       subjectId,
+      expectedReviewVersion: payload?.reviewVersion,
       reasonCodes,
       note,
     });
     await loadItem();
+  }
+
+  async function handleClassify() {
+    const value = classificationDraft.value;
+    if (!CLASSIFICATIONS.includes(value)) return;
+    setClassificationBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await api.post("/actions/classify", {
+        subjectType,
+        subjectId,
+        classification: value,
+        expectedReviewVersion: payload?.reviewVersion,
+        note: classificationDraft.note.trim() || undefined,
+      });
+      setNotice(result?.changed
+        ? `Enforced classification set to ${value}. Readers now get ${result.effective}.`
+        : `Enforced classification was already ${value}.`);
+      setClassificationDraft({ value: "", note: "" });
+      await loadItem();
+    } catch (actionError) {
+      setError(actionError?.message || "Unable to set the classification.");
+    } finally {
+      setClassificationBusy(false);
+    }
   }
 
   async function handleNotifyOwner() {
@@ -220,10 +280,11 @@ export default function ContentDetailScreen() {
     );
   }
 
-  if (error || !payload) {
+  if (!payload) {
     return (
       <section className="screen-panel">
         <div className="inline-error" role="alert">{error || "Subject not found."}</div>
+        <button type="button" className="button button--ghost" onClick={loadItem}>Reload content</button>
       </section>
     );
   }
@@ -231,6 +292,7 @@ export default function ContentDetailScreen() {
   return (
     <section className="screen-panel">
       <PageHeading title={`${formatSubjectType(subjectType)} ${subjectId}`}>
+        <button type="button" className="button button--ghost" onClick={loadItem}>Reload content</button>
         <button type="button" className="button button--ghost" onClick={handleBack}>
           {backLabel}
         </button>
@@ -292,6 +354,15 @@ export default function ContentDetailScreen() {
           <div className="detail-panel__section">
             <h2>Raw content</h2>
             {rawContent?.text_payload ? <div className="content-preview">{rawContent.text_payload}</div> : <div className="empty-state empty-state--compact">No text payload.</div>}
+            {reviewItems.length ? (
+              <p className="muted">
+                Private review copy, shown because this is open review work ({mediaReview.basis}). Each view is recorded in the audit log.
+                {mediaReview.withheld ? ` ${mediaReview.withheld} object(s) withheld: erased, being removed or not Rora-owned.` : ""}
+              </p>
+            ) : null}
+            {!reviewItems.length && mediaReview && !mediaReview.available && modState.visibility_state !== "visible" && MEDIA_REVIEW_REASONS[mediaReview.reason] ? (
+              <p className="muted">{MEDIA_REVIEW_REASONS[mediaReview.reason]}</p>
+            ) : null}
             {resolvedMediaEntries.length ? (
               <div className="media-grid">
                 {resolvedMediaEntries.map(({ entry, index, mediaUrl, kind }) => {
@@ -305,9 +376,14 @@ export default function ContentDetailScreen() {
                         key={`${mediaUrl}-${index}`}
                         src={mediaUrl}
                         controls
+                        preload="metadata"
                         className="media-grid__item media-grid__item--video"
                       />
                     );
+                  }
+
+                  if (kind === "audio") {
+                    return <audio key={`${mediaUrl}-${index}`} src={mediaUrl} controls preload="metadata" className="media-grid__item" />;
                   }
 
                   const imageIndex = imageEntries.findIndex((candidate) => candidate.index === index);
@@ -349,6 +425,70 @@ export default function ContentDetailScreen() {
             <h2>Metadata snapshot</h2>
             <JsonBlock value={rawContent?.metadata_snapshot} emptyLabel="No metadata snapshot." />
           </div>
+
+          {classification && can("classify_content") ? (
+            <div className="detail-panel__section">
+              <h2>Classification</h2>
+              <div className="detail-meta-grid">
+                <div>
+                  <span className="detail-meta-grid__label">Author&apos;s warning</span>
+                  <span>{classification.authorWarning ? "Marked by the author" : "Not marked"}</span>
+                </div>
+                <div>
+                  <span className="detail-meta-grid__label">Enforced (moderation)</span>
+                  <span className="mono">{classification.enforced || "not assessed"}</span>
+                </div>
+                <div>
+                  <span className="detail-meta-grid__label">Readers get</span>
+                  <span className="mono">{classification.effective}</span>
+                </div>
+              </div>
+              <p className="muted">
+                The stronger of the author&apos;s warning and the enforced value applies. Mature reaches known adults only; prohibited reaches nobody.
+              </p>
+              <div className="form-panel form-panel--compact">
+                <label className="field">
+                  <span>Set enforced classification</span>
+                  <select
+                    value={classificationDraft.value}
+                    onChange={(event) => setClassificationDraft((current) => ({ ...current, value: event.target.value }))}
+                  >
+                    <option value="">Choose…</option>
+                    {CLASSIFICATIONS.map((value) => (
+                      <option key={value} value={value}>{value}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Note (optional)</span>
+                  <textarea
+                    rows={2}
+                    maxLength={1000}
+                    value={classificationDraft.note}
+                    onChange={(event) => setClassificationDraft((current) => ({ ...current, note: event.target.value }))}
+                  />
+                </label>
+                {(() => {
+                  const lowering = Boolean(classification.enforced && classificationDraft.value
+                    && CLASSIFICATION_RANK[classificationDraft.value] < CLASSIFICATION_RANK[classification.enforced]);
+                  const blocked = lowering && !can("declassify_content");
+                  return (
+                    <div className="inline-actions">
+                      <button
+                        type="button"
+                        className="button button--warning"
+                        onClick={handleClassify}
+                        disabled={classificationBusy || !classificationDraft.value || blocked}
+                      >
+                        {classificationBusy ? "Saving…" : "Apply classification"}
+                      </button>
+                      {blocked ? <span className="muted">Lowering an enforced classification needs an admin.</span> : null}
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+          ) : null}
 
           <ModerationActionBar item={modState} can={can} allowRestore fullWidth onAction={handleAction} />
 
@@ -477,14 +617,16 @@ export default function ContentDetailScreen() {
                     </button>
                   </>
                 ) : null}
-                <a
-                  className="button button--ghost"
-                  href={activeMedia.mediaUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Open source
-                </a>
+                {activeMedia.review ? null : (
+                  <a
+                    className="button button--ghost"
+                    href={activeMedia.mediaUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open source
+                  </a>
+                )}
                 <button type="button" className="button button--accent" onClick={() => setActiveMediaIndex(-1)}>
                   Close
                 </button>

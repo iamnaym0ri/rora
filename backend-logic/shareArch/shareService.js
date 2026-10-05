@@ -862,7 +862,15 @@ async function resolveShareTarget({ type, id }) {
         const status = rule.code === "verse_post_not_found" ? 404 : 403;
         throw new ApiError(rule.code, rule.message, status);
       }
-      return await buildVersePostPayload(row);
+      // Recipe titles/excerpts are public preview content too. Reuse the same
+      // anonymous post authority as Main (moderation, lifecycle, audience and
+      // classification), and build from its freshly read row, not an earlier
+      // share-model snapshot that may contain a superseded held edit.
+      const permitted = await accessiblePostReference(rawId, null);
+      if (!permitted || permitted.verse_type == null) {
+        throw new ApiError("verse_post_not_found", "Post not found.", 404);
+      }
+      return await buildVersePostPayload(permitted);
     }
     case SHARE_TYPES.BOARD: {
       const row = await shareModel.getBoardForShare(rawId);

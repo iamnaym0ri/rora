@@ -1,0 +1,97 @@
+(node:93190) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:93190) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-main-privacy/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-main-privacy/package.json.
+✖ Main dm: list, full, older and since responses disclose only the requester position (2562.200363ms)
+✖ Main group: list, full, older and since responses disclose only the requester position (179.958911ms)
+✖ Verse DM: list/detail and all member aliases hide peers, including a null peer mark (193.181874ms)
+✖ Old Verse DM cache: own bootstrap, foreign-member rows, settings write answers and Main bridge never re-expose cached positions (18.831623ms)
+✔ Published Android client: receive/edit/delete and content-free SSE remain compatible (3255.212214ms)
+✔ Published iOS client: receive/edit/delete and content-free SSE remain compatible (3165.881705ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10964.544723
+
+✖ failing tests:
+
+test at tests/messagesReadPrivacy.pgproof.mjs:65:3
+✖ Main dm: list, full, older and since responses disclose only the requester position (2562.200363ms)
+  AssertionError [ERR_ASSERTION]: userId=9470002 read position disclosure
+
+  true !== false
+
+      at privateMembers (file:///home/iamnaym0ri/projects/rora-p8b-main-privacy/backend-logic/tests/messagesReadPrivacy.pgproof.mjs:58:12)
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-main-privacy/backend-logic/tests/messagesReadPrivacy.pgproof.mjs:79:7)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/messagesReadPrivacy.pgproof.mjs:65:3
+✖ Main group: list, full, older and since responses disclose only the requester position (179.958911ms)
+  AssertionError [ERR_ASSERTION]: userId=9470004 read position disclosure
+
+  true !== false
+
+      at privateMembers (file:///home/iamnaym0ri/projects/rora-p8b-main-privacy/backend-logic/tests/messagesReadPrivacy.pgproof.mjs:58:12)
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-main-privacy/backend-logic/tests/messagesReadPrivacy.pgproof.mjs:79:7)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/messagesReadPrivacy.pgproof.mjs:106:1
+✖ Verse DM: list/detail and all member aliases hide peers, including a null peer mark (193.181874ms)
+  AssertionError [ERR_ASSERTION]: id=94700070 read position disclosure
+
+  true !== false
+
+      at privateMembers (file:///home/iamnaym0ri/projects/rora-p8b-main-privacy/backend-logic/tests/messagesReadPrivacy.pgproof.mjs:58:12)
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-main-privacy/backend-logic/tests/messagesReadPrivacy.pgproof.mjs:123:5)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/messagesReadPrivacy.pgproof.mjs:139:1
+✖ Old Verse DM cache: own bootstrap, foreign-member rows, settings write answers and Main bridge never re-expose cached positions (18.831623ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /lastReadAt|last_read_at/. Input:
+
+  '[{"id":"203940e9-3d0c-42b1-8a0f-eb111c05f5fe","other":{"id":94700100,"userId":9470010,"lastReadAt":"2026-10-01T00:01:00Z","profiledata":{"name":"Cached 1"}},"others":[{"id":94700100,"userId":9470010,"lastReadAt":"2026-10-01T00:01:00Z","profiledata":{"name":"Cached 1"}}],"members":[{"id":94700090,"userId":9470009,"lastReadAt":"2026-10-01T00:00:00Z","profiledata":{"name":"Cached 0"}},{"id":94700100,"userId":9470010,"lastReadAt":"2026-10-01T00:01:00Z","profiledata":{"name":"Cached 1"}}],"unreadCount":4}]'
+
+      at clean (file:///home/iamnaym0ri/projects/rora-p8b-main-privacy/backend-logic/tests/messagesReadPrivacy.pgproof.mjs:149:12)
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-main-privacy/backend-logic/tests/messagesReadPrivacy.pgproof.mjs:156:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[{"id":"203940e9-3d0c-42b1-8a0f-eb111c05f5fe","other":{"id":94700100,"userId":9470010,"lastReadAt":"2026-10-01T00:01:00Z","profiledata":{"name":"Cached 1"}},"others":[{"id":94700100,"userId":9470010,"lastReadAt":"2026-10-01T00:01:00Z","profiledata":{"name":"Cached 1"}}],"members":[{"id":94700090,"userId":9470009,"lastReadAt":"2026-10-01T00:00:00Z","profiledata":{"name":"Cached 0"}},{"id":94700100,"userId":9470010,"lastReadAt":"2026-10-01T00:01:00Z","profiledata":{"name":"Cached 1"}}],"unreadCount":4}]',
+    expected: /lastReadAt|last_read_at/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }

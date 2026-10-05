@@ -21,7 +21,7 @@ import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 
 import { useRef } from "react";
 import {
-  Archive, BookOpen, Bookmark, ChevronRight, CloudOff, ExternalLink, FileText, Library, Link2,
+  Archive, BookOpen, Bookmark, ChevronRight, Clock, CloudOff, ExternalLink, FileText, Library, Link2,
   ListFilter, Loader2, Lock, MessageCircle, PenLine, Plus, RotateCcw, Share2, Star, TriangleAlert,
   Trash2, User, Users, X,
 } from "lucide-react";
@@ -166,12 +166,15 @@ export function BusyStrip({ label }) {
 
 export function ReaderNotice({ notice, onDismiss }) {
   if (!notice) return null;
+  // "review": an edit saved but held until it is checked, neither done (it is
+  // not published) nor not applied (it is saved). Plain, with no lead word.
+  const review = notice.tone === "review";
   return (
-    <div className={`rd-notice ${notice.tone === "success" ? "ok" : "bad"}`} role="status" data-role="reader-notice">
+    <div className={`rd-notice${review ? "" : notice.tone === "success" ? " ok" : " bad"}`} role="status" data-role="reader-notice">
       <span className="ic" aria-hidden="true">
-        {notice.tone === "success" ? <Star size={14} fill="currentColor" /> : <TriangleAlert size={14} />}
+        {review ? <Clock size={14} /> : notice.tone === "success" ? <Star size={14} fill="currentColor" /> : <TriangleAlert size={14} />}
       </span>
-      <span className="tx">{notice.tone === "success" ? "Done: " : "Not applied: "}{notice.message}</span>
+      <span className="tx">{review ? "" : notice.tone === "success" ? "Done: " : "Not applied: "}{notice.message}</span>
       <button type="button" className="rd-iconbtn sm" aria-label="Dismiss message" onClick={onDismiss}>
         <X size={13} aria-hidden="true" />
       </button>

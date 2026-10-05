@@ -210,28 +210,84 @@ export class ProtectedSessionStore extends session.Store {
   }
 
   /** Delete one of the account's sessions by its stored key or raw id. */
-  async deleteForUser(userId, sidOrKey) {
+  async deleteForUser(userId, sidOrKey, { revoke = null } = {}) {
     const target = String(sidOrKey || "").trim();
     if (!target) return false;
-    const { rowCount } = await this.pool.query(
+    const rowCount = await this.#deleteAndRevoke(
       `DELETE FROM ${this.table} WHERE (sid = $1 OR sid = $2) AND (sess->'user'->>'id') = $3`,
       [target, sessionRowKey(target), String(Number(userId))],
+      revoke,
+      // Ending a session that is already gone revokes nothing (it answers 404).
+      { requireDeleted: true },
     );
     return rowCount > 0;
   }
 
   /** Delete every session of the account except the raw ids (or keys) named. */
-  async deleteOthersForUser(userId, keep = []) {
+  async deleteOthersForUser(userId, keep = [], { revoke = null } = {}) {
     const keepValues = new Set();
     for (const value of (Array.isArray(keep) ? keep : [keep]).filter(Boolean).map(String)) {
       keepValues.add(value);
       keepValues.add(sessionRowKey(value));
     }
-    const { rowCount } = await this.pool.query(
+    return this.#deleteAndRevoke(
       `DELETE FROM ${this.table} WHERE (sess->'user'->>'id') = $1 AND NOT (sid = ANY($2::text[]))`,
       [String(Number(userId)), [...keepValues]],
+      revoke,
     );
-    return rowCount;
+  }
+
+  /**
+   * An explicit sign-out of one session (`/logout`): its row is deleted and
+   * `revoke` runs in the same transaction. Unlike `destroy` -- which
+   * express-session also calls for a sign-in's regenerate and an idle expiry,
+   * neither of which may revoke anything (contract r5) -- this is only ever
+   * called for a sign-out. Answers how many rows were deleted.
+   */
+  async signOut(sid, { revoke = null } = {}) {
+    const key = sessionRowKey(sid);
+    return this.#deleteAndRevoke(`DELETE FROM ${this.table} WHERE sid = $1 OR sid = $2`, [key, String(sid)], revoke);
+  }
+
+  /**
+   * Delete session rows and, when given, run `revoke(client)` -- the
+   * revocation an explicit sign-out owes the devices those sessions
+   * registered (push bindings) -- in the SAME transaction, so the sign-out
+   * and the revocation commit together and a failure between them cannot
+   * leave a signed-out phone still notified. The revocation never blocks the
+   * sign-out: if it fails, it is rolled back on its own (savepoint), the
+   * delete still commits, and the caller's own follow-up revocation runs as
+   * before.
+   */
+  async #deleteAndRevoke(sql, params, revoke, { requireDeleted = false } = {}) {
+    if (typeof revoke !== "function") {
+      const { rowCount } = await this.pool.query(sql, params);
+      return rowCount;
+    }
+    const client = await this.pool.connect();
+    try {
+      await client.query("BEGIN");
+      const { rowCount } = await client.query(sql, params);
+      if (requireDeleted && !rowCount) {
+        await client.query("COMMIT");
+        return rowCount;
+      }
+      await client.query("SAVEPOINT revoke_with_sign_out");
+      try {
+        await revoke(client);
+        await client.query("RELEASE SAVEPOINT revoke_with_sign_out");
+      } catch (error) {
+        await client.query("ROLLBACK TO SAVEPOINT revoke_with_sign_out");
+        this.log("warn", "sign_out_revocation_failed", error);
+      }
+      await client.query("COMMIT");
+      return rowCount;
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   async prune() {

@@ -1,0 +1,6 @@
+{"at":"2026-10-04T04:31:32.070Z","check":"health","status":"ok","deployedSha":"235840be2c72","checks":{"supabase":"healthy","sessionStore":"healthy","redis":"healthy"}}
+{"at":"2026-10-04T04:31:34.365Z","check":"registration_confirmed_and_labelled","status":201,"pass":true}
+{"at":"2026-10-04T04:31:35.087Z","check":"logout_detaches_with_the_delete","status":200,"detachedReason":"logout","pass":true}
+{"at":"2026-10-04T04:31:35.375Z","check":"signed_out_cookie_refused","status":401,"pass":true}
+{"at":"2026-10-04T04:31:38.902Z","check":"end_this_session_detaches_that_phone","registration":201,"status":200,"detachedReason":"session_revoked","pass":true}
+{"at":"2026-10-04T04:32:47.731Z","check":"settle_sweep_running","callsBefore":9,"callsAfter":10,"pass":true}
