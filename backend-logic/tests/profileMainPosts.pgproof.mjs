@@ -50,7 +50,7 @@ async function seedPost(key, { visibility = 'public', classification = 'general'
 before(async () => {
   for (const name of Object.keys(process.env)) if (/SUPABASE|DATABASE|REDIS|EMBED|VISION|SESSION|BUNNY|FIREBASE|APNS|SENTRY|CLOUDFLARE/i.test(name)) delete process.env[name];
   process.env.DOTENV_CONFIG_PATH = '/nonexistent/profile-posts-proof.env';
-  stack = await startMessagesProofStack({ state: process.env.RORA_PROOF_STATE, database: 'msg_profile_main_posts', productionState: false });
+  stack = await startMessagesProofStack({ state: process.env.RORA_PROOF_STATE, database: 'msg_profile_main_posts', productionState: false, migrations: ['TRACK_B_2026-10-05_main_content_delete.sql'] });
   await proofEnvironment(stack);
   process.env.RORA_TRUSTED_STORAGE_ORIGINS = 'https://storage.profile-posts.invalid';
   const actualFetch = globalThis.fetch;

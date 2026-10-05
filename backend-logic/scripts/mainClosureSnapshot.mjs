@@ -35,7 +35,7 @@ await check("railway", async () => {
   const environment = "85b92c97-449a-42ec-9919-0be2d81e43b8";
   const query = async (query, variables) => {
     const result = await json("https://backboard.railway.com/graphql/v2", { method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${config.user.accessToken || config.user.token}` },
+      headers: { "content-type": "application/json", authorization: `Bearer ${process.env.BUILD_RAILWAY_TOKEN || config.user.accessToken || config.user.token}` },
       body: JSON.stringify({ query, variables }) });
     if (result.errors) throw new Error("railway_query_failed");
     return result.data;

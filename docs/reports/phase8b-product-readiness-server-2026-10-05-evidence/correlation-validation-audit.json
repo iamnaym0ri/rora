@@ -1,0 +1,481 @@
+{
+  "schemaVersion": 1,
+  "run": "historical-root-audit-tool-validation",
+  "collectedAt": "2026-10-05T20:27:49.066Z",
+  "mode": "read_only",
+  "window": {
+    "startInclusive": "2026-10-05T18:48:00Z",
+    "endExclusive": "2026-10-05T18:51:00Z"
+  },
+  "accountAllowlist": [
+    "28",
+    "30"
+  ],
+  "controlledPostAllowlist": [
+    "3471",
+    "3472"
+  ],
+  "database": {
+    "snapshotAt": "2026-10-05T20:27:45.416042+00:00",
+    "readOnly": true,
+    "timestampZone": "UTC",
+    "messages": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "operations": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "user_id": "28",
+          "kind": "main_post",
+          "operation_fingerprint": "13cc55cc1241efaf4c8ebf8fc6424ccf",
+          "result_id": "3471",
+          "created_at": "2026-10-05T18:48:34.152527+00:00"
+        }
+      ]
+    },
+    "events": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "deliveries": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "bindingsNow": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "id": "1",
+          "platform": "android",
+          "user_id": "30",
+          "protocol": 2,
+          "attachment_revision": "21",
+          "attached_at": "2026-10-05T17:43:41.235+00:00",
+          "detached_at": null,
+          "detached_reason": null,
+          "binding_confirmed_at": "2026-10-05T17:43:41.301+00:00",
+          "disabled_at": null,
+          "expires_at": "2027-01-03T18:58:23.742+00:00",
+          "last_seen_at": "2026-10-05T18:58:23.742+00:00",
+          "attached_session_live_and_same_account": true
+        },
+        {
+          "id": "2",
+          "platform": "ios",
+          "user_id": "28",
+          "protocol": 2,
+          "attachment_revision": "19",
+          "attached_at": "2026-10-04T00:28:43.048+00:00",
+          "detached_at": null,
+          "detached_reason": null,
+          "binding_confirmed_at": "2026-10-04T04:14:24.860346+00:00",
+          "disabled_at": null,
+          "expires_at": "2027-01-03T18:53:44.262+00:00",
+          "last_seen_at": "2026-10-05T18:53:44.262+00:00",
+          "attached_session_live_and_same_account": true
+        }
+      ]
+    },
+    "inboxCountsNow": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "account_id": "28",
+          "canonical_unread_message_count": "0",
+          "conversation_rows": 1,
+          "other_event_rows": 12,
+          "unread_conversation_rows": "0",
+          "conversation_unread_message_sum": "0"
+        },
+        {
+          "account_id": "30",
+          "canonical_unread_message_count": "0",
+          "conversation_rows": 1,
+          "other_event_rows": 6,
+          "unread_conversation_rows": "0",
+          "conversation_unread_message_sum": "0"
+        }
+      ]
+    },
+    "windowConversationsNow": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "posts": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "mediaStages": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "id": "66d47227-2fd2-4c27-8fe9-db896ec37879",
+          "owner_user_id": "28",
+          "intended_use": "shell/posts/28",
+          "intended_audience": "owner",
+          "size_bytes": "568",
+          "mime_type": "image/png",
+          "status": "published",
+          "created_at": "2026-10-05T18:48:33.846681+00:00",
+          "published_at": "2026-10-05T18:48:34.179389+00:00",
+          "registered_deleted_at": "2026-10-05T19:21:27.744959+00:00",
+          "cleanup_attempts": 3,
+          "cleanup_completed_at": "2026-10-05T19:23:58.080867+00:00",
+          "cleanup_disposition": "removed"
+        },
+        {
+          "id": "8ee664b0-465f-4880-9276-7363ca5b238d",
+          "owner_user_id": "28",
+          "intended_use": "verse/aesthetics/posts/28",
+          "intended_audience": "owner",
+          "size_bytes": "568",
+          "mime_type": "image/png",
+          "status": "published",
+          "created_at": "2026-10-05T18:48:35.109156+00:00",
+          "published_at": "2026-10-05T18:48:35.528251+00:00",
+          "registered_deleted_at": "2026-10-05T19:21:28.022234+00:00",
+          "cleanup_attempts": 3,
+          "cleanup_completed_at": "2026-10-05T19:23:58.326018+00:00",
+          "cleanup_disposition": "removed"
+        }
+      ]
+    },
+    "moderationEvents": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "id": "65c3ad1e-366b-4b96-9fc8-9f79d8d1df12",
+          "subject_type": "post",
+          "subject_id": "3472",
+          "event_type": "cleared",
+          "actor_type": "system",
+          "created_at": "2026-10-05T18:48:39.693307+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "9870fa12-1f47-48db-9f13-e97d9c38e4b5",
+          "subject_type": "post",
+          "subject_id": "3471",
+          "event_type": "cleared",
+          "actor_type": "system",
+          "created_at": "2026-10-05T18:48:41.782305+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "656fb442-8a1d-47c4-bc0d-35eaa907dde9",
+          "subject_type": "post",
+          "subject_id": "3471",
+          "event_type": "quarantined",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:48:56.475733+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "891b7aee-cfd5-4c38-9bd0-ff1e56e43f75",
+          "subject_type": "post",
+          "subject_id": "3471",
+          "event_type": "quarantined",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:48:58.160766+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "7f18872c-1192-449b-9f4d-540911a89f60",
+          "subject_type": "post",
+          "subject_id": "3471",
+          "event_type": "reviewed",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:48:59.288638+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "749ef289-dde4-4d14-8ad1-376e77b8a943",
+          "subject_type": "post",
+          "subject_id": "3471",
+          "event_type": "cleared",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:49:00.405408+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "d806f1f8-fa72-4797-b99d-eafc50c377e7",
+          "subject_type": "post",
+          "subject_id": "3471",
+          "event_type": "reviewed",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:49:01.060706+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "c74f540e-f9c7-4d20-8da4-78644ead9517",
+          "subject_type": "post",
+          "subject_id": "3471",
+          "event_type": "removed",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:49:01.54851+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "d1c1f0c9-5d8d-4e03-ac69-4a747fdfbdd1",
+          "subject_type": "post",
+          "subject_id": "3471",
+          "event_type": "restored",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:49:02.130991+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "40d25867-8737-4b4d-9327-427ebfd5a108",
+          "subject_type": "post",
+          "subject_id": "3472",
+          "event_type": "quarantined",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:49:03.127665+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "3a4136eb-88a3-408a-992a-8f113e049f64",
+          "subject_type": "post",
+          "subject_id": "3472",
+          "event_type": "quarantined",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:49:04.9084+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "17fb69c1-caa5-436a-84b3-55d1fc634b09",
+          "subject_type": "post",
+          "subject_id": "3472",
+          "event_type": "reviewed",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:49:05.930184+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "04b33f9c-a4d0-4dd7-bd63-92c0605eeaa6",
+          "subject_type": "post",
+          "subject_id": "3472",
+          "event_type": "cleared",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:49:07.306001+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "404e4c7f-27d5-4eca-8a79-dc41a89c516e",
+          "subject_type": "post",
+          "subject_id": "3472",
+          "event_type": "reviewed",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:49:08.010922+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "09ae0ab3-a23d-40d5-9d8c-aa500a61315f",
+          "subject_type": "post",
+          "subject_id": "3472",
+          "event_type": "removed",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:49:08.433768+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "24fa6050-c42b-4227-89c8-47197c2561ef",
+          "subject_type": "post",
+          "subject_id": "3472",
+          "event_type": "restored",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:49:09.010582+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        },
+        {
+          "id": "48b7db8a-31d2-47e1-b3c1-2b1a1d73c06e",
+          "subject_type": "post",
+          "subject_id": "3471",
+          "event_type": "quarantined",
+          "actor_type": "root",
+          "created_at": "2026-10-05T18:50:57.046994+00:00",
+          "verdict_sequence": null,
+          "was_overturned": false
+        }
+      ]
+    },
+    "operatorAudit": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "actor_tier": "root",
+          "action_type": "content_quarantined",
+          "target_type": "content",
+          "target_id": "post:3471",
+          "records": "3",
+          "first_at": "2026-10-05T18:48:56.475208+00:00",
+          "last_at": "2026-10-05T18:50:57.072414+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "subject_media_reviewed",
+          "target_type": "content",
+          "target_id": "post:3471",
+          "records": "1",
+          "first_at": "2026-10-05T18:48:57.228081+00:00",
+          "last_at": "2026-10-05T18:48:57.228081+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "content_classified",
+          "target_type": "content",
+          "target_id": "post:3471",
+          "records": "2",
+          "first_at": "2026-10-05T18:48:59.288638+00:00",
+          "last_at": "2026-10-05T18:49:01.060706+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "content_cleared",
+          "target_type": "content",
+          "target_id": "post:3471",
+          "records": "1",
+          "first_at": "2026-10-05T18:49:00.405408+00:00",
+          "last_at": "2026-10-05T18:49:00.405408+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "content_removed",
+          "target_type": "content",
+          "target_id": "post:3471",
+          "records": "1",
+          "first_at": "2026-10-05T18:49:01.548531+00:00",
+          "last_at": "2026-10-05T18:49:01.548531+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "content_restored",
+          "target_type": "content",
+          "target_id": "post:3471",
+          "records": "1",
+          "first_at": "2026-10-05T18:49:02.130991+00:00",
+          "last_at": "2026-10-05T18:49:02.130991+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "permission_denied",
+          "target_type": "content",
+          "target_id": "post:3471",
+          "records": "1",
+          "first_at": "2026-10-05T18:49:02.472156+00:00",
+          "last_at": "2026-10-05T18:49:02.472156+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "content_quarantined",
+          "target_type": "content",
+          "target_id": "post:3472",
+          "records": "2",
+          "first_at": "2026-10-05T18:49:03.127722+00:00",
+          "last_at": "2026-10-05T18:49:04.908284+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "subject_media_reviewed",
+          "target_type": "content",
+          "target_id": "post:3472",
+          "records": "1",
+          "first_at": "2026-10-05T18:49:04.010429+00:00",
+          "last_at": "2026-10-05T18:49:04.010429+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "content_classified",
+          "target_type": "content",
+          "target_id": "post:3472",
+          "records": "2",
+          "first_at": "2026-10-05T18:49:05.930184+00:00",
+          "last_at": "2026-10-05T18:49:08.010922+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "content_cleared",
+          "target_type": "content",
+          "target_id": "post:3472",
+          "records": "1",
+          "first_at": "2026-10-05T18:49:07.306001+00:00",
+          "last_at": "2026-10-05T18:49:07.306001+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "content_removed",
+          "target_type": "content",
+          "target_id": "post:3472",
+          "records": "1",
+          "first_at": "2026-10-05T18:49:08.4335+00:00",
+          "last_at": "2026-10-05T18:49:08.4335+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "content_restored",
+          "target_type": "content",
+          "target_id": "post:3472",
+          "records": "1",
+          "first_at": "2026-10-05T18:49:09.010582+00:00",
+          "last_at": "2026-10-05T18:49:09.010582+00:00"
+        },
+        {
+          "actor_tier": "root",
+          "action_type": "permission_denied",
+          "target_type": "content",
+          "target_id": "post:3472",
+          "records": "1",
+          "first_at": "2026-10-05T18:49:09.354045+00:00",
+          "last_at": "2026-10-05T18:49:09.354045+00:00"
+        }
+      ]
+    }
+  },
+  "health": {
+    "status": "not_requested"
+  },
+  "railway": {
+    "status": "not_requested"
+  },
+  "nse": {
+    "status": "not_supplied"
+  },
+  "evidenceLimits": [
+    "Database rows are retained metadata, not request logs; operations absent after retention/deletion cannot be reconstructed. Message operation fingerprints join message rows to receipts; no message bodies or request hashes are emitted.",
+    "All bindings and inbox counters are current collection-time state. Account-detached installations have user_id NULL and cannot be attributed from this allowlist; retain before/after receipts to support W-S.",
+    "Queries scope account IDs; they do not prove authentication, API authorization, identity/avatar presentation, filters, snapshot-token actions or a phone journey. Other group members are excluded from message inventory; account counts may include their unread messages.",
+    "Delivery attempts/state are retained latest state. No historical APS payload is stored in push_deliveries. Provider acceptance is not NSE execution, delivery, sound, wake or lock-screen presentation.",
+    "Optional NSE input is supplied recorder evidence, not independently collected phone proof; timestamp pairing is inference without a recorded shared event ID. Diagnostic evidence does not accept a clean install.",
+    "Explicit post IDs must be controlled fixtures. Audit projection omits actor identity; actor tier alone does not prove use of the supplied root. Deleted rows/media stages may be absent. Registry cleanup completion does not independently prove byte absence in storage.",
+    "Every truncated/unavailable section is incomplete evidence. Split the named window or investigate the safe database code; do not interpret empty, truncated or unavailable output as a pass."
+  ]
+}

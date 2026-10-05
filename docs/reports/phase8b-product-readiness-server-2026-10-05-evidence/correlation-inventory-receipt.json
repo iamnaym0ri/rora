@@ -1,0 +1,152 @@
+{
+  "updatedAtUtc": "2026-10-05T20:28:59.788Z",
+  "track": "server",
+  "stage": "Main",
+  "helperScope": "read-only correlation preparation and pre-M Verse inventory",
+  "status": "HELPER_READY_FOR_LEAD_INTEGRATION",
+  "integrationReady": true,
+  "codeSha": "f38499267ae54ec5e661c668d3d0d11373e82d4b",
+  "baseSha": "08d817cad81743ee3930e14dfecb474a9af4319c",
+  "sourceEvidence": {
+    "inspectedRuntimeMatchesLocalIntegration": "fd48c052691f09c1fcebbbf75dafd3676598c431",
+    "publishedTreeEquivalence": "carried from committed S-next publication receipt",
+    "observedApiHealth": {
+      "status": "observed",
+      "at": "2026-10-05T20:27:44.001Z",
+      "httpStatus": 200,
+      "health": "ok",
+      "checks": {
+        "supabase": "healthy",
+        "sessionStore": "healthy",
+        "redis": "healthy"
+      },
+      "deployedSha": "6b88d0c3a341061a2e078bde50852f3663331330",
+      "expectedSha": "6b88d0c3a341061a2e078bde50852f3663331330",
+      "matchesExpected": true,
+      "scope": "Current API health/version only. Does not pin the historical window or independently verify dispatcher/embedding/provider."
+    }
+  },
+  "ownedFiles": [
+    "backend-logic/scripts/mainAcceptanceCorrelationReadonly.mjs",
+    "backend-logic/tests/mainAcceptanceCorrelationReadonly.test.mjs",
+    "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/correlation-tool.md",
+    "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/verse-inventory.md",
+    "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/correlation-validation-burst.json",
+    "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/correlation-validation-audit.json",
+    "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/correlation-inventory-receipt.json"
+  ],
+  "scriptSha256": "035c73b8a42aa2acab6f5555571ddd0ac08ea4d16f0cfa47c8b6e46761273249",
+  "checks": [
+    {
+      "name": "collector safety tests",
+      "passed": 5,
+      "failed": 0,
+      "tier": "unit"
+    },
+    {
+      "name": "retired recipe creation contract",
+      "passed": 36,
+      "failed": 0,
+      "tier": "offline source/compiler"
+    },
+    {
+      "name": "verse authority parity",
+      "passed": 7,
+      "failed": 0,
+      "pairedAssertions": 61440,
+      "actorCases": 1280,
+      "tier": "offline shared-source"
+    },
+    {
+      "name": "resource core contract",
+      "passed": 129,
+      "failed": 2,
+      "tier": "injected memory database",
+      "failure": "Both deletion lifecycle cases throw unexpected RPC; fake accepts only lifecycle_hidden_subjects while current deletion invokes durable media removal orchestration."
+    },
+    {
+      "name": "bounded live historical burst and audit collector",
+      "passed": true,
+      "tier": "read-only retained database, Railway logs, current public health and supplied diagnostic NSE"
+    },
+    {
+      "name": "syntax, staged diff whitespace and output sensitive-field guard",
+      "passed": true
+    }
+  ],
+  "observations": {
+    "burstWindow": {
+      "startInclusive": "2026-10-04T06:44:00Z",
+      "endExclusive": "2026-10-04T06:46:10Z"
+    },
+    "burstDatabase": {
+      "messages": 6,
+      "operations": 6,
+      "events": 6,
+      "deliveries": 6,
+      "bindingsNow": 2,
+      "inboxCountsNow": 2,
+      "windowConversationsNow": 1,
+      "posts": 0,
+      "mediaStages": 0
+    },
+    "auditWindow": {
+      "startInclusive": "2026-10-05T18:48:00Z",
+      "endExclusive": "2026-10-05T18:51:00Z"
+    },
+    "auditDatabase": {
+      "messages": 0,
+      "operations": 1,
+      "events": 0,
+      "deliveries": 0,
+      "bindingsNow": 2,
+      "inboxCountsNow": 2,
+      "windowConversationsNow": 0,
+      "posts": 0,
+      "mediaStages": 2,
+      "moderationEvents": 17,
+      "operatorAudit": 14
+    },
+    "railway": [
+      {
+        "service": "api",
+        "status": "observed",
+        "httpReturned": 61,
+        "httpSelected": 16,
+        "runtimeReturned": 85,
+        "runtimeSelected": 0,
+        "truncated": false
+      },
+      {
+        "service": "dispatcher",
+        "status": "observed",
+        "runtimeReturned": 5,
+        "runtimeSelected": 5,
+        "truncated": false
+      }
+    ],
+    "nseRows": 5
+  },
+  "mutations": {
+    "production": false,
+    "schema": false,
+    "environment": false,
+    "deployment": false,
+    "phones": false,
+    "fixturesCreated": 0
+  },
+  "remaining": [
+    "Lead review/publication and status receipt integration",
+    "Named-window actual device/second-viewer/sensory observations stay with assigned leads",
+    "Resource test harness cleanup RPC coverage and actual Verse acceptance wait for relevant phase"
+  ],
+  "limitations": [
+    "Database rows are retained metadata, not request logs; operations absent after retention/deletion cannot be reconstructed. Message operation fingerprints join message rows to receipts; no message bodies or request hashes are emitted.",
+    "All bindings and inbox counters are current collection-time state. Account-detached installations have user_id NULL and cannot be attributed from this allowlist; retain before/after receipts to support W-S.",
+    "Queries scope account IDs; they do not prove authentication, API authorization, identity/avatar presentation, filters, snapshot-token actions or a phone journey. Other group members are excluded from message inventory; account counts may include their unread messages.",
+    "Delivery attempts/state are retained latest state. No historical APS payload is stored in push_deliveries. Provider acceptance is not NSE execution, delivery, sound, wake or lock-screen presentation.",
+    "Optional NSE input is supplied recorder evidence, not independently collected phone proof; timestamp pairing is inference without a recorded shared event ID. Diagnostic evidence does not accept a clean install.",
+    "Explicit post IDs must be controlled fixtures. Audit projection omits actor identity; actor tier alone does not prove use of the supplied root. Deleted rows/media stages may be absent. Registry cleanup completion does not independently prove byte absence in storage.",
+    "Every truncated/unavailable section is incomplete evidence. Split the named window or investigate the safe database code; do not interpret empty, truncated or unavailable output as a pass."
+  ]
+}

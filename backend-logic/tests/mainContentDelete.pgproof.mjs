@@ -43,7 +43,7 @@ async function snapshot(){
 before(async()=>{
  for(const name of Object.keys(process.env))if(/SUPABASE|DATABASE|REDIS|EMBED|VISION|SESSION|BUNNY|FIREBASE|APNS|SENTRY|CLOUDFLARE/i.test(name))delete process.env[name];
  process.env.DOTENV_CONFIG_PATH='/nonexistent/main-delete-proof.env';
- stack=await startMessagesProofStack({state:process.env.RORA_PROOF_STATE,database:'msg_main_delete_acceptance',productionState:false});
+ stack=await startMessagesProofStack({state:process.env.RORA_PROOF_STATE,database:'msg_main_delete_acceptance',productionState:false,migrations:['TRACK_B_2026-10-05_main_content_delete.sql']});
  await proofEnvironment(stack);
  const realFetch=globalThis.fetch;globalThis.fetch=async(input,init)=>{if(new URL(String(input?.url||input)).hostname==='api.cloudflare.com'){cdnFailures++;return new Response(JSON.stringify({success:false}),{status:503,headers:{'content-type':'application/json'}});}return realFetch(input,init);};
  mockRequireAuth(mock);app=await startMessagesApp();
@@ -68,6 +68,25 @@ test('mixed ownership, missing id, Verse row and duplicate batch reject without 
  assert.equal((await owner('DELETE',`/content/${fixtures.verse_owned.id}`)).status,404);
  assert.equal((await owner('POST','/content/delete-batch',{postIds:[fixtures.single.id,fixtures.single.id]})).status,400);
  assert.deepEqual(await snapshot(),before);record('mixed/missing/Verse404 and duplicate400 preserve exact precheck boundary',{requests:4});
+});
+test('database failure rolls back every dependent delete and permits an intact retry',async()=>{
+ const before=await snapshot();
+ await q("CREATE FUNCTION fixture_fail_main_post_delete() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic post delete failure'; END $$");
+ await q('CREATE TRIGGER fixture_fail_main_post_delete BEFORE DELETE ON rora_posts FOR EACH ROW EXECUTE FUNCTION fixture_fail_main_post_delete()');
+ try {
+  assert.equal((await owner('DELETE',`/content/${fixtures.single.id}`)).status,500);
+  assert.deepEqual(await snapshot(),before,'failed single delete must preserve post and interactions');
+  assert.equal((await owner('POST','/content/delete-batch',{postIds:[fixtures.batch_one.id,fixtures.batch_two.id]})).status,500);
+  assert.deepEqual(await snapshot(),before,'failed batch delete must preserve the exact pre-request state');
+ } finally {
+  await q('DROP TRIGGER fixture_fail_main_post_delete ON rora_posts');
+  await q('DROP FUNCTION fixture_fail_main_post_delete()');
+  // This failure-injection scenario has its own retry budget; keep the real
+  // router limiter enabled while isolating the following successful scenario.
+  const {resetRateLimitKey}=await import('../shared/rateLimit.js');
+  await resetRateLimitKey({key:`delete-batch:${evidence.users.owner}`});
+ }
+ record('database failure500 rolls back single and batch interactions, posts and cleanup; subsequent tests retry successfully',{single:500,batch:500});
 });
 test('author single delete succeeds despite real CDN purge failure; durable media work survives',async()=>{
  const {id,objectId,objectKey}=fixtures.single;

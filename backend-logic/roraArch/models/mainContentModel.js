@@ -347,40 +347,14 @@ export async function getOwnedMainContentRows(postIds, userId) {
 }
 
 export async function deleteOwnedMainContent(postIds, userId) {
-  const rows = await getOwnedMainContentRows(postIds, userId);
   const ids = [...new Set((postIds || []).map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0))];
   if (!ids.length) return [];
-  if (rows.length !== ids.length) return null;
-
-  const stringIds = ids.map((id) => String(id));
-
-  const { error: savedError } = await supabase
-    .from("saved_content")
-    .delete()
-    .in("content_id", stringIds)
-    .in("content_type", ["main_post", "main_tweet"]);
-  if (savedError) throw savedError;
-
-  const { error: likesError } = await supabase
-    .from("rora_post_likes")
-    .delete()
-    .in("post_id", ids);
-  if (likesError) throw likesError;
-
-  const { error: commentsError } = await supabase
-    .from("rora_comments")
-    .delete()
-    .in("post_id", ids);
-  if (commentsError) throw commentsError;
-
-  const { data: deletedRows, error: postsError } = await supabase
-    .from("rora_posts")
-    .delete()
-    .in("id", ids)
-    .eq("user_id", userId)
-    .is("verse_type", null)
-    .select("id, post_type, metadata, media");
-  if (postsError) throw postsError;
+  const { data: deletedRows, error } = await supabase.rpc("delete_owned_main_content_v1", {
+    p_user_id: userId,
+    p_post_ids: ids,
+  });
+  if (error) throw error;
+  if (deletedRows === null) return null;
 
   if ((deletedRows || []).length !== ids.length) {
     throw new Error("Main content delete count mismatch");
