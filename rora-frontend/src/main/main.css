@@ -5280,6 +5280,43 @@ body.main-shell-viewport-lock {
   }
 }
 
+/* Swiping between inbox sections (MainInboxOverlay, inboxSectionSwipe.js):
+   the browser keeps vertical scrolling, the app takes sideways movement, and
+   a section arriving from a swipe or a tab slides in from its side. */
+.main-inbox-list {
+  touch-action: pan-y;
+}
+
+.main-inbox-list[data-enter="next"] {
+  animation-name: main-inbox-section-from-next;
+}
+
+.main-inbox-list[data-enter="previous"] {
+  animation-name: main-inbox-section-from-previous;
+}
+
+@keyframes main-inbox-section-from-next {
+  0% {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes main-inbox-section-from-previous {
+  0% {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .main-inbox-date-separator {
   margin: 6px 2px 2px;
   font-size: .64rem;
@@ -5734,6 +5771,7 @@ body.main-shell-viewport-lock {
   .main-inbox-overlay,
   .main-inbox-overlay.is-visible,
   .main-inbox-list,
+  .main-inbox-list[data-enter],
   .main-inbox-row-slot,
   .main-inbox-row-slot.is-dismissing {
     transition-duration: .01ms;

@@ -5,6 +5,14 @@ import { readLayoutViewport, toLayoutRect } from "../../displayScale/displayScal
 import MainInboxItem from "./MainInboxItem.jsx";
 import { INBOX_FILTER_TABS } from "../inbox/inboxEventRegistry.js";
 import { getInboxDateGroupLabel } from "../inbox/inboxTime.js";
+import {
+  canStartSectionSwipe,
+  sectionForKey,
+  sectionSwipeDecision,
+  sectionSwipeOffset,
+} from "../inbox/inboxSectionSwipe.js";
+import { clearTranslate, settleTranslate, startsOnSideways, trackSidewaysSwipe } from "../mobile/swipeGestures.js";
+import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "../../platform/motionPreference.js";
 
 const ROW_EXIT_MS = 220;
 const MOBILE_INBOX_MAX_HEIGHT_RATIO = 0.72;
@@ -125,6 +133,49 @@ export default function MainInboxOverlay({
   const [dismissingIds, setDismissingIds] = useState(new Set());
   const dismissingIdsRef = useRef(new Set());
 
+  // Sections (the filter tabs, in their order): tap a tab, use its arrow
+  // keys, or swipe the list sideways (inboxSectionSwipe.js). Each section's
+  // scroll place is kept while the inbox stays open, and the list arriving
+  // slides in from the side it came from unless Reduce Motion is on.
+  const sectionIndex = Math.max(0, INBOX_FILTER_TABS.findIndex((tab) => tab.key === filter));
+  const [enterFrom, setEnterFrom] = useState(null);
+  const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
+  const tabRefs = useRef([]);
+  const scrollMemoryRef = useRef(new Map());
+  const restoreSectionRef = useRef(null);
+  const sectionRef = useRef({ index: sectionIndex, filter, selectMode: false, reducedMotion: false, select: null });
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const query = window.matchMedia(REDUCED_MOTION_QUERY);
+    const update = () => setReducedMotion(query.matches);
+    update();
+    query.addEventListener?.("change", update);
+    return () => query.removeEventListener?.("change", update);
+  }, []);
+
+  const currentList = useCallback(() => contentRef.current?.querySelector(".main-inbox-list") || null, []);
+
+  const selectSection = useCallback((index, { from = null } = {}) => {
+    const tab = INBOX_FILTER_TABS[index];
+    if (!tab || tab.key === filter) return;
+    const list = currentList();
+    if (list) scrollMemoryRef.current.set(filter, list.scrollTop);
+    restoreSectionRef.current = tab.key;
+    setEnterFrom(reducedMotion ? null : (from || (index > sectionIndex ? "next" : "previous")));
+    onFilterChange?.(tab.key);
+  }, [currentList, filter, onFilterChange, reducedMotion, sectionIndex]);
+
+  sectionRef.current = { index: sectionIndex, filter, selectMode, reducedMotion, select: selectSection };
+
+  const onTabKeyDown = useCallback((event, index) => {
+    const next = sectionForKey(event.key, index, INBOX_FILTER_TABS.length);
+    if (next == null) return;
+    event.preventDefault();
+    selectSection(next);
+    tabRefs.current[next]?.focus();
+  }, [selectSection]);
+
   const setRowsDismissing = useCallback((eventIds, dismissing) => {
     const next = new Set(dismissingIdsRef.current);
     for (const eventId of eventIds) {
@@ -166,6 +217,10 @@ export default function MainInboxOverlay({
     if (!open) {
       setSelectMode(false);
       setSelectedIds(new Set());
+      // A new visit starts each section at its top.
+      scrollMemoryRef.current = new Map();
+      restoreSectionRef.current = null;
+      setEnterFrom(null);
     }
   }, [open]);
 
@@ -196,8 +251,9 @@ export default function MainInboxOverlay({
 
   const deleteSelected = useCallback(async () => {
     if (!selectedIds.size) return;
-    const ids = Array.from(selectedIds).map(Number).filter(Number.isFinite);
-    if (!ids.length) return;
+    // Row ids as shown (an event's number, or a conversation's group id once
+    // the server groups): the inbox hook builds the request (inboxRows.js).
+    const ids = Array.from(selectedIds);
     const keys = ids.map(String);
     if (keys.some((key) => dismissingIdsRef.current.has(key))) return;
 
@@ -317,6 +373,73 @@ export default function MainInboxOverlay({
       window.removeEventListener("resize", measure);
     };
   }, [position.maxHeight, rendered]);
+
+  // Sideways swipes on the list move between sections. trackSidewaysSwipe
+  // (shared with swipe-back) lets a vertical start go, so the list scrolls as
+  // before; a start near either screen edge is left to the back gestures, and
+  // rows in select mode keep their taps. The list follows the finger
+  // (`translate`, so its entry animation cannot hold it), then either leaves
+  // toward the section it brings or settles back.
+  useEffect(() => {
+    const surface = contentRef.current;
+    if (!rendered || !surface) return undefined;
+    let drag = null;
+    const count = INBOX_FILTER_TABS.length;
+    return trackSidewaysSwipe(surface, {
+      canStart(target, touch) {
+        drag = null;
+        const state = sectionRef.current;
+        const list = surface.querySelector(".main-inbox-list");
+        if (state.selectMode || !list || !(target instanceof Node) || !list.contains(target)) return false;
+        if (!canStartSectionSwipe({ clientX: touch.clientX, viewportWidth: window.innerWidth, count })) return false;
+        if (startsOnSideways(target, list)) return false;
+        drag = { list, index: state.index };
+        return true;
+      },
+      onDrag(dx) {
+        if (!drag) return;
+        const offset = sectionSwipeOffset({
+          dx, index: drag.index, count, width: drag.list.clientWidth, reducedMotion: sectionRef.current.reducedMotion,
+        });
+        drag.list.style.transition = "none";
+        drag.list.style.translate = `${offset}px 0`;
+      },
+      onRelease(dx, speed) {
+        if (!drag) return;
+        const { list, index } = drag;
+        drag = null;
+        const state = sectionRef.current;
+        const decision = sectionSwipeDecision({ dx, speed, index, count, width: list.clientWidth });
+        if (decision.action === "cancel") {
+          if (state.reducedMotion) clearTranslate(list);
+          else settleTranslate(list, 0, () => clearTranslate(list), 180);
+          return;
+        }
+        const go = () => {
+          state.select?.(decision.index, { from: decision.action });
+          // The old list leaves with its section; if it is somehow still
+          // here, it must not stay off to the side.
+          window.requestAnimationFrame(() => { if (list.isConnected) clearTranslate(list); });
+        };
+        if (state.reducedMotion) {
+          clearTranslate(list);
+          go();
+          return;
+        }
+        settleTranslate(list, (decision.action === "next" ? -1 : 1) * list.clientWidth, go, 140);
+      },
+    });
+  }, [rendered]);
+
+  // Back on a section seen during this visit: its scroll place, once its rows
+  // are on screen (at once from memory, or after its first load).
+  useLayoutEffect(() => {
+    if (!rendered || loading || restoreSectionRef.current !== filter) return;
+    const list = currentList();
+    if (!list) return;
+    restoreSectionRef.current = null;
+    list.scrollTop = scrollMemoryRef.current.get(filter) || 0;
+  }, [currentList, events, filter, loading, rendered]);
 
   if (!rendered) return null;
 
@@ -470,16 +593,21 @@ export default function MainInboxOverlay({
         ) : (
           <div className="main-inbox-toolbar">
             <div className="main-inbox-tabs" role="tablist" aria-label="Inbox filters">
-              {INBOX_FILTER_TABS.map((tab) => {
-                const active = filter === tab.key;
+              {INBOX_FILTER_TABS.map((tab, index) => {
+                const active = index === sectionIndex;
                 return (
                   <button
                     key={tab.key}
+                    ref={(node) => { tabRefs.current[index] = node; }}
+                    id={`main-inbox-tab-${tab.key}`}
                     type="button"
                     className={`main-inbox-tab${active ? " is-active" : ""}`}
-                    onClick={() => onFilterChange?.(tab.key)}
+                    onClick={() => selectSection(index)}
+                    onKeyDown={(event) => onTabKeyDown(event, index)}
                     role="tab"
                     aria-selected={active}
+                    aria-controls="main-inbox-panel"
+                    tabIndex={active ? 0 : -1}
                   >
                     {tab.label}
                     {tab.key === "unread" ? (
@@ -503,7 +631,15 @@ export default function MainInboxOverlay({
           </div>
         )}
 
-        <div key={filter} className="main-inbox-list">
+        <div
+          key={filter}
+          id="main-inbox-panel"
+          role="tabpanel"
+          aria-labelledby={`main-inbox-tab-${INBOX_FILTER_TABS[sectionIndex]?.key || filter}`}
+          className="main-inbox-list"
+          data-enter={enterFrom || undefined}
+          data-swipe-ignore=""
+        >
           {loading ? (
             <div className="main-inbox-skeleton-list">
               {buildSkeletonRows().map((row) => (
