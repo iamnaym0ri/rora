@@ -392,7 +392,7 @@ export async function deleteOwnedMainContent(postIds, userId) {
 
 // ─── Internal ───────────────────────────────────────────────────
 
-function parseCursorRaw(cursor) {
+export function parseCursorRaw(cursor) {
   if (!cursor || typeof cursor !== "string") return null;
   const sep = cursor.lastIndexOf("|");
   if (sep < 0) return null;
