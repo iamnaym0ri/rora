@@ -1,0 +1,29 @@
+{
+  "build": "T1 (test build, not a candidate): local merge 14f761409dbc01195d6c9489bfbfb0ae00a7999a (tree 993bce14d94a90a24f9a350a1279a9a278cf17be) of 8af46d8b (Android head 7c71eb67 + iOS-authored auto-loading DM history) and iOS native 01a5e36c; Debug; installed in place 2026-10-05T22:45:38Z (bundle container 48FBE8EB-FE04-477F-8BF4-281527AE0D40), launched 22:45:39Z",
+  "sha256": {"App": "9610c7f95f7dd3fa7f94595f8cf3b6556c24104259b6392a422e994378bcdac1", "NSE": "edd4eaebdaf1a55ec13405f0cd9fce452415d30a496df58f84746e68838e1510", "index.html": "15cc38334138eba24c232a86c84e266107663c4658f1e8bd3bbdbc368c9e93ab"},
+  "webManifest": {"files": 159, "sha256": "5d6293b0b21f2c56a9b1cac33cb9c0f80b64edb7a2d09e2c5a447880c16c16f1"},
+  "buildNote": "built in a second worktree whose node_modules is a symlink to the iOS worktree's (same package-lock); cap sync rewrote CapApp-SPM/Package.swift's plugin paths through the symlink during the build (same packages); the file was restored afterwards",
+  "device": "iPhone 11, iOS 27.0; WebKit reports CSS.supports('overflow-anchor','auto') = true (Playwright's desktop WebKit 26: false)",
+  "controller": "iMac Claude alone, Web Inspector DOM-driven (scrollTop set as a scroll would; element.click()); account 28; no message sent; no inbox action",
+  "autoLoadingOlderHistory": {
+    "thread": "hack3r (mr.jj, account 30), 131 messages in total",
+    "open": {"rows": 40, "button": false, "olderRequestsWhileOpening": 0, "older": "more"},
+    "scrollTo300": {"note": "Loading older messages…", "data-older": "loading", "rows": 40, "anchor": {"messageId": "194", "offset": -5}, "scrollTop": 300},
+    "landed": {"afterMs": 926, "rows": 80, "anchor": {"messageId": "194", "offset": -5}, "scrollTop": 1822, "requests": 1},
+    "settled1200ms": {"rows": 80, "anchor": {"messageId": "194", "offset": -5}, "scrollTop": 1822},
+    "toTheStart": [{"rows": 120, "requests": 1, "firstId": "20"}, {"rows": 131, "requests": 1, "firstId": "8", "older": "none (note removed)"}],
+    "atTheStartAgain": {"extraRequests": 0},
+    "result": "PASS"
+  },
+  "dmHistoryProfileRoundTrip": {
+    "left": {"rows": 131, "scrollTop": 2500, "anchor": {"messageId": "16", "offset": -181}},
+    "path": "header 'hack3r' -> /profile/mr.jj -> Back from profile -> /main/messages",
+    "back": {"rows": 131, "scrollTop": 2500, "anchor": {"messageId": "16", "offset": -181}},
+    "result": "PASS (Android ac14f0e0 on WebKit; C0 failed: 40 rows at 0)"
+  },
+  "phoneMenu": {"items": ["Close", "Settings", "Verse Settings", "Take the tour", "Send feedback", "Report a bug", "Cancel"], "createOnMain": false, "logOut": false, "result": "matches the owner decisions in Android 7c71eb67"},
+  "inboxV2Ui": {"opened": "Open inbox, 2 unread", "tabs": ["All", "Unread 2", "Requests", "Content", "Mentions", "Social"], "rows": 11, "dmRows": 1, "dmRow": "hack3r · 1d · @mr.jj · No new messages, with the protected picture", "someone": false, "unreadCountBefore": {"activity": 2, "messages": 0, "count": 2}, "unreadCountAfter": {"activity": 2, "messages": 0, "count": 2}, "result": "PASS read-only (loading read and acknowledged nothing); no action taken (server flagged a fresh-token read-all retry defect in b864faaa)"},
+  "commandPanelLauncher": {"route": "/verse/myarchive", "launcher": "Open Verse Command Panel", "openedByPointerFreeClick": true, "exitVerse": "/main/verses", "result": "PASS at DOM-click tier (the activation VoiceOver sends); real VoiceOver in W-M"},
+  "clippingAt200": {"Feed": [], "Messages": [], "Overview": [], "VerseHub": ["Joined", "Library", "Owned", "Create", "two card descriptions"], "Profile": ["Subaccounts 50", "Verse posts 36", "Connections", "Friends", "iamnaym0ri’s verses"], "Settings": ["Platform Intelligence", "Connected Accounts", "Sessions & Password"], "result": "unchanged from C0: Android's larger-text CSS fixes are not on 7c71eb67"},
+  "restored": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false (22:49Z)"
+}

@@ -1,0 +1,18 @@
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const body = () => document.querySelector('.main-chat-body');
+const view = () => { const s = body(); if (!s) return null; const top = s.getBoundingClientRect().top; const rows = [...s.querySelectorAll('[data-message-id]')];
+  const inView = rows.find(n => n.getBoundingClientRect().bottom > top);
+  return {count: rows.length, firstId: rows[0] && rows[0].getAttribute('data-message-id'), scrollTop: Math.round(s.scrollTop), anchorId: inView && inView.getAttribute('data-message-id'), anchorOffset: inView ? Math.round(inView.getBoundingClientRect().top - top) : null}; };
+const out = {};
+body().scrollTop = 2500; await sleep(800);
+out.left = view();
+const header = [...document.querySelectorAll('.main-messages-center button, .main-messages-center a')].find(b => /hack3r|mr\.jj/i.test((b.getAttribute('aria-label') || '') + ' ' + (b.textContent || '')) && b.getBoundingClientRect().top < 160);
+if (!header) return {...out, err: 'no header profile control'};
+header.click(); await sleep(2800);
+out.profilePath = location.pathname;
+const back = [...document.querySelectorAll('button')].find(b => /back from profile/i.test((b.getAttribute('aria-label') || '') + ' ' + (b.textContent || '')));
+if (!back) return {...out, err: 'no Back from profile'};
+back.click(); await sleep(3200);
+out.backPath = location.pathname;
+out.back = view();
+return out;

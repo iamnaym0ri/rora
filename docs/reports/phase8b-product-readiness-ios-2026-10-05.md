@@ -68,6 +68,48 @@ nothing sent or written; `evidence/device/c0-mcc0n1-results.json`):
 | DM history after the participant profile | **FAIL as on B (Android A-3):** 80 rows at scrollTop 500 → header "hack3r" → `/profile/mr.jj` → Back → 40 rows at scrollTop 0. Android's fix `ac14f0e0` is on its head, not in C0 |
 | Settings restored | DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false |
 
+## 3a. Owner request: older DM history loads by itself (`8af46d8b`, for Android)
+
+The owner asked this track directly (~22:25Z) to replace the "Load older messages" button with automatic pagination
+and to point the change out so Android carries it to both phones. Shared Messages code is Android's, so the change
+is a single commit on top of Android's head `7c71eb67`, on its own branch **`ios/dm-auto-older` = `8af46d8b`**, named in
+the commit message and in `ios-status.json` (`sharedChangesForAndroid`) for Android to merge into C1. The iOS branch
+does not carry it.
+
+- Within about a screen of the top (max(480 px, the view's height)) the next older page is asked for by itself, one
+  at a time, while the server says there is more; never while the view is held after opening, a profile round trip or
+  the previous page (the reader's own scroll ends that hold). Opening a conversation never loads older history.
+- The page lands above the reader without moving what they read: the message in view is put back before paint and
+  held while the page's pictures decode, only when it actually moved (no double scroll where the browser anchors).
+- The button's place: a note floating over the list ("Loading older messages…", polite status). A failed page no
+  longer replaces the whole conversation with "Failed to load conversation.": the messages stay, the note offers
+  Try again, and scrolling alone does not retry.
+- Proof (`evidence/auto-older-history-tests.md`): contracts 6/6; `test:account-state` 192/192; `test:mobile` 156/156;
+  Playwright 7/7 in Chromium and 7/7 in WebKit; with the landing step disabled WebKit fails (the reader jumps 41
+  messages) and Chromium passes by native anchoring. Real iPhone (T1, §3b): 80 rows in 926 ms with the message being
+  read still at −5 px, then page by page to the start (131) and nothing asked after.
+- Not changed: the inbox's own "Load more" footer (inbox items, not messages) and `components/MessageView.jsx` (no
+  importers).
+
+## 3b. Test build T1 on the iPhone: Android head + auto-loading + iOS native (installed 22:45:38Z)
+
+T1 = local merge `14f76140` (tree `993bce14…`) of `8af46d8b` and `01a5e36c`; App `9610c7f9…`, NSE `edd4eaeb…`, web
+manifest `5d6293b0…`. A test build of Android's not-yet-ready head, not a candidate; it replaces `mcc0n1` on the phone
+until C1 (`evidence/device/t1-autoolder-results.json`).
+
+| Check (iMac alone, DOM-driven) | Result |
+| --- | --- |
+| Auto-loading older history | **PASS** (above) |
+| DM history after the participant profile (Android `ac14f0e0`) | **PASS on WebKit**: 131 rows, scrollTop 2500, message 16 at −181 px, identical after profile → Back (C0: 40 rows at 0) |
+| Phone menu (owner decisions in Android `7c71eb67`) | Close, Settings, Verse Settings, Take the tour, Send feedback, Report a bug, Cancel: **no Create on Main, no Log out** |
+| Inbox v2 UI (Android `b864faaa`), read-only | 11 rows = API; **one** DM row "hack3r · @mr.jj · No new messages" with its picture; no "Someone"; unread counts identical before and after opening (loading read nothing). No action taken (server flagged a fresh-token read-all retry defect) |
+| Command Panel launcher (Android `bc1d372e`) | "Open Verse Command Panel" opens on a pointer-free click (the activation VoiceOver sends); Exit Verse → `/main/verses`. Real VoiceOver in W-M |
+| Larger text at 200 % | unchanged from C0 (Verse Hub tabs, profile stats and deck tabs, Settings rail): Android's CSS fixes are not on `7c71eb67` yet |
+
+Owner decisions relayed to Android (its commits `53803f26`, `7c71eb67`): Main has no tweets or posts (members post by
+making a Verse), and Log out left the phone menu (Settings keeps it). The scripts (`w-sessions-iphone.md`) follow:
+W-M M1 now checks that no Main post entry exists; W-S logs out through Settings.
+
 ## 4. Physical windows: scripts ready, not reserved
 
 `evidence/w-sessions-iphone.md` holds runnable W-I / W-S / W-M scripts drafted from the owner-session notes with the
@@ -86,11 +128,12 @@ cannot do that, it is a precise dependency for the coordinator, not something a 
 
 | Id | Finding | State |
 | --- | --- | --- |
-| I-1 / A-3 | DM history lost returning from the participant profile | repro on C0 above; Android fix `ac14f0e0` pending C1 |
-| I-2 / A-4 | larger-text clipping at 135/200 % | exact C0 list above; C1 |
+| I-1 / A-3 | DM history lost returning from the participant profile | fails on C0; **Android `ac14f0e0` passes on the iPhone (T1)**; awaiting C1 |
+| I-2 / A-4 | larger-text clipping at 135/200 % | exact list above, unchanged on Android's head; C1 |
 | I-3 / A-4 | sheets under Reduce Motion | fixed in C0 for the profile sheet; other sheets in W-M/C1 |
-| I-4 / A-4 | Command Panel launcher without click activation | Android `bc1d372e` pending C1; VoiceOver check in W-M |
-| I-5 / A-1 | inbox identity/grouping | server v2 live and correct for 28; UI on C1 (server flagged a fresh-token read-all retry defect in Android `b864faaa`) |
+| I-4 / A-4 | Command Panel launcher without click activation | **Android `bc1d372e` passes pointer-free activation on the iPhone (T1)**; VoiceOver in W-M |
+| I-5 / A-1 | inbox identity/grouping | server v2 correct for 28; **Android `b864faaa` UI shows one named DM row with picture on the iPhone (T1, read-only)**; actions after the server's retry finding is fixed |
+| I-6 | owner: no "Load older" button | **`8af46d8b` for Android to merge** (§3a) |
 | U1 | cold tap with the scene-based delegate | W-I step 7; iOS-owned repair if it fails |
 
 Dependencies: C1 from Android (integration-ready receipt); coordinator/owner reservation of W-I, W-S, W-M; for W-S §4a
@@ -98,9 +141,9 @@ the server's session-store end of the named iPhone session.
 
 ## 6. Next runnable work
 
-1. Consume C1 when android-status.json marks it integration-ready: merge, Debug build + install, Release archive,
-   repeat §3 on it (text-size clipping, history, inbox v2 UI read-only, Main posts list/detail on 28's own profile,
-   launcher activation), publish the installed-C receipt.
+1. Consume C1 when android-status.json marks it integration-ready (it should carry `8af46d8b` and iOS `01a5e36c`):
+   merge, Debug build + install, Release archive, repeat §3/§3b on it (auto-loading, history, inbox v2 UI read-only,
+   no Main post entries, text-size clipping, launcher), publish the installed-C receipt.
 2. When a window is reserved: run the scripts, then reopen only affected acceptance.
 3. Prepare the Verse/Command Panel device inventory for stage 3 (not started; no V work before the coordinator opens it).
 
