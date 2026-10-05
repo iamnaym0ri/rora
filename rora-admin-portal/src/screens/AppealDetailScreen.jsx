@@ -89,7 +89,9 @@ export default function AppealDetailScreen() {
 
   return (
     <section className="screen-panel">
-      <PageHeading title={appeal?.subject_type ? `Appeal · ${appeal.subject_type} ${appeal.subject_id}` : `Appeal ${appealId}`} />
+      <PageHeading title={appeal?.subject_type ? `Appeal · ${appeal.subject_type} ${appeal.subject_id}` : `Appeal ${appealId}`}>
+        <button type="button" className="button button--ghost" onClick={loadDetail}>Reload content</button>
+      </PageHeading>
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
@@ -115,6 +117,10 @@ export default function AppealDetailScreen() {
                   </div>
                 </div>
                 {contentText ? <div className="content-preview">{contentText}</div> : null}
+                {contentDetail.metadata_snapshot ? <>
+                  <h3>Content metadata</h3>
+                  <JsonBlock value={contentDetail.metadata_snapshot} />
+                </> : null}
                 {media.length ? (
                   <div className="media-grid">
                     {media.map((entry) => (String(entry.type || "").startsWith("video")
@@ -210,7 +216,7 @@ export default function AppealDetailScreen() {
                     <button
                       type="button"
                       className={`button ${decisionMode === "overturn" ? "button--accent" : "button--ghost"}`}
-                      onClick={() => runAction(decisionMode, () => api.post(`/appeals/${appealId}/${decisionMode}`, { notes: decisionNotes }))}
+                      onClick={() => runAction(decisionMode, () => api.post(`/appeals/${appealId}/${decisionMode}`, { notes: decisionNotes, expectedReviewVersion: detail?.reviewVersion }))}
                       disabled={busy === decisionMode || !decisionNotes.trim()}
                     >
                       {busy === decisionMode ? "Applying…" : "Confirm"}

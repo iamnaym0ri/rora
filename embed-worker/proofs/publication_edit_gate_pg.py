@@ -72,6 +72,10 @@ def kind_of(url):
 def run_during(during):
     if not during:
         return
+    if during.get("reviewed"):
+        reviewed = during["reviewed"]
+        query("SELECT public.decide_reviewed_post_v1(%s,%s,%s,%s::uuid,%s::uuid)",
+              (reviewed["post"], reviewed["action"], reviewed["version"], reviewed["actor"], reviewed["session"]))
     if during.get("edit"):
         edit = during["edit"]
         query("""UPDATE rora_posts SET text_content = %s,

@@ -162,6 +162,9 @@ export async function upsertSubjectState({
  * Used by moderation actions (clear, soft_hide, quarantine, remove, restore).
  */
 export async function updateSubjectState(subjectType, subjectId, updates) {
+  if (subjectType === "post" && updates?.visibility_state === VISIBILITY_STATES.VISIBLE) {
+    throw Object.assign(new Error("Post approval requires the reviewed decision transaction"), { status: 428, code: "review_precondition_required" });
+  }
   const { data, error } = await supabase
     .from("moderation_subject_state")
     .update({ ...updates, updated_at: new Date().toISOString() })
@@ -203,6 +206,9 @@ export async function updateAutomatedSubjectState(subjectType, subjectId, curren
  * @returns {Promise<{ prev: object, updated: object, restoredOwnDecision: boolean }>}
  */
 export async function restoreSubject(subjectType, subjectId, actorContext) {
+  if (subjectType === "post") {
+    throw Object.assign(new Error("Post restores require the reviewed decision transaction"), { status: 428, code: "review_precondition_required" });
+  }
   const prev = await getSubjectState(subjectType, subjectId);
   if (!prev) {
     throw Object.assign(new Error("Subject not found"), { status: 404 });
