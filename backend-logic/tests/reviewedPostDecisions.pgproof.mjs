@@ -1,5 +1,7 @@
 /** Current-schema clone + real PostgREST/session/CSRF/router; synthetic data only.
  * sg docker -c 'node tests/reviewedPostDecisions.pgproof.mjs --state=/private/proof-state.json'
+ * Optional --code=/absolute/backend-logic, --database=modreview_unique,
+ * --out=/absolute/receipt.json inspect integrated source without changing it.
  * No production access. Parent owns shared proof infrastructure cleanup.
  */
 import assert from "node:assert/strict";
@@ -7,18 +9,24 @@ import { execFileSync } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import http from "node:http";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import pg from "pg";
 import { clone, hs256 } from "./helpers/currentSchemaProofDatabase.mjs";
 
 const opts = Object.fromEntries(process.argv.slice(2).map(a => { const i=a.indexOf("="); return [a.slice(2,i),a.slice(i+1)]; }));
 assert.ok(opts.state?.startsWith("/"), "private --state required");
 const state = JSON.parse(readFileSync(opts.state));
-const database = "modreview_main_closure";
+const database = opts.database || "modreview_main_closure";
+assert.match(database, /^modreview_[a-z0-9_]{1,30}$/, "use a unique modreview_ clone");
+const code = path.resolve(opts.code || fileURLToPath(new URL("..", import.meta.url)));
+const codeImport = file => import(pathToFileURL(path.join(code, file)).href);
 const prefix = "TRACK_B_2026-10-05_reviewed_post_decisions";
-const sql = suffix => readFileSync(new URL(`../scripts/sql/${prefix}${suffix}.sql`, import.meta.url), "utf8");
+const sql = suffix => readFileSync(path.join(code, `scripts/sql/${prefix}${suffix}.sql`), "utf8");
 const docker = (args) => execFileSync("docker",args,{encoding:"utf8",stdio:["pipe","pipe","pipe"]});
 const report = { at:new Date().toISOString(), database, migration:prefix, cells:[] };
-const out = new URL("../../docs/reports/phase8b-main-closure-moderation-2026-10-05-evidence/reviewed-post-proof.json", import.meta.url);
+const out = opts.out ? pathToFileURL(path.resolve(opts.out)) : new URL("../../docs/reports/phase8b-main-closure-moderation-2026-10-05-evidence/reviewed-post-proof.json", import.meta.url);
+report.source = { path: code, head: execFileSync("git",["-C",code,"rev-parse","HEAD"],{encoding:"utf8"}).trim() };
 let db, restName, proxy, appServer, base, repo;
 const clients = [];
 const roles = Object.fromEntries(["mod","othermod","admin","root"].map(t => [t,{id:randomUUID(),session:randomUUID(),token:randomBytes(32).toString("hex")} ]));
@@ -83,7 +91,7 @@ try {
   }
   const secret=randomBytes(48).toString("base64url");
   const key=hs256({role:"service_role",iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+3600},secret);
-  restName=`${state.network}-modreview`;
+  restName=`${state.network}-${database.replaceAll("_","-")}`;
   try { docker(["rm","-f",restName]); } catch { /* not running */ }
   docker(["run","-d","--name",restName,"--network",state.network,"--label","rora.restore=quarantine","--memory=256m","--cpus=1",
     "-e",`PGRST_DB_URI=postgres://authenticator@${state.host}:5432/${database}`,"-e","PGRST_DB_SCHEMAS=public",
@@ -102,9 +110,9 @@ try {
   for(const name of ["REDIS_URL","RORA_REALTIME_ENABLED","CLOUDFLARE_PURGE_TOKEN","CLOUDFLARE_ZONE_ID","RORA_SAFETY_SYSTEM_ACTOR_ID","GOOGLE_VISION_API_KEY","OPENAI_API_KEY"]) delete process.env[name];
   const express=(await import("express")).default;
   const cookieParser=(await import("cookie-parser")).default;
-  const router=(await import("../moderationArch/privilege/privilegeRouter.js")).default;
-  const {attachPrivPortal}=await import("../moderationArch/privilege/privPortalMount.js");
-  repo=await import("../moderationArch/moderation/repository.js");
+  const router=(await codeImport("moderationArch/privilege/privilegeRouter.js")).default;
+  const {attachPrivPortal}=await codeImport("moderationArch/privilege/privPortalMount.js");
+  repo=await codeImport("moderationArch/moderation/repository.js");
   const app=express();app.use(express.json());app.use(cookieParser());
   app.use((req,res,next)=>{req.session={};next();});
   attachPrivPortal(app,{portalBasePath:"/p/review-proof",distDir:"/nonexistent",router});
@@ -252,7 +260,7 @@ try {
     const token=(await detail(p)).reviewVersion;
     await q(`COMMENT ON DATABASE ${database} IS 'edit-gate-disposable'`);
     const python=opts.python || "/home/iamnaym0ri/projects/rora/embed-worker/.venv/bin/python";
-    const output=execFileSync(python,[new URL("../../embed-worker/proofs/publication_edit_gate_pg.py",import.meta.url).pathname],{
+    const output=execFileSync(python,[path.resolve(code,"../embed-worker/proofs/publication_edit_gate_pg.py")],{
       encoding:"utf8",env:{PATH:process.env.PATH,HOME:process.env.HOME,PROOF_FIXTURE_MARKER:"edit-gate-disposable",WORKER_ID:"review-proof",
         DATABASE_URL:`postgres://postgres@${state.host}:5432/${database}`,GOOGLE_VISION_API_KEY:"proof-only"},
       input:JSON.stringify({op:"scan",post:p,default:"remove",during:{reviewed:{post:p,action:"clear",version:token,actor:roles.root.id,session:roles.root.session}}})+"\n",
@@ -265,7 +273,7 @@ try {
     const p=await fixture();
     await assert.rejects(repo.updateSubjectState("post",String(p),{visibility_state:"visible"}),error=>error.code==="review_precondition_required");
     await assert.rejects(repo.restoreSubject("post",String(p),{actorAccountId:roles.root.id,actorTier:"root"}),error=>error.code==="review_precondition_required");
-    const {syncPromotedPostModerationState}=await import("../verseArch/seedAssetPromotionService.js");
+    const {syncPromotedPostModerationState}=await codeImport("verseArch/seedAssetPromotionService.js");
     await syncPromotedPostModerationState({asset:{id:randomUUID(),status:"processed",moderation_status:"approved",feed_eligible:true},promotedPostId:p,visibilityState:"visible",decisionState:"clean"});
     assert.equal(await visible(p),"soft_hidden");
   });
