@@ -14,6 +14,7 @@ import {
   createRecipeRuntimeGeneration,
   registerRecipeRuntimeActions,
 } from "../../../commands/recipeRuntimeActionRegistry.js";
+import { EDIT_OUTCOME, editResponseOutcome } from "../../../main/contracts/editOutcome.js";
 import { normalizeWork, normalizeWorks, slugifyTopic } from "./readerWork.js";
 import {
   deriveReaderSetupState,
@@ -533,6 +534,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         resourceIds: (effectiveDraft.resourceIds || []).map(String).slice(0, 50),
       };
       let saved;
+      let accepted = null;
       if (compose.mode === "edit") {
         const retryCoordinate = `edit:${compose.work.id}:${compose.work.updatedAt}:${draftFingerprint(effectiveDraft)}`;
         if (!mutationKeys.current.has(retryCoordinate)) mutationKeys.current.set(retryCoordinate, generateIdempotencyKey());
@@ -546,6 +548,9 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
           },
         });
         saved = normalizeWork(response.data?.work);
+        // Saved, but hidden from everyone else until it is checked (8B, the
+        // edit gate): not "Changes saved", which reads as published.
+        accepted = editResponseOutcome(response.data);
         mutationKeys.current.delete(retryCoordinate);
         replaceWork(saved);
       } else {
@@ -570,7 +575,8 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         setActiveWork(saved);
         applyUrl({ section: "archive", topic: nav.topic, workId: saved.id }, { replace: true });
       }
-      raiseNotice(compose.mode === "edit" ? "Changes saved." : "Work published.", "success");
+      if (accepted?.outcome === EDIT_OUTCOME.HELD) raiseNotice(accepted.notice, "review");
+      else raiseNotice(compose.mode === "edit" ? "Changes saved." : "Work published.", "success");
     } catch (err) {
       // Rejection, conflict, and dependency failure all keep the draft.
       setDraftError(errorMessage(err, uploadedWorkFile

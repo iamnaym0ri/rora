@@ -19,6 +19,7 @@ import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 
 import { useEffect, useMemo, useState } from "react";
 import axios from "../../../axios.jsx";
+import { EDIT_OUTCOME, editErrorOutcome, editResponseOutcome } from "../../../main/contracts/editOutcome.js";
 import { Ico, Seg, resolveMediaUrl } from "./discoveryLoopKit.jsx";
 
 const CREATE_ENDPOINT = "/verses/aesthetic/posts/create";
@@ -183,10 +184,14 @@ export default function DiscoveryLoopComposer({
       recovery.discard();
       const postId = res?.data?.postId || res?.data?.id || res?.data?.post?.id || (isEdit ? seedSignal.id : null);
       setBusy(false);
-      if (onSaved) onSaved({ postId, post: res?.data?.post || null });
+      // `outcome` is set for an edit only: visible, or held for review.
+      if (onSaved) onSaved({ postId, post: res?.data?.post || null, outcome: isEdit ? editResponseOutcome(res?.data).outcome : null });
     } catch (err) {
       if (!owned()) return;
       setBusy(false);
+      // A refused edit wrote nothing: the fields keep the text to be changed.
+      const failure = isEdit ? editErrorOutcome(err) : null;
+      if (failure?.outcome === EDIT_OUTCOME.REFUSED) { setError(failure.notice); return; }
       setError((!err?.response ? "The result is unknown. Check the Verse before trying again. " : "") + (err?.response?.data?.error || "Could not post to the loop. Please try again."));
     }
   };

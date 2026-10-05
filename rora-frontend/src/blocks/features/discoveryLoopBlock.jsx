@@ -30,6 +30,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse, useVerseManifest, useVerseRuntime } from "../../verseContext.js";
 import { createVerseResourcesClient } from "../../api/verseResourcesCore.js";
+import { EDIT_IN_REVIEW, EDIT_OUTCOME, editResponseOutcome, storedPostText } from "../../main/contracts/editOutcome.js";
 import {
   normalizeSignals, normalizeSignal, laneSignalsFor, readoutFor, DL_LANES,
   collectLoopTags, collectPrompts, activePrompt, relatedSignals, relativeAge,
@@ -641,13 +642,20 @@ export default function DiscoveryLoopBlock({ verseId: verseIdProp, ui = {}, data
       const fd = new FormData();
       fd.append("meta", JSON.stringify({
         verseId, verseType, postId: String(signal.id),
+        // The stored caption, unchanged: without it the update stores an empty
+        // one, which the edit gate screens as a changed post (and holds a
+        // picture post for a re-scan) instead of a pin.
+        caption: storedPostText(signal.rawPost),
         visibility: signal.rawPost?.visibility || signal.visibility || "public",
         discoveryLoop: patch,
         mediaMeta: preserveMediaMeta(signal),
       }));
-      await axios.post(UPDATE_ENDPOINT, fd, { headers: { "Content-Type": "multipart/form-data" } });
-      if (okMsg) showToast(okMsg);
+      const res = await axios.post(UPDATE_ENDPOINT, fd, { headers: { "Content-Type": "multipart/form-data" } });
+      if (editResponseOutcome(res?.data).outcome === EDIT_OUTCOME.HELD) showToast(EDIT_IN_REVIEW);
+      else if (okMsg) showToast(okMsg);
     } catch {
+      // Unchanged content is never screened, so a pin is never refused by the
+      // rules: an ordinary failure, said in the loop's one line.
       applyLocal((s) => ({ ...s, ...Object.fromEntries(Object.keys(patch).map((k) => [k, signal[k]])) }));
       showToast(failMsg || "Could not update this post.");
     }
@@ -710,18 +718,22 @@ export default function DiscoveryLoopBlock({ verseId: verseIdProp, ui = {}, data
     showToast("Open a post, then Feature or Pin it from the detail view.");
   }, [canManage, toggleFeature, goToLane, showToast]);
 
-  const onComposerSaved = useCallback(async ({ postId } = {}) => {
+  const onComposerSaved = useCallback(async ({ postId, outcome } = {}) => {
+    // An edit held for review is saved but hidden from everyone else (the
+    // loop's notice is one line, so the short form).
+    const savedMsg = outcome === EDIT_OUTCOME.HELD ? EDIT_IN_REVIEW
+      : outcome === EDIT_OUTCOME.VISIBLE ? "Post updated" : "Posted to the loop";
     await fetchSignals();
     setComposeSeed(null);
     if (postId) {
       try {
         const res = await axios.get("/verses/feed/item", { params: { postId, verseType, verseId } });
         const s = normalizeSignal(res.data?.post);
-        if (s && s.id) { openSignal(s); showToast("Posted to the loop"); return; }
+        if (s && s.id) { openSignal(s); showToast(savedMsg); return; }
       } catch { /* fall through */ }
     }
     setView("loop");
-    showToast("Posted to the loop");
+    showToast(savedMsg);
   }, [fetchSignals, verseType, verseId, openSignal, showToast]);
 
   // Persist data-backed setup completion once per task (seed from persisted rows).

@@ -1,3 +1,5 @@
+import { EDIT_REFUSED_NOTICE } from "../../../main/contracts/editOutcome.js";
+
 // The About surface is now Curator (owner direction §4.1). `about` remains a
 // ONE-WAY compatibility INPUT so saved deep links keep working; it is never
 // written back, so every new URL Reader produces is canonical.
@@ -31,6 +33,9 @@ const ERROR_BY_CODE = {
   READER_STALE_COORDINATE_INVALID: "That change could not be sent. Reopen the work and try again.",
   READER_INTERNAL_ERROR: "Something went wrong on our side. Try again in a moment.",
   RATE_LIMITED: "That was a lot of changes at once. Wait a moment and try again.",
+  // The publication gate refused the text (a 422, nothing written); the draft
+  // stays open with it, so the person can change it and try again.
+  content_refused: EDIT_REFUSED_NOTICE,
 };
 
 const ERROR_BY_STATUS = {

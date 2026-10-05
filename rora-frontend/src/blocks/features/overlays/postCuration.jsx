@@ -3,6 +3,13 @@ import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
+import {
+  EDIT_IN_REVIEW,
+  EDIT_IN_REVIEW_DETAIL,
+  EDIT_OUTCOME,
+  editErrorOutcome,
+  editResponseOutcome,
+} from "../../../main/contracts/editOutcome.js";
 import "../../../verse.css";
 import { useVerse } from "../../../verseContext.js";
 
@@ -174,6 +181,8 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   const [baselineFingerprint, setBaselineFingerprint] = useState(null);
   const [discardConfirm, setDiscardConfirm] = useState(false);
   const [error, setError] = useState(null);
+  // An edit saved but held for review: { postId } until Done.
+  const [inReview, setInReview] = useState(null);
   const [stageIndex, setStageIndex] = useState(0);
   const [activeMediaId, setActiveMediaId] = useState(null);
   const [draggingMediaId, setDraggingMediaId] = useState(null);
@@ -359,18 +368,30 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   }, [baselineFingerprint, bootError, booting, draft]);
 
   const dirty = useMemo(() => (
-    baselineFingerprint != null
+    !inReview
+    && baselineFingerprint != null
     && postDraftFingerprint(draft) !== baselineFingerprint
-  ), [baselineFingerprint, draft]);
+  ), [baselineFingerprint, draft, inReview]);
+
+  // Leaving after an edit held for review: the same refresh and close as any
+  // saved edit (POST_CREATED), once the person has read why.
+  const finishReview = useCallback(() => {
+    emitIntent({ type: "POST_CREATED", payload: { postId: inReview?.postId || null } });
+    closeImmediately();
+  }, [closeImmediately, emitIntent, inReview]);
 
   const requestClose = useCallback(() => {
     if (loading) return;
+    if (inReview) {
+      finishReview();
+      return;
+    }
     if (dirty) {
       setDiscardConfirm(true);
       return;
     }
     closeImmediately();
-  }, [closeImmediately, dirty, loading]);
+  }, [closeImmediately, dirty, finishReview, inReview, loading]);
 
   const retryBoot = useCallback(() => {
     setBootAttempt((attempt) => attempt + 1);
@@ -733,7 +754,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   }, [activeMedia?.id, updateMediaStyle]);
 
   const submit = useCallback(async () => {
-    if (!canPost || loading) return;
+    if (!canPost || loading || inReview) return;
 
     setLoading(true);
     setError(null);
@@ -797,11 +818,21 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         // no-op
       }
 
+      // Saved, but hidden from everyone else until it is checked (8B, the
+      // edit gate): say so here, in place, before closing.
+      const accepted = isEdit ? editResponseOutcome(res?.data) : null;
+      if (accepted?.outcome === EDIT_OUTCOME.HELD) {
+        setInReview({ postId });
+        return;
+      }
+
       emitIntent({ type: "POST_CREATED", payload: { postId } });
       closeImmediately();
     } catch (e) {
       console.error("[PostCuration] submit failed:", e);
-      setError(e?.response?.data?.error || e?.message || "Failed to publish post");
+      // A refused edit wrote nothing: the draft stays open to be changed.
+      const failure = draft.mode === "edit" && draft.postId ? editErrorOutcome(e) : null;
+      setError(failure?.notice || e?.response?.data?.error || e?.message || "Failed to publish post");
     } finally {
       setLoading(false);
     }
@@ -827,6 +858,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     draft.visibility,
     draftKey,
     emitIntent,
+    inReview,
     loading,
     normalizedAspectRatio,
     verseId,
@@ -922,7 +954,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
             <button
               className="pc-btn pc-btn--primary"
               onClick={submit}
-              disabled={!canPost || loading}
+              disabled={!canPost || loading || Boolean(inReview)}
               type="button"
             >
               {loading ? "Posting..." : draft.mode === "edit" ? "Save" : "Post"}
@@ -930,6 +962,20 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
           )}
         </div>
       </div>
+
+      {inReview ? (
+        <div className="pc-alert" role="status" data-role="post-curation-edit-review">
+          <div>
+            <div className="pc-alertTitle">{EDIT_IN_REVIEW}</div>
+            <div className="pc-alertMsg">{EDIT_IN_REVIEW_DETAIL}</div>
+          </div>
+          <div className="pc-actions">
+            <button className="pc-btn pc-btn--primary" type="button" onClick={finishReview} autoFocus>
+              Done
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {error ? (
         <div className="pc-alert pc-alert--error" role="alert">
