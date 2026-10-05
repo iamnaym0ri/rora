@@ -55,9 +55,9 @@ final class NotificationService: UNNotificationServiceExtension {
             finish(Self.generic(original), outcome: "generic: credential expired")
         case .minimal:
             finish(Self.minimal(original), outcome: "minimal: not authorized for this account")
-        case .fetch(let push, let credential):
+        case .fetch(let push, let credential, let boundary):
             let task = Task {
-                let (content, outcome) = await Self.enrich(original, push: push, credential: credential)
+                let (content, outcome) = await Self.enrich(original, push: push, credential: credential, boundary: boundary)
                 self.finish(content, outcome: outcome)
             }
             lock.lock()
@@ -131,14 +131,16 @@ final class NotificationService: UNNotificationServiceExtension {
     // MARK: - Details
 
     private static func enrich(_ original: UNNotificationContent, push: RoraConversationPush,
-                               credential: RoraNotificationCredential) async -> (UNNotificationContent, String) {
+                               credential: RoraNotificationCredential,
+                               boundary: RoraNotificationBoundary?) async -> (UNNotificationContent, String) {
         guard let detailsURL = credential.url(credential.detailsPath, event: push.event) else {
             return (generic(original), "generic: no details route")
         }
         let session = Self.session()
         defer { session.invalidateAndCancel() }
 
-        let answer = await get(detailsURL, credential: credential, timeout: RoraNotificationPlan.detailsTimeout, session: session)
+        let answer = await get(detailsURL, credential: credential, timeout: RoraNotificationPlan.detailsTimeout,
+                               limit: RoraNotificationPlan.detailsMaxBytes, session: session)
         let details: RoraDisplayDetails
         switch RoraNotificationPlan.detailsOutcome(status: answer?.status, body: answer?.body) {
         case .render(let value):
@@ -155,7 +157,7 @@ final class NotificationService: UNNotificationServiceExtension {
             if let badge { quiet.badge = NSNumber(value: badge) }
             return (quiet, "generic, silent: read elsewhere")
         case .minimalAndForget:
-            RoraNotificationStore.forget(attachmentTag: credential.attachmentTag)
+            RoraNotificationStore.forget(credential, readWith: boundary)
             return (minimal(original), "minimal: credential revoked")
         case .minimal:
             return (minimal(original), "minimal: details unavailable")
@@ -169,7 +171,8 @@ final class NotificationService: UNNotificationServiceExtension {
         var picture: Data?
         var pictureOutcome = "none"
         if details.kind == .dm, details.hasAvatar, let avatarURL = credential.url(credential.avatarPath, event: push.event) {
-            let avatar = await get(avatarURL, credential: credential, timeout: RoraNotificationPlan.avatarTimeout, session: session)
+            let avatar = await get(avatarURL, credential: credential, timeout: RoraNotificationPlan.avatarTimeout,
+                                   limit: RoraNotificationPlan.avatarMaxBytes, session: session)
             if case .picture(let bytes) = RoraNotificationPlan.avatarOutcome(status: avatar?.status, mimeType: avatar?.mimeType, body: avatar?.body) {
                 picture = thumbnail(bytes)
             }
@@ -230,27 +233,16 @@ final class NotificationService: UNNotificationServiceExtension {
         return (enriched, outcome)
     }
 
-    private struct Answer {
-        let status: Int
-        let mimeType: String?
-        let body: Data
-    }
-
-    /// One bounded GET with the display credential: no cookie, no cache.
+    /// One bounded GET with the display credential: no cookie, no cache, no
+    /// redirect, at most `limit` bytes of body (RoraBoundedRead).
     private static func get(_ url: URL, credential: RoraNotificationCredential, timeout: TimeInterval,
-                            session: URLSession) async -> Answer? {
+                            limit: Int, session: URLSession) async -> RoraBoundedAnswer? {
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         request.httpMethod = "GET"
         request.httpShouldHandleCookies = false
         request.setValue("Bearer \(credential.credential)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json, image/*", forHTTPHeaderField: "Accept")
-        do {
-            let (body, response) = try await session.data(for: request, delegate: RoraNoRedirects.shared)
-            guard let http = response as? HTTPURLResponse else { return nil }
-            return Answer(status: http.statusCode, mimeType: http.mimeType, body: body)
-        } catch {
-            return nil
-        }
+        return await RoraBoundedRead.get(request, limit: limit, session: session)
     }
 
     private static func session() -> URLSession {

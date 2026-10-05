@@ -34,7 +34,7 @@ extension RoraDevicePlugin {
     /// cold start after the session ended). So does any credential arriving
     /// while the boundary says revoked: the extension already deleted that
     /// binding's credential, so there is no tag left to compare, but what it
-    /// showed has not been cleared yet.
+    /// showed has not been cleared yet (RoraNotificationStore.mustClear).
     @objc func setNotificationCredential(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard self.trusted(call) else { return }
@@ -54,11 +54,7 @@ extension RoraDevicePlugin {
                 call.reject("Invalid notification credential")
                 return
             }
-            var replacing = RoraNotificationStore.boundary()?.state == .revoked
-            if case .stored(let previous, _) = RoraNotificationStore.reading(), previous.attachmentTag != value.attachmentTag {
-                replacing = true
-            }
-            if replacing {
+            if RoraNotificationStore.mustClear(before: value, reading: RoraNotificationStore.reading()) {
                 // Its keychain part is done when this returns, so nothing can
                 // run between the clear and the adoption below.
                 Self.clearEverything { _ in }
