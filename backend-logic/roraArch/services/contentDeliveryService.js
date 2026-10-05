@@ -10,6 +10,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { buildContentPacket, PACKET_TYPES, RENDER_VARIANTS } from "../contracts/contentPacket.js";
+import { serializeUtcPostTimestamp } from "../../shared/postTimestamp.js";
 import { getVerseMetadataBatch } from "../contracts/verseMetadataRegistry.js";
 import { resolveRenderer } from "../contracts/rendererRegistry.js";
 import { checkSavedBatch } from "./savedContentService.js";
@@ -473,7 +474,7 @@ export async function getJoinedVerseFeed(req, res) {
           },
         },
         nav: navTarget,
-        createdAt: post.created_at,
+        createdAt: serializeUtcPostTimestamp(post.created_at),
         cursor: `${post.created_at}|${post.id}`,
         fromFriend: friendIds.has(post.user_id),
         feedCategory: friendIds.has(post.user_id) ? "friend" : "recent",

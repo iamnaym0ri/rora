@@ -1,0 +1,204 @@
+{
+  "at": "2026-10-05T18:43:22.722Z",
+  "database": "main_acceptance_content_proof",
+  "template": "schema_current",
+  "cells": [
+    {
+      "name": "F1 actual composer produces a numeric predefined post",
+      "pass": true,
+      "post": {
+        "id": "5000001",
+        "user_id": 99101,
+        "verse_subaccount_id": 99111,
+        "verse_type": "aesthetics",
+        "verse_id": "1",
+        "scope": "verse"
+      },
+      "utcDefaultAgeSeconds": 0.032888
+    },
+    {
+      "name": "F1 baseline handler returns 404 while author RPC returns exact row",
+      "pass": true,
+      "rpcAuthorRow": true,
+      "http": 404
+    },
+    {
+      "name": "F1 author detail succeeds with explicit type/id, id only, and inferred coordinates",
+      "pass": true,
+      "variants": 3,
+      "http": 200
+    },
+    {
+      "name": "F1 real author edit then detail returns changed text",
+      "pass": true,
+      "editHttp": 200,
+      "detailHttp": 200
+    },
+    {
+      "name": "F1 outsider/member/blocked/missing keep author-only not-found; no SQL expansion",
+      "pass": true,
+      "denied": 4,
+      "rpcUnchanged": true
+    },
+    {
+      "name": "F1 actual self-Verse membership remains required",
+      "pass": true,
+      "member": 200,
+      "wrongSeat": 404,
+      "left": 404
+    },
+    {
+      "name": "F1 held author retains review annotation; Main public reads preserve holds/private/blocks",
+      "pass": true,
+      "heldDenied": 4,
+      "authorReview": true,
+      "privateDenied": true,
+      "blockedDenied": true,
+      "cleanMemberReadable": true
+    },
+    {
+      "name": "Main create held and early lost-response retry carry current canonical review",
+      "pass": true,
+      "http": 201,
+      "sameId": true,
+      "rows": 1,
+      "review": {
+        "status": "in_review",
+        "reason": "awaiting_human_review"
+      }
+    },
+    {
+      "name": "Main cleared replay reflects CURRENT state despite stored original hold receipt",
+      "pass": true,
+      "currentState": "visible/clean",
+      "reviewAbsent": true,
+      "storedHold": true
+    },
+    {
+      "name": "Main concurrent duplicate creates exercise unique-conflict replay and hold feedback",
+      "pass": true,
+      "http": [
+        201,
+        201
+      ],
+      "sameId": true,
+      "uniqueConflictReplays": 1
+    },
+    {
+      "name": "Main approved has no hold marker; refused is never persisted; unavailable state never reports success",
+      "pass": true,
+      "approved": 201,
+      "refused": 422,
+      "stateUnavailable": 500,
+      "recovered": 201
+    },
+    {
+      "name": "S8 real joined feed and Main create/list/detail preserve UTC instant and six digits",
+      "pass": true,
+      "joinedCreatedAt": "2026-10-05T17:27:21.134227Z",
+      "rawCursorPreserved": true,
+      "mainCreateListDetail": true
+    },
+    {
+      "name": "S8 SQL UTC conversion and instant agree across UTC/Chicago DB sessions and DST",
+      "pass": true,
+      "samples": [
+        {
+          "tz": "UTC",
+          "input": "2026-10-05T17:27:21.134227",
+          "epoch": "1791221241.134227",
+          "local": "12:27:21"
+        },
+        {
+          "tz": "UTC",
+          "input": "2026-03-08T07:59:59",
+          "epoch": "1772956799.000000",
+          "local": "01:59:59"
+        },
+        {
+          "tz": "UTC",
+          "input": "2026-03-08T08:00:00",
+          "epoch": "1772956800.000000",
+          "local": "03:00:00"
+        },
+        {
+          "tz": "UTC",
+          "input": "2026-11-01T06:59:59",
+          "epoch": "1793516399.000000",
+          "local": "01:59:59"
+        },
+        {
+          "tz": "UTC",
+          "input": "2026-11-01T07:00:00",
+          "epoch": "1793516400.000000",
+          "local": "01:00:00"
+        },
+        {
+          "tz": "America/Chicago",
+          "input": "2026-10-05T17:27:21.134227",
+          "epoch": "1791221241.134227",
+          "local": "12:27:21"
+        },
+        {
+          "tz": "America/Chicago",
+          "input": "2026-03-08T07:59:59",
+          "epoch": "1772956799.000000",
+          "local": "01:59:59"
+        },
+        {
+          "tz": "America/Chicago",
+          "input": "2026-03-08T08:00:00",
+          "epoch": "1772956800.000000",
+          "local": "03:00:00"
+        },
+        {
+          "tz": "America/Chicago",
+          "input": "2026-11-01T06:59:59",
+          "epoch": "1793516399.000000",
+          "local": "01:59:59"
+        },
+        {
+          "tz": "America/Chicago",
+          "input": "2026-11-01T07:00:00",
+          "epoch": "1793516400.000000",
+          "local": "01:00:00"
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "columns": [
+      {
+        "table_name": "rora_comments",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "rora_comments",
+        "column_name": "edited_at",
+        "data_type": "timestamp with time zone",
+        "column_default": null
+      },
+      {
+        "table_name": "rora_posts",
+        "column_name": "created_at",
+        "data_type": "timestamp without time zone",
+        "column_default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "rora_posts",
+        "column_name": "updated_at",
+        "data_type": "timestamp without time zone",
+        "column_default": "CURRENT_TIMESTAMP"
+      }
+    ],
+    "timezone": {
+      "TimeZone": "UTC"
+    },
+    "rpc": {
+      "md5": "2943e622feeb8ab5b09f9c8831a8f6ca"
+    }
+  },
+  "requests": 334
+}
