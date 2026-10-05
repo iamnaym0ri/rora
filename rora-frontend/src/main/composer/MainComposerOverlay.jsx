@@ -3,6 +3,7 @@ import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useModalFocus from "../mobile/useModalFocus.js";
 import toast from "react-hot-toast";
+import { CREATE_IN_REVIEW, EDIT_IN_REVIEW_DETAIL, EDIT_OUTCOME, createResponseOutcome } from "../contracts/editOutcome.js";
 import { COMPOSER_STEPS, CONTENT_TYPES, postTypeForBackend } from "./lib/composerContracts.js";
 import { bakeImageFile } from "./lib/mediaBake.js";
 import useComposerState from "./hooks/useComposerState.js";
@@ -54,6 +55,9 @@ export default function MainComposerOverlay({
   const contentCreate = useContentCreate();
   const [publishBusy, setPublishBusy] = useState(false);
   const [mediaPolicyIssue, setMediaPolicyIssue] = useState({ message: "", flaggedAssetIds: [] });
+  // A post saved but held for review: { response, openProfile } until Done.
+  const [heldPost, setHeldPost] = useState(null);
+  const heldDoneRef = useRef(null);
   const coverUrlRef = useRef("");
 
   const maxStepIndex = COMPOSER_STEPS.length - 1;
@@ -115,6 +119,22 @@ export default function MainComposerOverlay({
   const composerShellRef = useRef(null);
   useModalFocus({ active: Boolean(open), containerRef: composerShellRef });
 
+  // Leaving after a post held for review: what a published post does next
+  // (onPublished, the optional profile hop), once the person has read why it
+  // is not out yet. The draft is saved, so nothing asks to discard it.
+  const finishHeld = useCallback(() => {
+    const held = heldPost;
+    setHeldPost(null);
+    resetComposer();
+    onPublished?.(held?.response);
+    if (held?.openProfile) onNavigateProfile?.();
+    onClose?.();
+  }, [heldPost, onClose, onNavigateProfile, onPublished, resetComposer]);
+
+  useEffect(() => {
+    if (heldPost) heldDoneRef.current?.focus();
+  }, [heldPost]);
+
   useEffect(() => {
     if (!open) return undefined;
 
@@ -125,6 +145,10 @@ export default function MainComposerOverlay({
       if (event.key === "Escape") {
         event.preventDefault();
         if (publishBusy || contentCreate.uploading) return;
+        if (heldPost) {
+          finishHeld();
+          return;
+        }
         if (dirty) {
           const confirmed = window.confirm("Discard this draft?");
           if (!confirmed) return;
@@ -139,17 +163,21 @@ export default function MainComposerOverlay({
       document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [resetComposer, contentCreate.uploading, dirty, onClose, open, publishBusy]);
+  }, [resetComposer, contentCreate.uploading, dirty, finishHeld, heldPost, onClose, open, publishBusy]);
 
   const closeWithGuard = useCallback(() => {
     if (publishBusy || contentCreate.uploading) return;
+    if (heldPost) {
+      finishHeld();
+      return;
+    }
     if (dirty) {
       const confirmed = window.confirm("Discard this draft?");
       if (!confirmed) return;
     }
     resetComposer();
     onClose?.();
-  }, [resetComposer, contentCreate.uploading, dirty, onClose, publishBusy]);
+  }, [resetComposer, contentCreate.uploading, dirty, finishHeld, heldPost, onClose, publishBusy]);
 
   const currentValidation = composer.validation[composer.currentStepKey] || { valid: true, message: "" };
 
@@ -270,6 +298,15 @@ export default function MainComposerOverlay({
           createdAt: Date.now(),
         },
       }));
+
+      // Saved, but nobody else sees it until it is checked (the publication
+      // gate holds it; server S-next adds `review` to a held create): said
+      // here, in place, never "published" (8B Main acceptance). Without
+      // `review` (an older server) a create reads as published, as before.
+      if (createResponseOutcome(response).outcome === EDIT_OUTCOME.HELD) {
+        setHeldPost({ response, openProfile: Boolean(composer.state.openProfileAfterPublish) });
+        return;
+      }
 
       toast.success("Content published to Main.");
       onPublished?.(response);
@@ -411,19 +448,35 @@ export default function MainComposerOverlay({
             const fields = Object.fromEntries(contentCreate.action.pending?.snapshot?.fields || []);
             if ((fields.textContent || '') === composer.state.tweetText.trim() && (fields.caption || '') === composer.state.caption.trim()) resetComposer();
           }} />
-          {stepContent}
+          {heldPost ? (
+            <div className="main-empty-state" role="status" data-role="composer-create-review">
+              <strong>{CREATE_IN_REVIEW}</strong>
+              <p>{EDIT_IN_REVIEW_DETAIL}</p>
+            </div>
+          ) : stepContent}
         </div>
 
-        <ComposerFooterNav
-          canGoBack={composer.state.stepIndex > 0}
-          canGoNext={composer.state.stepIndex === maxStepIndex ? composer.validation.publish?.valid !== false : composer.canMoveNext}
-          isLastStep={composer.state.stepIndex === maxStepIndex}
-          onBack={handleBack}
-          onNext={handleNext}
-          onPublish={handlePublish}
-          publishing={publishBusy || contentCreate.uploading || Boolean(contentCreate.action.pending)}
-          validationMessage={currentValidation.valid ? "" : currentValidation.message}
-        />
+        {heldPost ? (
+          <footer className="main-composer-footer">
+            <div className="main-composer-footer-left" />
+            <div className="main-composer-footer-right">
+              <button type="button" ref={heldDoneRef} className="main-composer-nav-btn is-primary" onClick={finishHeld} data-role="composer-review-done">
+                Done
+              </button>
+            </div>
+          </footer>
+        ) : (
+          <ComposerFooterNav
+            canGoBack={composer.state.stepIndex > 0}
+            canGoNext={composer.state.stepIndex === maxStepIndex ? composer.validation.publish?.valid !== false : composer.canMoveNext}
+            isLastStep={composer.state.stepIndex === maxStepIndex}
+            onBack={handleBack}
+            onNext={handleNext}
+            onPublish={handlePublish}
+            publishing={publishBusy || contentCreate.uploading || Boolean(contentCreate.action.pending)}
+            validationMessage={currentValidation.valid ? "" : currentValidation.message}
+          />
+        )}
       </div>
 
       <UploadProgressModal
