@@ -30,12 +30,18 @@ const state = (label) => json(`(() => {
   const body = document.querySelector('.main-chat-body');
   if (!body) return { label: ${JSON.stringify(label)}, open: false, route: location.pathname };
   const rows = [...body.querySelectorAll('.main-chat-row, .main-native-message')];
-  const keyOf = (el) => el.getAttribute('data-message-id') || el.id || el.getAttribute('data-key') || (el.textContent || '').trim().slice(0, 24);
+  // The message id from the row wrapper's React key ("wrap-<id>"): never the row's text (DM bodies stay out of evidence).
+  const keyOf = (el) => {
+    const wrap = el.parentElement;
+    const f = wrap && Object.keys(wrap).find((k) => k.startsWith('__reactFiber$'));
+    const key = f ? String(wrap[f]?.key || '') : '';
+    return /^wrap-/.test(key) ? \`msg \${key.slice(5)}\` : 'unkeyed';
+  };
   const top = body.getBoundingClientRect().top;
   const visible = rows.find((el) => el.getBoundingClientRect().bottom > top + 1);
   return {
     label: ${JSON.stringify(label)}, open: true, route: location.pathname,
-    header: document.querySelector('.main-chat-head-profile-link')?.textContent || null,
+    header: document.querySelector('.main-chat-head-profile-link') ? 'present' : null,
     rows: rows.length, firstKey: rows[0] ? keyOf(rows[0]) : null, lastKey: rows.at(-1) ? keyOf(rows.at(-1)) : null,
     scrollTop: Math.round(body.scrollTop), scrollHeight: body.scrollHeight, clientHeight: body.clientHeight,
     olderButton: Boolean([...body.querySelectorAll('button')].find((b) => /Load older messages/.test(b.textContent))),
