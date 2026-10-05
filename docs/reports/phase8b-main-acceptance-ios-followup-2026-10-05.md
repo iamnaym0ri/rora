@@ -44,6 +44,10 @@ events, **all `direct_message_received`, one per incoming message**; `actor_id` 
 `target_id`. The shared row renders `actor_display_name || actor_username || "Someone"`
 (`rora-frontend/src/main/inbox/inboxEventRegistry.js` `getInboxActorName`). So identity is lost before the client:
 server item (authorized identity and grouped data), then Android's shared rows and swipes; the iMac verifies on B-next.
+A larger read at 18:56:55Z (`limit=50`): **all 50 newest inbox events are single `direct_message_received` rows from
+one conversation**, none named, none with a picture, while `/inbox/unread-count` says 2. That is the duplication §2A
+asks to remove (one row per conversation). The read-only probe used for this (`inbox-snap`, no read or acknowledgement
+call) is reused in W-I to collect grouping evidence from the same message traffic without opening the conversation.
 
 ## iOS-native change for B-next: text follows the iOS text size (`04ffe41f`)
 
@@ -79,6 +83,37 @@ JS, no Android change.
   panel already drops its motion (`0.00001s`, `none`).
 - After the test the phone went back to **exact B (mcb1)**, reinstalled 18:53:39Z (container `1192F6F8`); account 28,
   binding active, badge 2. Text size and Reduce Motion are back to their original values.
+
+## Build provenance helper (tracked)
+
+`rora-frontend/ios/rora-build.sh` (`debug <udid>` | `archive [<path>]`): builds the web bundle with the public release
+profile, syncs, builds or archives with the identity overrides (a plain Xcode build of tracked source is still
+`com.rorasocial.trial`), then **fails unless** the app is `com.rorasocial.app`, the extension is
+`com.rorasocial.app.NotificationService`, the team is `9W8CN9V8NR`, `codesign --verify --deep --strict` passes,
+`aps-environment` is development, both applinks, communication notifications and the keychain groups are present, the
+web-view host is `app.rorasocial.com`, and (archive) no debug dylib is inside; it prints the hashes and web manifest.
+Public values only; signing stays automatic for the team; no key or secret is read or written. First run (archive of
+`5124908a` = B + `04ffe41f`): ARCHIVE SUCCEEDED, identity OK, `App` `a5530abf…70d1`, NSE `1ecf1764…7e9e`, web manifest
+`a317d67b…88b7` (= B). Apple Development: build proof, not distribution. Final C must be Release (no inspectable
+WebView, no plugin-option logging).
+
+## Native retain list and the deferred items (assessed, not fixed)
+
+Retained in B (source unchanged since `046d6e5e`, which B carries): redirects refused for the binding check and the
+extension; bounded, cookie-free binding check; full clear on `revoked`, including an adoption over a revoked
+boundary; tag fences before and after enrichment; delayed sweeps that also run after an account change;
+donations grouped per binding; the eleven categories; account-safe badge ordering; open-thread suppression with the
+key forgotten on session end and in the background. Swift fixtures 131/131 at the merge.
+
+No run so far (I-0, B smoke) touched the deferred paths, and no new evidence shows a failure. Remaining risk, stated
+concretely:
+
+| Item | What can still happen | Privacy? | Pre-C follow-up |
+| --- | --- | --- | --- |
+| D4b | The extension's "forget A, mark revoked" interleaving with the app adopting B within milliseconds leaves `revoked` next to B's fresh credential; the next sweep or binding check clears B until its next registration (60 s cooldown). The server's 201 replacement makes the precondition possible during an account change with a push for A in flight | No: it clears, never shows A's data | Re-read after delete and mark `revoked` only if no credential remains; W-S step 3 watches for a missing enrichment right after the switch |
+| D4c | `forget` matches the tag only: a protocol downgrade then upgrade reissues a credential under the same tag, and a late `credential_revoked` for the old one deletes the new one (enrichment lost until the next registration) | No | Store a credential digest with the item and delete by tag + digest |
+| D5 | The 2 MB avatar cap is checked after the whole body is read; a huge avatar on a fast link could exhaust the extension's memory, and iOS then shows the push's own generic content without name or picture | No (the account's own generic text) | Stream with `bytes(for:)` and stop at the cap |
+| U1 | Cold tap: the notification delegate is set at scene connection, after launch | — | W-I step 7 settles it |
 
 ## What B-next needs to carry, from the iPhone's side
 
