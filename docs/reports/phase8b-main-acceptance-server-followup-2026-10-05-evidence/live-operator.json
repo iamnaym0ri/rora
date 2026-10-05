@@ -150,6 +150,129 @@
       "postId": 3471,
       "anonymous": 404,
       "author": 404
+    },
+    {
+      "at": "2026-10-05T19:20:09.038Z",
+      "name": "S_next_held_main_replay",
+      "source": "6b88d0c3a341061a2e078bde50852f3663331330",
+      "http": 201,
+      "samePost": true,
+      "review": {
+        "status": "in_review",
+        "reason": "uncertain_result"
+      },
+      "offsetQualified": true
+    },
+    {
+      "at": "2026-10-05T19:20:10.093Z",
+      "name": "S_next_cleared_main_replay",
+      "http": 201,
+      "samePost": true,
+      "reviewAbsent": true
+    },
+    {
+      "at": "2026-10-05T19:20:11.844Z",
+      "name": "S_next_F1_author_load",
+      "source": "6b88d0c3a341061a2e078bde50852f3663331330",
+      "http": 200,
+      "postId": 3472
+    },
+    {
+      "at": "2026-10-05T19:20:15.322Z",
+      "name": "S_next_F1_author_edit",
+      "http": 200,
+      "postId": 3472,
+      "review": {
+        "status": "in_review",
+        "reason": "uncertain_result"
+      }
+    },
+    {
+      "at": "2026-10-05T19:20:16.175Z",
+      "name": "S_next_author_edit_stales_real_root_review",
+      "http": 409,
+      "postId": 3472
+    },
+    {
+      "at": "2026-10-05T19:20:17.097Z",
+      "name": "run_failure",
+      "mode": "verify",
+      "error": "Expected values to be strictly equal:\n\n409 !== 200\n"
+    },
+    {
+      "at": "2026-10-05T19:20:52.846Z",
+      "name": "S_next_fresh_review_after_worker_race",
+      "http": 200,
+      "postId": 3472
+    },
+    {
+      "at": "2026-10-05T19:20:54.066Z",
+      "name": "S_next_author_edited_detail",
+      "http": 200,
+      "postId": 3472
+    },
+    {
+      "at": "2026-10-05T19:20:55.725Z",
+      "name": "S_next_joined_feed_qualified",
+      "http": 200,
+      "checkedTimestamps": 68
+    },
+    {
+      "at": "2026-10-05T19:20:57.199Z",
+      "name": "S_next_authenticated_inbox_v2_read_only",
+      "http": 200,
+      "account": 28,
+      "rows": 11,
+      "conversations": 1,
+      "counts": {
+        "activity": 2,
+        "messages": 0,
+        "count": 2
+      },
+      "identities": [
+        {
+          "peerId": 30,
+          "available": "available",
+          "avatarProtected": true,
+          "exactUnread": 0,
+          "countLabel": "0"
+        }
+      ],
+      "noReadAction": true
+    },
+    {
+      "at": "2026-10-05T19:20:58.264Z",
+      "name": "S_next_legacy_inbox_safe",
+      "http": 200
+    },
+    {
+      "at": "2026-10-05T19:20:58.438Z",
+      "name": "S_next_inbox_requires_session",
+      "http": 401
+    },
+    {
+      "at": "2026-10-05T19:21:19.407Z",
+      "name": "author_fixture_deleted",
+      "postId": 3471,
+      "kind": "main",
+      "deleteHttp": 200,
+      "readAfter": 404,
+      "repeatedMainDelete": 404
+    },
+    {
+      "at": "2026-10-05T19:21:20.925Z",
+      "name": "author_fixture_deleted",
+      "postId": 3472,
+      "kind": "aesthetic",
+      "deleteHttp": 200,
+      "readAfter": 404,
+      "repeatedMainDelete": null
+    },
+    {
+      "at": "2026-10-05T19:21:59.142Z",
+      "name": "only_test_browser_session_logged_out",
+      "http": 200,
+      "phoneInstallationsTouched": false
     }
   ]
 }

@@ -1,0 +1,203 @@
+{
+  "at": "2026-10-05T19:25:38.925196+00:00",
+  "status": "SERVER_MAIN_FOLLOWUP_READY",
+  "readyMain": false,
+  "source": "6b88d0c3a341061a2e078bde50852f3663331330",
+  "localIntegratedSource": "fd48c052691f09c1fcebbbf75dafd3676598c431",
+  "exactTree": "4783eb2bc43647fa331c28cef25863d919641fd0",
+  "acceptedStartingB": "6397f654d895604caede416f54693beeedb30b41",
+  "acceptedBNext": null,
+  "acceptedM": null,
+  "services": {
+    "api": {
+      "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "cohort": "28,30",
+      "deployments": [
+        {
+          "id": "cd791c02-64ad-44c0-82d0-670b90ad90f0",
+          "status": "SUCCESS",
+          "createdAt": "2026-10-05T19:15:13.556Z",
+          "source": "6b88d0c3a341061a2e078bde50852f3663331330"
+        },
+        {
+          "id": "43026cfa-3146-425b-a9a8-39990db22fed",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T06:27:10.811Z",
+          "source": "62adecf95a53fdb87aa65c1f46442d877aab3b97"
+        },
+        {
+          "id": "e5bc992c-a1e9-4485-a980-c32698cdb4db",
+          "status": "REMOVED",
+          "createdAt": "2026-10-05T06:21:22.803Z",
+          "source": "1941fe5ef4d6d41136f347e2a6946315b646930c"
+        }
+      ]
+    },
+    "dispatcher": {
+      "id": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "cohort": "28,30",
+      "deployments": [
+        {
+          "id": "6bd19e4a-29e2-41b4-a78f-b8eb9007e66d",
+          "status": "SUCCESS",
+          "createdAt": "2026-10-05T19:15:13.555Z",
+          "source": "6b88d0c3a341061a2e078bde50852f3663331330"
+        },
+        {
+          "id": "2ea83776-2975-41af-87a5-5f2768ac86c1",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T06:27:10.753Z",
+          "source": "62adecf95a53fdb87aa65c1f46442d877aab3b97"
+        },
+        {
+          "id": "d5363011-97f2-4c53-a893-d5cbb36d6d2d",
+          "status": "REMOVED",
+          "createdAt": "2026-10-05T06:21:22.804Z",
+          "source": "1941fe5ef4d6d41136f347e2a6946315b646930c"
+        }
+      ]
+    },
+    "embed": {
+      "id": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "cohort": null,
+      "deployments": [
+        {
+          "id": "04fb22c5-e253-4670-bec3-144b2079be57",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T19:15:14.181Z",
+          "source": "6b88d0c3a341061a2e078bde50852f3663331330"
+        },
+        {
+          "id": "0f277aea-4a29-49b7-ad4a-9dd290ae0352",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T06:27:10.780Z",
+          "source": "62adecf95a53fdb87aa65c1f46442d877aab3b97"
+        },
+        {
+          "id": "874e9ad4-a838-4a4c-897f-893e092eb0ca",
+          "status": "SUCCESS",
+          "createdAt": "2026-10-05T06:21:22.805Z",
+          "source": "1941fe5ef4d6d41136f347e2a6946315b646930c"
+        }
+      ]
+    }
+  },
+  "health": {
+    "at": "2026-10-05T19:23:36.272Z",
+    "probes": [
+      {
+        "at": "2026-10-05T19:23:36.868Z",
+        "http": 200,
+        "status": "ok",
+        "source": "6b88d0c3a341061a2e078bde50852f3663331330",
+        "dependencies": {
+          "supabase": "healthy",
+          "sessionStore": "healthy",
+          "redis": "healthy"
+        }
+      },
+      {
+        "at": "2026-10-05T19:23:42.925Z",
+        "http": 200,
+        "status": "ok",
+        "source": "6b88d0c3a341061a2e078bde50852f3663331330",
+        "dependencies": {
+          "supabase": "healthy",
+          "sessionStore": "healthy",
+          "redis": "healthy"
+        }
+      },
+      {
+        "at": "2026-10-05T19:23:48.411Z",
+        "http": 200,
+        "status": "ok",
+        "source": "6b88d0c3a341061a2e078bde50852f3663331330",
+        "dependencies": {
+          "supabase": "healthy",
+          "sessionStore": "healthy",
+          "redis": "healthy"
+        }
+      }
+    ]
+  },
+  "migration": {
+    "name": "TRACK_B_2026-10-05_inbox_conversations",
+    "applied": true,
+    "manifest": {
+      "name": "TRACK_B_2026-10-05_inbox_conversations",
+      "sha256": "403d5690a40511d9300af2372d4ed3a460fb81c89d7b17b5f6eccf73bb997cd2",
+      "rollbackSha256": "160bdfe677e4381f20a15658c9cf60fdcb91fd2c69ce85646fbfc6045f9f3884"
+    },
+    "backup": {
+      "name": "rora-recovery-20261005T183530Z.cms",
+      "bytes": 164404727,
+      "sha256": "d9a54cf9072bb0fe0b5f31f6d23808945dbd1945bff7bb9440f6c057e5757179"
+    },
+    "liveCatalogAndRuntimeVerified": true,
+    "postRolloutVerified": true
+  },
+  "proof": {
+    "integratedCurrentStack": {
+      "pass": 20,
+      "fail": 0
+    },
+    "vitest": {
+      "pass": 68,
+      "fail": 0
+    },
+    "node": {
+      "pass": 38,
+      "fail": 0
+    },
+    "legalActivation": false,
+    "deployedChecks": "deployed-checks.json",
+    "liveChecks": "live-operator.json",
+    "historicalCorrelation": "../phase8b-main-acceptance-correlation-2026-10-05-evidence/receipt.json"
+  },
+  "bindingsUnchanged": true,
+  "bindings": [
+    {
+      "id": "1",
+      "platform": "android",
+      "user_id": "30",
+      "protocol": 2,
+      "attachment_revision": "21",
+      "confirmed": true,
+      "environment": "development"
+    },
+    {
+      "id": "2",
+      "platform": "ios",
+      "user_id": "28",
+      "protocol": 2,
+      "attachment_revision": "19",
+      "confirmed": true,
+      "environment": "development"
+    }
+  ],
+  "fixtureCleanup": {
+    "postIds": [
+      3471,
+      3472
+    ],
+    "physicalComplete": true,
+    "queueComplete": true,
+    "derivedActivityRowsRemoved": 4,
+    "auditRecordsPreserved": true,
+    "testBrowserOnlyLoggedOut": true
+  },
+  "operator": {
+    "realSuppliedRoot": true,
+    "working": true,
+    "genericAccessBlocker": false
+  },
+  "phoneAcceptancePending": [
+    "B-next same-source install and inbox/gesture/accessibility/picker/Main Delete behavior",
+    "W-I clean first-alert sensory and actual attempt/APS correlation",
+    "W-S normal end-this-session and existing-binding replacement",
+    "W-M live second-viewer held/refused create/edit/delete and remaining Main ledger",
+    "Third accessible controlled adult for physical two-sender group",
+    "Android M proposal, iPhone acknowledgment and final server compatibility"
+  ],
+  "rollback": "Revert new API/count callers first; then paired rollback removes four new functions. Composite older cursors require thread reload on S. No environment change."
+}
