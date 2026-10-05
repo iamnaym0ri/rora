@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-05T20:49:52.722765+00:00",
+  "scope": "only task-created private decrypted recovery directories",
+  "directories": [
+    {
+      "name": "point",
+      "absent": true
+    },
+    {
+      "name": "latest-point",
+      "absent": true
+    }
+  ],
+  "encryptedRecoveryRetained": true,
+  "disposableProofContainersRemoved": 4
+}

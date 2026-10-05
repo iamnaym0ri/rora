@@ -114,6 +114,12 @@
 
   --rora-page-base: #000000;
 
+  /* The panel that groups rows on the phone settings screens. In dark it is the
+     page itself: a near-black with a blue bias (#0b0b0f) read as a tinted slab
+     on OLED phones, where the page's true black is an unlit pixel (8B device
+     test, 2026-10-01). The panel's border still delineates the group. */
+  --rora-grouped-panel: var(--rora-page-base);
+
   /* The neutral field behind a photo or video — letterboxing, an image viewer's
      backdrop. Dark in both modes on purpose: it exists to let an image sit
      against something that is not competing with it, and a white void around
@@ -174,6 +180,8 @@
 
   --rora-page-base: #eff1f5;
   --rora-media-backdrop: #0b0d10;
+  /* Light keeps its raised white panel on the off-white page (unchanged value). */
+  --rora-grouped-panel: rgba(253, 253, 253, 1);
 
   --rora-surface-0: #eff1f5;
   --rora-surface-1: #ffffff;
