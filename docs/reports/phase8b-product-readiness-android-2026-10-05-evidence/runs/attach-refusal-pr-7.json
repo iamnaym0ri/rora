@@ -1,0 +1,52 @@
+{
+ "started": "2026-10-05T22:49:53.557Z",
+ "cases": [
+  {
+   "label": "13 MiB PNG (over 12 MB)",
+   "chooser": true,
+   "note": "That file is over the 12 MB limit.",
+   "chips": [],
+   "chooserStillOpen": false
+  },
+  {
+   "label": ".exe (type not taken)",
+   "chooser": true,
+   "note": "That file type can't be sent here. You can send photos (JPEG, PNG, WebP, GIF), videos (MP4, WebM, MOV), audio (MP3, WAV, OGG), PDF and text files.",
+   "chips": [],
+   "chooserStillOpen": false
+  },
+  {
+   "label": "empty PNG",
+   "chooser": true,
+   "note": "That file is empty.",
+   "chips": [],
+   "chooserStillOpen": false
+  },
+  {
+   "label": "four small PNGs (3 per message)",
+   "chooser": true,
+   "note": "Up to 3 attachments per message.",
+   "chips": [
+    "",
+    "",
+    ""
+   ],
+   "chooserStillOpen": false
+  },
+  {
+   "label": "one small PNG (staged, then removed)",
+   "chooser": true,
+   "note": null,
+   "chips": [
+    ""
+   ],
+   "chooserStillOpen": false
+  }
+ ],
+ "accept": "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,application/pdf,text/plain,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.mp3,.wav,.ogg,.oga,.pdf,.txt",
+ "chipsLeftAfterRemove": 0,
+ "chipsLeftAfterFinalRemove": 0,
+ "noteAfterRemove": null,
+ "postsToServer": [],
+ "ended": "2026-10-05T22:50:21.554Z"
+}

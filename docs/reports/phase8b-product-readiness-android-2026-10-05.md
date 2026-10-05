@@ -228,6 +228,31 @@ popstate owner (the seal keeps the member in the Verse; a Main deep-link origin 
 back), as a swipe back does on the iPhone. Tests 3/3. (A first harness run used scripted `pushState` entries, which
 also lack an index; the confirmation above uses only real taps.)
 
+### 3.6 DM attachment refusals on the device (`b1b64112`) — PASS
+
+pr-7, 22:51Z, `scripts/attach-refusal-check.mjs`, `runs/attach-refusal-pr-7.json`, local-only (picking stages files in
+the composer; **no POST reached the server**). In conversation 2 the attach input opened Rora's chooser each time and
+the delivered files were judged by the server's own rules: 13 MiB PNG → "That file is over the 12 MB limit."; `.exe` →
+"That file type can't be sent here. You can send photos (JPEG, PNG, WebP, GIF), videos (MP4, WebM, MOV), audio (MP3,
+WAV, OGG), PDF and text files."; an empty PNG → "That file is empty."; four PNGs → three staged with "Up to 3
+attachments per message."; a staged PNG removed cleanly (note cleared). The input's `accept` list equals the server's
+types.
+
+### 3.7 Where Android's Main stands (C4 on the A16)
+
+| Area | State |
+|---|---|
+| Integration of the pinned inputs and later published peer work | done: S-next `6b88d0c3`; iOS `04ffe41f`, `698541d3`, `01a5e36c`, `8af46d8b`; nothing usable left unconsumed at 22:52Z |
+| Inbox v2 | client complete per contract r2; live read paths and harness action paths PASS; **live traffic rows wait for W-A** |
+| DM history (profile round-trip; auto-loading older pages) | PASS on the device |
+| Owner decisions (no tweets/posts/Create; no Log out in the menu; auto-loading history) | applied and PASS on the device |
+| Accessibility (launcher click, text scale, clipping, reduced motion) | PASS on the device; **real TalkBack waits for W-M** |
+| Android Back in a self-Verse | fixed, PASS on the device |
+| Attachments refusals | PASS on the device; sends with attachments wait for W-A |
+| Block/Unblock | PASS earlier (mc-n1); **Report submission with the moderator waits for W-M** |
+| Calls, private video seek/export, peer edit/delete, lost/late answers | **wait for W-A/W-M** |
+| Session end and binding replacement | **W-S (server-led)** |
+
 ## 4. Builds on the A16
 
 | Tag | Source | APK SHA-256 | Installed | Notes |

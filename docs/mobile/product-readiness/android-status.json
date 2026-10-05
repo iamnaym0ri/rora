@@ -4,7 +4,7 @@
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
   "trackState": "WORKING: candidate C4 published and verified on the A16; remaining Main rows need owner windows (W-A traffic, W-M TalkBack/Report/call) or the server (W-S); not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-05T22:48:17Z",
+  "updatedAtUtc": "2026-10-05T22:52:10Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -151,6 +151,11 @@
       "what": "auto-loading history: no button; scrolling near the top loads 40 -> 80 -> 120 through the opaque before cursor, the message being read stays in view; profile round trip keeps 120 rows, same message within 1 px, scrollTop 500 -> 499",
       "build": "pr-7",
       "result": "PASS"
+    },
+    {
+      "what": "DM attachment refusals (13 MiB, .exe, empty, 4 files, staged + removed) judged by the server's per-surface rules, in place, with no POST to the server",
+      "build": "pr-7",
+      "result": "PASS"
     }
   ],
   "unresolvedFindings": [
@@ -193,5 +198,6 @@
     "W-A with the owner: inbox live traffic (iPhone sends 1, then 1, then 8 [8B test] messages to the A16 with the DM closed; then Mark read / Dismiss + 1 more / Mark all read live) using scripts/inbox-live-step.mjs; send/lost-response cases with msgs-closure-check.mjs",
     "W-M with the owner: real TalkBack pass (Command Panel launcher, inbox, menus), Report submission with the server's moderator, one call, private video seek/export",
     "Verse/Command Panel inventory (read-only helper running) for the next stage"
-  ]
+  ],
+  "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched"
 }
