@@ -32,6 +32,7 @@ import { currentAttachment, recheckNotificationBinding, syncPush } from './pushC
 import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from './pushTap.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { dismissNativeTop, escapeTopModal } from './backStack.js';
+import { historyBackAction } from './historyBack.js';
 import { suspendRealtime, resumeRealtime } from '../main/lib/roraRealtimeAdapter.js';
 
 // The push binding (installation + tag) this device last confirmed. A cold tap
@@ -267,7 +268,9 @@ export default function NativePlatformBridge() {
       // Only when nothing is open does back mean "one step of history".
       if (dismissNativeTop()) return;
       if (escapeTopModal()) return;
-      if ((window.history.state?.idx || 0) > 0) current.current.navigate(-1);
+      // An entry with no history index (a self-Verse's back guard) is not the
+      // start of history (historyBack.js): it minimized Rora from every Verse.
+      if (historyBackAction(window.history.state, window.history.length) === "back") current.current.navigate(-1);
       else void App.minimizeApp();
     }));
     void add(Browser.addListener('browserFinished', () => { void cancelMobileOAuth(); }));
