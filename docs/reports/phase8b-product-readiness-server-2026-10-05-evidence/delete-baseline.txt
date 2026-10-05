@@ -1,0 +1,73 @@
+(node:211826) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:211826) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-main/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-main/package.json.
+✖ database failure rolls back every dependent delete and permits an intact retry (6111.969184ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7067.591822
+
+✖ failing tests:
+
+test at tests/mainContentDelete.pgproof.mjs:72:1
+✖ database failure rolls back every dependent delete and permits an intact retry (6111.969184ms)
+  AssertionError [ERR_ASSERTION]: failed single delete must preserve post and interactions
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      cleanup: [],
+      comments: [
+        {
+  -       id: '5000001',
+  -       post_id: '5000001',
+  -       text: 'Synthetic comment',
+  -       user_id: '9490002'
+  -     },
+  -     {
+          id: '5000002',
+          post_id: '5000002',
+          text: 'Synthetic comment',
+          user_id: '9490002'
+        },
+  ...
+        {
+  -       post_id: '5000001',
+  -       user_id: '9490002'
+  -     },
+  -     {
+          post_id: '5000002',
+          user_id: '9490002'
+        },
+        {
+          post_id: '5000003',
+  ...
+        {
+  -       content_id: '5000001',
+  -       content_type: 'main_post',
+  -       user_id: '9490002'
+  -     },
+  -     {
+          content_id: '5000002',
+          content_type: 'main_post',
+          user_id: '9490002'
+        },
+        {
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-main/backend-logic/tests/mainContentDelete.pgproof.mjs:78:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { posts: [ [Object], [Object], [Object], [Object], [Object], [Object] ], likes: [ [Object], [Object], [Object], [Object], [Object] ], comments: [ [Object], [Object], [Object], [Object], [Object] ], saves: [ [Object], [Object], [Object], [Object], [Object] ], cleanup: [], invalidation: { generation: '2642', processed_generation: '2642', attempts: 668, last_error_code: null } },
+    expected: { posts: [ [Object], [Object], [Object], [Object], [Object], [Object] ], likes: [ [Object], [Object], [Object], [Object], [Object], [Object] ], comments: [ [Object], [Object], [Object], [Object], [Object], [Object] ], saves: [ [Object], [Object], [Object], [Object], [Object], [Object] ], cleanup: [], invalidation: { generation: '2642', processed_generation: '2642', attempts: 668, last_error_code: null } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

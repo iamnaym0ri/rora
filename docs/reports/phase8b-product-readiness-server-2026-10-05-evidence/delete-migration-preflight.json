@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-05T20:21:08.031Z",
+  "mode": "preflight",
+  "manifest": {
+    "name": "TRACK_B_2026-10-05_main_content_delete",
+    "sha256": "317e4ffbdffd096a7fea5a513eb682c53f82035e8f6e5b1bfabb508eaa28e832",
+    "rollbackSha256": "50fc9b475d094bdb6e1e69b6e10f27784ddd877c4869de81cae54f979eb44c45"
+  },
+  "steps": [
+    {
+      "name": "live_catalog_matches_rehearsal",
+      "pass": true
+    }
+  ],
+  "before": [],
+  "complete": true
+}

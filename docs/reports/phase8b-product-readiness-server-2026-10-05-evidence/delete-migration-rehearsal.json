@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-05T20:17:59.673Z",
+  "mode": "rehearse",
+  "manifest": {
+    "name": "TRACK_B_2026-10-05_main_content_delete",
+    "sha256": "317e4ffbdffd096a7fea5a513eb682c53f82035e8f6e5b1bfabb508eaa28e832",
+    "rollbackSha256": "50fc9b475d094bdb6e1e69b6e10f27784ddd877c4869de81cae54f979eb44c45"
+  },
+  "steps": [
+    {
+      "name": "forward_twice",
+      "pass": true,
+      "functions": 1
+    },
+    {
+      "name": "service_role_only",
+      "pass": true,
+      "rows": [
+        {
+          "signature": "delete_owned_main_content_v1(bigint,bigint[])",
+          "anon": false,
+          "authenticated": false,
+          "service_role": true
+        }
+      ]
+    },
+    {
+      "name": "rollback_exact_baseline_atomic_failure_and_reapply",
+      "pass": true,
+      "rollbackExact": true,
+      "atomicFailureRestoresBaseline": true
+    }
+  ],
+  "baseline": [],
+  "applied": [
+    {
+      "signature": "delete_owned_main_content_v1(bigint,bigint[])",
+      "md5": "291bc1a07b83c448f1e65c259fc5b22c",
+      "security_definer": false,
+      "config": [
+        "search_path=\"\""
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    }
+  ],
+  "complete": true
+}
