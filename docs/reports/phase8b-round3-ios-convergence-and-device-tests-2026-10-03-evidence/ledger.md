@@ -92,6 +92,17 @@ Worktree: /Users/josh/Projects/rora-ios-p8b, branch ios/phase-8b-device-testing.
 - r3e-clean (ee95cb76, no harness) installed 20:20:15Z (container B199041C): App 8890aa90..., dylib 9410f9d6..., NSE ebcc6cdf/2d0ff008, index 8f4c9ac1..., manifest b594c404...; 0 diag/fixture strings.
 - PUSHED ee95cb76 20:20:31Z. Readiness receipt checkpoint3-readiness.json.
 
+- 8d23fc8b8d7c4a6d0790a70fbc8d33f121aa721d review fixes (revoked boundary state + full clear at next sweep/binding check; absent not current; torn-read guard;
+  donation undo; late sweeps +5/+30 s; badge fence; hard 4 s per request; no redirects). Swift fixtures 128/128 (floor 128); test:mobile 144/144;
+  extension + app sources typecheck (iphoneos SDK, iOS 15, Capacitor xcframework). PUSHED 20:26:49Z. NOT installed (windows: no rebuild/install).
+
+- 00:11Z (Oct 4) owner: 'almost done, reconnect the iphone completely'. Device: available (paired), wired, tunnel connected, Developer Mode on, DDI on, unlocked;
+  installed still ee95cb76 clean (container B199041C), Rora relaunched during windows (pid 6376).
+- Android 0bfdd776 (checkpoint 4): window A E1-E8 PASS (owner replied on iPhone), A2/C2 PASS; fixes 9cecb964 (Back), d6703458 + 69939a05 (opening conversation, affects iPhone);
+  D3 re-armed 23:40:17Z, both phones mr.jj.
+- Merge 36adbe981dcc7348d1e3896fd402637a47669ad3 (android 0bfdd776): shared src == android; iOS native == 8d23fc8b; legal OK; test:mobile 146/146, account-state 58/58. PUSHED.
+- Build r3f harness (36adbe98) 00:12:38Z: compiled (first real Xcode build of 8d23fc8b): App 1006258f..., NSE 0ff397dd.../c82c4fcc..., index 025329d4..., manifest aa6a061c.... NOT installed: owner says D3 still running.
+
 ## Dependency holds
 - Real binding answers active/expired/revoked + revoked-clear fence on device: need a real credential (activation 28,30).
 - Shared JS r5 rule 0 (session_start/session_ended reasons, checkBinding, badge account check, cold-auth badge refresh = D2): Android-owned, not yet published. iOS R5-READY record waits for it.
@@ -105,3 +116,27 @@ Worktree: /Users/josh/Projects/rora-ios-p8b, branch ios/phase-8b-device-testing.
   17:14Z cold launch with a live session (reset -> clearNotificationState). Under protocol 1 harmless; under v2 a push
   arriving with this state would route MINIMAL until the next protocol-2 adopt. Badge 2.
 - Baseline at aa874722: test:mobile 117/117 (Swift fixtures ran, swiftc compiled).
+
+## After both owner windows (Oct 4 UTC)
+- 00:30:51Z installed r3f (harness, app source 36adbe98 = Android 0bfdd776 + iOS 8d23fc8b) in place (container AC359055). Re-verify PASS:
+  account 28; NEW binding after D3 (tag hash 7f358c0d, was 98f00075), stored, active, gen 41; live binding check 'active' 00:31:16Z (1211 ms);
+  11 r5 categories; Show Previews restored to When Unlocked; icon 2; shade empty (D3's items cleared by the iPhone's logout of mr.jj).
+- 00:36:01Z installed r3g = r3f + debug-only NSE recorder (shared-keychain ring, counters/outcomes only, no names/text/ids/credentials;
+  never in a clean build) (container 3F22159E). Recorder channel OK; binding active.
+- BADGE TEST (owner, A16 mr.jj -> iamnaym0ri, iPhone locked, previews When Unlocked):
+  * 00:40:36Z 'badge 1': s=1 n=1 b=3, aps active+sound, cat n1 -> NSE 'dm details, picture', final badge 3, active, sound, cat n1
+  * 00:41:16Z 'badge 2': s=0 n=2 b=4, passive, no sound, cat n2 -> enriched, badge 4, passive, silent, n2
+  * 00:41:56Z 'badge 3': s=0 n=3 b=5, passive, no sound, cat n3 -> enriched, badge 5, passive, silent, n3
+  * each reached the NSE ~3 s after sending; every send raised the badge (3,4,5); delivered (collapse): 'hack3r' / 'sent you 3 new messages', n3, badge 5.
+  * owner: all three appeared on the lock screen as sent with the sender's picture, title 'Rora', 'You have N new messages' (N correct) = hidden-preview
+    placeholder of the nN category with REAL pushes (resolves the 18:56Z local 'Notification' reading as a local-probe artefact); none woke the screen
+    or alerted, although #1 left the NSE active with sound -> OS-side (Focus / silent / face-down?) to confirm with the owner.
+  * = REAL NSE EXECUTION PROOF (harness+recorder tier): real APNs v2 pushes ran the installed extension, enriched (details + avatar), category from details, badge applied.
+    Server correlation (bearer-only display/avatar GETs at 00:40:36-00:41:59Z) requested.
+  * D3 question: quiet update = no banner + badge +1 is the design (each unread message counts; countUnreadThreads sums messages). 'Extra send did not
+    raise it' NOT reproduced; most likely the extra send produced no eligible delivery to the iPhone's mr.jj binding (or arrived after the switch back,
+    which yields minimal without a badge). Needs the server's delivery row for that send.
+- ~03:00Z the iMac REBOOTED (uptime 8 min at 03:04Z): /tmp scratchpad + SSH agent lost. Phone untouched (still r3g, wired, tunnel connected,
+  Developer Mode, unlocked). 03:05Z control link re-established (Mac-side driver recreated); account 28, binding active (755 ms), icon 5, NSE log intact.
+- READ HERE PASS 03:07:10Z: opened the hack3r DM on the iPhone -> its notification removed, icon 5 -> 2 (server 2: messages 0, inbox 2) within 6 s.
+- Tooling recreated (rd driver, build script, release profile, manifest formula). Diag patches (harness overlay source) lost with /tmp; the phone keeps r3g.
