@@ -1,0 +1,18 @@
+{"assertions":71,"passed":71,"workerRevisionParity":true,"staleMetadataRelease":false}
+[23:13:09.121] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "recipe-publication.invalid"
+    requestTimeoutMs: 10000
+[23:13:09.129] ERROR: Publication gate failed; holding the submission
+    service: "rora-backend"
+    surface: "post"
+    context: "screenForPublication"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Object.getTextBlocklist (recipePublication.contract.mjs:33:147)",
+        "at screenForPublication (publicationGate.js:208:36)",
+        "at async (recipePublication.contract.mjs:33:15)"
+      ]
+    }

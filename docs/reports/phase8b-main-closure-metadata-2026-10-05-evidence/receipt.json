@@ -1,0 +1,44 @@
+{
+  "at": "2026-10-05T06:13:47.608390+00:00",
+  "status": "LOCAL_COMPLETE_DEPENDENCY_PENDING",
+  "worktree": "/home/iamnaym0ri/projects/rora-p8b-main-metadata",
+  "branch": "server/phase8b-main-metadata",
+  "base": "dd9b2c04cf8ebc0d65e5083fb37438c847739c5e",
+  "codeCommit": "56480a3d7edc09fa98bb8c6228c1759cccff46e6",
+  "productionApplied": false,
+  "deployed": false,
+  "tests": {
+    "handlerAndReadTests": {
+      "passed": 54,
+      "failed": 0
+    },
+    "fieldAndWorkerAssertions": {
+      "passed": 71,
+      "failed": 0
+    },
+    "currentSchemaProof": {
+      "passed": 10,
+      "failed": 0
+    },
+    "existingContracts": {
+      "readerMetadata": 74,
+      "showcaseMetadata": 106,
+      "collectionAtlasMetadata": 160,
+      "discoveryLoopMetadata": 241,
+      "readerCanonicalRuntime": 16,
+      "showcaseCanonicalRuntime": 36,
+      "publicationGate": "PASS"
+    }
+  },
+  "migration": "backend-logic/scripts/sql/TRACK_B_2026-10-05_recipe_publication.sql",
+  "rollback": "backend-logic/scripts/sql/TRACK_B_2026-10-05_recipe_publication.rollback.sql",
+  "report": "docs/reports/phase8b-main-closure-metadata-2026-10-05.md",
+  "leadActions": [
+    "integrate scoped commits",
+    "refresh applicable legal implementation bindings",
+    "apply rehearsed migration outside device window",
+    "deploy API and embed worker together",
+    "controlled live/device acceptance",
+    "remove metadata_publication_proof when no longer needed"
+  ]
+}
