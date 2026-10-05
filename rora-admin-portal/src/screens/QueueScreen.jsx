@@ -313,6 +313,10 @@ export default function QueueScreen() {
   }
 
   async function handleAction(item, actionKey, payload = {}) {
+    if (item.subject_type === "post" && ["clear", "restore"].includes(actionKey)) {
+      openDetail(item);
+      return;
+    }
     setBusyAction(queueItemKey(item));
     setError("");
     setNotice("");
@@ -351,6 +355,11 @@ export default function QueueScreen() {
 
   async function handleBatchConfirm({ reasonCodes, note }) {
     if (!armedBatch) return;
+    if (armedBatch.action === "clear" && armedBatch.items.some((item) => item.subject_type === "post")) {
+      setError("Open each post's detail and review its current content before clearing it.");
+      setArmedBatch(null);
+      return;
+    }
     setBusyAction("batch");
     setError("");
     setNotice("");
@@ -477,7 +486,7 @@ export default function QueueScreen() {
 
       {tab === "flagged" && canBatchClear && !selectionMode ? (
         <div className="inline-hint inline-hint--action">
-          <span>False positives can be cleared in bulk from the flagged queue.</span>
+          <span>Post approvals require reviewing each current content detail. Other subjects can be cleared in bulk.</span>
           <button type="button" className="button button--secondary" onClick={() => { setSelectionMode(true); setFocusedKey(""); }}>
             Bulk clear flagged
           </button>

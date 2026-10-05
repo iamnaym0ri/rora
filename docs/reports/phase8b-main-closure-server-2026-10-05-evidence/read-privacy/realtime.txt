@@ -1,0 +1,5 @@
+
+Rora Realtime Gateway contract — 29/29 checks passed
+[23:07:16.149] WARN: [realtime] refused to fan out a self-scoped topic with no audience
+    service: "rora-backend"
+    topic: "inbox"

@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-05T06:17:30.782253+00:00",
+  "browser": {
+    "passed": 3,
+    "failed": 0,
+    "command": "RORA_ADMIN_PORT=4190 npx playwright test tests/visual/review-version.spec.ts tests/visual/portal.spec.ts --grep 'review|flagged'",
+    "covers": [
+      "explicit refresh and fresh reviewed token after conflict",
+      "batch post release denied; detail required",
+      "queue image containment"
+    ]
+  },
+  "build": {
+    "passed": true,
+    "js": "index-DSLw5pjr.js",
+    "css": "index-SruM_Mj3.css",
+    "advisory": "Existing Vite chunk size >500 kB warning"
+  },
+  "legalServingIntegrity": true
+}

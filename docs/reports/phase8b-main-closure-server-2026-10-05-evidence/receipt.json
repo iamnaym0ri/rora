@@ -1,0 +1,139 @@
+{
+  "at": "2026-10-05T06:26:27.209688+00:00",
+  "checkpoint": "SERVER_MAIN_CONTRACT_READY",
+  "mainStatus": "LOCAL_COMPLETE_DEPENDENCY_PENDING",
+  "worktree": "/home/iamnaym0ri/projects/rora-p8b-main",
+  "branch": "server/phase8b-main-closure",
+  "deployedSource": "1941fe5ef4d6d41136f347e2a6946315b646930c",
+  "gitMainAtCheckpoint": "1941fe5ef4d6d41136f347e2a6946315b646930c",
+  "localEquivalentSourceTip": "2cf3d08e0b811476dc02dd2cdaca7ad9509695a9",
+  "verifiedSourceTree": "8c32993fe2e3e775cc2555a30c5d9eedc01e2173",
+  "publicationMethod": "Existing GitHub connector; exact file-tree verification; source committed as one scoped change on published main",
+  "reportOnlyTip": "Recorded after publication in owner-copy publication.json; resolve commit containing this receipt for repository report tip",
+  "services": {
+    "api": {
+      "id": "e5bc992c-a1e9-4485-a980-c32698cdb4db",
+      "status": "SUCCESS",
+      "createdAt": "2026-10-05T06:21:22.803Z",
+      "source": "1941fe5ef4d6d41136f347e2a6946315b646930c"
+    },
+    "dispatcher": {
+      "id": "d5363011-97f2-4c53-a893-d5cbb36d6d2d",
+      "status": "SUCCESS",
+      "createdAt": "2026-10-05T06:21:22.804Z",
+      "source": "1941fe5ef4d6d41136f347e2a6946315b646930c"
+    },
+    "embed": {
+      "id": "874e9ad4-a838-4a4c-897f-893e092eb0ca",
+      "status": "SUCCESS",
+      "createdAt": "2026-10-05T06:21:22.805Z",
+      "source": "1941fe5ef4d6d41136f347e2a6946315b646930c"
+    }
+  },
+  "webDeploymentStatuses": [
+    {
+      "context": "Vercel \u2013 rora-waitlist",
+      "state": "success",
+      "targetUrl": "https://vercel.com/joshua-nyamoris-projects/rora-waitlist/AMNbxWd5D4To5baWeETWtU5WRbcC",
+      "description": "Deployment has completed"
+    },
+    {
+      "context": "Vercel \u2013 rora-landing-page",
+      "state": "success",
+      "targetUrl": "https://vercel.com/joshua-nyamoris-projects/rora-landing-page/8NMD9vXrbbZXUC8BY6vs3E1DSi83",
+      "description": "Deployment has completed"
+    },
+    {
+      "context": "Vercel \u2013 rora",
+      "state": "success",
+      "targetUrl": "https://vercel.com/joshua-nyamoris-projects/rora/8SKm12qaiVBTyN84xnW2GVxQkrUc",
+      "description": "Deployment has completed"
+    }
+  ],
+  "adminAssets": [
+    {
+      "asset": "assets/index-DSLw5pjr.js",
+      "sha256": "98eb3abc05fb761382fa278375e516dc9c69c324363e439e49c72cd8cac981d6"
+    },
+    {
+      "asset": "assets/index-SruM_Mj3.css",
+      "sha256": "e041d6515d2ff93a5caf73fb77406d155d8b83beea4f2a173c1a54111c1f110d"
+    }
+  ],
+  "migrations": [
+    {
+      "name": "TRACK_B_2026-10-05_recipe_publication",
+      "sha256": "a0244bec8a4c4df24e53d0c6119df9328088a626bd7334979c646895841f4cc8",
+      "rollbackSha256": "8a6711cebd874eb39beffe8248071d2c3e1f7f2d2e0a55fa25c40c4ecb7df2d6"
+    },
+    {
+      "name": "TRACK_B_2026-10-05_reviewed_post_decisions",
+      "sha256": "d360f93d3f04cbb6c6e8e864c98e46e7b3e4e7a04fe06ee03b17cc9c514b619b",
+      "rollbackSha256": "498e2fc6bfe48f972f1221ec4abfcd87f8138e884a6dd5832c6c280d8f57f795"
+    }
+  ],
+  "migrationAppliedAt": "2026-10-05T06:21:12.948Z",
+  "rollbackSource": "235840be2c72b7d5284076934a9d1fc385adc360",
+  "backup": {
+    "name": "rora-recovery-20261005T041846Z.cms",
+    "bytes": 164294925,
+    "sha256": "7bb923c7bab957640e1b31971b95f18687e39ae248e987f8d2016efb37bd55db"
+  },
+  "push": {
+    "cohort": [
+      28,
+      30
+    ],
+    "protocol": 2,
+    "apns": "development",
+    "contract": "r5",
+    "changedFlag": false
+  },
+  "tests": {
+    "accountBindingStack": "20/20",
+    "privacyStack": "6/6; baseline 2/6",
+    "privacyUnits": "10/10",
+    "realtime": "29/29",
+    "reviewedDecisionsIntegrated": "19/19",
+    "editGateIntegrated": "31/31",
+    "moderationUnits": "49/49",
+    "metadataIntegrated": "94/94",
+    "metadataWorkerContract": "71 assertions",
+    "metadataDatabase": "10/10",
+    "existingRecipeContracts": "633 assertions",
+    "portalBrowser": "3/3",
+    "portalBuild": "PASS",
+    "legalServingIntegrity": "PASS",
+    "combinedMigrationRollbackAndAtomicFailure": "PASS",
+    "liveCatalogAndRuntimeRpc": "PASS",
+    "liveApiAndPortalBundleAndUnauthorizedDenial": "PASS",
+    "serviceDeploymentChecks": "all success"
+  },
+  "fixtures": "No production fixtures, messages, session changes or account changes; four isolated proof containers removed; encrypted backup retained privately",
+  "dependencies": [
+    {
+      "row": "Live moderator held-media inspection, classification/lowering actor audit and live stale route",
+      "need": "Access method for owner-confirmed existing root browser/session; role/session presence verified, no privilege elevation"
+    },
+    {
+      "row": "Live controlled create/edit review/refusal and viewer behavior",
+      "need": "Authenticated access to approved adult fixture account54 or another explicitly controlled suitable principal"
+    },
+    {
+      "row": "Physical account replacement and targeted logout/end-session regression",
+      "need": "Coordinator names test-device session privately and bounded window with owner/phone lead"
+    },
+    {
+      "row": "B/M source and installed artifact acknowledgment",
+      "need": "Coordinator-accepted Android B/M receipt and iMac matching build acknowledgment"
+    }
+  ],
+  "laterPhaseOnly": [
+    "Verse acceptance",
+    "final C and Android code4 signing/distribution",
+    "Play signing/key-backup custody",
+    "Apple token storage review",
+    "TestFlight production APNs transition",
+    "store/legal activation gates"
+  ]
+}

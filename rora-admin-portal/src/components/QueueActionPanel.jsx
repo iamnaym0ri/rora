@@ -71,6 +71,7 @@ export default function QueueActionPanel({
   const isSeedAsset = item.subject_type === "seed_asset";
   const available = Object.entries(ACTIONS).filter(([key, action]) => {
     if (key === "soft-hide" && isSeedAsset) return false;
+    if (key === "clear" && item.subject_type === "post") return false;
     return can(action.permission);
   });
   const meta = pending ? ACTIONS[pending] : null;
@@ -160,6 +161,7 @@ export default function QueueActionPanel({
 
         <div className="queue-panel__section">
           <h3>Actions</h3>
+          {item.subject_type === "post" ? <p>Open the full subject to review and clear its current content.</p> : null}
           {!available.length ? (
             <div className="empty-state empty-state--compact">
               Your tier does not permit any moderation action on this subject.

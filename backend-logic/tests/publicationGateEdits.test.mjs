@@ -30,6 +30,11 @@ const mocks = vi.hoisted(() => {
   const policy = { active: true, autoRemove: ["edit-gate-refused-fixture"], blocklist: ["edit-gate-held-fixture"], media: true, text: true };
   return {
     policy,
+    recipeKey: "reader",
+    withheld: false,
+    replayed: false,
+    listRows: null,
+    creates: [],
     policyReads: { autoRemove: 0 },
     state: null,
     existingPost: null,
@@ -67,10 +72,10 @@ vi.mock("../shared/db.js", () => {
   };
   const builder = (table) => {
     const chain = {
-      select: () => chain, eq: () => chain, in: () => chain, order: () => chain, limit: () => chain, is: () => chain,
+      not: () => chain, or: () => chain, contains: () => chain, select: () => chain, eq: () => chain, in: () => chain, order: () => chain, limit: () => chain, is: () => chain,
       maybeSingle: async () => ({ data: read(table), error: null }),
       single: async () => ({ data: read(table), error: null }),
-      then: (resolve, reject) => Promise.resolve({ data: read(table) ? [read(table)] : [], error: null }).then(resolve, reject),
+      then: (resolve, reject) => Promise.resolve({ data: table === "rora_posts" && mocks.listRows ? mocks.listRows : read(table) ? [read(table)] : [], error: null }).then(resolve, reject),
     };
     return chain;
   };
@@ -79,9 +84,9 @@ vi.mock("../shared/db.js", () => {
       from: builder,
       rpc: async (name, args) => {
         mocks.rpcCalls.push({ name, args });
-        if (name !== "mutate_reader_work_v1") throw new Error(`unexpected rpc ${name}`);
-        return { data: [{ outcome: "accepted", replayed: false, current_updated_at: "2026-10-03T12:00:01.000001+00:00",
-          work: { id: "41001", body: args.p_patch.body, visibility: args.p_patch.visibility, reader: args.p_patch.reader, updatedAt: "2026-10-03T12:00:01.000001+00:00" } }], error: null };
+        if (!["mutate_reader_work_v1", "mutate_showcase_work_v1"].includes(name)) throw new Error(`unexpected rpc ${name}`);
+        return { data: [{ outcome: "accepted", replayed: mocks.replayed, current_updated_at: "2026-10-03T12:00:01.000001+00:00",
+          work: { id: "41001", body: args.p_patch.body, visibility: args.p_patch.visibility, reader: args.p_patch.reader, showcase: args.p_patch.showcase, updatedAt: "2026-10-03T12:00:01.000001+00:00" } }], error: null };
       },
     },
     query: () => { throw new Error("unexpected legacy SQL"); },
@@ -90,14 +95,16 @@ vi.mock("../shared/db.js", () => {
 
 vi.mock("../verseArch/verseModel.js", async (importOriginal) => ({
   ...(await importOriginal()),
+  createVersePost: vi.fn(async (args) => { mocks.creates.push(args); const row = { id: 501, user_id: args.userId, verse_id: args.verseId, visibility: args.visibility, metadata: args.metadata, media: args.media, updated_at: "2026-10-03T12:00:00.000001+00:00" }; if (args.metadata?.showcase) mocks.workRow = row; return row; }),
+  upsertEmbeddingJob: vi.fn(async () => {}),
   getVersePost: vi.fn(async () => mocks.existingPost),
   updateVersePost: vi.fn(async (args) => { mocks.updates.push(args); return { id: args.postId, text_content: args.caption || null, media: args.media, metadata: args.metadata }; }),
-  fetchVerseById: vi.fn(async () => ({ verse_id: 41, owner_user_id: 7, is_predefined: false, compiled_payload: { name: "Fixture", manifest: { recipe: { key: "reader" } } } })),
+  fetchVerseById: vi.fn(async () => ({ verse_id: 41, owner_user_id: 7, is_predefined: false, compiled_payload: { name: "Fixture", manifest: { verseType: "aesthetic_club", recipe: { key: mocks.recipeKey } } } })),
   fetchActiveMembership: vi.fn(async () => ({ verse_id: 41, user_id: 7, subaccount_id: 9101, status: "active", role: "owner" })),
 }));
 vi.mock("../verseArch/services/recipeInstanceService.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  getActiveRecipeInstanceForVerse: vi.fn(async () => ({ id: "fixture-instance", status: "active", recipe_key: "reader", archetype_key: "editorial_journal" })),
+  getActiveRecipeInstanceForVerse: vi.fn(async () => ({ id: "fixture-instance", status: "active", recipe_key: mocks.recipeKey, archetype_key: mocks.recipeKey === "showcase_wall" ? "gallery_showcase" : "editorial_journal" })),
 }));
 vi.mock("../verseArch/shared/verseContentSubstrate.js", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -107,6 +114,13 @@ vi.mock("../verseArch/health/healthSignalRecorder.js", async (importOriginal) =>
   ...(await importOriginal()),
   notePostPublication: () => {},
 }));
+vi.mock("../verseArch/resources/verseResourceService.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  validateProfileImageResources: vi.fn(async () => ({ ok: true })),
+  describeDelegatedImages: vi.fn(async () => new Map()),
+  commitProfileImageResourceChange: vi.fn(async () => ({ ok: true })),
+}));
+
 vi.mock("../shared/mediaUpload.js", () => ({
   uploadToBucket: vi.fn(async ({ file, folder }) => {
     const objectKey = `${folder}/replacement-${file.originalname}`;
@@ -131,6 +145,7 @@ vi.mock("../roraArch/models/feedModel.js", async (importOriginal) => ({
 }));
 vi.mock("../moderationArch/moderationHooks.js", async (importOriginal) => ({
   ...(await importOriginal()),
+  filterPosts: vi.fn(async (rows) => mocks.withheld ? [] : rows),
   moderateMainPost: vi.fn(async () => ({ blocked: false, decision: null })),
 }));
 
@@ -138,15 +153,12 @@ const fetchCalls = [];
 vi.stubGlobal("fetch", vi.fn(async (url) => { fetchCalls.push(String(url)); return { ok: true, status: 200, text: async () => "{}", json: async () => ({}) }; }));
 
 const verseService = await import("../verseArch/verseService.js");
+const showcase = await import("../verseArch/recipes/showcaseRuntimeService.js");
 const reader = await import("../verseArch/recipes/readerRuntimeService.js");
 const feedService = await import("../roraArch/services/feedService.js");
-const { createHash } = await import("node:crypto");
-// The embed worker's post_source_revision, written out independently so the
-// test checks the binding rather than re-using the code under test.
-const sourceRevisionFor = ({ text = "", mediaUrls = [] }) => createHash("sha256").update(JSON.stringify([
-  String(text || ""),
-  (mediaUrls || []).map((item) => (typeof item === "string" ? item : String(item?.url || item?.image || item?.src || ""))),
-])).digest("hex");
+// Worker parity and stale-metadata release are separately proven by
+// recipePublication.contract.mjs against the real Python functions.
+const { sourceRevisionFor } = await import("../moderationArch/moderation/publicationGate.js");
 const { mediaUrlForObject, resetMediaReferenceKeys } = await import("../mediaArch/mediaReference.js");
 
 const USER = 7;
@@ -177,10 +189,16 @@ async function updateVersePost({ meta, files = [] }) {
 }
 
 const lastUpdate = () => mocks.updates[mocks.updates.length - 1];
-const revisionOf = (update) => sourceRevisionFor({ text: update.caption, mediaUrls: update.media });
+const revisionOf = (update) => sourceRevisionFor({ text: update.caption, mediaUrls: update.media, metadata: update.metadata });
 
 beforeEach(() => {
   mocks.policy.active = true;
+  mocks.recipeKey = "reader";
+  mocks.withheld = false;
+  mocks.replayed = false;
+  mocks.listRows = null;
+  mocks.creates.length = 0;
+  mocks.workRow = null;
   mocks.policyReads.autoRemove = 0;
   mocks.state = { visibility_state: "visible", decision_state: "clean", actioned_by: null, metadata: {} };
   mocks.existingPost = { id: POST, user_id: USER, text_content: "A harmless caption", media: [ORIGINAL], metadata: { primaryAesthetic: null, allowComments: true } };
@@ -202,6 +220,12 @@ describe("Verse post update (also Collection Atlas and Discovery Loop entries)",
     // Bound to exactly what is stored, so the worker can only ever act on this revision.
     expect(update.metadata.moderationGate.checks.sourceRevision).toBe(revisionOf(update));
     expect(response.body.review).toEqual({ status: "in_review", reason: "awaiting_human_review" });
+  });
+
+  test("freeform display tags cannot bypass an unchanged caption", async () => {
+    const response = await updateVersePost({ meta: { caption: "A harmless caption", mediaMeta: [ORIGINAL], vibeTags: ["edit-gate-refused-fixture"] } });
+    expect(response.statusCode).toBe(422);
+    expect(mocks.updates).toHaveLength(0);
   });
 
   test("an edit into refused content is never written", async () => {
@@ -301,7 +325,7 @@ describe("Collection Atlas entry update (keeps the stored metadata, so a stale b
   };
   beforeEach(() => {
     mocks.existingPost = { id: POST, user_id: USER, text_content: "An atlas note", media: [],
-      metadata: { collectionAtlas: { title: "Entry", note: "An atlas note" }, moderationGate: STALE_HOLD } };
+      metadata: { collectionAtlas: { title: "Entry", note: "An atlas note", sectionLabel: "Uncategorized" }, moderationGate: STALE_HOLD } };
   });
 
   test("a changed note is screened and the stored block is replaced, not carried", async () => {
@@ -313,8 +337,28 @@ describe("Collection Atlas entry update (keeps the stored metadata, so a stale b
     expect(update.metadata.moderationGate.checks.sourceRevision).toBe(revisionOf(update));
   });
 
+  test("a title-only partial edit is refused before write", async () => {
+    const response = await atlasUpdate({ caption: "An atlas note", mediaMeta: [], collectionAtlas: { title: "edit-gate-refused-fixture" } });
+    expect(response.statusCode).toBe(422);
+    expect(mocks.updates).toHaveLength(0);
+  });
+
+  test("a label-only partial edit is held, and existing title/note are preserved", async () => {
+    const response = await atlasUpdate({ caption: "An atlas note", mediaMeta: [], collectionAtlas: { sectionLabel: "edit-gate-held-fixture" } });
+    expect(response.statusCode).toBe(200);
+    expect(lastUpdate().metadata.collectionAtlas).toMatchObject({ title: "Entry", note: "An atlas note" });
+    expect(lastUpdate().metadata.moderationGate).toMatchObject({ hold: true });
+    expect(response.body.review.status).toBe("in_review");
+  });
+
+  test("omitting the recipe namespace preserves accepted metadata", async () => {
+    const response = await atlasUpdate({ caption: "An atlas note", mediaMeta: [] });
+    expect(response.statusCode).toBe(200);
+    expect(lastUpdate().metadata.collectionAtlas).toEqual(mocks.existingPost.metadata.collectionAtlas);
+  });
+
   test("an unchanged entry keeps its stored block", async () => {
-    const response = await atlasUpdate({ caption: "An atlas note", mediaMeta: [], collectionAtlas: { title: "Entry, renamed" } });
+    const response = await atlasUpdate({ caption: "An atlas note", mediaMeta: [], collectionAtlas: { title: "Entry" } });
     expect(response.statusCode).toBe(200);
     expect(lastUpdate().metadata.moderationGate).toEqual(STALE_HOLD);
     expect(mocks.policyReads.autoRemove).toBe(0);
@@ -333,6 +377,20 @@ describe("Reader work edit (typed route)", () => {
 
   beforeEach(() => { mocks.workRow = work("A harmless body"); });
 
+  test("Reader lists and deep opens withhold prose filtered by publication state", async () => {
+    mocks.withheld = true;
+    await expect(reader.getReaderWorkProjection({ verseId: 41, userId: USER, workId: 41001 })).rejects.toMatchObject({ httpStatus: 404 });
+    expect((await reader.listReaderWorks({ verseId: 41, userId: USER })).works).toEqual([]);
+  });
+
+  test("an entirely withheld Reader page still advances its cursor", async () => {
+    mocks.withheld = true;
+    mocks.listRows = Array.from({ length: 7 }, (_, i) => ({ ...mocks.workRow, id: 41001 + i }));
+    const response = await reader.listReaderWorks({ verseId: 41, userId: USER, limit: 6 });
+    expect(response.works).toEqual([]);
+    expect(response.nextCursor).toBeTruthy();
+  });
+
   test("a body edited into refused content is never written", async () => {
     await expect(edit("edit-gate-refused-fixture")).rejects.toMatchObject({ code: "content_refused", httpStatus: 422 });
     expect(mocks.rpcCalls).toHaveLength(0);
@@ -348,7 +406,7 @@ describe("Reader work edit (typed route)", () => {
       const [a, b] = mocks.rpcCalls;
       expect(a.args.p_patch.moderationGate).toMatchObject({ hold: true, holdReason: "awaiting_human_review", reasonCodes: ["targeted_harassment"] });
       expect(a.args.p_patch.moderationGate.checks.sourceRevision)
-        .toBe(sourceRevisionFor({ text: a.args.p_patch.body, mediaUrls: [] }));
+        .toBe(sourceRevisionFor({ text: a.args.p_patch.body, mediaUrls: [], metadata: { reader: a.args.p_patch.reader } }));
       expect(a.args.p_patch.moderationGate.heldAt).not.toBe(b.args.p_patch.moderationGate.heldAt);
       // The fingerprint names the author's change only, so the same retry key replays.
       expect(a.args.p_fingerprint).toBe(b.args.p_fingerprint);
@@ -356,6 +414,26 @@ describe("Reader work edit (typed route)", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  test.each(["title", "excerpt", "topic", "sourceLabel"])("a partial %s edit is refused before the typed RPC", async (field) => {
+    await expect(reader.mutateReaderWork({
+      verseId: 41, userId: USER, workId: 41001, operation: "edit",
+      body: { expectedUpdatedAt: mocks.workRow.updated_at, idempotencyKey: "00000000-0000-4000-8000-0000000000a1",
+        changes: { reader: { [field]: "edit-gate-refused-fixture" } } },
+    })).rejects.toMatchObject({ code: "content_refused", httpStatus: 422 });
+    expect(mocks.rpcCalls).toHaveLength(0);
+  });
+
+  test.each([true, false])("lost-response Reader retry reports current hold=%s, not the retained gate flag", async (pending) => {
+    mocks.replayed = true;
+    mocks.workRow.metadata.moderationGate = STALE_HOLD;
+    mocks.state = { visibility_state: pending ? "soft_hidden" : "visible", decision_state: pending ? "pending_review" : "clean",
+      metadata: { publicationGate: STALE_HOLD } };
+    const result = await edit("A harmless body");
+    expect(result.replayed).toBe(true);
+    expect(mocks.policyReads.autoRemove).toBe(0);
+    expect(result.review).toEqual(pending ? { status: "in_review", reason: "uncertain_result" } : undefined);
   });
 
   test("an edit that leaves the body alone is not re-screened and sends no gate key", async () => {
@@ -384,5 +462,129 @@ describe("Legacy Main upload route (/rora/upload)", () => {
     const response = await post({ type: "tweet", tweet: "Words with edit-gate-held-fixture" });
     expect(response.statusCode).toBe(200);
     expect(mocks.legacyUploads[0].metadata.moderationGate).toMatchObject({ hold: true, holdReason: "awaiting_human_review" });
+  });
+});
+
+
+describe("Public recipe creates and Discovery Loop partial edits", () => {
+  const create = async (key, metadata) => {
+    const response = res();
+    await verseService.createAestheticPost({
+      headers: {}, user: { id: USER }, params: {}, query: {}, files: [],
+      body: { meta: JSON.stringify({ caption: "A harmless body", [key]: metadata }) },
+      verseCtx: { userId: USER, verseId: 41, verseType: "aesthetic_club", subaccount: { id: 9101, user_id: USER },
+        manifest: { recipe: { key: key === "collectionAtlas" ? "collection_atlas" : key === "discoveryLoop" ? "discovery_loop" : "reader" } } },
+    }, response);
+    return response;
+  };
+  test.each(["reader", "collectionAtlas", "discoveryLoop"])("%s title-only prohibited create never reaches storage", async (key) => {
+    const response = await create(key, { title: "edit-gate-refused-fixture" });
+    expect(response.statusCode).toBe(422);
+    expect(mocks.creates).toHaveLength(0);
+  });
+  test("a Reader create with review-required excerpt writes its hold atomically", async () => {
+    const response = await create("reader", { title: "Harmless title", excerpt: "edit-gate-held-fixture" });
+    expect(response.statusCode).toBe(200);
+    expect(mocks.creates[0].metadata.moderationGate).toMatchObject({ hold: true });
+    expect(response.body.review.status).toBe("in_review");
+  });
+  test("Discovery Loop caption stays unchanged while tag-only edit is refused", async () => {
+    mocks.existingPost.metadata = { discoveryLoop: { title: "Harmless", caption: "A harmless caption" } };
+    const response = res();
+    await verseService.updateAestheticPost({
+      headers: {}, user: { id: USER }, params: {}, query: {}, files: [],
+      body: { meta: JSON.stringify({ postId: POST, caption: "A harmless caption", mediaMeta: [ORIGINAL],
+        discoveryLoop: { tags: ["edit-gate-refused-fixture"] } }) },
+      verseCtx: { userId: USER, verseId: 41, verseType: "media_social", subaccount: { id: 9101, user_id: USER },
+        manifest: { recipe: { key: "discovery_loop" } } },
+    }, response);
+    expect(response.statusCode).toBe(422);
+    expect(mocks.updates).toHaveLength(0);
+  });
+});
+
+describe("Showcase typed writer", () => {
+  const COVER = "00000000-0000-4000-8000-000000000012";
+  const mutate = (changes) => showcase.mutateShowcaseWork({
+    verseId: 41, userId: USER, workId: 41001, operation: "edit", body: {
+      expectedUpdatedAt: "2026-10-03T12:00:00.000001+00:00", idempotencyKey: "00000000-0000-4000-8000-0000000000a1",
+      changes: { showcase: changes },
+    },
+  });
+  beforeEach(() => {
+    mocks.recipeKey = "showcase_wall";
+    mocks.workRow = { id: 41001, user_id: USER, verse_id: "41", verse_subaccount_id: 9101, text_content: "", media: [], visibility: "public",
+      metadata: { showcase: { kind: "work", title: "Harmless title", coverResourceId: COVER, publishedAt: "2026-10-01T00:00:00.000Z" } },
+      updated_at: "2026-10-03T12:00:00.000001+00:00" };
+  });
+  test("Showcase lists, deep opens and image bytes withhold filtered metadata", async () => {
+    mocks.withheld = true;
+    const context = { verseId: 41, userId: USER, verse: { owner_user_id: USER }, viewerScope: "member" };
+    await expect(showcase.getShowcaseWork(context, 41001)).rejects.toMatchObject({ httpStatus: 404 });
+    await expect(showcase.getShowcaseWorkImageTarget(context, 41001)).rejects.toMatchObject({ httpStatus: 404 });
+    expect((await showcase.listShowcaseWorks(context)).works).toEqual([]);
+  });
+  test("an entirely withheld Showcase page still advances its cursor", async () => {
+    mocks.withheld = true;
+    mocks.listRows = Array.from({ length: 7 }, (_, i) => ({ ...mocks.workRow, id: 41001 + i, created_at: "2026-10-01T00:00:00.000Z" }));
+    const response = await showcase.listShowcaseWorks({ verseId: 41, userId: USER, verse: { owner_user_id: USER }, viewerScope: "member" }, { limit: 6 });
+    expect(response.works).toEqual([]);
+    expect(response.nextCursor).toBeTruthy();
+  });
+  test("title-only create is refused before storage", async () => {
+    mocks.workRow = null;
+    await expect(showcase.createShowcaseWork({ verseId: 41, userId: USER, body: {
+      idempotencyKey: "00000000-0000-4000-8000-0000000000a1", showcase: { title: "edit-gate-refused-fixture", coverResourceId: COVER },
+    } })).rejects.toMatchObject({ code: "content_refused", httpStatus: 422 });
+    expect(mocks.creates).toHaveLength(0);
+  });
+  test.each([true, false])("lost-response Showcase create retry reports current hold=%s", async (pending) => {
+    mocks.workRow.metadata.moderationGate = STALE_HOLD;
+    mocks.state = { visibility_state: pending ? "soft_hidden" : "visible", decision_state: pending ? "pending_review" : "clean",
+      metadata: { publicationGate: STALE_HOLD } };
+    const response = await showcase.createShowcaseWork({ verseId: 41, userId: USER, body: {
+      idempotencyKey: "00000000-0000-4000-8000-0000000000a1", showcase: { title: "Harmless title", coverResourceId: COVER },
+    } });
+    expect(response.replayed).toBe(true);
+    expect(mocks.creates).toHaveLength(0);
+    expect(response.review).toEqual(pending ? { status: "in_review", reason: "uncertain_result" } : undefined);
+  });
+  test.each([true, false])("lost-response Showcase edit retry reports current hold=%s", async (pending) => {
+    mocks.replayed = true;
+    mocks.workRow.metadata.moderationGate = STALE_HOLD;
+    mocks.state = { visibility_state: pending ? "soft_hidden" : "visible", decision_state: pending ? "pending_review" : "clean",
+      metadata: { publicationGate: STALE_HOLD } };
+    const response = await mutate({ title: "Harmless title" });
+    expect(response.replayed).toBe(true);
+    expect(mocks.policyReads.autoRemove).toBe(0);
+    expect(response.review).toEqual(pending ? { status: "in_review", reason: "uncertain_result" } : undefined);
+  });
+  test("held create stores gate block and returns in-review feedback", async () => {
+    mocks.workRow = null;
+    const response = await showcase.createShowcaseWork({ verseId: 41, userId: USER, body: {
+      idempotencyKey: "00000000-0000-4000-8000-0000000000a1", showcase: { title: "edit-gate-held-fixture", coverResourceId: COVER },
+    } });
+    expect(mocks.creates[0].metadata.moderationGate.hold).toBe(true);
+    expect(response.review.status).toBe("in_review");
+  });
+  test.each(["title", "statement", "medium", "year", "series", "credits", "client", "location", "dimensions", "processNote"])("%s-only edit is refused before RPC", async (field) => {
+    // year is bounded at 20 characters, so use a short synthetic policy pattern.
+    mocks.policy.autoRemove = ["refuse-fixture"];
+    try { await expect(mutate({ [field]: "refuse-fixture" })).rejects.toMatchObject({ code: "content_refused", httpStatus: 422 }); }
+    finally { mocks.policy.autoRemove = ["edit-gate-refused-fixture"]; }
+    expect(mocks.rpcCalls).toHaveLength(0);
+  });
+  test("held series partial edit preserves title and carries gate in the single CAS write", async () => {
+    const response = await mutate({ series: "edit-gate-held-fixture" });
+    expect(mocks.rpcCalls[0].name).toBe("mutate_showcase_work_v1");
+    expect(mocks.rpcCalls[0].args.p_patch.showcase.title).toBe("Harmless title");
+    expect(mocks.rpcCalls[0].args.p_patch.moderationGate).toMatchObject({ hold: true });
+    expect(response.review.status).toBe("in_review");
+  });
+  test("a failed required policy read holds metadata edits", async () => {
+    mocks.policy.active = false;
+    const response = await mutate({ title: "New harmless title" });
+    expect(response.review.reason).toBe("provider_unavailable");
+    expect(mocks.rpcCalls[0].args.p_patch.moderationGate).toMatchObject({ hold: true });
   });
 });

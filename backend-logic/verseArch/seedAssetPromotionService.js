@@ -353,6 +353,9 @@ export async function syncPromotedPostModerationState({
   const previous = await repository.getSubjectState(SUBJECT_TYPES.POST, promotedPostId);
 
   if (previous) {
+    // Seed approval covers the seed asset. It cannot release an independently
+    // edited/reviewed promoted post; approve that post's displayed snapshot.
+    if (nextVisibilityState === VISIBILITY_STATES.VISIBLE) return previous;
     if (
       previous.visibility_state === nextVisibilityState
       && previous.decision_state === nextDecisionState
@@ -372,6 +375,7 @@ export async function syncPromotedPostModerationState({
   }
 
   return repository.upsertSubjectState({
+    automatic: true,
     subjectType: SUBJECT_TYPES.POST,
     subjectId: promotedPostId,
     originArchitecture: "verse",

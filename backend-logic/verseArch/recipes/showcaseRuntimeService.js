@@ -1,3 +1,4 @@
+import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Showcase Wall canonical runtime boundary (gallery_showcase.showcase_wall).
 //
@@ -22,6 +23,8 @@ import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js"
 // authority, and never accepts an actor, role, capability, recipe identity or
 // Resource visibility claim from the request body.
 
+import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../../moderationArch/moderation/publicationGate.js";
+import { EDIT_DECISIONS, screenPostEdit } from "../../moderationArch/moderation/publicationEditGate.js";
 import crypto from "node:crypto";
 
 import { supabase } from "../../shared/db.js";
@@ -560,6 +563,7 @@ export function projectShowcaseWork(context, row, artist, imageInfo) {
   return {
     id: String(row.id),
     showcase,
+    ...(row._moderation ? { _moderation: row._moderation } : {}),
     visibility: String(row.visibility || "public"),
     image: projectWorkImage(context, row, imageInfo),
     caption: String(row.text_content || "").slice(0, 1200),
@@ -574,7 +578,7 @@ export function projectShowcaseWork(context, row, artist, imageInfo) {
   };
 }
 
-async function fetchWorkRow(context, workId) {
+async function fetchWorkRow(context, workId, { forMutation = false } = {}) {
   const id = requirePositiveId(workId, "SHOWCASE_WORK_NOT_FOUND");
   const { data, error } = await supabase
     .from("rora_posts")
@@ -595,7 +599,10 @@ async function fetchWorkRow(context, workId) {
   if (!decision.canView) {
     throw new ShowcaseRuntimeError("SHOWCASE_WORK_NOT_FOUND", "Work not found.", 404);
   }
-  return data;
+  if (forMutation && context.isOwner) return data;
+  const [visible] = await filterRecipePublicationRows([data], context.userId);
+  if (!visible) throw new ShowcaseRuntimeError("SHOWCASE_WORK_NOT_FOUND", "Work not found.", 404);
+  return visible;
 }
 
 async function loadArtist(context) {
@@ -655,7 +662,9 @@ export async function listShowcaseWorks(context, { series = null, limit, cursor 
     hasMore = rows.length > pageSize;
   }
 
-  const visible = rows.filter((row) => evaluateSelfVersePostVisibility(row, {
+  // Consume the raw page before filtering so a fully held page still advances.
+  const rawPage = rows.slice(0, pageSize);
+  const visible = (await filterRecipePublicationRows(rawPage, context.userId)).filter((row) => evaluateSelfVersePostVisibility(row, {
     userId: context.userId,
     ownerUserId: context.verse.owner_user_id,
     isActiveMember: context.viewerScope !== "public",
@@ -663,7 +672,7 @@ export async function listShowcaseWorks(context, { series = null, limit, cursor 
   const page = visible.slice(0, pageSize);
   const [artist, images] = await Promise.all([loadArtist(context), loadWorkImages(context, page)]);
   const works = page.map((row) => projectShowcaseWork(context, row, artist, images.get(String(row.id)))).filter(Boolean);
-  const last = page[page.length - 1];
+  const last = rawPage[rawPage.length - 1];
   return {
     works,
     nextCursor: hasMore && last
@@ -906,6 +915,9 @@ async function bindWorkImage(context, resourceId, previousResourceId) {
  */
 export async function getShowcaseWorkImageAccess(context, workId) {
   const row = await fetchWorkRow(context, workId);
+  if (row._moderation?.moderationState && row._moderation.moderationState !== "visible") {
+    throw new ShowcaseRuntimeError("SHOWCASE_MEDIA_NOT_FOUND", "This work image is unavailable.", 404);
+  }
   const showcase = isObject(row?.metadata?.showcase) ? row.metadata.showcase : null;
   const resourceId = String(showcase?.coverResourceId || "").trim().toLowerCase();
   if (!UUID_RE.test(resourceId)) {
@@ -942,6 +954,9 @@ export async function getShowcaseWorkImageAccess(context, workId) {
  */
 export async function getShowcaseWorkImageTarget(context, workId) {
   const row = await fetchWorkRow(context, workId);
+  if (row._moderation?.moderationState && row._moderation.moderationState !== "visible") {
+    throw new ShowcaseRuntimeError("SHOWCASE_MEDIA_NOT_FOUND", "This work image is unavailable.", 404);
+  }
   const showcase = isObject(row?.metadata?.showcase) ? row.metadata.showcase : null;
   const resourceId = String(showcase?.coverResourceId || "").trim().toLowerCase();
   if (!UUID_RE.test(resourceId)) {
@@ -1024,7 +1039,9 @@ export async function createShowcaseWork({ verseId, userId, body }) {
   const prior = Array.isArray(priorRows) ? priorRows[0] : null;
   if (prior) {
     const [artist, images] = await Promise.all([loadArtist(context), loadWorkImages(context, [prior])]);
-    return { replayed: true, work: projectShowcaseWork(context, prior, artist, images.get(String(prior.id))) };
+    const review = await getRecipePublicationReview(prior.id);
+    return { replayed: true, work: projectShowcaseWork(context, prior, artist, images.get(String(prior.id))),
+      ...(review ? { review } : {}) };
   }
 
   // The image must be a staged Showcase-authority Resource this actor owns. A
@@ -1055,6 +1072,11 @@ export async function createShowcaseWork({ verseId, userId, body }) {
   if (!verseType) {
     throw new ShowcaseRuntimeError("SHOWCASE_CONTEXT_INVALID", "This Showcase has no resolved verse type.", 503);
   }
+  const gate = await screenForPublication({ metadata: { showcase }, surface: "showcase_work" });
+  if (gate.outcome === GATE_OUTCOMES.REJECTED) {
+    throw new ShowcaseRuntimeError("content_refused", gate.safeReason, 422);
+  }
+  const block = gateBlockFor(gate);
   const created = await verseModel.createVersePost({
     userId: context.userId,
     verseSubaccountId: context.actorSubaccount.id,
@@ -1066,6 +1088,7 @@ export async function createShowcaseWork({ verseId, userId, body }) {
     visibility,
     metadata: {
       showcase,
+      ...(block ? { moderationGate: block } : {}),
       showcaseIntake: { key: idempotencyKey, actorUserId: context.userId },
     },
     ...SHOWCASE_FEED_V2,
@@ -1096,7 +1119,7 @@ export async function createShowcaseWork({ verseId, userId, body }) {
     work = featured?.work || null;
   }
   if (!work) work = await getShowcaseWork(context, row.id);
-  return { replayed: false, work };
+  return { replayed: false, work, ...(block?.hold ? { review: { status: "in_review", reason: block.holdReason } } : {}) };
 }
 
 function mapMutationOutcome(row) {
@@ -1141,11 +1164,12 @@ export async function mutateShowcaseWork({ verseId, userId, workId, operation, b
   // PostgreSQL microseconds and manufacture false stale-write failures.
   const expectedUpdatedAt = String(body.expectedUpdatedAt);
 
-  const existing = await fetchWorkRow(context, workId);
+  const existing = await fetchWorkRow(context, workId, { forMutation: true });
   const existingShowcase = isObject(existing.metadata?.showcase) ? existing.metadata.showcase : null;
   const previousCover = String(existingShowcase?.coverResourceId || "").trim().toLowerCase() || null;
   let patch = {};
   let nextCover = previousCover;
+  let editGate = null;
 
   if (operation === "feature") {
     if (typeof body.featured !== "boolean") {
@@ -1180,6 +1204,15 @@ export async function mutateShowcaseWork({ verseId, userId, workId, operation, b
     // Preserve unknown/future-safe siblings the normalizer does not own; the SQL
     // authority independently pins `featured` and `publishedAt`.
     patch = { showcase: { ...existingShowcase, ...showcase }, visibility };
+    editGate = await screenPostEdit({
+      previous: { text: existing.text_content, media: existing.media, metadata: existing.metadata },
+      next: { text: existing.text_content, media: existing.media, metadata: { ...existing.metadata, showcase: patch.showcase } },
+      postId: existing.id,
+      surface: "showcase_work_edit",
+    });
+    if (editGate.decision === EDIT_DECISIONS.REFUSED) {
+      throw new ShowcaseRuntimeError("content_refused", editGate.safeReason, 422);
+    }
   }
 
   const payloadFingerprint = fingerprint({
@@ -1198,7 +1231,9 @@ export async function mutateShowcaseWork({ verseId, userId, workId, operation, b
     p_idempotency_key: idempotencyKey,
     p_fingerprint: payloadFingerprint,
     p_operation: operation,
-    p_patch: patch,
+    p_patch: editGate && editGate.decision !== EDIT_DECISIONS.UNCHANGED
+      ? { ...patch, moderationGate: editGate.moderationGate || null }
+      : patch,
   });
   if (error) throw error;
   const semantic = mapMutationOutcome(Array.isArray(data) ? data[0] : data);
@@ -1216,9 +1251,12 @@ export async function mutateShowcaseWork({ verseId, userId, workId, operation, b
     updated_at: accepted.updatedAt ?? semantic.currentUpdatedAt ?? existing.updated_at,
   };
   const [artist, images] = await Promise.all([loadArtist(context), loadWorkImages(context, [mergedRow])]);
+  const review = !semantic.replayed && editGate?.review
+    ? editGate.review : await getRecipePublicationReview(workId);
   return {
     replayed: semantic.replayed,
     demotedIds: semantic.demotedIds,
+    ...(review ? { review } : {}),
     work: projectShowcaseWork(context, mergedRow, artist, images.get(String(mergedRow.id))),
   };
 }
@@ -1229,7 +1267,7 @@ export async function deleteShowcaseWork({ verseId, userId, workId, expectedUpda
   if (!Number.isFinite(new Date(expected).getTime())) {
     throw new ShowcaseRuntimeError("SHOWCASE_STALE_COORDINATE_INVALID", "A valid work revision is required.", 400);
   }
-  const existing = await fetchWorkRow(context, workId);
+  const existing = await fetchWorkRow(context, workId, { forMutation: true });
   if (String(existing.updated_at || "") !== expected) {
     throw new ShowcaseRuntimeError("SHOWCASE_STALE_WRITE", "This work changed elsewhere. Refresh before deleting it.", 409, {
       currentUpdatedAt: existing.updated_at || null,

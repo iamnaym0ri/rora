@@ -133,7 +133,11 @@ function shapeThreadSummary({
     viewerRole: selfParticipant?.role || (thread.kind === "group" ? "member" : null),
     participants: (allParticipants || []).map((p) => ({
       userId: Number(p.user_id || p.userId),
-      lastReadAt: p.last_read_at || p.lastReadAt || null,
+      // Read positions belong to the requesting seat, not its peers. Keep
+      // the own-position contract without exposing another person's reads.
+      ...(Number(p.user_id ?? p.userId) === Number(selfParticipant?.user_id ?? selfParticipant?.userId)
+        ? { lastReadAt: p.last_read_at || p.lastReadAt || null }
+        : {}),
       joinedAt: p.joined_at || p.joinedAt || null,
       role: p.role || (thread.kind === "group" ? "member" : null),
     })),
