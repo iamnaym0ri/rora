@@ -1,7 +1,9 @@
 # Authenticated inbox conversation follow-up — 5 October 2026
 
-Status: implementation and isolated current-schema proof complete. Deployment,
-live session checks and both phones' shared UI acceptance are separate checkpoints.
+Status: implementation and isolated current-schema proof complete. The parent
+follow-up report records applied production SQL and deployed session checks at
+S-next `6b88d0c3a341061a2e078bde50852f3663331330`. Both phones' shared UI acceptance
+remains a separate checkpoint.
 The exact additive contract is `docs/mobile/main-inbox-v2-contract-2026-10-05.md`.
 
 The DM notification producer deliberately stores body-free generic carrier events

@@ -1,0 +1,137 @@
+{
+  "at": "2026-10-05T19:21:17.352Z",
+  "mode": "verify",
+  "manifest": {
+    "name": "TRACK_B_2026-10-05_inbox_conversations",
+    "sha256": "403d5690a40511d9300af2372d4ed3a460fb81c89d7b17b5f6eccf73bb997cd2",
+    "rollbackSha256": "160bdfe677e4381f20a15658c9cf60fdcb91fd2c69ce85646fbfc6045f9f3884"
+  },
+  "steps": [
+    {
+      "name": "live_catalog_matches_rehearsal",
+      "pass": true
+    },
+    {
+      "name": "service_role_only",
+      "pass": true,
+      "rows": [
+        {
+          "signature": "inbox_conversation_snapshot_v2(bigint,bigint,bigint[])",
+          "anon": false,
+          "authenticated": false,
+          "service_role": true
+        },
+        {
+          "signature": "main_thread_unread_counts_v1(bigint)",
+          "anon": false,
+          "authenticated": false,
+          "service_role": true
+        },
+        {
+          "signature": "main_unread_message_count_v1(bigint)",
+          "anon": false,
+          "authenticated": false,
+          "service_role": true
+        },
+        {
+          "signature": "mutate_inbox_presentation_v2(bigint,text,bigint,text[],jsonb,bigint[])",
+          "anon": false,
+          "authenticated": false,
+          "service_role": true
+        }
+      ]
+    },
+    {
+      "name": "backend_runtime_identity_reads_new_functions",
+      "pass": true,
+      "identity": "backend_service_role",
+      "rpcCount": 3,
+      "emptyExpectedResults": true
+    }
+  ],
+  "before": [
+    {
+      "signature": "inbox_conversation_snapshot_v2(bigint,bigint,bigint[])",
+      "md5": "ff473b3b9b4d330d151eba2c0b8326a9",
+      "security_definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    },
+    {
+      "signature": "main_thread_unread_counts_v1(bigint)",
+      "md5": "95c4b3ced17e9e337ae452c0bcf2beec",
+      "security_definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    },
+    {
+      "signature": "main_unread_message_count_v1(bigint)",
+      "md5": "00801e542a7e638188f531768487d4b4",
+      "security_definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    },
+    {
+      "signature": "mutate_inbox_presentation_v2(bigint,text,bigint,text[],jsonb,bigint[])",
+      "md5": "43448a40a6d62490eaf39fb94f68b67e",
+      "security_definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    }
+  ],
+  "after": [
+    {
+      "signature": "inbox_conversation_snapshot_v2(bigint,bigint,bigint[])",
+      "md5": "ff473b3b9b4d330d151eba2c0b8326a9",
+      "security_definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    },
+    {
+      "signature": "main_thread_unread_counts_v1(bigint)",
+      "md5": "95c4b3ced17e9e337ae452c0bcf2beec",
+      "security_definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    },
+    {
+      "signature": "main_unread_message_count_v1(bigint)",
+      "md5": "00801e542a7e638188f531768487d4b4",
+      "security_definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    },
+    {
+      "signature": "mutate_inbox_presentation_v2(bigint,text,bigint,text[],jsonb,bigint[])",
+      "md5": "43448a40a6d62490eaf39fb94f68b67e",
+      "security_definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    }
+  ],
+  "complete": true
+}
