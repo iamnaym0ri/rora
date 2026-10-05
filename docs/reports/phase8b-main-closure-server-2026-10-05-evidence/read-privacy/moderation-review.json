@@ -1,0 +1,30 @@
+{
+  "reviewedAtUtc": "2026-10-05T06:12:12.795535+00:00",
+  "reviewedWorktree": "/home/iamnaym0ri/projects/rora-p8b-main-moderation",
+  "baseCommit": "dd9b2c04cf8ebc0d65e5083fb37438c847739c5e",
+  "sourceSha256": {
+    "backend-logic/scripts/sql/TRACK_B_2026-10-05_reviewed_post_decisions.sql": "d360f93d3f04cbb6c6e8e864c98e46e7b3e4e7a04fe06ee03b17cc9c514b619b",
+    "backend-logic/scripts/sql/TRACK_B_2026-10-05_reviewed_post_decisions.rollback.sql": "498e2fc6bfe48f972f1221ec4abfcd87f8138e884a6dd5832c6c280d8f57f795",
+    "backend-logic/moderationArch/privilege/reviewedPostService.js": "992d8c9cae0d16f41e94ac6a8e98da02a697525ef11abe9f0d95ba1be03b26c1",
+    "backend-logic/moderationArch/privilege/privilegeRouter.js": "024d73b5ec33571e0c5456d1190ac6b718fc8fc0f37bde7c894490dd7b249b33",
+    "backend-logic/moderationArch/privilege/contentClassificationService.js": "328db576f07c4ba19827c53174ae423ec45ebb0039db12875f3ab493e9d4bf3a",
+    "backend-logic/moderationArch/appeals/appealService.js": "8977b74237c0038139121f57218ec4aef6275507d6bbebe87364e33ee913ec02",
+    "backend-logic/moderationArch/moderation/repository.js": "77e21aece5f575404ad2a29ae786051f2fa16733d203521c1594dacc5ea8b11e",
+    "backend-logic/verseArch/seedAssetPromotionService.js": "2f2e2d61db8f140d655083c5a854c70e5828c04ff1808bc203cd92c378157d1e",
+    "rora-admin-portal/src/screens/ContentDetailScreen.jsx": "8aad3b171ca3a8413e19f596a8f5400e2768aa9abd09128706e4433591026da9",
+    "rora-admin-portal/src/screens/AppealDetailScreen.jsx": "145ce7d690d799fe1eaf7d24b923b81be77c28972cac64a280bd5eec2cad6889",
+    "rora-admin-portal/src/screens/QueueScreen.jsx": "be221ce3b2cf71778debdb2912440bf9ddd967f0b7a7ea8c619553ed28a3d022",
+    "rora-admin-portal/src/components/QueueActionPanel.jsx": "f2febaf7cdd2e6bdac5bae8728476f81106816f5dfd95126e3006a168ad925cb"
+  },
+  "evidenceInspected": {
+    "at": "2026-10-05T06:12:05.406Z",
+    "passed": 19,
+    "failed": 0
+  },
+  "independentExecution": false,
+  "reviewerChangesToTargetTree": false,
+  "blockingFinding": "Clear/batch Clear could bypass higher-tier restore authority on existing human restrictions",
+  "findingResolution": "Reviewed revised RPC applies locked restore hierarchy also to clear of non-visible human decisions; helper added explicit tier/batch regression and proof is 19/19",
+  "remainingBlockingFindings": [],
+  "nonblockingNote": "Appeal HTTP retry still emits outer asynchronous APPEAL_OVERTURNED audit per request; transactional decision/appeal-event audit dedupes. Sent to implementer."
+}
