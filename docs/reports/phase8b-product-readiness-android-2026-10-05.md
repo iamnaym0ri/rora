@@ -5,7 +5,7 @@ Android Claude assignment (`docs/parking.md`, 5 Oct 2026, 14:52–14:54 Chicago)
 `phase8b-product-readiness-android-2026-10-05-evidence/`. **Status file:** `docs/mobile/product-readiness/android-status.json`.
 **Owner copy:** `C:\Users\Joshua\Downloads\roraDev\2026-10-05-phase8b-main-closure-android\`.
 
-**Status: LIVING REPORT, checkpoint 4. Stage 2 (Main), WORKING — not `MAIN_ANDROID_READY`. Candidate C3 = `ff8380da8d432bab8fc4e640aa6767b583a136ce` (published, installed on the A16 as pr-6). Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
+**Status: LIVING REPORT, checkpoint 5. Stage 2 (Main), WORKING — not `MAIN_ANDROID_READY`. Candidate C4 = `21c6ba73172838347093ef9b8c3755ef9e932e04` (published, installed on the A16 as pr-7). Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
 
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT. Tiers: *live* (real server, real app on the A16),
 *harness* (an answer injected through DevTools before the server; the case says which), *unit/contract* (node).
@@ -162,6 +162,17 @@ scrollTop 500**, at +0.6 s and +3.1 s; "Load older" still offered; the return's 
 Not covered by this fix (recorded): a shared Main/Verse post opened from a DM and Back keeps the pages but not the
 position; the Verse preview's Back goes to the Verse hub, not the conversation.
 
+**Owner request via the iPhone track — older messages load by themselves (`21c6ba73`, merge of `8af46d8b`).** The
+owner asked the iPhone track (~22:25Z) for "auto pagination instead of a button … make sure the android picks up on
+this change"; the iPhone track built it in shared code on C1 and published it for Android. Reviewed and merged here:
+within max(480 px, one screen) of the top the next older page is asked for (one at a time, never in the settle window
+after opening or returning), the message being read is put back where it sat after the page lands (only if it moved:
+Chrome anchors by itself, WebKit does not), and a failed older page keeps the conversation with "Couldn't load older
+messages." and Try again in place (it used to replace the conversation with an error). **Device (pr-7, 22:47Z,
+`runs/history-roundtrip-pr-7-auto-older.json`): PASS** — no button; scrolling up loaded 40 → 80 → 120 rows by itself
+with the message being read kept in view; the profile round trip kept 120 rows, the same top message within 1 px,
+scrollTop 500 → 499 (one covering `limit=120` reread).
+
 **Reproduced on the A16 (pr-1, 21:08Z, live, read-only; `scripts/history-profile-roundtrip.mjs`,
 `runs/history-roundtrip-pr-1-before-fix.json`):** conversation 2 opened with 40 rows; "Load older messages" → 80;
 parked at scrollTop 500 (top row a missMakim4 message); header name → `/profile/iamnaym0ri` → "Back from profile" →
@@ -222,7 +233,8 @@ also lack an index; the confirmation above uses only real taps.)
 | Tag | Source | APK SHA-256 | Installed | Notes |
 |---|---|---|---|---|
 | mc-n1 | `a8bda457` | `efc8d587…618fa` | 18:52:30Z | carried from the previous checkpoint; = C0's Android app code |
-| pr-6 = **C3** | `ff8380da` (C2 + inbox r2 fix `d9f954a1` + iOS `01a5e36c` + Android Back fix) | `f2efe48d280cc5b2f76b9972545218244753415549bd994d5ac4d5a4e58631cc`, 25,040,178 B | 22:42:05Z, in place | web assets 159, digest `a983ce0e…51e5` = synced; cold 1.1 s, account 30, binding active. Back in a Verse PASS (`runs/verse-back-pr-6.json`); launcher and menus regressions PASS |
+| pr-7 = **C4** | `21c6ba73` (C3 + the iPhone track's `8af46d8b`, auto-loading history) | `f465a385d26aaf620cfc1e0a1c2c962a0464d70259b36b2d6c8a26572ba57f26`, 25,041,034 B | 22:46:54Z, in place | web assets 159, digest `af3f3555…5011` = synced; cold 1.2 s, account 30, binding active; auto-loading history and the round trip PASS |
+| pr-6 = C3 | `ff8380da` (C2 + inbox r2 fix `d9f954a1` + iOS `01a5e36c` + Android Back fix) | `f2efe48d280cc5b2f76b9972545218244753415549bd994d5ac4d5a4e58631cc`, 25,040,178 B | 22:42:05Z, in place | web assets 159, digest `a983ce0e…51e5` = synced; cold 1.1 s, account 30, binding active. Back in a Verse PASS (`runs/verse-back-pr-6.json`); launcher and menus regressions PASS |
 | pr-5 | `61ff3b96` (C2 + inbox r2 fix + iOS `01a5e36c`) | `aca3d45a8892849f92b837c20a99c6469c0b7b47f6abcbe83554bcc4590e3bd2`, 25,040,026 B | 22:35:38Z | inbox r2 device check PASS (`runs/inbox-pr-5.json`); Back in a Verse FAIL before the fix (`runs/verse-back-pr-5.json`) |
 | pr-4 = C2 | `20480424` (C1 + accessibility batch) | `5c08a3f692a4ba3ccb3b39c4ae9175e27af52653ac278030f80ec06c3ffeef1c`, 25,040,182 B | 22:25:50Z, in place | web assets 159, digest `4bc4fd38…4054` = synced; accessibility PASS (§3.4) |
 | pr-3 = C1 | `7c71eb67` (owner decisions on `53803f26`) | `daca5825f34eb31cd09d23b4bb035be70b75082563c21bccaf23cffa7d21047a`, 25,039,118 B | 22:22:13Z, in place | web assets 159, digest `bffe4423…80bc` = synced; cold 1.1 s, account 30, binding active. Menus (`runs/menus-pr-3.json`): **PASS** — phone menu Settings / Verse Settings / Take the tour / Send feedback / Report a bug / Cancel (no Create on Main, no Log out); profile sheets without Main posts; no Create or composer on Feed, Overview, Verse Hub, Messages; Settings shows Log out |

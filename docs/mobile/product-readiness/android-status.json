@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "WORKING: candidate C3 published and verified on the A16; remaining Main rows need owner windows (W-A traffic, W-M TalkBack/Report/call) or the server (W-S); not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-05T22:44:22Z",
+  "trackState": "WORKING: candidate C4 published and verified on the A16; remaining Main rows need owner windows (W-A traffic, W-M TalkBack/Report/call) or the server (W-S); not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-05T22:48:17Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -19,13 +19,19 @@
       "givenTo": "android track directly (owner)",
       "decision": "Remove the logout button from the menu.",
       "applied": "7c71eb67 (phone menu sheet's Log out removed; signing out stays in Settings: header Log out and Sessions > Sign out)"
+    },
+    {
+      "atUtc": "2026-10-05T~22:25Z",
+      "givenTo": "iPhone track directly (owner), with 'make sure the android picks up on this change'",
+      "decision": "DM history loads older messages automatically instead of a 'Load older' button",
+      "applied": "8af46d8b (iPhone track, shared code) reviewed and merged by Android in 21c6ba73"
     }
   ],
   "candidate": {
-    "id": "C3",
-    "sha": "ff8380da8d432bab8fc4e640aa6767b583a136ce",
+    "id": "C4",
+    "sha": "21c6ba73172838347093ef9b8c3755ef9e932e04",
     "integrationReady": true,
-    "supersedes": "C2 20480424bcea678cb22495c769441ff23737f53e and C1 7c71eb67 (an iPhone that has not taken them can take C3 directly)",
+    "supersedes": "C3 ff8380da8d432bab8fc4e640aa6767b583a136ce (and C2, C1): an iPhone that has not taken them can take C4 directly",
     "kind": "shared JS/CSS plus the already-published iOS native repairs 01a5e36c; no Android-native change; the iPhone gets everything by merging this SHA (its own 01a5e36c is inside, so the merge brings only shared code to it)",
     "contents": [
       "b864faaa + d9f954a1 inbox v2 client per contract r2: one row per conversation with authorized identity and protected picture, exact counts and 9+; every action is sent under the snapshot its rows were shown from; an expired/rejected snapshot re-reads and tells the user, nothing is ever resent automatically (server finding INBOX_FRESH_TOKEN_RETRY fixed; its counterexample is a regression test)",
@@ -34,14 +40,15 @@
       "53803f26 + 7c71eb67 owner decisions: no tweet/post surfaces or Create anywhere; no Log out in the phone menu (Settings keeps it)",
       "20480424 accessibility: one text scale (iOS text-size-adjust read live; Android probe; never stacked), larger text without clipping, Reduce Motion fades for comments and the inbox panel",
       "61ff3b96 iOS 01a5e36c merged (D4b, D4c, D5, rora:text-scale dispatch; the dispatch is harmless: no listener, the style change is followed directly)",
-      "ff8380da Android Back inside a self-Verse no longer minimizes Rora (entries without a history index step back; the Verse's own popstate owners decide)"
+      "ff8380da Android Back inside a self-Verse no longer minimizes Rora (entries without a history index step back; the Verse's own popstate owners decide)",
+      "21c6ba73 merge of 8af46d8b (owner request via the iPhone track): older DM messages load by themselves near the top, no 'Load older' button; the message being read stays in place as pages land; a failed older page shows 'Couldn't load older messages.' with Try again in place"
     ],
-    "forTheIphone": "state, not a work order: the shared changes since C0 that are WebKit-visible are the inbox v2 rows/actions, the history round-trip, the launcher click, the removed Create/Main posts/Log out entries, the text-scale mark (XXXL -> 1.35 from first load, live to AX3 -> 2, default -> none) and the reduced-motion fades; the Back fix is Android-only behaviour in shared code (the iPhone has no hardware Back; its swipe-back already stepped history)"
+    "forTheIphone": "state, not a work order: the shared changes since C0 that are WebKit-visible are the inbox v2 rows/actions, the history round-trip, the launcher click, the removed Create/Main posts/Log out entries, the text-scale mark (XXXL -> 1.35 from first load, live to AX3 -> 2, default -> none) and the reduced-motion fades; the Back fix is Android-only behaviour in shared code (the iPhone has no hardware Back; its swipe-back already stepped history); plus the auto-loading history from the iPhone track's own 8af46d8b, now in the combined candidate"
   },
   "codeTip": {
-    "sha": "ff8380da8d432bab8fc4e640aa6767b583a136ce",
+    "sha": "21c6ba73172838347093ef9b8c3755ef9e932e04",
     "tested": {
-      "test:account-state": "189/189",
+      "test:account-state": "195/195",
       "test:mobile": "165 pass, 3 skipped (the iOS Swift suites run on the Mac)",
       "legalBindings": "306/306, activationAllowed false",
       "eslint": "clean on changed files"
@@ -64,7 +71,8 @@
       "status": "server-status.json at 77ffc6d8: MAIN_SERVER_STABLE, deployed 4a2f0b54 (API 921fc395, dispatcher 54b37d62)",
       "inboxContract": "r2",
       "profilePostsContract": "r1 (/rora/main/profile/:userId/posts) has no client after the owner's decision"
-    }
+    },
+    "iosSharedForAndroid": "8af46d8b57f3b5f498e922bbd26526414cc3da14 (origin/ios/dm-auto-older; consumed in 21c6ba73)"
   },
   "ownedFileAreas": [
     "rora-frontend/src/** (shared JS/CSS)",
@@ -75,16 +83,16 @@
   "installed": {
     "a16": {
       "device": "Galaxy A16 SM-A166U, Android 16 (384 x 832 dp, dpr 2.8125)",
-      "build": "pr-6",
-      "appSource": "ff8380da8d432bab8fc4e640aa6767b583a136ce (= C3)",
-      "apkSha256": "f2efe48d280cc5b2f76b9972545218244753415549bd994d5ac4d5a4e58631cc",
-      "apkBytes": 25040178,
-      "webAssets": "159 files, digest a983ce0e...51e5, APK = synced",
+      "build": "pr-7",
+      "appSource": "21c6ba73172838347093ef9b8c3755ef9e932e04 (= C4)",
+      "apkSha256": "f465a385d26aaf620cfc1e0a1c2c962a0464d70259b36b2d6c8a26572ba57f26",
+      "apkBytes": 25041034,
+      "webAssets": "159 files, digest af3f3555...5011, APK = synced",
       "signer": "laptop debug signer 2883ac87...1556",
       "version": "1.0.0 (2)",
-      "installedAtUtc": "2026-10-05T22:42:05Z",
+      "installedAtUtc": "2026-10-05T22:46:54Z",
       "account": "mr.jj (30)",
-      "pushBinding": "active, protocol 2, tag 1a9835e1 (launch probe 22:42Z)"
+      "pushBinding": "active, protocol 2, tag 1a9835e1 (launch probe 22:47Z)"
     },
     "iphone": "not reported by this track; see ios-status.json"
   },
@@ -137,6 +145,11 @@
     {
       "what": "regressions on C3: launcher click/tap, menus (no Create, no Log out, Settings Log out), launch/binding",
       "build": "pr-6",
+      "result": "PASS"
+    },
+    {
+      "what": "auto-loading history: no button; scrolling near the top loads 40 -> 80 -> 120 through the opaque before cursor, the message being read stays in view; profile round trip keeps 120 rows, same message within 1 px, scrollTop 500 -> 499",
+      "build": "pr-7",
       "result": "PASS"
     }
   ],

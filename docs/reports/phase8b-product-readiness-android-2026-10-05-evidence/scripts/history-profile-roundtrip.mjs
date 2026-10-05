@@ -58,12 +58,21 @@ try {
   out.steps.push(await state('opened'));
 
   for (let i = 0; i < PRESSES; i += 1) {
-    const before = (await state('pre-older')).rows;
+    const pre = await state(`pre-older ${i + 1}`);
+    const before = pre.rows;
+    // Since 8af46d8b older history loads by itself near the top (no button); older builds still have the button.
     const pressed = await ev(`(() => { const b = [...document.querySelectorAll('.main-chat-body button')].find((x) => /Load older messages/.test(x.textContent) && !x.disabled); if (!b) return false; b.click(); return true; })()`);
-    if (!pressed) { out.steps.push({ label: `older ${i + 1}: no button` }); break; }
-    await until(`document.querySelectorAll('.main-chat-body .main-chat-row, .main-chat-body .main-native-message').length > ${before}`, 10000);
+    let how = 'button';
+    if (!pressed) {
+      how = 'scrolled near the top';
+      // Wait out the settle window after opening (2 s), then scroll up in steps like a reader.
+      await sleep(2200);
+      await ev(`(() => { const b = document.querySelector('.main-chat-body'); b.scrollTop = Math.max(0, b.scrollTop - b.scrollHeight); b.dispatchEvent(new Event('scroll')); })()`);
+    }
+    const grew = await until(`document.querySelectorAll('.main-chat-body .main-chat-row, .main-chat-body .main-native-message').length > ${before}`, 12000);
     await sleep(1200);
-    out.steps.push(await state(`after older ${i + 1}`));
+    out.steps.push({ ...(await state(`after older ${i + 1}`)), how, grew, buttonShown: Boolean(pressed) });
+    if (!grew) break;
   }
 
   // Park the reader mid-history, as the iMac did (scrollTop 500).
