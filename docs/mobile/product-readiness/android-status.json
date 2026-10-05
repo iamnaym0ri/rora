@@ -4,7 +4,7 @@
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
   "trackState": "WORKING: candidate C4 published and verified on the A16; remaining Main rows need owner windows (W-A traffic, W-M TalkBack/Report/call) or the server (W-S); not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-05T22:52:10Z",
+  "updatedAtUtc": "2026-10-05T22:53:37Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -66,7 +66,14 @@
       "buildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc",
       "nativeRepairs": "01a5e36cef4535410e2dc644b318985490c42183 (consumed in 61ff3b96)"
     },
-    "rejected": [],
+    "rejected": [
+      {
+        "ref": "origin/main 77ffc6d8 (server code 4a2f0b542090ffe3f48935fae3b676febff0ebe4)",
+        "decision": "not merged into the phone candidate (deferred, not disputed)",
+        "why": "its backend changes (profile posts r1, transactional Main save/delete, inbox r2 clarification) change no phone app code: the phones call the deployed server; its frontend is a reviewed subset of C0 re-applied as new commits (merge base 38a910cf), so a merge would conflict across ~128 shared files without adding phone behaviour. Per server-status.json the server takes C1+ into main by its own process; unifying the branch histories is for the server/coordinator at convergence",
+        "checkedAtUtc": "2026-10-05T22:53:37Z"
+      }
+    ],
     "serverObserved": {
       "status": "server-status.json at 77ffc6d8: MAIN_SERVER_STABLE, deployed 4a2f0b54 (API 921fc395, dispatcher 54b37d62)",
       "inboxContract": "r2",
@@ -199,5 +206,9 @@
     "W-M with the owner: real TalkBack pass (Command Panel launcher, inbox, menus), Report submission with the server's moderator, one call, private video seek/export",
     "Verse/Command Panel inventory (read-only helper running) for the next stage"
   ],
-  "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched"
+  "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched",
+  "peerObservation": {
+    "ios": "ad2fa491 (docs only; its receipt at 22:50:41Z still reads android-status from a 22:19Z fetch, before C1-C4); its code 01a5e36c and 8af46d8b are both consumed in C4",
+    "server": "77ffc6d8 (docs on 4a2f0b54): MAIN_SERVER_STABLE / DEPENDENCY_ONLY; its INBOX_FRESH_TOKEN_RETRY finding is fixed in C3 (d9f954a1); its PROFILE_UI_CONTRACT is void by the owner's decision"
+  }
 }
