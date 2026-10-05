@@ -1,4 +1,4 @@
-import { filterRecipePublicationRows } from "./recipePublicationRead.js";
+import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Reader canonical runtime boundary.
 //
@@ -1392,8 +1392,11 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     metadata: { ...(isObject(existing.metadata) ? existing.metadata : {}), reader: acceptedReader },
     updated_at: accepted.updatedAt ?? semantic.currentUpdatedAt ?? existing.updated_at,
   }, curator);
-  // `review` is additive: present only when the edit is held for review.
-  return { ...semantic, work, ...(editGate?.review ? { review: editGate.review } : {}) };
+  // Replay can follow a lost held response (unchanged content now), or a human
+  // clear. Read current state in both cases; a persisted gate is not a decision.
+  const review = !semantic.replayed && editGate?.review
+    ? editGate.review : await getRecipePublicationReview(workId);
+  return { ...semantic, work, ...(review ? { review } : {}) };
 }
 
 export async function deleteReaderWork({ verseId, userId, workId, expectedUpdatedAt }) {

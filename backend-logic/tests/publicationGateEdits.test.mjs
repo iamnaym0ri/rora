@@ -32,6 +32,7 @@ const mocks = vi.hoisted(() => {
     policy,
     recipeKey: "reader",
     withheld: false,
+    replayed: false,
     listRows: null,
     creates: [],
     policyReads: { autoRemove: 0 },
@@ -84,7 +85,7 @@ vi.mock("../shared/db.js", () => {
       rpc: async (name, args) => {
         mocks.rpcCalls.push({ name, args });
         if (!["mutate_reader_work_v1", "mutate_showcase_work_v1"].includes(name)) throw new Error(`unexpected rpc ${name}`);
-        return { data: [{ outcome: "accepted", replayed: false, current_updated_at: "2026-10-03T12:00:01.000001+00:00",
+        return { data: [{ outcome: "accepted", replayed: mocks.replayed, current_updated_at: "2026-10-03T12:00:01.000001+00:00",
           work: { id: "41001", body: args.p_patch.body, visibility: args.p_patch.visibility, reader: args.p_patch.reader, showcase: args.p_patch.showcase, updatedAt: "2026-10-03T12:00:01.000001+00:00" } }], error: null };
       },
     },
@@ -194,6 +195,7 @@ beforeEach(() => {
   mocks.policy.active = true;
   mocks.recipeKey = "reader";
   mocks.withheld = false;
+  mocks.replayed = false;
   mocks.listRows = null;
   mocks.creates.length = 0;
   mocks.workRow = null;
@@ -423,6 +425,17 @@ describe("Reader work edit (typed route)", () => {
     expect(mocks.rpcCalls).toHaveLength(0);
   });
 
+  test.each([true, false])("lost-response Reader retry reports current hold=%s, not the retained gate flag", async (pending) => {
+    mocks.replayed = true;
+    mocks.workRow.metadata.moderationGate = STALE_HOLD;
+    mocks.state = { visibility_state: pending ? "soft_hidden" : "visible", decision_state: pending ? "pending_review" : "clean",
+      metadata: { publicationGate: STALE_HOLD } };
+    const result = await edit("A harmless body");
+    expect(result.replayed).toBe(true);
+    expect(mocks.policyReads.autoRemove).toBe(0);
+    expect(result.review).toEqual(pending ? { status: "in_review", reason: "uncertain_result" } : undefined);
+  });
+
   test("an edit that leaves the body alone is not re-screened and sends no gate key", async () => {
     const result = await edit("A harmless body");
     expect(Object.keys(mocks.rpcCalls[0].args.p_patch).sort()).toEqual(["body", "reader", "visibility"]);
@@ -524,6 +537,27 @@ describe("Showcase typed writer", () => {
       idempotencyKey: "00000000-0000-4000-8000-0000000000a1", showcase: { title: "edit-gate-refused-fixture", coverResourceId: COVER },
     } })).rejects.toMatchObject({ code: "content_refused", httpStatus: 422 });
     expect(mocks.creates).toHaveLength(0);
+  });
+  test.each([true, false])("lost-response Showcase create retry reports current hold=%s", async (pending) => {
+    mocks.workRow.metadata.moderationGate = STALE_HOLD;
+    mocks.state = { visibility_state: pending ? "soft_hidden" : "visible", decision_state: pending ? "pending_review" : "clean",
+      metadata: { publicationGate: STALE_HOLD } };
+    const response = await showcase.createShowcaseWork({ verseId: 41, userId: USER, body: {
+      idempotencyKey: "00000000-0000-4000-8000-0000000000a1", showcase: { title: "Harmless title", coverResourceId: COVER },
+    } });
+    expect(response.replayed).toBe(true);
+    expect(mocks.creates).toHaveLength(0);
+    expect(response.review).toEqual(pending ? { status: "in_review", reason: "uncertain_result" } : undefined);
+  });
+  test.each([true, false])("lost-response Showcase edit retry reports current hold=%s", async (pending) => {
+    mocks.replayed = true;
+    mocks.workRow.metadata.moderationGate = STALE_HOLD;
+    mocks.state = { visibility_state: pending ? "soft_hidden" : "visible", decision_state: pending ? "pending_review" : "clean",
+      metadata: { publicationGate: STALE_HOLD } };
+    const response = await mutate({ title: "Harmless title" });
+    expect(response.replayed).toBe(true);
+    expect(mocks.policyReads.autoRemove).toBe(0);
+    expect(response.review).toEqual(pending ? { status: "in_review", reason: "uncertain_result" } : undefined);
   });
   test("held create stores gate block and returns in-review feedback", async () => {
     mocks.workRow = null;

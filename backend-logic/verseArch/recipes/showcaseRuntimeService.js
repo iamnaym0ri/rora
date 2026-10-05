@@ -1,4 +1,4 @@
-import { filterRecipePublicationRows } from "./recipePublicationRead.js";
+import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Showcase Wall canonical runtime boundary (gallery_showcase.showcase_wall).
 //
@@ -1039,7 +1039,9 @@ export async function createShowcaseWork({ verseId, userId, body }) {
   const prior = Array.isArray(priorRows) ? priorRows[0] : null;
   if (prior) {
     const [artist, images] = await Promise.all([loadArtist(context), loadWorkImages(context, [prior])]);
-    return { replayed: true, work: projectShowcaseWork(context, prior, artist, images.get(String(prior.id))) };
+    const review = await getRecipePublicationReview(prior.id);
+    return { replayed: true, work: projectShowcaseWork(context, prior, artist, images.get(String(prior.id))),
+      ...(review ? { review } : {}) };
   }
 
   // The image must be a staged Showcase-authority Resource this actor owns. A
@@ -1249,10 +1251,12 @@ export async function mutateShowcaseWork({ verseId, userId, workId, operation, b
     updated_at: accepted.updatedAt ?? semantic.currentUpdatedAt ?? existing.updated_at,
   };
   const [artist, images] = await Promise.all([loadArtist(context), loadWorkImages(context, [mergedRow])]);
+  const review = !semantic.replayed && editGate?.review
+    ? editGate.review : await getRecipePublicationReview(workId);
   return {
     replayed: semantic.replayed,
     demotedIds: semantic.demotedIds,
-    ...(editGate?.review ? { review: editGate.review } : {}),
+    ...(review ? { review } : {}),
     work: projectShowcaseWork(context, mergedRow, artist, images.get(String(mergedRow.id))),
   };
 }

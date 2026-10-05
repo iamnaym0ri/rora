@@ -4,12 +4,11 @@
   "worktree": "/home/iamnaym0ri/projects/rora-p8b-main-metadata",
   "branch": "server/phase8b-main-metadata",
   "base": "dd9b2c04cf8ebc0d65e5083fb37438c847739c5e",
-  "codeCommit": "56480a3d7edc09fa98bb8c6228c1759cccff46e6",
   "productionApplied": false,
   "deployed": false,
   "tests": {
     "handlerAndReadTests": {
-      "passed": 54,
+      "passed": 79,
       "failed": 0
     },
     "fieldAndWorkerAssertions": {
@@ -27,7 +26,8 @@
       "discoveryLoopMetadata": 241,
       "readerCanonicalRuntime": 16,
       "showcaseCanonicalRuntime": 36,
-      "publicationGate": "PASS"
+      "publicationGate": "PASS",
+      "versePostReadRule": 15
     }
   },
   "migration": "backend-logic/scripts/sql/TRACK_B_2026-10-05_recipe_publication.sql",
@@ -40,5 +40,7 @@
     "deploy API and embed worker together",
     "controlled live/device acceptance",
     "remove metadata_publication_proof when no longer needed"
-  ]
+  ],
+  "initialCodeCommit": "56480a3d7edc09fa98bb8c6228c1759cccff46e6",
+  "followup": "Peer-review retry feedback and Verse preview guard; code in the commit enclosing this updated receipt."
 }
