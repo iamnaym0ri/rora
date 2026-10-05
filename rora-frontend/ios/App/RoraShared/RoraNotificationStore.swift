@@ -318,6 +318,19 @@ enum RoraNotificationBinding {
     }
 }
 
+/// The display credential goes to the pinned route only: a redirect is not
+/// followed, by the extension's details and avatar requests or by the app's
+/// binding check. The answer is then the redirect itself, which reads as
+/// unavailable (`unknown` for the binding check, generic for the extension).
+final class RoraNoRedirects: NSObject, URLSessionTaskDelegate {
+    static let shared = RoraNoRedirects()
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
 /// Conversation notification categories (contract r5, section 7). With
 /// previews hidden, iOS shows only the category's placeholder, so the unread
 /// count lives in the category: one per count 1-9 and one for "9+", worded

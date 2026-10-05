@@ -193,6 +193,27 @@ expect(Binding.timeout == 4, "one request within 4 s")
 expect(credential().bindingURL?.absoluteString == "https://api.rorasocial.com/rora/main/push/display/binding", "binding URL: the pinned route on the stored origin, no query")
 expect(credential(bindingPath: nil).bindingURL == nil, "no binding route named (r4 page): no URL, so unknown")
 
+// ── No redirect is followed (r5 §4: one GET to the pinned route) ────────
+// The app's binding check and the extension's details/avatar requests share
+// RoraNoRedirects; the redirect then answers for itself.
+let pinned = URL(string: "https://api.rorasocial.com/rora/main/push/display/binding")!
+let elsewhere = URL(string: "https://elsewhere.invalid/binding")!
+let redirectSession = URLSession(configuration: .ephemeral)
+let redirectTask = redirectSession.dataTask(with: pinned)
+var redirectAnswered = false
+var redirectFollowed: URLRequest? = URLRequest(url: elsewhere)
+RoraNoRedirects.shared.urlSession(redirectSession, task: redirectTask,
+                                  willPerformHTTPRedirection: HTTPURLResponse(url: pinned, statusCode: 302, httpVersion: "HTTP/1.1",
+                                                                              headerFields: ["Location": elsewhere.absoluteString])!,
+                                  newRequest: URLRequest(url: elsewhere)) { next in
+    redirectAnswered = true
+    redirectFollowed = next
+}
+redirectSession.invalidateAndCancel()
+expect(redirectAnswered && redirectFollowed == nil, "a redirect is refused: the bearer never leaves the pinned route")
+expect(Binding.status(httpStatus: 302, body: nil) == .unknown, "the binding check's unfollowed 302: unknown, change nothing")
+expect(Binding.status(httpStatus: 307, body: json(["code": "credential_revoked"])) == .unknown, "a 307 is never read as revoked")
+
 // ── The stored credential ───────────────────────────────────────────────
 func validated(credential: String = "rpd1.abc.def", expiresAt: String = "2026-11-01T00:00:00.000Z",
                apiOrigin: String = "https://api.rorasocial.com", detailsPath: String = "/rora/main/push/display",

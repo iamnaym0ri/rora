@@ -31,7 +31,10 @@ extension RoraDevicePlugin {
     /// A credential for another binding than the one stored (a different tag)
     /// first clears everything the stored one showed (r5): a new tag is a new
     /// binding, even when the page could not know the previous account (a
-    /// cold start after the session ended).
+    /// cold start after the session ended). So does any credential arriving
+    /// while the boundary says revoked: the extension already deleted that
+    /// binding's credential, so there is no tag left to compare, but what it
+    /// showed has not been cleared yet.
     @objc func setNotificationCredential(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard self.trusted(call) else { return }
@@ -51,7 +54,11 @@ extension RoraDevicePlugin {
                 call.reject("Invalid notification credential")
                 return
             }
+            var replacing = RoraNotificationStore.boundary()?.state == .revoked
             if case .stored(let previous, _) = RoraNotificationStore.reading(), previous.attachmentTag != value.attachmentTag {
+                replacing = true
+            }
+            if replacing {
                 // Its keychain part is done when this returns, so nothing can
                 // run between the clear and the adoption below.
                 Self.clearEverything { _ in }
@@ -84,6 +91,11 @@ extension RoraDevicePlugin {
     @objc func notificationBindingStatus(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard self.trusted(call) else { return }
+            // Asked only once the web session has ended, when no conversation
+            // can be on screen: a key the page could not withdraw (it was
+            // replaced by the sign-in page first) must not keep silencing
+            // that conversation while the app is in front.
+            RoraForegroundPresentation.setActiveConversation(nil)
             // The extension already heard `credential_revoked` for this
             // binding: clear what it showed now, and say so.
             if RoraNotificationStore.boundary()?.state == .revoked {
@@ -114,7 +126,8 @@ extension RoraDevicePlugin {
             request.httpShouldHandleCookies = false
             request.setValue("Bearer \(asked.credential)", forHTTPHeaderField: "Authorization")
             request.setValue("application/json", forHTTPHeaderField: "Accept")
-            let session = URLSession(configuration: Self.bindingSessionConfiguration())
+            let session = URLSession(configuration: Self.bindingSessionConfiguration(),
+                                     delegate: RoraNoRedirects.shared, delegateQueue: nil)
             session.dataTask(with: request) { body, response, _ in
                 session.finishTasksAndInvalidate()
                 let status = RoraNotificationBinding.status(httpStatus: (response as? HTTPURLResponse)?.statusCode, body: body)
@@ -131,7 +144,8 @@ extension RoraDevicePlugin {
     }
 
     /// No cookie store, no cache, nothing waiting for a network: the binding
-    /// check answers within its 4 s or reads `unknown`.
+    /// check answers within its 4 s or reads `unknown`. With RoraNoRedirects
+    /// as the session's delegate, a redirect is its own answer (`unknown`).
     private static func bindingSessionConfiguration() -> URLSessionConfiguration {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = nil
@@ -153,21 +167,27 @@ extension RoraDevicePlugin {
     ///
     /// An extension that passed its last check just before the clear can
     /// still post, set a badge or donate after it (it runs for up to about
-    /// 30 s). So the sweep runs again 5 s and 30 s later, while nothing has
-    /// been adopted since: stale notifications, the donations, and the badge
-    /// unless the page has set one since (RoraBadgeFence).
+    /// 30 s). So the sweep runs again 5 s and 30 s later: stale notifications,
+    /// the donations, and the badge unless the page has set one since
+    /// (RoraBadgeFence). When a new binding was adopted meanwhile (an account
+    /// change on this phone), the sweep still removes what is not the new
+    /// binding's, and only the previous binding's donations are deleted.
     static func clearEverything(completion: @escaping (Bool) -> Void) {
         RoraForegroundPresentation.setActiveConversation(nil)
+        var previousTag: String?
+        if case .stored(let previous, _) = RoraNotificationStore.reading() { previousTag = previous.attachmentTag }
         let cleared = RoraNotificationStore.clear()
         RoraBadgeFence.cleared()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         let clearedGeneration = RoraNotificationStore.boundary()?.generation
         for delay in [5.0, 30.0] {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                guard let boundary = RoraNotificationStore.boundary(), boundary.generation == clearedGeneration,
-                      boundary.ended else { return }
                 RoraStaleNotifications.sweep()
-                INInteraction.deleteAll { _ in }
+                if let boundary = RoraNotificationStore.boundary(), boundary.generation == clearedGeneration, boundary.ended {
+                    INInteraction.deleteAll { _ in }
+                } else if let previousTag {
+                    INInteraction.delete(with: previousTag) { _ in }
+                }
             }
         }
         applyBadge(0) { _ in
@@ -275,6 +295,21 @@ final class RoraForegroundPresentation: NSObject, NotificationHandlerProtocol {
         lock.lock()
         active = groupKey
         lock.unlock()
+    }
+
+    private static var backgroundObserver: NSObjectProtocol?
+
+    /// The page withdraws the open conversation when it is hidden and
+    /// announces it again when visible (MessagesSection), but a page that is
+    /// gone (its web content process ended, or it was replaced) cannot
+    /// withdraw anything. Leaving the screen therefore forgets the key here
+    /// too. Main thread, once at launch.
+    static func observeBackground() {
+        guard backgroundObserver == nil else { return }
+        backgroundObserver = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification,
+                                                                    object: nil, queue: .main) { _ in
+            setActiveConversation(nil)
+        }
     }
 
     /// Wraps the push plugin's handler once it exists; main thread.
