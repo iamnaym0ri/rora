@@ -1,0 +1,25 @@
+✔ a held Main create is in review, a plain 201 row is published (1.554116ms)
+✔ the composer checks for a hold before it says published (0.701443ms)
+✔ held: in place, Done focused, closing never asks to discard the saved post (0.44419ms)
+✔ only the author of a Main post is offered Delete (1.479701ms)
+✔ a Verse post or recipe work is never a Main post (0.246251ms)
+✔ a 200 removes it, by the Main route (2.575624ms)
+✔ a 404 after a lost answer is gone, not a failure (0.495901ms)
+✔ anything else keeps the post, with words to act on (1.462797ms)
+✔ no id, no request (0.476697ms)
+✔ a lost DELETE response leaves the outcome unknown and an exact retry resolves it (0.503302ms)
+✔ the confirmation removes only after the server, and cannot be dismissed halfway (1.198944ms)
+✔ the composer offers Delete for the post it just created, and only that (0.626927ms)
+✔ publishing shows the post went out instead of closing at once; the app has no toast (0.88598ms)
+✔ while the confirmation is open, the composer leaves Escape and closing to it (0.413084ms)
+✔ a modal under another one leaves Tab and Escape to the top one (0.339369ms)
+✔ the phone menu offers Create on Main first (1.218948ms)
+✔ the menu's Create opens the same composer as the top bar's (0.478797ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 380.581072

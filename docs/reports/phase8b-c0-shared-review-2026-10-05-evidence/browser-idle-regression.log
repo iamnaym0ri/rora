@@ -1,0 +1,119 @@
+[2m[WebServer] [22m(node:249450) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:249471) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:249471) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (desktop, published) (8.3s)
+(node:249592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:249592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (desktop, review) (8.8s)
+(node:249784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:249784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (phone, published) (8.9s)
+  ✘  4 tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (phone, review) (4.4m)
+
+
+  1) tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (desktop, published) 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeFocused[2m([22m[2m)[22m failed
+
+    Locator: getByRole('dialog', { name: 'Create on Main', exact: true }).getByRole('button', { name: 'Delete post', exact: true })
+    Expected: focused
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeFocused" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('dialog', { name: 'Create on Main', exact: true }).getByRole('button', { name: 'Delete post', exact: true })[22m
+
+
+      63 |       await page.keyboard.press("Escape");
+      64 |       await expect(confirmation).toHaveCount(0);
+    > 65 |       await expect(composer.getByRole("button", { name: "Delete post", exact: true })).toBeFocused();
+         |                                                                                        ^
+      66 |       expect(deletes).toBe(0);
+      67 |       await composer.getByRole("button", { name: "Delete post", exact: true }).click();
+      68 |       await keep.click();
+        at /home/iamnaym0ri/projects/rora-c0-review/rora-frontend/tests/visual/main-composer-c0.spec.ts:65:88
+
+    Error Context: test-results/main-composer-c0-Main-crea-668ca-d-delete-desktop-published-/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/main-composer-c0-Main-crea-668ca-d-delete-desktop-published-/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/main-composer-c0-Main-crea-668ca-d-delete-desktop-published-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (desktop, review) 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeFocused[2m([22m[2m)[22m failed
+
+    Locator: getByRole('dialog', { name: 'Create on Main', exact: true }).getByRole('button', { name: 'Delete post', exact: true })
+    Expected: focused
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeFocused" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('dialog', { name: 'Create on Main', exact: true }).getByRole('button', { name: 'Delete post', exact: true })[22m
+
+
+      63 |       await page.keyboard.press("Escape");
+      64 |       await expect(confirmation).toHaveCount(0);
+    > 65 |       await expect(composer.getByRole("button", { name: "Delete post", exact: true })).toBeFocused();
+         |                                                                                        ^
+      66 |       expect(deletes).toBe(0);
+      67 |       await composer.getByRole("button", { name: "Delete post", exact: true }).click();
+      68 |       await keep.click();
+        at /home/iamnaym0ri/projects/rora-c0-review/rora-frontend/tests/visual/main-composer-c0.spec.ts:65:88
+
+    Error Context: test-results/main-composer-c0-Main-crea-04a0b-rmed-delete-desktop-review-/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/main-composer-c0-Main-crea-04a0b-rmed-delete-desktop-review-/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/main-composer-c0-Main-crea-04a0b-rmed-delete-desktop-review-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (phone, review) ──
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.click: Target page, context or browser has been closed
+
+      45 |       await composer.getByPlaceholder("What is happening in Main?").fill("C0 synthetic composer proof");
+      46 |       await composer.getByRole("button", { name: "Next", exact: true }).click();
+    > 47 |       await composer.locator(".main-composer-footer").getByRole("button", { name: "Publish", exact: true }).click();
+         |                                                                                                             ^
+      48 |       await expect(page.locator(`[data-role="composer-create-${held ? "review" : "published"}"]`)).toBeVisible();
+      49 |       await expect(composer.getByRole("button", { name: "Done", exact: true })).toBeFocused();
+      50 |       expect(creates).toBe(1);
+        at /home/iamnaym0ri/projects/rora-c0-review/rora-frontend/tests/visual/main-composer-c0.spec.ts:47:109
+
+    Error Context: test-results/main-composer-c0-Main-crea-a4e25-firmed-delete-phone-review-/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/main-composer-c0-Main-crea-a4e25-firmed-delete-phone-review-/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/main-composer-c0-Main-crea-a4e25-firmed-delete-phone-review-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (desktop, published) 
+    tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (desktop, review) ─
+    tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (phone, review) ───
+  1 passed (5.1m)

@@ -69,6 +69,11 @@ export default function useModalFocus({ active, containerRef, onEscape }) {
 
     const onKeyDown = (event) => {
       if (event.defaultPrevented) return;
+      // Another modal opened over this one made it inert: its own listener
+      // (added later, so run later) owns Tab and Escape until it closes.
+      // Without this, this one found nothing focusable, prevented the Tab and
+      // the top modal's Tab did nothing (8B: the composer's delete confirm).
+      if (container.closest("[inert]")) return;
       if (event.key === "Escape") {
         escapeRef.current?.(event);
         return;

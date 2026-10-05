@@ -231,6 +231,7 @@ function verseSettingValue(verse) {
 function PhoneShellMenuSheet({
   open,
   onClose,
+  onOpenComposer,
   onOpenSettings,
   onOpenVerseSettings,
   onLogout,
@@ -244,6 +245,15 @@ function PhoneShellMenuSheet({
       title="Menu"
       onClose={onClose}
       actions={[
+        // The phone shell hides the top chrome and its Create button, so the
+        // Main composer is reached from here (Phase 7: reachable from every
+        // form factor; 8B Main closure, found by the iMac, S1).
+        ...(onOpenComposer ? [{
+          key: "create",
+          label: "Create on Main",
+          icon: <SquarePen size={16} />,
+          onClick: onOpenComposer,
+        }] : []),
         {
           key: "settings",
           label: "Settings",
@@ -2747,6 +2757,7 @@ function MainShellInner({ customStageContent = null }) {
         <PhoneShellMenuSheet
           open={mobileTopbarMenuOpen}
           onClose={() => setMobileTopbarMenuOpen(false)}
+          onOpenComposer={isGuestProfileShareRoute ? null : () => setComposerOpen(true)}
           onOpenSettings={() => navigate("/settings")}
           onOpenVerseSettings={() => setVerseSettingsOpen(true)}
           onLogout={handleShellLogout}

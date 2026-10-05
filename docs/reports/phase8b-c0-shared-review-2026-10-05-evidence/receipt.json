@@ -1,0 +1,118 @@
+{
+  "schema": "rora.bounded-integration-review/1",
+  "observedAtUtc": "2026-10-05T21:09:58.912602+00:00",
+  "sourceCandidate": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6",
+  "sourceStatusBlob": "7a36ff4c81357853c3da3492e848ae177da0cd51",
+  "sourceFrontendTree": "a85184bcb597b770b5306e2243e9252541a52e3e",
+  "base": "fa9489bcc0434a8cae35c30df1add1057c0db79e",
+  "candidateChangedPaths": 255,
+  "outsideNativeChangedPaths": 183,
+  "files": [
+    {
+      "path": "rora-frontend/src/main/composer/MainComposerOverlay.jsx",
+      "sourceGitBlob": "fe0d5eb9a11ad0b64a2bc8e20e7054fa1cbc1763",
+      "resultGitBlob": "40a0cfe9c2465ff29695a36a90798a8ec0892220",
+      "resultSha256": "6b908150d49f4564134233dcc1980cf3fb48d17ebffd4c7dffc6c20c8d045c6b",
+      "selection": "C0 plus narrow integration correction"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainPostDeleteConfirm.jsx",
+      "sourceGitBlob": "3340291ee31d76ee210dd6902ce7a879223996e0",
+      "resultGitBlob": "4192721c47af18b258868519acd5f7840536951c",
+      "resultSha256": "9fef5ad1682b5e7e4cb822654e23ae3df16824f9c39c89df768ec888b40fa177",
+      "selection": "C0 plus narrow integration correction"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/editOutcome.js",
+      "sourceGitBlob": "4e5e9e6c12d936cc3beccb1426043904d419a900",
+      "resultGitBlob": "4e5e9e6c12d936cc3beccb1426043904d419a900",
+      "resultSha256": "c5e2994779adb73b955994afc5588113e817b470a20f19e3a87f54acf1e71942",
+      "selection": "exact"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/mainPostDelete.js",
+      "sourceGitBlob": "63eb9f473646c5dbc6b2b691faded3c55a3d8add",
+      "resultGitBlob": "111c3b62e8ee519b7aeff4a04d892089e634b27f",
+      "resultSha256": "56aac605d536af628df6e6578e1fb61be1138b200aaa3d45ef028c7c9773f0c2",
+      "selection": "C0 plus narrow integration correction"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/mainCreateReview.test.mjs",
+      "sourceGitBlob": "622e87e4639306f994ee2010cbc199902022b037",
+      "resultGitBlob": "622e87e4639306f994ee2010cbc199902022b037",
+      "resultSha256": "cfca7005c4136aed78397bd07d0dbc6d6e2a988032e3e04a5a36fee3e96914eb",
+      "selection": "exact"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/mainPostDelete.test.mjs",
+      "sourceGitBlob": "a71eea3ccbfbd92d1ee9132dfbd13e40c38a6751",
+      "resultGitBlob": "ef2e3c106d9c6db07b9229ef9aec6292087bb831",
+      "resultSha256": "578d585f5311e47d67b1970fdc6d098a54bf8e05444dc6586d8fb131a3b1d47c",
+      "selection": "C0 plus narrow integration correction"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/phoneShellMenu.test.mjs",
+      "sourceGitBlob": "b8f9586790d438ad329fc2cd8fe843c5ab811908",
+      "resultGitBlob": "b8f9586790d438ad329fc2cd8fe843c5ab811908",
+      "resultSha256": "00378dca866d421a00feaf878036b307f3f639d390eeacb755040027c227ec8f",
+      "selection": "exact"
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "sourceGitBlob": "18f518a4a6b41b36c59e2aae2285dcfde25c312f",
+      "resultGitBlob": "c349591bb2f48234c6e90284cc5bba61e30f6818",
+      "resultSha256": "ec652bded72a7da8f9163f9833d7d9450266966144d6cd893f10bbdbc36123c9",
+      "selection": "bounded hunks"
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "sourceGitBlob": "b51e288bbe53ca4518a6ae3de8aae2f475162401",
+      "resultGitBlob": "e27ae1103c5c664911405b0bf673c0ee199d7ecd",
+      "resultSha256": "9dd4a31ab2699714c7449e8b760bb89e05d434abc99da8d3da38e50062e9c60d",
+      "selection": "bounded hunks"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useModalFocus.js",
+      "sourceGitBlob": "b83c4cd2493cc238c44b20b69ba145bbcb89c8de",
+      "resultGitBlob": "cd709c9f2f8322ab21c411c0a672f1786eb16c06",
+      "resultSha256": "e4489b31569d9e3137c5fc6c64f08f08e80cf3e100b20845cab3030e8406d150",
+      "selection": "bounded hunks"
+    }
+  ],
+  "proofTier": "original production build plus corrected actual-source browser API fixtures; no native/live-backend proof",
+  "tests": {
+    "selectedContracts": {
+      "pass": 17,
+      "fail": 0
+    },
+    "browser": {
+      "pass": 4,
+      "fail": 0,
+      "fixture": "actual source after Escape/copy correction, including idle Escape",
+      "artifactRerun": "required on final lead combined build"
+    },
+    "targetedEslint": "pass",
+    "productionBuild": "pass on original C0 slice before Escape/copy correction; lead must rebuild final combined tree",
+    "privatePlaneBundle": {
+      "assets": 69,
+      "bytes": 7605635,
+      "forbiddenFindings": 0
+    }
+  },
+  "proofOnlyManifest": {
+    "sha256": "906a604b17148d448d18a4119ee66e829dd858dccc20ada2f824d96782498267",
+    "bindings": 306,
+    "activationAllowed": false,
+    "changedBindings": {
+      "backend-logic/roraArch/mainController.js": "14e91ac6685227dcc25e352859b9437a552c94f25a85036877622a46da49b717",
+      "rora-frontend/src/main/MainShell.jsx": "ec652bded72a7da8f9163f9833d7d9450266966144d6cd893f10bbdbc36123c9"
+    },
+    "integrationInstruction": "Manifest omitted from patch; lead must rebind exact integrated tree before normal build/deploy."
+  },
+  "deployments": 0,
+  "productionWrites": 0,
+  "corrections": [
+    "Consume top desktop dialog Escape and ignore handled composer key events; exact C0 closed both dialogs.",
+    "Deletion transport/server failure has unknown outcome: truthful copy, exact retry semantics unchanged."
+  ]
+}
