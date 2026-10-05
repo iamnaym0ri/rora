@@ -14,7 +14,7 @@ import {
   createRecipeRuntimeGeneration,
   registerRecipeRuntimeActions,
 } from "../../../commands/recipeRuntimeActionRegistry.js";
-import { EDIT_OUTCOME, editResponseOutcome } from "../../../main/contracts/editOutcome.js";
+import { EDIT_OUTCOME, createResponseOutcome, editResponseOutcome } from "../../../main/contracts/editOutcome.js";
 import { normalizeWork, normalizeWorks, slugifyTopic } from "./readerWork.js";
 import {
   deriveReaderSetupState,
@@ -565,6 +565,8 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         const response = await axios.post("/verses/aesthetic/posts/create", form, {
           headers: { "Content-Type": "multipart/form-data" },
         });
+        // A new work held for review is not "published" (8B server checkpoint S).
+        accepted = createResponseOutcome(response.data);
         const id = response.data?.postId || response.data?.id || response.data?.post?.id;
         saved = id ? await fetchWork(id) : null;
         if (saved) setWorks((current) => mergeReaderPages([saved], current));

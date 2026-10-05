@@ -4,9 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import {
+  CREATE_IN_REVIEW,
   EDIT_IN_REVIEW,
   EDIT_IN_REVIEW_DETAIL,
   EDIT_OUTCOME,
+  createResponseOutcome,
   editErrorOutcome,
   editResponseOutcome,
 } from "../../../main/contracts/editOutcome.js";
@@ -181,8 +183,10 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   const [baselineFingerprint, setBaselineFingerprint] = useState(null);
   const [discardConfirm, setDiscardConfirm] = useState(false);
   const [error, setError] = useState(null);
-  // An edit saved but held for review: { postId } until Done.
+  // A post or edit saved but held for review: { postId, create } until Done.
   const [inReview, setInReview] = useState(null);
+  // The draft a refusal was for: Save waits until it changes.
+  const [refusedFingerprint, setRefusedFingerprint] = useState(null);
   const [stageIndex, setStageIndex] = useState(0);
   const [activeMediaId, setActiveMediaId] = useState(null);
   const [draggingMediaId, setDraggingMediaId] = useState(null);
@@ -373,12 +377,18 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     && postDraftFingerprint(draft) !== baselineFingerprint
   ), [baselineFingerprint, draft, inReview]);
 
-  // Leaving after an edit held for review: the same refresh and close as any
-  // saved edit (POST_CREATED), once the person has read why.
+  // Leaving after a post or edit held for review: the same refresh and close as
+  // any saved one (POST_CREATED), once the person has read why. The post is
+  // saved, so no create draft is left behind for next time.
   const finishReview = useCallback(() => {
+    try {
+      localStorage.removeItem(draftKey);
+    } catch {
+      // no-op
+    }
     emitIntent({ type: "POST_CREATED", payload: { postId: inReview?.postId || null } });
     closeImmediately();
-  }, [closeImmediately, emitIntent, inReview]);
+  }, [closeImmediately, draftKey, emitIntent, inReview]);
 
   const requestClose = useCallback(() => {
     if (loading) return;
@@ -722,11 +732,14 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     return Number(activeMediaStyle?.[activeAdjustment.key] ?? 0);
   }, [activeAdjustment, activeMediaStyle]);
 
+  const draftFingerprint = useMemo(() => postDraftFingerprint(draft), [draft]);
+
   const canPost = useMemo(() => {
+    if (refusedFingerprint !== null && refusedFingerprint === draftFingerprint) return false;
     const hasMedia = (draft.media || []).length > 0;
     const hasCaption = (draft.caption || "").trim().length > 0;
     return hasMedia || hasCaption;
-  }, [draft.caption, draft.media]);
+  }, [draft.caption, draft.media, draftFingerprint, refusedFingerprint]);
 
   const tallestImageRatio = useMemo(() => {
     const ratios = (draft.media || [])
@@ -819,10 +832,10 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       }
 
       // Saved, but hidden from everyone else until it is checked (8B, the
-      // edit gate): say so here, in place, before closing.
-      const accepted = isEdit ? editResponseOutcome(res?.data) : null;
-      if (accepted?.outcome === EDIT_OUTCOME.HELD) {
-        setInReview({ postId });
+      // publication gate): say so here, in place, before closing.
+      const accepted = isEdit ? editResponseOutcome(res?.data) : createResponseOutcome(res?.data);
+      if (accepted.outcome === EDIT_OUTCOME.HELD) {
+        setInReview({ postId, create: !isEdit });
         return;
       }
 
@@ -830,9 +843,10 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       closeImmediately();
     } catch (e) {
       console.error("[PostCuration] submit failed:", e);
-      // A refused edit wrote nothing: the draft stays open to be changed.
-      const failure = draft.mode === "edit" && draft.postId ? editErrorOutcome(e) : null;
-      setError(failure?.notice || e?.response?.data?.error || e?.message || "Failed to publish post");
+      // A refused post or edit wrote nothing: the draft stays open to be changed.
+      const failure = editErrorOutcome(e);
+      setRefusedFingerprint(failure.outcome === EDIT_OUTCOME.REFUSED ? draftFingerprint : null);
+      setError(failure.notice || e?.response?.data?.error || e?.message || "Failed to publish post");
     } finally {
       setLoading(false);
     }
@@ -856,6 +870,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     draft.style,
     draft.vibeTags,
     draft.visibility,
+    draftFingerprint,
     draftKey,
     emitIntent,
     inReview,
@@ -966,7 +981,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       {inReview ? (
         <div className="pc-alert" role="status" data-role="post-curation-edit-review">
           <div>
-            <div className="pc-alertTitle">{EDIT_IN_REVIEW}</div>
+            <div className="pc-alertTitle">{inReview.create ? CREATE_IN_REVIEW : EDIT_IN_REVIEW}</div>
             <div className="pc-alertMsg">{EDIT_IN_REVIEW_DETAIL}</div>
           </div>
           <div className="pc-actions">
@@ -1001,7 +1016,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         </div>
       ) : null}
 
-      <div className="pc-body" ref={bodyScrollRef}>
+      <div className="pc-body" ref={bodyScrollRef} style={inReview ? { display: "none" } : undefined}>
         <div className="pc-col">
           {stageIndex === 0 ? (
             <>

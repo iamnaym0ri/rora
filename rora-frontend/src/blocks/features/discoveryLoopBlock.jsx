@@ -30,7 +30,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse, useVerseManifest, useVerseRuntime } from "../../verseContext.js";
 import { createVerseResourcesClient } from "../../api/verseResourcesCore.js";
-import { EDIT_IN_REVIEW, EDIT_OUTCOME, editResponseOutcome, storedPostText } from "../../main/contracts/editOutcome.js";
+import {
+  CREATE_IN_REVIEW, EDIT_IN_REVIEW, EDIT_OUTCOME, editResponseOutcome, storedPostText,
+} from "../../main/contracts/editOutcome.js";
 import {
   normalizeSignals, normalizeSignal, laneSignalsFor, readoutFor, DL_LANES,
   collectLoopTags, collectPrompts, activePrompt, relatedSignals, relativeAge,
@@ -718,11 +720,12 @@ export default function DiscoveryLoopBlock({ verseId: verseIdProp, ui = {}, data
     showToast("Open a post, then Feature or Pin it from the detail view.");
   }, [canManage, toggleFeature, goToLane, showToast]);
 
-  const onComposerSaved = useCallback(async ({ postId, outcome } = {}) => {
-    // An edit held for review is saved but hidden from everyone else (the
-    // loop's notice is one line, so the short form).
-    const savedMsg = outcome === EDIT_OUTCOME.HELD ? EDIT_IN_REVIEW
-      : outcome === EDIT_OUTCOME.VISIBLE ? "Post updated" : "Posted to the loop";
+  const onComposerSaved = useCallback(async ({ postId, outcome, mode } = {}) => {
+    // A post or edit held for review is saved but hidden from everyone else
+    // (the loop's notice is one line, so the short forms).
+    const savedMsg = outcome === EDIT_OUTCOME.HELD
+      ? (mode === "edit" ? EDIT_IN_REVIEW : CREATE_IN_REVIEW)
+      : mode === "edit" ? "Post updated" : "Posted to the loop";
     await fetchSignals();
     setComposeSeed(null);
     if (postId) {

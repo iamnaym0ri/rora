@@ -29,7 +29,7 @@ import axios from "../../axios.jsx";
 import { useVerse, useVerseManifest, useVerseRuntime } from "../../verseContext.js";
 import { createVerseResourcesClient } from "../../api/verseResourcesCore.js";
 import {
-  EDIT_IN_REVIEW_NOTICE, EDIT_OUTCOME, editResponseOutcome, storedPostText,
+  CREATE_IN_REVIEW_NOTICE, EDIT_IN_REVIEW_NOTICE, EDIT_OUTCOME, editResponseOutcome, storedPostText,
 } from "../../main/contracts/editOutcome.js";
 import {
   normalizeAtlasEntries, normalizeAtlasEntry, buildRegions, pickKeystone,
@@ -419,9 +419,11 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
     patchEntryMeta(entry, { featured: !entry.featured }, !entry.featured ? "Entry featured" : "Entry unfeatured", "Could not update feature.");
   }, [patchEntryMeta]);
 
-  const onComposerSaved = useCallback(async ({ postId, outcome } = {}) => {
-    // An edit held for review is saved but hidden from everyone else.
-    const savedMsg = outcome === EDIT_OUTCOME.HELD ? EDIT_IN_REVIEW_NOTICE : "Entry saved";
+  const onComposerSaved = useCallback(async ({ postId, outcome, mode } = {}) => {
+    // An entry or edit held for review is saved but hidden from everyone else.
+    const savedMsg = outcome === EDIT_OUTCOME.HELD
+      ? (mode === "edit" ? EDIT_IN_REVIEW_NOTICE : CREATE_IN_REVIEW_NOTICE)
+      : "Entry saved";
     await fetchEntries();
     setComposeSeed(null);
     if (postId) {
