@@ -1,0 +1,312 @@
+{
+  "at": "2026-10-05T18:56:55.081Z",
+  "mode": "read_only",
+  "querySemantics": "httpLogs anchor=start,beforeDate=start,afterDate=end; timestamps additionally bounded locally",
+  "windows": [
+    {
+      "label": "oct4-alert",
+      "api": "d01ddc01-4aa5-485e-b0c6-53d8ab58c8f8",
+      "dispatcher": "0e3cbe0b-25d9-4b7d-b900-dc3cb40603f9",
+      "start": "2026-10-04T04:40:00Z",
+      "end": "2026-10-04T04:41:10Z",
+      "httpTotalReturned": 27,
+      "http": [
+        {
+          "timestamp": "2026-10-04T04:40:13.540985015Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1043
+        },
+        {
+          "timestamp": "2026-10-04T04:40:14.708915504Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 983
+        },
+        {
+          "timestamp": "2026-10-04T04:40:51.636452015Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1032
+        },
+        {
+          "timestamp": "2026-10-04T04:40:52.844753783Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 948
+        }
+      ],
+      "appRecords": [
+        {
+          "service": "api",
+          "deploymentId": "d01ddc01-4aa5-485e-b0c6-53d8ab58c8f8",
+          "totalReturned": 30,
+          "selected": []
+        },
+        {
+          "service": "dispatcher",
+          "deploymentId": "0e3cbe0b-25d9-4b7d-b900-dc3cb40603f9",
+          "totalReturned": 2,
+          "selected": [
+            {
+              "timestamp": "2026-10-04T04:40:12.341540655Z",
+              "context": "push.dispatcher",
+              "claimed": 1,
+              "accepted": 1,
+              "retried": 0,
+              "failed": 0,
+              "suppressed": 0,
+              "uncertain": 0,
+              "expired": 0,
+              "reclaimed": 0
+            },
+            {
+              "timestamp": "2026-10-04T04:40:51.774307377Z",
+              "context": "push.dispatcher",
+              "claimed": 1,
+              "accepted": 1,
+              "retried": 0,
+              "failed": 0,
+              "suppressed": 0,
+              "uncertain": 0,
+              "expired": 0,
+              "reclaimed": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "oct4-burst",
+      "api": "d01ddc01-4aa5-485e-b0c6-53d8ab58c8f8",
+      "dispatcher": "0e3cbe0b-25d9-4b7d-b900-dc3cb40603f9",
+      "start": "2026-10-04T06:44:00Z",
+      "end": "2026-10-04T06:46:10Z",
+      "httpTotalReturned": 61,
+      "http": [
+        {
+          "timestamp": "2026-10-04T06:44:22.667793183Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1032
+        },
+        {
+          "timestamp": "2026-10-04T06:44:24.025221328Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 957
+        },
+        {
+          "timestamp": "2026-10-04T06:44:52.504909961Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1029
+        },
+        {
+          "timestamp": "2026-10-04T06:44:53.747399329Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 999
+        },
+        {
+          "timestamp": "2026-10-04T06:45:43.231447282Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1014
+        },
+        {
+          "timestamp": "2026-10-04T06:45:44.450746094Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 964
+        },
+        {
+          "timestamp": "2026-10-04T06:45:47.796999453Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1089
+        },
+        {
+          "timestamp": "2026-10-04T06:45:48.983473761Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 989
+        },
+        {
+          "timestamp": "2026-10-04T06:45:57.516330523Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1072
+        },
+        {
+          "timestamp": "2026-10-04T06:45:58.735198301Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 977
+        }
+      ],
+      "appRecords": [
+        {
+          "service": "api",
+          "deploymentId": "d01ddc01-4aa5-485e-b0c6-53d8ab58c8f8",
+          "totalReturned": 85,
+          "selected": []
+        },
+        {
+          "service": "dispatcher",
+          "deploymentId": "0e3cbe0b-25d9-4b7d-b900-dc3cb40603f9",
+          "totalReturned": 5,
+          "selected": [
+            {
+              "timestamp": "2026-10-04T06:44:30.676111501Z",
+              "context": "push.dispatcher",
+              "claimed": 1,
+              "accepted": 1,
+              "retried": 0,
+              "failed": 0,
+              "suppressed": 0,
+              "uncertain": 0,
+              "expired": 0,
+              "reclaimed": 0
+            },
+            {
+              "timestamp": "2026-10-04T06:45:00.206999445Z",
+              "context": "push.dispatcher",
+              "claimed": 1,
+              "accepted": 1,
+              "retried": 0,
+              "failed": 0,
+              "suppressed": 0,
+              "uncertain": 0,
+              "expired": 0,
+              "reclaimed": 0
+            },
+            {
+              "timestamp": "2026-10-04T06:45:50.797574616Z",
+              "context": "push.dispatcher",
+              "claimed": 2,
+              "accepted": 1,
+              "retried": 0,
+              "failed": 0,
+              "suppressed": 1,
+              "uncertain": 0,
+              "expired": 0,
+              "reclaimed": 0
+            },
+            {
+              "timestamp": "2026-10-04T06:45:50.797586884Z",
+              "context": "push.dispatcher",
+              "claimed": 1,
+              "accepted": 1,
+              "retried": 0,
+              "failed": 0,
+              "suppressed": 0,
+              "uncertain": 0,
+              "expired": 0,
+              "reclaimed": 0
+            },
+            {
+              "timestamp": "2026-10-04T06:45:56.880569951Z",
+              "context": "push.dispatcher",
+              "claimed": 1,
+              "accepted": 1,
+              "retried": 0,
+              "failed": 0,
+              "suppressed": 0,
+              "uncertain": 0,
+              "expired": 0,
+              "reclaimed": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "oct5-logout",
+      "api": "e5bc992c-a1e9-4485-a980-c32698cdb4db",
+      "dispatcher": "d5363011-97f2-4c53-a893-d5cbb36d6d2d",
+      "start": "2026-10-05T17:43:10Z",
+      "end": "2026-10-05T17:44:10Z",
+      "httpTotalReturned": 63,
+      "http": [
+        {
+          "timestamp": "2026-10-05T17:43:20.403829302Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/binding",
+          "status": 200,
+          "totalDuration": 164
+        },
+        {
+          "timestamp": "2026-10-05T17:43:24.743800925Z",
+          "method": "OPTIONS",
+          "path": "/rora/main/logout",
+          "status": 204,
+          "totalDuration": 3
+        },
+        {
+          "timestamp": "2026-10-05T17:43:25.272567682Z",
+          "method": "POST",
+          "path": "/rora/main/logout",
+          "status": 200,
+          "totalDuration": 371
+        },
+        {
+          "timestamp": "2026-10-05T17:43:38.860353477Z",
+          "method": "OPTIONS",
+          "path": "/rora/main/login",
+          "status": 204,
+          "totalDuration": 4
+        },
+        {
+          "timestamp": "2026-10-05T17:43:39.540493309Z",
+          "method": "POST",
+          "path": "/rora/main/login",
+          "status": 200,
+          "totalDuration": 526
+        },
+        {
+          "timestamp": "2026-10-05T17:43:41.429548533Z",
+          "method": "POST",
+          "path": "/rora/main/push/installations",
+          "status": 201,
+          "totalDuration": 456
+        },
+        {
+          "timestamp": "2026-10-05T17:43:59.693398987Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/binding",
+          "status": 200,
+          "totalDuration": 174
+        }
+      ],
+      "appRecords": [
+        {
+          "service": "api",
+          "deploymentId": "e5bc992c-a1e9-4485-a980-c32698cdb4db",
+          "totalReturned": 70,
+          "selected": []
+        },
+        {
+          "service": "dispatcher",
+          "deploymentId": "d5363011-97f2-4c53-a893-d5cbb36d6d2d",
+          "totalReturned": 0,
+          "selected": []
+        }
+      ]
+    }
+  ]
+}

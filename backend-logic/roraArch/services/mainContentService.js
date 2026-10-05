@@ -50,11 +50,17 @@ import { readContentWarning } from "../../verseArch/contracts/contentWarning.js"
 import { recordPostMediaRestriction } from "../../mediaArch/mediaRestrictions.js";
 import { classifyContent } from "../contracts/contentEligibility.js";
 import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../../moderationArch/moderation/publicationGate.js";
+import { getPostPublicationReview } from "../../moderationArch/moderation/publicationReview.js";
 import { logger } from "../../shared/logger.js";
 import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import { deleteResourceObject } from "../../shared/resourceStorage.js";
 
 // ─── Helpers ────────────────────────────────────────────────────
+
+async function toCreatedContentResponse(row, author) {
+  const review = await getPostPublicationReview(row.id);
+  return { ...toMainContentRow(row, author, false), ...(review ? { review } : {}) };
+}
 
 function buildAuthorInfo(userId, userMap, profileMap) {
   const u = userMap[userId];
@@ -150,7 +156,7 @@ export async function createContent(req, res) {
 
     const operation = await requestOperation(req, userId, 'main_post');
     const previous = await readOperationResult(operation);
-    if (previous) return res.status(201).json(toMainContentRow(previous, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }, false));
+    if (previous) return res.status(201).json(await toCreatedContentResponse(previous, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }));
 
     // Upload media files
     const urls = [];
@@ -270,7 +276,7 @@ export async function createContent(req, res) {
       profileVisibility: "public",
     };
 
-    if (row.operationReplayed) return res.status(201).json(toMainContentRow(row, author, false));
+    if (row.operationReplayed) return res.status(201).json(await toCreatedContentResponse(row, author));
 
     // ── Write-time moderation ──
     const modResult = await moderateMainPost(row);
@@ -283,7 +289,7 @@ export async function createContent(req, res) {
       );
     }
 
-    const contentRow = toMainContentRow(row, author, false);
+    const contentRow = await toCreatedContentResponse(row, author);
 
     // Emit mention inbox events (fire-and-forget)
     emitMentionsFromText({

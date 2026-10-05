@@ -1,0 +1,51 @@
+{
+  "serverCommit": "ad9c5d83c7e3d15bbb2475730cc33e5acba65f6a",
+  "uncommittedFiles": 2,
+  "generatedAt": "2026-10-05T18:41:24.069Z",
+  "cases": [
+    {
+      "name": "historical ties across older boundary",
+      "pages": [
+        {
+          "ids": [
+            "999998",
+            "999999",
+            "1000003"
+          ],
+          "pagination": {
+            "hasMore": true,
+            "nextBefore": "2026-10-01T10:00:01.123456+00:00",
+            "limit": 3
+          }
+        },
+        {
+          "ids": [
+            "999997"
+          ],
+          "pagination": {
+            "hasMore": false,
+            "nextBefore": null,
+            "limit": 3
+          }
+        }
+      ],
+      "expected": [
+        "999997",
+        "1000000",
+        "1000001",
+        "1000002",
+        "999998",
+        "999999",
+        "1000003"
+      ],
+      "received": 4
+    },
+    {
+      "name": "legacy and mutation compatibility",
+      "legacyStrictTimestamp": true,
+      "deletedAnchorResumes": true,
+      "sinceDelivered": 1,
+      "readChangedAbsent": true
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "at": "2026-10-05T19:25:03.030Z",
+  "mode": "read_only",
+  "postIds": [
+    3471,
+    3472
+  ],
+  "objects": [
+    {
+      "post_id": "3471",
+      "post_exists": false,
+      "active_references": 0,
+      "storage_exists": false,
+      "object_marked_deleted": true,
+      "cleanup_completed_at": "2026-10-05T19:23:58.080Z",
+      "cleanup_disposition": "removed",
+      "cleanup_next_attempt_at": "2026-10-05T19:24:58.080Z",
+      "cleanup_attempts": 3,
+      "cleanup_error": null
+    },
+    {
+      "post_id": "3472",
+      "post_exists": false,
+      "active_references": 0,
+      "storage_exists": false,
+      "object_marked_deleted": true,
+      "cleanup_completed_at": "2026-10-05T19:23:58.326Z",
+      "cleanup_disposition": "removed",
+      "cleanup_next_attempt_at": "2026-10-05T19:24:58.326Z",
+      "cleanup_attempts": 3,
+      "cleanup_error": null
+    }
+  ],
+  "activity": [],
+  "audit": [
+    {
+      "target_id": "post:3471",
+      "action_type": "content_classified",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 2,
+      "first_at": "2026-10-05T18:48:59.288Z",
+      "last_at": "2026-10-05T18:49:01.060Z"
+    },
+    {
+      "target_id": "post:3471",
+      "action_type": "content_cleared",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 2,
+      "first_at": "2026-10-05T18:49:00.405Z",
+      "last_at": "2026-10-05T19:20:09.126Z"
+    },
+    {
+      "target_id": "post:3471",
+      "action_type": "content_quarantined",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 3,
+      "first_at": "2026-10-05T18:48:56.475Z",
+      "last_at": "2026-10-05T18:50:57.072Z"
+    },
+    {
+      "target_id": "post:3471",
+      "action_type": "content_removed",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 1,
+      "first_at": "2026-10-05T18:49:01.548Z",
+      "last_at": "2026-10-05T18:49:01.548Z"
+    },
+    {
+      "target_id": "post:3471",
+      "action_type": "content_restored",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 1,
+      "first_at": "2026-10-05T18:49:02.130Z",
+      "last_at": "2026-10-05T18:49:02.130Z"
+    },
+    {
+      "target_id": "post:3471",
+      "action_type": "permission_denied",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 1,
+      "first_at": "2026-10-05T18:49:02.472Z",
+      "last_at": "2026-10-05T18:49:02.472Z"
+    },
+    {
+      "target_id": "post:3471",
+      "action_type": "subject_media_reviewed",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 1,
+      "first_at": "2026-10-05T18:48:57.228Z",
+      "last_at": "2026-10-05T18:48:57.228Z"
+    },
+    {
+      "target_id": "post:3472",
+      "action_type": "content_classified",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 2,
+      "first_at": "2026-10-05T18:49:05.930Z",
+      "last_at": "2026-10-05T18:49:08.010Z"
+    },
+    {
+      "target_id": "post:3472",
+      "action_type": "content_cleared",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 2,
+      "first_at": "2026-10-05T18:49:07.306Z",
+      "last_at": "2026-10-05T19:20:52.552Z"
+    },
+    {
+      "target_id": "post:3472",
+      "action_type": "content_quarantined",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 2,
+      "first_at": "2026-10-05T18:49:03.127Z",
+      "last_at": "2026-10-05T18:49:04.908Z"
+    },
+    {
+      "target_id": "post:3472",
+      "action_type": "content_removed",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 1,
+      "first_at": "2026-10-05T18:49:08.433Z",
+      "last_at": "2026-10-05T18:49:08.433Z"
+    },
+    {
+      "target_id": "post:3472",
+      "action_type": "content_restored",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 1,
+      "first_at": "2026-10-05T18:49:09.010Z",
+      "last_at": "2026-10-05T18:49:09.010Z"
+    },
+    {
+      "target_id": "post:3472",
+      "action_type": "permission_denied",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 1,
+      "first_at": "2026-10-05T18:49:09.354Z",
+      "last_at": "2026-10-05T18:49:09.354Z"
+    },
+    {
+      "target_id": "post:3472",
+      "action_type": "subject_media_reviewed",
+      "actor_tier": "root",
+      "real_supplied_actor": true,
+      "records": 1,
+      "first_at": "2026-10-05T18:49:04.010Z",
+      "last_at": "2026-10-05T18:49:04.010Z"
+    }
+  ],
+  "physicalCleanupComplete": true,
+  "queueComplete": true
+}

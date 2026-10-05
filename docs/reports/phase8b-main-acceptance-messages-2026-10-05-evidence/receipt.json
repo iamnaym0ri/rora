@@ -1,0 +1,72 @@
+{
+  "status": "LOCAL_COMPLETE_DEPENDENCY_PENDING",
+  "codeCommit": "01a20dba00eabff780db92685f62f8a55e154347",
+  "prerequisiteCommit": "bccde3622558af873c33105dd05b0856ad0482e5",
+  "contract": {
+    "attachments": "phase8b-main-acceptance-attachment-contract-2026-10-05.md",
+    "mainOlderCursor": "<created_at>|<id> in pagination.nextBefore; unchanged before parameter; bare timestamp accepted",
+    "migration": null,
+    "publishedB": "6397f654d895604caede416f54693beeedb30b41"
+  },
+  "verification": {
+    "olderBaseline": {
+      "passed": 1,
+      "total": 2,
+      "historicalRowsDelivered": 4,
+      "historicalRowsTotal": 7
+    },
+    "olderFixed": {
+      "passed": 2,
+      "total": 2,
+      "historicalRowsDelivered": 7,
+      "historicalRowsTotal": 7
+    },
+    "sinceRegression": {
+      "passed": 9,
+      "total": 9
+    },
+    "privacyRegression": {
+      "passed": 6,
+      "total": 6
+    },
+    "attachmentParser": {
+      "passed": 31,
+      "total": 31
+    },
+    "attachmentBytes": {
+      "passed": 5,
+      "total": 5
+    },
+    "cursorUnit": {
+      "passed": 7,
+      "total": 7
+    },
+    "legalIntegrityAndServing": "pass",
+    "syntax": "pass",
+    "diffCheck": "pass"
+  },
+  "sourceSha256": {
+    "backend-logic/roraArch/contracts/messageCursor.js": "36f6a663db3cbb6f337d346d833e1d853b936a99b971ad6387077acc30cb7490",
+    "backend-logic/roraArch/models/messagingModel.js": "235eb10b8117952e42ed0cfd2affe6173aa0e8122592d99ab993806b55688154",
+    "backend-logic/verseArch/verseController.js": "4e5150ef60fb2fa1b02489d117371e4fb526cc9a16c1ed0fb82055b2dd31e63e",
+    "backend-logic/tests/messagesOlderCursor.pgproof.mjs": "476288e6d8c8e5fb0b47e323e3cbdacc0728e6a1f237c14f6ce3370bb9de8153",
+    "backend-logic/tests/chatAttachmentLimits.test.mjs": "bb70470006c7b123fc89ed3b79b2402027e51dc7e9f64902172e942ccd5cc0bd",
+    "backend-logic/tests/messageCursor.test.mjs": "2761b30bd49811e804872e809bfbe021a07a306e00adb9211ff0e28f99a7a9cc",
+    "shared/legal/release.json": "12e7730eb771f2522ebc047295d093a2cf2ef7f215254d7ea2d793a676b8bd56"
+  },
+  "productionOperations": {
+    "readOnlyAggregateTieInventory": true,
+    "writes": false,
+    "deploys": false,
+    "environmentChanges": false,
+    "messagesSent": false
+  },
+  "cleanup": {
+    "syntheticProofClonesAndRestContainers": "removed by suite teardown",
+    "parentProofEnvironment": "retained under lead ownership"
+  },
+  "pending": [
+    "lead integration and deployment receipt",
+    "actual installed phone history/attachment selection/send/playback/export acceptance"
+  ]
+}

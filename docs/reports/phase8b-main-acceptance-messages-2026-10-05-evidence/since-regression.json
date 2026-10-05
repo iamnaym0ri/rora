@@ -1,0 +1,426 @@
+{
+ "migration": "TRACK_B_2026-10-03_message_commit_order.sql",
+ "cases": [
+  {
+   "case": "main late commit (gateway hold)",
+   "migration": true,
+   "stamps": {
+    "lateResponse": "2026-10-05T18:43:42.420001+00:00",
+    "earlyResponse": "2026-10-05T18:43:42.42+00:00"
+   },
+   "ids": {
+    "late": "5000002",
+    "early": "5000003",
+    "idOrderMatchesCommitOrder": false
+   },
+   "page1": [
+    "stamped second, stored first"
+   ],
+   "page2": [
+    "stamped first, stored last"
+   ],
+   "stored": [
+    {
+     "id": "5000001",
+     "body": "opening",
+     "created_at": "2026-10-05 18:43:42.186+00"
+    },
+    {
+     "id": "5000003",
+     "body": "stamped second, stored first",
+     "created_at": "2026-10-05 18:43:42.42+00"
+    },
+    {
+     "id": "5000002",
+     "body": "stamped first, stored last",
+     "created_at": "2026-10-05 18:43:42.420001+00"
+    }
+   ]
+  },
+  {
+   "case": "main concurrent transactions",
+   "migration": true,
+   "t1WaitedForT2": true,
+   "page1": [
+    "stamped second, committed first"
+   ],
+   "page2": [
+    "stamped first, committed last"
+   ],
+   "stored": [
+    {
+     "body": "opening",
+     "created_at": "2026-10-05 18:43:42.741+00"
+    },
+    {
+     "body": "stamped second, committed first",
+     "created_at": "2026-10-05 18:43:42.851+00"
+    },
+    {
+     "body": "stamped first, committed last",
+     "created_at": "2026-10-05 18:43:42.851001+00"
+    }
+   ]
+  },
+  {
+   "case": "main read mark vs late commit",
+   "migration": true,
+   "unreadSummary": {
+    "direct": 1,
+    "lookInto": 0,
+    "total": 1
+   },
+   "railUnread": 1,
+   "readMark": "2026-10-05 18:43:43.445+00",
+   "stored": [
+    {
+     "body": "opening",
+     "created_at": "2026-10-05 18:43:43.337+00"
+    },
+    {
+     "body": "early and read",
+     "created_at": "2026-10-05 18:43:43.445+00"
+    },
+    {
+     "body": "late and unread",
+     "created_at": "2026-10-05 18:43:43.445001+00"
+    }
+   ]
+  },
+  {
+   "case": "main page boundary inside one instant",
+   "migration": true,
+   "pages": [
+    {
+     "bodies": [
+      "same instant 1",
+      "same instant 2"
+     ],
+     "pagination": {
+      "hasMore": true,
+      "nextSince": "2026-10-01T10:00:01+00:00|5000012",
+      "limit": 2
+     }
+    },
+    {
+     "bodies": [
+      "same instant 3",
+      "after the instant"
+     ],
+     "pagination": {
+      "hasMore": false,
+      "nextSince": "2026-10-01T10:00:02+00:00|5000014",
+      "limit": 2
+     }
+    }
+   ]
+  },
+  {
+   "case": "main dedup",
+   "migration": true,
+   "since": [
+    "my own",
+    "theirs"
+   ],
+   "merged": [
+    "5000016",
+    "5000017"
+   ],
+   "truth": [
+    "5000015",
+    "5000016",
+    "5000017"
+   ]
+  },
+  {
+   "case": "main edit and delete",
+   "migration": true,
+   "createdBefore": "2026-10-05 18:43:44.294+00",
+   "createdAfter": "2026-10-05 18:43:44.294+00",
+   "since": [
+    "third"
+   ],
+   "full": [
+    "first, edited",
+    "third"
+   ]
+  },
+  {
+   "case": "installed client polling fallback",
+   "migration": true,
+   "seen": [
+    "opening",
+    "stamped first, stored last",
+    "stamped second, stored first"
+   ],
+   "truth": [
+    "opening",
+    "stamped second, stored first",
+    "stamped first, stored last"
+   ],
+   "order": [
+    "5000021",
+    "5000023",
+    "5000022"
+   ],
+   "log": [
+    {
+     "t": 2,
+     "kind": "load_start",
+     "load": 1,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 14,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 14,
+     "kind": "doorbell",
+     "eventType": "RESYNC",
+     "reason": "connected",
+     "verdict": "resync"
+    },
+    {
+     "t": 14,
+     "kind": "reread_requested",
+     "threadId": "9430007"
+    },
+    {
+     "t": 59,
+     "kind": "load_land",
+     "load": 1,
+     "as": "full",
+     "ids": [
+      "5000021"
+     ],
+     "cursor": "2026-10-05T18:43:44.699+00:00|5000021"
+    },
+    {
+     "t": 59,
+     "kind": "read_post",
+     "credit": "5000021",
+     "armed": false
+    },
+    {
+     "t": 72,
+     "kind": "status",
+     "status": "SUBSCRIBED"
+    },
+    {
+     "t": 72,
+     "kind": "doorbell",
+     "eventType": "UPDATE",
+     "reason": null,
+     "verdict": "doorbell"
+    },
+    {
+     "t": 72,
+     "kind": "reread_requested",
+     "threadId": "9430007"
+    },
+    {
+     "t": 73,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 214,
+     "kind": "load_start",
+     "load": 2,
+     "as": "full",
+     "since": null,
+     "before": null
+    },
+    {
+     "t": 247,
+     "kind": "load_land",
+     "load": 2,
+     "as": "full",
+     "ids": [
+      "5000021"
+     ],
+     "cursor": "2026-10-05T18:43:44.699+00:00|5000021"
+    },
+    {
+     "t": 787,
+     "kind": "load_start",
+     "load": 3,
+     "as": "since",
+     "since": "2026-10-05T18:43:44.699+00:00|5000021",
+     "before": null
+    },
+    {
+     "t": 829,
+     "kind": "load_land",
+     "load": 3,
+     "as": "since",
+     "ids": [
+      "5000023"
+     ],
+     "cursor": "2026-10-05T18:43:45.501+00:00|5000023"
+    },
+    {
+     "t": 829,
+     "kind": "expect",
+     "threadKey": "9430007"
+    },
+    {
+     "t": 829,
+     "kind": "read_post",
+     "credit": "5000023",
+     "armed": true
+    },
+    {
+     "t": 843,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 858,
+     "kind": "load_start",
+     "load": 4,
+     "as": "since",
+     "since": "2026-10-05T18:43:45.501+00:00|5000023",
+     "before": null
+    },
+    {
+     "t": 901,
+     "kind": "load_land",
+     "load": 4,
+     "as": "since",
+     "ids": [
+      "5000022"
+     ],
+     "cursor": "2026-10-05T18:43:45.501001+00:00|5000022"
+    },
+    {
+     "t": 901,
+     "kind": "load_start",
+     "load": 5,
+     "as": "since",
+     "since": "2026-10-05T18:43:45.501001+00:00|5000022",
+     "before": null
+    },
+    {
+     "t": 902,
+     "kind": "expect",
+     "threadKey": "9430007"
+    },
+    {
+     "t": 902,
+     "kind": "read_post",
+     "credit": "5000022",
+     "armed": true
+    },
+    {
+     "t": 913,
+     "kind": "read_answer",
+     "changed": null,
+     "reread": false
+    },
+    {
+     "t": 925,
+     "kind": "load_land",
+     "load": 5,
+     "as": "since",
+     "ids": [],
+     "cursor": "2026-10-05T18:43:45.501001+00:00|5000022"
+    }
+   ]
+  },
+  {
+   "case": "look into concurrent transactions",
+   "migration": true,
+   "page1": [
+    "started second, committed first"
+   ],
+   "page2": [
+    "started first, committed last"
+   ],
+   "stored": [
+    {
+     "content": "opening",
+     "created_at": "2026-10-05 18:43:46.221554+00"
+    },
+    {
+     "content": "started second, committed first",
+     "created_at": "2026-10-05 18:43:46.321108+00"
+    },
+    {
+     "content": "started first, committed last",
+     "created_at": "2026-10-05 18:43:46.321109+00"
+    }
+   ]
+  },
+  {
+   "case": "look into page boundary inside one instant",
+   "migration": true,
+   "pages": [
+    {
+     "texts": [
+      "same instant 1",
+      "same instant 3"
+     ],
+     "pagination": {
+      "hasMore": true,
+      "nextCursor": "2026-10-01T10:00:01+00:00|753e6fe0-13f5-41a6-9da9-915ae8e4a50f"
+     }
+    },
+    {
+     "texts": [
+      "same instant 2",
+      "after the instant"
+     ],
+     "pagination": {
+      "hasMore": false,
+      "nextCursor": "2026-10-01T10:00:02+00:00|98ab23d0-c9be-4bed-a1df-ad5496198a2c"
+     }
+    }
+   ]
+  }
+ ],
+ "serverCommit": "bccde3622558af873c33105dd05b0856ad0482e5",
+ "uncommittedFiles": 5,
+ "database": {
+  "name": "msg_cursor_mig",
+  "applied": [
+   "TRACK_B_2026-10-03_media_invalidation_closure.sql",
+   "TRACK_B_2026-10-03_push_session_ref.sql",
+   "TRACK_B_2026-10-03_media_byte_authority_closure.sql",
+   "TRACK_B_2026-10-03_ban_hides_content.sql",
+   "TRACK_B_2026-10-03_message_commit_order.sql"
+  ]
+ },
+ "client": {
+  "rora-frontend/src/platform/ownReadEcho.js": {
+   "source": "9324bdf2",
+   "blob": "b571837428a25a014b42b6f0c1ac4c4d47324f2c"
+  },
+  "rora-frontend/src/platform/coalescedRuns.js": {
+   "source": "9324bdf2",
+   "blob": "878a9e9535fd5bbb426afc5f134fbcbc990128e5"
+  },
+  "rora-frontend/src/platform/threadLoadOrder.js": {
+   "source": "9324bdf2",
+   "blob": "69929fdfa056e3d6d023d6ac0cd9840dac9733cb"
+  },
+  "rora-frontend/src/main/lib/roraRealtimeAdapter.js": {
+   "source": "9324bdf2",
+   "blob": "4104ad2b0d84c9ac7fd8919523cb3a7097dd9d06"
+  },
+  "rora-frontend/src/main/lib/roraRealtimeClient.js": {
+   "source": "9324bdf2",
+   "blob": "bc397a87326d24f883352aa52a669226b8bce6d4"
+  },
+  "rora-frontend/src/main/messages/lib/cursorUtils.js": {
+   "source": "9324bdf2",
+   "blob": "af85782e5f76ba1bc1b29a3111bc84c34623c9ab"
+  }
+ }
+}

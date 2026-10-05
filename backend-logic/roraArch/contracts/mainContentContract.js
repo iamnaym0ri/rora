@@ -7,6 +7,8 @@
  * This contract does NOT cover verse-origin content (use contentPacket.js for that).
  */
 
+import { serializeUtcPostTimestamp } from "../../shared/postTimestamp.js";
+
 // ─── Content Types ──────────────────────────────────────────────
 
 export const MAIN_CONTENT_TYPES = {
@@ -170,7 +172,7 @@ export function toMainContentRow(row, author, likedByMe = false) {
     // keeping them apart is what stops an author's edit reading as a moderator
     // decision, or the reverse.
     contentWarning: metadata?.contentWarning === true,
-    createdAt: row.created_at || null,
+    createdAt: serializeUtcPostTimestamp(row.created_at),
     cursor: buildCursor(row),
   };
 }

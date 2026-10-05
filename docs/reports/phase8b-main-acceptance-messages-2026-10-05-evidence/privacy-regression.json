@@ -1,0 +1,142 @@
+{
+  "serverCommit": "bccde3622558af873c33105dd05b0856ad0482e5",
+  "uncommittedFiles": 5,
+  "cases": [
+    {
+      "name": "main-dm",
+      "views": [
+        "list",
+        "full",
+        "older",
+        "since",
+        "each-member"
+      ],
+      "ownReadPreserved": true,
+      "unreadBefore": 3,
+      "unreadAfter": 0,
+      "outsiderStatus": 404
+    },
+    {
+      "name": "main-group",
+      "views": [
+        "list",
+        "full",
+        "older",
+        "since",
+        "each-member"
+      ],
+      "ownReadPreserved": true,
+      "unreadBefore": 3,
+      "unreadAfter": 0,
+      "outsiderStatus": 404
+    },
+    {
+      "name": "verse-dm",
+      "views": [
+        "list",
+        "detail",
+        "model-string-id",
+        "fresh-cache"
+      ],
+      "aliases": [
+        "members",
+        "other",
+        "others"
+      ],
+      "ownReadPreserved": true,
+      "unread": 1
+    },
+    {
+      "name": "old-cache",
+      "views": [
+        "own-bootstrap",
+        "foreign-subaccount",
+        "member-batch",
+        "search",
+        "main-bridge",
+        "settings-write-answers",
+        "predefined-identity-return",
+        "self-verse-identity-return",
+        "http-already-joined"
+      ],
+      "readOnlyProjection": true,
+      "unread": 4
+    },
+    {
+      "name": "client-android",
+      "commit": "0dc91c9789c1ae19ef2646efbc5fe5866cf86870",
+      "received": true,
+      "edited": true,
+      "deleted": true,
+      "contentFreeFrames": 4
+    },
+    {
+      "name": "client-ios",
+      "commit": "a35102c0460cb6b635af0fd5f90d4d44f955f739",
+      "received": true,
+      "edited": true,
+      "deleted": true,
+      "contentFreeFrames": 4
+    }
+  ],
+  "clients": [
+    {
+      "commit": "0dc91c9789c1ae19ef2646efbc5fe5866cf86870",
+      "files": {
+        "rora-frontend/src/platform/ownReadEcho.js": {
+          "source": "0dc91c9789c1ae19ef2646efbc5fe5866cf86870",
+          "blob": "b571837428a25a014b42b6f0c1ac4c4d47324f2c"
+        },
+        "rora-frontend/src/platform/coalescedRuns.js": {
+          "source": "0dc91c9789c1ae19ef2646efbc5fe5866cf86870",
+          "blob": "878a9e9535fd5bbb426afc5f134fbcbc990128e5"
+        },
+        "rora-frontend/src/platform/threadLoadOrder.js": {
+          "source": "0dc91c9789c1ae19ef2646efbc5fe5866cf86870",
+          "blob": "69929fdfa056e3d6d023d6ac0cd9840dac9733cb"
+        },
+        "rora-frontend/src/main/lib/roraRealtimeAdapter.js": {
+          "source": "0dc91c9789c1ae19ef2646efbc5fe5866cf86870",
+          "blob": "4104ad2b0d84c9ac7fd8919523cb3a7097dd9d06"
+        },
+        "rora-frontend/src/main/lib/roraRealtimeClient.js": {
+          "source": "0dc91c9789c1ae19ef2646efbc5fe5866cf86870",
+          "blob": "bc397a87326d24f883352aa52a669226b8bce6d4"
+        },
+        "rora-frontend/src/main/messages/lib/cursorUtils.js": {
+          "source": "0dc91c9789c1ae19ef2646efbc5fe5866cf86870",
+          "blob": "af85782e5f76ba1bc1b29a3111bc84c34623c9ab"
+        }
+      }
+    },
+    {
+      "commit": "a35102c0460cb6b635af0fd5f90d4d44f955f739",
+      "files": {
+        "rora-frontend/src/platform/ownReadEcho.js": {
+          "source": "a35102c0460cb6b635af0fd5f90d4d44f955f739",
+          "blob": "b571837428a25a014b42b6f0c1ac4c4d47324f2c"
+        },
+        "rora-frontend/src/platform/coalescedRuns.js": {
+          "source": "a35102c0460cb6b635af0fd5f90d4d44f955f739",
+          "blob": "878a9e9535fd5bbb426afc5f134fbcbc990128e5"
+        },
+        "rora-frontend/src/platform/threadLoadOrder.js": {
+          "source": "a35102c0460cb6b635af0fd5f90d4d44f955f739",
+          "blob": "69929fdfa056e3d6d023d6ac0cd9840dac9733cb"
+        },
+        "rora-frontend/src/main/lib/roraRealtimeAdapter.js": {
+          "source": "a35102c0460cb6b635af0fd5f90d4d44f955f739",
+          "blob": "4104ad2b0d84c9ac7fd8919523cb3a7097dd9d06"
+        },
+        "rora-frontend/src/main/lib/roraRealtimeClient.js": {
+          "source": "a35102c0460cb6b635af0fd5f90d4d44f955f739",
+          "blob": "bc397a87326d24f883352aa52a669226b8bce6d4"
+        },
+        "rora-frontend/src/main/messages/lib/cursorUtils.js": {
+          "source": "a35102c0460cb6b635af0fd5f90d4d44f955f739",
+          "blob": "af85782e5f76ba1bc1b29a3111bc84c34623c9ab"
+        }
+      }
+    }
+  ]
+}
