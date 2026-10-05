@@ -5,7 +5,7 @@ Android Claude assignment (`docs/parking.md`, 5 Oct 2026, 14:52–14:54 Chicago)
 `phase8b-product-readiness-android-2026-10-05-evidence/`. **Status file:** `docs/mobile/product-readiness/android-status.json`.
 **Owner copy:** `C:\Users\Joshua\Downloads\roraDev\2026-10-05-phase8b-main-closure-android\`.
 
-**Status: LIVING REPORT, checkpoint 2 (22:30Z). Stage 2 (Main), WORKING — not `MAIN_ANDROID_READY`. Candidate C1 = `7c71eb6755e73892097b7efa4eacb2d59cad46af` (published, installed on the A16 as pr-3).**
+**Status: LIVING REPORT, checkpoint 3. Stage 2 (Main), WORKING — not `MAIN_ANDROID_READY`. Candidate C2 = `20480424bcea678cb22495c769441ff23737f53e` (published, installed on the A16 as pr-4). Correction: checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
 
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT. Tiers: *live* (real server, real app on the A16),
 *harness* (an answer injected through DevTools before the server; the case says which), *unit/contract* (node).
@@ -157,14 +157,36 @@ events only drag, and only the click right after a real drag is swallowed (500 m
 screen-reader event shape) opened the "Verse menu" dialog exactly once, with Exit Verse; a real tap (adb input at the
 launcher's centre) opened it exactly once; Exit Verse left the Verse. Real TalkBack/VoiceOver remain W-M rows.
 
-**Text scale with iOS `04ffe41f`, larger-text clipping, reduced-motion sheets** — on `helper/a11y-fixes`, under review.
+**Text scale, larger-text clipping, reduced motion — FIXED (`20480424`, from `helper/a11y-fixes` `e0788937`,
+`8966699e`, `d953750c`).**
+- *One scale.* `textScale.js` re-measured only on resize/return or on a `rora:text-scale` event nothing sends, so iOS's
+  live size changes (no event) left the mark stale. Now iOS's declared `text-size-adjust` (set by `04ffe41f`) **is** the
+  scale, followed live through `<html>`'s style attribute; Android keeps its probe; a declared value is never stacked on
+  a measurement; the file never sets a font size; the dead event is gone. 11 unit tests.
+- *Clipping* (rules keyed only on `data-rora-text-scale`, default layout unchanged): Verse Hub tabs (icon over label,
+  label sized to its quarter), profile stats (2×2), profile actions (whole words), deck and stream tabs (wrap), Verse
+  card titles and Enter (wrap/grow), Settings rail (wrap) and head (Log out to a second line), Settings index scrolls.
+- *Reduced motion:* the iPhone's `.main-mobile-sheet` reading came from B, before `5899f2a0` (audit mismatch: already
+  fading); the real gaps were the phone Feed comments (slid 280 ms) and the phone inbox panel (slid 340 ms, the
+  existing reduced rule being less specific): both now fade 0.16 s.
+
+**Device (pr-4, 22:26–22:28Z, `runs/a11y-pr-4.json`; phone 384×832 dp): PASS.** Font 1.0 → no mark; 1.3 → `"1.3"`;
+2.0 → `"2"`; a declared 150 % reads `"1.5"` even at font 2.0 (not 3) and clears back. No clipped label at 1.0, 1.3 or
+2.0 on Verse Hub, own profile or Settings; at larger text hub tabs stack, stats are 2×2, Settings scrolls; at 1.0 all
+Settings rows are on screen. Remove animations: inbox panel `opacity, visibility 0.16s` (was `transform 0.34s`),
+comments `main-reduced-motion-fade 0.16s` (was `transform 0.28s`), menu sheet fades; normal motion unchanged. Phone
+settings restored exactly (font 1.0; animator unset, transition 1.0, window 1.0).
+Recorded, not on the A16: in Chromium phone emulation at 360 px "Edit profile" and "Connections" clip a few px at the
+default size and short screens hide lower Settings rows; Overview's membership hero cuts content at 360/384 px and
+200 % (helper report). To check on a small phone; the A16 shows none of them.
 
 ## 4. Builds on the A16
 
 | Tag | Source | APK SHA-256 | Installed | Notes |
 |---|---|---|---|---|
 | mc-n1 | `a8bda457` | `efc8d587…618fa` | 18:52:30Z | carried from the previous checkpoint; = C0's Android app code |
-| pr-3 = **C1** | `7c71eb67` (owner decisions on `53803f26`) | `daca5825f34eb31cd09d23b4bb035be70b75082563c21bccaf23cffa7d21047a`, 25,039,118 B | 22:22:13Z, in place | web assets 159, digest `bffe4423…80bc` = synced; cold 1.1 s, account 30, binding active. Menus (`runs/menus-pr-3.json`): **PASS** — phone menu Settings / Verse Settings / Take the tour / Send feedback / Report a bug / Cancel (no Create on Main, no Log out); profile sheets without Main posts; no Create or composer on Feed, Overview, Verse Hub, Messages; Settings shows Log out |
+| pr-4 = **C2** | `20480424` (C1 + accessibility batch) | `5c08a3f692a4ba3ccb3b39c4ae9175e27af52653ac278030f80ec06c3ffeef1c`, 25,040,182 B | 22:25:50Z, in place | web assets 159, digest `4bc4fd38…4054` = synced; accessibility PASS (§3.4) |
+| pr-3 = C1 | `7c71eb67` (owner decisions on `53803f26`) | `daca5825f34eb31cd09d23b4bb035be70b75082563c21bccaf23cffa7d21047a`, 25,039,118 B | 22:22:13Z, in place | web assets 159, digest `bffe4423…80bc` = synced; cold 1.1 s, account 30, binding active. Menus (`runs/menus-pr-3.json`): **PASS** — phone menu Settings / Verse Settings / Take the tour / Send feedback / Report a bug / Cancel (no Create on Main, no Log out); profile sheets without Main posts; no Create or composer on Feed, Overview, Verse Hub, Messages; Settings shows Log out |
 | pr-2 | `040b5a9c` (+ history fix, launcher fix, Main posts) | `7d80d5fd53918dcd15cd3edcbc57a088d10893235a888a64afcbe50fa1f78ddd`, 25,050,954 B | 22:07:14Z, in place | history PASS, launcher PASS, Main posts PASS (§3.2–3.4) |
 | pr-1 | `b864faaa` (inbox v2) | `3d714b5c012e0542d0e86f11c02c7efca91fb9a6660a8bd877a31309ffbc241b`, 25,039,018 B | 20:59:41Z, in place, data kept | debug signer `2883ac87…1556`, 1.0.0 (2); web assets 159, digest `bdb8acc7…8918` = synced; Firebase app id as before. First launch (`runs/launch-pr-1.json`): cold 1.45 s, account 30, registration 200 protocol 2 with display credential, binding `active`, tag `1a9835e1` (unchanged) |
 
