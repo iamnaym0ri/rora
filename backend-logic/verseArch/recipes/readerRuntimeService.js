@@ -1,3 +1,4 @@
+import { filterRecipePublicationRows } from "./recipePublicationRead.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Reader canonical runtime boundary.
 //
@@ -441,7 +442,7 @@ async function loadReaderProfileSavedWorks(context, targetUserId, limit = 24) {
     .contains("metadata", { reader: { kind: "work" } })
     .is("metadata->reader->>archivedAt", null);
   if (error) throw error;
-  const visibleById = new Map((rows || []).filter((row) =>
+  const visibleById = new Map((await filterRecipePublicationRows(rows, context.userId)).filter((row) =>
     evaluateSelfVersePostVisibility(row, {
       userId: context.userId,
       ownerUserId: context.verse.owner_user_id,
@@ -826,6 +827,7 @@ export function projectReaderWork(row, curator = null, extras = {}) {
     hashtags: Array.isArray(row.hashtags) ? row.hashtags.map(String) : [],
     visibility: String(row.visibility || "public"),
     reader,
+    ...(row._moderation ? { _moderation: row._moderation } : {}),
     author: curator ? { name: curator.displayName, avatar: curator.avatar, subaccountId: curator.subaccountId } : null,
     saved: extras.saved === true,
     presence: extras.presence || { total: 0, members: [] },
@@ -839,7 +841,7 @@ export function projectReaderWork(row, curator = null, extras = {}) {
   };
 }
 
-async function fetchReaderWorkRow({ context, workId, includeArchivedOwner = false }) {
+async function fetchReaderWorkRow({ context, workId, includeArchivedOwner = false, forMutation = false }) {
   const numericWorkId = requirePositiveId(workId, "READER_WORK_INVALID");
   const authorized = await fetchAuthorizedSelfVersePost({
     userId: context.userId,
@@ -859,7 +861,10 @@ async function fetchReaderWorkRow({ context, workId, includeArchivedOwner = fals
   if (!data || projectReaderMetadata(data.metadata)?.kind !== "work") {
     throw new ReaderRuntimeError("READER_WORK_NOT_FOUND", "Work not found.", 404);
   }
-  return data;
+  if (forMutation && context.isOwner) return data;
+  const [visible] = await filterRecipePublicationRows([data], context.userId);
+  if (!visible) throw new ReaderRuntimeError("READER_WORK_NOT_FOUND", "Work not found.", 404);
+  return visible;
 }
 
 function readerPresenceKey(workId) {
@@ -1034,7 +1039,9 @@ export async function listReaderWorks({ verseId, userId, lifecycle = "active", l
     rows = Array.isArray(data) ? data : [];
     hasMore = rows.length > pageSize;
   }
-  const visible = rows.filter((row) => evaluateSelfVersePostVisibility(row, {
+  // Consume the raw page before filtering so a fully held page still advances.
+  const rawPage = rows.slice(0, pageSize);
+  const visible = (await filterRecipePublicationRows(rawPage, context.userId)).filter((row) => evaluateSelfVersePostVisibility(row, {
     userId: context.userId,
     ownerUserId: context.verse.owner_user_id,
     isActiveMember: true,
@@ -1043,7 +1050,7 @@ export async function listReaderWorks({ verseId, userId, lifecycle = "active", l
   const curator = await loadStableCurator(context);
   const extras = await loadReaderWorkExtras(context, page);
   const works = page.map((row) => projectReaderWork(row, curator, extras.get(String(row.id)))).filter(Boolean);
-  const last = page[page.length - 1];
+  const last = rawPage[rawPage.length - 1];
   return {
     works,
     nextCursor: hasMore && last
@@ -1106,7 +1113,7 @@ export async function listReaderSavedWorks({ verseId, userId, limit = 24 }) {
     .contains("metadata", { reader: { kind: "work" } })
     .is("metadata->reader->>archivedAt", null);
   if (error) throw error;
-  const byId = new Map((rows || []).filter((row) => evaluateSelfVersePostVisibility(row, {
+  const byId = new Map((await filterRecipePublicationRows(rows, context.userId)).filter((row) => evaluateSelfVersePostVisibility(row, {
     userId: context.userId, ownerUserId: context.verse.owner_user_id, isActiveMember: true,
   }).canView).map((row) => [String(row.id), row]));
   const ordered = (saves || []).map((save) => byId.get(String(save.content_id))).filter(Boolean);
@@ -1292,7 +1299,7 @@ function mapMutationOutcome(row) {
 export async function mutateReaderWork({ verseId, userId, workId, operation, body }) {
   const context = await resolveReaderRuntimeAuthority({ verseId, userId, requireOwner: true });
   const normalized = normalizeMutationInput(operation, body);
-  const existing = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: true });
+  const existing = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: true, forMutation: true });
   const existingReader = isObject(existing.metadata?.reader) ? existing.metadata.reader : null;
   let patch = {};
   let editGate = null;
@@ -1323,12 +1330,12 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     const nextReader = { ...existingReader, ...reader };
     patch = { body: nextBody, visibility, reader: nextReader };
     // ── The publication gate, for an edit ──
-    // A work is created through the gated generic path, which screens its body.
-    // An edited body is screened the same way before it is written; a held
+    // The generic create path and this typed edit screen the merged body and
+    // public recipe prose before either is written; a held
     // edit is hidden by the trigger in the same transaction as the write.
     editGate = await screenPostEdit({
       previous: { text: existing.text_content, media: existing.media, metadata: existing.metadata },
-      next: { text: nextBody, media: existing.media },
+      next: { text: nextBody, media: existing.media, metadata: { ...existing.metadata, reader: nextReader } },
       postId: existing.id,
       surface: "reader_work_edit",
     });
@@ -1395,7 +1402,7 @@ export async function deleteReaderWork({ verseId, userId, workId, expectedUpdate
   if (!Number.isFinite(new Date(expected).getTime())) {
     throw new ReaderRuntimeError("READER_STALE_COORDINATE_INVALID", "A valid work revision is required.", 400);
   }
-  const existing = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: true });
+  const existing = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: true, forMutation: true });
   if (String(existing.updated_at || "") !== expected) {
     throw new ReaderRuntimeError("READER_STALE_WRITE", "This work changed elsewhere. Refresh before deleting it.", 409, {
       currentUpdatedAt: existing.updated_at || null,
