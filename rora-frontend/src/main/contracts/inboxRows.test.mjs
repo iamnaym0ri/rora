@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  canRetryAfterRefresh,
+  actionGroups,
   compareInboxRows,
   conversationCopy,
   inboxActor,
@@ -18,7 +18,9 @@ import {
   rowAfterRead,
   rowIsUnread,
   shouldAcknowledgeOnOpen,
+  SNAPSHOT_KEY,
   sortInboxRows,
+  withSnapshot,
 } from "../inbox/inboxRows.js";
 
 /**
@@ -197,22 +199,35 @@ test("an expired or rejected snapshot is recognised; other failures are not", ()
   assert.equal(isSnapshotProblem(new Error("Network Error")), false);
 });
 
-test("after a renewed snapshot an action is resent only onto exactly what the user saw", () => {
-  const seen = dmRow();
-  const intended = [{ id: seen.id, activityId: seen.activityId }];
-  assert.equal(canRetryAfterRefresh({ action: "read", intended, freshRows: [seen] }), true);
-  const newer = dmRow({ activityId: "5002", unreadCount: 11 });
-  assert.equal(canRetryAfterRefresh({ action: "read", intended, freshRows: [newer] }), false, "never reads a message the user did not see");
-  assert.equal(canRetryAfterRefresh({ action: "dismiss", intended, freshRows: [newer] }), false);
-  assert.equal(canRetryAfterRefresh({ action: "ack", intended, freshRows: [newer] }), true, "an acknowledgement reads nothing");
-  assert.equal(canRetryAfterRefresh({ action: "read", intended, freshRows: [] }), false, "gone: nothing to do");
+test("every row keeps the snapshot it was shown from; an action is sent per snapshot, never under a newer one", () => {
+  const first = withSnapshot([dmRow(), eventRow(77)], "tok-A");
+  assert.deepEqual(first.map((row) => row[SNAPSHOT_KEY]), ["tok-A", "tok-A"]);
+  assert.deepEqual(withSnapshot([eventRow(1)], null)[0][SNAPSHOT_KEY], undefined, "legacy answers carry no token");
+  // A row read from a later answer (a fresher window) and one kept below it: two requests, each under its own token.
+  const later = withSnapshot([groupRow()], "tok-B");
+  const groups = actionGroups([...first, ...later]);
+  assert.deepEqual(groups.map((g) => [g.snapshotToken, g.rows.map((row) => row.id)]), [["tok-A", ["dm:12", "event:77"]], ["tok-B", ["dm:66"]]]);
+  // The token survives the row's own optimistic changes.
+  assert.equal(rowAfterRead(first[0])[SNAPSHOT_KEY], "tok-A");
+});
 
-  const counts = { activity: 1, messages: 15, count: 16 };
-  const rows = [dmRow(), groupRow(), eventRow(77)];
-  assert.equal(canRetryAfterRefresh({ action: "read-all", seenRows: rows, seenCounts: counts, freshRows: rows, freshCounts: { ...counts } }), true);
-  assert.equal(canRetryAfterRefresh({ action: "read-all", seenRows: rows, seenCounts: counts, freshRows: rows, freshCounts: { ...counts, messages: 16, count: 17 } }), false);
-  assert.equal(canRetryAfterRefresh({ action: "read-all", seenRows: rows, seenCounts: counts, freshRows: [eventRow(78), ...rows], freshCounts: counts }), false, "a new row");
-  assert.equal(canRetryAfterRefresh({ action: "read-all", seenRows: rows, seenCounts: null, freshRows: rows, freshCounts: counts }), false);
+test("server counterexample b864faaa-expiry-review: an expired Mark all read is never resent under a fresh snapshot", () => {
+  // Server review (docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/b864faaa-expiry-review.json):
+  // on a non-DM section, an old hidden message read elsewhere and a new one arriving keep the counts and the
+  // visible rows equal, yet a fresh read-all snapshot covers the new message. The client must not compare and
+  // resend at all (contract r2): it re-reads, shows the inbox as it is, and waits for the user.
+  const hook = readFileSync(new URL("../inbox/useMainInbox.js", import.meta.url), "utf8");
+  const run = hook.slice(hook.indexOf("const runAction"), hook.indexOf("const settleAfter"));
+  assert.equal((run.match(/client\.act\(/g) || []).length, 1, "one send per snapshot group, inside one loop");
+  assert.doesNotMatch(run, /rereadSection|fetchInbox/, "nothing re-read inside the action, so nothing can be resent with its token");
+  assert.match(run, /if \(client\.mode === "v2" && isSnapshotProblem\(err\)\) return \{ ok: false, outOfDate: true \};/);
+  assert.match(run, /\? \[\{ snapshotToken: sectionTokenRef\.current, rows: targetRows \}\]\s*: actionGroups\(targetRows\);/);
+  assert.doesNotMatch(hook, /canRetryAfterRefresh|TOKEN_FRESH_MS|tokenRef\.current = \{/);
+  // The failure re-reads (rows come back as they are now) and says so in place.
+  assert.match(hook, /toast\.error\(result\.outOfDate \? OUT_OF_DATE_TEXT\[action\]/);
+  // A batch the server did not take stays selected for the user's own retry.
+  const overlay = readFileSync(new URL("../components/MainInboxOverlay.jsx", import.meta.url), "utf8");
+  assert.match(overlay, /done = Boolean\(await onDismissBatch\?\.\(ids\)\);[\s\S]*?if \(done\) \{\s*setSelectedIds\(new Set\(\)\);\s*setSelectMode\(false\);/);
 });
 
 test("a legacy answer (no v2 on the server) keeps the same row ids, event-only", () => {
@@ -224,11 +239,11 @@ test("a legacy answer (no v2 on the server) keeps the same row ids, event-only",
 test("the hook: one account's answers, tokens and counts never reach another; late answers never replace the section shown", () => {
   const hook = readFileSync(new URL("../inbox/useMainInbox.js", import.meta.url), "utf8");
   assert.match(hook, /const lands = \(\) => client === apiRef\.current && selectedFilter === filterRef\.current\s*&& \(reset \? seq === resetSeqRef\.current : cursorRef\.current === startCursor\);/);
-  assert.match(hook, /if \(page\.stale \|\| client !== apiRef\.current\) return null;/);
+  assert.match(hook, /if \(answer\.stale \|\| client !== apiRef\.current\) return null;/);
   assert.match(hook, /if \(!lands\(\)\) \{[\s\S]*?sectionMemoryRef\.current\.set\(selectedFilter,[\s\S]*?return page;\s*\}/);
   assert.match(hook, /if \(seq === resetSeqRef\.current\) setLoading\(false\);/);
   assert.match(hook, /setEvents\(remembered\.events\);[\s\S]*?setLoading\(false\);/);
-  assert.match(hook, /sectionMemoryRef\.current = new Map\(\);\s*cursorRef\.current = null;\s*tokenRef\.current = null;\s*countsRef\.current = null;/);
+  assert.match(hook, /sectionMemoryRef\.current = new Map\(\);\s*cursorRef\.current = null;\s*sectionTokenRef\.current = null;\s*countsRef\.current = null;/);
   // Counts come from the server, never decremented by hand per grouped row.
   assert.doesNotMatch(hook, /setUnreadCount\(\(prev\)/);
   // Message activity (read elsewhere, new messages) and coming back to the foreground re-read too.

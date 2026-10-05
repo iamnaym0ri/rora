@@ -267,7 +267,9 @@ export function inboxError(err) {
  * The answer means the snapshot behind an action or a cursor no longer holds:
  * expired (409), not this account's or tampered (400 invalid token), the
  * filter changed under a cursor, or an item the snapshot does not contain.
- * The list is re-read; nothing is retried blindly.
+ * The list is re-read and shown; an action is never resent by itself under the
+ * fresh snapshot (r2: even the same dm:<id> can now cover newer messages, and a
+ * fresh read-all can cover new rows), so it waits for the user's own retry.
  */
 export function isSnapshotProblem(err) {
   const { status, code } = inboxError(err);
@@ -275,35 +277,30 @@ export function isSnapshotProblem(err) {
   return status === 400 && ["invalid_inbox_token", "inbox_cursor_filter_changed", "invalid_inbox_items"].includes(code);
 }
 
+// Each row remembers the snapshot it was shown from (the list answer's action
+// token): an action on it is sent under that snapshot, never a newer one, so it
+// can only reach the messages and events the user saw (contract r2).
+export const SNAPSHOT_KEY = "_snapshotToken";
+
+/** The rows of one answer, each tagged with that answer's action token. */
+export function withSnapshot(rows = [], snapshotToken = null) {
+  if (!snapshotToken) return rows;
+  return rows.map((row) => ({ ...row, [SNAPSHOT_KEY]: snapshotToken }));
+}
+
 /**
- * After a re-read caused by an expired or rejected snapshot: may the action the
- * user asked for be sent again with the fresh snapshot? Only if it would act on
- * exactly what they saw.
- * - Acknowledge (a tap): if the row is still there (it never reads a message).
- * - Mark read / Dismiss: if every row is still there with the same latest
- *   activity, so newer unseen messages are never read or dismissed with it.
- * - Mark all read: if nothing changed at all: the same counts, no new rows among
- *   the re-read ones, and every re-read row they saw with the same activity.
+ * The requests one action on these rows becomes: one per snapshot the rows were
+ * shown from, in the order first seen. Rows from two answers (a page kept below
+ * a fresher window) are never sent under one token.
  */
-export function canRetryAfterRefresh({ action, intended = [], seenRows = [], seenCounts = null, freshRows = [], freshCounts = null } = {}) {
-  const fresh = new Map(freshRows.map((row) => [String(row?.id), row]));
-  if (action === "read-all") {
-    if (!seenCounts || !freshCounts) return false;
-    if (["activity", "messages", "count"].some((key) => Number(seenCounts[key]) !== Number(freshCounts[key]))) return false;
-    const seen = new Map(seenRows.map((row) => [String(row?.id), row]));
-    for (const row of freshRows) {
-      const before = seen.get(String(row?.id));
-      if (!before || String(before.activityId ?? "") !== String(row.activityId ?? "")) return false;
-    }
-    return true;
+export function actionGroups(rows = []) {
+  const groups = new Map();
+  for (const row of rows) {
+    const token = row?.[SNAPSHOT_KEY] || null;
+    if (!groups.has(token)) groups.set(token, []);
+    groups.get(token).push(row);
   }
-  if (!intended.length) return false;
-  return intended.every((row) => {
-    const now = fresh.get(String(row?.id));
-    if (!now) return false;
-    if (action === "ack") return true;
-    return String(now.activityId ?? "") === String(row.activityId ?? "");
-  });
+  return [...groups.entries()].map(([snapshotToken, groupRows]) => ({ snapshotToken, rows: groupRows }));
 }
 
 /** The event type a conversation row stands for (used for its icon and label). */

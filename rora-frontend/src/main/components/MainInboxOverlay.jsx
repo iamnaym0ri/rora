@@ -259,12 +259,18 @@ export default function MainInboxOverlay({
 
     setRowsDismissing(keys, true);
     await waitForRowExit();
-    setSelectedIds(new Set());
-    setSelectMode(false);
+    let done = false;
     try {
-      await onDismissBatch?.(ids);
+      done = Boolean(await onDismissBatch?.(ids));
     } finally {
       setRowsDismissing(keys, false);
+    }
+    // Only a dismissal the server took ends the selection. If it did not (the
+    // inbox was out of date, or no connection), the rows come back as they are
+    // now and stay selected, for the user to ask again (inbox contract r2).
+    if (done) {
+      setSelectedIds(new Set());
+      setSelectMode(false);
     }
   }, [onDismissBatch, selectedIds, setRowsDismissing]);
 

@@ -5,8 +5,9 @@ import { subscribeToInbox, subscribeToMessageSignals } from "../lib/roraRealtime
 import { getInboxActionResolvedText, isActionableStatus } from "./inboxEventRegistry.js";
 import { createInboxApi } from "./inboxApi.js";
 import {
-  canRetryAfterRefresh,
+  actionGroups,
   compareInboxRows,
+  inboxError,
   isConversationRow,
   isSnapshotProblem,
   legacyEventId,
@@ -15,6 +16,7 @@ import {
   rowAfterRead,
   rowIsUnread,
   shouldAcknowledgeOnOpen,
+  withSnapshot,
 } from "./inboxRows.js";
 
 const PAGE_LIMIT = 50;
@@ -26,11 +28,15 @@ const REREAD_LIMIT_MAX = 100;
 const BADGE_POLL_MS = 60000;
 // A burst of messages rings the doorbells many times: one re-read per burst.
 const DOORBELL_COALESCE_MS = 300;
-// v2 action tokens expire after 15 minutes; one older than this is renewed by a
-// re-read before an action instead of being sent to fail.
-const TOKEN_FRESH_MS = 14 * 60 * 1000;
 
-const CHANGED_TEXT = "New activity arrived, so nothing was changed.";
+// An action whose snapshot no longer holds (expired after 15 minutes, or
+// changed): the inbox is shown as it is now and the user decides again.
+const OUT_OF_DATE_TEXT = {
+  read: "Your inbox was out of date, so nothing was marked read. It's up to date now.",
+  "read-all": "Your inbox was out of date, so nothing was marked read. It's up to date now.",
+  dismiss: "Your inbox was out of date, so nothing was dismissed. It's up to date now.",
+};
+const TOO_MANY_TEXT = "Too many changes at once. Wait a moment and try again.";
 
 /**
  * The snapshot under a section's rows is replaced by a fresh one: rows the
@@ -65,9 +71,11 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   apiRef.current = api;
 
   const cursorRef = useRef(null);
-  // The newest list answer's action token (v2): it covers every authorized item
-  // of that snapshot, every section and page, so any shown row can be acted on.
-  const tokenRef = useRef(null);
+  // The action token of the answer the section on screen came from (v2). Mark
+  // all read is sent under it: the snapshot the user is looking at, which
+  // covers every authorized item, every section and page. A row action goes
+  // under its own row's token (inboxRows.actionGroups), never a newer one.
+  const sectionTokenRef = useRef(null);
   const countsRef = useRef(null);
   const modeRef = useRef("v2");
   const eventsRef = useRef(events);
@@ -149,17 +157,18 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     }
 
     try {
-      const page = await client.list({ filter: selectedFilter, cursor: startCursor, limit });
+      const answer = await client.list({ filter: selectedFilter, cursor: startCursor, limit });
       // Another account's answer (a late reply across a switch) is never shown.
-      if (page.stale || client !== apiRef.current) return null;
-      if (page.snapshotToken) tokenRef.current = { token: page.snapshotToken, at: Date.now() };
+      if (answer.stale || client !== apiRef.current) return null;
+      // Every row keeps the snapshot it is shown from, for its actions.
+      const page = { ...answer, rows: withSnapshot(answer.rows, answer.snapshotToken) };
       if (page.counts) applyCounts(page.counts);
 
       if (!lands()) {
         // A section swiped past while it loaded: keep its answer for when it
         // is back, never over the section on screen.
         if (reset && selectedFilter !== filterRef.current) {
-          sectionMemoryRef.current.set(selectedFilter, { events: page.rows, hasMore: page.hasMore, cursor: page.nextCursor });
+          sectionMemoryRef.current.set(selectedFilter, { events: page.rows, hasMore: page.hasMore, cursor: page.nextCursor, token: page.snapshotToken });
         }
         return page;
       }
@@ -167,6 +176,8 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
       const sameSection = rowsFilterRef.current === selectedFilter && modeRef.current === page.mode;
       rowsFilterRef.current = selectedFilter;
       modeRef.current = page.mode;
+      // A later page shares its first page's observed snapshot (the cursor pins it).
+      if (reset) sectionTokenRef.current = page.snapshotToken;
       setEvents((prev) => {
         if (!sameSection) return page.rows;
         return reset ? replaceWindow(prev, page.rows, page.hasMore) : mergeInboxRows(prev, page.rows);
@@ -225,56 +236,43 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   }, [fetchInbox, fetchUnreadCount, rereadLimit]);
 
   /**
-   * Send one explicit action. An expired or rejected snapshot is renewed by a
-   * re-read, and the action is sent again only if it would still act on
-   * exactly what the user saw (inboxRows.canRetryAfterRefresh): never on newer
-   * messages they have not seen.
+   * Send one explicit action, under the snapshot the user saw (contract r2):
+   * a row action under its rows' own tokens, Mark all read under the token of
+   * the section on screen. An expired or rejected snapshot is never replaced
+   * by a fresh one behind the user's back (it could reach newer messages or
+   * rows they have not seen): the inbox is read again and shown as it is now,
+   * and the action waits for the user to ask again.
    */
   const runAction = useCallback(async (action, targetRows) => {
     const client = apiRef.current;
     if (!client.account) return { ok: false, stale: true };
-    const intended = targetRows.map((row) => ({ id: String(row.id), activityId: row.activityId }));
-    const seenRows = eventsRef.current;
-    const seenCounts = countsRef.current;
-    const send = () => client.act(action, { snapshotToken: tokenRef.current?.token || null, rows: targetRows });
-    const tokenUsable = () => client.mode !== "v2"
-      || (tokenRef.current && Date.now() - tokenRef.current.at < TOKEN_FRESH_MS);
+    const groups = action === "read-all"
+      ? [{ snapshotToken: sectionTokenRef.current, rows: targetRows }]
+      : actionGroups(targetRows);
     try {
-      if (tokenUsable()) {
-        await send();
-        return { ok: true };
-      }
+      for (const group of groups) await client.act(action, group);
+      return { ok: true };
     } catch (err) {
       if (client !== apiRef.current) return { ok: false, stale: true };
-      if (client.mode !== "v2" || !isSnapshotProblem(err)) return { ok: false };
+      if (client.mode === "v2" && isSnapshotProblem(err)) return { ok: false, outOfDate: true };
+      return { ok: false, tooMany: inboxError(err).status === 429 };
     }
-    const page = await rereadSection();
-    if (client !== apiRef.current) return { ok: false, stale: true };
-    if (!page || page.stale || !page.snapshotToken) return { ok: false };
-    if (!canRetryAfterRefresh({ action, intended, seenRows, seenCounts, freshRows: page.rows, freshCounts: page.counts })) {
-      return { ok: false, changed: true };
-    }
-    try {
-      await send();
-      return { ok: true, retried: true };
-    } catch {
-      return { ok: false };
-    }
-  }, [rereadSection]);
+  }, []);
 
   // After an action: the rows and counts as the server now has them (a grouped
-  // row's count is never decremented by hand).
-  const settleAfter = useCallback((result, failureText) => {
+  // row's count is never decremented by hand). A failure puts back what the
+  // optimistic change took away and says why, in place.
+  const settleAfter = useCallback((action, result, failureText) => {
     void fetchUnreadCount();
     if (result.ok) {
       if (openRef.current) void rereadSection();
       return true;
     }
     if (result.stale) return false;
-    // Put back what the optimistic change took away (unless the re-read that
-    // found the change already did).
-    if (!result.changed) void rereadSection();
-    if (failureText) toast.error(result.changed ? CHANGED_TEXT : failureText);
+    void rereadSection();
+    if (failureText) {
+      toast.error(result.outOfDate ? OUT_OF_DATE_TEXT[action] || failureText : result.tooMany ? TOO_MANY_TEXT : failureText);
+    }
     return false;
   }, [fetchUnreadCount, rereadSection]);
 
@@ -292,7 +290,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     const result = await runAction("ack", [target]);
     // The tap already went where the row points: a failed acknowledgement only
     // leaves the row as it was, silently.
-    return settleAfter(result, null);
+    return settleAfter("ack", result, null);
   }, [rowById, runAction, settleAfter]);
 
   /** The user's explicit Mark read: an event is read; a conversation is read up to the message seen. */
@@ -309,7 +307,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
       : prev.map((row) => (String(row?.id) === key ? rowAfterRead(row) : row))));
     try {
       const result = await runAction("read", [target]);
-      return settleAfter(result, isConversationRow(target)
+      return settleAfter("read", result, isConversationRow(target)
         ? "Couldn't mark the conversation read. Try again."
         : "Couldn't mark it read. Try again.");
     } finally {
@@ -327,7 +325,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
       setEvents((prev) => prev.map((row) => rowAfterRead(row)));
     }
     const result = await runAction("read-all", rows);
-    return settleAfter(result, "Couldn't mark everything read. Try again.");
+    return settleAfter("read-all", result, "Couldn't mark everything read. Try again.");
   }, [runAction, settleAfter]);
 
   /** Dismiss: hidden from the inbox, never read; later activity brings a conversation back. */
@@ -340,7 +338,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     setEvents((prev) => prev.filter((row) => String(row?.id) !== key));
     try {
       const result = await runAction("dismiss", [target]);
-      return settleAfter(result, "Couldn't dismiss it. Try again.");
+      return settleAfter("dismiss", result, "Couldn't dismiss it. Try again.");
     } finally {
       setPending(key, false);
     }
@@ -408,7 +406,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
 
     setEvents((prev) => prev.filter((row) => !keys.includes(String(row?.id))));
     const result = await runAction("dismiss", targets);
-    return settleAfter(result, targets.length === 1 ? "Couldn't dismiss it. Try again." : "Couldn't dismiss them. Try again.");
+    return settleAfter("dismiss", result, targets.length === 1 ? "Couldn't dismiss it. Try again." : "Couldn't dismiss them. Try again.");
   }, [runAction, settleAfter]);
 
   const loadMore = useCallback(async () => {
@@ -488,17 +486,18 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     rowsUserRef.current = userId;
     sectionMemoryRef.current = new Map();
     cursorRef.current = null;
-    tokenRef.current = null;
+    sectionTokenRef.current = null;
     countsRef.current = null;
     setEvents([]);
     setHasMore(false);
     setUnreadCount(0);
   }, [userId]);
 
-  // The section on screen, remembered as it changes (rows, more, cursor).
+  // The section on screen, remembered as it changes (rows, more, cursor, and
+  // the snapshot its rows were shown from).
   useEffect(() => {
     if (rowsUserRef.current !== userId) return;
-    sectionMemoryRef.current.set(rowsFilterRef.current, { events, hasMore, cursor: cursorRef.current });
+    sectionMemoryRef.current.set(rowsFilterRef.current, { events, hasMore, cursor: cursorRef.current, token: sectionTokenRef.current });
   }, [events, hasMore, userId]);
 
   const shownCountRef = useRef(0);
@@ -515,6 +514,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
       setEvents(remembered.events);
       setHasMore(remembered.hasMore);
       cursorRef.current = remembered.cursor;
+      sectionTokenRef.current = remembered.token || null;
       setError("");
       // Shown now, even if another section's first load is still on its way.
       setLoading(false);
