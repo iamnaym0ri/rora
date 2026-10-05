@@ -36995,6 +36995,30 @@ small.main-thread-restricted {
     transform: none !important;
   }
 
+  /* A Feed post's comments on a phone (FeedSection, not a MobileBottomSheet):
+     no rise and no slide down; they fade in, a released drag settles at once,
+     and closing hides them at once (a drag-close leaves no jump back). */
+  .main-shell-root.is-phone .main-media-tile-comments {
+    transition: visibility 0s !important;
+  }
+  .main-shell-root.is-phone .main-media-tile-comments.is-open {
+    animation: main-reduced-motion-fade .16s ease !important;
+    transition: none !important;
+  }
+  .main-shell-root.is-phone .main-media-tile-comments-inner {
+    transition: none !important;
+  }
+
+  /* The inbox panel on a phone: its own slide (the `.main-inbox-overlay` rule
+     further up is less specific than the phone sheet's) becomes a fade; its
+     position and height change at once. */
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet {
+    transition: opacity .16s ease, visibility 0s linear .16s !important;
+  }
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet.is-visible {
+    transition: opacity .16s ease, visibility 0s !important;
+  }
+
   /* Decorative pops: off. A like still shows as liked. */
   .main-media-tile-action.is-liked svg,
   .main-shell-root.is-phone .main-media-tile-action.is-liked svg,

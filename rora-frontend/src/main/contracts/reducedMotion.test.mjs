@@ -51,6 +51,16 @@ test("the rising, sliding and zooming entrances are covered", () => {
   assert.match(motionBlock, /\.main-media-like-burst,\s*\.main-profile-tweet-like-burst \{\s*animation: none !important;\s*opacity: 0 !important;/);
 });
 
+test("the phone comment sheet and inbox panel, which are not MobileBottomSheets, do not slide either", () => {
+  // Without these the comments rose and fell on transform transitions, and the
+  // inbox panel's phone rule out-ranked the plain `.main-inbox-overlay` one.
+  assert.match(motionBlock, /\.main-shell-root\.is-phone \.main-media-tile-comments \{\s*transition: visibility 0s !important;/);
+  assert.match(motionBlock, /\.main-shell-root\.is-phone \.main-media-tile-comments\.is-open \{\s*animation: main-reduced-motion-fade \.16s ease !important;\s*transition: none !important;/);
+  assert.match(motionBlock, /\.main-shell-root\.is-phone \.main-media-tile-comments-inner \{\s*transition: none !important;/);
+  assert.match(motionBlock, /\.main-shell-root\.is-phone \.main-inbox-overlay\.is-mobile-sheet \{\s*transition: opacity \.16s ease, visibility 0s linear \.16s !important;/);
+  assert.match(motionBlock, /\.main-shell-root\.is-phone \.main-inbox-overlay\.is-mobile-sheet\.is-visible \{\s*transition: opacity \.16s ease, visibility 0s !important;/);
+});
+
 test("larger text: the labels that clipped wrap or fit, and nothing in the block truncates", () => {
   for (const selector of [
     ".main-profile-count-row span",
