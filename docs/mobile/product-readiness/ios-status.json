@@ -3,47 +3,39 @@
   "track": "ios",
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
   "stage": "2. Main (active)",
-  "trackState": "WORKING: iOS-native repairs published; C0 iPhone test build next; not MAIN_IOS_READY",
-  "updatedAtUtc": "2026-10-05T22:05:00Z",
+  "trackState": "WORKING: native repairs 01a5e36c published; C0 + native installed on the iPhone (mcc0n1) and checked iMac-alone; waiting for C1 and for reserved windows; not MAIN_IOS_READY",
+  "updatedAtUtc": "2026-10-05T22:25:00Z",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
-    "sha": "01a5e36cef4535410e2dc644b318985490c42183",
-    "parent": "698541d335a5f715cb8fa8445f2dd7423f58ccbc",
-    "what": "iOS-native only on top of B + 04ffe41f + build helper: D4b conditional revocation, D4c digest-matched delete, D5 byte-capped avatar/details reads, rora:text-scale dispatch after text-size changes",
-    "files": [
-      "rora-frontend/ios/App/RoraShared/RoraNotificationStore.swift",
-      "rora-frontend/ios/App/RoraNotificationService/NotificationPlan.swift",
-      "rora-frontend/ios/App/RoraNotificationService/NotificationService.swift",
-      "rora-frontend/ios/App/App/RoraNotifications.swift",
-      "rora-frontend/ios/App/App/SceneDelegate.swift",
-      "rora-frontend/ios/App/Tests/NotificationPlanFixtures/main.swift",
-      "rora-frontend/ios/App/Tests/NotificationStoreRaces/main.swift (new)",
-      "rora-frontend/ios/App/Tests/BoundedReadFixtures/main.swift (new)",
-      "rora-frontend/scripts/mobile/notificationPlan.test.mjs"
-    ],
-    "sharedAppCodeChanged": false,
+    "sha": "939c501a36d81168b97859d64e670beb689767ef",
+    "tree": "87130ad1e125429b7ae2ed54f1146e3ccfeccb9b",
+    "what": "merge of Android C0 32b75fb04eb02180e64c8ecc354af0eda4b9a2e6 (interim) into iOS 01a5e36cef4535410e2dc644b318985490c42183; C0 changes no iOS-native file; clean merge",
+    "iosNative": "01a5e36cef4535410e2dc644b318985490c42183: D4b conditional revocation, D4c digest-matched delete, D5 byte-capped reads, rora:text-scale dispatch (iOS-native files + iOS fixture runner only)",
+    "sharedAppCodeChangedByIos": false,
     "tested": {
-      "swiftFixtures": "148/148 (floor raised 131 -> 148)",
-      "storeRaces": "13/13 over 25,733 interleavings; the previous algorithm reproduces D4b and D4c under the same runner",
-      "boundedRead": "16/16 against a loopback HTTP server: 256 MB declared stops at headers (384 KiB sent), undeclared stops past 2 MB (4.9 MiB sent), exactly 2 MB read whole, 2 MB+1 refused, 302 not followed; peak memory +23 MiB vs +113 MiB for the previous whole-body read of 64 MB",
-      "realKeychain": "iOS 26.3 Simulator securityd: 18/18 store semantics (label/digest matching, conditional generation update, pre-boundary and earlier-build items); 3 processes x 3,000 conditional increments: 3,584 won = final generation, none lost",
-      "test:mobile": "151/151",
-      "xcodeDebugBuild": "BUILD SUCCEEDED via rora-build.sh debug, clean tree at 01a5e36c; identity OK (com.rorasocial.app 1.0.0 (1), team 9W8CN9V8NR, extension com.rorasocial.app.NotificationService, aps development, applinks, keychain groups); App e06d78d64d93688e4b8c074465298d3bdef73b338f4d2dda85d42d0e9c50d31c, NSE dea4ed701b60ff527c68ea89aec8523c167567bfc8e48d6a0b37c775dec9a7ba, web manifest 159 files a317d67bc56dcbdad20d417026d2165644703bb09015a0fd33d2cd3ae72188b7 (= B's web bundle); not installed"
+      "legalBindings": "306, 0 mismatched, 0 missing",
+      "test:mobile": "158/158 (C0's 155 + the three Swift suites run here)",
+      "test:account-state": "150/150",
+      "swiftFixtures": "148/148",
+      "storeRaces": "13/13 over 25,733 interleavings; previous algorithm reproduces D4b and D4c",
+      "boundedRead": "16/16 (loopback HTTP server; peak memory +23 MiB vs +113 MiB for the previous whole read of 64 MB)",
+      "realKeychain": "iOS 26.3 Simulator securityd: 18/18; 3 processes x 3,000 conditional increments: 3,584 won = final generation",
+      "xcode": "Debug BUILD SUCCEEDED and Release ARCHIVE SUCCEEDED from the clean tree at 939c501a, identity OK, 0 debug dylibs in Release"
     }
   },
   "integrationReadiness": {
     "ready": true,
-    "scope": "01a5e36c is usable for C1: iOS-native files and the iOS fixture runner only; merges cleanly onto 698541d3, which C0 32b75fb0 already carries",
-    "deviceProof": "pending: enrichment with a real push (W-I) and the text-size live path with C0's textScale.js (next, iMac alone)"
+    "scope": "01a5e36c (iOS native) is usable for C1; 939c501a is iOS's test merge of C0, not a candidate of its own",
+    "deviceProof": "text-size path PASS on the iPhone with C0's textScale.js; enrichment with D5 and the replacement path with D4b/D4c await W-I/W-S"
   },
   "inputs": {
     "commonB": "6397f654d895604caede416f54693beeedb30b41",
     "iosTextSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
     "iosBuildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc (parent 5124908aae2600d4367b008e860a20261a454e19, docs; the helper is in 698541d3, not in 5124908a)",
     "androidObserved": {
-      "statusReceipt": "android-status.json at 5ed7ad8b (updatedAtUtc 20:40Z)",
-      "candidateC0": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6 (interim, usable for iPhone testing; consumed next for an iPhone test build)",
-      "head": "b864faaa3cfde267b4ea3de7078841e66167eb89 (inbox v2 client; not marked integration-ready; not consumed)"
+      "statusReceipt": "android-status.json updatedAtUtc 20:40Z (still pins C0 at 22:19Z fetch)",
+      "candidateC0": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6 (consumed: merged into 939c501a, installed as mcc0n1)",
+      "head": "040b5a9c (C1 work in progress: ac14f0e0 history, ebbe21dc Main posts, bc1d372e launcher, b864faaa inbox v2); not marked integration-ready; not consumed"
     },
     "serverObserved": {
       "statusReceipt": "server-status.json at 77ffc6d8 (updatedAtUtc 21:54:25Z), MAIN_SERVER_STABLE",
@@ -60,19 +52,30 @@
   "installed": {
     "iphone": {
       "device": "iPhone 11 (iPhone12,1), iOS 27.0 (24A437), wired, paired, Developer Mode, DDI services",
-      "build": "mcb1",
-      "appSource": "B 6397f654d895604caede416f54693beeedb30b41 (built from e2cc6ea3, non-docs tree identical to B)",
-      "configuration": "Debug, Apple Development, team 9W8CN9V8NR, com.rorasocial.app 1.0.0 (1)",
-      "reinstalledUtc": "2026-10-05T18:53:39Z",
-      "verifiedAtUtc": "2026-10-05T20:18:00Z: devicectl lists com.rorasocial.app 1.0.0 (1) in bundle container 1192F6F8-71DA-441B-B9C3-92DD359EAB1C, the container of the 18:53:39Z reinstall; CoreDevice's stashed copy of the last install hashes App 95de7b7f942d37337f38862f2b8fa3b494e92cdfe5000d07efcc99a72cb368d0, NSE f270e56075cf0129765a6813f00400a8158d16544d2720169b27341afab7c048 (= mcb1)",
+      "build": "mcc0n1",
+      "appSource": "939c501a36d81168b97859d64e670beb689767ef (Android C0 32b75fb0 + iOS 01a5e36c)",
+      "configuration": "Debug, Apple Development, team 9W8CN9V8NR, com.rorasocial.app 1.0.0 (1), extension com.rorasocial.app.NotificationService, aps-environment development",
+      "installedUtc": "2026-10-05T22:06:44Z (in place via devicectl, data kept; bundle container 99B93672-49FF-49D9-BB78-B301D3167F7A)",
       "sha256": {
-        "App": "95de7b7f942d37337f38862f2b8fa3b494e92cdfe5000d07efcc99a72cb368d0",
-        "NSE": "f270e56075cf0129765a6813f00400a8158d16544d2720169b27341afab7c048",
-        "index.html": "ae740996368db4d802a48438ad7cb443003053b6f6ccfa35a1ac80c07b586088"
+        "App": "6f19879711392789dd36495da71a205bb68683d37a11e1ef8a1c2a718834ecfd",
+        "NSE": "dea4ed701b60ff527c68ea89aec8523c167567bfc8e48d6a0b37c775dec9a7ba",
+        "index.html": "901cca49026275078864e7bf2152d06417d7a04faf0c97fd332f40230c40eccd"
       },
-      "webManifest": {"files": 159, "sha256": "a317d67bc56dcbdad20d417026d2165644703bb09015a0fd33d2cd3ae72188b7"},
-      "account": "iamnaym0ri (28), binding active protocol 2 at 18:53Z (server reports iOS row rev 19 preserved at 21:54Z)",
-      "accessibilitySettingsAt2018Z": "DYNAMIC_TYPE 0.2727 (Large, default), REDUCE_MOTION false"
+      "webManifest": {
+        "files": 159,
+        "sha256": "f61decd20d8d6da9a2455fff95cdd1881562895344bf6cfebe3ed1eea183c14a"
+      },
+      "previous": "mcb1 = B 6397f654 (container 1192F6F8, reinstalled 18:53:39Z), replaced 22:06:44Z",
+      "afterLaunch": "22:07:17Z: account 28 iamnaym0ri, /push/badge 2 (messages 0, inbox 2, account 28), notificationCapabilities 2",
+      "settings": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false (restored after every check)"
+    },
+    "releaseArchive": {
+      "source": "939c501a",
+      "App": "fa8e740b1f59a7a07244430c3ae21f47963e1abb06472550194724ba5f29ee4d",
+      "NSE": "518ca27face0827c357809bcabe7dbb697ffa0f6904fa0691e1d38e95f15dac2",
+      "webManifest": "f61decd2 (= Debug)",
+      "debugDylibs": 0,
+      "distributionProof": false
     }
   },
   "contracts": {
@@ -84,25 +87,25 @@
     {
       "id": "I-1 DM history lost returning from the participant profile (shared; Android A-3)",
       "owner": "android (shared JS)",
-      "state": "fix in progress per android-status.json; iPhone retest on C1",
+      "state": "still reproduces on C0 (939c501a/mcc0n1, 22:15Z); Android ac14f0e0 pending C1",
       "repro": "DM thread, Load older to 80, scrollTop 500, header name -> profile -> Back from profile: 40 newest messages at scrollTop 0 (reproduced twice on B mcb1, 18:4xZ)"
     },
     {
       "id": "I-2 larger-text clipping at 200 % (shared CSS; Android A-4)",
       "owner": "android (shared CSS); iOS supplies the scale and now the rora:text-scale signal (01a5e36c)",
-      "state": "iPhone retest with C0 textScale.js next, then C1",
+      "state": "C0: Edit profile fixed; still clipping at 135 %: Subaccounts 50, Connections; at 200 %: Verse Hub tabs, Subaccounts 50, Verse posts 36, Connections/Friends deck tabs, iamnaym0ri's verses, Settings rail (Platform Intelligence, Connected Accounts, Sessions & Password)",
       "repro": "AX3 (200 %): Verse Hub tabs Joined/Library/Owned/Create, profile Edit profile and stat labels, Connections/Friends deck tabs, Settings rail labels clip"
     },
     {
       "id": "I-3 bottom sheets animate under Reduce Motion (shared CSS; Android A-4)",
       "owner": "android",
-      "state": "a8bda457 covers sheets; iPhone retest on C0 next",
+      "state": "fixed in C0 for the profile sheet (0.16 s fade, no transform); other sheets in W-M/C1",
       "repro": "Reduce Motion on: .main-mobile-sheet transition 0.28s/0.3s transform, animation main-mobile-sheet-rise 0.32s (B)"
     },
     {
       "id": "I-4 Verse Command Panel launcher has no click activation (shared; Android A-4)",
       "owner": "android",
-      "state": "to confirm with VoiceOver in W-M",
+      "state": "Android bc1d372e on its head, pending C1; VoiceOver check in W-M",
       "repro": "selfVerseCommandLauncher.jsx opens on pointer events or Enter/Space only; a plain click (VoiceOver activation) does nothing"
     },
     {
@@ -116,22 +119,40 @@
       "owner": "ios",
       "state": "W-I step (warm/cold taps)",
       "repro": "notification-centre delegate is set at scene connection; connectionOptions.notificationResponse not consumed"
+    },
+    {
+      "id": "W-S binding replacement path",
+      "owner": "server (action) / coordinator (scheduling)",
+      "state": "prepared",
+      "repro": "The server moves a binding only when its named session ended without a detach (pushRegistrationService transferOnce); end-session, logout and password change all detach; idle timeout 30 days. Genuine replacement needs the server to end exactly the iPhone session in the session store, then an ordinary sign-in as mr.jj (scripts §4a-4f)"
     }
   ],
   "testWindow": {
     "active": "none",
     "reserved": "none known (no coordinator reservation; android-status and server-status declare none)",
-    "acknowledgement": "iOS will record W-I/W-S/W-M reservations here when the coordinator/owner sets them"
+    "prepared": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/w-sessions-iphone.md (W-I ~45 min, W-S ~25 min, W-M sections)",
+    "acknowledgement": "iOS will record reservations here"
   },
-  "matchingSource": "Not established. iPhone runs B mcb1; A16 runs a8bda457 mc-n1; no common candidate is installed on both phones",
+  "matchingSource": "Not established. iPhone runs 939c501a (C0 + iOS native) mcc0n1; A16 runs a8bda457 mc-n1 (per android-status 20:40Z); C1 not published",
   "fixtures": {
     "created": [],
-    "ownerCleanup": ["discard the unsent 'Shared from Rora' compose in iOS Mail (S4 hand-off test, 18:39:45Z)"]
+    "ownerCleanup": [
+      "discard the unsent 'Shared from Rora' compose in iOS Mail (S4 hand-off test, 18:39:45Z)"
+    ]
   },
   "nextRunnableWork": [
-    "merge C0 32b75fb0 onto 01a5e36c, build, install in place on the iPhone, record hashes/account/binding",
-    "on that build, iMac alone: textScale.js marker at 135 %/200 % with live change and cold paint (DYNAMIC_TYPE via the accessibility audit session), Reduce Motion sheets, Create -> Posted to Main -> Delete on a private [8B test] post, blocked-profile view, S8 times, composite older cursor, read-only inbox v2 snapshot",
-    "publish the W-I/W-S/W-M scripts with the brief's corrections",
-    "consume C1 when android-status.json marks it integration-ready; install, archive (Release), publish the installed-C receipt"
-  ]
+    "consume C1 when android-status.json marks it integration-ready: merge, Debug build + install, Release archive, repeat the C0 checks plus Main posts list/detail, inbox v2 UI (read-only), history round trip, launcher activation; publish the installed-C receipt",
+    "run W-I / W-S / W-M when reserved (scripts prepared)",
+    "prepare the Verse/Command Panel device inventory for stage 3 (no V execution before the coordinator opens it)"
+  ],
+  "deviceChecksOnC0": {
+    "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c0-mcc0n1-results.json",
+    "tier": "real app on the real iPhone, WebKit DOM driven through Web Inspector; system settings through the accessibility-audit session",
+    "textSize": "PASS: live 135 % (probe 21.59 px, marker 1.35 via one rora:text-scale event), live 200 % (marker 2), cold 200 %, back to default (marker removed)",
+    "reducedMotion": "PASS for the profile sheet: 0.16 s fade in/out, no transform; default motion unchanged",
+    "clipping": "open (Android A-4): see report §3",
+    "inboxV2Snapshot": "one dm row @mr.jj with actor and protected picture, unread 0; counts 2/0/2 = /push/badge 2",
+    "dmHistoryRoundTrip": "FAIL as on B (Android A-3): 80 rows at 500 -> profile -> Back -> 40 rows at 0"
+  },
+  "report": "docs/reports/phase8b-product-readiness-ios-2026-10-05.md"
 }

@@ -1,0 +1,58 @@
+{
+  "build": "mcc0n1 = 939c501a (Android C0 32b75fb0 + iOS 01a5e36c), Debug, installed 2026-10-05T22:06:44Z",
+  "device": "iPhone 11 (iPhone12,1), iOS 27.0 (24A437), wired, unlocked, Web Inspector (tooling/wi.py)",
+  "backend": "4a2f0b542090ffe3f48935fae3b676febff0ebe4 per server-status.json (verified there 21:47:28Z); not re-derived by the iPhone",
+  "controller": "iMac Claude alone; no owner action; no message sent; no write to content, relationships or inbox state",
+  "tier": "real app on the real phone, WebKit DOM driven through Web Inspector (element.click(), not finger taps); system settings through the developer accessibility-audit session (pymobiledevice3), which the phone reverts when the session ends",
+  "afterLaunch": {
+    "at": "2026-10-05T22:07:17.400Z", "path": "/profile/iamnaym0ri", "account": {"id": 28, "username": "iamnaym0ri"},
+    "pushBadge": {"badge": 2, "messages": 0, "inbox": 2, "account": 28},
+    "notificationCapabilities": {"extension": true, "credentialStorage": true, "notifications": 2},
+    "textSize": {"inline": "", "computed": "auto", "marker": null}, "reducedMotion": false
+  },
+  "textSize": {
+    "contract": "native 01a5e36c sets text-size-adjust and dispatches rora:text-scale; shared platform/textScale.js (C0) measures a 16 px probe and marks html[data-rora-text-scale]",
+    "default": {"at": "22:09:24Z", "inline": "", "probePx": 16, "marker": null, "events": 0},
+    "liveXXXL": {"set": "DYNAMIC_TYPE 6/11 at 22:09:40Z", "at": "22:09:48.914Z", "inline": "135%", "computed": "135%", "probePx": 21.59375, "marker": "1.35", "cssVar": "1.35", "events": 1, "eventAt": "22:09:42.676Z", "docOverflowX": false, "result": "PASS"},
+    "liveAX3": {"set": "DYNAMIC_TYPE 9/11 at ~22:10:30Z (via a release to default)", "at": "22:10:37.939Z", "inline": "200%", "probePx": 32, "marker": "2", "cssVar": "2", "eventsSinceArmed": 3, "docOverflowX": false, "result": "PASS"},
+    "coldAX3": {"relaunchedUtc": "22:11:35Z", "at": "22:11:45.096Z", "inline": "200%", "marker": "2", "fcpMs": 247, "domContentLoadedMs": 239, "result": "PASS (fresh document marked; no event needed)"},
+    "backToDefault": {"released": "~22:11:56Z", "at": "22:12:07.193Z", "inline": "", "computed": "auto", "probePx": 16, "marker": null, "events": 1, "result": "PASS"},
+    "restored": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false at 22:12Z and again at 22:13Z"
+  },
+  "clipping": {
+    "method": "tooling/probes/audit-tabs.js and audit-settings.js: visible text elements with overflow hidden/clip or text-overflow ellipsis whose scroll size exceeds their box, at the top of each tab",
+    "at135": {
+      "Feed /main/feed": [], "Messages /main/messages": [], "Overview /main/overview": [],
+      "Verse Hub /main/verses": ["A visual-first lane for styl… (card description)", "A fandom-forward lane for an… (card description)"],
+      "Profile /profile/iamnaym0ri": ["Subaccounts 50 (stat label)", "Connections (span.profile-activity-deck-tab-label)"]
+    },
+    "at200": {
+      "Feed": [], "Messages": [], "Overview": [],
+      "Verse Hub": ["Joined", "Library", "Owned", "Create (tab labels)", "two card descriptions"],
+      "Profile": ["Subaccounts 50", "Verse posts 36 (stat labels)", "Connections", "Friends (deck tab labels)", "iamnaym0ri’s verses (button.is-active)"],
+      "Settings /settings": ["Platform Intelligence", "Connected Accounts", "Sessions & Password (span.main-settings-rail-label)"]
+    },
+    "versusB": "Edit profile no longer clips (a8bda457 CSS); the rest of the B list remains; no horizontal page overflow on any of these pages",
+    "owner": "android (shared CSS) — C1 'larger-text clipping fixes'"
+  },
+  "reducedMotion": {
+    "on": {"held": "REDUCE_MOTION True", "sheet": "profile 'More profile actions' -> .main-mobile-sheet", "opening": {"animationName": "main-reduced-motion-fade", "animationDuration": "0.16s", "transition": "none 0s", "transform": "none"}, "closing": {"animationName": "none", "transition": "opacity 0.16s", "transform": "none"}, "items": ["Friends · 4", "Account settings", "Cancel"], "result": "PASS (B: rise 0.32 s + transform transition)"},
+    "off": {"opening": {"animationName": "main-mobile-sheet-rise", "animationDuration": "0.32s", "transition": "transform, max-height 0.28s, 0.3s"}, "closing": {"transition": "transform 0.26s"}, "result": "default motion unchanged"}
+  },
+  "inboxV2Snapshot": {
+    "at": "2026-10-05T22:14:04.015Z", "requests": ["GET /rora/main/inbox/v2?filter=all&limit=50", "GET /rora/main/inbox/v2/unread-count", "GET /rora/main/push/badge"], "actions": "none (read-only; no ack/read/dismiss)",
+    "status": 200, "version": 2, "account": 28, "rows": 11, "hasMore": false, "snapshotToken": "present (not recorded)",
+    "counts": {"activity": 2, "messages": 0, "count": 2},
+    "kinds": {"conversation:direct_message_received": 1, "event:verse_post_commented": 1, "event:verse_member_joined": 1, "event:friend_request_received": 2, "event:post_liked": 3, "event:friend_request_accepted": 1, "event:tweet_liked": 2},
+    "dmRows": [{"id": "dm:2", "kind": "dm", "title": "@mr.jj", "actor": "mr.jj", "avatar": "protected reference", "unreadCount": 0, "countLabel": "0", "status": "read", "acknowledged": false, "message": "@mr.jj · Conversation activity", "senderCount": 0, "bodyPreview": null}],
+    "unreadCount": {"version": 2, "account": 28, "activity": 2, "messages": 0, "count": 2},
+    "pushBadge": {"badge": 2, "messages": 0, "inbox": 2, "account": 28},
+    "note": "C0 still renders the legacy inbox; this is the contract-tier baseline for C1's v2 UI on the iPhone"
+  },
+  "dmHistoryRoundTrip": {
+    "thread": "hack3r (account 30, mr.jj); 120+ messages",
+    "steps": [{"opened": 80, "note": "Load older applied"}, {"afterLoadOlder": 80, "scrollTop": 500, "scrollHeight": 3605}, {"header": "hack3r", "profilePath": "/profile/mr.jj"}, {"backPath": "/main/messages", "rowsAfterBack": 40, "scrollTopAfterBack": 0, "loadOlderVisible": true}],
+    "result": "FAIL as on B (Android A-3; fix ac14f0e0 is on the Android head, not in C0)",
+    "sideEffects": "none: the conversation had 0 unread before opening"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "track": "ios",
+  "checkpoint": "P-1 (native repairs published; C0 + native installed and checked iMac-alone; windows prepared)",
+  "generatedUtc": "2026-10-05T22:25:00Z",
+  "status": "docs/mobile/product-readiness/ios-status.json (authoritative, updated in place)",
+  "code": {"iosNative": "01a5e36cef4535410e2dc644b318985490c42183", "testedMergeWithC0": "939c501a36d81168b97859d64e670beb689767ef", "tree": "87130ad1e125429b7ae2ed54f1146e3ccfeccb9b"},
+  "inputs": {"androidC0": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6", "serverDeployed": "4a2f0b542090ffe3f48935fae3b676febff0ebe4 (per server-status.json)"},
+  "installed": {"build": "mcc0n1", "installedUtc": "2026-10-05T22:06:44Z", "App": "6f19879711392789dd36495da71a205bb68683d37a11e1ef8a1c2a718834ecfd", "NSE": "dea4ed701b60ff527c68ea89aec8523c167567bfc8e48d6a0b37c775dec9a7ba", "webManifest": "159 files f61decd20d8d6da9a2455fff95cdd1881562895344bf6cfebe3ed1eea183c14a", "account": 28},
+  "releaseArchive": {"App": "fa8e740b1f59a7a07244430c3ae21f47963e1abb06472550194724ba5f29ee4d", "NSE": "518ca27face0827c357809bcabe7dbb697ffa0f6904fa0691e1d38e95f15dac2", "debugDylibs": 0},
+  "files": ["builds.json", "device/c0-mcc0n1-results.json", "w-sessions-iphone.md", "tooling/keychain-probe/", "tooling/probes/", "tooling/wi.py"],
+  "fixtures": {"created": [], "ownerCleanup": ["discard the unsent 'Shared from Rora' compose in iOS Mail"]}
+}

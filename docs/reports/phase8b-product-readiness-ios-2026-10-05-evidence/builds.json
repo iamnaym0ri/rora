@@ -1,0 +1,31 @@
+{
+  "note": "Every build below came from a clean tree at a published commit through rora-frontend/ios/rora-build.sh, which refuses to finish unless the identity checks pass. Debug builds are Apple Development, inspectable (Web Inspector) test builds; the Release archive is build proof, not a distribution export.",
+  "builds": [
+    {
+      "id": "native-01a5e36c (not installed)",
+      "source": "01a5e36cef4535410e2dc644b318985490c42183 (B + 04ffe41f + helper + D4b/D4c/D5/text-scale signal; web bundle = B)",
+      "mode": "Debug, iphoneos", "builtUtc": "2026-10-05T20:40:05Z", "result": "BUILD SUCCEEDED, identity OK",
+      "sha256": {"App": "e06d78d64d93688e4b8c074465298d3bdef73b338f4d2dda85d42d0e9c50d31c", "NSE": "dea4ed701b60ff527c68ea89aec8523c167567bfc8e48d6a0b37c775dec9a7ba", "index.html": "ae740996368db4d802a48438ad7cb443003053b6f6ccfa35a1ac80c07b586088"},
+      "webManifest": {"files": 159, "sha256": "a317d67bc56dcbdad20d417026d2165644703bb09015a0fd33d2cd3ae72188b7"}
+    },
+    {
+      "id": "mcc0n1 (installed on the iPhone)",
+      "source": "939c501a36d81168b97859d64e670beb689767ef = merge of Android C0 32b75fb04eb02180e64c8ecc354af0eda4b9a2e6 into iOS 01a5e36c; tree 87130ad1e125429b7ae2ed54f1146e3ccfeccb9b",
+      "mode": "Debug, iphoneos", "builtUtc": "2026-10-05T22:06:22Z", "result": "BUILD SUCCEEDED, identity OK (com.rorasocial.app 1.0.0 (1), team 9W8CN9V8NR, extension com.rorasocial.app.NotificationService, aps-environment development, applinks app.rorasocial.com + rorasocial.com, communication notifications, keychain groups, web view host app.rorasocial.com)",
+      "sha256": {"App": "6f19879711392789dd36495da71a205bb68683d37a11e1ef8a1c2a718834ecfd", "NSE": "dea4ed701b60ff527c68ea89aec8523c167567bfc8e48d6a0b37c775dec9a7ba", "index.html": "901cca49026275078864e7bf2152d06417d7a04faf0c97fd332f40230c40eccd"},
+      "webManifest": {"files": 159, "sha256": "f61decd20d8d6da9a2455fff95cdd1881562895344bf6cfebe3ed1eea183c14a"},
+      "artifactCopy": "~/.cache/rora-ios-tooling/artifacts/mcc0n1-939c501a/App.app (iMac)",
+      "installedUtc": "2026-10-05T22:06:44Z (in place, devicectl, data kept), bundle container 99B93672-49FF-49D9-BB78-B301D3167F7A",
+      "launchedUtc": "2026-10-05T22:06:49Z"
+    },
+    {
+      "id": "mcc0n1-release (archive, not installed)",
+      "source": "939c501a36d81168b97859d64e670beb689767ef",
+      "mode": "Release archive, generic iOS", "builtUtc": "2026-10-05T22:15:23Z", "result": "ARCHIVE SUCCEEDED, identity OK, 0 debug dylibs",
+      "sha256": {"App": "fa8e740b1f59a7a07244430c3ae21f47963e1abb06472550194724ba5f29ee4d", "NSE": "518ca27face0827c357809bcabe7dbb697ffa0f6904fa0691e1d38e95f15dac2", "index.html": "901cca49026275078864e7bf2152d06417d7a04faf0c97fd332f40230c40eccd"},
+      "webManifest": {"files": 159, "sha256": "f61decd20d8d6da9a2455fff95cdd1881562895344bf6cfebe3ed1eea183c14a", "equalsDebug": true},
+      "archive": "~/.cache/rora-ios-tooling/archives/mcc0n1-release-939c501a.xcarchive (iMac)",
+      "distributionProof": false
+    }
+  ]
+}

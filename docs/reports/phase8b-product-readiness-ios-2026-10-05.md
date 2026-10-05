@@ -1,0 +1,110 @@
+# Phase 8B product readiness: iOS track (iMac / iPhone), 2026-10-05
+
+**Recipient:** the central coordinator, through the owner. **Brief:** `Rora-Main-Acceptance-iMac-Claude-2026-10-05.md`
+(owner folder, issued 14:52–14:54 Chicago). **Status file:** `docs/mobile/product-readiness/ios-status.json`.
+**Evidence:** `phase8b-product-readiness-ios-2026-10-05-evidence/`. **Owner copy:**
+`/Users/josh/Downloads/roraDev/2026-10-05-phase8b-main-closure-ios/`. **Living report:** updated in place.
+
+**Track state: WORKING (stage 2, Main).** Not `MAIN_IOS_READY`: no final common candidate (C1) exists yet, and the
+physical windows W-I/W-S/W-M have not been reserved.
+
+## 1. Orientation (fresh session, 20:1xZ)
+
+| Item | Found |
+| --- | --- |
+| Worktree / branch | `/Users/josh/Projects/rora-ios-p8b`, `ios/phase-8b-device-testing`, clean, = origin at `698541d3` |
+| Build helper | `rora-frontend/ios/rora-build.sh` is in `698541d335a5f715cb8fa8445f2dd7423f58ccbc` (parent `5124908a` is docs on `04ffe41f`) |
+| Installed on the iPhone | **mcb1 = B `6397f654`**: devicectl lists `com.rorasocial.app` 1.0.0 (1) in bundle container `1192F6F8-…`, the container of the 18:53:39Z reinstall; CoreDevice's stash of the last install hashes App `95de7b7f…`, NSE `f270e560…` (= mcb1). Not re-derived from Git |
+| Peers at start | Android `7e7765cd` (docs over `a8bda457`); server `38a910cf` (docs over S-next `6b88d0c3`); no status files on any branch |
+
+## 2. iOS-native repairs: D4b, D4c, D5 and the text-size signal (`01a5e36c`, published)
+
+`01a5e36cef4535410e2dc644b318985490c42183`, iOS-native files and the iOS fixture runner only; usable for C1.
+
+| Defect | Was | Now |
+| --- | --- | --- |
+| **D4b** revocation vs adoption across processes | the extension deleted the credential, then marked `revoked`; an app adoption landing between them left `revoked` beside the new credential, and the next sweep wiped it (≥ 60 s without enrichment) | the extension first marks `revoked` with **one keychain update conditional on the boundary generation it read with the credential** (every app adoption/clear writes a new generation, so after one of them nothing is marked), then deletes. The app decides "clear before adopting" from **one** reading (`RoraNotificationStore.mustClear`) |
+| **D4c** reissue under the same tag | the delete matched the attachment tag only, so a late `credential_revoked` for the previous credential deleted its reissue | the credential item carries a SHA-256 digest of the credential (never the bearer); the delete matches tag + digest |
+| **D5** avatar cap after a full read | the whole avatar body was buffered before the 2 MB check | reads stream (`URLSession.bytes`) and stop at a declared length over the cap or at the first byte past it (avatar 2 MB, details 64 KiB), cancelling the task; an over-cap answer is not used |
+| Text-size signal | the native adapter set `text-size-adjust` but told the page nothing | it now dispatches `rora:text-scale`, which Android's shared `platform/textScale.js` listens for |
+
+Items an earlier build wrote (no generation label, no digest) are left alone by a revocation (the push itself stays
+minimal); the next adoption writes both. Privacy fences, the generic fallback, the account-tag checks and r5 are
+unchanged.
+
+**Proof** (all in `01a5e36c` except the simulator probe, which is evidence tooling):
+
+| Check | Result |
+| --- | --- |
+| `Tests/NotificationStoreRaces` (new): the store's own code for the app and the extension on two threads, an in-memory keychain with SecItem's matching, a scheduler that runs **every interleaving** of their keychain calls | 13/13 over 25,733 schedules: account change, same-tag reissue, earlier build's items, pre-boundary credential, logout, sweep and two simultaneous revocations all end correctly. The **previous algorithm** under the same runner reproduces D4b (revoked beside B) and D4c (reissue deleted) |
+| `Tests/BoundedReadFixtures` (new): the real reader through URLSession against a loopback HTTP server | 16/16: 256 MB declared → stops at the headers (384 KiB sent, 2 ms); 256 MB undeclared → stops past 2 MB (4.9 MiB sent, 0.35 s); exactly 2 MB read whole; 2 MB + 1 refused; 8 MB of details stops past 64 KiB; a 302 is not followed; peak memory +23 MiB (previous whole-body read of 64 MB: +113 MiB) |
+| Real keychain: the shipping store file in an iOS 26.3 Simulator (securityd), `evidence/tooling/keychain-probe/` | 18/18 semantics (label and digest matching, conditional generation update, pre-boundary and earlier-build items). **Three processes racing 9,000 conditional increments: 3,584 won = the final generation, none lost**, i.e. a true cross-process compare-and-swap |
+| Fixtures / suites | NotificationPlanFixtures 148/148 (floor 131 → 148: adoption decision table, digest); `test:mobile` 151/151 |
+| Xcode | Debug `BUILD SUCCEEDED` from the clean tree at `01a5e36c`, identity OK (`evidence/builds.json`) |
+
+Device proof still owed: an enriched push with a picture on a build carrying D5 (W-I step 1), and the W-S replacement
+path (§4c of the scripts) that exercises D4b/D4c live.
+
+## 3. C0 on the iPhone (`mcc0n1`, installed 22:06:44Z)
+
+Android published **C0 `32b75fb0`** (interim: S-next + `a8bda457` + iOS `04ffe41f`/`698541d3`, "usable for iPhone
+testing"). It changes no iOS-native file; the merge with `01a5e36c` is clean: **`939c501a`** (tree `87130ad1…`),
+published. At the merge: legal bindings 306, 0 mismatched; `test:mobile` 158/158; `test:account-state` 150/150.
+
+| Build | Result |
+| --- | --- |
+| `mcc0n1` Debug | identity OK; App `6f198797…`, NSE `dea4ed70…`, `index.html` `901cca49…`, web manifest 159 files `f61decd2…`; installed in place 22:06:44Z (container `99B93672-…`, data kept), launched 22:06:49Z: account 28, `/push/badge` 2 (messages 0, inbox 2), `notifications: 2` |
+| Release archive of `939c501a` | ARCHIVE SUCCEEDED, identity OK, 0 debug dylibs, App `fa8e740b…`, NSE `518ca27f…`, same web manifest as Debug. Apple Development: build proof, not distribution |
+
+iMac-alone checks on `mcc0n1` (Web Inspector DOM-driven, settings through the accessibility-audit session, no owner,
+nothing sent or written; `evidence/device/c0-mcc0n1-results.json`):
+
+| Check | Result |
+| --- | --- |
+| Text size, native + shared hook | **PASS.** XXXL live: inline 135 %, a 16 px probe draws 21.59 px, `data-rora-text-scale="1.35"`, set by one `rora:text-scale` event ~2 s after the change. AX3 live: 200 %, probe 32 px, marker `2`. Cold launch at AX3: 200 % and marker `2` on the fresh document (FCP 247 ms). Back to default: inline cleared, marker removed. No horizontal page overflow anywhere |
+| Larger-text clipping (shared CSS) | **Open, Android A-4.** 135 %: profile "Subaccounts 50", "Connections" deck tab. 200 %: Verse Hub tabs Joined/Library/Owned/Create; profile "Subaccounts 50", "Verse posts 36", Connections/Friends deck tabs, "iamnaym0ri's verses"; Settings rail "Platform Intelligence", "Connected Accounts", "Sessions & Password". "Edit profile" fixed (a8bda457). Feed, Messages, Overview clean |
+| Reduce Motion | **PASS on C0** (B failed): the profile sheet opens with `main-reduced-motion-fade` 0.16 s, no transform/transition, and closes with a 0.16 s fade; with Reduce Motion off the default rise (0.32 s, transform) is unchanged |
+| Inbox v2 (read-only GET, no action) | 11 rows; **one** DM row `dm:2` "@mr.jj" with actor and protected picture, `unreadCount 0`, label "0", status read; counts activity 2 / messages 0 / count 2 = `/push/badge` 2 (messages 0 + inbox 2). C0 still renders the legacy inbox UI (C11) |
+| DM history after the participant profile | **FAIL as on B (Android A-3):** 80 rows at scrollTop 500 → header "hack3r" → `/profile/mr.jj` → Back → 40 rows at scrollTop 0. Android's fix `ac14f0e0` is on its head, not in C0 |
+| Settings restored | DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false |
+
+## 4. Physical windows: scripts ready, not reserved
+
+`evidence/w-sessions-iphone.md` holds runnable W-I / W-S / W-M scripts drafted from the owner-session notes with the
+brief's corrections applied: no account change/read during the re-alert wait; nothing identifying behind hidden previews
+(the picture is owner decision U3); loading the inbox reads nothing; no fallback described as live without a validated
+condition; offline = Airplane Mode with Wi-Fi verified off; first-alert sound settings checked before judging; and
+probes that never call the native binding check (it forgets the open-conversation key).
+
+W-S correction: the server's own code moves a binding (`transferOnce`) only when its named session ended **without** a
+detach; website end-session, logout and password change all detach. A genuine still-existing-binding replacement through
+normal UI therefore needs the server to end exactly the iPhone's session in the store (the state of an expired session;
+the idle timeout is 30 days), followed by an ordinary sign-in as mr.jj on the iPhone (scripts §4a–4f). If the server
+cannot do that, it is a precise dependency for the coordinator, not something a logout can stand in for.
+
+## 5. Shared findings (owner: Android) and dependencies
+
+| Id | Finding | State |
+| --- | --- | --- |
+| I-1 / A-3 | DM history lost returning from the participant profile | repro on C0 above; Android fix `ac14f0e0` pending C1 |
+| I-2 / A-4 | larger-text clipping at 135/200 % | exact C0 list above; C1 |
+| I-3 / A-4 | sheets under Reduce Motion | fixed in C0 for the profile sheet; other sheets in W-M/C1 |
+| I-4 / A-4 | Command Panel launcher without click activation | Android `bc1d372e` pending C1; VoiceOver check in W-M |
+| I-5 / A-1 | inbox identity/grouping | server v2 live and correct for 28; UI on C1 (server flagged a fresh-token read-all retry defect in Android `b864faaa`) |
+| U1 | cold tap with the scene-based delegate | W-I step 7; iOS-owned repair if it fails |
+
+Dependencies: C1 from Android (integration-ready receipt); coordinator/owner reservation of W-I, W-S, W-M; for W-S §4a
+the server's session-store end of the named iPhone session.
+
+## 6. Next runnable work
+
+1. Consume C1 when android-status.json marks it integration-ready: merge, Debug build + install, Release archive,
+   repeat §3 on it (text-size clipping, history, inbox v2 UI read-only, Main posts list/detail on 28's own profile,
+   launcher activation), publish the installed-C receipt.
+2. When a window is reserved: run the scripts, then reopen only affected acceptance.
+3. Prepare the Verse/Command Panel device inventory for stage 3 (not started; no V work before the coordinator opens it).
+
+## 7. Fixtures and restoration
+
+Created: none (no message, post, relationship or inbox action). Device settings restored after every check.
+Owner: discard the unsent "Shared from Rora" compose in iOS Mail (from 18:39:45Z).

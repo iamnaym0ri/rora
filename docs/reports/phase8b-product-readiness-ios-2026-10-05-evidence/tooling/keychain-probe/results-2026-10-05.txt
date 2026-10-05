@@ -1,0 +1,34 @@
+$ kcprobe semantics
+ok: storage works in this access group
+ok: adopt: A stored, boundary active
+ok: credential item label is its tag
+ok: credential item generic is its digest
+ok: boundary item label is its generation
+ok: forget with the boundary read: A deleted, revoked
+ok: the next adoption clears first
+ok: late revocation after a reissue: the reissue stays, active
+ok: late revocation after an account change: B stays, active
+ok: delete by tag + another credential's digest matches nothing
+ok: the reissue is still stored
+ok: delete by tag + its own digest removes it
+ok: an update conditional on an older generation matches nothing
+ok: an update conditional on the current generation applies
+ok: pre-boundary credential: boundary added as revoked, A deleted
+ok: pre-boundary revocation when a boundary exists by now: the add fails, nothing changes
+ok: previous build's items: the revocation changes nothing it cannot condition
+ok: previous build's items: the next adoption writes the generation label
+keychain semantics: 18/18 passed
+
+$ kcprobe reset-counter
+counter reset 0
+$ kcprobe stress 3000 p1 & kcprobe stress 3000 p2 & kcprobe stress 3000 p3 &   (three processes, concurrently)
+p1 won 1067 lost 1933
+p2 won 1322 lost 1678
+p3 won 1195 lost 1805
+$ kcprobe read-counter
+counter at 3584
+
+1067 + 1322 + 1195 = 3584 = the final generation: every conditional update that succeeded moved the
+generation by exactly one; 5,416 attempts found the generation changed and were refused (no lost update,
+no double success from one generation). This is the property RoraNotificationStore.forget's conditional
+`revoked` mark relies on across the app and extension processes.
