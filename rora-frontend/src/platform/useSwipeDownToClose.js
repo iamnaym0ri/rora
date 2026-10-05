@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { prefersReducedMotion } from "./motionPreference.js";
 
 /**
  * Swipe a bottom sheet down to close it, from anywhere on the sheet, like the
@@ -56,6 +57,11 @@ export function useSwipeDownToClose(ref, onClose, enabled = true) {
       const speed = (last[0] - first[0]) / Math.max(1, last[1] - first[1]);
       sheet.style.transition = "";
       if (done.dy > 72 || (done.dy > 24 && speed > 0.45)) {
+        // With motion reduced it closes from where the finger left it, at once.
+        if (prefersReducedMotion()) {
+          closeRef.current?.();
+          return;
+        }
         sheet.style.transform = "translateY(calc(100% + 24px))";
         window.setTimeout(() => closeRef.current?.(), 200);
         return;

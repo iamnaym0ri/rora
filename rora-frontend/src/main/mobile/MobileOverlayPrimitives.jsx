@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useBodyScrollLock from "./useBodyScrollLock.js";
 import { registerNativeDismiss } from "../../platform/backStack.js";
+import { exitMs, prefersReducedMotion } from "../../platform/motionPreference.js";
 import useModalFocus from "./useModalFocus.js";
 
 const SHEET_EXIT_MS = 260;
@@ -125,7 +126,7 @@ export function MobileBottomSheet({
       phaseRef.current = "closed";
       setPhase("closed");
       closeTimerRef.current = null;
-    }, SHEET_EXIT_MS);
+    }, exitMs(SHEET_EXIT_MS));
   }, [open]);
 
   useEffect(() => () => {
@@ -250,16 +251,20 @@ export function MobileBottomSheet({
       setPhase("closed");
       closeTimerRef.current = null;
       onClose?.();
-    }, SHEET_EXIT_MS);
+    }, exitMs(SHEET_EXIT_MS));
   };
   requestCloseRef.current = requestClose;
 
+  // Leaving: back off the edge it came from, or, with motion reduced, a short
+  // fade where it stands (from where a drag left it; motionPreference.js).
   const sheetStyle = phase === "closing"
-    ? {
-        transform: placement === "top"
-          ? "translateY(calc(-100% - 32px))"
-          : "translateY(calc(100% + 32px))",
-      }
+    ? prefersReducedMotion()
+      ? { opacity: 0 }
+      : {
+          transform: placement === "top"
+            ? "translateY(calc(-100% - 32px))"
+            : "translateY(calc(100% + 32px))",
+        }
     : undefined;
 
   return renderInMobileOverlayRoot(

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { isNativeTrial } from "../../platform/native.js";
+import { prefersReducedMotion } from "../../platform/motionPreference.js";
 
 /*
  * Sideways swipes on a phone.
@@ -104,8 +105,15 @@ export function trackSidewaysSwipe(target, { canStart, onDrag, onRelease }) {
 }
 
 // Eases `element` to `x` and then calls `after` (also if the transition
-// never reports its end).
+// never reports its end). With motion reduced it is there at once: the page
+// followed the finger, but nothing slides on by itself (motionPreference.js).
 export function settleTranslate(element, x, after, duration = 220) {
+  if (prefersReducedMotion()) {
+    element.style.transition = "none";
+    element.style.translate = `${x}px 0`;
+    after?.();
+    return;
+  }
   element.style.transition = `translate ${Math.round(duration)}ms cubic-bezier(.32, .72, 0, 1)`;
   element.style.translate = `${x}px 0`;
   let done = false;
@@ -193,6 +201,7 @@ function settleAfterBack(element, stays) {
     }
     // Its own return is the whole arrival: no second, screen-wide one.
     endReturning(0);
+    if (prefersReducedMotion()) return;
     element.animate?.(
       [{ translate: "-22% 0", opacity: 0.55 }, { translate: "0 0", opacity: 1 }],
       { duration: 280, easing: "cubic-bezier(.32, .72, 0, 1)" },
