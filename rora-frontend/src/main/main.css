@@ -318,9 +318,7 @@ body.main-shell-viewport-lock {
 }
 
 /* Native cross-fade via the View Transitions API when supported (modern
-   Safari / Chrome / Android). The topbar and dock declare their own
-   view-transition-names below so they stay put while the section content
-   animates. */
+   Safari / Chrome / Android). */
 ::view-transition-group(main-section-stage) {
   animation-duration: .28s;
   animation-timing-function: cubic-bezier(.32, .72, 0, 1);
@@ -338,20 +336,6 @@ body.main-shell-viewport-lock {
 @keyframes main-vt-section-in {
   0%   { opacity: 0; transform: translate3d(var(--main-section-enter-x, 12px), 0, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-/* Keep the persistent shell chrome from cross-fading with the section. */
-::view-transition-group(main-shell-topbar),
-::view-transition-group(main-shell-dock),
-::view-transition-image-pair(main-shell-topbar),
-::view-transition-image-pair(main-shell-dock) {
-  animation-duration: 0s;
-}
-::view-transition-old(main-shell-topbar),
-::view-transition-new(main-shell-topbar),
-::view-transition-old(main-shell-dock),
-::view-transition-new(main-shell-dock) {
-  animation: none;
-  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -525,6 +509,16 @@ body.main-shell-viewport-lock {
     touch-action: manipulation;
   }
 
+  /* A post's picture runs the full width of its card, square-cornered and
+     unframed (owner): out past the card's 10px padding to its edges. */
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-tile.is-mobile-feed-card .main-media-tile-media {
+    width: auto;
+    max-width: none;
+    margin-inline: -10px;
+    border: 0;
+    border-radius: 0;
+  }
+
   .main-shell-root.is-phone .main-media-tile-head {
     align-items: flex-start;
     gap: 8px;
@@ -652,6 +646,120 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-media-tile-action.is-liked svg {
     animation: main-feed-like-icon-pop .34s cubic-bezier(.2, .9, .24, 1.28);
+  }
+
+  /* Feed cards: like, comment and share together on the left, Enter on its
+     own at the right. Save and Report moved into the corner menu (owner). */
+  .main-shell-root.is-phone .main-media-tile.is-mobile-feed-card .main-media-tile-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-actions-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-media-tile.is-mobile-feed-card .main-media-tile-action {
+    min-width: 54px;
+    min-height: 38px;
+    padding: 0 12px;
+    gap: 6px;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 650;
+  }
+
+  .main-shell-root.is-phone .main-media-tile.is-mobile-feed-card .main-media-tile-action.is-enter {
+    flex: 0 0 auto;
+    padding: 0 15px;
+    border-color: rgba(255, 79, 115, .38);
+    background: rgba(255, 79, 115, .1);
+    color: var(--rora-tonetype-ffffff-a1);
+  }
+
+  /* The card corner's menu button and its small black menu. */
+  .main-shell-root.is-phone .main-post-more {
+    position: relative;
+    flex: 0 0 auto;
+  }
+
+  .main-shell-root.is-phone .main-post-more-btn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--rora-edge-a10);
+    background: var(--rora-ink-a045);
+    color: var(--rora-type-a86);
+    transition: background-color .16s ease, transform .16s ease;
+  }
+
+  .main-shell-root.is-phone .main-post-more.is-open .main-post-more-btn {
+    background: var(--rora-ink-a10);
+    color: var(--rora-tonetype-ffffff-a1);
+  }
+
+  .main-shell-root.is-phone .main-post-more-btn:active {
+    transform: scale(.94);
+  }
+
+  .main-shell-root.is-phone .main-post-more-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 6;
+    min-width: 158px;
+    display: grid;
+    gap: 2px;
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--rora-edge-a13);
+    background: #000;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, .62);
+    transform-origin: top right;
+    animation: main-post-more-open .16s cubic-bezier(.32, .72, 0, 1);
+  }
+
+  .main-shell-root.is-phone .main-post-more-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--rora-type-a92);
+    font: inherit;
+    font-size: .84rem;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .main-shell-root.is-phone .main-post-more-item:active {
+    background: var(--rora-ink-a08);
+  }
+
+  .main-shell-root.is-phone .main-post-more-item.is-active svg {
+    color: var(--mobile-accent);
+  }
+
+  .main-shell-root.is-phone .main-post-more-item.is-destructive {
+    color: var(--rora-hue-ff6c89-a1);
+  }
+
+  @keyframes main-post-more-open {
+    from { opacity: 0; transform: scale(.94) translateY(-4px); }
+    to { opacity: 1; transform: none; }
   }
 
   .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-load-more {
@@ -1062,6 +1170,18 @@ body.main-shell-viewport-lock {
     overflow: hidden;
   }
 
+  /* Feed, the Verse hub, the Messages list and Profile (yours or anyone
+     else's) run on under the floating dock, so its glass blurs whatever
+     scrolls beneath it instead of sitting on a strip of page colour. Each
+     one's scroll surface pads its own end so the last item still clears the
+     dock. */
+  .main-shell-root.is-phone .main-shell-stage:has(> .main-feed-section.is-phone-feed),
+  .main-shell-root.is-phone .main-shell-stage:has(> .main-verses-section.is-phone-verses),
+  .main-shell-root.is-phone .main-shell-stage:has(> .main-messages-section.is-phone-messages[data-phone-view="list"]),
+  .main-shell-root.is-phone .main-shell-stage:has(> .main-profile-section.is-phone-profile) {
+    padding-bottom: 0;
+  }
+
   .main-shell-root.is-phone .main-shell-stage > .main-section {
     animation: none;
     /* Promote to its own view-transition group so the native cross-fade
@@ -1089,13 +1209,11 @@ body.main-shell-viewport-lock {
     will-change: opacity, transform;
   }
 
-  /* Keep the topbar and dock anchored during a section view-transition. */
-  .main-shell-root.is-phone .main-mobile-topbar {
-    view-transition-name: main-shell-topbar;
-  }
-  .main-shell-root.is-phone .main-mobile-dock {
-    view-transition-name: main-shell-dock;
-  }
+  /* The topbar and dock carry no view-transition-name. Section switches run
+     the stage's own entry animation (nothing calls startViewTransition), and
+     in WebKit a named element is a backdrop root: the dock's glass, which
+     sits inside the dock, then had nothing behind it to blur, so the island
+     lost its blur everywhere but the Verse preview, which already unnamed it. */
 
   .main-shell-root.is-phone .main-shell-stage:has(.main-verses-section.is-library-mode) {
     padding-bottom: calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 18px);
@@ -1145,15 +1263,19 @@ body.main-shell-viewport-lock {
     align-items: center;
     gap: 8px;
     min-width: 0;
-    flex: 0 0 auto;
+    flex: 1 1 auto;
   }
 
+  /* The title fills the room the actions leave, and a title too long for it
+     ("Rora.VerseLibrary" beside the Library filter) scales its font down to
+     fit; --main-mobile-title-ems is set from the title by MainShell. Without
+     container units the title keeps its fixed size. */
   .main-shell-root.is-phone .main-mobile-title-copy {
-    width: fit-content;
-    min-width: fit-content;
+    flex: 1 1 auto;
+    min-width: 0;
     display: grid;
     gap: 0;
-    max-width: none;
+    container-type: inline-size;
   }
 
   .main-shell-root.is-phone .main-mobile-title-copy p {
@@ -1163,6 +1285,7 @@ body.main-shell-viewport-lock {
     color: var(--rora-type-a95);
     font-family: "Pacifico", cursive;
     font-size: 1.62rem;
+    font-size: min(1.62rem, calc(100cqi / var(--main-mobile-title-ems, 1)));
     font-weight: 400;
     line-height: 1;
     letter-spacing: 0;
@@ -1202,12 +1325,80 @@ body.main-shell-viewport-lock {
     transform: translateY(1px) scale(.98);
   }
 
+  /* A section's own top bar actions (the Verse Library filter) join the
+     action row directly, so an empty slot adds no gap. */
+  .main-shell-root.is-phone .main-mobile-topbar-slot {
+    display: contents;
+  }
+
+  /* The Verse Library's template filter: an icon button with the native
+     <select> stretched invisibly over it, so a tap opens the system picker.
+     Off the Library it folds to nothing (the negative margin takes back the
+     row's gap), so the inbox slides across instead of jumping. */
+  .main-shell-root.is-phone .main-verses-topbar-filter {
+    width: 0;
+    min-width: 0;
+    margin-left: -5px;
+    border-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(.6);
+    pointer-events: none;
+    transition:
+      width .28s cubic-bezier(.32, .72, 0, 1),
+      min-width .28s cubic-bezier(.32, .72, 0, 1),
+      margin-left .28s cubic-bezier(.32, .72, 0, 1),
+      border-width .28s cubic-bezier(.32, .72, 0, 1),
+      transform .28s cubic-bezier(.32, .72, 0, 1),
+      opacity .2s ease;
+  }
+
+  .main-shell-root.is-phone .main-verses-topbar-filter.is-visible {
+    width: 40px;
+    min-width: 40px;
+    margin-left: 0;
+    border-width: 1px;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  /* Above the icon button's hit-area ::after (mobileExperience.css): a tap
+     that lands on the label only focuses the <select>, and Android opens
+     its picker for a direct tap alone (iOS opens it on focus). */
+  .main-shell-root.is-phone .main-verses-topbar-filter select {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    font-size: 16px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* A chosen template marks the button. */
+  .main-shell-root.is-phone .main-verses-topbar-filter.is-filtered::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--mobile-accent);
+    pointer-events: none;
+  }
+
   .main-shell-root.is-phone .main-mobile-inbox-btn.has-unread {
     color: var(--rora-tonetype-ffffff-a1);
     border-color: rgba(255, 79, 115, .44);
   }
 
-  .main-shell-root.is-phone .main-mobile-inbox-btn span {
+  .main-shell-root.is-phone .main-mobile-inbox-btn span,
+  .main-shell-root.is-phone .main-feed-topbar-friends span {
     position: absolute;
     top: -4px;
     right: -4px;
@@ -1222,6 +1413,12 @@ body.main-shell-viewport-lock {
     font-size: .56rem;
     font-weight: 800;
     line-height: 1;
+  }
+
+  /* Friends Corner's count can run past one digit; the inbox badge never
+     needs the padding. */
+  .main-shell-root.is-phone .main-feed-topbar-friends span {
+    padding: 0 4px;
   }
 
   .main-shell-root.is-phone .main-mobile-create-btn {
@@ -1273,6 +1470,15 @@ body.main-shell-viewport-lock {
     border-color: transparent;
     background: transparent;
     color: var(--rora-type-a56);
+    /* No tap flash: Android drew its blue highlight box over a tapped dock
+       button for about 100 ms (owner). The active state is the feedback. */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* A touch screen keeps :hover on the last button tapped, which left it
+     lifted a pixel. */
+  .main-shell-root.is-phone .main-dock-btn:hover {
+    transform: none;
   }
 
   .main-shell-root.is-phone .main-dock-btn svg {
@@ -1465,13 +1671,13 @@ body.main-shell-viewport-lock {
     will-change: transform;
   }
 
-  .main-shell-root.is-phone .main-mobile-sheet.is-bottom.is-closing {
-    animation: none;
-    transition: transform .26s cubic-bezier(.4, 0, 1, 1);
-  }
-
+  /* Closing continues from wherever the sheet is (a drag leaves it part-way)
+     on the same easing it opened with, so a release glides out instead of
+     snapping and accelerating. */
+  .main-shell-root.is-phone .main-mobile-sheet.is-bottom.is-closing,
   .main-shell-root.is-phone .main-mobile-sheet.is-top.is-closing {
     animation: none;
+    transition: transform .26s cubic-bezier(.32, .72, 0, 1);
   }
 
   @keyframes main-mobile-sheet-rise {
@@ -1877,6 +2083,22 @@ body.main-shell-viewport-lock {
     color: var(--rora-tonetype-ffffff-a1);
     font-size: .7rem;
     font-weight: 800;
+  }
+
+  /* A private account's row: its picture and name open the profile, beside
+     the request button. */
+  .main-shell-root.is-phone .main-mobile-search-user-open {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
   }
 
   /* Phase 1 mobile inbox and composer shell handling. */
@@ -4561,6 +4783,25 @@ body.main-shell-viewport-lock {
   gap: 10px;
 }
 
+/* A private account's row: its picture and name open the profile, beside the
+   request button. */
+.main-search-user-open {
+  flex: 1 1 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.main-search-user-open:focus-visible {
+  outline: 2px solid var(--rora-edge-a38);
+  outline-offset: 2px;
+}
+
 .main-search-user-main img,
 .main-search-user-avatar-fallback {
   width: 55px;
@@ -5046,6 +5287,43 @@ body.main-shell-viewport-lock {
   }
 }
 
+/* Swiping between inbox sections (MainInboxOverlay, inboxSectionSwipe.js):
+   the browser keeps vertical scrolling, the app takes sideways movement, and
+   a section arriving from a swipe or a tab slides in from its side. */
+.main-inbox-list {
+  touch-action: pan-y;
+}
+
+.main-inbox-list[data-enter="next"] {
+  animation-name: main-inbox-section-from-next;
+}
+
+.main-inbox-list[data-enter="previous"] {
+  animation-name: main-inbox-section-from-previous;
+}
+
+@keyframes main-inbox-section-from-next {
+  0% {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes main-inbox-section-from-previous {
+  0% {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .main-inbox-date-separator {
   margin: 6px 2px 2px;
   font-size: .64rem;
@@ -5500,6 +5778,7 @@ body.main-shell-viewport-lock {
   .main-inbox-overlay,
   .main-inbox-overlay.is-visible,
   .main-inbox-list,
+  .main-inbox-list[data-enter],
   .main-inbox-row-slot,
   .main-inbox-row-slot.is-dismissing {
     transition-duration: .01ms;
@@ -16254,6 +16533,35 @@ body.main-shell-viewport-lock {
 
 @keyframes main-profile-stream-fade-in {
   from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* On a phone the tabs sit side by side, so the new one slides in from its
+   side: Saved from the right, Verses from the left. It travels far enough to
+   read as a slide, and a swipe leans the old one with the finger first
+   (ProfileSection; owner, 8B: 22px was too instant). */
+@media (max-width: 599.98px) {
+  .main-shell-root.is-phone .main-profile-stream-pane[data-enter-from="right"] {
+    animation: main-profile-stream-from-right .34s cubic-bezier(.32, .72, 0, 1) both;
+  }
+  .main-shell-root.is-phone .main-profile-stream-pane[data-enter-from="left"] {
+    animation: main-profile-stream-from-left .34s cubic-bezier(.32, .72, 0, 1) both;
+  }
+}
+
+@media (max-width: 599.98px) and (prefers-reduced-motion: reduce) {
+  .main-shell-root.is-phone .main-profile-stream-pane[data-enter-from] {
+    animation: main-profile-stream-fade-in .2s ease both;
+  }
+}
+
+@keyframes main-profile-stream-from-right {
+  from { opacity: 0; transform: translateX(28%); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes main-profile-stream-from-left {
+  from { opacity: 0; transform: translateX(-28%); }
   to   { opacity: 1; transform: none; }
 }
 /* The stream is a fixed-height sticky viewport from first paint. Pinning the
@@ -27644,7 +27952,7 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-list,
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-look-into-list {
-    padding: 10px 10px 16px;
+    padding: 10px 10px calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 26px);
     gap: 8px;
     animation: main-messages-phone-rail-in .25s cubic-bezier(.32,.72,0,1) both;
   }
@@ -27686,8 +27994,26 @@ body.main-shell-viewport-lock {
     display: none;
   }
 
+  /* An open DM runs to the bottom edge: the composer itself keeps the input
+     clear of the home indicator, so nothing else reserves space below it. */
   .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-shell-stage {
-    padding-bottom: calc(var(--mobile-safe-bottom) + 10px);
+    padding-bottom: 0;
+  }
+
+  /* With the keyboard up, iOS scrolls the visible area to keep the composer
+     in view, which carried the top bar and the chat header off the screen.
+     The open DM sits exactly in the visible area instead (useKeyboardInset
+     publishes it), so the header stays on top and the composer rests on the
+     keyboard. Where the keyboard resizes the page instead (Android), the
+     visible area is the whole page and nothing moves. */
+  .main-shell-root.is-phone[data-mobile-keyboard="open"]:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-mobile-topbar {
+    top: var(--mobile-visible-top, 0px);
+  }
+
+  .main-shell-root.is-phone[data-mobile-keyboard="open"]:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-shell-stage {
+    top: var(--mobile-visible-top, 0px);
+    height: var(--mobile-visible-height, 100dvh);
+    max-height: none;
   }
 
   /* Keep the conversation in the mobile shell stage. The dock is hidden for
@@ -27901,27 +28227,34 @@ body.main-shell-viewport-lock {
   }
 
   /* A phone row exposes its secondary menu only after that row is selected.
-     The inline Reply remains available without entering that secondary menu. */
+     The inline Reply remains available without entering that secondary menu.
+     Unselected, the trigger is unseen and untappable but not
+     `visibility: hidden`, so VoiceOver still reaches it (threadActions.css).
+     Opacity transitions only on the way in (the rule below): it still goes
+     at once, as it did while it was hidden. */
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row .rora-msg-actions > summary.rora-msg-actions-trigger,
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-native-message .rora-msg-actions > summary.rora-msg-actions-trigger {
     opacity: 0;
-    visibility: hidden;
     pointer-events: none;
     transform: scale(.9);
     background: var(--rora-veil-a08);
     backdrop-filter: blur(12px) saturate(1.15);
     -webkit-backdrop-filter: blur(12px) saturate(1.15);
     box-shadow: none;
-    transition: opacity .1s ease, transform .1s ease, background-color .1s ease, border-color .1s ease;
+    transition: transform .1s ease, background-color .1s ease, border-color .1s ease;
   }
 
+  /* Focus reveals it as well, when a key or assistive technology brought it
+     there (threadActions.css explains the marker). */
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-selected .rora-msg-actions > summary.rora-msg-actions-trigger,
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-native-message.is-selected .rora-msg-actions > summary.rora-msg-actions-trigger,
-  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .rora-msg-actions[open] > summary.rora-msg-actions-trigger {
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .rora-msg-actions[open] > summary.rora-msg-actions-trigger,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions:where(:not([data-input="pointer"])) > summary.rora-msg-actions-trigger:focus,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions:where(:not([data-input="pointer"])):focus-within > summary.rora-msg-actions-trigger {
     opacity: .9;
-    visibility: visible;
     pointer-events: auto;
     transform: none;
+    transition: opacity .1s ease, transform .1s ease, background-color .1s ease, border-color .1s ease;
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message).is-selected {
@@ -27961,6 +28294,74 @@ body.main-shell-viewport-lock {
     line-height: 1.1;
   }
 
+  /* Installed app only (html[data-rora-app], set by NativePlatformBridge); the
+     website's Messages keep the sizes above. Owner request, 8B device test.
+     The header's name sits right beside the photo (was 18px away: the photo's
+     8px margin plus the 10px gap). In a conversation, who wrote a message
+     reads before what they wrote: a larger photo and name, and slightly
+     smaller message text (name 17px over 13.6px text, was 15.8 over 14.4). */
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head-main {
+    gap: 6px;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head-avatar {
+    margin-right: 0;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-avatar,
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-avatar-link {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    flex: 0 0 44px;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-name {
+    font-size: 1.0625rem;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-text:not(.is-emoji-only) {
+    font-size: 0.85rem;
+  }
+
+  /* Installed app only: the conversation details sheet (the info button beside
+     call and video) fits without scrolling (owner request, 8B device test).
+     Measured on the Galaxy A16, a DM's details ran 27px past the sheet's 413px
+     body. Everything gives up a little rather than anything being dropped:
+     smaller detail text, tighter rows and cards, shorter action buttons. That
+     leaves room for a long name to wrap the "Close DM with ..." action. */
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-conversation-sheet .main-mobile-sheet-body {
+    padding-top: 8px;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-sheet {
+    gap: 9px;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-sheet .main-thread-detail-card p,
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-sheet .main-thread-detail-card small {
+    font-size: 0.72rem;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-sheet .main-thread-detail-card h4 {
+    font-size: 0.875rem;
+    margin-bottom: 2px;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-sheet .main-thread-detail-stat {
+    margin-top: 4px;
+    font-size: 0.74rem;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-sheet .main-thread-detail-stat strong {
+    font-size: 0.7rem;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messages-mobile-detail-actions .main-group-action {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+  }
+
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-media,
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-self .main-chat-media {
     justify-items: start;
@@ -27994,15 +28395,20 @@ body.main-shell-viewport-lock {
     padding-left: 9px;
   }
 
-  /* The composer is pinned to the bottom of the fixed surface. Bottom
-     spacing clears the dock when the keyboard is closed and lifts above the
-     keyboard when it opens (dock auto-hides on keyboard-open from Phase 1). */
+  /* The composer is pinned to the bottom of the open DM, which runs to the
+     screen's bottom edge: its padding keeps the input just clear of the home
+     indicator, and with the keyboard up (the DM then sits in the visible
+     area, above the keyboard) it rests right on the keyboard. */
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-compose {
     flex: 0 0 auto;
     padding: 8px 10px;
-    padding-bottom: calc(var(--mobile-safe-bottom) + max(12px, calc(var(--mobile-keyboard-inset) + 10px)));
+    padding-bottom: max(var(--mobile-safe-bottom), 10px);
     background: linear-gradient(0deg, var(--rora-tone-050507-a96), var(--rora-tone-050507-a82));
     border-top: 1px solid var(--mobile-border);
+  }
+
+  .main-shell-root.is-phone[data-mobile-keyboard="open"] .main-messaging-core[data-phone-view="thread"] .main-chat-compose {
+    padding-bottom: 8px;
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-compose-row {
@@ -28240,7 +28646,8 @@ body.main-shell-viewport-lock {
   .main-look-into-target-menu-wrap,
   .main-look-into-target-toggle > [aria-hidden],
   .main-verses-mobile-tabs::before,
-  .main-verses-mobile-tab {
+  .main-verses-mobile-tab,
+  .main-verses-topbar-filter {
     transition-duration: .01ms !important;
   }
 
@@ -28304,72 +28711,7 @@ body.main-shell-viewport-lock {
     max-width: 100%;
   }
 
-  /* ---------------- Header + segmented nav (pinned above scroll) ---------------- */
-  .main-shell-root.is-phone .main-verses-mobile-head {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 12px 8px;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-head-copy {
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-title {
-    margin: 0;
-    font-size: 1.18rem;
-    font-weight: 720;
-    letter-spacing: -0.01em;
-    color: var(--rora-type-a96);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-title.is-personalized {
-    font-family: var(--main-font-name);
-    font-size: 1.24rem;
-    font-weight: 400;
-    letter-spacing: .01em;
-    color: var(--rora-tonetype-ffffff-a1);
-    background: none;
-    -webkit-text-fill-color: currentColor;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-title.is-library {
-    font-family: "Sora", "Space Grotesk", "Trebuchet MS", sans-serif;
-    font-size: 1.32rem;
-    font-weight: 650;
-    letter-spacing: -.025em;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-title-line {
-    display: flex;
-    align-items: baseline;
-    gap: 9px;
-    min-width: 0;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-owned-count {
-    flex: 0 0 auto;
-    color: var(--rora-type-a48);
-    font-size: .62rem;
-    font-weight: 600;
-    letter-spacing: .02em;
-    white-space: nowrap;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-subtitle {
-    margin: 3px 0 0;
-    font-size: .74rem;
-    font-weight: 600;
-    color: var(--rora-type-a46);
-  }
-
+  /* ---------------- Segmented nav (pinned above scroll) ---------------- */
   .main-shell-root.is-phone .main-verses-mobile-tabs {
     /* position + z-index lift the segmented nav above the phone verse detail
        / action sheet layer (z-index 230 — see the .main-mobile-sheet-layer
@@ -28383,7 +28725,7 @@ body.main-shell-viewport-lock {
     grid-template-columns: repeat(4, 1fr);
     gap: 0;
     width: calc(100% - 20px);
-    margin: 4px auto 10px;
+    margin: 10px auto;
     padding: 4px;
     border: 1px solid var(--mobile-border);
     border-radius: 999px;
@@ -28471,7 +28813,7 @@ body.main-shell-viewport-lock {
     overflow-x: hidden;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    padding: 12px 0 calc(var(--mobile-safe-bottom) + 22px);
+    padding: 12px 0 calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 26px);
     animation: main-verses-mobile-stage-in .28s cubic-bezier(.32, .72, 0, 1) both;
   }
 
@@ -28631,43 +28973,6 @@ body.main-shell-viewport-lock {
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-filter {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    flex: 0 1 142px;
-    min-width: 0;
-    max-width: 42%;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-filter select {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    min-height: 38px;
-    padding: 6px 28px 6px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--mobile-border);
-    background: var(--rora-tone-08080b-a96);
-    color: var(--rora-type-a88);
-    color-scheme: var(--rora-color-scheme, dark);
-    font-size: .72rem;
-    appearance: none;
-    -webkit-appearance: none;
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-filter .main-verse-library-filter-icon {
-    right: 9px;
-    bottom: auto;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
-  .main-shell-root.is-phone .main-verses-mobile-filter select option {
-    background: var(--rora-tone-08080b-a1);
-    color: var(--rora-type-a94);
   }
 
   /* ---------------- Verse card ---------------- */
@@ -29054,14 +29359,6 @@ body.main-shell-viewport-lock {
      remain uncontained for the desktop-equivalent glass to render. */
   .main-shell-root.is-phone .main-shell-stage > .main-verse-preview-page.is-phone-preview {
     contain: none;
-    view-transition-name: none;
-  }
-
-  /* Named view-transition capture likewise flattens persistent chrome before
-     backdrop-filter is composited. Keep preview chrome live while on this
-     route so the bottom dock samples the artwork beneath it. */
-  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .main-mobile-topbar,
-  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .main-mobile-dock {
     view-transition-name: none;
   }
 
@@ -29682,7 +29979,8 @@ body.main-shell-viewport-lock {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    border-radius: 16px;
+    /* Square at the bottom: the section runs to the screen edge under the dock. */
+    border-radius: 16px 16px 0 0;
   }
 
   .main-shell-root.is-phone .main-profile-section.is-phone-profile::-webkit-scrollbar {
@@ -29782,7 +30080,7 @@ body.main-shell-viewport-lock {
     background: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    padding: 2px 2px calc(var(--mobile-safe-bottom) + 20px);
+    padding: 2px 2px calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 26px);
   }
 
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-back-btn {
@@ -29871,29 +30169,50 @@ body.main-shell-viewport-lock {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    /* Sized so "Edit profile", "Message" and "Add friend" fit whole beside
+       Share in the header's column (owner: they were clipping). */
+    gap: 5px;
     height: 36px;
     min-height: 36px;
     box-sizing: border-box;
-    padding: 0 10px;
+    padding: 0 8px;
     border-radius: 999px;
     border: 1px solid var(--rora-edge-a20);
     background: var(--mobile-glass);
     color: var(--main-text);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
+    letter-spacing: -.005em;
     white-space: nowrap;
     backdrop-filter: blur(var(--main-profile-light-blur));
     -webkit-backdrop-filter: blur(var(--main-profile-light-blur));
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action span {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* The main action takes a little more of the row than Share. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:is(.is-primary, .is-requested) {
+    flex-grow: 1.22;
+  }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action.is-primary {
     background: var(--mobile-accent);
     border-color: var(--mobile-accent);
     color: #0a0204;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action.is-requested:disabled {
+    opacity: 1;
+    color: var(--rora-type-a72);
+  }
+  /* The top bar already has the way back; the extra "‹ Feed" pill under it
+     only repeated it, with the wrong label when you came from elsewhere. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-back-btn {
+    display: none !important;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action.is-more {
     flex: 0 0 38px;
@@ -29945,9 +30264,11 @@ body.main-shell-viewport-lock {
     align-items: center;
     gap: 2px;
     width: 100%;
-    font-size: 9.5px;
+    /* "SUBACCOUNTS" fits its quarter of the rail whole at this size (it was
+       cut at both sides at 9.5px with wide tracking; owner). */
+    font-size: 8.5px;
     font-weight: 700;
-    letter-spacing: .04em;
+    letter-spacing: .02em;
     text-transform: uppercase;
     color: var(--rora-type-a52);
     overflow: hidden;
@@ -30429,9 +30750,6 @@ body.main-shell-viewport-lock {
     border: 1px solid var(--rora-edge-a20);
     border-radius: 999px;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell.is-scroll-active {
-    padding-bottom: calc(var(--mobile-safe-bottom) + 8px);
-  }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs button {
     flex: 1 1 0;
     min-width: 0;
@@ -30451,6 +30769,19 @@ body.main-shell-viewport-lock {
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell {
     border-color: var(--rora-edge-a20);
+  }
+  /* The stream reaches down to 12px above the bottom of the screen, with the
+     dock floating over its end (owner: "comes from the bottom of the screen
+     like it did before"). The dock's clearance is inside the stream, pinned
+     or not, so its last post still scrolls clear of the dock (a pinned-only
+     rule used to leave 8px), and only 12px of the panel follows it, so the
+     profile still cannot scroll on once the switcher has pinned
+     (measureProfileStreamLayout sizes the stream from what follows). */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-content-panel:has(> .main-profile-stream-shell) {
+    padding-bottom: 12px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell {
+    padding-bottom: calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 6px);
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell.is-focused-posts {
     display: flex;
@@ -30550,17 +30881,22 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-card {
     border-color: var(--rora-edge-a20);
   }
+  /* The owner's picture is 35% smaller (64 → 41.6px) and sits nearer the
+     card's top-left corner with the name beside it; the "..." is on the same
+     line at the top right (owner). The header keeps its height for the shade
+     behind it, and its one row sits at the top. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner {
-    grid-template-columns: 64px minmax(0, 1fr) 38px;
+    grid-template-columns: 41.6px minmax(0, 1fr) 36px;
+    align-content: start;
     min-height: 86px;
-    padding: 11px 12px;
-    gap: 10px;
+    padding: 8px;
+    gap: 9px;
     align-items: center;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner > img,
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner > span {
-    width: 64px;
-    height: 64px;
+    width: 41.6px;
+    height: 41.6px;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner > div:not(.main-profile-verse-owner-meta) {
     align-self: center;
@@ -30600,17 +30936,35 @@ body.main-shell-viewport-lock {
     justify-content: flex-start;
     gap: 2px;
   }
+  /* Sized so the whole row fits inside the card: at 23px icons and 9px
+     padding "Preview Verse" ran 4px past the card's right edge (owner: it
+     was clipping). */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions > div button {
     flex: 0 0 auto;
     min-height: 36px;
-    padding: 6px 7px;
+    padding: 6px 5px;
+    gap: 4px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions > div button svg {
+    width: 20px;
+    height: 20px;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn {
     flex: 0 0 auto;
     width: fit-content;
     min-height: 36px;
-    padding: 6px 9px;
+    padding: 6px 8px;
+    gap: 4px;
+    font-size: .72rem;
     white-space: nowrap;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn svg:last-child {
+    width: 12px;
+    height: 12px;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comments-head {
     display: none;
@@ -30814,6 +31168,13 @@ body.main-shell-viewport-lock {
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-library-empty) .main-profile-library-empty {
     margin: 0;
+  }
+  /* An empty Verses or Saved tab is half the stream's height: the message
+     needs no more room than that (owner). */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-library-empty) {
+    height: calc(var(--profile-stream-active-height, 420px) / 2);
+    min-height: 0;
+    padding-bottom: 12px;
   }
 
   /* Friends bottom-sheet list */
@@ -31539,14 +31900,14 @@ body.main-shell-viewport-lock {
     padding: 0;
     border-radius: 9px;
     border: 1px solid var(--rora-edge-a065);
-    background: var(--rora-tone-0b0b0f-a1);
+    background: var(--rora-grouped-panel);
     overflow: hidden;
   }
 
   /* Premium / backer card keeps a warm tint so it reads as distinct. */
   .main-settings-shell.is-phone-settings .main-settings-card--premium .main-settings-card-body {
     border-color: rgba(255, 79, 154, .2);
-    background: linear-gradient(180deg, rgba(255, 79, 154, .08), var(--rora-tone-0b0b0f-a1));
+    background: linear-gradient(180deg, rgba(255, 79, 154, .08), var(--rora-grouped-panel));
   }
 
   /* Intro note that some cards render at the top of the panel, above rows. */
@@ -31939,7 +32300,7 @@ body.main-shell-viewport-lock {
     padding: 0;
     border-radius: 9px;
     border: 1px solid var(--rora-edge-a065);
-    background: var(--rora-tone-0b0b0f-a1);
+    background: var(--rora-grouped-panel);
     overflow: hidden;
   }
 
@@ -32137,33 +32498,6 @@ body.main-shell-viewport-lock {
     text-align: center;
   }
 
-  /* ---------------- Header ---------------- */
-  .main-shell-root.is-phone .main-overview-mobile-head {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 10px 12px 7px;
-    border-bottom: 1px solid var(--mobile-border);
-  }
-
-  .main-shell-root.is-phone .main-overview-mobile-kicker {
-    margin: 2px 0 0;
-    font-size: .72rem;
-    font-weight: 520;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--rora-type-a50);
-  }
-
-  .main-shell-root.is-phone .main-overview-mobile-title {
-    margin: 0;
-    font-size: 1.22rem;
-    font-weight: 740;
-    letter-spacing: -0.01em;
-    color: var(--rora-type-a97);
-  }
-
   .main-shell-root.is-phone .main-overview-mobile-edit {
     flex: 0 0 auto;
     display: inline-flex;
@@ -32253,13 +32587,44 @@ body.main-shell-viewport-lock {
     color: var(--rora-type-a96);
   }
 
-  .main-shell-root.is-phone .main-overview-mobile-chip.is-unread {
-    background: rgba(255, 79, 115, .1);
-    color: var(--rora-hue-ffd7e0-a1);
+  /* The Unread tile reads like the other three; its count says enough (the
+     rose wash it had read as a stray highlight; owner). */
+
+  /* The selected membership slides in from the side the rail moved toward,
+     instead of swapping in place. */
+  /* Takes the card's place in the stage: the card fills the rest of the
+     screen (flex 1 1 0), so this wrapper has to as well. */
+  .main-shell-root.is-phone .main-overview-switch {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    animation: main-overview-switch-fade .26s cubic-bezier(.32, .72, 0, 1) both;
   }
 
-  .main-shell-root.is-phone .main-overview-mobile-chip.is-unread strong {
-    color: var(--rora-tonetype-ffffff-a1);
+  .main-shell-root.is-phone .main-overview-switch.is-next {
+    animation-name: main-overview-switch-next;
+  }
+
+  .main-shell-root.is-phone .main-overview-switch.is-prev {
+    animation-name: main-overview-switch-prev;
+  }
+
+  @keyframes main-overview-switch-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes main-overview-switch-next {
+    from { opacity: 0; transform: translateX(28px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes main-overview-switch-prev {
+    from { opacity: 0; transform: translateX(-28px); }
+    to { opacity: 1; transform: none; }
   }
 
   /* ---------------- Subaccount switcher (search + slot rail) ----------------
@@ -32973,10 +33338,15 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-overview-subaccount-sheet {
     height: min(56dvh, 470px);
     max-height: min(56dvh, 470px);
+    /* No backdrop blur on this sheet: it is 92% opaque, so the blur hardly
+       shows, and re-blurring the whole panel on every frame of an open, close
+       or expand is what made it stutter. */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     transition:
-      transform .28s cubic-bezier(.32, .72, 0, 1),
-      height .34s cubic-bezier(.32, .72, 0, 1),
-      max-height .34s cubic-bezier(.32, .72, 0, 1);
+      transform .3s cubic-bezier(.32, .72, 0, 1),
+      height .36s cubic-bezier(.32, .72, 0, 1),
+      max-height .36s cubic-bezier(.32, .72, 0, 1);
   }
 
   .main-shell-root.is-phone .main-overview-subaccount-sheet.is-expanded {
@@ -33543,10 +33913,6 @@ body.main-shell-viewport-lock {
 }
 
 @media (max-width: 599.98px) and (max-height: 760px) {
-  .main-shell-root.is-phone .main-overview-mobile-head {
-    padding: 7px 10px 5px;
-  }
-
   .main-shell-root.is-phone .main-overview-mobile-stage {
     gap: 6px;
     padding: 6px 10px 4px;
@@ -35516,6 +35882,26 @@ body.main-shell-viewport-lock {
   justify-items: end;
 }
 
+/* On the phone settings screen a switch row is one line, copy left and switch
+   right, and its control never shrinks. Phone notifications also carries a hint,
+   a device list and an action under its switch, so on one line the control took
+   the hint's unwrapped width: the copy collapsed to a word per line and the
+   switch was pushed off-screen (8B device test, Galaxy A16, 2026-10-01). It
+   stacks instead: copy above, the control full width below it. */
+.main-settings-shell.is-phone-settings .main-settings-row:has(.main-settings-push) {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.main-settings-shell.is-phone-settings .main-settings-row:has(.main-settings-push) .main-settings-row-control {
+  width: 100%;
+  flex: 1 1 auto;
+}
+
+.main-settings-shell.is-phone-settings .main-settings-push {
+  width: 100%;
+}
+
 /* Delete Account (2026-08-26). Destructive actions read as destructive. */
 .main-settings-danger-btn {
   border-radius: 9px;
@@ -36262,3 +36648,402 @@ small.main-thread-restricted {
 @media (max-width: 640px) {
   .main-support-choice-grid { grid-template-columns: 1fr; }
 }
+
+/* ── Swipe back on a phone (main/mobile/swipeGestures.js) ───────────────────
+   While a page follows the finger, html carries `is-swipe-back-active` and
+   `--swipe-back-progress` (0 → 1). The page casts a shadow over what it
+   uncovers; an open DM uncovers its own conversation list, slightly behind and
+   dimmed like a previous screen; a profile's banner (the shell background)
+   leaves with the profile rather than staying behind on its own. When a whole
+   screen has gone back, html carries `is-swipe-back-returning` briefly and the
+   screen it went back to slides in from the left. */
+@media (max-width: 599.98px) {
+  .main-shell-root.is-phone .rora-swipe-page,
+  .main-settings-shell.rora-swipe-page {
+    box-shadow: -16px 0 34px rgba(0, 0, 0, .55);
+    will-change: translate;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-messages-section[data-phone-view="thread"] .main-messaging-core {
+    position: relative;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-messages-section[data-phone-view="thread"] .main-messages-left {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    translate: calc((var(--swipe-back-progress, 0) - 1) * 22%) 0;
+    pointer-events: none;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-messages-section[data-phone-view="thread"] .main-messages-left::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: #000;
+    opacity: calc((1 - var(--swipe-back-progress, 0)) * .5);
+    pointer-events: none;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-messages-section[data-phone-view="thread"] .main-messages-center {
+    position: relative;
+    z-index: 1;
+  }
+
+  html.is-swipe-back-active .main-shell-root:has(.main-profile-section.rora-swipe-page) .main-shell-bg-stack {
+    opacity: calc(1 - var(--swipe-back-progress, 0));
+  }
+
+  html.is-swipe-back-returning .main-shell-root.is-phone .main-shell-stage > .main-section:not(.rora-swipe-page) {
+    animation: rora-swipe-return .3s cubic-bezier(.32, .72, 0, 1) both;
+  }
+}
+
+@keyframes rora-swipe-return {
+  from { translate: -22% 0; opacity: .55; }
+  to { translate: 0 0; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-swipe-back-returning .main-shell-root.is-phone .main-shell-stage > .main-section {
+    animation: none;
+  }
+}
+/* ── DMs: sending, grouping, the message menu and the jump button (8B) ──────
+   A message on its way shows greyed until the server has it; one the server
+   refused, or that ran out of retries, says so and offers another try
+   (MessagesSection, sendMainMessage). */
+.main-chat-row.is-pending .main-chat-text,
+.main-chat-row.is-pending .main-chat-media,
+.main-chat-row.is-failed .main-chat-text,
+.main-chat-row.is-failed .main-chat-media,
+.main-native-message.is-pending .main-chat-text {
+  opacity: .45;
+  transition: opacity .2s ease;
+}
+
+/* Qualified by the row: `.main-shell-root button` (0,1,1) would otherwise set
+   its colour back to inherit. */
+.main-chat-row .main-chat-row-failed {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--rora-hue-ff4d69-a1);
+  font-size: .7rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The round "back to the latest message" button (useMessageScroll): it rides
+   the bottom of the visible list, above the composer, at the right. */
+.main-chat-jump-dock {
+  position: sticky;
+  bottom: 0;
+  height: 0;
+  /* Above the rows' menus (.rora-msg-actions, 26), which can sit under it. */
+  z-index: 40;
+}
+
+.main-chat-jump {
+  position: absolute;
+  right: 4px;
+  bottom: 12px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rora-edge-a14);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .86);
+  color: var(--rora-type-a94);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: main-chat-jump-in .18s cubic-bezier(.32, .72, 0, 1) both;
+}
+
+.main-chat-jump:active {
+  transform: scale(.94);
+}
+
+@keyframes main-chat-jump-in {
+  from { opacity: 0; transform: translateY(8px) scale(.92); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 599.98px) {
+  /* Discord-style groups (owner): the rest of a run from one person is text
+     lines under its first message, close together. The gutter keeps the text
+     aligned with the first message's and shows a tapped line's time. */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-grouped {
+    padding-top: 0;
+    padding-bottom: 2px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-gutter {
+    flex: 0 0 38px;
+    width: 38px;
+    padding-top: 4px;
+    color: var(--rora-type-a42);
+    font-size: .58rem;
+    line-height: 1.2;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  html[data-rora-app] .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-gutter {
+    flex-basis: 44px;
+    width: 44px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-meta.is-grouped {
+    min-height: 0;
+  }
+
+  /* The message menu (tap a message): smaller, vertical dots, in the very
+     top-right corner of the message (owner). */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions {
+    top: 0;
+    right: 2px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions > summary.rora-msg-actions-trigger {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    max-width: 24px;
+    max-height: 24px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message) .rora-msg-actions > summary.rora-msg-actions-trigger svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* An open chat has the whole screen (owner): Rora's top bar steps aside and
+     the chat's own header (with its back button) sits right under the status
+     bar. The conversation list keeps the top bar. During a swipe back, the bar
+     slides in with the swipe and the list underneath keeps the place it will
+     have, so nothing moves when the swipe lands. */
+  .main-shell-root.is-phone .main-mobile-topbar {
+    transition: transform .26s cubic-bezier(.32, .72, 0, 1);
+  }
+
+  .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-mobile-topbar {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-mobile-topbar {
+    transition: none;
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-mobile-topbar {
+    transform: translateY(calc((var(--swipe-back-progress, 0) - 1) * 100%));
+  }
+
+  .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-shell-stage {
+    padding-top: var(--mobile-safe-top);
+  }
+
+  html.is-swipe-back-active .main-shell-root.is-phone .main-messages-section[data-phone-view="thread"] .main-messages-left {
+    padding-top: calc(var(--mobile-topbar-height) + 10px);
+  }
+}
+
+/* ── A saved post's card fits the screen (8B) ───────────────────────────────
+   Owner: a tall picture or a long post ran the card past the screen and cut
+   it off. On phones the card is capped at what the screen shows between the
+   status bar and the navigation bar, and scrolls inside when its comments make
+   it longer. Its picture is fitted into what the card's other parts leave
+   (SavedContentFocusOverlay) and shown whole when it is taller than that room;
+   a long text scrolls in its own frame. */
+@media (max-width: 720px) {
+  .main-shell-root .main-feed-post-overlay-shell.main-profile-saved-focus-shell,
+  .main-shell-root.is-phone .main-feed-post-overlay-shell.main-profile-saved-focus-shell,
+  .main-shell-root.is-phone .main-feed-post-overlay-shell.main-profile-saved-focus-shell:has(.is-showcase-work) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--mobile-safe-top, env(safe-area-inset-top, 0px)) - var(--mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) - 36px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .main-profile-saved-focus-shell > * {
+    flex: 0 0 auto;
+  }
+
+  /* The picture gives way first if the card is still longer than the screen,
+     down to a floor that keeps it worth looking at. */
+  .main-shell-root .main-profile-saved-focus-shell[data-saved-media-fit] > .main-feed-post-overlay-frame {
+    flex-shrink: 1;
+    min-height: min(220px, 34dvh, var(--saved-focus-media-height, 220px));
+    align-self: center;
+  }
+
+  .main-shell-root .main-profile-saved-focus-shell[data-saved-media-fit="minimum"] .main-feed-post-overlay-media {
+    object-fit: contain;
+  }
+
+  .main-shell-root .main-profile-saved-focus-shell > .main-feed-post-overlay-frame:has(> .main-profile-saved-focus-text, > .main-feed-reader-overlay) {
+    max-height: calc(100dvh - var(--mobile-safe-top, env(safe-area-inset-top, 0px)) - var(--mobile-safe-bottom, env(safe-area-inset-bottom, 0px)) - 226px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* A text post's frame already shows its text; the caption under it would
+     repeat all of it and push the actions away. */
+  .main-shell-root .main-profile-saved-focus-shell:has(> .main-feed-post-overlay-frame > .main-profile-saved-focus-text) .main-profile-saved-focus-meta > p {
+    display: none;
+  }
+
+  /* A long caption under a picture scrolls within a few lines. */
+  .main-shell-root .main-profile-saved-focus-shell .main-profile-saved-focus-meta > p {
+    max-height: 6.6em;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ── Reduced motion: sheets, overlays and page transitions (8B Main closure) ──
+   With "Remove animations" (Android) or "Reduce Motion" (iOS) on, nothing in
+   Main slides or zooms by itself (the iMac found bottom sheets still rising and
+   sliding): sheets, modals, menus and panels appear with a short fade and leave
+   the same way (MobileOverlayPrimitives fades a closing sheet where it stands);
+   a drag still follows the finger but settles at once; decorative pops are off.
+   Opacity-only fades elsewhere stay. The rules replaced here sit all over this
+   file and in the transitions gestures set inline, hence `!important`; none of
+   it applies unless motion is reduced, so the default presentation is
+   unchanged. The JavaScript half: platform/motionPreference.js. Not here: the
+   Verse settings popovers, whose resting position is their animation's last
+   frame. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes main-reduced-motion-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Every Main sheet: MobileBottomSheet and its action sheets, top sheets such
+     as search, and the sheets built on them (group create, Overview). */
+  .main-shell-root.is-phone .main-mobile-sheet {
+    animation: main-reduced-motion-fade .16s ease !important;
+    transition: none !important;
+  }
+  .main-shell-root.is-phone .main-mobile-sheet.is-closing {
+    animation: none !important;
+    transition: opacity .16s ease !important;
+  }
+
+  /* The profile editor's own sheet: opens with a fade, settles at once after a
+     drag, leaves with a fade. */
+  .main-shell-root.is-phone .main-profile-edit-modal {
+    animation: main-reduced-motion-fade .16s ease !important;
+  }
+  .main-shell-root.is-phone .main-profile-edit-modal.is-swipeable {
+    transition: none !important;
+  }
+  .main-shell-root.is-phone .main-profile-edit-modal.is-closing {
+    transform: none !important;
+    opacity: 0;
+    transition: opacity .16s ease !important;
+  }
+
+  /* Sheets, modals, menus and panels that rose, slid or zoomed in: the same
+     arrival as a fade, on their own timing. */
+  .main-shell-root.is-phone .main-composer-shell.is-mobile-sheet,
+  .main-shell-root.is-phone .main-surface-modal-card,
+  .main-share-sheet-card,
+  .main-shell-root.is-phone .main-share-sheet-card,
+  .rora-verse-runtime.is-phone .main-share-sheet-card,
+  .main-settings-lifecycle-modal,
+  .main-shell-root.is-phone .main-post-more-menu,
+  .main-feed-post-overlay-shell,
+  .main-chat-jump,
+  .main-cockpit-viewer,
+  .main-overflow-fullpanel,
+  .main-verse-preview-railSlide,
+  .main-verse-preview-railSlide.is-product-page,
+  .main-shell-root.is-phone .main-overview-switch,
+  .main-shell-root.is-phone .main-overview-switch.is-next,
+  .main-shell-root.is-phone .main-overview-switch.is-prev,
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface-frame,
+  .main-shell-root.is-phone .main-verses-mobile-stage,
+  .main-verses-section.is-browse-transitioning .main-verse-hub-grid,
+  .main-verses-section.is-browse-transitioning .main-myverses-panel,
+  .main-verses-section.is-browse-transitioning .main-verse-library-shell,
+  .main-verses-section.is-tab-transitioning .main-verse-hub-grid,
+  .main-verses-section.is-tab-transitioning .main-myverses-panel,
+  .main-profile-stream-shell.is-focused-posts .main-profile-post-focus-list {
+    animation-name: main-reduced-motion-fade !important;
+  }
+  .main-feed-post-overlay-shell {
+    transition: opacity .18s ease !important;
+  }
+  .main-feed-post-overlay-backdrop.is-closing .main-feed-post-overlay-shell {
+    transform: none !important;
+  }
+
+  /* Decorative pops: off. A like still shows as liked. */
+  .main-media-tile-action.is-liked svg,
+  .main-shell-root.is-phone .main-media-tile-action.is-liked svg,
+  .main-profile-verse-actions button.is-liked,
+  .main-shell-root.is-phone .main-verses-mobile-chip.is-like,
+  .main-shell-root.is-phone .main-verses-mobile-icon.is-like.is-liked svg,
+  .main-top-quick-access,
+  .main-top-quick-access-compact,
+  .main-shell-root.is-phone .main-messages-action-sheet .rora-mod-body {
+    animation: none !important;
+  }
+  /* A like burst leaves through its animation's last frame: not shown at all. */
+  .main-media-like-burst,
+  .main-profile-tweet-like-burst {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* ── Larger text (8B Main closure) ──────────────────────────────────────────
+   `html[data-rora-text-scale]` is there only while the platform draws text
+   larger than Rora's design size (platform/textScale.js measures it: Android's
+   WebView follows the system font size; on iOS the native side enlarges the
+   page's text and says so). At the design size nothing here matches, so the
+   default layout is unchanged. Labels that would clip wrap or grow instead
+   (owner: text in buttons never clips), and the section title, which already
+   shrinks to fit its bar, keeps fitting it. */
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:not(.is-more) {
+  height: auto;
+  padding-block: 6px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action span {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+html[data-rora-text-scale] .main-dock-badge {
+  height: auto;
+  min-height: 17px;
+  padding-block: 1px;
+  line-height: 1.15;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-mobile-title-copy p {
+  font-size: min(
+    calc(1.62rem / var(--rora-text-scale, 1)),
+    calc(100cqi / var(--main-mobile-title-ems, 1) / var(--rora-text-scale, 1))
+  );
+}
+/* ── end of Larger text ── */
