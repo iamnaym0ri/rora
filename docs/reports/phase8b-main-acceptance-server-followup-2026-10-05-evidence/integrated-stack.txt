@@ -1,0 +1,43 @@
+(node:192754) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:192754) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-main/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-main/package.json.
+✔ forward twice, rollback additive functions, reapply; runtime roles denied (2665.649583ms)
+✔ real producer retry: resolved peer identity, one row, canonical unread (467.233082ms)
+✔ full grouping of 3108 events before pagination, exact count past old 500 cap (23746.384796ms)
+✔ group two senders: honest conversation row, unavailable/blocked identity privacy (133.550623ms)
+✔ ack/old mark-all preserve DM unread; explicit read-all covers unloaded rows, later messages stay unread (238.941935ms)
+✔ dismiss observed events only; later activity restores stable row without read credit (163.784206ms)
+✔ equal-time unseen successor and preexisting newer read mark stay safe (92.483548ms)
+✔ forged item/token, expiry, removed membership and empty mark-all (71.049744ms)
+✔ late committed lower event id stays outside old cursors and dismissal (114.90252ms)
+✔ 1/2/10 display, sections, read elsewhere and new activity reuse one row (388.436231ms)
+✔ deleted actor snapshots are redacted while real system notices retain attribution (23.203236ms)
+✔ real protected avatar authority preserves private, blocked and unavailable fallback (113.21274ms)
+(node:193488) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:193488) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-main/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-main/package.json.
+✔ Main older pages deliver every equal-time row exactly once with stable numeric-ID ordering (2395.842426ms)
+✔ Main accepts a legacy timestamp and composite cursor after its anchor is edited/deleted; since and read semantics stay intact (288.95387ms)
+(node:193856) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:193856) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-main/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-main/package.json.
+✔ Main dm: list, full, older and since responses disclose only the requester position (2930.527323ms)
+✔ Main group: list, full, older and since responses disclose only the requester position (391.118611ms)
+✔ Verse DM: list/detail and all member aliases hide peers, including a null peer mark (203.974074ms)
+✔ Old Verse DM cache: own bootstrap, foreign-member rows, settings write answers and Main bridge never re-expose cached positions (116.445134ms)
+✔ Published Android client: receive/edit/delete and content-free SSE remain compatible (3388.152289ms)
+✔ Published iOS client: receive/edit/delete and content-free SSE remain compatible (3168.202325ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47765.286901

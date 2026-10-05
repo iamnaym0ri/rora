@@ -1,0 +1,155 @@
+{
+  "startedAt": "2026-10-05T18:48:31.978Z",
+  "principal": 28,
+  "operator": {
+    "tier": "root",
+    "realSuppliedSession": true
+  },
+  "checks": [
+    {
+      "at": "2026-10-05T18:48:34.552Z",
+      "name": "private_main_fixture_created",
+      "http": 201,
+      "postId": 3471,
+      "review": null
+    },
+    {
+      "at": "2026-10-05T18:48:35.863Z",
+      "name": "private_aesthetic_fixture_created",
+      "http": 200,
+      "postId": 3472,
+      "review": {
+        "status": "in_review",
+        "reason": "uncertain_result"
+      }
+    },
+    {
+      "at": "2026-10-05T18:48:36.536Z",
+      "name": "F1_live_S_baseline",
+      "postId": 3472,
+      "http": 404
+    },
+    {
+      "at": "2026-10-05T18:48:36.945Z",
+      "name": "real_root_review_detail",
+      "postId": 3471,
+      "reviewVersionPresent": true,
+      "visibility": "soft_hidden",
+      "decision": "pending_review",
+      "mediaCount": 1
+    },
+    {
+      "at": "2026-10-05T18:48:37.330Z",
+      "name": "real_root_review_detail",
+      "postId": 3472,
+      "reviewVersionPresent": true,
+      "visibility": "soft_hidden",
+      "decision": "pending_review",
+      "mediaCount": 1
+    },
+    {
+      "at": "2026-10-05T18:48:57.755Z",
+      "name": "held_media_real_operator",
+      "postId": 3471,
+      "operatorHttp": 200,
+      "anonymousHttp": 401,
+      "privateNoStore": true
+    },
+    {
+      "at": "2026-10-05T18:48:58.026Z",
+      "name": "live_missing_precondition",
+      "postId": 3471,
+      "http": 428
+    },
+    {
+      "at": "2026-10-05T18:49:00.331Z",
+      "name": "live_stale_review_denied",
+      "postId": 3471,
+      "http": 409
+    },
+    {
+      "at": "2026-10-05T18:49:00.637Z",
+      "name": "live_clear_current_review",
+      "postId": 3471,
+      "http": 200
+    },
+    {
+      "at": "2026-10-05T18:49:01.384Z",
+      "name": "live_root_classification_lowering",
+      "postId": 3471,
+      "http": 200
+    },
+    {
+      "at": "2026-10-05T18:49:02.369Z",
+      "name": "live_remove_restore_current_review",
+      "postId": 3471,
+      "http": 200
+    },
+    {
+      "at": "2026-10-05T18:49:02.636Z",
+      "name": "review_bytes_close_after_decision",
+      "postId": 3471,
+      "http": 404
+    },
+    {
+      "at": "2026-10-05T18:49:04.494Z",
+      "name": "held_media_real_operator",
+      "postId": 3472,
+      "operatorHttp": 200,
+      "anonymousHttp": 401,
+      "privateNoStore": true
+    },
+    {
+      "at": "2026-10-05T18:49:04.765Z",
+      "name": "live_missing_precondition",
+      "postId": 3472,
+      "http": 428
+    },
+    {
+      "at": "2026-10-05T18:49:07.074Z",
+      "name": "live_stale_review_denied",
+      "postId": 3472,
+      "http": 409
+    },
+    {
+      "at": "2026-10-05T18:49:07.546Z",
+      "name": "live_clear_current_review",
+      "postId": 3472,
+      "http": 200
+    },
+    {
+      "at": "2026-10-05T18:49:08.302Z",
+      "name": "live_root_classification_lowering",
+      "postId": 3472,
+      "http": 200
+    },
+    {
+      "at": "2026-10-05T18:49:09.247Z",
+      "name": "live_remove_restore_current_review",
+      "postId": 3472,
+      "http": 200
+    },
+    {
+      "at": "2026-10-05T18:49:09.525Z",
+      "name": "review_bytes_close_after_decision",
+      "postId": 3472,
+      "http": 404
+    },
+    {
+      "at": "2026-10-05T18:51:01.574Z",
+      "name": "actual_portal_held_media_render",
+      "postId": 3471,
+      "http": 200,
+      "width": 64,
+      "height": 64,
+      "reviewNoticeVisible": true
+    },
+    {
+      "at": "2026-10-05T18:51:02.812Z",
+      "name": "held_regular_gateway_denies_author_and_anonymous",
+      "postId": 3471,
+      "anonymous": 404,
+      "author": 404
+    }
+  ]
+}
