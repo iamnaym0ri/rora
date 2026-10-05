@@ -87,6 +87,8 @@ export default function SelfVerseCommandLauncher() {
 
   const btnRef = useRef(null);
   const dragState = useRef(null);
+  // A drag ends with a pointerup and often a click: that click is not a press.
+  const suppressClickUntil = useRef(0);
   const [pos, setPos] = useState(() => readPos());
   const [collapsed, setCollapsed] = useState(() => {
     // Default to the compact icon puck so it stays out of the way of the
@@ -145,15 +147,23 @@ export default function SelfVerseCommandLauncher() {
     setDragging(false);
     if (ds && ds.moved) {
       // Persist the dragged position; suppress the click that follows a drag.
+      suppressClickUntil.current = performance.now() + 500;
       setPos((prev) => {
         const next = prev ? clampToViewport(prev, btnRef.current) : prev;
         try { if (next) localStorage.setItem(POS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
         return next;
       });
-    } else if (ds) {
-      // A clean press (no drag) → open the panel.
-      openPanel();
     }
+  }, []);
+
+  // The button's own click opens the panel: a tap (pointerup then click), Enter
+  // or Space (a button's native activation), and a screen reader's activation
+  // (VoiceOver and TalkBack send a click with no pointer events) each open it
+  // exactly once. Opening on pointerup instead left screen-reader users unable
+  // to open the panel, and with it the only Exit Verse (Back is sealed).
+  const onClick = useCallback(() => {
+    if (performance.now() < suppressClickUntil.current) return;
+    openPanel();
   }, [openPanel]);
 
   const toggleCollapsed = useCallback((e) => {
@@ -187,9 +197,7 @@ export default function SelfVerseCommandLauncher() {
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPanel(); }
-        }}
+        onClick={onClick}
         aria-label={isOperator ? "Open Verse Command Panel" : "Open Verse menu"}
         aria-haspopup="dialog"
         title={isOperator ? "Open Verse Command Panel · ⌘K" : "Open Verse menu · ⌘K"}
