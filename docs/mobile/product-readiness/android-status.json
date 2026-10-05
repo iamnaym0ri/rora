@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "WORKING: candidate C2 published and verified on the A16; owner windows pending; not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-05T22:29:09Z",
+  "trackState": "WORKING: candidate C3 published and verified on the A16; remaining Main rows need owner windows (W-A traffic, W-M TalkBack/Report/call) or the server (W-S); not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-05T22:44:22Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -22,25 +22,27 @@
     }
   ],
   "candidate": {
-    "id": "C2",
-    "sha": "20480424bcea678cb22495c769441ff23737f53e",
+    "id": "C3",
+    "sha": "ff8380da8d432bab8fc4e640aa6767b583a136ce",
     "integrationReady": true,
-    "supersedes": "C1 7c71eb6755e73892097b7efa4eacb2d59cad46af (an iPhone that has not taken C1 can take C2 directly)",
-    "kind": "shared JS/CSS only on top of the pinned inputs; no Android-native or iOS-native change since C0, so the iPhone gets all of it by merging this SHA (iOS 04ffe41f and the build helper are already inside)",
+    "supersedes": "C2 20480424bcea678cb22495c769441ff23737f53e and C1 7c71eb67 (an iPhone that has not taken them can take C3 directly)",
+    "kind": "shared JS/CSS plus the already-published iOS native repairs 01a5e36c; no Android-native change; the iPhone gets everything by merging this SHA (its own 01a5e36c is inside, so the merge brings only shared code to it)",
     "contents": [
-      "b864faaa inbox v2 client (list/count/ack/read/read-all/dismiss; one row per conversation with authorized identity and protected picture; exact counts, 9+; expired snapshot renewed without acting on unseen messages)",
+      "b864faaa + d9f954a1 inbox v2 client per contract r2: one row per conversation with authorized identity and protected picture, exact counts and 9+; every action is sent under the snapshot its rows were shown from; an expired/rejected snapshot re-reads and tells the user, nothing is ever resent automatically (server finding INBOX_FRESH_TOKEN_RETRY fixed; its counterexample is a regression test)",
       "bc1d372e Command Panel launcher opens on a plain click (screen-reader activation), once per tap, never after a drag",
       "84193268 DM history: every loaded page, cursors and the reading position survive the participant-profile round-trip",
       "53803f26 + 7c71eb67 owner decisions: no tweet/post surfaces or Create anywhere; no Log out in the phone menu (Settings keeps it)",
-      "20480424 accessibility: one text scale (iOS: the inline text-size-adjust that 04ffe41f sets, read live; Android: the probe; never stacked); larger text without clipping (Verse Hub tabs, profile stats/actions/deck/stream tabs, Verse cards, Settings rail/head; default layout unchanged); Reduce Motion fades for the phone comment sheet and inbox panel"
+      "20480424 accessibility: one text scale (iOS text-size-adjust read live; Android probe; never stacked), larger text without clipping, Reduce Motion fades for comments and the inbox panel",
+      "61ff3b96 iOS 01a5e36c merged (D4b, D4c, D5, rora:text-scale dispatch; the dispatch is harmless: no listener, the style change is followed directly)",
+      "ff8380da Android Back inside a self-Verse no longer minimizes Rora (entries without a history index step back; the Verse's own popstate owners decide)"
     ],
-    "forTheIphone": "WKWebView-specific behaviour to confirm on device (state, not a work order): at Larger Text XXXL <html data-rora-text-scale> should read 1.35 from the first load and follow Control Center size changes live (AX3 -> 2, default -> none); the phone menu shows no Create on Main and no Log out; profile sheets show no Main posts; the inbox shows one row per conversation with the peer's name and picture"
+    "forTheIphone": "state, not a work order: the shared changes since C0 that are WebKit-visible are the inbox v2 rows/actions, the history round-trip, the launcher click, the removed Create/Main posts/Log out entries, the text-scale mark (XXXL -> 1.35 from first load, live to AX3 -> 2, default -> none) and the reduced-motion fades; the Back fix is Android-only behaviour in shared code (the iPhone has no hardware Back; its swipe-back already stepped history)"
   },
   "codeTip": {
-    "sha": "20480424bcea678cb22495c769441ff23737f53e",
+    "sha": "ff8380da8d432bab8fc4e640aa6767b583a136ce",
     "tested": {
-      "test:account-state": "188/188",
-      "test:mobile": "162 pass, 1 skipped",
+      "test:account-state": "189/189",
+      "test:mobile": "165 pass, 3 skipped (the iOS Swift suites run on the Mac)",
       "legalBindings": "306/306, activationAllowed false",
       "eslint": "clean on changed files"
     }
@@ -54,9 +56,15 @@
     "ios": {
       "textSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
       "checkpointDocs": "5124908aae2600d4367b008e860a20261a454e19",
-      "buildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc"
+      "buildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc",
+      "nativeRepairs": "01a5e36cef4535410e2dc644b318985490c42183 (consumed in 61ff3b96)"
     },
-    "rejected": []
+    "rejected": [],
+    "serverObserved": {
+      "status": "server-status.json at 77ffc6d8: MAIN_SERVER_STABLE, deployed 4a2f0b54 (API 921fc395, dispatcher 54b37d62)",
+      "inboxContract": "r2",
+      "profilePostsContract": "r1 (/rora/main/profile/:userId/posts) has no client after the owner's decision"
+    }
   },
   "ownedFileAreas": [
     "rora-frontend/src/** (shared JS/CSS)",
@@ -67,16 +75,16 @@
   "installed": {
     "a16": {
       "device": "Galaxy A16 SM-A166U, Android 16 (384 x 832 dp, dpr 2.8125)",
-      "build": "pr-4",
-      "appSource": "20480424bcea678cb22495c769441ff23737f53e (= C2)",
-      "apkSha256": "5c08a3f692a4ba3ccb3b39c4ae9175e27af52653ac278030f80ec06c3ffeef1c",
-      "apkBytes": 25040182,
-      "webAssets": "159 files, digest 4bc4fd38...4054, APK = synced",
+      "build": "pr-6",
+      "appSource": "ff8380da8d432bab8fc4e640aa6767b583a136ce (= C3)",
+      "apkSha256": "f2efe48d280cc5b2f76b9972545218244753415549bd994d5ac4d5a4e58631cc",
+      "apkBytes": 25040178,
+      "webAssets": "159 files, digest a983ce0e...51e5, APK = synced",
       "signer": "laptop debug signer 2883ac87...1556",
       "version": "1.0.0 (2)",
-      "installedAtUtc": "2026-10-05T22:25:50Z",
+      "installedAtUtc": "2026-10-05T22:42:05Z",
       "account": "mr.jj (30)",
-      "pushBinding": "active, protocol 2 (launch probes after each install today; tag 1a9835e1)"
+      "pushBinding": "active, protocol 2, tag 1a9835e1 (launch probe 22:42Z)"
     },
     "iphone": "not reported by this track; see ios-status.json"
   },
@@ -116,28 +124,52 @@
       "what": "accessibility batch: text-scale mark at font 1.0/1.3/2.0, declared 150% read as 1.5 (not stacked), no clipping at any of the three on Verse Hub/profile/Settings, Settings rows reachable, Reduce Motion fades (inbox panel, comments, menu sheet) vs slides at normal motion; phone settings restored",
       "build": "pr-4",
       "result": "PASS"
+    },
+    {
+      "what": "inbox r2: expired token -> exactly one POST, live re-read, in-place 'Your inbox was out of date...' notice, no resend; all other inbox cases unchanged",
+      "build": "pr-5 (61ff3b96; inbox code identical in C3)",
+      "result": "PASS"
+    },
+    {
+      "what": "Android Back in a self-Verse via real taps (cold start, dock Verse Hub, Enter): before the fix the launcher became the resumed activity on the first Back (pr-5); after it, Back 1 steps within the Verse and Back 2 returns to the Verse Hub, Rora never leaves the foreground",
+      "build": "pr-5 FAIL / pr-6 PASS"
+    },
+    {
+      "what": "regressions on C3: launcher click/tap, menus (no Create, no Log out, Settings Log out), launch/binding",
+      "build": "pr-6",
+      "result": "PASS"
     }
   ],
   "unresolvedFindings": [
-    {
-      "id": "A-5",
-      "state": "found, not yet fixed: the dormant Main composer's close asks with window.confirm('Discard this draft?'), a native system dialog; unreachable since 7c71eb67",
-      "repro": "n/a now (no entry point)"
-    },
     {
       "id": "S-1 (server, observation)",
       "state": "an old actionable friend request whose sender is now 'Unavailable account' still offers Accept/Reject in inbox v2",
       "repro": "account 30, event:36"
     },
     {
-      "id": "S-2 (server/product, follow-up)",
-      "state": "existing Main tweets/posts stay stored and are unreachable in the app after the owner decision",
-      "repro": "account 30 has two"
-    },
-    {
       "id": "A-6 (shared, default size, not on the A16)",
       "state": "recorded by the accessibility helper in Chromium phone emulation only: at 360 px, 'Edit profile' and 'Connections' clip a few px at the default size, and on 360x740 Settings rows sit below the fold with no scroll; Overview's membership hero cuts content at 360/384 px and 200 %. Not reproduced on the A16 (384 px): to check on small phones",
       "repro": "helper report phase8b-a11y-text-scale-clipping-motion-2026-10-05.md"
+    },
+    {
+      "id": "A-5",
+      "state": "dormant Main composer still asks with window.confirm('Discard this draft?'); unreachable since 7c71eb67 (no entry point); kept for a later removal of the whole composer",
+      "repro": "n/a (no entry point)"
+    },
+    {
+      "id": "V-1 (Verse stage, product call)",
+      "state": "the Verse 'seal' lets Showcase's own history entries through, so the second Back from a Showcase Verse returns to the Verse Hub (same as an iPhone swipe back). Before ff8380da Android Back minimized the app instead. Whether Back may return to the origin or must stay sealed is for the Verse stage",
+      "repro": "runs/verse-back-pr-6.json"
+    },
+    {
+      "id": "S-2 (server/product follow-up)",
+      "state": "existing Main tweets/posts stay stored and unreachable in the app after the owner's decision; the profile posts route r1 has no client",
+      "repro": "account 30 has two of its own"
+    },
+    {
+      "id": "S-3 (server, website)",
+      "state": "the website runs the reviewed C0 subset; C3 removes Create on Main/the composer entry everywhere (owner decision) and carries the fixed inbox client; the website follows when the server integrates C3 by its own process",
+      "repro": "server-status.json 77ffc6d8 (C0 website integration, Create live there)"
     }
   ],
   "testWindow": {
@@ -148,6 +180,5 @@
     "W-A with the owner: inbox live traffic (iPhone sends 1, then 1, then 8 [8B test] messages to the A16 with the DM closed; then Mark read / Dismiss + 1 more / Mark all read live) using scripts/inbox-live-step.mjs; send/lost-response cases with msgs-closure-check.mjs",
     "W-M with the owner: real TalkBack pass (Command Panel launcher, inbox, menus), Report submission with the server's moderator, one call, private video seek/export",
     "Verse/Command Panel inventory (read-only helper running) for the next stage"
-  ],
-  "timestampCorrection": "The C1 receipt (52c0911a) said updatedAtUtc 22:30:00Z, an estimate later than its own commit; its real time was 2026-10-05T22:24:05Z."
+  ]
 }

@@ -152,11 +152,14 @@ try {
     row: rowC, markReadButtonsRightAfter: optimistic, requests: snap(), injected: [...injected],
   };
 
-  // ── D. harness: an expired token is renewed by a live re-read and the same action sent once more ──
-  net.length = 0; injected.length = 0; actionPlan = [expired, okAnswer];
+  // ── D. harness: an expired token: live re-read, the inbox shown as it is, and NOTHING resent (contract r2) ──
+  net.length = 0; injected.length = 0; actionPlan = [expired];
   const rowD = await clickFirst('Mark read');
-  await sleep(3500);
-  out.cases.D_expiredRetry = { tier: 'harness (409 inbox_snapshot_expired, then 200, injected); the re-read GET between them is live', row: rowD, requests: snap(), injected: [...injected] };
+  await sleep(1200);
+  const noticeD = await noticeText();
+  await sleep(2300);
+  out.cases.D_expiredNoResend = { tier: 'harness (409 inbox_snapshot_expired injected); the re-read GET after it is live', row: rowD, notice: noticeD, actionPosts: net.filter((r) => r.method === 'POST').length, requests: snap(), injected: [...injected] };
+  await sleep(4000);
 
   // ── E. harness: expired, and the re-read shows newer activity on that row → nothing is resent ──
   net.length = 0; injected.length = 0; actionPlan = [expired];

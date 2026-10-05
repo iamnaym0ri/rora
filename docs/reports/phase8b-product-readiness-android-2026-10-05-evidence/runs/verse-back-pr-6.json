@@ -1,0 +1,91 @@
+{
+ "started": "2026-10-05T22:42:38.513Z",
+ "slug": "artwork",
+ "steps": [
+  {
+   "at": "22:42:46.420Z",
+   "label": "cold start",
+   "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "route": "/profile/mr.jj",
+   "historyLength": 1,
+   "idx": 0,
+   "guard": false,
+   "state": [
+    "usr",
+    "key",
+    "idx",
+    "masked"
+   ],
+   "panel": false
+  },
+  {
+   "at": "22:42:49.390Z",
+   "label": "verse hub",
+   "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "route": "/main/verses",
+   "historyLength": 2,
+   "idx": 1,
+   "guard": false,
+   "state": [
+    "usr",
+    "key",
+    "idx",
+    "masked"
+   ],
+   "panel": false
+  },
+  {
+   "at": "22:42:52.308Z",
+   "label": "in verse",
+   "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "route": "/verse/artwork/feed",
+   "historyLength": 4,
+   "idx": null,
+   "guard": false,
+   "state": [
+    "usr",
+    "key",
+    "idx",
+    "masked"
+   ],
+   "panel": false
+  },
+  {
+   "at": "22:42:54.149Z",
+   "label": "after Back 1",
+   "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "route": "/verse/artwork/feed",
+   "historyLength": 4,
+   "idx": 2,
+   "guard": false,
+   "state": [
+    "usr",
+    "key",
+    "idx",
+    "masked",
+    "__showcaseSemanticV1"
+   ],
+   "panel": false
+  },
+  {
+   "at": "22:42:55.898Z",
+   "label": "after Back 2",
+   "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "route": "/main/verses",
+   "historyLength": 4,
+   "idx": 1,
+   "guard": false,
+   "state": [
+    "usr",
+    "key",
+    "idx",
+    "masked"
+   ],
+   "panel": false
+  }
+ ],
+ "entered": "entered",
+ "minimizedAfterFirstBack": false,
+ "minimizedAfterSecondBack": false,
+ "ended": "2026-10-05T22:42:56.007Z"
+}
