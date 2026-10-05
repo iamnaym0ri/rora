@@ -35,6 +35,7 @@ async function isDormantAccount(userId) {
 import * as identity from "./services/identityService.js";
 import * as social from "./services/socialService.js";
 import * as feed from "./services/feedService.js";
+import { listProfileMainPosts } from "./services/profileMainPostsService.js";
 import * as messaging from "./services/messagingService.js";
 import * as settings from "./services/settingsService.js";
 import * as accountSecurity from "./services/accountSecurityService.js";
@@ -2135,6 +2136,7 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile-resolve
 
 // ─── Profile (Aggregated + Privacy) ─────────────────────────────────
 
+router.get("/profile/:userId/posts", requireAuth, rateLimit("profile-posts", 60, 60), listProfileMainPosts);
 router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async (req, res) => {
   try {
     const viewerUserId = req.session.user.id;
