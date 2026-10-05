@@ -1,0 +1,52 @@
+[2m[WebServer] [22m(node:265772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:265796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:265796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/visual/messages-read-credit.spec.ts:85:3 › messages read credit (D4/D5) › an open conversation is credited once; its own doorbells reread without re-crediting (20.6s)
+  ✘  2 tests/visual/messages-read-credit.spec.ts:108:3 › messages read credit (D4/D5) › a hidden page credits nothing until it is visible again (24.7s)
+(node:265970) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:265970) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 tests/visual/messages-read-credit.spec.ts:127:3 › messages read credit (D4/D5) › a phone showing only the conversation list credits nothing (12.7s)
+  ✓  4 tests/visual/messages-realtime-polling.spec.ts:53:1 › an open stream replaces the 4.5 s thread poll; a doorbell still refreshes the list (25.2s)
+  ✓  5 tests/visual/messages-realtime-polling.spec.ts:82:1 › without an open stream the polls keep their full cadence (18.3s)
+
+
+  1) tests/visual/messages-read-credit.spec.ts:108:3 › messages read credit (D4/D5) › a hidden page credits nothing until it is visible again 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4[39m
+    Received:    [31m2[39m
+
+    Call Log:
+    - Timeout 20000ms exceeded while waiting on the predicate
+
+      118 |     counters.withNewer = true;
+      119 |     const loadsWhenHidden = counters.fullLoads;
+    > 120 |     await expect.poll(() => counters.fullLoads, { timeout: 20_000 }).toBeGreaterThanOrEqual(loadsWhenHidden + 2);
+          |     ^
+      121 |     expect(counters.reads, "nothing is credited while the page is hidden").toBe(1);
+      122 |
+      123 |     await setHidden(page, false);
+        at /home/iamnaym0ri/projects/rora-p8b-main/rora-frontend/tests/visual/messages-read-credit.spec.ts:120:5
+
+    Error Context: test-results/messages-read-credit-messa-d48fe-g-until-it-is-visible-again/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/messages-read-credit-messa-d48fe-g-until-it-is-visible-again/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/messages-read-credit-messa-d48fe-g-until-it-is-visible-again/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/visual/messages-read-credit.spec.ts:108:3 › messages read credit (D4/D5) › a hidden page credits nothing until it is visible again 
+  4 passed (1.8m)

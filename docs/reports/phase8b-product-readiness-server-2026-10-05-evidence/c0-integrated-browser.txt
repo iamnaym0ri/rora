@@ -1,0 +1,153 @@
+[2m[WebServer] [22m(node:263897) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 16 tests using 1 worker
+
+(node:263922) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:263922) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (desktop, published) (5.8m)
+(node:264455) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:264455) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (desktop, review) (5.0s)
+  ✓   3 tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (phone, published) (3.3s)
+  ✓   4 tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (phone, review) (3.3s)
+  ✘   5 tests/visual/messages-read-credit.spec.ts:85:3 › messages read credit (D4/D5) › an open conversation is credited once; its own doorbells reread without re-crediting (16.6s)
+(node:264813) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:264813) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   6 tests/visual/messages-read-credit.spec.ts:108:3 › messages read credit (D4/D5) › a hidden page credits nothing until it is visible again (21.9s)
+(node:264986) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:264986) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 tests/visual/messages-read-credit.spec.ts:127:3 › messages read credit (D4/D5) › a phone showing only the conversation list credits nothing (16.3s)
+  ✓   8 tests/visual/mobile-feed-phase2.spec.ts:135:3 › mobile-feed-phase2 › feed auto-loads older packets on phone without a load more button (1.8s)
+  ✘   9 tests/visual/mobile-feed-phase2.spec.ts:172:3 › mobile-feed-phase2 › feed empty state remains dock-safe on phone (1.5s)
+(node:265177) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:265177) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 tests/visual/mobile-profile-phase5.spec.ts:275:3 › mobile-profile-phase5 › tabs render and switch (1.7s)
+  ✓  11 tests/visual/mobile-profile-phase5.spec.ts:341:3 › mobile-profile-phase5 › edit profile sheet opens and closes (2.1s)
+  ✓  12 tests/visual/mobile-profile-phase5.spec.ts:358:3 › mobile-profile-phase5 › share sheet opens and closes (1.7s)
+[2m[WebServer] [22m2:39:04 PM [vite] http proxy error: /api/share/resolve/profile/1001
+[2m[WebServer] [22mError: connect ECONNREFUSED 127.0.0.1:5000
+[2m[WebServer] [22m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+[2m[WebServer] [22m2:39:04 PM [vite] http proxy error: /api/share/canonical
+[2m[WebServer] [22mError: connect ECONNREFUSED 127.0.0.1:5000
+[2m[WebServer] [22m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+  ✓  13 tests/visual/mobile-profile-phase5.spec.ts:392:3 › mobile-profile-phase5 › public / other profile is phone-safe (2.1s)
+  ✓  14 tests/visual/mobile-profile-phase5.spec.ts:404:3 › mobile-profile-phase5 › private / redacted profile renders intentionally (1.4s)
+  ✓  15 tests/visual/mobile-settings-phase5.spec.ts:106:3 › mobile-settings-phase5 › privacy group opens and exposes real controls (1.4s)
+  ✓  16 tests/visual/mobile-settings-phase5.spec.ts:133:3 › mobile-settings-phase5 › connected accounts, legal and session rows are reachable (1.7s)
+
+
+  1) tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (desktop, published) 
+
+    [31mTest timeout of 60000ms exceeded while setting up "page".[39m
+
+    Error: browserContext.newPage: Test timeout of 60000ms exceeded.
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/main-composer-c0-Main-crea-668ca-d-delete-desktop-published-/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/main-composer-c0-Main-crea-668ca-d-delete-desktop-published-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/visual/messages-read-credit.spec.ts:85:3 › messages read credit (D4/D5) › an open conversation is credited once; its own doorbells reread without re-crediting 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m4[39m
+    Received:    [31m1[39m
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      92 |
+      93 |     // Several reconnects, each a resync plus a doorbell, each a silent full reread.
+    > 94 |     await expect.poll(() => counters.fullLoads, { timeout: 15_000 }).toBeGreaterThanOrEqual(4);
+         |     ^
+      95 |     await page.waitForTimeout(1_500);
+      96 |     expect(counters.streams).toBeGreaterThanOrEqual(3);
+      97 |     expect(counters.reads, "credited once on open, never again for its own rereads").toBe(1);
+        at /home/iamnaym0ri/projects/rora-p8b-main/rora-frontend/tests/visual/messages-read-credit.spec.ts:94:5
+
+    Error Context: test-results/messages-read-credit-messa-54234-reread-without-re-crediting/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/messages-read-credit-messa-54234-reread-without-re-crediting/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/messages-read-credit-messa-54234-reread-without-re-crediting/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/visual/messages-read-credit.spec.ts:108:3 › messages read credit (D4/D5) › a hidden page credits nothing until it is visible again 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m3[39m
+    Received:    [31m1[39m
+
+    Call Log:
+    - Timeout 20000ms exceeded while waiting on the predicate
+
+      118 |     counters.withNewer = true;
+      119 |     const loadsWhenHidden = counters.fullLoads;
+    > 120 |     await expect.poll(() => counters.fullLoads, { timeout: 20_000 }).toBeGreaterThanOrEqual(loadsWhenHidden + 2);
+          |     ^
+      121 |     expect(counters.reads, "nothing is credited while the page is hidden").toBe(1);
+      122 |
+      123 |     await setHidden(page, false);
+        at /home/iamnaym0ri/projects/rora-p8b-main/rora-frontend/tests/visual/messages-read-credit.spec.ts:120:5
+
+    Error Context: test-results/messages-read-credit-messa-d48fe-g-until-it-is-visible-again/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/messages-read-credit-messa-d48fe-g-until-it-is-visible-again/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/messages-read-credit-messa-d48fe-g-until-it-is-visible-again/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests/visual/mobile-feed-phase2.spec.ts:172:3 › mobile-feed-phase2 › feed empty state remains dock-safe on phone 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m677[39m
+    Received:    [31m740[39m
+
+      188 |       };
+      189 |     });
+    > 190 |     expect(stateMetrics.bottom).toBeLessThanOrEqual(stateMetrics.dockTop + 1);
+          |                                 ^
+      191 |   });
+      192 | });
+      193 |
+        at /home/iamnaym0ri/projects/rora-p8b-main/rora-frontend/tests/visual/mobile-feed-phase2.spec.ts:190:33
+
+    Error Context: test-results/mobile-feed-phase2-mobile--39941--remains-dock-safe-on-phone/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/mobile-feed-phase2-mobile--39941--remains-dock-safe-on-phone/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/mobile-feed-phase2-mobile--39941--remains-dock-safe-on-phone/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (desktop, published) 
+    tests/visual/messages-read-credit.spec.ts:85:3 › messages read credit (D4/D5) › an open conversation is credited once; its own doorbells reread without re-crediting 
+    tests/visual/messages-read-credit.spec.ts:108:3 › messages read credit (D4/D5) › a hidden page credits nothing until it is visible again 
+    tests/visual/mobile-feed-phase2.spec.ts:172:3 › mobile-feed-phase2 › feed empty state remains dock-safe on phone 
+  12 passed (11.0m)
