@@ -1,0 +1,22 @@
+(node:224552) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:224552) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-main/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-main/package.json.
+✔ authenticated bounded profile route validates cursor/id/limit; missing profiles 404 (2113.320665ms)
+✔ fresh owner session retrieves clean/private posts and only safe withheld management notices (61.754868ms)
+✔ friend/other/minor audience matrix and held/private byte authority agree (258.822322ms)
+✔ current profile privacy and either-direction block apply on every page (225.39071ms)
+✔ unknown age and account lifecycle remain fail-closed; deactivation matches profile access (128.033492ms)
+✔ equal-time pagination crosses withheld rows without duplication and bounded empty pages advance (2484.335912ms)
+✔ required state/profile/relationship failures return retryable 500 without body/media (157.602891ms)
+✔ current moderation clear replaces notice, existing detail/delete remain canonical (304.682111ms)
+✔ actual create survives a new session and remains manageable through the persistent profile route (176.749109ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6901.47399

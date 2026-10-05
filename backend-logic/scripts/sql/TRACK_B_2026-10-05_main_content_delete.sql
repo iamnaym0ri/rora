@@ -30,7 +30,7 @@ BEGIN
 
   DELETE FROM public.saved_content
     WHERE content_id = ANY(ARRAY(SELECT id::text FROM unnest(ids) AS id))
-      AND content_type IN ('main_post', 'main_tweet');
+      AND content_type IN ('main_post','main_tweet','post','tweet','verse_post','verse-post','verse_media');
   DELETE FROM public.rora_post_likes WHERE post_id = ANY(ids);
   DELETE FROM public.rora_comments WHERE post_id = ANY(ids);
   WITH deleted AS (
@@ -47,5 +47,35 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.delete_owned_main_content_v1(bigint, bigint[]) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.delete_owned_main_content_v1(bigint, bigint[]) TO service_role;
+-- Append within the lead's unapplied atomic Main deletion migration.
+CREATE OR REPLACE FUNCTION public.save_main_content_v1(
+  p_user_id bigint, p_post_id bigint, p_content_type text,
+  p_title_snapshot text, p_media_snapshot jsonb, p_nav_target jsonb)
+RETURNS boolean
+LANGUAGE plpgsql SECURITY INVOKER SET search_path = ''
+AS $$
+BEGIN
+  IF p_user_id IS NULL OR p_user_id <= 0 OR p_post_id IS NULL OR p_post_id <= 0
+    OR p_content_type IS NULL
+    OR p_content_type NOT IN ('main_post','main_tweet','post','tweet','verse_post','verse-post','verse_media') THEN
+    RETURN false;
+  END IF;
+  -- Compatible with another save; conflicts with author deletion's FOR UPDATE.
+  -- If deletion wins, PostgreSQL rechecks the row after the lock wait.
+  PERFORM p.id FROM public.rora_posts p
+    WHERE p.id=p_post_id AND p.verse_type IS NULL FOR KEY SHARE;
+  IF NOT FOUND THEN RETURN false; END IF;
+  INSERT INTO public.saved_content (
+    user_id,content_id,content_type,source_verse_key,source_subaccount_id,
+    title_snapshot,media_snapshot,author_username,author_pfp,nav_target)
+  VALUES (
+    p_user_id,p_post_id::text,p_content_type,NULL,NULL,
+    p_title_snapshot,p_media_snapshot,NULL,NULL,p_nav_target);
+  RETURN true;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.save_main_content_v1(bigint,bigint,text,text,jsonb,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.save_main_content_v1(bigint,bigint,text,text,jsonb,jsonb) TO service_role;
+
 NOTIFY pgrst, 'reload schema';
 COMMIT;

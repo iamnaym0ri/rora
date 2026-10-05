@@ -1,15 +1,15 @@
-(node:217233) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(node:231870) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:217233) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-main/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+(node:231870) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-main/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-main/package.json.
-✔ unauthenticated and other author cannot delete or change dependencies (2054.152677ms)
-✔ mixed ownership, missing id, Verse row and duplicate batch reject without deletion (27.426979ms)
-✔ database failure rolls back every dependent delete and permits an intact retry (34.791228ms)
-✔ author single delete succeeds despite real CDN purge failure; durable media work survives (140.557781ms)
-✔ deleted post vanishes from detail/list; repeated single404 has no further effects (90.19614ms)
-✔ author batch deletes only requested owned Main rows and repeats404 without new effects (86.640854ms)
-✔ unrelated owner, other author and Verse fixtures retain posts, interactions, saves and media (43.246563ms)
+✔ unauthenticated and other author cannot delete or change dependencies (2235.210186ms)
+✔ mixed ownership, missing id, Verse row and duplicate batch reject without deletion (35.802578ms)
+✔ database failure rolls back every dependent delete and permits an intact retry (50.395744ms)
+✔ author single delete succeeds despite real CDN purge failure; durable media work survives (177.309571ms)
+✔ deleted post vanishes from detail/list; repeated single404 has no further effects (79.118367ms)
+✔ author batch deletes only requested owned Main rows and repeats404 without new effects (84.208014ms)
+✔ unrelated owner, other author and Verse fixtures retain posts, interactions, saves and media (28.8893ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 7
@@ -17,4 +17,4 @@ To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/ror
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3382.648159
+ℹ duration_ms 4058.770834

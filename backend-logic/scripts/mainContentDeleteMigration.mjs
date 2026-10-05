@@ -14,7 +14,7 @@ const sql=readFileSync(new URL(`./sql/${name}.sql`,import.meta.url),'utf8');
 const rollback=readFileSync(new URL(`./sql/${name}.rollback.sql`,import.meta.url),'utf8');
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const manifest={name,sha256:sha(sql),rollbackSha256:sha(rollback)};
-const names=['delete_owned_main_content_v1'];
+const names=['delete_owned_main_content_v1','save_main_content_v1'];
 const receipt={at:new Date().toISOString(),mode,manifest,steps:[]};let db;
 const catalog=async()=>(await db.query(`SELECT p.oid::regprocedure::text signature,md5(pg_get_functiondef(p.oid)) md5,
  p.prosecdef security_definer,p.proconfig config,p.proacl::text acl,pg_get_userbyid(p.proowner) owner
@@ -48,8 +48,8 @@ try{
    receipt.after=await catalog();assert.deepEqual(receipt.after,prior.applied);await step('service_role_only',grants);
    await step('backend_runtime_identity_reads_new_functions',async()=>{
     const supabase=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false}});
-    const requests=[['delete_owned_main_content_v1',{p_user_id:-1,p_post_ids:[]}]];
-    for(const [rpc,params]of requests){let r;for(let i=0;i<10;i++){r=await supabase.rpc(rpc,params);if(!r.error)break;await new Promise(resolve=>setTimeout(resolve,1000));}assert.equal(r.error,null);assert.equal(r.data,null);}
+    const requests=[['delete_owned_main_content_v1',{p_user_id:-1,p_post_ids:[]}],['save_main_content_v1',{p_user_id:-1,p_post_id:-1,p_content_type:'main_post',p_title_snapshot:null,p_media_snapshot:null,p_nav_target:null}]];
+    for(const [rpc,params]of requests){let r;for(let i=0;i<10;i++){r=await supabase.rpc(rpc,params);if(!r.error)break;await new Promise(resolve=>setTimeout(resolve,1000));}assert.equal(r.error,null);assert.equal(r.data,rpc==='save_main_content_v1'?false:null);}
     return {identity:'backend_service_role',rpcCount:requests.length,emptyExpectedResults:true};
    });
   }

@@ -1,10 +1,10 @@
 {
-  "at": "2026-10-05T20:21:08.031Z",
+  "at": "2026-10-05T20:27:57.289Z",
   "mode": "preflight",
   "manifest": {
     "name": "TRACK_B_2026-10-05_main_content_delete",
-    "sha256": "317e4ffbdffd096a7fea5a513eb682c53f82035e8f6e5b1bfabb508eaa28e832",
-    "rollbackSha256": "50fc9b475d094bdb6e1e69b6e10f27784ddd877c4869de81cae54f979eb44c45"
+    "sha256": "233fd2d605ca4878cbe246563abc4939869a9c69912a9dd5f1d3d2d2731ebba8",
+    "rollbackSha256": "8efd81fbeaf890e57c5562600493b09d3ef4f740e027e95d8d115bcb454f6849"
   },
   "steps": [
     {

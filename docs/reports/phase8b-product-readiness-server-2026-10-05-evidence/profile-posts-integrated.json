@@ -1,0 +1,52 @@
+{
+  "serverCommit": "63961c4cb56db2e29ac582db66544111701f56a7",
+  "uncommittedFiles": 3,
+  "at": "2026-10-05T20:24:42.557Z",
+  "tier": "real router/current-schema PostgREST; synthetic sessions and accounts",
+  "cases": [
+    {
+      "name": "unauthenticated401 invalid400 missing404",
+      "pass": true
+    },
+    {
+      "name": "fresh-session owner retrieval; current review notices; canonical media projection",
+      "pass": true,
+      "rows": 8
+    },
+    {
+      "name": "mutual friendship, stranger, minor, private/held canonical byte denial",
+      "pass": true
+    },
+    {
+      "name": "privacy private/friends/public, block both directions, restrict remains readable",
+      "pass": true
+    },
+    {
+      "name": "unknown-age mature withheld, eligibility hold/deactivation/deletion/ban404, restoration200",
+      "pass": true
+    },
+    {
+      "name": "equal-microsecond ties stable; 400-candidate scan bound advances empty pages",
+      "pass": true,
+      "visibleIds": [
+        5000004,
+        5000002,
+        5000001
+      ],
+      "filteredRun": 405
+    },
+    {
+      "name": "six required lookup failures500 and recovery200",
+      "pass": true
+    },
+    {
+      "name": "clear authoritative on reread; canonical detail200 and owner delete200; later discovery absent",
+      "pass": true
+    },
+    {
+      "name": "real create201, fresh-session discover200, other excluded, existing owner delete200",
+      "pass": true,
+      "underReview": true
+    }
+  ]
+}

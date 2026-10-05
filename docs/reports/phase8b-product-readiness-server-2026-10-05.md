@@ -44,3 +44,52 @@ sound, rendering, installed source or reserved window is inferred from traffic.
 
 The live status is `docs/mobile/product-readiness/server-status.json`. This report
 will be updated in place as fixes, contracts, deployments and dependencies settle.
+
+## Server implementation checkpoint (20:31Z)
+
+Published usable profile/inbox source is `5fa47d3d427edc64cca9d139e939e526af3678c6`,
+status receipt `cfd763cf2f10e1a8e953764b97ea23f895158ae3`. Runtime rollout follows
+this checkpoint; do not infer it from that publication. Profile stack9/9 passes,
+inbox stack13/13 passes. Inbox r2 clarifies current executable fields, global
+count/read-all scope, errors and safe expiry handling; it changes no runtime API.
+
+Three reproduced deletion defects are now repaired in the integrated source:
+
+1. A failed final post delete previously lost dependent interactions. The new
+   exact-set RPC locks owned Main rows and deletes interactions/post/trigger work
+   atomically. Injected database failure now leaves the whole snapshot intact.
+2. A delayed save could pass source authorization then insert after deletion,
+   returning success with an orphan snapshot. Main save now locks the same parent
+   inside its RPC; deletion winning returns404, while a committed save is removed
+   by the waiting delete.
+3. Seven existing accepted saved-post aliases could address a Main row, but delete
+   cleaned only two. Cleanup now covers all seven for the exact locked Main IDs;
+   unrelated and actual Verse rows remain preserved.
+
+Current integrated proofs: deletion7/7, concurrency/save6/6, profile9/9; neighboring
+Vitest61/61; collector/legal Node7/7. A preliminary Node invocation of a Vitest
+file failed at setup; using the repository's Vitest runner passed. The new failure
+case initially exhausted the five-request batch limiter; its test now resets only
+that synthetic account's limiter between independent cases, retaining real route
+rate limiting. Neither harness mistake is reported as a production failure.
+
+`TRACK_B_2026-10-05_main_content_delete.sql` is applied, not pending. Its two
+SECURITY INVOKER functions grant execution only to service_role. Rehearsal proved
+forward twice, exact rollback, transaction failure restoration and reapply; live
+catalog and runtime safe-empty calls match. No existing rows, table grants or RLS
+were changed by migration. Recovery `rora-recovery-20261005T201819Z.cms` completed
+20:18:34Z, downloaded encrypted and verified privately. It is same-host recovery.
+Rollback requires reverting new API callers before removing only these functions.
+
+The named-run read-only collector is committed and validated with bounded retained
+DB, HTTP/runtime and supplied diagnostic NSE evidence. The Verse inventory is
+prepared without opening V. Its prior resource contract harness reports129/131:
+two stale fake-DB cleanup RPC cases are explicitly recorded, not claimed as live
+resource failures. Retirement contracts36/36 and authority parity7/7 pass.
+
+Android now publishes C0 `32b75fb04eb02180e64c8ecc354af0eda4b9a2e6` as interim
+for iPhone testing, with C1 pending. Its receipt declares no active/reserved window.
+The C0 shared-source review is in progress. Android's A-2 receipt still proposes
+`/content/list?authorUserId=`; that legacy route lacks the new profile privacy,
+owner review notices and bounded filtered paging. The exact new profile contract
+and usable source are published for integration; no peer work order was sent.

@@ -1,0 +1,15 @@
+✔ source drift names the offending file; a reviewed fingerprint repairs the build without activating policies (27.910635ms)
+✔ missing sources and changed policy bodies still fail with specific diagnostics (23.50655ms)
+✔ database timestamps preserve microseconds and known UTC semantics independently of host timezone (1.144476ms)
+✔ requires explicit narrow window, account allowlist and output; refuses credential URL and unknown switches (1.3133ms)
+✔ HTTP projection drops query secrets, raw requests and private/unknown paths; upper bound is exclusive (0.406414ms)
+✔ NSE projection accepts only known fields and does not turn unknown outcomes into a failure or sensory proof (0.375628ms)
+✔ collector starts read-only snapshot, contains section failure, caps records and always rolls back (1.074609ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.604143
