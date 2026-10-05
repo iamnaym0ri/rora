@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Reply } from "lucide-react";
 import ThreadMessageActions from "./ThreadMessageActions.jsx";
 import useMessageGestures from "./useMessageGestures.js";
+import { innerControlTarget } from "./innerControl.js";
 
 /**
  * Whether this device can point at something without touching it.
@@ -63,11 +64,16 @@ export default function MessageRow({
   selected,
   onSelectedChange,
   rowRef,
-  // Extra DOM attributes for the row element — `role`, `tabIndex`, `title`,
-  // `onKeyDown`. Passed as one object rather than spread from the rest, so a
-  // typo'd action prop lands as an unknown React warning instead of silently
-  // becoming a DOM attribute.
+  // Extra DOM attributes for the row element — `title`, `data-*`. Passed as
+  // one object rather than spread from the rest, so a typo'd action prop lands
+  // as an unknown React warning instead of silently becoming a DOM attribute.
+  // Not `role="button"`: a row that is a button wraps the controls inside it,
+  // swallows their keys, and turns off the row's own touch gestures
+  // (useMessageGestures leaves anything inside a [role=button] alone). Give
+  // the row's action a control of its own instead (chatBlock's avatar).
   rowAttrs,
+  // "left" in Rora's phone DMs, where a swipe right is back (useMessageGestures).
+  replySwipe = "right",
   ...actionProps
 }) {
   const rowElementRef = useRef(null);
@@ -138,7 +144,9 @@ export default function MessageRow({
     onReply: actionProps.onReply,
     onLongPress: showActions ? openMenu : undefined,
     onTap: tapSelects ? () => applySelected(!isSelected) : undefined,
+    direction: replySwipe,
   });
+  const shift = replySwipe === "left" ? -offset : offset;
 
   const handleRowClick = (event) => {
     const interactive = event.target instanceof Element
@@ -151,7 +159,10 @@ export default function MessageRow({
       event.preventDefault();
       return;
     }
-    onRowClick?.(event);
+    // The row's own action (a Verse chat row opens the sender's profile) is
+    // for the row, never for a control inside it: the actions, Reply, a link,
+    // a mention, the edit field.
+    if (!innerControlTarget(event.target, event.currentTarget)) onRowClick?.(event);
     if (!tapSelects || event.defaultPrevented) return;
     if (!interactive) applySelected(!isSelected);
   };
@@ -168,15 +179,18 @@ export default function MessageRow({
       {...(rowAttrs || {})}
       {...handlers}
       onClick={handleRowClick}
+      // No `aria-selected`: it is only valid on options, rows, grid cells and
+      // tabs, and an article, div or li is none of those. Selection here only
+      // reveals the actions, which assistive technology reaches directly.
       className={`rora-msg-swipe${className ? ` ${className}` : ""}${selectionEnabled && isSelected ? " is-selected" : ""}`}
-      aria-selected={selectionEnabled ? isSelected : undefined}
       data-offset={offset > 0 ? "true" : undefined}
-      style={offset > 0 ? { ...(style || {}), transform: `translate3d(${offset}px, 0, 0)` } : style}
+      style={offset > 0 ? { ...(style || {}), transform: `translate3d(${shift}px, 0, 0)` } : style}
     >
       {canSwipeReply ? (
         <span
           className="rora-msg-swipe-hint"
           data-armed={armed ? "true" : "false"}
+          data-side={replySwipe === "left" ? "right" : undefined}
           style={{ opacity: offset > 6 ? 1 : 0 }}
           aria-hidden="true"
         >
@@ -184,11 +198,15 @@ export default function MessageRow({
         </span>
       ) : null}
 
+      {children}
+
+      {/* After the message, so a screen reader reads the message before its
+          actions and Tab reaches them in the same order. The actions are
+          absolutely positioned (threadActions.css), so where they sit in the
+          DOM does not move them on screen. */}
       {showActions ? (
         <ThreadMessageActions {...actionProps} open={menuOpen} onOpenChange={setMenuOpen} />
       ) : null}
-
-      {children}
     </Tag>
   );
 }

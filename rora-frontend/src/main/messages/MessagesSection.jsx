@@ -2,10 +2,10 @@ import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecycle.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { useReliableAction } from '../../platform/useReliableAction.js';
-import RecoveryActions from '../../platform/RecoveryActions.jsx';
+import { useDismissLayer } from '../../platform/useDismissLayer.js';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Ban, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, Ban, ChevronDown, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
@@ -15,9 +15,18 @@ import { useAuth } from "../../useAuth.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 import usePollingLoop from "./hooks/usePollingLoop.js";
+import { useSwipeBack } from "../mobile/swipeGestures.js";
 import useMessageScroll from "./hooks/useMessageScroll.js";
-import { subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
+import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
+import { isNativeTrial } from "../../platform/native.js";
+import { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";
+import { createCoalescedRuns } from "../../platform/coalescedRuns.js";
+import { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownReadEcho.js";
+import { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";
+import { conversationRead, setActiveThread } from "../../platform/notificationBridge.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
+import { fullLoadLimit, olderBeyondReread, olderCursorAfter, PAGE_SIZE, pagingAfter } from "./lib/threadPaging.js";
+import { ATTACHMENT_RULES, attachmentAccept, attachmentNotice, checkAttachment } from "./lib/attachmentTypes.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
   buildLookIntoRows,
@@ -77,9 +86,85 @@ const COMPOSER_MAX_HEIGHT = 176;
 const ACTIVE_POLL_MS = 4500;
 const LIST_POLL_MS = 15000;
 const BG_POLL_MS = 60000;
+// While the gateway stream is open, the open thread arrives on its topic, the
+// list on the `messages.unread` doorbell, and every reconnect resyncs both. The
+// polls remain only as a floor against a silently dropped stream (PERF-2).
+const REALTIME_FLOOR_POLL_MS = 60000;
 
 function isGifAttachment(item) {
   return String(item?.type || "").toLowerCase() === "gif";
+}
+
+// A conversation named in the URL (a notification tap or a link) is the first
+// thing painted: the panel starts open and the thread starts loading on mount,
+// rather than the list showing until the thread list arrives (8B device test).
+function threadIdFromUrl() {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("threadId");
+    return raw && /^\d+$/.test(raw) ? Number(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Things in an open DM a swipe back must not start on: carousels that move
+// sideways themselves, and the composer. A message itself does not count: on
+// a phone its reply is a swipe LEFT (PHONE_REPLY_SWIPE), so a swipe right is
+// back from anywhere, as on every other screen. Both used to be a swipe right,
+// and one gesture ran both (a swipe back also armed a reply).
+const PHONE_THREAD_SWIPE_IGNORE = [
+  "[data-message-carousel='true']",
+  ".shared-post-card-media",
+  ".shared-post-overlay-media",
+  ".shared-post-carousel-btn",
+  ".main-message-composer",
+  ".main-chat-compose",
+].join(", ");
+const PHONE_REPLY_SWIPE = "left";
+
+// Discord-style runs on a phone (owner, 8B): a message from the same sender as
+// the one before it, on the same day and within this window, with no reply
+// quote and not opening the unread part, continues that message's group. It
+// shows only its text, aligned under the first message; tapping it shows its
+// time where the picture would be.
+const MESSAGE_GROUP_WINDOW_MS = 7 * 60 * 1000;
+function continuesMessageGroup(previous, message, { sender, replyTo, startsUnread = false }) {
+  if (!previous || startsUnread || replyTo(message)) return false;
+  if (String(sender(previous)) !== String(sender(message))) return false;
+  if (dateKeyFromIso(previous.createdAt) !== dateKeyFromIso(message.createdAt)) return false;
+  const gap = new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime();
+  return Number.isFinite(gap) && gap >= 0 && gap <= MESSAGE_GROUP_WINDOW_MS;
+}
+
+// The conversation list and the latest messages of recent conversations, for
+// the account on screen, kept in memory only (never stored). Coming back to
+// Messages, or to a conversation from someone's profile, then shows them at
+// once and refreshes quietly, instead of two seconds of "Loading" after every
+// return (8B device test; owner: navigating should feel smooth). Another
+// account never reads it, and nothing here marks anything read: read credit
+// still waits for a real load (loadedThreadRef).
+const CONVERSATION_MEMORY_MESSAGES = 40;
+const CONVERSATION_MEMORY_THREADS = 12;
+const conversationMemory = { userId: null, threads: null, messages: new Map() };
+function conversationsFor(userId) {
+  return userId != null && conversationMemory.userId === String(userId) ? conversationMemory : null;
+}
+function rememberConversations(userId, { threads, threadId, messages } = {}) {
+  if (userId == null) return;
+  if (conversationMemory.userId !== String(userId)) {
+    conversationMemory.userId = String(userId);
+    conversationMemory.threads = null;
+    conversationMemory.messages = new Map();
+  }
+  if (threads) conversationMemory.threads = threads;
+  if (threadId != null && messages) {
+    const key = String(threadId);
+    conversationMemory.messages.delete(key);
+    conversationMemory.messages.set(key, messages.slice(-CONVERSATION_MEMORY_MESSAGES));
+    while (conversationMemory.messages.size > CONVERSATION_MEMORY_THREADS) {
+      conversationMemory.messages.delete(conversationMemory.messages.keys().next().value);
+    }
+  }
 }
 
 function isMessagePhoneSwipeExcludedTarget(target) {
@@ -187,6 +272,12 @@ function firstTextId(...values) {
     if (next) return next;
   }
   return "";
+}
+
+// The same Look Into conversation, however much else each copy carries.
+function sameLookIntoThread(a, b) {
+  return Boolean(a && b) && String(a.verseKey || "") === String(b.verseKey || "")
+    && String(a.threadId || "") === String(b.threadId || "");
 }
 
 function buildCursor(createdAt, id) {
@@ -339,6 +430,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     clearInboxFocusIntent,
     setVerseSettingsOpen,
     openProfileForUser,
+    openProfileByUsername,
     pushInboxFocusIntent,
   } = useMain();
   const navigate = useNavigate();
@@ -358,24 +450,67 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // message already credited as read per thread. See the read-credit effect.
   const loadedThreadRef = useRef(null);
   const readCreditRef = useRef(new Map());
+  // The same as loadedThreadRef, as state, so the read credit runs again when a
+  // load lands. Returning to Messages reloads a remembered conversation
+  // quietly (no loading state), so nothing else re-ran it: new messages there
+  // stayed unread until another one arrived (8B follow-through).
+  const [loadedThreadKey, setLoadedThreadKey] = useState(null);
+  // Our own read rings our own open view; that one doorbell is not reread.
+  const ownReadEchoRef = useRef(null);
+  if (!ownReadEchoRef.current) ownReadEchoRef.current = createOwnReadEchoFold();
+  // Full and since loads of the open conversation can overlap; an older full
+  // load never takes away what a newer since load brought (threadLoadOrder.js).
+  const threadLoadOrderRef = useRef(null);
+  if (!threadLoadOrderRef.current) threadLoadOrderRef.current = createThreadLoadOrder();
+  // rereadOpenConversation, for effects declared before it.
+  const rereadOpenConversationRef = useRef(null);
+  // The DM send queue (see sendMainMessage): the message being delivered
+  // heads it, and stopped ones wait in failedSendsRef for a tap. A pending or
+  // stopped row whose send is in neither is left over (it settled while
+  // another conversation was open, or before Messages was left), and a full
+  // load does not keep it next to the server's copy.
+  const sendQueueRef = useRef([]);
+  const sendWorkerRef = useRef(false);
+  const failedSendsRef = useRef(new Map());
+  // reconcileSends, for loadThread declared before it; and which of our own
+  // messages the open conversation's loads have shown so far.
+  const reconcileSendsRef = useRef(null);
+  const ownShownRef = useRef({ threadId: null, ids: new Set() });
+  const viewerIdRef = useRef(null);
+  viewerIdRef.current = user?.id ?? null;
+  // How many of the server's messages the open conversation shows, and where
+  // the loaded history ends ("Load older" asks from there): see loadThread.
+  const loadedRowsRef = useRef(0);
+  const olderCursorRef = useRef(null);
+  // The messages on screen, for a reread that cannot reach back to all of them.
+  const shownRowsRef = useRef([]);
+  // Main conversations that joined an already open stream and are owed one
+  // since load after their opening load lands (see onUpdate's "subscribed").
+  const sinceAfterOpenRef = useRef(new Set());
   const lookIntoSinceCursorRef = useRef(null);
   const lookIntoThreadRef = useRef(null);
   const tabletActionPillRef = useRef(null);
   const tabletCollapsedRailSwipeRef = useRef(null);
   const restoredThreadIntentRef = useRef("");
+  // Where a conversation's list was when a profile was opened from it, for
+  // coming back to the same place (useMessageScroll).
+  const scrollRestoreRef = useRef(null);
   const phoneNestedSheetTimerRef = useRef(null);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
-  const [threads, setThreads] = useState([]);
+  const [threads, setThreads] = useState(() => conversationsFor(user?.id)?.threads || []);
   const [contacts, setContacts] = useState([]);
-  const [selectedThreadId, setSelectedThreadId] = useState(null);
-  const [messages, setMessages] = useState([]);
+  const [selectedThreadId, setSelectedThreadId] = useState(threadIdFromUrl);
+  const [messages, setMessages] = useState(() => (
+    selectedThreadId != null ? conversationsFor(user?.id)?.messages.get(String(selectedThreadId)) || [] : []
+  ));
   const [pagination, setPagination] = useState({ hasMore: false, nextBefore: null, nextSince: null, limit: 40 });
   const [threadError, setThreadError] = useState("");
-  const [loadingThreads, setLoadingThreads] = useState(true);
+  const [loadingThreads, setLoadingThreads] = useState(() => !conversationsFor(user?.id)?.threads);
   const [loadingThread, setLoadingThread] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
-  const [sending, setSending] = useState(false);
+  // A DM no longer locks the composer while it sends: sendMainMessage queues it.
+  const sending = false;
   const [editingMessageId, setEditingMessageId] = useState(null);
   const [messageEditDraft, setMessageEditDraft] = useState("");
   const [deleteConfirmMessageId, setDeleteConfirmMessageId] = useState(null);
@@ -482,7 +617,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   // Phase 3 phone stack: thread list <-> active thread, plus details sheet.
   // Only consulted while the shell is in phone mode (<600px).
-  const [phoneThreadOpen, setPhoneThreadOpen] = useState(false);
+  const [phoneThreadOpen, setPhoneThreadOpen] = useState(() => threadIdFromUrl() !== null);
   const [phoneDetailsOpen, setPhoneDetailsOpen] = useState(false);
   useBodyScrollLock(!!imageViewer);
 
@@ -528,26 +663,36 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (phoneNestedSheetTimerRef.current) window.clearTimeout(phoneNestedSheetTimerRef.current);
   }, []);
 
-  const openProfileFromConversation = useCallback((userId) => {
+  const openProfileFromConversation = useCallback((userId, username = "") => {
     const returnToken = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const previousState = location.state && typeof location.state === "object" ? location.state : {};
-    return openProfileForUser(userId, {
-      returnTo: {
-        section: "messages",
-        path: `${location.pathname || "/main/messages"}${location.search || ""}${location.hash || ""}`,
-        state: {
-          ...previousState,
-          messageThreadReturn: {
-            token: returnToken,
-            mode: activeMode,
-            threadId: activeMode === "main" ? selectedThreadId : (lookIntoThread?.threadId || null),
-            instanceKey: activeMode === "lookInto" ? (lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "") : "",
-            phoneThreadOpen: isPhone ? phoneThreadOpen : false,
-          },
-        },
+    const path = `${location.pathname || "/main/messages"}${location.search || ""}${location.hash || ""}`;
+    const state = {
+      ...previousState,
+      messageThreadReturn: {
+        token: returnToken,
+        mode: activeMode,
+        threadId: activeMode === "main" ? selectedThreadId : (lookIntoThread?.threadId || null),
+        instanceKey: activeMode === "lookInto" ? (lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "") : "",
+        phoneThreadOpen: isPhone ? phoneThreadOpen : false,
+        scrollFromBottom: (() => {
+          const scroller = chatBodyRef.current;
+          return scroller ? Math.max(0, Math.round(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight)) : 0;
+        })(),
       },
-    });
-  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, openProfileForUser, phoneThreadOpen, selectedThreadId]);
+    };
+    // The phone's system Back pops history to this entry, so it carries the
+    // same snapshot as the profile's own back button and swipe: both return to
+    // this conversation, and the next Back closes it to the list (owner, 8B
+    // round 2). Already applied here, so it restores only after a remount.
+    restoredThreadIntentRef.current = returnToken;
+    navigate(path, { replace: true, state });
+    const returnTo = { section: "messages", path, state };
+    // The thread already names the person: open by username, which the
+    // profile's own resolve authorizes, without the pullUser round trip.
+    if (username && openProfileByUsername(username, { returnTo })) return Promise.resolve(true);
+    return openProfileForUser(userId, { returnTo });
+  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, navigate, openProfileByUsername, openProfileForUser, phoneThreadOpen, selectedThreadId]);
   const {
     roomStatus,
     participants: roomParticipants,
@@ -686,6 +831,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
   }, []);
 
+  // Only the open conversation's newest full load lands: a slower, older
+  // answer, or one for a conversation since left, is dropped (8B, A3).
+  const threadLoadRef = useRef({ seq: 0 });
   const loadThread = useCallback(async (
     threadId,
     {
@@ -696,6 +844,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     } = {}
   ) => {
     if (!threadId) return [];
+    const full = !since && !appendOlder;
+    const seq = full ? ++threadLoadRef.current.seq : threadLoadRef.current.seq;
+    const load = appendOlder ? 0 : threadLoadOrderRef.current.start();
+    // A reread of the conversation on screen covers every message it shows, so
+    // a doorbell takes away neither "Load older" pages nor the top of a long
+    // chat (threadPaging.js; 8B Main closure).
+    const reread = full && loadedThreadRef.current === String(threadId);
+    const limit = full ? fullLoadLimit({ reread, shown: loadedRowsRef.current }) : PAGE_SIZE;
     if (!silent) {
       if (appendOlder) setLoadingOlder(true);
       else if (!since) setLoadingThread(true);
@@ -705,33 +861,83 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     try {
       const res = await axios.get(`/rora/main/messages/threads/${threadId}`, {
         params: {
-          limit: 40,
+          limit,
           ...(before ? { before } : {}),
           ...(since ? { since } : {}),
         },
       });
+      if (String(threadId) !== String(selectedThreadIdRef.current) || (full && seq !== threadLoadRef.current.seq)) return [];
+      // An older page asked for before a full load moved where the loaded
+      // history ends would sit above a gap: dropped, and "Load older" asks
+      // again from the new end.
+      if (appendOlder && before !== olderCursorRef.current) return [];
       const nextMessages = (res.data?.messages || []).map(toMainMessage);
-      if (!since && !appendOlder) loadedThreadRef.current = String(threadId);
+      if (!since && !appendOlder) {
+        loadedThreadRef.current = String(threadId);
+        setLoadedThreadKey(String(threadId));
+      }
+      const owedSince = full && sinceAfterOpenRef.current.delete(String(threadId));
+      if (since) threadLoadOrderRef.current.added(load, nextMessages.map((row) => row.id));
+      // A send still on its way, or stopped unconfirmed; any other pending row
+      // is left over (see sendQueueRef).
+      const sendLive = (row) => sendQueueRef.current.some((job) => String(job.optimisticId) === String(row.id))
+        || failedSendsRef.current.has(String(row.id));
+      // A reread that cannot reach back to everything on screen (beyond the
+      // server's 200, or pushed up by new messages) keeps the older rows
+      // shown, so loaded history neither vanishes nor jumps (threadPaging.js).
+      const keptOlder = reread
+        ? olderBeyondReread(shownRowsRef.current.filter((row) => !row.pending && !row.failed && String(row.threadId ?? threadId) === String(threadId)), nextMessages)
+        : [];
       setMessages((prev) => (
         since
           ? mergeById([...prev, ...nextMessages])
           : appendOlder
             ? mergeById([...nextMessages, ...prev])
-            : nextMessages
+            // A full reload keeps this conversation's messages still on their
+            // way (or not sent), which the server cannot know about yet, and
+            // what a since load that started after it brought.
+            : mergeById([
+                ...keptOlder,
+                ...nextMessages,
+                ...threadLoadOrderRef.current.keepAfterFull(load, prev.filter((row) => !row.pending && !row.failed), nextMessages.map((row) => row.id)),
+                ...prev.filter((row) => (row.pending || row.failed) && String(row.threadId) === String(threadId) && sendLive(row)),
+              ])
       ));
 
-      const nextPagination = res.data?.pagination || { hasMore: false, nextBefore: null, limit: 40 };
-      setPagination((prev) => ({ ...prev, ...nextPagination }));
+      // One of ours the conversation had not shown yet: a send waiting for its
+      // answer may be it (reconcileSends asks by its operation ID).
+      if (!appendOlder && viewerIdRef.current != null) {
+        if (ownShownRef.current.threadId !== String(threadId)) ownShownRef.current = { threadId: String(threadId), ids: new Set() };
+        const shown = ownShownRef.current.ids;
+        const arrived = nextMessages.filter((row) => Number(row.senderId) === Number(viewerIdRef.current) && !shown.has(String(row.id)));
+        arrived.forEach((row) => shown.add(String(row.id)));
+        if (arrived.length > 0) reconcileSendsRef.current?.(threadId);
+      }
+
+      const nextPagination = res.data?.pagination || { hasMore: false, nextBefore: null, limit: PAGE_SIZE };
+      // A since answer's hasMore is about newer messages: it leaves "Load
+      // older" alone (threadPaging.js). So does a reread that kept older rows:
+      // the loaded history still ends where it did.
+      if (!since && keptOlder.length === 0) olderCursorRef.current = olderCursorAfter(nextPagination);
+      setPagination((prev) => (keptOlder.length > 0 ? prev : pagingAfter(prev, nextPagination, since ? "since" : appendOlder ? "older" : "full")));
 
       const newest = nextMessages[nextMessages.length - 1];
       const nextSince = nextPagination?.nextSince || buildCursor(newest?.createdAt, newest?.id);
-      if (nextSince) {
-        mainSinceCursorRef.current = nextSince;
-      } else if (!since && nextMessages.length === 0) {
-        mainSinceCursorRef.current = null;
+      // In request order only: a load that started before the one that last
+      // set the cursor knows less, and would move it back past rows on screen.
+      if (!appendOlder && (nextSince || (!since && nextMessages.length === 0)) && threadLoadOrderRef.current.mayMoveCursor(load)) {
+        mainSinceCursorRef.current = nextSince || null;
       }
 
       // Marking read is not done here any more: see the read-credit effect below.
+
+      // This conversation joined the stream after this load had begun: what
+      // landed in between rang nobody, so fetch what is newer once (an empty
+      // conversation has no cursor: reread it).
+      if (owedSince) {
+        if (mainSinceCursorRef.current) void loadThread(threadId, { since: mainSinceCursorRef.current, silent: true });
+        else void rereadOpenConversationRef.current?.("main", threadId);
+      }
 
       if (newest) {
         setThreads((prev) => {
@@ -766,26 +972,46 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       return nextMessages;
     } catch (error) {
-      if (!since && !silent) {
+      // A full load superseded on its way speaks for nothing: its answer would
+      // have been dropped too.
+      if (!since && !silent && (!full || seq === threadLoadRef.current.seq)) {
         setThreadError(error?.response?.data?.message || "Failed to load conversation.");
       }
       return [];
     } finally {
-      if (!silent) {
-        if (appendOlder) setLoadingOlder(false);
-        else if (!since) setLoadingThread(false);
+      if (appendOlder) {
+        if (!silent) setLoadingOlder(false);
+      } else if (full && seq === threadLoadRef.current.seq) {
+        // Only the newest full load ends the loading state, silent or not. One
+        // superseded on its way (a doorbell's reread started meanwhile) had its
+        // answer dropped above; ending the loading state for it showed "No
+        // messages yet." until the newer load landed (8B round 3, cold tap).
+        setLoadingThread(false);
       }
     }
   }, []);
 
-  const loadLookInto = useCallback(async ({ silent = false } = {}) => {
+  // The list poll fires on a fixed interval whether or not the previous
+  // request has answered, so a slow answer stacked identical requests behind
+  // it. A background poll now skips while a summary request is in flight; an
+  // explicit refresh (mount, after a send or read) still starts a new one, and
+  // only the newest request's answer is applied, so an older, slower poll can
+  // never overwrite a fresher list.
+  const lookIntoLoadRef = useRef({ seq: 0, inFlight: 0 });
+  const loadLookInto = useCallback(async ({ silent = false, background = false } = {}) => {
+    const load = lookIntoLoadRef.current;
+    if (background && load.inFlight > 0) return;
+    load.seq += 1;
+    const seq = load.seq;
+    load.inFlight += 1;
     if (!silent) setLoadingLookInto(true);
     try {
       const res = await axios.get("/rora/main/messages/look-into");
-      setLookInto(res.data?.summaries || []);
+      if (seq === load.seq) setLookInto(res.data?.summaries || []);
     } catch {
-      if (!silent) setLookInto([]);
+      if (!silent && seq === load.seq) setLookInto([]);
     } finally {
+      load.inFlight -= 1;
       if (!silent) setLoadingLookInto(false);
     }
   }, []);
@@ -852,6 +1078,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     try {
       if (isNativeLookIntoTarget(target)) {
         const native = await loadNativeLookIntoConversation(axios, target);
+        // Left, or another conversation opened, while this was on its way.
+        if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return [];
         const rows = native.messages || [];
         setLookIntoMessages(rows);
         setLookIntoSelfSubaccountId(native.selfSubaccountId || target.selfSubaccountId || target.subaccountId || null);
@@ -880,6 +1108,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           ...(since ? { since } : {}),
         },
       });
+      // Left, or another conversation opened, while this was on its way: its
+      // rows must not replace that one's, nor reopen this one.
+      if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return [];
       const rows = (res.data?.messages || []).map(toLookIntoMessage);
       setLookIntoMessages((prev) => (
         since ? mergeById([...prev, ...rows]) : rows
@@ -915,18 +1146,31 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     lookIntoThreadRef.current = lookIntoThread;
   }, [lookIntoThread]);
 
+  // A thread named in the URL opens on every navigation, not only when this
+  // screen mounts. A notification tap or link that arrives while Messages is
+  // already showing navigates here without remounting it, and used to leave the
+  // conversation list on screen with nothing opened (8B device test, Galaxy A16).
+  // Each navigation is handled once (by location.key), so a later re-render never
+  // reopens a conversation the person has backed out of.
+  const handledThreadLinkKeyRef = useRef(null);
   useEffect(() => {
+    if (handledThreadLinkKeyRef.current === location.key) return;
+    const firstRun = handledThreadLinkKeyRef.current === null;
+    handledThreadLinkKeyRef.current = location.key;
     try {
-      const pending = new URLSearchParams(window.location.search).get("threadId") || sessionStorage.getItem("main.messages.openThreadId");
+      const pending = new URLSearchParams(location.search).get("threadId") || sessionStorage.getItem("main.messages.openThreadId");
       if (pending) {
         pendingThreadIdRef.current = pending;
         setPhoneThreadOpen(true);
         sessionStorage.removeItem("main.messages.openThreadId");
+        // On mount the first thread-list load consumes the pending id; once
+        // mounted, reread the list so the same path selects it.
+        if (!firstRun) void refreshThreads({ silent: true });
       }
     } catch {
       // ignore storage failures
     }
-  }, []);
+  }, [location.key, location.search, refreshThreads]);
 
   useEffect(() => {
     if (!inboxFocusIntent) return;
@@ -956,9 +1200,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   useEffect(() => {
     loadMetadata();
-    refreshThreads();
+    // A remembered list is already on screen: refresh it without a spinner.
+    refreshThreads({ silent: Boolean(conversationsFor(user?.id)?.threads) });
     loadContacts("");
     loadLookInto();
+    // The account is fixed for this mount (a switch remounts the shell).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadContacts, loadLookInto, loadMetadata, refreshThreads]);
 
   useEffect(() => {
@@ -968,13 +1215,58 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return () => clearTimeout(timer);
   }, [contactQuery, loadContacts]);
 
+  // A conversation seen recently opens on its remembered messages, before the
+  // first paint, while the load below refreshes them without a spinner.
+  const rememberedThreadRef = useRef(null);
+  // Rereads skip a conversation that is not on screen and mark it here; it is
+  // reread once when it is back (see rereadOpenConversation).
+  const mainConversationVisibleRef = useRef(false);
+  const staleMainThreadRef = useRef(null);
+  const lookIntoConversationVisibleRef = useRef(false);
+  const staleLookIntoThreadRef = useRef(null);
+  useLayoutEffect(() => {
+    rememberedThreadRef.current = null;
+    if (activeMode !== "main" || !selectedThreadId) return;
+    if (loadedThreadRef.current === String(selectedThreadId)) return;
+    const remembered = conversationsFor(user?.id)?.messages.get(String(selectedThreadId));
+    if (!remembered?.length) {
+      // Its opening load starts in an effect, after the first paint: until
+      // then it is loading, never "No messages yet." (8B round 3, a cold
+      // open). That load, or a newer full load superseding it, ends it.
+      setLoadingThread(true);
+      return;
+    }
+    rememberedThreadRef.current = String(selectedThreadId);
+    setMessages(remembered);
+    // The account is fixed for this mount (a switch remounts the shell).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeMode, selectedThreadId]);
+  useEffect(() => {
+    loadedRowsRef.current = messages.reduce((count, row) => (row.pending || row.failed ? count : count + 1), 0);
+    shownRowsRef.current = messages;
+    if (activeMode !== "main" || !selectedThreadId) return;
+    if (loadedThreadRef.current !== String(selectedThreadId)) return;
+    rememberConversations(user?.id, { threadId: selectedThreadId, messages });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages]);
+  useEffect(() => {
+    if (!loadingThreads && threads.length) rememberConversations(user?.id, { threads });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [threads, loadingThreads]);
+
   useEffect(() => {
     if (activeMode !== "main") return;
     if (!selectedThreadId) return;
     const summary = (threadsRef.current || []).find((row) => String(row?.id) === String(selectedThreadId));
     const unreadCount = Number(summary?.unreadCount || 0);
     let cancelled = false;
-    loadThread(selectedThreadId, { before: null, appendOlder: false, since: null }).then((rows) => {
+    const quiet = rememberedThreadRef.current === String(selectedThreadId);
+    // This full load supersedes a reread owed to it.
+    if (staleMainThreadRef.current === String(selectedThreadId)) staleMainThreadRef.current = null;
+    threadLoadOrderRef.current.reset();
+    // "Load older" still holds the last conversation's cursor until this load lands.
+    olderCursorRef.current = null;
+    loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: quiet }).then((rows) => {
       if (cancelled) return;
       if (unreadCount > 0 && rows.length > 0) {
         const idx = Math.max(0, rows.length - unreadCount);
@@ -1007,8 +1299,21 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (field && Number.isInteger(savedDraft.selection)) field.setSelectionRange(savedDraft.selection, savedDraft.selection);
   }, [draftScope]); // eslint-disable-line react-hooks/exhaustive-deps
   const activeMessageCount = activeMode === "main" ? messages.length : lookIntoMessages.length;
-  const { bottomRef } = useMessageScroll({
-    dependencyKey: `${activeConversationKey}:${activeMessageCount}`,
+  const activeThreadLoading = activeMode === "main" ? loadingThread : loadingLookIntoThread;
+  const chatBodyRef = useRef(null);
+  const lastActiveMessage = activeMode === "main" ? messages[messages.length - 1] : lookIntoMessages[lookIntoMessages.length - 1];
+  const { bottomRef, awayFromBottom, jumpToBottom } = useMessageScroll({
+    scrollerRef: chatBodyRef,
+    restoreRef: scrollRestoreRef,
+    conversationKey: activeConversationKey,
+    // The list renders only once its thread has loaded, and on a phone only while
+    // the conversation panel is open; both loading flags change only on full
+    // loads, never on silent refreshes.
+    ready: !activeThreadLoading && activeMessageCount > 0 && (!isPhone || phoneThreadOpen),
+    messageCount: activeMessageCount,
+    // A message just sent from here always brings the view down to it.
+    lastMessageMine: Boolean(lastActiveMessage?.pending)
+      || (activeMode === "main" && String(lastActiveMessage?.senderId || "") === String(user?.id || "")),
   });
 
   // Read is credited here: once per newest message, and only while that
@@ -1019,16 +1324,43 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // five requests a second per open conversation, until the API answered 503
   // (8B device test, 2026-10-01). It also marked messages read on a phone
   // showing only the conversation list, which suppressed their notifications.
-  const newestMainMessageId = messages.length ? String(messages[messages.length - 1]?.id ?? "") : "";
-  const mainConversationOnScreen = activeMode === "main" && Boolean(selectedThreadId) && !loadingThread
+  // Only what someone else sent counts: a message sent from here is not news
+  // to its sender, and crediting it rang every seat's doorbell twice per send
+  // (once for the greyed copy, once when it settled).
+  const newestMainMessageId = useMemo(() => {
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const row = messages[index];
+      if (row?.pending || row?.failed || String(row?.senderId ?? "") === String(user?.id ?? "")) continue;
+      return String(row?.id ?? "");
+    }
+    return "";
+  }, [messages, user?.id]);
+  const mainConversationVisible = activeMode === "main" && Boolean(selectedThreadId)
+    && !isHidden && (!isPhone || phoneThreadOpen);
+  const mainConversationOnScreen = mainConversationVisible && !loadingThread;
+  // A Look Into conversation on screen: the same test (8B round 3: a Verse DM
+  // closed on the phone was reread in full on every doorbell).
+  const lookIntoConversationVisible = activeMode === "lookInto" && Boolean(lookIntoThread?.threadId)
     && !isHidden && (!isPhone || phoneThreadOpen);
   useEffect(() => {
     if (!mainConversationOnScreen || !newestMainMessageId) return;
     const threadKey = String(selectedThreadId);
-    if (loadedThreadRef.current !== threadKey) return;
-    if (readCreditRef.current.get(threadKey) === newestMainMessageId) return;
+    if (loadedThreadKey !== threadKey) return;
+    const previousCredit = readCreditRef.current.get(threadKey);
+    if (previousCredit === newestMainMessageId) return;
     readCreditRef.current.set(threadKey, newestMainMessageId);
-    axios.post(`/rora/main/messages/threads/${threadKey}/read`).then(() => {
+    // Only a read past an earlier credit from this view can be expected to
+    // move the read mark, which is what makes the server ring this view again;
+    // a first credit after opening may move nothing and ring nobody. Even
+    // then another device may have read first: the read's answer settles it.
+    if (previousCredit) ownReadEchoRef.current.expect(threadKey);
+    axios.post(`/rora/main/messages/threads/${threadKey}/read`).then((res) => {
+      // A doorbell has no kind, so a folded one is only our echo if the
+      // server says this read moved the mark (`changed`). Otherwise it may
+      // have been an edit or a delete: reread (ownReadEcho.js).
+      if (ownReadEchoRef.current.settle(threadKey, res?.data?.changed === true)) void rereadOpenConversationRef.current?.("main", threadKey);
+      // Its notification goes at once and the iPhone badge follows.
+      void conversationRead(threadKey);
       setThreads((prev) => {
         let changed = false;
         const next = prev.map((row) => {
@@ -1039,10 +1371,19 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         return changed ? next : prev;
       });
     }).catch(() => {
+      if (ownReadEchoRef.current.cancel(threadKey)) void rereadOpenConversationRef.current?.("main", threadKey);
       // Not credited, so a later reload or reopen tries again.
       if (readCreditRef.current.get(threadKey) === newestMainMessageId) readCreditRef.current.delete(threadKey);
     });
-  }, [mainConversationOnScreen, selectedThreadId, newestMainMessageId]);
+  }, [loadedThreadKey, mainConversationOnScreen, selectedThreadId, newestMainMessageId]);
+
+  // The same on-screen test tells the phone which conversation is open, so a
+  // push for it shows nothing while the app is in front (contract v2 §7).
+  useEffect(() => {
+    if (!mainConversationOnScreen || !selectedThreadId) return undefined;
+    void setActiveThread(selectedThreadId);
+    return () => { void setActiveThread(null); };
+  }, [mainConversationOnScreen, selectedThreadId]);
 
   const syncComposerHeight = useCallback(() => {
     const field = composerInputRef.current;
@@ -1079,10 +1420,42 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  usePollingLoop(
-    () => {
+  const lastListPollAtRef = useRef(0);
+  const lastActivePollAtRef = useRef(0);
+  // Decided per tick from the TRANSPORT, as ProfileActivityBar does: a topic
+  // added to an already-open stream reports no SUBSCRIBED until the next
+  // resync. A refused or closed thread topic sets realtimeState to "off", and a
+  // dropped stream stops reading "open", so either restores the full cadence.
+  const realtimeLive = () => realtimeEnabled && realtimeStatus().status === "open";
+
+  // One list refresh per burst: the messages.unread doorbell and every reread
+  // of the open conversation ask for it, and it runs 400 ms after the last ask.
+  const listRefreshTimerRef = useRef(null);
+  const scheduleListRefresh = useCallback(() => {
+    clearTimeout(listRefreshTimerRef.current);
+    listRefreshTimerRef.current = setTimeout(() => {
+      lastListPollAtRef.current = Date.now();
       refreshThreads({ silent: true });
       loadLookInto({ silent: true });
+    }, 400);
+  }, [loadLookInto, refreshThreads]);
+  useEffect(() => () => clearTimeout(listRefreshTimerRef.current), []);
+
+  useEffect(() => {
+    if (!realtimeEnabled) return undefined;
+    // The dock badge already holds this topic, so this adds a handler, not a
+    // server subscription. Rung on message inserts only, so it cannot echo
+    // read-state changes back (D4).
+    const sub = subscribeToMessageSignals({ onSignal: scheduleListRefresh });
+    return () => sub.unsubscribe();
+  }, [realtimeEnabled, scheduleListRefresh]);
+
+  usePollingLoop(
+    () => {
+      if (realtimeLive() && Date.now() - lastListPollAtRef.current < REALTIME_FLOOR_POLL_MS) return;
+      lastListPollAtRef.current = Date.now();
+      refreshThreads({ silent: true });
+      loadLookInto({ silent: true, background: true });
     },
     {
       enabled: true,
@@ -1093,6 +1466,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   usePollingLoop(
     () => {
+      if (realtimeLive() && realtimeState !== "off"
+        && Date.now() - lastActivePollAtRef.current < REALTIME_FLOOR_POLL_MS) return;
+      lastActivePollAtRef.current = Date.now();
+
       if (activeMode === "main" && selectedThreadId) {
         if (!mainSinceCursorRef.current) return;
         loadThread(selectedThreadId, {
@@ -1209,6 +1586,61 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return () => clearTimeout(timer);
   }, [gifAvailability.cooldownUntil, gifAvailability.status]);
 
+  // Doorbells for the open conversation (an edit, a read marker, a resync) each
+  // asked for a full reread: one incoming DM rang six and made five full loads
+  // at once (8B, A3). A burst now gathers for 200 ms, then shares one reread in
+  // flight and at most one after it, per account and conversation, and asks
+  // for one list refresh. A Main conversation that is not on screen (behind
+  // the phone's list, or the app in the background) is not reread at all: it
+  // is marked, and reread once when it is back (8B server trace: DM 164 made
+  // four full loads of a conversation behind the list).
+  const rereadsRef = useRef(null);
+  if (!rereadsRef.current) rereadsRef.current = createCoalescedRuns({ leadingMs: 200 });
+  const rereadOpenConversation = useCallback((mode, threadId) => (
+    rereadsRef.current(`${user?.id || ""}:${mode}:${threadId}`, async () => {
+      if (mode === "main") {
+        if (String(threadId) !== String(selectedThreadIdRef.current)) return false;
+        if (!mainConversationVisibleRef.current) {
+          staleMainThreadRef.current = String(threadId);
+          return false;
+        }
+        await loadThread(threadId, { silent: true });
+        scheduleListRefresh();
+        return true;
+      }
+      const target = lookIntoThreadRef.current;
+      if (!target?.verseKey || String(target.threadId) !== String(threadId)) return false;
+      if (!lookIntoConversationVisibleRef.current) {
+        staleLookIntoThreadRef.current = String(threadId);
+        return false;
+      }
+      await loadLookIntoThread(target, { silent: true });
+      scheduleListRefresh();
+      return true;
+    }).catch(() => {
+      // The polling floor and the next doorbell recover a failed reread.
+    })
+  ), [loadLookIntoThread, loadThread, scheduleListRefresh, user?.id]);
+  rereadOpenConversationRef.current = rereadOpenConversation;
+
+  useEffect(() => {
+    lookIntoConversationVisibleRef.current = lookIntoConversationVisible;
+    if (!lookIntoConversationVisible) return;
+    const threadKey = String(lookIntoThread?.threadId || "");
+    if (!threadKey || staleLookIntoThreadRef.current !== threadKey) return;
+    staleLookIntoThreadRef.current = null;
+    void rereadOpenConversation("lookInto", threadKey);
+  }, [lookIntoConversationVisible, lookIntoThread?.threadId, rereadOpenConversation]);
+
+  useEffect(() => {
+    mainConversationVisibleRef.current = mainConversationVisible;
+    if (!mainConversationVisible) return;
+    const threadKey = String(selectedThreadId);
+    if (staleMainThreadRef.current !== threadKey) return;
+    staleMainThreadRef.current = null;
+    void rereadOpenConversation("main", threadKey);
+  }, [mainConversationVisible, rereadOpenConversation, selectedThreadId]);
+
   useEffect(() => {
     if (!realtimeEnabled) {
       setRealtimeState("off");
@@ -1251,6 +1683,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           const next = toMainMessage(payload?.new || {});
           if (!next?.id) return;
           setMessages((prev) => dedupeById([...prev, next]));
+          if (Number(next.senderId) === Number(viewerIdRef.current) && ownShownRef.current.threadId === String(threadId) && !ownShownRef.current.ids.has(String(next.id))) {
+            ownShownRef.current.ids.add(String(next.id));
+            reconcileSendsRef.current?.(threadId);
+          }
           const nextCursor = buildCursor(next.createdAt, next.id);
           if (nextCursor) mainSinceCursorRef.current = nextCursor;
           setThreads((prev) => prev.map((row) => (
@@ -1280,31 +1716,36 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         });
         loadLookInto({ silent: true });
       },
-      onUpdate: async () => {
+      onUpdate: async (event) => {
         setRealtimeState("on");
         setRealtimeFallback(false);
-        if (mode === "main") {
-          await loadThread(threadId, { silent: true });
-          refreshThreads({ silent: true });
+        // This conversation just joined a stream that was already open: one
+        // since load after its opening load covers what landed in between,
+        // without a second full load that would supersede the opening one.
+        if (mode === "main" && event?.eventType === "RESYNC" && event?.reason === "subscribed") {
+          const threadKey = String(threadId);
+          if (loadedThreadRef.current === threadKey && mainSinceCursorRef.current) {
+            await loadThread(threadId, { since: mainSinceCursorRef.current, silent: true });
+          } else if (loadedThreadRef.current === threadKey) {
+            await rereadOpenConversation(mode, threadId);
+          } else {
+            sinceAfterOpenRef.current.add(threadKey);
+          }
           return;
         }
-        const target = lookIntoThreadRef.current;
-        if (!target?.verseKey || !target?.threadId) return;
-        await loadLookIntoThread(target, { silent: true });
-        loadLookInto({ silent: true });
+        // Most likely the echo of our own read: fetch only what is newer than
+        // the cursor, so a message that rang at the same moment still arrives
+        // (a later doorbell or resync rereads everything).
+        if (mode === "main" && classifyThreadEvent(ownReadEchoRef.current, threadId, event?.eventType) === "echo") {
+          if (mainSinceCursorRef.current) await loadThread(threadId, { since: mainSinceCursorRef.current, silent: true });
+          return;
+        }
+        await rereadOpenConversation(mode, threadId);
       },
       onDelete: async () => {
         setRealtimeState("on");
         setRealtimeFallback(false);
-        if (mode === "main") {
-          await loadThread(threadId, { silent: true });
-          refreshThreads({ silent: true });
-          return;
-        }
-        const target = lookIntoThreadRef.current;
-        if (!target?.verseKey || !target?.threadId) return;
-        await loadLookIntoThread(target, { silent: true });
-        loadLookInto({ silent: true });
+        await rereadOpenConversation(mode, threadId);
       },
       onStatus: (status) => {
         const normalized = String(status || "").trim().toUpperCase();
@@ -1334,7 +1775,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setRealtimeDetail(formatRealtimeReason(sub.reason));
     }
     return () => sub.unsubscribe();
-  }, [activeMode, formatRealtimeReason, loadLookInto, loadLookIntoThread, loadThread, lookIntoThread?.surfaceKind, lookIntoThread?.threadId, realtimeEnabled, refreshThreads, selectedThreadId]);
+  }, [activeMode, formatRealtimeReason, loadLookInto, loadLookIntoThread, loadThread, lookIntoThread?.surfaceKind, lookIntoThread?.threadId, realtimeEnabled, refreshThreads, rereadOpenConversation, selectedThreadId]);
 
   const selectedThread = useMemo(
     () => threads.find((row) => String(row.id) === String(selectedThreadId)) || null,
@@ -1347,7 +1788,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     || user?.username
     || "Your"
   ).trim() || "Your";
-  const selectedMainThreadName = selectedThread?.title || userLabel(selectedThread?.counterpart);
+  // Empty, not "Unknown", while a thread opened from a link waits for the list.
+  const selectedMainThreadName = selectedThread ? (selectedThread.title || userLabel(selectedThread.counterpart)) : "";
   const selectedMainThreadAvatar = threadAvatar(selectedThread);
   const selectedMainThreadHandle = selectedThread?.kind !== "group" && selectedThread?.counterpart?.username
     ? `@${selectedThread.counterpart.username}`
@@ -1757,6 +2199,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setLeftRailTab("lookInto");
     setSelectedThreadId(null);
     setLookIntoThread(row);
+    lookIntoThreadRef.current = row;
     lookIntoSinceCursorRef.current = null;
     if (preferredReplyTargetId !== null) {
       setLookIntoReplyTargetSubaccountId(preferredReplyTargetId);
@@ -1789,6 +2232,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       ));
       if (!matchingRow) return;
       restoredThreadIntentRef.current = token;
+      scrollRestoreRef.current = { key: `lookInto:${matchingRow.verseKey || ""}:${matchingRow.threadId || ""}`, fromBottom: Number(intent.scrollFromBottom) || 0 };
       setPhoneThreadOpen(intent.phoneThreadOpen === true);
       void openLookIntoThread(matchingRow, { preserveReplyTarget: true });
       return;
@@ -1796,6 +2240,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
     if (!intent.threadId) return;
     restoredThreadIntentRef.current = token;
+    scrollRestoreRef.current = { key: `main:${intent.threadId}`, fromBottom: Number(intent.scrollFromBottom) || 0 };
     setActiveMode("main");
     setLeftRailTab("dms");
     setSelectedThreadId(intent.threadId);
@@ -1985,16 +2430,24 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const picked = Array.from(event.target.files || []);
     if (!picked.length) return;
     if (!composerCanSendMedia) {
-      toast.error("Media sharing is disabled for this verse.");
+      setAttachmentsNotice("Media sharing is disabled for this verse.");
       event.target.value = "";
       return;
     }
 
-    const drafts = picked.map(makeComposerDraft).filter(Boolean);
+    // What the server takes on this surface (attachmentTypes.js, from
+    // backend middlewares/multer.js): a DM or Look Into message 3 files of up
+    // to 12 MB in its listed types; a Channel Hub reply 1 of up to 10 MB. The
+    // composer keeps to it and says why, rather than letting a send be refused.
+    const surface = composerUsesSingleNativeMedia ? "channelHub" : "chat";
+    const checked = picked.map((file) => checkAttachment(file, surface));
+    const refused = checked.filter((row) => !row.ok);
+    const drafts = checked.filter((row) => row.ok).map((row) => makeComposerDraft(row.file)).filter(Boolean);
     const next = [...composerFiles, ...drafts];
-    const limit = composerUsesSingleNativeMedia ? 1 : 4;
+    const limit = ATTACHMENT_RULES[surface].maxFiles;
     const clipped = next.slice(0, limit);
     next.slice(limit).forEach(revokeComposerDraft);
+    setAttachmentsNotice(attachmentNotice(refused, surface, { overLimit: next.length > limit }));
     setComposerFiles(clipped);
     setSavedDraft(old => ({ ...old, files: clipped.map(file => ({ name: file.name, size: file.size })), ...(composerUsesSingleNativeMedia ? { gifHint: false } : {}) }));
     if (composerUsesSingleNativeMedia) setSelectedGif(null);
@@ -2005,6 +2458,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const target = composerFiles.find(row => row.id === draftId);
     if (target) revokeComposerDraft(target);
     const next = composerFiles.filter(row => row.id !== draftId);
+    // The note was about the files left out when these were picked; once the
+    // selection changes it no longer describes it.
+    setAttachmentsNotice("");
     setComposerFiles(next);
     setSavedDraft(old => ({ ...old, files: next.map(file => ({ name: file.name, size: file.size })) }));
   }, [composerFiles, setSavedDraft]);
@@ -2174,6 +2630,221 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
   }, [loadLookInto, loadLookIntoThread, setComposerReply]);
 
+  // Sending a DM (owner, 8B): the message shows at once, greyed, and turns
+  // normal when the server has it; no panel and no spinner. Each conversation
+  // keeps one submission in its durable journal (useReliableAction), so a
+  // message sent while another is on its way waits its turn here. An unknown
+  // outcome (a slow or dropped connection) is checked and retried in the
+  // background under the same idempotency key, so a message can never arrive
+  // twice. Only a definite refusal, or running out of retries, leaves it
+  // marked "Not sent", with a tap to try again.
+  const settleSentMessage = useCallback((optimisticId, payload) => {
+    setMessages((prev) => (
+      prev.some((row) => String(row.id) === String(payload.id))
+        ? prev.filter((row) => String(row.id) !== String(optimisticId))
+        : prev.map((row) => (String(row.id) === String(optimisticId) ? { ...payload, pending: false } : row))
+    ));
+  }, []);
+
+  const deliverQueuedMessage = useCallback(async (job) => {
+    // A retry's wait, cut short by reconcileSends once a load showed this send
+    // committed: the next try checks first, finds it and settles.
+    const pause = (ms) => new Promise((resolve) => {
+      const timer = window.setTimeout(() => { job.wake = null; resolve(); }, ms);
+      job.wake = () => { window.clearTimeout(timer); job.wake = null; resolve(); };
+    });
+    const sameThread = () => String(job.threadId) === String(selectedThreadIdRef.current);
+    // An earlier message of this conversation still holds its journal slot.
+    // One of this session's, stopped unconfirmed: retry it under its own
+    // operation and settle its row. One left by an earlier session: finish it
+    // quietly and let the thread show the outcome. Either way, once.
+    const resolveHeldSlot = async () => {
+      const held = [...failedSendsRef.current.values()].find((other) => (
+        other.recovering && other !== job && String(other.threadId) === String(job.threadId)
+      ));
+      try {
+        // retry() checks the operation first and answers with its committed
+        // result when the server already has it.
+        const settled = await job.actions.retry(held ? held.files.map((draft) => draft.file) : []);
+        job.actions.clear();
+        if (held) {
+          failedSendsRef.current.delete(String(held.optimisticId));
+          const heldPayload = toMainMessage(settled?.data?.payload || {});
+          if (heldPayload?.id) settleSentMessage(held.optimisticId, heldPayload);
+          else setMessages((prev) => prev.filter((row) => String(row.id) !== String(held.optimisticId)));
+        }
+      } catch {
+        // Still unknown: it keeps the slot and its row keeps saying so.
+      }
+      if (sameThread()) void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });
+    };
+    // A new message is submitted once; every later try, and any try of a
+    // message whose operation is already in the journal, retries that
+    // operation, which checks it first and posts again under the same ID only
+    // if the server does not have it, so it can never arrive twice
+    // (reliableSendPolicy.js).
+    let sameOperation = Boolean(job.recovering);
+    let slotResolved = false;
+    let result = null;
+    let stopped = null;
+    // From here a load showing one of ours may be this message (reconcileSends);
+    // nothing carries over from an earlier run of a retried message.
+    Object.assign(job, { started: true, peeking: false, arrivalSeen: false, confirmed: false, wake: null });
+    for (let attempt = 0; ; attempt += 1) {
+      if (!job.owned()) return;
+      try {
+        result = sameOperation
+          ? await job.actions.retry(job.files.map((draft) => draft.file))
+          : await job.actions.submit(job.payload);
+        break;
+      } catch (error) {
+        if (!job.owned()) return;
+        const decision = sendFailureDecision(error, attempt);
+        if (decision.action === "abandon") return;
+        if (decision.action === "committed") {
+          // It went through but is no longer visible to its sender: the
+          // thread reload shows what is.
+          result = { data: {} };
+          break;
+        }
+        if (decision.action === "slot-taken") {
+          if (!slotResolved) {
+            slotResolved = true;
+            await resolveHeldSlot();
+            attempt = -1;
+            continue;
+          }
+          // Nothing of this message was submitted.
+          stopped = { outcome: "blocked", reason: "An earlier message is still waiting." };
+          break;
+        }
+        if (decision.action === "stop") {
+          stopped = decision;
+          break;
+        }
+        sameOperation = true;
+        // Found committed while this try waited for its answer: try again at
+        // once (the try checks first and finds it). Otherwise, if a load showed
+        // one of ours meanwhile, ask now rather than after the wait.
+        if (job.confirmed) {
+          job.confirmed = false;
+          continue;
+        }
+        if (job.arrivalSeen) reconcileSendsRef.current?.(job.threadId);
+        await pause(decision.delayMs);
+      }
+    }
+    // True once the journal no longer holds this message: it was confirmed,
+    // or the server refused its very first POST.
+    const released = stopped?.outcome === "blocked" ? true : job.actions.clear();
+    if (stopped) {
+      // A later try reuses the operation while the journal holds it, so the
+      // message can never arrive twice; once released it is a new submission.
+      failedSendsRef.current.set(String(job.optimisticId), { ...job, recovering: !released });
+      setMessages((prev) => prev.map((row) => (
+        String(row.id) === String(job.optimisticId)
+          ? { ...row, pending: false, failed: true, failLabel: stoppedSendLabel(stopped.outcome, stopped.reason) }
+          : row
+      )));
+      // The reason is on the row itself; the website also says it in a toast.
+      if (stopped.outcome === "refused" && stopped.reason && !isNativeTrial()) toast.error(stopped.reason);
+      return;
+    }
+    job.files.forEach(revokeComposerDraft);
+    const payload = toMainMessage(result?.data?.payload || {});
+    if (payload?.id) {
+      // The since cursor stays where the last load left it: jumping it to our
+      // own message skipped a message stamped earlier but stored later (8B
+      // round 3). The next since load brings ours again, deduplicated.
+      settleSentMessage(job.optimisticId, payload);
+    } else {
+      // Confirmed by a later check, which answers with the stored result
+      // rather than the message: the thread itself shows it.
+      setMessages((prev) => prev.filter((row) => String(row.id) !== String(job.optimisticId)));
+      if (sameThread()) void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });
+    }
+    void refreshThreads({ silent: true });
+  }, [loadThread, refreshThreads, settleSentMessage]);
+
+  const drainSendQueue = useCallback(async () => {
+    if (sendWorkerRef.current) return;
+    sendWorkerRef.current = true;
+    try {
+      while (sendQueueRef.current.length > 0) {
+        const job = sendQueueRef.current[0];
+        await deliverQueuedMessage(job);
+        sendQueueRef.current.shift();
+      }
+    } finally {
+      sendWorkerRef.current = false;
+    }
+  }, [deliverQueuedMessage]);
+
+  // A load showed a message of ours while a send of that conversation had no
+  // answer yet (its answer lost or late, or the send stopped unconfirmed): ask
+  // the server, by the send's operation ID, whether it has that send, and if
+  // so settle its row at once instead of after the retry wait. By ID, never by
+  // text, so two identical messages stay two. The question is read-only: it
+  // does not disturb a request in flight, and the send's own next try (which
+  // checks first, so nothing is posted twice) settles its journal. A request
+  // still hanging for an answer the server already has is let go. (8B Main
+  // closure: a lost answer showed the message twice for about 2.2 s, and a
+  // hung one could for up to 30 s.)
+  const reconcileSends = useCallback((threadId) => {
+    const head = sendQueueRef.current[0];
+    const jobs = [
+      ...(head?.started ? [head] : []),
+      ...[...failedSendsRef.current.values()].filter((job) => job.recovering),
+    ].filter((job) => String(job.threadId) === String(threadId) && job.actions?.peek);
+    for (const job of jobs) {
+      if (job.peeking) {
+        job.arrivalSeen = true;
+        continue;
+      }
+      job.peeking = true;
+      job.arrivalSeen = false;
+      void job.actions.peek().then((committed) => {
+        const payload = toMainMessage(committed?.data?.payload || {});
+        if (!payload?.id || (job.owned && !job.owned())) return;
+        settleSentMessage(job.optimisticId, payload);
+        if (failedSendsRef.current.get(String(job.optimisticId)) === job) {
+          // Stopped unconfirmed: its own try finds it now and frees the journal.
+          failedSendsRef.current.delete(String(job.optimisticId));
+          sendQueueRef.current.push({ ...job, started: false, owned: recoveryOwner(user?.id) });
+          void drainSendQueue();
+        } else if (job.wake) {
+          job.wake();
+        } else {
+          job.confirmed = true;
+          job.actions.cancel?.();
+        }
+      }).catch(() => {
+        // Still unknown: its retries go on as planned.
+      }).finally(() => {
+        job.peeking = false;
+      });
+    }
+  }, [drainSendQueue, settleSentMessage, user?.id]);
+  reconcileSendsRef.current = reconcileSends;
+
+  const enqueueMainMessage = useCallback((job) => {
+    sendQueueRef.current.push({
+      ...job,
+      owned: recoveryOwner(user?.id),
+      // The journal methods of the job's own conversation, captured now, so a
+      // message keeps going if its sender opens another conversation.
+      actions: {
+        submit: reliableMessage.submit,
+        check: reliableMessage.check,
+        peek: reliableMessage.peek,
+        retry: reliableMessage.retry,
+        cancel: reliableMessage.cancel,
+        clear: reliableMessage.clear,
+      },
+    });
+    void drainSendQueue();
+  }, [drainSendQueue, reliableMessage, user?.id]);
+
   const sendMainMessage = useCallback(async () => {
     const activeReply = composerReply?.mode === "main" ? composerReply : null;
     const replyToMessageId = activeReply?.messageId || null;
@@ -2181,15 +2852,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const pendingFiles = composerCanSendMedia ? composerFiles : [];
     const gif = composerCanSendMedia ? normalizeGifPayload(selectedGif) : null;
     if (!selectedThreadId || (!body && pendingFiles.length === 0 && !gif) || !user?.id) return;
-    if (reliableMessage.pending) return;
-    const owned = recoveryOwner(user.id);
-    const startedScope = draftScope;
-    const current = () => owned() && draftScopeRef.current === startedScope;
-    setSending(true);
     setUploadPercent(0);
     setAttachmentsNotice("");
 
-    const optimisticId = `tmp_${Date.now()}`;
+    const optimisticId = `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const optimisticAttachments = [
       ...pendingFiles.map((row) => ({
         name: row.name,
@@ -2206,7 +2872,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         previewUrl: gif.previewUrl || null,
       }] : []),
     ];
-    const optimistic = {
+    setMessages((prev) => [...prev, {
       id: optimisticId,
       threadId: selectedThreadId,
       senderId: user.id,
@@ -2221,62 +2887,89 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           replyToSnippet: activeReply?.snippet || null,
         } : {}),
       },
-    };
-    setMessages((prev) => [...prev, optimistic]);
+    }]);
 
-    try {
-      let res;
-      if (pendingFiles.length > 0 || gif) {
-        const form = new FormData();
-        form.append("threadId", String(selectedThreadId));
-        if (body) form.append("text", body);
-        if (replyToMessageId) form.append("replyToMessageId", String(replyToMessageId));
-        if (gif) form.append("gif", JSON.stringify(gif));
-        pendingFiles.forEach((draft) => form.append("attachments", draft.file, draft.name));
-        res = await reliableMessage.submit(form);
-      } else {
-        res = await reliableMessage.submit({
-          threadId: selectedThreadId,
-          text: body,
-          ...(replyToMessageId ? { replyToMessageId } : {}),
-        });
-      }
-
-      if (!current()) return;
-      reliableMessage.clear();
-      setSavedDraft(old => old.text.trim() === body ? { text: '', reply: null, files: [], selection: 0, gifHint: false } : old);
-      setComposerFiles(old => old === pendingFiles ? [] : old);
-      setSelectedGif(old => old === selectedGif ? null : old);
-      const payload = toMainMessage(res.data?.payload || {});
-      if (payload?.id) {
-        setMessages((prev) => prev.map((row) => (
-          String(row.id) === optimisticId
-            ? { ...payload, pending: false }
-            : row
-        )));
-        const nextCursor = buildCursor(payload.createdAt, payload.id);
-        if (nextCursor) mainSinceCursorRef.current = nextCursor;
-      } else {
-        setMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
-      }
-      pendingFiles.forEach(revokeComposerDraft);
-      await refreshThreads({ silent: true });
-      setUploadPercent(0);
-    } catch (error) {
-      if (!current()) return;
-      const errorCode = String(error?.response?.data?.code || "").trim().toLowerCase();
-      if (errorCode === "invalid_gif") {
-        toast.error("That GIF couldn’t be sent. Try another.");
-      } else {
-        toast.error(error?.response?.data?.message || "Failed to send message.");
-      }
-      setMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
-      // Submitted text remains in the action journal; do not overwrite new editing.
-      setUploadPercent(0);
-    } finally {
-      if (current()) setSending(false);
+    let payload;
+    if (pendingFiles.length > 0 || gif) {
+      payload = new FormData();
+      payload.append("threadId", String(selectedThreadId));
+      if (body) payload.append("text", body);
+      if (replyToMessageId) payload.append("replyToMessageId", String(replyToMessageId));
+      if (gif) payload.append("gif", JSON.stringify(gif));
+      pendingFiles.forEach((draft) => payload.append("attachments", draft.file, draft.name));
+    } else {
+      payload = { threadId: selectedThreadId, text: body, ...(replyToMessageId ? { replyToMessageId } : {}) };
     }
-  }, [draftScope, reliableMessage, setSavedDraft, composerCanSendMedia, composerFiles, composerReply, composerText, refreshThreads, selectedGif, selectedThreadId, user?.id]);
+
+    // The composer is free at once: the text now lives in the pending message
+    // and, from its turn, in the conversation's journal.
+    setSavedDraft((old) => (old.text.trim() === body ? { text: "", reply: null, files: [], selection: 0, gifHint: false } : old));
+    setComposerFiles((old) => (old === pendingFiles ? [] : old));
+    setSelectedGif((old) => (old === selectedGif ? null : old));
+    enqueueMainMessage({ optimisticId, threadId: selectedThreadId, payload, files: pendingFiles });
+  }, [enqueueMainMessage, setSavedDraft, composerCanSendMedia, composerFiles, composerReply, composerText, selectedGif, selectedThreadId, user?.id]);
+
+  // A tap on a stopped message: tried again under its own operation while the
+  // journal still holds it, as a new submission once it was released.
+  const retryFailedMainMessage = useCallback((message) => {
+    const job = failedSendsRef.current.get(String(message.id));
+    if (!job) return;
+    failedSendsRef.current.delete(String(message.id));
+    setMessages((prev) => prev.map((row) => (
+      String(row.id) === String(message.id) ? { ...row, pending: true, failed: false, failLabel: null, createdAt: new Date().toISOString() } : row
+    )));
+    sendQueueRef.current.push({ ...job, owned: recoveryOwner(user?.id) });
+    void drainSendQueue();
+  }, [drainSendQueue, user?.id]);
+
+  // A submission left in this conversation's journal by an earlier session
+  // (the app closed mid-send): shown pending and finished in the background,
+  // or shown "Not sent" if the server had refused it.
+  const leftoverSend = activeMode === "main" ? reliableMessage.pending : null;
+  useEffect(() => {
+    if (!leftoverSend || !selectedThreadId || !user?.id) return;
+    if (sendWorkerRef.current || sendQueueRef.current.length > 0) return;
+    // This session already shows that message, stopped unconfirmed: its row
+    // and its tap own the operation.
+    if ([...failedSendsRef.current.values()].some((job) => job.recovering && String(job.threadId) === String(selectedThreadId))) return;
+    if (leftoverSend.state === "confirmed") {
+      reliableMessage.clear();
+      return;
+    }
+    const fields = Array.isArray(leftoverSend.snapshot?.fields)
+      ? Object.fromEntries(leftoverSend.snapshot.fields)
+      : leftoverSend.snapshot?.fields || {};
+    const text = String(fields.text || "").trim();
+    const optimisticId = `tmp_saved_${leftoverSend.id}`;
+    const failed = leftoverSend.state === "failed";
+    setMessages((prev) => (prev.some((row) => String(row.id) === optimisticId) ? prev : [...prev, {
+      id: optimisticId,
+      threadId: selectedThreadId,
+      senderId: user.id,
+      body: text || "[attachment]",
+      createdAt: new Date(leftoverSend.at || Date.now()).toISOString(),
+      pending: !failed,
+      failed,
+      meta: {},
+    }]));
+    const payload = { threadId: selectedThreadId, text, ...(fields.replyToMessageId ? { replyToMessageId: fields.replyToMessageId } : {}) };
+    const actions = { submit: reliableMessage.submit, check: reliableMessage.check, peek: reliableMessage.peek, retry: reliableMessage.retry, cancel: reliableMessage.cancel, clear: reliableMessage.clear };
+    if (failed) {
+      // The server refused it outright: a tap sends it again as new.
+      reliableMessage.clear();
+      failedSendsRef.current.set(optimisticId, { optimisticId, threadId: selectedThreadId, payload, files: [], recovering: false, actions });
+      setMessages((prev) => prev.map((row) => (String(row.id) === optimisticId ? { ...row, failLabel: stoppedSendLabel("refused", leftoverSend.message || null) } : row)));
+      return;
+    }
+    sendQueueRef.current.unshift({
+      optimisticId, threadId: selectedThreadId, payload, files: [], recovering: true,
+      owned: recoveryOwner(user.id),
+      actions,
+    });
+    void drainSendQueue();
+    // Once per leftover submission and conversation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leftoverSend?.id, selectedThreadId]);
 
   const sendLookIntoMessage = useCallback(async () => {
     const target = lookIntoThread;
@@ -2389,8 +3082,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
             ? { ...payload, pending: false }
             : row
         )));
-        const nextCursor = buildCursor(payload.createdAt, payload.messageId || payload.id);
-        if (nextCursor) lookIntoSinceCursorRef.current = nextCursor;
+        // As for Main: the since cursor is not jumped to our own message.
       } else {
         setLookIntoMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
       }
@@ -3152,13 +3844,21 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (leftRailTab === "dms" && deltaX > 0) switchToLookIntoRail();
     else if (leftRailTab === "lookInto" && deltaX < 0) switchToDmRail();
   }, [isPhone, leftRailTab, switchToDmRail, switchToLookIntoRail]);
-  // Chat screen: swipe left → back to whichever list the chat came from.
-  const onPhoneThreadSwipeEnd = useCallback((event) => {
-    if (!isPhone || !phoneThreadOpen) return;
-    const deltaX = readPhoneSwipe(event);
-    if (deltaX == null) return;
-    if (deltaX < 0) closePhoneThread();
-  }, [closePhoneThread, isPhone, phoneThreadOpen]);
+  // Chat screen: swipe right, from anywhere in the chat, goes back to
+  // whichever list it came from (the app-wide swipe back).
+  const phoneThreadPaneRef = useRef(null);
+  useSwipeBack({
+    enabled: phoneThreadScreen,
+    element: phoneThreadPaneRef,
+    onBack: closePhoneThread,
+    ignore: PHONE_THREAD_SWIPE_IGNORE,
+  });
+  // Android's system Back does the same: an open DM closes to its list. Opening
+  // a conversation adds no history entry, so without this Back left Messages
+  // altogether (Feed -> Messages -> a DM -> Back landed on Feed; from a
+  // notification tap it minimised the app). A no-op on the web and on iOS,
+  // which have no hardware back (useDismissLayer).
+  useDismissLayer(phoneThreadScreen, closePhoneThread);
 
   return (
     <section className={`main-section main-messages-section${isPhone ? " is-phone-messages" : ""}`} data-phone-view={isPhone ? (phoneThreadScreen ? "thread" : "list") : undefined}>
@@ -3251,12 +3951,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     <ChevronLeft size={16} />
                   </button>
                 ) : null}
+                {/* Which list is showing was carried by the class alone; the
+                    pressed state says it to VoiceOver and TalkBack. */}
                 <div className="main-message-rail-tabs" data-active-tab={leftRailTab} data-tutorial-anchor="messages-tabs">
                   <button
                     type="button"
                     className={leftRailTab === "dms" ? "is-active" : ""}
                     onClick={switchToDmRail}
                     aria-label={`Direct messages, ${threads.length} open`}
+                    aria-pressed={leftRailTab === "dms"}
                   >
                     <span>Direct messages</span>
                     <span className="main-message-rail-count" aria-hidden="true">{threads.length}</span>
@@ -3265,6 +3968,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     type="button"
                     className={leftRailTab === "lookInto" ? "is-active" : ""}
                     onClick={switchToLookIntoRail}
+                    aria-pressed={leftRailTab === "lookInto"}
                   >
                     Look Into
                   </button>
@@ -3308,11 +4012,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
             )}
           </aside>
 
-          <div
-            className="main-messages-center"
-            onTouchStart={isPhone ? onPhoneSwipeStart : undefined}
-            onTouchEnd={isPhone ? onPhoneThreadSwipeEnd : undefined}
-          >
+          <div ref={phoneThreadPaneRef} className="main-messages-center">
             {!showComposer ? (
               <div className="main-empty-state">
                 <p>Select a conversation to start chatting or make some friends :)</p>
@@ -3338,7 +4038,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           <button
                             type="button"
                             className="main-chat-head-profile-link"
-                            onClick={() => void openProfileFromConversation(selectedMainThreadUserId)}
+                            onClick={() => void openProfileFromConversation(selectedMainThreadUserId, selectedThread?.counterpart?.username)}
                           >
                             {selectedMainThreadName}
                           </button>
@@ -3463,6 +4163,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                 />
 
                 <div
+                  ref={chatBodyRef}
                   className={`main-chat-body${activeMode === "lookInto" && activeLookIntoNative ? " is-native-look-into" : ""}`}
                   onClick={(event) => {
                     if (!isPhone) return;
@@ -3524,6 +4225,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     activeMode === "main"
                       ? (() => {
                         let prevDateKey = "";
+                        let previousMessage = null;
                         return messages.map((message) => {
                           const mine = String(message.senderId) === String(user?.id);
                           const senderProfile = selectedParticipantProfiles.get(String(message.senderId)) || null;
@@ -3547,6 +4249,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           const hideBody = String(message.body || "").trim() === "[attachment]" && media.length > 0;
                           const editableText = mine
                             && !message.pending
+                            && !message.failed
                             && media.length === 0
                             && String(messageMeta.type || "").toLowerCase() !== "shared_content"
                             && String(message.body || "").trim()
@@ -3556,6 +4259,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           const isMutating = String(mutatingMessageId || "") === String(message.id);
                           const displayName = mine ? "You" : (senderProfile?.name || senderProfile?.username || selectedMainThreadName);
                           const displayHandle = mine ? selfHandle : (senderProfile?.username ? `@${senderProfile.username}` : selectedMainThreadHandle);
+                          const senderUsername = mine ? "" : (senderProfile?.username || (selectedThread?.kind !== "group" ? selectedThread?.counterpart?.username : "") || "");
                           const displayAvatar = mine
                             ? (user?.pfp || user?.profilePicture || user?.avatar || "")
                             : (senderProfile?.pfp || selectedMainThreadAvatar);
@@ -3563,25 +4267,37 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           const dateKey = dateKeyFromIso(message.createdAt);
                           const showDate = !!dateKey && dateKey !== prevDateKey;
                           if (showDate) prevDateKey = dateKey;
+                          const startsUnread = Boolean(mainUnreadMarkerMessageId && String(mainUnreadMarkerMessageId) === String(message.id));
+                          const grouped = isPhone && continuesMessageGroup(previousMessage, message, {
+                            sender: (row) => row.senderId,
+                            replyTo: (row) => {
+                              const rowMeta = normalizeMessageMeta(row?.meta);
+                              return rowMeta.replyToMessageId || rowMeta.replyToId || null;
+                            },
+                            startsUnread,
+                          });
+                          previousMessage = message;
+                          const rowSelected = String(selectedActionMessageId || "") === String(message.id);
 
                           return (
                             <div key={`wrap-${message.id}`}>
                               {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
-                              {mainUnreadMarkerMessageId && String(mainUnreadMarkerMessageId) === String(message.id) ? <UnreadMarker /> : null}
+                              {startsUnread ? <UnreadMarker /> : null}
                               <MessageRow
                                 as="article"
-                                className={`main-chat-row${mine ? " is-self" : ""}`}
+                                className={`main-chat-row${mine ? " is-self" : ""}${grouped ? " is-grouped" : ""}${message.pending ? " is-pending" : ""}${message.failed ? " is-failed" : ""}`}
                                 selectable={isPhone}
-                                selected={String(selectedActionMessageId || "") === String(message.id)}
+                                replySwipe={isPhone ? PHONE_REPLY_SWIPE : "right"}
+                                triggerIcon={isPhone ? "vertical" : undefined}
+                                selected={rowSelected}
                                 onSelectedChange={(next) => setSelectedActionMessageId(next ? String(message.id) : null)}
-                                canReply={!message.pending}
-                                hideReply={isPhone}
-                                canForward={!message.pending}
+                                canReply={!message.pending && !message.failed}
+                                canForward={!message.pending && !message.failed}
                                 canEdit={Boolean(editableText && !isEditing)}
-                                canDelete={mine && !message.pending}
+                                canDelete={mine && !message.pending && !message.failed}
                                 messageText={hideBody ? "" : message.body}
                                 attachments={media}
-                                reportSubject={mine || message.pending ? null : {
+                                reportSubject={mine || message.pending || message.failed ? null : {
                                   subjectType: REPORT_SUBJECT_TYPES.MAIN_DM_MESSAGE,
                                   subjectId: message.id,
                                   originArchitecture: "main",
@@ -3603,7 +4319,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 onConfirmDelete={() => void unsendMainMessage(message)}
                                 onCancelDelete={() => setDeleteConfirmMessageId(null)}
                               >
-                                {mine ? (
+                                {grouped ? (
+                                  <span className="main-chat-row-gutter" aria-hidden={rowSelected ? undefined : "true"}>
+                                    {rowSelected ? formatMessageTime(message.createdAt) : null}
+                                  </span>
+                                ) : mine ? (
                                   displayAvatar ? (
                                     <img src={displayAvatar} alt={displayName} className="main-chat-row-avatar" referrerPolicy="no-referrer" />
                                   ) : (
@@ -3615,7 +4335,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   <button
                                     type="button"
                                     className="main-chat-row-avatar-link"
-                                    onClick={() => void openProfileFromConversation(message.senderId)}
+                                    onClick={() => void openProfileFromConversation(message.senderId, senderUsername)}
                                     aria-label={`Open ${displayName}'s profile`}
                                   >
                                     {displayAvatar ? (
@@ -3628,6 +4348,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   </button>
                                 )}
                                 <div className="main-chat-row-body">
+                                  {grouped ? (
+                                    message.editedAt || messageMeta.forwarded ? (
+                                      <div className="main-chat-row-meta is-grouped">
+                                        {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
+                                        {messageMeta.forwarded ? <span className="main-chat-row-edited">Forwarded</span> : null}
+                                      </div>
+                                    ) : null
+                                  ) : (
                                   <div className="main-chat-row-meta">
                                     {mine ? (
                                       <>
@@ -3638,19 +4366,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       <button
                                         type="button"
                                         className="main-chat-row-profile-link"
-                                        onClick={() => void openProfileFromConversation(message.senderId)}
+                                        onClick={() => void openProfileFromConversation(message.senderId, senderUsername)}
                                       >
                                         <span className="main-chat-row-name">{displayName}</span>
                                         {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
                                       </button>
                                     )}
-                                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatMessageTime(message.createdAt)}</span>
-                                    {isPhone && !message.pending ? (
-                                      <button type="button" className="main-chat-row-reply" onClick={() => startReplyToMainMessage(message)}>Reply</button>
-                                    ) : null}
+                                    <span className="main-chat-row-time">{formatMessageTime(message.createdAt)}</span>
                                     {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                                     {messageMeta.forwarded ? <span className="main-chat-row-edited">Forwarded</span> : null}
                                   </div>
+                                  )}
                                 {replyId ? (
                                   <div className="main-chat-reply-preview">
                                     <div className="main-chat-reply-preview-line" />
@@ -3773,6 +4499,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                         {linkifyMessage(message.body)}
                                       </p>
                                     ) : null}
+                                    {message.failed ? (
+                                      <button
+                                        type="button"
+                                        className="main-chat-row-failed"
+                                        onClick={(event) => {
+                                          event.stopPropagation();
+                                          retryFailedMainMessage(message);
+                                        }}
+                                      >
+                                        {message.failLabel || "Not sent · Tap to try again"}
+                                      </button>
+                                    ) : null}
                                   </>
                                 )}
                                 </div>
@@ -3783,6 +4521,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       })()
                       : (() => {
                         let prevDateKey = "";
+                        let previousMessage = null;
                         return lookIntoMessages.map((message) => {
                           const mine = String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId);
                           const media = messageMedia(message, "lookInto");
@@ -3808,22 +4547,30 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           const showDate = !!dateKey && dateKey !== prevDateKey;
                           if (showDate) prevDateKey = dateKey;
 
+                          const grouped = isPhone && continuesMessageGroup(previousMessage, message, {
+                            sender: (row) => row.senderSubaccountId,
+                            replyTo: (row) => row.replyToMessageId || null,
+                          });
+                          previousMessage = message;
+                          const rowSelected = String(selectedActionMessageId || "") === String(messageId);
+
                           return (
                             <div key={`wrap-${message.id || message.messageId}`}>
                               {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
                               <MessageRow
                                 as="article"
-                                className={`main-chat-row${mine ? " is-self" : ""}`}
+                                className={`main-chat-row${mine ? " is-self" : ""}${grouped ? " is-grouped" : ""}${message.pending ? " is-pending" : ""}`}
                                 selectable={isPhone}
-                                selected={String(selectedActionMessageId || "") === String(messageId)}
+                                replySwipe={isPhone ? PHONE_REPLY_SWIPE : "right"}
+                                triggerIcon={isPhone ? "vertical" : undefined}
+                                selected={rowSelected}
                                 onSelectedChange={(next) => setSelectedActionMessageId(next ? String(messageId) : null)}
-                                canReply={!message.pending}
-                                hideReply={isPhone}
+                                canReply={!message.pending && !message.failed}
                                 canEdit={Boolean(canEdit && !isEditing)}
-                                canDelete={mine && !message.pending}
+                                canDelete={mine && !message.pending && !message.failed}
                                 messageText={hideBody ? "" : message.text}
                                 attachments={media}
-                                reportSubject={mine || message.pending ? null : {
+                                reportSubject={mine || message.pending || message.failed ? null : {
                                   subjectType: REPORT_SUBJECT_TYPES.VERSE_DM_MESSAGE,
                                   subjectId: messageId,
                                   originArchitecture: "verse",
@@ -3849,7 +4596,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 onConfirmDelete={() => void deleteActiveLookIntoMessage(message)}
                                 onCancelDelete={() => setDeleteConfirmMessageId(null)}
                               >
-                                {displayAvatar ? (
+                                {grouped ? (
+                                  <span className="main-chat-row-gutter" aria-hidden={rowSelected ? undefined : "true"}>
+                                    {rowSelected ? formatMessageTime(message.createdAt) : null}
+                                  </span>
+                                ) : displayAvatar ? (
                                   <img src={displayAvatar} alt={displayName} className="main-chat-row-avatar" referrerPolicy="no-referrer" />
                                 ) : (
                                   <span className="main-chat-row-avatar is-fallback">
@@ -3857,15 +4608,20 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   </span>
                                 )}
                                 <div className="main-chat-row-body">
+                                  {grouped ? (
+                                    message.editedAt ? (
+                                      <div className="main-chat-row-meta is-grouped">
+                                        <span className="main-chat-row-edited">(edited)</span>
+                                      </div>
+                                    ) : null
+                                  ) : (
                                   <div className="main-chat-row-meta">
                                     <span className="main-chat-row-name">{displayName}</span>
                                     {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
-                                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatMessageTime(message.createdAt)}</span>
-                                    {isPhone && !message.pending ? (
-                                      <button type="button" className="main-chat-row-reply" onClick={() => startReplyToLookIntoMessage(message)}>Reply</button>
-                                    ) : null}
+                                    <span className="main-chat-row-time">{formatMessageTime(message.createdAt)}</span>
                                     {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                                   </div>
+                                  )}
                                 {replyId ? (
                                   <div className="main-chat-reply-preview">
                                     <div className="main-chat-reply-preview-line" />
@@ -3877,7 +4633,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 ) : null}
                                 {isEditing ? (
                                   <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); void saveLookIntoMessageEdit(message); }}>
-                                    <textarea value={messageEditDraft} onChange={(event) => setMessageEditDraft(event.target.value)} rows={2} maxLength={5000} autoFocus />
+                                    <textarea aria-label="Edit message" value={messageEditDraft} onChange={(event) => setMessageEditDraft(event.target.value)} rows={2} maxLength={5000} autoFocus />
                                     <div className="main-chat-inline-edit-actions"><button type="submit" disabled={isMutating || !messageEditDraft.trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" onClick={cancelEditingMainMessage}>Cancel</button></div>
                                   </form>
                                 ) : <>
@@ -3924,15 +4680,21 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       })()
                   )}
                   <div ref={bottomRef} />
+                  {awayFromBottom ? (
+                    <div className="main-chat-jump-dock">
+                      <button type="button" className="main-chat-jump" onClick={jumpToBottom} aria-label="Jump to the latest message">
+                        <ChevronDown size={20} aria-hidden="true" />
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
 
-                {activeMode === 'main' ? <RecoveryActions action={reliableMessage} files={composerFiles.map(file => file.file)} onConfirmed={() => { loadThread(selectedThreadId, { before: null, appendOlder: false, since: null }); refreshThreads({ silent: true }); }} /> : null}
                 <MessageComposer
                   activeMode={activeMode}
                   composerCanReply={composerCanReply}
                   composerCanSendMedia={composerCanSendMedia}
                   activeSending={activeSending}
-                  canSendNow={canSendNow && !(activeMode === "main" && reliableMessage.pending)}
+                  canSendNow={canSendNow}
                   replyContext={activeReplyContext}
                   onClearReply={clearComposerReply}
                   composerText={composerText}
@@ -3948,6 +4710,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   fileInputRef={fileInputRef}
                   composerInputRef={composerInputRef}
                   onPickComposerFiles={onPickComposerFiles}
+                  attachmentAccept={attachmentAccept(composerUsesSingleNativeMedia ? "channelHub" : "chat")}
                   onRemoveComposerFile={removeComposerFile}
                   composerFiles={composerFiles}
                   uploadPercent={uploadPercent}

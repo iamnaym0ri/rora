@@ -1,5 +1,6 @@
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useRef, useState } from "react";
+import useModalFocus from "../../mobile/useModalFocus.js";
 import { X as XIcon } from "lucide-react";
 import { fetchGifSearch, fetchGifTrending, mapGifProviderError } from "../lib/gifProviderClient.js";
 import LoadingState from "../../../components/LoadingState.jsx";
@@ -123,6 +124,10 @@ export default function GifPickerModal({
     return () => window.removeEventListener("keydown", onEscape);
   }, [open, onClose]);
   useDismissLayer(Boolean(open), onClose);
+  // The shared focus contract (its own Escape handler stays): focus moves in on
+  // open and back to the composer on close, and what is behind is inert.
+  const cardRef = useRef(null);
+  useModalFocus({ active: Boolean(open), containerRef: cardRef });
 
   useEffect(() => {
     if (!open) return;
@@ -141,8 +146,8 @@ export default function GifPickerModal({
   const hasResults = results.length > 0;
 
   return (
-    <div className="main-gif-modal" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="main-gif-modal-card" onClick={(event) => event.stopPropagation()}>
+    <div className="main-gif-modal" role="dialog" aria-modal="true" aria-label="GIF picker" onClick={onClose}>
+      <div ref={cardRef} className="main-gif-modal-card" onClick={(event) => event.stopPropagation()}>
         <header>
           <h4>GIF Picker</h4>
           <button type="button" className="main-gif-close-btn" onClick={onClose} aria-label="Close GIF picker">
@@ -160,6 +165,7 @@ export default function GifPickerModal({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search GIFs"
+              aria-label="Search GIFs"
             />
             {loading ? (
               <div className="main-empty-state">
@@ -171,10 +177,11 @@ export default function GifPickerModal({
               </div>
             ) : hasResults ? (
               <div className="main-gif-grid">
-                {results.map((gif) => (
+                {results.map((gif, index) => (
                   <button
                     key={`gif-${gif.providerId}`}
                     type="button"
+                    aria-label={gif.title || `GIF ${index + 1}`}
                     onClick={() => {
                       onSelect?.(gif);
                       onClose?.();

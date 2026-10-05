@@ -78,8 +78,23 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       if (flights.get(flightKey) === controller) flights.delete(flightKey);
     }
   }
+  // Whether the server has this scope's submission, asked by its operation ID:
+  // read-only, so it neither waits for nor disturbs a request in flight, and it
+  // never changes the journal (a load can show a sent message before its send
+  // has an answer; 8B Main closure). Null while nothing is committed.
+  async function peek(account, scope) {
+    const version = boundary.capture(), row = store.get(account, keyFor(scope));
+    if (!current(account, version) || !row || row.v !== 1 || !row.attempts) return null;
+    try {
+      const resolved = await http.get(`/rora/main/actions/${row.kind}/${row.id}`);
+      return current(account, version) ? { data: resolved.data.result, reconciled: true } : null;
+    } catch (error) {
+      if (error?.response?.status === 404 && error?.response?.data?.code === 'operation_not_found') return null;
+      throw error;
+    }
+  }
   return {
-    get, run,
+    get, run, peek,
     cancel(account, scope) { flights.get(`${account}:${scope}`)?.abort(); },
     clear(account, scope) {
       const row = get(account, scope);

@@ -1,0 +1,16 @@
+{
+  "selected": 36,
+  "matchingSourceBlobs": 36,
+  "parsed": 35,
+  "missingRelativeImports": [
+    {
+      "from": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "import": "../mobile/swipeGestures.js"
+    },
+    {
+      "from": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "import": "../../platform/notificationBridge.js"
+    }
+  ],
+  "badBlobs": []
+}

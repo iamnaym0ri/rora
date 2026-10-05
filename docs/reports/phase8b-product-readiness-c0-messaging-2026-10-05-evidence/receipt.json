@@ -1,0 +1,64 @@
+{
+  "track": "server-helper-c0-messaging-review",
+  "stage": "Main",
+  "inputCandidate": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6",
+  "integrationBase": "fec33418f65f2e7c755e5299fc0783592c18eced",
+  "backendReportedByLead": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
+  "integrationReadiness": "Reviewed source is usable with the lead-owned dependency bundle; helper commit alone is not a complete frontend build.",
+  "selectedManifest": "selected-c0-blobs.json",
+  "selectedCount": 36,
+  "sourceBytes": "36 of 36 exact C0 Git blobs",
+  "addedReviewTest": "rora-frontend/src/main/contracts/c0MessagingIntegration.test.mjs",
+  "rejectedReviewedPaths": [],
+  "requiredLeadIntegrationPaths": [
+    "rora-frontend/src/platform/notificationBridge.js",
+    "rora-frontend/src/main/mobile/swipeGestures.js",
+    "rora-frontend/src/main/MainContext.jsx",
+    "rora-frontend/src/main/main.css"
+  ],
+  "notImportedBrowserTests": [
+    "rora-frontend/tests/visual/messages-realtime-polling.spec.ts",
+    "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts"
+  ],
+  "pending": [
+    {
+      "finding": "C1 DM profile roundtrip history/scroll",
+      "paths": [
+        "rora-frontend/src/main/messages/MessagesSection.jsx",
+        "rora-frontend/src/main/messages/hooks/useMessageScroll.js"
+      ],
+      "status": "C0 reread retention is reviewed; remount memory is limited to 40 rows. Later C1 source/device acceptance is not claimed."
+    },
+    {
+      "finding": "Combined browser and physical acceptance",
+      "status": "Lead owns combined browser run; phone tracks own actual installed-source and physical proof."
+    }
+  ],
+  "checks": {
+    "targetedNodeTests": {
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0
+    },
+    "babelParse": {
+      "passed": 35,
+      "failed": 0
+    },
+    "missingDirectImports": [
+      "../mobile/swipeGestures.js",
+      "../../platform/notificationBridge.js"
+    ],
+    "heavyBuild": "not run, per assigned coordination",
+    "productionChanges": "none"
+  },
+  "limitations": [
+    "Read response omits changed; C0 safely rereads rather than crediting a guessed own-read echo.",
+    "Queue entries awaiting the active journal slot are in component memory; this review does not establish process-kill recovery of every queued draft.",
+    "Reread preservation beyond the 200-row server window does not refresh edits/deletes outside that window."
+  ],
+  "updatedAtUtc": "2026-10-05T21:15:31.231292+00:00",
+  "backendTree": "92c116844b7a2db46d6456ee0ee9925ae0ff1774",
+  "backendLocalEquivalent": "67da3cb0ec85eda948cc03675c1ca72823f0d2c0",
+  "publishedIntegrationBaseEquivalent": "66690b371198ac3ed6909ab6fc5e839458e9c1b3",
+  "integrationBaseTree": "8dc11ec7ecb9cd5d16349ea5201f9d76f69bfa3d"
+}
