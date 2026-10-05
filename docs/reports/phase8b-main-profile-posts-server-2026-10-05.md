@@ -21,10 +21,12 @@ Exact client contract: `docs/mobile/main-profile-posts-contract-2026-10-05.md`, 
 
 The first fixture iterations caught test setup assumptions: enforced classifications must be written under the existing moderator writer context, PostgreSQL dates need the same textual representation PostgREST supplies, and projection needs the declared synthetic trusted storage origin. Tests were corrected to exercise actual canonical enforcement, not to substitute policy mocks. Sign-in is a fixture double; all route/DB/content authority remains real. External egress is blocked by the existing proof helper.
 
-The committed evidence receipt records the exact tested source. Synthetic clone/postgrest resources are removed by test teardown. Production data and storage were never touched.
+Exact tested implementation: `a14fd6e7befde28aa7474852c0efa8d2d69685ed`. The clean committed-source run at 20:24:08 UTC reports nine passing stack cases and zero tracked uncommitted files in `docs/reports/phase8b-main-profile-posts-server-2026-10-05-evidence/receipt.json`. Synthetic clone/postgrest resources are removed by test teardown. Production data and storage were never touched.
 
 ## Remaining boundaries
 
 Ready for lead review/integration as an additive Main backend dependency. Lead publishes the exact code pin, review result and deployment in the single server status receipt. This helper does not claim live rollout or device acceptance. The shared UI still needs to consume the documented profile endpoint, honor unavailable notices and bounded empty pages, and exercise restart, visible detail/share and confirmed deletion on phones.
 
 No migration or environment change is required. This additive route does not alter old client requests. A rollback can remove the scoped code without data rollback. No Main editing feature was created.
+
+The lead is independently making Main deletion transactional. This helper did not change `deleteOwnedMainContent`; its tests call the existing delete API. After integration, rerun the profile proof with the lead's deletion migration applied in the isolated clone (or a refreshed current-schema template), as well as the lead's own transaction proof. The helper's local clean-source receipt predates that separate deletion implementation.
