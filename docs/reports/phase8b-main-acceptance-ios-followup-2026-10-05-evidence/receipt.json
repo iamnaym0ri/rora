@@ -1,0 +1,35 @@
+{
+  "track": "ios",
+  "checkpoint": "B-1 (common B adopted, installed, smoke-tested; iOS-native text-size change published)",
+  "generatedUtc": "2026-10-05T18:58:00Z",
+  "worktree": "/Users/josh/Projects/rora-ios-p8b",
+  "branch": "ios/phase-8b-device-testing",
+  "commonB": "6397f654d895604caede416f54693beeedb30b41",
+  "iosMergeOfB": "e2cc6ea3714fba6e412d730f370b2050d3ec0382 (merge of Android 7f93d4c0 = B + docs-only reports; non-docs tree identical to B)",
+  "iosNativeForBNext": "04ffe41f0274487fa8f3829746c8bdc9b32edff5 (text size; iOS-native only)",
+  "reportOnlyTip": "the docs commit carrying this receipt (docs only)",
+  "installed": {
+    "build": "mcb1", "source": "B 6397f654 (via e2cc6ea3)", "configuration": "Debug, Apple Development, team 9W8CN9V8NR, com.rorasocial.app 1.0.0 (1)",
+    "installedUtc": "2026-10-05T18:33:47Z", "reinstalledUtc": "2026-10-05T18:53:39Z (after the text-size test build)",
+    "sha256": {"App": "95de7b7f942d37337f38862f2b8fa3b494e92cdfe5000d07efcc99a72cb368d0", "App.debug.dylib": "175de5da7745f0aa08ef6c55149660e1c31be1cd633d5fac8871dd0eed76cf9c", "NSE": "f270e56075cf0129765a6813f00400a8158d16544d2720169b27341afab7c048", "NSE.debug.dylib": "cca65709b3b4031c930005bfd95291b3f9dac4bc8cf911c35425517814b3affd", "index.html": "ae740996368db4d802a48438ad7cb443003053b6f6ccfa35a1ac80c07b586088"},
+    "webManifest": {"files": 159, "sha256": "a317d67bc56dcbdad20d417026d2165644703bb09015a0fd33d2cd3ae72188b7"},
+    "entitlementsVerified": true, "diagnosticStrings": 0, "codesign": "OK",
+    "state": "account 28, binding active, server badge 2 (28), 0 delivered"
+  },
+  "releaseArchiveOfB": {"result": "ARCHIVE SUCCEEDED", "debugDylibs": 0, "webManifestEqualsDebug": true, "App": "b393b1d9ecf7dd8fc8e9b7fb8c5f2829ba0b5e3187742c7652556f3711c3901a", "NSE": "7d64fe09cbbc052174f983293dab397a95b75b4160d4a4980a127f7a0135544f", "distributionProof": false},
+  "testBuildTextSize": {"build": "mcb2t", "treeIdenticalTo": "04ffe41f", "App": "224cdb0979dc9f68405c8e9d442575c450157a8976f9b6b39ddf63abe0348ba9", "installedUtc": "2026-10-05T18:48:34Z", "replacedBy": "mcb1 at 18:53:39Z"},
+  "deployedServer": {"sha": "1941fe5ef4d6d41136f347e2a6946315b646930c"},
+  "contract": {"version": "r5", "protocol": 2, "cohort": "28,30", "apns": "development"},
+  "tests": {"legalBindings": "306, 0 mismatched", "testMobile": "149/149", "testAccountState": "99/99", "swiftFixturesFloor": 131},
+  "smokeOnB": {
+    "PASS": ["S2 Reader/Showcase/Channel Hub render and Exit Verse returns to /main/feed", "S1 Create on Main opens composer (closed, nothing posted)", "S3 Block/Report presence friend+non-friend", "S4 mail links let through; share Email handed to iOS Mail", "S5 dead Delete posts gone", "Load older through resume (120 kept, composite since cursor)", "full-screen chat", "comments sheet above dock", "tab routing"],
+    "FAIL": ["Back from a DM's profile after Load older returns 40 messages at scrollTop 0 (shared)"],
+    "TO_CONFIRM": ["Verse Command Panel launcher has no click handler (VoiceOver activation) - W-M"],
+    "OBSERVATION": ["text clips in shared CSS at 200 %", "bottom sheet animates under Reduce Motion (inbox panel does not)", "Reader title under status bar; Showcase featured picture showed alt text (Verse phase)"]
+  },
+  "inboxBaselineOnB": {"apiEvents": 30, "types": {"direct_message_received": 30}, "actorIdPresent": 30, "actorUsernamePresent": 0, "actorDisplayNamePresent": 0, "actorPfpPresent": 0, "groupKeyPresent": 0, "distinctTargetIds": 30, "clientFallback": "getInboxActorName -> 'Someone'"},
+  "fixtures": {"created": [], "ownerCleanup": ["discard the unsent 'Shared from Rora' compose in iOS Mail (from the S4 hand-off test, 18:39:45Z)"]},
+  "pushed": ["e2cc6ea3 (merge of B)", "04ffe41f (iOS text size)"],
+  "dependencies": ["Android: B-next with 04ffe41f, shared items in the report", "server: inbox identity/grouping data, S8, F1", "owner/coordinator: windows W-A, W-I, W-S, W-M"],
+  "smallestOwnerAction": "Discard the unsent Mail compose; dismiss the iOS Google-account password prompt on the iPhone; book W-I"
+}
