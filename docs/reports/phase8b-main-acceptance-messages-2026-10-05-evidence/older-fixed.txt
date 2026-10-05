@@ -1,0 +1,15 @@
+(node:165908) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:165908) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-main-acceptance-messages/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-main-acceptance-messages/package.json.
+✔ Main older pages deliver every equal-time row exactly once with stable numeric-ID ordering (2456.603367ms)
+✔ Main accepts a legacy timestamp and composite cursor after its anchor is edited/deleted; since and read semantics stay intact (256.875613ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6306.968345

@@ -1,3 +1,5 @@
+> **Update 2026-10-05 (B-next `a8bda457`, commit `b1b64112`):** the type mismatch below is resolved in the client: each send surface (Main/Look Into DM through uploadChat: 3 x 12 MiB of CHAT_ALLOWED_MIME; Look Into reply into a Channel Hub: 1 x 10 MiB of images, PDF and text) offers and keeps only what its server parser takes, with inline reasons; `attachmentTypes.test.mjs` fails if the client lists drift from `multer.js`. Device check in W-A. The original analysis is kept below.
+
 # DM attachment limits: client vs server (read-only source comparison, 2026-10-05)
 
 Source: worktree `android/phase8b-device-testing` at commit `afab5962` (contains server `main` 3b28b1c0 / live code 235840be).

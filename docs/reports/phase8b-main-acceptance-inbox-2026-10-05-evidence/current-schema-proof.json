@@ -1,0 +1,138 @@
+{
+  "serverCommit": "e5acb05cf755a848cbad0f4c149636e463c1536f",
+  "uncommittedFiles": 5,
+  "cases": [
+    {
+      "name": "migration-repeat-rollback-reapply-ACL",
+      "legacyWriterUnchanged": true,
+      "unauthenticated": 401
+    },
+    {
+      "name": "producer-retry-current-identity",
+      "messages": 3,
+      "deliveryEvents": 3,
+      "rows": 1,
+      "unread": 3
+    },
+    {
+      "name": "full-grouping-stable-pagination",
+      "deliveryEvents": 3108,
+      "conversations": 2,
+      "exactMessages": 3108,
+      "display": "9+",
+      "foreignTokenStatus": 400
+    },
+    {
+      "name": "group-authorized-sender-summary",
+      "senders": 2,
+      "rows": 1,
+      "unavailableIdentitySuppressed": true,
+      "closedSeatSuppressed": true
+    },
+    {
+      "name": "ack-legacy-read-explicit-mark-all",
+      "unloadedRowsIncluded": true,
+      "before": 5,
+      "newerPreserved": 1,
+      "afterFreshRead": 0,
+      "actionableRetained": true
+    },
+    {
+      "name": "dismiss-watermark-reappearance",
+      "retrySafe": true,
+      "canonicalUnreadPreserved": 4
+    },
+    {
+      "name": "equal-time-successor-monotonic-read",
+      "unseenTieUnread": true,
+      "freshCompleteSnapshotClears": true,
+      "noReadRegression": true
+    },
+    {
+      "name": "action-authority-expiry",
+      "foreignItems": 400,
+      "forged": 400,
+      "expired": 409,
+      "membershipRechecked": true,
+      "emptyReadAllSafe": true
+    },
+    {
+      "name": "late-commit-snapshot-isolation",
+      "lowerIdExcluded": true,
+      "lateCarrierNotDismissed": true,
+      "refreshRetainsConversation": true
+    },
+    {
+      "name": "count-labels-filters-read-elsewhere",
+      "labels": [
+        "1",
+        "2",
+        "9+"
+      ],
+      "sections": 6,
+      "newActivityReusesId": true
+    },
+    {
+      "name": "historical-unavailable-identity-and-system-copy",
+      "deletedActorRedacted": true,
+      "systemNoticesPreserved": true
+    },
+    {
+      "name": "protected-avatar-live-authority-on-clone",
+      "authorizedGateway": true,
+      "privateAvatarNull": true,
+      "blockedConversationHidden": true
+    }
+  ],
+  "functionBaseline": [],
+  "migrationSha256": "403d5690a40511d9300af2372d4ed3a460fb81c89d7b17b5f6eccf73bb997cd2",
+  "rollbackSha256": "160bdfe677e4381f20a15658c9cf60fdcb91fd2c69ce85646fbfc6045f9f3884",
+  "functionForward": [
+    {
+      "signature": "inbox_conversation_snapshot_v2(bigint,bigint,bigint[])",
+      "definition_md5": "ff473b3b9b4d330d151eba2c0b8326a9",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "proacl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    },
+    {
+      "signature": "main_thread_unread_counts_v1(bigint)",
+      "definition_md5": "95c4b3ced17e9e337ae452c0bcf2beec",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "proacl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    },
+    {
+      "signature": "main_unread_message_count_v1(bigint)",
+      "definition_md5": "00801e542a7e638188f531768487d4b4",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "proacl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    },
+    {
+      "signature": "mutate_inbox_presentation_v2(bigint,text,bigint,text[],jsonb,bigint[])",
+      "definition_md5": "43448a40a6d62490eaf39fb94f68b67e",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "proacl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres"
+    }
+  ],
+  "functionRollback": [],
+  "largeSnapshot": {
+    "cursorBytes": 334,
+    "actionBytes": 264,
+    "observed": 3107
+  }
+}

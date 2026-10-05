@@ -513,6 +513,8 @@ img.rora-media-inline[data-media-state="ready"] {
   .rora-device-overlay,
   .rora-device-panel,
   .rora-select-menu { animation: none; }
+  /* No settle or exit slide after a swipe either (useSwipeDownToClose). */
+  .rora-device-panel { transition: none; }
 }
 
 /* Covers the screen while a notification tap is being resolved, so the tap

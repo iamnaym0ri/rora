@@ -948,6 +948,8 @@ export default function ProfileSection() {
   ));
   const [loading, setLoading] = useState(() => !profile);
   const [error, setError] = useState("");
+  // The person whose profile this is, when the viewer has blocked them.
+  const [blockedByViewer, setBlockedByViewer] = useState(null);
   const [mode, setMode] = useState("content");
   const [profileStreamPinned, setProfileStreamPinned] = useState(false);
   // When the user flips between Posts and Saved, snap the stream pane into
@@ -1558,6 +1560,7 @@ export default function ProfileSection() {
       username: routeUsername,
       canonicalUsername: routeUsername,
     }));
+    setBlockedByViewer(null);
     // Your own profile, remembered, stays on screen while it is looked up.
     const viewer = { id: user?.id, username: user?.username };
     const remembered = opensOwnProfile(routeUsername, null, viewer) ? rememberedOwnProfile(viewer.id) : null;
@@ -1652,6 +1655,19 @@ export default function ProfileSection() {
         : status === 403
           ? "unavailable"
           : "error";
+
+      // The server answers 403 either way a block runs, on purpose (it never
+      // tells someone they were blocked). The viewer's own block list says
+      // whether they blocked this person: then the page says so and offers
+      // Unblock, instead of a Retry that can never work (8B Main acceptance,
+      // found blocking from a profile on the A16).
+      if (status === 403 && !isGuestProfileShareMode) {
+        const mine = await axios.get("/rora/main/settings/blocks")
+          .then((res) => (res?.data?.blocks || []).find((row) => normalizeHandle(row?.user?.username || "").toLowerCase() === routeUsername.toLowerCase()))
+          .catch(() => null);
+        if (resolveGenerationRef.current !== generation) return buildRouteProfileState();
+        if (mine?.user?.id != null) setBlockedByViewer({ id: Number(mine.user.id), username: mine.user.username, name: mine.user.name || mine.user.username });
+      }
 
       setRouteProfileState(buildRouteProfileState({
         status: nextStatus,
@@ -5316,6 +5332,25 @@ export default function ProfileSection() {
       <section className={`main-section main-profile-section${isPhone ? " is-phone-profile" : ""}`}>
         <div className="main-empty-state">
           <LoadingState />
+        </div>
+      </section>
+    );
+  }
+
+  if (blockedByViewer && !profile) {
+    return (
+      <section className={`main-section main-profile-section${isPhone ? " is-phone-profile" : ""}`}>
+        <div className="main-empty-state" data-role="profile-blocked-by-viewer">
+          <p>{`You blocked @${blockedByViewer.username}.`}</p>
+          <button
+            type="button"
+            onClick={async () => {
+              const result = await openBlock(blockedByViewer);
+              if (result?.action === "cleared") await reloadProfileSurface();
+            }}
+          >
+            Unblock
+          </button>
         </div>
       </section>
     );

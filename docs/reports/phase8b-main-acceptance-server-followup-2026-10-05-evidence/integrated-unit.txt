@@ -1,0 +1,114 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-p8b-main/backend-logic
+
+✔ a cursor is split at its last bar (3.656451ms)
+✔ a cursor with a timestamp and an id selects what follows it in (created_at, id) order (6.357365ms)
+✔ Look Into ids are uuids; microseconds and Z timestamps are accepted (0.440183ms)
+✔ without a usable id the comparison is the one it always was (0.806802ms)
+✔ an unknown id type is a programming error (0.753911ms)
+✔ older history compares the timestamp and numeric id without dropping microseconds (0.452627ms)
+✔ legacy older timestamps and malformed ids keep the safe scalar filter (0.437674ms)
+ ❯ tests/messageCursor.test.mjs (0 test)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.982997
+✔ the chat limits are 3 files of 12 MB, and all four shared-parser routes declare exactly that (3.546255ms)
+ ❯ tests/chatAttachmentLimits.test.mjs (0 test)
+✔ three attachments are accepted (49.296698ms)
+[12:09:16.426] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[12:09:17.994] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[12:09:17.996] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[12:09:18.000] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[12:09:18.002] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[12:09:18.007] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[12:09:18.011] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[12:09:18.027] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "feedService.post"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[12:09:18.029] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[12:09:18.029] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[12:09:18.030] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[12:09:18.031] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[12:09:18.032] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/chatAttachmentLimits.test.mjs [ tests/chatAttachmentLimits.test.mjs ]
+Error: No test suite found in file /home/iamnaym0ri/projects/rora-p8b-main/backend-logic/tests/chatAttachmentLimits.test.mjs
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/messageCursor.test.mjs [ tests/messageCursor.test.mjs ]
+Error: No test suite found in file /home/iamnaym0ri/projects/rora-p8b-main/backend-logic/tests/messageCursor.test.mjs
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  68 passed (68)
+   Start at  12:09:13
+   Duration  4.48s (transform 3.89s, setup 0ms, import 6.97s, tests 712ms, environment 1ms)
+

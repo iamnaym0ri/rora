@@ -1,0 +1,7 @@
+{
+  "check": "S3 actual behaviour on the A16 (mc-b2 = B 6397f654), controlled accounts 30 → 54 (rora, not friends)",
+  "block": { "at": "18:36:22.788Z-18:36:23.506Z", "request": "POST /rora/main/settings/blocks 200", "relationAfter": { "relation": "block", "blocked": true } , "result": "PASS" },
+  "unblockFromProfile": { "result": "NOT POSSIBLE: after blocking, /profile/rora shows only an error state with Retry (no '…', no Unblock, no explanation) — UX defect, see report" },
+  "unblockFromVerseSettings": { "at": "~18:38Z", "path": "/verse-settings › Blocked Users › Unblock", "relationAfter": { "relation": null, "blocked": false }, "result": "PASS (state restored)" },
+  "report": { "at": "~18:39Z", "dialog": "named sheet 'Report' with 13 categories and Cancel", "closedWith": "Cancel", "dialogsAfter": 0, "submitted": false, "result": "PASS (open/cancel); submission is a W-M row with the server's moderator" }
+}

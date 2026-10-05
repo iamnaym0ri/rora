@@ -1,0 +1,38 @@
+{
+  "at": "2026-10-05T19:23:36.272Z",
+  "probes": [
+    {
+      "at": "2026-10-05T19:23:36.868Z",
+      "http": 200,
+      "status": "ok",
+      "source": "6b88d0c3a341061a2e078bde50852f3663331330",
+      "dependencies": {
+        "supabase": "healthy",
+        "sessionStore": "healthy",
+        "redis": "healthy"
+      }
+    },
+    {
+      "at": "2026-10-05T19:23:42.925Z",
+      "http": 200,
+      "status": "ok",
+      "source": "6b88d0c3a341061a2e078bde50852f3663331330",
+      "dependencies": {
+        "supabase": "healthy",
+        "sessionStore": "healthy",
+        "redis": "healthy"
+      }
+    },
+    {
+      "at": "2026-10-05T19:23:48.411Z",
+      "http": 200,
+      "status": "ok",
+      "source": "6b88d0c3a341061a2e078bde50852f3663331330",
+      "dependencies": {
+        "supabase": "healthy",
+        "sessionStore": "healthy",
+        "redis": "healthy"
+      }
+    }
+  ]
+}

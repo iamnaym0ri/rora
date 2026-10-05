@@ -6,6 +6,17 @@ dock/top bar/menu, the five sections, settings registry, composer, messages, inb
 ledger. A large unit count is not device coverage: unit/fixture results are labelled as such and never counted as a
 device PASS.
 
+> **Update 2026-10-05 19:10Z (B-next `a8bda457`, mc-n1 on the A16; follow-up report `phase8b-main-acceptance-android-followup-2026-10-05.md`).** Rows below keep their original text; these supersede them where they differ:
+> - **C8/C11 (Main composer, delete own content):** Create on Main reachable on phones (S1, `6397f654`); a Private tweet published live; author Delete from the composer's "Posted to Main" panel PASS (live, real taps), error path PASS (harness failure, live retry). **Gap:** Main posts appear nowhere after publishing (Feed = joined Verses, profile = Verse library): product decision with the coordinator.
+> - **C12 (edit/create feedback):** held/refused screens PASS (harness answers, mc-b1); held Main create built (`14c6cb58`), DEPENDENCY HOLD on S-next; live held edit DEPENDENCY HOLD on F1.
+> - **D12 (inbox):** section swipes, tabs and rows PASS on the A16 (mc-n1, real touch); identity and one-row-per-conversation DEPENDENCY HOLD on the server (data gap at the DM producer; contract proposal in the follow-up evidence).
+> - **F7 (Load older):** PASS on the A16 (mc-b1, reads only: since loads, older page, reconnect reread of 80); beyond the 200 cap unit-proven (`c05bb6c8`); peer/own-send races in W-A.
+> - **F14/F15 (attachments):** types aligned per surface with the server (`b1b64112`), unit-proven; device check of the chooser in W-A.
+> - **A7 (logout):** PASS on the A16 side (mc-b2, 17:43Z); server correlation requested.
+> - **S3 (Block/Report from a profile):** Block PASS (live), Unblock from Verse Settings PASS, blocked-profile view with Unblock PASS (mc-n1, real taps); Report open/cancel PASS; submission in W-M with the server's moderator.
+> - **L3 (larger text, reduced motion):** Reduce Motion fades and larger-text marker PASS on the A16 (mc-n1); iPhone Dynamic Type needs the iMac's native bridge (shared hook `rora:text-scale`).
+> - **J2 (camera permission):** PASS (mc-b2), carried.
+
 **Statuses:** PASS · FAIL · NOT RUN · DEP HOLD (= DEPENDENCY HOLD) · PLAT LIMIT (= PLATFORM LIMIT, evidenced) · n/a.
 
 **Corrections applied (brief §3, coordinator, 2026-10-05; they supersede the phone and server reports):**

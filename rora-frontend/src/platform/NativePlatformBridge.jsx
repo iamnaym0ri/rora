@@ -12,6 +12,8 @@ import { apiOrigin } from './nativeMedia.js';
 import { setMediaActive } from "./mediaLifecycle.js";
 // Registers the Android keyboard report before any screen needs it (login included).
 import './nativeKeyboard.js';
+// Marks <html> while the platform draws text larger than the design size (main.css).
+import './textScale.js';
 import { syncNotificationState } from './notificationBridge.js';
 import { useEffect, useRef, useState } from 'react';
 import { PushNotifications } from '@capacitor/push-notifications';

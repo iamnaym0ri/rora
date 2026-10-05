@@ -14,7 +14,7 @@ import {
   openMessageRows,
   protectedConversationsMode,
 } from "../contracts/protectedConversations.js";
-import { afterMessageCursor, parseMessageCursor } from "../contracts/messageCursor.js";
+import { afterMessageCursor, beforeMessageCursor, parseMessageCursor } from "../contracts/messageCursor.js";
 
 // The JSON-file store behind `RORA_ALLOW_MAIN_RUNTIME_FALLBACK` is a development
 // artifact: bodies there are never sealed. Only the DB path speaks the codec.
@@ -85,13 +85,23 @@ async function detectMode() {
   return cachedMode;
 }
 
+function compareMessageIds(a, b) {
+  // Main database IDs are bigint. Lexical ordering would put 10 before 9 at
+  // a historical timestamp tie, disagreeing with the cursor's SQL ordering.
+  if (/^\d+$/.test(String(a)) && /^\d+$/.test(String(b))) {
+    const left = BigInt(a), right = BigInt(b);
+    return left < right ? -1 : left > right ? 1 : 0;
+  }
+  return String(a).localeCompare(String(b));
+}
+
 function sortMessagesAsc(rows = []) {
   return [...rows].sort((a, b) => {
     const at = String(a.created_at || a.createdAt || "");
     const bt = String(b.created_at || b.createdAt || "");
     if (at < bt) return -1;
     if (at > bt) return 1;
-    return String(a.id).localeCompare(String(b.id));
+    return compareMessageIds(a.id, b.id);
   });
 }
 
@@ -101,7 +111,7 @@ function sortMessagesDesc(rows = []) {
     const bt = String(b.created_at || b.createdAt || "");
     if (at > bt) return -1;
     if (at < bt) return 1;
-    return String(b.id).localeCompare(String(a.id));
+    return compareMessageIds(b.id, a.id);
   });
 }
 
@@ -196,9 +206,9 @@ async function listThreadsFromDb(userId) {
     .order("created_at", { ascending: false })
     .limit(3000);
   if (messageError) throw messageError;
-  // Up to 3,000 rows feed the unread counts, which never read a body. Only the
-  // newest message of each listed thread is shown, so only those are opened —
-  // one decryption per thread, not one per scanned row.
+  // The bounded scan supplies recent previews only. Unread counts below use
+  // the same exact SQL authority as the inbox and badge, not this row ceiling.
+  // Only the newest message of each listed thread is opened.
   const allMessages = sealedMessages || [];
 
   const byThreadParticipants = new Map();
@@ -221,21 +231,11 @@ async function listThreadsFromDb(userId) {
     }
   }
 
-  const unreadByThread = new Map();
-  for (const msg of allMessages || []) {
-    const key = String(msg.thread_id);
-    const self = selfByThread.get(key);
-    const lastRead = self?.last_read_at || null;
-    // Your OWN messages are never unread to you. Without this check a thread
-    // reports every message in it, including the ones you sent — invisible in
-    // normal use because sending auto-marks you read, but wrong the moment
-    // your own message is newer than your last_read_at (a send that failed to
-    // mark, a second device, a restored backup).
-    if (Number(msg.sender_id) === Number(userId)) continue;
-    if (!lastRead || String(msg.created_at || "") > String(lastRead)) {
-      unreadByThread.set(key, Number(unreadByThread.get(key) || 0) + 1);
-    }
-  }
+  const { data: unreadRows, error: unreadError } = await supabase
+    .rpc("main_thread_unread_counts_v1", { p_user_id: Number(userId) })
+    .in("thread_id", threadIds);
+  if (unreadError) throw unreadError;
+  const unreadByThread = new Map((unreadRows || []).map(row => [String(row.thread_id), Number(row.unread_count)]));
 
   const out = (threads || []).map((thread) =>
     shapeThreadSummary({
@@ -390,15 +390,16 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
     };
   }
 
-  // Default mode: paginate backwards from newest
+  // Default mode: paginate backwards from newest, including historical ties.
   let messageQuery = supabase
     .from("main_messages")
     .select("id, thread_id, sender_id, body, body_enc, meta, attachments, created_at, edited_at")
     .eq("thread_id", threadId)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(requestedLimit + 1);
 
-  if (before) messageQuery = messageQuery.lt("created_at", before);
+  if (before) messageQuery = beforeMessageCursor(messageQuery, parseMessageCursor(before));
 
   const { data: messages, error: messageError } = await messageQuery;
   if (messageError) throw messageError;
@@ -407,7 +408,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
   const hasMore = messageRows.length > requestedLimit;
   const pagedRows = messageRows.slice(0, requestedLimit);
   const oldest = pagedRows[pagedRows.length - 1];
-  const nextBefore = hasMore ? (oldest?.created_at || null) : null;
+  const nextBefore = hasMore && oldest ? `${oldest.created_at}|${oldest.id}` : null;
 
   return {
     thread: shapeThreadSummary({
@@ -448,13 +449,17 @@ async function getThreadFromFile(userId, threadId, { limit = 60, before = null }
   const requestedLimit = Math.max(1, Math.min(Number(limit) || 60, 200));
   let messages = state.messages.filter((m) => String(m.threadId) === String(threadId));
   if (before) {
-    messages = messages.filter((m) => String(m.createdAt || "") < String(before));
+    const cursor = parseMessageCursor(before);
+    messages = messages.filter((m) => {
+      const at = String(m.createdAt || "");
+      return at < cursor.ts || (at === cursor.ts && cursor.id != null && compareMessageIds(m.id, cursor.id) < 0);
+    });
   }
   messages = sortMessagesDesc(messages);
   const hasMore = messages.length > requestedLimit;
   const paged = messages.slice(0, requestedLimit);
   const oldest = paged[paged.length - 1];
-  const nextBefore = hasMore ? (oldest?.createdAt || null) : null;
+  const nextBefore = hasMore && oldest ? `${oldest.createdAt}|${oldest.id}` : null;
 
   return {
     thread: shapeThreadSummary({
@@ -1034,27 +1039,10 @@ export async function markThreadRead({ threadId, userId, readAt = null, announce
   return marker;
 }
 
-/**
- * Total unread DMs for a user — the number behind the Messages dock badge.
- *
- * This used to fold `listThreadsForUser`, which costs FOUR round trips and
- * builds full thread summaries (participants, last message, titles) purely to
- * sum one integer. The badge polls on every authenticated page, so that was
- * the single most expensive recurring query in the product.
- *
- * Two round trips now: the caller's own seats, then the messages in those
- * threads that are newer than the earliest seat's read position. Bounded the
- * same way the Look Into counter is — floored by `last_read_at` and capped —
- * so cost tracks UNREAD messages, not history.
- *
- * `main_message_participants.last_read_at` is NOT NULL, so there is always a
- * floor here (unlike `dm_members`, where a null means "never read").
- *
- * Keeps the file-mode fallback: `listThreadsFromFile` already computes this
- * correctly and the dev fallback path must not silently diverge.
+/** Exact incoming-message count across the caller's open seats. The scalar
+ * aggregate avoids both the former 500-message scan cap and PostgREST's row
+ * ceiling. File-mode keeps its existing development fallback.
  */
-const UNREAD_SCAN_CAP = 500;
-
 export async function countUnreadThreads(userId) {
   const mode = await detectMode();
   if (mode === "file") {
@@ -1063,49 +1051,9 @@ export async function countUnreadThreads(userId) {
   }
 
   try {
-    const { data: seats, error: seatError } = await supabase
-      .from("main_message_participants")
-      .select("thread_id, last_read_at")
-      .eq("user_id", userId)
-      // Same rail filter as listThreadsFromDb. A closed thread has no row to
-      // click, so counting it would leave a badge the user cannot clear.
-      .is("closed_at", null);
-    if (seatError) throw seatError;
-
-    const rows = seats || [];
-    if (rows.length === 0) return 0;
-
-    const threadIds = [...new Set(rows.map((row) => row.thread_id).filter((id) => id != null))];
-    if (threadIds.length === 0) return 0;
-
-    const floor = rows
-      .map((row) => row.last_read_at)
-      .filter(Boolean)
-      .sort()[0] || null;
-
-    let query = supabase
-      .from("main_messages")
-      .select("thread_id, sender_id, created_at")
-      .in("thread_id", threadIds)
-      // Your own messages are never unread to you. Excluded in the query so
-      // the cap is spent on rows that can actually count.
-      .neq("sender_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(UNREAD_SCAN_CAP);
-    if (floor) query = query.gt("created_at", floor);
-
-    const { data: messages, error: messageError } = await query;
-    if (messageError) throw messageError;
-
-    const readAt = new Map(rows.map((row) => [String(row.thread_id), row.last_read_at]));
-    let total = 0;
-    for (const message of messages || []) {
-      const lastRead = readAt.get(String(message.thread_id));
-      if (lastRead === undefined) continue; // not a thread this user belongs to
-      if (lastRead && !(String(message.created_at || "") > String(lastRead))) continue;
-      total += 1;
-    }
-    return total;
+    const { data, error } = await supabase.rpc("main_unread_message_count_v1", { p_user_id: Number(userId) });
+    if (error) throw error;
+    return Number(data || 0);
   } catch (error) {
     if (!canFallback(error)) throw error;
     cachedMode = "file";

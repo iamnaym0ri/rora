@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fullLoadLimit, MAX_PAGE_SIZE, olderCursorAfter, PAGE_SIZE, pagingAfter } from "../messages/lib/threadPaging.js";
+import { fullLoadLimit, MAX_PAGE_SIZE, olderBeyondReread, olderCursorAfter, PAGE_SIZE, pagingAfter } from "../messages/lib/threadPaging.js";
 
 /**
  * "Load older" in an open conversation (threadPaging.js, MessagesSection's
@@ -70,14 +70,37 @@ const section = readFileSync(new URL("../messages/MessagesSection.jsx", import.m
 const start = section.indexOf("const loadThread = useCallback(async (");
 const loadThread = section.slice(start, section.indexOf("}, []);", start));
 
-test("loadThread merges paging through pagingAfter only", () => {
-  assert.match(loadThread, /setPagination\(\(prev\) => pagingAfter\(prev, nextPagination, since \? "since" : appendOlder \? "older" : "full"\)\);/);
+// Rows as loadThread holds them (toMainMessage), server (created_at, id) order.
+const row = (id, at) => ({ id, createdAt: `2026-10-05T10:${String(at).padStart(2, "0")}:00.000Z` });
+
+test("a reread that cannot reach back keeps the older rows shown, oldest first", () => {
+  // 260 rows loaded (oldest 1); the reread returns the newest 200 (61..260).
+  const shown = Array.from({ length: 260 }, (_, i) => row(i + 1, Math.floor((i + 1) / 5)));
+  const snapshot = shown.slice(60);
+  const kept = olderBeyondReread(shown, snapshot);
+  assert.deepEqual(kept.map((r) => r.id), Array.from({ length: 60 }, (_, i) => i + 1));
+  // Negative control: before this, the full merge kept none of them (the page jumped).
+  assert.equal(kept.length > 0, true);
+});
+
+test("a reread that covers everything keeps nothing extra; one row on an equal instant is ordered by id", () => {
+  const shown = [row(1, 1), row(2, 2), row(3, 3)];
+  assert.deepEqual(olderBeyondReread(shown, shown), []);
+  const sameInstant = [{ id: 7, createdAt: "2026-10-05T10:00:00.000Z" }, { id: 8, createdAt: "2026-10-05T10:00:00.000Z" }];
+  assert.deepEqual(olderBeyondReread(sameInstant, [sameInstant[1]]).map((r) => r.id), [7]);
+  assert.deepEqual(olderBeyondReread(shown, []), [], "an empty answer keeps nothing extra (it is authoritative)");
+});
+
+test("loadThread merges paging through pagingAfter only, and keeps the older state when it kept older rows", () => {
+  assert.match(loadThread, /setPagination\(\(prev\) => \(keptOlder\.length > 0 \? prev : pagingAfter\(prev, nextPagination, since \? "since" : appendOlder \? "older" : "full"\)\)\);/);
   assert.equal((loadThread.match(/setPagination\(/g) || []).length, 1);
   assert.doesNotMatch(loadThread, /\.\.\.prev, \.\.\.nextPagination/);
 });
 
-test("a full load asks for fullLoadLimit; an older page that lost its cursor is dropped", () => {
-  assert.match(loadThread, /fullLoadLimit\(\{ reread: loadedThreadRef\.current === String\(threadId\), shown: loadedRowsRef\.current \}\)/);
+test("a full load asks for fullLoadLimit; an older page that lost its cursor is dropped; a reread keeps older rows", () => {
+  assert.match(loadThread, /const reread = full && loadedThreadRef\.current === String\(threadId\);/);
+  assert.match(loadThread, /fullLoadLimit\(\{ reread, shown: loadedRowsRef\.current \}\)/);
   assert.match(loadThread, /if \(appendOlder && before !== olderCursorRef\.current\) return \[\];/);
-  assert.match(loadThread, /if \(!since\) olderCursorRef\.current = olderCursorAfter\(nextPagination\);/);
+  assert.match(loadThread, /if \(!since && keptOlder\.length === 0\) olderCursorRef\.current = olderCursorAfter\(nextPagination\);/);
+  assert.match(loadThread, /\.\.\.keptOlder,\s*\.\.\.nextMessages,/);
 });

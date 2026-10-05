@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-05T19:09:13.132Z",
+  "mode": "preflight",
+  "manifest": {
+    "name": "TRACK_B_2026-10-05_inbox_conversations",
+    "sha256": "403d5690a40511d9300af2372d4ed3a460fb81c89d7b17b5f6eccf73bb997cd2",
+    "rollbackSha256": "160bdfe677e4381f20a15658c9cf60fdcb91fd2c69ce85646fbfc6045f9f3884"
+  },
+  "steps": [
+    {
+      "name": "live_catalog_matches_rehearsal",
+      "pass": true
+    }
+  ],
+  "before": [],
+  "complete": true
+}

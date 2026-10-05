@@ -1,0 +1,41 @@
+{
+  "source": "6397f654d895604caede416f54693beeedb30b41",
+  "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+  "blob": "df2b10ed5fb9b4a46c2969647e792b1dbba16257",
+  "loadRequest": [
+    "      const res = await axios.get(`/rora/main/messages/threads/${threadId}`, {",
+    "        params: {",
+    "          limit,",
+    "          ...(before ? { before } : {}),",
+    "          ...(since ? { since } : {}),",
+    "        },",
+    "      });",
+    "      if (String(threadId) !== String(selectedThreadIdRef.current) || (full && seq !== threadLoadRef.current.seq)) return [];"
+  ],
+  "pagination": [
+    "      const nextPagination = res.data?.pagination || { hasMore: false, nextBefore: null, limit: PAGE_SIZE };",
+    "      // A since answer's hasMore is about newer messages: it leaves \"Load",
+    "      // older\" alone (threadPaging.js).",
+    "      if (!since) olderCursorRef.current = olderCursorAfter(nextPagination);",
+    "      setPagination((prev) => pagingAfter(prev, nextPagination, since ? \"since\" : appendOlder ? \"older\" : \"full\"));",
+    "",
+    "      const newest = nextMessages[nextMessages.length - 1];",
+    "      const nextSince = nextPagination?.nextSince || buildCursor(newest?.createdAt, newest?.id);",
+    "      // In request order only: a load that started before the one that last"
+  ],
+  "loadOlder": [
+    "  const loadOlderMessages = useCallback(async () => {",
+    "    if (activeMode !== \"main\") return;",
+    "    if (!selectedThreadId || !pagination?.hasMore || !pagination?.nextBefore) return;",
+    "    await loadThread(selectedThreadId, {",
+    "      before: pagination.nextBefore,",
+    "      appendOlder: true,",
+    "    });",
+    "  }, [activeMode, selectedThreadId, pagination, loadThread]);"
+  ],
+  "pagingHelper": {
+    "path": "rora-frontend/src/main/messages/lib/threadPaging.js",
+    "blob": "de12d8bdb8c5c8cecf82ac7e4f96a717b5044e9d",
+    "observation": "olderCursorAfter returns answer.nextBefore verbatim; pagingAfter preserves previous older state for since answers"
+  }
+}

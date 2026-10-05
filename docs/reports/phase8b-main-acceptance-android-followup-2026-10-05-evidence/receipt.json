@@ -1,0 +1,47 @@
+{
+  "receipt": "ANDROID_B_NEXT_PROPOSED (B-next 1)",
+  "writtenAtUtc": "2026-10-05T19:08Z",
+  "track": "Android (Claude Code, Windows laptop, Galaxy A16)",
+  "worktree": "C:\\Users\\Joshua\\projects\\rora-android-testing",
+  "branch": "android/phase8b-device-testing",
+  "bNext": {
+    "buildSource": "a8bda4575b7af72dc44712ade4980cad3f63f7cc",
+    "base": "B 6397f654d895604caede416f54693beeedb30b41 (+ docs 2f6b15f7, 7f93d4c0)",
+    "codeCommitsSinceB": [
+      "14c6cb58 held Main create says 'Your post is in review' (feature-detected review)",
+      "b1b64112 attachment types per send surface from the server's parsers",
+      "c05bb6c8 a reread keeps loaded history beyond the server's 200",
+      "810dd7e1 'You blocked @name.' with Unblock instead of a dead Retry",
+      "5899f2a0 reduced motion (sheets fade, swipes settle at once) and larger-text resilience",
+      "7d973948 inbox section swipes; rows ready for one row per conversation; no 'Someone'",
+      "a8bda457 author can delete the Main post just published or held (confirmed)"
+    ],
+    "serverIncluded": "S 1941fe5ef4d6d41136f347e2a6946315b646930c (docs 62adecf9); S-next not yet published at 18:50Z",
+    "iosIncluded": "e469579077c3ffa8ab89b97f6d1adf6dd5d34e0d (native 046d6e5e); later iOS commits are docs or merges of Android",
+    "reportOnlySuccessor": "the docs commit that adds this receipt (read its SHA from git; not the build source)",
+    "legalBindings": "306 verified; no bound file changed since B",
+    "capabilityHeader": "X-Rora-Client caps = editorial_journal,gallery_showcase,chat_community,reader,showcase_wall,channel_hub (unchanged since B)",
+    "dirtyAtBuild": "0 changes under rora-frontend and shared"
+  },
+  "installedOnA16": {
+    "build": "mc-n1",
+    "apkSha256": "efc8d5873d1526d5d862557872bbd8222ba55bbf4c0629a185a8ccadc69618fa",
+    "apkBytes": 25036194,
+    "installedMatchesBuilt": true,
+    "signer": "laptop Android Debug, SHA-256 2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "version": "1.0.0 (2), debuggable, release profile; code 4 unused",
+    "installedAtUtc": "2026-10-05T18:52:30Z, in place, data kept",
+    "webAssets": { "files": 159, "digest": "b4c332ab52355a1416426791050af8d7ae1b911fa94177eba52ca67fff151ab2", "apkMatchesSynced": true, "indexHtmlSha256": "781115018dd69452787467b0e0f37e6060f421919a59bc37c88665c382701bea" },
+    "registration": "200, protocol 2, display credential, installation 65115cdb, tag 1a9835e1; binding active; account 30; no adb reverse"
+  },
+  "tests": { "testMobile": "155 pass, 1 skipped (iOS Swift fixtures), 0 fail", "testAccountState": "150/150" },
+  "deviceRows": {
+    "PASS_live": ["inbox section swipes: all six sections both ways, no wrap at either end, edge start ignored, slow drag settles, vertical scroll keeps the section, Back closes", "inbox rows: no 'Someone' (DM rows show 'View profile' and the default avatar until the server sends identity)", "reduced motion: query true after Remove animations; menu sheet opens and closes with fades only; default unchanged", "larger text: font scale 2.0 marks <html data-rora-text-scale='2'>; profile labels not clipped", "author Main delete: Private tweet, 'Posted to Main', Keep it, Delete (200), GET 404, repeat DELETE 404; real taps work and focus moves into the confirmation", "blocked profile: 'You blocked @rora.' with Unblock; real taps lift it; relation restored", "S3 Block from a profile (mc-b2) and Unblock from Verse Settings (mc-b2)"],
+    "PASS_harness": ["Main delete error path: a failed first DELETE shows the inline error and Try again; the retry deletes"],
+    "DEPENDENCY_HOLD": ["held Main create (S-next review field)", "inbox identity and grouping (server data/contract)", "lost-send/history/peer cases (W-A)", "live held edit (F1)"],
+    "NOT_RUN": ["real TalkBack (owner)", "calls, media playback/export (W-M)"]
+  },
+  "evidence": "docs/reports/phase8b-main-acceptance-android-followup-2026-10-05-evidence/",
+  "forIMac": "Merge a8bda457 (or this docs successor); every change is shared JS/CSS (no Android or iOS native change). iPhone checks: inbox swipes (WebKit), Reduce Motion fades, Dynamic Type through the rora:text-scale hook (native bridge is the iMac's), Create on Main → Posted to Main → Delete, blocked-profile view, attachment chooser types.",
+  "smallestOwnerAction": "schedule W-A on mc-n1 (the iPhone receives [8B test] DMs from the A16 and sends a few when asked)"
+}

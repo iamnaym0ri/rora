@@ -7,24 +7,18 @@ import {
   isActionableStatus,
   isUnreadLikeStatus,
 } from "./inboxEventRegistry.js";
+import {
+  batchDismissRequest,
+  dismissRequestFor,
+  GROUPED_REQUEST,
+  mergeInboxRows,
+  normalizeInboxRows,
+} from "./inboxRows.js";
 
 const PAGE_LIMIT = 50;
 // Floor, not delivery: the Rora gateway pushes the badge doorbell in realtime.
 // A dropped channel degrades to "up to a minute late", never to "silent".
 const BADGE_POLL_MS = 60000;
-
-function mergeUniqueById(existing = [], incoming = []) {
-  const map = new Map();
-  for (const row of existing) {
-    if (!row || row.id == null) continue;
-    map.set(String(row.id), row);
-  }
-  for (const row of incoming) {
-    if (!row || row.id == null) continue;
-    map.set(String(row.id), row);
-  }
-  return Array.from(map.values());
-}
 
 function eventById(rows = [], eventId) {
   const id = String(eventId);
@@ -50,6 +44,17 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   // current fetcher and open-state without taking them as dependencies.
   const openRef = useRef(open);
   const fetchInboxRef = useRef(null);
+  // Each section's rows as last shown, in memory for this account only, so
+  // swiping or tapping back to a section shows it at once (and keeps its
+  // scroll place) while it refreshes quietly (8B §2A; owner: returning
+  // somewhere just seen never says "Loading"). `rowsFilterRef` is the section
+  // the rows on screen belong to; a late answer for a section no longer on
+  // screen only refreshes that section's memory.
+  const sectionMemoryRef = useRef(new Map());
+  const filterRef = useRef(filter);
+  const rowsFilterRef = useRef(filter);
+  const resetSeqRef = useRef(0);
+  filterRef.current = filter;
 
   const setPending = useCallback((eventId, pending) => {
     const key = String(eventId);
@@ -78,6 +83,12 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     silent = false,
   } = {}) => {
     const selectedFilter = filterOverride || filter;
+    const seq = reset ? ++resetSeqRef.current : resetSeqRef.current;
+    const startCursor = reset ? null : cursorRef.current;
+    // Still the answer the list is waiting for: the same section, the newest
+    // reset, or a page from where the list still ends.
+    const lands = () => selectedFilter === filterRef.current
+      && (reset ? seq === resetSeqRef.current : cursorRef.current === startCursor);
 
     if (reset) {
       if (!silent) setLoading(true);
@@ -89,36 +100,45 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
       const params = {
         limit: PAGE_LIMIT,
         filter: selectedFilter,
+        ...(GROUPED_REQUEST || {}),
       };
       // Use cursor for pagination (not offset)
-      if (!reset && cursorRef.current) {
-        params.cursor = cursorRef.current;
+      if (!reset && startCursor) {
+        params.cursor = startCursor;
       }
 
       const res = await axios.get("/rora/main/inbox", { params });
-      const rows = Array.isArray(res.data?.events) ? res.data.events : [];
+      const rows = normalizeInboxRows(res.data);
       const serverHasMore = res.data?.hasMore === true;
       const nextCursor = res.data?.nextCursor || null;
 
-      setEvents((prev) => {
-        if (reset) return rows;
-        return mergeUniqueById(prev, rows);
-      });
+      if (!lands()) {
+        // A section swiped past while it loaded: keep its answer for when it
+        // is back, never over the section on screen.
+        if (reset && selectedFilter !== filterRef.current) {
+          sectionMemoryRef.current.set(selectedFilter, { events: rows, hasMore: serverHasMore, cursor: nextCursor });
+        }
+        return;
+      }
 
+      rowsFilterRef.current = selectedFilter;
+      setEvents((prev) => (reset ? rows : mergeInboxRows(prev, rows)));
       cursorRef.current = nextCursor;
       setHasMore(serverHasMore);
       setError("");
     } catch (err) {
       // Background reconciliation should never replace a usable open inbox
       // with an error/empty state after a transient network failure.
-      if (!silent) {
+      if (!silent && lands()) {
         if (reset) setEvents([]);
         setError(err?.response?.data?.message || "Failed to load inbox.");
         setHasMore(false);
       }
     } finally {
       if (reset) {
-        if (!silent) setLoading(false);
+        // The newest reset ends the loading rows, silent or not: a background
+        // re-read that superseded a section's first load is that load now.
+        if (seq === resetSeqRef.current) setLoading(false);
       } else {
         setLoadingMore(false);
       }
@@ -204,7 +224,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     if (wasUnread) setUnreadCount((prev) => Math.max(0, prev - 1));
 
     try {
-      await axios.post("/rora/main/inbox/dismiss", { eventId: target.id });
+      await axios.post("/rora/main/inbox/dismiss", dismissRequestFor(target));
       return true;
     } catch {
       await refreshInbox();
@@ -273,15 +293,17 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   const dismissBatch = useCallback(async (eventIds) => {
     if (!Array.isArray(eventIds) || !eventIds.length) return false;
     const keys = eventIds.map(String);
-    const unreadDelta = events.filter(
-      (row) => keys.includes(String(row?.id)) && isUnreadLikeStatus(row?.status)
-    ).length;
+    const targets = events.filter((row) => keys.includes(String(row?.id)));
+    if (!targets.length) return false;
+    const unreadDelta = targets.filter((row) => isUnreadLikeStatus(row?.status)).length;
 
     setEvents((prev) => prev.filter((row) => !keys.includes(String(row?.id))));
     if (unreadDelta) setUnreadCount((prev) => Math.max(0, prev - unreadDelta));
 
     try {
-      await axios.post("/rora/main/inbox/dismiss-batch", { eventIds });
+      // Today's `{ eventIds }`; conversation rows go by their group id once
+      // the server groups (inboxRows.js).
+      await axios.post("/rora/main/inbox/dismiss-batch", batchDismissRequest(targets));
       return true;
     } catch {
       await refreshInbox();
@@ -344,10 +366,45 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     };
   }, [fetchUnreadCount, userId]);
 
+  // Another account never sees this one's rows (a switch normally remounts
+  // the shell; this holds if it does not).
+  const rowsUserRef = useRef(userId);
+  useEffect(() => {
+    if (rowsUserRef.current === userId) return;
+    rowsUserRef.current = userId;
+    sectionMemoryRef.current = new Map();
+    cursorRef.current = null;
+    setEvents([]);
+    setHasMore(false);
+  }, [userId]);
+
+  // The section on screen, remembered as it changes (rows, more, cursor).
+  useEffect(() => {
+    if (rowsUserRef.current !== userId) return;
+    sectionMemoryRef.current.set(rowsFilterRef.current, { events, hasMore, cursor: cursorRef.current });
+  }, [events, hasMore, userId]);
+
+  const shownCountRef = useRef(0);
+  shownCountRef.current = events.length;
+
   useEffect(() => {
     if (!open) return;
-    cursorRef.current = null;
-    fetchInbox({ reset: true, filterOverride: filter });
+    // A section seen before shows at once and refreshes quietly; so does the
+    // section already on screen when the inbox opens again. Only a section
+    // never loaded shows the loading rows.
+    const remembered = rowsFilterRef.current === filter ? null : sectionMemoryRef.current.get(filter);
+    if (remembered) {
+      rowsFilterRef.current = filter;
+      setEvents(remembered.events);
+      setHasMore(remembered.hasMore);
+      cursorRef.current = remembered.cursor;
+      setError("");
+      // Shown now, even if another section's first load is still on its way.
+      setLoading(false);
+    }
+    const quiet = Boolean(remembered) || (rowsFilterRef.current === filter && shownCountRef.current > 0);
+    if (!quiet) cursorRef.current = null;
+    fetchInbox({ reset: true, filterOverride: filter, silent: quiet });
   }, [fetchInbox, filter, open]);
 
   useEffect(() => {

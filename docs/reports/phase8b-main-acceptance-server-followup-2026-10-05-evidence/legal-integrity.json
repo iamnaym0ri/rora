@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-05T19:09:12.987Z",
+  "integrity": true,
+  "activationAllowed": false,
+  "updatedImplementationBindings": [
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/roraArch/services/mainContentService.js",
+    "backend-logic/verseArch/verseService.js",
+    "backend-logic/verseArch/verseController.js"
+  ],
+  "legalDocumentsUnchanged": true
+}

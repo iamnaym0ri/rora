@@ -25,7 +25,8 @@ import { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownRe
 import { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";
 import { conversationRead, setActiveThread } from "../../platform/notificationBridge.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
-import { fullLoadLimit, olderCursorAfter, PAGE_SIZE, pagingAfter } from "./lib/threadPaging.js";
+import { fullLoadLimit, olderBeyondReread, olderCursorAfter, PAGE_SIZE, pagingAfter } from "./lib/threadPaging.js";
+import { ATTACHMENT_RULES, attachmentAccept, attachmentNotice, checkAttachment } from "./lib/attachmentTypes.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
   buildLookIntoRows,
@@ -127,8 +128,6 @@ const PHONE_REPLY_SWIPE = "left";
 // shows only its text, aligned under the first message; tapping it shows its
 // time where the picture would be.
 const MESSAGE_GROUP_WINDOW_MS = 7 * 60 * 1000;
-const MESSAGE_ATTACHMENT_MAX_FILES = 3;
-const MESSAGE_ATTACHMENT_MAX_BYTES = 12 * 1024 * 1024;
 function continuesMessageGroup(previous, message, { sender, replyTo, startsUnread = false }) {
   if (!previous || startsUnread || replyTo(message)) return false;
   if (String(sender(previous)) !== String(sender(message))) return false;
@@ -483,6 +482,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // the loaded history ends ("Load older" asks from there): see loadThread.
   const loadedRowsRef = useRef(0);
   const olderCursorRef = useRef(null);
+  // The messages on screen, for a reread that cannot reach back to all of them.
+  const shownRowsRef = useRef([]);
   // Main conversations that joined an already open stream and are owed one
   // since load after their opening load lands (see onUpdate's "subscribed").
   const sinceAfterOpenRef = useRef(new Set());
@@ -849,9 +850,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // A reread of the conversation on screen covers every message it shows, so
     // a doorbell takes away neither "Load older" pages nor the top of a long
     // chat (threadPaging.js; 8B Main closure).
-    const limit = full
-      ? fullLoadLimit({ reread: loadedThreadRef.current === String(threadId), shown: loadedRowsRef.current })
-      : PAGE_SIZE;
+    const reread = full && loadedThreadRef.current === String(threadId);
+    const limit = full ? fullLoadLimit({ reread, shown: loadedRowsRef.current }) : PAGE_SIZE;
     if (!silent) {
       if (appendOlder) setLoadingOlder(true);
       else if (!since) setLoadingThread(true);
@@ -882,6 +882,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       // is left over (see sendQueueRef).
       const sendLive = (row) => sendQueueRef.current.some((job) => String(job.optimisticId) === String(row.id))
         || failedSendsRef.current.has(String(row.id));
+      // A reread that cannot reach back to everything on screen (beyond the
+      // server's 200, or pushed up by new messages) keeps the older rows
+      // shown, so loaded history neither vanishes nor jumps (threadPaging.js).
+      const keptOlder = reread
+        ? olderBeyondReread(shownRowsRef.current.filter((row) => !row.pending && !row.failed && String(row.threadId ?? threadId) === String(threadId)), nextMessages)
+        : [];
       setMessages((prev) => (
         since
           ? mergeById([...prev, ...nextMessages])
@@ -890,11 +896,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
             // A full reload keeps this conversation's messages still on their
             // way (or not sent), which the server cannot know about yet, and
             // what a since load that started after it brought.
-            : [
+            : mergeById([
+                ...keptOlder,
                 ...nextMessages,
                 ...threadLoadOrderRef.current.keepAfterFull(load, prev.filter((row) => !row.pending && !row.failed), nextMessages.map((row) => row.id)),
                 ...prev.filter((row) => (row.pending || row.failed) && String(row.threadId) === String(threadId) && sendLive(row)),
-              ]
+              ])
       ));
 
       // One of ours the conversation had not shown yet: a send waiting for its
@@ -909,9 +916,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
       const nextPagination = res.data?.pagination || { hasMore: false, nextBefore: null, limit: PAGE_SIZE };
       // A since answer's hasMore is about newer messages: it leaves "Load
-      // older" alone (threadPaging.js).
-      if (!since) olderCursorRef.current = olderCursorAfter(nextPagination);
-      setPagination((prev) => pagingAfter(prev, nextPagination, since ? "since" : appendOlder ? "older" : "full"));
+      // older" alone (threadPaging.js). So does a reread that kept older rows:
+      // the loaded history still ends where it did.
+      if (!since && keptOlder.length === 0) olderCursorRef.current = olderCursorAfter(nextPagination);
+      setPagination((prev) => (keptOlder.length > 0 ? prev : pagingAfter(prev, nextPagination, since ? "since" : appendOlder ? "older" : "full")));
 
       const newest = nextMessages[nextMessages.length - 1];
       const nextSince = nextPagination?.nextSince || buildCursor(newest?.createdAt, newest?.id);
@@ -1235,6 +1243,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [activeMode, selectedThreadId]);
   useEffect(() => {
     loadedRowsRef.current = messages.reduce((count, row) => (row.pending || row.failed ? count : count + 1), 0);
+    shownRowsRef.current = messages;
     if (activeMode !== "main" || !selectedThreadId) return;
     if (loadedThreadRef.current !== String(selectedThreadId)) return;
     rememberConversations(user?.id, { threadId: selectedThreadId, messages });
@@ -2421,24 +2430,24 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const picked = Array.from(event.target.files || []);
     if (!picked.length) return;
     if (!composerCanSendMedia) {
-      toast.error("Media sharing is disabled for this verse.");
+      setAttachmentsNotice("Media sharing is disabled for this verse.");
       event.target.value = "";
       return;
     }
 
-    const drafts = picked.map(makeComposerDraft).filter(Boolean);
-    // What the server takes for a DM or a Look Into message: 3 files of up to
-    // 12 MB each (backend middlewares/multer.js, uploadChat). The composer
-    // keeps to it and says why, rather than letting a send be refused.
-    const oversized = drafts.filter((draft) => Number(draft.size) > MESSAGE_ATTACHMENT_MAX_BYTES);
-    oversized.forEach(revokeComposerDraft);
-    const next = [...composerFiles, ...drafts.filter((draft) => !oversized.includes(draft))];
-    const limit = composerUsesSingleNativeMedia ? 1 : MESSAGE_ATTACHMENT_MAX_FILES;
+    // What the server takes on this surface (attachmentTypes.js, from
+    // backend middlewares/multer.js): a DM or Look Into message 3 files of up
+    // to 12 MB in its listed types; a Channel Hub reply 1 of up to 10 MB. The
+    // composer keeps to it and says why, rather than letting a send be refused.
+    const surface = composerUsesSingleNativeMedia ? "channelHub" : "chat";
+    const checked = picked.map((file) => checkAttachment(file, surface));
+    const refused = checked.filter((row) => !row.ok);
+    const drafts = checked.filter((row) => row.ok).map((row) => makeComposerDraft(row.file)).filter(Boolean);
+    const next = [...composerFiles, ...drafts];
+    const limit = ATTACHMENT_RULES[surface].maxFiles;
     const clipped = next.slice(0, limit);
     next.slice(limit).forEach(revokeComposerDraft);
-    setAttachmentsNotice(oversized.length
-      ? `${oversized.length === 1 ? "That file is" : "Some files are"} over the 12 MB limit.`
-      : next.length > limit ? `Up to ${limit} ${limit === 1 ? "attachment" : "attachments"} per message.` : "");
+    setAttachmentsNotice(attachmentNotice(refused, surface, { overLimit: next.length > limit }));
     setComposerFiles(clipped);
     setSavedDraft(old => ({ ...old, files: clipped.map(file => ({ name: file.name, size: file.size })), ...(composerUsesSingleNativeMedia ? { gifHint: false } : {}) }));
     if (composerUsesSingleNativeMedia) setSelectedGif(null);
@@ -4701,6 +4710,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   fileInputRef={fileInputRef}
                   composerInputRef={composerInputRef}
                   onPickComposerFiles={onPickComposerFiles}
+                  attachmentAccept={attachmentAccept(composerUsesSingleNativeMedia ? "channelHub" : "chat")}
                   onRemoveComposerFile={removeComposerFile}
                   composerFiles={composerFiles}
                   uploadPercent={uploadPercent}

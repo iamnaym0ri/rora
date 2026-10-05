@@ -1,0 +1,25 @@
+(node:188974) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:188974) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-main-acceptance-inbox/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-main-acceptance-inbox/package.json.
+✔ forward twice, rollback additive functions, reapply; runtime roles denied (2003.080501ms)
+✔ real producer retry: resolved peer identity, one row, canonical unread (412.898895ms)
+✔ full grouping of 3108 events before pagination, exact count past old 500 cap (23392.554436ms)
+✔ group two senders: honest conversation row, unavailable/blocked identity privacy (137.849246ms)
+✔ ack/old mark-all preserve DM unread; explicit read-all covers unloaded rows, later messages stay unread (237.772917ms)
+✔ dismiss observed events only; later activity restores stable row without read credit (176.424789ms)
+✔ equal-time unseen successor and preexisting newer read mark stay safe (96.74592ms)
+✔ forged item/token, expiry, removed membership and empty mark-all (69.8789ms)
+✔ late committed lower event id stays outside old cursors and dismissal (125.168275ms)
+✔ 1/2/10 display, sections, read elsewhere and new activity reuse one row (391.659653ms)
+✔ deleted actor snapshots are redacted while real system notices retain attribution (24.466732ms)
+✔ real protected avatar authority preserves private, blocked and unavailable fallback (118.726969ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28280.315943

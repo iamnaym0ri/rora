@@ -7837,7 +7837,10 @@ async function filterPostsByPrivateAccess({
 async function resolvePostPrivateAccess({ post, viewerSubAcc, verseType, verseId = null }) {
   if (!(await filterContactContent([post], viewerSubAcc?.user_id, "post")).length) return { canView: false, visibilityDenied: true, access: null, ownerSubAcc: null };
   const selfVerseId = normalizeRuntimeVerseId(post?.verse_id ?? post?.verseId);
-  if (selfVerseId) {
+  // Predefined Aesthetics also has a numeric row id (1), and new composers
+  // persist that id. Only actual self-Verses use the membership authority,
+  // which deliberately rejects predefined rows.
+  if (selfVerseId && !(await verseIsPredefined(selfVerseId))) {
     const authorizedPost = await fetchAuthorizedSelfVersePost({
       userId: viewerSubAcc?.user_id ?? viewerSubAcc?.userId,
       viewerSubaccountId: viewerSubAcc?.id,
@@ -14204,7 +14207,7 @@ export async function getAestheticPost(req, res) {
 
     const post = await verseModel.getVersePost({ userId, postId });
     const postRow = Array.isArray(post) ? post[0] : post;
-    if (!postRow) return res.status(404).json({ ok: false, error: "Post not found" });
+    if (!postRow?.id) return res.status(404).json({ ok: false, error: "Post not found" });
 
     const verseType =
       verseTypeInput ||
@@ -14232,7 +14235,7 @@ export async function getAestheticPost(req, res) {
       return res.status(403).json({ ok: false, error: "Account is private", privacy: access.access });
     }
 
-    const filteredPost = await filterSinglePost(post, userId);
+    const filteredPost = await filterSinglePost(postRow, userId);
     if (!filteredPost) return res.status(404).json({ ok: false, error: "Post not found" });
 
     // Knowing the id is not permission to read it. A detail route is the one

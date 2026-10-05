@@ -3824,6 +3824,13 @@ body.main-shell-viewport-lock {
   background: var(--rora-ink-a09);
 }
 
+/* "Delete post" after publishing (8B Main acceptance): the inbox rows' danger tone. */
+.main-composer-nav-btn.is-danger {
+  color: var(--rora-hue-ffc2c8-a1);
+  background: rgba(255, 55, 76, .07);
+  border-color: rgba(255, 83, 100, .24);
+}
+
 .main-composer-nav-btn:disabled {
   opacity: .55;
   cursor: not-allowed;
@@ -5280,6 +5287,43 @@ body.main-shell-viewport-lock {
   }
 }
 
+/* Swiping between inbox sections (MainInboxOverlay, inboxSectionSwipe.js):
+   the browser keeps vertical scrolling, the app takes sideways movement, and
+   a section arriving from a swipe or a tab slides in from its side. */
+.main-inbox-list {
+  touch-action: pan-y;
+}
+
+.main-inbox-list[data-enter="next"] {
+  animation-name: main-inbox-section-from-next;
+}
+
+.main-inbox-list[data-enter="previous"] {
+  animation-name: main-inbox-section-from-previous;
+}
+
+@keyframes main-inbox-section-from-next {
+  0% {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes main-inbox-section-from-previous {
+  0% {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .main-inbox-date-separator {
   margin: 6px 2px 2px;
   font-size: .64rem;
@@ -5734,6 +5778,7 @@ body.main-shell-viewport-lock {
   .main-inbox-overlay,
   .main-inbox-overlay.is-visible,
   .main-inbox-list,
+  .main-inbox-list[data-enter],
   .main-inbox-row-slot,
   .main-inbox-row-slot.is-dismissing {
     transition-duration: .01ms;
@@ -36871,3 +36916,134 @@ small.main-thread-restricted {
     overscroll-behavior: contain;
   }
 }
+
+/* ── Reduced motion: sheets, overlays and page transitions (8B Main closure) ──
+   With "Remove animations" (Android) or "Reduce Motion" (iOS) on, nothing in
+   Main slides or zooms by itself (the iMac found bottom sheets still rising and
+   sliding): sheets, modals, menus and panels appear with a short fade and leave
+   the same way (MobileOverlayPrimitives fades a closing sheet where it stands);
+   a drag still follows the finger but settles at once; decorative pops are off.
+   Opacity-only fades elsewhere stay. The rules replaced here sit all over this
+   file and in the transitions gestures set inline, hence `!important`; none of
+   it applies unless motion is reduced, so the default presentation is
+   unchanged. The JavaScript half: platform/motionPreference.js. Not here: the
+   Verse settings popovers, whose resting position is their animation's last
+   frame. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes main-reduced-motion-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Every Main sheet: MobileBottomSheet and its action sheets, top sheets such
+     as search, and the sheets built on them (group create, Overview). */
+  .main-shell-root.is-phone .main-mobile-sheet {
+    animation: main-reduced-motion-fade .16s ease !important;
+    transition: none !important;
+  }
+  .main-shell-root.is-phone .main-mobile-sheet.is-closing {
+    animation: none !important;
+    transition: opacity .16s ease !important;
+  }
+
+  /* The profile editor's own sheet: opens with a fade, settles at once after a
+     drag, leaves with a fade. */
+  .main-shell-root.is-phone .main-profile-edit-modal {
+    animation: main-reduced-motion-fade .16s ease !important;
+  }
+  .main-shell-root.is-phone .main-profile-edit-modal.is-swipeable {
+    transition: none !important;
+  }
+  .main-shell-root.is-phone .main-profile-edit-modal.is-closing {
+    transform: none !important;
+    opacity: 0;
+    transition: opacity .16s ease !important;
+  }
+
+  /* Sheets, modals, menus and panels that rose, slid or zoomed in: the same
+     arrival as a fade, on their own timing. */
+  .main-shell-root.is-phone .main-composer-shell.is-mobile-sheet,
+  .main-shell-root.is-phone .main-surface-modal-card,
+  .main-share-sheet-card,
+  .main-shell-root.is-phone .main-share-sheet-card,
+  .rora-verse-runtime.is-phone .main-share-sheet-card,
+  .main-settings-lifecycle-modal,
+  .main-shell-root.is-phone .main-post-more-menu,
+  .main-feed-post-overlay-shell,
+  .main-chat-jump,
+  .main-cockpit-viewer,
+  .main-overflow-fullpanel,
+  .main-verse-preview-railSlide,
+  .main-verse-preview-railSlide.is-product-page,
+  .main-shell-root.is-phone .main-overview-switch,
+  .main-shell-root.is-phone .main-overview-switch.is-next,
+  .main-shell-root.is-phone .main-overview-switch.is-prev,
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface-frame,
+  .main-shell-root.is-phone .main-verses-mobile-stage,
+  .main-verses-section.is-browse-transitioning .main-verse-hub-grid,
+  .main-verses-section.is-browse-transitioning .main-myverses-panel,
+  .main-verses-section.is-browse-transitioning .main-verse-library-shell,
+  .main-verses-section.is-tab-transitioning .main-verse-hub-grid,
+  .main-verses-section.is-tab-transitioning .main-myverses-panel,
+  .main-profile-stream-shell.is-focused-posts .main-profile-post-focus-list {
+    animation-name: main-reduced-motion-fade !important;
+  }
+  .main-feed-post-overlay-shell {
+    transition: opacity .18s ease !important;
+  }
+  .main-feed-post-overlay-backdrop.is-closing .main-feed-post-overlay-shell {
+    transform: none !important;
+  }
+
+  /* Decorative pops: off. A like still shows as liked. */
+  .main-media-tile-action.is-liked svg,
+  .main-shell-root.is-phone .main-media-tile-action.is-liked svg,
+  .main-profile-verse-actions button.is-liked,
+  .main-shell-root.is-phone .main-verses-mobile-chip.is-like,
+  .main-shell-root.is-phone .main-verses-mobile-icon.is-like.is-liked svg,
+  .main-top-quick-access,
+  .main-top-quick-access-compact,
+  .main-shell-root.is-phone .main-messages-action-sheet .rora-mod-body {
+    animation: none !important;
+  }
+  /* A like burst leaves through its animation's last frame: not shown at all. */
+  .main-media-like-burst,
+  .main-profile-tweet-like-burst {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* ── Larger text (8B Main closure) ──────────────────────────────────────────
+   `html[data-rora-text-scale]` is there only while the platform draws text
+   larger than Rora's design size (platform/textScale.js measures it: Android's
+   WebView follows the system font size; on iOS the native side enlarges the
+   page's text and says so). At the design size nothing here matches, so the
+   default layout is unchanged. Labels that would clip wrap or grow instead
+   (owner: text in buttons never clips), and the section title, which already
+   shrinks to fit its bar, keeps fitting it. */
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:not(.is-more) {
+  height: auto;
+  padding-block: 6px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action span {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+html[data-rora-text-scale] .main-dock-badge {
+  height: auto;
+  min-height: 17px;
+  padding-block: 1px;
+  line-height: 1.15;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-mobile-title-copy p {
+  font-size: min(
+    calc(1.62rem / var(--rora-text-scale, 1)),
+    calc(100cqi / var(--main-mobile-title-ems, 1) / var(--rora-text-scale, 1))
+  );
+}
+/* ── end of Larger text ── */

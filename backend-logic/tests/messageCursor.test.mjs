@@ -6,12 +6,13 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { afterMessageCursor, parseMessageCursor } from "../roraArch/contracts/messageCursor.js";
+import { afterMessageCursor, beforeMessageCursor, parseMessageCursor } from "../roraArch/contracts/messageCursor.js";
 
 function recorder() {
   const calls = [];
   const query = {
     gt(column, value) { calls.push(["gt", column, value]); return query; },
+    lt(column, value) { calls.push(["lt", column, value]); return query; },
     or(filter) { calls.push(["or", filter]); return query; },
   };
   return { query, calls };
@@ -51,4 +52,21 @@ test("without a usable id the comparison is the one it always was", () => {
 
 test("an unknown id type is a programming error", () => {
   assert.throws(() => afterMessageCursor(recorder().query, { ts: "2026-10-03T21:31:41Z", id: "1" }, { id: "text" }), /unknown message id type/);
+});
+
+test("older history compares the timestamp and numeric id without dropping microseconds", () => {
+  const { query, calls } = recorder();
+  beforeMessageCursor(query, parseMessageCursor("2026-10-03T21:31:41.123456+00:00|1000000"));
+  assert.deepEqual(calls, [["or", 'created_at.lt."2026-10-03T21:31:41.123456+00:00",and(created_at.eq."2026-10-03T21:31:41.123456+00:00",id.lt.1000000)']]);
+});
+
+test("legacy older timestamps and malformed ids keep the safe scalar filter", () => {
+  for (const id of [null, "12,id.lt.0", "0b6f6c1e"]) {
+    const { query, calls } = recorder();
+    beforeMessageCursor(query, { ts: "2026-10-03T21:31:41.986Z", id });
+    assert.deepEqual(calls, [["lt", "created_at", "2026-10-03T21:31:41.986Z"]]);
+  }
+  const { query, calls } = recorder();
+  beforeMessageCursor(query, { ts: 'x",or(id.lt.0)', id: "5" });
+  assert.deepEqual(calls, [["lt", "created_at", 'x",or(id.lt.0)']]);
 });
