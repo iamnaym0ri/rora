@@ -26,6 +26,7 @@ import { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";
 import { conversationRead, setActiveThread } from "../../platform/notificationBridge.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
 import { fullLoadLimit, olderCursorAfter, PAGE_SIZE, pagingAfter } from "./lib/threadPaging.js";
+import { ATTACHMENT_RULES, attachmentAccept, attachmentNotice, checkAttachment } from "./lib/attachmentTypes.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
   buildLookIntoRows,
@@ -127,8 +128,6 @@ const PHONE_REPLY_SWIPE = "left";
 // shows only its text, aligned under the first message; tapping it shows its
 // time where the picture would be.
 const MESSAGE_GROUP_WINDOW_MS = 7 * 60 * 1000;
-const MESSAGE_ATTACHMENT_MAX_FILES = 3;
-const MESSAGE_ATTACHMENT_MAX_BYTES = 12 * 1024 * 1024;
 function continuesMessageGroup(previous, message, { sender, replyTo, startsUnread = false }) {
   if (!previous || startsUnread || replyTo(message)) return false;
   if (String(sender(previous)) !== String(sender(message))) return false;
@@ -2421,24 +2420,24 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const picked = Array.from(event.target.files || []);
     if (!picked.length) return;
     if (!composerCanSendMedia) {
-      toast.error("Media sharing is disabled for this verse.");
+      setAttachmentsNotice("Media sharing is disabled for this verse.");
       event.target.value = "";
       return;
     }
 
-    const drafts = picked.map(makeComposerDraft).filter(Boolean);
-    // What the server takes for a DM or a Look Into message: 3 files of up to
-    // 12 MB each (backend middlewares/multer.js, uploadChat). The composer
-    // keeps to it and says why, rather than letting a send be refused.
-    const oversized = drafts.filter((draft) => Number(draft.size) > MESSAGE_ATTACHMENT_MAX_BYTES);
-    oversized.forEach(revokeComposerDraft);
-    const next = [...composerFiles, ...drafts.filter((draft) => !oversized.includes(draft))];
-    const limit = composerUsesSingleNativeMedia ? 1 : MESSAGE_ATTACHMENT_MAX_FILES;
+    // What the server takes on this surface (attachmentTypes.js, from
+    // backend middlewares/multer.js): a DM or Look Into message 3 files of up
+    // to 12 MB in its listed types; a Channel Hub reply 1 of up to 10 MB. The
+    // composer keeps to it and says why, rather than letting a send be refused.
+    const surface = composerUsesSingleNativeMedia ? "channelHub" : "chat";
+    const checked = picked.map((file) => checkAttachment(file, surface));
+    const refused = checked.filter((row) => !row.ok);
+    const drafts = checked.filter((row) => row.ok).map((row) => makeComposerDraft(row.file)).filter(Boolean);
+    const next = [...composerFiles, ...drafts];
+    const limit = ATTACHMENT_RULES[surface].maxFiles;
     const clipped = next.slice(0, limit);
     next.slice(limit).forEach(revokeComposerDraft);
-    setAttachmentsNotice(oversized.length
-      ? `${oversized.length === 1 ? "That file is" : "Some files are"} over the 12 MB limit.`
-      : next.length > limit ? `Up to ${limit} ${limit === 1 ? "attachment" : "attachments"} per message.` : "");
+    setAttachmentsNotice(attachmentNotice(refused, surface, { overLimit: next.length > limit }));
     setComposerFiles(clipped);
     setSavedDraft(old => ({ ...old, files: clipped.map(file => ({ name: file.name, size: file.size })), ...(composerUsesSingleNativeMedia ? { gifHint: false } : {}) }));
     if (composerUsesSingleNativeMedia) setSelectedGif(null);
@@ -4701,6 +4700,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   fileInputRef={fileInputRef}
                   composerInputRef={composerInputRef}
                   onPickComposerFiles={onPickComposerFiles}
+                  attachmentAccept={attachmentAccept(composerUsesSingleNativeMedia ? "channelHub" : "chat")}
                   onRemoveComposerFile={removeComposerFile}
                   composerFiles={composerFiles}
                   uploadPercent={uploadPercent}
