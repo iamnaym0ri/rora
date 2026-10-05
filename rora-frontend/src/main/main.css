@@ -3824,6 +3824,13 @@ body.main-shell-viewport-lock {
   background: var(--rora-ink-a09);
 }
 
+/* "Delete post" after publishing (8B Main acceptance): the inbox rows' danger tone. */
+.main-composer-nav-btn.is-danger {
+  color: var(--rora-hue-ffc2c8-a1);
+  background: rgba(255, 55, 76, .07);
+  border-color: rgba(255, 83, 100, .24);
+}
+
 .main-composer-nav-btn:disabled {
   opacity: .55;
   cursor: not-allowed;

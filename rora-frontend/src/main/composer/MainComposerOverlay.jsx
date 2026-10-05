@@ -1,9 +1,13 @@
 import RecoveryActions from '../../platform/RecoveryActions.jsx';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
+import { isNativeTrial } from '../../platform/native.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useModalFocus from "../mobile/useModalFocus.js";
 import toast from "react-hot-toast";
+import { useAuth } from "../../useAuth.js";
 import { CREATE_IN_REVIEW, EDIT_IN_REVIEW_DETAIL, EDIT_OUTCOME, createResponseOutcome } from "../contracts/editOutcome.js";
+import { canDeleteMainPost, isMainPostRecord } from "../contracts/mainPostDelete.js";
+import MainPostDeleteConfirm from "../components/MainPostDeleteConfirm.jsx";
 import { COMPOSER_STEPS, CONTENT_TYPES, postTypeForBackend } from "./lib/composerContracts.js";
 import { bakeImageFile } from "./lib/mediaBake.js";
 import useComposerState from "./hooks/useComposerState.js";
@@ -42,6 +46,13 @@ function parseMediaPolicyIssue(message, assets = []) {
   return { message: text, flaggedAssetIds };
 }
 
+// Who a just-published Main post is for (PrivacySelector's values).
+const PUBLISHED_AUDIENCE = Object.freeze({
+  public: "Anyone on Rora can see it.",
+  friends: "Your friends can see it.",
+  private: "Only you can see it.",
+});
+
 export default function MainComposerOverlay({
   open,
   onClose,
@@ -58,6 +69,15 @@ export default function MainComposerOverlay({
   // A post saved but held for review: { response, openProfile } until Done.
   const [heldPost, setHeldPost] = useState(null);
   const heldDoneRef = useRef(null);
+  // A post just published: { response, openProfile } until Done. Nothing else
+  // shows an author their Main post again (a profile shows Verses, the Feed
+  // joined Verses) and in the app a toast is never seen, so this is where they
+  // see it went out, and where they can take it down (8B Main acceptance).
+  const [publishedPost, setPublishedPost] = useState(null);
+  const publishedDoneRef = useRef(null);
+  // The just-created post a Delete was asked for (MainPostDeleteConfirm).
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const { user } = useAuth();
   const coverUrlRef = useRef("");
 
   const maxStepIndex = COMPOSER_STEPS.length - 1;
@@ -135,6 +155,42 @@ export default function MainComposerOverlay({
     if (heldPost) heldDoneRef.current?.focus();
   }, [heldPost]);
 
+  // Leaving after a published post: what used to happen at once on publish.
+  const finishPublished = useCallback(() => {
+    const published = publishedPost;
+    setPublishedPost(null);
+    resetComposer();
+    onPublished?.(published?.response);
+    if (published?.openProfile) onNavigateProfile?.();
+    onClose?.();
+  }, [onClose, onNavigateProfile, onPublished, publishedPost, resetComposer]);
+
+  useEffect(() => {
+    if (publishedPost) publishedDoneRef.current?.focus();
+  }, [publishedPost]);
+
+  // The post this composer just created, if the viewer may delete it: their
+  // own Main post (never a Verse post), by its id (mainPostDelete.js).
+  const createdPost = heldPost?.response || publishedPost?.response || null;
+  const createdPostDeletable = canDeleteMainPost({
+    viewerUserId: user?.id,
+    authorUserId: createdPost?.author?.userId,
+    isMainPost: isMainPostRecord(createdPost),
+  }) && Number(createdPost?.id) > 0;
+
+  // Deleted on the server (or already gone): the post no longer exists, so
+  // nothing that follows a publish runs (no onPublished, no profile hop).
+  const handleCreatedPostDeleted = useCallback((postId) => {
+    setDeleteTarget(null);
+    setHeldPost(null);
+    setPublishedPost(null);
+    resetComposer();
+    window.dispatchEvent(new CustomEvent("rora:main-content-deleted", {
+      detail: { postId: Number(postId) || null, authorUserId: Number(user?.id || 0) || null },
+    }));
+    onClose?.();
+  }, [onClose, resetComposer, user?.id]);
+
   useEffect(() => {
     if (!open) return undefined;
 
@@ -145,8 +201,14 @@ export default function MainComposerOverlay({
       if (event.key === "Escape") {
         event.preventDefault();
         if (publishBusy || contentCreate.uploading) return;
+        // The delete confirmation answers its own Escape (Keep it).
+        if (deleteTarget) return;
         if (heldPost) {
           finishHeld();
+          return;
+        }
+        if (publishedPost) {
+          finishPublished();
           return;
         }
         if (dirty) {
@@ -163,12 +225,17 @@ export default function MainComposerOverlay({
       document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [resetComposer, contentCreate.uploading, dirty, finishHeld, heldPost, onClose, open, publishBusy]);
+  }, [resetComposer, contentCreate.uploading, deleteTarget, dirty, finishHeld, finishPublished, heldPost, onClose, open, publishBusy, publishedPost]);
 
   const closeWithGuard = useCallback(() => {
     if (publishBusy || contentCreate.uploading) return;
+    if (deleteTarget) return;
     if (heldPost) {
       finishHeld();
+      return;
+    }
+    if (publishedPost) {
+      finishPublished();
       return;
     }
     if (dirty) {
@@ -177,7 +244,7 @@ export default function MainComposerOverlay({
     }
     resetComposer();
     onClose?.();
-  }, [resetComposer, contentCreate.uploading, dirty, finishHeld, heldPost, onClose, publishBusy]);
+  }, [resetComposer, contentCreate.uploading, deleteTarget, dirty, finishHeld, finishPublished, heldPost, onClose, publishBusy, publishedPost]);
 
   const currentValidation = composer.validation[composer.currentStepKey] || { valid: true, message: "" };
 
@@ -308,15 +375,11 @@ export default function MainComposerOverlay({
         return;
       }
 
-      toast.success("Content published to Main.");
-      onPublished?.(response);
-
-      if (composer.state.openProfileAfterPublish) {
-        onNavigateProfile?.();
-      }
-
-      resetComposer();
-      onClose?.();
+      // The website keeps its toast; the app has none (owner). Either way the
+      // panel says it in place, and offers Delete until Done (finishPublished
+      // then does what used to happen here at once).
+      if (!isNativeTrial()) toast.success("Content published to Main.");
+      setPublishedPost({ response, openProfile: Boolean(composer.state.openProfileAfterPublish) });
     } catch (error) {
       const message = error?.response?.data?.error
         || error?.response?.data?.message
@@ -327,7 +390,7 @@ export default function MainComposerOverlay({
     } finally {
       setPublishBusy(false);
     }
-  }, [composer, contentCreate, mediaEdits, onClose, onNavigateProfile, onPublished, publishBusy, resetComposer]);
+  }, [composer, contentCreate, mediaEdits, publishBusy]);
 
   const onAddFiles = useCallback((filesLike) => {
     setMediaPolicyIssue({ message: "", flaggedAssetIds: [] });
@@ -453,16 +516,38 @@ export default function MainComposerOverlay({
               <strong>{CREATE_IN_REVIEW}</strong>
               <p>{EDIT_IN_REVIEW_DETAIL}</p>
             </div>
+          ) : publishedPost ? (
+            <div className="main-empty-state" role="status" data-role="composer-create-published">
+              <strong>Posted to Main</strong>
+              <p>{PUBLISHED_AUDIENCE[String(publishedPost.response?.visibility || composer.state.visibility || "public")] || PUBLISHED_AUDIENCE.public}</p>
+            </div>
           ) : stepContent}
         </div>
 
-        {heldPost ? (
+        {heldPost || publishedPost ? (
           <footer className="main-composer-footer">
-            <div className="main-composer-footer-left" />
+            <div className="main-composer-footer-left">
+              {createdPostDeletable ? (
+                <button
+                  type="button"
+                  className="main-composer-nav-btn is-danger"
+                  onClick={() => setDeleteTarget({ id: createdPost.id, postType: createdPost.postType })}
+                  data-role="composer-created-delete"
+                >
+                  Delete post
+                </button>
+              ) : null}
+            </div>
             <div className="main-composer-footer-right">
-              <button type="button" ref={heldDoneRef} className="main-composer-nav-btn is-primary" onClick={finishHeld} data-role="composer-review-done">
-                Done
-              </button>
+              {heldPost ? (
+                <button type="button" ref={heldDoneRef} className="main-composer-nav-btn is-primary" onClick={finishHeld} data-role="composer-review-done">
+                  Done
+                </button>
+              ) : (
+                <button type="button" ref={publishedDoneRef} className="main-composer-nav-btn is-primary" onClick={finishPublished} data-role="composer-published-done">
+                  Done
+                </button>
+              )}
             </div>
           </footer>
         ) : (
@@ -482,6 +567,15 @@ export default function MainComposerOverlay({
       <UploadProgressModal
         open={publishBusy || contentCreate.uploading}
         progress={contentCreate.progress}
+      />
+
+      <MainPostDeleteConfirm
+        open={Boolean(deleteTarget)}
+        postId={deleteTarget?.id}
+        postKind={deleteTarget?.postType === "tweet" ? "tweet" : "post"}
+        mobileMode={mobileMode}
+        onCancel={() => setDeleteTarget(null)}
+        onDeleted={handleCreatedPostDeleted}
       />
     </div>
   );
