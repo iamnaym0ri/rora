@@ -33,6 +33,7 @@ export const PRODUCTION_STATE = [
   "TRACK_B_2026-10-03_push_session_ref.sql",
   "TRACK_B_2026-10-03_media_byte_authority_closure.sql",
   "TRACK_B_2026-10-03_ban_hides_content.sql",
+  "TRACK_B_2026-10-05_inbox_conversations.sql",
 ];
 
 const docker = (args, input) => execFileSync("docker", args, { input, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], maxBuffer: 64 << 20 });

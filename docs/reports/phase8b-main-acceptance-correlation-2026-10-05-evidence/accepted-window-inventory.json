@@ -1,0 +1,56 @@
+{
+  "at": "2026-10-05T18:58:50.277Z",
+  "mode": "read_only",
+  "scope": "all accepted deliveries to installation row 2 in both historical recorder windows",
+  "rows": [
+    {
+      "delivery_id": "103",
+      "event_id": "1820",
+      "state": "accepted",
+      "attempts": 1,
+      "accepted_at": "2026-10-04T04:40:10.738Z"
+    },
+    {
+      "delivery_id": "104",
+      "event_id": "1821",
+      "state": "accepted",
+      "attempts": 1,
+      "accepted_at": "2026-10-04T04:40:50.091Z"
+    },
+    {
+      "delivery_id": "105",
+      "event_id": "1822",
+      "state": "accepted",
+      "attempts": 1,
+      "accepted_at": "2026-10-04T06:44:21.087Z"
+    },
+    {
+      "delivery_id": "106",
+      "event_id": "1823",
+      "state": "accepted",
+      "attempts": 1,
+      "accepted_at": "2026-10-04T06:44:51.127Z"
+    },
+    {
+      "delivery_id": "108",
+      "event_id": "1825",
+      "state": "accepted",
+      "attempts": 1,
+      "accepted_at": "2026-10-04T06:45:41.891Z"
+    },
+    {
+      "delivery_id": "109",
+      "event_id": "1826",
+      "state": "accepted",
+      "attempts": 1,
+      "accepted_at": "2026-10-04T06:45:46.064Z"
+    },
+    {
+      "delivery_id": "110",
+      "event_id": "1827",
+      "state": "accepted",
+      "attempts": 1,
+      "accepted_at": "2026-10-04T06:45:56.123Z"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "observedAt": "2026-10-05T18:38:39.036Z",
+  "settings": [
+    {
+      "name": "TimeZone",
+      "setting": "UTC",
+      "source": "configuration file"
+    }
+  ],
+  "roleTimezoneSettings": [],
+  "columns": [
+    {
+      "table_name": "rora_comments",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "rora_comments",
+      "column_name": "edited_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null
+    },
+    {
+      "table_name": "rora_posts",
+      "column_name": "created_at",
+      "data_type": "timestamp without time zone",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "rora_posts",
+      "column_name": "updated_at",
+      "data_type": "timestamp without time zone",
+      "column_default": "CURRENT_TIMESTAMP"
+    }
+  ],
+  "getVersePost": {
+    "md5": "2943e622feeb8ab5b09f9c8831a8f6ca",
+    "definition": "CREATE OR REPLACE FUNCTION public.get_verse_post(p_user_id integer, p_post_id bigint)\n RETURNS rora_posts\n LANGUAGE sql\n SECURITY DEFINER\nAS $function$\r\n  select *\r\n  from rora_posts\r\n  where id = p_post_id\r\n    and user_id = p_user_id\r\n    and scope = 'verse';\r\n$function$\n"
+  }
+}

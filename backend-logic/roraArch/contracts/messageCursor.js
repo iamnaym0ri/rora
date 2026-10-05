@@ -48,3 +48,18 @@ export function afterMessageCursor(query, cursor, { id = "bigint" } = {}) {
   // Both values are validated above, so neither can carry PostgREST syntax.
   return query.or(`created_at.gt."${ts}",and(created_at.eq."${ts}",id.gt.${rowId})`);
 }
+
+/**
+ * Older history uses the same opaque `<created_at>|<id>` boundary, ordered
+ * descending on both columns. A bare timestamp retains its original strict
+ * timestamp comparison so clients with a cursor from an older server work.
+ * No lookup of the anchor row is needed: deleting it does not break paging.
+ */
+export function beforeMessageCursor(query, cursor, { id = "bigint" } = {}) {
+  const ts = String(cursor?.ts ?? "");
+  const rowId = String(cursor?.id ?? "");
+  const shape = ID_SHAPES[id];
+  if (!shape) throw new Error(`unknown message id type: ${id}`);
+  if (!TIMESTAMP.test(ts) || !shape.test(rowId)) return query.lt("created_at", ts);
+  return query.or(`created_at.lt."${ts}",and(created_at.eq."${ts}",id.lt.${rowId})`);
+}

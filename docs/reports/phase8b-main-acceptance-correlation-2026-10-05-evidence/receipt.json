@@ -1,0 +1,254 @@
+{
+  "status": "READ_ONLY_CORRELATION_COMPLETE",
+  "sourceCodeAtHistoricalOct4Runtime": "235840be2c72b7d5284076934a9d1fc385adc360",
+  "sourceCodeAtOct5LogoutRuntime": "1941fe5ef4d6d41136f347e2a6946315b646930c",
+  "associationMethod": "Seven accepted delivery rows directly name distinct event/message IDs and attempts. The supplied NSE recorder and HTTP path records omit event IDs: cross-source row association uses chronological order and each request pair falls within its recorded NSE receive/completion interval. This association is explicitly an inference, not an event-ID join.",
+  "rows": [
+    {
+      "eventId": 1820,
+      "messageId": 221,
+      "deliveryId": 103,
+      "attempt": 1,
+      "acceptedAt": "2026-10-04T04:40:10.738Z",
+      "nseReceivedAt": "2026-10-04T04:40:12.238Z",
+      "nseCompletedAt": "2026-10-04T04:40:15.039Z",
+      "requestedInterruptionLevel": "active",
+      "requestedSound": true,
+      "category": "rora.conversation.n3",
+      "badge": 5,
+      "exactUnread": 3,
+      "displayHttp": [
+        {
+          "timestamp": "2026-10-04T04:40:13.540985015Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1043
+        },
+        {
+          "timestamp": "2026-10-04T04:40:14.708915504Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 983
+        }
+      ]
+    },
+    {
+      "eventId": 1821,
+      "messageId": 222,
+      "deliveryId": 104,
+      "attempt": 1,
+      "acceptedAt": "2026-10-04T04:40:50.091Z",
+      "nseReceivedAt": "2026-10-04T04:40:50.329Z",
+      "nseCompletedAt": "2026-10-04T04:40:53.135Z",
+      "requestedInterruptionLevel": "passive",
+      "requestedSound": false,
+      "category": "rora.conversation.n4",
+      "badge": 6,
+      "exactUnread": 4,
+      "displayHttp": [
+        {
+          "timestamp": "2026-10-04T04:40:51.636452015Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1032
+        },
+        {
+          "timestamp": "2026-10-04T04:40:52.844753783Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 948
+        }
+      ]
+    },
+    {
+      "eventId": 1822,
+      "messageId": 223,
+      "deliveryId": 105,
+      "attempt": 1,
+      "acceptedAt": "2026-10-04T06:44:21.087Z",
+      "nseReceivedAt": "2026-10-04T06:44:21.362Z",
+      "nseCompletedAt": "2026-10-04T06:44:24.252Z",
+      "requestedInterruptionLevel": "active",
+      "requestedSound": true,
+      "category": "rora.conversation.n5",
+      "badge": 7,
+      "exactUnread": 5,
+      "displayHttp": [
+        {
+          "timestamp": "2026-10-04T06:44:22.667793183Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1032
+        },
+        {
+          "timestamp": "2026-10-04T06:44:24.025221328Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 957
+        }
+      ]
+    },
+    {
+      "eventId": 1823,
+      "messageId": 224,
+      "deliveryId": 106,
+      "attempt": 1,
+      "acceptedAt": "2026-10-04T06:44:51.127Z",
+      "nseReceivedAt": "2026-10-04T06:44:51.250Z",
+      "nseCompletedAt": "2026-10-04T06:44:53.943Z",
+      "requestedInterruptionLevel": "passive",
+      "requestedSound": false,
+      "category": "rora.conversation.n6",
+      "badge": 8,
+      "exactUnread": 6,
+      "displayHttp": [
+        {
+          "timestamp": "2026-10-04T06:44:52.504909961Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1029
+        },
+        {
+          "timestamp": "2026-10-04T06:44:53.747399329Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 999
+        }
+      ]
+    },
+    {
+      "eventId": 1825,
+      "messageId": 226,
+      "deliveryId": 108,
+      "attempt": 1,
+      "acceptedAt": "2026-10-04T06:45:41.891Z",
+      "nseReceivedAt": "2026-10-04T06:45:42.040Z",
+      "nseCompletedAt": "2026-10-04T06:45:44.631Z",
+      "requestedInterruptionLevel": "passive",
+      "requestedSound": false,
+      "category": "rora.conversation.n9",
+      "badge": 11,
+      "exactUnread": 9,
+      "displayHttp": [
+        {
+          "timestamp": "2026-10-04T06:45:43.231447282Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1014
+        },
+        {
+          "timestamp": "2026-10-04T06:45:44.450746094Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 964
+        }
+      ]
+    },
+    {
+      "eventId": 1826,
+      "messageId": 227,
+      "deliveryId": 109,
+      "attempt": 1,
+      "acceptedAt": "2026-10-04T06:45:46.064Z",
+      "nseReceivedAt": "2026-10-04T06:45:46.523Z",
+      "nseCompletedAt": "2026-10-04T06:45:49.207Z",
+      "requestedInterruptionLevel": "passive",
+      "requestedSound": false,
+      "category": "rora.conversation.n9",
+      "badge": 11,
+      "exactUnread": 9,
+      "displayHttp": [
+        {
+          "timestamp": "2026-10-04T06:45:47.796999453Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1089
+        },
+        {
+          "timestamp": "2026-10-04T06:45:48.983473761Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 989
+        }
+      ]
+    },
+    {
+      "eventId": 1827,
+      "messageId": 228,
+      "deliveryId": 110,
+      "attempt": 1,
+      "acceptedAt": "2026-10-04T06:45:56.123Z",
+      "nseReceivedAt": "2026-10-04T06:45:56.203Z",
+      "nseCompletedAt": "2026-10-04T06:45:58.941Z",
+      "requestedInterruptionLevel": "passive",
+      "requestedSound": false,
+      "category": "rora.conversation.n9plus",
+      "badge": 12,
+      "exactUnread": 10,
+      "displayHttp": [
+        {
+          "timestamp": "2026-10-04T06:45:57.516330523Z",
+          "method": "GET",
+          "path": "/rora/main/push/display",
+          "status": 200,
+          "totalDuration": 1072
+        },
+        {
+          "timestamp": "2026-10-04T06:45:58.735198301Z",
+          "method": "GET",
+          "path": "/rora/main/push/display/avatar",
+          "status": 200,
+          "totalDuration": 977
+        }
+      ]
+    }
+  ],
+  "duplicatesConclusion": {
+    "sameEventRetry": false,
+    "distinctEvents": [
+      1825,
+      1826
+    ],
+    "distinctMessages": [
+      226,
+      227
+    ],
+    "attempts": [
+      1,
+      1
+    ],
+    "secondMessageCreatedBeforeFirstAcceptance": true,
+    "humanPresentationDuplicationObserved": false
+  },
+  "a16Scope": {
+    "phoneReportedLogoutAt": "2026-10-05T17:43:24.498Z",
+    "serverLogoutHttp200At": "2026-10-05T17:43:25.272567682Z",
+    "serverLoginHttp200At": "2026-10-05T17:43:39.540493309Z",
+    "serverRegistrationHttp201At": "2026-10-05T17:43:41.429548533Z",
+    "androidRevisionBefore": 19,
+    "androidRevisionAfter": 21,
+    "iphoneRevisionBefore": 19,
+    "iphoneRevisionAfter": 19,
+    "bothCurrentNamedSessionsLiveAndSameAccount": true,
+    "intermediateDetachedRowObserved": false,
+    "detachedReasonHistoricalValueRetained": false,
+    "freshSendWhileDetachedPerformed": false
+  },
+  "writes": false,
+  "trafficCreated": false,
+  "phoneOperation": false,
+  "rawCredentialsRetained": false,
+  "humanSoundScreenWakeOrCleanBuildEvidenceAdded": false
+}

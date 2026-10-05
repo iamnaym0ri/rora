@@ -1,0 +1,186 @@
+{
+  "at": "2026-10-05T18:35:11.455Z",
+  "mode": "read_only",
+  "checks": {
+    "source": {
+      "ok": true,
+      "head": "ad9c5d83c7e3d15bbb2475730cc33e5acba65f6a",
+      "branch": "server/phase8b-main-closure",
+      "dirty": false
+    },
+    "health": {
+      "ok": true,
+      "status": "ok",
+      "deployedSha": "1941fe5ef4d6d41136f347e2a6946315b646930c",
+      "dependencies": {
+        "supabase": "healthy",
+        "sessionStore": "healthy",
+        "redis": "healthy"
+      },
+      "workers": {
+        "poller": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:49.505Z",
+          "halted": false
+        },
+        "essential.legal_expired_records": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:18.266Z",
+          "halted": false
+        },
+        "essential.signup_eligibility": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:18.360Z",
+          "halted": false
+        },
+        "essential.reviewed_admin_records": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:18.456Z",
+          "halted": false
+        },
+        "essential.closed_rights_records": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:18.558Z",
+          "halted": false
+        },
+        "essential.audience_snapshots": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:18.655Z",
+          "halted": false
+        },
+        "essential.safety_media_holds": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:18.755Z",
+          "halted": false
+        },
+        "essential.account_deletion": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:18.883Z",
+          "halted": false
+        },
+        "essential.blocked_calls": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:18.976Z",
+          "halted": false
+        },
+        "essential.learning_cleanup": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:19.071Z",
+          "halted": false
+        },
+        "essential.action_receipts": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:19.166Z",
+          "halted": false
+        },
+        "essential.push_retention": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:19.292Z",
+          "halted": false
+        },
+        "essential.moderation_media": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:34:19.387Z",
+          "halted": false
+        },
+        "drift": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-05T18:23:21.462Z",
+          "halted": false
+        }
+      }
+    },
+    "railway": {
+      "ok": false,
+      "code": "check_failed"
+    },
+    "vercel": {
+      "ok": false,
+      "code": "http_403"
+    },
+    "database": {
+      "ok": true,
+      "bindings": [
+        {
+          "id": "1",
+          "platform": "android",
+          "user_id": "30",
+          "protocol": 2,
+          "attachment_revision": "21",
+          "confirmed": true,
+          "last_seen_at": "2026-10-05T17:54:54.772Z",
+          "environment": "development"
+        },
+        {
+          "id": "2",
+          "platform": "ios",
+          "user_id": "28",
+          "protocol": 2,
+          "attachment_revision": "19",
+          "confirmed": true,
+          "last_seen_at": "2026-10-05T18:33:52.069Z",
+          "environment": "development"
+        }
+      ],
+      "operatorAccess": [
+        {
+          "tier": "admin",
+          "status": "active",
+          "session_rows": 0,
+          "unexpired_sessions": 0,
+          "last_activity": null
+        },
+        {
+          "tier": "root",
+          "status": "active",
+          "session_rows": 36,
+          "unexpired_sessions": 1,
+          "last_activity": "2026-10-05T18:32:41.490Z"
+        }
+      ],
+      "functions": [
+        {
+          "signature": "guard_enforced_classification_v1()",
+          "md5": "8880c7a1ad6789b0d39426030e606acc"
+        },
+        {
+          "signature": "message_commit_order_v1()",
+          "md5": "93e9083e1eb617feb059f177cdeaca6b"
+        },
+        {
+          "signature": "mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)",
+          "md5": "81c07179945fa265480985897ea90d20"
+        },
+        {
+          "signature": "mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)",
+          "md5": "03535200972cf6a3ddeae307ef4b3d4f"
+        },
+        {
+          "signature": "push_settle_unconfirmed_bindings_v1(integer,integer)",
+          "md5": "258cad9f289222d63ed9cdcc1dd9ac10"
+        },
+        {
+          "signature": "rora_post_publication_edit_hold_v1()",
+          "md5": "05bc9ee26256fa8330da16f5420870d2"
+        },
+        {
+          "signature": "rora_post_publication_hold_v1()",
+          "md5": "5a723672a9463798747dc3ea1b19248a"
+        },
+        {
+          "signature": "rora_publication_gate_auto_releasable_v1(jsonb)",
+          "md5": "e7a2d0ac82f587970d1508a4071631cd"
+        },
+        {
+          "signature": "set_post_content_classification_v1(bigint,text,uuid,uuid,text,text[],jsonb)",
+          "md5": "1ae4c42c8ba988df2a42a1588c39563b"
+        }
+      ]
+    },
+    "runtime_read": {
+      "ok": true,
+      "identity": "backend_service_role",
+      "columnsReadable": true
+    }
+  }
+}

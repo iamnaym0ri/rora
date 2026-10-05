@@ -1,0 +1,15 @@
+✔ a cursor is split at its last bar (1.517165ms)
+✔ a cursor with a timestamp and an id selects what follows it in (created_at, id) order (0.396088ms)
+✔ Look Into ids are uuids; microseconds and Z timestamps are accepted (0.316026ms)
+✔ without a usable id the comparison is the one it always was (0.297317ms)
+✔ an unknown id type is a programming error (0.519501ms)
+✔ older history compares the timestamp and numeric id without dropping microseconds (0.226006ms)
+✔ legacy older timestamps and malformed ids keep the safe scalar filter (0.2077ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.90868

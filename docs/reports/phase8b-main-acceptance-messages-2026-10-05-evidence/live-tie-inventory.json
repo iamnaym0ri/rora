@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-05T18:40:09.071Z",
+  "mode": "read_only_aggregate",
+  "tables": {
+    "main_messages": {
+      "tied_instants": 0,
+      "rows_at_tied_instants": 0,
+      "largest_tie": 0
+    },
+    "dm_messages": {
+      "tied_instants": 0,
+      "rows_at_tied_instants": 0,
+      "largest_tie": 0
+    }
+  }
+}

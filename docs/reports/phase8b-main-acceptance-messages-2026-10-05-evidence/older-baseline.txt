@@ -1,0 +1,49 @@
+(node:160874) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:160874) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-main-acceptance-messages/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-main-acceptance-messages/package.json.
+✖ Main older pages deliver every equal-time row exactly once with stable numeric-ID ordering (2533.539985ms)
+✔ Main accepts a legacy timestamp and composite cursor after its anchor is edited/deleted; since and read semantics stay intact (290.707729ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6301.58495
+
+✖ failing tests:
+
+test at tests/messagesOlderCursor.pgproof.mjs:68:1
+✖ Main older pages deliver every equal-time row exactly once with stable numeric-ID ordering (2533.539985ms)
+  AssertionError [ERR_ASSERTION]: a timestamp-only boundary must not skip tied messages
+  + actual - expected
+  
+    [
+  -   '1000000',
+  -   '1000001',
+  -   '1000002',
+      '1000003',
+      '999997',
+      '999998',
+      '999999'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-main-acceptance-messages/backend-logic/tests/messagesOlderCursor.pgproof.mjs:74:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '1000003', '999997', '999998', '999999' ],
+    expected: [
+      '1000000', '1000001',
+      '1000002', '1000003',
+      '999997',  '999998',
+      '999999'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
