@@ -37016,14 +37016,23 @@ small.main-thread-restricted {
 
 /* ── Larger text (8B Main closure) ──────────────────────────────────────────
    `html[data-rora-text-scale]` is there only while the platform draws text
-   larger than Rora's design size (platform/textScale.js measures it: Android's
-   WebView follows the system font size; on iOS the native side enlarges the
-   page's text and says so). At the design size nothing here matches, so the
-   default layout is unchanged. Labels that would clip wrap or grow instead
-   (owner: text in buttons never clips), and the section title, which already
-   shrinks to fit its bar, keeps fitting it. */
+   larger than Rora's design size (platform/textScale.js: Android's WebView
+   zooms text by the system font size and a probe measures it; on iOS the
+   native side sets text-size-adjust on <html> and the scale is read from it).
+   At the design size nothing here matches, so the default layout is
+   unchanged. Text in buttons, tabs and stat labels never clips (owner): it
+   wraps where the layout allows, or, where a single word must fit a fixed
+   share of a bar, takes the largest size that fits (`--rora-text-scale`
+   undoes the platform's own enlargement inside the min()). The section title,
+   which already shrinks to fit its bar, keeps fitting it. */
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-actions {
+  flex-wrap: wrap;
+}
+/* A button is never narrower than its longest word ("Shar|e" broke): one that
+   no longer fits moves to the next line. */
 html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:not(.is-more) {
   height: auto;
+  min-width: auto;
   padding-block: 6px;
   white-space: normal;
   text-align: center;
@@ -37032,7 +37041,109 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action span {
   overflow: visible;
   text-overflow: clip;
+  overflow-wrap: normal;
+}
+
+/* Profile stats ("SUBACCOUNTS", "VERSE POSTS"): two by two instead of four
+   across; a label still too long for its half takes the size that fits. */
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row {
+  container-type: inline-size;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row > :nth-child(2n) {
+  border-right: 0;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row > :nth-child(-n + 2) {
+  border-bottom: 1px solid var(--rora-edge-a15);
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row span {
+  font-size: min(8.5px, calc((50cqi - 6px) / 8.6 / var(--rora-text-scale, 1)));
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Profile activity deck tabs (Verse / Connections / Friends): whole words;
+   a tab that no longer fits the row moves to a second row. */
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tabs {
+  flex-wrap: wrap;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab {
+  flex: 1 1 auto;
+  min-width: auto;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab-label {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Profile stream tabs ("name's verses" / "Saved"): wrap onto two lines. */
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs {
+  border-radius: 20px;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs button {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
   overflow-wrap: anywhere;
+  line-height: 1.15;
+  border-radius: 16px;
+}
+
+/* Verse Hub tabs (Joined / Library / Owned / Create): the icon sits above the
+   label, and the label takes the largest size that fits a quarter of the bar. */
+html[data-rora-text-scale] .main-shell-root.is-phone .main-verses-mobile-tabs {
+  container-type: inline-size;
+  border-radius: 22px;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-verses-mobile-tabs::before {
+  border-radius: 18px;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-verses-mobile-tab {
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 5px;
+  border-radius: 18px;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-verses-mobile-tab span {
+  font-size: min(1em, calc((25cqi - 8px) / 3.9 / var(--rora-text-scale, 1)));
+  overflow: visible;
+  text-overflow: clip;
+}
+/* A Verse Hub card's title and its Enter / Coming soon button wrap and grow. */
+html[data-rora-text-scale] .main-shell-root.is-phone .main-verses-mobile-card-copy strong {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-verses-mobile-enter {
+  height: auto;
+  min-height: 42px;
+  padding-block: 6px;
+  line-height: 1.15;
+}
+html[data-rora-text-scale] .main-shell-root.is-phone .main-verses-mobile-block .main-verses-mobile-list > .main-verses-mobile-card .main-verses-mobile-enter {
+  height: auto;
+  min-height: 34px;
+}
+
+/* Settings on a phone: the index rows wrap ("Platform Intelligence") and the
+   index scrolls once it is taller than the screen; the title and Log out stop
+   overlapping by taking two lines. */
+html[data-rora-text-scale] .main-settings-shell.is-phone-settings .main-settings-head {
+  flex-wrap: wrap;
+}
+html[data-rora-text-scale] .main-settings-shell.is-phone-settings .main-settings-rail-btn {
+  white-space: normal;
+  padding-block: 10px;
+  line-height: 1.2;
+}
+html[data-rora-text-scale] .main-settings-shell.is-phone-settings .main-settings-rail-label {
+  overflow: visible;
+  text-overflow: clip;
+}
+html[data-rora-text-scale] .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-body {
+  overflow-y: auto;
 }
 html[data-rora-text-scale] .main-dock-badge {
   height: auto;
