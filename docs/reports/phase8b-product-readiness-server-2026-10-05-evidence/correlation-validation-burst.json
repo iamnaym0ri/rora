@@ -1,0 +1,701 @@
+{
+  "schemaVersion": 1,
+  "run": "historical-oct4-burst-full-tool-validation",
+  "collectedAt": "2026-10-05T20:27:43.619Z",
+  "mode": "read_only",
+  "window": {
+    "startInclusive": "2026-10-04T06:44:00Z",
+    "endExclusive": "2026-10-04T06:46:10Z"
+  },
+  "accountAllowlist": [
+    "28",
+    "30"
+  ],
+  "controlledPostAllowlist": [],
+  "database": {
+    "snapshotAt": "2026-10-05T20:27:40.430319+00:00",
+    "readOnly": true,
+    "timestampZone": "UTC",
+    "messages": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "id": "223",
+          "thread_id": "2",
+          "sender_id": "30",
+          "created_at": "2026-10-04T06:44:19.159+00:00",
+          "edited_at": null,
+          "operation_fingerprint": "56cd7649b1da29a29ae92a7ad05b28f1",
+          "attachment_count": 0,
+          "allowed_recipient_event_count": "1"
+        },
+        {
+          "id": "224",
+          "thread_id": "2",
+          "sender_id": "30",
+          "created_at": "2026-10-04T06:44:45.766+00:00",
+          "edited_at": null,
+          "operation_fingerprint": "eb22e44b4fee1b318913122a115b9e40",
+          "attachment_count": 0,
+          "allowed_recipient_event_count": "1"
+        },
+        {
+          "id": "225",
+          "thread_id": "2",
+          "sender_id": "30",
+          "created_at": "2026-10-04T06:45:34.627+00:00",
+          "edited_at": null,
+          "operation_fingerprint": "e6f141e8ce33eae8a99e7ea3ae8eb451",
+          "attachment_count": 0,
+          "allowed_recipient_event_count": "1"
+        },
+        {
+          "id": "226",
+          "thread_id": "2",
+          "sender_id": "30",
+          "created_at": "2026-10-04T06:45:37.333+00:00",
+          "edited_at": null,
+          "operation_fingerprint": "11e7c7d9695dbb66f687f2eb145efb6e",
+          "attachment_count": 0,
+          "allowed_recipient_event_count": "1"
+        },
+        {
+          "id": "227",
+          "thread_id": "2",
+          "sender_id": "30",
+          "created_at": "2026-10-04T06:45:40.025+00:00",
+          "edited_at": null,
+          "operation_fingerprint": "e68abc6069417527ac8b3849cf793754",
+          "attachment_count": 0,
+          "allowed_recipient_event_count": "1"
+        },
+        {
+          "id": "228",
+          "thread_id": "2",
+          "sender_id": "30",
+          "created_at": "2026-10-04T06:45:50.638+00:00",
+          "edited_at": null,
+          "operation_fingerprint": "f0725f3b4bbaa26bfef0b5d214663601",
+          "attachment_count": 0,
+          "allowed_recipient_event_count": "1"
+        }
+      ]
+    },
+    "operations": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "user_id": "30",
+          "kind": "main_message",
+          "operation_fingerprint": "56cd7649b1da29a29ae92a7ad05b28f1",
+          "result_id": "223",
+          "created_at": "2026-10-04T06:44:19.185932+00:00"
+        },
+        {
+          "user_id": "30",
+          "kind": "main_message",
+          "operation_fingerprint": "eb22e44b4fee1b318913122a115b9e40",
+          "result_id": "224",
+          "created_at": "2026-10-04T06:44:45.793424+00:00"
+        },
+        {
+          "user_id": "30",
+          "kind": "main_message",
+          "operation_fingerprint": "e6f141e8ce33eae8a99e7ea3ae8eb451",
+          "result_id": "225",
+          "created_at": "2026-10-04T06:45:34.653812+00:00"
+        },
+        {
+          "user_id": "30",
+          "kind": "main_message",
+          "operation_fingerprint": "11e7c7d9695dbb66f687f2eb145efb6e",
+          "result_id": "226",
+          "created_at": "2026-10-04T06:45:37.359634+00:00"
+        },
+        {
+          "user_id": "30",
+          "kind": "main_message",
+          "operation_fingerprint": "e68abc6069417527ac8b3849cf793754",
+          "result_id": "227",
+          "created_at": "2026-10-04T06:45:40.050797+00:00"
+        },
+        {
+          "user_id": "30",
+          "kind": "main_message",
+          "operation_fingerprint": "f0725f3b4bbaa26bfef0b5d214663601",
+          "result_id": "228",
+          "created_at": "2026-10-04T06:45:50.66482+00:00"
+        }
+      ]
+    },
+    "events": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "id": "1822",
+          "user_id": 28,
+          "actor_id": 30,
+          "event_type": "direct_message_received",
+          "status": "read",
+          "created_at": "2026-10-04T06:44:19.159+00:00",
+          "read_at": null,
+          "resolved_at": null,
+          "message_id": "223",
+          "delivery_count": "1"
+        },
+        {
+          "id": "1823",
+          "user_id": 28,
+          "actor_id": 30,
+          "event_type": "direct_message_received",
+          "status": "read",
+          "created_at": "2026-10-04T06:44:45.766+00:00",
+          "read_at": null,
+          "resolved_at": null,
+          "message_id": "224",
+          "delivery_count": "1"
+        },
+        {
+          "id": "1824",
+          "user_id": 28,
+          "actor_id": 30,
+          "event_type": "direct_message_received",
+          "status": "read",
+          "created_at": "2026-10-04T06:45:34.627+00:00",
+          "read_at": null,
+          "resolved_at": null,
+          "message_id": "225",
+          "delivery_count": "1"
+        },
+        {
+          "id": "1825",
+          "user_id": 28,
+          "actor_id": 30,
+          "event_type": "direct_message_received",
+          "status": "read",
+          "created_at": "2026-10-04T06:45:37.333+00:00",
+          "read_at": null,
+          "resolved_at": null,
+          "message_id": "226",
+          "delivery_count": "1"
+        },
+        {
+          "id": "1826",
+          "user_id": 28,
+          "actor_id": 30,
+          "event_type": "direct_message_received",
+          "status": "read",
+          "created_at": "2026-10-04T06:45:40.025+00:00",
+          "read_at": null,
+          "resolved_at": null,
+          "message_id": "227",
+          "delivery_count": "1"
+        },
+        {
+          "id": "1827",
+          "user_id": 28,
+          "actor_id": 30,
+          "event_type": "direct_message_received",
+          "status": "read",
+          "created_at": "2026-10-04T06:45:50.638+00:00",
+          "read_at": null,
+          "resolved_at": null,
+          "message_id": "228",
+          "delivery_count": "1"
+        }
+      ]
+    },
+    "deliveries": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "id": "105",
+          "event_id": "1822",
+          "user_id": "28",
+          "installation_row_id": "2",
+          "attachment_revision": "19",
+          "state": "accepted",
+          "category": "directMessages",
+          "attempts": 1,
+          "outcome_uncertain": false,
+          "last_error_code": null,
+          "accepted_at": "2026-10-04T06:44:21.087358+00:00",
+          "terminal_at": "2026-10-04T06:44:21.087358+00:00",
+          "terminal_reason": "accepted",
+          "created_at": "2026-10-04T06:44:20.022862+00:00",
+          "updated_at": "2026-10-04T06:44:21.087358+00:00"
+        },
+        {
+          "id": "106",
+          "event_id": "1823",
+          "user_id": "28",
+          "installation_row_id": "2",
+          "attachment_revision": "19",
+          "state": "accepted",
+          "category": "directMessages",
+          "attempts": 1,
+          "outcome_uncertain": false,
+          "last_error_code": null,
+          "accepted_at": "2026-10-04T06:44:51.127871+00:00",
+          "terminal_at": "2026-10-04T06:44:51.127871+00:00",
+          "terminal_reason": "accepted",
+          "created_at": "2026-10-04T06:44:46.872779+00:00",
+          "updated_at": "2026-10-04T06:44:51.127871+00:00"
+        },
+        {
+          "id": "107",
+          "event_id": "1824",
+          "user_id": "28",
+          "installation_row_id": "2",
+          "attachment_revision": "19",
+          "state": "suppressed",
+          "category": "directMessages",
+          "attempts": 1,
+          "outcome_uncertain": false,
+          "last_error_code": null,
+          "accepted_at": null,
+          "terminal_at": "2026-10-04T06:45:40.833776+00:00",
+          "terminal_reason": "superseded",
+          "created_at": "2026-10-04T06:45:35.476417+00:00",
+          "updated_at": "2026-10-04T06:45:40.833776+00:00"
+        },
+        {
+          "id": "108",
+          "event_id": "1825",
+          "user_id": "28",
+          "installation_row_id": "2",
+          "attachment_revision": "19",
+          "state": "accepted",
+          "category": "directMessages",
+          "attempts": 1,
+          "outcome_uncertain": false,
+          "last_error_code": null,
+          "accepted_at": "2026-10-04T06:45:41.891774+00:00",
+          "terminal_at": "2026-10-04T06:45:41.891774+00:00",
+          "terminal_reason": "accepted",
+          "created_at": "2026-10-04T06:45:38.184453+00:00",
+          "updated_at": "2026-10-04T06:45:41.891774+00:00"
+        },
+        {
+          "id": "109",
+          "event_id": "1826",
+          "user_id": "28",
+          "installation_row_id": "2",
+          "attachment_revision": "19",
+          "state": "accepted",
+          "category": "directMessages",
+          "attempts": 1,
+          "outcome_uncertain": false,
+          "last_error_code": null,
+          "accepted_at": "2026-10-04T06:45:46.064579+00:00",
+          "terminal_at": "2026-10-04T06:45:46.064579+00:00",
+          "terminal_reason": "accepted",
+          "created_at": "2026-10-04T06:45:40.854711+00:00",
+          "updated_at": "2026-10-04T06:45:46.064579+00:00"
+        },
+        {
+          "id": "110",
+          "event_id": "1827",
+          "user_id": "28",
+          "installation_row_id": "2",
+          "attachment_revision": "19",
+          "state": "accepted",
+          "category": "directMessages",
+          "attempts": 1,
+          "outcome_uncertain": false,
+          "last_error_code": null,
+          "accepted_at": "2026-10-04T06:45:56.123784+00:00",
+          "terminal_at": "2026-10-04T06:45:56.123784+00:00",
+          "terminal_reason": "accepted",
+          "created_at": "2026-10-04T06:45:51.49136+00:00",
+          "updated_at": "2026-10-04T06:45:56.123784+00:00"
+        }
+      ]
+    },
+    "bindingsNow": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "id": "1",
+          "platform": "android",
+          "user_id": "30",
+          "protocol": 2,
+          "attachment_revision": "21",
+          "attached_at": "2026-10-05T17:43:41.235+00:00",
+          "detached_at": null,
+          "detached_reason": null,
+          "binding_confirmed_at": "2026-10-05T17:43:41.301+00:00",
+          "disabled_at": null,
+          "expires_at": "2027-01-03T18:58:23.742+00:00",
+          "last_seen_at": "2026-10-05T18:58:23.742+00:00",
+          "attached_session_live_and_same_account": true
+        },
+        {
+          "id": "2",
+          "platform": "ios",
+          "user_id": "28",
+          "protocol": 2,
+          "attachment_revision": "19",
+          "attached_at": "2026-10-04T00:28:43.048+00:00",
+          "detached_at": null,
+          "detached_reason": null,
+          "binding_confirmed_at": "2026-10-04T04:14:24.860346+00:00",
+          "disabled_at": null,
+          "expires_at": "2027-01-03T18:53:44.262+00:00",
+          "last_seen_at": "2026-10-05T18:53:44.262+00:00",
+          "attached_session_live_and_same_account": true
+        }
+      ]
+    },
+    "inboxCountsNow": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "account_id": "28",
+          "canonical_unread_message_count": "0",
+          "conversation_rows": 1,
+          "other_event_rows": 12,
+          "unread_conversation_rows": "0",
+          "conversation_unread_message_sum": "0"
+        },
+        {
+          "account_id": "30",
+          "canonical_unread_message_count": "0",
+          "conversation_rows": 1,
+          "other_event_rows": 6,
+          "unread_conversation_rows": "0",
+          "conversation_unread_message_sum": "0"
+        }
+      ]
+    },
+    "windowConversationsNow": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "account_id": "28",
+          "thread_id": "2",
+          "event_count": "67",
+          "unread_count": "0",
+          "acknowledged": false,
+          "count_label": "0"
+        }
+      ]
+    },
+    "posts": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "mediaStages": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    }
+  },
+  "health": {
+    "status": "observed",
+    "at": "2026-10-05T20:27:44.001Z",
+    "httpStatus": 200,
+    "health": "ok",
+    "checks": {
+      "supabase": "healthy",
+      "sessionStore": "healthy",
+      "redis": "healthy"
+    },
+    "deployedSha": "6b88d0c3a341061a2e078bde50852f3663331330",
+    "expectedSha": "6b88d0c3a341061a2e078bde50852f3663331330",
+    "matchesExpected": true,
+    "scope": "Current API health/version only. Does not pin the historical window or independently verify dispatcher/embedding/provider."
+  },
+  "railway": {
+    "status": "collected",
+    "deployments": [
+      {
+        "service": "api",
+        "deploymentId": "d01ddc01-4aa5-485e-b0c6-53d8ab58c8f8",
+        "http": {
+          "truncated": false,
+          "returned": 61,
+          "rows": [
+            {
+              "at": "2026-10-04T06:44:19.395533591Z",
+              "method": "POST",
+              "route": "/rora/main/messages/send",
+              "status": 201,
+              "durationMs": 733
+            },
+            {
+              "at": "2026-10-04T06:44:22.667793183Z",
+              "method": "GET",
+              "route": "/rora/main/push/display",
+              "status": 200,
+              "durationMs": 1032
+            },
+            {
+              "at": "2026-10-04T06:44:24.025221328Z",
+              "method": "GET",
+              "route": "/rora/main/push/display/avatar",
+              "status": 200,
+              "durationMs": 957
+            },
+            {
+              "at": "2026-10-04T06:44:46.315005857Z",
+              "method": "POST",
+              "route": "/rora/main/messages/send",
+              "status": 201,
+              "durationMs": 1044
+            },
+            {
+              "at": "2026-10-04T06:44:52.504909961Z",
+              "method": "GET",
+              "route": "/rora/main/push/display",
+              "status": 200,
+              "durationMs": 1029
+            },
+            {
+              "at": "2026-10-04T06:44:53.747399329Z",
+              "method": "GET",
+              "route": "/rora/main/push/display/avatar",
+              "status": 200,
+              "durationMs": 999
+            },
+            {
+              "at": "2026-10-04T06:45:34.889250776Z",
+              "method": "POST",
+              "route": "/rora/main/messages/send",
+              "status": 201,
+              "durationMs": 711
+            },
+            {
+              "at": "2026-10-04T06:45:37.539012219Z",
+              "method": "POST",
+              "route": "/rora/main/messages/send",
+              "status": 201,
+              "durationMs": 626
+            },
+            {
+              "at": "2026-10-04T06:45:40.226396899Z",
+              "method": "POST",
+              "route": "/rora/main/messages/send",
+              "status": 201,
+              "durationMs": 596
+            },
+            {
+              "at": "2026-10-04T06:45:43.231447282Z",
+              "method": "GET",
+              "route": "/rora/main/push/display",
+              "status": 200,
+              "durationMs": 1014
+            },
+            {
+              "at": "2026-10-04T06:45:44.450746094Z",
+              "method": "GET",
+              "route": "/rora/main/push/display/avatar",
+              "status": 200,
+              "durationMs": 964
+            },
+            {
+              "at": "2026-10-04T06:45:47.796999453Z",
+              "method": "GET",
+              "route": "/rora/main/push/display",
+              "status": 200,
+              "durationMs": 1089
+            },
+            {
+              "at": "2026-10-04T06:45:48.983473761Z",
+              "method": "GET",
+              "route": "/rora/main/push/display/avatar",
+              "status": 200,
+              "durationMs": 989
+            },
+            {
+              "at": "2026-10-04T06:45:50.847229714Z",
+              "method": "POST",
+              "route": "/rora/main/messages/send",
+              "status": 201,
+              "durationMs": 636
+            },
+            {
+              "at": "2026-10-04T06:45:57.516330523Z",
+              "method": "GET",
+              "route": "/rora/main/push/display",
+              "status": 200,
+              "durationMs": 1072
+            },
+            {
+              "at": "2026-10-04T06:45:58.735198301Z",
+              "method": "GET",
+              "route": "/rora/main/push/display/avatar",
+              "status": 200,
+              "durationMs": 977
+            }
+          ],
+          "scope": "Unattributed endpoint observations within the window; edge logs have no account/operation identity. Never pair by time as an exact join."
+        },
+        "runtime": {
+          "truncated": false,
+          "returned": 85,
+          "rows": [],
+          "scope": "Deployment-wide aggregate counts, not account or event attribution."
+        },
+        "status": "observed"
+      },
+      {
+        "service": "dispatcher",
+        "deploymentId": "0e3cbe0b-25d9-4b7d-b900-dc3cb40603f9",
+        "runtime": {
+          "truncated": false,
+          "returned": 5,
+          "rows": [
+            {
+              "at": "2026-10-04T06:44:30.676111501Z",
+              "context": "push.dispatcher",
+              "claimed": 1,
+              "accepted": 1,
+              "retried": 0,
+              "failed": 0,
+              "suppressed": 0,
+              "uncertain": 0,
+              "expired": 0,
+              "reclaimed": 0
+            },
+            {
+              "at": "2026-10-04T06:45:00.206999445Z",
+              "context": "push.dispatcher",
+              "claimed": 1,
+              "accepted": 1,
+              "retried": 0,
+              "failed": 0,
+              "suppressed": 0,
+              "uncertain": 0,
+              "expired": 0,
+              "reclaimed": 0
+            },
+            {
+              "at": "2026-10-04T06:45:50.797574616Z",
+              "context": "push.dispatcher",
+              "claimed": 2,
+              "accepted": 1,
+              "retried": 0,
+              "failed": 0,
+              "suppressed": 1,
+              "uncertain": 0,
+              "expired": 0,
+              "reclaimed": 0
+            },
+            {
+              "at": "2026-10-04T06:45:50.797586884Z",
+              "context": "push.dispatcher",
+              "claimed": 1,
+              "accepted": 1,
+              "retried": 0,
+              "failed": 0,
+              "suppressed": 0,
+              "uncertain": 0,
+              "expired": 0,
+              "reclaimed": 0
+            },
+            {
+              "at": "2026-10-04T06:45:56.880569951Z",
+              "context": "push.dispatcher",
+              "claimed": 1,
+              "accepted": 1,
+              "retried": 0,
+              "failed": 0,
+              "suppressed": 0,
+              "uncertain": 0,
+              "expired": 0,
+              "reclaimed": 0
+            }
+          ],
+          "scope": "Deployment-wide aggregate counts, not account or event attribution."
+        },
+        "status": "observed"
+      }
+    ]
+  },
+  "nse": {
+    "status": "supplied_recorder",
+    "sourceDigest": "cacce72763272340b85a",
+    "truncated": false,
+    "rows": [
+      {
+        "receivedAt": "2026-10-04T06:44:21.362Z",
+        "completedAt": "2026-10-04T06:44:24.252Z",
+        "requestedInterruptionLevel": "active",
+        "requestedSound": true,
+        "requestedBadge": 7,
+        "requestedCategory": "rora.conversation.n5",
+        "finalSound": true,
+        "finalInterruptionLevel": 1,
+        "finalBadge": 7,
+        "detailsAndPicture": true
+      },
+      {
+        "receivedAt": "2026-10-04T06:44:51.250Z",
+        "completedAt": "2026-10-04T06:44:53.943Z",
+        "requestedInterruptionLevel": "passive",
+        "requestedSound": false,
+        "requestedBadge": 8,
+        "requestedCategory": "rora.conversation.n6",
+        "finalSound": false,
+        "finalInterruptionLevel": 0,
+        "finalBadge": 8,
+        "detailsAndPicture": true
+      },
+      {
+        "receivedAt": "2026-10-04T06:45:42.040Z",
+        "completedAt": "2026-10-04T06:45:44.631Z",
+        "requestedInterruptionLevel": "passive",
+        "requestedSound": false,
+        "requestedBadge": 11,
+        "requestedCategory": "rora.conversation.n9",
+        "finalSound": false,
+        "finalInterruptionLevel": 0,
+        "finalBadge": 11,
+        "detailsAndPicture": true
+      },
+      {
+        "receivedAt": "2026-10-04T06:45:46.523Z",
+        "completedAt": "2026-10-04T06:45:49.207Z",
+        "requestedInterruptionLevel": "passive",
+        "requestedSound": false,
+        "requestedBadge": 11,
+        "requestedCategory": "rora.conversation.n9",
+        "finalSound": false,
+        "finalInterruptionLevel": 0,
+        "finalBadge": 11,
+        "detailsAndPicture": true
+      },
+      {
+        "receivedAt": "2026-10-04T06:45:56.203Z",
+        "completedAt": "2026-10-04T06:45:58.941Z",
+        "requestedInterruptionLevel": "passive",
+        "requestedSound": false,
+        "requestedBadge": 12,
+        "requestedCategory": "rora.conversation.n9plus",
+        "finalSound": false,
+        "finalInterruptionLevel": 0,
+        "finalBadge": 12,
+        "detailsAndPicture": true
+      }
+    ],
+    "accountAttribution": "Owner-supplied recorder; not independently verified."
+  },
+  "evidenceLimits": [
+    "Database rows are retained metadata, not request logs; operations absent after retention/deletion cannot be reconstructed. Message operation fingerprints join message rows to receipts; no message bodies or request hashes are emitted.",
+    "All bindings and inbox counters are current collection-time state. Account-detached installations have user_id NULL and cannot be attributed from this allowlist; retain before/after receipts to support W-S.",
+    "Queries scope account IDs; they do not prove authentication, API authorization, identity/avatar presentation, filters, snapshot-token actions or a phone journey. Other group members are excluded from message inventory; account counts may include their unread messages.",
+    "Delivery attempts/state are retained latest state. No historical APS payload is stored in push_deliveries. Provider acceptance is not NSE execution, delivery, sound, wake or lock-screen presentation.",
+    "Optional NSE input is supplied recorder evidence, not independently collected phone proof; timestamp pairing is inference without a recorded shared event ID. Diagnostic evidence does not accept a clean install.",
+    "Explicit post IDs must be controlled fixtures. Audit projection omits actor identity; actor tier alone does not prove use of the supplied root. Deleted rows/media stages may be absent. Registry cleanup completion does not independently prove byte absence in storage.",
+    "Every truncated/unavailable section is incomplete evidence. Split the named window or investigate the safe database code; do not interpret empty, truncated or unavailable output as a pass."
+  ]
+}
