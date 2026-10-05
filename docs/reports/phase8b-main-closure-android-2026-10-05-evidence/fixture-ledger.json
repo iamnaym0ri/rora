@@ -27,6 +27,16 @@
       "state": "owner: discard the drafts if present"
     },
     {
+      "what": "TalkBack probes (Samsung TalkBack 16.2)",
+      "effect": "switched on through settings four times between 17:48Z and 17:52Z and off again each time (secure enabled_accessibility_services back to unset, accessibility_enabled 0, touch exploration 0); TalkBack's tutorial was finished once; its phone-permission prompt was answered Don't allow and the permission's user-set flag cleared (never asked again)",
+      "state": "restored"
+    },
+    {
+      "what": "Camera permission flow (J2)",
+      "effect": "Rora's CAMERA permission: Don't allow, then Only this time; then revoked and user flags cleared (a residual ONE_TIME marker cannot be cleared through pm). Revoking the live one-time grant killed Rora; relaunched cold 17:55Z, signed in, binding active. POST_NOTIFICATIONS untouched (granted). No photo taken.",
+      "state": "restored (camera: not granted, not user-set)"
+    },
+    {
       "what": "Read-only checks",
       "effect": "the DM with account 28 opened (read credit only if unread; none was); \"Load older\" pages read; a 6 s offline flap through DevTools network emulation (restored); profiles of iamnaym0ri and rora opened and their action sheets read without tapping Block/Report; the Main composer opened and closed without posting; the Showcase Verse \"Artwork\" (306) opened",
       "state": "no change"

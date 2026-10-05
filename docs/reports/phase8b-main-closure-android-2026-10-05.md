@@ -2,8 +2,9 @@
 
 **To:** the coordinator, through the owner. **Brief:** "Rora Phase 8B — Main closure" (`docs/parking.md`, §8).
 **Evidence:** `phase8b-main-closure-android-2026-10-05-evidence/` (compact receipt `receipt.json`).
-**Status: LIVING REPORT, checkpoint 1 (17:50Z). `ANDROID_MAIN_BASELINE_PROPOSED`: B = `6397f654`.** Not `READY_MAIN`:
+**Status: LIVING REPORT, checkpoint 2 (18:00Z). `ANDROID_MAIN_BASELINE_PROPOSED`: B = `6397f654`.** Not `READY_MAIN`:
 the lost-send device cases, the owner-assisted rows and most of the Main ledger are still open (§8, §9).
+Checkpoint 2 adds the camera permission flow (PASS) and the TalkBack decision (owner-assisted, §8.1).
 
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT. Evidence tiers are named where they differ: *live*
 (real server, real app), *harness* (an answer supplied through DevTools before the server), *unit/contract* (node).
@@ -174,8 +175,34 @@ Both: release profile (`RORA_APP_BUILD=2`; code 4 untouched), laptop debug signe
 | A9 "end this session" from another client; A10 account replacement | DEPENDENCY HOLD | a second session for mr.jj (laptop browser, possible), the server ending a session row, a second controlled account's login |
 | v2 rows: 9+, re-alert, multiple conversations, two senders in a group, read elsewhere, foreground suppression, delayed enrichment, offline fallback | DEPENDENCY HOLD | owner sends; a third adult for the group |
 | Calls (shipped in every DM header) | NOT RUN | owner on the iPhone |
-| Real TalkBack operation | NOT RUN | next on the A16 alone |
-| Main composer posting, likes/comments/saves, camera permission, private playback/export | NOT RUN | A16 with fixtures (Main delete has no app entry, §5) |
+| Real TalkBack operation | DEPENDENCY HOLD (owner hands) | automation is not a substitute here (§8.1); a 10-minute owner script is below |
+| **Camera permission (J2)** through Rora's chooser | **PASS** (mc-b2, 17:54Z) | §8.2 |
+| Main composer posting, likes/comments/saves | DEPENDENCY HOLD | the post's only possible audiences reach the owner's account (Everyone, or Friends = 28): with the DM window. Main delete has no app entry (§5) |
+| Private playback/export of an attachment | NOT RUN | needs an attachment in a controlled conversation; with the DM window |
+
+### 8.1 TalkBack: why not automated
+
+Samsung TalkBack 16.2 was switched on through settings for a probe (and off again each time; the phone's setting was
+off and is off). Each programmatic start opens TalkBack's own tutorial over the app and asks for a phone permission,
+and TalkBack's keyboard keys (Alt+Enter) did not activate Rora's controls through `adb input`. Driving it further would
+measure the harness, not Rora. TalkBack's permission prompt was answered "Don't allow" and its flag reset, so it is
+back to never asked. **Owner script (about 10 minutes, the A16):** Settings › Accessibility › TalkBack on; in Rora:
+(1) on the Feed swipe right through the top bar: search, inbox (its count), menu are each read with a name; double-tap
+the menu: focus lands inside the sheet ("Create on Main" first); swipe through it; Back: the sheet closes and focus is
+back on the menu button; (2) open the DM: swipe to a message, double-tap and hold: the message menu opens with focus
+inside; Back closes it and focus returns to the message; (3) a post's comments: double-tap the comment button: the
+sheet is a named dialog with focus inside; Back closes it, focus returns; (4) TalkBack off. Report anything not read,
+not reachable, or where focus was lost.
+
+### 8.2 Camera permission (J2), mc-b2, 17:54Z
+
+DM composer › attachment › Rora's "Choose attachment" (Take photo, Choose photos or videos, Choose files) › Take
+photo › Android: "Allow Rora to take pictures and record video?" › **Don't allow** › Rora in place: "Camera access is
+off. Allow it in phone settings, or choose a file." with an "Open phone settings" option (no toast) › Take photo ›
+asked again › **Only this time** › the Samsung camera opened › Back › Rora in front, chooser closed, nothing attached.
+Restore: the camera permission is revoked and its user flags cleared (a residual `ONE_TIME` marker from the last grant
+cannot be cleared through `pm`; the next ask prompts as before). Revoking the live one-time grant killed Rora, as
+Android does; it was relaunched cold (1,361 ms) and is signed in with its binding active. `runs/camera-j2.json`.
 
 The full ledger, built from the shipped Main surface with every earlier pass imported by build: `main-coverage-ledger.md`.
 The Verse-phase inventory: `verse-phase-inventory.md`. DM attachment parity: `dm-attachment-parity.md` (count and size

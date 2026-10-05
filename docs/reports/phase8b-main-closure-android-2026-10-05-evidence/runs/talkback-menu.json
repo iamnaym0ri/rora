@@ -1,0 +1,101 @@
+{
+ "flow": "menu",
+ "started": "2026-10-05T17:51:50.360Z",
+ "steps": [
+  {
+   "n": 1,
+   "label": "TalkBack on (Feed)",
+   "at": "17:52:01.349Z",
+   "dom": {
+    "route": "/main/feed",
+    "sheetRows": [],
+    "dialogs": [],
+    "menus": 0,
+    "active": "body"
+   },
+   "frame": "tbp-01.png"
+  },
+  {
+   "n": 2,
+   "label": "touch-explore the menu button",
+   "at": "17:52:03.760Z",
+   "dom": {
+    "route": "/main/feed",
+    "sheetRows": [],
+    "dialogs": [],
+    "menus": 0,
+    "active": "body"
+   },
+   "frame": "tbp-02.png"
+  },
+  {
+   "n": 3,
+   "label": "Alt+Enter: activate",
+   "at": "17:52:06.501Z",
+   "dom": {
+    "route": "/main/feed",
+    "sheetRows": [],
+    "dialogs": [],
+    "menus": 0,
+    "active": "body"
+   },
+   "frame": "tbp-03.png"
+  },
+  {
+   "n": 4,
+   "label": "Alt+Right: next item in the sheet",
+   "at": "17:52:08.913Z",
+   "dom": {
+    "route": "/main/feed",
+    "sheetRows": [],
+    "dialogs": [],
+    "menus": 0,
+    "active": "body"
+   },
+   "frame": "tbp-04.png"
+  },
+  {
+   "n": 5,
+   "label": "Alt+Right: next item",
+   "at": "17:52:11.337Z",
+   "dom": {
+    "route": "/main/feed",
+    "sheetRows": [],
+    "dialogs": [],
+    "menus": 0,
+    "active": "body"
+   },
+   "frame": "tbp-05.png"
+  },
+  {
+   "n": 6,
+   "label": "Back: close the sheet",
+   "at": "17:52:14.114Z",
+   "dom": {
+    "route": "/main/feed",
+    "sheetRows": [],
+    "dialogs": [],
+    "menus": 0,
+    "active": "body"
+   },
+   "frame": "tbp-06.png"
+  }
+ ],
+ "settingsBefore": {
+  "services": "null",
+  "enabled": "0"
+ },
+ "menuButton": {
+  "x": 996,
+  "y": 180,
+  "w": 113,
+  "h": 113,
+  "dpr": 2.8125
+ },
+ "settingsAfter": {
+  "services": "null",
+  "enabled": "0",
+  "front": "com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity"
+ },
+ "ended": "2026-10-05T17:52:16.246Z"
+}
