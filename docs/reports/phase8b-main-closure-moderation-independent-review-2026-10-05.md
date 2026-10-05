@@ -39,12 +39,14 @@ No further blocking release-path finding remained in the reviewed revision:
 - Old portal writes receive 428 until the new detail view supplies a token; stale
   views receive 409 and can reload. No phone/shared-app contract changes are needed.
 
-One nonblocking audit detail was sent to the implementer: the post-appeal replay
-deduplicates the transactional appeal event/content-restored decision, but the
-outer HTTP route still asynchronously records `APPEAL_OVERTURNED` per successful
-request, including a replay. The observed proof asserts the transactional event
-count, not uniqueness of that outer request audit. Do not describe every audit
-stream as deduplicated unless a later patch proves it.
+An additional nonblocking audit duplication was also fixed. Initially the
+post-appeal replay deduplicated its transactional appeal event/content-restored
+decision but the outer HTTP route asynchronously recorded `APPEAL_OVERTURNED`
+again. The service now passes its replay result through an internal callback and
+the route skips that duplicate audit; the public response stays unchanged. This
+reviewer inspected the changed code and the new assertion counting both audit
+streams once. The refreshed helper proof remains **19/19 PASS** at
+2026-10-05 06:12:05Z. Both review findings are closed in the reviewed source.
 
 This was source/evidence review only. Portal build/browser behavior, combined
 metadata migration behavior, production deployment and physical devices remain

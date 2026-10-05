@@ -1,5 +1,5 @@
 {
-  "reviewedAtUtc": "2026-10-05T06:12:12.795535+00:00",
+  "reviewedAtUtc": "2026-10-05T06:12:48.956111+00:00",
   "reviewedWorktree": "/home/iamnaym0ri/projects/rora-p8b-main-moderation",
   "baseCommit": "dd9b2c04cf8ebc0d65e5083fb37438c847739c5e",
   "sourceSha256": {
@@ -26,5 +26,5 @@
   "blockingFinding": "Clear/batch Clear could bypass higher-tier restore authority on existing human restrictions",
   "findingResolution": "Reviewed revised RPC applies locked restore hierarchy also to clear of non-visible human decisions; helper added explicit tier/batch regression and proof is 19/19",
   "remainingBlockingFindings": [],
-  "nonblockingNote": "Appeal HTTP retry still emits outer asynchronous APPEAL_OVERTURNED audit per request; transactional decision/appeal-event audit dedupes. Sent to implementer."
+  "nonblockingNote": "CLOSED: internal reviewed-decision callback now suppresses repeated outer APPEAL_OVERTURNED audit on replay; proof asserts both event streams once."
 }
