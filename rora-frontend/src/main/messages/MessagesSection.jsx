@@ -25,7 +25,7 @@ import { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownRe
 import { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";
 import { conversationRead, setActiveThread } from "../../platform/notificationBridge.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
-import { fullLoadLimit, olderCursorAfter, PAGE_SIZE, pagingAfter } from "./lib/threadPaging.js";
+import { fullLoadLimit, olderBeyondReread, olderCursorAfter, PAGE_SIZE, pagingAfter } from "./lib/threadPaging.js";
 import { ATTACHMENT_RULES, attachmentAccept, attachmentNotice, checkAttachment } from "./lib/attachmentTypes.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
@@ -482,6 +482,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // the loaded history ends ("Load older" asks from there): see loadThread.
   const loadedRowsRef = useRef(0);
   const olderCursorRef = useRef(null);
+  // The messages on screen, for a reread that cannot reach back to all of them.
+  const shownRowsRef = useRef([]);
   // Main conversations that joined an already open stream and are owed one
   // since load after their opening load lands (see onUpdate's "subscribed").
   const sinceAfterOpenRef = useRef(new Set());
@@ -848,9 +850,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // A reread of the conversation on screen covers every message it shows, so
     // a doorbell takes away neither "Load older" pages nor the top of a long
     // chat (threadPaging.js; 8B Main closure).
-    const limit = full
-      ? fullLoadLimit({ reread: loadedThreadRef.current === String(threadId), shown: loadedRowsRef.current })
-      : PAGE_SIZE;
+    const reread = full && loadedThreadRef.current === String(threadId);
+    const limit = full ? fullLoadLimit({ reread, shown: loadedRowsRef.current }) : PAGE_SIZE;
     if (!silent) {
       if (appendOlder) setLoadingOlder(true);
       else if (!since) setLoadingThread(true);
@@ -881,6 +882,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       // is left over (see sendQueueRef).
       const sendLive = (row) => sendQueueRef.current.some((job) => String(job.optimisticId) === String(row.id))
         || failedSendsRef.current.has(String(row.id));
+      // A reread that cannot reach back to everything on screen (beyond the
+      // server's 200, or pushed up by new messages) keeps the older rows
+      // shown, so loaded history neither vanishes nor jumps (threadPaging.js).
+      const keptOlder = reread
+        ? olderBeyondReread(shownRowsRef.current.filter((row) => !row.pending && !row.failed && String(row.threadId ?? threadId) === String(threadId)), nextMessages)
+        : [];
       setMessages((prev) => (
         since
           ? mergeById([...prev, ...nextMessages])
@@ -889,11 +896,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
             // A full reload keeps this conversation's messages still on their
             // way (or not sent), which the server cannot know about yet, and
             // what a since load that started after it brought.
-            : [
+            : mergeById([
+                ...keptOlder,
                 ...nextMessages,
                 ...threadLoadOrderRef.current.keepAfterFull(load, prev.filter((row) => !row.pending && !row.failed), nextMessages.map((row) => row.id)),
                 ...prev.filter((row) => (row.pending || row.failed) && String(row.threadId) === String(threadId) && sendLive(row)),
-              ]
+              ])
       ));
 
       // One of ours the conversation had not shown yet: a send waiting for its
@@ -908,9 +916,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
       const nextPagination = res.data?.pagination || { hasMore: false, nextBefore: null, limit: PAGE_SIZE };
       // A since answer's hasMore is about newer messages: it leaves "Load
-      // older" alone (threadPaging.js).
-      if (!since) olderCursorRef.current = olderCursorAfter(nextPagination);
-      setPagination((prev) => pagingAfter(prev, nextPagination, since ? "since" : appendOlder ? "older" : "full"));
+      // older" alone (threadPaging.js). So does a reread that kept older rows:
+      // the loaded history still ends where it did.
+      if (!since && keptOlder.length === 0) olderCursorRef.current = olderCursorAfter(nextPagination);
+      setPagination((prev) => (keptOlder.length > 0 ? prev : pagingAfter(prev, nextPagination, since ? "since" : appendOlder ? "older" : "full")));
 
       const newest = nextMessages[nextMessages.length - 1];
       const nextSince = nextPagination?.nextSince || buildCursor(newest?.createdAt, newest?.id);
@@ -1234,6 +1243,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [activeMode, selectedThreadId]);
   useEffect(() => {
     loadedRowsRef.current = messages.reduce((count, row) => (row.pending || row.failed ? count : count + 1), 0);
+    shownRowsRef.current = messages;
     if (activeMode !== "main" || !selectedThreadId) return;
     if (loadedThreadRef.current !== String(selectedThreadId)) return;
     rememberConversations(user?.id, { threadId: selectedThreadId, messages });
