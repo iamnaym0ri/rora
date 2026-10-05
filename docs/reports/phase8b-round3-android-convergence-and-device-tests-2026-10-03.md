@@ -16,6 +16,18 @@ the A16 D3 passes. On the iPhone, D3-a showed, and D3-b raised the badge without
 correlation of that window decides (§6.6). Then the live v2 matrix, then C. This is not Phase 8B
 completion or store readiness.
 
+> **Correction, 2026-10-05 (Main closure brief §3, coordinator-reconciled; the original text below is kept as
+> it was written).** (1) **D3 passed** on both phones: in window 00:09–00:24:30Z Oct 4, D3-a (message 213,
+> event 1811) reached both phones; the A16-only logout detached the A16 at 00:14:07Z; D3-b (214, event 1812)
+> reached the iPhone only, whose notification extension fetched the display at 00:22:08.3Z and the avatar at
+> 00:22:09.6Z (both 200). Apple's reply timed out, which the server first read as undelivered. The extra send
+> (215, event 1813) had no extension activity and was lost to the stale APNs connection, since fixed. No D3 redo.
+> (2) **G8's correlation is answered:** event 1799 is message 201, FCM-accepted 20:46:52.460Z Oct 3, with its
+> display and avatar lookups after it. (3) The server's cursor and account-switch fixes are deployed
+> (`235840be`, 04:29Z Oct 4). (4) `changed` is **deliberately** not returned (3/23 interleavings lose a peer's
+> edit with the installed client); the safe extra reread stays. The waits and requests in §6.6, §6.7 and §8
+> are closed by these; the follow-up is `phase8b-main-closure-android-2026-10-05.md`.
+
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT.
 
 | | |

@@ -1,0 +1,39 @@
+{
+ "scenario": "older-ro",
+ "thread": 2,
+ "started": "2026-10-05T17:23:22.062Z",
+ "log": [
+  "17:23:22.294Z attached to pid 6416; scenario older-ro",
+  "17:23:28.689Z load older clicked: false",
+  "17:23:32.255Z offline 6 s",
+  "17:23:38.418Z online"
+ ],
+ "network": [
+  "17:23:32.322Z request failed (net::ERR_ABORTED, canceled)",
+  "17:23:50.617Z thread full limit=0"
+ ],
+ "pid": "6416",
+ "before": {
+  "button": false,
+  "rows": 0
+ },
+ "afterOpen": {
+  "button": false,
+  "rows": 0
+ },
+ "idsAfterOpen": 0,
+ "afterOlder": {
+  "button": false,
+  "rows": 0
+ },
+ "afterReconnect": {
+  "button": false,
+  "rows": 0
+ },
+ "serverCheck": {
+  "shownRows": 0,
+  "serverRowsForThatLimit": 80,
+  "serverHasMore": true
+ },
+ "ended": "2026-10-05T17:23:51.635Z"
+}

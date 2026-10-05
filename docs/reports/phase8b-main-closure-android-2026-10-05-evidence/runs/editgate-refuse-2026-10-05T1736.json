@@ -1,0 +1,70 @@
+{
+ "cmd": "refuse",
+ "verse": "aesthetics",
+ "postId": "3470",
+ "started": "2026-10-05T17:36:46.753Z",
+ "log": [
+  "17:36:46.960Z attached pid 6416",
+  "17:36:47.773Z reset /verse/aesthetics/feed",
+  "17:36:49.800Z go /verse/aesthetics/compose?postId=3470",
+  "17:36:49.894Z edit load answered from the feed item (harness)",
+  "17:36:54.850Z caption set",
+  "17:36:55.291Z save tapped",
+  "17:36:55.301Z update answered before the server: 422 content_refused (harness)",
+  "17:36:55.348Z answer {\"at\":\"17:36:55.348Z\",\"path\":\"/verses/aesthetic/posts/update\",\"status\":422,\"ok\":false,\"postId\":null,\"review\":null,\"code\":\"content_refused\"}"
+ ],
+ "answers": [
+  {
+   "at": "17:36:55.348Z",
+   "path": "/verses/aesthetic/posts/update",
+   "status": 422,
+   "ok": false,
+   "postId": null,
+   "review": null,
+   "code": "content_refused"
+  }
+ ],
+ "pid": "6416",
+ "suppliedGet": {
+  "id": 3470,
+  "hasCaption": true,
+  "media": 0
+ },
+ "loaded": {
+  "route": "/verse/aesthetics/compose?postId=3470",
+  "open": true,
+  "state": "ready",
+  "review": null,
+  "reviewDone": false,
+  "reviewDoneFocused": false,
+  "error": null,
+  "retry": false,
+  "caption": "[8B test] edit gate 17:27:14Z",
+  "publishLabel": "Save",
+  "publishDisabled": false
+ },
+ "nextCaption": "[8B test] edit gate 17:27:14Z (refusal check)",
+ "watch": {
+  "timeline": [
+   "+26ms {\"route\":\"/verse/aesthetics/compose?postId=3470\",\"open\":true,\"state\":\"uploading\",\"review\":null,\"reviewDone\":false,\"reviewDoneFocused\":false,\"error\":null,\"retry\":false,\"caption\":\"[8B test] edit gate 17:27:14Z (refusal check)\",\"publishLabel\":\"0%\",\"publishDisabled\":true}",
+   "+287ms {\"route\":\"/verse/aesthetics/compose?postId=3470\",\"open\":true,\"state\":\"error\",\"review\":null,\"reviewDone\":false,\"reviewDoneFocused\":false,\"error\":\"This wasn’t saved because it appears to break Rora’s rules. Change it and try again.\",\"retry\":false,\"caption\":\"[8B test] edit gate 17:27:14Z (refusal check)\",\"publishLabel\":\"Save\",\"publishDisabled\":true}"
+  ],
+  "final": {
+   "route": "/verse/aesthetics/compose?postId=3470",
+   "open": true,
+   "state": "error",
+   "review": null,
+   "reviewDone": false,
+   "reviewDoneFocused": false,
+   "error": "This wasn’t saved because it appears to break Rora’s rules. Change it and try again.",
+   "retry": false,
+   "caption": "[8B test] edit gate 17:27:14Z (refusal check)",
+   "publishLabel": "Save",
+   "publishDisabled": true
+  }
+ },
+ "saveAfterRefusal": true,
+ "saveAfterChange": false,
+ "discard": "discarded",
+ "ended": "2026-10-05T17:37:02.587Z"
+}

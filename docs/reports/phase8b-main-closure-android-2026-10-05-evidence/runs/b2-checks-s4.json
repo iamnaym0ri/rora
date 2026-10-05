@@ -1,0 +1,17 @@
+{
+ "started": "2026-10-05T17:41:39.693Z",
+ "checks": {
+  "S4": {
+   "linkFound": true,
+   "frontBefore": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "frontAfterLink": "com.google.android.gm/.ComposeActivityGmailExternal",
+   "routeAfterLink": "/contact",
+   "frontAfterBack": "com.google.android.gm/.ComposeActivityGmailExternal",
+   "frontAfterWindowOpen": "com.google.android.gm/.ComposeActivityGmailExternal",
+   "routeAfterWindowOpen": "/contact",
+   "frontAtEnd": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "noticeShown": false
+  }
+ },
+ "ended": "2026-10-05T17:41:57.921Z"
+}
