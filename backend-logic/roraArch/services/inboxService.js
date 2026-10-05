@@ -16,6 +16,7 @@ import {
 } from "../../verseArch/controlPlane/ownerAuditService.js";
 import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import { generateInviteToken, inviteTokenColumns, inviteTokenHash, revealInviteTokenForRecipient, sealInviteTokenForRecipient } from "../contracts/inviteToken.js";
+import { listInboxV2, unreadInboxV2, actInboxV2 } from "./inboxConversationService.js";
 
 // ─── Moderation gating for content-related events ────────────
 // Suppresses inbox events for content that has been moderated.
@@ -1282,6 +1283,29 @@ export async function emitGroupOwnershipTransferred({
 }
 
 // ─── Route Handlers ─────────────────────────────────────────
+
+// v2 is additive: legacy event acknowledgement routes keep their semantics.
+function inboxV2Handler(run) {
+  return async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    try { return res.status(200).json(await run(req)); }
+    catch (error) {
+      if (error.status && error.code) return res.status(error.status).json({ code: error.code });
+      logger.error({ err: error, userId: req.user?.id }, "Inbox v2 request failed");
+      return res.status(500).json({ code: "inbox_temporarily_unavailable" });
+    }
+  };
+}
+export const getInboxV2 = inboxV2Handler(async req => {
+  const result = await listInboxV2(req.user.id, req.query);
+  return { ...result, events: projectMediaDeep(result.events.map(event =>
+    event.itemKind === "event" ? revealInviteForRecipient(event, req.user.id, req) : event)) };
+});
+export const getUnreadCountV2 = inboxV2Handler(req => unreadInboxV2(req.user.id));
+export const acknowledgeV2 = inboxV2Handler(req => actInboxV2(req.user.id, "ack", req.body));
+export const markReadV2 = inboxV2Handler(req => actInboxV2(req.user.id, "read", req.body));
+export const markAllReadV2 = inboxV2Handler(req => actInboxV2(req.user.id, "read-all", req.body));
+export const dismissV2 = inboxV2Handler(req => actInboxV2(req.user.id, "dismiss", req.body));
 
 export async function getInbox(req, res) {
   try {

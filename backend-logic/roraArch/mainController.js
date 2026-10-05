@@ -1295,6 +1295,12 @@ router.post("/friend-request/cancel", requireAuth, validate(cancelFriendRequestS
 
 // ─── Inbox (New notification system) ────────────────────────────────
 
+router.get("/inbox/v2", requireAuth, inbox.getInboxV2);
+router.get("/inbox/v2/unread-count", requireAuth, inbox.getUnreadCountV2);
+router.post("/inbox/v2/ack", requireAuth, rateLimit("inbox", 60, 30), inbox.acknowledgeV2);
+router.post("/inbox/v2/read", requireAuth, rateLimit("inbox", 60, 30), inbox.markReadV2);
+router.post("/inbox/v2/read-all", requireAuth, rateLimit("inbox", 60, 30), inbox.markAllReadV2);
+router.post("/inbox/v2/dismiss", requireAuth, rateLimit("inbox", 60, 30), inbox.dismissV2);
 router.get("/inbox", requireAuth, inbox.getInbox);
 router.get("/inbox/unread-count", requireAuth, inbox.getUnreadCount);
 router.post("/inbox/read", requireAuth, rateLimit("inbox", 60, 30), validate(inboxReadSchema), inbox.markRead);
