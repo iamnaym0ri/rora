@@ -120,17 +120,23 @@ test('group two senders: honest conversation row, unavailable/blocked identity p
 test('ack/old mark-all preserve DM unread; explicit read-all covers unloaded rows, later messages stay unread',async()=>{
   const f=await fixture();await messages(f,3);const peer=await people.person('read-second');
   const other={...f,peer,thread:await people.thread('dm',[f.owner,peer])};await messages(other,2);
-  await inbox.createInboxEvent({userId:f.owner,actorId:f.peer,eventType:'post_liked',status:'unread',message:'A like'});
+  assert.equal((await f.request('POST','/inbox/read-all',{})).status,200);
+  assert.equal(await threadCount(f),5);assert.equal(await inbox.getUnreadCount(f.owner),0);
+  const activity=await inbox.createInboxEvent({userId:f.owner,actorId:f.peer,eventType:'post_liked',status:'unread',message:'A like'});
   const request=await inbox.createInboxEvent({userId:f.owner,actorId:f.peer,eventType:'friend_request_received',status:'actionable',message:'A request'});
-  const page=await list(f,'?limit=1');assert.equal(page.hasMore,true);assert.deepEqual(page.counts,{activity:2,messages:5,count:7});
+  const page=await list(f,'?filter=social&limit=1');assert.equal(page.hasMore,true);assert.deepEqual(page.counts,{activity:2,messages:5,count:7});
+  const count=await f.request('GET','/inbox/v2/unread-count');
+  assert.equal(count.status,200);assert.match(count.cache,/no-store/);
+  assert.deepEqual(count.body,{version:2,account:f.owner,activity:2,messages:5,count:7});
+  assert.equal((await fetch(`${app.base}/rora/main/inbox/v2/unread-count`)).status,401);
   await action(f,'ack',page,[`dm:${f.thread}`]);assert.equal(await threadCount(f),5);
   assert.equal((await list(f)).events.find(r=>r.id===`dm:${f.thread}`).acknowledged,true);
-  await f.request('POST','/inbox/read-all',{});assert.equal(await threadCount(f),5);assert.equal(await inbox.getUnreadCount(f.owner),1);
   await messages(f,1);await action(f,'read-all',page);assert.equal(await threadCount(f),1);
+  assert.equal((await q('SELECT status FROM inbox_events WHERE id=$1',[activity.id]))[0].status,'read','global read-all covers non-DM content outside the social filter');
   await action(f,'read-all',page);assert.equal(await threadCount(f),1,'retry cannot absorb successor');
   assert.equal((await q('SELECT status FROM inbox_events WHERE id=$1',[request.id]))[0].status,'actionable');
   await action(f,'read-all',await list(f));assert.equal(await threadCount(f),0);assert.equal((await list(f)).counts.count,1);
-  record('ack-legacy-read-explicit-mark-all',{unloadedRowsIncluded:true,before:5,newerPreserved:1,afterFreshRead:0,actionableRetained:true});
+  record('ack-legacy-read-explicit-mark-all',{unloadedRowsIncluded:true,otherFiltersIncluded:true,countRouteMatches:true,before:5,newerPreserved:1,afterFreshRead:0,actionableRetained:true});
 });
 test('dismiss observed events only; later activity restores stable row without read credit',async()=>{
   const f=await fixture();await messages(f,2);const page=await list(f);await messages(f,1);await action(f,'dismiss',page,[`dm:${f.thread}`]);
@@ -163,6 +169,32 @@ test('forged item/token, expiry, removed membership and empty mark-all',async()=
   await action(f,'read-all',page);assert.equal((await list(f)).events.length,0);
   const empty=await fixture();await action(empty,'read-all',await list(empty));
   record('action-authority-expiry',{foreignItems:400,forged:400,expired:409,membershipRechecked:true,emptyReadAllSafe:true});
+});
+
+test('documented validation errors and expiry reject without broadening observed actions',async()=>{
+  const f=await fixture();await messages(f);const page=await list(f);
+  for(const query of ['?filter=unknown','?bucket=unknown']){
+    const response=await f.request('GET',`/inbox/v2${query}`);
+    assert.equal(response.status,400);assert.deepEqual(response.body,{code:'invalid_inbox_filter'});
+  }
+  const invalidToken=await f.request('POST','/inbox/v2/read',{itemIds:[`dm:${f.thread}`]});
+  assert.equal(invalidToken.status,400);assert.deepEqual(invalidToken.body,{code:'invalid_inbox_token'});
+  for(const itemIds of [undefined,[],[f.thread],['dm:1']]){
+    const response=await f.request('POST','/inbox/v2/read',{snapshotToken:page.snapshotToken,...(itemIds?{itemIds}:{})});
+    assert.equal(response.status,400);assert.deepEqual(response.body,{code:'invalid_inbox_items'});
+  }
+  await messages(f);const {inboxConversationDeps}=await import('../roraArch/services/inboxConversationService.js');
+  const originalNow=inboxConversationDeps.now;
+  try{
+    inboxConversationDeps.now=()=>originalNow()+15*60*1000;
+    const response=await f.request('POST','/inbox/v2/read',{snapshotToken:page.snapshotToken,itemIds:[`dm:${f.thread}`]});
+    assert.equal(response.status,409);assert.deepEqual(response.body,{code:'inbox_snapshot_expired'});
+    assert.equal(await threadCount(f),2,'expiry must not mutate original or newer messages');
+  }finally{inboxConversationDeps.now=originalNow;}
+  await action(f,'read',page,[`dm:${f.thread}`]);assert.equal(await threadCount(f),1,'same-token retry retains its original boundary');
+  const refreshed=await list(f);assert.equal(await threadCount(f),1,'refresh is read-only');
+  await action(f,'read',refreshed,[`dm:${f.thread}`]);assert.equal(await threadCount(f),0,'fresh token requires renewed intent because it includes newer messages');
+  record('documented-errors-safe-expiry-recovery',{invalidFilter:400,invalidToken:400,invalidItems:400,expired:409,expiryWrites:0,sameTokenPreservesNewer:true,refreshReadOnly:true});
 });
 
 test('late committed lower event id stays outside old cursors and dismissal',async()=>{
