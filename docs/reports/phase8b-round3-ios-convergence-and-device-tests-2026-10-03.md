@@ -321,7 +321,17 @@ on the clean candidate before C closes.
 **Read here: PASS** (03:07:10Z): opening the conversation removed its notification and set the icon 5 → 2
 (server: messages 0, inbox 2).
 
-**The D3 question — corrected 2026-10-04 23:2xZ by the server's delivery rows** (`phase8b-followup-server-2026-10-03.md` §2.4, §6):
+**Correction of the correction (2026-10-05, from the coordinator's reconciled server report):** D3's same-account
+scope **PASSED**. D3-b (message 214, event 1812) **did reach the iPhone's extension**: the bearer-only display lookup
+at 00:22:08.3Z and the avatar at 00:22:09.6Z (both 200) came from the iPhone's NSE. Apple's HTTP response to the
+dispatcher timed out, so the server's rows recorded it as undelivered; the push itself arrived. So the badge rise
+after D3-b **was** the delivered quiet update, as first read; the "app's own refresh" inference below is withdrawn.
+The extra send (215, event 1813) had no NSE activity and was lost. The recorder pushes 1814–1816
+(00:40:35/00:41:16/00:41:56Z) correlate with the extension's display/avatar requests; that wait is closed. The
+stale-connection repair has live evidence (06:44:20Z Oct 4 accepted first attempt); the recorder later showed that
+push reaching the extension at 06:44:21.4Z (Main-closure report). Superseded text kept below for the record.
+
+**The D3 question — corrected 2026-10-04 23:2xZ by the server's delivery rows** (*superseded 2026-10-05, see above*; `phase8b-followup-server-2026-10-03.md` §2.4, §6):
 - D3-b (message 214, event 1812, sent 00:22:00.4Z) **never reached Apple for the iPhone**: APNs timeout at
   00:22:16Z, then suppressed `superseded` at 00:22:47Z. The extra send (215, event 1813, 00:22:45.2Z) timed
   out twice (last 00:23:34Z) and was suppressed `message_read` at 00:24:30Z. Cause: the dispatcher's HTTP/2
