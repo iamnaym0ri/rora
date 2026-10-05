@@ -33,6 +33,7 @@ import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { announceFirstStepProgress } from "../tutorial/tutorialEvents.js";
 import { MobileBottomSheet, MobileActionSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import ProfileVerseLibrary from "../profileLibrary/ProfileVerseLibrary.jsx";
+import ProfileMainPosts from "../profile/ProfileMainPosts.jsx";
 import {
   getSavedMediaItems,
   getSavedTitle,
@@ -941,6 +942,9 @@ export default function ProfileSection() {
   const { isPhone } = useMobileViewport();
   const [phoneActionsOpen, setPhoneActionsOpen] = useState(false);
   const [phoneFriendsOpen, setPhoneFriendsOpen] = useState(false);
+  // "Main posts" in the profile's actions (ProfileMainPosts): open, and the
+  // post it opens on, if any.
+  const [mainPosts, setMainPosts] = useState({ open: false, postId: null });
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [profile, setProfile] = useState(() => (
@@ -2285,6 +2289,7 @@ export default function ProfileSection() {
     // now titled "Mutual Friends", so it looked like it opened by itself.
     setPhoneFriendsOpen(false);
     setPhoneActionsOpen(false);
+    setMainPosts({ open: false, postId: null });
     setMode("content");
     setFriendsPanelMode("friends");
     setFriendsCollapsedBeforePosts(true);
@@ -3974,6 +3979,19 @@ export default function ProfileSection() {
     openShareModal(target);
   }, [buildProfilePageShareTarget, guardGuestProfileInteraction, openShareModal]);
 
+  // "Main posts": the author's Main posts this viewer may see, in a surface of
+  // their own (ProfileMainPosts). The profile itself keeps its Verse library.
+  const openMainPosts = useCallback(() => {
+    setOwnerMenuOpen(false);
+    setFriendMenuOpen(false);
+    setMainPosts({ open: true, postId: null });
+  }, []);
+  const closeMainPosts = useCallback(() => setMainPosts({ open: false, postId: null }), []);
+  const openMainPostsMention = useCallback((username) => {
+    setMainPosts({ open: false, postId: null });
+    openProfileByMention(username);
+  }, [openProfileByMention]);
+
   const enterVerseFromProfilePost = useCallback((post) => {
     const verseKey = normalizeVerseKey(post?.sourceVerseKey || "");
     if (!verseKey) {
@@ -4473,6 +4491,11 @@ export default function ProfileSection() {
     </button>
   );
   const isLimitedPrivateProfile = routeProfileState.status === "private" && !isSelf;
+  // Signed in (the list route requires a session), and only where the profile
+  // itself is open to the viewer: a private profile they cannot see does not
+  // show its posts through a side door either.
+  const canOpenMainPosts = Boolean(user?.id) && !isGuestProfileShareMode && !isLimitedPrivateProfile
+    && Number.isFinite(Number(targetUserId)) && Number(targetUserId) > 0;
   const friendsPanelClassName = [
     "main-profile-friends-panel",
     isPostsMode ? "is-posts-mode" : "is-friends-mode",
@@ -5387,6 +5410,17 @@ export default function ProfileSection() {
               >
                 Edit profile
               </button>
+              {canOpenMainPosts ? (
+                <button
+                  type="button"
+                  className="main-profile-corner-edit"
+                  onClick={openMainPosts}
+                  disabled={!ownerMenuOpen}
+                  data-role="profile-main-posts"
+                >
+                  Main posts
+                </button>
+              ) : null}
               {/* The Verse library a profile shows (every profile: the server
                   sends profile_verse_library_v1) has nothing to select, and its
                   delete toolbar is not rendered, so "Delete posts" would only
@@ -5416,6 +5450,17 @@ export default function ProfileSection() {
 
           {!isSelf && isFriend ? (
             <div className={`main-profile-corner-actions${friendMenuOpen ? " is-open" : ""}`}>
+              {canOpenMainPosts ? (
+                <button
+                  type="button"
+                  className="main-profile-corner-unfriend main-profile-corner-main-posts"
+                  onClick={openMainPosts}
+                  disabled={!friendMenuOpen}
+                  data-role="profile-main-posts"
+                >
+                  Main posts
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="main-profile-corner-unfriend"
@@ -5455,6 +5500,17 @@ export default function ProfileSection() {
 
           {!isSelf && !isFriend ? (
             <div className={`main-profile-corner-actions${friendMenuOpen ? " is-open" : ""}`}>
+              {canOpenMainPosts ? (
+                <button
+                  type="button"
+                  className="main-profile-corner-unfriend main-profile-corner-main-posts"
+                  onClick={openMainPosts}
+                  disabled={!friendMenuOpen}
+                  data-role="profile-main-posts"
+                >
+                  Main posts
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="main-profile-corner-unfriend"
@@ -6995,6 +7051,22 @@ export default function ProfileSection() {
         onClose={closeShareModal}
       />
 
+      {canOpenMainPosts ? (
+        <ProfileMainPosts
+          open={mainPosts.open}
+          initialPostId={mainPosts.postId}
+          authorUserId={targetUserId}
+          authorUsername={profile.core?.username || ""}
+          authorName={profileDisplayName}
+          viewerUserId={user?.id}
+          isSelf={isSelf}
+          isFriend={isFriend}
+          mobileMode={isPhone}
+          onClose={closeMainPosts}
+          onOpenProfile={openMainPostsMention}
+        />
+      ) : null}
+
       {guestAuthPromptOpen ? (
         <div
           className="main-surface-modal-overlay main-profile-guest-auth-overlay"
@@ -7387,6 +7459,7 @@ export default function ProfileSection() {
                     onClick: () => setPhoneFriendsOpen(true),
                   }]
                 : []),
+              ...(canOpenMainPosts ? [{ key: "main-posts", label: "Main posts", onClick: openMainPosts }] : []),
               ...(isSelf
                 ? [
                     { key: "settings", label: "Account settings", onClick: () => navigate("/settings") },
