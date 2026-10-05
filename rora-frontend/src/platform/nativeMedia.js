@@ -82,6 +82,64 @@ export async function loadProtectedMedia(source, { signal, expect = 'image/', fe
 }
 
 /**
+ * One credentialed fetch per URL, shared by every consumer that shows it.
+ *
+ * Concurrent requests for a URL join the same in-flight load. The object URL is
+ * revoked only after the last holder releases it AND `graceMs` has passed, so a
+ * list that unmounts and remounts (a loading flip, a route re-entry) reuses the
+ * bytes instead of fetching them again. An account change purges everything at
+ * once, with no grace. Failures are never cached, so `retry()` fetches again.
+ * Replacing an object mints a new reference, so a URL key cannot show stale bytes.
+ */
+export function createSharedProtectedMediaLoader({ load = loadProtectedMedia, boundary = null, graceMs = 60_000 } = {}) {
+  const entries = new Map();
+  let boundToBoundary = false;
+
+  function drop(source, entry) {
+    clearTimeout(entry.timer);
+    if (entries.get(source) === entry) entries.delete(source);
+    entry.abort.abort();
+    entry.promise.then((result) => result.revoke(), () => {});
+  }
+
+  return function sharedLoad(source, { signal } = {}) {
+    if (!boundToBoundary && boundary?.onReset) {
+      boundary.onReset(() => { for (const [key, entry] of [...entries]) drop(key, entry); });
+      boundToBoundary = true;
+    }
+    let entry = entries.get(source);
+    if (!entry) {
+      const abort = new AbortController();
+      const created = { refs: 0, timer: null, abort, promise: load(source, { signal: abort.signal }) };
+      created.promise.catch(() => { if (entries.get(source) === created) entries.delete(source); });
+      entries.set(source, created);
+      entry = created;
+    }
+    const held = entry;
+    clearTimeout(held.timer);
+    held.timer = null;
+    held.refs += 1;
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      held.refs -= 1;
+      if (held.refs > 0 || entries.get(source) !== held) return;
+      held.timer = setTimeout(() => { if (held.refs === 0) drop(source, held); }, graceMs);
+    };
+    return new Promise((resolve, reject) => {
+      const onAbort = () => { release(); reject(new DOMException("Aborted", "AbortError")); };
+      if (signal?.aborted) { onAbort(); return; }
+      signal?.addEventListener("abort", onAbort, { once: true });
+      held.promise.then(
+        (result) => { signal?.removeEventListener("abort", onAbort); if (!released) resolve({ url: result.url, revoke: release }); },
+        (error) => { signal?.removeEventListener("abort", onAbort); release(); reject(error); },
+      );
+    });
+  };
+}
+
+/**
  * One in-flight protected load, owned by one consumer.
  *
  * Pure logic, no React: `request(source)` fetches, `release()` aborts anything

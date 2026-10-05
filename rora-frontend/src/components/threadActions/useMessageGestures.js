@@ -25,6 +25,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 const SWIPE_TRIGGER_PX = 62;
 const SWIPE_MAX_PX = 84;
 const AXIS_LOCK_PX = 8;
+// A swipe that starts this close to the left edge is the screen's swipe back
+// (main/mobile/swipeGestures.js), never a reply, so the two can't both run.
+const BACK_EDGE_PX = 32;
 const LONG_PRESS_MS = 420;
 const LONG_PRESS_MOVE_TOLERANCE_PX = 9;
 
@@ -34,6 +37,10 @@ export default function useMessageGestures({
   onReply,
   onLongPress,
   onTap,
+  // Which way a message is swiped to reply. Rora's own DMs on a phone use
+  // "left", because there a swipe right goes back from anywhere; elsewhere it
+  // stays "right".
+  direction = "right",
 } = {}) {
   const state = useRef(null);
   const timerRef = useRef(null);
@@ -96,6 +103,7 @@ export default function useMessageGestures({
       startY: touch.clientY,
       axis: null,
       handled: false,
+      fromBackEdge: touch.clientX <= BACK_EDGE_PX,
     };
 
     if (typeof onLongPress === "function") {
@@ -131,19 +139,21 @@ export default function useMessageGestures({
     }
 
     if (current.axis !== "x" || current.handled) return;
+    if (direction === "right" && current.fromBackEdge) return;
     if (!canReply || typeof onReply !== "function") return;
-    if (dx <= 0) {
+    const toward = direction === "left" ? -dx : dx;
+    if (toward <= 0) {
       setOffset(0);
       return;
     }
 
     // Resistance past the trigger point: the row keeps responding without
     // sliding off, which is what tells a thumb the gesture has "caught".
-    const eased = dx > SWIPE_TRIGGER_PX
-      ? SWIPE_TRIGGER_PX + (dx - SWIPE_TRIGGER_PX) * 0.28
-      : dx;
+    const eased = toward > SWIPE_TRIGGER_PX
+      ? SWIPE_TRIGGER_PX + (toward - SWIPE_TRIGGER_PX) * 0.28
+      : toward;
     setOffset(Math.min(SWIPE_MAX_PX, eased));
-  }, [canReply, clearTimer, onReply]);
+  }, [canReply, clearTimer, direction, onReply]);
 
   const onTouchEnd = useCallback(() => {
     const current = state.current;

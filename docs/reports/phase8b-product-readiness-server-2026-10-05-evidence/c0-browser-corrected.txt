@@ -1,0 +1,42 @@
+[2m[WebServer] [22m(node:265446) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:265467) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:265467) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/visual/main-composer-c0.spec.ts:7:5 › Main create and confirmed delete (desktop, published) (3.7s)
+  ✘  2 tests/visual/mobile-feed-phase2.spec.ts:172:3 › mobile-feed-phase2 › feed empty state remains dock-safe on phone (1.6s)
+
+
+  1) tests/visual/mobile-feed-phase2.spec.ts:172:3 › mobile-feed-phase2 › feed empty state remains dock-safe on phone 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m677[39m
+    Received:    [31m740[39m
+
+      188 |       };
+      189 |     });
+    > 190 |     expect(stateMetrics.bottom).toBeLessThanOrEqual(stateMetrics.dockTop + 1);
+          |                                 ^
+      191 |   });
+      192 | });
+      193 |
+        at /home/iamnaym0ri/projects/rora-p8b-main/rora-frontend/tests/visual/mobile-feed-phase2.spec.ts:190:33
+
+    Error Context: test-results/mobile-feed-phase2-mobile--39941--remains-dock-safe-on-phone/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/mobile-feed-phase2-mobile--39941--remains-dock-safe-on-phone/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/mobile-feed-phase2-mobile--39941--remains-dock-safe-on-phone/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/visual/mobile-feed-phase2.spec.ts:172:3 › mobile-feed-phase2 › feed empty state remains dock-safe on phone 
+  1 passed (7.8s)

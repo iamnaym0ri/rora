@@ -125,3 +125,31 @@ Direct Vercel credentials still return403; supported GitHub deployment statuses
 verify the rollout. Railway's old local access token now refuses, but existing
 BUILD_RAILWAY_TOKEN works and the read-only tools support it. No new credential,
 production variable, native setting or privileged substitute was created.
+
+## Shared application integration checkpoint
+
+All183 outside-native C0 paths have a disposition in `c0-path-disposition.json`:
+135 exact C0 paths integrated,5 with recorded corrections,10 phone-packaging
+paths excluded,23 inner-Verse paths deferred until V,8 unfinished inbox paths
+await C1,2 cross-phase assertion files excluded. Native directories are not
+part of this website rollout. Main entry/hub/profile library remain in scope.
+
+The assembled production build passes (Command Panel9526 and private-plane69
+assets/zero forbidden findings), as do account-state100/100, mobile/platform155/155,
+and reduced-motion source contracts5/5. Thirteen production-bundle browser cases
+pass after the preserved setup/harness corrections; five explicit-origin realtime
+browser cases pass. These use synthetic HTTP/SSE, not physical phones.
+
+A newly reproduced C0 desktop Escape bug is repaired: cancelling the nested
+delete confirmation no longer also closes the composer. Failure copy now admits
+an unknown deletion outcome; exact-id retry is unchanged. The source deviations
+and failing/passing evidence are committed for the common application owner.
+
+The live backend omits a `changed` flag from mark-read; C0 safely rereads on that
+legacy response. No speculative backend echo-suppression optimization was added.
+Messages queued behind a dispatched operation are still memory-only; this work
+does not claim process-kill recovery for every queued draft. C1 and physical
+acceptance dependencies remain, and source parity has not been established.
+
+This checkpoint verifies code for scoped publication. It does not yet claim that
+the newly assembled shared website is deployed; the live receipt follows rollout.

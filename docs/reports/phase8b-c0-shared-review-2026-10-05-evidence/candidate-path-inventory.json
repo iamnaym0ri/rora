@@ -1,0 +1,2285 @@
+[
+  {
+    "path": "android/app/build.gradle",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "71b2ca367acf4cb0888620c7f0b151a0863f8c45",
+    "size": 7805,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/debug/res/xml/network_security_config.xml",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "e17995ccf7b6b93711d2bc86c706c31a19d5da89",
+    "size": 725,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/AndroidManifest.xml",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "77b76daa3240ff6bdbe43104c7510074de9da556",
+    "size": 6106,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/java/com/rorasocial/trial/ConversationEnrichJob.java",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "9dc1c70bfd5acf6254e14312d973732bc2288a59",
+    "size": 2976,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/java/com/rorasocial/trial/ConversationNotifications.java",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "cff5b25273c5e8741428cf6e9c9149407fd36ea8",
+    "size": 37079,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/java/com/rorasocial/trial/DisplayCookieGuard.java",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "db41abb848bea13a24bda5fe241057392a9871c3",
+    "size": 2133,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/java/com/rorasocial/trial/MainActivity.java",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "04c857b8c707f731d410a1d84633ebad70bbfa4b",
+    "size": 9566,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/java/com/rorasocial/trial/NotificationCredentialStore.java",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "3b18070662da152baf6d61bae36db94da2cfc88e",
+    "size": 5101,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "32073fd9ee3dc8a8f288c0b8e91e92e3abdb408e",
+    "size": 14381,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/java/com/rorasocial/trial/RoraMessagingService.java",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "3437a9c79b7e72335d8f47981419d655be481876",
+    "size": 1134,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-hdpi/ic_stat_rora.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "4277e20b5da82366d11cf5115f29cf14d238ed74",
+    "size": 701,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-land-hdpi/splash.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "eb3617ef68a33ca54a247feb730bfd1064b5a119",
+    "size": 17674,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-land-mdpi/splash.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a491028076b9ab76b1bca669edb707bfd33974d9",
+    "size": 9009,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-land-xhdpi/splash.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "c1f225a170c20b3197564c0e97e18552d979c50f",
+    "size": 34684,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-land-xxhdpi/splash.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f5954edd89de6309ab450262bd4b7890c0d8871a",
+    "size": 55030,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-land-xxxhdpi/splash.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "04773bf18dd15accd437f154f73ef851d10a54d3",
+    "size": 82004,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-mdpi/ic_stat_rora.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "445f10f3ee787504fc35461f8631a2e2efddd8ba",
+    "size": 456,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-port-hdpi/splash.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "da984c08a3b0f1d7945482748ac91c0105c30e92",
+    "size": 18010,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-port-mdpi/splash.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "9a7253f4e131e6c0b60860d27ebbe7fdb51c566d",
+    "size": 8654,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-port-xhdpi/splash.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "c09ef5c51887c4715bbab67575a93e4f0ae43118",
+    "size": 36087,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-port-xxhdpi/splash.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ed237f83f5c10cfbda8749ccd8db9cad427ad5c5",
+    "size": 54817,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-port-xxxhdpi/splash.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "65d08444632c3eff2e2bc3f10a7bef9dd63aa6ee",
+    "size": 82307,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-xhdpi/ic_stat_rora.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a5668827d472798bd5a93fff00a3f880153af63f",
+    "size": 922,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-xxhdpi/ic_stat_rora.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "7b120c0d6a6ec9765e88516c65cdc2d9ae692108",
+    "size": 1422,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-xxxhdpi/ic_stat_rora.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "9d672f6606377e6cf959094fb4e1a626b5e5105e",
+    "size": 1594,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-xxxhdpi/splash_mark.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "8b61af7d8daa37232a5d6bd14a39ea4c2811825d",
+    "size": 52390,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/drawable/splash.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a491028076b9ab76b1bca669edb707bfd33974d9",
+    "size": 9009,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "890ea7f8ff8a2bdfd6c23d0dd4d663ed6ac291ef",
+    "size": 946,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "0e26a38137531e0621b34bcd79b34887879f605f",
+    "size": 1442,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher_monochrome.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "147f78948eb31458f1a71332a0dcb922d2a2330e",
+    "size": 857,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "890ea7f8ff8a2bdfd6c23d0dd4d663ed6ac291ef",
+    "size": 946,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "1a3db1ceeb2887b8c6dc8c80ba14ee2ed5d26f0d",
+    "size": 620,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "682cbb87333a3ddc6822f28873f6c17d80a7f063",
+    "size": 978,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher_monochrome.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "6f85fa440bcd7fafbcc09d24bbe33d0cd6ea3b97",
+    "size": 581,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "1a3db1ceeb2887b8c6dc8c80ba14ee2ed5d26f0d",
+    "size": 620,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ac8e5b7ff88f8683545bc868bd010588f747041c",
+    "size": 1284,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "5f7248123f9be5c7a30a339ad40e00fba6240930",
+    "size": 2133,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_monochrome.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "4b7eb04d0eae396ce4c735c12e9c3aaf1a0522bf",
+    "size": 1189,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ac8e5b7ff88f8683545bc868bd010588f747041c",
+    "size": 1284,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "4b403abc115c3eecb8b4cd8cf7453577d1548d1b",
+    "size": 2275,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "31eb030418c105a5a0d335fa3f1522a0e62a8140",
+    "size": 3678,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_monochrome.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "fffcd840c771b39c5b4784399e2998b0b9736b27",
+    "size": 1985,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "4b403abc115c3eecb8b4cd8cf7453577d1548d1b",
+    "size": 2275,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "5ed755f82de101e8ecd9182ac921395e059b34b0",
+    "size": 3297,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "7dd9b17ecffcdd691f598673bd15d9697041ea85",
+    "size": 5422,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f64b130bee0a3aab8c9ea404939d68037140f375",
+    "size": 2724,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "5ed755f82de101e8ecd9182ac921395e059b34b0",
+    "size": 3297,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/values-night/colors.xml",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a9b935da818b9358cc1fc88d6fabdaa022b624b2",
+    "size": 283,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/values/colors.xml",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "91528fd5efd6f51b3d9c05e942a57ec75702c04a",
+    "size": 1895,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "android/app/src/main/res/values/styles.xml",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "e685832132631e95e907a62d82ba7d8d2dd27879",
+    "size": 1903,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "capacitor.config.ts",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "1638faa8dcfda3f685376fb634b6acfe4309e75f",
+    "size": 1743,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "ios/App/App.xcodeproj/project.pbxproj",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "aa87195dc47f37a9445d800619717175b746196b",
+    "size": 24922,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/App/App.entitlements",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "61bf4d2fdc61a1099a70db40e0e8c1c7f58fce8d",
+    "size": 624,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/App/AppDelegate.swift",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "d66a591a3d251a2a6642ae16f4a41fec5586be69",
+    "size": 3050,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "bb37f9b880d1eb61f2cd5ba74f2c06a07d5dee34",
+    "size": 21492,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/App/Assets.xcassets/SplashMark.imageset/Contents.json",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "27f03e89fc05717520ec00d0071392bd024e19aa",
+    "size": 161,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/App/Assets.xcassets/SplashMark.imageset/splash_mark.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "8b61af7d8daa37232a5d6bd14a39ea4c2811825d",
+    "size": 52390,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/App/Base.lproj/LaunchScreen.storyboard",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "7a239eb383bae060b913d5876e3f7ea470738ed3",
+    "size": 3288,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/App/Info.plist",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "2349bee218d8c32d4491be3377bfa21c6a994767",
+    "size": 5213,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/App/RoraNotifications.swift",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "63b8559903f47377f36087bbbb2b154c1903a143",
+    "size": 20608,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/App/SceneDelegate.swift",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "7638e6aeca775d48b30e9a57a8cfbf19f0375a09",
+    "size": 12197,
+    "status": "modified",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/RoraNotificationService/Info.plist",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ee6da64d2a33e3b5785729df7b7bdd4b5001cd73",
+    "size": 1440,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/RoraNotificationService/NotificationPlan.swift",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b68fc9c01309bdb51dafe6b7131d6d55916fb289",
+    "size": 9886,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/RoraNotificationService/NotificationService.swift",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "d7afe89e62624daba9539e8615384cae900783e5",
+    "size": 15051,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/RoraNotificationService/RoraIcon.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "5a7afe67b9016f48c8139e5047f3260f40c7d2b0",
+    "size": 3136,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/RoraNotificationService/RoraNotificationService.entitlements",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "885bb125d0d9be177970d53ac2565eb46b8564b2",
+    "size": 300,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/RoraShared/RoraNotificationStore.swift",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "2a43abd6f76f04b78799869a53a5c5bf44aee1db",
+    "size": 17303,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/Tests/NotificationPlanFixtures/main.swift",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "44ce2680fa240080f88c7457b42e20a48acfb0fe",
+    "size": 24616,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/rora-build.sh",
+    "mode": "100755",
+    "type": "blob",
+    "sha": "5cbad22f91f0f30d153db9dfa2ffe2616c2d421a",
+    "size": 5082,
+    "status": "added",
+    "selection": "excluded native"
+  },
+  {
+    "path": "public/brand/default-avatar.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "4c8f46f749555c910c6d5c409088257b82de573c",
+    "size": 11628,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "scripts/mobile/associations.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "16f0ad62410fc2b26e7874a059c1542d62bf0889",
+    "size": 9225,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "scripts/mobile/brandAssets.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "5d7c0e8f4c9f3083e0d96d01bba173ea4fa580be",
+    "size": 17845,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "scripts/mobile/build.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "2555f532d069fa4620edd7fb5de195e282915275",
+    "size": 2294,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "scripts/mobile/bundleFonts.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "28c6b9aa3509679a1cd0a7adee7f124a1d338f81",
+    "size": 13099,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "scripts/mobile/config.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "e169fcf975fd4299a84c8f76d58f30c1670c24c4",
+    "size": 4116,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "scripts/mobile/notificationPlan.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "358df5645451389d8ae792851dd2bfa3bffea002",
+    "size": 1760,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "scripts/mobile/splashMark.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "e71339b195e8b464ed18058365da90e448acf036",
+    "size": 6712,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "scripts/mobile/startScreen.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "71ca539e658f5d0e6b1a1c755b93777992cbc1a4",
+    "size": 6380,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/Auth.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "355e0efbecb337672dc1d866908875e0246d3a6e",
+    "size": 21289,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/api/__tests__/serviceError.contract.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ad2c30e0ade88f801e21c983350c6837bd3a0eb3",
+    "size": 3613,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/api/serviceError.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "763023ff31a0dac52c1d345f03b0c82d35b8ef92",
+    "size": 8029,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/axios.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "716a06083d2f4e34f97b0811bb816d0d73b71a3d",
+    "size": 10044,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/chatBlock.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "e30af9881d3a07f9241c2a6b1297a4a543f534e6",
+    "size": 66505,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/collection-atlas/AtlasComposer.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "d0654b15ff783d31037df4623d74f44612854cd3",
+    "size": 16528,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/collectionAtlasBlock.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "18a8f47df35db000a45eff71a4a6e9e5ae73e199",
+    "size": 36775,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/discovery-loop/DiscoveryLoopComposer.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "00b6e0457f518871a4eea7d3b78ffabcc9d9a409",
+    "size": 18074,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/discoveryLoopBlock.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "d6c743aa069140e5bfa690a18ba04520ecd31f87",
+    "size": 53652,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/feedBlock.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "78ac61a3147466edab4975ffb4a98989dce64ca2",
+    "size": 42606,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/grunge/postFocusBlock.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "7b7156c5bd8f67be25c4f53d8af35a16630de468",
+    "size": 109925,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/overlays/postCuration.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ffaa5adc7290bb4733dbfc87ef68fb50de94147e",
+    "size": 62121,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/postBlock.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "5d6f5f4e383d9bef8b13289a9a95b2bb6594d43a",
+    "size": 6819,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/reader/parts/ReaderParts.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "1578ae19c16ee08aa4884d5290db48ca8d4ac2c5",
+    "size": 37801,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/reader/readerRuntimeModel.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f67bdea1a9fb31b2a0964aa079fdae9dde9efcdb",
+    "size": 12738,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/reader/useReaderRuntime.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "726c32678b71cb7b11b6f26dc869d4e57b16f1e2",
+    "size": 68051,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/showcase/ShowcaseComposer.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "56af63d40640d67f7102f51f73aababb0b919e41",
+    "size": 20152,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/showcase/ShowcaseHost.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "95a4bcbc799f4d16d484e0bb2d05a05d8db524bc",
+    "size": 25549,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/blocks/features/showcase/useShowcaseRuntime.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "61d28e34a09769a48786dd5b0f41552505aae3aa",
+    "size": 25548,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/components/LoadingState.css",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "247f22c38d3917acf05218adf3f65e972452df28",
+    "size": 2913,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/components/LoadingState.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "3980c8a06abc55bac2c1fb218375ac9f74680d52",
+    "size": 2964,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/components/media/ProtectedImage.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "c10ae96a6a06fb5180e4268531ff6a72d896df24",
+    "size": 2181,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/components/threadActions/MessageRow.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a22456607ba3a45b4bb24387eac6d6e38a6a84ca",
+    "size": 8801,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/components/threadActions/ThreadMessageActions.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "8866d3982eb50b6c814c786e889e79c6e811764e",
+    "size": 13545,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/components/threadActions/innerControl.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "934a3764e1d27cd32db99ebe5423060eff724d1f",
+    "size": 1134,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/components/threadActions/inputModality.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "3662bed48709bacb3f5ebaf9e012688edd14ebf6",
+    "size": 1815,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/components/threadActions/menuFocus.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "8643f04bf24a46b4352369ae9282ed2c1f8dc0e8",
+    "size": 1289,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/components/threadActions/threadActions.css",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "3470d7b5b7c3b24ec481ed091e182bd7428bd695",
+    "size": 11642,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/components/threadActions/useMessageGestures.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "6356ca4828086794ad0f0f3a8970466c41291029",
+    "size": 6988,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "3fb424a7b580b54fe4a697a79ad84c208e23ddee",
+    "size": 8440,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/MainContext.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f4b20a6d88adf6277aef9b133168e4e0b3d8470a",
+    "size": 11041,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/MainShell.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "18f518a4a6b41b36c59e2aae2285dcfde25c312f",
+    "size": 133014,
+    "status": "modified",
+    "selection": "bounded hunks"
+  },
+  {
+    "path": "src/main/components/MainFrontDoor.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "7da8d844407f138e587ec24011e8f4c6f7137b0c",
+    "size": 2727,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/components/MainInboxItem.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "6a53af7accb392bd9c016eaf44de98c862a10346",
+    "size": 10187,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/components/MainInboxOverlay.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "20eb86bc6580312d8b8a2eae180e09839d7e55c3",
+    "size": 24654,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/components/MainPostDeleteConfirm.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "3340291ee31d76ee210dd6902ce7a879223996e0",
+    "size": 4584,
+    "status": "added",
+    "selection": "C0 plus narrow integration correction"
+  },
+  {
+    "path": "src/main/components/MainSurfaceModal.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "2d4308002790d471e500b8b20692cc775c1d071e",
+    "size": 3382,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/components/PostMoreMenu.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "3862a1c7b6052e79420198c269448a3ca666c3ad",
+    "size": 2274,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/components/ShareSheetModal.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "15f0b5acfd1498b11069e7a330e17c5e4db1bf9b",
+    "size": 50966,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/components/renderers/RecipePacketCards.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "1e486f362295fddeb2df7031f7d27198dfaf87e1",
+    "size": 10437,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/components/renderers/RendererFamilies.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "644506012e9eabf849d4b12046dbda949d5579fd",
+    "size": 21347,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/composer/MainComposerOverlay.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "fe0d5eb9a11ad0b64a2bc8e20e7054fa1cbc1763",
+    "size": 22905,
+    "status": "modified",
+    "selection": "C0 plus narrow integration correction"
+  },
+  {
+    "path": "src/main/contracts/accessibility.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "fb4a09473751ca137a2716f66a2e112c5189fed2",
+    "size": 11341,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/contracts/attachmentTypes.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b8d458a4a2f7234f29d1b7dc281722bf8170be06",
+    "size": 8926,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/contracts/editOutcome.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "4e5e9e6c12d936cc3beccb1426043904d419a900",
+    "size": 3768,
+    "status": "added",
+    "selection": "exact"
+  },
+  {
+    "path": "src/main/contracts/editOutcome.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "1330e511f081ab03e18216713e206bec20f529e6",
+    "size": 15754,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/contracts/inboxRows.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "56da6fb942a04d5c3ab9c16e22fdf6892c76aaa5",
+    "size": 9036,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/contracts/inboxSectionSwipe.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "947b06b9f7301c03e084c5f830b03d28e163e8d4",
+    "size": 5275,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/contracts/installedClient.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "e32f5b8c5e82a629de252854f415b0325428ee23",
+    "size": 5180,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/contracts/installedClient.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "d40799806830556866ec487ddd3bbaf58fef0805",
+    "size": 4728,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/contracts/mainCreateReview.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "622e87e4639306f994ee2010cbc199902022b037",
+    "size": 2497,
+    "status": "added",
+    "selection": "exact"
+  },
+  {
+    "path": "src/main/contracts/mainPostDelete.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "63eb9f473646c5dbc6b2b691faded3c55a3d8add",
+    "size": 4884,
+    "status": "added",
+    "selection": "C0 plus narrow integration correction"
+  },
+  {
+    "path": "src/main/contracts/mainPostDelete.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a71eea3ccbfbd92d1ee9132dfbd13e40c38a6751",
+    "size": 8196,
+    "status": "added",
+    "selection": "C0 plus narrow integration correction"
+  },
+  {
+    "path": "src/main/contracts/messagesLoading.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "482af9830a9411c7b414d4b0a6a294124df0586a",
+    "size": 2252,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/contracts/messagesSendReconcile.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "35d6b55302112dac1009473230c45e8fce934a6f",
+    "size": 4055,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/contracts/phoneShellMenu.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b8f9586790d438ad329fc2cd8fe843c5ab811908",
+    "size": 1461,
+    "status": "added",
+    "selection": "exact"
+  },
+  {
+    "path": "src/main/contracts/profileBlockedView.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b47c66fa77cf4f4e21a58df298f38c5eef4950dc",
+    "size": 1819,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/contracts/profilePhoneActions.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "c1c9a7f4b86c1cf4b008e519fa179ee68f04d413",
+    "size": 2274,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/contracts/reducedMotion.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "8f1cb0631e0a1ed80d6ecc4b0e899233c044be8b",
+    "size": 4745,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/contracts/threadPaging.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b1b59956ae3c56ae787e4bcebbff4b3189ed922e",
+    "size": 6144,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/inbox/inboxRows.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a767564bb29da72b68886dc20b480121d3b40d60",
+    "size": 9950,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/inbox/inboxSectionSwipe.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "c3f13fa00f790c9572bc1c967d66a0f40f53976c",
+    "size": 3802,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/inbox/useMainInbox.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "84729dc4cf8c7767d0a287fdbfbef58ded79eac1",
+    "size": 15598,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/lib/roraRealtimeAdapter.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "4104ad2b0d84c9ac7fd8919523cb3a7097dd9d06",
+    "size": 8872,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/lib/roraRealtimeClient.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "bc397a87326d24f883352aa52a669226b8bce6d4",
+    "size": 11659,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/main.css",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b51e288bbe53ca4518a6ae3de8aae2f475162401",
+    "size": 975250,
+    "status": "modified",
+    "selection": "bounded hunks"
+  },
+  {
+    "path": "src/main/messages/MessagesSection.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "822c9174897754622afc35845b2f169a3b155be2",
+    "size": 232498,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/messages/components/GifPickerModal.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "dd06746a451666f7e86c4b9ef0b361b213a01cb9",
+    "size": 7079,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/messages/components/JoinVerseModal.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "715a82d69ef4594824d91033c2d78a41cb0dbebd",
+    "size": 1779,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/messages/components/LookIntoNativeConversation.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ba9f8c5b6c85a9fd224e5ab11971d4b8f4bc14f2",
+    "size": 12110,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/messages/components/MessageComposer.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "58bb104bb3f89a0b86cdd073493118ccbfb3b089",
+    "size": 4685,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/messages/components/SharedPostCard.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "9dde043e2aab44184aa8b0eb77f15cf0eaa275be",
+    "size": 9335,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/messages/components/ThreadList.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "53e9eae74a9c8ab921390832fcf3d15572efa64f",
+    "size": 5824,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/messages/hooks/useMessageScroll.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f1c35f21ed54c6f82a94c3b5d62d3c92fdd2840b",
+    "size": 5743,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/messages/lib/attachmentTypes.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "2e416fdef9f69db727d2c85285d1340fe3d40b6e",
+    "size": 6611,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/messages/lib/threadPaging.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a2753f5f091a52f53821320bf971d035bb12df18",
+    "size": 2871,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/mobile/MobileOverlayPrimitives.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "188546d32a2c6f79f3295834848cf48758a52e31",
+    "size": 15758,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/mobile/swipeGestures.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ae7122177cf49e4b7bbd975ec0e41fe149ab532d",
+    "size": 13576,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/mobile/useKeyboardInset.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a8bbdc0f73c67453af0364588a6fb49ed2373faf",
+    "size": 4428,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/mobile/useModalFocus.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b83c4cd2493cc238c44b20b69ba145bbcb89c8de",
+    "size": 6187,
+    "status": "modified",
+    "selection": "bounded hunks"
+  },
+  {
+    "path": "src/main/profileLibrary/ProfileVerseLibrary.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "d5f2fd66f3d4a40c5e51d4817a54c3c1017bbb75",
+    "size": 40934,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/profileLibrary/SavedContentFocusOverlay.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "8bd6c068d35b96bcd053c1bda1467f5fea04ad9b",
+    "size": 20190,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/sections/FeedSection.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "1222583184ae18d76557093dd7ab48d82c4855ee",
+    "size": 115063,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/sections/OverviewSection.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "137220606fc5ea4a7297f6b4aa27d004d8b9b336",
+    "size": 180558,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/sections/ProfileSection.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "89814b5665765125e93848ca3814967bc6b5a902",
+    "size": 326847,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/sections/VersesSection.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "2cfd198589d0e27e697848f8f645b18b5659b944",
+    "size": 148071,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/SettingsPage.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "195d33acb52aead7afb91bba06c63774b69d783b",
+    "size": 52885,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/SettingsChipsInput.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "6c7a634279d2bf0638a7b8e873738d138a99aa8f",
+    "size": 2388,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/SettingsDangerZone.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "9c9d59c5a6f2a00274ab6295f4347ba78f9aafb7",
+    "size": 22448,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/SettingsEmailDigest.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "67c3b4b2f376632cd3747024a75dc624272a40cf",
+    "size": 1705,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/SettingsEmailInput.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "dd3ca3a75db034bc2c2cc5f195fbca0b6ad601e8",
+    "size": 4821,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/SettingsPush.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "db57846f8942d27527dcaa2ae906c4c9765befdc",
+    "size": 7999,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/SettingsRow.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "10ac4e46c3d241abfb2d3f62b7e4fbdaed6e1caf",
+    "size": 1698,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/SettingsSelect.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "3a2b86953fd58198736a37baa7ed1b2ad9c8aea4",
+    "size": 796,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/SettingsSessionSection.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f9a76890091e9dec0af876265bfec43e9b43877d",
+    "size": 15141,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/SettingsTextInput.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f3b55daaed738d6e721a67a1100a165f47ebfd66",
+    "size": 615,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/SettingsToggle.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ac61150d7073618a3b398b0a8c2b94addd922c96",
+    "size": 675,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/SettingsUsernameInput.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f402791ada896c854d4daddbe40a7c7503f8d5dc",
+    "size": 3263,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/SettingsVerseInstanceSelect.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "4d39d060889ce2d04c509bf774c43afcce6da051",
+    "size": 4397,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/settings/components/settingsRowContext.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "2b6305a7e6eeaa850f11cf400e18ccdc5e9cdc97",
+    "size": 722,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/main/utils/safeNavigation.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "798301dfc07628de1de3cb8340b2d6ac6a4d5e66",
+    "size": 2867,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/mobile/mobileExperience.css",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "75c118cf0310794cb6bcce18236c07e1b1a94187",
+    "size": 16285,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/pages/Components/protect.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "6d3330e925dcac29475c886884e02c8795d79291",
+    "size": 4183,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/pages/Login.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "55266782dd9a9e133e29a0b10c9a8eb5a71ff1ee",
+    "size": 31472,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/pages/VerseGenerateFlow.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "18fd08117804ec41e3da7637a471312612b85200",
+    "size": 46217,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/pages/VersePreviewPage.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "01af091eeb339243140350359d0f751a9ac6a257",
+    "size": 45508,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/pages/__tests__/verseGenerateLogic.contract.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "dcc50e74d415c95e9590877e66a4b289ac4bb373",
+    "size": 6009,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/pages/auth/login-layout.css",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "2ec12ff62d26ca14b79ca613edfb98c36ee52856",
+    "size": 13103,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/AppNoticeHost.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "8e96795461a086ca267f6b3f8e80a3539163cf6c",
+    "size": 9682,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/NativeFileInput.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "91597cf06e8ee103bf128bd89ec9325694cb29ff",
+    "size": 6347,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/NativePlatformBridge.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f11f4854c7f20040c1b3d377e17b94d797d8c9cf",
+    "size": 19706,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/NativeSelectMenu.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a96911cd213e7e42eb3ff9b8afea5e76dd5253e9",
+    "size": 7347,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/NativeTransferHost.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "8e5dacf04f38586a71324e885e39f53e283f679b",
+    "size": 3448,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/appNotices.css",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "58d1bf91d16f7f16c63216177625bb9687f1e9ea",
+    "size": 2115,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/appOpening.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "451cf80ec12c5202acf3accdee2e3a349f6edb2a",
+    "size": 1982,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/backStack.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "fef74a33677cb28d30744bda07d4c58eddc88538",
+    "size": 3840,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/badgeSync.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b1d3609e33bffc007fc05be437c177e565b08306",
+    "size": 2569,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/badgeSync.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ab0346ddbb99692981387ab715c3ca4a5cff791e",
+    "size": 8081,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/coalescedRuns.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "878a9e9535fd5bbb426afc5f134fbcbc990128e5",
+    "size": 1851,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/coalescedRuns.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b87cc4a5a0363650ae1393e4f3c7cca8b1ee0e68",
+    "size": 3749,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/conversationKey.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "25e04bfc4972591c5036c619dd109781d5e65a0d",
+    "size": 1619,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/conversationKey.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "c368301faa915dec4dedb17d35fa491844daaa88",
+    "size": 1535,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/deviceIntegration.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "2e38f5d2e87444b99711a5dabf4a6b0cd6cca93a",
+    "size": 10047,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/devicePicker.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "1ae7718a5c469f1ab2e77876e0c80ce1b7060af8",
+    "size": 3015,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/dismissLayer.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "eabd412cfa0a0e46054db1bfabab11772c4c67fd",
+    "size": 4837,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/motionPreference.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "2faa04832ddc8d6aa0c2a434924243f9ca1b9ebb",
+    "size": 1499,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/motionPreference.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "818a94fd75afb559c212081f557d5b9742fa0926",
+    "size": 1367,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/native.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "254ed2b0ae82b64a4b6e83f93d1e4556ea875896",
+    "size": 2345,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/nativeBoundaries.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "cfe0c2d04ad66b60d275bf9bcb0b50d57d61144a",
+    "size": 8008,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/nativeKeyboard.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "3bb00b7029ddd60d15c9b63ee4189cf141448b34",
+    "size": 4359,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/nativeMedia.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "15fb3dc56f677b95641a9aa9ded08eb069b83a9f",
+    "size": 7585,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/notificationBinding.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f1bb6cc408df95b3de4ae9ae3a49af51703f0f27",
+    "size": 1423,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/notificationBinding.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "098248f038481e106842aa743c3877c4473735d7",
+    "size": 2435,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/notificationBridge.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b71d1e31f9f138e497d2e29cce71327a1b91df9d",
+    "size": 8522,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/ownReadEcho.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b571837428a25a014b42b6f0c1ac4c4d47324f2c",
+    "size": 2772,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/ownReadEcho.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "86aafefd93173a29e9eced4870c39dc0b5a0a5e2",
+    "size": 4546,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/protectedMedia.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f778b4d550f3a8f1bc5dcfd0b704006583696d5d",
+    "size": 9006,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/push.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "45f813e944c18e01a1f338731c577fcd754a05e9",
+    "size": 6966,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/pushController.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "c5c35c0ba31eb25c58cda786d7e75e9f1034419b",
+    "size": 5782,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/pushReconciler.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f41db71ef82bd9635b758543356306a1bef87896",
+    "size": 11218,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/pushReconciler.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "9c88527c3d98090f2d303a103f02d836bb1f97c0",
+    "size": 18942,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/pushReplay.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f2a3202d1c8d45f1b15cb17a4f7ccb2365381e9e",
+    "size": 4719,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/pushTap.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "9b73c4539727b5a5af2f750e29c7dbdd9e5cfeb8",
+    "size": 6113,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/recovery.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "1b4e3ca9eb4dd6f4b30c2eba4e91e019ab96a185",
+    "size": 10811,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/reliableActions.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "0dfa3d6e947906b8b08d2263b4d90ac39e98852f",
+    "size": 6576,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/reliableSendPolicy.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "9c395f88652be4c5a2cce2d7dc7ec6ce815fbc99",
+    "size": 4206,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/reliableSendPolicy.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "10caf921914f23c196ca6a10fd75c6316b2502ea",
+    "size": 4779,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/roraDevice.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "4ad449f1e7c27a9c4120f379c88ebf8567f8e465",
+    "size": 1265,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/serverNotices.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "c6d3defebc60e96433d3aeb283bca06413600429",
+    "size": 3257,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/sessionBoundary.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "c4affefb843efe650ad77596565b92a5afa43cb8",
+    "size": 1924,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/textScale.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b749eeed40c998fb1cd84b10268c4e1c5cc49504",
+    "size": 3695,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/textScale.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "34c1bdcfa3886177b2fc70509b8d9db21c094bb4",
+    "size": 2271,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/threadLoadOrder.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "69929fdfa056e3d6d023d6ac0cd9840dac9733cb",
+    "size": 2118,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/threadLoadOrder.test.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "cdbc0047c2f0d0dfab2c95ca513b2f01a2d45b0e",
+    "size": 2341,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/urlPolicy.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "9788b90a52ec1036dda28d5e9408030b3095bfd7",
+    "size": 4278,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/useProtectedMedia.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a8a47ed5baa3a44c198c794fe44130c7cef403f2",
+    "size": 3073,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/useReliableAction.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "8672c7eb157edca09ea59d68bc6d35640364d81b",
+    "size": 3152,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/platform/useSwipeDownToClose.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "88cc3456723eff9a5551b903353d010a751b41b6",
+    "size": 3714,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/theme/theme.css",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "688e1198b0955449c7b108ef21cf41f7b864bcfc",
+    "size": 146382,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/utils/avatarMedia.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "4896f03da01fc7b570a0b12c9885764e37055757",
+    "size": 1409,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/utils/mediaFallback.js",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "41ba7fe48f34e98aba68ee3bfa89726ebc65eafb",
+    "size": 1422,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/verse-generate.css",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "cc98fbdb31897df7554a6db99a5a621ccd1c7f89",
+    "size": 30420,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/verses/aestheticPhone/AestheticPhoneComposer.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "c4df2b1ff41927fa0eda446246c4f29cb3b11006",
+    "size": 48734,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/verses/aestheticPhone/AestheticPhoneFeed.jsx",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "7e69a634d5dd2f3f8f47f5c108d0cf0fe1264ba1",
+    "size": 27525,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "src/verses/aestheticPhone/verse-aesthetic-phone.css",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "8f352718ba6e2cab8871fb6852d7b8b6e94f9273",
+    "size": 244966,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "tests/visual/inbox-self-verse.spec.ts",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "17d7392843fa87feb19e6c03942f3fc726108bb4",
+    "size": 9965,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "tests/visual/messages-realtime-polling.spec.ts",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "8aa8d7e8e3f4c6c8cb38bdc4be9165f48d1d22ed",
+    "size": 4835,
+    "status": "added",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "tests/visual/mobile-messages-phase3.spec.ts",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "04a5f7e9c3ab44543ebc4d95c216e624baef9943",
+    "size": 33649,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "tests/visual/mobile-overview-phase6.spec.ts",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "d3be859521ab9b6f1ee1bd9d5d3c6d5b4a604b32",
+    "size": 20888,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "tests/visual/mobile-verses-phase4.spec.ts",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "73ac4d7853a48667e62795b7b3463645502ea4e0",
+    "size": 34480,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "tests/visual/outreach-drafts.spec.ts",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "6d2044e00fa3b8f462ab354d4929c5c23e471bcb",
+    "size": 10334,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "tests/visual/verse-assembly-overlay.spec.ts",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "34b32c23c1e9f760e93245bb6f573f338f4d83c3",
+    "size": 10677,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "vite.mobile.config.mjs",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "d7b1a44f8c9b80b69c89242c47372cb65f68e483",
+    "size": 4162,
+    "status": "modified",
+    "selection": "deferred outside scoped slice"
+  },
+  {
+    "path": "ios/App/App/Assets.xcassets/Splash.imageset/Contents.json",
+    "sha": "d7d96a67c0d764a2ddfc9545441c627e6d5fa1fc",
+    "status": "deleted",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png",
+    "sha": "b3537ec06c4dfb6a67aac6c4865d5edc7b5e4559",
+    "status": "deleted",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png",
+    "sha": "b3537ec06c4dfb6a67aac6c4865d5edc7b5e4559",
+    "status": "deleted",
+    "selection": "excluded native"
+  },
+  {
+    "path": "ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png",
+    "sha": "b3537ec06c4dfb6a67aac6c4865d5edc7b5e4559",
+    "status": "deleted",
+    "selection": "excluded native"
+  }
+]

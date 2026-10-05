@@ -1,0 +1,13 @@
+✔ the reduced-motion block is at the end of main.css, after everything it overrides (0.917408ms)
+✔ every Main sheet fades in, settles at once and fades out (1.206642ms)
+✔ the rising, sliding and zooming entrances are covered (0.298118ms)
+✔ no new rule can apply to the default presentation (0.592343ms)
+✔ the JavaScript that moves sheets and pages asks first (0.348419ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.036693

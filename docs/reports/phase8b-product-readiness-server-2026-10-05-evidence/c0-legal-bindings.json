@@ -1,0 +1,17 @@
+{
+  "bindingsVerified": 306,
+  "changedFiles": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/main/settings/SettingsPage.jsx",
+    "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+    "rora-frontend/src/pages/Login.jsx",
+    "rora-frontend/src/utils/mediaFallback.js"
+  ],
+  "policyTextChanged": false,
+  "activationAllowed": false
+}

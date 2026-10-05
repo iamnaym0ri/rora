@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import useModalFocus from "../../mobile/useModalFocus.js";
 import { AlertTriangle, ArrowRightLeft, Check, PauseCircle, Trash2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
@@ -19,9 +20,14 @@ const LIFECYCLE_REASONS = [
 const DEACTIVATION_DURATIONS = [1, 7, 14, 30, 60, 90];
 
 function TransferConfirmationModal({ question, verseCount, recipientName, busy, onClose, onConfirm }) {
+  // The shared focus contract: focus moves in, the page behind is inert, focus
+  // returns on close, and Escape closes as the close button does (not while
+  // busy, when the close button is unavailable too).
+  const modalRef = useRef(null);
+  useModalFocus({ active: true, containerRef: modalRef, onEscape: () => { if (!busy) onClose?.(); } });
   return (
     <div className="main-settings-lifecycle-overlay" role="presentation" onMouseDown={busy ? undefined : onClose}>
-      <div className="main-settings-lifecycle-modal main-settings-transfer-confirm" role="dialog" aria-modal="true" aria-labelledby="verse-transfer-confirm-title" onMouseDown={(event) => event.stopPropagation()}>
+      <div ref={modalRef} className="main-settings-lifecycle-modal main-settings-transfer-confirm" role="dialog" aria-modal="true" aria-labelledby="verse-transfer-confirm-title" onMouseDown={(event) => event.stopPropagation()}>
         <header>
           <div>
             <p className="main-settings-lifecycle-eyebrow">Ownership handover</p>
@@ -188,6 +194,9 @@ function TransferActionBox({ verses, emptyVerses }) {
 
 function LifecycleModal({ kind, blockers, force, busy, error, proofMethod, onSendCode, codeSent, sendingCode, onClose, onSubmit }) {
   const isDeactivate = kind === "deactivate";
+  // The shared focus contract, as for the transfer confirmation above.
+  const modalRef = useRef(null);
+  useModalFocus({ active: true, containerRef: modalRef, onEscape: () => { if (!busy) onClose?.(); } });
   const [durationDays, setDurationDays] = useState("7");
   const [reason, setReason] = useState("taking_a_break");
   const [additionalInfo, setAdditionalInfo] = useState("");
@@ -202,7 +211,7 @@ function LifecycleModal({ kind, blockers, force, busy, error, proofMethod, onSen
 
   return (
     <div className="main-settings-lifecycle-overlay" role="presentation" onMouseDown={busy ? undefined : onClose}>
-      <div className="main-settings-lifecycle-modal" role="dialog" aria-modal="true" aria-labelledby={`${kind}-account-title`} onMouseDown={(event) => event.stopPropagation()}>
+      <div ref={modalRef} className="main-settings-lifecycle-modal" role="dialog" aria-modal="true" aria-labelledby={`${kind}-account-title`} onMouseDown={(event) => event.stopPropagation()}>
         <header>
           <div>
             <p className="main-settings-lifecycle-eyebrow">Account lifecycle</p>

@@ -1,5 +1,5 @@
 {
-  "updatedAtUtc": "2026-10-05T20:36:57.307042+00:00",
+  "updatedAtUtc": "2026-10-05T21:43:48.443418+00:00",
   "track": "server",
   "stage": "Main",
   "status": "ACTIVE",
@@ -26,7 +26,7 @@
     "scope": "profile posts r1, inbox r2, transactional Main save/delete",
     "codeSha": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
     "deployment": "verified live",
-    "combinedApplicationCandidate": "C0 interim32b75fb0 under scoped web review; C1 pending"
+    "combinedApplicationCandidate": "C0 scoped Main/web changes reviewed and verified; publishing next; C1 remains pending"
   },
   "actualDeployment": {
     "source": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
@@ -55,7 +55,7 @@
   "unresolvedFindings": [
     {
       "id": "COMMON_APPLICATION_CANDIDATE",
-      "state": "C0 interim under scoped server web review; C1 not yet published"
+      "state": "C0 Main/web review complete; scoped publication next; C1 not published"
     },
     {
       "id": "PROFILE_UI_CONTRACT",
@@ -75,9 +75,9 @@
   },
   "matchingSource": "Not established: phones report different application sources; no combined integration-ready candidate receipt yet",
   "nextRunnableWork": [
-    "complete scoped review/integration of usable C0 shared fixes",
+    "publish scoped verified C0 Main/web integration and verify actual rollout",
     "consume C1 and iOS status when published",
-    "support named phone windows using committed read-only collector",
-    "Verse inventory prepared; execution waits coordinator M transition"
+    "support named physical windows with committed correlation collector",
+    "V inventory prepared; coordinator transition required"
   ]
 }

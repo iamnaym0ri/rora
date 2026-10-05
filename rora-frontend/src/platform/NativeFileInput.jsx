@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router';
-import { isNativeTrial } from './native.js';
+import { Camera, FolderOpen, Images, Settings } from 'lucide-react';
+import { isNativeIOS, isNativeTrial } from './native.js';
 import { acceptsJpeg, capturePhoto, openDeviceSettings } from './devicePicker.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { useDismissLayer } from './useDismissLayer.js';
+import { useSwipeDownToClose } from './useSwipeDownToClose.js';
 import useModalFocus from '../main/mobile/useModalFocus.js';
 
 /** Drop-in File input: original validation, upload identities and progress own
@@ -19,9 +21,14 @@ export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, a
   const [state, setState] = useState(null);
   const location = useLocation();
   const native = isNativeTrial();
+  // iOS answers a file input with its own Photo Library / Take Photo / Choose
+  // File menu, so Rora's chooser is not shown there; the selection still goes
+  // through deliver() (account boundary, HEIC refusal). Android keeps it.
+  const systemChooser = isNativeIOS();
   function close() { active.current?.abort(); active.current = null; generation.current = null; setState(null); }
   useDismissLayer(Boolean(state), close);
   useModalFocus({ active: Boolean(state), containerRef: panel, onEscape: close });
+  useSwipeDownToClose(panel, close, Boolean(state) && !state?.busy);
   useEffect(() => {
     if (!native) return undefined;
     const abandon = () => { active.current?.abort(); active.current = null; generation.current = null; setState(null); if (input.current) input.current.value = ''; };
@@ -65,20 +72,35 @@ export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, a
       onCancel={() => { generation.current = null; }}
       onClick={event => {
         if (!native || bypass.current) { onClick?.(event); return; }
+        if (systemChooser) {
+          if (disabled) { event.preventDefault(); return; }
+          generation.current = nativeSessionBoundary.capture();
+          onClick?.(event);
+          return;
+        }
         event.preventDefault();
         if (!disabled) { generation.current = nativeSessionBoundary.capture(); setState({}); }
       }}
       onChange={event => { if (!native) onChange?.(event); else deliver(event.target.files); }} />
-    {state && createPortal(<div className="rora-device-overlay"><section ref={panel} role="dialog" aria-modal="true" aria-label="Choose attachment" className="rora-device-panel">
-      <h2>Choose attachment</h2>
-      {state.message && <p role="status">{state.message}</p>}
-      {!state.busy && <>
-        {acceptsJpeg(accept) && <button type="button" onClick={() => { void camera(); }}>Take photo</button>}
-        {/image\/|video\//.test(accept) && <button type="button" onClick={() => chooseFiles(true)}>Choose photos or videos</button>}
-        <button type="button" onClick={() => chooseFiles(false)}>Choose files</button>
-        {state.settings && <button type="button" onClick={() => { void openDeviceSettings().catch(() => setState({ message: 'Open your phone settings and select Rora to change camera access.' })); }}>Open phone settings</button>}
-      </>}
-      <button type="button" onClick={close}>Cancel</button>
-    </section></div>, document.body)}
+    {state && createPortal(<div className="rora-device-overlay" onClick={event => { if (event.target === event.currentTarget && !state.busy) close(); }}>
+      <section ref={panel} role="dialog" aria-modal="true" aria-label="Choose attachment" className="rora-device-panel">
+        <h2>Choose attachment</h2>
+        {state.message && <p role="status">{state.message}</p>}
+        {!state.busy && !systemChooser && <div className="rora-device-options">
+          {acceptsJpeg(accept) && <ChooserOption icon={<Camera size={19} />} label="Take photo" detail="Use the camera" onClick={() => { void camera(); }} />}
+          {/image\/|video\//.test(accept) && <ChooserOption icon={<Images size={19} />} label="Choose photos or videos" detail="From your gallery" onClick={() => chooseFiles(true)} />}
+          <ChooserOption icon={<FolderOpen size={19} />} label="Choose files" detail="Anything saved on your phone" onClick={() => chooseFiles(false)} />
+          {state.settings && <ChooserOption icon={<Settings size={19} />} label="Open phone settings" detail="Allow Rora to use the camera" onClick={() => { void openDeviceSettings().catch(() => setState({ message: 'Open your phone settings and select Rora to change camera access.' })); }} />}
+        </div>}
+        <button type="button" className="rora-device-cancel" onClick={close}>Cancel</button>
+      </section>
+    </div>, document.body)}
   </>;
+}
+
+function ChooserOption({ icon, label, detail, onClick }) {
+  return <button type="button" className="rora-device-option" onClick={onClick}>
+    <span className="rora-device-option-icon" aria-hidden="true">{icon}</span>
+    <span className="rora-device-option-copy"><strong>{label}</strong><small>{detail}</small></span>
+  </button>;
 }

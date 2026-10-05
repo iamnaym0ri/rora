@@ -63,6 +63,7 @@ import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
 import useBodyScrollLock from "./mobile/useBodyScrollLock.js";
 import useKeyboardInset from "./mobile/useKeyboardInset.js";
 import useMobileViewport from "./mobile/useMobileViewport.js";
+import { useSwipeBack } from "./mobile/swipeGestures.js";
 import useMessagesUnread from "./messages/useMessagesUnread.js";
 import { MobileActionSheet, MobileBottomSheet, MobileOverlayStack } from "./mobile/MobileOverlayPrimitives.jsx";
 import TutorialHost, { MAIN_SEARCH_FOCUS_EVENT } from "./tutorial/TutorialHost.jsx";
@@ -85,7 +86,8 @@ const SECTION_TRANSITION_ORDER = NAV_ITEMS.reduce((map, item, index) => {
 const SECTION_TRANSITION_MS = 340;
 
 const SECTION_SHELL_META = {
-  feed: { titleSuffix: "Feed", placeholder: "Search users", searchMode: "users" },
+  // The phone top bar names the Feed for what it is (owner: "Rora.JoinedFeed").
+  feed: { titleSuffix: "Feed", phoneTitleSuffix: "JoinedFeed", placeholder: "Search users", searchMode: "users" },
   messages: { titleSuffix: "Messages", placeholder: "Search users", searchMode: "users" },
   verses: { titleSuffix: "Verses", placeholder: "Search verses", searchMode: "verses" },
   overview: { titleSuffix: "Overview", placeholder: "Search users", searchMode: "users" },
@@ -231,6 +233,7 @@ function verseSettingValue(verse) {
 function PhoneShellMenuSheet({
   open,
   onClose,
+  onOpenComposer,
   onOpenSettings,
   onOpenVerseSettings,
   onLogout,
@@ -244,6 +247,15 @@ function PhoneShellMenuSheet({
       title="Menu"
       onClose={onClose}
       actions={[
+        // The phone shell hides the top chrome and its Create button, so the
+        // Main composer is reached from here (Phase 7: reachable from every
+        // form factor; 8B Main closure, found by the iMac, S1).
+        ...(onOpenComposer ? [{
+          key: "create",
+          label: "Create on Main",
+          icon: <SquarePen size={16} />,
+          onClick: onOpenComposer,
+        }] : []),
         {
           key: "settings",
           label: "Settings",
@@ -455,6 +467,7 @@ function VerseSettingsPanel({
             </div>
             <select
               className="main-verse-settings-select"
+              aria-label="Default verse"
               value={defaultVerse ? verseSettingValue(defaultVerse) : ""}
               onChange={(event) => {
                 const target = resolveSelectedVerse(String(event.target.value || ""));
@@ -474,6 +487,7 @@ function VerseSettingsPanel({
             <p>Pin a verse</p>
             <select
               className="main-verse-settings-select"
+              aria-label="Pin a verse"
               value=""
               onChange={(event) => {
                 const target = resolveSelectedVerse(String(event.target.value || ""));
@@ -515,6 +529,7 @@ function MainShellInner({ customStageContent = null }) {
     openOwnProfile,
     openProfileForUser,
     returnFromProfile,
+    profileReturn,
     profileShellBackground,
     verseSettingsOpen,
     setVerseSettingsOpen,
@@ -522,6 +537,7 @@ function MainShellInner({ customStageContent = null }) {
     verseBrowseMode,
     verseBrowseSearch,
     verseSearchScope,
+    verseTopbarLabel,
     setVerseBrowseMode,
     setVerseBrowseSearch,
     toggleVerseBrowseMode,
@@ -834,6 +850,9 @@ function MainShellInner({ customStageContent = null }) {
           ? "Back to Verse Library"
           : "Back to Verse Hub"
       : "Back to Verse Library";
+  // The Verse hub names its tab in the phone title ("Rora.Joined"); a verse
+  // preview keeps the section's own name.
+  const mobileTitleText = `Rora.${(activeSection === "verses" && !isVersePreviewChrome && verseTopbarLabel) || shellMeta.phoneTitleSuffix || shellMeta.titleSuffix}`;
   const topChromeSearchValue = shellMeta.searchMode === "verses" ? verseBrowseSearch : searchQuery;
   const setLiveUserSearchQuery = useCallback((value) => {
     const nextQuery = String(value || "");
@@ -2046,6 +2065,20 @@ function MainShellInner({ customStageContent = null }) {
       )
     );
 
+  // Someone else's profile is a full-screen page with a way back, so on a
+  // phone a swipe right takes it (Settings, an open DM and a Verse preview
+  // register their own).
+  const swipeBackProfilePage = useCallback(() => (
+    document.querySelector(".main-shell-stage > .main-profile-section")
+  ), []);
+  // Back from a profile goes to what opened it. With nothing captured (a
+  // profile opened from a profile) it is the history entry before, and this
+  // same page then shows that profile (returnFromProfile).
+  const profileBackStays = useCallback(() => (
+    !profileReturn?.path && window.history.length > 1
+  ), [profileReturn]);
+  useSwipeBack({ enabled: isPhone && viewingOtherProfile, element: swipeBackProfilePage, onBack: returnFromProfile, stays: profileBackStays });
+
   const clearShellBackgroundTransitionTimers = useCallback(() => {
     for (const timerId of shellBackgroundTransitionTimersRef.current) {
       window.clearTimeout(timerId);
@@ -2330,9 +2363,20 @@ function MainShellInner({ customStageContent = null }) {
                         );
                       }
 
+                      // A private account opens too: its profile is the limited
+                      // view (picture, name, counts, friend request) the server
+                      // already serves to anyone with the link.
                       return (
                         <div key={`user-inline-${row.id}`} className="main-search-user-row is-private">
-                          <div className="main-search-user-main">
+                          <button
+                            type="button"
+                            className="main-search-user-main main-search-user-open"
+                            onClick={() => {
+                              rememberRecentSearch(topChromeTrimmedSearch, "users");
+                              openProfileByUsername(username);
+                              clearSearchUi();
+                            }}
+                          >
                             {avatar ? (
                               <img src={avatar} alt="" />
                             ) : (
@@ -2344,7 +2388,7 @@ function MainShellInner({ customStageContent = null }) {
                               <strong>@{username}</strong>
                               <small>{displayName}</small>
                             </span>
-                          </div>
+                          </button>
                           <button
                             type="button"
                             className="main-search-user-action-btn"
@@ -2376,7 +2420,7 @@ function MainShellInner({ customStageContent = null }) {
                 }
                 setInboxOpen((prev) => !prev);
               }}
-              aria-label="Open inbox"
+              aria-label={inboxUnreadCount > 0 ? `Open inbox, ${inboxUnreadCount} unread` : "Open inbox"}
               aria-expanded={isGuestProfileShareRoute ? false : inboxOpen}
               aria-controls={isGuestProfileShareRoute ? undefined : "main-inbox-overlay"}
             >
@@ -2683,8 +2727,10 @@ function MainShellInner({ customStageContent = null }) {
                   <ArrowLeft size={18} />
                 </button>
               ) : null}
-              <div className="main-mobile-title-copy">
-                <p>{`Rora.${shellMeta.titleSuffix}`}</p>
+              {/* --main-mobile-title-ems approximates the title's width in
+                  Pacifico (~0.52em a character) so a long one scales to fit. */}
+              <div className="main-mobile-title-copy" style={{ "--main-mobile-title-ems": (mobileTitleText.length * 0.54).toFixed(2) }}>
+                <p>{mobileTitleText}</p>
                 <span>{topChromePlaceholder}</span>
               </div>
             </div>
@@ -2699,11 +2745,13 @@ function MainShellInner({ customStageContent = null }) {
               >
                 <Search size={18} />
               </button>
+              {/* Section-owned actions render here (the Verse Library filter). */}
+              <span id="main-mobile-topbar-slot" className="main-mobile-topbar-slot" />
               <button
                 ref={mobileMailButtonRef}
                 type="button"
                 className={`main-mobile-icon-btn main-mobile-inbox-btn${inboxUnreadCount > 0 ? " has-unread" : ""}`}
-                aria-label="Open inbox"
+                aria-label={inboxUnreadCount > 0 ? `Open inbox, ${inboxUnreadCount} unread` : "Open inbox"}
                 aria-expanded={isGuestProfileShareRoute ? false : inboxOpen}
                 aria-controls={isGuestProfileShareRoute ? undefined : "main-inbox-overlay"}
                 onClick={() => {
@@ -2747,6 +2795,7 @@ function MainShellInner({ customStageContent = null }) {
         <PhoneShellMenuSheet
           open={mobileTopbarMenuOpen}
           onClose={() => setMobileTopbarMenuOpen(false)}
+          onOpenComposer={isGuestProfileShareRoute ? null : () => setComposerOpen(true)}
           onOpenSettings={() => navigate("/settings")}
           onOpenVerseSettings={() => setVerseSettingsOpen(true)}
           onLogout={handleShellLogout}
@@ -2817,9 +2866,18 @@ function MainShellInner({ customStageContent = null }) {
                       );
                     }
 
+                    // Private accounts open to their limited profile (see above).
                     return (
                       <div key={`user-${row.id}`} className="main-search-user-row is-private">
-                        <div className="main-search-user-main">
+                        <button
+                          type="button"
+                          className="main-search-user-main main-search-user-open"
+                          onClick={() => {
+                            rememberRecentSearch(topChromeTrimmedSearch, "users");
+                            openProfileByUsername(username);
+                            clearSearchUi();
+                          }}
+                        >
                           {avatar ? (
                             <img src={avatar} alt={username} />
                           ) : (
@@ -2831,7 +2889,7 @@ function MainShellInner({ customStageContent = null }) {
                             <strong>@{username}</strong>
                             <small>{displayName}</small>
                           </span>
-                        </div>
+                        </button>
                         <button
                           type="button"
                           className="main-search-user-action-btn"
@@ -2961,19 +3019,30 @@ function MainShellInner({ customStageContent = null }) {
                       );
                     }
 
+                    // Private accounts open to their limited profile (see above).
                     return (
                       <div key={`mobile-user-${row.id}`} className="main-mobile-search-user-row is-private">
-                        {avatar ? (
-                          <ProtectedImage src={avatar} alt="" />
-                        ) : (
-                          <span className="main-mobile-search-avatar-fallback">
-                            {String(username).charAt(0).toUpperCase()}
+                        <button
+                          type="button"
+                          className="main-mobile-search-user-open"
+                          onClick={() => {
+                            rememberRecentSearch(topChromeTrimmedSearch, "users");
+                            openProfileByUsername(username);
+                            closeMobileSearchSheet();
+                          }}
+                        >
+                          {avatar ? (
+                            <ProtectedImage src={avatar} alt="" />
+                          ) : (
+                            <span className="main-mobile-search-avatar-fallback">
+                              {String(username).charAt(0).toUpperCase()}
+                            </span>
+                          )}
+                          <span>
+                            <strong>@{username}</strong>
+                            <small>{displayName}</small>
                           </span>
-                        )}
-                        <span>
-                          <strong>@{username}</strong>
-                          <small>{displayName}</small>
-                        </span>
+                        </button>
                         <button
                           type="button"
                           className="main-mobile-search-request-btn"
@@ -3114,7 +3183,7 @@ function MainShellInner({ customStageContent = null }) {
               type="button"
               className={`main-dock-btn${activeSection === item.key ? " is-active" : ""}${item.key === "verses" ? " is-verse" : ""}`}
               data-tutorial-anchor={`nav-${item.key}`}
-              aria-label={item.label}
+              aria-label={item.key === "messages" && messagesUnreadCount > 0 ? `${item.label}, ${messagesUnreadCount} unread` : item.label}
               aria-current={activeSection === item.key ? "page" : undefined}
               title={item.label}
               onClick={() => {

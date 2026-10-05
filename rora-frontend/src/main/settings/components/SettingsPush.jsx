@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useId } from "react";
 import SettingsToggle from "./SettingsToggle.jsx";
 import { isNativeTrial } from "../../../platform/native.js";
 import {
@@ -38,6 +38,7 @@ const COPY = {
 };
 
 export default function SettingsPush({ value, disabled = false, onChange }) {
+  const pushIds = useId();
   const preference = value && typeof value === "object" ? value : {};
   const enabled = preference.enabled === true;
 
@@ -116,22 +117,26 @@ export default function SettingsPush({ value, disabled = false, onChange }) {
   }
 
   const blockedByOs = state.permission === "denied";
+  // The switch is unavailable while the phone blocks Rora: the note below says
+  // why, and the switch names it. "On"/"Off" repeats the switch's own state.
+  const deniedNoteId = `${pushIds}-denied`;
 
   return (
-    <div className="main-settings-digest">
+    <div className="main-settings-digest main-settings-push">
       <div className="main-settings-digest-row">
         <SettingsToggle
           checked={enabled}
           disabled={disabled || busy || blockedByOs}
           ariaLabel="Phone notifications"
+          ariaDescribedBy={blockedByOs ? deniedNoteId : undefined}
           onChange={(next) => { void (next ? turnOn() : turnOff()); }}
         />
-        <span className="main-settings-digest-state">{enabled ? "On" : "Off"}</span>
+        <span className="main-settings-digest-state" aria-hidden="true">{enabled ? "On" : "Off"}</span>
       </div>
 
       {blockedByOs ? (
         <>
-          <p className="main-settings-connected-note">{COPY.denied}</p>
+          <p id={deniedNoteId} className="main-settings-connected-note">{COPY.denied}</p>
           {/* A second in-app prompt would do nothing: once denied, only the
               OS settings screen can change this. */}
           <button type="button" className="main-settings-link-btn" onClick={() => { void openDeviceSettings(); }}>
@@ -141,7 +146,8 @@ export default function SettingsPush({ value, disabled = false, onChange }) {
       ) : null}
 
       {!blockedByOs && !enabled ? <p className="main-settings-connected-note">{COPY.prompt}</p> : null}
-      {notice ? <p className="main-settings-connected-note" role="status">{notice}</p> : null}
+      {/* One status region that is always there, so a new notice is spoken; empty, it takes no space. */}
+      <p className={notice ? "main-settings-connected-note" : "rora-sr-only"} role="status">{notice || ""}</p>
 
       {enabled && state.devices.length > 1 ? (
         <ul className="main-settings-device-list">

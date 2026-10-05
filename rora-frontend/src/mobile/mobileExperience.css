@@ -330,10 +330,197 @@ img.rora-media-inline[data-media-state="ready"] {
   }
 }
 
-/* Device operation controls: functional sheets reuse the app's theme/focus stack. */
-.rora-device-overlay { position: fixed; inset: 0; z-index: 2147483200; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 55%); }
-.rora-device-panel { width: min(100%, 420px); max-height: 85dvh; overflow: auto; border-radius: 16px; padding: 20px; background: var(--rora-surface, #182026); color: var(--rora-text, #fff); display: grid; gap: 12px; }
-.rora-device-panel h2 { font-size: 1.15rem; margin: 0; }
-.rora-device-panel p { overflow-wrap: anywhere; }
-.rora-device-panel button { min-height: 44px; padding: 10px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; }
-.rora-device-panel progress { width: 100%; }
+/* Device sheets (the attachment chooser, an export): Rora's own bottom sheet,
+   the same glass, handle and rows as the app's other sheets. They open over
+   any screen, outside the main shell, so every colour is a :root theme token
+   and follows light and dark. */
+.rora-device-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--rora-veil-a70);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: rora-device-fade .18s ease-out;
+}
+.rora-device-panel {
+  width: min(100%, 480px);
+  max-height: min(85dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 14px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 10px;
+  padding: 8px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--rora-edge-a13);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--rora-tone-050507-a92);
+  color: var(--rora-type-a94);
+  box-shadow: 0 -20px 60px var(--rora-shade-a58);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  animation: rora-device-rise .26s cubic-bezier(.32, .72, 0, 1);
+  /* Settling back, or leaving, after a swipe down (useSwipeDownToClose). */
+  transition: transform .24s cubic-bezier(.32, .72, 0, 1);
+}
+.rora-device-panel::before {
+  content: "";
+  justify-self: center;
+  width: 42px;
+  height: 4px;
+  margin: 2px 0 2px;
+  border-radius: 999px;
+  background: var(--rora-ink-a20);
+}
+.rora-device-panel h2 {
+  margin: 0;
+  padding: 0 4px 12px;
+  border-bottom: 1px solid var(--rora-edge-a06);
+  color: var(--rora-type-a95);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.rora-device-panel p {
+  margin: 0;
+  padding: 0 4px;
+  color: var(--rora-type-a72);
+  font-size: .84rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.rora-device-panel button {
+  /* A grid doesn't stretch a <button>; every row spans the sheet. */
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 16px;
+  border: 1px solid var(--rora-edge-a08);
+  border-radius: 16px;
+  background: var(--rora-ink-a045);
+  color: inherit;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 700;
+  transition: background-color .15s ease, transform .15s ease;
+}
+.rora-device-panel button:active { background: var(--rora-ink-a10); transform: scale(.985); }
+.rora-device-panel button:focus-visible { outline: 2px solid rgb(255 79 115 / 70%); outline-offset: 2px; }
+.rora-device-panel button.is-primary { border-color: rgb(255 79 115 / 42%); background: rgb(255 79 115 / 16%); }
+.rora-device-options { display: grid; gap: 8px; }
+.rora-device-panel .rora-device-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 10px 12px;
+  text-align: left;
+}
+.rora-device-option-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: rgb(255 79 115 / 14%);
+  color: #ff4f73;
+}
+.rora-device-option-copy { min-width: 0; display: grid; gap: 2px; }
+.rora-device-option-copy strong { color: var(--rora-type-a94); font-size: .92rem; font-weight: 700; }
+.rora-device-option-copy small { color: var(--rora-type-a54); font-size: .76rem; font-weight: 500; }
+.rora-device-panel .rora-device-cancel {
+  min-height: 48px;
+  margin-top: 2px;
+  border-radius: 999px;
+  border-color: var(--rora-edge-a13);
+  background: transparent;
+  color: var(--rora-type-a80);
+}
+.rora-device-panel progress { width: 100%; accent-color: #ff4f73; }
+
+/* Android: Rora's list for a <select> (NativeSelectMenu) in place of the
+   system's full-screen dialog. Anchored to the control, half the screen at
+   most, scrolling inside itself; the same glass as the sheets above. */
+.rora-select-layer { position: fixed; inset: 0; z-index: 2147483300; }
+.rora-select-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: none;
+}
+.rora-select-menu {
+  position: fixed;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--rora-edge-a13);
+  border-radius: 16px;
+  background: var(--rora-tone-050507-a92);
+  color: var(--rora-type-a94);
+  box-shadow: var(--rora-shadow-3);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  animation: rora-select-open .16s cubic-bezier(.32, .72, 0, 1);
+}
+.rora-select-menu.is-below { transform-origin: top center; }
+.rora-select-menu.is-above { transform-origin: bottom center; }
+.rora-select-option {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  text-align: left;
+}
+.rora-select-option span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rora-select-option:active,
+.rora-select-option:focus-visible { background: var(--rora-ink-a08); outline: none; }
+.rora-select-option.is-selected { background: var(--rora-ink-a06); color: var(--rora-type-a95); font-weight: 700; }
+.rora-select-option.is-selected svg { flex: 0 0 auto; color: #ff4f73; }
+.rora-select-option:disabled { opacity: .42; }
+.rora-select-group {
+  padding: 10px 12px 4px;
+  color: var(--rora-type-a48);
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+@keyframes rora-device-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rora-device-rise { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes rora-select-open { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rora-device-overlay,
+  .rora-device-panel,
+  .rora-select-menu { animation: none; }
+  /* No settle or exit slide after a swipe either (useSwipeDownToClose). */
+  .rora-device-panel { transition: none; }
+}
+
+/* Covers the screen while a notification tap is being resolved, so the tap
+   lands straight on its destination instead of passing through Profile and the
+   Messages list (8B device test). NativePlatformBridge bounds it to 6 s. A tap
+   that opens the app shows the start screen (LoadingState's splash, itself
+   fixed and black), so it reads as the app opening straight onto the thread;
+   a tap while the app is open shows the ordinary spinner (appOpening.js). */
+.native-launch-hold { position: fixed; inset: 0; z-index: 2147483000; background: #000; }

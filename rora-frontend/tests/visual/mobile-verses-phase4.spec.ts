@@ -276,7 +276,8 @@ test.describe("mobile-verses-phase4", () => {
       const section = page.locator(".main-verses-section.is-phone-verses");
       await expect(section).toHaveAttribute("data-phone-verse-view", "joined");
       await expect(page.locator(".main-verses-mobile-tabs")).toBeVisible();
-      await expect(page.locator(".main-mobile-title-copy > p")).toHaveText("Rora.Verses");
+      await expect(page.locator(".main-mobile-title-copy > p")).toHaveText("Rora.Joined");
+      await expect(page.locator(".main-verses-mobile-head")).toHaveCount(0);
 
       const firstCard = page.locator(".main-verses-mobile-card").first();
       await expect(firstCard).toBeVisible();
@@ -406,25 +407,32 @@ test.describe("mobile-verses-phase4", () => {
     await page.getByRole("tab", { name: "Library" }).click();
     const section = page.locator(".main-verses-section.is-phone-verses");
     await expect(section).toHaveAttribute("data-phone-verse-view", "discover");
-    await expect(page.locator(".main-mobile-title-copy > p")).toHaveText("Rora.Verses");
-    await expect(page.locator(".main-verses-mobile-title")).toHaveText("The Verse Library");
-    const libraryTitleFont = await page.locator(".main-verses-mobile-title").evaluate((node) => getComputedStyle(node).fontFamily);
-    expect(libraryTitleFont).toContain("Sora");
+    await expect(page.locator(".main-mobile-title-copy > p")).toHaveText("Rora.VerseLibrary");
+    await expect(page.locator(".main-verses-mobile-head")).toHaveCount(0);
+    await expect(page.getByText("The Verse Library", { exact: true })).toHaveCount(0);
     await expect(page.getByText("Template or recipe", { exact: true })).toHaveCount(0);
-    const libraryFilter = page.locator(".main-verses-mobile-head .main-verses-mobile-filter select");
-    await expect(libraryFilter).toBeVisible();
-    const filterStyle = await libraryFilter.evaluate((node) => ({
-      background: getComputedStyle(node).backgroundColor,
-      colorScheme: getComputedStyle(node).colorScheme,
-    }));
-    expect(filterStyle.background).toBe("rgba(8, 8, 11, 0.96)");
-    expect(filterStyle.colorScheme).toBe("dark");
-    const filterIconAlignment = await page.locator(".main-verses-mobile-filter").evaluate((node) => {
-      const select = node.querySelector("select")?.getBoundingClientRect();
-      const icon = node.querySelector(".main-verse-library-filter-icon")?.getBoundingClientRect();
-      return select && icon ? Math.abs((select.right - icon.right) - 9) : 999;
+    // The template filter is a round top bar button between search and the
+    // inbox, with the native select stretched invisibly over it.
+    const libraryFilter = page.locator(".main-mobile-topbar-actions .main-verses-topbar-filter");
+    await expect(libraryFilter).toHaveClass(/is-visible/);
+    await expect(libraryFilter.locator("select")).toBeEnabled();
+    const filterGeometry = () => page.locator(".main-mobile-topbar-actions").evaluate((row) => {
+      const rect = (selector: string) => row.querySelector(selector)?.getBoundingClientRect();
+      const search = rect('[aria-label^="Open Search"]');
+      const filter = rect(".main-verses-topbar-filter");
+      const select = rect(".main-verses-topbar-filter select");
+      const inbox = rect(".main-mobile-inbox-btn");
+      const title = document.querySelector(".main-mobile-title-copy > p")?.getBoundingClientRect();
+      if (!search || !filter || !select || !inbox || !title) return null;
+      return {
+        width: Math.round(filter.width),
+        height: Math.round(filter.height),
+        ordered: search.right <= filter.left && filter.right <= inbox.left,
+        selectCovers: Math.abs(select.width - filter.width) <= 1 && Math.abs(select.height - filter.height) <= 1,
+        titleClear: title.right <= search.left,
+      };
     });
-    expect(filterIconAlignment).toBeLessThanOrEqual(2);
+    await expect.poll(filterGeometry).toEqual({ width: 40, height: 40, ordered: true, selectCovers: true, titleClear: true });
 
     // Browse library shelves render real /verses/discover data as phone cards.
     const firstShelf = page.locator(".main-verses-mobile-shelf").first();
@@ -509,15 +517,13 @@ test.describe("mobile-verses-phase4", () => {
     expect(reorderedOwnedTitles[0]).toContain("My Aesthetic Room");
     expect(reorderedOwnedTitles[1]).toContain("Third Room");
     expect(reorderedOwnedTitles[2]).toContain("Second Room");
-    await expect(page.getByText("Owned Verses: 3", { exact: true })).toBeVisible();
-    const ownedHeadingStyle = await page.locator(".main-verses-mobile-title.is-personalized").evaluate((node) => ({
-      family: getComputedStyle(node).fontFamily,
-      color: getComputedStyle(node).color,
-      background: getComputedStyle(node).backgroundImage,
-    }));
-    expect(ownedHeadingStyle.family).toContain("Montserrat");
-    expect(ownedHeadingStyle.color).toBe("rgb(255, 255, 255)");
-    expect(ownedHeadingStyle.background).toBe("none");
+    await expect(page.locator(".main-mobile-title-copy > p")).toHaveText("Rora.Owned 3");
+    await expect(page.locator(".main-verses-mobile-head")).toHaveCount(0);
+    // The Library filter folds away off the Library.
+    const foldedFilter = page.locator(".main-mobile-topbar-actions .main-verses-topbar-filter");
+    await expect(foldedFilter).not.toHaveClass(/is-visible/);
+    await expect(foldedFilter.locator("select")).toBeDisabled();
+    await expect.poll(() => foldedFilter.evaluate((node) => Math.round(node.getBoundingClientRect().width))).toBe(0);
     await cardWidthsFit(page);
     await expectNoHorizontalOverflow(page);
   });

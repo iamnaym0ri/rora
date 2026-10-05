@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isProtectedMediaUrl, loadProtectedMedia, createProtectedMediaController } from "./nativeMedia.js";
+import { isProtectedMediaUrl, loadProtectedMedia, createProtectedMediaController, createSharedProtectedMediaLoader } from "./nativeMedia.js";
 import { createSessionBoundary } from "./sessionBoundary.js";
 
 const API = "https://api.trial.test";
@@ -104,4 +104,85 @@ test("release() aborts the in-flight fetch", async () => {
   controller.release();
   assert.equal(observed.aborted, true);
   assert.equal(await request, null, "a released request resolves to nothing rather than throwing into the UI");
+});
+
+// ─── One fetch per URL, shared by every consumer (PERF-1, Phase 8B) ──────────
+// On the phones one avatar was fetched in bursts of 25 identical requests: a
+// profile renders the owner's picture once per timeline row, and each mounted
+// image fetched its own copy and discarded it on unmount.
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function countingLoad() {
+  const calls = [];
+  let revoked = 0;
+  const load = (source, { signal } = {}) => {
+    calls.push({ source, signal });
+    return new Promise((resolve, reject) => {
+      const done = () => resolve({ url: `blob:test/${calls.length}`, revoke: () => { revoked += 1; } });
+      if (String(source).includes("fail")) { setTimeout(() => reject(Object.assign(new Error("nope"), { status: 404 })), 1); return; }
+      setTimeout(done, 5);
+      signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+    });
+  };
+  return { load, calls, revoked: () => revoked };
+}
+
+test("twenty-five consumers of one URL share one fetch and one object URL", async () => {
+  const counter = countingLoad();
+  const shared = createSharedProtectedMediaLoader({ load: counter.load, graceMs: 20 });
+  const results = await Promise.all(Array.from({ length: 25 }, () => shared(`${API}/media/v1/o/avatar.jpg`)));
+  assert.equal(counter.calls.length, 1);
+  assert.equal(new Set(results.map((r) => r.url)).size, 1);
+  results.forEach((r) => r.revoke());
+  assert.equal(counter.revoked(), 0, "nothing is revoked inside the grace period");
+  await sleep(40);
+  assert.equal(counter.revoked(), 1, "the bytes go once the last holder has been gone for the grace period");
+});
+
+test("a remount inside the grace period reuses the bytes; after it, they are fetched again", async () => {
+  const counter = countingLoad();
+  const shared = createSharedProtectedMediaLoader({ load: counter.load, graceMs: 30 });
+  const first = await shared(`${API}/media/v1/o/bg.jpg`);
+  first.revoke();
+  const again = await shared(`${API}/media/v1/o/bg.jpg`);
+  assert.equal(counter.calls.length, 1);
+  again.revoke();
+  await sleep(60);
+  await shared(`${API}/media/v1/o/bg.jpg`);
+  assert.equal(counter.calls.length, 2);
+});
+
+test("a failure is not cached, so a retry fetches again", async () => {
+  const counter = countingLoad();
+  const shared = createSharedProtectedMediaLoader({ load: counter.load, graceMs: 30 });
+  await assert.rejects(shared(`${API}/media/v1/o/fail.jpg`));
+  await assert.rejects(shared(`${API}/media/v1/o/fail.jpg`));
+  assert.equal(counter.calls.length, 2);
+});
+
+test("one consumer giving up does not cancel the fetch the others still wait for", async () => {
+  const counter = countingLoad();
+  const shared = createSharedProtectedMediaLoader({ load: counter.load, graceMs: 30 });
+  const leaving = new AbortController();
+  const gone = shared(`${API}/media/v1/o/a.jpg`, { signal: leaving.signal });
+  const staying = shared(`${API}/media/v1/o/a.jpg`);
+  leaving.abort();
+  await assert.rejects(gone, { name: "AbortError" });
+  const kept = await staying;
+  assert.match(kept.url, /^blob:test\//);
+  assert.equal(counter.calls.length, 1);
+});
+
+test("an account change drops every shared object at once", async () => {
+  const counter = countingLoad();
+  const boundary = createSessionBoundary();
+  const shared = createSharedProtectedMediaLoader({ load: counter.load, boundary, graceMs: 60_000 });
+  const held = await shared(`${API}/media/v1/o/a.jpg`);
+  held.revoke();
+  boundary.reset();
+  await sleep(0); // revocation runs as soon as the load's promise settles
+  assert.equal(counter.revoked(), 1, "no grace across accounts");
+  await shared(`${API}/media/v1/o/a.jpg`);
+  assert.equal(counter.calls.length, 2);
 });

@@ -30,6 +30,14 @@
   left: auto;
   z-index: 26;
   font-family: inherit;
+  /* The closed box itself takes no taps; its trigger does once revealed (the
+     rules below). An invisible box in every row's corner used to swallow taps
+     meant for whatever lay beneath it, such as a DM's jump-to-latest button. */
+  pointer-events: none;
+}
+
+.rora-msg-actions[open] {
+  pointer-events: auto;
 }
 
 .rora-msg-actions > summary.rora-msg-actions-trigger {
@@ -51,12 +59,14 @@
   color: var(--rora-tonetype-e9f0fa-a90);
   cursor: pointer;
   /* Hidden means HIDDEN: an invisible trigger that still answers taps is a
-     control nobody can see and everybody hits. */
+     control nobody can see and everybody hits. Unseen and untappable, but
+     never `visibility: hidden`: that also took it out of the accessibility
+     tree and of keyboard focus, so VoiceOver could not reach Reply, Copy,
+     Edit, Unsend or Report from any row (8B round 2). */
   opacity: 0;
-  visibility: hidden;
   pointer-events: none;
   transform: scale(.9);
-  transition: opacity .13s ease, transform .13s ease, background .13s ease, border-color .13s ease, visibility 0s linear .13s;
+  transition: opacity .13s ease, transform .13s ease, background .13s ease, border-color .13s ease;
 }
 
 .rora-msg-actions.is-compact > summary.rora-msg-actions-trigger {
@@ -69,13 +79,19 @@
 .rora-msg-actions > summary::-webkit-details-marker { display: none; }
 .rora-msg-actions > summary::marker { content: ""; }
 
-/* Revealed by SELECTING the row (a tap), by keyboard focus, or once the menu
-   is already open. These hold on every device. */
+/* Revealed by SELECTING the row (a tap), once the menu is already open, or by
+   focus on it or in its menu. These hold on every device.
+
+   Focus reveals it only when a key or assistive technology brought it there.
+   Focus that follows a tap (`data-input="pointer"`, see inputModality.js)
+   leaves it to selection, so a touch user sees exactly what they did before
+   the trigger joined the accessibility tree. `:where()` keeps each selector's
+   weight what it was without the marker. */
 .rora-msg-swipe.is-selected > .rora-msg-actions > summary.rora-msg-actions-trigger,
 .rora-msg-actions[open] > summary.rora-msg-actions-trigger,
-.rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
+.rora-msg-actions:where(:not([data-input="pointer"])) > summary.rora-msg-actions-trigger:focus,
+.rora-msg-actions:where(:not([data-input="pointer"])):focus-within > summary.rora-msg-actions-trigger {
   opacity: 1;
-  visibility: visible;
   pointer-events: auto;
   transform: none;
   transition-delay: 0s;
@@ -97,7 +113,6 @@
   .aph-msg:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
   .rora-msg-host:hover .rora-msg-actions > summary.rora-msg-actions-trigger {
     opacity: 1;
-    visibility: visible;
     pointer-events: auto;
     transform: none;
     transition-delay: 0s;
@@ -136,9 +151,14 @@
   color: var(--rora-tonetype-ffffff-a1);
 }
 
-.rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
+.rora-msg-actions:where(:not([data-input="pointer"])) > summary.rora-msg-actions-trigger:focus-visible {
   outline: 2px solid var(--rora-edge-a50);
   outline-offset: 2px;
+}
+
+/* No ring at all for focus that followed a tap, including the browser's own. */
+.rora-msg-actions:where([data-input="pointer"]) > summary.rora-msg-actions-trigger:focus-visible {
+  outline: none;
 }
 
 /* ── The menu ──────────────────────────────────────────────────────── */
@@ -208,6 +228,8 @@
 .rora-msg-actions .rora-msg-actions-popover button:hover:not(:disabled) { background: var(--rora-ink-a09); }
 .rora-msg-actions .rora-msg-actions-popover button:focus-visible {
   outline: none;
+}
+.rora-msg-actions:where(:not([data-input="pointer"])) .rora-msg-actions-popover button:focus-visible {
   background: var(--rora-ink-a12);
 }
 .rora-msg-actions .rora-msg-actions-popover button.is-danger { color: var(--rora-hue-ff929c-a95); }
@@ -289,4 +311,10 @@
 .rora-msg-swipe-hint[data-armed="true"] {
   background: var(--rora-ink-a20);
   color: var(--rora-type-a96);
+}
+
+/* Swiped left to reply (Rora's phone DMs): the hint waits on the right. */
+.rora-msg-swipe-hint[data-side="right"] {
+  left: auto;
+  right: 4px;
 }

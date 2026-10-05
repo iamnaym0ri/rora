@@ -1,0 +1,316 @@
+{
+  "schema": "rora.bounded-integration-review/1",
+  "atUtc": "2026-10-05T21:16:36.153433+00:00",
+  "sourceCandidate": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6",
+  "base": "153028bc629b0d3bc7064499afd13600e8ccc3b7",
+  "productionFiles": 32,
+  "contractFiles": 3,
+  "browserFixtures": 2,
+  "files": [
+    {
+      "path": "rora-frontend/src/main/components/MainFrontDoor.jsx",
+      "sourceGitBlob": "7da8d844407f138e587ec24011e8f4c6f7137b0c",
+      "resultGitBlob": "7da8d844407f138e587ec24011e8f4c6f7137b0c",
+      "resultSha256": "c6ecd40c18a37c076427ae3b599f9139ae8b83667c7fa1da7c50535cce539a9f",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainSurfaceModal.jsx",
+      "sourceGitBlob": "2d4308002790d471e500b8b20692cc775c1d071e",
+      "resultGitBlob": "2d4308002790d471e500b8b20692cc775c1d071e",
+      "resultSha256": "cea3275cc4841638013a5072b2c65dd959d1cc434fc018bbb85e7cdf15a16339",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/components/PostMoreMenu.jsx",
+      "sourceGitBlob": "3862a1c7b6052e79420198c269448a3ca666c3ad",
+      "resultGitBlob": "3862a1c7b6052e79420198c269448a3ca666c3ad",
+      "resultSha256": "69d053c95dd2a43a9d0585e56c2013793035acade23c97eb03d83a41e760f84f",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/components/ShareSheetModal.jsx",
+      "sourceGitBlob": "15f0b5acfd1498b11069e7a330e17c5e4db1bf9b",
+      "resultGitBlob": "15f0b5acfd1498b11069e7a330e17c5e4db1bf9b",
+      "resultSha256": "5fb16d0a3611acb0bff69e7c087f3d822919c4aee9f87d7590a344f099ca3d41",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/components/renderers/RecipePacketCards.jsx",
+      "sourceGitBlob": "1e486f362295fddeb2df7031f7d27198dfaf87e1",
+      "resultGitBlob": "1e486f362295fddeb2df7031f7d27198dfaf87e1",
+      "resultSha256": "ec0c79b72b74829003244167f1a6592dc30b14543567fb9bcf94afe5cbd2e0f4",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/components/renderers/RendererFamilies.jsx",
+      "sourceGitBlob": "644506012e9eabf849d4b12046dbda949d5579fd",
+      "resultGitBlob": "644506012e9eabf849d4b12046dbda949d5579fd",
+      "resultSha256": "1accfae4cc50e1319c99fd49f3805edd1545aeaeb2d8d7a3559b85bbe78a5c08",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/installedClient.js",
+      "sourceGitBlob": "e32f5b8c5e82a629de252854f415b0325428ee23",
+      "resultGitBlob": "e32f5b8c5e82a629de252854f415b0325428ee23",
+      "resultSha256": "40d04b0aa37669d790d2a9418ba71e1d281728cd2e61c09a1546499d5aea4b80",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/installedClient.test.mjs",
+      "sourceGitBlob": "d40799806830556866ec487ddd3bbaf58fef0805",
+      "resultGitBlob": "d40799806830556866ec487ddd3bbaf58fef0805",
+      "resultSha256": "1028906d0bf44d47b92f220086daa93f13db4b8b68a7291c69757c95d036b0f1",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/profileBlockedView.test.mjs",
+      "sourceGitBlob": "b47c66fa77cf4f4e21a58df298f38c5eef4950dc",
+      "resultGitBlob": "b47c66fa77cf4f4e21a58df298f38c5eef4950dc",
+      "resultSha256": "ec420fcaeff25f940d962a32d9e9621f66942105e3ea875fe9f018fa30af37ee",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/profilePhoneActions.test.mjs",
+      "sourceGitBlob": "c1c9a7f4b86c1cf4b008e519fa179ee68f04d413",
+      "resultGitBlob": "c1c9a7f4b86c1cf4b008e519fa179ee68f04d413",
+      "resultSha256": "993e4190bac3bfe7ee8ddad6ed573ebb9559e382e71dba770d9ce790b03b39fe",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+      "sourceGitBlob": "188546d32a2c6f79f3295834848cf48758a52e31",
+      "resultGitBlob": "188546d32a2c6f79f3295834848cf48758a52e31",
+      "resultSha256": "85b6038f096b9c889b69918d9eb88bfc9c268f537b272b652de61ac8ac326695",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/swipeGestures.js",
+      "sourceGitBlob": "ae7122177cf49e4b7bbd975ec0e41fe149ab532d",
+      "resultGitBlob": "ae7122177cf49e4b7bbd975ec0e41fe149ab532d",
+      "resultSha256": "ce69cb4b794d869d84b5b39f4ea33d9329fce1a0767fd4dd7048ffc8cc81de0f",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useKeyboardInset.js",
+      "sourceGitBlob": "a8bbdc0f73c67453af0364588a6fb49ed2373faf",
+      "resultGitBlob": "a8bbdc0f73c67453af0364588a6fb49ed2373faf",
+      "resultSha256": "f3f77fe5b7628c9e4050e8404bce0021909097eb89f557023fd3e3a2c61d4aa5",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useModalFocus.js",
+      "sourceGitBlob": "b83c4cd2493cc238c44b20b69ba145bbcb89c8de",
+      "resultGitBlob": "b83c4cd2493cc238c44b20b69ba145bbcb89c8de",
+      "resultSha256": "761977c9e66d1bb5adf6a134cc3db116f69a7b281be809b28cac7ce90d9b3a42",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx",
+      "sourceGitBlob": "d5f2fd66f3d4a40c5e51d4817a54c3c1017bbb75",
+      "resultGitBlob": "d5f2fd66f3d4a40c5e51d4817a54c3c1017bbb75",
+      "resultSha256": "70e0695ee7fec770ccf48848a8591fed5625aea4ec6ff9d9a6f3b08f243c1106",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/profileLibrary/SavedContentFocusOverlay.jsx",
+      "sourceGitBlob": "8bd6c068d35b96bcd053c1bda1467f5fea04ad9b",
+      "resultGitBlob": "8bd6c068d35b96bcd053c1bda1467f5fea04ad9b",
+      "resultSha256": "1c61e14e556441367ed4b20e41099479bd09a63ce6903830d5e9f45954a0a05e",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "sourceGitBlob": "1222583184ae18d76557093dd7ab48d82c4855ee",
+      "resultGitBlob": "1222583184ae18d76557093dd7ab48d82c4855ee",
+      "resultSha256": "7fb113671a5dd2a7878fd74f1ce96efe3d2e466ba28c6d320d215991b6fbcc1e",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/OverviewSection.jsx",
+      "sourceGitBlob": "137220606fc5ea4a7297f6b4aa27d004d8b9b336",
+      "resultGitBlob": "137220606fc5ea4a7297f6b4aa27d004d8b9b336",
+      "resultSha256": "eff817d7e2ef9acc2558377bc5eecd21fd2a6748838f845b534c73639b02b1f0",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/ProfileSection.jsx",
+      "sourceGitBlob": "89814b5665765125e93848ca3814967bc6b5a902",
+      "resultGitBlob": "89814b5665765125e93848ca3814967bc6b5a902",
+      "resultSha256": "c90a39ccc5439387bf3642bf7888981da06126a82450457734647f079b8694da",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/VersesSection.jsx",
+      "sourceGitBlob": "2cfd198589d0e27e697848f8f645b18b5659b944",
+      "resultGitBlob": "2cfd198589d0e27e697848f8f645b18b5659b944",
+      "resultSha256": "8436d81fdeb5115e3414071fbd0913278f25f6068e20444a2f154211b0190cbb",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "sourceGitBlob": "195d33acb52aead7afb91bba06c63774b69d783b",
+      "resultGitBlob": "195d33acb52aead7afb91bba06c63774b69d783b",
+      "resultSha256": "9a92ca885d7c8cd896fe3c453162f57943154d53daeaf76adef5f0b0e51dd0bf",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsChipsInput.jsx",
+      "sourceGitBlob": "6c7a634279d2bf0638a7b8e873738d138a99aa8f",
+      "resultGitBlob": "6c7a634279d2bf0638a7b8e873738d138a99aa8f",
+      "resultSha256": "d9a98db6e756bafb824b6984d03ae22410f52aad246d8e773850e2c2e8054f52",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "sourceGitBlob": "9c9d59c5a6f2a00274ab6295f4347ba78f9aafb7",
+      "resultGitBlob": "9c9d59c5a6f2a00274ab6295f4347ba78f9aafb7",
+      "resultSha256": "900d03f4ab3d1469204ad3f4789d135351d4b9dbbe8d7aefb55336665795a931",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsEmailDigest.jsx",
+      "sourceGitBlob": "67c3b4b2f376632cd3747024a75dc624272a40cf",
+      "resultGitBlob": "67c3b4b2f376632cd3747024a75dc624272a40cf",
+      "resultSha256": "31999e6af873ccd44573287a3f65833889f9e09394bd06cedcde1747b331d558",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsEmailInput.jsx",
+      "sourceGitBlob": "dd3ca3a75db034bc2c2cc5f195fbca0b6ad601e8",
+      "resultGitBlob": "dd3ca3a75db034bc2c2cc5f195fbca0b6ad601e8",
+      "resultSha256": "ee032175dd6fb78c023c1efd1134a7fe4eca0f1cf270ad12db2ace7262b9e77e",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsPush.jsx",
+      "sourceGitBlob": "db57846f8942d27527dcaa2ae906c4c9765befdc",
+      "resultGitBlob": "db57846f8942d27527dcaa2ae906c4c9765befdc",
+      "resultSha256": "e4c0023cfae62f5247706e722aab022ad17e462499d53b55f50f1f2622cbae0e",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsRow.jsx",
+      "sourceGitBlob": "10ac4e46c3d241abfb2d3f62b7e4fbdaed6e1caf",
+      "resultGitBlob": "10ac4e46c3d241abfb2d3f62b7e4fbdaed6e1caf",
+      "resultSha256": "6d35c9ba7f8d0fc0bee1421eb44eb3b65ae4676ac5c740761434603857aa519f",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsSelect.jsx",
+      "sourceGitBlob": "3a2b86953fd58198736a37baa7ed1b2ad9c8aea4",
+      "resultGitBlob": "3a2b86953fd58198736a37baa7ed1b2ad9c8aea4",
+      "resultSha256": "b6564526babcb65c99e8a4bafa8c76630125eebb55e4ea3fc374f84701a132a4",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsSessionSection.jsx",
+      "sourceGitBlob": "f9a76890091e9dec0af876265bfec43e9b43877d",
+      "resultGitBlob": "f9a76890091e9dec0af876265bfec43e9b43877d",
+      "resultSha256": "2bf2f4188d563bd45d0a856e3bf808a37e10571fc4f4e53711e053fe8476a257",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsTextInput.jsx",
+      "sourceGitBlob": "f3b55daaed738d6e721a67a1100a165f47ebfd66",
+      "resultGitBlob": "f3b55daaed738d6e721a67a1100a165f47ebfd66",
+      "resultSha256": "42d6012a1008bcab04eaab3cedef9a2afcde889ea5f14036c7170d883e54a85b",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsToggle.jsx",
+      "sourceGitBlob": "ac61150d7073618a3b398b0a8c2b94addd922c96",
+      "resultGitBlob": "ac61150d7073618a3b398b0a8c2b94addd922c96",
+      "resultSha256": "8d643b2276e355163c9d31689f2c9cc72926a23f33bef218943565bdc47044f1",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsUsernameInput.jsx",
+      "sourceGitBlob": "f402791ada896c854d4daddbe40a7c7503f8d5dc",
+      "resultGitBlob": "f402791ada896c854d4daddbe40a7c7503f8d5dc",
+      "resultSha256": "b20a20ece6246c3e54f1047a1c3c4e1bc51234d34b5eea46900235d9f21682fc",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsVerseInstanceSelect.jsx",
+      "sourceGitBlob": "4d39d060889ce2d04c509bf774c43afcce6da051",
+      "resultGitBlob": "4d39d060889ce2d04c509bf774c43afcce6da051",
+      "resultSha256": "23f14d74e7144858bbde334b881658b19c5cea293d51fea2a01628bb0ad8dfa8",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/settingsRowContext.js",
+      "sourceGitBlob": "2b6305a7e6eeaa850f11cf400e18ccdc5e9cdc97",
+      "resultGitBlob": "2b6305a7e6eeaa850f11cf400e18ccdc5e9cdc97",
+      "resultSha256": "c4d32830699786e7682751e45cf847defeabe44a8c3473adad2f8acf1bbc2385",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/src/main/utils/safeNavigation.js",
+      "sourceGitBlob": "798301dfc07628de1de3cb8340b2d6ac6a4d5e66",
+      "resultGitBlob": "798301dfc07628de1de3cb8340b2d6ac6a4d5e66",
+      "resultSha256": "481bacadcdf79e2351e746db68da979dd57950f9c9b461e641b08fa8fdc5e65a",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/tests/visual/mobile-overview-phase6.spec.ts",
+      "sourceGitBlob": "d3be859521ab9b6f1ee1bd9d5d3c6d5b4a604b32",
+      "resultGitBlob": "d3be859521ab9b6f1ee1bd9d5d3c6d5b4a604b32",
+      "resultSha256": "a2360252f9d18b9fbb92d2e83c26da0208820fabb73cd640db1f0e974f282ec2",
+      "selection": "exact C0"
+    },
+    {
+      "path": "rora-frontend/tests/visual/mobile-verses-phase4.spec.ts",
+      "sourceGitBlob": "73ac4d7853a48667e62795b7b3463645502ea4e0",
+      "resultGitBlob": "fe8f95e2ba9e4e5dbba19377a16ab68121847cf7",
+      "resultSha256": "613c80926f1d3425ce74c5d13496fc4d0edf30ee3099a48ef49e0ad156056724",
+      "selection": "C0 Main expectations; deferred creator title omitted"
+    }
+  ],
+  "checks": {
+    "contracts": {
+      "passed": 12,
+      "failed": 0
+    },
+    "existingOpaqueOriginRegression": {
+      "passed": 1,
+      "failed": 0
+    },
+    "configuredIosHostProbe": {
+      "passed": true,
+      "deniedCases": 10
+    },
+    "actualReactSettingsRender": {
+      "passed": true,
+      "controls": 3,
+      "resolvedDescriptionIds": 3,
+      "errorRole": "alert",
+      "disabledStatePreserved": true
+    },
+    "eslint": {
+      "newFindings": 0,
+      "baselineErrors": 4,
+      "baselineWarnings": 2
+    },
+    "diffCheck": "pass",
+    "combinedBuild": "pending lead integration",
+    "fullBrowser": "pending lead integration"
+  },
+  "requiredCombinedDependencies": [
+    "MainContext.setVerseTopbarLabel",
+    "MainShell #main-mobile-topbar-slot and reviewed phone navigation",
+    "matching shared Main/mobile/theme CSS",
+    "platform/motionPreference.js",
+    "platform/nativeKeyboard.js",
+    "components/threadActions/menuFocus.js"
+  ],
+  "deferred": [
+    "C1 inbox v2 client",
+    "C1 durable Main profile posts",
+    "C1 DM profile-return history",
+    "C1 named text-scale/reduced-motion gaps",
+    "inner Verse blocks/creation/Aesthetic phase"
+  ],
+  "deployments": 0,
+  "productionWrites": 0
+}

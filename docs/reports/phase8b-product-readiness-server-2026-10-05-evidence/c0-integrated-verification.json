@@ -1,0 +1,57 @@
+{
+  "at": "2026-10-05T21:43:48.443418+00:00",
+  "state": "VERIFIED_FOR_SCOPED_PUBLICATION",
+  "candidate": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6",
+  "backendSourceBeforeRollout": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
+  "scope": "Main shared website/client compatibility; no native packaging or inner Verse rollout",
+  "paths": {
+    "excluded_native_packaging": 10,
+    "integrated_exact_c0": 135,
+    "deferred_v": 23,
+    "pending_c1": 8,
+    "integrated_with_correction": 5,
+    "excluded_cross_phase_test": 2
+  },
+  "verification": {
+    "accountState": {
+      "pass": 100,
+      "fail": 0
+    },
+    "mobilePlatform": {
+      "pass": 155,
+      "fail": 0
+    },
+    "reducedMotionSourceContracts": {
+      "pass": 5,
+      "fail": 0
+    },
+    "productionBrowserCases": {
+      "pass": 13,
+      "tier": "synthetic HTTP, production bundle"
+    },
+    "realtimeBrowserCases": {
+      "pass": 5,
+      "tier": "synthetic HTTP/SSE, same source dev server with explicit local API origin"
+    },
+    "productionBuild": "pass; Command Panel9526; private-plane69 assets / zero forbidden findings",
+    "legalBindings": 306
+  },
+  "integrationCorrections": [
+    "Desktop idle Escape cancels only top delete confirmation and preserves composer/focus.",
+    "Unknown deletion response now says deletion could not be confirmed; exact-id retry remains safe."
+  ],
+  "harnessCorrections": [
+    "Initial desktop browser newPage setup timed out before app execution under workstation pressure; rerun passed.",
+    "Production-local realtime setup lacked required API origin; separate explicit-origin source runtime checks pass.",
+    "Feed background intentionally extends beneath dock; assertion now verifies actual empty-state text remains above it.",
+    "Hidden C0 conversations mark stale without background full rereads; assertion now verifies no read credit and exact refresh on visibility.",
+    "An attempted harness edit first used a doubled relative path, changed nothing, and reran the old empty-state assertion; preserved failure plus corrected pass."
+  ],
+  "remaining": [
+    "C1 inbox v2 client and durable profile posts using live r1 contract",
+    "C1 profile-return history, Dynamic Type/reflow, remaining reduced-motion and Command Panel click fixes",
+    "Queued messages not yet dispatched remain memory-only; process-kill recovery for that queue is not proved",
+    "Named physical W-A/W-I/W-S/W-M; second eligible adult viewer; matching final app installs",
+    "V awaits coordinator transition"
+  ]
+}

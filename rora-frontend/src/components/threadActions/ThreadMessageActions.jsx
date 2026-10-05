@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   Copy,
   Download,
   Ellipsis,
+  EllipsisVertical,
   Flag,
   Forward,
   Pencil,
@@ -11,7 +12,40 @@ import {
   X,
 } from "lucide-react";
 import { copyTextToClipboard, isSaveableAttachment, saveAttachmentToDevice } from "./attachmentSave.js";
+import { inputMarker, trackInputModality } from "./inputModality.js";
+import { firstMenuItem, focusIsOnMenuItem, isTextEntry } from "./menuFocus.js";
+import { useDismissLayer } from "../../platform/useDismissLayer.js";
 import "./threadActions.css";
+
+// From when the app loads, not from the first menu that mounts: the tap that
+// opens a conversation comes before any menu exists, and it is what tells the
+// menus a finger is in use.
+trackInputModality();
+
+/*
+ * Opens the menu upward when it would not fit below its trigger in the part of
+ * the list that can be seen (`data-drop="up"` in threadActions.css). Without
+ * it, a message near the bottom of a phone chat opened its menu under the
+ * composer, and only its first item showed.
+ */
+function placeMenu(details, trigger, menu) {
+  if (!details?.open || !trigger || !menu) return;
+  const viewport = window.visualViewport;
+  let top = viewport ? viewport.offsetTop : 0;
+  let bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+  // Every scroller or clip around the row cuts the menu off at its edge.
+  for (let node = details.parentElement; node; node = node.parentElement) {
+    if (!/auto|scroll|hidden|clip/.test(window.getComputedStyle(node).overflowY)) continue;
+    const box = node.getBoundingClientRect();
+    top = Math.max(top, box.top);
+    bottom = Math.min(bottom, box.bottom);
+  }
+  const anchor = trigger.getBoundingClientRect();
+  const below = bottom - anchor.bottom;
+  const above = anchor.top - top;
+  if (below < menu.offsetHeight + 8 && above > below) details.dataset.drop = "up";
+  else delete details.dataset.drop;
+}
 
 /**
  * The one message-action menu, for every thread surface on the platform.
@@ -33,6 +67,9 @@ import "./threadActions.css";
  *  - `<details>` is the whole open/close mechanism. No portal, no focus trap:
  *    the menu is a popover inside a scrolling list, and a portal would need
  *    to track the row's position on every scroll frame.
+ *  - Focus is managed without a trap: it moves to the first item when the
+ *    menu opens, back to the trigger before the menu closes, and Android's
+ *    back button closes the menu like Escape does.
  */
 export default function ThreadMessageActions({
   canReply = false,
@@ -48,6 +85,9 @@ export default function ThreadMessageActions({
   busy = false,
   deleteLabel = "Delete message",
   size = "default",
+  // "vertical" in Rora's phone DMs (owner, 8B); every other surface keeps the
+  // horizontal dots.
+  triggerIcon = "horizontal",
   open: controlledOpen,
   onOpenChange,
   onReply,
@@ -61,37 +101,97 @@ export default function ThreadMessageActions({
   onCancelDelete,
 }) {
   const detailsRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const confirmRef = useRef(null);
   const menuId = useId();
   const [savingUrl, setSavingUrl] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
 
   const saveable = (Array.isArray(attachments) ? attachments : []).filter(isSaveableAttachment);
   const copyText = String(messageText || "").trim();
   const showCopy = canCopy && !!copyText && copyText !== "[attachment]";
   const showReport = !!reportSubject && typeof onReport === "function";
+  const hasAnything = (canReply && !hideReply) || canForward || canEdit || canDelete
+    || showCopy || showReport || saveable.length > 0;
+
+  // Closing the menu removes its items, and focus on one of them would fall
+  // to <body>: a screen reader starts again from the top of the page. Every
+  // close hands focus back to the trigger first, and an item's own action
+  // runs after that, so a sheet it opens remembers the trigger as the place
+  // to return to. Focus that is elsewhere (the composer) is left alone.
+  const returnFocusToTrigger = useCallback(() => {
+    if (typeof document === "undefined") return;
+    if (focusIsOnMenuItem(detailsRef.current, triggerRef.current, document.activeElement)) {
+      triggerRef.current?.focus({ preventScroll: true });
+    }
+  }, []);
 
   const setOpen = useCallback((next) => {
+    if (!next) returnFocusToTrigger();
     if (detailsRef.current) detailsRef.current.open = next;
+    setIsOpen(!!next);
     onOpenChange?.(next);
-  }, [onOpenChange]);
+  }, [onOpenChange, returnFocusToTrigger]);
+
+  // However it opened (a tap, a key, a long press on the row, a screen
+  // reader), focus moves to the first item so the menu is announced and
+  // usable from where focus is. Not from a text field: that would drop the
+  // keyboard (menuFocus.js), and a screen reader reaches the items next
+  // after the trigger anyway.
+  const focusFirstItem = useCallback(() => {
+    if (typeof document === "undefined" || isTextEntry(document.activeElement)) return;
+    firstMenuItem(menuRef.current)?.focus({ preventScroll: true });
+  }, []);
+
+  // Android's back button closes the open menu before it leaves the screen.
+  useDismissLayer(isOpen && hasAnything, () => setOpen(false));
+
+  const place = useCallback(() => {
+    placeMenu(detailsRef.current, triggerRef.current, menuRef.current);
+  }, []);
 
   // A parent can force the menu open — that is how a long-press on the row
   // reaches a control the finger never actually touched.
   useEffect(() => {
     if (controlledOpen === undefined || !detailsRef.current) return;
+    if (!controlledOpen) returnFocusToTrigger();
     detailsRef.current.open = !!controlledOpen;
-  }, [controlledOpen]);
+    place();
+  }, [controlledOpen, place, returnFocusToTrigger]);
+
+  // Asking to confirm a delete adds a row, which may no longer fit below.
+  useEffect(() => {
+    place();
+  }, [confirmingDelete, place]);
+
+  // ...and swaps out the item that asked, so focus on it would fall to
+  // <body> with nothing said. Focus moves to the confirmation before paint,
+  // and its name says what it confirms. Not from a text field (menuFocus.js).
+  useLayoutEffect(() => {
+    if (!confirmingDelete || !detailsRef.current?.open) return;
+    if (typeof document === "undefined" || isTextEntry(document.activeElement)) return;
+    confirmRef.current?.focus({ preventScroll: true });
+  }, [confirmingDelete]);
 
   useEffect(() => {
+    // While focus is in here, its styling follows whichever input is in use
+    // (inputModality.js): a tap after keyboard focus hides it again.
+    const remark = (marker) => {
+      const details = detailsRef.current;
+      if (details && details.contains(document.activeElement)) details.dataset.input = marker;
+    };
     const closeFromOutside = (event) => {
+      remark("pointer");
       const details = detailsRef.current;
       if (!details?.open || details.contains(event.target)) return;
       details.open = false;
       onOpenChange?.(false);
     };
     const closeFromEscape = (event) => {
+      remark("keys");
       if (event.key !== "Escape" || !detailsRef.current?.open) return;
-      detailsRef.current.open = false;
-      onOpenChange?.(false);
+      setOpen(false);
     };
     window.addEventListener("pointerdown", closeFromOutside);
     window.addEventListener("keydown", closeFromEscape);
@@ -99,20 +199,24 @@ export default function ThreadMessageActions({
       window.removeEventListener("pointerdown", closeFromOutside);
       window.removeEventListener("keydown", closeFromEscape);
     };
-  }, [onOpenChange]);
+  }, [onOpenChange, setOpen]);
 
   const runAndClose = (handler) => {
+    returnFocusToTrigger();
     handler?.();
     setOpen(false);
   };
 
   const handleCopy = async () => {
+    returnFocusToTrigger();
     const ok = await copyTextToClipboard(copyText);
     onCopy?.(ok);
     setOpen(false);
   };
 
   const handleSave = async (attachment) => {
+    // Before the item is disabled ("Saving…"), which would drop its focus.
+    returnFocusToTrigger();
     setSavingUrl(String(attachment?.url || ""));
     try {
       const result = await saveAttachmentToDevice(attachment);
@@ -123,27 +227,40 @@ export default function ThreadMessageActions({
     }
   };
 
-  const hasAnything = (canReply && !hideReply) || canForward || canEdit || canDelete
-    || showCopy || showReport || saveable.length > 0;
   if (!hasAnything) return null;
 
   return (
     <details
       ref={detailsRef}
       className={`rora-msg-actions${size === "compact" ? " is-compact" : ""}`}
-      onToggle={(event) => onOpenChange?.(event.currentTarget.open)}
+      // Which input brought focus here decides whether the focus styling
+      // shows (threadActions.css). Set before the browser paints the focus.
+      onFocus={(event) => { event.currentTarget.dataset.input = inputMarker(); }}
+      onToggle={(event) => {
+        const open = event.currentTarget.open;
+        place();
+        setIsOpen(open);
+        onOpenChange?.(open);
+        if (open) focusFirstItem();
+      }}
     >
       <summary
+        ref={triggerRef}
+        // Closing from the trigger itself: Safari leaves focus on the item
+        // that had it, which is about to disappear.
+        onClick={() => { if (detailsRef.current?.open) returnFocusToTrigger(); }}
         className="rora-msg-actions-trigger"
         aria-label="Message actions"
         aria-haspopup="menu"
         aria-controls={menuId}
         title="Message actions"
       >
-        <Ellipsis size={size === "compact" ? 14 : 16} aria-hidden="true" />
+        {triggerIcon === "vertical"
+          ? <EllipsisVertical size={size === "compact" ? 14 : 16} aria-hidden="true" />
+          : <Ellipsis size={size === "compact" ? 14 : 16} aria-hidden="true" />}
       </summary>
 
-      <div className="rora-msg-actions-popover" id={menuId} role="menu">
+      <div ref={menuRef} className="rora-msg-actions-popover" id={menuId} role="menu">
         {canReply && !hideReply ? (
           <button type="button" role="menuitem" onClick={() => runAndClose(onReply)}>
             <Reply size={14} aria-hidden="true" /> Reply
@@ -200,10 +317,14 @@ export default function ThreadMessageActions({
           confirmingDelete ? (
             <>
               <button
+                ref={confirmRef}
                 type="button"
                 role="menuitem"
                 className="is-danger"
                 disabled={busy}
+                // The text stays "Confirm delete"; the name says which delete
+                // ("Confirm: Unsend for everyone" in Rora Main DMs).
+                aria-label={busy ? undefined : `Confirm: ${deleteLabel}`}
                 onClick={() => runAndClose(onConfirmDelete)}
               >
                 <Trash2 size={14} aria-hidden="true" /> {busy ? "Working…" : "Confirm delete"}

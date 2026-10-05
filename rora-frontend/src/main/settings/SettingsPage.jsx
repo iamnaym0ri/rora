@@ -29,6 +29,7 @@ import useMainSettings from "./hooks/useMainSettings.js";
 import { describeOAuthError, describeConnectSuccess } from "../utils/oauthErrorCopy.js";
 import { isNativeTrial } from "../../platform/native.js";
 import { startMobileOAuth } from "../../platform/mobileOAuth.js";
+import { useDismissLayer } from "../../platform/useDismissLayer.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import {
   composeVerseTokens,
@@ -40,6 +41,7 @@ import {
 import { buildBackendUrl } from "../utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS, isAuthProviderEnabled } from "../utils/authProviders.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
+import { useSwipeBack } from "../mobile/swipeGestures.js";
 import "../main.css";
 
 /**
@@ -676,6 +678,7 @@ export default function SettingsPage() {
         <SettingsSelect
           value={value ?? ""}
           disabled={disabled || field.readOnly}
+          ariaLabel={field.label}
           options={field.options || []}
           onChange={(next) => setFieldValue(section.key, field.key, next)}
         />
@@ -704,6 +707,7 @@ export default function SettingsPage() {
           options={verseOptions}
           multiple={multiple}
           emptyLabel="No default verse"
+          ariaLabel={field.label}
           disabled={disabled || field.readOnly}
           onChange={(next) => setVerseSelection(section.key, field.key, next)}
         />
@@ -757,6 +761,7 @@ export default function SettingsPage() {
     return (
       <SettingsTextInput
         value={value ?? ""}
+        ariaLabel={field.label}
         disabled={disabled}
         readOnly={field.readOnly}
         onChange={(next) => setFieldValue(section.key, field.key, next)}
@@ -828,6 +833,19 @@ export default function SettingsPage() {
 
     navigate("/app", { replace: true });
   }, [isPhone, location.state?.settingsReturnTo, navigate, phoneSectionKey]);
+
+  // On a phone a swipe right does what the back button does: from a section
+  // back to the settings list, and from the list to the page before Settings.
+  const settingsPageElement = useCallback(() => (
+    contentScrollerRef.current?.closest(".main-settings-shell") || null
+  ), []);
+  // An open section closes onto the list: the same page, with new content.
+  useSwipeBack({ enabled: isPhone, element: settingsPageElement, onBack: handleBackToPrevious, stays: () => Boolean(phoneSectionKey) });
+  // Android's system Back agrees with the swipe and the header button: an open
+  // section closes to the settings list first. Without this, Back from a
+  // section left Settings altogether (8B integration test). A no-op on the web
+  // and on iOS, which have no hardware back (useDismissLayer).
+  useDismissLayer(isPhone && Boolean(phoneSectionKey), () => setPhoneSectionKey(""));
 
   const phoneSectionTitle = useMemo(() => (
     railSections.find((section) => section.key === phoneSectionKey)?.label || "Settings"
@@ -990,6 +1008,7 @@ export default function SettingsPage() {
                       type="text"
                       className="main-settings-text-input"
                       placeholder="Enter backer code"
+                      aria-label="Backer code"
                       value={backerCode}
                       disabled={backerRedeemStatus === "loading"}
                       onChange={(e) => {

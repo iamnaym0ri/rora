@@ -180,13 +180,25 @@ test.describe("mobile-feed-phase2", () => {
     await expectNoHorizontalOverflow(page);
 
     const stateMetrics = await feedEmptyState.evaluate((node) => {
-      const rect = node.getBoundingClientRect();
+      // C0 intentionally lets the Feed background extend beneath the glass
+      // dock. Its empty-state text must still clear the dock; testing the
+      // background box would reject that presentation without testing overlap.
+      const textRects: DOMRect[] = [];
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        if (!walker.currentNode.textContent?.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(walker.currentNode);
+        textRects.push(range.getBoundingClientRect());
+      }
       const dock = document.querySelector(".main-mobile-dock")?.getBoundingClientRect();
       return {
-        bottom: rect.bottom,
+        textNodes: textRects.length,
+        bottom: Math.max(...textRects.map((rect) => rect.bottom)),
         dockTop: dock?.top || window.innerHeight,
       };
     });
+    expect(stateMetrics.textNodes).toBeGreaterThan(0);
     expect(stateMetrics.bottom).toBeLessThanOrEqual(stateMetrics.dockTop + 1);
   });
 });

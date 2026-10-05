@@ -83,6 +83,7 @@ export default function SettingsUsernameInput({ value, disabled = false, onUpdat
     <div className="main-settings-username-control">
       <input
         className="main-settings-input"
+        aria-label="New username"
         value={draft}
         disabled={saving}
         onChange={(e) => setDraft(e.target.value)}

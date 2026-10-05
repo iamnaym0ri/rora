@@ -52,6 +52,7 @@ export function useReliableAction(scope, kind, endpoint, accountId) {
     pending: actions.get(account, scope), submit,
     retry: files => actions.run(account, scope, { files }),
     check: () => actions.run(account, scope, { checkOnly: true }),
+    peek: () => actions.peek(account, scope),
     cancel: () => actions.cancel(account, scope),
     clear: () => actions.clear(account, scope),
   };

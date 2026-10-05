@@ -1,6 +1,7 @@
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import { ImagePlay, Loader2, Paperclip, SendHorizontal, X as XIcon } from "lucide-react";
 import AttachmentPicker from "./AttachmentPicker.jsx";
+import { attachmentAccept as acceptFor } from "../lib/attachmentTypes.js";
 
 export default function MessageComposer({
   activeMode,
@@ -18,6 +19,9 @@ export default function MessageComposer({
   fileInputRef,
   composerInputRef,
   onPickComposerFiles,
+  // The send surface's own types (attachmentTypes.js), so the picker offers
+  // only what the server takes; a DM's when not given.
+  attachmentAccept = acceptFor("chat"),
   onRemoveComposerFile,
   composerFiles,
   uploadPercent,
@@ -89,7 +93,7 @@ export default function MessageComposer({
           className="main-chat-attach-input"
           type="file"
           multiple
-          accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,application/*,text/*"
+          accept={attachmentAccept}
           onChange={onPickComposerFiles}
         />
 
@@ -106,6 +110,7 @@ export default function MessageComposer({
 
         <textarea
           ref={composerInputRef}
+          aria-label="Message"
           value={composerText}
           onSelect={e => onSelectionChange?.(e.target.selectionStart)}
           onChange={(e) => onChangeComposerText?.(e.target.value)}

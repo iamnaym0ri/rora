@@ -1,0 +1,182 @@
+[
+  {
+    "path": "rora-frontend/src/components/threadActions/MessageRow.jsx",
+    "sourceBlob": "a22456607ba3a45b4bb24387eac6d6e38a6a84ca",
+    "size": 8801
+  },
+  {
+    "path": "rora-frontend/src/components/threadActions/ThreadMessageActions.jsx",
+    "sourceBlob": "8866d3982eb50b6c814c786e889e79c6e811764e",
+    "size": 13545
+  },
+  {
+    "path": "rora-frontend/src/components/threadActions/innerControl.js",
+    "sourceBlob": "934a3764e1d27cd32db99ebe5423060eff724d1f",
+    "size": 1134
+  },
+  {
+    "path": "rora-frontend/src/components/threadActions/inputModality.js",
+    "sourceBlob": "3662bed48709bacb3f5ebaf9e012688edd14ebf6",
+    "size": 1815
+  },
+  {
+    "path": "rora-frontend/src/components/threadActions/menuFocus.js",
+    "sourceBlob": "8643f04bf24a46b4352369ae9282ed2c1f8dc0e8",
+    "size": 1289
+  },
+  {
+    "path": "rora-frontend/src/components/threadActions/threadActions.css",
+    "sourceBlob": "3470d7b5b7c3b24ec481ed091e182bd7428bd695",
+    "size": 11642
+  },
+  {
+    "path": "rora-frontend/src/components/threadActions/useMessageGestures.js",
+    "sourceBlob": "6356ca4828086794ad0f0f3a8970466c41291029",
+    "size": 6988
+  },
+  {
+    "path": "rora-frontend/src/main/contracts/attachmentTypes.test.mjs",
+    "sourceBlob": "b8d458a4a2f7234f29d1b7dc281722bf8170be06",
+    "size": 8926
+  },
+  {
+    "path": "rora-frontend/src/main/contracts/messagesLoading.test.mjs",
+    "sourceBlob": "482af9830a9411c7b414d4b0a6a294124df0586a",
+    "size": 2252
+  },
+  {
+    "path": "rora-frontend/src/main/contracts/messagesSendReconcile.test.mjs",
+    "sourceBlob": "35d6b55302112dac1009473230c45e8fce934a6f",
+    "size": 4055
+  },
+  {
+    "path": "rora-frontend/src/main/contracts/threadPaging.test.mjs",
+    "sourceBlob": "b1b59956ae3c56ae787e4bcebbff4b3189ed922e",
+    "size": 6144
+  },
+  {
+    "path": "rora-frontend/src/main/lib/roraRealtimeAdapter.js",
+    "sourceBlob": "4104ad2b0d84c9ac7fd8919523cb3a7097dd9d06",
+    "size": 8872
+  },
+  {
+    "path": "rora-frontend/src/main/lib/roraRealtimeClient.js",
+    "sourceBlob": "bc397a87326d24f883352aa52a669226b8bce6d4",
+    "size": 11659
+  },
+  {
+    "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "sourceBlob": "822c9174897754622afc35845b2f169a3b155be2",
+    "size": 232498
+  },
+  {
+    "path": "rora-frontend/src/main/messages/components/GifPickerModal.jsx",
+    "sourceBlob": "dd06746a451666f7e86c4b9ef0b361b213a01cb9",
+    "size": 7079
+  },
+  {
+    "path": "rora-frontend/src/main/messages/components/JoinVerseModal.jsx",
+    "sourceBlob": "715a82d69ef4594824d91033c2d78a41cb0dbebd",
+    "size": 1779
+  },
+  {
+    "path": "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+    "sourceBlob": "ba9f8c5b6c85a9fd224e5ab11971d4b8f4bc14f2",
+    "size": 12110
+  },
+  {
+    "path": "rora-frontend/src/main/messages/components/MessageComposer.jsx",
+    "sourceBlob": "58bb104bb3f89a0b86cdd073493118ccbfb3b089",
+    "size": 4685
+  },
+  {
+    "path": "rora-frontend/src/main/messages/components/SharedPostCard.jsx",
+    "sourceBlob": "9dde043e2aab44184aa8b0eb77f15cf0eaa275be",
+    "size": 9335
+  },
+  {
+    "path": "rora-frontend/src/main/messages/components/ThreadList.jsx",
+    "sourceBlob": "53e9eae74a9c8ab921390832fcf3d15572efa64f",
+    "size": 5824
+  },
+  {
+    "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+    "sourceBlob": "f1c35f21ed54c6f82a94c3b5d62d3c92fdd2840b",
+    "size": 5743
+  },
+  {
+    "path": "rora-frontend/src/main/messages/lib/attachmentTypes.js",
+    "sourceBlob": "2e416fdef9f69db727d2c85285d1340fe3d40b6e",
+    "size": 6611
+  },
+  {
+    "path": "rora-frontend/src/main/messages/lib/threadPaging.js",
+    "sourceBlob": "a2753f5f091a52f53821320bf971d035bb12df18",
+    "size": 2871
+  },
+  {
+    "path": "rora-frontend/src/platform/coalescedRuns.js",
+    "sourceBlob": "878a9e9535fd5bbb426afc5f134fbcbc990128e5",
+    "size": 1851
+  },
+  {
+    "path": "rora-frontend/src/platform/coalescedRuns.test.mjs",
+    "sourceBlob": "b87cc4a5a0363650ae1393e4f3c7cca8b1ee0e68",
+    "size": 3749
+  },
+  {
+    "path": "rora-frontend/src/platform/conversationKey.js",
+    "sourceBlob": "25e04bfc4972591c5036c619dd109781d5e65a0d",
+    "size": 1619
+  },
+  {
+    "path": "rora-frontend/src/platform/conversationKey.test.mjs",
+    "sourceBlob": "c368301faa915dec4dedb17d35fa491844daaa88",
+    "size": 1535
+  },
+  {
+    "path": "rora-frontend/src/platform/ownReadEcho.js",
+    "sourceBlob": "b571837428a25a014b42b6f0c1ac4c4d47324f2c",
+    "size": 2772
+  },
+  {
+    "path": "rora-frontend/src/platform/ownReadEcho.test.mjs",
+    "sourceBlob": "86aafefd93173a29e9eced4870c39dc0b5a0a5e2",
+    "size": 4546
+  },
+  {
+    "path": "rora-frontend/src/platform/recovery.test.mjs",
+    "sourceBlob": "1b4e3ca9eb4dd6f4b30c2eba4e91e019ab96a185",
+    "size": 10811
+  },
+  {
+    "path": "rora-frontend/src/platform/reliableActions.js",
+    "sourceBlob": "0dfa3d6e947906b8b08d2263b4d90ac39e98852f",
+    "size": 6576
+  },
+  {
+    "path": "rora-frontend/src/platform/reliableSendPolicy.js",
+    "sourceBlob": "9c395f88652be4c5a2cce2d7dc7ec6ce815fbc99",
+    "size": 4206
+  },
+  {
+    "path": "rora-frontend/src/platform/reliableSendPolicy.test.mjs",
+    "sourceBlob": "10caf921914f23c196ca6a10fd75c6316b2502ea",
+    "size": 4779
+  },
+  {
+    "path": "rora-frontend/src/platform/threadLoadOrder.js",
+    "sourceBlob": "69929fdfa056e3d6d023d6ac0cd9840dac9733cb",
+    "size": 2118
+  },
+  {
+    "path": "rora-frontend/src/platform/threadLoadOrder.test.mjs",
+    "sourceBlob": "cdbc0047c2f0d0dfab2c95ca513b2f01a2d45b0e",
+    "size": 2341
+  },
+  {
+    "path": "rora-frontend/src/platform/useReliableAction.js",
+    "sourceBlob": "8672c7eb157edca09ea59d68bc6d35640364d81b",
+    "size": 3152
+  }
+]

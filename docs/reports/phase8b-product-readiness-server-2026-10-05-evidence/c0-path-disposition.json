@@ -1,0 +1,1296 @@
+{
+  "at": "2026-10-05T21:41:05.535969+00:00",
+  "candidate": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6",
+  "scope": "all183 outside-native changed paths accounted for; native platform directories excluded separately",
+  "counts": {
+    "excluded_native_packaging": 10,
+    "integrated_exact_c0": 135,
+    "deferred_v": 23,
+    "pending_c1": 8,
+    "integrated_with_correction": 5,
+    "excluded_cross_phase_test": 2
+  },
+  "paths": [
+    {
+      "path": "rora-frontend/capacitor.config.ts",
+      "candidateBlob": "1638faa8dcfda3f685376fb634b6acfe4309e75f",
+      "integratedBlob": "2a2f10a696747315be5afadea047de15c37bdab4",
+      "disposition": "excluded_native_packaging",
+      "reason": "website rollout does not change phone packaging, native configuration or signing"
+    },
+    {
+      "path": "rora-frontend/public/brand/default-avatar.png",
+      "candidateBlob": "4c8f46f749555c910c6d5c409088257b82de573c",
+      "integratedBlob": "4c8f46f749555c910c6d5c409088257b82de573c",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/associations.mjs",
+      "candidateBlob": "16f0ad62410fc2b26e7874a059c1542d62bf0889",
+      "integratedBlob": "d8f67eb20ac1471573f32e68a11875821d51262c",
+      "disposition": "excluded_native_packaging",
+      "reason": "website rollout does not change phone packaging, native configuration or signing"
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/brandAssets.mjs",
+      "candidateBlob": "5d7c0e8f4c9f3083e0d96d01bba173ea4fa580be",
+      "integratedBlob": "37b62aa72dcbcfae5dd940c5d606ffb42d72f1a5",
+      "disposition": "excluded_native_packaging",
+      "reason": "website rollout does not change phone packaging, native configuration or signing"
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/build.mjs",
+      "candidateBlob": "2555f532d069fa4620edd7fb5de195e282915275",
+      "integratedBlob": "e00930d09a0f1d6a3f1aed61dcc1038c2c59d948",
+      "disposition": "excluded_native_packaging",
+      "reason": "website rollout does not change phone packaging, native configuration or signing"
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/bundleFonts.mjs",
+      "candidateBlob": "28c6b9aa3509679a1cd0a7adee7f124a1d338f81",
+      "integratedBlob": "39fa69c9deae3d4d2d01ab5e5f3d593fb6c09f82",
+      "disposition": "excluded_native_packaging",
+      "reason": "website rollout does not change phone packaging, native configuration or signing"
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/config.test.mjs",
+      "candidateBlob": "e169fcf975fd4299a84c8f76d58f30c1670c24c4",
+      "integratedBlob": "400f419858a5aa90d754560b3a32448417824fb8",
+      "disposition": "excluded_native_packaging",
+      "reason": "website rollout does not change phone packaging, native configuration or signing"
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/notificationPlan.test.mjs",
+      "candidateBlob": "358df5645451389d8ae792851dd2bfa3bffea002",
+      "integratedBlob": null,
+      "disposition": "excluded_native_packaging",
+      "reason": "website rollout does not change phone packaging, native configuration or signing"
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/splashMark.mjs",
+      "candidateBlob": "e71339b195e8b464ed18058365da90e448acf036",
+      "integratedBlob": null,
+      "disposition": "excluded_native_packaging",
+      "reason": "website rollout does not change phone packaging, native configuration or signing"
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/startScreen.mjs",
+      "candidateBlob": "71ca539e658f5d0e6b1a1c755b93777992cbc1a4",
+      "integratedBlob": null,
+      "disposition": "excluded_native_packaging",
+      "reason": "website rollout does not change phone packaging, native configuration or signing"
+    },
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "candidateBlob": "355e0efbecb337672dc1d866908875e0246d3a6e",
+      "integratedBlob": "355e0efbecb337672dc1d866908875e0246d3a6e",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/api/__tests__/serviceError.contract.mjs",
+      "candidateBlob": "ad2c30e0ade88f801e21c983350c6837bd3a0eb3",
+      "integratedBlob": "ad2c30e0ade88f801e21c983350c6837bd3a0eb3",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/api/serviceError.js",
+      "candidateBlob": "763023ff31a0dac52c1d345f03b0c82d35b8ef92",
+      "integratedBlob": "763023ff31a0dac52c1d345f03b0c82d35b8ef92",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "candidateBlob": "716a06083d2f4e34f97b0811bb816d0d73b71a3d",
+      "integratedBlob": "716a06083d2f4e34f97b0811bb816d0d73b71a3d",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/chatBlock.jsx",
+      "candidateBlob": "e30af9881d3a07f9241c2a6b1297a4a543f534e6",
+      "integratedBlob": "952f3cfc835256f285791cc54e5ebff56f7849a4",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/collection-atlas/AtlasComposer.jsx",
+      "candidateBlob": "d0654b15ff783d31037df4623d74f44612854cd3",
+      "integratedBlob": "4c5f3988a882636f947ccbfca30982562b3530cf",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/collectionAtlasBlock.jsx",
+      "candidateBlob": "18a8f47df35db000a45eff71a4a6e9e5ae73e199",
+      "integratedBlob": "09f1eef6f969739032635aeb215a28029747744c",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/discovery-loop/DiscoveryLoopComposer.jsx",
+      "candidateBlob": "00b6e0457f518871a4eea7d3b78ffabcc9d9a409",
+      "integratedBlob": "79e464bd8b1840ad24bca6f88340c061178176e8",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/discoveryLoopBlock.jsx",
+      "candidateBlob": "d6c743aa069140e5bfa690a18ba04520ecd31f87",
+      "integratedBlob": "0882769a3b39d63030c4ec81b9c0db8c8f852d84",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/feedBlock.jsx",
+      "candidateBlob": "78ac61a3147466edab4975ffb4a98989dce64ca2",
+      "integratedBlob": "6a7cabd96c5a22b602163fdc6df32500a41138c4",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx",
+      "candidateBlob": "7b7156c5bd8f67be25c4f53d8af35a16630de468",
+      "integratedBlob": "b5ed5220083a21e0975d7b1d4bcc59fddf7fd7e8",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/overlays/postCuration.jsx",
+      "candidateBlob": "ffaa5adc7290bb4733dbfc87ef68fb50de94147e",
+      "integratedBlob": "70d835609b96ffb0080889320dfa6d6420f62ddf",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/postBlock.jsx",
+      "candidateBlob": "5d6f5f4e383d9bef8b13289a9a95b2bb6594d43a",
+      "integratedBlob": "7171e6f4fc6b0558e21f32999789e3a855590d54",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx",
+      "candidateBlob": "1578ae19c16ee08aa4884d5290db48ca8d4ac2c5",
+      "integratedBlob": "b3c4141cae75364bac134e391889eacecc6e6bf8",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/readerRuntimeModel.js",
+      "candidateBlob": "f67bdea1a9fb31b2a0964aa079fdae9dde9efcdb",
+      "integratedBlob": "2ce3b1333fe0c881cfe56182c5b0dafed3e5b92e",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/useReaderRuntime.js",
+      "candidateBlob": "726c32678b71cb7b11b6f26dc869d4e57b16f1e2",
+      "integratedBlob": "d27fc8baf37db4f176754973ff435c7bf6d43fcc",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx",
+      "candidateBlob": "56af63d40640d67f7102f51f73aababb0b919e41",
+      "integratedBlob": "4c727f08336b5aeeeab990f66e50e5def876c69d",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx",
+      "candidateBlob": "95a4bcbc799f4d16d484e0bb2d05a05d8db524bc",
+      "integratedBlob": "ebe28ec6305d63b757c50d3bca3bccbfa9db82e1",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js",
+      "candidateBlob": "61d28e34a09769a48786dd5b0f41552505aae3aa",
+      "integratedBlob": "546b40a8e91fd9f31675ea985bb28e9d3b0afb41",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/components/LoadingState.css",
+      "candidateBlob": "247f22c38d3917acf05218adf3f65e972452df28",
+      "integratedBlob": "247f22c38d3917acf05218adf3f65e972452df28",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/components/LoadingState.jsx",
+      "candidateBlob": "3980c8a06abc55bac2c1fb218375ac9f74680d52",
+      "integratedBlob": "3980c8a06abc55bac2c1fb218375ac9f74680d52",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/components/media/ProtectedImage.jsx",
+      "candidateBlob": "c10ae96a6a06fb5180e4268531ff6a72d896df24",
+      "integratedBlob": "c10ae96a6a06fb5180e4268531ff6a72d896df24",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/components/threadActions/MessageRow.jsx",
+      "candidateBlob": "a22456607ba3a45b4bb24387eac6d6e38a6a84ca",
+      "integratedBlob": "a22456607ba3a45b4bb24387eac6d6e38a6a84ca",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/components/threadActions/ThreadMessageActions.jsx",
+      "candidateBlob": "8866d3982eb50b6c814c786e889e79c6e811764e",
+      "integratedBlob": "8866d3982eb50b6c814c786e889e79c6e811764e",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/components/threadActions/innerControl.js",
+      "candidateBlob": "934a3764e1d27cd32db99ebe5423060eff724d1f",
+      "integratedBlob": "934a3764e1d27cd32db99ebe5423060eff724d1f",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/components/threadActions/inputModality.js",
+      "candidateBlob": "3662bed48709bacb3f5ebaf9e012688edd14ebf6",
+      "integratedBlob": "3662bed48709bacb3f5ebaf9e012688edd14ebf6",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/components/threadActions/menuFocus.js",
+      "candidateBlob": "8643f04bf24a46b4352369ae9282ed2c1f8dc0e8",
+      "integratedBlob": "8643f04bf24a46b4352369ae9282ed2c1f8dc0e8",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/components/threadActions/threadActions.css",
+      "candidateBlob": "3470d7b5b7c3b24ec481ed091e182bd7428bd695",
+      "integratedBlob": "3470d7b5b7c3b24ec481ed091e182bd7428bd695",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/components/threadActions/useMessageGestures.js",
+      "candidateBlob": "6356ca4828086794ad0f0f3a8970466c41291029",
+      "integratedBlob": "6356ca4828086794ad0f0f3a8970466c41291029",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "candidateBlob": "3fb424a7b580b54fe4a697a79ad84c208e23ddee",
+      "integratedBlob": "3fb424a7b580b54fe4a697a79ad84c208e23ddee",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/MainContext.jsx",
+      "candidateBlob": "f4b20a6d88adf6277aef9b133168e4e0b3d8470a",
+      "integratedBlob": "f4b20a6d88adf6277aef9b133168e4e0b3d8470a",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "candidateBlob": "18f518a4a6b41b36c59e2aae2285dcfde25c312f",
+      "integratedBlob": "18f518a4a6b41b36c59e2aae2285dcfde25c312f",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainFrontDoor.jsx",
+      "candidateBlob": "7da8d844407f138e587ec24011e8f4c6f7137b0c",
+      "integratedBlob": "7da8d844407f138e587ec24011e8f4c6f7137b0c",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainInboxItem.jsx",
+      "candidateBlob": "6a53af7accb392bd9c016eaf44de98c862a10346",
+      "integratedBlob": "155b3af126b56e2d1f317ec2902bca58cc324cfb",
+      "disposition": "pending_c1",
+      "reason": "C0 describes obsolete grouping proposal and legacy route; actual inbox v2 client remains unpublished"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainInboxOverlay.jsx",
+      "candidateBlob": "20eb86bc6580312d8b8a2eae180e09839d7e55c3",
+      "integratedBlob": "6a87b4cd3c7015a7cd8da84df92d3bab1c282d32",
+      "disposition": "pending_c1",
+      "reason": "C0 describes obsolete grouping proposal and legacy route; actual inbox v2 client remains unpublished"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainPostDeleteConfirm.jsx",
+      "candidateBlob": "3340291ee31d76ee210dd6902ce7a879223996e0",
+      "integratedBlob": "4192721c47af18b258868519acd5f7840536951c",
+      "disposition": "integrated_with_correction",
+      "reason": "nested Escape cancellation / truthful uncertain deletion outcome; targeted browser and contract coverage"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainSurfaceModal.jsx",
+      "candidateBlob": "2d4308002790d471e500b8b20692cc775c1d071e",
+      "integratedBlob": "2d4308002790d471e500b8b20692cc775c1d071e",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/components/PostMoreMenu.jsx",
+      "candidateBlob": "3862a1c7b6052e79420198c269448a3ca666c3ad",
+      "integratedBlob": "3862a1c7b6052e79420198c269448a3ca666c3ad",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/components/ShareSheetModal.jsx",
+      "candidateBlob": "15f0b5acfd1498b11069e7a330e17c5e4db1bf9b",
+      "integratedBlob": "15f0b5acfd1498b11069e7a330e17c5e4db1bf9b",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/components/renderers/RecipePacketCards.jsx",
+      "candidateBlob": "1e486f362295fddeb2df7031f7d27198dfaf87e1",
+      "integratedBlob": "1e486f362295fddeb2df7031f7d27198dfaf87e1",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/components/renderers/RendererFamilies.jsx",
+      "candidateBlob": "644506012e9eabf849d4b12046dbda949d5579fd",
+      "integratedBlob": "644506012e9eabf849d4b12046dbda949d5579fd",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/composer/MainComposerOverlay.jsx",
+      "candidateBlob": "fe0d5eb9a11ad0b64a2bc8e20e7054fa1cbc1763",
+      "integratedBlob": "40a0cfe9c2465ff29695a36a90798a8ec0892220",
+      "disposition": "integrated_with_correction",
+      "reason": "nested Escape cancellation / truthful uncertain deletion outcome; targeted browser and contract coverage"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/accessibility.test.mjs",
+      "candidateBlob": "fb4a09473751ca137a2716f66a2e112c5189fed2",
+      "integratedBlob": null,
+      "disposition": "excluded_cross_phase_test",
+      "reason": "asserts inner Verse paths not in this Main rollout; scoped Main tests retained"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/attachmentTypes.test.mjs",
+      "candidateBlob": "b8d458a4a2f7234f29d1b7dc281722bf8170be06",
+      "integratedBlob": "b8d458a4a2f7234f29d1b7dc281722bf8170be06",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/editOutcome.js",
+      "candidateBlob": "4e5e9e6c12d936cc3beccb1426043904d419a900",
+      "integratedBlob": "4e5e9e6c12d936cc3beccb1426043904d419a900",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/editOutcome.test.mjs",
+      "candidateBlob": "1330e511f081ab03e18216713e206bec20f529e6",
+      "integratedBlob": null,
+      "disposition": "excluded_cross_phase_test",
+      "reason": "asserts inner Verse paths not in this Main rollout; scoped Main tests retained"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/inboxRows.test.mjs",
+      "candidateBlob": "56da6fb942a04d5c3ab9c16e22fdf6892c76aaa5",
+      "integratedBlob": null,
+      "disposition": "pending_c1",
+      "reason": "C0 describes obsolete grouping proposal and legacy route; actual inbox v2 client remains unpublished"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/inboxSectionSwipe.test.mjs",
+      "candidateBlob": "947b06b9f7301c03e084c5f830b03d28e163e8d4",
+      "integratedBlob": null,
+      "disposition": "pending_c1",
+      "reason": "C0 describes obsolete grouping proposal and legacy route; actual inbox v2 client remains unpublished"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/installedClient.js",
+      "candidateBlob": "e32f5b8c5e82a629de252854f415b0325428ee23",
+      "integratedBlob": "e32f5b8c5e82a629de252854f415b0325428ee23",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/installedClient.test.mjs",
+      "candidateBlob": "d40799806830556866ec487ddd3bbaf58fef0805",
+      "integratedBlob": "d40799806830556866ec487ddd3bbaf58fef0805",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/mainCreateReview.test.mjs",
+      "candidateBlob": "622e87e4639306f994ee2010cbc199902022b037",
+      "integratedBlob": "622e87e4639306f994ee2010cbc199902022b037",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/mainPostDelete.js",
+      "candidateBlob": "63eb9f473646c5dbc6b2b691faded3c55a3d8add",
+      "integratedBlob": "111c3b62e8ee519b7aeff4a04d892089e634b27f",
+      "disposition": "integrated_with_correction",
+      "reason": "nested Escape cancellation / truthful uncertain deletion outcome; targeted browser and contract coverage"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/mainPostDelete.test.mjs",
+      "candidateBlob": "a71eea3ccbfbd92d1ee9132dfbd13e40c38a6751",
+      "integratedBlob": "ef2e3c106d9c6db07b9229ef9aec6292087bb831",
+      "disposition": "integrated_with_correction",
+      "reason": "nested Escape cancellation / truthful uncertain deletion outcome; targeted browser and contract coverage"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/messagesLoading.test.mjs",
+      "candidateBlob": "482af9830a9411c7b414d4b0a6a294124df0586a",
+      "integratedBlob": "482af9830a9411c7b414d4b0a6a294124df0586a",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/messagesSendReconcile.test.mjs",
+      "candidateBlob": "35d6b55302112dac1009473230c45e8fce934a6f",
+      "integratedBlob": "35d6b55302112dac1009473230c45e8fce934a6f",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/phoneShellMenu.test.mjs",
+      "candidateBlob": "b8f9586790d438ad329fc2cd8fe843c5ab811908",
+      "integratedBlob": "b8f9586790d438ad329fc2cd8fe843c5ab811908",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/profileBlockedView.test.mjs",
+      "candidateBlob": "b47c66fa77cf4f4e21a58df298f38c5eef4950dc",
+      "integratedBlob": "b47c66fa77cf4f4e21a58df298f38c5eef4950dc",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/profilePhoneActions.test.mjs",
+      "candidateBlob": "c1c9a7f4b86c1cf4b008e519fa179ee68f04d413",
+      "integratedBlob": "c1c9a7f4b86c1cf4b008e519fa179ee68f04d413",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/reducedMotion.test.mjs",
+      "candidateBlob": "8f1cb0631e0a1ed80d6ecc4b0e899233c044be8b",
+      "integratedBlob": "8f1cb0631e0a1ed80d6ecc4b0e899233c044be8b",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/threadPaging.test.mjs",
+      "candidateBlob": "b1b59956ae3c56ae787e4bcebbff4b3189ed922e",
+      "integratedBlob": "b1b59956ae3c56ae787e4bcebbff4b3189ed922e",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/inbox/inboxRows.js",
+      "candidateBlob": "a767564bb29da72b68886dc20b480121d3b40d60",
+      "integratedBlob": null,
+      "disposition": "pending_c1",
+      "reason": "C0 describes obsolete grouping proposal and legacy route; actual inbox v2 client remains unpublished"
+    },
+    {
+      "path": "rora-frontend/src/main/inbox/inboxSectionSwipe.js",
+      "candidateBlob": "c3f13fa00f790c9572bc1c967d66a0f40f53976c",
+      "integratedBlob": null,
+      "disposition": "pending_c1",
+      "reason": "C0 describes obsolete grouping proposal and legacy route; actual inbox v2 client remains unpublished"
+    },
+    {
+      "path": "rora-frontend/src/main/inbox/useMainInbox.js",
+      "candidateBlob": "84729dc4cf8c7767d0a287fdbfbef58ded79eac1",
+      "integratedBlob": "e5f522ce5d4eefa251215a750a12a075d52d2cb5",
+      "disposition": "pending_c1",
+      "reason": "C0 describes obsolete grouping proposal and legacy route; actual inbox v2 client remains unpublished"
+    },
+    {
+      "path": "rora-frontend/src/main/lib/roraRealtimeAdapter.js",
+      "candidateBlob": "4104ad2b0d84c9ac7fd8919523cb3a7097dd9d06",
+      "integratedBlob": "4104ad2b0d84c9ac7fd8919523cb3a7097dd9d06",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/lib/roraRealtimeClient.js",
+      "candidateBlob": "bc397a87326d24f883352aa52a669226b8bce6d4",
+      "integratedBlob": "bc397a87326d24f883352aa52a669226b8bce6d4",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "candidateBlob": "b51e288bbe53ca4518a6ae3de8aae2f475162401",
+      "integratedBlob": "b51e288bbe53ca4518a6ae3de8aae2f475162401",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "candidateBlob": "822c9174897754622afc35845b2f169a3b155be2",
+      "integratedBlob": "822c9174897754622afc35845b2f169a3b155be2",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/GifPickerModal.jsx",
+      "candidateBlob": "dd06746a451666f7e86c4b9ef0b361b213a01cb9",
+      "integratedBlob": "dd06746a451666f7e86c4b9ef0b361b213a01cb9",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/JoinVerseModal.jsx",
+      "candidateBlob": "715a82d69ef4594824d91033c2d78a41cb0dbebd",
+      "integratedBlob": "715a82d69ef4594824d91033c2d78a41cb0dbebd",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+      "candidateBlob": "ba9f8c5b6c85a9fd224e5ab11971d4b8f4bc14f2",
+      "integratedBlob": "ba9f8c5b6c85a9fd224e5ab11971d4b8f4bc14f2",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/MessageComposer.jsx",
+      "candidateBlob": "58bb104bb3f89a0b86cdd073493118ccbfb3b089",
+      "integratedBlob": "58bb104bb3f89a0b86cdd073493118ccbfb3b089",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/SharedPostCard.jsx",
+      "candidateBlob": "9dde043e2aab44184aa8b0eb77f15cf0eaa275be",
+      "integratedBlob": "9dde043e2aab44184aa8b0eb77f15cf0eaa275be",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/ThreadList.jsx",
+      "candidateBlob": "53e9eae74a9c8ab921390832fcf3d15572efa64f",
+      "integratedBlob": "53e9eae74a9c8ab921390832fcf3d15572efa64f",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "candidateBlob": "f1c35f21ed54c6f82a94c3b5d62d3c92fdd2840b",
+      "integratedBlob": "f1c35f21ed54c6f82a94c3b5d62d3c92fdd2840b",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/attachmentTypes.js",
+      "candidateBlob": "2e416fdef9f69db727d2c85285d1340fe3d40b6e",
+      "integratedBlob": "2e416fdef9f69db727d2c85285d1340fe3d40b6e",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/threadPaging.js",
+      "candidateBlob": "a2753f5f091a52f53821320bf971d035bb12df18",
+      "integratedBlob": "a2753f5f091a52f53821320bf971d035bb12df18",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+      "candidateBlob": "188546d32a2c6f79f3295834848cf48758a52e31",
+      "integratedBlob": "188546d32a2c6f79f3295834848cf48758a52e31",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/swipeGestures.js",
+      "candidateBlob": "ae7122177cf49e4b7bbd975ec0e41fe149ab532d",
+      "integratedBlob": "ae7122177cf49e4b7bbd975ec0e41fe149ab532d",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useKeyboardInset.js",
+      "candidateBlob": "a8bbdc0f73c67453af0364588a6fb49ed2373faf",
+      "integratedBlob": "a8bbdc0f73c67453af0364588a6fb49ed2373faf",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useModalFocus.js",
+      "candidateBlob": "b83c4cd2493cc238c44b20b69ba145bbcb89c8de",
+      "integratedBlob": "b83c4cd2493cc238c44b20b69ba145bbcb89c8de",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx",
+      "candidateBlob": "d5f2fd66f3d4a40c5e51d4817a54c3c1017bbb75",
+      "integratedBlob": "d5f2fd66f3d4a40c5e51d4817a54c3c1017bbb75",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/profileLibrary/SavedContentFocusOverlay.jsx",
+      "candidateBlob": "8bd6c068d35b96bcd053c1bda1467f5fea04ad9b",
+      "integratedBlob": "8bd6c068d35b96bcd053c1bda1467f5fea04ad9b",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "candidateBlob": "1222583184ae18d76557093dd7ab48d82c4855ee",
+      "integratedBlob": "1222583184ae18d76557093dd7ab48d82c4855ee",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/OverviewSection.jsx",
+      "candidateBlob": "137220606fc5ea4a7297f6b4aa27d004d8b9b336",
+      "integratedBlob": "137220606fc5ea4a7297f6b4aa27d004d8b9b336",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/ProfileSection.jsx",
+      "candidateBlob": "89814b5665765125e93848ca3814967bc6b5a902",
+      "integratedBlob": "89814b5665765125e93848ca3814967bc6b5a902",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/VersesSection.jsx",
+      "candidateBlob": "2cfd198589d0e27e697848f8f645b18b5659b944",
+      "integratedBlob": "2cfd198589d0e27e697848f8f645b18b5659b944",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "candidateBlob": "195d33acb52aead7afb91bba06c63774b69d783b",
+      "integratedBlob": "195d33acb52aead7afb91bba06c63774b69d783b",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsChipsInput.jsx",
+      "candidateBlob": "6c7a634279d2bf0638a7b8e873738d138a99aa8f",
+      "integratedBlob": "6c7a634279d2bf0638a7b8e873738d138a99aa8f",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "candidateBlob": "9c9d59c5a6f2a00274ab6295f4347ba78f9aafb7",
+      "integratedBlob": "9c9d59c5a6f2a00274ab6295f4347ba78f9aafb7",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsEmailDigest.jsx",
+      "candidateBlob": "67c3b4b2f376632cd3747024a75dc624272a40cf",
+      "integratedBlob": "67c3b4b2f376632cd3747024a75dc624272a40cf",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsEmailInput.jsx",
+      "candidateBlob": "dd3ca3a75db034bc2c2cc5f195fbca0b6ad601e8",
+      "integratedBlob": "dd3ca3a75db034bc2c2cc5f195fbca0b6ad601e8",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsPush.jsx",
+      "candidateBlob": "db57846f8942d27527dcaa2ae906c4c9765befdc",
+      "integratedBlob": "db57846f8942d27527dcaa2ae906c4c9765befdc",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsRow.jsx",
+      "candidateBlob": "10ac4e46c3d241abfb2d3f62b7e4fbdaed6e1caf",
+      "integratedBlob": "10ac4e46c3d241abfb2d3f62b7e4fbdaed6e1caf",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsSelect.jsx",
+      "candidateBlob": "3a2b86953fd58198736a37baa7ed1b2ad9c8aea4",
+      "integratedBlob": "3a2b86953fd58198736a37baa7ed1b2ad9c8aea4",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsSessionSection.jsx",
+      "candidateBlob": "f9a76890091e9dec0af876265bfec43e9b43877d",
+      "integratedBlob": "f9a76890091e9dec0af876265bfec43e9b43877d",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsTextInput.jsx",
+      "candidateBlob": "f3b55daaed738d6e721a67a1100a165f47ebfd66",
+      "integratedBlob": "f3b55daaed738d6e721a67a1100a165f47ebfd66",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsToggle.jsx",
+      "candidateBlob": "ac61150d7073618a3b398b0a8c2b94addd922c96",
+      "integratedBlob": "ac61150d7073618a3b398b0a8c2b94addd922c96",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsUsernameInput.jsx",
+      "candidateBlob": "f402791ada896c854d4daddbe40a7c7503f8d5dc",
+      "integratedBlob": "f402791ada896c854d4daddbe40a7c7503f8d5dc",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsVerseInstanceSelect.jsx",
+      "candidateBlob": "4d39d060889ce2d04c509bf774c43afcce6da051",
+      "integratedBlob": "4d39d060889ce2d04c509bf774c43afcce6da051",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/settingsRowContext.js",
+      "candidateBlob": "2b6305a7e6eeaa850f11cf400e18ccdc5e9cdc97",
+      "integratedBlob": "2b6305a7e6eeaa850f11cf400e18ccdc5e9cdc97",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/main/utils/safeNavigation.js",
+      "candidateBlob": "798301dfc07628de1de3cb8340b2d6ac6a4d5e66",
+      "integratedBlob": "798301dfc07628de1de3cb8340b2d6ac6a4d5e66",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/mobile/mobileExperience.css",
+      "candidateBlob": "75c118cf0310794cb6bcce18236c07e1b1a94187",
+      "integratedBlob": "75c118cf0310794cb6bcce18236c07e1b1a94187",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/pages/Components/protect.jsx",
+      "candidateBlob": "6d3330e925dcac29475c886884e02c8795d79291",
+      "integratedBlob": "6d3330e925dcac29475c886884e02c8795d79291",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/pages/Login.jsx",
+      "candidateBlob": "55266782dd9a9e133e29a0b10c9a8eb5a71ff1ee",
+      "integratedBlob": "55266782dd9a9e133e29a0b10c9a8eb5a71ff1ee",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "candidateBlob": "18fd08117804ec41e3da7637a471312612b85200",
+      "integratedBlob": "65aada4baec0a4750b530bd9c0c8968b354633b7",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/pages/VersePreviewPage.jsx",
+      "candidateBlob": "01af091eeb339243140350359d0f751a9ac6a257",
+      "integratedBlob": "01af091eeb339243140350359d0f751a9ac6a257",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/pages/__tests__/verseGenerateLogic.contract.mjs",
+      "candidateBlob": "dcc50e74d415c95e9590877e66a4b289ac4bb373",
+      "integratedBlob": "0bcc9b33a2ba407bb21fcdf1223712533f20d5f9",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/login-layout.css",
+      "candidateBlob": "2ec12ff62d26ca14b79ca613edfb98c36ee52856",
+      "integratedBlob": "2ec12ff62d26ca14b79ca613edfb98c36ee52856",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/AppNoticeHost.jsx",
+      "candidateBlob": "8e96795461a086ca267f6b3f8e80a3539163cf6c",
+      "integratedBlob": "8e96795461a086ca267f6b3f8e80a3539163cf6c",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativeFileInput.jsx",
+      "candidateBlob": "91597cf06e8ee103bf128bd89ec9325694cb29ff",
+      "integratedBlob": "91597cf06e8ee103bf128bd89ec9325694cb29ff",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativePlatformBridge.jsx",
+      "candidateBlob": "f11f4854c7f20040c1b3d377e17b94d797d8c9cf",
+      "integratedBlob": "f11f4854c7f20040c1b3d377e17b94d797d8c9cf",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativeSelectMenu.jsx",
+      "candidateBlob": "a96911cd213e7e42eb3ff9b8afea5e76dd5253e9",
+      "integratedBlob": "a96911cd213e7e42eb3ff9b8afea5e76dd5253e9",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativeTransferHost.jsx",
+      "candidateBlob": "8e5dacf04f38586a71324e885e39f53e283f679b",
+      "integratedBlob": "8e5dacf04f38586a71324e885e39f53e283f679b",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/appNotices.css",
+      "candidateBlob": "58d1bf91d16f7f16c63216177625bb9687f1e9ea",
+      "integratedBlob": "58d1bf91d16f7f16c63216177625bb9687f1e9ea",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/appOpening.js",
+      "candidateBlob": "451cf80ec12c5202acf3accdee2e3a349f6edb2a",
+      "integratedBlob": "451cf80ec12c5202acf3accdee2e3a349f6edb2a",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/backStack.js",
+      "candidateBlob": "fef74a33677cb28d30744bda07d4c58eddc88538",
+      "integratedBlob": "fef74a33677cb28d30744bda07d4c58eddc88538",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/badgeSync.js",
+      "candidateBlob": "b1d3609e33bffc007fc05be437c177e565b08306",
+      "integratedBlob": "b1d3609e33bffc007fc05be437c177e565b08306",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/badgeSync.test.mjs",
+      "candidateBlob": "ab0346ddbb99692981387ab715c3ca4a5cff791e",
+      "integratedBlob": "ab0346ddbb99692981387ab715c3ca4a5cff791e",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/coalescedRuns.js",
+      "candidateBlob": "878a9e9535fd5bbb426afc5f134fbcbc990128e5",
+      "integratedBlob": "878a9e9535fd5bbb426afc5f134fbcbc990128e5",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/coalescedRuns.test.mjs",
+      "candidateBlob": "b87cc4a5a0363650ae1393e4f3c7cca8b1ee0e68",
+      "integratedBlob": "b87cc4a5a0363650ae1393e4f3c7cca8b1ee0e68",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/conversationKey.js",
+      "candidateBlob": "25e04bfc4972591c5036c619dd109781d5e65a0d",
+      "integratedBlob": "25e04bfc4972591c5036c619dd109781d5e65a0d",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/conversationKey.test.mjs",
+      "candidateBlob": "c368301faa915dec4dedb17d35fa491844daaa88",
+      "integratedBlob": "c368301faa915dec4dedb17d35fa491844daaa88",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/deviceIntegration.test.mjs",
+      "candidateBlob": "2e38f5d2e87444b99711a5dabf4a6b0cd6cca93a",
+      "integratedBlob": "2e38f5d2e87444b99711a5dabf4a6b0cd6cca93a",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/devicePicker.js",
+      "candidateBlob": "1ae7718a5c469f1ab2e77876e0c80ce1b7060af8",
+      "integratedBlob": "1ae7718a5c469f1ab2e77876e0c80ce1b7060af8",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/dismissLayer.test.mjs",
+      "candidateBlob": "eabd412cfa0a0e46054db1bfabab11772c4c67fd",
+      "integratedBlob": "eabd412cfa0a0e46054db1bfabab11772c4c67fd",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/motionPreference.js",
+      "candidateBlob": "2faa04832ddc8d6aa0c2a434924243f9ca1b9ebb",
+      "integratedBlob": "2faa04832ddc8d6aa0c2a434924243f9ca1b9ebb",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/motionPreference.test.mjs",
+      "candidateBlob": "818a94fd75afb559c212081f557d5b9742fa0926",
+      "integratedBlob": "818a94fd75afb559c212081f557d5b9742fa0926",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/native.js",
+      "candidateBlob": "254ed2b0ae82b64a4b6e83f93d1e4556ea875896",
+      "integratedBlob": "254ed2b0ae82b64a4b6e83f93d1e4556ea875896",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeBoundaries.test.mjs",
+      "candidateBlob": "cfe0c2d04ad66b60d275bf9bcb0b50d57d61144a",
+      "integratedBlob": "cfe0c2d04ad66b60d275bf9bcb0b50d57d61144a",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeKeyboard.js",
+      "candidateBlob": "3bb00b7029ddd60d15c9b63ee4189cf141448b34",
+      "integratedBlob": "3bb00b7029ddd60d15c9b63ee4189cf141448b34",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeMedia.js",
+      "candidateBlob": "15fb3dc56f677b95641a9aa9ded08eb069b83a9f",
+      "integratedBlob": "15fb3dc56f677b95641a9aa9ded08eb069b83a9f",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/notificationBinding.js",
+      "candidateBlob": "f1bb6cc408df95b3de4ae9ae3a49af51703f0f27",
+      "integratedBlob": "f1bb6cc408df95b3de4ae9ae3a49af51703f0f27",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/notificationBinding.test.mjs",
+      "candidateBlob": "098248f038481e106842aa743c3877c4473735d7",
+      "integratedBlob": "098248f038481e106842aa743c3877c4473735d7",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/notificationBridge.js",
+      "candidateBlob": "b71d1e31f9f138e497d2e29cce71327a1b91df9d",
+      "integratedBlob": "b71d1e31f9f138e497d2e29cce71327a1b91df9d",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/ownReadEcho.js",
+      "candidateBlob": "b571837428a25a014b42b6f0c1ac4c4d47324f2c",
+      "integratedBlob": "b571837428a25a014b42b6f0c1ac4c4d47324f2c",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/ownReadEcho.test.mjs",
+      "candidateBlob": "86aafefd93173a29e9eced4870c39dc0b5a0a5e2",
+      "integratedBlob": "86aafefd93173a29e9eced4870c39dc0b5a0a5e2",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/protectedMedia.test.mjs",
+      "candidateBlob": "f778b4d550f3a8f1bc5dcfd0b704006583696d5d",
+      "integratedBlob": "f778b4d550f3a8f1bc5dcfd0b704006583696d5d",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/push.test.mjs",
+      "candidateBlob": "45f813e944c18e01a1f338731c577fcd754a05e9",
+      "integratedBlob": "45f813e944c18e01a1f338731c577fcd754a05e9",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/pushController.js",
+      "candidateBlob": "c5c35c0ba31eb25c58cda786d7e75e9f1034419b",
+      "integratedBlob": "c5c35c0ba31eb25c58cda786d7e75e9f1034419b",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/pushReconciler.js",
+      "candidateBlob": "f41db71ef82bd9635b758543356306a1bef87896",
+      "integratedBlob": "f41db71ef82bd9635b758543356306a1bef87896",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/pushReconciler.test.mjs",
+      "candidateBlob": "9c88527c3d98090f2d303a103f02d836bb1f97c0",
+      "integratedBlob": "9c88527c3d98090f2d303a103f02d836bb1f97c0",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/pushReplay.test.mjs",
+      "candidateBlob": "f2a3202d1c8d45f1b15cb17a4f7ccb2365381e9e",
+      "integratedBlob": "f2a3202d1c8d45f1b15cb17a4f7ccb2365381e9e",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/pushTap.js",
+      "candidateBlob": "9b73c4539727b5a5af2f750e29c7dbdd9e5cfeb8",
+      "integratedBlob": "9b73c4539727b5a5af2f750e29c7dbdd9e5cfeb8",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/recovery.test.mjs",
+      "candidateBlob": "1b4e3ca9eb4dd6f4b30c2eba4e91e019ab96a185",
+      "integratedBlob": "1b4e3ca9eb4dd6f4b30c2eba4e91e019ab96a185",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/reliableActions.js",
+      "candidateBlob": "0dfa3d6e947906b8b08d2263b4d90ac39e98852f",
+      "integratedBlob": "0dfa3d6e947906b8b08d2263b4d90ac39e98852f",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/reliableSendPolicy.js",
+      "candidateBlob": "9c395f88652be4c5a2cce2d7dc7ec6ce815fbc99",
+      "integratedBlob": "9c395f88652be4c5a2cce2d7dc7ec6ce815fbc99",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/reliableSendPolicy.test.mjs",
+      "candidateBlob": "10caf921914f23c196ca6a10fd75c6316b2502ea",
+      "integratedBlob": "10caf921914f23c196ca6a10fd75c6316b2502ea",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/roraDevice.js",
+      "candidateBlob": "4ad449f1e7c27a9c4120f379c88ebf8567f8e465",
+      "integratedBlob": "4ad449f1e7c27a9c4120f379c88ebf8567f8e465",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/serverNotices.js",
+      "candidateBlob": "c6d3defebc60e96433d3aeb283bca06413600429",
+      "integratedBlob": "c6d3defebc60e96433d3aeb283bca06413600429",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/sessionBoundary.js",
+      "candidateBlob": "c4affefb843efe650ad77596565b92a5afa43cb8",
+      "integratedBlob": "c4affefb843efe650ad77596565b92a5afa43cb8",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/textScale.js",
+      "candidateBlob": "b749eeed40c998fb1cd84b10268c4e1c5cc49504",
+      "integratedBlob": "b749eeed40c998fb1cd84b10268c4e1c5cc49504",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/textScale.test.mjs",
+      "candidateBlob": "34c1bdcfa3886177b2fc70509b8d9db21c094bb4",
+      "integratedBlob": "34c1bdcfa3886177b2fc70509b8d9db21c094bb4",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/threadLoadOrder.js",
+      "candidateBlob": "69929fdfa056e3d6d023d6ac0cd9840dac9733cb",
+      "integratedBlob": "69929fdfa056e3d6d023d6ac0cd9840dac9733cb",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/threadLoadOrder.test.mjs",
+      "candidateBlob": "cdbc0047c2f0d0dfab2c95ca513b2f01a2d45b0e",
+      "integratedBlob": "cdbc0047c2f0d0dfab2c95ca513b2f01a2d45b0e",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/urlPolicy.js",
+      "candidateBlob": "9788b90a52ec1036dda28d5e9408030b3095bfd7",
+      "integratedBlob": "9788b90a52ec1036dda28d5e9408030b3095bfd7",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/useProtectedMedia.js",
+      "candidateBlob": "a8a47ed5baa3a44c198c794fe44130c7cef403f2",
+      "integratedBlob": "a8a47ed5baa3a44c198c794fe44130c7cef403f2",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/useReliableAction.js",
+      "candidateBlob": "8672c7eb157edca09ea59d68bc6d35640364d81b",
+      "integratedBlob": "8672c7eb157edca09ea59d68bc6d35640364d81b",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/platform/useSwipeDownToClose.js",
+      "candidateBlob": "88cc3456723eff9a5551b903353d010a751b41b6",
+      "integratedBlob": "88cc3456723eff9a5551b903353d010a751b41b6",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/theme/theme.css",
+      "candidateBlob": "688e1198b0955449c7b108ef21cf41f7b864bcfc",
+      "integratedBlob": "688e1198b0955449c7b108ef21cf41f7b864bcfc",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/utils/avatarMedia.js",
+      "candidateBlob": "4896f03da01fc7b570a0b12c9885764e37055757",
+      "integratedBlob": "4896f03da01fc7b570a0b12c9885764e37055757",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/utils/mediaFallback.js",
+      "candidateBlob": "41ba7fe48f34e98aba68ee3bfa89726ebc65eafb",
+      "integratedBlob": "41ba7fe48f34e98aba68ee3bfa89726ebc65eafb",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/src/verse-generate.css",
+      "candidateBlob": "cc98fbdb31897df7554a6db99a5a621ccd1c7f89",
+      "integratedBlob": "ebe465b0b13a6cd561db6245a10cab5c6248011d",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx",
+      "candidateBlob": "c4df2b1ff41927fa0eda446246c4f29cb3b11006",
+      "integratedBlob": "3d3b6ff82b7cde35e91b71b27bac0bc7f6bf6b47",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneFeed.jsx",
+      "candidateBlob": "7e69a634d5dd2f3f8f47f5c108d0cf0fe1264ba1",
+      "integratedBlob": "516d990ba30b706777c2eb9ae4acaa32957c60cb",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css",
+      "candidateBlob": "8f352718ba6e2cab8871fb6852d7b8b6e94f9273",
+      "integratedBlob": "24c4fefe4bd84a42cc48b445eeec7c2ae0182690",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/tests/visual/inbox-self-verse.spec.ts",
+      "candidateBlob": "17d7392843fa87feb19e6c03942f3fc726108bb4",
+      "integratedBlob": "2fe28fb9aa91f0bb7fb18d6401aba36d9fd563fa",
+      "disposition": "pending_c1",
+      "reason": "C0 describes obsolete grouping proposal and legacy route; actual inbox v2 client remains unpublished"
+    },
+    {
+      "path": "rora-frontend/tests/visual/messages-realtime-polling.spec.ts",
+      "candidateBlob": "8aa8d7e8e3f4c6c8cb38bdc4be9165f48d1d22ed",
+      "integratedBlob": "8aa8d7e8e3f4c6c8cb38bdc4be9165f48d1d22ed",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts",
+      "candidateBlob": "04a5f7e9c3ab44543ebc4d95c216e624baef9943",
+      "integratedBlob": "04a5f7e9c3ab44543ebc4d95c216e624baef9943",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/tests/visual/mobile-overview-phase6.spec.ts",
+      "candidateBlob": "d3be859521ab9b6f1ee1bd9d5d3c6d5b4a604b32",
+      "integratedBlob": "d3be859521ab9b6f1ee1bd9d5d3c6d5b4a604b32",
+      "disposition": "integrated_exact_c0",
+      "reason": "reviewed scoped Main/web change or dependency"
+    },
+    {
+      "path": "rora-frontend/tests/visual/mobile-verses-phase4.spec.ts",
+      "candidateBlob": "73ac4d7853a48667e62795b7b3463645502ea4e0",
+      "integratedBlob": "fe8f95e2ba9e4e5dbba19377a16ab68121847cf7",
+      "disposition": "integrated_with_correction",
+      "reason": "keep deferred Verse creator title expectation; existing Main hub assertions from C0"
+    },
+    {
+      "path": "rora-frontend/tests/visual/outreach-drafts.spec.ts",
+      "candidateBlob": "6d2044e00fa3b8f462ab354d4929c5c23e471bcb",
+      "integratedBlob": "1b1fdbbf1b5f6bcbbd5e35c5184fba7aabd579a1",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/tests/visual/verse-assembly-overlay.spec.ts",
+      "candidateBlob": "34b32c23c1e9f760e93245bb6f573f338f4d83c3",
+      "integratedBlob": "15cb61e4d0f79760ab15a8bc2fafd54939061e80",
+      "disposition": "deferred_v",
+      "reason": "inner Verse/creator behavior or its tests; coordinator has not opened V"
+    },
+    {
+      "path": "rora-frontend/vite.mobile.config.mjs",
+      "candidateBlob": "d7b1a44f8c9b80b69c89242c47372cb65f68e483",
+      "integratedBlob": "d83a6b958d1db1eadd7b98bb220fe3f6a3a29ee8",
+      "disposition": "excluded_native_packaging",
+      "reason": "website rollout does not change phone packaging, native configuration or signing"
+    }
+  ]
+}

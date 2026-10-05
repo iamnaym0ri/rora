@@ -27,7 +27,7 @@ export default function JoinVerseModal({ open, verseType, onJoin, onClose }) {
   return (
     <div className="join-verse-modal-overlay" onClick={handleBackdrop}>
       <div className="join-verse-modal-card">
-        <button type="button" className="join-verse-modal-close" onClick={onClose}>
+        <button type="button" className="join-verse-modal-close" onClick={onClose} aria-label="Close">
           <X size={16} />
         </button>
 
