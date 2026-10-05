@@ -1,0 +1,39 @@
+{
+  "at": "2026-10-05T21:52:07.249Z",
+  "source": "b864faaa3cfde267b4ea3de7078841e66167eb89",
+  "module": "rora-frontend/src/main/inbox/inboxRows.js",
+  "moduleSha256": "1c7b70e584bb12e47db4b40c87fe8def7303b97185e3a6162750c7895e46310a",
+  "tier": "exact published pure helper; synthetic counterexample; no device or live mutation",
+  "fixture": {
+    "action": "read-all",
+    "seenCounts": {
+      "activity": 1,
+      "messages": 1,
+      "count": 2
+    },
+    "freshCounts": {
+      "activity": 1,
+      "messages": 1,
+      "count": 2
+    },
+    "seenRows": [
+      {
+        "id": "event:10",
+        "activityId": "10"
+      }
+    ],
+    "freshRows": [
+      {
+        "id": "event:10",
+        "activityId": "10"
+      }
+    ]
+  },
+  "actualAutoRetryAllowed": true,
+  "expectedAutoRetryAllowed": false,
+  "reproduced": true,
+  "hiddenChange": "Outside the visible non-DM filter, old unread A is read elsewhere and new unread B arrives in another conversation. Global counts remain equal; visible rows remain equal; a fresh global read-all snapshot includes B.",
+  "contract": "r2: after expiry refresh state and retain selection for renewed explicit user action; never automatically resubmit with a fresh token.",
+  "disposition": "Not integrated: published branch head is not marked integration-ready by the unchanged C0 status receipt, and the guard demonstrably permits a broader action boundary.",
+  "moduleGitBlob": "dc70e1ec00c20a2021be5fc0c00aa7fd84c29bf6"
+}

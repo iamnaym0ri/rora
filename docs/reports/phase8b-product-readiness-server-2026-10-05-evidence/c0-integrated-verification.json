@@ -53,5 +53,16 @@
     "Queued messages not yet dispatched remain memory-only; process-kill recovery for that queue is not proved",
     "Named physical W-A/W-I/W-S/W-M; second eligible adult viewer; matching final app installs",
     "V awaits coordinator transition"
-  ]
+  ],
+  "publication": {
+    "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4",
+    "localTestedSha": "0fb2829d9e48f75ec6ea218b58604f286aef9b60",
+    "exactTree": "bcb79880e7a512c49d1fdbe4d749849925f6588f",
+    "state": "LIVE_VERIFIED",
+    "evidence": [
+      "c0-final-runtime.json",
+      "c0-github-deployment-statuses.json",
+      "live-web-readonly.json"
+    ]
+  }
 }
