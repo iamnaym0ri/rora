@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import WebKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -46,6 +47,30 @@ class TrialBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(TrialAuthPlugin())
         bridge?.registerPluginInstance(RoraDevicePlugin())
+        applyTextSize(initial: true)
+        textSizeObserver = NotificationCenter.default.addObserver(
+            forName: UIContentSizeCategory.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.applyTextSize(initial: false)
+        }
+    }
+
+    // Settings > Accessibility > Display & Text Size > Larger Text, for the
+    // web content (RoraTextSize). At the default size nothing is injected, so
+    // the page renders exactly as designed; another size is applied before the
+    // first paint of every later document (the last script added wins) and to
+    // the live page at once.
+    private var textSizePercent = 100
+    private var textSizeObserver: NSObjectProtocol?
+
+    private func applyTextSize(initial: Bool) {
+        let percent = RoraTextSize.percent(for: UIApplication.shared.preferredContentSizeCategory)
+        guard percent != textSizePercent else { return }
+        textSizePercent = percent
+        let source = RoraTextSize.script(percent)
+        webView?.configuration.userContentController.addUserScript(
+            WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if !initial { webView?.evaluateJavaScript(source, completionHandler: nil) }
     }
 
     // The launch screen (LaunchScreen.storyboard) is the start screen itself:
@@ -93,6 +118,36 @@ class TrialBridgeViewController: CAPBridgeViewController {
         UIView.animate(withDuration: 0.15, animations: { cover.alpha = 0 }, completion: { _ in
             cover.removeFromSuperview()
         })
+    }
+}
+
+/// iOS text size for Rora's web content. WKWebView does not apply the system
+/// text size to web text (Android's WebView follows the system font scale by
+/// itself), so the page's text is scaled with WebKit's text-size-adjust, the
+/// mechanism Capacitor's text-zoom plugin uses on iOS: text grows and the
+/// layout reflows around it; pictures and spacing stay as designed. The
+/// default size (Large, 17 pt body) is 100 %, which leaves the page untouched.
+/// The scale is held to Android's font-scale range, 85-200 %: beyond 200 %
+/// the phone layouts stop being usable, and 200 % is what WCAG asks for.
+enum RoraTextSize {
+    static let defaultBodyPoints: CGFloat = 17
+    static let range: ClosedRange<Int> = 85...200
+
+    static func percent(for category: UIContentSizeCategory) -> Int {
+        let traits = UITraitCollection(preferredContentSizeCategory: category)
+        return percent(bodyPoints: UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits).pointSize)
+    }
+
+    static func percent(bodyPoints: CGFloat) -> Int {
+        let value = Int((bodyPoints / defaultBodyPoints * 100).rounded())
+        return min(max(value, range.lowerBound), range.upperBound)
+    }
+
+    /// 100 % clears the inline value, so the stylesheet's own setting applies
+    /// again, exactly as with no adjustment at all.
+    static func script(_ percent: Int) -> String {
+        let value = percent == 100 ? "" : "\(percent)%"
+        return "document.documentElement.style.webkitTextSizeAdjust='\(value)';"
     }
 }
 
