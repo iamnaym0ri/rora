@@ -27,6 +27,7 @@ import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import { buildProfileVerseTimeline } from "./profileVerseTimeline.js";
 import SavedContentFocusOverlay from "./SavedContentFocusOverlay.jsx";
 import { useMain } from "../useMain.js";
+import useMobileViewport from "../mobile/useMobileViewport.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
 import { getVerseMeta } from "../utils/verseVisuals.js";
 import {
@@ -380,6 +381,7 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
     status: "published",
   });
   const canManage = Number(viewer?.id) > 0 && Number(viewer.id) === Number(owner?.userId || owner?.id);
+  const { isPhone } = useMobileViewport();
 
   const parentComments = useMemo(() => comments.filter((row) => row.parentCommentId == null), [comments]);
   const repliesByParent = useMemo(() => {
@@ -391,7 +393,9 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
     }
     return grouped;
   }, [comments]);
-  const overlayComments = parentComments.slice(0, 4);
+  // On a phone the rotating comment preview covered the card's title, so
+  // comments stay in the thread under the card (the comment button opens it).
+  const overlayComments = isPhone ? [] : parentComments.slice(0, 4);
 
   useEffect(() => {
     if (overlayComments.length < 2) return undefined;
@@ -560,15 +564,16 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
         ) : null}
       </div>
 
+      {/* Each count shows only a number; the names say what it counts. */}
       <div className="main-profile-verse-actions">
         <div>
-          <button type="button" className={liked ? "is-liked" : ""} onClick={toggleLike} disabled={likePending} aria-label={liked ? "Unlike Verse" : "Like Verse"}>
+          <button type="button" className={liked ? "is-liked" : ""} onClick={toggleLike} disabled={likePending} aria-label={`${liked ? "Unlike" : "Like"} Verse, ${countLabel(likeCount)} like${Number(likeCount) === 1 ? "" : "s"}`}>
             <Heart size={23} fill={liked ? "currentColor" : "none"} /><span>{countLabel(likeCount)}</span>
           </button>
-          <button type="button" onClick={toggleComments} aria-expanded={commentsOpen}>
+          <button type="button" onClick={toggleComments} aria-expanded={commentsOpen} aria-label={`${countLabel(commentCount)} comment${Number(commentCount) === 1 ? "" : "s"}`}>
             <MessageCircle size={23} /><span>{countLabel(commentCount)}</span>
           </button>
-          <button type="button" onClick={openShare}>
+          <button type="button" onClick={openShare} aria-label={`Share Verse, ${countLabel(shareCount)} share${Number(shareCount) === 1 ? "" : "s"}`}>
             <Share2 size={23} /><span>{countLabel(shareCount)}</span>
           </button>
         </div>
@@ -576,6 +581,7 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
           type="button"
           className="main-profile-verse-preview-btn"
           onClick={(event) => onPreview(verse, event.currentTarget.closest(".main-profile-verse-card"))}
+          aria-label={`Preview Verse: ${verse.name}`}
         >
           <Eye size={16} /> Preview Verse <ArrowUpRight size={14} />
         </button>

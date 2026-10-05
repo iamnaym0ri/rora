@@ -30,6 +30,23 @@ export const SUPPORTED_RECIPE_FAMILIES = Object.freeze([
   "chat_community",
 ]);
 
+/**
+ * The recipe keys those families' Verses are actually stored with.
+ *
+ * The template compiler persists `manifest.recipe.key` as the short recipe id
+ * (`backend-logic/verseArch/templateCompiler/compiler.cjs`: `reader`,
+ * `showcase_wall`, `channel_hub`), not as `family.recipe`, so declaring the
+ * families alone left every Reader, Showcase and Channel Hub Verse at "Update
+ * needed" in the app, with its writes refused (8B Main closure, found by the
+ * iMac, confirmed on the A16). Creation-retired recipes (Collection Atlas,
+ * Discovery Loop, Hearth, Open Hours) are not declared and stay unsupported.
+ */
+export const SUPPORTED_RECIPE_KEYS = Object.freeze([
+  "reader",
+  "showcase_wall",
+  "channel_hub",
+]);
+
 export const CLIENT_HEADER = "X-Rora-Client";
 
 export const RECIPE_STATE = Object.freeze({
@@ -67,7 +84,8 @@ export function recipeCompatibilityForBuild(recipeKey, { declared = false, serve
       source: "server",
     });
   }
-  const supported = !declared || !key || SUPPORTED_RECIPE_FAMILIES.includes(key) || SUPPORTED_RECIPE_FAMILIES.includes(recipeFamily(key));
+  const supported = !declared || !key || SUPPORTED_RECIPE_KEYS.includes(key)
+    || SUPPORTED_RECIPE_FAMILIES.includes(key) || SUPPORTED_RECIPE_FAMILIES.includes(recipeFamily(key));
   return Object.freeze({
     recipeKey: key || null,
     state: supported ? RECIPE_STATE.SUPPORTED : RECIPE_STATE.UPDATE_REQUIRED,
@@ -95,7 +113,9 @@ export function buildInstalledClientHeader({ platform, appVersion, build } = {})
     fields.push(`app=${version}${/^[a-zA-Z0-9.-]{1,32}$/.test(stamp) ? `+${stamp}` : ""}`);
   }
   fields.push(`contract=${MOBILE_CONTRACT_REVISION}`);
-  fields.push(`caps=${SUPPORTED_RECIPE_FAMILIES.join(",")}`);
+  // The server matches a stored key, or its part before a dot, against these
+  // (roraArch/contracts/installedClient.js supportsRecipe): families and keys.
+  fields.push(`caps=${[...SUPPORTED_RECIPE_FAMILIES, ...SUPPORTED_RECIPE_KEYS].join(",")}`);
 
   const value = fields.join("; ");
   // The server ignores an over-long header outright, which would lose the

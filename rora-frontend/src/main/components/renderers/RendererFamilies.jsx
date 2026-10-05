@@ -1,3 +1,4 @@
+import { useState } from "react";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import {
   ArrowUpRight,
@@ -82,14 +83,33 @@ function PacketHeader({ packet, meta, onOpenAuthorProfile }) {
   );
 }
 
-function PacketActions({ packet, onSave, onShare, onEnterVerse }) {
+// Like and comment act as they do on the recipe cards (RecipeActions): the
+// like toggles through the post's own like action, and the comment count
+// opens the post's discussion in its Verse. Both used to be buttons that did
+// nothing when pressed.
+function PacketActions({ packet, onToggleLike, onSave, onShare, onEnterVerse }) {
+  const [likePending, setLikePending] = useState(false);
   const stats = packet?.payload?.stats || {};
+  const likeAction = packet?.payload?.actions?.find((action) => action?.key === "like");
+  const liked = likeAction?.active === true;
+  const toggleLike = async () => {
+    if (!onToggleLike || !likeAction?.endpoint || likePending) return;
+    setLikePending(true);
+    try {
+      await onToggleLike(packet);
+    } finally {
+      setLikePending(false);
+    }
+  };
   return (
     <div className="vf-actions">
-      <button className="vf-action" type="button">
-        <Heart size={14} /> {metric(stats.likeCount)}
+      <button className={`vf-action${liked ? " is-active" : ""}`} type="button" onClick={toggleLike}
+        disabled={likePending || !onToggleLike || !likeAction?.endpoint}
+        aria-label={`${liked ? "Unlike" : "Like"} post, ${metric(stats.likeCount)} like${Number(stats.likeCount) === 1 ? "" : "s"}`}>
+        <Heart size={14} fill={liked ? "currentColor" : "none"} /> {metric(stats.likeCount)}
       </button>
-      <button className="vf-action" type="button">
+      <button className="vf-action" type="button" onClick={() => onEnterVerse?.(packet)} title="Open discussion in this Verse"
+        aria-label={`${metric(stats.commentCount)} comment${Number(stats.commentCount) === 1 ? "" : "s"}, open discussion in this Verse`}>
         <MessageCircle size={14} /> {metric(stats.commentCount)}
       </button>
       <button className="vf-action" type="button" onClick={() => onSave?.(packet)}>
@@ -107,25 +127,25 @@ function PacketActions({ packet, onSave, onShare, onEnterVerse }) {
   );
 }
 
-export function GenericPacketCard({ packet, meta, onSave, onShare, onEnterVerse, onOpenAuthorProfile, className = "" }) {
+export function GenericPacketCard({ packet, meta, onToggleLike, onSave, onShare, onEnterVerse, onOpenAuthorProfile, className = "" }) {
   const accent = meta?.accentColor || packet?.verse?.accentColor || "#9ea6b6";
   return (
     <article className={`vf-card vf-generic ${className}`.trim()} style={{ "--vf-accent": accent }}>
       <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={onOpenAuthorProfile} />
       {packet?.payload?.text ? <p className="vf-body">{packet.payload.text}</p> : null}
-      <PacketActions packet={packet} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} />
+      <PacketActions packet={packet} onToggleLike={onToggleLike} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} />
     </article>
   );
 }
 
-export function GenericMediaCard({ packet, meta, onSave, onShare, onEnterVerse, onOpenAuthorProfile, className = "" }) {
+export function GenericMediaCard({ packet, meta, onToggleLike, onSave, onShare, onEnterVerse, onOpenAuthorProfile, className = "" }) {
   const media = firstMedia(packet);
   return (
     <article className={`vf-card vf-media ${className}`.trim()}>
       <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={onOpenAuthorProfile} />
       {media?.url ? <ProtectedImage className="vf-media-hero" src={media.url} alt={media.alt || "media"} width={media.width || undefined} height={media.height || undefined} /> : null}
       {packet?.payload?.text ? <p className="vf-body">{packet.payload.text}</p> : null}
-      <PacketActions packet={packet} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} />
+      <PacketActions packet={packet} onToggleLike={onToggleLike} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} />
     </article>
   );
 }
@@ -143,7 +163,7 @@ export function TechPostCard({ packet, meta, ...rest }) {
     <article className="vf-card vf-tech-longform">
       <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={rest.onOpenAuthorProfile} />
       {packet?.payload?.text ? <p className="vf-body vf-tech-copy">{packet.payload.text}</p> : null}
-      <PacketActions packet={packet} onSave={rest.onSave} onShare={rest.onShare} onEnterVerse={rest.onEnterVerse} />
+      <PacketActions packet={packet} onToggleLike={rest.onToggleLike} onSave={rest.onSave} onShare={rest.onShare} onEnterVerse={rest.onEnterVerse} />
     </article>
   );
 }

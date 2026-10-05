@@ -130,8 +130,9 @@ test.describe("mobile-overview-phase6", () => {
       await expect(page.locator(".main-overview-mobile-summary")).toBeVisible();
       const primary = page.locator('[data-role="verse-membership-preview"]');
       await expect(primary).toBeVisible();
-      await expect(page.locator(".main-overview-mobile-title")).toHaveText("Overview");
-      await expect(page.locator(".main-overview-mobile-kicker")).toHaveText("View all your subaccounts");
+      // The phone cockpit has no heading of its own; the top bar names it.
+      await expect(page.locator(".main-overview-mobile-head")).toHaveCount(0);
+      await expect(page.locator(".main-mobile-title-copy > p")).toHaveText("Rora.Overview");
       await expect(page.getByRole("button", { name: "Edit Slots" })).toHaveCount(0);
 
       // 7. Unread/badge summary visible (mainUnreadCount=4 in fixture).

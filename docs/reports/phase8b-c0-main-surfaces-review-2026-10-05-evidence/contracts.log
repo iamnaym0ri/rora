@@ -1,0 +1,20 @@
+✔ the keys Reader, Showcase and Channel Hub Verses are stored with are supported by the app (1.474547ms)
+✔ creation-retired recipes stay unsupported in the app (0.199212ms)
+✔ the header this build sends is read by the server's own parser to the same verdicts (1.03654ms)
+✔ the web build declares nothing and supports everything (0.227329ms)
+✔ a bundled build supports exactly the families it shipped, by family or exact key (0.210778ms)
+✔ a Verse with no recipe key (predefined, legacy) is always supported (0.122638ms)
+✔ a server verdict wins over the build's own reading, and never widens mutations (0.213071ms)
+✔ a 403 consults the viewer's own block list, never the other person's (1.542446ms)
+✔ the blocked view says so and unblocks through the block dialog, then reloads (0.858266ms)
+✔ the phone sheet carries Block and Report on every other member's profile (1.506253ms)
+✔ signed in, every profile has the "…" that opens the sheet (0.484968ms)
+✔ "Delete posts" is offered only for Main posts, never over the Verse library (0.486563ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.745991

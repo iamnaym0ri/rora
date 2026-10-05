@@ -20,6 +20,7 @@ export default function SettingsVerseInstanceSelect({
   multiple = false,
   emptyLabel = "None",
   onChange,
+  ariaLabel,
 }) {
   const normalizedOptions = useMemo(
     () => (Array.isArray(options) ? options : []).filter((option) => option?.token && option?.label),
@@ -64,6 +65,7 @@ export default function SettingsVerseInstanceSelect({
     return (
       <select
         className="main-settings-select"
+        aria-label={ariaLabel}
         value={selected[0] || ""}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value || null)}
@@ -93,6 +95,7 @@ export default function SettingsVerseInstanceSelect({
       <div className="main-settings-verse-picker">
         <select
           className="main-settings-select"
+          aria-label={ariaLabel ? `Add to ${ariaLabel}` : undefined}
           value={pendingToken}
           disabled={disabled || availableOptions.length === 0}
           onChange={(event) => setPendingToken(event.target.value)}

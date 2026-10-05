@@ -1,0 +1,14 @@
+
+/home/iamnaym0ri/projects/rora-c0-review/rora-frontend/src/main/sections/FeedSection.jsx
+  1357:10  error  'shareTargetsError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u    no-unused-vars
+  1358:10  error  'sharingFriendId' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  1790:9   error  'loadShareTargets' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+  2035:9   error  'sharePacketToFriend' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+/home/iamnaym0ri/projects/rora-c0-review/rora-frontend/src/main/sections/ProfileSection.jsx
+  1227:49  warning  The ref value 'profileStreamGeometryRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'profileStreamGeometryRef.current' to a variable inside the effect, and use that variable in the cleanup function  react-hooks/exhaustive-deps
+
+/home/iamnaym0ri/projects/rora-c0-review/rora-frontend/src/main/settings/SettingsPage.jsx
+  770:6  warning  React Hook useCallback has missing dependencies: 'draftSettings' and 'setVerseSelection'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+✖ 6 problems (4 errors, 2 warnings)

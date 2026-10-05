@@ -7,6 +7,7 @@ import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import useModalFocus from "../mobile/useModalFocus.js";
 import { readLayoutViewport } from "../../displayScale/displayScale.js";
 import {
   BookmarkX,
@@ -58,7 +59,16 @@ function SavedFocusMedia({ mediaItems, title }) {
     const viewportHeight = Math.max(480, Number(layoutViewport.height || 0));
     const phoneLayout = viewportWidth <= 720;
     const maxWidth = Math.max(260, Math.min(920, viewportWidth - (phoneLayout ? 32 : 72)));
-    const maxHeight = Math.max(220, Math.min(780, viewportHeight - (phoneLayout ? 238 : 190)));
+    let maxHeight = Math.max(220, Math.min(780, viewportHeight - (phoneLayout ? 238 : 190)));
+    // Where the card is capped at what the screen shows (phones, main.css), the
+    // media gets what the card's other parts leave, so a tall picture is
+    // restricted instead of running the card past the screen (owner, 8B).
+    const frame = viewport.closest(".main-feed-post-overlay-frame");
+    const cardCap = Number.parseFloat(getComputedStyle(shell).maxHeight);
+    if (frame && Number.isFinite(cardCap)) {
+      const rest = shell.scrollHeight - frame.offsetHeight;
+      maxHeight = Math.max(160, Math.min(maxHeight, cardCap - rest));
+    }
     const minimumWidth = Math.min(phoneLayout ? maxWidth : 732, maxWidth);
     const scale = Math.min(maxWidth / dimensions.width, maxHeight / dimensions.height);
     const aspectWidth = dimensions.width * scale;
@@ -199,6 +209,10 @@ export default function SavedContentFocusOverlay({
   const stats = packet?.payload?.stats || {};
   const likeAction = getSavedPacketAction(packet, "like");
   const liked = likeAction?.active === true;
+  // The like and comment buttons show only a number; their names say what it
+  // counts (VoiceOver read "3, button").
+  const likeLabel = `${liked ? "Unlike" : "Like"} post, ${compactCount(stats.likeCount)} like${Number(stats.likeCount) === 1 ? "" : "s"}`;
+  const commentsLabel = `${compactCount(stats.commentCount)} comment${Number(stats.commentCount) === 1 ? "" : "s"}`;
   const interactionEndpoints = useMemo(() => getSavedInteractionEndpoints(packet, item), [item, packet]);
   const commentScope = `comment:${interactionEndpoints.postEndpoint || packet?.packetId}`;
   const [draft, setDraft, commentDraft] = useDurableDraft(commentScope, '', { accountId: viewer?.id });
@@ -219,6 +233,10 @@ export default function SavedContentFocusOverlay({
 
   const requestClose = useCallback(() => finishAfterExit(onClose), [finishAfterExit, onClose]);
   useDismissLayer(true, requestClose);
+  // The shared focus contract (its own Escape handler stays): focus moves in,
+  // the app behind is inert, and focus returns to the opener on close.
+  const shellRef = useRef(null);
+  useModalFocus({ active: true, containerRef: shellRef });
 
   useEffect(() => () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -361,7 +379,7 @@ export default function SavedContentFocusOverlay({
 
   const modal = (
     <div className={`main-feed-post-overlay-backdrop main-profile-saved-focus-backdrop${closing ? " is-closing" : ""}`} role="dialog" aria-modal="true" aria-label={`Saved content: ${title}`} onMouseDown={requestClose}>
-      <div className="main-feed-post-overlay-shell main-profile-saved-focus-shell" onMouseDown={(event) => event.stopPropagation()}>
+      <div ref={shellRef} className="main-feed-post-overlay-shell main-profile-saved-focus-shell" onMouseDown={(event) => event.stopPropagation()}>
         <button type="button" className="main-profile-saved-focus-close" onClick={requestClose} aria-label="Close saved content">
           <X size={18} />
         </button>
@@ -377,11 +395,11 @@ export default function SavedContentFocusOverlay({
         </div>
 
         <div className="main-profile-saved-focus-actions" aria-label="Saved content actions">
-          <button type="button" className={liked ? "is-active" : ""} onClick={() => void toggleLike()} disabled={likePending}>
+          <button type="button" className={liked ? "is-active" : ""} onClick={() => void toggleLike()} disabled={likePending} aria-label={likeLabel}>
             {likePending ? <Loader2 size={15} className="spin" /> : <Heart size={15} fill={liked ? "currentColor" : "none"} />}
             <span>{compactCount(stats.likeCount)}</span>
           </button>
-          <button type="button" className={commentsOpen ? "is-active" : ""} onClick={toggleComments}>
+          <button type="button" className={commentsOpen ? "is-active" : ""} onClick={toggleComments} aria-label={commentsLabel} aria-expanded={commentsOpen}>
             <MessageCircle size={15} />
             <span>{compactCount(stats.commentCount)}</span>
           </button>
@@ -412,7 +430,7 @@ export default function SavedContentFocusOverlay({
             {commentDraft.notice ? <p role="status">{commentDraft.notice}</p> : null}
             {supportsReliableComment ? <RecoveryActions action={reliableComment} /> : null}
             <form onSubmit={submitComment}>
-              <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder="Add a comment…" />
+              <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder="Add a comment…" aria-label="Add a comment" />
               <button type="submit" disabled={commentPending || Boolean(supportsReliableComment && reliableComment.pending) || !draft.trim()} aria-label="Post comment">
                 {commentPending ? <Loader2 size={15} className="spin" /> : <SendHorizontal size={15} />}
               </button>

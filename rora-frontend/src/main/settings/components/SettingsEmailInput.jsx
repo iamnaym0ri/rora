@@ -100,6 +100,7 @@ export default function SettingsEmailInput({ value, disabled = false, onUpdated 
           disabled={busy}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="New email address"
+          aria-label="New email address"
           autoFocus
         />
         <div className="main-settings-username-actions">
@@ -137,6 +138,7 @@ export default function SettingsEmailInput({ value, disabled = false, onUpdated 
         disabled={busy}
         onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
         placeholder="6-digit code"
+        aria-label="6-digit code"
         maxLength={6}
         inputMode="numeric"
         autoFocus

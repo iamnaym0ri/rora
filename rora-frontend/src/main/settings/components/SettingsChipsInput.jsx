@@ -74,6 +74,7 @@ export default function SettingsChipsInput({
           value={draft}
           disabled={disabled}
           placeholder={placeholder}
+          aria-label={placeholder || undefined}
           onChange={(event) => {
             setDraft(event.target.value);
             if (localError) setLocalError("");

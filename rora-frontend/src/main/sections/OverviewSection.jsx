@@ -1845,6 +1845,61 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const [overviewPhoneSearch, setOverviewPhoneSearch] = useState("");
   const [overviewLikedVerses, setOverviewLikedVerses] = useState(new Set());
 
+  // Phone: the subaccount rail shows one card at a time, and the card below it
+  // follows the rail. Swiping to another subaccount selects it (it used to take
+  // a tap as well), and the selected membership slides in from the side it came
+  // from instead of swapping in place (owner: "improve the switch animation").
+  const phoneRailRef = useRef(null);
+  // The rail's rows in order, as rendered (renderPhoneOverview keeps it), so a
+  // chip's id maps back to the row's own id value.
+  const phoneRailIdsRef = useRef([]);
+  const currentSubIdRef = useRef(selectedSubId);
+  currentSubIdRef.current = selectedSubId;
+  const [phoneSwitchDirection, setPhoneSwitchDirection] = useState("none");
+  const selectPhoneSlot = useCallback((rawId) => {
+    const ids = phoneRailIdsRef.current;
+    const to = ids.findIndex((id) => String(id) === String(rawId));
+    if (to < 0 || String(currentSubIdRef.current) === String(rawId)) return;
+    const from = ids.findIndex((id) => String(id) === String(currentSubIdRef.current));
+    setPhoneSwitchDirection(from < 0 ? "none" : to > from ? "next" : "prev");
+    setSelectedSubId(ids[to]);
+  }, []);
+  // The chip nearest the rail's centre once a swipe settles is the selection.
+  const onPhoneRailSettled = useCallback(() => {
+    const rail = phoneRailRef.current;
+    if (!rail) return;
+    const centre = rail.getBoundingClientRect().left + rail.clientWidth / 2;
+    let nearest = null;
+    let distance = Infinity;
+    for (const chip of rail.querySelectorAll("[data-sub-id]")) {
+      const box = chip.getBoundingClientRect();
+      const gap = Math.abs(box.left + box.width / 2 - centre);
+      if (gap < distance) { distance = gap; nearest = chip; }
+    }
+    if (nearest) selectPhoneSlot(nearest.getAttribute("data-sub-id"));
+  }, [selectPhoneSlot]);
+  useEffect(() => {
+    const rail = phoneRailRef.current;
+    if (!rail) return undefined;
+    let timer = 0;
+    const onScroll = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(onPhoneRailSettled, 140);
+    };
+    rail.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.clearTimeout(timer); rail.removeEventListener("scroll", onScroll); };
+  });
+  // A selection made anywhere else (a tap, the first load) brings its card into
+  // the rail, so the rail and the card below never disagree.
+  useEffect(() => {
+    const rail = phoneRailRef.current;
+    if (!rail || selectedSubId == null) return;
+    const chip = [...rail.querySelectorAll("[data-sub-id]")].find((node) => node.getAttribute("data-sub-id") === String(selectedSubId));
+    if (!chip) return;
+    const left = chip.offsetLeft - (rail.clientWidth - chip.offsetWidth) / 2;
+    if (Math.abs(rail.scrollLeft - left) > 4) rail.scrollTo({ left, behavior: "smooth" });
+  }, [selectedSubId]);
+
   const pollingRef = useRef({ timer: null });
   // Overlapping polls, and which of their answers is still current.
   const pollSequenceRef = useRef(0);
@@ -4026,12 +4081,13 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         .sort((left, right) => left.rank - right.rank || rowTitleFor(left.row).localeCompare(rowTitleFor(right.row)))
         .map((entry) => entry.row)
       : phoneActiveRows;
+    phoneRailIdsRef.current = phoneSwitcherRows.map((row) => row.id);
 
     // Tapping a Verse-origin card only selects its subaccount and updates the
     // compact membership summary. The canonical widget opens via Open panel.
     const selectSlot = (row) => {
       if (!row?.id) return;
-      setSelectedSubId(row.id);
+      selectPhoneSlot(row.id);
     };
 
     const openPhonePanel = (row) => {
@@ -4055,13 +4111,6 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         data-phone-overview-view={phoneOverviewView}
       >
         <div className="main-overview-mobile" data-tutorial-group="overview-page">
-          <header className="main-overview-mobile-head">
-            <div className="main-overview-mobile-head-copy">
-              <h2 className="main-overview-mobile-title">Overview</h2>
-              <p className="main-overview-mobile-kicker">View all your subaccounts</p>
-            </div>
-          </header>
-
           <div className="main-overview-mobile-stage" data-tutorial-anchor="overview-cards">
             {!hasAnySubaccount ? (
               <div className="main-overview-mobile-empty" data-tutorial-anchor="overview-empty">
@@ -4111,7 +4160,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                       </button>
                     ) : null}
                   </label>
-                  <div className="main-overview-mobile-slot-rail" role="list" aria-label="Quick subaccount slots">
+                  <div ref={phoneRailRef} className="main-overview-mobile-slot-rail" role="list" aria-label="Quick subaccount slots">
                     {phoneSwitcherRows.length === 0 ? (
                       <p className="main-overview-mobile-switcher-empty">
                         No subaccounts match "{overviewPhoneSearch}".
@@ -4129,6 +4178,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                         <button
                           key={`phone-slot-rail-${row.id}`}
                           type="button"
+                          data-sub-id={String(row.id)}
                           className={`main-overview-mobile-slot-chip${selected ? " is-selected" : ""}`}
                           data-tutorial-anchor={selected ? "subaccount-card" : undefined}
                           onClick={() => selectSlot(row)}
@@ -4160,12 +4210,16 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                 </div>
 
                 {selectedSubaccount ? (
-                  <VerseMembershipPreview
-                    payload={phoneMembershipPayload}
-                    onOpenPanel={() => openPhonePanel(selectedSubaccount)}
-                    onEnterVerse={() => promptEnterVerse(selectedSubaccount)}
-                    onMore={() => setPhoneActionsOpen(true)}
-                  />
+                  // Keyed on the selection, so a new subaccount slides in from
+                  // the side the rail moved toward.
+                  <div key={`phone-preview-${selectedSubaccount.id}`} className={`main-overview-switch is-${phoneSwitchDirection}`}>
+                    <VerseMembershipPreview
+                      payload={phoneMembershipPayload}
+                      onOpenPanel={() => openPhonePanel(selectedSubaccount)}
+                      onEnterVerse={() => promptEnterVerse(selectedSubaccount)}
+                      onMore={() => setPhoneActionsOpen(true)}
+                    />
+                  </div>
                 ) : null}
               </>
             )}
