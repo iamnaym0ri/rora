@@ -1,3 +1,4 @@
+import { withoutCachedDmReadPositions } from "../../verseArch/contracts/dmThreadCachePrivacy.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: mixed (predefined-leaning data hub)
 // Policy: Predefined-keyed data hub with the documented soft-fallback between `verse_sub_accounts` and `sub_accounts`. Treats `versetype` as the only identity carrier today.
@@ -80,7 +81,7 @@ async function loadJoinedRowsFromVerseSubAccounts(userId) {
     versetype: row.versetype,
     profiledata: row.profiledata || {},
     created_at: row.created_at || null,
-    acc_settings: row.acc_settings || {},
+    acc_settings: withoutCachedDmReadPositions(row).acc_settings || {},
   }));
 }
 
@@ -96,7 +97,7 @@ async function loadJoinedRowsFromSubAccounts(userId) {
     versetype: row.versetype,
     profiledata: row.profile_data || {},
     created_at: row.created_at || null,
-    acc_settings: row.acc_settings || {},
+    acc_settings: withoutCachedDmReadPositions(row).acc_settings || {},
   }));
 }
 
@@ -591,7 +592,7 @@ export async function findSubaccount(userId, verseType) {
     if (recoverableSchemaError(error)) return null;
     throw error;
   }
-  return data || null;
+  return withoutCachedDmReadPositions(data) || null;
 }
 
 export async function findSubaccountByVerseId(userId, verseId) {
@@ -629,7 +630,7 @@ export async function findSubaccountByVerseId(userId, verseId) {
     throw error;
   }
 
-  return data?.subaccount || null;
+  return withoutCachedDmReadPositions(data?.subaccount) || null;
 }
 
 /**
@@ -684,7 +685,7 @@ export async function reactivateSubaccount(subaccountId) {
     .maybeSingle();
 
   if (error) throw error;
-  return data;
+  return withoutCachedDmReadPositions(data);
 }
 
 /**

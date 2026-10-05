@@ -1,3 +1,4 @@
+import { withoutCachedDmReadPositions } from "./contracts/dmThreadCachePrivacy.js";
 import {getBlockedUserIds,getBlockedByUserIds} from "../roraArch/models/blockModel.js";
 import { foundingAtFor } from "./founding/foundingProjection.js";
 import { inviteTokenHash } from "../roraArch/contracts/inviteToken.js";
@@ -447,7 +448,7 @@ export async function fetchSubAccountUser(userId, verseType, verseId) {
 
     if (error) throw error;
     const rows = Array.isArray(data) ? data : [];
-    if (rows.length === 1) return rows[0];
+    if (rows.length === 1) return withoutCachedDmReadPositions(rows[0]);
     if (rows.length === 0) return null;
 
     logger.warn(
@@ -496,7 +497,7 @@ export async function fetchSubAccountUser(userId, verseType, verseId) {
 
   if (!subAcc) return null;
 
-  return { ...subAcc, membership };
+  return withoutCachedDmReadPositions({ ...subAcc, membership });
 }
 
 export async function resolveVerseIdByName(verseName) {
@@ -583,7 +584,7 @@ export async function updateAccSettingsForUserVerse(userId, verseType, nextAccSe
     .single();
 
   if (error) throw error;
-  return data;
+  return withoutCachedDmReadPositions(data);
 }
 
 export async function updateAccSettingsForSubAccId(subAccId, accSettings) {
@@ -595,7 +596,7 @@ export async function updateAccSettingsForSubAccId(subAccId, accSettings) {
     .single(); // <- important
 
   if (error) throw error;
-  return data;
+  return withoutCachedDmReadPositions(data);
 }
 
 export async function updateProfileDataForSubAccId(
@@ -648,7 +649,7 @@ export async function updateProfileDataForSubAccId(
     metadataSnapshot: pd,
   }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
-  return data;
+  return withoutCachedDmReadPositions(data);
 }
 
 export async function isUsernameTakenInVerseSubaccounts({
@@ -818,7 +819,11 @@ export async function getDmThreadsByIds({ threadIds, verseType, selfSubAccId }) 
           userId: sub?.user_id ?? null,
           versetype: sub?.versetype || verseType,
           profiledata: sub?.profiledata || {},
-          lastReadAt: row.last_read_at || null,
+          // `other` and `others` reuse these entries; never disclose a peer's
+          // raw position through any of the three thread representations.
+          ...(String(row.subaccount_id) === String(selfSubAccId)
+            ? { lastReadAt: row.last_read_at || null }
+            : {}),
         };
       });
 
@@ -1041,7 +1046,7 @@ export async function searchSubAccounts({ verseType, query, limit = 8, excludeUs
     .limit(limit);
 
   if (error) throw error;
-  return data || [];
+  return (data || []).map(withoutCachedDmReadPositions);
 }
 
 
@@ -1053,7 +1058,7 @@ export async function fetchSubAccountById({ subAccId }) {
     .maybeSingle();
 
   if (error) throw error;
-  return data;
+  return withoutCachedDmReadPositions(data);
 }
 
 export async function findDirectDmThreadIdBetweenRpc({ verseType, meSubAccId, targetSubAccId }) {
@@ -1313,7 +1318,7 @@ export async function getActiveChatMembers({ verseType, channelKey, windowSec = 
   return (pres || [])
     .map((p) => {
       const s = byId.get(p.subaccount_id);
-      return s ? { ...s, last_seen_at: p.last_seen_at } : null;
+      return s ? { ...withoutCachedDmReadPositions(s), last_seen_at: p.last_seen_at } : null;
     })
     .filter(Boolean);
 }
@@ -1370,7 +1375,7 @@ export async function fetchSubAccountsByIds({ subAccIds = [], verseType = null }
 
   const { data, error } = await q;
   if (error) throw error;
-  return data || [];
+  return (data || []).map(withoutCachedDmReadPositions);
 }
 
 export async function countFeedEventsForSubAcc({ subAccId, verseType, windowDays = null }) {
@@ -1444,7 +1449,7 @@ export async function listSubAccountsByVerseType({ verseType, pageSize = 1000, m
     if (from >= safeMax) break;
   }
 
-  return rows.slice(0, safeMax);
+  return rows.slice(0, safeMax).map(withoutCachedDmReadPositions);
 }
 
 export async function listFeedUserProfilesByVerse({

@@ -11,6 +11,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { noteFirstJoin } from "../health/healthSignalRecorder.js";
+import { withoutCachedDmReadPositions } from "../contracts/dmThreadCachePrivacy.js";
 
 function normalizeVerseType(value) {
   return String(value || "").trim().toLowerCase();
@@ -65,7 +66,7 @@ export async function resolveSelfVerseIdentity(userId, verseId) {
     .maybeSingle();
 
   if (error) throw error;
-  return data || null;
+  return withoutCachedDmReadPositions(data) || null;
 }
 
 /**
@@ -119,7 +120,7 @@ export async function createSelfVerseIdentity(user, verse, role = "member") {
   // active). Detached and best-effort: observing a join is not part of
   // joining, and this must never fail one.
   void noteFirstJoin({ verseId, userId: Number(user.id) });
-  return row;
+  return withoutCachedDmReadPositions(row);
 }
 
 /**
