@@ -774,6 +774,7 @@ function MainShellInner({ customStageContent = null }) {
     setFilter: setInboxFilter,
     refreshInbox,
     loadMore: loadMoreInbox,
+    acknowledgeEvent: acknowledgeInboxEvent,
     markEventRead: markInboxEventRead,
     markAllRead: markAllInboxRead,
     dismissEvent: dismissInboxEvent,
@@ -1338,13 +1339,13 @@ function MainShellInner({ customStageContent = null }) {
   const openInboxEvent = useCallback((event) => {
     if (!event) return;
 
-    if (String(event?.status || "").toLowerCase() === "unread") {
-      markInboxEventRead(event.id);
-    }
+    // A tap acknowledges the row (inbox v2): an event is read; a
+    // conversation's messages are read by opening it, not by the inbox.
+    void acknowledgeInboxEvent(event.id);
 
     const navigated = navigateInboxTarget(event);
     if (navigated) closeInbox();
-  }, [closeInbox, markInboxEventRead, navigateInboxTarget]);
+  }, [acknowledgeInboxEvent, closeInbox, navigateInboxTarget]);
 
   const markInboxItemRead = useCallback((event) => {
     if (!event?.id) return;

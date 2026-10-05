@@ -5433,6 +5433,25 @@ body.main-shell-viewport-lock {
   display: block;
 }
 
+/* A conversation row's picture opens the peer's profile (inbox v2); it looks
+   exactly like the plain picture. */
+.main-inbox-row-avatarBtn {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.main-inbox-row-avatarBtn:focus-visible {
+  outline: 2px solid var(--rora-edge-a24);
+  outline-offset: 1px;
+}
+
 .main-inbox-row-icon {
   position: absolute;
   right: 0;

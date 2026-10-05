@@ -53,6 +53,12 @@ async function mockInbox(page: Page, log: ActionLog) {
     const json = (body: unknown) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
+    // These fixtures are legacy event rows: answer as a server without inbox v2
+    // (404), which the client meets by reading the legacy routes (inboxApi.js).
+    if (url.pathname.includes("/inbox/v2")) {
+      return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "Not found" }) });
+    }
+
     if (url.pathname.endsWith("/inbox/unread-count")) return json({ count: UNREAD });
 
     if (route.request().method() === "POST") {

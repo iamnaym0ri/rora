@@ -2,119 +2,79 @@
  * Inbox rows: everything the client knows about the SHAPE of the server's inbox
  * answer, in one place (8B Main acceptance §2A).
  *
- * Today GET /rora/main/inbox answers one row per `inbox_events` record. A
- * direct message makes one `direct_message_received` record per recipient and
- * message (backend `pushArch/dmNotificationProducer.js`), carrying the
- * sender's id but none of the identity fields the other producers write
- * (`actor_username`, `actor_display_name`, `actor_pfp`), and the read path does
- * not fill them in (`inboxService.getInbox`). That is the "Someone" row, one per
- * message: a server data gap, not something this client can repair.
+ * Contract: docs/mobile/main-inbox-v2-contract-2026-10-05.md (server S-next
+ * 6b88d0c3, backend `roraArch/services/inboxConversationService.js`).
+ * `GET /rora/main/inbox/v2` answers one row per conversation (`dm:<threadId>`,
+ * `itemKind: "conversation"`) and one per other event (`event:<eventId>`,
+ * `itemKind: "event"`, numeric `eventId` kept for the request actions), grouped
+ * and authorized over the WHOLE result before filters and pages, newest
+ * activity first (timestamp with microseconds, then the activity id). Rows
+ * carry the authorized identity the server resolved; a conversation carries its
+ * exact unread message count and the label to show ("0".."9", then "9+").
  *
- * The grouped answer the owner asked for (one row per conversation over the
- * whole result set, with the peer's or the conversation's identity) needs the
- * server, and its shape is not published yet. The names used for it below follow
- * the contract PROPOSAL handed to the coordinator, and this file is the only
- * place that spells them: adopting the published contract changes this file.
- * Until the server says its answer is grouped (`grouping.conversations`), every
- * row is an ordinary event, rendered exactly as before. A client-side collapse
- * of one loaded page is deliberately not done (it would split or hide
- * conversations across "Load more").
+ * When the server has no v2 (404: an older or rolled-back API), `inboxApi.js`
+ * reads the legacy route instead and `normalizeLegacyPage` gives its event rows
+ * the same ids, so nothing above this file knows which one answered.
  *
  * Pure: no React, no network, no Vite globals (node --test runs it).
  */
 
-// The extra query the client sends for the grouped answer, once the server
-// publishes it. Null: today's request, unchanged.
-export const GROUPED_REQUEST = null;
+export const INBOX_V2_BASE = "/rora/main/inbox/v2";
 
 const DM_EVENT = "direct_message_received";
 
-/** Whether an inbox answer is the grouped one (proposal: `grouping.conversations`). */
-export function isGroupedResponse(data) {
-  return data?.grouping?.conversations === true;
+/** A conversation row (one per DM or group), as opposed to an ordinary event row. */
+export function isConversationRow(row) {
+  return row?.itemKind === "conversation" && Boolean(row?.conversation && row.conversation.id != null);
 }
 
-function identityFrom(value) {
-  if (!value || typeof value !== "object") return null;
-  const username = String(value.username || "").replace(/^@/, "").trim();
-  const displayName = String(value.display_name || value.displayName || "").trim();
-  const userId = Number(value.user_id ?? value.userId ?? 0);
-  return {
-    userId: Number.isFinite(userId) && userId > 0 ? userId : null,
-    username: username || null,
-    displayName: displayName || null,
-    avatar: String(value.pfp || value.avatar || "").trim() || null,
-    available: value.available !== false,
-  };
-}
-
-// A conversation row in the client's own shape. The server's names stop here.
-function toConversationRow(row) {
-  const threadId = String(row.thread_id ?? row.threadId ?? "").trim();
-  const exact = Number(row.message_count);
-  const kind = String(row.thread_kind || "").toLowerCase() === "group" ? "group" : "dm";
-  const conversation = row.conversation && typeof row.conversation === "object" ? row.conversation : null;
-  const senders = Array.isArray(row.senders) ? row.senders.map(identityFrom).filter(Boolean) : [];
-  const senderCount = Number(row.sender_count);
-  const at = row.activity_at || row.created_at || null;
-  return {
-    id: String(row.id || `conv:${threadId}`),
-    event_type: DM_EVENT,
-    bucket: row.bucket || "social",
-    status: row.status || "read",
-    created_at: at,
-    nav_target: row.nav_target || { route: "messages", threadId },
-    conversation: {
-      threadId,
-      kind,
-      unreadCount: Number.isFinite(exact) && exact > 0 ? Math.floor(exact) : 0,
-      peer: kind === "dm" ? identityFrom(row.peer) : null,
-      title: conversation ? String(conversation.title || "").trim() || null : null,
-      avatar: conversation ? String(conversation.avatar || "").trim() || null : null,
-      memberCount: conversation && Number(conversation.member_count) > 0 ? Number(conversation.member_count) : null,
-      senders,
-      senderCount: Number.isFinite(senderCount) && senderCount > 0 ? Math.floor(senderCount) : senders.length,
-      latestAt: at,
-    },
-  };
+/** The numeric event id the legacy request routes take (`/inbox/action`), or null. */
+export function legacyEventId(row) {
+  const direct = Number(row?.eventId);
+  if (Number.isSafeInteger(direct) && direct > 0) return direct;
+  const match = /^event:(\d+)$/.exec(String(row?.id ?? ""));
+  if (match) return Number(match[1]);
+  const plain = Number(row?.id);
+  return Number.isSafeInteger(plain) && plain > 0 ? plain : null;
 }
 
 /**
- * The rows of one inbox answer, ready to render. Ordinary events pass through
- * untouched; a grouped answer's conversation rows become the client's
- * conversation rows (see `isConversationRow`).
+ * The server's ordering key for a timestamp: milliseconds and the remaining
+ * microseconds, so two rows a few microseconds apart keep their order (a
+ * JavaScript Date would tie them). Unparseable or missing time sorts last.
  */
-export function normalizeInboxRows(data) {
-  const rows = Array.isArray(data?.events) ? data.events.filter((row) => row && row.id != null) : [];
-  if (!isGroupedResponse(data)) return rows;
-  return rows.map((row) => (row.row_kind === "conversation" ? toConversationRow(row) : row));
+export function inboxTimeKey(value) {
+  const match = /^(.*T\d{2}:\d{2}:\d{2})(?:\.(\d{1,6}))?(Z|[+-]\d{2}:?\d{2})?$/.exec(String(value || ""));
+  if (!match) return 0;
+  const second = Date.parse(`${match[1]}${match[3] || "Z"}`);
+  if (!Number.isFinite(second)) return 0;
+  return second * 1000 + Number((match[2] || "").padEnd(6, "0"));
 }
 
-export function isConversationRow(row) {
-  return Boolean(row?.conversation && typeof row.conversation === "object" && row.conversation.threadId);
+function compareDigits(a, b) {
+  const [x, y] = [String(a ?? "").replace(/^0+/, ""), String(b ?? "").replace(/^0+/, "")];
+  if (!/^\d*$/.test(x) || !/^\d*$/.test(y)) return x < y ? -1 : x > y ? 1 : 0;
+  if (x.length !== y.length) return x.length - y.length;
+  return x < y ? -1 : x > y ? 1 : 0;
 }
 
-const sortTime = (row) => {
-  const time = Date.parse(row?.created_at || "");
-  return Number.isFinite(time) ? time : 0;
-};
-
-function compareKeys(a, b) {
-  const [x, y] = [String(a?.id ?? ""), String(b?.id ?? "")];
-  const [nx, ny] = [Number(x), Number(y)];
-  if (x !== "" && y !== "" && Number.isFinite(nx) && Number.isFinite(ny)) return ny - nx;
-  return y < x ? -1 : y > x ? 1 : 0;
+/** Newest activity first, then the higher activity id, then the row id: the server's order. */
+export function compareInboxRows(a, b) {
+  const time = inboxTimeKey(b?.created_at) - inboxTimeKey(a?.created_at);
+  if (time) return time;
+  const activity = compareDigits(b?.activityId ?? legacyEventId(b), a?.activityId ?? legacyEventId(a));
+  if (activity) return activity;
+  return String(a?.id ?? "").localeCompare(String(b?.id ?? ""));
 }
 
-/** Latest activity first; ties by id, so the order is the same on every load. */
 export function sortInboxRows(rows = []) {
-  return [...rows].sort((a, b) => (sortTime(b) - sortTime(a)) || compareKeys(a, b));
+  return [...rows].sort(compareInboxRows);
 }
 
 /**
  * Merge a later page (or a re-read) into what is shown: one copy per row id,
- * the newer answer wins, then the stable order. A conversation whose activity
- * moved while the first page was on screen therefore stays one row.
+ * the newer answer wins, then the server's order. A conversation that got a new
+ * message while the list was on screen therefore stays one row and moves up.
  */
 export function mergeInboxRows(existing = [], incoming = []) {
   const byId = new Map();
@@ -123,94 +83,228 @@ export function mergeInboxRows(existing = [], incoming = []) {
   return sortInboxRows([...byId.values()]);
 }
 
+function countOf(value) {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/** The inbox counts from a v2 answer (`counts` on a list, top level on unread-count). */
+export function inboxCounts(source = {}) {
+  const activity = countOf(source?.activity);
+  const messages = countOf(source?.messages);
+  const count = source?.count != null ? countOf(source.count) : activity + messages;
+  return { activity, messages, count };
+}
+
+/**
+ * One v2 list answer, checked and ready to render. `stale` when the answer
+ * names another account than the one asking (a late reply across an account
+ * switch): it must be dropped, never shown.
+ */
+export function normalizeInboxPage(data, { account } = {}) {
+  if (Number(data?.version) !== 2 || account == null || Number(data?.account) !== Number(account)) {
+    return { stale: true, mode: "v2", rows: [], counts: inboxCounts(), hasMore: false, nextCursor: null, snapshotToken: null };
+  }
+  const rows = (Array.isArray(data.events) ? data.events : [])
+    .filter((row) => row && typeof row.id === "string" && (row.itemKind === "conversation" || row.itemKind === "event"));
+  return {
+    stale: false,
+    mode: "v2",
+    rows,
+    counts: inboxCounts(data.counts),
+    hasMore: data.hasMore === true && Boolean(data.nextCursor),
+    nextCursor: data.hasMore === true ? data.nextCursor || null : null,
+    snapshotToken: typeof data.snapshotToken === "string" && data.snapshotToken ? data.snapshotToken : null,
+  };
+}
+
+/**
+ * A legacy `GET /rora/main/inbox` answer (no v2 on the server), in the same
+ * row ids as v2. Its events are ungrouped and its actions are event-only.
+ */
+export function normalizeLegacyPage(data) {
+  const rows = (Array.isArray(data?.events) ? data.events : [])
+    .filter((row) => row && row.id != null)
+    .map((row) => ({ ...row, id: `event:${row.id}`, eventId: row.id, itemKind: "event", activityId: String(row.id) }));
+  return {
+    stale: false,
+    mode: "legacy",
+    rows,
+    counts: null,
+    hasMore: data?.hasMore === true,
+    nextCursor: data?.hasMore === true ? data?.nextCursor || null : null,
+    snapshotToken: null,
+  };
+}
+
 /** A message count as shown: exact up to 9, then "9+" (the owner's notification wording). */
 export function messageCountLabel(count) {
-  const n = Math.floor(Number(count) || 0);
+  const n = countOf(count);
   if (n <= 0) return "";
   return n > 9 ? "9+" : String(n);
 }
 
-function newMessagesText(count) {
-  const n = Math.floor(Number(count) || 0);
+function newMessagesText(row) {
+  const n = countOf(row?.unreadCount);
   if (n <= 0) return "No new messages";
-  return `${messageCountLabel(n)} new ${n === 1 ? "message" : "messages"}`;
+  const label = typeof row?.countLabel === "string" && row.countLabel ? row.countLabel : messageCountLabel(n);
+  return `${label} new ${n === 1 ? "message" : "messages"}`;
 }
 
-const handleOf = (identity) => (identity?.username ? `@${identity.username}` : identity?.displayName || null);
+const cleanHandle = (value) => String(value || "").replace(/^@/, "").trim();
+const handleOf = (identity) => {
+  const username = cleanHandle(identity?.username);
+  if (username) return `@${username}`;
+  return String(identity?.name || "").trim() || null;
+};
 
 /**
  * Who a row is from, as the row shows it: `{ name, username, userId, avatar,
- * account, available }`. `name` is null when the answer says nothing about the
- * actor (a DM carrier today): the row then claims no name rather than
- * "Someone". `account` says the row is about a person (default avatar when
- * there is no picture); otherwise it is Rora's own notice.
+ * account, available, group }`. `account` says the row is about a person
+ * (black default avatar when there is no picture); otherwise it is Rora's own
+ * notice and keeps its letter. An identity the server could not show is
+ * "Unavailable account", never a guessed name.
  */
 export function inboxActor(row = {}) {
   if (isConversationRow(row)) {
     const { conversation } = row;
-    if (conversation.kind === "dm") {
-      const peer = conversation.peer;
-      if (!peer || !peer.available) {
-        return { name: peer && !peer.available ? "Unavailable account" : null, username: null, userId: null, avatar: null, account: true, available: false };
-      }
-      return { name: peer.displayName || peer.username, username: peer.username, userId: peer.userId, avatar: peer.avatar, account: true, available: true };
+    if (conversation.kind === "group") {
+      return { name: String(conversation.title || "").trim() || "Group conversation", username: null, userId: null,
+        avatar: conversation.avatar || null, account: false, group: true, available: true };
     }
-    return { name: conversation.title || "Group conversation", username: null, userId: null, avatar: conversation.avatar, account: false, group: true, available: true };
+    const available = row.identityState !== "unavailable" && (Boolean(cleanHandle(row.actor_username)) || Number(row.actor_id) > 0);
+    if (!available) {
+      return { name: "Unavailable account", username: null, userId: null, avatar: null, account: true, group: false, available: false };
+    }
+    const username = cleanHandle(row.actor_username);
+    const userId = Number(row.actor_id);
+    return {
+      name: String(row.actor_display_name || "").trim() || (username ? `@${username}` : "Direct message"),
+      username: username || null,
+      userId: Number.isSafeInteger(userId) && userId > 0 ? userId : null,
+      avatar: conversation.avatar || row.actor_pfp || null,
+      account: true,
+      group: false,
+      available: true,
+    };
   }
-  const username = String(row?.actor_username || "").replace(/^@/, "").trim();
+  const username = cleanHandle(row?.actor_username);
   const displayName = String(row?.actor_display_name || "").trim();
   const userId = Number(row?.actor_id ?? row?.actor_user_id ?? 0);
-  const hasAccount = (Number.isFinite(userId) && userId > 0) || Boolean(username);
+  const unavailable = row?.identityState === "unavailable";
+  const hasAccount = (Number.isFinite(userId) && userId > 0) || Boolean(username) || unavailable;
   return {
     name: displayName || username || null,
     username: username || null,
     userId: Number.isFinite(userId) && userId > 0 ? userId : null,
-    avatar: String(row?.actor_pfp || "").trim() || null,
-    account: hasAccount,
-    available: true,
+    avatar: unavailable ? null : String(row?.actor_pfp || "").trim() || null,
+    account: hasAccount && row?.identityState !== "system",
+    group: false,
+    available: !unavailable,
   };
 }
 
 /**
  * A conversation row's two lines: `{ title, detail }`. A direct message names
- * its peer ("@name · 3 new messages"); a group names itself and who wrote the
- * new messages, never crediting the whole count to the last sender
- * ("@a and @b · 5 new messages", "@a and 2 others · 9+ new messages"). No
- * message text.
+ * its peer ("Peer One" / "@peer.one · 3 new messages"); a group names itself and
+ * who wrote the new messages, never crediting the whole count to the last
+ * sender ("@a and @b · 5 new messages", "@a and 2 others · 9+ new messages").
+ * Senders the server could not authorize are left out of the names, not
+ * guessed. No message text.
  */
 export function conversationCopy(row) {
   if (!isConversationRow(row)) return null;
-  const { conversation } = row;
-  const count = newMessagesText(conversation.unreadCount);
-  if (conversation.kind === "dm") {
-    const peer = conversation.peer;
-    if (!peer || !peer.available) return { title: peer ? "Unavailable account" : "Direct message", detail: count };
-    const handle = handleOf(peer);
-    return { title: peer.displayName || handle || "Direct message", detail: handle && peer.displayName ? `${handle} · ${count}` : count };
+  const count = newMessagesText(row);
+  const actor = inboxActor(row);
+  if (!actor.group) {
+    if (!actor.available) return { title: "Unavailable account", detail: count };
+    const handle = actor.username ? `@${actor.username}` : null;
+    const title = actor.name || handle || "Direct message";
+    return { title, detail: handle && title !== handle ? `${handle} · ${count}` : count };
   }
-  const title = conversation.title || "Group conversation";
-  const handles = conversation.senders.map(handleOf).filter(Boolean);
-  if (conversation.unreadCount <= 0 || handles.length === 0) return { title, detail: count };
-  const total = Math.max(conversation.senderCount, handles.length);
+  const senders = Array.isArray(row.senderSummary?.senders) ? row.senderSummary.senders : [];
+  const handles = senders.map(handleOf).filter(Boolean);
+  if (countOf(row.unreadCount) <= 0 || handles.length === 0) return { title: actor.name, detail: count };
+  const total = Math.max(countOf(row.senderSummary?.senderCount), handles.length);
   const who = total <= 1 ? handles[0]
     : total === 2 && handles.length >= 2 ? `${handles[0]} and ${handles[1]}`
       : `${handles[0]} and ${total - 1} ${total - 1 === 1 ? "other" : "others"}`;
-  return { title, detail: `${who} · ${count}` };
+  return { title: actor.name, detail: `${who} · ${count}` };
 }
 
-/** The dismiss request for one row (proposal: a conversation by `groupId`). */
-export function dismissRequestFor(row) {
-  return isConversationRow(row) ? { groupId: row.id } : { eventId: row?.id };
+/** Whether a row counts as unread on screen: a conversation by its messages, an event by its status. */
+export function rowIsUnread(row) {
+  if (isConversationRow(row)) return countOf(row.unreadCount) > 0;
+  const status = String(row?.status || "").toLowerCase();
+  return status === "unread";
 }
 
-/** A batch dismiss request: today's numeric `eventIds`, plus `groupIds` for conversation rows. */
-export function batchDismissRequest(rows = []) {
-  const eventIds = [];
-  const groupIds = [];
-  for (const row of rows) {
-    if (!row || row.id == null) continue;
-    if (isConversationRow(row)) groupIds.push(row.id);
-    else if (Number.isFinite(Number(row.id))) eventIds.push(Number(row.id));
+/** A row after the user's explicit Mark read (or Mark all read): requests stay actionable. */
+export function rowAfterRead(row, at = new Date().toISOString()) {
+  if (isConversationRow(row)) return { ...row, unreadCount: 0, countLabel: "0", status: "read", acknowledged: true };
+  if (String(row?.status || "").toLowerCase() === "unread") return { ...row, status: "read", read_at: row.read_at || at };
+  return row;
+}
+
+/** A row after it was tapped (acknowledged): an event is read; a conversation keeps its unread messages. */
+export function rowAfterAcknowledge(row, at = new Date().toISOString()) {
+  if (isConversationRow(row)) return { ...row, acknowledged: true };
+  return rowAfterRead(row, at);
+}
+
+/** Whether tapping a row should acknowledge it (it carries something not yet seen). */
+export function shouldAcknowledgeOnOpen(row) {
+  if (isConversationRow(row)) return row.acknowledged !== true;
+  return String(row?.status || "").toLowerCase() === "unread";
+}
+
+/** An inbox error's `{ status, code }` (`{ code }` is the v2 error body). */
+export function inboxError(err) {
+  return { status: Number(err?.response?.status) || 0, code: String(err?.response?.data?.code || "") };
+}
+
+/**
+ * The answer means the snapshot behind an action or a cursor no longer holds:
+ * expired (409), not this account's or tampered (400 invalid token), the
+ * filter changed under a cursor, or an item the snapshot does not contain.
+ * The list is re-read; nothing is retried blindly.
+ */
+export function isSnapshotProblem(err) {
+  const { status, code } = inboxError(err);
+  if (status === 409) return true;
+  return status === 400 && ["invalid_inbox_token", "inbox_cursor_filter_changed", "invalid_inbox_items"].includes(code);
+}
+
+/**
+ * After a re-read caused by an expired or rejected snapshot: may the action the
+ * user asked for be sent again with the fresh snapshot? Only if it would act on
+ * exactly what they saw.
+ * - Acknowledge (a tap): if the row is still there (it never reads a message).
+ * - Mark read / Dismiss: if every row is still there with the same latest
+ *   activity, so newer unseen messages are never read or dismissed with it.
+ * - Mark all read: if nothing changed at all: the same counts, no new rows among
+ *   the re-read ones, and every re-read row they saw with the same activity.
+ */
+export function canRetryAfterRefresh({ action, intended = [], seenRows = [], seenCounts = null, freshRows = [], freshCounts = null } = {}) {
+  const fresh = new Map(freshRows.map((row) => [String(row?.id), row]));
+  if (action === "read-all") {
+    if (!seenCounts || !freshCounts) return false;
+    if (["activity", "messages", "count"].some((key) => Number(seenCounts[key]) !== Number(freshCounts[key]))) return false;
+    const seen = new Map(seenRows.map((row) => [String(row?.id), row]));
+    for (const row of freshRows) {
+      const before = seen.get(String(row?.id));
+      if (!before || String(before.activityId ?? "") !== String(row.activityId ?? "")) return false;
+    }
+    return true;
   }
-  return groupIds.length ? { eventIds, groupIds } : { eventIds };
+  if (!intended.length) return false;
+  return intended.every((row) => {
+    const now = fresh.get(String(row?.id));
+    if (!now) return false;
+    if (action === "ack") return true;
+    return String(now.activityId ?? "") === String(row.activityId ?? "");
+  });
 }
+
+/** The event type a conversation row stands for (used for its icon and label). */
+export const CONVERSATION_EVENT_TYPE = DM_EVENT;

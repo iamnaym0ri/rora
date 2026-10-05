@@ -31,7 +31,7 @@ import {
   isActionableStatus,
   isUnreadLikeStatus,
 } from "../inbox/inboxEventRegistry.js";
-import { conversationCopy, inboxActor, isConversationRow } from "../inbox/inboxRows.js";
+import { conversationCopy, inboxActor, isConversationRow, rowIsUnread } from "../inbox/inboxRows.js";
 import { formatInboxRelativeTime } from "../inbox/inboxTime.js";
 import { DEFAULT_PFP_URL } from "../utils/profileDefaults.js";
 
@@ -72,12 +72,13 @@ export default function MainInboxItem({
 }) {
   const meta = getInboxEventMeta(event?.event_type);
   const Icon = ICON_MAP[meta.icon] || Bell;
-  // One row per conversation, once the server groups direct messages
-  // (inboxRows.js): its peer or its own name, and how many new messages.
-  // Its unread is the conversation's, read by opening it, never by the inbox.
+  // One row per conversation (inbox v2, inboxRows.js): its peer or its own
+  // name, and how many new messages. Its unread is the conversation's: opening
+  // the conversation reads it, and so does the user's explicit Mark read here
+  // (up to the message the inbox saw); a tap on the row only acknowledges it.
   const conversation = isConversationRow(event) ? event.conversation : null;
   const conversationLines = conversation ? conversationCopy(event) : null;
-  const unread = conversation ? conversation.unreadCount > 0 : isUnreadLikeStatus(event?.status);
+  const unread = conversation ? rowIsUnread(event) : isUnreadLikeStatus(event?.status);
   // The action list comes from the registry, so a Verse invite offers
   // Accept/Decline and a join request offers Approve/Decline. Every actionable
   // row used to render the same hardcoded Accept/Reject.
@@ -90,25 +91,35 @@ export default function MainInboxItem({
   const bucketLabel = getInboxBucketLabel(event?.bucket);
   const sourceDomain = String(event?.source_domain || "main").trim().toUpperCase();
   const primaryText = conversationLines?.title || resolvedText || messageText || "Activity update";
-  // Who the row is from. A row that says nothing about its sender (a direct
-  // message's notice, until the server sends the sender) claims no name; a
-  // person without a picture gets the black default avatar (owner), Rora's
-  // own notices keep their letter.
+  // Who the row is from: the identity the server authorized (a name the
+  // server could not show is "Unavailable account", never a guess); a person
+  // without a picture, or whose picture cannot be served, gets the black
+  // default avatar (owner), a group its own picture or the group mark, Rora's
+  // own notices their letter.
   const actor = inboxActor(event);
   const actorName = actor.name;
   const actorInitial = getInboxActorInitial(event);
   const avatar = actor.avatar || "";
   const actorUserId = Number(actor.userId || 0);
   const actorUsername = actor.username || "";
-  const canOpenActor = (!conversation || conversation.kind === "dm")
+  const hasActorProfile = actor.available && !actor.group
     && ((Number.isFinite(actorUserId) && actorUserId > 0) || !!actorUsername);
+  // An event row names its actor in a link; a conversation row already names
+  // its peer in its own lines, so its picture is the way to the profile.
+  const canOpenActor = !conversation && hasActorProfile;
+  const avatarOpensProfile = Boolean(conversation) && hasActorProfile;
   const avatarContent = avatar
-    ? <ProtectedImage src={avatar} alt={actorName || ""} />
+    ? <ProtectedImage src={avatar} alt={actorName || ""} className="main-inbox-row-avatar-img" />
     : actor.group
       ? <UsersRound size={16} aria-hidden="true" />
       : actor.account
         ? <img src={DEFAULT_PFP_URL} alt="" />
         : actorInitial;
+  const openActor = (clickEvent) => {
+    clickEvent.stopPropagation();
+    // The shell opens a profile from `actor_id`/`actor_username`.
+    onOpenActor?.({ ...event, actor_id: actorUserId || null, actor_username: actorUsername || null });
+  };
   const rowLabel = conversationLines ? `${conversationLines.title}, ${conversationLines.detail}` : primaryText;
   const actionPayload = normalizeInboxActionPayload(event?.action_payload) || {};
   const eventType = String(event?.event_type || "").trim().toLowerCase();
@@ -156,9 +167,22 @@ export default function MainInboxItem({
         </div>
       ) : (
         <div className="main-inbox-row-avatarWrap">
-          <span className="main-inbox-row-avatar">
-            {avatarContent}
-          </span>
+          {avatarOpensProfile ? (
+            <button
+              type="button"
+              className="main-inbox-row-avatarBtn"
+              aria-label={`Open ${actorUsername ? `@${actorUsername}` : actorName}'s profile`}
+              onClick={openActor}
+            >
+              <span className="main-inbox-row-avatar">
+                {avatarContent}
+              </span>
+            </button>
+          ) : (
+            <span className="main-inbox-row-avatar">
+              {avatarContent}
+            </span>
+          )}
           <span className="main-inbox-row-icon">
             <Icon size={9} />
           </span>
@@ -177,16 +201,14 @@ export default function MainInboxItem({
           <button
             type="button"
             className="main-inbox-actor-link"
-            onClick={(clickEvent) => {
-              clickEvent.stopPropagation();
-              // The shell opens a profile from `actor_id`/`actor_username`; a
-              // conversation's peer is handed over in that shape.
-              onOpenActor?.(conversation ? { ...event, actor_id: actorUserId || null, actor_username: actorUsername || null } : event);
-            }}
+            onClick={openActor}
           >
             {actorName
               ? `${actorName}${actorUsername && actorName !== actorUsername ? ` · @${actorUsername}` : ""}`
-              : "View profile"}
+              : actorUsername
+                ? `@${actorUsername}`
+                // Only a legacy (pre-v2) answer leaves a person unnamed.
+                : "View profile"}
           </button>
         ) : null}
         {isVerseInvite ? (
@@ -233,7 +255,7 @@ export default function MainInboxItem({
                   ))
                 : null}
 
-              {unread && !actionable && !conversation ? (
+              {unread && !actionable ? (
                 <button
                   type="button"
                   className="main-inline-btn"
