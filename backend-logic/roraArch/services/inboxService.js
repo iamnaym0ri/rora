@@ -17,6 +17,7 @@ import {
 import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import { generateInviteToken, inviteTokenColumns, inviteTokenHash, revealInviteTokenForRecipient, sealInviteTokenForRecipient } from "../contracts/inviteToken.js";
 import { listInboxV2, unreadInboxV2, actInboxV2 } from "./inboxConversationService.js";
+import { friendRequestAvailable, FRIEND_REQUEST_UNAVAILABLE_MESSAGE } from "./inboxFriendRequestAvailability.js";
 
 // ─── Moderation gating for content-related events ────────────
 // Suppresses inbox events for content that has been moderated.
@@ -1495,6 +1496,12 @@ export async function handleInboxAction(req, res) {
     }
 
     if (event.event_type === "friend_request_received") {
+      // Recheck at action time, including for older clients holding a stale
+      // actionable row. Never resolve the historical record on an unavailable
+      // actor/request, and never create a friendship from that record alone.
+      if (!await friendRequestAvailable(event, userId)) {
+        return res.status(409).json({ code: "friend_request_unavailable", message: FRIEND_REQUEST_UNAVAILABLE_MESSAGE });
+      }
       const senderId = event.actor_id;
       const senderUsername = event.actor_username;
 

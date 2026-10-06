@@ -17,6 +17,15 @@ test('requires explicit narrow window, account allowlist and output; refuses cre
     argv.map((v) => v === '2026-10-05T20:10:00Z' ? '2026-10-06T20:10:00Z' : v)]) assert.throws(() => parseOptions(args));
 });
 
+test('profile report fixtures require a bounded explicit UUID allowlist', () => {
+  const report = '00000000-0000-4000-8000-000000000001';
+  assert.deepEqual(parseOptions([...argv, '--report-ids', `${report},${report}`]).reportIds, [report]);
+  assert.deepEqual(options.reportIds, []);
+  for (const value of ['28', 'not-a-report', `${report},`, Array(21).fill(report).join(',')]) {
+    assert.throws(() => parseOptions([...argv, '--report-ids', value]), /invalid_report_allowlist/);
+  }
+});
+
 test('HTTP projection drops query secrets, raw requests and private/unknown paths; upper bound is exclusive', () => {
   const row = { timestamp: '2026-10-05T20:01:00Z', path: '/rora/main/push/display?token=TOPSECRET&e=42', method: 'GET', httpStatus: 200, totalDuration: 7, cookie: 'SECRET' };
   assert.deepEqual(sanitizeHttp(row, options), { at: row.timestamp, method: 'GET', route: '/rora/main/push/display', status: 200, durationMs: 7 });

@@ -13,12 +13,14 @@ node --env-file=/private/backend.env scripts/mainAcceptanceCorrelationReadonly.m
 Required: DATABASE_URL; explicit run, UTC bounds (at most 2 hours), account allowlist.
 Optional: --api-origin https://api.example.com --expected-sha <40 hex>
   --api-deployment <UUID> --dispatcher-deployment <UUID> (RAILWAY_API_TOKEN or BUILD_RAILWAY_TOKEN)
-  --post-ids <controlled numeric fixture IDs> --nse-file <private recorder JSON>
+  --post-ids <controlled numeric fixture IDs> --report-ids <controlled profile report UUIDs>
+  --nse-file <private recorder JSON>
   --limit <1..2000, default 500>. Existing output files are never overwritten.
 No credentials, cookies, raw logs, names, bodies, media URLs or portal paths emitted.
 `;
 
 const id = (value) => /^\d{1,18}$/.test(String(value ?? '')) ? String(value) : null;
+const uuid = (value) => /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(String(value ?? '')) ? String(value).toLowerCase() : null;
 const integer = (value) => Number.isSafeInteger(Number(value)) && Number(value) >= 0 && value != null ? Number(value) : null;
 const sha = (value) => /^[a-f0-9]{40}$/i.test(String(value ?? '')) ? String(value).toLowerCase() : null;
 const fingerprint = (value) => value ? createHash('sha256').update(String(value)).digest('hex').slice(0, 20) : null;
@@ -37,7 +39,7 @@ function instant(value) {
   return typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$/.test(value) && Number.isFinite(Date.parse(value)) ? value : null;
 }
 export function parseOptions(argv) {
-  const allowed = new Set(['run', 'start', 'end', 'accounts', 'out', 'api-origin', 'expected-sha', 'api-deployment', 'dispatcher-deployment', 'post-ids', 'nse-file', 'limit']);
+  const allowed = new Set(['run', 'start', 'end', 'accounts', 'out', 'api-origin', 'expected-sha', 'api-deployment', 'dispatcher-deployment', 'post-ids', 'report-ids', 'nse-file', 'limit']);
   const raw = {};
   for (let i = 0; i < argv.length; i += 2) {
     const key = argv[i]?.replace(/^--/, '');
@@ -54,6 +56,9 @@ export function parseOptions(argv) {
   };
   const options = { run: raw.run, start: raw.start, end: raw.end, accounts: parseIds(raw.accounts), out: raw.out,
     postIds: raw['post-ids'] ? parseIds(raw['post-ids']) : [], limit: Number(raw.limit || 500), nseFile: raw['nse-file'] };
+  const reports = raw['report-ids'] ? raw['report-ids'].split(',') : [];
+  if (reports.length > 20 || reports.some((v) => !uuid(v))) throw new Error('invalid_report_allowlist');
+  options.reportIds = [...new Set(reports.map(uuid))];
   if (!Number.isInteger(options.limit) || options.limit < 1 || options.limit > 2000) throw new Error('invalid_limit');
   if (raw['expected-sha'] && !sha(raw['expected-sha'])) throw new Error('invalid_expected_sha');
   options.expectedSha = sha(raw['expected-sha']);
@@ -190,6 +195,26 @@ export async function collectDatabase(options, client) {
         FROM privilege_audit_log WHERE target_id=ANY($1::text[]) AND created_at >= $2::timestamptz AND created_at < $3::timestamptz
         GROUP BY actor_tier,action_type,target_type,target_id ORDER BY first_at LIMIT $4`, [options.postIds.map((v) => `post:${v}`), ...args.slice(1)]);
     }
+    if (options.reportIds?.length) {
+      // W-M profile reports are explicitly named fixtures, with BOTH normal
+      // reporter and reported account controlled. Never emit their note/body,
+      // raw privileged actor/session identifiers or unrelated audit payload.
+      const reportArgs = [options.accounts, options.start, options.end, options.limit + 1, options.reportIds];
+      await query('profileReportsNow', `SELECT r.id,r.reporter_user_id,r.subject_type,r.subject_id,r.status,r.created_at,r.resolved_at,
+        md5(r.resolved_by::text) AS resolved_by_fingerprint
+        FROM content_reports r WHERE r.id=ANY($5::uuid[]) AND r.subject_type='user_profile'
+        AND r.reporter_user_id=ANY($1::bigint[]) AND r.subject_id=ANY($1::text[])
+        AND (r.created_at >= $2::timestamptz AND r.created_at < $3::timestamptz
+          OR r.resolved_at >= $2::timestamptz AND r.resolved_at < $3::timestamptz)
+        ORDER BY r.created_at,r.id LIMIT $4`, reportArgs);
+      await query('profileReportAudit', `SELECT a.id,a.actor_kind,a.actor_tier,a.action_type,a.target_type,a.target_id,a.created_at,
+        md5(a.actor_account_id::text) AS actor_fingerprint,md5(a.session_id::text) AS session_fingerprint
+        FROM privilege_audit_log a JOIN content_reports r ON r.id::text=a.target_id
+        WHERE r.id=ANY($5::uuid[]) AND r.subject_type='user_profile'
+        AND r.reporter_user_id=ANY($1::bigint[]) AND r.subject_id=ANY($1::text[])
+        AND a.action_type='report_resolved' AND a.created_at >= $2::timestamptz AND a.created_at < $3::timestamptz
+        ORDER BY a.created_at,a.id LIMIT $4`, reportArgs);
+    }
     return { snapshotAt: at.at, readOnly: at.read_only === 'on', timestampZone: 'UTC', ...sections };
   } finally { await client.query('ROLLBACK'); }
 }
@@ -270,6 +295,7 @@ export async function main(argv = process.argv.slice(2)) {
   // External observations intentionally occur after the database transaction has closed.
   const result = { schemaVersion: 1, run: options.run, collectedAt: new Date().toISOString(), mode: 'read_only',
     window: { startInclusive: options.start, endExclusive: options.end }, accountAllowlist: options.accounts, controlledPostAllowlist: options.postIds,
+    controlledProfileReportAllowlist: options.reportIds,
     database, health: await health(options), railway: await railway(options),
     nse: { status: 'not_supplied' },
     evidenceLimits: [
@@ -279,6 +305,7 @@ export async function main(argv = process.argv.slice(2)) {
       'Delivery attempts/state are retained latest state. No historical APS payload is stored in push_deliveries. Provider acceptance is not NSE execution, delivery, sound, wake or lock-screen presentation.',
       'Optional NSE input is supplied recorder evidence, not independently collected phone proof; timestamp pairing is inference without a recorded shared event ID. Diagnostic evidence does not accept a clean install.',
       'Explicit post IDs must be controlled fixtures. Audit projection omits actor identity; actor tier alone does not prove use of the supplied root. Deleted rows/media stages may be absent. Registry cleanup completion does not independently prove byte absence in storage.',
+      'Explicit profile report UUIDs emit only controlled reporter/subject metadata and window-bounded resolution audit. Privileged actor/session MD5 fingerprints are correlation labels, not authentication proof; privately compare them with the verified supplied root actor/session. A missing audit is not a pass, and report status alone does not prove persistence of the best-effort audit.',
       'Every truncated/unavailable section is incomplete evidence. Split the named window or investigate the safe database code; do not interpret empty, truncated or unavailable output as a pass.',
     ] };
   if (options.nseFile) {

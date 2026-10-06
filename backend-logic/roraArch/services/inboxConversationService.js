@@ -1,6 +1,7 @@
 import { readInboxConversationSnapshot, mutateInboxPresentation } from "../models/inboxConversationModel.js";
 import { getUsersByIds } from "../models/verseHubModel.js";
 import { filterPostReferences } from "./mainPostAccess.js";
+import { projectFriendRequestAvailability, FRIEND_REQUEST_UNAVAILABLE_MESSAGE } from "./inboxFriendRequestAvailability.js";
 import { accountEligible, relationAllows } from "../../pushArch/pushEligibility.js";
 import { avatarObjectFor } from "../../pushArch/pushConversation.js";
 import { projectStorageObject } from "../../mediaArch/mediaProjection.js";
@@ -12,7 +13,8 @@ const postIdOf = event => event.nav_target?.postId || event.nav_target?.params?.
   || (["post", "tweet", "main_post", "main_tweet"].includes(event.target_type) ? event.target_id : null);
 export const inboxConversationDeps = {
   snapshot: readInboxConversationSnapshot, mutate: mutateInboxPresentation,
-  filterEvents: (events, userId) => filterPostReferences(events, userId, postIdOf),
+  filterEvents: async (events, userId) => projectFriendRequestAvailability(
+    await filterPostReferences(events, userId, postIdOf), userId),
   users: getUsersByIds,
   identityAllowed: async (viewerId, actorId) => await relationAllows(viewerId, actorId, supabase)
     && await accountEligible(actorId),
@@ -68,7 +70,8 @@ async function presentRows(rows, userId, deps) {
       return { ...row, actor_id: actor?.id || null, actor_username: actor?.username || null,
         actor_display_name: actor?.name || actor?.username || "Unavailable account",
         actor_pfp: actor?.avatar || null, identityState: actor ? "available" : "unavailable",
-        ...(!actor ? { message: "Activity from an unavailable account", body_preview: null,
+        ...(!actor ? { message: row.actionAvailability === "unavailable"
+          ? FRIEND_REQUEST_UNAVAILABLE_MESSAGE : "Activity from an unavailable account", body_preview: null,
           resolved_message: row.resolved_message ? "Activity from an unavailable account" : null } : {}) };
     }
     const { _conversation: c, ...out } = row;

@@ -1,0 +1,19 @@
+(node:18106) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-historical/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-historical/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ lookup failure throws; absent explicit preference allows, mute denies (5.067442ms)
+✔ pending join request targets its current owner without requiring a membership (1.913758ms)
+✔ blocks, account restrictions, expired/removed targets and failed reads refuse or retry (1.062965ms)
+✔ public profile Verse engagement uses publication access; changed access and deleted comment refuse (1.059354ms)
+✔ removed Verse notice remains available; ownership offer requires pending recipient and current owner (0.987927ms)
+✔ friend request withdrawal and friendship removal are current target refusals (0.553352ms)
+✔ restored Verse comments recheck exact membership and current recipe after access (1.697173ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 409.87725

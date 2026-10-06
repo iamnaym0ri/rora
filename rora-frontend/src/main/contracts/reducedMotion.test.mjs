@@ -51,6 +51,33 @@ test("the rising, sliding and zooming entrances are covered", () => {
   assert.match(motionBlock, /\.main-media-like-burst,\s*\.main-profile-tweet-like-burst \{\s*animation: none !important;\s*opacity: 0 !important;/);
 });
 
+test("the phone comment sheet and inbox panel, which are not MobileBottomSheets, do not slide either", () => {
+  // Without these the comments rose and fell on transform transitions, and the
+  // inbox panel's phone rule out-ranked the plain `.main-inbox-overlay` one.
+  assert.match(motionBlock, /\.main-shell-root\.is-phone \.main-media-tile-comments \{\s*transition: visibility 0s !important;/);
+  assert.match(motionBlock, /\.main-shell-root\.is-phone \.main-media-tile-comments\.is-open \{\s*animation: main-reduced-motion-fade \.16s ease !important;\s*transition: none !important;/);
+  assert.match(motionBlock, /\.main-shell-root\.is-phone \.main-media-tile-comments-inner \{\s*transition: none !important;/);
+  assert.match(motionBlock, /\.main-shell-root\.is-phone \.main-inbox-overlay\.is-mobile-sheet \{\s*transition: opacity \.16s ease, visibility 0s linear \.16s !important;/);
+  assert.match(motionBlock, /\.main-shell-root\.is-phone \.main-inbox-overlay\.is-mobile-sheet\.is-visible \{\s*transition: opacity \.16s ease, visibility 0s !important;/);
+});
+
+test("larger text: the labels that clipped wrap or fit, and nothing in the block truncates", () => {
+  for (const selector of [
+    ".main-profile-count-row span",
+    ".profile-activity-deck-tab-label",
+    ".main-profile-tabs button",
+    ".main-verses-mobile-tab span",
+    ".main-verses-mobile-enter",
+    ".main-settings-rail-label",
+    ".main-settings-head",
+  ]) assert.ok(textBlock.includes(selector), selector);
+  assert.doesNotMatch(textBlock, /text-overflow:\s*ellipsis/);
+  // Words stay whole in the profile actions ("Shar|e" broke under `anywhere`).
+  assert.match(textBlock, /\.main-profile-mobile-action span \{[^}]*overflow-wrap: normal;/);
+  // A size that fits divides by the platform's own scale, never multiplies it.
+  for (const fit of textBlock.match(/font-size: min\([^;]+;/g) || []) assert.match(fit, /\/ var\(--rora-text-scale, 1\)\)/, fit);
+});
+
 test("no new rule can apply to the default presentation", () => {
   // Every rule of the reduced-motion block is inside its media query: the
   // block's text after the comment opens with the query and closes with it.
@@ -64,7 +91,8 @@ test("no new rule can apply to the default presentation", () => {
   assert.ok(closedAt > 0);
   assert.equal(body.slice(closedAt + 1).trim(), "", "nothing after the media query in the motion block");
   // Every larger-text rule needs the attribute textScale.js sets only above the design size.
-  const selectors = textBlock.replace(/\/\*[\s\S]*?\*\//g, "").split("}").map((rule) => rule.split("{")[0].trim()).filter(Boolean);
+  const selectors = textBlock.replace(/\/\*[\s\S]*?\*\//g, "").split("}").map((rule) => rule.split("{")[0].trim()).filter(Boolean)
+    .flatMap((list) => list.split(",").map((selector) => selector.trim()));
   assert.ok(selectors.length >= 4);
   for (const selector of selectors) assert.match(selector, /^html\[data-rora-text-scale\] /, selector);
 });

@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-06T02:48:07.133489+00:00",
+  "state": "REVIEWED_BACKEND_FIX_READY_FOR_SERVER_INTEGRATION",
+  "baseCommit": "a242928f5712dbf0f32c5e4f93c3eb9061271a4f",
+  "runbookStep": "0.4",
+  "event": 36,
+  "recipient": 30,
+  "actor": 74,
+  "legacyRequest": 398,
+  "finding": "actor and request exist; actor currently fails existing age eligibility, leaving an impossible unidentified friend action",
+  "repair": "read-time unavailable presentation plus pre-write stale-action guard",
+  "phoneCodeRequired": false,
+  "migrationRequired": false,
+  "productionMutations": 0,
+  "productionActionCalls": 0,
+  "verification": {
+    "inboxRouterPostgrest": {
+      "passed": 15,
+      "failed": 0
+    },
+    "authorityAndProtectedTokens": {
+      "passed": 29,
+      "failed": 0
+    },
+    "pushEligibility": {
+      "passed": 7,
+      "failed": 0
+    },
+    "syntaxServices": 3,
+    "c4Compatibility": "source inspection; no physical acceptance claim"
+  },
+  "liveRuntimeReadAt": "2026-10-06T02:44:58.444Z",
+  "counts": {
+    "v2UnavailableRequestActivity": 0,
+    "visibleSections": [
+      "all",
+      "requests"
+    ],
+    "unreadSection": false,
+    "legacyCountUnchanged": true
+  },
+  "initialFailuresExplained": [
+    "current recovery already contained additive inbox functions; disposable pre-state corrected",
+    "explicit Read-all stamps read_at on pending requests under r2; assertion corrected"
+  ],
+  "cleanup": "cleanup.json",
+  "deployment": "not performed by helper; lead integrates and verifies actual runtime"
+}

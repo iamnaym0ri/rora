@@ -26,13 +26,14 @@ import {
   getInboxBucketLabel,
   normalizeInboxActionPayload,
   getInboxActorInitial,
-  getInboxActorName,
   getInboxEventActions,
   getInboxEventMeta,
   isActionableStatus,
   isUnreadLikeStatus,
 } from "../inbox/inboxEventRegistry.js";
+import { conversationCopy, inboxActor, isConversationRow, rowIsUnread } from "../inbox/inboxRows.js";
 import { formatInboxRelativeTime } from "../inbox/inboxTime.js";
+import { DEFAULT_PFP_URL } from "../utils/profileDefaults.js";
 
 const ICON_MAP = {
   Archive,
@@ -71,25 +72,55 @@ export default function MainInboxItem({
 }) {
   const meta = getInboxEventMeta(event?.event_type);
   const Icon = ICON_MAP[meta.icon] || Bell;
-  const unread = isUnreadLikeStatus(event?.status);
+  // One row per conversation (inbox v2, inboxRows.js): its peer or its own
+  // name, and how many new messages. Its unread is the conversation's: opening
+  // the conversation reads it, and so does the user's explicit Mark read here
+  // (up to the message the inbox saw); a tap on the row only acknowledges it.
+  const conversation = isConversationRow(event) ? event.conversation : null;
+  const conversationLines = conversation ? conversationCopy(event) : null;
+  const unread = conversation ? rowIsUnread(event) : isUnreadLikeStatus(event?.status);
   // The action list comes from the registry, so a Verse invite offers
   // Accept/Decline and a join request offers Approve/Decline. Every actionable
   // row used to render the same hardcoded Accept/Reject.
-  const eventActions = getInboxEventActions(event?.event_type);
-  const actionable = isActionableStatus(event?.status) && meta.actionable && eventActions.length > 0;
-  const messageText = String(event?.message || "").trim();
-  const resolvedText = String(event?.resolved_message || "").trim();
+  const eventActions = conversation ? [] : getInboxEventActions(event?.event_type);
+  const actionable = !conversation && isActionableStatus(event?.status) && meta.actionable && eventActions.length > 0;
+  const messageText = conversation ? "" : String(event?.message || "").trim();
+  const resolvedText = conversation ? "" : String(event?.resolved_message || "").trim();
   const showResolved = resolvedText && resolvedText !== messageText;
-  const rawBodyPreview = getInboxBodyPreview(event);
+  const rawBodyPreview = conversation ? "" : getInboxBodyPreview(event);
   const bucketLabel = getInboxBucketLabel(event?.bucket);
   const sourceDomain = String(event?.source_domain || "main").trim().toUpperCase();
-  const primaryText = resolvedText || messageText || "Activity update";
-  const actorName = getInboxActorName(event);
+  const primaryText = conversationLines?.title || resolvedText || messageText || "Activity update";
+  // Who the row is from: the identity the server authorized (a name the
+  // server could not show is "Unavailable account", never a guess); a person
+  // without a picture, or whose picture cannot be served, gets the black
+  // default avatar (owner), a group its own picture or the group mark, Rora's
+  // own notices their letter.
+  const actor = inboxActor(event);
+  const actorName = actor.name;
   const actorInitial = getInboxActorInitial(event);
-  const avatar = String(event?.actor_pfp || "").trim();
-  const actorUserId = Number(event?.actor_id ?? event?.actor_user_id ?? 0);
-  const actorUsername = String(event?.actor_username || "").replace(/^@/, "").trim();
-  const canOpenActor = (Number.isFinite(actorUserId) && actorUserId > 0) || !!actorUsername;
+  const avatar = actor.avatar || "";
+  const actorUserId = Number(actor.userId || 0);
+  const actorUsername = actor.username || "";
+  const hasActorProfile = actor.available && !actor.group
+    && ((Number.isFinite(actorUserId) && actorUserId > 0) || !!actorUsername);
+  // An event row names its actor in a link; a conversation row already names
+  // its peer in its own lines, so its picture is the way to the profile.
+  const canOpenActor = !conversation && hasActorProfile;
+  const avatarOpensProfile = Boolean(conversation) && hasActorProfile;
+  const avatarContent = avatar
+    ? <ProtectedImage src={avatar} alt={actorName || ""} className="main-inbox-row-avatar-img" />
+    : actor.group
+      ? <UsersRound size={16} aria-hidden="true" />
+      : actor.account
+        ? <img src={DEFAULT_PFP_URL} alt="" />
+        : actorInitial;
+  const openActor = (clickEvent) => {
+    clickEvent.stopPropagation();
+    // The shell opens a profile from `actor_id`/`actor_username`.
+    onOpenActor?.({ ...event, actor_id: actorUserId || null, actor_username: actorUsername || null });
+  };
+  const rowLabel = conversationLines ? `${conversationLines.title}, ${conversationLines.detail}` : primaryText;
   const actionPayload = normalizeInboxActionPayload(event?.action_payload) || {};
   const eventType = String(event?.event_type || "").trim().toLowerCase();
   const isVerseInvite = eventType === "verse_invite_received";
@@ -126,7 +157,7 @@ export default function MainInboxItem({
           handleOpen();
         }
       }}
-      aria-label={selectMode ? `${selected ? "Deselect" : "Select"} ${primaryText}` : primaryText}
+      aria-label={selectMode ? `${selected ? "Deselect" : "Select"} ${rowLabel}` : rowLabel}
     >
       {selectMode ? (
         <div className="main-inbox-row-checkWrap">
@@ -136,9 +167,22 @@ export default function MainInboxItem({
         </div>
       ) : (
         <div className="main-inbox-row-avatarWrap">
-          <span className="main-inbox-row-avatar">
-            {avatar ? <ProtectedImage src={avatar} alt={actorName} /> : actorInitial}
-          </span>
+          {avatarOpensProfile ? (
+            <button
+              type="button"
+              className="main-inbox-row-avatarBtn"
+              aria-label={`Open ${actorUsername ? `@${actorUsername}` : actorName}'s profile`}
+              onClick={openActor}
+            >
+              <span className="main-inbox-row-avatar">
+                {avatarContent}
+              </span>
+            </button>
+          ) : (
+            <span className="main-inbox-row-avatar">
+              {avatarContent}
+            </span>
+          )}
           <span className="main-inbox-row-icon">
             <Icon size={9} />
           </span>
@@ -151,17 +195,20 @@ export default function MainInboxItem({
           <time>{formatInboxRelativeTime(event?.created_at)}</time>
         </div>
 
+        {conversationLines ? <p className="main-inbox-row-sub">{conversationLines.detail}</p> : null}
         {showResolved ? <p className="main-inbox-row-sub">{messageText}</p> : null}
         {canOpenActor ? (
           <button
             type="button"
             className="main-inbox-actor-link"
-            onClick={(clickEvent) => {
-              clickEvent.stopPropagation();
-              onOpenActor?.(event);
-            }}
+            onClick={openActor}
           >
-            {actorName}{actorUsername && actorName !== actorUsername ? ` · @${actorUsername}` : ""}
+            {actorName
+              ? `${actorName}${actorUsername && actorName !== actorUsername ? ` · @${actorUsername}` : ""}`
+              : actorUsername
+                ? `@${actorUsername}`
+                // Only a legacy (pre-v2) answer leaves a person unnamed.
+                : "View profile"}
           </button>
         ) : null}
         {isVerseInvite ? (

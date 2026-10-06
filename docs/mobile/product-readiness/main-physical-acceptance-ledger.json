@@ -1,0 +1,201 @@
+{
+  "schema": "rora-main-physical-acceptance-ledger/1",
+  "updatedAtUtc": "2026-10-06T02:54:42.857019+00:00",
+  "scope": "One shared ledger; device receipts remain primary for physical results",
+  "runbook": "Coordinated Main physical acceptance2026-10-05",
+  "baseline": {
+    "application": "C4 plus usable98b15344 repair; combined C5+ pending",
+    "server": "Step0 rollout pending",
+    "accounts": [
+      28,
+      30
+    ],
+    "push": "r5/protocol2/APNs development"
+  },
+  "evidenceTiers": [
+    "synthetic unit/browser",
+    "disposable current-schema router/DB",
+    "live read-only server",
+    "device-lead installation/UI",
+    "owner sensory/physical"
+  ],
+  "carried": [
+    {
+      "case": "Atomic legacy Main delete/save and profile r1",
+      "state": "passed; retained compatibility proof, no new post UI journey",
+      "evidence": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/receipt.json"
+    },
+    {
+      "case": "C4 Main retirement/history/reflow/menu",
+      "state": "browser passed; device reports carry own C4 checks",
+      "evidence": "docs/reports/phase8b-product-readiness-server-2026-10-05.md"
+    },
+    {
+      "case": "Ordinary historical same-account D3; Block/Unblock",
+      "state": "carry device reports; do not repeat wholesale"
+    }
+  ],
+  "windows": [
+    {
+      "window": "W-A",
+      "controller": "Android",
+      "state": "not_started",
+      "run": null,
+      "startUtc": null,
+      "endUtc": null,
+      "installedArtifacts": null,
+      "deployedSource": null,
+      "fixtureIds": [],
+      "cases": [
+        {
+          "case": "send retry/cardinality/twins/attachment",
+          "state": "pending"
+        },
+        {
+          "case": "history/return/Verse link",
+          "state": "pending"
+        },
+        {
+          "case": "inbox1/2/9+ grouped counts",
+          "state": "pending"
+        },
+        {
+          "case": "open read-only and six-section gestures",
+          "state": "pending"
+        },
+        {
+          "case": "explicit read/dismiss/return/read-all",
+          "state": "pending"
+        },
+        {
+          "case": "natural15-minute expiry and renewed action",
+          "state": "pending"
+        },
+        {
+          "case": "read elsewhere",
+          "state": "pending"
+        },
+        {
+          "case": "peer edit/delete/order",
+          "state": "pending"
+        }
+      ]
+    },
+    {
+      "window": "W-I",
+      "controller": "iMac",
+      "state": "not_started",
+      "run": null,
+      "startUtc": null,
+      "endUtc": null,
+      "installedArtifacts": null,
+      "deployedSource": null,
+      "fixtureIds": [],
+      "cases": [
+        {
+          "case": "owner-observed sound/wake and enrichment",
+          "state": "pending"
+        },
+        {
+          "case": "grouping/badge/warm-cold taps/suppression",
+          "state": "pending"
+        },
+        {
+          "case": "uninterrupted10-minute re-alert",
+          "state": "pending"
+        },
+        {
+          "case": "locked-preview privacy",
+          "state": "pending"
+        },
+        {
+          "case": "read here/elsewhere and inbox actions",
+          "state": "pending"
+        },
+        {
+          "case": "real offline/fallback/draft recovery",
+          "state": "pending"
+        }
+      ]
+    },
+    {
+      "window": "W-S",
+      "controller": "server",
+      "state": "not_started",
+      "run": null,
+      "startUtc": null,
+      "endUtc": null,
+      "installedArtifacts": null,
+      "deployedSource": null,
+      "fixtureIds": [],
+      "cases": [
+        {
+          "case": "normal exact named-session revoke/detach",
+          "state": "pending"
+        },
+        {
+          "case": "GO-gated exact session end retaining binding",
+          "state": "pending"
+        },
+        {
+          "case": "ordinary replacement sign-in/credential generation",
+          "state": "pending"
+        },
+        {
+          "case": "delayed old push privacy/new binding/badge",
+          "state": "pending"
+        },
+        {
+          "case": "restore iPhone28/A1630",
+          "state": "pending"
+        }
+      ]
+    },
+    {
+      "window": "W-M",
+      "controller": "Android then iMac then shared",
+      "state": "not_started",
+      "run": null,
+      "startUtc": null,
+      "endUtc": null,
+      "installedArtifacts": null,
+      "deployedSource": null,
+      "fixtureIds": [],
+      "cases": [
+        {
+          "case": "actual TalkBack/VoiceOver",
+          "state": "pending"
+        },
+        {
+          "case": "real picker/camera allow-deny-cancel/max3",
+          "state": "pending"
+        },
+        {
+          "case": "private video seek/save/export/share",
+          "state": "pending"
+        },
+        {
+          "case": "real two-phone call and controls",
+          "state": "pending"
+        },
+        {
+          "case": "named profile Report/root no-action/audit",
+          "state": "pending"
+        },
+        {
+          "case": "menus/keyboard/back/history/overlays",
+          "state": "pending"
+        },
+        {
+          "case": "comments Reduce Motion",
+          "state": "pending"
+        },
+        {
+          "case": "accepted draft/queue honesty",
+          "state": "pending"
+        }
+      ]
+    }
+  ],
+  "groupOnlyDependency": "Existing controlled adult54 access/eligibility to be asked once by window lead; continue two-account cases if unavailable."
+}

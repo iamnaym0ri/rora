@@ -5,12 +5,12 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests/visual",
   testMatch: [
-    "main-composer-c0.spec.ts",
+    "main-retirement-c4.spec.ts",
     "mobile-profile-phase5.spec.ts",
     "mobile-settings-phase5.spec.ts",
     "mobile-feed-phase2.spec.ts",
   ],
-  grep: /Main create and confirmed delete|tabs render and switch|edit profile sheet opens and closes|share sheet opens and closes|public \/ other profile is phone-safe|private \/ redacted profile renders intentionally|privacy group opens and exposes real controls|connected accounts, legal and session rows are reachable|feed auto-loads older packets|feed empty state remains dock-safe/,
+  grep: /retired Main entry points|Verse creation stays reachable|inbox r2 opening|tabs render and switch|edit profile sheet opens and closes|share sheet opens and closes|public \/ other profile is phone-safe|private \/ redacted profile renders intentionally|privacy group opens and exposes real controls|connected accounts, legal and session rows are reachable|feed auto-loads older packets|feed empty state remains dock-safe/,
   timeout: 60_000,
   fullyParallel: false,
   workers: 1,

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "status": "ROOT_REAUTH_REQUIRED_COLLECTORS_VERIFIED",
+  "sourceReviewed": "a242928f5712dbf0f32c5e4f93c3eb9061271a4f",
+  "liveSourceObserved": "4a2f0b542090ffe3f48935fae3b676febff0ebe4",
+  "root": {
+    "http": 401,
+    "absoluteExpiredAt": "2026-10-06T02:21:29.962Z",
+    "accountStillActive": true,
+    "ownerPrivateReauthenticationRequestedByLead": true,
+    "noRepeatedProbeWhilePending": true
+  },
+  "watcherActive": false,
+  "sessionsMutated": 0,
+  "privilegedActions": 0,
+  "messageWrites": 0,
+  "inboxActions": 0,
+  "collectorChange": "Add explicit profile-report UUID allowlist; controlled reporter and subject, window-bounded metadata/audit fingerprints, no bodies or raw privileged identity",
+  "verification": {
+    "focusedTests": {
+      "passed": 6,
+      "command": "node --test tests/mainAcceptanceCorrelationReadonly.test.mjs"
+    },
+    "postgresProof": {
+      "passed": true,
+      "command": "sg docker -c 'node tests/mainAcceptanceProfileReport.pgproof.mjs'",
+      "checks": [
+        "explicit fixture allowlist",
+        "both controlled accounts",
+        "profile subject type",
+        "time boundaries",
+        "actor/session fingerprints",
+        "no note/payload/raw privileged identity",
+        "read-only snapshot and unchanged rows"
+      ],
+      "cleanup": "disposable container and internal network removed in finally"
+    },
+    "liveReadOnly": {
+      "allSectionsObserved": true,
+      "truncated": false,
+      "apiAndDispatcherLogsReadable": true,
+      "newProfileReportSqlObservedEmpty": true
+    }
+  },
+  "remaining": [
+    "private root reauthentication and successful session recheck",
+    "final website deployment pin owned by lead",
+    "physical installation identity from device leads",
+    "START cues for each named bounded window",
+    "GO W-S REPLACEMENT before exact injected session end"
+  ]
+}

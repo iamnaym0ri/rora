@@ -1,0 +1,64 @@
+[2m[WebServer] [22m(node:17889) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 18 tests using 1 worker
+
+(node:17931) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17931) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/visual/inbox-self-verse.spec.ts:104:3 › inbox — self-Verse events › STATE 1 — action buttons come from the event type, not a hardcoded pair (2.2s)
+  ✓   2 tests/visual/inbox-self-verse.spec.ts:133:3 › inbox — self-Verse events › STATE 2 — the button sends the action the server accepts (1.9s)
+  ✓   3 tests/visual/inbox-self-verse.spec.ts:148:3 › inbox — self-Verse events › STATE 3 — Messages dock badge renders the unread total (978ms)
+  ✓   4 tests/visual/inbox-self-verse.spec.ts:167:3 › inbox — self-Verse events › STATE 4 — self-Verse events file under the right filter tabs (1.7s)
+  ✓   5 tests/visual/inbox-self-verse.spec.ts:190:3 › inbox — self-Verse events › STATE 5 — a join request shows the requester's note exactly once (1.2s)
+  ✓   6 tests/visual/inbox-self-verse.spec.ts:205:3 › inbox — self-Verse events › STATE 6 — every event renders a real label, never the Bell fallback (1.1s)
+  ✓   7 tests/visual/main-retirement-c4.spec.ts:7:3 › retired Main entry points and reachable Settings logout at 390px (4.5s)
+  ✓   8 tests/visual/main-retirement-c4.spec.ts:7:3 › retired Main entry points and reachable Settings logout at 900px (5.3s)
+  ✓   9 tests/visual/main-retirement-c4.spec.ts:7:3 › retired Main entry points and reachable Settings logout at 1440px (5.0s)
+  ✘  10 tests/visual/main-retirement-c4.spec.ts:31:1 › Verse creation stays reachable and profile offers no retired Main posts entry (1.0m)
+(node:19270) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19270) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  11 tests/visual/main-retirement-c4.spec.ts:46:1 › inbox r2 opening is read-only and expiry waits for a renewed explicit action (2.5s)
+  ✓  12 tests/visual/messages-profile-return-history.spec.ts:217:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message theirs) (6.6s)
+  ✓  13 tests/visual/messages-profile-return-history.spec.ts:217:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message mine) (6.5s)
+  ✓  14 tests/visual/messages-profile-return-history.spec.ts:244:3 › Back from a DM participant's profile keeps the conversation › messages that arrived while the profile was open join below without moving the reader (6.3s)
+  ✓  15 tests/visual/messages-profile-return-history.spec.ts:275:3 › Older messages load by themselves near the top › no button; nearing the top loads the next page, and the message being read stays where it was (2.9s)
+  ✓  16 tests/visual/messages-profile-return-history.spec.ts:295:3 › Older messages load by themselves near the top › opening a conversation asks for nothing older until the reader scrolls (4.5s)
+  ✓  17 tests/visual/messages-profile-return-history.spec.ts:303:3 › Older messages load by themselves near the top › page by page to the start of the conversation, then nothing more is asked (3.7s)
+  ✓  18 tests/visual/messages-profile-return-history.spec.ts:322:3 › Older messages load by themselves near the top › a page that fails leaves the conversation on screen and offers Try again (6.0s)
+
+
+  1) tests/visual/main-retirement-c4.spec.ts:31:1 › Verse creation stays reachable and profile offers no retired Main posts entry
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'More profile actions', exact: true })[22m
+
+
+      39 |   await page.goto("/profile/visual_user");
+      40 |   await waitForAppReady(page, ".main-profile-section");
+    > 41 |   await page.getByRole("button", { name: "More profile actions", exact: true }).click();
+         |                                                                                 ^
+      42 |   await expect(page.getByRole("button", { name: "Main posts", exact: true })).toHaveCount(0);
+      43 |   await expect(page.getByRole("button", { name: "Account settings", exact: true })).toBeVisible();
+      44 | });
+        at /home/iamnaym0ri/projects/rora-p8b-main/rora-frontend/tests/visual/main-retirement-c4.spec.ts:41:81
+
+    Error Context: test-results/main-retirement-c4-Verse-c-749f1-no-retired-Main-posts-entry/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/main-retirement-c4-Verse-c-749f1-no-retired-Main-posts-entry/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/main-retirement-c4-Verse-c-749f1-no-retired-Main-posts-entry/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/visual/main-retirement-c4.spec.ts:31:1 › Verse creation stays reachable and profile offers no retired Main posts entry
+  17 passed (2.1m)

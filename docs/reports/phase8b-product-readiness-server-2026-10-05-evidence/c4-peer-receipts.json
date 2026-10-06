@@ -1,0 +1,539 @@
+{
+  "observedAtUtc": "2026-10-06T02:54:42.971Z",
+  "peers": [
+    {
+      "track": "android",
+      "blob": "5e52bf447e5b41437f40e96f959c20c185c0d95d",
+      "status": {
+        "schema": "rora-product-readiness-status/1",
+        "track": "android",
+        "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
+        "stage": "2. Main (active)",
+        "trackState": "ANDROID_PREFLIGHT_READY on C4 (A16 verified 02:29Z, 6 Oct); W-A prepared, not started (no test traffic sent); waiting for SERVER_PREFLIGHT_READY, IOS_PREFLIGHT_READY and the owner's START W-A; not MAIN_ANDROID_READY",
+        "updatedAtUtc": "2026-10-06T02:30:27Z",
+        "branch": "android/phase8b-device-testing",
+        "ownerDecisions": [
+          {
+            "atUtc": "2026-10-05T~22:17Z",
+            "givenTo": "android track directly (owner); for the coordinator",
+            "decision": "Rora Main has no tweets or posts any more. A Main profile shows only Verse posts (the Verses a member makes, which behave as posts in Main). No option to make or view tweets/posts is shown to members.",
+            "supersedes": "brief \u00a76 'Main posts must remain reachable' (profile Posts surface) and 'Keep Create on Main as the first phone-menu item'",
+            "applied": "53803f26 (Main posts surface reverted whole) + 7c71eb67 (every tweet/post composer entry removed: phone menu, desktop top bar, Overview and Verse-preview tablet pills)"
+          },
+          {
+            "atUtc": "2026-10-05T~22:25Z",
+            "givenTo": "android track directly (owner)",
+            "decision": "Remove the logout button from the menu.",
+            "applied": "7c71eb67 (phone menu sheet's Log out removed; signing out stays in Settings: header Log out and Sessions > Sign out)"
+          },
+          {
+            "atUtc": "2026-10-05T~22:25Z",
+            "givenTo": "iPhone track directly (owner), with 'make sure the android picks up on this change'",
+            "decision": "DM history loads older messages automatically instead of a 'Load older' button",
+            "applied": "8af46d8b (iPhone track, shared code) reviewed and merged by Android in 21c6ba73"
+          }
+        ],
+        "candidate": {
+          "id": "C4",
+          "sha": "21c6ba73172838347093ef9b8c3755ef9e932e04",
+          "integrationReady": true,
+          "supersedes": "C3 ff8380da8d432bab8fc4e640aa6767b583a136ce (and C2, C1): an iPhone that has not taken them can take C4 directly",
+          "kind": "shared JS/CSS plus the already-published iOS native repairs 01a5e36c; no Android-native change; the iPhone gets everything by merging this SHA (its own 01a5e36c is inside, so the merge brings only shared code to it)",
+          "contents": [
+            "b864faaa + d9f954a1 inbox v2 client per contract r2: one row per conversation with authorized identity and protected picture, exact counts and 9+; every action is sent under the snapshot its rows were shown from; an expired/rejected snapshot re-reads and tells the user, nothing is ever resent automatically (server finding INBOX_FRESH_TOKEN_RETRY fixed; its counterexample is a regression test)",
+            "bc1d372e Command Panel launcher opens on a plain click (screen-reader activation), once per tap, never after a drag",
+            "84193268 DM history: every loaded page, cursors and the reading position survive the participant-profile round-trip",
+            "53803f26 + 7c71eb67 owner decisions: no tweet/post surfaces or Create anywhere; no Log out in the phone menu (Settings keeps it)",
+            "20480424 accessibility: one text scale (iOS text-size-adjust read live; Android probe; never stacked), larger text without clipping, Reduce Motion fades for comments and the inbox panel",
+            "61ff3b96 iOS 01a5e36c merged (D4b, D4c, D5, rora:text-scale dispatch; the dispatch is harmless: no listener, the style change is followed directly)",
+            "ff8380da Android Back inside a self-Verse no longer minimizes Rora (entries without a history index step back; the Verse's own popstate owners decide)",
+            "21c6ba73 merge of 8af46d8b (owner request via the iPhone track): older DM messages load by themselves near the top, no 'Load older' button; the message being read stays in place as pages land; a failed older page shows 'Couldn't load older messages.' with Try again in place"
+          ],
+          "forTheIphone": "state, not a work order: the shared changes since C0 that are WebKit-visible are the inbox v2 rows/actions, the history round-trip, the launcher click, the removed Create/Main posts/Log out entries, the text-scale mark (XXXL -> 1.35 from first load, live to AX3 -> 2, default -> none) and the reduced-motion fades; the Back fix is Android-only behaviour in shared code (the iPhone has no hardware Back; its swipe-back already stepped history); plus the auto-loading history from the iPhone track's own 8af46d8b, now in the combined candidate"
+        },
+        "codeTip": {
+          "sha": "21c6ba73172838347093ef9b8c3755ef9e932e04",
+          "tested": {
+            "test:account-state": "195/195",
+            "test:mobile": "165 pass, 3 skipped (the iOS Swift suites run on the Mac)",
+            "legalBindings": "306/306, activationAllowed false",
+            "eslint": "clean on changed files"
+          }
+        },
+        "inputs": {
+          "server": {
+            "sha": "6b88d0c3a341061a2e078bde50852f3663331330",
+            "mergedVia": "38a910cf85739dd9a7cbfd81f47aa73e2f0c43fb (docs-only successor)"
+          },
+          "android": "a8bda4575b7af72dc44712ade4980cad3f63f7cc",
+          "ios": {
+            "textSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
+            "checkpointDocs": "5124908aae2600d4367b008e860a20261a454e19",
+            "buildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc",
+            "nativeRepairs": "01a5e36cef4535410e2dc644b318985490c42183 (consumed in 61ff3b96)"
+          },
+          "rejected": [
+            {
+              "ref": "origin/main 77ffc6d8 (server code 4a2f0b542090ffe3f48935fae3b676febff0ebe4)",
+              "decision": "not merged into the phone candidate (deferred, not disputed)",
+              "why": "its backend changes (profile posts r1, transactional Main save/delete, inbox r2 clarification) change no phone app code: the phones call the deployed server; its frontend is a reviewed subset of C0 re-applied as new commits (merge base 38a910cf), so a merge would conflict across ~128 shared files without adding phone behaviour. Per server-status.json the server takes C1+ into main by its own process; unifying the branch histories is for the server/coordinator at convergence",
+              "checkedAtUtc": "2026-10-05T22:53:37Z"
+            }
+          ],
+          "serverObserved": {
+            "status": "server-status.json at 77ffc6d8: MAIN_SERVER_STABLE, deployed 4a2f0b54 (API 921fc395, dispatcher 54b37d62)",
+            "inboxContract": "r2",
+            "profilePostsContract": "r1 (/rora/main/profile/:userId/posts) has no client after the owner's decision"
+          },
+          "iosSharedForAndroid": "8af46d8b57f3b5f498e922bbd26526414cc3da14 (origin/ios/dm-auto-older; consumed in 21c6ba73)"
+        },
+        "ownedFileAreas": [
+          "rora-frontend/src/** (shared JS/CSS)",
+          "rora-frontend/android/** (Android native)",
+          "docs/mobile/product-readiness/android-status.json",
+          "docs/reports/phase8b-product-readiness-android-2026-10-05*"
+        ],
+        "installed": {
+          "a16": {
+            "device": "Galaxy A16 SM-A166U, Android 16 (384 x 832 dp, dpr 2.8125)",
+            "build": "pr-7",
+            "appSource": "21c6ba73172838347093ef9b8c3755ef9e932e04 (= C4)",
+            "apkSha256": "f465a385d26aaf620cfc1e0a1c2c962a0464d70259b36b2d6c8a26572ba57f26",
+            "apkBytes": 25041034,
+            "webAssets": "159 files, digest af3f3555...5011, APK = synced",
+            "signer": "laptop debug signer 2883ac87...1556",
+            "version": "1.0.0 (2)",
+            "installedAtUtc": "2026-10-05T22:46:54Z",
+            "account": "mr.jj (30)",
+            "pushBinding": "active, protocol 2, tag 1a9835e1 (launch probe 22:47Z)"
+          },
+          "iphone": "not reported by this track; see ios-status.json"
+        },
+        "server": {
+          "deployedReported": "6b88d0c3 (server report); the live v2 inbox and content routes answered as documented through the A16 session",
+          "contracts": {
+            "notification": "r5, protocol 2, cohort 28,30, development APNs",
+            "inbox": "docs/mobile/main-inbox-v2-contract-2026-10-05.md"
+          }
+        },
+        "checks": [
+          {
+            "what": "inbox v2 open/rows/identity/pictures/Load more; actions with harness-answered POSTs (read, expired-token resend, changed-no-resend, dismiss, read-all, ack)",
+            "build": "pr-1",
+            "result": "PASS (live list; harness actions)"
+          },
+          {
+            "what": "DM history profile round-trip",
+            "build": "pr-1 FAIL (80 -> 40, scroll 0) / pr-2 PASS (80 kept, same message at the same offset, scrollTop 500)"
+          },
+          {
+            "what": "Command Panel launcher: element.click() and a real tap each open the Verse menu once; Exit Verse leaves",
+            "build": "pr-2",
+            "result": "PASS"
+          },
+          {
+            "what": "held Main create 201 in_review + composer wording; Main posts surface",
+            "build": "pr-2",
+            "result": "PASS, then retired by owner decision (code reverted; fixtures 3477-3479 deleted, 404)"
+          },
+          {
+            "what": "menus: no Create on Main / top Create / composer anywhere; no Log out in the phone menu; no Main posts in profile sheets; Settings keeps Log out",
+            "build": "pr-3",
+            "result": "PASS"
+          },
+          {
+            "what": "accessibility batch: text-scale mark at font 1.0/1.3/2.0, declared 150% read as 1.5 (not stacked), no clipping at any of the three on Verse Hub/profile/Settings, Settings rows reachable, Reduce Motion fades (inbox panel, comments, menu sheet) vs slides at normal motion; phone settings restored",
+            "build": "pr-4",
+            "result": "PASS"
+          },
+          {
+            "what": "inbox r2: expired token -> exactly one POST, live re-read, in-place 'Your inbox was out of date...' notice, no resend; all other inbox cases unchanged",
+            "build": "pr-5 (61ff3b96; inbox code identical in C3)",
+            "result": "PASS"
+          },
+          {
+            "what": "Android Back in a self-Verse via real taps (cold start, dock Verse Hub, Enter): before the fix the launcher became the resumed activity on the first Back (pr-5); after it, Back 1 steps within the Verse and Back 2 returns to the Verse Hub, Rora never leaves the foreground",
+            "build": "pr-5 FAIL / pr-6 PASS"
+          },
+          {
+            "what": "regressions on C3: launcher click/tap, menus (no Create, no Log out, Settings Log out), launch/binding",
+            "build": "pr-6",
+            "result": "PASS"
+          },
+          {
+            "what": "auto-loading history: no button; scrolling near the top loads 40 -> 80 -> 120 through the opaque before cursor, the message being read stays in view; profile round trip keeps 120 rows, same message within 1 px, scrollTop 500 -> 499",
+            "build": "pr-7",
+            "result": "PASS"
+          },
+          {
+            "what": "DM attachment refusals (13 MiB, .exe, empty, 4 files, staged + removed) judged by the server's per-surface rules, in place, with no POST to the server",
+            "build": "pr-7",
+            "result": "PASS"
+          }
+        ],
+        "unresolvedFindings": [
+          {
+            "id": "S-1 (server, observation)",
+            "state": "an old actionable friend request whose sender is now 'Unavailable account' still offers Accept/Reject in inbox v2",
+            "repro": "account 30, event:36"
+          },
+          {
+            "id": "A-6 (shared, default size, not on the A16)",
+            "state": "recorded by the accessibility helper in Chromium phone emulation only: at 360 px, 'Edit profile' and 'Connections' clip a few px at the default size, and on 360x740 Settings rows sit below the fold with no scroll; Overview's membership hero cuts content at 360/384 px and 200 %. Not reproduced on the A16 (384 px): to check on small phones",
+            "repro": "helper report phase8b-a11y-text-scale-clipping-motion-2026-10-05.md"
+          },
+          {
+            "id": "A-5",
+            "state": "dormant Main composer still asks with window.confirm('Discard this draft?'); unreachable since 7c71eb67 (no entry point); kept for a later removal of the whole composer",
+            "repro": "n/a (no entry point)"
+          },
+          {
+            "id": "V-1 (Verse stage, product call)",
+            "state": "the Verse 'seal' lets Showcase's own history entries through, so the second Back from a Showcase Verse returns to the Verse Hub (same as an iPhone swipe back). Before ff8380da Android Back minimized the app instead. Whether Back may return to the origin or must stay sealed is for the Verse stage",
+            "repro": "runs/verse-back-pr-6.json"
+          },
+          {
+            "id": "S-2 (server/product follow-up)",
+            "state": "existing Main tweets/posts stay stored and unreachable in the app after the owner's decision; the profile posts route r1 has no client",
+            "repro": "account 30 has two of its own"
+          },
+          {
+            "id": "S-3 (server, website)",
+            "state": "the website runs the reviewed C0 subset; C3 removes Create on Main/the composer entry everywhere (owner decision) and carries the fixed inbox client; the website follows when the server integrates C3 by its own process",
+            "repro": "server-status.json 77ffc6d8 (C0 website integration, Create live there)"
+          }
+        ],
+        "testWindow": {
+          "active": "none",
+          "reserved": "W-A next (Android leads) after all three preflights and the owner's START W-A",
+          "acknowledgement": "Android sends no test traffic, changes no account and runs no inbox action before START W-A"
+        },
+        "nextRunnableWork": [
+          "W-A with the owner: inbox live traffic (iPhone sends 1, then 1, then 8 [8B test] messages to the A16 with the DM closed; then Mark read / Dismiss + 1 more / Mark all read live) using scripts/inbox-live-step.mjs; send/lost-response cases with msgs-closure-check.mjs",
+          "W-M with the owner: real TalkBack pass (Command Panel launcher, inbox, menus), Report submission with the server's moderator, one call, private video seek/export",
+          "Verse/Command Panel inventory (read-only helper running) for the next stage"
+        ],
+        "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched",
+        "peerObservation": {
+          "ios": "ad2fa491 (docs only; its receipt at 22:50:41Z still reads android-status from a 22:19Z fetch, before C1-C4); its code 01a5e36c and 8af46d8b are both consumed in C4",
+          "server": "77ffc6d8 (docs on 4a2f0b54): MAIN_SERVER_STABLE / DEPENDENCY_ONLY; its INBOX_FRESH_TOKEN_RETRY finding is fixed in C3 (d9f954a1); its PROFILE_UI_CONTRACT is void by the owner's decision"
+        },
+        "runbook": "Coordinated Main physical acceptance (docs/parking.md, 5 Oct 2026): Step 0 preflight",
+        "checkpoint": "ANDROID_PREFLIGHT_READY",
+        "preflight": {
+          "verifiedAtUtc": "2026-10-06T02:28:58.229Z",
+          "testBaseline": {
+            "app": "C4 21c6ba73172838347093ef9b8c3755ef9e932e04 (branch tip 81577329 differs in docs only: 0 non-docs files)",
+            "server": "reported deployed 4a2f0b542090ffe3f48935fae3b676febff0ebe4; server preflight pending (catching up to C4)"
+          },
+          "install": {
+            "apkSha256": "f465a385d26aaf620cfc1e0a1c2c962a0464d70259b36b2d6c8a26572ba57f26 (installed base.apk pulled and hashed 02:28Z = pr-7 build)",
+            "bytes": 25041034,
+            "version": "1.0.0 (2)",
+            "lastUpdate": "2026-10-05T22:46:54Z",
+            "signer": "laptop debug signer 2883ac87...1556 (no release-signing switch)"
+          },
+          "account": {
+            "id": 30,
+            "username": "mr.jj"
+          },
+          "push": {
+            "binding": "active",
+            "protocol": 2,
+            "displayCredentialStored": true,
+            "attachmentTagPrefix": "1a9835e1",
+            "phoneNotifications": {
+              "enabled": true,
+              "setUpBefore": true
+            }
+          },
+          "phone": {
+            "network": "online (Wi-Fi, active default network)",
+            "doNotDisturb": "off (zen_mode 0)",
+            "permissions": {
+              "POST_NOTIFICATIONS": "granted",
+              "CAMERA": "not granted (one-time grant from J2 lapsed, as expected)",
+              "RECORD_AUDIO": "not granted (the W-M call will ask)"
+            },
+            "webview": "Chrome/153.0.8010.36"
+          },
+          "leftovers": {
+            "recoveryStoreRows": [
+              {
+                "key": "draft:message:main:2",
+                "kind": null,
+                "account": 30,
+                "ageMin": 219,
+                "state": null,
+                "draft": {
+                  "hasText": false,
+                  "files": 0
+                }
+              }
+            ],
+            "unsentSubmissions": 0,
+            "note": "one empty DM draft row (no text, no files); no action rows, so no unsent fixture retry",
+            "harness": "adb: DevTools forward tcp:9222 only (the W-A driver's channel), no reverse ports, no stored test credentials"
+          },
+          "baselines": {
+            "inboxCounts": {
+              "activity": 4,
+              "messages": 0,
+              "count": 4
+            },
+            "dm2": {
+              "unreadCount": 0,
+              "countLabel": "0",
+              "status": "read",
+              "acknowledged": false,
+              "activityId": "1813",
+              "title": "@iamnaym0ri",
+              "identity": "available"
+            },
+            "messagesUnread": {
+              "direct": 0,
+              "lookInto": 0,
+              "total": 0
+            },
+            "thread2NewestMessageId": 228,
+            "inboxRows": 7
+          },
+          "evidence": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/preflight-android.json, runs/launch-preflight.json"
+        }
+      }
+    },
+    {
+      "track": "ios",
+      "blob": "e88836cee06b05dfcfa455a11cea6a08b9b2332c",
+      "status": {
+        "schema": "rora-product-readiness-status/1",
+        "track": "ios",
+        "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
+        "stage": "2. Main (active)",
+        "trackState": "IOS_PREFLIGHT_READY for the coordinated Main physical acceptance: the iPhone runs C4 (verified on the device and against the archive); iMac automation PAUSED for W-A; ready to lead W-I on the owner's START W-I; W-S follows the server; not MAIN_IOS_READY",
+        "updatedAtUtc": "2026-10-06T02:41:59Z",
+        "branch": "ios/phase-8b-device-testing",
+        "codeTip": {
+          "sha": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad",
+          "tree": "ffbd3382b8decd3f8ff9bb488542bb8134be9e3d",
+          "what": "merge of Android C4 21c6ba73172838347093ef9b8c3755ef9e932e04 (integration-ready) into the iOS branch; every non-docs file identical to C4 (git diff --name-only 21c6ba73 7e0b1ca7: docs only)",
+          "iosNativeInside": "01a5e36cef4535410e2dc644b318985490c42183 (consumed by Android in 61ff3b96)",
+          "iosSharedInside": "8af46d8b57f3b5f498e922bbd26526414cc3da14 (owner request; consumed by Android in 21c6ba73)",
+          "sharedAppCodeChangedByIos": "8af46d8b only (owner request), published on ios/dm-auto-older and merged by Android",
+          "tested": {
+            "legalBindings": "306, 0 mismatched, 0 missing",
+            "test:mobile": "168/168 (C4's 165 + the 3 iOS Swift suites)",
+            "test:account-state": "195/195",
+            "xcode": "Debug BUILD SUCCEEDED and Release ARCHIVE SUCCEEDED from the clean tree at 7e0b1ca7, identity OK, 0 debug dylibs in Release"
+          }
+        },
+        "integrationReadiness": {
+          "ready": true,
+          "scope": "the iPhone runs C4 exactly; iOS has no unconsumed in-scope code (01a5e36c and 8af46d8b are inside C4)",
+          "deviceProof": "C4 iMac-alone checks PASS (evidence/device/c4-installed-results.json); owner-window rows pending"
+        },
+        "inputs": {
+          "commonB": "6397f654d895604caede416f54693beeedb30b41",
+          "iosTextSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
+          "iosBuildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc (parent 5124908aae2600d4367b008e860a20261a454e19, docs; the helper is in 698541d3, not in 5124908a)",
+          "androidObserved": {
+            "statusReceipt": "android-status.json updatedAtUtc 22:53:37Z: C4 21c6ba73 integration-ready, A16 runs C4 (pr-7, installed 22:46:54Z)",
+            "candidateConsumed": "C4 21c6ba73 (merged 7e0b1ca7, installed 22:53:06Z)",
+            "superseded": "C0 32b75fb0 (mcc0n1), T1 test build (14f76140)"
+          },
+          "serverObserved": {
+            "statusReceipt": "server-status.json at 77ffc6d8 (updatedAtUtc 21:54:25Z), MAIN_SERVER_STABLE",
+            "deployed": "4a2f0b542090ffe3f48935fae3b676febff0ebe4 (server-verified 21:47:28Z; API revision 921fc395, dispatcher 54b37d62)"
+          },
+          "rejected": []
+        },
+        "ownedFileAreas": [
+          "rora-frontend/ios/** (iOS native, signing/build)",
+          "rora-frontend/scripts/mobile/notificationPlan.test.mjs (runs the iOS Swift fixtures)",
+          "docs/mobile/product-readiness/ios-status.json",
+          "docs/reports/phase8b-product-readiness-ios-2026-10-05*"
+        ],
+        "installed": {
+          "iphone": {
+            "device": "iPhone 11 (iPhone12,1), iOS 27.0 (24A437), wired, paired, Developer Mode, DDI services",
+            "build": "c4 (Debug, inspectable for the owner windows)",
+            "appSource": "C4 21c6ba73 via 7e0b1ca7 (non-docs identical)",
+            "configuration": "Debug, Apple Development, team 9W8CN9V8NR, com.rorasocial.app 1.0.0 (1), extension com.rorasocial.app.NotificationService, aps-environment development, applinks app.rorasocial.com + rorasocial.com, communication notifications, keychain groups",
+            "installedUtc": "2026-10-05T22:53:06Z (in place via devicectl, data kept; bundle container 6C819119-FEDD-43C0-A6CE-8DA8DBDF07E2)",
+            "sha256": {
+              "App": "864a59683cfb7e82da4dd829b2d3857033e4f7d78a0143d8dcae3294fb6777e5",
+              "NSE": "dea4ed701b60ff527c68ea89aec8523c167567bfc8e48d6a0b37c775dec9a7ba",
+              "index.html": "bec1e8de8d79229dc32498d96081dd03391f144b0949348a119edd125c060f20"
+            },
+            "webManifest": {
+              "files": 159,
+              "sha256": "84cc740b1830c9973d08ff1693baa70e3ab424d2da00132cb356b63a706dd003"
+            },
+            "previous": "T1 test build (22:45:38Z) <- mcc0n1 C0+native (22:06:44Z) <- mcb1 B (18:53:39Z)",
+            "account": "28 iamnaym0ri, signed in; /push/badge 2 (messages 0, inbox 2) at 22:53:31Z; notificationCapabilities 2",
+            "settings": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false"
+          },
+          "releaseArchive": {
+            "source": "7e0b1ca7 (= C4)",
+            "App": "a347da17bd5352586b366852e1e76fcae23265db41ad9999544a3b29dba48187",
+            "NSE": "9ce931ad85045e550c2acb9c2bd6b4f63dc2bb419ca8a0651119e37a1bdc7658",
+            "webManifest": "84cc740b (= Debug)",
+            "debugDylibs": 0,
+            "distributionProof": false
+          }
+        },
+        "contracts": {
+          "notification": "r5, protocol 2, cohort 28,30, development APNs (unchanged; no re-enrolment, no key change)",
+          "inbox": "r2 docs/mobile/main-inbox-v2-contract-2026-10-05.md (server)",
+          "profilePosts": "r1 docs/mobile/main-profile-posts-contract-2026-10-05.md (server)"
+        },
+        "unresolvedFindings": [
+          {
+            "id": "I-3 bottom sheets animate under Reduce Motion (shared CSS; Android A-4)",
+            "owner": "android",
+            "state": "C4: profile sheet and inbox overlay PASS; comments sheet visual in W-M",
+            "repro": "Reduce Motion on: .main-mobile-sheet transition 0.28s/0.3s transform, animation main-mobile-sheet-rise 0.32s (B)"
+          },
+          {
+            "id": "I-5 inbox identity/grouping (shared UI; Android A-1; server v2 live)",
+            "owner": "android",
+            "state": "C4 read-only PASS; 1/2/10 counts, swipes and explicit actions need W-I/W-M traffic",
+            "repro": "B: legacy /rora/main/inbox renders one row per DM message from 'Someone'"
+          },
+          {
+            "id": "U1 cold tap with the scene-based delegate",
+            "owner": "ios",
+            "state": "W-I step (warm/cold taps)",
+            "repro": "notification-centre delegate is set at scene connection; connectionOptions.notificationResponse not consumed"
+          },
+          {
+            "id": "W-S binding replacement path",
+            "owner": "server (action) / coordinator (scheduling)",
+            "state": "prepared",
+            "repro": "The server moves a binding only when its named session ended without a detach (pushRegistrationService transferOnce); end-session, logout and password change all detach; idle timeout 30 days. Genuine replacement needs the server to end exactly the iPhone session in the session store, then an ordinary sign-in as mr.jj (scripts \u00a74a-4f)"
+          },
+          {
+            "id": "I-7 transient inbox list stall (observation, not reproduced)",
+            "owner": "server (correlation); android (client UX if it recurs)",
+            "state": "12/12 later samples 1.0-1.25 s; no deployment; no limiter on the route",
+            "repro": "02:34:46Z-~02:36:40Z: three inbox openings on the iPhone stayed on the skeleton; GET /rora/main/inbox/v2?filter=all&limit=50 unanswered until the 12 s client timeout while a parallel unread-count answered in 944 ms; please check API/edge latency for that route and account 28 in that window"
+          },
+          {
+            "id": "I-3 Reduce Motion comments sheet",
+            "owner": "android",
+            "state": "CLOSED in preflight: Feed comments fade 0.16 s, close at once (02:43Z)",
+            "repro": "n/a"
+          }
+        ],
+        "testWindow": {
+          "active": "none",
+          "next": "W-A (Android leads; iMac paused), then W-I (iMac leads on START W-I)",
+          "reserved": "owner available; windows run in runbook order",
+          "acknowledgement": "iOS acknowledges W-A: no iPhone automation during it; the owner operates the iPhone only for Android's cues"
+        },
+        "matchingSource": "ESTABLISHED for C4: iPhone runs C4 21c6ba73 (7e0b1ca7, non-docs identical; installed 22:53:06Z); A16 runs C4 (android-status 22:53:37Z: pr-7 installed 22:46:54Z); server 4a2f0b54 (server-status MAIN_SERVER_STABLE). Different platform binaries/signatures as expected",
+        "fixtures": {
+          "created": [
+            "block relation 28->54 at 23:00:4xZ (profile UI)"
+          ],
+          "restored": [
+            "unblocked 23:00:5xZ; GET /rora/main/settings/blocks/relation/54 -> relation null"
+          ],
+          "ownerCleanup": [
+            "discard the unsent 'Shared from Rora' compose in iOS Mail (18:39:45Z)"
+          ]
+        },
+        "nextRunnableWork": [
+          "wait for START W-I (after W_A_DONE); then run W-I per the scripts, one cue at a time, preserving the 10-minute re-alert interval",
+          "W-S: perform only the server-requested local actions",
+          "W-M: iPhone segment after Android's"
+        ],
+        "deviceChecksOnC0": {
+          "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c0-mcc0n1-results.json",
+          "tier": "real app on the real iPhone, WebKit DOM driven through Web Inspector; system settings through the accessibility-audit session",
+          "textSize": "PASS: live 135 % (probe 21.59 px, marker 1.35 via one rora:text-scale event), live 200 % (marker 2), cold 200 %, back to default (marker removed)",
+          "reducedMotion": "PASS for the profile sheet: 0.16 s fade in/out, no transform; default motion unchanged",
+          "clipping": "open (Android A-4): see report \u00a73",
+          "inboxV2Snapshot": "one dm row @mr.jj with actor and protected picture, unread 0; counts 2/0/2 = /push/badge 2",
+          "dmHistoryRoundTrip": "FAIL as on B (Android A-3): 80 rows at 500 -> profile -> Back -> 40 rows at 0"
+        },
+        "report": "docs/reports/phase8b-product-readiness-ios-2026-10-05.md",
+        "sharedChangesForAndroid": [
+          {
+            "what": "DM history loads by itself near the top; no 'Load older messages' button (owner request to the iPhone track, 2026-10-05 ~22:25Z: 'add auto pagination instead of a button ... make sure the android picks up on this change')",
+            "commit": "8af46d8b57f3b5f498e922bbd26526414cc3da14",
+            "branch": "ios/dm-auto-older",
+            "base": "7c71eb67 (Android head at the time); merges cleanly onto it",
+            "files": [
+              "rora-frontend/src/main/messages/lib/olderHistory.js (new)",
+              "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+              "rora-frontend/src/main/messages/MessagesSection.jsx",
+              "rora-frontend/src/main/main.css",
+              "rora-frontend/src/main/contracts/olderHistory.test.mjs (new)",
+              "rora-frontend/tests/visual/messages-profile-return-history.spec.ts"
+            ],
+            "ask": "Android (shared JS owner): please merge into C1 for both phones",
+            "integrationReady": true,
+            "tested": "contracts 6/6; test:account-state 192/192; test:mobile 156/156; eslint clean; Playwright messages-profile-return-history 7/7 Chromium 145 and 7/7 WebKit 26; negative control (landing disabled) fails in WebKit, as it must; not legal-bound",
+            "deviceProof": "PASS on the iPhone (T1, iOS 27): open asks nothing; 300 px from the top -> note, 80 rows in 926 ms, message being read unmoved (194 at -5 px); page by page to the start (131), none asked after. evidence/device/t1-autoolder-results.json",
+            "ownerRequestUtc": "2026-10-05T~22:25Z",
+            "state": "consumed by Android in C4 21c6ba73; PASS on the iPhone on C4"
+          }
+        ],
+        "ownerDecisionsObserved": [
+          "Main has no tweets or posts; members post to Main by making a Verse (Android 53803f26, 7c71eb67)",
+          "Log out removed from the phone menu; Settings keeps it (Android 7c71eb67)",
+          "DM older history loads automatically, no button (to the iPhone track; 8af46d8b)"
+        ],
+        "deviceChecksOnC4": {
+          "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c4-installed-results.json",
+          "tier": "real app on the real iPhone, Web Inspector DOM-driven, accessibility-audit settings; iMac alone",
+          "PASS": [
+            "older DM history loads by itself (920 ms, reading position unmoved, to the start, nothing asked after)",
+            "history after the participant profile (131 rows, position identical)",
+            "phone menu without Create on Main or Log out",
+            "inbox v2 read-only: one named DM row with picture, no 'Someone', opening reads nothing",
+            "Command Panel launcher opens on a pointer-free click",
+            "text size: one scale, live 135/200 %, cold 200 %, default unmarked, no stacking",
+            "no larger-text clipping on Feed/Messages/Overview/Profile/Settings at 135/200 %",
+            "Reduce Motion: profile sheet and inbox overlay fade",
+            "Block/Unblock 28->54 through the profile UI, restored"
+          ],
+          "notLocated": [
+            "comments sheet under Reduce Motion (probe did not find its container): W-M visual"
+          ]
+        },
+        "ownerActionsNeeded": [
+          "Reserve W-I (~45 min): owner at the iPhone + typing cues on the A16",
+          "Reserve W-S (~25 min): owner + the server for \u00a74a (end exactly the named iPhone session in the session store, no detach)",
+          "Reserve W-M sections: VoiceOver, photo/file pickers and camera permission, one call, playback/export, keyboard, Report submission with the server",
+          "Discard the unsent 'Shared from Rora' compose in Mail"
+        ],
+        "checkpoint": "IOS_PREFLIGHT_READY",
+        "preflight": {
+          "state": "IOS_PREFLIGHT_READY",
+          "verifiedUtc": "2026-10-06T02:26Z-02:42Z",
+          "runbook": "Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md (coordinator)",
+          "testBaseline": {
+            "application": "C4 21c6ba73172838347093ef9b8c3755ef9e932e04",
+            "iosMerge": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad (non-docs identical to C4)",
+            "server": "4a2f0b542090ffe3f48935fae3b676febff0ebe4 per /health at 02:41Z (SERVER_PREFLIGHT_READY not yet published at 02:42Z)"
+          },
+          "installed": "com.rorasocial.app 1.0.0 (1) in bundle container 6C819119-FEDD-43C0-A6CE-8DA8DBDF07E2 (the C4 install of 22:53:06Z); CoreDevice stash of the last install = App 864a5968\u2026, NSE dea4ed70\u2026, index bec1e8de\u2026; installed-copy re-verified: codesign OK, team 9W8CN9V8NR, IDs, entitlements (aps development, applinks, communication, keychain groups), web manifest 84cc740b\u2026",
+          "archive": "c4-release-7e0b1ca7.xcarchive re-verified: App a347da17\u2026, NSE 9ce931ad\u2026, codesign OK, 0 debug dylibs, web manifest 84cc740b (= installed); Apple Development, not distribution",
+          "device": "iPhone 11, iOS 27.0, booted, Developer Mode, DDI, paired, tunnel connected",
+          "account": "28 iamnaym0ri signed in; owner record 28",
+          "binding": "native binding check: active (618 ms) at 02:31Z; notificationCapabilities 2 (extension + shared credential storage); binding tag prefix 1fe7994b",
+          "permission": "notifications granted; 0 delivered",
+          "counts": "/push/badge 2 (messages 0, inbox 2); inbox v2 count activity 2 / messages 0; Messages rail 0; dm:2 unread 0",
+          "network": "online; API reached in 314-831 ms",
+          "settings": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false",
+          "pendingFixtures": "none: no unresolved send in the recovery store; tap journal empty; no test harness or credential-bearing tooling in the build; one 9 h-old DM composer draft for 28 left untouched",
+          "automation": "PAUSED for W-A (no device driving, app control, probes, sends or reads until START W-I); no watcher left running",
+          "scripts": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/w-sessions-iphone.md (v2, runbook-corrected: W-I run label WI1, W-S iPhone actions, W-M iPhone segment)",
+          "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/preflight-results.json"
+        }
+      }
+    }
+  ]
+}

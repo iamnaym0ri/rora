@@ -102,11 +102,9 @@ test.describe("mobile-shell-phase1", () => {
     await page.locator(".main-inbox-overlay.is-mobile-sheet").getByRole("button", { name: "Close inbox" }).click();
     await expect(page.locator(".main-inbox-overlay.is-mobile-sheet")).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Create on Main" }).click();
-    await expect(page.locator(".main-composer-overlay.is-mobile-sheet")).toBeVisible();
-    await expect(page.locator(".main-composer-shell.is-mobile-sheet")).toBeVisible();
-    await page.getByRole("button", { name: "Close composer" }).click();
-    await expect(page.locator(".main-composer-overlay.is-mobile-sheet")).toHaveCount(0);
+    // Main has no tweets or posts (owner, 2026-10-05): nothing opens the composer.
+    await expect(page.getByRole("button", { name: "Create on Main" })).toHaveCount(0);
+    await expect(page.locator(".main-composer-overlay")).toHaveCount(0);
   });
 
   test("phone marker is inactive at tablet width", async ({ page }) => {

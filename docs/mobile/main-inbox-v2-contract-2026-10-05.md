@@ -42,6 +42,16 @@ authenticated session. V2 handler responses use `Cache-Control: private, no-stor
   replacing historical actor copy. For Accept/Decline and other request actions,
   keep using `POST /rora/main/inbox/action` with numeric `eventId` and the existing
   `action` value; do not send `event:<id>` to that legacy endpoint.
+  A historically pending friend request whose actor is currently unavailable or
+  whose exact sender/recipient request is no longer pending has presentation
+  `status: "unavailable"`, `actionAvailability: "unavailable"`, empty actions and
+  navigation, and “This friend request is currently unavailable.” It stays in
+  All/Requests, but not Unread or `counts.activity`. The stored event/request is
+  unchanged; if current authority becomes valid again it returns as actionable.
+  Clients must not infer accept/reject availability from event type alone.
+  A stale `POST /inbox/action` is rechecked and returns 409 with
+  `code: "friend_request_unavailable"` and the same message, before any write.
+  This additive presentation does not change the legacy list/count routes.
 - Direct rows name the peer; group rows name the conversation and return an
   authorized sender summary. A two-sender group stays one row. No message bodies,
   peer read positions, storage URLs or raw media object keys are added. `avatar`

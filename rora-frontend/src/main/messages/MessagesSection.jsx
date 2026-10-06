@@ -80,6 +80,8 @@ import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js";
+import { conversationMemory } from "./lib/conversationMemory.js";
+import { readReadingAnchor } from "./lib/readingAnchor.js";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -134,37 +136,6 @@ function continuesMessageGroup(previous, message, { sender, replyTo, startsUnrea
   if (dateKeyFromIso(previous.createdAt) !== dateKeyFromIso(message.createdAt)) return false;
   const gap = new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime();
   return Number.isFinite(gap) && gap >= 0 && gap <= MESSAGE_GROUP_WINDOW_MS;
-}
-
-// The conversation list and the latest messages of recent conversations, for
-// the account on screen, kept in memory only (never stored). Coming back to
-// Messages, or to a conversation from someone's profile, then shows them at
-// once and refreshes quietly, instead of two seconds of "Loading" after every
-// return (8B device test; owner: navigating should feel smooth). Another
-// account never reads it, and nothing here marks anything read: read credit
-// still waits for a real load (loadedThreadRef).
-const CONVERSATION_MEMORY_MESSAGES = 40;
-const CONVERSATION_MEMORY_THREADS = 12;
-const conversationMemory = { userId: null, threads: null, messages: new Map() };
-function conversationsFor(userId) {
-  return userId != null && conversationMemory.userId === String(userId) ? conversationMemory : null;
-}
-function rememberConversations(userId, { threads, threadId, messages } = {}) {
-  if (userId == null) return;
-  if (conversationMemory.userId !== String(userId)) {
-    conversationMemory.userId = String(userId);
-    conversationMemory.threads = null;
-    conversationMemory.messages = new Map();
-  }
-  if (threads) conversationMemory.threads = threads;
-  if (threadId != null && messages) {
-    const key = String(threadId);
-    conversationMemory.messages.delete(key);
-    conversationMemory.messages.set(key, messages.slice(-CONVERSATION_MEMORY_MESSAGES));
-    while (conversationMemory.messages.size > CONVERSATION_MEMORY_THREADS) {
-      conversationMemory.messages.delete(conversationMemory.messages.keys().next().value);
-    }
-  }
 }
 
 function isMessagePhoneSwipeExcludedTarget(target) {
@@ -446,8 +417,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const callAttemptRef = useRef(0);
   const threadsRef = useRef([]);
   const mainSinceCursorRef = useRef(null);
-  // Which thread `messages` currently holds (set by full loads), and the newest
-  // message already credited as read per thread. See the read-credit effect.
+  // Which thread `messages` currently holds (set by full loads, and by a
+  // conversation coming back whole from memory), and the newest message
+  // already credited as read per thread. See the read-credit effect.
   const loadedThreadRef = useRef(null);
   const readCreditRef = useRef(new Map());
   // The same as loadedThreadRef, as state, so the read credit runs again when a
@@ -498,17 +470,19 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const phoneNestedSheetTimerRef = useRef(null);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
-  const [threads, setThreads] = useState(() => conversationsFor(user?.id)?.threads || []);
+  const [threads, setThreads] = useState(() => conversationMemory.threads(user?.id) || []);
   const [contacts, setContacts] = useState([]);
   const [selectedThreadId, setSelectedThreadId] = useState(threadIdFromUrl);
   const [messages, setMessages] = useState(() => (
-    selectedThreadId != null ? conversationsFor(user?.id)?.messages.get(String(selectedThreadId)) || [] : []
+    selectedThreadId != null ? conversationMemory.conversation(user?.id, selectedThreadId)?.rows || [] : []
   ));
   const [pagination, setPagination] = useState({ hasMore: false, nextBefore: null, nextSince: null, limit: 40 });
   const [threadError, setThreadError] = useState("");
-  const [loadingThreads, setLoadingThreads] = useState(() => !conversationsFor(user?.id)?.threads);
+  const [loadingThreads, setLoadingThreads] = useState(() => !conversationMemory.threads(user?.id));
   const [loadingThread, setLoadingThread] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  // The last older page did not come: the list stays as it is, with a note.
+  const [olderError, setOlderError] = useState(false);
   // A DM no longer locks the composer while it sends: sendMainMessage queues it.
   const sending = false;
   const [editingMessageId, setEditingMessageId] = useState(null);
@@ -679,6 +653,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           const scroller = chatBodyRef.current;
           return scroller ? Math.max(0, Math.round(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight)) : 0;
         })(),
+        // The message being read and where it sits: the way back can find a
+        // longer or shorter list, where a distance alone lands elsewhere.
+        scrollAnchor: readReadingAnchor(chatBodyRef.current),
       },
     };
     // The phone's system Back pops history to this entry, so it carries the
@@ -855,7 +832,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!silent) {
       if (appendOlder) setLoadingOlder(true);
       else if (!since) setLoadingThread(true);
-      if (!since) setThreadError("");
+      if (!since) {
+        setThreadError("");
+        setOlderError(false);
+      }
     }
 
     try {
@@ -972,6 +952,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       return nextMessages;
     } catch (error) {
+      // An older page that did not come leaves the conversation on screen as it
+      // was; the note above the list says so and offers to try again. (It used
+      // to replace the whole conversation with "Failed to load conversation.")
+      if (appendOlder) {
+        if (!silent) setOlderError(true);
+        return [];
+      }
       // A full load superseded on its way speaks for nothing: its answer would
       // have been dropped too.
       if (!since && !silent && (!full || seq === threadLoadRef.current.seq)) {
@@ -1201,7 +1188,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   useEffect(() => {
     loadMetadata();
     // A remembered list is already on screen: refresh it without a spinner.
-    refreshThreads({ silent: Boolean(conversationsFor(user?.id)?.threads) });
+    refreshThreads({ silent: Boolean(conversationMemory.threads(user?.id)) });
     loadContacts("");
     loadLookInto();
     // The account is fixed for this mount (a switch remounts the shell).
@@ -1216,7 +1203,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [contactQuery, loadContacts]);
 
   // A conversation seen recently opens on its remembered messages, before the
-  // first paint, while the load below refreshes them without a spinner.
+  // first paint, while the load below refreshes them without a spinner. The
+  // one open last comes back whole (conversationMemory.js): every page "Load
+  // older" brought, where it asks from next, and the since cursor. Coming back
+  // from a profile opened in it found only its newest 40 messages, refreshed
+  // by a one-page load, so the older pages and the place being read were gone
+  // (iPhone, 8B Main closure). Its load is now a reread of everything shown
+  // (threadPaging.js), which takes no page away.
   const rememberedThreadRef = useRef(null);
   // Rereads skip a conversation that is not on screen and mark it here; it is
   // reread once when it is back (see rereadOpenConversation).
@@ -1228,7 +1221,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     rememberedThreadRef.current = null;
     if (activeMode !== "main" || !selectedThreadId) return;
     if (loadedThreadRef.current === String(selectedThreadId)) return;
-    const remembered = conversationsFor(user?.id)?.messages.get(String(selectedThreadId));
+    const memory = conversationMemory.conversation(user?.id, selectedThreadId);
+    const remembered = memory?.rows;
     if (!remembered?.length) {
       // Its opening load starts in an effect, after the first paint: until
       // then it is loading, never "No messages yet." (8B round 3, a cold
@@ -1238,6 +1232,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
     rememberedThreadRef.current = String(selectedThreadId);
     setMessages(remembered);
+    if (memory.paging) {
+      // Back whole: `messages` holds this conversation as its loads left it,
+      // so the load below rereads all of it, "Load older" asks from where the
+      // loaded history ends, and since loads go on from its newest message.
+      loadedThreadRef.current = String(selectedThreadId);
+      loadedRowsRef.current = remembered.length;
+      shownRowsRef.current = remembered;
+      olderCursorRef.current = olderCursorAfter(memory.paging.pagination);
+      mainSinceCursorRef.current = memory.paging.sinceCursor;
+      if (memory.paging.pagination) setPagination(memory.paging.pagination);
+    }
     // The account is fixed for this mount (a switch remounts the shell).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeMode, selectedThreadId]);
@@ -1246,11 +1251,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     shownRowsRef.current = messages;
     if (activeMode !== "main" || !selectedThreadId) return;
     if (loadedThreadRef.current !== String(selectedThreadId)) return;
-    rememberConversations(user?.id, { threadId: selectedThreadId, messages });
+    conversationMemory.rememberConversation(user?.id, selectedThreadId, messages, {
+      pagination,
+      sinceCursor: mainSinceCursorRef.current,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages]);
+  }, [messages, pagination]);
   useEffect(() => {
-    if (!loadingThreads && threads.length) rememberConversations(user?.id, { threads });
+    if (!loadingThreads && threads.length) conversationMemory.rememberThreads(user?.id, threads);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [threads, loadingThreads]);
 
@@ -1260,12 +1268,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const summary = (threadsRef.current || []).find((row) => String(row?.id) === String(selectedThreadId));
     const unreadCount = Number(summary?.unreadCount || 0);
     let cancelled = false;
-    const quiet = rememberedThreadRef.current === String(selectedThreadId);
+    // Quiet when its messages are already on screen: remembered, or still held.
+    const held = loadedThreadRef.current === String(selectedThreadId);
+    const quiet = held || rememberedThreadRef.current === String(selectedThreadId);
     // This full load supersedes a reread owed to it.
     if (staleMainThreadRef.current === String(selectedThreadId)) staleMainThreadRef.current = null;
     threadLoadOrderRef.current.reset();
-    // "Load older" still holds the last conversation's cursor until this load lands.
-    olderCursorRef.current = null;
+    // "Load older" still holds the last conversation's cursor until this load
+    // lands. A conversation `messages` still holds (back whole) keeps its own.
+    if (!held) olderCursorRef.current = null;
     loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: quiet }).then((rows) => {
       if (cancelled) return;
       if (unreadCount > 0 && rows.length > 0) {
@@ -1302,7 +1313,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const activeThreadLoading = activeMode === "main" ? loadingThread : loadingLookIntoThread;
   const chatBodyRef = useRef(null);
   const lastActiveMessage = activeMode === "main" ? messages[messages.length - 1] : lookIntoMessages[lookIntoMessages.length - 1];
-  const { bottomRef, awayFromBottom, jumpToBottom } = useMessageScroll({
+  // loadOlderMessages is defined further down (it needs the composer's state);
+  // the hook reaches it through this ref.
+  const loadOlderRef = useRef(null);
+  const askOlderPage = useCallback(() => (loadOlderRef.current ? loadOlderRef.current() : false), []);
+  const { bottomRef, awayFromBottom, jumpToBottom, loadOlder: askForOlderPage } = useMessageScroll({
     scrollerRef: chatBodyRef,
     restoreRef: scrollRestoreRef,
     conversationKey: activeConversationKey,
@@ -1311,9 +1326,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // loads, never on silent refreshes.
     ready: !activeThreadLoading && activeMessageCount > 0 && (!isPhone || phoneThreadOpen),
     messageCount: activeMessageCount,
-    // A message just sent from here always brings the view down to it.
+    // A message just sent from here always brings the view down to it. Only a
+    // new newest message can be one: "Load older" and a restored list leave it.
+    lastMessageKey: lastActiveMessage ? String(lastActiveMessage.id ?? lastActiveMessage.messageId ?? "") : null,
     lastMessageMine: Boolean(lastActiveMessage?.pending)
       || (activeMode === "main" && String(lastActiveMessage?.senderId || "") === String(user?.id || "")),
+    // Older history loads by itself near the top (owner, 2026-10-05: no
+    // "Load older" button); after a failed page only "Try again" asks again.
+    canLoadOlder: activeMode === "main" && Boolean(pagination?.hasMore && pagination?.nextBefore) && !loadingOlder && !olderError,
+    loadingOlder: activeMode === "main" && loadingOlder,
+    onReachTop: askOlderPage,
   });
 
   // Read is credited here: once per newest message, and only while that
@@ -2240,7 +2262,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
     if (!intent.threadId) return;
     restoredThreadIntentRef.current = token;
-    scrollRestoreRef.current = { key: `main:${intent.threadId}`, fromBottom: Number(intent.scrollFromBottom) || 0 };
+    scrollRestoreRef.current = {
+      key: `main:${intent.threadId}`,
+      fromBottom: Number(intent.scrollFromBottom) || 0,
+      anchor: intent.scrollAnchor || null,
+    };
     setActiveMode("main");
     setLeftRailTab("dms");
     setSelectedThreadId(intent.threadId);
@@ -2417,14 +2443,20 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     !!selectedGif
   );
 
-  const loadOlderMessages = useCallback(async () => {
-    if (activeMode !== "main") return;
-    if (!selectedThreadId || !pagination?.hasMore || !pagination?.nextBefore) return;
-    await loadThread(selectedThreadId, {
+  // Asked by useMessageScroll as the reader nears the top (no button, owner
+  // 2026-10-05): false when there is nothing to ask for, otherwise the load's
+  // promise, which tells the hook when the page has landed.
+  const loadOlderMessages = useCallback(() => {
+    if (activeMode !== "main" || loadingOlder) return false;
+    if (!selectedThreadId || !pagination?.hasMore || !pagination?.nextBefore) return false;
+    return loadThread(selectedThreadId, {
       before: pagination.nextBefore,
       appendOlder: true,
     });
-  }, [activeMode, selectedThreadId, pagination, loadThread]);
+  }, [activeMode, loadingOlder, selectedThreadId, pagination, loadThread]);
+  useLayoutEffect(() => {
+    loadOlderRef.current = loadOlderMessages;
+  }, [loadOlderMessages]);
 
   const onPickComposerFiles = useCallback((event) => {
     const picked = Array.from(event.target.files || []);
@@ -4172,10 +4204,26 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     setSelectedActionMessageId(null);
                   }}
                 >
-                  {activeMode === "main" && pagination?.hasMore ? (
-                    <button type="button" className="main-inline-btn" onClick={loadOlderMessages} disabled={loadingOlder}>
-                      {loadingOlder ? "Loading..." : "Load older messages"}
-                    </button>
+                  {activeMode === "main" && (pagination?.hasMore || olderError) ? (
+                    <div className="main-chat-older" role="status" aria-live="polite" data-older={olderError ? "failed" : loadingOlder ? "loading" : "more"}>
+                      {loadingOlder ? (
+                        <span className="main-chat-older-note">Loading older messages…</span>
+                      ) : olderError ? (
+                        <span className="main-chat-older-note is-error">
+                          Couldn’t load older messages.
+                          <button
+                            type="button"
+                            className="main-inline-btn"
+                            onClick={() => {
+                              setOlderError(false);
+                              askForOlderPage();
+                            }}
+                          >
+                            Try again
+                          </button>
+                        </span>
+                      ) : null}
+                    </div>
                   ) : null}
                   {(activeMode === "main" ? loadingThread : loadingLookIntoThread) ? (
                     <div className="main-empty-state">
@@ -4280,7 +4328,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           const rowSelected = String(selectedActionMessageId || "") === String(message.id);
 
                           return (
-                            <div key={`wrap-${message.id}`}>
+                            // The server's rows carry their id, for the reading
+                            // anchor (readingAnchor.js); a send's temporary id
+                            // does not outlive this screen.
+                            <div key={`wrap-${message.id}`} data-message-id={message.pending || message.failed ? undefined : String(message.id)}>
                               {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
                               {startsUnread ? <UnreadMarker /> : null}
                               <MessageRow

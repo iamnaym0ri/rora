@@ -1,0 +1,87 @@
+{
+  "observedAt": "2026-10-06T02:37:50.737Z",
+  "mode": "read_only_preflight",
+  "accounts": [
+    28,
+    30
+  ],
+  "independentTestTraffic": false,
+  "accountChanges": false,
+  "root": {
+    "httpStatus": 401,
+    "activeRoot": false,
+    "tier": null,
+    "status": null,
+    "privilegedWrites": 0,
+    "expiryVerification": {
+      "at": "2026-10-06T02:38:35.731Z",
+      "matchingStoredSession": true,
+      "expires_at": "2026-10-06T02:21:29.962Z",
+      "invalidated_at": null,
+      "last_activity_at": "2026-10-05T20:33:47.648Z",
+      "absolute_expired": true,
+      "idle_expired": true,
+      "tier_at_creation": "root",
+      "account_status": "active"
+    }
+  },
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "4a2f0b542090ffe3f48935fae3b676febff0ebe4",
+    "sessionStore": "healthy"
+  },
+  "bindings": [
+    {
+      "id": "1",
+      "platform": "android",
+      "provider": "fcm",
+      "environment": "development",
+      "user_id": "30",
+      "protocol": 2,
+      "attachment_revision": "21",
+      "attached_at": "2026-10-05T17:43:41.235Z",
+      "detached_at": null,
+      "binding_confirmed_at": "2026-10-05T17:43:41.301Z",
+      "disabled_at": null,
+      "expires_at": "2027-01-04T02:28:44.027Z",
+      "last_seen_at": "2026-10-06T02:28:44.027Z",
+      "session_expire": "2026-11-05T02:38:29.000000Z",
+      "session_live": true,
+      "same_account": true,
+      "installationFingerprint": "f860eca3fb762251eb99",
+      "sessionFingerprint": "5a16c7a01f85f29da87b",
+      "tokenFingerprint": "1f25037b8bf1e08e742d",
+      "sessionReferencePresent": true
+    },
+    {
+      "id": "2",
+      "platform": "ios",
+      "provider": "apns",
+      "environment": "development",
+      "user_id": "28",
+      "protocol": 2,
+      "attachment_revision": "19",
+      "attached_at": "2026-10-04T00:28:43.048Z",
+      "detached_at": null,
+      "binding_confirmed_at": "2026-10-04T04:14:24.860Z",
+      "disabled_at": null,
+      "expires_at": "2027-01-04T02:27:26.752Z",
+      "last_seen_at": "2026-10-06T02:27:26.752Z",
+      "session_expire": "2026-11-05T02:38:34.000000Z",
+      "session_live": true,
+      "same_account": true,
+      "installationFingerprint": "7153e61af72881d892b8",
+      "sessionFingerprint": "0fcdf38f46e334f9f316",
+      "tokenFingerprint": "ae7fa3b32d31f92f61d8",
+      "sessionReferencePresent": true
+    }
+  ],
+  "identification": {
+    "uniqueLiveIos28": true,
+    "uniqueLiveAndroid30": true,
+    "privateExactTargetsSaved": true,
+    "requiresFreshTargetCheckAtWindow": true,
+    "timestampInterpretation": "session.expire is a UTC timestamp without time zone, formatted in PostgreSQL without host timezone conversion"
+  }
+}

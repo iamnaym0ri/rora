@@ -92,14 +92,15 @@ async function applySelfProfile(page: Page) {
 }
 
 test.describe("mobile-logic-parity-main", () => {
-  test("shell topbar exposes Search/Inbox/Settings/Create and the dock drives section routing", async ({ page }) => {
+  test("shell topbar exposes Search/Inbox/Settings (no tweet/post Create) and the dock drives section routing", async ({ page }) => {
     await prepareMain(page, "/main/feed");
     await waitForAppReady(page, ".main-feed-section.is-phone-feed");
 
     await expect(page.getByRole("button", { name: /Open .*users|Open Search/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Open inbox" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Open settings" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Create on Main" })).toBeVisible();
+    // Main has no tweets or posts (owner, 2026-10-05).
+    await expect(page.getByRole("button", { name: "Create on Main" })).toHaveCount(0);
 
     // Dock routing.
     await page.getByRole("button", { name: "Messages" }).click();

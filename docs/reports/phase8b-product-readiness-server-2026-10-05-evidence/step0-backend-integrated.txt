@@ -1,0 +1,8 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-p8b-main/backend-logic
+
+
+ Test Files  2 passed (2)
+      Tests  29 passed (29)
+   Start at  19:52:40
+   Duration  1.14s (transform 1.41s, setup 0ms, import 193ms, tests 1.81s, environment 0ms)

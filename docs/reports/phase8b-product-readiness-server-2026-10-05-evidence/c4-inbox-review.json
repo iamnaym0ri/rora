@@ -1,0 +1,103 @@
+{
+  "at": "2026-10-06T02:43:08.430439+00:00",
+  "candidate": "21c6ba73172838347093ef9b8c3755ef9e932e04",
+  "expiryFix": "d9f954a1741b33075eff30e223f19b193b404e5f",
+  "isolatedReviewBase": "a242928f5712dbf0f32c5e4f93c3eb9061271a4f",
+  "exactC4StagingCommit": "ff8ba031cbf3cbbd4dea3f938966226bbd6bc6ea",
+  "tier": "exact published callbacks and pure helpers, synthetic network/animation/account refs; no device or live mutation",
+  "verifiedC4Sources": [
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "gitBlob": "b7139859bbb21a17cee87579610fcae3a71cbdf0",
+      "sha256": "f7849d6af96e751b95dedd04fe7b03ac605af415e0a61d5c9ffe75572d404db3"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainInboxItem.jsx",
+      "gitBlob": "e22706d1c158e1cc84cc4be754028181f058927a",
+      "sha256": "7adb3d336e590268be516e8dd0c421c0feb882a665bf66956dbe7a785c9b5b24"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainInboxOverlay.jsx",
+      "gitBlob": "c621910dc5c6ddec4305ae92f081abda413c93c6",
+      "sha256": "3c6e591f79286943b45a0048fbe9acef735c617ff6d514d13110f196a4ff386a"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/inboxApi.test.mjs",
+      "gitBlob": "2b3a832afc447f1d7c346bebcd0cf89e71c12978",
+      "sha256": "b80b9a6f5e78d760cb54d05e81e2048273ab076ac5acab91a852d324eb4a7570"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/inboxRows.test.mjs",
+      "gitBlob": "c7ad3d9bcd8d2e74c4cf823f35b94f98436173c7",
+      "sha256": "5c850e883a59271906fc113a16f5a13dcf3c11dce02c60de03e4d956c8a369aa"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/inboxSectionSwipe.test.mjs",
+      "gitBlob": "947b06b9f7301c03e084c5f830b03d28e163e8d4",
+      "sha256": "2e6923c9c47d460d68df2e54c7dbd5dc298782898f93bfe89f35815f5763c6d2"
+    },
+    {
+      "path": "rora-frontend/src/main/inbox/inboxApi.js",
+      "gitBlob": "d1d38d973bc2cd247ec372a98b6a640a3245338f",
+      "sha256": "f414c402457685ae8b06535a23d44d7088f2815ae2adf089399db5427c29fe8e"
+    },
+    {
+      "path": "rora-frontend/src/main/inbox/inboxRows.js",
+      "gitBlob": "6d20dd51f732919652c14c0b4e6e1ade2b1e2c2a",
+      "sha256": "18e26039b68fb4cb994aba707d62a3177078f0726e93c4021e4e5f4880bd45f3"
+    },
+    {
+      "path": "rora-frontend/src/main/inbox/useMainInbox.js",
+      "gitBlob": "0b7e8834a8e208b5c21179295bc30cbf5dbe2fd7",
+      "sha256": "89f6e4f5051a086348ea93d9851dd075ba3233353ae8ef00f0702aa2211af690"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C4_DISMISS_SNAPSHOT_CAPTURE",
+      "status": "FIXED_SYNTHETICALLY_VERIFIED",
+      "before": "A click displaying snapshot A waits 220 ms; a realtime answer replaces row with snapshot B; shell passes only id and hook re-resolves B. New unseen carriers can be dismissed.",
+      "after": "Single and batch callbacks carry clicked row objects through the exit timer. The action groups use those captured tokens. A later explicit click is required to act on the refreshed state."
+    },
+    {
+      "id": "C4_PARTIAL_DISMISS_FEEDBACK",
+      "status": "FIXED_SYNTHETICALLY_VERIFIED",
+      "before": "Mixed-snapshot dismissal succeeds for first group, expires for second; UI incorrectly claims nothing was dismissed.",
+      "after": "Completed group count selects partial-success copy; rows/counts refresh; no action is automatically retried."
+    },
+    {
+      "id": "C4_STALE_ACTION_GROUP",
+      "status": "FIXED_SYNTHETICALLY_VERIFIED",
+      "before": "A later group is submitted after account client changes during first group; late success is returned. Account-bound server token already prevents cross-account mutation.",
+      "after": "Captured callbacks refuse changed account; action loop checks client identity before every group and after last response; stale results do not trigger new-account reconciliation."
+    }
+  ],
+  "expiryFixVerdict": "Verified: every ack/read/read-all/dismiss expiry makes exactly one action submission under original token. Refreshing never automatically resubmits. Prior b864faaa hidden-message counterexample is closed.",
+  "validation": {
+    "publishedC4InboxSuites": {
+      "passed": 33,
+      "failed": 0
+    },
+    "publishedC4CallbackCharacterizations": {
+      "passed": 9,
+      "failed": 0,
+      "note": "Six safety checks plus three deliberate defect reproductions; this is not a claim that C4 had zero defects."
+    },
+    "repairedInboxSuites": {
+      "passed": 45,
+      "failed": 0,
+      "newActualCallbackCases": 12
+    },
+    "targetedEslint": "PASS",
+    "initialHarnessSetup": "First source-only swipe suite lacked main.css; first lint command duplicated rora-frontend path. Corrected local harness paths; no source defect inferred."
+  },
+  "changedApplicationFiles": [
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/components/MainInboxOverlay.jsx",
+    "rora-frontend/src/main/inbox/useMainInbox.js"
+  ],
+  "phoneParity": "Required C5+ common candidate after repair; existing C4 device install receipts do not prove repaired application source. No replacement/device action performed by this review.",
+  "productionTraffic": "none",
+  "backendOrSchemaChanges": "none",
+  "retainedEvidence": "b864faaa historical reproduction retained; d9 fix verified separately from these new defects."
+}
