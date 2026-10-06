@@ -77,6 +77,7 @@ import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
+import { buildDeepLinkOrigin, deepLinkDestinationState, rememberDeepLinkOrigin } from "../utils/deepLinkReturn.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js";
@@ -637,7 +638,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (phoneNestedSheetTimerRef.current) window.clearTimeout(phoneNestedSheetTimerRef.current);
   }, []);
 
-  const openProfileFromConversation = useCallback((userId, username = "") => {
+  // The conversation as it is now (which one, every loaded page by memory, and
+  // the message being read), written into this Messages history entry before
+  // leaving it for a profile, a shared Verse post or a Verse preview, so each of
+  // them comes back to it rather than to the list (8B W-A: a shared Verse link
+  // opened from a DM came back without the conversation or its place).
+  const rememberConversationReturn = useCallback(() => {
     const returnToken = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const previousState = location.state && typeof location.state === "object" ? location.state : {};
     const path = `${location.pathname || "/main/messages"}${location.search || ""}${location.hash || ""}`;
@@ -664,12 +670,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // round 2). Already applied here, so it restores only after a remount.
     restoredThreadIntentRef.current = returnToken;
     navigate(path, { replace: true, state });
+    return { path, state };
+  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, navigate, phoneThreadOpen, selectedThreadId]);
+
+  const openProfileFromConversation = useCallback((userId, username = "") => {
+    const { path, state } = rememberConversationReturn();
     const returnTo = { section: "messages", path, state };
     // The thread already names the person: open by username, which the
     // profile's own resolve authorizes, without the pullUser round trip.
     if (username && openProfileByUsername(username, { returnTo })) return Promise.resolve(true);
     return openProfileForUser(userId, { returnTo });
-  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, navigate, openProfileByUsername, openProfileForUser, phoneThreadOpen, selectedThreadId]);
+  }, [openProfileByUsername, openProfileForUser, rememberConversationReturn]);
   const {
     roomStatus,
     participants: roomParticipants,
@@ -1897,11 +1908,20 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (Number.isFinite(Number(verseId)) && Number(verseId) > 0) {
       routeState.verseId = Number(verseId);
     }
+    // Back from the Verse returns here through its Main deep-link origin
+    // (verseNav returnToDeepLinkOrigin), carrying this conversation's snapshot.
+    const conversation = rememberConversationReturn();
+    const origin = rememberDeepLinkOrigin(buildDeepLinkOrigin({
+      pathname: location.pathname,
+      search: location.search,
+      hash: location.hash,
+      state: conversation.state,
+    }));
     const exactPath = resolveSharedVerseContentPath(sharedContent || {});
     navigate(exactPath || `/verse/${encodeURIComponent(verseKey)}/feed?focusPostId=${encodeURIComponent(targetPostId)}`, {
-      state: Object.keys(routeState).length ? routeState : undefined,
+      state: deepLinkDestinationState(origin, Object.keys(routeState).length ? routeState : null),
     });
-  }, [navigate]);
+  }, [location.hash, location.pathname, location.search, navigate, rememberConversationReturn]);
 
   const joinVerseForSharedPost = useCallback(async (verseType) => {
     const verseKey = normalizeVerseKey(verseType);
@@ -1991,8 +2011,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     });
 
     const search = postKind === "post" ? `?post=${encodeURIComponent(postId)}` : "";
-    await openProfileForUser(ownerUserId, search ? { search } : undefined);
-  }, [openProfileForUser, pushInboxFocusIntent]);
+    // The profile's Back returns to this conversation, as from its header name.
+    const { path, state } = rememberConversationReturn();
+    await openProfileForUser(ownerUserId, { ...(search ? { search } : {}), returnTo: { section: "messages", path, state } });
+  }, [openProfileForUser, pushInboxFocusIntent, rememberConversationReturn]);
 
   const handleSharedPostOpen = useCallback(async (sharedContent) => {
     if (String(sharedContent?.contentType || "").trim().toLowerCase() === "verse") {
@@ -2006,7 +2028,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         toast.error("Could not open this Verse preview.");
         return;
       }
-      navigate(buildVersePreviewPath(slug));
+      // The preview's Back returns to an in-app origin with its state
+      // (resolveVersePreviewReturn): this conversation, as it was.
+      const conversation = rememberConversationReturn();
+      navigate(buildVersePreviewPath(slug), {
+        state: { versePreviewOrigin: { kind: "messages", path: conversation.path, state: conversation.state } },
+      });
       return;
     }
     const postId = resolveSharedPostId(sharedContent);
@@ -2027,7 +2054,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
 
     await deepLinkToMainPost(sharedContent);
-  }, [deepLinkToMainPost, navigate]);
+  }, [deepLinkToMainPost, navigate, rememberConversationReturn]);
 
   const confirmSharedPostDeepLink = useCallback(async ({ joinFirst = false } = {}) => {
     if (!sharedPostDeepLinkPrompt || sharedPostDeepLinkBusy) return;
