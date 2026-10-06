@@ -49,5 +49,8 @@
       "source": "/((?!\\.well-known(?:/|$)|apple-app-site-association$).*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }
