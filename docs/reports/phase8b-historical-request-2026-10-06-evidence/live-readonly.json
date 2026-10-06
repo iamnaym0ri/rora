@@ -1,0 +1,41 @@
+{
+  "at": "2026-10-06T02:44:58.444Z",
+  "tier": "live read-only SQL transaction plus runtime Supabase identity reads; no user action or API traffic",
+  "event": {
+    "id": "36",
+    "recipient": 30,
+    "actor": 74,
+    "type": "friend_request_received",
+    "storedStatus": "actionable"
+  },
+  "actorExists": true,
+  "actorAuthority": {
+    "known": false,
+    "valid": false,
+    "code": "birthday_required",
+    "eligibilityReviewRequired": false,
+    "pendingDeletionCount": 0,
+    "blockCount": 0,
+    "moderationCount": 0
+  },
+  "requests": [
+    {
+      "id": 398,
+      "friend_status": null
+    }
+  ],
+  "friendshipCount": 0,
+  "runtimeAvailable": false,
+  "projection": {
+    "status": "unavailable",
+    "actionAvailability": "unavailable",
+    "message": "This friend request is currently unavailable.",
+    "actions": [],
+    "targetId": null,
+    "navigation": {}
+  },
+  "storedStatusAfter": "actionable",
+  "mutations": 0,
+  "acceptRejectSubmitted": false,
+  "phoneOrAccountChanges": false
+}

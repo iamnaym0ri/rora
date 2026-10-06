@@ -1,0 +1,28 @@
+(node:16953) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16953) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-historical/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-historical/package.json.
+✔ forward twice, rollback additive functions, reapply; runtime roles denied (2775.248609ms)
+✔ real producer retry: resolved peer identity, one row, canonical unread (479.370884ms)
+✔ full grouping of 3108 events before pagination, exact count past old 500 cap (27893.607256ms)
+✔ group two senders: honest conversation row, unavailable/blocked identity privacy (170.072414ms)
+✔ ack/old mark-all preserve DM unread; explicit read-all covers unloaded rows, later messages stay unread (394.462014ms)
+✔ dismiss observed events only; later activity restores stable row without read credit (179.422196ms)
+✔ equal-time unseen successor and preexisting newer read mark stay safe (111.41094ms)
+✔ forged item/token, expiry, removed membership and empty mark-all (92.235421ms)
+✔ documented validation errors and expiry reject without broadening observed actions (124.222738ms)
+✔ late committed lower event id stays outside old cursors and dismissal (166.218402ms)
+✔ 1/2/10 display, sections, read elsewhere and new activity reuse one row (608.103149ms)
+✔ deleted actor snapshots are redacted while real system notices retain attribution (43.596024ms)
+✔ historical request stays stored while unavailable; both actions refuse and eligibility restoration recovers it (180.380909ms)
+✔ withdrawn request rejects an older actionable view without creating friendship or resolving history (167.383935ms)
+✔ real protected avatar authority preserves private, blocked and unavailable fallback (117.971264ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34771.508755

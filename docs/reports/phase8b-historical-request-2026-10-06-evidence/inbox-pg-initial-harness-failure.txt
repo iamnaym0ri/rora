@@ -1,0 +1,367 @@
+(node:14040) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14040) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-historical/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-historical/package.json.
+✖ forward twice, rollback additive functions, reapply; runtime roles denied (6286.976625ms)
+✖ real producer retry: resolved peer identity, one row, canonical unread (448.310299ms)
+✖ full grouping of 3108 events before pagination, exact count past old 500 cap (19316.644497ms)
+✖ group two senders: honest conversation row, unavailable/blocked identity privacy (60.155648ms)
+✖ ack/old mark-all preserve DM unread; explicit read-all covers unloaded rows, later messages stay unread (62.088412ms)
+✖ dismiss observed events only; later activity restores stable row without read credit (35.479192ms)
+✖ equal-time unseen successor and preexisting newer read mark stay safe (29.975927ms)
+✖ forged item/token, expiry, removed membership and empty mark-all (28.202491ms)
+✖ documented validation errors and expiry reject without broadening observed actions (28.615963ms)
+✖ late committed lower event id stays outside old cursors and dismissal (54.650887ms)
+✖ 1/2/10 display, sections, read elsewhere and new activity reuse one row (28.881018ms)
+✖ deleted actor snapshots are redacted while real system notices retain attribution (50.604674ms)
+✖ historical request stays stored while unavailable; both actions refuse and eligibility restoration recovers it (52.289803ms)
+✖ withdrawn request rejects an older actionable view without creating friendship or resolving history (25.890601ms)
+✖ real protected avatar authority preserves private, blocked and unavailable fallback (40.723901ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 0
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28537.017136
+
+✖ failing tests:
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:65:1
+✖ forward twice, rollback additive functions, reapply; runtime roles denied (6286.976625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   {
+  -     definition_md5: 'ff473b3b9b4d330d151eba2c0b8326a9',
+  -     owner: 'postgres',
+  -     proacl: '{postgres=X/postgres,service_role=X/postgres}',
+  -     proconfig: [
+  -       'search_path=pg_catalog, public'
+  -     ],
+  -     prosecdef: true,
+  -     signature: 'inbox_conversation_snapshot_v2(bigint,bigint,bigint[])'
+  -   },
+  -   {
+  -     definition_md5: '95c4b3ced17e9e337ae452c0bcf2beec',
+  -     owner: 'postgres',
+  -     proacl: '{postgres=X/postgres,service_role=X/postgres}',
+  -     proconfig: [
+  -       'search_path=pg_catalog, public'
+  -     ],
+  -     prosecdef: true,
+  -     signature: 'main_thread_unread_counts_v1(bigint)'
+  -   },
+  -   {
+  -     definition_md5: '00801e542a7e638188f531768487d4b4',
+  -     owner: 'postgres',
+  -     proacl: '{postgres=X/postgres,service_role=X/postgres}',
+  -     proconfig: [
+  -       'search_path=pg_catalog, public'
+  -     ],
+  -     prosecdef: true,
+  -     signature: 'main_unread_message_count_v1(bigint)'
+  -   },
+  -   {
+  -     definition_md5: '43448a40a6d62490eaf39fb94f68b67e',
+  -     owner: 'postgres',
+  -     proacl: '{postgres=X/postgres,service_role=X/postgres}',
+  -     proconfig: [
+  -       'search_path=pg_catalog, public'
+  -     ],
+  -     prosecdef: true,
+  -     signature: 'mutate_inbox_presentation_v2(bigint,text,bigint,text[],jsonb,bigint[])'
+  -   }
+  - ]
+
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:68:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { signature: 'inbox_conversation_snapshot_v2(bigint,bigint,bigint[])', definition_md5: 'ff473b3b9b4d330d151eba2c0b8326a9', prosecdef: true, proconfig: [Array], proacl: '{postgres=X/postgres,service_role=X/postgres}', owner: 'postgres' }, { signature: 'main_thread_unread_counts_v1(bigint)', definition_md5: '95c4b3ced17e9e337ae452c0bcf2beec', prosecdef: true, proconfig: [Array], proacl: '{postgres=X/postgres,service_role=X/postgres}', owner: 'postgres' }, { signature: 'main_unread_message_count_v1(bigint)', definition_md5: '00801e542a7e638188f531768487d4b4', prosecdef: true, proconfig: [Array], proacl: '{postgres=X/postgres,service_role=X/postgres}', owner: 'postgres' }, { signature: 'mutate_inbox_presentation_v2(bigint,text,bigint,text[],jsonb,bigint[])', definition_md5: '43448a40a6d62490eaf39fb94f68b67e', prosecdef: true, proconfig: [Array], proacl: '{postgres=X/postgres,service_role=X/postgres}', owner: 'postgres' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:81:1
+✖ real producer retry: resolved peer identity, one row, canonical unread (448.310299ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:84:14)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:93:1
+✖ full grouping of 3108 events before pagination, exact count past old 500 cap (19316.644497ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:96:15)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:111:1
+✖ group two senders: honest conversation row, unavailable/blocked identity privacy (60.155648ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:114:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:124:1
+✖ ack/old mark-all preserve DM unread; explicit read-all covers unloaded rows, later messages stay unread (62.088412ms)
+  error: function main_unread_message_count_v1(unknown) does not exist
+      at /home/iamnaym0ri/projects/rora-p8b-notifications/backend-logic/node_modules/pg/lib/client.js:588:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.query (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/helpers/messagesProofStack.mjs:144:48)
+      at async threadCount (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:63:36)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:128:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    length: 229,
+    severity: 'ERROR',
+    code: '42883',
+    detail: undefined,
+    hint: 'No function matches the given name and argument types. You might need to add explicit type casts.',
+    position: '8',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_func.c',
+    line: '629',
+    routine: 'ParseFuncOrColumn'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:145:1
+✖ dismiss observed events only; later activity restores stable row without read credit (35.479192ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:146:58)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:153:1
+✖ equal-time unseen successor and preexisting newer read mark stay safe (29.975927ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:154:75)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:163:1
+✖ forged item/token, expiry, removed membership and empty mark-all (28.202491ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:164:56)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:178:1
+✖ documented validation errors and expiry reject without broadening observed actions (28.615963ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:179:56)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:204:1
+✖ late committed lower event id stays outside old cursors and dismissal (54.650887ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:215:17)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:229:1
+✖ 1/2/10 display, sections, read elsewhere and new activity reuse one row (28.881018ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:231:113)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:245:1
+✖ deleted actor snapshots are redacted while real system notices retain attribution (50.604674ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:252:14)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:259:1
+✖ historical request stays stored while unavailable; both actions refuse and eligibility restoration recovers it (52.289803ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:265:14)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:287:1
+✖ withdrawn request rejects an older actionable view without creating friendship or resolving history (25.890601ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:289:17)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:298:1
+✖ real protected avatar authority preserves private, blocked and unavailable fallback (40.723901ms)
+  AssertionError [ERR_ASSERTION]: {"code":"inbox_temporarily_unavailable"}
+
+  500 !== 200
+
+      at list (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:57:91)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:306:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

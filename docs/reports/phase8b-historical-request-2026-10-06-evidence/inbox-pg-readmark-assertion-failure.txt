@@ -1,0 +1,63 @@
+(node:15431) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15431) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-p8b-historical/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-p8b-historical/package.json.
+✔ forward twice, rollback additive functions, reapply; runtime roles denied (2519.787076ms)
+✔ real producer retry: resolved peer identity, one row, canonical unread (465.987734ms)
+✔ full grouping of 3108 events before pagination, exact count past old 500 cap (29680.590697ms)
+✔ group two senders: honest conversation row, unavailable/blocked identity privacy (155.310747ms)
+✔ ack/old mark-all preserve DM unread; explicit read-all covers unloaded rows, later messages stay unread (457.128606ms)
+✔ dismiss observed events only; later activity restores stable row without read credit (236.115431ms)
+✔ equal-time unseen successor and preexisting newer read mark stay safe (99.944244ms)
+✔ forged item/token, expiry, removed membership and empty mark-all (85.226364ms)
+✔ documented validation errors and expiry reject without broadening observed actions (131.512628ms)
+✔ late committed lower event id stays outside old cursors and dismissal (178.281278ms)
+✔ 1/2/10 display, sections, read elsewhere and new activity reuse one row (596.980787ms)
+✔ deleted actor snapshots are redacted while real system notices retain attribution (29.575567ms)
+✖ historical request stays stored while unavailable; both actions refuse and eligibility restoration recovers it (199.142842ms)
+✔ withdrawn request rejects an older actionable view without creating friendship or resolving history (144.283498ms)
+✔ real protected avatar authority preserves private, blocked and unavailable fallback (130.667264ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38117.383937
+
+✖ failing tests:
+
+test at backend-logic/tests/inboxConversations.pgproof.mjs:263:1
+✖ historical request stays stored while unavailable; both actions refuse and eligibility restoration recovers it (199.142842ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    {
+      action_payload: {},
+      actor_display_name: null,
+      actor_id: 9490030,
+      actor_pfp: null,
+  ...
+      parent_type: null,
+  +   read_at: 2026-10-06T02:44:58.177Z,
+  -   read_at: null,
+      resolved_at: null,
+      resolved_message: null,
+      source_domain: 'main',
+      status: 'actionable',
+      target_id: null,
+
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-p8b-historical/backend-logic/tests/inboxConversations.pgproof.mjs:282:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: '5003153', user_id: 9490029, actor_id: 9490030, event_type: 'friend_request_received', status: 'actionable', message: 'A request', resolved_message: null, target_type: null, target_id: null, parent_type: null, parent_id: null, nav_target: {}, actor_username: null, actor_pfp: null, actor_display_name: null, action_payload: {}, idempotency_key: null, created_at: 2026-10-06T02:44:57.991Z, read_at: 2026-10-06T02:44:58.177Z, resolved_at: null, bucket: 'requests', source_domain: 'main', group_key: null, body_preview: null, focus_target: null },
+    expected: { id: '5003153', user_id: 9490029, actor_id: 9490030, event_type: 'friend_request_received', status: 'actionable', message: 'A request', resolved_message: null, target_type: null, target_id: null, parent_type: null, parent_id: null, nav_target: {}, actor_username: null, actor_pfp: null, actor_display_name: null, action_payload: {}, idempotency_key: null, created_at: 2026-10-06T02:44:57.991Z, read_at: null, resolved_at: null, bucket: 'requests', source_domain: 'main', group_key: null, body_preview: null, focus_target: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

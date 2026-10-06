@@ -17,6 +17,10 @@ const evidence={...proofProvenance(),cases:[]};
 const record=(name,detail={})=>evidence.cases.push({name,...detail});
 before(async()=>{
   stack=await startMessagesProofStack({state:process.env.RORA_PROOF_STATE,database:'msg_inbox_acceptance',productionState:false});
+  // A newer recovery point already contains these additive functions. Start
+  // this disposable clone at the migration's pre-state before rollback proof.
+  evidence.recoveryFunctionBaseline=await catalog();
+  await q(sqlText(`${migration}.rollback.sql`));
   evidence.functionBaseline=await catalog();
   evidence.migrationSha256=createHash("sha256").update(sqlText(`${migration}.sql`)).digest("hex");
   evidence.rollbackSha256=createHash("sha256").update(sqlText(`${migration}.rollback.sql`)).digest("hex");
@@ -55,6 +59,10 @@ async function messages(f,n=1,{sender=f.peer,produce=false}={}){
   return rows;
 }
 async function list(f,query=''){const r=await f.request('GET',`/inbox/v2${query}`);assert.equal(r.status,200,JSON.stringify(r.body));assert.match(r.cache,/no-store/);return r.body;}
+async function pendingFriendRequest(f){
+  await q("INSERT INTO notifications(user_id,sender_id,type,friend_status) VALUES($1,$2,'friend_request',NULL)",[f.owner,f.peer]);
+  return inbox.createInboxEvent({userId:f.owner,actorId:f.peer,eventType:'friend_request_received',status:'actionable',message:'A request'});
+}
 async function action(f,verb,snapshot,itemIds){const r=await f.request('POST',`/inbox/v2/${verb}`,{snapshotToken:snapshot.snapshotToken,...(itemIds?{itemIds}:{})});assert.equal(r.status,200,JSON.stringify(r.body));return r.body;}
 const threadCount=async f=>Number((await q('SELECT main_unread_message_count_v1($1) count',[f.owner]))[0].count);
 
@@ -123,7 +131,7 @@ test('ack/old mark-all preserve DM unread; explicit read-all covers unloaded row
   assert.equal((await f.request('POST','/inbox/read-all',{})).status,200);
   assert.equal(await threadCount(f),5);assert.equal(await inbox.getUnreadCount(f.owner),0);
   const activity=await inbox.createInboxEvent({userId:f.owner,actorId:f.peer,eventType:'post_liked',status:'unread',message:'A like'});
-  const request=await inbox.createInboxEvent({userId:f.owner,actorId:f.peer,eventType:'friend_request_received',status:'actionable',message:'A request'});
+  const request=await pendingFriendRequest(f);
   const page=await list(f,'?filter=social&limit=1');assert.equal(page.hasMore,true);assert.deepEqual(page.counts,{activity:2,messages:5,count:7});
   const count=await f.request('GET','/inbox/v2/unread-count');
   assert.equal(count.status,200);assert.match(count.cache,/no-store/);
@@ -207,7 +215,7 @@ test('late committed lower event id stays outside old cursors and dismissal',asy
     await late.query('BEGIN');
     const lower=(await late.query(insert,[f.owner,f.peer,rows[0].id,f.thread])).rows[0].id;
     const higher=(await q(insert,[f.owner,f.peer,rows[1].id,f.thread]))[0].id;assert.ok(BigInt(lower)<BigInt(higher));
-    await inbox.createInboxEvent({userId:f.owner,actorId:f.peer,eventType:'friend_request_received',status:'actionable',message:'A request'});
+    await pendingFriendRequest(f);
     const first=await list(f,'?limit=1');assert.equal(first.hasMore,true);
     await late.query('COMMIT');
     const resumed=await list(f,`?limit=1&cursor=${encodeURIComponent(first.nextCursor)}`);
@@ -226,6 +234,7 @@ test('1/2/10 display, sections, read elsewhere and new activity reuse one row',a
   const f=await fixture();
   for(const [increment,total,label]of [[1,1,'1'],[1,2,'2'],[8,10,'9+']]){await messages(f,increment);const page=await list(f);assert.equal(page.events.length,1);assert.equal(page.events[0].unreadCount,total);assert.equal(page.events[0].countLabel,label);}
   for(const [eventType,bucket]of [['friend_request_received','requests'],['post_liked','content'],['mention','mentions']]){
+    if(bucket==='requests'){await pendingFriendRequest(f);continue;}
     await q("INSERT INTO inbox_events(user_id,actor_id,event_type,status,message,bucket) VALUES($1,$2,$3,$4,'Section fixture',$5)",[f.owner,f.peer,eventType,bucket==='requests'?'actionable':'unread',bucket]);
   }
   assert.equal((await list(f,'?filter=all')).events.length,4);
@@ -249,6 +258,49 @@ test('deleted actor snapshots are redacted while real system notices retain attr
   assert.equal(page.events.find(r=>r.event_type==='platform_notice').message,'Useful platform notice');
   assert.equal(page.events.find(r=>r.event_type==='moderation_notice').identityState,'system');
   record('historical-unavailable-identity-and-system-copy',{deletedActorRedacted:true,systemNoticesPreserved:true});
+});
+
+test('historical request stays stored while unavailable; both actions refuse and eligibility restoration recovers it',async()=>{
+  const f=await fixture();const event=await pendingFriendRequest(f);
+  const beforeEvent=(await q('SELECT * FROM inbox_events WHERE id=$1',[event.id]))[0];
+  const beforeRequest=await q("SELECT * FROM notifications WHERE user_id=$1 AND sender_id=$2 AND type='friend_request'",[f.owner,f.peer]);
+  const beforeAge=(await q('SELECT birth_date,birth_date_enc FROM rora WHERE id=$1',[f.peer]))[0];
+  await q('UPDATE rora SET birth_date=NULL,birth_date_enc=NULL WHERE id=$1',[f.peer]);
+  const page=await list(f),row=page.events[0];
+  assert.equal(row.status,'unavailable');assert.equal(row.identityState,'unavailable');assert.equal(row.actor_id,null);
+  assert.equal(row.message,'This friend request is currently unavailable.');
+  assert.deepEqual(row.action_payload,{actions:[]});assert.deepEqual(row.nav_target,{});assert.equal(row.target_id,null);
+  assert.deepEqual(page.counts,{activity:0,messages:0,count:0});
+  assert.equal((await list(f,'?filter=requests')).events.length,1);
+  assert.equal((await list(f,'?filter=unread')).events.length,0);
+  assert.deepEqual((await f.request('GET','/inbox/v2/unread-count')).body,{version:2,account:f.owner,activity:0,messages:0,count:0});
+  for(const action of ['accept','reject']){
+    const response=await f.request('POST','/inbox/action',{eventId:event.id,action});
+    assert.equal(response.status,409);assert.equal(response.body.code,'friend_request_unavailable');
+  }
+  assert.deepEqual((await q('SELECT * FROM inbox_events WHERE id=$1',[event.id]))[0],beforeEvent);
+  assert.deepEqual(await q("SELECT * FROM notifications WHERE user_id=$1 AND sender_id=$2 AND type='friend_request'",[f.owner,f.peer]),beforeRequest);
+  assert.equal(Number((await q('SELECT count(*) count FROM friends WHERE user_id=$1 OR user_id=$2',[f.owner,f.peer]))[0].count),0);
+  // Explicit Read-all may stamp read_at on pending requests under r2; it
+  // never resolves them. Merely listing and the refused actions above wrote nothing.
+  await action(f,'read-all',page);
+  const afterReadAll=(await q('SELECT * FROM inbox_events WHERE id=$1',[event.id]))[0];
+  assert.ok(afterReadAll.read_at);assert.deepEqual({...afterReadAll,read_at:beforeEvent.read_at},beforeEvent);
+  await q('UPDATE rora SET birth_date=$2,birth_date_enc=$3 WHERE id=$1',[f.peer,beforeAge.birth_date,beforeAge.birth_date_enc]);
+  const restored=await list(f,'?filter=unread');assert.equal(restored.events[0].id,`event:${event.id}`);
+  assert.equal(restored.events[0].status,'actionable');assert.equal(restored.events[0].identityState,'available');assert.equal(restored.counts.activity,1);
+  record('historical-friend-request-recoverable-unavailability',{unavailableActions:409,historyUnchanged:true,friendshipsCreated:0,countsDuringUnavailable:0,restoredActionable:true});
+});
+
+test('withdrawn request rejects an older actionable view without creating friendship or resolving history',async()=>{
+  const f=await fixture();const event=await pendingFriendRequest(f);
+  assert.equal((await list(f)).events[0].status,'actionable');
+  await q("UPDATE notifications SET friend_status='removed' WHERE user_id=$1 AND sender_id=$2 AND type='friend_request'",[f.owner,f.peer]);
+  for(const action of ['accept','reject'])assert.equal((await f.request('POST','/inbox/action',{eventId:event.id,action})).status,409);
+  assert.equal((await list(f)).events[0].status,'unavailable');
+  assert.equal((await q('SELECT status FROM inbox_events WHERE id=$1',[event.id]))[0].status,'actionable');
+  assert.equal(Number((await q('SELECT count(*) count FROM friends WHERE user_id=$1 OR user_id=$2',[f.owner,f.peer]))[0].count),0);
+  record('withdrawn-friend-request-stale-action',{staleActions:409,historyUnchanged:true,friendshipsCreated:0});
 });
 
 test('real protected avatar authority preserves private, blocked and unavailable fallback',async()=>{
