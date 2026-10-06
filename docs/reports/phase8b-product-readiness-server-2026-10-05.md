@@ -1,10 +1,13 @@
 # Product readiness — server, 5 October 2026
 
-**Step 0: SERVER_PREFLIGHT_WAITING_DEPENDENCIES.** Reviewed source is published;
-the API and dispatcher are healthy on the repaired deployment. Vercel rejected
-the website rollout for its deployment quota, and both domains still serve C0.
-Root reauthentication is now verified; repaired common-candidate receipts
-also remain required. SERVER_PREFLIGHT_READY has not been declared.
+**Current checkpoint: DEPLOYMENT_CONTROL_READY (6 October, 07:15Z).** Both C5
+device receipts are consumed. The API and dispatcher remain healthy on
+`256b58db`; Vercel access is restored. All three Vercel guards are present on
+the four active branches, and seven Railway Git autodeploy triggers are disabled.
+No application release occurred. The public website remains C0 and awaits one
+coordinator-selected release. The 6 October addendum permits independent phone
+cases before website acceptance; the next cue is `START W-A — defer website checks`.
+See `phase8b-deployment-control-2026-10-06.md` for the control handoff and evidence.
 No measurement window or watcher is active. This is not MAIN_SERVER_STABLE or
 physical Main acceptance. The coordinator declares M and opens the broader Verse
 phase only after all tracks finish the required windows.
@@ -13,7 +16,8 @@ The coordinated physical-acceptance runbook in the owner's `rora/docs/parking.md
 supersedes stale next-step lists. Original dirty `rora` and `rora-p8b-r3` worktrees
 are preserved. This track uses `rora-p8b-main`, branch
 `server/phase8b-main-closure`. Existing evidence and failures are retained.
-Observations after midnight UTC remain 5 October in the owner's timezone.
+Observations before 07:00Z on 6 October remain 5 October in the owner's timezone;
+the deployment-control task after 07:00Z is 6 October locally as well.
 
 ## Source and owner decisions
 

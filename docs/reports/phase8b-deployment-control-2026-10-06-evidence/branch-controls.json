@@ -1,0 +1,188 @@
+{
+  "readbacks": [
+    {
+      "branch": "main",
+      "sha": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+      "configs": [
+        {
+          "path": "rora-frontend/vercel.json",
+          "guard": false,
+          "blobSha": "dd6aedd7d2f09c310eeca6ca3936e148d41b3f2f"
+        },
+        {
+          "path": "rora-landing/vercel.json",
+          "guard": false,
+          "blobSha": "45c873bf51e6f231c377b995496ce161fe4b0ace"
+        },
+        {
+          "path": "rora-waitlist/vercel.json",
+          "guard": false,
+          "blobSha": "45c873bf51e6f231c377b995496ce161fe4b0ace"
+        }
+      ]
+    },
+    {
+      "branch": "android/phase8b-device-testing",
+      "sha": "745facd2e4724fab5821894a78d30a54cbb83676",
+      "configs": [
+        {
+          "path": "rora-frontend/vercel.json",
+          "guard": false,
+          "blobSha": "dd6aedd7d2f09c310eeca6ca3936e148d41b3f2f"
+        },
+        {
+          "path": "rora-landing/vercel.json",
+          "guard": false,
+          "blobSha": "45c873bf51e6f231c377b995496ce161fe4b0ace"
+        },
+        {
+          "path": "rora-waitlist/vercel.json",
+          "guard": false,
+          "blobSha": "45c873bf51e6f231c377b995496ce161fe4b0ace"
+        }
+      ]
+    },
+    {
+      "branch": "ios/phase-8b-device-testing",
+      "sha": "e514be1bd303252b9fc3a96b1cee4ac571ac0bfd",
+      "configs": [
+        {
+          "path": "rora-frontend/vercel.json",
+          "guard": false,
+          "blobSha": "dd6aedd7d2f09c310eeca6ca3936e148d41b3f2f"
+        },
+        {
+          "path": "rora-landing/vercel.json",
+          "guard": false,
+          "blobSha": "45c873bf51e6f231c377b995496ce161fe4b0ace"
+        },
+        {
+          "path": "rora-waitlist/vercel.json",
+          "guard": false,
+          "blobSha": "45c873bf51e6f231c377b995496ce161fe4b0ace"
+        }
+      ]
+    },
+    {
+      "branch": "server/phase8b-main-closure",
+      "sha": "0b8e67a05721edace589dd2438dcbfac90f75912",
+      "configs": [
+        {
+          "path": "rora-frontend/vercel.json",
+          "guard": false,
+          "blobSha": "dd6aedd7d2f09c310eeca6ca3936e148d41b3f2f"
+        },
+        {
+          "path": "rora-landing/vercel.json",
+          "guard": false,
+          "blobSha": "45c873bf51e6f231c377b995496ce161fe4b0ace"
+        },
+        {
+          "path": "rora-waitlist/vercel.json",
+          "guard": false,
+          "blobSha": "45c873bf51e6f231c377b995496ce161fe4b0ace"
+        }
+      ]
+    }
+  ],
+  "controlDiffs": [
+    {
+      "branch": "main",
+      "before": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+      "after": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+      "files": [
+        "rora-frontend/vercel.json",
+        "rora-landing/vercel.json",
+        "rora-waitlist/vercel.json"
+      ],
+      "commits": 1,
+      "appSourceUnchanged": true
+    },
+    {
+      "branch": "android/phase8b-device-testing",
+      "before": "eb337382b185588a657068ab38467a0b3920b363",
+      "after": "745facd2e4724fab5821894a78d30a54cbb83676",
+      "files": [
+        "rora-frontend/vercel.json",
+        "rora-landing/vercel.json",
+        "rora-waitlist/vercel.json"
+      ],
+      "commits": 1,
+      "appSourceUnchanged": true
+    },
+    {
+      "branch": "ios/phase-8b-device-testing",
+      "before": "6d86117028c61fec2c0081079e3363d514ff69bd",
+      "after": "e514be1bd303252b9fc3a96b1cee4ac571ac0bfd",
+      "files": [
+        "rora-frontend/vercel.json",
+        "rora-landing/vercel.json",
+        "rora-waitlist/vercel.json"
+      ],
+      "commits": 1,
+      "appSourceUnchanged": true
+    }
+  ],
+  "publications": [
+    {
+      "branch": "main",
+      "before": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+      "after": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+      "tree": "05b8ae10f481b27965ecbf0bf12913ea2f914e8b",
+      "paths": [
+        "rora-frontend/vercel.json",
+        "rora-landing/vercel.json",
+        "rora-waitlist/vercel.json"
+      ],
+      "publishedAt": "2026-10-06 07:09:16 UTC"
+    },
+    {
+      "branch": "android/phase8b-device-testing",
+      "before": "eb337382b185588a657068ab38467a0b3920b363",
+      "after": "745facd2e4724fab5821894a78d30a54cbb83676",
+      "tree": "0ecdf5df2ca6ef0d52687fb81f40eb98b8c5e80e",
+      "paths": [
+        "rora-frontend/vercel.json",
+        "rora-landing/vercel.json",
+        "rora-waitlist/vercel.json"
+      ],
+      "publishedAt": "2026-10-06 07:09:17 UTC"
+    },
+    {
+      "branch": "ios/phase-8b-device-testing",
+      "before": "6d86117028c61fec2c0081079e3363d514ff69bd",
+      "after": "e514be1bd303252b9fc3a96b1cee4ac571ac0bfd",
+      "tree": "886017c6264a787a52b646504345da91e04f376c",
+      "paths": [
+        "rora-frontend/vercel.json",
+        "rora-landing/vercel.json",
+        "rora-waitlist/vercel.json"
+      ],
+      "publishedAt": "2026-10-06 07:09:18 UTC"
+    }
+  ],
+  "statuses": [
+    {
+      "branch": "main",
+      "sha": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+      "count": 0,
+      "statuses": []
+    },
+    {
+      "branch": "android/phase8b-device-testing",
+      "sha": "745facd2e4724fab5821894a78d30a54cbb83676",
+      "count": 0,
+      "statuses": []
+    },
+    {
+      "branch": "ios/phase-8b-device-testing",
+      "sha": "e514be1bd303252b9fc3a96b1cee4ac571ac0bfd",
+      "count": 0,
+      "statuses": []
+    }
+  ],
+  "observedAtUtc": "2026-10-06T07:12:08.274091+00:00",
+  "coordinatorBriefSha256": "5133807544843fb841feaf0e6a560140864df7f83f4bf8ad266dc4556ae20c3f",
+  "scope": "Only three Vercel config paths on each active branch; no application release or force push",
+  "historicalBranches": "Unchanged; must stay local until a future source handoff includes all three guards"
+}

@@ -1,0 +1,228 @@
+{
+  "at": "2026-10-06T07:12:08.274091+00:00",
+  "vercel": [
+    {
+      "project": "rora",
+      "root": "rora-frontend",
+      "repository": "iamnaym0ri/rora",
+      "productionBranch": "main",
+      "deployHooks": 0,
+      "gitDeploymentControl": "git.deploymentEnabled=false in all four active branch snapshots",
+      "projectGitConnection": "preserved",
+      "manualReleases": "available through authenticated CLI/API; require coordinator-selected batch"
+    },
+    {
+      "project": "rora-landing-page",
+      "root": "rora-landing",
+      "repository": "iamnaym0ri/rora",
+      "productionBranch": "main",
+      "deployHooks": 0,
+      "gitDeploymentControl": "git.deploymentEnabled=false in all four active branch snapshots",
+      "projectGitConnection": "preserved",
+      "manualReleases": "available through authenticated CLI/API; require coordinator-selected batch"
+    },
+    {
+      "project": "rora-waitlist",
+      "root": "rora-waitlist",
+      "repository": "iamnaym0ri/rora",
+      "productionBranch": "main",
+      "deployHooks": 0,
+      "gitDeploymentControl": "git.deploymentEnabled=false in all four active branch snapshots",
+      "projectGitConnection": "preserved",
+      "manualReleases": "available through authenticated CLI/API; require coordinator-selected batch"
+    }
+  ],
+  "railway": [
+    {
+      "service": "scrapper",
+      "sourceRepository": "iamnaym0ri/rora",
+      "sourceImage": null,
+      "branchesBefore": [
+        "main"
+      ],
+      "root": "/",
+      "watchPatterns": [
+        "/backend-logic/**",
+        "/shared/**",
+        "/infra/legal-release/**"
+      ],
+      "cronSchedule": "0 0 * * *",
+      "autoDeployNow": false,
+      "runtimeReleaseChanged": false
+    },
+    {
+      "service": "verse rec worker",
+      "sourceRepository": "iamnaym0ri/rora",
+      "sourceImage": null,
+      "branchesBefore": [
+        "main"
+      ],
+      "root": "/",
+      "watchPatterns": [
+        "/backend-logic/**",
+        "/shared/**",
+        "/infra/legal-release/**"
+      ],
+      "cronSchedule": "0 0 * * *",
+      "autoDeployNow": false,
+      "runtimeReleaseChanged": false
+    },
+    {
+      "service": "rora-tail-pg",
+      "sourceRepository": null,
+      "sourceImage": null,
+      "branchesBefore": [],
+      "root": null,
+      "watchPatterns": [],
+      "cronSchedule": null,
+      "autoDeployNow": "No Git trigger before; unchanged",
+      "runtimeReleaseChanged": false
+    },
+    {
+      "service": "rora",
+      "sourceRepository": "iamnaym0ri/rora",
+      "sourceImage": null,
+      "branchesBefore": [
+        "main"
+      ],
+      "root": "/",
+      "watchPatterns": [
+        "/backend-logic/**",
+        "/shared/**",
+        "/infra/legal-release/**"
+      ],
+      "cronSchedule": null,
+      "autoDeployNow": false,
+      "runtimeReleaseChanged": false
+    },
+    {
+      "service": "rora-tail-gateway",
+      "sourceRepository": null,
+      "sourceImage": null,
+      "branchesBefore": [],
+      "root": null,
+      "watchPatterns": [],
+      "cronSchedule": null,
+      "autoDeployNow": "No Git trigger before; unchanged",
+      "runtimeReleaseChanged": false
+    },
+    {
+      "service": "Redis",
+      "sourceRepository": null,
+      "sourceImage": "redis:8.2.9",
+      "branchesBefore": [],
+      "root": null,
+      "watchPatterns": [],
+      "cronSchedule": null,
+      "autoDeployNow": "No Git trigger before; unchanged",
+      "runtimeReleaseChanged": false
+    },
+    {
+      "service": "builder",
+      "sourceRepository": "iamnaym0ri/rora",
+      "sourceImage": null,
+      "branchesBefore": [
+        "main"
+      ],
+      "root": "/aestheticBuilder",
+      "watchPatterns": [
+        "/aestheticBuilder/**"
+      ],
+      "cronSchedule": "0 0 * * 1",
+      "autoDeployNow": false,
+      "runtimeReleaseChanged": false
+    },
+    {
+      "service": "function-bun",
+      "sourceRepository": null,
+      "sourceImage": "ghcr.io/railwayapp/function-bun:1.3.0",
+      "branchesBefore": [],
+      "root": null,
+      "watchPatterns": [],
+      "cronSchedule": null,
+      "autoDeployNow": "No Git trigger before; unchanged",
+      "runtimeReleaseChanged": false
+    },
+    {
+      "service": "adorable-analysis",
+      "sourceRepository": "iamnaym0ri/rora",
+      "sourceImage": null,
+      "branchesBefore": [
+        "main"
+      ],
+      "root": "/embed-worker",
+      "watchPatterns": [
+        "/embed-worker/**"
+      ],
+      "cronSchedule": null,
+      "autoDeployNow": false,
+      "runtimeReleaseChanged": false
+    },
+    {
+      "service": "growth daily",
+      "sourceRepository": "iamnaym0ri/rora",
+      "sourceImage": null,
+      "branchesBefore": [
+        "main"
+      ],
+      "root": "/backend-logic",
+      "watchPatterns": [
+        "/backend-logic/**",
+        "/shared/**"
+      ],
+      "cronSchedule": "50 23 * * *",
+      "autoDeployNow": false,
+      "runtimeReleaseChanged": false
+    },
+    {
+      "service": "push dispatcher",
+      "sourceRepository": "iamnaym0ri/rora",
+      "sourceImage": null,
+      "branchesBefore": [
+        "main"
+      ],
+      "root": "/",
+      "watchPatterns": [
+        "/backend-logic/**",
+        "/shared/**",
+        "/infra/legal-release/**"
+      ],
+      "cronSchedule": null,
+      "autoDeployNow": false,
+      "runtimeReleaseChanged": false
+    },
+    {
+      "service": "audience daily",
+      "sourceRepository": null,
+      "sourceImage": null,
+      "branchesBefore": [],
+      "root": "/",
+      "watchPatterns": [
+        "/backend-logic/**",
+        "/shared/**",
+        "/infra/legal-release/**"
+      ],
+      "cronSchedule": null,
+      "autoDeployNow": "No Git trigger before; unchanged",
+      "runtimeReleaseChanged": false
+    }
+  ],
+  "railwayPrDeploys": false,
+  "ci": {
+    "workflows": [
+      ".github/workflows/rora-baseline.yml",
+      ".github/workflows/secret-scan.yml"
+    ],
+    "triggers": [
+      "pull_request",
+      "push: main/master"
+    ],
+    "releaseSteps": false,
+    "scope": "Existing checked-in workflows; build/check jobs continue, no deployment steps"
+  },
+  "exceptions": [
+    "Historical or newly created branches without guards must not be pushed. New batches must retain the guards.",
+    "Explicit CLI/API/dashboard releases remain possible but are held by the owner/coordinator policy.",
+    "Billing usage endpoint gives no Hobby billing data; deployment quota meter and exact reset are not exposed by the read-only responses."
+  ]
+}

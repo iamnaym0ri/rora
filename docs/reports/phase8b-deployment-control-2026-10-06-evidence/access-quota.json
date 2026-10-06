@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-06T07:12:08.274091+00:00",
+  "cliLogin": "Restored by normal CLI OAuth refresh via whoami; existing account iamnaym0ri; no owner interactive step needed",
+  "projectReads": "HTTP200 for all three existing Vercel projects",
+  "teamPlan": "hobby",
+  "billingStatus": "active",
+  "publishedDailyDeploymentLimit": 100,
+  "limitEvidence": "Historical GitHub rejection says deployment rate limited; official Hobby daily limit applies, no remaining counter inferred",
+  "usageRead": "vercel usage --json reports no active billing subscription data for range; does not mean zero usage",
+  "lastSuccessfulPreviewCreationUtc": "2026-10-06T06:38:18.575Z",
+  "quotaCounter": null,
+  "quotaResetUtc": null,
+  "noDeploymentProbe": true,
+  "automaticResume": false,
+  "secretsInEvidence": false
+}
