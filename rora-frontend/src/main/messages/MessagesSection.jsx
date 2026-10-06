@@ -2501,6 +2501,29 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     loadOlderRef.current = loadOlderMessages;
   }, [loadOlderMessages]);
 
+  // Where a photo taken in this DM goes back to if Android ends the app while
+  // the camera is open (8B, Galaxy A16; NativeFileInput, captureRestore.js):
+  // the conversation's own link, and the snapshot the way back from a profile
+  // carries, so a phone reopens the conversation at its place, not the list.
+  const cameraReturnPlace = useCallback(() => {
+    const scroller = chatBodyRef.current;
+    return {
+      path: `/main/messages?threadId=${encodeURIComponent(selectedThreadId)}`,
+      state: {
+        messageThreadReturn: {
+          token: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          mode: "main",
+          threadId: selectedThreadId,
+          instanceKey: "",
+          phoneThreadOpen: isPhone ? phoneThreadOpen : false,
+          scrollFromBottom: scroller ? Math.max(0, Math.round(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight)) : 0,
+          scrollAnchor: readReadingAnchor(scroller),
+        },
+      },
+    };
+  }, [isPhone, phoneThreadOpen, selectedThreadId]);
+  const cameraReturn = activeMode === "main" && selectedThreadId ? { scope: draftScope, place: cameraReturnPlace } : null;
+
   const onPickComposerFiles = useCallback((event) => {
     const picked = Array.from(event.target.files || []);
     if (!picked.length) return;
@@ -4825,6 +4848,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   fileInputRef={fileInputRef}
                   composerInputRef={composerInputRef}
                   onPickComposerFiles={onPickComposerFiles}
+                  cameraReturn={cameraReturn}
                   attachmentAccept={attachmentAccept(composerUsesSingleNativeMedia ? "channelHub" : "chat")}
                   onRemoveComposerFile={removeComposerFile}
                   composerFiles={composerFiles}
