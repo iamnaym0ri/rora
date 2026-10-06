@@ -352,7 +352,7 @@ now presents it (unavailable, Dismiss only), with fresh baselines.
 (about 06:38Z). Whether Vercel built or rate-limited them could not be read from this laptop (no GitHub CLI; no
 token was extracted to look); the server's deployment-history review will show it. No push since.
 
-*Pre-start checks (06:5xZ, read-only).* A16: installed APK SHA-256 `2353389d…1eea` = pr-8 = C5, 1.0.0 (2),
+*Pre-start checks (read-only; first run ~07:1xZ, rechecked 07:19:39-07:19:40Z).* A16: installed APK SHA-256 `2353389d…1eea` = pr-8 = C5, 1.0.0 (2),
 last update 03:15:39Z; the app process alive. Server: `/health` 200, Supabase/session store/Redis healthy,
 `deployedSha` `256b58db`. The A16 was dozing on its secure lock screen (`deviceLocked=1`): it was woken to check
 and put back to sleep; the owner unlocks it at the start. Fresh unread counts are recorded at cue 0a. Script
