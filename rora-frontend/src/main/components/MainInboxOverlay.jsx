@@ -253,15 +253,18 @@ export default function MainInboxOverlay({
     if (!selectedIds.size) return;
     // Row ids as shown (an event's number, or a conversation's group id once
     // the server groups): the inbox hook builds the request (inboxRows.js).
-    const ids = Array.from(selectedIds);
-    const keys = ids.map(String);
+    // Capture the rows and their action tokens when the user clicks, before
+    // the exit animation lets a realtime refresh replace the displayed rows.
+    const rows = events.filter((event) => selectedIds.has(String(event.id)));
+    const keys = rows.map((event) => String(event.id));
+    if (!rows.length) return;
     if (keys.some((key) => dismissingIdsRef.current.has(key))) return;
 
     setRowsDismissing(keys, true);
     await waitForRowExit();
     let done = false;
     try {
-      done = Boolean(await onDismissBatch?.(ids));
+      done = Boolean(await onDismissBatch?.(rows));
     } finally {
       setRowsDismissing(keys, false);
     }
@@ -272,7 +275,7 @@ export default function MainInboxOverlay({
       setSelectedIds(new Set());
       setSelectMode(false);
     }
-  }, [onDismissBatch, selectedIds, setRowsDismissing]);
+  }, [events, onDismissBatch, selectedIds, setRowsDismissing]);
 
   const dismissWithMotion = useCallback(async (event) => {
     const key = String(event?.id || "");
