@@ -1,0 +1,27 @@
+{
+  "at": "2026-10-06T05:45:26.300Z",
+  "checked": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "gitDeploymentsDisabled": true,
+      "otherConfigurationPreserved": true
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "gitDeploymentsDisabled": true,
+      "otherConfigurationPreserved": true
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "gitDeploymentsDisabled": true,
+      "otherConfigurationPreserved": true
+    }
+  ],
+  "legalBindings": 306,
+  "appBuildRequired": false,
+  "reason": "Provider Git-trigger configuration only; application/backend/native source unchanged",
+  "otherBranchesChanged": false,
+  "mainChanged": false,
+  "liveProviderEnforcement": "pending own-track publication observation; other tracks require coordinator reconciliation",
+  "quotaResetTimestamp": null
+}
