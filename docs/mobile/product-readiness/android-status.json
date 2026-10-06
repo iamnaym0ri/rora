@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "ANDROID_PREFLIGHT_READY on C5 (A16 verified 03:16Z, 6 Oct); W-A prepared, not started (no test traffic sent); waiting for SERVER_PREFLIGHT_READY, the iPhone on C5, and the owner's START W-A; not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-06T03:18:43Z",
+  "trackState": "ANDROID_PREFLIGHT_READY on C5; both phones on C5 (matching source); W-A prepared, not started; waiting for SERVER_PREFLIGHT_READY and the owner's START W-A; not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-06T06:12:56Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -299,5 +299,12 @@
     },
     "evidence": "runs/preflight-android-c5.json, runs/launch-pr-8.json"
   },
-  "githubConnectivity": "From 02:36Z the laptop cannot reach GitHub's 140.82.x front-ends (TCP timeouts on 443 and 22; DNS fine, other sites fine). Fetch/push work through GitHub's other front-end 20.205.243.166 with http.curloptResolve (TLS still verified for github.com). Not a credential problem."
+  "githubConnectivity": "From 02:36Z the laptop cannot reach GitHub's 140.82.x front-ends (TCP timeouts on 443 and 22; DNS fine, other sites fine). Fetch/push work through GitHub's other front-end 20.205.243.166 with http.curloptResolve (TLS still verified for github.com). Not a credential problem.",
+  "matchingSource": {
+    "state": "C5 on both phones (each from its own receipt)",
+    "a16": "pr-8 = be3ba72de6b59665fafd4b3652d68412eba85fdc, APK 2353389d..., installed 2026-10-06T03:15:39Z (this track)",
+    "iphone": "C5 via iOS merge a835b42f (0 non-docs files differ from be3ba72d, checked here), installed 2026-10-06T03:21:33Z (ios-status.json 6d861170, IOS_PREFLIGHT_READY)",
+    "server": "API/dispatcher 256b58db; STEP_0_INCOMPLETE at 06:04Z (website rollout dependency only); website still the C0 subset",
+    "checkedAtUtc": "2026-10-06T06:12:56Z"
+  }
 }
