@@ -20,14 +20,21 @@
  *
  * Whether a later try is the same operation or a new one is the journal's
  * call, not this one's: only a refusal of the very first POST leaves it
- * clearable, and only then may a later try be a new submission.
+ * clearable, and only then may a later try be a new submission. Every status
+ * the journal releases is a refusal here (413 too: it was saved as an unknown
+ * outcome and posted again by itself after a reload, A16 6 Oct). 409 and 410
+ * are refusals the journal keeps (see DEFINITE_REFUSALS): the row says "Not
+ * sent" and the queue never posts them again by itself; a tap retries them
+ * under the same operation, and deleting the row drops it.
  */
+import { DEFINITE_REFUSALS } from "./reliableActions.js";
+
 export const SEND_RETRY_DELAYS_MS = [1500, 3000, 6000, 12000, 20000];
 // The send route's limiter counts 30 messages a minute and sends no Retry-After.
 export const RATE_LIMIT_RETRY_MS = 20000;
 export const RATE_LIMIT_RETRIES = 2;
 
-const REFUSED_STATUSES = new Set([400, 403, 404, 409, 410, 413, 422]);
+export const REFUSED_STATUSES = new Set([...DEFINITE_REFUSALS, 409, 410]);
 
 const REASONS = {
   invalid_gif: "That GIF couldn’t be sent. Try another.",
@@ -35,6 +42,11 @@ const REASONS = {
   file_too_large: "An attachment is over the 12 MB limit.",
   idempotency_conflict: "This message changed after it was first sent.",
   operation_expired: "This message waited too long to be sent.",
+};
+// A proxy in front of the API answers these without a JSON body.
+const STATUS_REASONS = {
+  413: "This message is too large to send.",
+  415: "This attachment type can’t be sent.",
 };
 
 export function sendFailureDecision(error, attempt) {
@@ -46,8 +58,11 @@ export function sendFailureDecision(error, attempt) {
   if (code === "operation_pending") return { action: "slot-taken" };
   if (code === "attachment_reselect") return { action: "stop", outcome: "unknown", reason: "Attach the same files again to send this." };
   if (code === "operation_limit") return { action: "stop", outcome: "unknown", reason: null };
-  // Nothing of it is held any more: a new try is a new submission.
-  if (code === "operation_format") return { action: "stop", outcome: "refused", reason: null };
+  // The journal no longer holds the operation this try resumed: another run
+  // of it (one Messages left mid-send) settled or released it, and that run
+  // shows what happened, the server's copy or its "Not sent" row. This one
+  // has nothing true to say; it never stands for a new submission.
+  if (code === "operation_format") return { action: "gone" };
   if (code === "operation_storage_unavailable") return { action: "stop", outcome: "refused", reason: error?.message || "This phone couldn’t save the message to send it." };
   if (status === 401) return { action: "stop", outcome: "auth", reason: "Sign in again to send this." };
   if (status === 429) {
@@ -59,7 +74,7 @@ export function sendFailureDecision(error, attempt) {
     return {
       action: "stop",
       outcome: "refused",
-      reason: REASONS[serverCode] || error?.response?.data?.message || error?.response?.data?.error || "This message couldn’t be sent.",
+      reason: REASONS[serverCode] || error?.response?.data?.message || error?.response?.data?.error || STATUS_REASONS[status] || "This message couldn’t be sent.",
     };
   }
   return attempt < SEND_RETRY_DELAYS_MS.length
@@ -67,8 +82,15 @@ export function sendFailureDecision(error, attempt) {
     : { action: "stop", outcome: "unknown", reason: null };
 }
 
-/** The row's words once the queue has stopped. */
-export function stoppedSendLabel(outcome, reason) {
-  if (outcome === "unknown") return reason ? `Not confirmed · ${reason} Tap to retry` : "Not confirmed · Tap to retry";
-  return reason ? `Not sent · ${reason} Tap to try again` : "Not sent · Tap to try again";
+/**
+ * The row's words once the queue has stopped. A server's reason may come
+ * without a full stop ("File too large"): it gets one before the tap. Without
+ * `retry` (its files are gone after a restart) the row offers no tap.
+ */
+export function stoppedSendLabel(outcome, reason, { retry = true } = {}) {
+  const words = [];
+  if (reason) words.push(String(reason).trim().replace(/([^.!?…])$/u, "$1."));
+  if (retry) words.push(outcome === "unknown" ? "Tap to retry" : "Tap to try again");
+  const head = outcome === "unknown" ? "Not confirmed" : "Not sent";
+  return words.length ? `${head} · ${words.join(" ")}` : head;
 }

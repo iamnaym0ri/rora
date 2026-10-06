@@ -63,6 +63,8 @@ test("loads report our newly shown messages, and a full load keeps only live pen
 test("every send's actions carry peek and cancel", () => {
   const withPeek = section.match(/peek: reliableMessage\.peek/g) || [];
   const withCancel = section.match(/cancel: reliableMessage\.cancel/g) || [];
-  assert.equal(withPeek.length, 2, "enqueueMainMessage and the leftover submission");
-  assert.equal(withCancel.length, 2);
+  // enqueueMainMessage, a kept "Not sent" message adopted again
+  // (failedSendsPersist.test.mjs), and the leftover submission.
+  assert.equal(withPeek.length, 3, "enqueueMainMessage, the adopted kept message and the leftover submission");
+  assert.equal(withCancel.length, 3);
 });
