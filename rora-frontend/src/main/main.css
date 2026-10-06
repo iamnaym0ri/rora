@@ -36853,6 +36853,12 @@ small.main-thread-restricted {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* One that cannot be sent as it stands (its files did not survive a restart):
+   words only, no tap; its menu deletes it. */
+.main-chat-row .main-chat-row-failed.is-final {
+  cursor: default;
+}
+
 /* The round "back to the latest message" button (useMessageScroll): it rides
    the bottom edge of the list, above the composer, centred on the conversation
    (owner, W-A). Its dock sits between the list and the composer, outside the

@@ -1,5 +1,15 @@
 export const ACTION_MAX_AGE = 86400_000;
 export const ACTION_MAX_ATTEMPTS = 6;
+// Answers to the very first POST of an operation that prove the server stored
+// nothing under it: each is given before its row is written (validation,
+// upload and body-size limits, access, a missing target; 413/415 also by a
+// proxy in front of the API), so the operation is released and a later try is
+// a new one.
+// Not 409 or 410: the send routes answer those (idempotency_conflict,
+// operation_expired, operation_committed_unavailable) when a receipt already
+// exists under the operation ID (backend operationIdentity.js), so they cannot
+// prove nothing was stored. reliableSendPolicy.js refuses these and those.
+export const DEFINITE_REFUSALS = Object.freeze([400, 403, 404, 413, 415, 422]);
 const problem = (message, code) => Object.assign(new Error(message), { code, response: { data: { message, code } } });
 export function createReliableActions({ store, boundary, http, now = Date.now, uuid = () => crypto.randomUUID(), buildBody = value => value, notify = () => {} }) {
   const flights = new Map();
@@ -65,7 +75,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         // A later receipt/access refusal cannot disprove an earlier commit.
         // Only an explicit rejection of this first POST is safely clearable.
         const definite = Boolean(snapshot) && row.attempts === 1
-          && [400, 403, 404, 422].includes(error?.response?.status);
+          && DEFINITE_REFUSALS.includes(error?.response?.status);
         const message = committed ? 'This submission committed, but its content is no longer accessible.'
           : error?.code === 'attachment_reselect' ? error.message
           : definite ? (error?.response?.data?.message || error?.response?.data?.error || 'The server refused this submission. Your draft is preserved.')
@@ -102,6 +112,14 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         store.remove(account, keyFor(scope)); notify(); return true;
       }
       return false; // Cancelling the request cannot prove the server did not commit.
+    },
+    // The person deletes a stopped submission (MessagesSection): its record
+    // goes without anything being sent, so it is never retried or resumed. It
+    // may still have committed; then the server's copy is what shows. Refused
+    // while a request of it is in flight, whose answer would write it back.
+    discard(account, scope) {
+      if (flights.has(`${account}:${scope}`)) return false;
+      store.remove(account, keyFor(scope)); notify(); return true;
     },
   };
 }
