@@ -1,0 +1,88 @@
+✖ dismissal animation preserves the clicked snapshot when rows refresh while exiting (4.664733ms)
+✖ partial-batch expiry explains the first group succeeded without claiming nothing changed (2.192956ms)
+✖ account switch stops remaining groups and discards a late action result (0.839254ms)
+✖ batch dismissal captures displayed rows before its exit timer (1.244667ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.172376
+
+✖ failing tests:
+
+test at rora-frontend/src/main/contracts/inboxActionBoundary.test.mjs:86:1
+✖ dismissal animation preserves the clicked snapshot when rows refresh while exiting (4.664733ms)
+  AssertionError [ERR_ASSERTION]: the click keeps the observed token
+  + actual - expected
+  
+  + 'snapshot-B'
+  - 'snapshot-A'
+              ^
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-c4-inbox-review/rora-frontend/src/main/contracts/inboxActionBoundary.test.mjs:100:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'snapshot-B',
+    expected: 'snapshot-A',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend/src/main/contracts/inboxActionBoundary.test.mjs:103:1
+✖ partial-batch expiry explains the first group succeeded without claiming nothing changed (2.192956ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Some selected items were dismissed/. Input:
+  
+  "Your inbox was out of date, so nothing was dismissed. It's up to date now."
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-c4-inbox-review/rora-frontend/src/main/contracts/inboxActionBoundary.test.mjs:110:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Your inbox was out of date, so nothing was dismissed. It's up to date now.",
+    expected: /Some selected items were dismissed/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rora-frontend/src/main/contracts/inboxActionBoundary.test.mjs:114:1
+✖ account switch stops remaining groups and discards a late action result (0.839254ms)
+  AssertionError [ERR_ASSERTION]: the new account receives no stale follow-up
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-c4-inbox-review/rora-frontend/src/main/contracts/inboxActionBoundary.test.mjs:122:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend/src/main/contracts/inboxActionBoundary.test.mjs:131:1
+✖ batch dismissal captures displayed rows before its exit timer (1.244667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'snapshot-B'
+  - 'snapshot-A'
+              ^
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-c4-inbox-review/rora-frontend/src/main/contracts/inboxActionBoundary.test.mjs:145:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'snapshot-B',
+    expected: 'snapshot-A',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
