@@ -1,0 +1,254 @@
+{
+  "at": "2026-10-06T02:59:43.014Z",
+  "mode": "read_only",
+  "checks": {
+    "source": {
+      "ok": true,
+      "head": "1a9a1dd01d4d013eb89efb5563fe972b594afeaa",
+      "branch": "server/phase8b-main-closure",
+      "dirty": true
+    },
+    "health": {
+      "ok": true,
+      "status": "ok",
+      "deployedSha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+      "dependencies": {
+        "supabase": "healthy",
+        "sessionStore": "healthy",
+        "redis": "healthy"
+      },
+      "workers": {
+        "poller": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:59:36.019Z",
+          "halted": false
+        },
+        "essential.legal_expired_records": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:58:35.970Z",
+          "halted": false
+        },
+        "essential.signup_eligibility": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:58:36.061Z",
+          "halted": false
+        },
+        "essential.reviewed_admin_records": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:58:36.151Z",
+          "halted": false
+        },
+        "essential.closed_rights_records": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:58:36.245Z",
+          "halted": false
+        },
+        "essential.audience_snapshots": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:58:36.339Z",
+          "halted": false
+        },
+        "essential.safety_media_holds": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:58:36.433Z",
+          "halted": false
+        },
+        "essential.account_deletion": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:58:36.555Z",
+          "halted": false
+        },
+        "essential.blocked_calls": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:58:36.650Z",
+          "halted": false
+        },
+        "essential.learning_cleanup": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:58:36.741Z",
+          "halted": false
+        },
+        "essential.action_receipts": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:58:36.834Z",
+          "halted": false
+        },
+        "essential.push_retention": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:58:36.964Z",
+          "halted": false
+        },
+        "essential.moderation_media": {
+          "status": "ok",
+          "lastSucceededAt": "2026-10-06T02:58:37.059Z",
+          "halted": false
+        }
+      }
+    },
+    "railway": {
+      "ok": true,
+      "services": {
+        "api": {
+          "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+          "cohort": "28,30",
+          "deployments": [
+            {
+              "id": "37f238a7-f7b2-47f7-846a-d7ef2061475c",
+              "status": "SUCCESS",
+              "createdAt": "2026-10-06T02:56:31.287Z",
+              "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+            },
+            {
+              "id": "68b6756a-530b-4784-99d7-31bd93b5be6e",
+              "status": "SKIPPED",
+              "createdAt": "2026-10-05T21:55:29.651Z",
+              "source": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+            },
+            {
+              "id": "921fc395-bfff-4e42-8a56-9e0360863dc2",
+              "status": "REMOVED",
+              "createdAt": "2026-10-05T21:45:06.151Z",
+              "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+            }
+          ]
+        },
+        "dispatcher": {
+          "id": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+          "cohort": "28,30",
+          "deployments": [
+            {
+              "id": "b1503a55-6734-409c-95ea-1ad49d48b1f8",
+              "status": "SUCCESS",
+              "createdAt": "2026-10-06T02:56:31.287Z",
+              "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+            },
+            {
+              "id": "70d6adaf-e47b-4421-91b0-d29416da2e33",
+              "status": "SKIPPED",
+              "createdAt": "2026-10-05T21:55:29.624Z",
+              "source": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+            },
+            {
+              "id": "54b37d62-539d-41a0-a520-4729287e1d9b",
+              "status": "REMOVED",
+              "createdAt": "2026-10-05T21:45:06.150Z",
+              "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+            }
+          ]
+        },
+        "embed": {
+          "id": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+          "cohort": null,
+          "deployments": [
+            {
+              "id": "2c526af1-28d1-49dc-b505-54046e94c67a",
+              "status": "SKIPPED",
+              "createdAt": "2026-10-06T02:56:32.049Z",
+              "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+            },
+            {
+              "id": "99eb5a8d-70b7-4a14-b51d-d3f453f89e4f",
+              "status": "SKIPPED",
+              "createdAt": "2026-10-05T21:55:29.557Z",
+              "source": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+            },
+            {
+              "id": "5f8320ba-c4e8-4ca1-9151-8adfcf6c08d5",
+              "status": "SKIPPED",
+              "createdAt": "2026-10-05T21:45:06.847Z",
+              "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+            }
+          ]
+        }
+      }
+    },
+    "vercel": {
+      "ok": false,
+      "code": "http_403"
+    },
+    "database": {
+      "ok": true,
+      "bindings": [
+        {
+          "id": "1",
+          "platform": "android",
+          "user_id": "30",
+          "protocol": 2,
+          "attachment_revision": "21",
+          "confirmed": true,
+          "last_seen_at": "2026-10-06T02:28:44.027Z",
+          "environment": "development"
+        },
+        {
+          "id": "2",
+          "platform": "ios",
+          "user_id": "28",
+          "protocol": 2,
+          "attachment_revision": "19",
+          "confirmed": true,
+          "last_seen_at": "2026-10-06T02:27:26.752Z",
+          "environment": "development"
+        }
+      ],
+      "operatorAccess": [
+        {
+          "tier": "admin",
+          "status": "active",
+          "session_rows": 0,
+          "unexpired_sessions": 0,
+          "last_activity": null
+        },
+        {
+          "tier": "root",
+          "status": "active",
+          "session_rows": 36,
+          "unexpired_sessions": 0,
+          "last_activity": "2026-10-05T20:33:47.648Z"
+        }
+      ],
+      "functions": [
+        {
+          "signature": "guard_enforced_classification_v1()",
+          "md5": "8880c7a1ad6789b0d39426030e606acc"
+        },
+        {
+          "signature": "message_commit_order_v1()",
+          "md5": "93e9083e1eb617feb059f177cdeaca6b"
+        },
+        {
+          "signature": "mutate_reader_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)",
+          "md5": "81c07179945fa265480985897ea90d20"
+        },
+        {
+          "signature": "mutate_showcase_work_v1(bigint,bigint,bigint,timestamp with time zone,text,text,text,jsonb)",
+          "md5": "03535200972cf6a3ddeae307ef4b3d4f"
+        },
+        {
+          "signature": "push_settle_unconfirmed_bindings_v1(integer,integer)",
+          "md5": "258cad9f289222d63ed9cdcc1dd9ac10"
+        },
+        {
+          "signature": "rora_post_publication_edit_hold_v1()",
+          "md5": "05bc9ee26256fa8330da16f5420870d2"
+        },
+        {
+          "signature": "rora_post_publication_hold_v1()",
+          "md5": "5a723672a9463798747dc3ea1b19248a"
+        },
+        {
+          "signature": "rora_publication_gate_auto_releasable_v1(jsonb)",
+          "md5": "e7a2d0ac82f587970d1508a4071631cd"
+        },
+        {
+          "signature": "set_post_content_classification_v1(bigint,text,uuid,uuid,text,text[],jsonb)",
+          "md5": "1ae4c42c8ba988df2a42a1588c39563b"
+        }
+      ]
+    },
+    "runtime_read": {
+      "ok": true,
+      "identity": "backend_service_role",
+      "columnsReadable": true
+    }
+  }
+}

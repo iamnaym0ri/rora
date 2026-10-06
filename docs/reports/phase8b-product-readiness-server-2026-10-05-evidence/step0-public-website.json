@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-06T02:58:46.043Z",
+  "expectedSource": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+  "mode": "public_documents_and_assets_only",
+  "sites": [
+    {
+      "origin": "https://rorasocial.com",
+      "status": 200,
+      "finalOrigin": "https://rorasocial.com",
+      "assets": [
+        {
+          "path": "/assets/index-C3hH-Out.js",
+          "status": 200,
+          "bytes": 4147587,
+          "sha256": "b22bff2ed62d9a88498f24c7300d963da6c8093841931e8af939a9d8f3e94019"
+        }
+      ]
+    },
+    {
+      "origin": "https://app.rorasocial.com",
+      "status": 200,
+      "finalOrigin": "https://app.rorasocial.com",
+      "assets": [
+        {
+          "path": "/assets/index-C3hH-Out.js",
+          "status": 200,
+          "bytes": 4147587,
+          "sha256": "b22bff2ed62d9a88498f24c7300d963da6c8093841931e8af939a9d8f3e94019"
+        }
+      ]
+    }
+  ],
+  "expectedWebsiteDeployed": false,
+  "reason": "Vercel Git deployment rate limited; currently served C0 asset remains unchanged"
+}

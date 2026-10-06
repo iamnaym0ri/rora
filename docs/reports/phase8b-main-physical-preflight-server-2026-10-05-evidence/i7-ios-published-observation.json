@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "iamnaym0ri/rora",
+    "branch": "ios/phase-8b-device-testing",
+    "path": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/preflight-results.json",
+    "statusUpdatedAt": "2026-10-06T02:41:59Z",
+    "application": {
+      "c4": "21c6ba73172838347093ef9b8c3755ef9e932e04",
+      "iosMerge": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad",
+      "nonDocsDiff": "0 files (C4 vs 7e0b1ca7; C4 vs iOS tip f1537487)"
+    }
+  },
+  "observation": {
+    "what": "three openings of the iPhone's inbox overlay between 02:34:46Z and ~02:36:40Z stayed on the loading skeleton; the traced app request GET /rora/main/inbox/v2?filter=all&limit=50 got no answer and hit the client's 12 s axios timeout (12,003 ms; loadend status 0)",
+    "sameWindow": "the app's /inbox/v2/unread-count XHR started 10 s into that hang finished 200 in 944 ms; a probe fetch of /inbox/v2?filter=all&limit=100 at 02:34:25Z finished 200 in ~1.3 s",
+    "after": "the app's own retry at ~02:37:08Z: 200 in 1,150 ms; 12/12 sampled list GETs at 02:38Z: 1,042-1,251 ms (p50 1,150), counts 794-1,030 ms; all 200",
+    "ruledOut": "no limiter or slow-down on GET /inbox/v2 (server source); HTTP/2 through Cloudflare (no per-host connection cap); API health deployedSha 4a2f0b54 throughout (no deployment)",
+    "notes": "the WebView document had been reloaded ~02:28Z (iOS likely ended the web content process during hours in the background); UX during the stall: skeleton for up to 12 s, then 'Failed to load inbox.'; reopening retries",
+    "status": "not reproduced; likely transient; for server correlation of GET /rora/main/inbox/v2 (account 28) latency 02:34-02:37Z",
+    "sample": {
+      "at": "2026-10-06T02:38:47.395Z",
+      "list": {
+        "n": 12,
+        "min": 1042,
+        "p50": 1150,
+        "max": 1251,
+        "over5s": 0,
+        "statuses": [
+          200
+        ]
+      },
+      "count": {
+        "n": 12,
+        "min": 794,
+        "p50": 826,
+        "max": 1030,
+        "over5s": 0,
+        "statuses": [
+          200
+        ]
+      },
+      "listRaw": [
+        1192,
+        1243,
+        1042,
+        1150,
+        1150,
+        1152,
+        1178,
+        1105,
+        1135,
+        1251,
+        1146,
+        1048
+      ]
+    }
+  },
+  "accountAttribution": "Account28 is stated by iOS's own device preflight; this is not independent server attribution."
+}
