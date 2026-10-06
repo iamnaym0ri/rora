@@ -1,0 +1,185 @@
+{
+ "started": "2026-10-06T16:10:43.804Z",
+ "peak": 2,
+ "timeline": [
+  {
+   "atMs": 13,
+   "at": "16:10:44.175Z",
+   "route": "/main/feed",
+   "inboxOpen": false,
+   "threadOnScreen": false,
+   "inboxBadge": "Open inbox",
+   "messagesBadge": "Messages"
+  },
+  {
+   "atMs": 353812,
+   "at": "16:16:37.974Z",
+   "route": "/main/feed",
+   "inboxOpen": false,
+   "threadOnScreen": false,
+   "inboxBadge": "Open inbox",
+   "messagesBadge": "Messages, 1 unread"
+  },
+  {
+   "atMs": 354336,
+   "at": "16:16:38.498Z",
+   "route": "/main/feed",
+   "inboxOpen": false,
+   "threadOnScreen": false,
+   "inboxBadge": "Open inbox, 1 unread",
+   "messagesBadge": "Messages, 1 unread"
+  },
+  {
+   "atMs": 362126,
+   "at": "16:16:46.288Z",
+   "route": "/main/feed",
+   "inboxOpen": false,
+   "threadOnScreen": false,
+   "inboxBadge": "Open inbox, 1 unread",
+   "messagesBadge": "Messages, 2 unread"
+  },
+  {
+   "atMs": 362634,
+   "at": "16:16:46.796Z",
+   "route": "/main/feed",
+   "inboxOpen": false,
+   "threadOnScreen": false,
+   "inboxBadge": "Open inbox, 2 unread",
+   "messagesBadge": "Messages, 2 unread"
+  },
+  {
+   "atMs": 423846,
+   "at": "16:17:48.008Z",
+   "route": "/main/feed",
+   "inboxOpen": false,
+   "threadOnScreen": false,
+   "inboxBadge": "Open inbox, 2 unread",
+   "messagesBadge": "Messages"
+  },
+  {
+   "atMs": 424368,
+   "at": "16:17:48.530Z",
+   "route": "/main/feed",
+   "inboxOpen": false,
+   "threadOnScreen": false,
+   "inboxBadge": "Open inbox",
+   "messagesBadge": "Messages"
+  }
+ ],
+ "requests": [
+  {
+   "at": "16:10:47.122Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:11:47.117Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:11:47.122Z",
+   "method": "GET",
+   "path": "/rora/main/messages/unread-summary"
+  },
+  {
+   "at": "16:12:47.117Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:13:17.114Z",
+   "method": "GET",
+   "path": "/rora/main/messages/unread-summary"
+  },
+  {
+   "at": "16:13:47.115Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:14:47.112Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:14:47.116Z",
+   "method": "GET",
+   "path": "/rora/main/messages/unread-summary"
+  },
+  {
+   "at": "16:15:47.111Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:16:17.109Z",
+   "method": "GET",
+   "path": "/rora/main/messages/unread-summary"
+  },
+  {
+   "at": "16:16:36.953Z",
+   "method": "GET",
+   "path": "/rora/main/messages/unread-summary"
+  },
+  {
+   "at": "16:16:37.247Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:16:37.667Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:16:45.653Z",
+   "method": "GET",
+   "path": "/rora/main/messages/unread-summary"
+  },
+  {
+   "at": "16:16:45.949Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:16:46.335Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:16:47.104Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:17:47.110Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:17:47.114Z",
+   "method": "GET",
+   "path": "/rora/main/messages/unread-summary"
+  },
+  {
+   "at": "16:17:52.958Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2"
+  },
+  {
+   "at": "16:17:54.377Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "16:17:55.166Z",
+   "method": "GET",
+   "path": "/rora/main/messages/unread-summary"
+  }
+ ],
+ "peaked": true,
+ "cleared": true,
+ "posts": [],
+ "ended": "2026-10-06T16:17:56.385Z"
+}

@@ -62,7 +62,9 @@ const snapshot = async () => JSON.parse(await ev(`(async () => {
       created_at: conv.created_at, title: title || null, senders: (conv.senderSummary?.senders || []).map((x) => x.username), senderCount: conv.senderSummary?.senderCount, message: safe(conv.message), bodyPreview: safe(conv.body_preview) },
     rowsWithId: (list.events || []).filter((e) => e.id === ${JSON.stringify(ROW_ID)}).length,
     dmCarrierRowsUngrouped: (list.events || []).filter((e) => e.itemKind === 'event' && e.event_type === 'direct_message_received').length,
-    ui: row ? { primary: row.querySelector('.main-inbox-row-head p')?.textContent, detail: row.querySelector('.main-inbox-row-sub')?.textContent, unread: row.classList.contains('is-unread'), buttons: [...row.querySelectorAll('.main-inbox-row-actions button')].map((b) => b.getAttribute('aria-label') || b.textContent) } : null,
+    ui: row ? { primary: row.querySelector('.main-inbox-row-head p')?.textContent, detail: row.querySelector('.main-inbox-row-sub')?.textContent, unread: row.classList.contains('is-unread'), buttons: [...row.querySelectorAll('.main-inbox-row-actions button')].map((b) => b.getAttribute('aria-label') || b.textContent),
+      picture: (() => { const i = row.querySelector('.main-inbox-row-avatar img'); return i ? (i.complete && i.naturalWidth > 0 ? 'loaded' : 'not loaded') : 'none (initial)'; })(),
+      avatarLabel: row.querySelector('.main-inbox-row-avatarBtn')?.getAttribute('aria-label') || null } : null,
     badges: { inbox: document.querySelector('.main-mobile-inbox-btn')?.getAttribute('aria-label') || null, messages: document.querySelector('[aria-label^="Messages"]')?.getAttribute('aria-label') || null },
   });
 })()`));

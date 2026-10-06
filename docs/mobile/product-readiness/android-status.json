@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "ANDROID_PREFLIGHT_READY on C5; both phones on C5 (matching source); W-A prepared for the owner's 'START W-A — defer website checks' (coordinator addendum 6 Oct), not started; not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-06T07:19:28Z",
+  "trackState": "W_A_DONE (16:38Z) on C5; Android automation stopped for W-I; findings F-WA1, F-WA3, F-WA7a, F-WA7b and an owner request go to C6 (local); not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-06T16:39:09Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -176,8 +176,8 @@
   "unresolvedFindings": [
     {
       "id": "M-7b (shared, known gap, W-A step 7b)",
-      "state": "shared content opened from a DM (a shared Verse post, a shared Verse preview, a shared Main post's profile) does not hand the conversation's return snapshot to the destination, so Back lands without the conversation or its place. Fix prepared and unpublished during the freeze: 8ca9fb88 on android/c6-shared-return (one snapshot step for every exit; contract test sharedContentReturn.test.mjs). Confirmed or not on C5 at W-A 7b; published in C6 after the window",
-      "repro": "scripts/wa-shared-verse-return.mjs (W-A 7b)"
+      "state": "CONFIRMED on C5 at W-A 7b, worse than recorded: Back from a shared Verse post opened in a DM minimizes Rora (wm_task_moved 16:28:59.66Z). Fix prepared and unpublished: 8ca9fb88 in the local C6 preparation a60312e6; rerun 7b after install",
+      "repro": "runs/wa1/7b-shared-return.json; scripts/wa-shared-verse-return.mjs"
     },
     {
       "id": "A-6 (shared, default size)",
@@ -207,9 +207,11 @@
   ],
   "testWindow": {
     "active": "none",
-    "next": "W-A (Android leads) on the owner's 'START W-A — defer website checks': phone-only cases on C5 / backend 256b58db; step 6 deferred (WEBSITE_CASES_PENDING); ends as PHONE_CASES_DONE / WEBSITE_CASES_PENDING",
-    "prepared": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/w-a-plan.md (run WA1 on C5: cues 0-7, G; tools wa-send-cases.mjs, inbox-live-step.mjs, wa-inbox-swipes.mjs, inbox-expiry-live.mjs, wa-peer-watch.mjs, wa-shared-verse-return.mjs). Case G: account 30's only friend is 28 (read-only check), so the group with 54 is made from the iPhone; no friendship is created for the test",
-    "acknowledgement": "no test traffic, account change or inbox action before START W-A; during W-I, W-S and the iPhone's W-M segment Android automation is paused"
+    "done": {
+      "W-A": "W_A_DONE 2026-10-06T16:38Z (run WA1, started 15:13:41Z on the owner's START W-A; website live, no case deferred)"
+    },
+    "next": "W-I (iMac leads) on the owner's START W-I; Android pauses and installs nothing until the coordinator schedules C6",
+    "evidence": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/wa1/ (38 files); report section 7"
   },
   "nextRunnableWork": [
     "W-A per w-a-plan.md on the owner's START cue (full or scoped); W_A_DONE stops Android traffic and hands over to W-I",
@@ -222,7 +224,7 @@
     "server": "0b8e67a0 (docs, 06:04:34Z): SERVER_PREFLIGHT_WAITING_DEPENDENCIES / STEP_0_INCOMPLETE; consumed Android 09512715 and iOS 6d861170; backend 256b58db deployed (API and dispatcher), mobileTestingReadiness READY_FOR_PHONE_ONLY_CASES; website still C0 (Vercel quota and access); recommends 'START W-A — defer website checks'"
   },
   "runbook": "Coordinated Main physical acceptance (docs/parking.md, 5 Oct 2026): Step 0 preflight",
-  "checkpoint": "ANDROID_PREFLIGHT_READY",
+  "checkpoint": "W_A_DONE",
   "preflight": {
     "verifiedAtUtc": "2026-10-06T03:16:11.757Z",
     "testBaseline": {
@@ -321,5 +323,29 @@
       "eb337382 (~06:38Z, report-only)"
     ],
     "vercelEffectOfThosePushes": "not readable from this laptop (no GitHub CLI, no token extracted); left to the server's deployment-history review"
+  },
+  "wA": {
+    "results": {
+      "0a": "recorded (fresh counts)",
+      "0b": "token captured, deleted after 5",
+      "1": "PASS server-side (every operation confirmed, one message each, twins two, attachment, nothing lost); FAIL on screen F-WA1",
+      "2": "PASS",
+      "3": "PASS (in place, 0 POSTs, gestures); finding F-WA3",
+      "4": "PASS; observation O-WA4",
+      "5": "PASS",
+      "6": "PASS (website read elsewhere)",
+      "7a": "PASS; finding F-WA7a",
+      "7b": "FAIL (known gap, worse): F-WA7b",
+      "G": "PASS"
+    },
+    "findings": {
+      "F-WA1": "own message shown twice ~0.9 s after a lost/late answer with the conversation open; server correct; fix prepared helper/send-dup aee38373 (report cfde82ef), review pending",
+      "F-WA3": "sideways inbox swipe lost when begun on a first-visit section's loading rows (2/6 at 1.3 s); fix prepared helper/inbox-swipe cfce9716 (report 1c82265a), review pending",
+      "F-WA7a": "Messages badge stale ~80 s after the open conversation read a new peer message (server 0 by 16:27:21Z; badge until 16:28:10Z); open",
+      "F-WA7b": "Back from a shared Verse post opened in a DM minimizes Rora (wm_task_moved 16:28:59.66Z); fix prepared 8ca9fb88 in a60312e6",
+      "O-WA4": "observation for server/coordinator: Mark all read on the Social tab read 3 Content items (global), broader than the contract wording",
+      "ownerRequest": "DM edit UI: 'edited' badge at the end of the text; black edit UI; subtle red Cancel, subtle green Save"
+    },
+    "dataChanged": "account 30 inbox read/dismissed states (steps 4-6; 3 March events read); [8B test] WA1 messages in thread 2 (229-270) and group 209 (28, 30, 54) left in place"
   }
 }

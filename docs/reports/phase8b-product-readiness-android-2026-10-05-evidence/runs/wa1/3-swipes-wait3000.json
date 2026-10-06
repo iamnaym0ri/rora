@@ -1,0 +1,172 @@
+{
+ "started": "2026-10-06T16:00:47.577Z",
+ "steps": [
+  {
+   "label": "swipe left 1",
+   "selected": "Unread14",
+   "scrollTop": 0
+  },
+  {
+   "label": "swipe left 2",
+   "selected": "Requests",
+   "scrollTop": 0
+  },
+  {
+   "label": "swipe left 3",
+   "selected": "Content",
+   "scrollTop": 0
+  },
+  {
+   "label": "swipe left 4",
+   "selected": "Mentions",
+   "scrollTop": 0
+  },
+  {
+   "label": "swipe left 5",
+   "selected": "Social",
+   "scrollTop": 0
+  },
+  {
+   "label": "swipe left at the last section (expect no wrap)",
+   "selected": "Social",
+   "scrollTop": 0
+  },
+  {
+   "label": "swipe right 1",
+   "selected": "Mentions",
+   "scrollTop": 0
+  },
+  {
+   "label": "swipe right 2",
+   "selected": "Content",
+   "scrollTop": 0
+  },
+  {
+   "label": "swipe right 3",
+   "selected": "Requests",
+   "scrollTop": 0
+  },
+  {
+   "label": "swipe right 4",
+   "selected": "Unread14",
+   "scrollTop": 0
+  },
+  {
+   "label": "swipe right 5",
+   "selected": "All",
+   "scrollTop": 0
+  },
+  {
+   "label": "swipe right at the first section (expect no wrap)",
+   "selected": "All",
+   "scrollTop": 0
+  },
+  {
+   "label": "edge start (x=8) swipe left (expect no change)",
+   "selected": "All",
+   "scrollTop": 0
+  },
+  {
+   "label": "slow short drag left (expect settle back)",
+   "selected": "All",
+   "scrollTop": 0
+  },
+  {
+   "label": "vertical swipe up (expect scroll, same section)",
+   "selected": "All",
+   "scrollTop": 424
+  }
+ ],
+ "waitMs": 3000,
+ "alreadyOpen": true,
+ "initial": {
+  "open": true,
+  "tabs": [
+   {
+    "label": "All",
+    "selected": false,
+    "tabIndex": -1
+   },
+   {
+    "label": "Unread14",
+    "selected": false,
+    "tabIndex": -1
+   },
+   {
+    "label": "Requests",
+    "selected": false,
+    "tabIndex": -1
+   },
+   {
+    "label": "Content",
+    "selected": false,
+    "tabIndex": -1
+   },
+   {
+    "label": "Mentions",
+    "selected": false,
+    "tabIndex": -1
+   },
+   {
+    "label": "Social",
+    "selected": true,
+    "tabIndex": 0
+   }
+  ],
+  "panelLabelledBy": "main-inbox-tab-social",
+  "panelRole": "tabpanel",
+  "listScrollTop": 0,
+  "listRect": {
+   "x": 2,
+   "y": 379,
+   "w": 1076,
+   "h": 382
+  },
+  "rows": 1
+ },
+ "tabTaps": [
+  {
+   "tapped": "All",
+   "selected": "All"
+  },
+  {
+   "tapped": "Unread14",
+   "selected": "Unread14"
+  },
+  {
+   "tapped": "Requests",
+   "selected": "Requests"
+  },
+  {
+   "tapped": "Content",
+   "selected": "Content"
+  },
+  {
+   "tapped": "Mentions",
+   "selected": "Mentions"
+  },
+  {
+   "tapped": "Social",
+   "selected": "Social"
+  }
+ ],
+ "rows": [
+  {
+   "someone": false,
+   "actorLink": null,
+   "avatar": "picture"
+  }
+ ],
+ "closeBack": "back",
+ "afterBack": {
+  "open": false,
+  "tabs": [],
+  "panelLabelledBy": null,
+  "panelRole": null,
+  "listScrollTop": null,
+  "listRect": null,
+  "rows": 0
+ },
+ "inboxPosts": [],
+ "ended": "2026-10-06T16:01:50.354Z"
+}

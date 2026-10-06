@@ -29,13 +29,18 @@ const TAIL = `(() => {
 })()`;
 
 try {
-  // Conversation 2 open, the way a person opens it (Messages, its row).
-  const open = await ev(`Boolean(document.querySelector('.main-messages-center .main-chat-body .main-chat-row'))`);
-  if (!open) {
-    await ev(`(() => { try { sessionStorage.setItem('main.messages.openThreadId', '2'); } catch {} history.pushState({}, '', '/main/messages'); dispatchEvent(new PopStateEvent('popstate')); })()`);
-    await until(`document.querySelector('.main-messages-center .main-chat-body .main-chat-row')`);
+  // Conversation 2 open ON SCREEN, the way a person opens it (Messages, then its row, found by its thread: the row is
+  // labelled with the display name). Rows behind the phone's thread list are in the DOM but not on screen.
+  const ON_SCREEN = `(() => { const c = document.querySelector('.main-messages-center'); const b = c ? c.getBoundingClientRect() : null; return Boolean(b && b.width > 0 && b.height > 0 && document.querySelector('.main-messages-center .main-chat-body .main-chat-row')); })()`;
+  if (!(await ev(ON_SCREEN))) {
+    await ev(`(() => { history.pushState({}, '', '/main/messages'); dispatchEvent(new PopStateEvent('popstate')); })()`);
+    await sleep(2500);
+    out.rowTapped = await ev(`(() => { const r = [...document.querySelectorAll('.main-thread-row')].find((x) => { const f = Object.keys(x).find((k) => k.startsWith('__reactFiber$')); return f && String(x[f]?.key) === '2'; }); if (r) r.click(); return Boolean(r); })()`);
+    await until(ON_SCREEN);
     await sleep(1500);
   }
+  out.onScreen = await ev(ON_SCREEN);
+  if (!out.onScreen) throw new Error('conversation 2 is not open on screen');
   let last = await ev(TAIL);
   out.start = JSON.parse(last);
   save();

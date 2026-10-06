@@ -41,6 +41,8 @@ try {
     await sleep(250);
   }
   out.selected = await ev(`[...document.querySelectorAll('.main-group-picker-row[aria-pressed="true"] small')].map((x) => x.textContent.trim())`);
+  // Never create a group short of a member (6 Oct: a missing @iamnaym0ri row was not stopped on).
+  if (out.picked.some((x) => String(x).startsWith('missing'))) throw new Error(`not every friend was found: ${out.picked.join(', ')}`);
   out.createClicked = await ev(`(() => { const b = [...document.querySelectorAll('.rora-mod-btn.is-primary')].find((x) => x.textContent.trim() === 'Create group'); if (!b) return 'no button'; if (b.disabled) return 'disabled'; b.click(); return 'clicked'; })()`);
   await until(`!document.querySelector('input[placeholder="Name this group"]')`, 15000);
   await sleep(2500);

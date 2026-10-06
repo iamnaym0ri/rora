@@ -1,0 +1,64 @@
+{
+ "scenario": "late",
+ "thread": 2,
+ "started": "2026-10-06T15:27:21.700Z",
+ "log": [
+  "15:27:21.964Z attached to pid 3742; scenario late",
+  "15:27:27.573Z thread row tapped; 45 rows; conversation on screen",
+  "15:27:27.818Z send: sent",
+  "15:27:28.691Z answer intercepted (status 201)",
+  "15:27:32.705Z answer released (4 s late)"
+ ],
+ "network": [
+  "15:27:27.833Z send POST (operation a48ad7cd)",
+  "15:27:28.812Z thread full limit=45",
+  "15:27:29.544Z operation check",
+  "15:27:30.566Z operation check",
+  "15:27:30.572Z request failed (net::ERR_ABORTED, canceled)",
+  "15:28:09.394Z thread full limit=60",
+  "15:28:11.692Z operation check"
+ ],
+ "pid": "3742",
+ "before": {
+  "older": "more",
+  "button": false,
+  "rows": 45
+ },
+ "operations": [
+  "a48ad7cd-22cd-47ab-b03f-e45363c60b9e"
+ ],
+ "watch": {
+  "timeline": [
+   "+36ms [\"sent\",\"pending\"]",
+   "+1761ms [\"sent\",\"sent\",\"pending\"]",
+   "+2830ms [\"sent\",\"sent\"]"
+  ],
+  "final": "[\"sent\",\"sent\"]",
+  "maxCopies": 3,
+  "moreThanExpectedMs": 39979
+ },
+ "after": [
+  "sent",
+  "sent"
+ ],
+ "server": {
+  "count": 2,
+  "ids": [
+   232,
+   246
+  ],
+  "attachments": [
+   0,
+   0
+  ]
+ },
+ "operationsResolved": [
+  {
+   "operation": "a48ad7cd",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  }
+ ],
+ "ended": "2026-10-06T15:28:12.456Z"
+}

@@ -5,7 +5,7 @@ Android Claude assignment (`docs/parking.md`, 5 Oct 2026, 14:52–14:54 Chicago)
 `phase8b-product-readiness-android-2026-10-05-evidence/`. **Status file:** `docs/mobile/product-readiness/android-status.json`.
 **Owner copy:** `C:\Users\Joshua\Downloads\roraDev\2026-10-05-phase8b-main-closure-android\`.
 
-**Status: LIVING REPORT, checkpoint 6 (6 Oct, 06:25Z). Stage 2 (Main) — `ANDROID_PREFLIGHT_READY` on candidate C5 = `be3ba72de6b59665fafd4b3652d68412eba85fdc` (published, installed on the A16 as pr-8; the iPhone runs the same source). W-A prepared, not started: it waits for the owner's START cue (§6). Not `MAIN_ANDROID_READY`. Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
+**Status: LIVING REPORT, checkpoint 7 (6 Oct, 16:45Z). Stage 2 (Main) — W-A done (`W_A_DONE` 16:38Z, §7) on C5 = `be3ba72de6b59665fafd4b3652d68412eba85fdc` (A16 pr-8; the iPhone on the same source). Findings F-WA1, F-WA3, F-WA7a, F-WA7b and an owner request go to C6 (local). Not `MAIN_ANDROID_READY`. Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
 
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT. Tiers: *live* (real server, real app on the A16),
 *harness* (an answer injected through DevTools before the server; the case says which), *unit/contract* (node).
@@ -377,6 +377,58 @@ posts).
 
 **W-S (server-led):** ending exactly the named session and a genuine binding replacement, as the iMac's and server's
 receipts prepare; the A16 side is ready.
+
+## 7. W-A results (run WA1, 6 Oct 15:13–16:38Z): `W_A_DONE`
+
+Started on the owner's **START W-A** (website live on the reviewed source, so no case was deferred). Baseline C5 on
+both phones (A16 pr-8, APK hash checked 15:02Z and 07:19Z), backend `256b58db` healthy, accounts 30 (A16) ↔ 28
+(iPhone), @rora (54) in a browser for G, mr.jj in the owner's browser for step 6 only. Evidence: `runs/wa1/` (38
+files). Tiers: *live* unless a case says *harness* (an answer cut, held or late at the response stage; an older page
+held; an expired token substituted).
+
+| Step | Result | What was seen |
+|---|---|---|
+| 0a baseline | recorded | 15:13:41Z: inbox activity 3 / messages 0; `dm:2` read, unread 0 (activity 1813); Messages unread 0; thread 2 newest 228; one empty DM draft; native binding `unknown` once (4.5 s budget), `active` on recheck 15:14:23Z (478 ms) |
+| 0b expiry token | captured | 15:14:41Z, 278 characters, kept privately; deleted after step 5 |
+| 1 sends (harness answers, live server) | **PASS server-side; FAIL on screen (F-WA1)** | `rst`, `hang` (+ follow-up), `late`, `twins`, `twins-rst`, `attach`, `away`, `older-cap`, `race`: every operation `confirmed`, exactly one server message per operation (twins two), the attachment present, nothing lost; `older-cap` kept every loaded row through its reread (141 → 142) and went to the reader's own new message by design (`useMessageScroll`: `lastMessageMine`); `race` (older page held 5 s across the send's reread): shown rows = server rows (52). **F-WA1:** with the conversation on screen, a lost or late answer shows the user's message twice for about 0.9 s (`rst` 910 ms, `late` 886 ms; unique texts, 15:32Z) before it settles to one |
+| 2 inbox, DM closed | **PASS** | 1 → 2 → 10 unread as one `dm:2` row ("missMakim4 · @iamnaym0ri · 1 / 2 / 9+ new messages", her picture loaded, avatar opens @iamnaym0ri); exact count 10 behind 9+; inbox and Messages badges equal the server (4/1, 5/2, 13/10); opening and closing the inbox sent GETs only |
+| 3 inbox open | **PASS; F-WA3** | the open row updated in place (the same tagged panel and row; automatic re-read ~1 s after the message; Messages badge 10 → 11, inbox 13 → 14; exact 11 on the server; 0 POSTs). Real-touch swipes: no wrap at either end, edge starts ignored, slow drag settles back, vertical scroll, all six tab taps; **F-WA3:** 2 of 6 leftward swipes lost at a 1.3 s pace (fresh sections Unread, Content) |
+| 4 explicit actions | **PASS; O-WA4** | Dismiss with 11 unread: one POST, the row gone, Messages still 11 (nothing read); the next message brought it back with the exact 12; Mark read: one POST, `dm:2` 0 / acknowledged / "No new messages" / Dismiss only, Messages 0; Mark all read: one POST, activity 3 → 0 (not restorable); `event:36` stays `unavailable` with no actions. **O-WA4** (observation for the server/coordinator): pressed on the Social tab, Mark all read read the 3 unread items of Content too, consistent with its button being enabled by the global count, broader than the contract's wording "items in the response snapshot" |
+| 5 natural expiry | **PASS** | token 3,290 s old: one POST, 409, the app re-read by itself and said in place "Your inbox was out of date, so nothing was dismissed. It's up to date now."; the renewed Dismiss went under the current snapshot, 200 |
+| 6 read elsewhere (website) | **PASS** | the A16 untouched (Feed, inbox closed, conversation never on screen, 0 POSTs): Messages 1 (16:16:38Z), 2 (16:16:46Z), cleared 16:17:48Z, about a second after the owner read the conversation as mr.jj on the website (`index-u7rCeL4Q.js`); server `dm:2` read, Messages 0 |
+| 7a peer changes, conversation open | **PASS; F-WA7a** | P1 (269) appeared 16:21:09Z, its edit 16:22:10Z, its deletion 16:25:06Z, P2 (270) 16:26:48Z, each in place without reopening; the loaded history (108–110 rows) never collapsed; the reader at the bottom followed. **F-WA7a:** after the open conversation read P2 (server 0 by 16:27:21Z), the A16's Messages badge said "1 unread" until the app's own refresh at 16:28:10Z (~80 s) |
+| 7b shared Verse link, then Back | **FAIL (known gap, confirmed worse): F-WA7b** | from conversation 2 (172 rows, reading message 22) the shared card (message 23) opened `/verse/aesthetics/feed?focusPostId=1380` ("Open post"); the first hardware Back **minimized Rora** (`wm_task_moved` 16:28:59.66Z, launcher resumed); Rora was brought back to the front afterwards (same process, no restart) |
+| G two-sender group | **PASS** | group 209 `[8B test] WA1 G` (28, 30, 54): one row "@iamnaym0ri and @rora · 2 new messages", unread 2, both senders, badges 2/2, 0 POSTs. Setup: the A16's create sheet missed @iamnaym0ri's row at the moment of picking and the script created the group with @rora only (script now stops on a missing pick); @iamnaym0ri was added through the app's own flow (Conversation details › Group details › Invite more friends › Add, 200). A raw invite request without the app's CSRF header was refused 403 and changed nothing |
+| end | `W_A_DONE` 16:38Z | conversations closed on the A16 (Feed); no Android automation after this; accounts as before |
+
+**Findings for repair (C6, local; installs only when the coordinator schedules a build, not during W-I):**
+- **F-WA1** own message shown twice for ~0.9 s after a lost or late answer, conversation open. Fix prepared by a
+  helper (`helper/send-dup` `aee38373`, report `cfde82ef`: the server's copy stays hidden while the pending row of the
+  same send is in the list; twins stay two; account-state 228/228). To review, then rerun `rst`, `late`, `attach`,
+  `twins-rst` on screen.
+- **F-WA3** a sideways swipe begun on a first-visit section's loading rows is lost (the touch's element leaves the
+  page when the rows land). Fix prepared (`helper/inbox-swipe` `cfce9716`, report `1c82265a`; reproduced in headless
+  Chrome; 224/224). To review, then the phone check the report describes (cold start, fresh sections).
+- **F-WA7a** the Messages badge stays stale up to ~80 s after the open conversation reads a new message. Open.
+- **F-WA7b** Back from a shared Verse post opened in a DM exits Rora. Fix prepared (`8ca9fb88`, in `a60312e6`); rerun 7b.
+- **Owner request (during 7a):** DM edit UI: the "edited" badge at the end of the message text (not on its own line
+  above, which also shifted the A16's view by 22 px on the edit); the edit UI black (no blue tint); Cancel a subtle
+  red, Save a subtle green.
+- Also found by the swipe helper (not a W-A case): an inbox section's scroll place is lost when coming back from a
+  shorter section.
+
+**Harness corrections made during the window (no product effect; affected cases rerun):** `wa-send-cases.mjs` looked
+for the conversation row by username, which the row never shows (it shows the display name), so the first six cases
+sent on a conversation selected behind the phone's list; it now taps the row by its thread and refuses unless the
+conversation is on screen, and those cases were rerun on screen. Its cue texts carried "6T15" (date and hour) instead
+of the time, so reruns within the hour shared texts; now unique to the second. `race` now waits until the older page
+is actually held. `wa-inbox-swipes.mjs` toggled an already open inbox closed; fixed, and a `--wait` option added.
+`wa-peer-watch.mjs` now requires the conversation on screen. `inbox-live-step.mjs` masks message text, records the
+row's picture, and observes a group row (`--thread`).
+
+**Data changed by the window (recorded, not restorable):** account 30's inbox read/dismissed states (steps 4–6;
+three March activity events read by Mark all read); test messages labelled `[8B test] WA1 …` remain in thread 2 (ids
+229–270) and group 209, which stays in place with 28, 30 and 54.
 
 Owner cleanups still open from earlier rounds: discard the unsent "Shared from Rora" compose in iOS Mail (iMac) and any
 "[8B test] share check" Gmail drafts on the A16.

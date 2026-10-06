@@ -1,0 +1,60 @@
+{
+ "scenario": "rst",
+ "thread": 2,
+ "started": "2026-10-06T15:15:05.551Z",
+ "log": [
+  "15:15:05.779Z attached to pid 3742; scenario rst",
+  "15:15:11.389Z thread row NOT FOUND; 40 rows on screen",
+  "15:15:11.652Z send: sent",
+  "15:15:12.743Z answer intercepted (status 201)"
+ ],
+ "network": [
+  "15:15:07.218Z thread full limit=40",
+  "15:15:07.887Z thread since limit=40",
+  "15:15:11.661Z send POST (operation d4e29a5a)",
+  "15:15:11.682Z thread since limit=40",
+  "15:15:12.776Z request failed (net::ERR_CONNECTION_RESET)",
+  "15:15:14.290Z operation check",
+  "15:15:16.803Z thread full limit=60",
+  "15:15:19.122Z operation check"
+ ],
+ "pid": "3742",
+ "before": {
+  "older": "more",
+  "button": false,
+  "rows": 40
+ },
+ "operations": [
+  "d4e29a5a-74df-41af-9522-47e3fd40a343"
+ ],
+ "watch": {
+  "timeline": [
+   "+29ms [\"pending\"]",
+   "+3626ms [\"sent\"]"
+  ],
+  "final": "[\"sent\"]",
+  "maxCopies": 1,
+  "moreThanExpectedMs": 0
+ },
+ "after": [
+  "sent"
+ ],
+ "server": {
+  "count": 1,
+  "ids": [
+   229
+  ],
+  "attachments": [
+   0
+  ]
+ },
+ "operationsResolved": [
+  {
+   "operation": "d4e29a5a",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  }
+ ],
+ "ended": "2026-10-06T15:15:19.969Z"
+}

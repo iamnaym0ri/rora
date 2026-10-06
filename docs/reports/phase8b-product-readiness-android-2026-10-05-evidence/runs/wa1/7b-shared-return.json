@@ -1,0 +1,92 @@
+{
+ "started": "2026-10-06T16:28:41.813Z",
+ "message": "23",
+ "steps": [
+  {
+   "at": "16:28:53.542Z",
+   "label": "before opening (card centred)",
+   "route": "/main/messages",
+   "idx": null,
+   "threadOpen": true,
+   "rows": 172,
+   "anchor": {
+    "id": "22",
+    "offset": -239
+   },
+   "scrollTop": 3508,
+   "threadList": false
+  },
+  {
+   "at": "16:28:58.262Z",
+   "label": "in the Verse",
+   "route": "/verse/aesthetics/feed?focusPostId=1380",
+   "idx": null,
+   "threadOpen": false,
+   "rows": 0,
+   "anchor": null,
+   "scrollTop": null,
+   "threadList": false
+  },
+  {
+   "at": "16:29:00.876Z",
+   "label": "after Back 1",
+   "route": "/verse/aesthetics/feed/item?postId=1380",
+   "idx": null,
+   "threadOpen": false,
+   "rows": 0,
+   "anchor": null,
+   "scrollTop": null,
+   "threadList": false
+  },
+  {
+   "at": "16:29:03.231Z",
+   "label": "after Back 2",
+   "route": "/verse/aesthetics/feed/item?postId=1380",
+   "idx": null,
+   "threadOpen": false,
+   "rows": 0,
+   "anchor": null,
+   "scrollTop": null,
+   "threadList": false
+  },
+  {
+   "at": "16:29:05.551Z",
+   "label": "after Back 3",
+   "route": "/verse/aesthetics/feed/item?postId=1380",
+   "idx": null,
+   "threadOpen": false,
+   "rows": 0,
+   "anchor": null,
+   "scrollTop": null,
+   "threadList": false
+  },
+  {
+   "at": "16:29:08.069Z",
+   "label": "settled",
+   "route": "/verse/aesthetics/feed/item?postId=1380",
+   "idx": null,
+   "threadOpen": false,
+   "rows": 0,
+   "anchor": null,
+   "scrollTop": null,
+   "threadList": false
+  }
+ ],
+ "cardFound": true,
+ "prompt": {
+  "buttons": [
+   "",
+   "Open post",
+   "Not now"
+  ],
+  "pressed": "Open post"
+ },
+ "verdict": {
+  "backInConversation": false,
+  "sameRows": false,
+  "sameAnchor": false,
+  "anchorDelta": null,
+  "landedOn": "/verse/aesthetics/feed/item?postId=1380"
+ },
+ "ended": "2026-10-06T16:29:08.070Z"
+}

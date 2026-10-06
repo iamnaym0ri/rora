@@ -1,0 +1,63 @@
+{
+ "scenario": "away",
+ "thread": 2,
+ "started": "2026-10-06T15:17:46.728Z",
+ "log": [
+  "15:17:46.966Z attached to pid 3742; scenario away",
+  "15:17:52.562Z thread row NOT FOUND; 49 rows on screen",
+  "15:17:52.803Z send: sent",
+  "15:17:53.236Z leave: /main/feed",
+  "15:17:53.700Z answer held 6 s",
+  "15:17:59.706Z answer released",
+  "15:18:02.280Z back: /main/messages?threadId=2"
+ ],
+ "network": [
+  "15:17:52.825Z send POST (operation bdc8abe8)",
+  "15:18:02.447Z thread full limit=49",
+  "15:18:03.006Z thread since limit=40",
+  "15:18:03.158Z request failed (net::ERR_BLOCKED_BY_RESPONSE.NotSameSite)",
+  "15:18:03.389Z read POST",
+  "15:18:05.348Z thread full limit=60",
+  "15:18:06.914Z thread since limit=40",
+  "15:18:07.771Z operation check"
+ ],
+ "pid": "3742",
+ "before": {
+  "older": "more",
+  "button": false,
+  "rows": 49
+ },
+ "operations": [
+  "bdc8abe8-1aa3-417d-9036-f58193f1f8ca"
+ ],
+ "watch": {
+  "timeline": [
+   "+22ms []",
+   "+1119ms [\"sent\"]"
+  ],
+  "final": "[\"sent\"]",
+  "maxCopies": 1,
+  "moreThanExpectedMs": 0
+ },
+ "after": [
+  "sent"
+ ],
+ "server": {
+  "count": 1,
+  "ids": [
+   238
+  ],
+  "attachments": [
+   0
+  ]
+ },
+ "operationsResolved": [
+  {
+   "operation": "bdc8abe8",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  }
+ ],
+ "ended": "2026-10-06T15:18:08.612Z"
+}

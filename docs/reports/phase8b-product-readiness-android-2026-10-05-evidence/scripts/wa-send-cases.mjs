@@ -10,7 +10,8 @@
 //   twins-rst  two identical messages, the first answer cut
 //   attach     a generated 8x8 PNG with its answer cut
 //   away       answer held 6 s while the sender leaves Messages (Feed) and comes back
-//   older-cap  the whole history loaded by scrolling, the reader parked in it, our own send rereads: rows and place kept
+//   older-cap  the whole history loaded by scrolling, the reader parked in it, our own send rereads: every row kept;
+//              the view then goes to the reader's own new message by design (useMessageScroll: lastMessageMine)
 //   race       an older page held 3 s while our own send rereads the conversation
 // Every sample counts the cue's copies on screen (pending / sent / failed) every 50 ms; the server's copies are
 // counted from the thread API by the cue's exact text. Only the cue texts written here are read. Privacy: no
@@ -100,11 +101,14 @@ const go = (path) => evaluate(`(() => { history.pushState({}, '', ${JSON.stringi
 const openThread = async () => {
   if (!/^\/main\//.test(await evaluate('location.pathname'))) { await go('/main/feed'); await sleep(2500); }
   await go('/main/messages'); await sleep(2500);
-  const ok = await evaluate(`(() => { const r = [...document.querySelectorAll('.main-thread-row')].find((x) => /iamnaym0ri/i.test(x.innerText)); if (r) r.click(); return Boolean(r); })()`);
+  // The row is found by its thread (React key = thread id): it is labelled with the person's display name, not the
+  // username. A conversation selected behind the phone's list is in the DOM but not on screen, so "open" means the
+  // conversation pane has a size.
+  const ok = await evaluate(`(() => { const r = [...document.querySelectorAll('.main-thread-row')].find((x) => { const f = Object.keys(x).find((k) => k.startsWith('__reactFiber$')); return f && String(x[f]?.key) === '${THREAD}'; }); if (r) r.click(); return Boolean(r); })()`);
   await sleep(3000);
-  const open = await evaluate(`document.querySelectorAll('.main-messages-center .main-chat-row').length`);
-  log(`thread row ${ok ? 'tapped' : 'NOT FOUND'}; ${open} rows on screen`);
-  if (!open) throw new Error('the conversation did not open');
+  const open = JSON.parse(await evaluate(`(() => { const c = document.querySelector('.main-messages-center'); const b = c ? c.getBoundingClientRect() : null; return JSON.stringify({ rows: document.querySelectorAll('.main-messages-center .main-chat-row').length, onScreen: Boolean(b && b.width > 0 && b.height > 0) }); })()`));
+  log(`thread row ${ok ? 'tapped' : 'NOT FOUND'}; ${open.rows} rows; conversation ${open.onScreen ? 'on screen' : 'NOT on screen'}`);
+  if (!open.rows || !open.onScreen) throw new Error('the conversation is not open on screen');
 };
 const copies = (text) => evaluate(`JSON.stringify(${ROWS}.filter((r) => r.classList.contains('is-self') && (r.querySelector('.main-chat-text')?.textContent || '').trim() === ${JSON.stringify(text)}).map((r) => r.classList.contains('is-failed') ? 'failed' : r.classList.contains('is-pending') ? 'pending' : 'sent'))`);
 const typeAndSend = (text) => evaluate(`(() => {
@@ -198,7 +202,11 @@ async function watch(text, { deadlineMs = 40000, expect = 1 } = {}) {
   return { timeline, final: last, maxCopies, moreThanExpectedMs: doubledMs };
 }
 // "[8B test] <run> <step>" (runbook), plus the minute, so a rerun's text never matches an earlier copy.
-const cueText = (tag) => `[8B test] ${RUN} 1-${tag} ${stamp.slice(9, 13)}`;
+// The run's own time to the second, so a rerun's cue never shares its text with an earlier run's message (the copy
+// count and the server count are by exact text). Before 15:31Z on 6 Oct this read stamp.slice(9, 13), the "6T15"
+// of the date and hour, so reruns within an hour shared their texts.
+const cueStamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
+const cueText = (tag) => `[8B test] ${RUN} 1-${tag} ${cueStamp}`;
 const interceptSend = async (handler) => { fetchHandler = handler; await send('Fetch.enable', { patterns: [{ urlPattern: '*/rora/main/messages/send*', requestStage: 'Response' }] }); };
 const stopIntercept = async () => { fetchHandler = null; await send('Fetch.disable'); };
 
@@ -259,8 +267,8 @@ async function main() {
     result.server = JSON.parse(await serverCopies(text));
   } else if (SCENARIO === 'older-cap') {
     // The whole history loaded (the controlled DM had 131 messages, under the server's 200), the reader parked in the
-    // older pages, then our own send's doorbell rereads the conversation: every row stays, the reader's row stays
-    // where it was, and "Load older" is gone only because nothing older exists.
+    // older pages, then our own send's doorbell rereads the conversation: every row stays, and older loading stops
+    // only because nothing older exists. The view goes to the reader's own new message (by design).
     result.pagesLoaded = await loadAllOlder();
     await sleep(1500);
     result.afterAllOlder = JSON.parse(await loadOlderState());
@@ -288,19 +296,24 @@ async function main() {
       await sleep(3000);
     }
   } else if (SCENARIO === 'race') {
-    // An older page held 3 s while our own send's doorbell rereads the conversation.
+    // An older page held 5 s while our own send's doorbell rereads the conversation. Since older pages load by
+    // themselves (no button), the send waits until the older page is actually asked for and held; a run where it
+    // never is says so instead of passing as a race.
+    let olderHeld = false;
     fetchHandler = (p, reply) => {
-      if (/[?&]before=/.test(p.request.url)) { log('older page held 3 s'); setTimeout(() => reply('Fetch.continueRequest', { requestId: p.requestId }), 3000); }
+      if (/[?&]before=/.test(p.request.url)) { olderHeld = true; log('older page held 5 s'); setTimeout(() => reply('Fetch.continueRequest', { requestId: p.requestId }), 5000); }
       else reply('Fetch.continueRequest', { requestId: p.requestId });
     };
     await send('Fetch.enable', { patterns: [{ urlPattern: `*/messages/threads/${THREAD}?*`, requestStage: 'Request' }] });
     // The older page is asked for by scrolling near the top (no button), past the opening settle window.
     await sleep(2200);
     await evaluate(`(() => { const s = document.querySelector('.main-messages-center .main-chat-body'); s.scrollTop = 0; s.dispatchEvent(new Event('scroll')); return true; })()`);
+    for (let w = 0; w < 40 && !olderHeld; w += 1) await sleep(150);
+    result.olderRequestHeld = olderHeld;
+    if (!olderHeld) log('older page was not asked for: no race');
     const text = cueText('race');
-    await sleep(200);
     log(`send: ${await typeAndSend(text)}`);
-    await sleep(8000);
+    await sleep(9000);
     await stopIntercept();
     result.afterRace = JSON.parse(await loadOlderState());
     // Contiguity: the ids on screen against the server's newest rows of the same count.

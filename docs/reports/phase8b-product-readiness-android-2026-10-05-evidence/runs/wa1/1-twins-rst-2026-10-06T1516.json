@@ -1,0 +1,71 @@
+{
+ "scenario": "twins-rst",
+ "thread": 2,
+ "started": "2026-10-06T15:16:57.076Z",
+ "log": [
+  "15:16:57.334Z attached to pid 3742; scenario twins-rst",
+  "15:17:02.910Z thread row NOT FOUND; 46 rows on screen",
+  "15:17:03.146Z send: sent",
+  "15:17:03.473Z send twin: sent",
+  "15:17:04.018Z answer intercepted (status 201)"
+ ],
+ "network": [
+  "15:17:03.158Z send POST (operation 04a06e29)",
+  "15:17:04.034Z request failed (net::ERR_CONNECTION_RESET)",
+  "15:17:05.543Z operation check",
+  "15:17:06.562Z send POST (operation 4d0e56f4)",
+  "15:17:09.015Z thread full limit=60",
+  "15:17:11.354Z operation check",
+  "15:17:12.074Z operation check"
+ ],
+ "pid": "3742",
+ "before": {
+  "older": "more",
+  "button": false,
+  "rows": 46
+ },
+ "operations": [
+  "04a06e29-1454-444f-b6b8-4d5c51400ed3",
+  "4d0e56f4-f7f7-4698-98b5-7fa482623f2f"
+ ],
+ "watch": {
+  "timeline": [
+   "+12ms [\"pending\",\"pending\"]",
+   "+3105ms [\"sent\",\"pending\"]",
+   "+3999ms [\"sent\",\"sent\"]"
+  ],
+  "final": "[\"sent\",\"sent\"]",
+  "maxCopies": 2,
+  "moreThanExpectedMs": 0
+ },
+ "after": [
+  "sent",
+  "sent"
+ ],
+ "server": {
+  "count": 2,
+  "ids": [
+   235,
+   236
+  ],
+  "attachments": [
+   0,
+   0
+  ]
+ },
+ "operationsResolved": [
+  {
+   "operation": "04a06e29",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  },
+  {
+   "operation": "4d0e56f4",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  }
+ ],
+ "ended": "2026-10-06T15:17:12.785Z"
+}
