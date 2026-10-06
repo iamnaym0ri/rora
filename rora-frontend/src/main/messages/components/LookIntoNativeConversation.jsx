@@ -4,6 +4,7 @@ import { dateKeyFromIso, formatDateHeading, formatMessageTime } from "../lib/cur
 import { isImageMime, isImageUrl, messageMedia } from "../lib/messageNormalize.js";
 import { useAttachmentAccess } from "../../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";
 import MessageRow from "../../../components/threadActions/MessageRow.jsx";
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { useUserModeration } from "../../moderation/userModerationContext.js";
 import { REPORT_SUBJECT_TYPES } from "../../moderation/reportCatalog.js";
 
@@ -114,7 +115,7 @@ function NativeMedia({ message, onOpenImage, attachmentAccess }) {
               className="main-chat-attachment-link is-image"
               onClick={() => onOpenImage?.(item)}
             >
-              <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+              <ProtectedImage src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
             </button>
           );
         }

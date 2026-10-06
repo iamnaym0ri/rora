@@ -10,6 +10,10 @@ import { readFileSync } from "node:fs";
  * - Owner: the down button in a conversation takes the reader all the way to the latest message in one smooth
  *   scroll, and sits in the middle.
  * - Inbox: a section's scroll place survives coming back from a shorter section.
+ * - DM pictures: the API's media answer `Cross-Origin-Resource-Policy: same-site`, and the phone apps' origin
+ *   (https://localhost, capacitor://localhost) is not same-site with it, so a plain <img> of a server-minted
+ *   picture was refused in the app ("Image unavailable" on the A16, `ERR_BLOCKED_BY_RESPONSE.NotSameSite`).
+ *   They go through ProtectedImage: the same <img> on the web, the credentialed fetch in the app.
  *
  * Run: node --test src/main/contracts/c6MessagesPolish.test.mjs
  */
@@ -82,4 +86,14 @@ test("the down button: one smooth scroll all the way down, centred", () => {
 test("inbox: a section's scroll place waits for its own rows", () => {
   assert.match(overlay, /restoreSectionRef\.current = tab\.key;\s*switchRowsRef\.current = events;/);
   assert.match(overlay, /if \(switchRowsRef\.current === events\) return;/);
+});
+
+test("DM pictures, their viewer and Look Into pictures go through ProtectedImage", () => {
+  for (const [name, source] of [["MessagesSection", section], ["LookIntoNativeConversation", native]]) {
+    assert.doesNotMatch(source, /<img src=\{(item\.url|imageViewer\.url)\}/, `${name}: no plain <img> of server media`);
+    assert.match(source, /import ProtectedImage from "[./]+components\/media\/ProtectedImage\.jsx";/, `${name}: imports ProtectedImage`);
+  }
+  assert.equal((section.match(/<ProtectedImage src=\{item\.url\}/g) || []).length, 2, "DM and Look Into media");
+  assert.match(section, /<ProtectedImage src=\{imageViewer\.url\}/, "the full-screen viewer");
+  assert.match(native, /<ProtectedImage src=\{item\.url\}/);
 });

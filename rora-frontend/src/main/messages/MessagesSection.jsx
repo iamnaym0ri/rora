@@ -85,6 +85,10 @@ import { conversationMemory } from "./lib/conversationMemory.js";
 import { readReadingAnchor } from "./lib/readingAnchor.js";
 import { newestShown, withoutSendCopies } from "./lib/sendCopies.js";
 import { announceMessagesRead } from "./useMessagesUnread.js";
+// DM pictures are server-minted media: the phone apps' origin is not same-site with the API, whose
+// media answer `Cross-Origin-Resource-Policy: same-site`, so a plain <img> was refused there ("Image
+// unavailable", W-A on the A16). ProtectedImage is the same <img> on the web and the credentialed fetch in the app.
+import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -4569,7 +4573,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                           if (imageLike && item?.url) {
                                             return (
                                               <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer(item)}>
-                                                <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+                                                <ProtectedImage src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
                                               </button>
                                             );
                                           }
@@ -4736,7 +4740,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       if (imageLike && item?.url) {
                                         return (
                                           <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer(item)}>
-                                            <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+                                            <ProtectedImage src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
                                           </button>
                                         );
                                       }
@@ -5020,7 +5024,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           >
             <ChevronLeft size={19} />
           </button>
-          <img src={imageViewer.url} alt={imageViewer.name || "attachment"} referrerPolicy="no-referrer" />
+          <ProtectedImage src={imageViewer.url} alt={imageViewer.name || "attachment"} referrerPolicy="no-referrer" />
         </div>
       ) : null}
 
