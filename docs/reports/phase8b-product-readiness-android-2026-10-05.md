@@ -272,7 +272,22 @@ types.
 | Calls, private video seek/export, peer edit/delete, lost/late answers | **wait for W-A/W-M** |
 | Session end and binding replacement | **W-S (server-led)** |
 | Shared content opened from a DM (a shared Verse post or preview, a shared Main post's profile) | **known gap**: Back lands without the conversation or its place. Fix prepared and unpublished during the freeze (`8ca9fb88` on `android/c6-shared-return`, contract test `sharedContentReturn.test.mjs`, suites green); W-A 7b confirms the gap on C5, C6 carries the fix |
-| Default-size clipping | on the A16 only Overview clips (the "Aesthetics Verse" title 5–6 px vertically; "Live structure and content" ellipsized by 20 px; `runs/clip-scan-pr-8-default.json`); at 360 px in emulation also Edit profile, Connections and unreachable Settings rows. Repair in progress for C6 |
+| Default-size clipping | on the A16 only Overview clips (the "Aesthetics Verse" title 5–6 px vertically; "Live structure and content" ellipsized by 20 px; `runs/clip-scan-pr-8-default.json`); at 360 px in emulation also Edit profile, Connections and unreachable Settings rows. **Repair ready for C6** (§3.8), simulated on the A16 |
+
+### 3.8 C6 prepared, unpublished (builds stay frozen on C5 through the windows)
+
+`a60312e6` on the local branch `android/c6-shared-return` = C5 + the shared-content return fix `8ca9fb88` (§3.7) +
+the default-size clipping repair from the accessibility helper (`helper/clip-default`: `cd802d5e`, `58fc8162`,
+`b49171dd`, `94262c10`, report `28d1dd5b`) with one integrator change, `356fafa6`. The helper had fitted Overview's
+subtitle on one line by shrinking it to 7.1 px on the A16 (6.5 px at 360 px). Measured on the A16 instead, its
+glance row (66 px) is set by a 48 px facts column, so the subtitle wraps at its designed 8.8 px for free: the
+changed rules injected into the live C5 page and removed again (`runs/overview-fit-sim-pr-8.json`, DOM only) give
+row 66 → 66 px, hero 214.7 → 214.7 px, subtitle cut 20 → 0 px on two lines, the heading text recentred 5 px up
+inside its row; the Aesthetics title cut 5 → 0 px with its chip box unchanged. A Verse with no measured facts would
+still grow the row by about 7 px. Profile and Settings fixes engage only below 384 px (emulation; nothing to see on
+the A16). `test:account-state` 215/215, `test:mobile` 165 pass (3 Mac-only skipped), legal guard 2/2 (306
+bindings), `vite build` passes with the private-data-plane bundle assertion (69 assets, 0 findings). Helper report:
+`docs/reports/phase8b-default-size-clipping-2026-10-06.md` on that branch. Published after `W_A_DONE`.
 
 ## 4. Builds on the A16
 

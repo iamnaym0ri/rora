@@ -4,7 +4,7 @@
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
   "trackState": "ANDROID_PREFLIGHT_READY on C5; both phones on C5 (matching source); W-A prepared, not started; ready for the owner's START W-A or the server-recommended scoped 'START W-A — defer website checks'; not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-06T06:24:33Z",
+  "updatedAtUtc": "2026-10-06T06:38:10Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -181,8 +181,8 @@
     },
     {
       "id": "A-6 (shared, default size)",
-      "state": "on the A16 (384 px, default size, C5): only Overview clips: the 'Aesthetics Verse' title cuts 5-6 px vertically and 'Live structure and content' ellipsizes by 20 px (runs/clip-scan-pr-8-default.json). In Chromium phone emulation at 360 px 'Edit profile' and 'Connections' also clip and Settings rows sit below the fold with no scroll. Repair in progress for C6 (not installed during the windows)",
-      "repro": "scripts/clip-scan.mjs; helper report phase8b-a11y-text-scale-clipping-motion-2026-10-05.md"
+      "state": "on the A16 (384 px, default size, C5): only Overview clips: the 'Aesthetics Verse' title cuts 5-6 px vertically and 'Live structure and content' ellipsizes by 20 px (runs/clip-scan-pr-8-default.json); in Chromium phone emulation at 360 px 'Edit profile' and 'Connections' also clip and Settings rows sit below the fold with no scroll. Repair ready in C6 (a60312e6, unpublished): simulated on the A16 by injecting the rules into the live page, both Overview cuts go to 0 with the row and hero unchanged (runs/overview-fit-sim-pr-8.json)",
+      "repro": "scripts/clip-scan.mjs, scripts/overview-fit-sim.mjs; helper report phase8b-default-size-clipping-2026-10-06.md"
     },
     {
       "id": "A-5",
@@ -213,7 +213,7 @@
   },
   "nextRunnableWork": [
     "W-A per w-a-plan.md on the owner's START cue (full or scoped); W_A_DONE stops Android traffic and hands over to W-I",
-    "After W-A: C6 = C5 + the shared-content return fix (8ca9fb88, prepared unpublished on android/c6-shared-return; confirmed or not by W-A 7b) + the default-size clipping repair (in progress); build, install on the A16, retest; the iPhone consumes before parity",
+    "After W-A: publish C6, prepared locally and unpublished as a60312e6 = C5 + the shared-content return fix 8ca9fb88 + the default-size clipping repair (helper/clip-default, Overview subtitle wraps at its designed size per the A16 measurement 356fafa6); account-state 215/215, mobile 165 (3 skipped), legal 306, vite build PASS; then install on the A16 and retest; the iPhone consumes before parity",
     "W-M Android segment with the owner: TalkBack, camera/photo/file chooser allow/deny/cancel, private video seek/save/export, one real call, Report with the server's moderator, menu/product checks, keyboard/back/overlays"
   ],
   "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched",
