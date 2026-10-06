@@ -1,0 +1,12 @@
+origin under the finger: sk
+rows land: true
+[
+ "surface touchstart",
+ "document touchstart",
+ "origin touchmove",
+ "surface touchmove",
+ "document touchmove",
+ "origin touchmove (detached)",
+ "origin touchmove (detached)",
+ "origin touchend (detached)"
+]
