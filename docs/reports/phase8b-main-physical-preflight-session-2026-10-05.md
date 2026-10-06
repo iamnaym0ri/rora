@@ -4,7 +4,7 @@ This scoped receipt supports the coordinated Main physical-acceptance runbook re
 
 No messages, inbox actions, ordinary sign-ins, phone operations, account changes, session mutations or privileged moderation actions were performed. There is no active watcher. Only root session validation, health, controlled-account metadata and bounded collector reads were made. No migrations or production application changes belong to this helper receipt.
 
-## Root: private reauthentication required
+## Root: original expiry and subsequent verified reauthentication
 
 The supplied existing operator storage state returned HTTP 401. A read-only lookup of that exact cookie's stored digest verified that the root session expired at `2026-10-06T02:21:29.962Z`; its last activity was `2026-10-05T20:33:47.648Z`, also beyond the four-hour inactivity limit. The root account remains active and the session is not marked invalidated. No substitute identity was created or requested.
 
@@ -70,6 +70,13 @@ For W-M, the owner/device submits the honest `[8B test]` profile report. Private
 
 ## Receipt status
 
-`ROOT_REAUTH_REQUIRED; COLLECTORS_VERIFIED; EXACT_SESSION_IDENTIFICATION_PREPARED; WATCHERS_STOPPED`.
+`ROOT_REAUTHENTICATED_2026-10-06T03:13:11Z; COLLECTORS_VERIFIED; EXACT_SESSION_IDENTIFICATION_PREPARED; WATCHERS_STOPPED`.
 
 All W-A/W-I/W-S/W-M physical results remain pending. The deployment lead owns the final `SERVER_PREFLIGHT_READY` receipt, actual deployment pin and hold after private root reauthentication and shared website verification. This helper made no deployment.
+
+Owner-authorized follow-up: the existing root signed in through the actual portal
+at03:12:37Z; dashboard loaded. At03:13:11Z auth/me200 and exact private actor/session
+match passed. The saved storage state was refreshed privately. No moderation action
+or phone/account change was performed. Original expired-session proof above remains
+historical; its required private reauthentication is now complete. See the living
+server report and `phase8b-product-readiness-server-2026-10-05-evidence/step0-root-reauthenticated.json`.

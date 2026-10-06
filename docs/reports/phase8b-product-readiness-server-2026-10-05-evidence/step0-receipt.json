@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-06T03:01:38.917171+00:00",
+  "at": "2026-10-06T03:14:43.462921+00:00",
   "state": "SERVER_PREFLIGHT_WAITING_DEPENDENCIES",
   "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
   "testedLocal": "1490605268088f34fbc89ba9a97782d4e2ddda66",
@@ -43,11 +43,6 @@
       "prerequisite": "Existing-team access/quota restored privately or reset; deploy exact256b58db then verify source/public asset and synthetic-HTTP browser checks"
     },
     {
-      "id": "ROOT_SESSION_EXPIRED",
-      "state": "GET auth/me401, absolute expiry2026-10-06T02:21:29.962Z; root account active; owner private reauthentication requested",
-      "prerequisite": "Refresh supplied operator storage-state privately; no substitute account"
-    },
-    {
       "id": "C4_INBOX_SNAPSHOT_RACES",
       "state": "Reproduced and fixed; repair98b15344 usable on exact C4; final common candidate/install receipts pending"
     },
@@ -64,8 +59,18 @@
   "noActiveWindowOrWatcher": true,
   "next": [
     "Restore existing Vercel access/quota, deploy exact256b58db and verify new website asset plus prepared public-asset/synthetic-HTTP browser checks",
-    "Reverify supplied root session only after private owner reauthentication confirmation",
     "Consume C5+ common candidate including98b15344 and both phones own installed receipts",
     "Publish SERVER_PREFLIGHT_READY and freeze compatible target; only then owner START W-A and bounded readonly correlation"
-  ]
+  ],
+  "rootAccess": {
+    "verifiedAtUtc": "2026-10-06T03:13:11.253Z",
+    "state": "ACTIVE_ROOT_VERIFIED",
+    "httpStatus": 200,
+    "exactActorAndSessionVerified": true,
+    "dashboardLoaded": true,
+    "reauthentication": "Existing operator signed in with owner-provided TOTP; saved storage state refreshed privately; no credential in committed evidence",
+    "recheckBefore": "W-M named moderation action"
+  },
+  "authorizedRootAuthenticationPerformed": true,
+  "noModerationAction": true
 }
