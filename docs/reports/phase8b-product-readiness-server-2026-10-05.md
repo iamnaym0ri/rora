@@ -1,8 +1,10 @@
 # Product readiness — server, 5 October 2026
 
-**Step 0: SERVER_PREFLIGHT_IN_PROGRESS.** Scoped C4 website integration and the
-reviewed fixes pass affected checks. Deployment verification, the owner's private
-root reauthentication, and a repaired common-candidate receipt remain required.
+**Step 0: SERVER_PREFLIGHT_WAITING_DEPENDENCIES.** Reviewed source is published;
+the API and dispatcher are healthy on the repaired deployment. Vercel rejected
+the website rollout for its deployment quota, and both domains still serve C0.
+The owner's private root reauthentication and repaired common-candidate receipts
+also remain required. SERVER_PREFLIGHT_READY has not been declared.
 No measurement window or watcher is active. This is not MAIN_SERVER_STABLE or
 physical Main acceptance. The coordinator declares M and opens the broader Verse
 phase only after all tracks finish the required windows.
@@ -88,21 +90,52 @@ read-only evidence: `phase8b-historical-request-2026-10-06.md`.
 
 ## Production and rollback
 
-Before this rollout, actual healthy API source is
-`4a2f0b542090ffe3f48935fae3b676febff0ebe4`, backend equivalent to
-`880f9bbfb2e0025ddf16b7f1751b8ff030f6e317`. API deployment
-`921fc395-bfff-4e42-8a56-9e0360863dc2`, dispatcher
-`54b37d62-539d-41a0-a520-4729287e1d9b`, cohort 28/30, notification r5/protocol 2,
-APNs development. Website baseline asset is `/assets/index-C3hH-Out.js`, SHA-256
+Published application commit **`256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1`** is
+on main and the server branch, exact tree
+`de7f96a11d3dce0de6786d74627aacfdec55b1dc`, equal to tested local
+`1490605268088f34fbc89ba9a97782d4e2ddda66`. At 02:59:43Z, API deployment
+`37f238a7-f7b2-47f7-846a-d7ef2061475c` and dispatcher
+`b1503a55-6734-409c-95ea-1ad49d48b1f8` both report SUCCESS on that source.
+Live health is 200/ok with healthy Supabase/session store/Redis and successful
+poller/essential workers. Notification r5, protocol 2, cohort 28/30 and APNs
+development are unchanged. Embedding was skipped by its unchanged watch paths.
+
+A same-source service projection against the live runtime database verifies event
+36 as unavailable with no actions/navigation; stored actionable event and pending
+request 398 remain unchanged. This is read-only service/database evidence,
+separate from the disposable real API boundary proof; no phone action was made.
+
+**Website rollout is blocked.** Vercel's Git statuses for app, landing and waitlist
+report “Deployment rate limited — retry in 24 hours.” At 02:58:46Z both
+`rorasocial.com` and `app.rorasocial.com` still serve `/assets/index-C3hH-Out.js`,
+4,147,587 bytes, SHA-256
 `b22bff2ed62d9a88498f24c7300d963da6c8093841931e8af939a9d8f3e94019`.
-The following deployment receipt will replace these baseline observations with
-actual final source, runtime revisions, health and live website asset proof.
+No successful C4 website deployment or live C4 UI acceptance is claimed.
+Existing CLI authorization is invalid; the configured release token returns 403
+for the existing team, including correctly scoped/direct project queries. The
+owner was asked to restore access/quota privately or await its reset. No plan
+purchase, new hosting account, credential disclosure or infrastructure workaround
+was attempted. Vercel documents prebuilt deployment, but existing authorization
+cannot presently use it and it is not assumed to bypass deployment quotas:
+[CLI deployment](https://vercel.com/docs/cli/deploy),
+[deployment limits](https://vercel.com/docs/limits).
+
+The completed local build and complete asset manifest remain available. After
+access/quota recovery, deploy this exact commit through the existing Vercel
+project, verify its actual production source/asset, then run
+`npx playwright test -c playwright.step0-live.config.ts` from `rora-frontend`.
+This prepared live-public-asset check forces synthetic authenticated HTTP,
+blocks unmatched API requests and WebSockets, and carries no user cookie. Five
+local fixture checks pass after adding the guard; the live check is intentionally
+pending while the wrong bundle is deployed. This website prerequisite is separate
+from the successful Railway rollout.
 
 Publication uses the existing GitHub connector, exact-tree comparison and normal
-fast-forward refs; no force push. Direct Vercel API access returns 403, so GitHub
-deployment statuses and the live website verify that rollout independently.
-No production environment variable change is needed. Rollback is a new normal
-commit restoring the prior backend/web source after explicitly lifting a window
+fast-forward refs; no force push. GitHub deployment statuses and live public assets expose the Vercel failure
+independently of its inaccessible management API.
+No production environment variable change is needed. Rollback source is `4a2f0b542090ffe3f48935fae3b676febff0ebe4` (backend
+equivalent to `880f9bbfb2e0025ddf16b7f1751b8ff030f6e317`). Use a new normal
+commit restoring only affected source after explicitly lifting any active window
 hold. No database rollback accompanies this migration-free Step 0 change.
 Restoring C0's UI would violate the owner decision, so prefer a narrow revert of
 only a failing repair and explicitly record any temporary UI regression.
@@ -159,8 +192,13 @@ C4 via full 7e0b1ca7 above, installed 22:53:06Z, account 28, Apple Development
 Debug; matching Release archive is not distribution proof. Each lead verifies
 its own installation. C4 parity was verified; repaired C5+ receipts remain pending.
 Latest peer observations are recorded beside this report, without rewriting
-peer-owned status files. The iOS transient inbox-stall report is being correlated
-against its exact reported interval; it is not yet a reproduced code defect.
+peer-owned status files. I-7 remains observed, unreproduced, cause undetermined: retained edge logs have
+no inbox-list request during 02:34:46–02:36:40Z, while unread-count succeeds.
+Later list calls are 200 in 870–1,103ms; all 100 bounded runtime completions are
+at most 1,102ms, with no warnings/errors and no truncation. Runtime logs lack
+account/route attribution and a common edge request-ID join. This neither proves
+client fault nor that the stalled requests reached the origin. See
+`phase8b-main-i7-inbox-stall-correlation-2026-10-05.md`.
 
 The shared coverage ledger is
 `docs/mobile/product-readiness/main-physical-acceptance-ledger.json`.
@@ -170,7 +208,13 @@ pickers, calls, export and moderation need their named windows. Controlled third
 adult access is needed only for two-sender group cases; minor 78 stays untouched.
 Memory-only queued sends are not claimed durable across process death.
 
-After deployment/root/common-candidate prerequisites pass, publish
+No further production changes are scheduled while these external prerequisites
+are unresolved. This is a pending Step 0 rollout, not a frozen compatible test
+baseline: the website still needs its already-authorized rollout. Reserved
+windows remain closed. The next receipt is published only to the server branch,
+so evidence updates do not trigger another main deployment.
+
+After website/root/common-candidate prerequisites pass, publish
 SERVER_PREFLIGHT_READY and hold deployments. Only owner START W-A starts bounded
 read-only correlation: one output each 60 seconds, maximum 90 minutes per segment,
 stop on window end/pause/source change/failure/truncation. No phone inbox endpoints,

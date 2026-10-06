@@ -3,6 +3,19 @@ import { mockAuthenticatedApi, waitForAppReady } from "./helpers";
 
 // Synthetic HTTP only. This is website integration evidence, not a phone or
 // natural-expiry claim. Legacy APIs/data remain server compatibility surfaces.
+// Live deployment checks load only public website documents/assets. The normal
+// fixture routes registered by each test take precedence over this deny rule.
+test.beforeEach(async ({ page }) => {
+  if (process.env.STEP0_LIVE !== "1") return;
+  await page.route("**/*", route => {
+    const req = route.request(), url = new URL(req.url());
+    if (req.method() === "GET" && url.origin === "https://rorasocial.com"
+      && (req.isNavigationRequest() || ["script", "stylesheet", "image", "font"].includes(req.resourceType()))) return route.continue();
+    return route.abort("blockedbyclient");
+  });
+  await page.routeWebSocket(/.*/, socket => socket.close());
+});
+
 for (const viewport of [{ width: 390, height: 844 }, { width: 900, height: 1100 }, { width: 1440, height: 900 }]) {
   test(`retired Main entry points and reachable Settings logout at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);

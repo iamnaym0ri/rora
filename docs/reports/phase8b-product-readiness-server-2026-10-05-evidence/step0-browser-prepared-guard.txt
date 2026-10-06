@@ -1,0 +1,16 @@
+[2m[WebServer] [22m(node:24038) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:24060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/visual/main-retirement-c4.spec.ts:20:3 › retired Main entry points and reachable Settings logout at 390px (4.4s)
+  ✓  2 tests/visual/main-retirement-c4.spec.ts:20:3 › retired Main entry points and reachable Settings logout at 900px (4.7s)
+  ✓  3 tests/visual/main-retirement-c4.spec.ts:20:3 › retired Main entry points and reachable Settings logout at 1440px (4.7s)
+  ✓  4 tests/visual/main-retirement-c4.spec.ts:44:1 › Verse creation stays reachable and profile offers no retired Main posts entry (2.8s)
+  ✓  5 tests/visual/main-retirement-c4.spec.ts:73:1 › inbox r2 opening is read-only and expiry waits for a renewed explicit action (2.4s)
+
+  5 passed (20.9s)
