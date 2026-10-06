@@ -33,6 +33,8 @@ import {
   lookIntoVerseFontClass,
   isImageMime,
   isImageUrl,
+  isVideoMime,
+  isVideoUrl,
   makeComposerDraft,
   messageMedia,
   normalizeMessageMeta,
@@ -89,6 +91,7 @@ import { announceMessagesRead } from "./useMessagesUnread.js";
 // media answer `Cross-Origin-Resource-Policy: same-site`, so a plain <img> was refused there ("Image
 // unavailable", W-A on the A16). ProtectedImage is the same <img> on the web and the credentialed fetch in the app.
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -4577,6 +4580,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                               </button>
                                             );
                                           }
+                                          if (item?.url && (isVideoMime(item?.type) || isVideoUrl(item?.url))) {
+                                            return (
+                                              <div key={key} className="main-chat-attachment-video">
+                                                <ProtectedVideo src={item.url} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
+                                              </div>
+                                            );
+                                          }
                                           if (item?.url) {
                                             return (
                                               <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-file">
@@ -4742,6 +4752,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                           <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer(item)}>
                                             <ProtectedImage src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
                                           </button>
+                                        );
+                                      }
+                                      if (item?.url && (isVideoMime(item?.type) || isVideoUrl(item?.url))) {
+                                        return (
+                                          <div key={key} className="main-chat-attachment-video">
+                                            <ProtectedVideo src={item.url} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
+                                          </div>
                                         );
                                       }
                                       if (item?.url) {

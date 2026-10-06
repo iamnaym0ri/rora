@@ -9851,6 +9851,25 @@ body.main-shell-viewport-lock {
   height: auto;
 }
 
+/* A video attachment plays in the conversation (owner, W-M), at the width a
+   picture takes, black behind its frames. */
+.main-chat-attachment-video {
+  display: block;
+  width: min(100%, 460px);
+  max-width: 100%;
+  justify-self: start;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--rora-tone-000000-a1);
+}
+
+.main-chat-attachment-video video {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  background: var(--rora-tone-000000-a1);
+}
+
 .main-chat-attachment-link.is-file {
   display: inline-grid;
   grid-template-columns: auto minmax(0,1fr);

@@ -10,6 +10,8 @@ import { readFileSync } from "node:fs";
  * - Owner: the down button in a conversation takes the reader all the way to the latest message in one smooth
  *   scroll, and sits in the middle.
  * - Inbox: a section's scroll place survives coming back from a shorter section.
+ * - DM videos play in the conversation through ProtectedVideo (owner, W-M: "an actual video on the chat instead of
+ *   a file"), not as a file link.
  * - DM pictures: the API's media answer `Cross-Origin-Resource-Policy: same-site`, and the phone apps' origin
  *   (https://localhost, capacitor://localhost) is not same-site with it, so a plain <img> of a server-minted
  *   picture was refused in the app ("Image unavailable" on the A16, `ERR_BLOCKED_BY_RESPONSE.NotSameSite`).
@@ -96,4 +98,13 @@ test("DM pictures, their viewer and Look Into pictures go through ProtectedImage
   assert.equal((section.match(/<ProtectedImage src=\{item\.url\}/g) || []).length, 2, "DM and Look Into media");
   assert.match(section, /<ProtectedImage src=\{imageViewer\.url\}/, "the full-screen viewer");
   assert.match(native, /<ProtectedImage src=\{item\.url\}/);
+});
+
+test("DM videos play in the conversation through ProtectedVideo, not as a file link", () => {
+  for (const [name, source] of [["MessagesSection", section], ["LookIntoNativeConversation", native]]) {
+    assert.match(source, /if \(item\?\.url && \(isVideoMime\(item\?\.type\) \|\| isVideoUrl\(item\?\.url\)\)\) \{/, `${name}: a video branch before the file link`);
+    assert.match(source, /<ProtectedVideo src=\{item\.url\} controls playsInline preload="metadata"/, `${name}: ProtectedVideo with controls`);
+  }
+  assert.equal((section.match(/className="main-chat-attachment-video"/g) || []).length, 2, "DM and Look Into media");
+  assert.match(rule(".main-chat-attachment-video video"), /width: 100%;/);
 });

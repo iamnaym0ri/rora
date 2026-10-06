@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { BookOpen, FileText, GalleryHorizontal, Hash, Image as ImageIcon, MessageCircle } from "lucide-react";
 import { dateKeyFromIso, formatDateHeading, formatMessageTime } from "../lib/cursorUtils.js";
-import { isImageMime, isImageUrl, messageMedia } from "../lib/messageNormalize.js";
+import { isImageMime, isImageUrl, isVideoMime, isVideoUrl, messageMedia } from "../lib/messageNormalize.js";
 import { useAttachmentAccess } from "../../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";
 import MessageRow from "../../../components/threadActions/MessageRow.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import { useUserModeration } from "../../moderation/userModerationContext.js";
 import { REPORT_SUBJECT_TYPES } from "../../moderation/reportCatalog.js";
 
@@ -117,6 +118,13 @@ function NativeMedia({ message, onOpenImage, attachmentAccess }) {
             >
               <ProtectedImage src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
             </button>
+          );
+        }
+        if (item?.url && (isVideoMime(item?.type) || isVideoUrl(item?.url))) {
+          return (
+            <div key={key} className="main-chat-attachment-video">
+              <ProtectedVideo src={item.url} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
+            </div>
           );
         }
         if (item?.url) {
