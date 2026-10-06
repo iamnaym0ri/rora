@@ -272,3 +272,62 @@ quota window; no precise countdown or midnight reset is inferred.
 
 Config validation and preserved-rewrite evidence are recorded in
 `phase8b-product-readiness-server-2026-10-05-evidence/deployment-cadence-validation.json`.
+
+## C5 readiness reconciliation — 06:02–06:04Z
+
+Both phones are technically ready for phone-only physical checks. No additional
+backend deployment is required for C5. The remaining rollout is the public website.
+This supersedes the earlier statements that C5 and the two install receipts were
+still pending. It does not declare the original website-first Step 0 complete.
+
+- Android receipt `095127156998d81f02435c0600a868942c1714ea` declares
+  ANDROID_PREFLIGHT_READY on `be3ba72de6b59665fafd4b3652d68412eba85fdc` (C5),
+  installed as pr-8 at 03:15:39Z; APK SHA256
+  `2353389d240c091c569c7779bcdc4646ccb760adadd4d11bd4014cfd7cf41eea`.
+- iOS receipt `6d86117028c61fec2c0081079e3363d514ff69bd` declares
+  IOS_PREFLIGHT_READY on C5 through merge
+  `a835b42fb66d14f1b943d2123ce10130244c438d`, installed at 03:21:33Z.
+  Installation and physical-device facts remain the device leads' evidence.
+- Independent Git comparisons show only docs changes from reviewed repair
+  `98b15344` to C5, and from C5 to the iOS merge. The inbox repair is consumed.
+- Fresh live preflight at 06:02:39Z verifies healthy API source `256b58db`,
+  active same-account protocol-2 bindings for Android 30 and iPhone 28, and
+  active root with an exact actor/session match. No new admin sign-in is needed
+  now; recheck the time-bounded root session before the named W-M action.
+- Both website domains still serve C0 `index-C3hH-Out.js` at 06:03:49Z,
+  SHA256 `b22bff2ed62d9a88498f24c7300d963da6c8093841931e8af939a9d8f3e94019`.
+  The pending tested website source carries the owner menu decisions, newer
+  inbox behavior/race repair and history changes. It has not been deployed.
+
+The coordinator runbook, section 3, says: "Start condition: all three receipts
+are ready and refer to one compatible test baseline." It requires website
+rollout before full SERVER_PREFLIGHT_READY. This review identifies a narrower
+technical option; it does not silently override that explicit sequence.
+
+Recommendation to the owner/coordinator: authorize `START W-A — defer website
+checks` to begin the phone-only cases against C5/backend `256b58db`, with Android
+leading and iMac paused. Server starts the bounded read-only collector and pins
+the deployment hold on that cue. Subsequent phone windows retain their explicit
+owner transitions. Browser-dependent cases remain pending until separately
+cleared, and incomplete windows must not be reported as fully done.
+
+The website dependencies are not limited to W-A step 6. The published iPhone
+plan uses a browser for W-I step 10 (read elsewhere), step 11's subsequent
+read-reset baseline, W-S case 1's session UI and W-S case 2's browser peer sends.
+The old browser may support ordinary conversation reads, but that possibility
+is not a verified substitute for the required website rollout or browser cases.
+No such actions were performed during this read-only review.
+
+The Android W-A plan file still labels its header C4/pr-7 and describes the old
+unavailable request as actionable; its latest C5 status supersedes those stale
+fixture assumptions. Record C5/pr-8 and fresh baselines at the actual start.
+Event 36's actor 74 and request 398 exist: the actor is currently ineligible,
+not deleted. Valid pending requests must remain actionable; this historical
+unavailable request must not offer Accept/Reject.
+
+Receipt: `READY_FOR_PHONE_ONLY_CASES`, scope exception not yet authorized;
+full `SERVER_PREFLIGHT_READY` remains false, every physical window remains
+not started, and collectors remain stopped. Evidence:
+`phase8b-product-readiness-server-2026-10-05-evidence/c5-phone-compatibility.json`
+and `c5-live-preflight.json`. Only the assigned server receipt/ledger/report
+are updated; coordinator retains reconciliation of main and the other tracks.
