@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "WORKING: candidate C4 published and verified on the A16; remaining Main rows need owner windows (W-A traffic, W-M TalkBack/Report/call) or the server (W-S); not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-05T22:53:37Z",
+  "trackState": "ANDROID_PREFLIGHT_READY on C4 (A16 verified 02:29Z, 6 Oct); W-A prepared, not started (no test traffic sent); waiting for SERVER_PREFLIGHT_READY, IOS_PREFLIGHT_READY and the owner's START W-A; not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-06T02:30:27Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -199,7 +199,8 @@
   ],
   "testWindow": {
     "active": "none",
-    "reserved": "none known; W-A (inbox live traffic 1/2/10 from the iPhone, sends), W-M (TalkBack, Block/Report submission, call) need the owner"
+    "reserved": "W-A next (Android leads) after all three preflights and the owner's START W-A",
+    "acknowledgement": "Android sends no test traffic, changes no account and runs no inbox action before START W-A"
   },
   "nextRunnableWork": [
     "W-A with the owner: inbox live traffic (iPhone sends 1, then 1, then 8 [8B test] messages to the A16 with the DM closed; then Mark read / Dismiss + 1 more / Mark all read live) using scripts/inbox-live-step.mjs; send/lost-response cases with msgs-closure-check.mjs",
@@ -210,5 +211,87 @@
   "peerObservation": {
     "ios": "ad2fa491 (docs only; its receipt at 22:50:41Z still reads android-status from a 22:19Z fetch, before C1-C4); its code 01a5e36c and 8af46d8b are both consumed in C4",
     "server": "77ffc6d8 (docs on 4a2f0b54): MAIN_SERVER_STABLE / DEPENDENCY_ONLY; its INBOX_FRESH_TOKEN_RETRY finding is fixed in C3 (d9f954a1); its PROFILE_UI_CONTRACT is void by the owner's decision"
+  },
+  "runbook": "Coordinated Main physical acceptance (docs/parking.md, 5 Oct 2026): Step 0 preflight",
+  "checkpoint": "ANDROID_PREFLIGHT_READY",
+  "preflight": {
+    "verifiedAtUtc": "2026-10-06T02:28:58.229Z",
+    "testBaseline": {
+      "app": "C4 21c6ba73172838347093ef9b8c3755ef9e932e04 (branch tip 81577329 differs in docs only: 0 non-docs files)",
+      "server": "reported deployed 4a2f0b542090ffe3f48935fae3b676febff0ebe4; server preflight pending (catching up to C4)"
+    },
+    "install": {
+      "apkSha256": "f465a385d26aaf620cfc1e0a1c2c962a0464d70259b36b2d6c8a26572ba57f26 (installed base.apk pulled and hashed 02:28Z = pr-7 build)",
+      "bytes": 25041034,
+      "version": "1.0.0 (2)",
+      "lastUpdate": "2026-10-05T22:46:54Z",
+      "signer": "laptop debug signer 2883ac87...1556 (no release-signing switch)"
+    },
+    "account": {
+      "id": 30,
+      "username": "mr.jj"
+    },
+    "push": {
+      "binding": "active",
+      "protocol": 2,
+      "displayCredentialStored": true,
+      "attachmentTagPrefix": "1a9835e1",
+      "phoneNotifications": {
+        "enabled": true,
+        "setUpBefore": true
+      }
+    },
+    "phone": {
+      "network": "online (Wi-Fi, active default network)",
+      "doNotDisturb": "off (zen_mode 0)",
+      "permissions": {
+        "POST_NOTIFICATIONS": "granted",
+        "CAMERA": "not granted (one-time grant from J2 lapsed, as expected)",
+        "RECORD_AUDIO": "not granted (the W-M call will ask)"
+      },
+      "webview": "Chrome/153.0.8010.36"
+    },
+    "leftovers": {
+      "recoveryStoreRows": [
+        {
+          "key": "draft:message:main:2",
+          "kind": null,
+          "account": 30,
+          "ageMin": 219,
+          "state": null,
+          "draft": {
+            "hasText": false,
+            "files": 0
+          }
+        }
+      ],
+      "unsentSubmissions": 0,
+      "note": "one empty DM draft row (no text, no files); no action rows, so no unsent fixture retry",
+      "harness": "adb: DevTools forward tcp:9222 only (the W-A driver's channel), no reverse ports, no stored test credentials"
+    },
+    "baselines": {
+      "inboxCounts": {
+        "activity": 4,
+        "messages": 0,
+        "count": 4
+      },
+      "dm2": {
+        "unreadCount": 0,
+        "countLabel": "0",
+        "status": "read",
+        "acknowledged": false,
+        "activityId": "1813",
+        "title": "@iamnaym0ri",
+        "identity": "available"
+      },
+      "messagesUnread": {
+        "direct": 0,
+        "lookInto": 0,
+        "total": 0
+      },
+      "thread2NewestMessageId": 228,
+      "inboxRows": 7
+    },
+    "evidence": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/preflight-android.json, runs/launch-preflight.json"
   }
 }
