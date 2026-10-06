@@ -32867,6 +32867,14 @@ body.main-shell-viewport-lock {
     text-shadow: 0 2px 10px var(--rora-shade-a90);
   }
 
+  /* The Aesthetics script draws past its line box (A16: cut by 5-6 px). The
+     padding widens the clip box and the equal negative margin hands the space
+     back, so the type and the chip's layout stay exactly as they were. */
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy strong.verse-font-aesthetics {
+    padding-block: 7px;
+    margin-block: -7px;
+  }
+
   .main-shell-root.is-phone .main-overview-mobile-slot-chip-flags {
     position: absolute;
     top: 9px;
@@ -37242,5 +37250,11 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-mobile-title-copy p {
     calc(1.62rem / var(--rora-text-scale, 1)),
     calc(100cqi / var(--main-mobile-title-ems, 1) / var(--rora-text-scale, 1))
   );
+}
+/* The Aesthetics script title in Overview's chips keeps room past its line
+   box as the text grows (the default rule gives 7 px). */
+html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy strong.verse-font-aesthetics {
+  padding-block: calc(7px * var(--rora-text-scale, 1));
+  margin-block: calc(-7px * var(--rora-text-scale, 1));
 }
 /* ── end of Larger text ── */

@@ -24,3 +24,12 @@ test("Overview: the glance subtitle fits its column on one line, keeping its lin
   assert.ok(small.includes("min-height: calc(.55rem * 1.15);"), "the old line box, so the heading does not move");
   assert.match(small, /white-space: normal;/);
 });
+
+test("Overview: the Aesthetics script title gets room past its line box without moving anything", () => {
+  const body = rule("  .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy strong.verse-font-aesthetics");
+  const pad = /padding-block: (\d+)px;/.exec(body);
+  const margin = /margin-block: -(\d+)px;/.exec(body);
+  assert.ok(pad && margin, "padding and negative margin");
+  assert.equal(pad[1], margin[1], "the negative margin gives back exactly the padding");
+  assert.doesNotMatch(body.slice(body.indexOf("{")), /font|line-height/, "the type itself is untouched");
+});
