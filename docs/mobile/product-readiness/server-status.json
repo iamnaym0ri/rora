@@ -1,8 +1,8 @@
 {
-  "updatedAtUtc": "2026-10-05T21:54:25.946314+00:00",
+  "updatedAtUtc": "2026-10-06T02:46:59.135308+00:00",
   "track": "server",
   "stage": "Main",
-  "status": "DEPENDENCY_ONLY",
+  "status": "SERVER_PREFLIGHT_IN_PROGRESS",
   "testedCodeSha": "4a2f0b542090ffe3f48935fae3b676febff0ebe4",
   "inputs": {
     "publishedServerDocs": "38a910cf85739dd9a7cbfd81f47aa73e2f0c43fb",
@@ -13,9 +13,11 @@
     "iosNativeTextSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
     "iosBuildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc",
     "androidStatusObserved": "20:40Z receipt still pins C0; final fetch sees b864faaa code; expiry defect reproduced; no active/reserved window declared",
-    "androidAcceptedCandidate": "32b75fb04eb02180e64c8ecc354af0eda4b9a2e6",
+    "androidAcceptedCandidate": "21c6ba73172838347093ef9b8c3755ef9e932e04",
     "publishedBackend": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
-    "priorPublishedDocs": "66690b371198ac3ed6909ab6fc5e839458e9c1b3"
+    "priorPublishedDocs": "66690b371198ac3ed6909ab6fc5e839458e9c1b3",
+    "iosObservedCode": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad",
+    "inboxExpiryFix": "d9f954a1741b33075eff30e223f19b193b404e5f"
   },
   "ownedFileAreas": [
     "backend-logic",
@@ -25,11 +27,11 @@
     "production main integration"
   ],
   "integrationReadiness": {
-    "ready": true,
-    "scope": "Server profile r1, inbox r2, transactional Main save/delete and reviewed scoped C0 Main website paths",
+    "ready": false,
+    "scope": "Step0 website C4 plus reviewed repair; preserve live backend",
     "codeSha": "4a2f0b542090ffe3f48935fae3b676febff0ebe4",
-    "deployment": "verified live",
-    "combinedApplicationCandidate": "C0 subset reviewed and live; this server publication is not a final common phone candidate; C1 remains pending"
+    "deployment": "existing production remains4a2f0b54 while final affected checks and backend request36 fix complete",
+    "combinedApplicationCandidate": "C4 consumed; scoped C4-parent repair98b15344 published usable; final common candidate pending"
   },
   "actualDeployment": {
     "verifiedAtUtc": "2026-10-05T21:47:28.461Z",
@@ -71,48 +73,45 @@
   ],
   "unresolvedFindings": [
     {
-      "id": "C1_APPLICATION_INTEGRATION",
-      "prerequisite": "Published integration-ready C1 receipt and code",
-      "state": "C0 scoped Main web integration live; Android head b864faaa has new inbox source but receipt still pins C0; no full C1 receipt",
-      "reproduction": "Current C0 does not include durable profile Main posts, inbox v2 UI, profile-return history and remaining text/motion/launcher changes"
+      "id": "ROOT_SESSION_EXPIRED",
+      "state": "GET auth/me401, absolute expiry2026-10-06T02:21:29.962Z; root account active; owner private reauthentication requested",
+      "prerequisite": "Refresh supplied operator storage-state privately; no substitute account"
     },
     {
-      "id": "INBOX_FRESH_TOKEN_RETRY",
-      "source": "b864faaa3cfde267b4ea3de7078841e66167eb89",
-      "state": "Reproduced in published client helper; not deployed; correction and usable receipt pending",
-      "reproduction": "Expire token on non-DM filter; read old hidden message elsewhere and receive a new hidden message so totals stay equal. canRetryAfterRefresh returns true for fresh-token global read-all and can cover unseen new message. Exact module fixture: b864faaa-expiry-review.json"
+      "id": "EVENT36_UNAVAILABLE_REQUEST",
+      "state": "Actor/request exist; actor fails current eligibility; non-actionable read projection and stale-action guard undergoing final database proof; retain historical rows"
     },
     {
-      "id": "PROFILE_UI_CONTRACT",
-      "prerequisite": "Shared Posts surface integrated against live profile r1",
-      "reproduction": "Android initial A-2 receipt proposes legacy/content/list?authorUserId=, which lacks profile privacy/owner review states/bounded filtered paging",
-      "state": "Replacement /profile/:userId/posts r1 is published and live; UI integration evidence pending"
+      "id": "C4_INBOX_SNAPSHOT_RACES",
+      "state": "Reproduced and fixed; repair98b15344 usable on exact C4; final common candidate/install receipts pending"
     },
     {
-      "id": "MATCHING_INSTALLS",
-      "prerequisite": "Final common application source and each actual install/artifact receipt",
-      "state": "A16 reports a8bda457; iPhone carried report B6397f654; iOS new status receipt absent; no same-source claim"
-    },
-    {
-      "id": "DEVICE_CORRELATION",
-      "prerequisite": "Owner-reserved W-A/W-I/W-S/W-M, physical phone leads and actual eligible second adult viewer",
-      "state": "Read-only collector prepared; physical sensory/accessibility/session replacement and paired normal phone moderation outcomes pending; server/browser fixtures are not physical-phone proof"
+      "id": "PHYSICAL_WINDOWS",
+      "state": "Not started; owner START cues required after all preflights ready"
     }
   ],
   "testWindow": {
     "active": null,
-    "reserved": [],
-    "basis": "Android published receipt declares none; iOS receipt absent; no coordinator reservation received",
-    "deploymentHold": false
+    "reserved": [
+      "W-A",
+      "W-I",
+      "W-S",
+      "W-M"
+    ],
+    "order": "W-A Android, W-I iMac, W-S server, W-M device segments then shared",
+    "deploymentHold": false,
+    "holdState": "Final scoped Step0 rollout still authorized; freeze immediately after SERVER_PREFLIGHT_READY and throughout measurements",
+    "watcher": "STOPPED; bounded read-only collector starts only on owner START W-A; no independent traffic/account changes"
   },
-  "matchingSource": "Not established: installed phone reports differ; C0 was interim; C1 has no usable receipt. Docs-only descendants do not require rebuilds.",
+  "matchingSource": "C4 phone non-docs parity verified from published C4 and full iOS merge; new shared repair requires C5+ for final parity. Physical installation facts remain each device lead evidence.",
   "nextRunnableWork": [
-    "When corrected C1 is published integration-ready: review and integrate compatible shared changes with affected checks outside reserved windows",
-    "When named physical windows and actors are available: correlate exact source/account/run using committed collector",
-    "After coordinator declares M and opens Verse: execute prepared inventory; no V writes before that transition"
+    "Finish affected browser and backend request36 checks; publish and verify scoped main rollout",
+    "Verify refreshed supplied root session after owner private reauthentication",
+    "Consume published repaired common-candidate receipt; publish SERVER_PREFLIGHT_READY then hold deployments",
+    "On owner START W-A begin bounded read-only correlation; no watcher is active now"
   ],
   "schema": "rora-product-readiness-status/1",
-  "checkpoint": "MAIN_SERVER_STABLE",
+  "checkpoint": "STEP_0",
   "localTestedSha": "0fb2829d9e48f75ec6ea218b58604f286aef9b60",
   "exactTree": "bcb79880e7a512c49d1fdbe4d749849925f6588f",
   "readyMain": false,
@@ -121,5 +120,25 @@
     "separateBrowserSessions": "logged out",
     "phoneBindings": "account28 iOS revision19 and account30 Android revision21 preserved; protocol2 development",
     "privateProofMaterial": "4 disposable containers and task-created decrypted recovery directories removed; encrypted recovery retained and verified"
+  },
+  "runbook": "Coordinated Main physical acceptance, 5 October 2026; Step0 before owner START W-A",
+  "ownerDecisions": [
+    "Retire every Main tweet/post composer entry and profile Posts surface; retain legacy data/routes and newer backend fixes",
+    "Remove phone-menu Log out; preserve Settings logout",
+    "Older DM history loads automatically with anchor preservation and explicit retry"
+  ],
+  "sharedRepair": {
+    "sha": "98b15344c7461f40dfeca5a7eedb2a9cd72b1170",
+    "branch": "server/c4-inbox-snapshot-repair",
+    "base": "21c6ba73172838347093ef9b8c3755ef9e932e04",
+    "integrationReady": true,
+    "scope": "three shared inbox/shell source files plus tests, report and MainShell legal binding; no backend/native change",
+    "findings": [
+      "Delayed dismissal substituted newer row snapshot after 220 ms animation",
+      "Partial batch success falsely claimed nothing was dismissed",
+      "Subsequent batch groups submitted after account changed; server token guard already prevented cross-account mutation"
+    ],
+    "verification": "45/45 affected checks, targeted ESLint; four regressions fail against untouched C4; combined website build passed; integrated browser checks running",
+    "commonCandidate": "C5+ and matching install receipts required under runbook after shared repair; no phone replacement performed here"
   }
 }
