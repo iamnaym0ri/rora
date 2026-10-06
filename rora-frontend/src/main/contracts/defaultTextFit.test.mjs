@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+/**
+ * Text that clipped at the default size on phones (A16 at 384 px; 360 px
+ * emulation). Each fix only takes effect where the text does not fit, so a
+ * layout that fits is unchanged (measured: same element boxes at 384, 412 and
+ * 414 px before and after, apart from the text that was cut).
+ *
+ * Run: node --test src/main/contracts/defaultTextFit.test.mjs
+ */
+const css = readFileSync(new URL("../main.css", import.meta.url), "utf8");
+const rule = (selector) => {
+  const at = css.indexOf(`${selector} {`);
+  assert.ok(at >= 0, `rule ${selector}`);
+  return css.slice(at, css.indexOf("}", at));
+};
+
+test("Overview: the glance subtitle fits its column on one line, keeping its line box, and wraps as a last resort", () => {
+  assert.match(rule("  .main-shell-root.is-phone .main-vmw-preview-heading"), /container-type: inline-size;/);
+  const small = rule("  .main-shell-root.is-phone .main-vmw-preview-heading small");
+  assert.ok(small.includes("font-size: min(.55rem, calc((100cqi - 34px) / 13.5));"), "never larger than before");
+  assert.ok(small.includes("min-height: calc(.55rem * 1.15);"), "the old line box, so the heading does not move");
+  assert.match(small, /white-space: normal;/);
+});
