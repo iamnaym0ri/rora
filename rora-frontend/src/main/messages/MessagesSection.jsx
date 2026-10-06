@@ -83,6 +83,7 @@ import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js";
 import { conversationMemory } from "./lib/conversationMemory.js";
 import { readReadingAnchor } from "./lib/readingAnchor.js";
+import { newestShown, withoutSendCopies } from "./lib/sendCopies.js";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -1320,10 +1321,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const field = composerInputRef.current;
     if (field && Number.isInteger(savedDraft.selection)) field.setSelectionRange(savedDraft.selection, savedDraft.selection);
   }, [draftScope]); // eslint-disable-line react-hooks/exhaustive-deps
-  const activeMessageCount = activeMode === "main" ? messages.length : lookIntoMessages.length;
+  // The conversation as shown: a send's server copy is not shown beside its
+  // pending row, which stands for it until the send is settled by ID (W-A on
+  // the A16: a lost or late answer showed both for about 0.9 s; sendCopies.js).
+  const shownMessages = useMemo(() => withoutSendCopies(messages, user?.id), [messages, user?.id]);
+  const activeMessageCount = activeMode === "main" ? shownMessages.length : lookIntoMessages.length;
   const activeThreadLoading = activeMode === "main" ? loadingThread : loadingLookIntoThread;
   const chatBodyRef = useRef(null);
-  const lastActiveMessage = activeMode === "main" ? messages[messages.length - 1] : lookIntoMessages[lookIntoMessages.length - 1];
+  const lastActiveMessage = activeMode === "main" ? shownMessages[shownMessages.length - 1] : lookIntoMessages[lookIntoMessages.length - 1];
   // loadOlderMessages is defined further down (it needs the composer's state);
   // the hook reaches it through this ref.
   const loadOlderRef = useRef(null);
@@ -2737,6 +2742,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       if (sameThread()) void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });
     };
+    // A new submission about to be posted: nothing its conversation shows now
+    // can be its server copy, so its row may stand for a newer one until it
+    // settles (sendCopies.js). Not while that conversation has not loaded here.
+    const markPosted = () => {
+      if (loadedThreadRef.current !== String(job.threadId)) return;
+      setMessages((prev) => (prev.some((row) => String(row.id) === String(job.optimisticId))
+        ? prev.map((row) => (String(row.id) === String(job.optimisticId) ? { ...row, postedAfter: newestShown(prev, job.threadId) } : row))
+        : prev));
+    };
     // A new message is submitted once; every later try, and any try of a
     // message whose operation is already in the journal, retries that
     // operation, which checks it first and posts again under the same ID only
@@ -2751,6 +2765,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     Object.assign(job, { started: true, peeking: false, arrivalSeen: false, confirmed: false, wake: null });
     for (let attempt = 0; ; attempt += 1) {
       if (!job.owned()) return;
+      if (!sameOperation) markPosted();
       try {
         result = sameOperation
           ? await job.actions.retry(job.files.map((draft) => draft.file))
@@ -2800,9 +2815,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       // A later try reuses the operation while the journal holds it, so the
       // message can never arrive twice; once released it is a new submission.
       failedSendsRef.current.set(String(job.optimisticId), { ...job, recovering: !released });
+      // Released, the server holds nothing of it: it stands for no copy.
       setMessages((prev) => prev.map((row) => (
         String(row.id) === String(job.optimisticId)
-          ? { ...row, pending: false, failed: true, failLabel: stoppedSendLabel(stopped.outcome, stopped.reason) }
+          ? { ...row, pending: false, failed: true, failLabel: stoppedSendLabel(stopped.outcome, stopped.reason), ...(released ? { postedAfter: null } : {}) }
           : row
       )));
       // The reason is on the row itself; the website also says it in a toast.
@@ -4301,7 +4317,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       ? (() => {
                         let prevDateKey = "";
                         let previousMessage = null;
-                        return messages.map((message) => {
+                        return shownMessages.map((message) => {
                           const mine = String(message.senderId) === String(user?.id);
                           const senderProfile = selectedParticipantProfiles.get(String(message.senderId)) || null;
                           const media = messageMedia(message);
