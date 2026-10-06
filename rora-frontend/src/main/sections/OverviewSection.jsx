@@ -25,7 +25,6 @@ import {
   SlidersHorizontal,
   Sparkles,
   Star,
-  SquarePen,
   Tv,
   UserCheck,
   UserX,
@@ -1762,7 +1761,7 @@ function PanelDataSurface({ selectedSubaccount, selectedPanel, panelData, loadin
 export default function OverviewSection({ versePriorityContext = null, refreshVersePriorityContext = null }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, setComposerOpen, setVerseSettingsOpen } = useMain();
+  const { user, setVerseSettingsOpen } = useMain();
   const { isPhone } = useMobileViewport();
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [cockpit, setCockpit] = useState({ visible: [], overflow: [], deactivated: [] });
@@ -4460,18 +4459,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
               <ChevronRight size={16} />
             </button>
               <div className="main-overview-tablet-actions-pill" role="menu" aria-label="Overview tablet actions">
-                <button
-                  type="button"
-                  className="main-circle-btn"
-                onClick={() => {
-                  setComposerOpen(true);
-                  setTabletActionsOpen(false);
-                }}
-                aria-label="Create on Main"
-                title="Create on Main"
-              >
-                <SquarePen size={15} />
-              </button>
+              {/* No tweet/post composer entry: Main has no tweets or posts (owner, 2026-10-05). */}
               <button
                 type="button"
                 className="main-circle-btn"

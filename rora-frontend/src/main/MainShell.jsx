@@ -11,7 +11,6 @@ import {
   GalleryVertical,
   Info,
   LibraryBig,
-  LogOut,
   Mail,
   MessageSquare,
   MessageSquareText,
@@ -22,7 +21,6 @@ import {
   Settings2,
   Signpost,
   SlidersHorizontal,
-  SquarePen,
   UserCircle2,
   X,
 } from "lucide-react";
@@ -43,7 +41,6 @@ import {
   resolveBrowsePreviewAsset,
 } from "./utils/verseVisuals.js";
 import { useMain } from "./useMain.js";
-import { useAuth } from "../useAuth.js";
 import { sortRowsByMainPriority } from "./utils/versePriority.js";
 import { isComingSoonVerse } from "./utils/verseAvailability.js";
 import { buildVersePreviewPath, resolveVersePreviewReturn } from "./utils/versePreviewRoute.js";
@@ -233,11 +230,8 @@ function verseSettingValue(verse) {
 function PhoneShellMenuSheet({
   open,
   onClose,
-  onOpenComposer,
   onOpenSettings,
   onOpenVerseSettings,
-  onLogout,
-  signingOut = false,
 }) {
   const { openFeedback, openBugReport } = useMainSupport();
 
@@ -247,15 +241,8 @@ function PhoneShellMenuSheet({
       title="Menu"
       onClose={onClose}
       actions={[
-        // The phone shell hides the top chrome and its Create button, so the
-        // Main composer is reached from here (Phase 7: reachable from every
-        // form factor; 8B Main closure, found by the iMac, S1).
-        ...(onOpenComposer ? [{
-          key: "create",
-          label: "Create on Main",
-          icon: <SquarePen size={16} />,
-          onClick: onOpenComposer,
-        }] : []),
+        // No tweet/post composer entry: Main has no tweets or posts (owner, 2026-10-05).
+        // A member posts to Main by making a Verse (Verse hub, Create).
         {
           key: "settings",
           label: "Settings",
@@ -286,14 +273,8 @@ function PhoneShellMenuSheet({
           icon: <Bug size={16} />,
           onClick: () => openBugReport(),
         },
-        {
-          key: "logout",
-          label: signingOut ? "Signing out…" : "Log out",
-          icon: <LogOut size={16} />,
-          variant: "destructive",
-          disabled: signingOut,
-          onClick: onLogout,
-        },
+        // No Log out here (owner, 2026-10-05): signing out lives in Settings
+        // (its header's Log out, and Sessions › Sign out).
       ]}
     />
   );
@@ -611,8 +592,6 @@ function MainShellInner({ customStageContent = null }) {
   const userSearchCardRef = useRef(null);
   const searchRunIdRef = useRef(0);
   const { isPhone } = useMobileViewport();
-  const { logout } = useAuth();
-  const [signingOut, setSigningOut] = useState(false);
   const { keyboardOpen } = useKeyboardInset({ enabled: isPhone, targetRef: shellRootRef });
   const mobileOverlayActive = isPhone && (mobileSearchSheetOpen || inboxOpen || composerOpen || verseSettingsOpen || mobileTopbarMenuOpen);
   // The Verse-settings edge drawer is a hand-rolled overlay (not a sheet
@@ -725,21 +704,6 @@ function MainShellInner({ customStageContent = null }) {
     return () => window.removeEventListener(MAIN_SEARCH_FOCUS_EVENT, focusSearch);
   }, [isPhone, openMobileSearchSheet]);
 
-  // Phones reach settings through this sheet, so signing out belongs here too:
-  // the settings screen is otherwise the only route to it.
-  const handleShellLogout = useCallback(async () => {
-    if (signingOut) return;
-    setSigningOut(true);
-    try {
-      await logout();
-      navigate("/login", { replace: true });
-    } catch (error) {
-      console.error("Logout failed:", error);
-      toast.error("We couldn't sign you out. Check your connection and try again.");
-      setSigningOut(false);
-    }
-  }, [logout, navigate, signingOut]);
-
   const closeMobileSearchSheet = useCallback(() => {
     clearSearchUi();
     window.requestAnimationFrame(() => {
@@ -774,6 +738,7 @@ function MainShellInner({ customStageContent = null }) {
     setFilter: setInboxFilter,
     refreshInbox,
     loadMore: loadMoreInbox,
+    acknowledgeEvent: acknowledgeInboxEvent,
     markEventRead: markInboxEventRead,
     markAllRead: markAllInboxRead,
     dismissEvent: dismissInboxEvent,
@@ -1338,13 +1303,13 @@ function MainShellInner({ customStageContent = null }) {
   const openInboxEvent = useCallback((event) => {
     if (!event) return;
 
-    if (String(event?.status || "").toLowerCase() === "unread") {
-      markInboxEventRead(event.id);
-    }
+    // A tap acknowledges the row (inbox v2): an event is read; a
+    // conversation's messages are read by opening it, not by the inbox.
+    void acknowledgeInboxEvent(event.id);
 
     const navigated = navigateInboxTarget(event);
     if (navigated) closeInbox();
-  }, [closeInbox, markInboxEventRead, navigateInboxTarget]);
+  }, [acknowledgeInboxEvent, closeInbox, navigateInboxTarget]);
 
   const markInboxItemRead = useCallback((event) => {
     if (!event?.id) return;
@@ -2497,22 +2462,8 @@ function MainShellInner({ customStageContent = null }) {
               </button>
             )
           ) : null}
-          {/* The entry to the Main composer. The tablet layouts hide this and
-              offer the same action from their actions pill instead, which is
-              why `.main-top-chrome[data-section=…] .main-top-create-btn` is
-              display:none inside the coarse-pointer media query. */}
-          {!isGuestProfileShareRoute && !isVersePreviewChrome ? (
-            <button
-              type="button"
-              className="main-top-create-btn"
-              onClick={() => setComposerOpen(true)}
-              aria-label="Create on Main"
-              title="Create on Main"
-            >
-              <SquarePen size={15} />
-              <span>Create</span>
-            </button>
-          ) : null}
+          {/* No Create button for the Main composer: Main has no tweets or
+              posts (owner, 2026-10-05); Verses are what members post. */}
           {isVersePreviewChrome ? null : showQuickAccess ? (
             useTabletQuickAccess ? (
               <div
@@ -2795,11 +2746,8 @@ function MainShellInner({ customStageContent = null }) {
         <PhoneShellMenuSheet
           open={mobileTopbarMenuOpen}
           onClose={() => setMobileTopbarMenuOpen(false)}
-          onOpenComposer={isGuestProfileShareRoute ? null : () => setComposerOpen(true)}
           onOpenSettings={() => navigate("/settings")}
           onOpenVerseSettings={() => setVerseSettingsOpen(true)}
-          onLogout={handleShellLogout}
-          signingOut={signingOut}
         />
       ) : null}
 

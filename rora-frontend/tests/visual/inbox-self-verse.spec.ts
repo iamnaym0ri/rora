@@ -53,6 +53,12 @@ async function mockInbox(page: Page, log: ActionLog) {
     const json = (body: unknown) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
+    // These fixtures are legacy event rows: answer as a server without inbox v2
+    // (404), which the client meets by reading the legacy routes (inboxApi.js).
+    if (url.pathname.includes("/inbox/v2")) {
+      return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "Not found" }) });
+    }
+
     if (url.pathname.endsWith("/inbox/unread-count")) return json({ count: UNREAD });
 
     if (route.request().method() === "POST") {
@@ -149,7 +155,8 @@ test.describe("inbox — self-Verse events", () => {
 
     // The badge must sit on the Messages button, not float loose. `.main-dock-btn`
     // was `position: static`, which would have anchored it to the page instead.
-    const messagesButton = page.locator('.main-dock-btn[aria-label="Messages"]');
+    // The button's name carries the count: VoiceOver used to read "Messages".
+    const messagesButton = page.locator('.main-dock-btn[aria-label="Messages, 16 unread"]');
     await expect(messagesButton.locator(".main-dock-badge")).toHaveCount(1);
     await expect(messagesButton).toHaveCSS("position", "relative");
 

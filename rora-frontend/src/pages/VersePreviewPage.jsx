@@ -11,7 +11,7 @@ import { foundingAtOf } from "../components/foundingMarker.js";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import toast from "react-hot-toast";
-import { BookOpen, ChevronLeft, ChevronRight, Settings, Settings2, SquarePen, X } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Settings, Settings2, X } from "lucide-react";
 import axios from "../axios.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import { MainContext } from "../main/MainContext.jsx";
@@ -108,7 +108,6 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const mainContext = useContext(MainContext);
   const setVerseShellBackground = mainContext?.setVerseShellBackground;
   const setVerseSettingsOpen = mainContext?.setVerseSettingsOpen;
-  const setComposerOpen = mainContext?.setComposerOpen;
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
   // The viewer's standing join request on an invite-only Verse, if any.
@@ -881,20 +880,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
               <ChevronRight size={16} />
             </button>
             <div className="main-verses-tablet-actions-pill" role="menu" aria-label="Preview tablet actions">
-              {setComposerOpen ? (
-                <button
-                  type="button"
-                  className="main-circle-btn"
-                  onClick={() => {
-                    setComposerOpen(true);
-                    setTabletActionsOpen(false);
-                  }}
-                  aria-label="Create on Main"
-                  title="Create on Main"
-                >
-                  <SquarePen size={15} />
-                </button>
-              ) : null}
+              {/* No tweet/post composer entry: Main has no tweets or posts (owner, 2026-10-05). */}
               {setVerseSettingsOpen ? (
                 <button
                   type="button"
