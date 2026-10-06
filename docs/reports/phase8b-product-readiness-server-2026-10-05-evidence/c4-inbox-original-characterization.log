@@ -1,0 +1,17 @@
+✔ ack: actual C4 closure refreshes expiry without fresh-token replay (2.591243ms)
+✔ read: actual C4 closure refreshes expiry without fresh-token replay (0.655725ms)
+✔ read-all: actual C4 closure refreshes expiry without fresh-token replay (0.388209ms)
+✔ dismiss: actual C4 closure refreshes expiry without fresh-token replay (0.372331ms)
+✔ b864faaa hidden-message counterexample: unchanged visible rows/counts cannot cause replay (0.391124ms)
+✔ mixed snapshots keep their original tokens and stop after rejection (1.268036ms)
+✔ reproduces C4 dismissal animation replacing the clicked snapshot with a fresh unseen snapshot (0.792397ms)
+✔ reproduces C4 partial-batch expiry claiming nothing was dismissed after the first group succeeded (0.434135ms)
+✔ reproduces C4 continuing later snapshot groups after account client changes (0.586484ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.573981
