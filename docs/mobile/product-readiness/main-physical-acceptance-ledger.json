@@ -1,6 +1,6 @@
 {
   "schema": "rora-main-physical-acceptance-ledger/1",
-  "updatedAtUtc": "2026-10-06T06:04:34.396012+00:00",
+  "updatedAtUtc": "2026-10-06T07:15:49.338217+00:00",
   "scope": "One shared ledger; device receipts remain primary for physical results",
   "runbook": "Coordinated Main physical acceptance2026-10-05",
   "baseline": {
@@ -11,11 +11,12 @@
       30
     ],
     "push": "r5/protocol2/APNs development",
-    "website": "C0 still deployed; C4+repair blocked by Vercel quota",
+    "website": "C0 preserved; newer website/browser cases deferred by 6 October addendum",
     "deviceReceiptShas": {
       "android": "095127156998d81f02435c0600a868942c1714ea",
       "ios": "6d86117028c61fec2c0081079e3363d514ff69bd"
-    }
+    },
+    "preparedWebsiteSource": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5"
   },
   "evidenceTiers": [
     "synthetic unit/browser",
@@ -78,7 +79,7 @@
         },
         {
           "case": "read elsewhere",
-          "state": "pending"
+          "state": "WEBSITE_CASES_PENDING"
         },
         {
           "case": "peer edit/delete/order",
@@ -115,7 +116,8 @@
         },
         {
           "case": "read here/elsewhere and inbox actions",
-          "state": "pending"
+          "state": "pending",
+          "websiteDependentPart": "WEBSITE_CASES_PENDING: browser read elsewhere and its dependent baseline; independent phone actions remain pending"
         },
         {
           "case": "real offline/fallback/draft recovery",
@@ -136,7 +138,8 @@
       "cases": [
         {
           "case": "normal exact named-session revoke/detach",
-          "state": "pending"
+          "state": "pending",
+          "websiteDependentPart": "WEBSITE_CASES_PENDING where the case requires normal-session browser UI or browser peer sends; no substitution of oldC0"
         },
         {
           "case": "GO-gated exact session end retaining binding",
@@ -148,7 +151,8 @@
         },
         {
           "case": "delayed old push privacy/new binding/badge",
-          "state": "pending"
+          "state": "pending",
+          "websiteDependentPart": "WEBSITE_CASES_PENDING where the case requires normal-session browser UI or browser peer sends; no substitution of oldC0"
         },
         {
           "case": "restore iPhone28/A1630",
@@ -203,7 +207,7 @@
     }
   ],
   "groupOnlyDependency": "Existing controlled adult54 access/eligibility to be asked once by window lead; continue two-account cases if unavailable.",
-  "preflightState": "SERVER_PREFLIGHT_WAITING_DEPENDENCIES",
+  "preflightState": "DEPLOYMENT_CONTROL_READY; C5 phone-only cases authorized pending owner START",
   "mobileTestingReadiness": {
     "technicalState": "READY_FOR_PHONE_ONLY_CASES",
     "checkedAtUtc": "2026-10-06T06:02:39.871Z",
@@ -211,9 +215,9 @@
     "rootLoginNeededNow": false,
     "phoneApplication": "be3ba72de6b59665fafd4b3652d68412eba85fdc",
     "websiteAcceptance": "PENDING: oldC0 public website; Vercel rollout blocked",
-    "runbookStartGate": "Original Step0 requires website rollout before full SERVER_PREFLIGHT_READY. Not silently waived.",
-    "recommendation": "Owner may authorize START W-A \u2014 defer website checks. Run phone-only cases under fixed C5/backend256b58db, Android then iPhone with explicit transitions; preserve every browser-dependent case as pending.",
-    "scopeExceptionApproved": false,
+    "runbookStartGate": "C5 receipts and compatible healthy backend permit preparation. Await owner START W-A \u2014 defer website checks; recheck actual devices/accounts/controller at start.",
+    "recommendation": "Run phone-only W-A then W-I under their explicit owner cues. Report PHONE_CASES_DONE / WEBSITE_CASES_PENDING; preserve browser-dependent cases.",
+    "scopeExceptionApproved": true,
     "browserDependencies": [
       "W-A step 6 read elsewhere",
       "W-I step 10 and dependent step 11 baseline",
@@ -221,6 +225,9 @@
     ],
     "windowStarted": false,
     "collector": "STOPPED; start bounded read-only collection on the agreed owner cue",
-    "fullServerPreflightReady": false
-  }
+    "fullServerPreflightReady": false,
+    "authority": "6 October coordinator deployment-control addendum in rora/docs/parking.md \u00a75; website-first gate waived for independent phone cases",
+    "requiresFreshDeviceCheckAtStart": true
+  },
+  "deploymentHold": true
 }

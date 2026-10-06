@@ -1,0 +1,254 @@
+{
+  "at": "2026-10-06T07:12:37.934Z",
+  "services": [
+    {
+      "name": "scrapper",
+      "autoDeploy": false,
+      "activeDeployments": [
+        {
+          "id": "26cadcfc-2aa1-480a-872e-3ce11cd278b7",
+          "status": "SUCCESS"
+        }
+      ],
+      "activeUnchanged": true,
+      "latestDeploymentUnchanged": true,
+      "configurationUnchanged": true,
+      "recentHistory": [
+        {
+          "id": "26cadcfc-2aa1-480a-872e-3ce11cd278b7",
+          "status": "SUCCESS",
+          "createdAt": "2026-10-06T02:56:31.287Z",
+          "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        },
+        {
+          "id": "04314eba-5df7-47b0-9b20-740bd6d44ddf",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T21:55:29.681Z",
+          "source": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+        },
+        {
+          "id": "08ee6791-b11d-4815-9716-60042e174b65",
+          "status": "REMOVED",
+          "createdAt": "2026-10-05T21:45:06.151Z",
+          "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+        }
+      ],
+      "newHistorySinceControl": 0
+    },
+    {
+      "name": "verse rec worker",
+      "autoDeploy": false,
+      "activeDeployments": [
+        {
+          "id": "af429663-a7ce-4e89-8306-9ec85ac377c2",
+          "status": "SUCCESS"
+        }
+      ],
+      "activeUnchanged": true,
+      "latestDeploymentUnchanged": true,
+      "configurationUnchanged": true,
+      "recentHistory": [
+        {
+          "id": "af429663-a7ce-4e89-8306-9ec85ac377c2",
+          "status": "SUCCESS",
+          "createdAt": "2026-10-06T02:56:31.288Z",
+          "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        },
+        {
+          "id": "53822073-734c-4e8c-9706-068f86a4b5d1",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T21:55:29.713Z",
+          "source": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+        },
+        {
+          "id": "405e58c1-ab61-43e6-8dbd-79ea3052245a",
+          "status": "REMOVED",
+          "createdAt": "2026-10-05T21:45:06.151Z",
+          "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+        }
+      ],
+      "newHistorySinceControl": 0
+    },
+    {
+      "name": "rora",
+      "autoDeploy": false,
+      "activeDeployments": [
+        {
+          "id": "37f238a7-f7b2-47f7-846a-d7ef2061475c",
+          "status": "SUCCESS"
+        }
+      ],
+      "activeUnchanged": true,
+      "latestDeploymentUnchanged": true,
+      "configurationUnchanged": true,
+      "recentHistory": [
+        {
+          "id": "37f238a7-f7b2-47f7-846a-d7ef2061475c",
+          "status": "SUCCESS",
+          "createdAt": "2026-10-06T02:56:31.287Z",
+          "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        },
+        {
+          "id": "68b6756a-530b-4784-99d7-31bd93b5be6e",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T21:55:29.651Z",
+          "source": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+        },
+        {
+          "id": "921fc395-bfff-4e42-8a56-9e0360863dc2",
+          "status": "REMOVED",
+          "createdAt": "2026-10-05T21:45:06.151Z",
+          "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+        }
+      ],
+      "newHistorySinceControl": 0
+    },
+    {
+      "name": "builder",
+      "autoDeploy": false,
+      "activeDeployments": [
+        {
+          "id": "56210975-4eda-4169-b65b-4b17db2e6651",
+          "status": "SUCCESS"
+        }
+      ],
+      "activeUnchanged": true,
+      "latestDeploymentUnchanged": true,
+      "configurationUnchanged": true,
+      "recentHistory": [
+        {
+          "id": "7c1aafe3-b7ae-4c2f-af92-711664002d5e",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-06T02:56:32.035Z",
+          "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        },
+        {
+          "id": "e7a1afc3-55b6-41c7-bbb5-9e959bbae0df",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T21:55:29.695Z",
+          "source": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+        },
+        {
+          "id": "3b791a11-7527-4b27-aad0-d30c3d93f4f9",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T21:45:06.983Z",
+          "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+        }
+      ],
+      "newHistorySinceControl": 0
+    },
+    {
+      "name": "adorable-analysis",
+      "autoDeploy": false,
+      "activeDeployments": [
+        {
+          "id": "874e9ad4-a838-4a4c-897f-893e092eb0ca",
+          "status": "SLEEPING"
+        }
+      ],
+      "activeUnchanged": true,
+      "latestDeploymentUnchanged": true,
+      "configurationUnchanged": true,
+      "recentHistory": [
+        {
+          "id": "2c526af1-28d1-49dc-b505-54046e94c67a",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-06T02:56:32.049Z",
+          "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        },
+        {
+          "id": "99eb5a8d-70b7-4a14-b51d-d3f453f89e4f",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T21:55:29.557Z",
+          "source": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+        },
+        {
+          "id": "5f8320ba-c4e8-4ca1-9151-8adfcf6c08d5",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T21:45:06.847Z",
+          "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+        }
+      ],
+      "newHistorySinceControl": 0
+    },
+    {
+      "name": "growth daily",
+      "autoDeploy": false,
+      "activeDeployments": [
+        {
+          "id": "fdbe9986-60e7-49bd-be91-110df5129f54",
+          "status": "SUCCESS"
+        }
+      ],
+      "activeUnchanged": true,
+      "latestDeploymentUnchanged": true,
+      "configurationUnchanged": true,
+      "recentHistory": [
+        {
+          "id": "fdbe9986-60e7-49bd-be91-110df5129f54",
+          "status": "SUCCESS",
+          "createdAt": "2026-10-06T02:56:31.287Z",
+          "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        },
+        {
+          "id": "b253a718-84ed-4b1a-b2b8-68ea71f70d9d",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T21:55:29.705Z",
+          "source": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+        },
+        {
+          "id": "a2f2a8f0-bd1d-4eb5-b4a5-bf8900b152e5",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T21:45:06.152Z",
+          "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+        }
+      ],
+      "newHistorySinceControl": 0
+    },
+    {
+      "name": "push dispatcher",
+      "autoDeploy": false,
+      "activeDeployments": [
+        {
+          "id": "b1503a55-6734-409c-95ea-1ad49d48b1f8",
+          "status": "SUCCESS"
+        }
+      ],
+      "activeUnchanged": true,
+      "latestDeploymentUnchanged": true,
+      "configurationUnchanged": true,
+      "recentHistory": [
+        {
+          "id": "b1503a55-6734-409c-95ea-1ad49d48b1f8",
+          "status": "SUCCESS",
+          "createdAt": "2026-10-06T02:56:31.287Z",
+          "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        },
+        {
+          "id": "70d6adaf-e47b-4421-91b0-d29416da2e33",
+          "status": "SKIPPED",
+          "createdAt": "2026-10-05T21:55:29.624Z",
+          "source": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+        },
+        {
+          "id": "54b37d62-539d-41a0-a520-4729287e1d9b",
+          "status": "REMOVED",
+          "createdAt": "2026-10-05T21:45:06.150Z",
+          "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4"
+        }
+      ],
+      "newHistorySinceControl": 0
+    }
+  ],
+  "allAutoDeployDisabled": true,
+  "allActiveDeploymentsUnchanged": true,
+  "allLatestDeploymentsUnchanged": true,
+  "allConfigurationUnchanged": true,
+  "newDeploymentHistoryEntries": 0,
+  "health": {
+    "status": "ok",
+    "deployedSha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+    "sessionStore": "healthy"
+  },
+  "note": "Like-for-like latestDeployment and activeDeployments comparisons; deployments history includes historical SKIPPED entries, which are not active releases."
+}

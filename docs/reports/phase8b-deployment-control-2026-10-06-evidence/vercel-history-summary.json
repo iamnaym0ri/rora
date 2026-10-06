@@ -1,0 +1,126 @@
+{
+  "at": "2026-10-06T07:07:04.899Z",
+  "plan": "hobby",
+  "publishedDailyLimit": 100,
+  "exactQuotaCounter": null,
+  "exactQuotaReset": null,
+  "pages": 2,
+  "hasMore": false,
+  "uniqueDeploymentRecords": 137,
+  "counts": [
+    {
+      "project": "rora",
+      "count": 43,
+      "states": {
+        "READY": 42,
+        "CANCELED": 1
+      }
+    },
+    {
+      "project": "rora-landing-page",
+      "count": 47,
+      "states": {
+        "READY": 46,
+        "CANCELED": 1
+      }
+    },
+    {
+      "project": "rora-waitlist",
+      "count": 47,
+      "states": {
+        "READY": 45,
+        "CANCELED": 2
+      }
+    }
+  ],
+  "latest": [
+    {
+      "id": "dpl_9W2bdd5PHwDn7eH3dkxftwkq73tR",
+      "project": "rora",
+      "at": "2026-10-06T06:38:18.575Z",
+      "state": "READY",
+      "target": null,
+      "source": "git",
+      "sha": "eb337382b185588a657068ab38467a0b3920b363",
+      "branch": "android/phase8b-device-testing"
+    },
+    {
+      "id": "dpl_3ykAj5PSbJkvbKhqskcJDSh2TTYi",
+      "project": "rora-waitlist",
+      "at": "2026-10-06T06:38:18.572Z",
+      "state": "READY",
+      "target": null,
+      "source": "git",
+      "sha": "eb337382b185588a657068ab38467a0b3920b363",
+      "branch": "android/phase8b-device-testing"
+    },
+    {
+      "id": "dpl_7TFj51ofMf6yGHRRpDEaqksRF5PU",
+      "project": "rora-landing-page",
+      "at": "2026-10-06T06:38:18.529Z",
+      "state": "READY",
+      "target": null,
+      "source": "git",
+      "sha": "eb337382b185588a657068ab38467a0b3920b363",
+      "branch": "android/phase8b-device-testing"
+    },
+    {
+      "id": "dpl_8YWkoSAeFByJVLtdYoW2dQB9eEC5",
+      "project": "rora",
+      "at": "2026-10-06T06:26:54.204Z",
+      "state": "READY",
+      "target": null,
+      "source": "git",
+      "sha": "f63bd59b9f227a1559ef03851e0449346b15e181",
+      "branch": "android/phase8b-device-testing"
+    },
+    {
+      "id": "dpl_EA8U18WzUoKLviCUtbAARx6he51L",
+      "project": "rora-landing-page",
+      "at": "2026-10-06T06:26:53.932Z",
+      "state": "READY",
+      "target": null,
+      "source": "git",
+      "sha": "f63bd59b9f227a1559ef03851e0449346b15e181",
+      "branch": "android/phase8b-device-testing"
+    },
+    {
+      "id": "dpl_HQ5fZEivHAkYoZ8RbYwygQcNMgsm",
+      "project": "rora-waitlist",
+      "at": "2026-10-06T06:26:53.924Z",
+      "state": "READY",
+      "target": null,
+      "source": "git",
+      "sha": "f63bd59b9f227a1559ef03851e0449346b15e181",
+      "branch": "android/phase8b-device-testing"
+    }
+  ],
+  "serverBranch": [
+    {
+      "project": "rora-landing-page",
+      "sha": "78f175c3b9acbbfa0f8b5dd38fecf9d5da2e05cc",
+      "at": "2026-10-06T03:02:59.740Z"
+    },
+    {
+      "project": "rora-landing-page",
+      "sha": "c8041d6a4528f6ec6e374a4eb654b4f1e96d0f1c",
+      "at": "2026-10-06T02:47:04.382Z"
+    },
+    {
+      "project": "rora-waitlist",
+      "sha": "c8041d6a4528f6ec6e374a4eb654b4f1e96d0f1c",
+      "at": "2026-10-06T02:47:04.370Z"
+    },
+    {
+      "project": "rora-landing-page",
+      "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+      "at": "2026-10-05T21:55:30.567Z"
+    },
+    {
+      "project": "rora",
+      "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+      "at": "2026-10-05T21:55:30.461Z"
+    }
+  ],
+  "note": "Counts are unique stored deployment objects, not quota-meter readings. Retrieval rate-limit headers concern GET requests, not deployment creation."
+}
