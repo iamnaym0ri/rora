@@ -3,8 +3,14 @@
 Runbook: coordinated Main physical acceptance (`docs/parking.md`, Step 1). Lead: Android Claude (drives the A16).
 Accounts: A16 = 30 mr.jj; iPhone = 28 iamnaym0ri (owner operates it **only** on the OWNER cues below; the iMac does
 not drive it). Conversation: thread 2 (30 ↔ 28). Server: read-only correlation under its deployment hold. Baseline:
-C4 `21c6ba73172838347093ef9b8c3755ef9e932e04` (A16 pr-7, APK `f465a385…7f26`). Every cue text starts with
-`[8B test] WA1 <step>`. Evidence: `runs/wa1/`. Starts only after all three preflights and the owner's **START W-A**.
+C5 `be3ba72de6b59665fafd4b3652d68412eba85fdc` on both phones (A16 pr-8, APK `2353389d…1eea`; iPhone via iOS merge
+`a835b42f`), backend `256b58db` (API and dispatcher). Every cue text starts with `[8B test] WA1 <step>`. Evidence:
+`runs/wa1/`. Starts only after all three preflights and the owner's **START W-A**.
+
+Scoped start. The server's receipt (`0b8e67a0`) holds its full preflight until the website rollout (Vercel quota) and
+recommends that the owner may say **START W-A — defer website checks**. On that cue every phone case below runs
+unchanged; step 6 (the read in a browser) is recorded `PENDING_WEBSITE` and runs once the website serves the
+reviewed source. Case G uses a browser only as the other sender, so it runs, with the sender's website build noted.
 
 | # | Who | What | Expected / recorded | Tool |
 |---|---|---|---|---|
@@ -17,8 +23,8 @@ C4 `21c6ba73172838347093ef9b8c3755ef9e932e04` (A16 pr-7, APK `f465a385…7f26`).
 | 5 | auto | ≥ 15 min after 0b: the staged Dismiss on `dm:2` is sent carrying the genuinely expired token | the server answers 409 `inbox_snapshot_expired`; the app sends **one** POST only, re-reads and says "Your inbox was out of date … It's up to date now."; the user's renewed Dismiss then works under the current snapshot. Tiers: live expiry; the token substitution is the harness | `inbox-expiry-live.mjs stage`, then `forget` |
 | 6 | **OWNER** (iPhone, then browser) | iPhone: send `[8B test] WA1 6a` and `[8B test] WA1 6b`. Then in a normal browser, sign in as **mr.jj** on the website and open the conversation with iamnaym0ri (read it); then close that conversation in the browser | the A16, conversation never opened there, shows `dm:2` back to "No new messages" and Messages unread 0 | `inbox-live-step.mjs` before/after |
 | 7a | **OWNER** | A16 opens conversation 2. iPhone, one at a time when asked: send `[8B test] WA1 P1`; edit it to `[8B test] WA1 P1 edited`; delete it; send `[8B test] WA1 P2` | each change shows on the A16 in place, in order, without reopening; earlier pages and the reading place kept; own read state follows | `wa-peer-watch.mjs` (background) |
-| 7b | auto | The shared Verse link already in the conversation (message 23): open it from the DM, then Back | known gap: expected to land without the conversation or its place; if so, confirmed as a defect, repaired after the window (C5) and retested | `wa-shared-verse-return.mjs` |
-| G | **OWNER** (only if available) | Two-sender group: needs the controlled adult 54 (@rora) accessible to the owner and an existing or newly made group with 28, 30 and 54 | one group row, "@a and @b · N new messages"; otherwise recorded as the group-only dependency | `inbox-live-step.mjs` |
+| 7b | auto | The shared Verse link already in the conversation (message 23): open it from the DM, then Back | known gap: expected to land without the conversation or its place; if so, confirmed as a defect, repaired after the window (C6: fix prepared and unpublished during the freeze, `8ca9fb88`) and retested | `wa-shared-verse-return.mjs` |
+| G | **OWNER** (iPhone, then iPad Chrome as @rora) | Two-sender group with 28, 30 and the controlled adult 54 (@rora). Read-only check before the window: account 30's only friend is 28, so the A16 cannot make it ("Only your friends can be added"), and its one existing group has no available second sender. iPhone: New group `[8B test] WA1 G` with mr.jj and rora (needs rora among 28's friends); send `[8B test] WA1 G1`. iPad Chrome as @rora: send `[8B test] WA1 G2`. A16: group never opened | one group row, "@iamnaym0ri and @rora · 2 new messages"; if rora cannot be added from the iPhone, recorded as the group-only dependency (no friendship is created for the test) | `inbox-live-step.mjs` |
 | end | auto | W_A_DONE: results published; conversation closed on the A16; no autonomous sending or reading after this | accounts left as they were (A16 30, iPhone 28) | — |
 
 Restore/cleanup: nothing is deleted. The test messages stay in the controlled conversation, labelled. Read and

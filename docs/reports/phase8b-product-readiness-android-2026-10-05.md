@@ -5,7 +5,7 @@ Android Claude assignment (`docs/parking.md`, 5 Oct 2026, 14:52–14:54 Chicago)
 `phase8b-product-readiness-android-2026-10-05-evidence/`. **Status file:** `docs/mobile/product-readiness/android-status.json`.
 **Owner copy:** `C:\Users\Joshua\Downloads\roraDev\2026-10-05-phase8b-main-closure-android\`.
 
-**Status: LIVING REPORT, checkpoint 5. Stage 2 (Main), WORKING — not `MAIN_ANDROID_READY`. Candidate C4 = `21c6ba73172838347093ef9b8c3755ef9e932e04` (published, installed on the A16 as pr-7). Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
+**Status: LIVING REPORT, checkpoint 6 (6 Oct, 06:25Z). Stage 2 (Main) — `ANDROID_PREFLIGHT_READY` on candidate C5 = `be3ba72de6b59665fafd4b3652d68412eba85fdc` (published, installed on the A16 as pr-8; the iPhone runs the same source). W-A prepared, not started: it waits for the owner's START cue (§6). Not `MAIN_ANDROID_READY`. Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
 
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT. Tiers: *live* (real server, real app on the A16),
 *harness* (an answer injected through DevTools before the server; the case says which), *unit/contract* (node).
@@ -16,7 +16,8 @@ Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT. Tiers: *live* (r
 |---|---|
 | Code tip | see §2 and the status file (moves as fixes land) |
 | Inputs integrated | server S-next `6b88d0c3a341061a2e078bde50852f3663331330` (merged via docs-only `38a910cf`); Android `a8bda4575b7af72dc44712ade4980cad3f63f7cc`; iOS `04ffe41f0274487fa8f3829746c8bdc9b32edff5` (text size), `5124908aae2600d4367b008e860a20261a454e19` (docs), `698541d335a5f715cb8fa8445f2dd7423f58ccbc` (build helper) |
-| Server (reported) | S-next `6b88d0c3` on the API and dispatcher (server report; this track read the live v2 API through the A16 session, §3.1) |
+| Server (reported) | `256b58db` on the API and dispatcher (server receipt `0b8e67a0`: deployed and verified 02:59:43Z, rechecked 06:02:39Z); the website still serves C0 (Vercel rollout blocked) |
+| Shared repair consumed | server `98b15344` (C4-parent inbox snapshot repair), merged as C5 `be3ba72d` (§3.1b) |
 | Contracts | notification r5, protocol 2, cohort 28,30, development APNs (unchanged); inbox v2 `docs/mobile/main-inbox-v2-contract-2026-10-05.md` |
 | A16 | see §4 (build table) |
 
@@ -108,6 +109,24 @@ Still needed live, with `[8B test]` traffic (W-A step 6): 1 → 2 → 10 message
 1 / 2 / 9+ while the inbox is open (realtime) and closed; explicit Read and Mark all read moving the DM read position
 (and the Messages badge), Dismiss then a new message bringing `dm:2` back; read elsewhere; a live expired token (> 15
 min); account switch (W-S); the badge on the inbox icon; two senders when a third adult exists.
+
+### 3.1b C5: the server's inbox snapshot repair (`be3ba72d`) — PASS on the device
+
+The server reviewed C4's inbox client and found three races (`C4_INBOX_SNAPSHOT_RACES`): a Dismiss sent after its 220 ms
+exit animation could carry a newer snapshot than the row the user pressed; a batch whose later group expired claimed
+nothing was dismissed; later batch groups could be sent after an account change (its token guard already refused
+them). Its repair `98b15344` (three shared inbox/shell files plus tests and the MainShell legal binding) was merged
+here as C5 `be3ba72d` without changes: rows are captured as objects at the click and act under their own snapshot,
+a partial batch says "Some selected items were dismissed. We couldn't confirm the rest. Review your inbox and try
+again.", and every group stops when the account changes. `test:account-state` 207/207 (12 new server regressions),
+`test:mobile` 165 pass (3 Mac-only skipped), legal bindings 306/306.
+
+On the A16 (pr-8 = C5, §4): the race itself, with a live list and a harness-answered POST
+(`runs/inbox-dismiss-race-pr-8.json`): Dismiss pressed on `dm:2`, Refresh 60 ms later, three newer list answers
+arrived during the animation, and the one POST carried **the clicked snapshot**, not a newer one. Opening the inbox
+sends no POST and shows the rows as before (`runs/inbox-open-pr-8.json`); Load more pages 2 → 4 → 6 → 7 and stops
+(`runs/inbox-pr-8.json`). Launch: cold 1.43 s, account 30, registration 200 protocol 2, binding active
+(`runs/launch-pr-8.json`).
 
 ### 3.2 Main posts: built, passed, then retired by the owner (no tweets or posts in Main)
 
@@ -238,12 +257,12 @@ WAV, OGG), PDF and text files."; an empty PNG → "That file is empty."; four PN
 attachments per message."; a staged PNG removed cleanly (note cleared). The input's `accept` list equals the server's
 types.
 
-### 3.7 Where Android's Main stands (C4 on the A16)
+### 3.7 Where Android's Main stands (C5 on the A16)
 
 | Area | State |
 |---|---|
 | Integration of the pinned inputs and later published peer work | done: S-next `6b88d0c3`; iOS `04ffe41f`, `698541d3`, `01a5e36c`, `8af46d8b`; nothing usable left unconsumed at 22:52Z |
-| Inbox v2 | client complete per contract r2; live read paths and harness action paths PASS; **live traffic rows wait for W-A** |
+| Inbox v2 | client complete per contract r2 plus the server's snapshot repair (C5); live read paths and harness action paths PASS; **live traffic rows wait for W-A** |
 | DM history (profile round-trip; auto-loading older pages) | PASS on the device |
 | Owner decisions (no tweets/posts/Create; no Log out in the menu; auto-loading history) | applied and PASS on the device |
 | Accessibility (launcher click, text scale, clipping, reduced motion) | PASS on the device; **real TalkBack waits for W-M** |
@@ -252,11 +271,14 @@ types.
 | Block/Unblock | PASS earlier (mc-n1); **Report submission with the moderator waits for W-M** |
 | Calls, private video seek/export, peer edit/delete, lost/late answers | **wait for W-A/W-M** |
 | Session end and binding replacement | **W-S (server-led)** |
+| Shared content opened from a DM (a shared Verse post or preview, a shared Main post's profile) | **known gap**: Back lands without the conversation or its place. Fix prepared and unpublished during the freeze (`8ca9fb88` on `android/c6-shared-return`, contract test `sharedContentReturn.test.mjs`, suites green); W-A 7b confirms the gap on C5, C6 carries the fix |
+| Default-size clipping | on the A16 only Overview clips (the "Aesthetics Verse" title 5–6 px vertically; "Live structure and content" ellipsized by 20 px; `runs/clip-scan-pr-8-default.json`); at 360 px in emulation also Edit profile, Connections and unreachable Settings rows. Repair in progress for C6 |
 
 ## 4. Builds on the A16
 
 | Tag | Source | APK SHA-256 | Installed | Notes |
 |---|---|---|---|---|
+| pr-8 = **C5** | `be3ba72d` (C4 + server inbox repair `98b15344`) | `2353389d240c091c569c7779bcdc4646ccb760adadd4d11bd4014cfd7cf41eea`, 25,041,102 B | 6 Oct 03:15:39Z, in place | web assets 159, digest `5646004e…ee88` = synced; cold 1.43 s, account 30, binding active; dismiss race, rows and Load more PASS (§3.1b); preflight 03:16:11Z (§6) |
 | mc-n1 | `a8bda457` | `efc8d587…618fa` | 18:52:30Z | carried from the previous checkpoint; = C0's Android app code |
 | pr-7 = **C4** | `21c6ba73` (C3 + the iPhone track's `8af46d8b`, auto-loading history) | `f465a385d26aaf620cfc1e0a1c2c962a0464d70259b36b2d6c8a26572ba57f26`, 25,041,034 B | 22:46:54Z, in place | web assets 159, digest `af3f3555…5011` = synced; cold 1.2 s, account 30, binding active; auto-loading history and the round trip PASS |
 | pr-6 = C3 | `ff8380da` (C2 + inbox r2 fix `d9f954a1` + iOS `01a5e36c` + Android Back fix) | `f2efe48d280cc5b2f76b9972545218244753415549bd994d5ac4d5a4e58631cc`, 25,040,178 B | 22:42:05Z, in place | web assets 159, digest `a983ce0e…51e5` = synced; cold 1.1 s, account 30, binding active. Back in a Verse PASS (`runs/verse-back-pr-6.json`); launcher and menus regressions PASS |
@@ -270,7 +292,7 @@ types.
 
 | Finding | Owner | Evidence |
 |---|---|---|
-| Observation, not a defect yet: inbox v2 still returns an old friend request (`event:36`, March) as `actionable` although its sender resolves to "Unavailable account" (`actor_id` null). The shared row keeps Accept/Reject as for any request. Whether accepting a request from an unavailable account should still be offered (or the server should resolve such requests) is a server/product answer; this track did not press either button | server | `runs/inbox-v2-live-readonly-2039Z.json`, `runs/inbox-pr-1.json` |
+| **Resolved by the server.** Inbox v2 returned an old friend request (`event:36`, March) as `actionable` although its sender resolved to "Unavailable account". The server's `256b58db` (`EVENT36_UNAVAILABLE_REQUEST`) now projects it as unavailable and non-actionable ("This friend request is currently unavailable.", Dismiss only; a stale action answers 409); activity count 4 → 3 with no A16 action. This track never pressed Accept or Reject | server | `runs/inbox-v2-live-readonly-2039Z.json`, `runs/inbox-pr-1.json`, `runs/inbox-open-pr-8.json` |
 
 ## 5b. Verse and Command Panel stage: inventory prepared (not executed)
 
@@ -286,28 +308,34 @@ the status bar; Showcase featured image showing alt text; Aesthetic composer off
 showing a misleading error; closing the creator not cancelling assembly; real VoiceOver/TalkBack proof of the
 launcher. Nothing in it was executed beyond R1: Verse execution waits for the coordinator's transition.
 
-## 6. Windows and owner asks (one batch; the A16 runs on the latest candidate)
+## 6. Preflight on C5 and the test windows (coordinated Main physical acceptance)
 
-What remains for `MAIN_ANDROID_READY` needs the owner's hands, the iPhone as the peer, or the server's moderator. The
-A16 is driven by this track; the iMac does not drive, send or switch accounts during W-A; nobody else reads the
-30–28 conversation during it. Cues are labelled `[8B test] pr …`.
+**`ANDROID_PREFLIGHT_READY` (published `09512715`; both phones on C5, `f787b967`).** Verified 6 Oct 03:16:11Z
+(`runs/preflight-android-c5.json`): pr-8 installed and matching C5 (APK hash above, 1.0.0 (2), laptop debug signer,
+no release-signing switch); account 30 mr.jj; push binding active, protocol 2, display credential stored; phone
+notifications on, Do Not Disturb off; Wi-Fi online. Leftovers: one empty DM draft row (no text, no files), no unsent
+actions; adb carries only the DevTools forward. Baselines, recorded, not assumed: inbox activity 3 / messages 0;
+`dm:2` read, unread 0; Messages unread 0; thread 2 newest message id 228.
 
-**W-A (≈35 min, iPhone account 28 sends when asked; everything else autonomous).**
+**Server gate.** The server's receipt (`0b8e67a0`, 06:04:34Z) is `SERVER_PREFLIGHT_WAITING_DEPENDENCIES` /
+`STEP_0_INCOMPLETE` only because the website rollout is blocked (Vercel quota and access; the website still serves
+C0). Its backend `256b58db` is deployed and healthy and it rates phone-only testing `READY_FOR_PHONE_ONLY_CASES`. It
+recommends that the owner may say **START W-A — defer website checks**. Android is ready for either cue.
 
-| Step | What | Owner on the iPhone |
-|---|---|---|
-| 1 | Send/history cases on the current candidate (`msgs-closure-check.mjs`: dropped / hung / late answer, deliberate twins, twins with a cut answer, a picture with its answer cut, answer held while away and back; long history reread) | none |
-| 2 | Inbox, DM closed on the A16: `inbox-live-step.mjs` snapshots after each cue | send 1 message, then 1 more, then 8 more (pause between) → one `dm:2` row reading 1, 2, 9+ |
-| 3 | With the inbox open on the A16 | send 1 more → the row updates in place (realtime) |
-| 4 | Explicit actions live: Mark read on `dm:2` (DM read position moves to the seen message, Messages badge drops), then Dismiss | after Dismiss, send 1 more → `dm:2` returns with 1 |
-| 5 | Mark all read | none |
-| 6 | Read elsewhere: with unread messages on `dm:2`, account 30 reads the conversation somewhere else; the A16's inbox row must fall to "No new messages" without the A16 touching it | send 2 messages; then sign in as mr.jj on the website in a browser and open the conversation (only if convenient: otherwise this row stays NOT RUN) |
-| 7 | Peer edits while the A16 shows the DM | send P1, edit it, delete it, send P2 |
+**W-A (Android leads; run WA1; plan: `phase8b-product-readiness-android-2026-10-05-evidence/w-a-plan.md`).** Cues 0a–0b
+baseline and expiry token; 1 send cases (cut, hung, late, twins, attachment, away, older-cap, race); 2–3 inbox with the
+DM closed, then open (the iPhone sends 1, 1, 8, then 1); 4 Mark read, Dismiss, Mark all read live; 5 natural snapshot
+expiry; 6 read elsewhere (browser); 7a peer edit/delete while open; 7b shared Verse link return (known gap); G a
+two-sender group; end `W_A_DONE`. Under the scoped start, step 6 is recorded `PENDING_WEBSITE`. For G, account 30's
+only friend is 28 (read-only check), so the group with @rora (54) is made from the iPhone; no friendship is created
+for the test. Builds stay frozen through the windows: C6 (the shared-content return fix, the clipping repair) is
+published only after `W_A_DONE`, and the phones take it when the windows allow.
 
 **W-M (sections as the owner is free).** Real TalkBack on the A16 (Command Panel launcher double-tap → Verse menu →
-Exit Verse; inbox rows and actions; phone menu); Report submission on a profile with the server's moderator
-processing it; one call A16 ↔ iPhone; private video seek and save; Block/Unblock already passed. The second-viewer
-Main-post checks of the original W-M are **void** by the owner's decision (no Main posts).
+Exit Verse; inbox rows and actions; phone menu); camera/photo/file chooser allow/deny/cancel; Report submission on a
+profile with the server's moderator processing it; one call A16 ↔ iPhone; private video seek and save; Block/Unblock
+already passed. The second-viewer Main-post checks of the original W-M are **void** by the owner's decision (no Main
+posts).
 
 **W-S (server-led):** ending exactly the named session and a genuine binding replacement, as the iMac's and server's
 receipts prepare; the A16 side is ready.

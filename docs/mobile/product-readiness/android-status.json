@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "ANDROID_PREFLIGHT_READY on C5; both phones on C5 (matching source); W-A prepared, not started; waiting for SERVER_PREFLIGHT_READY and the owner's START W-A; not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-06T06:12:56Z",
+  "trackState": "ANDROID_PREFLIGHT_READY on C5; both phones on C5 (matching source); W-A prepared, not started; ready for the owner's START W-A or the server-recommended scoped 'START W-A — defer website checks'; not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-06T06:24:33Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -107,7 +107,7 @@
     "iphone": "not reported by this track; see ios-status.json"
   },
   "server": {
-    "deployedReported": "6b88d0c3 (server report); the live v2 inbox and content routes answered as documented through the A16 session",
+    "deployedReported": "256b58db (server receipt 0b8e67a0: API and dispatcher SUCCESS, verified 02:59:43Z, live recheck 06:02:39Z); website still serves C0",
     "contracts": {
       "notification": "r5, protocol 2, cohort 28,30, development APNs",
       "inbox": "docs/mobile/main-inbox-v2-contract-2026-10-05.md"
@@ -175,9 +175,14 @@
   ],
   "unresolvedFindings": [
     {
-      "id": "A-6 (shared, default size, not on the A16)",
-      "state": "recorded by the accessibility helper in Chromium phone emulation only: at 360 px, 'Edit profile' and 'Connections' clip a few px at the default size, and on 360x740 Settings rows sit below the fold with no scroll; Overview's membership hero cuts content at 360/384 px and 200 %. Not reproduced on the A16 (384 px): to check on small phones",
-      "repro": "helper report phase8b-a11y-text-scale-clipping-motion-2026-10-05.md"
+      "id": "M-7b (shared, known gap, W-A step 7b)",
+      "state": "shared content opened from a DM (a shared Verse post, a shared Verse preview, a shared Main post's profile) does not hand the conversation's return snapshot to the destination, so Back lands without the conversation or its place. Fix prepared and unpublished during the freeze: 8ca9fb88 on android/c6-shared-return (one snapshot step for every exit; contract test sharedContentReturn.test.mjs). Confirmed or not on C5 at W-A 7b; published in C6 after the window",
+      "repro": "scripts/wa-shared-verse-return.mjs (W-A 7b)"
+    },
+    {
+      "id": "A-6 (shared, default size)",
+      "state": "on the A16 (384 px, default size, C5): only Overview clips: the 'Aesthetics Verse' title cuts 5-6 px vertically and 'Live structure and content' ellipsizes by 20 px (runs/clip-scan-pr-8-default.json). In Chromium phone emulation at 360 px 'Edit profile' and 'Connections' also clip and Settings rows sit below the fold with no scroll. Repair in progress for C6 (not installed during the windows)",
+      "repro": "scripts/clip-scan.mjs; helper report phase8b-a11y-text-scale-clipping-motion-2026-10-05.md"
     },
     {
       "id": "A-5",
@@ -196,25 +201,25 @@
     },
     {
       "id": "S-3 (server, website)",
-      "state": "the website runs the reviewed C0 subset; C3 removes Create on Main/the composer entry everywhere (owner decision) and carries the fixed inbox client; the website follows when the server integrates C3 by its own process",
-      "repro": "server-status.json 77ffc6d8 (C0 website integration, Create live there)"
+      "state": "the website still serves C0: the server built and tested the reviewed website source but the Vercel rollout is blocked (quota and access, server receipt 0b8e67a0); browser-dependent cases (W-A step 6) wait for it",
+      "repro": "server-status.json 0b8e67a0 (VERCEL_WEBSITE_ROLLOUT)"
     }
   ],
   "testWindow": {
     "active": "none",
-    "next": "W-A (Android leads), after SERVER_PREFLIGHT_READY, IOS_PREFLIGHT_READY and the owner's START W-A",
-    "prepared": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/w-a-plan.md (run WA1: cues 0-7, G; tools wa-send-cases.mjs, inbox-live-step.mjs, wa-inbox-swipes.mjs, inbox-expiry-live.mjs, wa-peer-watch.mjs, wa-shared-verse-return.mjs)",
+    "next": "W-A (Android leads) on the owner's START W-A. The server (0b8e67a0) holds its full preflight for the website rollout and recommends the owner may say 'START W-A — defer website checks': Android is ready for that too; every phone case runs on C5 / backend 256b58db and W-A step 6 (read in a browser) is recorded PENDING_WEBSITE until the website serves the reviewed source",
+    "prepared": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/w-a-plan.md (run WA1 on C5: cues 0-7, G; tools wa-send-cases.mjs, inbox-live-step.mjs, wa-inbox-swipes.mjs, inbox-expiry-live.mjs, wa-peer-watch.mjs, wa-shared-verse-return.mjs). Case G: account 30's only friend is 28 (read-only check), so the group with 54 is made from the iPhone; no friendship is created for the test",
     "acknowledgement": "no test traffic, account change or inbox action before START W-A; during W-I, W-S and the iPhone's W-M segment Android automation is paused"
   },
   "nextRunnableWork": [
-    "W-A with the owner: inbox live traffic (iPhone sends 1, then 1, then 8 [8B test] messages to the A16 with the DM closed; then Mark read / Dismiss + 1 more / Mark all read live) using scripts/inbox-live-step.mjs; send/lost-response cases with msgs-closure-check.mjs",
-    "W-M with the owner: real TalkBack pass (Command Panel launcher, inbox, menus), Report submission with the server's moderator, one call, private video seek/export",
-    "Verse/Command Panel inventory (read-only helper running) for the next stage"
+    "W-A per w-a-plan.md on the owner's START cue (full or scoped); W_A_DONE stops Android traffic and hands over to W-I",
+    "After W-A: C6 = C5 + the shared-content return fix (8ca9fb88, prepared unpublished on android/c6-shared-return; confirmed or not by W-A 7b) + the default-size clipping repair (in progress); build, install on the A16, retest; the iPhone consumes before parity",
+    "W-M Android segment with the owner: TalkBack, camera/photo/file chooser allow/deny/cancel, private video seek/save/export, one real call, Report with the server's moderator, menu/product checks, keyboard/back/overlays"
   ],
   "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched",
   "peerObservation": {
-    "ios": "ad2fa491 (docs only; its receipt at 22:50:41Z still reads android-status from a 22:19Z fetch, before C1-C4); its code 01a5e36c and 8af46d8b are both consumed in C4",
-    "server": "77ffc6d8 (docs on 4a2f0b54): MAIN_SERVER_STABLE / DEPENDENCY_ONLY; its INBOX_FRESH_TOKEN_RETRY finding is fixed in C3 (d9f954a1); its PROFILE_UI_CONTRACT is void by the owner's decision"
+    "ios": "6d861170: IOS_PREFLIGHT_READY on C5 via a835b42f, installed 03:21:33Z, paused for W-A; IOS_INBOX_TRANSIENT_STALL observed, not reproduced (server: cause undetermined)",
+    "server": "0b8e67a0 (docs, 06:04:34Z): SERVER_PREFLIGHT_WAITING_DEPENDENCIES / STEP_0_INCOMPLETE; consumed Android 09512715 and iOS 6d861170; backend 256b58db deployed (API and dispatcher), mobileTestingReadiness READY_FOR_PHONE_ONLY_CASES; website still C0 (Vercel quota and access); recommends 'START W-A — defer website checks'"
   },
   "runbook": "Coordinated Main physical acceptance (docs/parking.md, 5 Oct 2026): Step 0 preflight",
   "checkpoint": "ANDROID_PREFLIGHT_READY",

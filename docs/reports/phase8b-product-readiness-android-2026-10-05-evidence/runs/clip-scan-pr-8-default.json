@@ -1,0 +1,57 @@
+{
+ "at": "2026-10-06T06:13:27.583Z",
+ "surfaces": {
+  "/main/feed": {
+   "width": 384,
+   "scale": null,
+   "found": []
+  },
+  "/main/overview": {
+   "width": 384,
+   "scale": null,
+   "found": [
+    {
+     "text": "Aesthetics Verse",
+     "cls": "verse-font-aesthetics",
+     "overX": 0,
+     "overY": 5,
+     "ellipsis": true
+    },
+    {
+     "text": "Aesthetics Verse",
+     "cls": "verse-font-aesthetics",
+     "overX": 0,
+     "overY": 6,
+     "ellipsis": true
+    },
+    {
+     "text": "Live structure and content",
+     "cls": "small",
+     "overX": 20,
+     "overY": 0,
+     "ellipsis": true
+    }
+   ]
+  },
+  "/main/verses": {
+   "width": 384,
+   "scale": null,
+   "found": []
+  },
+  "/main/messages": {
+   "width": 384,
+   "scale": null,
+   "found": []
+  },
+  "/profile/mr.jj": {
+   "width": 384,
+   "scale": null,
+   "found": []
+  },
+  "/settings": {
+   "width": 384,
+   "scale": null,
+   "found": []
+  }
+ }
+}
