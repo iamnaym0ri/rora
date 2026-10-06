@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "ANDROID_PREFLIGHT_READY on C4 (A16 verified 02:29Z, 6 Oct); W-A prepared, not started (no test traffic sent); waiting for SERVER_PREFLIGHT_READY, IOS_PREFLIGHT_READY and the owner's START W-A; not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-06T02:36:28Z",
+  "trackState": "ANDROID_PREFLIGHT_READY on C5 (A16 verified 03:16Z, 6 Oct); W-A prepared, not started (no test traffic sent); waiting for SERVER_PREFLIGHT_READY, the iPhone on C5, and the owner's START W-A; not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-06T03:18:43Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -28,11 +28,11 @@
     }
   ],
   "candidate": {
-    "id": "C4",
-    "sha": "21c6ba73172838347093ef9b8c3755ef9e932e04",
+    "id": "C5",
+    "sha": "be3ba72de6b59665fafd4b3652d68412eba85fdc",
     "integrationReady": true,
-    "supersedes": "C3 ff8380da8d432bab8fc4e640aa6767b583a136ce (and C2, C1): an iPhone that has not taken them can take C4 directly",
-    "kind": "shared JS/CSS plus the already-published iOS native repairs 01a5e36c; no Android-native change; the iPhone gets everything by merging this SHA (its own 01a5e36c is inside, so the merge brings only shared code to it)",
+    "supersedes": "C4 21c6ba73172838347093ef9b8c3755ef9e932e04 (W-A baseline moves to C5; the iPhone takes C5 directly)",
+    "kind": "shared JS only on top of C4 (the server's reviewed inbox repair); no Android-native or iOS-native change; the iPhone gets it by merging this SHA",
     "contents": [
       "b864faaa + d9f954a1 inbox v2 client per contract r2: one row per conversation with authorized identity and protected picture, exact counts and 9+; every action is sent under the snapshot its rows were shown from; an expired/rejected snapshot re-reads and tells the user, nothing is ever resent automatically (server finding INBOX_FRESH_TOKEN_RETRY fixed; its counterexample is a regression test)",
       "bc1d372e Command Panel launcher opens on a plain click (screen-reader activation), once per tap, never after a drag",
@@ -41,23 +41,26 @@
       "20480424 accessibility: one text scale (iOS text-size-adjust read live; Android probe; never stacked), larger text without clipping, Reduce Motion fades for comments and the inbox panel",
       "61ff3b96 iOS 01a5e36c merged (D4b, D4c, D5, rora:text-scale dispatch; the dispatch is harmless: no listener, the style change is followed directly)",
       "ff8380da Android Back inside a self-Verse no longer minimizes Rora (entries without a history index step back; the Verse's own popstate owners decide)",
-      "21c6ba73 merge of 8af46d8b (owner request via the iPhone track): older DM messages load by themselves near the top, no 'Load older' button; the message being read stays in place as pages land; a failed older page shows 'Couldn't load older messages.' with Try again in place"
+      "21c6ba73 merge of 8af46d8b (owner request via the iPhone track): older DM messages load by themselves near the top, no 'Load older' button; the message being read stays in place as pages land; a failed older page shows 'Couldn't load older messages.' with Try again in place",
+      "be3ba72d merge of server 98b15344 (C4-parent inbox repair, C4_INBOX_SNAPSHOT_RACES): a Dismiss keeps the clicked row's snapshot through its 220 ms exit animation (row objects passed instead of ids), a batch with an expired later group says some items were dismissed, and an account switch stops a pending batch, discards late results and disarms callbacks captured under the old account"
     ],
     "forTheIphone": "state, not a work order: the shared changes since C0 that are WebKit-visible are the inbox v2 rows/actions, the history round-trip, the launcher click, the removed Create/Main posts/Log out entries, the text-scale mark (XXXL -> 1.35 from first load, live to AX3 -> 2, default -> none) and the reduced-motion fades; the Back fix is Android-only behaviour in shared code (the iPhone has no hardware Back; its swipe-back already stepped history); plus the auto-loading history from the iPhone track's own 8af46d8b, now in the combined candidate"
   },
   "codeTip": {
-    "sha": "21c6ba73172838347093ef9b8c3755ef9e932e04",
+    "sha": "be3ba72de6b59665fafd4b3652d68412eba85fdc",
     "tested": {
-      "test:account-state": "195/195",
-      "test:mobile": "165 pass, 3 skipped (the iOS Swift suites run on the Mac)",
-      "legalBindings": "306/306, activationAllowed false",
+      "test:account-state": "207/207 (12 new server regressions)",
+      "test:mobile": "165 pass, 3 skipped (iOS Swift suites run on the Mac)",
+      "legalBindings": "306/306 (MainShell.jsx f7849d6a -> 55df1f2d, as refreshed by the server), activationAllowed false",
       "eslint": "clean on changed files"
     }
   },
   "inputs": {
     "server": {
       "sha": "6b88d0c3a341061a2e078bde50852f3663331330",
-      "mergedVia": "38a910cf85739dd9a7cbfd81f47aa73e2f0c43fb (docs-only successor)"
+      "mergedVia": "38a910cf85739dd9a7cbfd81f47aa73e2f0c43fb (docs-only successor)",
+      "inboxRepair": "98b15344c7461f40dfeca5a7eedb2a9cd72b1170 (origin/server/c4-inbox-snapshot-repair; consumed in be3ba72d)",
+      "deployedObserved": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1 (server-status 03:01Z: API/dispatcher; website still C0, Vercel quota)"
     },
     "android": "a8bda4575b7af72dc44712ade4980cad3f63f7cc",
     "ios": {
@@ -90,16 +93,16 @@
   "installed": {
     "a16": {
       "device": "Galaxy A16 SM-A166U, Android 16 (384 x 832 dp, dpr 2.8125)",
-      "build": "pr-7",
-      "appSource": "21c6ba73172838347093ef9b8c3755ef9e932e04 (= C4)",
-      "apkSha256": "f465a385d26aaf620cfc1e0a1c2c962a0464d70259b36b2d6c8a26572ba57f26",
-      "apkBytes": 25041034,
-      "webAssets": "159 files, digest af3f3555...5011, APK = synced",
+      "build": "pr-8",
+      "appSource": "be3ba72de6b59665fafd4b3652d68412eba85fdc (= C5)",
+      "apkSha256": "2353389d240c091c569c7779bcdc4646ccb760adadd4d11bd4014cfd7cf41eea",
+      "apkBytes": 25041102,
+      "webAssets": "159 files, digest 5646004e...ee88, APK = synced",
       "signer": "laptop debug signer 2883ac87...1556",
       "version": "1.0.0 (2)",
-      "installedAtUtc": "2026-10-05T22:46:54Z",
+      "installedAtUtc": "2026-10-06T03:15:39Z",
       "account": "mr.jj (30)",
-      "pushBinding": "active, protocol 2, tag 1a9835e1 (launch probe 22:47Z)"
+      "pushBinding": "active, protocol 2, display credential, tag 1a9835e1 (launch probe 03:16Z)"
     },
     "iphone": "not reported by this track; see ios-status.json"
   },
@@ -163,14 +166,14 @@
       "what": "DM attachment refusals (13 MiB, .exe, empty, 4 files, staged + removed) judged by the server's per-surface rules, in place, with no POST to the server",
       "build": "pr-7",
       "result": "PASS"
+    },
+    {
+      "what": "C5 inbox regressions (open: no POST; Load more; Mark read; expired-token no-resend with notice; Dismiss; Mark all read; avatar; tap-ack) and the server's exit-animation race: Dismiss sent once under the clicked snapshot while three newer answers landed during the animation (POST answered by the harness)",
+      "build": "pr-8",
+      "result": "PASS"
     }
   ],
   "unresolvedFindings": [
-    {
-      "id": "S-1 (server, observation)",
-      "state": "an old actionable friend request whose sender is now 'Unavailable account' still offers Accept/Reject in inbox v2",
-      "repro": "account 30, event:36"
-    },
     {
       "id": "A-6 (shared, default size, not on the A16)",
       "state": "recorded by the accessibility helper in Chromium phone emulation only: at 360 px, 'Edit profile' and 'Connections' clip a few px at the default size, and on 360x740 Settings rows sit below the fold with no scroll; Overview's membership hero cuts content at 360/384 px and 200 %. Not reproduced on the A16 (384 px): to check on small phones",
@@ -216,16 +219,16 @@
   "runbook": "Coordinated Main physical acceptance (docs/parking.md, 5 Oct 2026): Step 0 preflight",
   "checkpoint": "ANDROID_PREFLIGHT_READY",
   "preflight": {
-    "verifiedAtUtc": "2026-10-06T02:28:58.229Z",
+    "verifiedAtUtc": "2026-10-06T03:16:11.757Z",
     "testBaseline": {
-      "app": "C4 21c6ba73172838347093ef9b8c3755ef9e932e04 (branch tip 81577329 differs in docs only: 0 non-docs files)",
-      "server": "reported deployed 4a2f0b542090ffe3f48935fae3b676febff0ebe4; server preflight pending (catching up to C4)"
+      "app": "C5 be3ba72de6b59665fafd4b3652d68412eba85fdc",
+      "server": "API/dispatcher 256b58db (reported 02:59Z); server preflight still waiting (website rollout and root session)"
     },
     "install": {
-      "apkSha256": "f465a385d26aaf620cfc1e0a1c2c962a0464d70259b36b2d6c8a26572ba57f26 (installed base.apk pulled and hashed 02:28Z = pr-7 build)",
-      "bytes": 25041034,
+      "apkSha256": "2353389d240c091c569c7779bcdc4646ccb760adadd4d11bd4014cfd7cf41eea (pr-8 = C5, installed and matched)",
+      "bytes": 25041102,
       "version": "1.0.0 (2)",
-      "lastUpdate": "2026-10-05T22:46:54Z",
+      "lastUpdate": "2026-10-06T03:15:39Z",
       "signer": "laptop debug signer 2883ac87...1556 (no release-signing switch)"
     },
     "account": {
@@ -258,7 +261,7 @@
           "key": "draft:message:main:2",
           "kind": null,
           "account": 30,
-          "ageMin": 219,
+          "ageMin": 266,
           "state": null,
           "draft": {
             "hasText": false,
@@ -272,9 +275,9 @@
     },
     "baselines": {
       "inboxCounts": {
-        "activity": 4,
+        "activity": 3,
         "messages": 0,
-        "count": 4
+        "count": 3
       },
       "dm2": {
         "unreadCount": 0,
@@ -291,8 +294,10 @@
         "total": 0
       },
       "thread2NewestMessageId": 228,
-      "inboxRows": 7
+      "inboxRows": 7,
+      "note": "activity 4 -> 3 since 02:29Z with no A16 action: the server's 02:59Z deploy made the impossible old request event:36 (sender gone) status \"unavailable\"; the app shows \"This friend request is currently unavailable.\" with Dismiss only (runs/inbox-open-pr-8.json)"
     },
-    "evidence": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/preflight-android.json, runs/launch-preflight.json"
-  }
+    "evidence": "runs/preflight-android-c5.json, runs/launch-pr-8.json"
+  },
+  "githubConnectivity": "From 02:36Z the laptop cannot reach GitHub's 140.82.x front-ends (TCP timeouts on 443 and 22; DNS fine, other sites fine). Fetch/push work through GitHub's other front-end 20.205.243.166 with http.curloptResolve (TLS still verified for github.com). Not a credential problem."
 }
