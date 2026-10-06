@@ -334,8 +334,31 @@ actions; adb carries only the DevTools forward. Baselines, recorded, not assumed
 
 **Server gate.** The server's receipt (`0b8e67a0`, 06:04:34Z) is `SERVER_PREFLIGHT_WAITING_DEPENDENCIES` /
 `STEP_0_INCOMPLETE` only because the website rollout is blocked (Vercel quota and access; the website still serves
-C0). Its backend `256b58db` is deployed and healthy and it rates phone-only testing `READY_FOR_PHONE_ONLY_CASES`. It
-recommends that the owner may say **START W-A — defer website checks**. Android is ready for either cue.
+C0). Its backend `256b58db` is deployed and healthy and it rates phone-only testing `READY_FOR_PHONE_ONLY_CASES`.
+
+**Coordinator addendum (6 Oct): deployment control and C5 continuation.** Read and applied. The owner's start
+command is **START W-A — defer website checks**; the website-first gate is waived for independent phone cases;
+W-A's browser "read elsewhere" (step 6) is deferred (`WEBSITE_CASES_PENDING`) and the C0 site is not substituted; the
+window ends as `PHONE_CASES_DONE` / `WEBSITE_CASES_PENDING`. Deployments and deployment-triggering pushes are held
+while the server establishes Git deployment controls: the Android branch has no `git.deploymentEnabled: false` guard
+(`rora-frontend/vercel.json`; the landing and waitlist configs are absent on it), so this track keeps commits local
+and saves reports here and in the roraDev owner copy until one coherent handoff from a guarded branch. A shared repair
+that changes C5 ends the affected measurement, goes through the guarded integration handoff, and both phones are
+rebuilt to the agreed candidate before the affected cases rerun. The unavailable old request is used as the server
+now presents it (unavailable, Dismiss only), with fresh baselines.
+
+*Pushes before the addendum reached this track:* two report-only commits went to the unguarded
+`android/phase8b-device-testing` after the coordinator's GitHub check: `f63bd59b` (about 06:25Z) and `eb337382`
+(about 06:38Z). Whether Vercel built or rate-limited them could not be read from this laptop (no GitHub CLI; no
+token was extracted to look); the server's deployment-history review will show it. No push since.
+
+*Pre-start checks (06:5xZ, read-only).* A16: installed APK SHA-256 `2353389d…1eea` = pr-8 = C5, 1.0.0 (2),
+last update 03:15:39Z; the app process alive. Server: `/health` 200, Supabase/session store/Redis healthy,
+`deployedSha` `256b58db`. The A16 was dozing on its secure lock screen (`deviceLocked=1`): it was woken to check
+and put back to sleep; the owner unlocks it at the start. Fresh unread counts are recorded at cue 0a. Script
+hygiene for the window: `inbox-live-step.mjs` now masks any message/preview text that is not an `[8B test]` cue or
+the server's generic conversation summary (the earlier probe already did; nothing was leaked), and observes a group
+row with `--thread=<id>` for case G.
 
 **W-A (Android leads; run WA1; plan: `phase8b-product-readiness-android-2026-10-05-evidence/w-a-plan.md`).** Cues 0a–0b
 baseline and expiry token; 1 send cases (cut, hung, late, twins, attachment, away, older-cap, race); 2–3 inbox with the

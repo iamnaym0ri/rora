@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "ANDROID_PREFLIGHT_READY on C5; both phones on C5 (matching source); W-A prepared, not started; ready for the owner's START W-A or the server-recommended scoped 'START W-A — defer website checks'; not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-06T06:38:10Z",
+  "trackState": "ANDROID_PREFLIGHT_READY on C5; both phones on C5 (matching source); W-A prepared for the owner's 'START W-A — defer website checks' (coordinator addendum 6 Oct), not started; not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-06T07:19:28Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -207,7 +207,7 @@
   ],
   "testWindow": {
     "active": "none",
-    "next": "W-A (Android leads) on the owner's START W-A. The server (0b8e67a0) holds its full preflight for the website rollout and recommends the owner may say 'START W-A — defer website checks': Android is ready for that too; every phone case runs on C5 / backend 256b58db and W-A step 6 (read in a browser) is recorded PENDING_WEBSITE until the website serves the reviewed source",
+    "next": "W-A (Android leads) on the owner's 'START W-A — defer website checks': phone-only cases on C5 / backend 256b58db; step 6 deferred (WEBSITE_CASES_PENDING); ends as PHONE_CASES_DONE / WEBSITE_CASES_PENDING",
     "prepared": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/w-a-plan.md (run WA1 on C5: cues 0-7, G; tools wa-send-cases.mjs, inbox-live-step.mjs, wa-inbox-swipes.mjs, inbox-expiry-live.mjs, wa-peer-watch.mjs, wa-shared-verse-return.mjs). Case G: account 30's only friend is 28 (read-only check), so the group with 54 is made from the iPhone; no friendship is created for the test",
     "acknowledgement": "no test traffic, account change or inbox action before START W-A; during W-I, W-S and the iPhone's W-M segment Android automation is paused"
   },
@@ -311,5 +311,15 @@
     "iphone": "C5 via iOS merge a835b42f (0 non-docs files differ from be3ba72d, checked here), installed 2026-10-06T03:21:33Z (ios-status.json 6d861170, IOS_PREFLIGHT_READY)",
     "server": "API/dispatcher 256b58db; STEP_0_INCOMPLETE at 06:04Z (website rollout dependency only); website still the C0 subset",
     "checkedAtUtc": "2026-10-06T06:12:56Z"
+  },
+  "deploymentControl": {
+    "addendum": "coordinator, 6 October: deployment control and C5 test continuation (docs/parking.md)",
+    "branchGuard": "android/phase8b-device-testing has no git.deploymentEnabled:false guard (rora-frontend/vercel.json; landing/waitlist configs absent)",
+    "policy": "commits local; reports saved locally and in the roraDev owner copy; one coherent handoff from a guarded branch; no deploys, no main moves, no instructions to other tracks",
+    "pushesBeforeAddendum": [
+      "f63bd59b (~06:25Z, report-only)",
+      "eb337382 (~06:38Z, report-only)"
+    ],
+    "vercelEffectOfThosePushes": "not readable from this laptop (no GitHub CLI, no token extracted); left to the server's deployment-history review"
   }
 }
