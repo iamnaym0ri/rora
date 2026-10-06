@@ -1,0 +1,28 @@
+{
+  "request": "Android (WM1) via the owner: iPhone sends lost in the 28<->30 DM (thread 2), ~17:40-17:50Z, 6 Oct",
+  "investigatedUtc": "2026-10-06T18:18Z-18:35Z",
+  "method": "read-only: Web Inspector on the running app (no navigation, the DM never opened, nothing sent or read), C5 source, iPhone crash list; no shared code changed",
+  "installed": "C5 (container B16B54FB-95EE-4B91-9D02-739CAE262A7B); app page loaded 2026-10-06T18:17:10Z (relaunch; no crash or jetsam report today)",
+  "recoveryStore_account28": [
+    {"key": "draft:message:main:2", "type": "draft", "at": "2026-10-06T17:58:36Z", "textChars": 0, "files": 0},
+    {"key": "draft:message:main:209", "type": "draft", "at": "2026-10-06T17:59:09Z", "textChars": 0, "files": 0},
+    {"key": "action:message:main:2", "type": "action", "kind": "main_message", "endpoint": "/rora/main/messages/send",
+     "operationIdPrefix": "779e7900", "createdAt": "2026-10-06T17:57:06.499Z", "rowRewrittenAt": "2026-10-06T18:17:14Z",
+     "attempts": 6, "attemptLimit": 6, "state": "unknown",
+     "storedMessage": "the journal's 'outcome unknown' constant (92 chars; matched by source, not printed)",
+     "snapshot": {"format": "form", "fields": [{"name": "threadId", "valueChars": 1}, {"name": "text", "valueChars": 6}],
+                  "files": [{"field": "attachments", "size": 548036, "type": "video/quicktime", "digestPrefix": "34c278783a3c"}]}}
+  ],
+  "findings": {
+    "videoSend": "accepted by the composer at attach time (548,036 B, video/quicktime: inside the chat rule of 3 x 12 MiB and an allowed type; the server's uploadChat limit is the same) and journaled with a 6-character text; 6 attempts, none ended in a definitive refusal (a 400/403/404/422 on the first POST would have made it 'failed'; 413, 5xx, timeout/abort or no answer leave it 'unknown'). Its HTTP outcome is not recoverable on the phone: the page reloaded at 18:17:10Z and this Mac's log tool cannot read iOS 27 log archives (format v6). Size is not the cause",
+    "textSend": "not in the journal. C5 path: a new message in a conversation whose journal slot is held tries once to settle the held one (resolveHeldSlot); the held one cannot progress (attempts 6/6 -> 'Retry limit reached'), so the new message stops as blocked ('An earlier message is still waiting.'), is never journaled, and its row disappears when the conversation reloads",
+    "nowAndNext": "the held submission will not be re-sent by itself any more (attempt limit reached; opening the DM only runs a read-only outcome check, GET /rora/main/actions/main_message/<id>). But every new message in DM 2 from the iPhone will be blocked the same way: clear() refuses rows in state 'unknown' and the row lives up to 7 days (recovery TTL). Inferred from source; not exercised (that would send on the owner's behalf)",
+    "forServer": "request logs for POST /rora/main/messages/send with Idempotency-Key 779e7900... (account 28) from 17:57:06Z to ~18:17Z and GET /rora/main/actions/main_message/779e7900...: status codes, or no arrival at the edge. 'No arrival' would match the 02:34Z inbox stall (a request that never reached the edge) and point to an iPhone network-layer cause"
+  },
+  "iphoneSpecificAfterC6": [
+    "if the server shows the POSTs never reached the edge: an iPhone-side network stall, not covered by C6's shared fix (iOS track to pursue with a capture during a reproduction)",
+    "WKWebView file lifetime: a picked file lives only in the page; after a reload or relaunch (as at 18:17:10Z) its bytes are gone and a retry needs the file chosen again, so C6's recovery must say so clearly on iOS",
+    "the iOS picker handed over video/quicktime (accepted by both client and server); playback of that format on the A16 and the website is a separate W-M check"
+  ],
+  "forAndroidC6": "besides the 413 handling and restoring stopped rows: an 'unknown' submission that has used all 6 attempts holds the conversation's slot with no way out on that device (clear() refuses 'unknown', resolveHeldSlot cannot progress, 7-day TTL). The iPhone is in this state for DM 2 now"
+}
