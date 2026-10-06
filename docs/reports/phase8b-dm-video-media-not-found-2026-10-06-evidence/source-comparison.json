@@ -1,0 +1,17 @@
+{
+  "workerSource": "1941fe5ef4d6d41136f347e2a6946315b646930c",
+  "comparison": [
+    {
+      "file": "safety_providers.py",
+      "localSha256IgnoringTrailingNewlines": "0710ec2a5fea1d6178b020653e36c7bb2655897d5192d9cd5b93492520b7b7e9",
+      "deployedSourceSha256IgnoringTrailingNewlines": "0710ec2a5fea1d6178b020653e36c7bb2655897d5192d9cd5b93492520b7b7e9",
+      "matches": true
+    },
+    {
+      "file": "rora_embed_worker.py",
+      "localSha256IgnoringTrailingNewlines": "5c7e6302e88741b95885d6c8f8bc06c30ee115a3f9da71caa24201585a6dfed3",
+      "deployedSourceSha256IgnoringTrailingNewlines": "5c7e6302e88741b95885d6c8f8bc06c30ee115a3f9da71caa24201585a6dfed3",
+      "matches": true
+    }
+  ]
+}

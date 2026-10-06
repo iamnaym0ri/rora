@@ -1,0 +1,42 @@
+✔ the chat limits are 3 files of 12 MB, and all four shared-parser routes declare exactly that (6.122014ms)
+✔ three attachments are accepted (34.703697ms)
+✔ a fourth attachment is refused as too_many_files (6.246465ms)
+✔ an attachment over 12 MB is refused as file_too_large; exactly 12 MB is accepted (106.402963ms)
+✔ the MIME allowlist is unchanged: an executable is refused (3.970475ms)
+✔ chat parser accepts image/jpeg independently of the original filename extension (3.212276ms)
+✔ chat parser accepts image/jpg independently of the original filename extension (2.904044ms)
+✔ chat parser accepts image/png independently of the original filename extension (2.645651ms)
+✔ chat parser accepts image/webp independently of the original filename extension (3.660643ms)
+✔ chat parser accepts image/gif independently of the original filename extension (3.16743ms)
+✔ chat parser accepts video/mp4 independently of the original filename extension (2.513409ms)
+✔ chat parser accepts video/webm independently of the original filename extension (2.421118ms)
+✔ chat parser accepts video/quicktime independently of the original filename extension (2.63017ms)
+✔ chat parser accepts audio/mpeg independently of the original filename extension (2.490137ms)
+✔ chat parser accepts audio/mp3 independently of the original filename extension (2.608196ms)
+✔ chat parser accepts audio/wav independently of the original filename extension (2.498027ms)
+✔ chat parser accepts audio/ogg independently of the original filename extension (2.953385ms)
+✔ chat parser accepts application/pdf independently of the original filename extension (2.827335ms)
+✔ chat parser accepts text/plain independently of the original filename extension (2.54617ms)
+✔ chat parser rejects image/heic even when the filename looks like an accepted extension (3.15914ms)
+✔ chat parser rejects image/avif even when the filename looks like an accepted extension (3.103506ms)
+✔ chat parser rejects image/svg+xml even when the filename looks like an accepted extension (2.860795ms)
+✔ chat parser rejects audio/mp4 even when the filename looks like an accepted extension (2.730451ms)
+✔ chat parser rejects audio/aac even when the filename looks like an accepted extension (2.432605ms)
+✔ chat parser rejects video/x-matroska even when the filename looks like an accepted extension (2.561351ms)
+✔ chat parser rejects application/zip even when the filename looks like an accepted extension (2.542874ms)
+✔ chat parser rejects application/msword even when the filename looks like an accepted extension (2.313347ms)
+✔ chat parser rejects application/json even when the filename looks like an accepted extension (2.304357ms)
+✔ chat parser rejects text/markdown even when the filename looks like an accepted extension (4.274413ms)
+✔ chat parser rejects text/csv even when the filename looks like an accepted extension (2.22585ms)
+✔ chat parser rejects application/octet-stream even when the filename looks like an accepted extension (2.092709ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 633.79078
+
+Rora Media Gateway contract — 57/57 checks passed
+

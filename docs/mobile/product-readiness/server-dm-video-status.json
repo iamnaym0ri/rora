@@ -1,0 +1,85 @@
+{
+  "schema": "rora-server-dm-video-incident/1",
+  "updatedAtUtc": "2026-10-06T18:31:37.816770Z",
+  "track": "server",
+  "scope": "WM1 DM video message 278; does not replace the physical acceptance ledger",
+  "status": "DM_VIDEO_RECOVERY_PENDING",
+  "messageId": 278,
+  "threadId": 2,
+  "senderUserId": 30,
+  "participantUserIds": [
+    28,
+    30
+  ],
+  "cause": "Video review provider is unconfigured; worker completed manual review outcome; quarantine denies media authority. Object is intact.",
+  "lost": false,
+  "resendRequiredForExistingObject": false,
+  "productionFixApplied": false,
+  "applicationCodeChanged": false,
+  "deploymentsTriggered": 0,
+  "productionMutationsPerformed": false,
+  "moderationDecisionPerformed": false,
+  "independentMessagesSent": 0,
+  "storageFullGet": {
+    "status": 200,
+    "mime": "video/webm",
+    "bytes": 4351895,
+    "sha256MatchesPublishedStage": true
+  },
+  "storageRangeChecks": [
+    {
+      "range": "bytes=0-31",
+      "status": 206
+    },
+    {
+      "range": "bytes=4351863-4351894",
+      "status": 206
+    }
+  ],
+  "participantMediaAuthority": {
+    "28": false,
+    "30": false,
+    "anonymous": false
+  },
+  "participantHttpPlaybackVerified": false,
+  "newVideoAcceptanceVerified": false,
+  "workerSource": "1941fe5ef4d6d41136f347e2a6946315b646930c",
+  "backendBaseline": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+  "websiteLastVerifiedSource": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+  "limits": {
+    "maxAttachments": 3,
+    "maxBytesPerAttachment": 12582912,
+    "videoMimeTypes": [
+      "video/mp4",
+      "video/webm",
+      "video/quicktime"
+    ]
+  },
+  "checks": {
+    "chatAttachmentLimits": {
+      "passed": 31,
+      "failed": 0
+    },
+    "mediaGatewayContract": {
+      "passed": 57,
+      "failed": 0
+    },
+    "safetyProvidersContract": {
+      "passed": 29,
+      "failed": 0
+    },
+    "safetyUnansweredContract": {
+      "passed": 4,
+      "failed": 0
+    }
+  },
+  "dependencies": [
+    "Existing private provider credential/configuration location requested from owner; authentication flow must be validated.",
+    "Authorized human review and decision on main_dm_message/278; no automatic clear or requeue.",
+    "Coordinator-selected worker configuration/runtime release outside affected phone measurements if needed.",
+    "Device-led new video fixture and own-session 200/206/playback checks on both phones."
+  ],
+  "iosSendFailure": "Separate unresolved device observation; no cause assigned from this successful Android upload.",
+  "report": "docs/reports/phase8b-dm-video-media-not-found-2026-10-06.md",
+  "evidenceDirectory": "docs/reports/phase8b-dm-video-media-not-found-2026-10-06-evidence"
+}
