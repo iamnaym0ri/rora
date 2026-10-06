@@ -1,5 +1,5 @@
 {
-  "updatedAtUtc": "2026-10-06T03:01:38.917171+00:00",
+  "updatedAtUtc": "2026-10-06T03:14:43.462921+00:00",
   "track": "server",
   "stage": "Main",
   "status": "SERVER_PREFLIGHT_WAITING_DEPENDENCIES",
@@ -9,8 +9,8 @@
     "iosMerge": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad",
     "inboxExpiryFix": "d9f954a1741b33075eff30e223f19b193b404e5f",
     "priorBackend": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
-    "androidReceiptAtUtc": "2026-10-06T02:30:27Z",
-    "iosReceiptAtUtc": "2026-10-06T02:41:59Z"
+    "androidReceiptAtUtc": "2026-10-06T02:36:28Z",
+    "iosReceiptAtUtc": "2026-10-06T03:09:30Z"
   },
   "ownedFileAreas": [
     "backend-logic",
@@ -61,18 +61,14 @@
     "Carried profile9/9,delete7/7,concurrency6/6,backend61/61 and applied RPC migration; no new migration",
     "API and dispatcher SUCCESS256b58db; healthy live dependencies/essential workers; unchanged cohort28/30",
     "After deployment, same-source live service projection leaves event36/request398 unchanged and unavailable",
-    "Five local browser checks pass after preparing default-deny live-public-asset verification config; actual new website verification blocked"
+    "Five local browser checks pass after preparing default-deny live-public-asset verification config; actual new website verification blocked",
+    "Owner-authorized existing root login succeeded; auth/me200 active root and exact stored actor/session verified; no moderation action"
   ],
   "unresolvedFindings": [
     {
       "id": "VERCEL_WEBSITE_ROLLOUT",
       "state": "Git statuses: Deployment rate limited \u2014 retry in24hours; existing CLI token invalid, release token403 for team; oldC0asset still served",
       "prerequisite": "Existing-team access/quota restored privately or reset; deploy exact256b58db then verify source/public asset and synthetic-HTTP browser checks"
-    },
-    {
-      "id": "ROOT_SESSION_EXPIRED",
-      "state": "GET auth/me401, absolute expiry2026-10-06T02:21:29.962Z; root account active; owner private reauthentication requested",
-      "prerequisite": "Refresh supplied operator storage-state privately; no substitute account"
     },
     {
       "id": "C4_INBOX_SNAPSHOT_RACES",
@@ -103,7 +99,6 @@
   "matchingSource": "C4 phone non-docs parity verified from published C4 and full iOS merge; new shared repair requires C5+ for final parity. Physical installation facts remain each device lead evidence.",
   "nextRunnableWork": [
     "Restore existing Vercel access/quota, deploy exact256b58db and verify new website asset plus prepared public-asset/synthetic-HTTP browser checks",
-    "Reverify supplied root session only after private owner reauthentication confirmation",
     "Consume C5+ common candidate including98b15344 and both phones own installed receipts",
     "Publish SERVER_PREFLIGHT_READY and freeze compatible target; only then owner START W-A and bounded readonly correlation"
   ],
@@ -116,7 +111,7 @@
     "separateBrowserSessions": "logged out",
     "phoneBindings": "account28 iOS revision19 and account30 Android revision21 preserved; protocol2 development",
     "privateProofMaterial": "4 disposable containers and task-created decrypted recovery directories removed; encrypted recovery retained and verified",
-    "root": "Expired supplied root session; private owner reauthentication pending"
+    "root": "Existing root privately reauthenticated and exact actor/session verified200 at03:13:11Z; preserved for W-M"
   },
   "runbook": "Coordinated Main physical acceptance, 5 October 2026; Step0 before owner START W-A",
   "ownerDecisions": [
@@ -154,5 +149,18 @@
       "state": "Fix98b15344 reviewed and published usable on exact C4; website built; common C5+ receipt pending"
     }
   ],
-  "coverageLedger": "docs/mobile/product-readiness/main-physical-acceptance-ledger.json"
+  "coverageLedger": "docs/mobile/product-readiness/main-physical-acceptance-ledger.json",
+  "rootAccess": {
+    "verifiedAtUtc": "2026-10-06T03:13:11.253Z",
+    "state": "ACTIVE_ROOT_VERIFIED",
+    "httpStatus": 200,
+    "exactActorAndSessionVerified": true,
+    "dashboardLoaded": true,
+    "reauthentication": "Existing operator signed in with owner-provided TOTP; saved storage state refreshed privately; no credential in committed evidence",
+    "recheckBefore": "W-M named moderation action"
+  },
+  "peerObservations": {
+    "ios": "03:09:30Z receipt acknowledges98b15344 and awaits Android C5; still installed C4",
+    "i7Clarification": "No matching retained edge row does not establish that the request never reached the edge, nor identify client/network fault. Cause remains undetermined."
+  }
 }

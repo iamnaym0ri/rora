@@ -3,7 +3,7 @@
 **Step 0: SERVER_PREFLIGHT_WAITING_DEPENDENCIES.** Reviewed source is published;
 the API and dispatcher are healthy on the repaired deployment. Vercel rejected
 the website rollout for its deployment quota, and both domains still serve C0.
-The owner's private root reauthentication and repaired common-candidate receipts
+Root reauthentication is now verified; repaired common-candidate receipts
 also remain required. SERVER_PREFLIGHT_READY has not been declared.
 No measurement window or watcher is active. This is not MAIN_SERVER_STABLE or
 physical Main acceptance. The coordinator declares M and opens the broader Verse
@@ -167,14 +167,29 @@ removed; existing owner work and encrypted recovery remain.
 
 ## Root, collectors, windows and remaining dependencies
 
-The supplied existing root session genuinely expired at
-`2026-10-06T02:21:29.962Z`; GET auth/me returned 401, while the account is active.
-The owner has been asked once to privately refresh the same storage-state file;
-no substitute privileged identity or credential in chat is requested. Root must
-be reverified after that confirmation and immediately before W-M. See
-`phase8b-main-physical-preflight-session-2026-10-05.md` for exact W-S identification
-and bounded correlation commands. Current controlled bindings are iOS 28/rev19,
-Android 30/rev21, active protocol 2/development; exact session keys stay private.
+The previous supplied root session expired at `2026-10-06T02:21:29.962Z`; that
+failed preflight remains as historical evidence. At the owner's request, the
+existing operator signed in through the actual admin panel with owner-supplied
+TOTP at **03:12:37Z**. The dashboard loaded. At **03:13:11Z**, `/auth/me` returned
+200 with active root, and a private database check matched the exact saved cookie
+to its active actor/session. The existing storage-state file is refreshed and
+kept private; no password, code, bearer cookie or portal path is in Git evidence.
+No moderation action was performed. Revalidate this time-bounded session before
+W-M. See `step0-root-reauthenticated.json` for sanitized proof.
+
+GitHub connector read/write permissions remain available; local SSH still fails
+`Permission denied (publickey)`. Successful committed receipt publication uses
+the connector and does not depend on local SSH. Vercel app/waitlist still reject
+the latest receipt for quota; landing completed on that receipt. Thus server
+branch receipts also trigger Vercel jobs even without moving main. They may
+contribute to quota consumption, but exact usage/plan/reset time is unavailable
+through the rejected management credentials. A source-code build failure is not
+the reported rejection. No further retry or plan change has been made.
+
+See `phase8b-main-physical-preflight-session-2026-10-05.md` for W-S identification
+and bounded collection commands. Fresh controlled bindings remain iOS 28/rev19,
+Android 30/rev21, active protocol 2/development with unique live same-account
+sessions. Exact keys stay private and must be refreshed for W-S.
 
 W-S ordinary named revoke detaches the exact installation. At the owner's explicit
 GO W-S REPLACEMENT cue only, a separately identified exact iPhone session can be
@@ -190,7 +205,10 @@ Android's 02:30Z receipt is ANDROID_PREFLIGHT_READY on C4: A16 pr-7, installed
 25,041,034 bytes, account 30. iOS's 02:41:59Z receipt is IOS_PREFLIGHT_READY on
 C4 via full 7e0b1ca7 above, installed 22:53:06Z, account 28, Apple Development
 Debug; matching Release archive is not distribution proof. Each lead verifies
-its own installation. C4 parity was verified; repaired C5+ receipts remain pending.
+its own installation. C4 parity was verified; repaired C5+ receipts remain pending. The newer iOS
+03:09:30Z receipt acknowledges repair98b15344 and awaits Android C5. Its inference
+that the stalled requests never reached the edge exceeds the available logs;
+the server conclusion remains cause undetermined.
 Latest peer observations are recorded beside this report, without rewriting
 peer-owned status files. I-7 remains observed, unreproduced, cause undetermined: retained edge logs have
 no inbox-list request during 02:34:46–02:36:40Z, while unread-count succeeds.
@@ -211,10 +229,11 @@ Memory-only queued sends are not claimed durable across process death.
 No further production changes are scheduled while these external prerequisites
 are unresolved. This is a pending Step 0 rollout, not a frozen compatible test
 baseline: the website still needs its already-authorized rollout. Reserved
-windows remain closed. The next receipt is published only to the server branch,
-so evidence updates do not trigger another main deployment.
+windows remain closed. Receipts are published only to the server branch, so main is not redeployed.
+Vercel can still attempt preview jobs for that branch, as the latest access
+recheck confirms; avoid unnecessary receipt-only publications.
 
-After website/root/common-candidate prerequisites pass, publish
+After website/common-candidate prerequisites pass, publish
 SERVER_PREFLIGHT_READY and hold deployments. Only owner START W-A starts bounded
 read-only correlation: one output each 60 seconds, maximum 90 minutes per segment,
 stop on window end/pause/source change/failure/truncation. No phone inbox endpoints,

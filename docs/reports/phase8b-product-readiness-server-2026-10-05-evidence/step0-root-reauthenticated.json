@@ -1,0 +1,77 @@
+{
+  "observedAt": "2026-10-06T03:13:11.253Z",
+  "mode": "read_only_preflight",
+  "accounts": [
+    28,
+    30
+  ],
+  "independentTestTraffic": false,
+  "accountChanges": false,
+  "root": {
+    "httpStatus": 200,
+    "activeRoot": true,
+    "tier": "root",
+    "status": "active",
+    "privilegedWrites": 0,
+    "actorFingerprint": "e3d3751975a51bf8d0d7",
+    "exactActorAndSessionVerified": true
+  },
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+    "sessionStore": "healthy"
+  },
+  "bindings": [
+    {
+      "id": "1",
+      "platform": "android",
+      "provider": "fcm",
+      "environment": "development",
+      "user_id": "30",
+      "protocol": 2,
+      "attachment_revision": "21",
+      "attached_at": "2026-10-05T17:43:41.235+00:00",
+      "detached_at": null,
+      "binding_confirmed_at": "2026-10-05T17:43:41.301+00:00",
+      "disabled_at": null,
+      "expires_at": "2027-01-04T02:28:44.027+00:00",
+      "last_seen_at": "2026-10-06T02:28:44.027+00:00",
+      "session_expire": "2026-11-05T03:12:59Z",
+      "session_live": true,
+      "same_account": true,
+      "installationFingerprint": "f860eca3fb762251eb99",
+      "sessionFingerprint": "5a16c7a01f85f29da87b",
+      "tokenFingerprint": "1f25037b8bf1e08e742d",
+      "sessionReferencePresent": true
+    },
+    {
+      "id": "2",
+      "platform": "ios",
+      "provider": "apns",
+      "environment": "development",
+      "user_id": "28",
+      "protocol": 2,
+      "attachment_revision": "19",
+      "attached_at": "2026-10-04T00:28:43.048+00:00",
+      "detached_at": null,
+      "binding_confirmed_at": "2026-10-04T04:14:24.860346+00:00",
+      "disabled_at": null,
+      "expires_at": "2027-01-04T02:27:26.752+00:00",
+      "last_seen_at": "2026-10-06T02:27:26.752+00:00",
+      "session_expire": "2026-11-05T03:11:28Z",
+      "session_live": true,
+      "same_account": true,
+      "installationFingerprint": "7153e61af72881d892b8",
+      "sessionFingerprint": "0fcdf38f46e334f9f316",
+      "tokenFingerprint": "ae7fa3b32d31f92f61d8",
+      "sessionReferencePresent": true
+    }
+  ],
+  "identification": {
+    "uniqueLiveIos28": true,
+    "uniqueLiveAndroid30": true,
+    "privateExactTargetsSaved": true,
+    "requiresFreshTargetCheckAtWindow": true
+  }
+}
