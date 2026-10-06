@@ -1,0 +1,278 @@
+{
+  "checkedAtUtc": "2026-10-06T14:39:34.477Z",
+  "deployment": {
+    "id": "dpl_HEQbXXKpqdxCPSaQzULBv2x1eHiS",
+    "source": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+    "state": "READY",
+    "target": "production",
+    "createdAtUtc": "2026-10-06T14:34:06.941Z",
+    "readyAtUtc": "2026-10-06T14:34:58.765Z",
+    "url": "rora-2l6cvnk62-joshua-nyamoris-projects.vercel.app",
+    "aliases": [
+      "rorasocial.com",
+      "app.rorasocial.com",
+      "rora-iota.vercel.app",
+      "www.rorasocial.com",
+      "rora-joshua-nyamoris-projects.vercel.app",
+      "rora-git-main-joshua-nyamoris-projects.vercel.app"
+    ],
+    "aliasAssigned": true
+  },
+  "pages": [
+    {
+      "origin": "https://rorasocial.com",
+      "httpStatus": 200,
+      "finalUrl": "https://rorasocial.com/",
+      "assets": [
+        {
+          "path": "/assets/index-u7rCeL4Q.js",
+          "httpStatus": 200,
+          "bytes": 4167317,
+          "sha256": "98db32312cbbfa4c2b5561b5121ade27d33c07845722c7e544e4edd216c94d1d"
+        }
+      ]
+    },
+    {
+      "origin": "https://app.rorasocial.com",
+      "httpStatus": 200,
+      "finalUrl": "https://app.rorasocial.com/",
+      "assets": [
+        {
+          "path": "/assets/index-u7rCeL4Q.js",
+          "httpStatus": 200,
+          "bytes": 4167317,
+          "sha256": "98db32312cbbfa4c2b5561b5121ade27d33c07845722c7e544e4edd216c94d1d"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "rora",
+      "rootDirectory": "rora-frontend",
+      "productionBranch": "main",
+      "deployHooks": 0,
+      "target": {
+        "id": "dpl_HEQbXXKpqdxCPSaQzULBv2x1eHiS",
+        "source": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+        "state": "READY",
+        "url": "rora-2l6cvnk62-joshua-nyamoris-projects.vercel.app"
+      }
+    },
+    {
+      "name": "rora-landing-page",
+      "rootDirectory": "rora-landing",
+      "productionBranch": "main",
+      "deployHooks": 0,
+      "target": {
+        "id": "dpl_A8g1sENtyP8cy4mX4J8xj5dHaZX2",
+        "source": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+        "state": "READY",
+        "url": "rora-landing-page-n1qixk34c-joshua-nyamoris-projects.vercel.app"
+      }
+    },
+    {
+      "name": "rora-waitlist",
+      "rootDirectory": "rora-waitlist",
+      "productionBranch": "main",
+      "deployHooks": 0,
+      "target": {
+        "id": "dpl_8kfbzERU3aFdz3uZWK9HM4uy5HfF",
+        "source": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+        "state": "READY",
+        "url": "rora-waitlist-l7b105xf1-joshua-nyamoris-projects.vercel.app"
+      }
+    }
+  ],
+  "deploymentsSinceGuards": [
+    {
+      "id": "dpl_HEQbXXKpqdxCPSaQzULBv2x1eHiS",
+      "name": "rora",
+      "state": "READY",
+      "source": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+      "target": "production",
+      "createdAtUtc": "2026-10-06T14:34:06.941Z"
+    }
+  ],
+  "health": {
+    "httpStatus": 200,
+    "body": {
+      "status": "ok",
+      "checks": {
+        "supabase": "healthy",
+        "sessionStore": "healthy",
+        "redis": "healthy"
+      },
+      "version": "256b58db6bc7",
+      "deployedSha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+      "variantLayer": {
+        "routesEnabled": true,
+        "idFirstEnabled": true,
+        "authorityAwareWriters": true,
+        "canonicalProviderEnabled": true,
+        "realtimeInvalidationEnabled": true,
+        "eventPollerEnabled": true,
+        "driftJobEnabled": true,
+        "phase3Maintenance": false,
+        "canonicalBuilderConfigFrozenByDb": true,
+        "legacyRuntimeLaneAvailable": true
+      },
+      "workers": {
+        "poller": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:39:08.190Z",
+          "lastSucceededAt": "2026-10-06T14:39:08.355Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 1403,
+          "successRuns": 1403
+        },
+        "essential.legal_expired_records": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:38:37.261Z",
+          "lastSucceededAt": "2026-10-06T14:38:37.366Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 351,
+          "successRuns": 351
+        },
+        "essential.signup_eligibility": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:38:37.397Z",
+          "lastSucceededAt": "2026-10-06T14:38:37.460Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 352,
+          "successRuns": 352
+        },
+        "essential.reviewed_admin_records": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:38:37.489Z",
+          "lastSucceededAt": "2026-10-06T14:38:37.551Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 352,
+          "successRuns": 352
+        },
+        "essential.closed_rights_records": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:38:37.584Z",
+          "lastSucceededAt": "2026-10-06T14:38:37.649Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 352,
+          "successRuns": 351
+        },
+        "essential.audience_snapshots": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:38:37.679Z",
+          "lastSucceededAt": "2026-10-06T14:38:37.742Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 352,
+          "successRuns": 352
+        },
+        "essential.safety_media_holds": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:38:37.777Z",
+          "lastSucceededAt": "2026-10-06T14:38:37.838Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 352,
+          "successRuns": 352
+        },
+        "essential.account_deletion": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:38:37.870Z",
+          "lastSucceededAt": "2026-10-06T14:38:37.961Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 352,
+          "successRuns": 352
+        },
+        "essential.blocked_calls": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:38:37.992Z",
+          "lastSucceededAt": "2026-10-06T14:38:38.057Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 352,
+          "successRuns": 352
+        },
+        "essential.learning_cleanup": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:38:38.089Z",
+          "lastSucceededAt": "2026-10-06T14:38:38.149Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 352,
+          "successRuns": 352
+        },
+        "essential.action_receipts": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:38:38.182Z",
+          "lastSucceededAt": "2026-10-06T14:38:38.269Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 352,
+          "successRuns": 352
+        },
+        "essential.push_retention": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:38:38.301Z",
+          "lastSucceededAt": "2026-10-06T14:38:38.404Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 352,
+          "successRuns": 352
+        },
+        "essential.moderation_media": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:38:38.437Z",
+          "lastSucceededAt": "2026-10-06T14:38:38.502Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 352,
+          "successRuns": 352
+        },
+        "drift": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-06T14:27:35.969Z",
+          "lastSucceededAt": "2026-10-06T14:27:40.329Z",
+          "scanned": 68,
+          "alertCount": 0,
+          "processed": null,
+          "halted": false,
+          "totalRuns": 46,
+          "successRuns": 46
+        }
+      }
+    }
+  }
+}
