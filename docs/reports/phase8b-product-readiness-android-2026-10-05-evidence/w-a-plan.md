@@ -8,14 +8,15 @@ C5 `be3ba72de6b59665fafd4b3652d68412eba85fdc` on both phones (A16 pr-8, APK `235
 `a835b42f`), backend `256b58db` (API and dispatcher). Every cue text starts with `[8B test] WA1 <step>`. Evidence:
 `runs/wa1/`.
 
-**Start:** the owner's **START W-A — defer website checks** (the addendum waives the website-first gate for
-independent phone cases). Checked before cue 0a: the A16 runs pr-8 = C5 (installed APK hash), the server is healthy
-(`/health` 200, deployed `256b58db`), the account pair is 30 ↔ 28, and nobody else sends or reads (the iMac is paused;
-the server only correlates read-only). The A16 has a secure lock screen, so the owner unlocks it at the start.
-
-**Website-dependent:** step 6 is deferred (`WEBSITE_CASES_PENDING`) until the website serves the reviewed source; the
-C0 site is never substituted for it. The window therefore ends as `PHONE_CASES_DONE` / `WEBSITE_CASES_PENDING`, never as
-a complete W-A.
+**Start:** the owner's **START W-A**. The website is live on the reviewed source (server handoff
+`SERVER_PREFLIGHT_READY` including website cases: main `e913970e`, Vercel `dpl_HEQbXXKpqdxCPSaQzULBv2x1eHiS`), so no
+case is deferred and step 6 runs on it. Checked by this track at 15:02Z (read-only): both https://rorasocial.com and
+https://app.rorasocial.com answer 200 with `/assets/index-u7rCeL4Q.js`, 4,167,317 B, SHA-256 `98db3231…4d1d`, as
+handed off; the A16 awake, unlocked, Rora in front, installed APK = pr-8 = C5, signed in as mr.jj (30), on Feed with
+the inbox and every conversation closed; the server `/health` 200 on `256b58db`; account 30's friends are 28 and 54.
+At the cue: fresh unread counts (0a), and nobody else sends or reads (the iMac paused; the server correlates
+read-only; **mr.jj's browser stays away from the conversation until step 6**, because an open conversation reads it
+and would move the A16's counts). The A16 has a secure lock screen: the owner keeps it unlocked.
 
 **No pushes.** The Android branch carries no deployment guard yet, so evidence and reports stay local (this folder
 and the roraDev owner copy) until one coherent handoff from a guarded branch.
@@ -29,12 +30,12 @@ and the roraDev owner copy) until one coherent handoff from a guarded branch.
 | 3 | **OWNER** + auto | Inbox open on the A16; iPhone: send `[8B test] WA1 3` | the same row updates in place (`9+`, exact 11) without reopening; then real-touch section swipes both ways, no wrap at either end, edge start ignored, slow drag settles back, vertical scroll, real taps on every tab; **0 inbox POSTs** throughout | `inbox-live-step.mjs`, `wa-inbox-swipes.mjs` |
 | 4 | auto + **OWNER** | Live actions on the A16: Mark read on `dm:2`; Dismiss `dm:2`; iPhone: send `[8B test] WA1 4`; then Mark all read once | Mark read: thread 2 read position to the observed message, `dm:2` unread 0, Messages unread 0; Dismiss: row gone, nothing read; the new message brings `dm:2` back with 1; Mark all read: before/after recorded (unread March events become read — not restorable); the old request stays as the server now presents it (unavailable, Dismiss only) and is never treated as actionable | `inbox-live-step.mjs --action=…` |
 | 5 | auto | ≥ 15 min after 0b: the staged Dismiss on `dm:2` is sent carrying the genuinely expired token | the server answers 409 `inbox_snapshot_expired`; the app sends **one** POST only, re-reads and says "Your inbox was out of date … It's up to date now."; the user's renewed Dismiss then works under the current snapshot. Tiers: live expiry; the token substitution is the harness | `inbox-expiry-live.mjs stage`, then `forget` |
-| 6 | **deferred** (`WEBSITE_CASES_PENDING`) | When the website serves the reviewed source: iPhone sends `[8B test] WA1 6a` and `6b`; then in a normal browser, signed in as **mr.jj**, the conversation with iamnaym0ri is opened (read) and closed | the A16, conversation never opened there, shows `dm:2` back to "No new messages" and Messages unread 0. Not run on the C0 site | `inbox-live-step.mjs` before/after |
+| 6 | **OWNER** (iPhone, then browser) | iPhone: send `[8B test] WA1 6a` and `[8B test] WA1 6b`. Then in the main browser, reloaded first, signed in as **mr.jj** on the website (`index-u7rCeL4Q.js`): open the conversation with iamnaym0ri (read it); then close it | the A16, conversation never opened there, shows `dm:2` back to "No new messages" and Messages unread 0 | `inbox-live-step.mjs` before/after |
 | 7a | **OWNER** | A16 opens conversation 2. iPhone, one at a time when asked: send `[8B test] WA1 P1`; edit it to `[8B test] WA1 P1 edited`; delete it; send `[8B test] WA1 P2` | each change shows on the A16 in place, in order, without reopening; earlier pages and the reading place kept; own read state follows | `wa-peer-watch.mjs` (background) |
 | 7b | auto | The shared Verse link already in the conversation (message 23): open it from the DM, then Back | known gap: expected to land without the conversation or its place; if so, confirmed as a defect. The repair (`8ca9fb88`, in the local C6 preparation `a60312e6`) goes through the guarded integration handoff after the window; both phones are rebuilt to the agreed candidate and 7b is rerun | `wa-shared-verse-return.mjs` |
-| G | **OWNER** (iPhone, then iPad Chrome as @rora) | Two-sender group with 28, 30 and the controlled adult 54 (@rora). Read-only check before the window: account 30's only friend is 28, so the A16 cannot make it ("Only your friends can be added"), and its one existing group has no available second sender. iPhone: New group `[8B test] WA1 G` with mr.jj and rora (needs rora among 28's friends); send `[8B test] WA1 G1`. iPad Chrome as @rora: send `[8B test] WA1 G2`. A16: group never opened | one group row, "@iamnaym0ri and @rora · 2 new messages"; if rora cannot be added from the iPhone, recorded as the group-only dependency (no friendship is created for the test). The second sender uses the public website, which still serves C0: recorded as a message source only ("@rora via the C0 website"); the case measures the A16's grouped row | `inbox-live-step.mjs --thread=<group id>` |
-| end | auto | `PHONE_CASES_DONE` / `WEBSITE_CASES_PENDING` (step 6): conversation closed on the A16; Android automation stops, so the owner can say START W-I for the iMac; results kept locally for one coherent handoff | accounts left as they were (A16 30, iPhone 28) | — |
+| G | auto + **OWNER** (iPhone, then the browser signed in as @rora) | Two-sender group with 28, 30 and the controlled adult 54 (@rora); all three are friends (owner, 6 Oct; 30's friends checked 15:02Z). The A16 creates `[8B test] WA1 G` with @iamnaym0ri and @rora through Rora's own sheet and leaves it (`wa-group-create.mjs`). Then iPhone: send `[8B test] WA1 G1`; @rora on the website: send `[8B test] WA1 G2`. The A16 never reopens the group | one group row, "@iamnaym0ri and @rora · 2 new messages", grouped (one row for the conversation) | `wa-group-create.mjs`, then `inbox-live-step.mjs --thread=<group id>` |
+| end | auto | `W_A_DONE` (every case above, step 6 included): conversations closed on the A16; Android automation stops, so the owner can say START W-I for the iMac; results kept locally for one coherent handoff | accounts left as they were (A16 30, iPhone 28, @rora on the web) | — |
 
 Restore/cleanup: nothing is deleted. The test messages stay in the controlled conversation, labelled. Read and
-dismissed states changed by steps 4–5 are recorded before/after and are not restorable. The private token file is
+dismissed states changed by steps 4–6 are recorded before/after and are not restorable. The private token file is
 deleted at step 5.
