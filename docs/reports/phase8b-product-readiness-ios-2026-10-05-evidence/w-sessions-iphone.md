@@ -5,9 +5,9 @@ Version 2, 2026-10-06 ~02:42Z, aligned to the coordinator's `Rora-Main-Physical-
 leads) → W-S (server leads; iPhone does only the requested local action) → W-M (Android segment → iPhone segment →
 shared call/report)**. One controller at a time; the server freezes deployments and correlates read-only.
 
-**Target:** C4 `21c6ba73` as installed on the iPhone (iOS merge `7e0b1ca7bcce27b0a39940d257ee113f61f32cad`, non-docs
-identical; Debug, inspectable; App `864a5968…`, NSE `dea4ed70…`, web manifest `84cc740b…`; container `6C819119-…`).
-Server `4a2f0b54` (or whatever SERVER_PREFLIGHT_READY names). Accounts: iPhone **28 `iamnaym0ri`**, A16 **30 `mr.jj`**
+**Target:** C5 `be3ba72d` as installed on the iPhone 03:21:33Z (iOS merge `a835b42fb66d14f1b943d2123ce10130244c438d`, non-docs
+identical; Debug, inspectable; App `2ec973ae…`, NSE `dea4ed70…`, web manifest `5ea81425…`; container `B16B54FB-…`).
+Server `256b58db` (or whatever SERVER_PREFLIGHT_READY names). Accounts: iPhone **28 `iamnaym0ri`**, A16 **30 `mr.jj`**
 (shown as "hack3r"); DM `dm:2` (thread 2). Cue text: `[8B test] <run> <nn> <word>`, sent by the owner on the A16, one
 at a time, only on the iMac's "go".
 

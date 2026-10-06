@@ -3,21 +3,17 @@
   "track": "ios",
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
   "stage": "2. Main (active)",
-  "trackState": "IOS_PREFLIGHT_READY for the coordinated Main physical acceptance: the iPhone runs C4 (verified on the device and against the archive); iMac automation PAUSED for W-A; ready to lead W-I on the owner's START W-I; W-S follows the server; not MAIN_IOS_READY",
-  "updatedAtUtc": "2026-10-06T03:09:30Z",
+  "trackState": "IOS_PREFLIGHT_READY on C5: the iPhone runs C5 be3ba72d (iOS merge a835b42f, non-docs identical), Release-archived; iMac automation PAUSED for W-A; leads W-I on START W-I; not MAIN_IOS_READY",
+  "updatedAtUtc": "2026-10-06T03:23:32Z",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
-    "sha": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad",
-    "tree": "ffbd3382b8decd3f8ff9bb488542bb8134be9e3d",
-    "what": "merge of Android C4 21c6ba73172838347093ef9b8c3755ef9e932e04 (integration-ready) into the iOS branch; every non-docs file identical to C4 (git diff --name-only 21c6ba73 7e0b1ca7: docs only)",
-    "iosNativeInside": "01a5e36cef4535410e2dc644b318985490c42183 (consumed by Android in 61ff3b96)",
-    "iosSharedInside": "8af46d8b57f3b5f498e922bbd26526414cc3da14 (owner request; consumed by Android in 21c6ba73)",
-    "sharedAppCodeChangedByIos": "8af46d8b only (owner request), published on ios/dm-auto-older and merged by Android",
+    "sha": "a835b42fb66d14f1b943d2123ce10130244c438d",
+    "tree": "3915efbe69f9b1562ed813a3087c15578f7330e3",
+    "what": "merge of Android C5 be3ba72de6b59665fafd4b3652d68412eba85fdc (integration-ready) into the iOS branch; every non-docs file identical to C5",
     "tested": {
-      "legalBindings": "306, 0 mismatched, 0 missing",
-      "test:mobile": "168/168 (C4's 165 + the 3 iOS Swift suites)",
-      "test:account-state": "195/195",
-      "xcode": "Debug BUILD SUCCEEDED and Release ARCHIVE SUCCEEDED from the clean tree at 7e0b1ca7, identity OK, 0 debug dylibs in Release"
+      "legalBindings": "306, 0 mismatched",
+      "test:mobile": "168/168",
+      "test:account-state": "207/207"
     }
   },
   "integrationReadiness": {
@@ -30,13 +26,14 @@
     "iosTextSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
     "iosBuildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc (parent 5124908aae2600d4367b008e860a20261a454e19, docs; the helper is in 698541d3, not in 5124908a)",
     "androidObserved": {
-      "statusReceipt": "android-status.json updatedAtUtc 22:53:37Z: C4 21c6ba73 integration-ready, A16 runs C4 (pr-7, installed 22:46:54Z)",
-      "candidateConsumed": "C4 21c6ba73 (merged 7e0b1ca7, installed 22:53:06Z)",
-      "superseded": "C0 32b75fb0 (mcc0n1), T1 test build (14f76140)"
+      "statusReceipt": "android-status.json 03:18:43Z: C5 be3ba72d integration-ready, ANDROID_PREFLIGHT_READY on C5 (A16 pr-8 verified 03:16Z)",
+      "candidateConsumed": "C5 be3ba72d (merged a835b42f, installed 03:21:33Z)",
+      "superseded": "C4 21c6ba73"
     },
     "serverObserved": {
-      "statusReceipt": "server-status.json at 77ffc6d8 (updatedAtUtc 21:54:25Z), MAIN_SERVER_STABLE",
-      "deployed": "4a2f0b542090ffe3f48935fae3b676febff0ebe4 (server-verified 21:47:28Z; API revision 921fc395, dispatcher 54b37d62)"
+      "statusReceipt": "server-status.json 03:01:38Z STEP_0_INCOMPLETE",
+      "deployed": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1 (API 37f238a7, dispatcher b1503a55; verified there 02:59:43Z)",
+      "repairConsumed": "98b15344 via C5"
     },
     "rejected": []
   },
@@ -49,28 +46,28 @@
   "installed": {
     "iphone": {
       "device": "iPhone 11 (iPhone12,1), iOS 27.0 (24A437), wired, paired, Developer Mode, DDI services",
-      "build": "c4 (Debug, inspectable for the owner windows)",
-      "appSource": "C4 21c6ba73 via 7e0b1ca7 (non-docs identical)",
+      "build": "c5 (Debug, inspectable for the windows)",
+      "appSource": "C5 be3ba72d via a835b42f (non-docs identical)",
       "configuration": "Debug, Apple Development, team 9W8CN9V8NR, com.rorasocial.app 1.0.0 (1), extension com.rorasocial.app.NotificationService, aps-environment development, applinks app.rorasocial.com + rorasocial.com, communication notifications, keychain groups",
-      "installedUtc": "2026-10-05T22:53:06Z (in place via devicectl, data kept; bundle container 6C819119-FEDD-43C0-A6CE-8DA8DBDF07E2)",
+      "installedUtc": "2026-10-06T03:21:33Z (in place, data kept; container B16B54FB-95EE-4B91-9D02-739CAE262A7B)",
       "sha256": {
-        "App": "864a59683cfb7e82da4dd829b2d3857033e4f7d78a0143d8dcae3294fb6777e5",
+        "App": "2ec973aeda34a40a80ebb6ad15ba7f28404ebfb1fdec0049810897ec2f95fc9a",
         "NSE": "dea4ed701b60ff527c68ea89aec8523c167567bfc8e48d6a0b37c775dec9a7ba",
-        "index.html": "bec1e8de8d79229dc32498d96081dd03391f144b0949348a119edd125c060f20"
+        "index.html": "ea0bd2db112afb5671bf6794680f4ea12ec8a3288beed9c73a14d4d8dbbde7b4"
       },
       "webManifest": {
         "files": 159,
-        "sha256": "84cc740b1830c9973d08ff1693baa70e3ab424d2da00132cb356b63a706dd003"
+        "sha256": "5ea81425bf1b07e6767dec64dfd22180dfbfd79731e2e558e0cf7cbdf98e644e"
       },
-      "previous": "T1 test build (22:45:38Z) <- mcc0n1 C0+native (22:06:44Z) <- mcb1 B (18:53:39Z)",
-      "account": "28 iamnaym0ri, signed in; /push/badge 2 (messages 0, inbox 2) at 22:53:31Z; notificationCapabilities 2",
+      "previous": "C4 c4 build (22:53:06Z) <- T1 <- mcc0n1 <- mcb1",
+      "account": "28 iamnaym0ri; /push/badge 2 at 03:22Z; binding active",
       "settings": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false"
     },
     "releaseArchive": {
-      "source": "7e0b1ca7 (= C4)",
-      "App": "a347da17bd5352586b366852e1e76fcae23265db41ad9999544a3b29dba48187",
-      "NSE": "9ce931ad85045e550c2acb9c2bd6b4f63dc2bb419ca8a0651119e37a1bdc7658",
-      "webManifest": "84cc740b (= Debug)",
+      "source": "a835b42f (= C5)",
+      "App": "bd7d2eb9d5b0b5b589617a797ebaf4b2d436830af7312a27c829bce05a97f44f",
+      "NSE": "1d07a135cd392a9dc437eb02998e9a49a93c6302a2d10fe445d64fa6639126e8",
+      "webManifest": "5ea81425 (= Debug)",
       "debugDylibs": 0,
       "distributionProof": false
     }
@@ -124,7 +121,7 @@
     "reserved": "owner available; windows run in runbook order",
     "acknowledgement": "iOS acknowledges W-A: no iPhone automation during it; the owner operates the iPhone only for Android's cues"
   },
-  "matchingSource": "ESTABLISHED for C4: iPhone runs C4 21c6ba73 (7e0b1ca7, non-docs identical; installed 22:53:06Z); A16 runs C4 (android-status 22:53:37Z: pr-7 installed 22:46:54Z); server 4a2f0b54 (server-status MAIN_SERVER_STABLE). Different platform binaries/signatures as expected",
+  "matchingSource": "C5 on both phones: iPhone a835b42f (= C5, installed 03:21:33Z); A16 pr-8 per android-status 03:18Z; server 256b58db per server-status 03:01Z",
   "fixtures": {
     "created": [
       "block relation 28->54 at 23:00:4xZ (profile UI)"
@@ -137,8 +134,9 @@
     ]
   },
   "nextRunnableWork": [
-    "consume Android's integration-ready C5 (C4 + 98b15344) when published: merge, build, install, archive, inbox read-only checks; republish IOS_PREFLIGHT_READY on C5",
-    "then wait for SERVER_PREFLIGHT_READY, W-A (paused) and START W-I"
+    "wait for SERVER_PREFLIGHT_READY and the owner's START W-A (iMac paused during W-A)",
+    "START W-I: run the scripts on C5, one cue at a time, preserving the 10-minute re-alert interval",
+    "W-S: only the server-requested local actions; W-M: iPhone segment after Android's"
   ],
   "deviceChecksOnC0": {
     "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c0-mcc0n1-results.json",
@@ -204,28 +202,27 @@
   "checkpoint": "IOS_PREFLIGHT_READY",
   "preflight": {
     "state": "IOS_PREFLIGHT_READY",
-    "verifiedUtc": "2026-10-06T02:26Z-02:42Z",
+    "verifiedUtc": "2026-10-06T03:21Z-03:23Z (C5); C4 preflight 02:26Z-02:42Z carried for unchanged items",
     "runbook": "Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md (coordinator)",
     "testBaseline": {
-      "application": "C4 21c6ba73172838347093ef9b8c3755ef9e932e04",
-      "iosMerge": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad (non-docs identical to C4)",
-      "server": "4a2f0b542090ffe3f48935fae3b676febff0ebe4 per /health at 02:41Z (SERVER_PREFLIGHT_READY not yet published at 02:42Z)"
+      "application": "C5 be3ba72de6b59665fafd4b3652d68412eba85fdc",
+      "iosMerge": "a835b42fb66d14f1b943d2123ce10130244c438d (non-docs identical to C5)",
+      "server": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1 per server-status 03:01Z (SERVER_PREFLIGHT_READY not yet published)"
     },
-    "installed": "com.rorasocial.app 1.0.0 (1) in bundle container 6C819119-FEDD-43C0-A6CE-8DA8DBDF07E2 (the C4 install of 22:53:06Z); CoreDevice stash of the last install = App 864a5968…, NSE dea4ed70…, index bec1e8de…; installed-copy re-verified: codesign OK, team 9W8CN9V8NR, IDs, entitlements (aps development, applinks, communication, keychain groups), web manifest 84cc740b…",
-    "archive": "c4-release-7e0b1ca7.xcarchive re-verified: App a347da17…, NSE 9ce931ad…, codesign OK, 0 debug dylibs, web manifest 84cc740b (= installed); Apple Development, not distribution",
+    "installed": "C5 installed in place 03:21:33Z (container B16B54FB-95EE-4B91-9D02-739CAE262A7B); App 2ec973ae…, NSE dea4ed70… (native unchanged since 01a5e36c), web manifest 5ea81425…; identity OK",
+    "archive": "c5-release-a835b42f.xcarchive: ARCHIVE SUCCEEDED, identity OK, 0 debug dylibs, App bd7d2eb9…, NSE 1d07a135…, same web manifest",
     "device": "iPhone 11, iOS 27.0, booted, Developer Mode, DDI, paired, tunnel connected",
     "account": "28 iamnaym0ri signed in; owner record 28",
-    "binding": "native binding check: active (618 ms) at 02:31Z; notificationCapabilities 2 (extension + shared credential storage); binding tag prefix 1fe7994b",
+    "binding": "native binding check active (579 ms) at 03:22Z; protocol 2; tag prefix 1fe7994b",
     "permission": "notifications granted; 0 delivered",
-    "counts": "/push/badge 2 (messages 0, inbox 2); inbox v2 count activity 2 / messages 0; Messages rail 0; dm:2 unread 0",
+    "counts": "/push/badge 2 (messages 0, inbox 2); dm:2 unread 0; inbox v2 11 rows, dupIds 0",
     "network": "online; API reached in 314-831 ms",
     "settings": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false",
-    "pendingFixtures": "none: no unresolved send in the recovery store; tap journal empty; no test harness or credential-bearing tooling in the build; one 9 h-old DM composer draft for 28 left untouched",
+    "pendingFixtures": "none: no unresolved send, no pending tap; one ~10 h-old DM draft for 28 untouched",
     "automation": "PAUSED for W-A (no device driving, app control, probes, sends or reads until START W-I); no watcher left running",
     "scripts": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/w-sessions-iphone.md (v2, runbook-corrected: W-I run label WI1, W-S iPhone actions, W-M iPhone segment)",
-    "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/preflight-results.json",
+    "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c5-preflight-results.json (C5) and preflight-results.json (C4 items carried)",
     "recheckedUtc": "2026-10-06T03:09Z: same C4 install (container 6C819119-…), receipt unchanged; no window active",
-    "baselineChange": "server-status 03:01Z (STEP_0_INCOMPLETE): backend 256b58db deployed 02:59Z; inbox snapshot-race repair 98b15344 (shared JS on exact C4, branch server/c4-inbox-snapshot-repair) needs a combined C5 from Android and both phones' installed receipts. iOS consumes C5 as soon as android-status.json marks it integration-ready (bounded watcher running from 03:12Z, ≤ 90 min), then republishes IOS_PREFLIGHT_READY on C5",
     "groupCase": "owner (03:0xZ): controlled adult 54 (@rora) available, signed in from Chrome; mr.jj in the owner's main browser. W-I reuses W-A's group fixture if Android creates it, else a 28/30/54 group recorded in the fixture ledger"
   }
 }

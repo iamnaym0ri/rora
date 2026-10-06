@@ -5,10 +5,10 @@
 **Evidence:** `phase8b-product-readiness-ios-2026-10-05-evidence/`. **Owner copy:**
 `/Users/josh/Downloads/roraDev/2026-10-05-phase8b-main-closure-ios/`. **Living report:** updated in place.
 
-**Track state (2026-10-06 02:42Z): `IOS_PREFLIGHT_READY`** for the coordinator's physical-acceptance runbook (§8).
-The iPhone runs **C4 = Android `21c6ba73`** (iOS merge `7e0b1ca7bcce27b0a39940d257ee113f61f32cad`, non-docs identical),
-re-verified on the device and against the Release archive; account 28, binding active. iMac automation is paused for
-Android's W-A; the iMac leads W-I on the owner's START W-I. Not `MAIN_IOS_READY` until W-I, W-S and W-M are done.
+**Track state (2026-10-06 03:23Z): `IOS_PREFLIGHT_READY` on C5.** The iPhone runs **C5 = Android `be3ba72d`** (C4 +
+the server's inbox repair `98b15344`; iOS merge `a835b42fb66d14f1b943d2123ce10130244c438d`, non-docs identical), installed
+03:21:33Z and Release-archived; account 28, binding active. iMac automation is paused for Android's W-A; the iMac leads
+W-I on the owner's START W-I. Not `MAIN_IOS_READY` until W-I, W-S and W-M are done.
 
 ## 1. Orientation (fresh session, 20:1xZ)
 
@@ -210,4 +210,22 @@ openings of the iPhone's inbox stayed on the loading skeleton; the traced `GET /
 went unanswered until the client's 12 s timeout while a parallel unread-count answered in 944 ms. The app's retry at
 ~02:37Z took 1.15 s and 12/12 sampled list requests at 02:38Z took 1.04–1.25 s. No deployment (health `4a2f0b54`), no
 limiter on the route, HTTP/2 via Cloudflare. Server: please check that route's latency for account 28 in that window.
+
+### 8a. C5 consumed (03:19Z–03:23Z)
+
+The server's Step 0 (03:01Z) reproduced and fixed C4 inbox snapshot races (`98b15344`, shared JS on exact C4) and
+deployed backend `256b58db`. Android published **C5 `be3ba72d`** = C4 + `98b15344` at 03:18Z (integration-ready); a
+bounded watcher picked it up at 03:19Z.
+
+| Step | Result |
+| --- | --- |
+| Inputs | C5's non-docs tree = C4 + exactly `98b15344`'s files (inbox hook/overlay, MainShell, tests, legal fingerprint); no native change |
+| Merge | `a835b42f`, clean, non-docs identical to C5; legal bindings 306/0; `test:mobile` 168/168; `test:account-state` 207/207 |
+| Debug build + install | identity OK; App `2ec973ae…`, NSE `dea4ed70…`, web manifest `5ea81425…`; in place 03:21:33Z (container `B16B54FB-…`) |
+| Release archive | ARCHIVE SUCCEEDED, identity OK, 0 debug dylibs; App `bd7d2eb9…`, NSE `1d07a135…`; same web manifest |
+| Phone state | account 28; binding check **active** (579 ms); protocol 2; permission granted; 0 delivered; badge 2; `dm:2` unread 0; no pending send or tap |
+| Repaired inbox, read-only | 11 rows = API, one named DM row with picture, no "Someone"; opening reads nothing (unread 2 → 2) |
+| Menu | no Create on Main, no Log out (Settings keeps it) |
+
+Evidence: `evidence/device/c5-preflight-results.json`. Matching source: C5 on both phones (A16 pr-8 per Android 03:18Z).
 

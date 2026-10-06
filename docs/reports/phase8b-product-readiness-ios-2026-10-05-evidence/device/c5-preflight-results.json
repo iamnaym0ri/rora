@@ -1,0 +1,196 @@
+{
+ "label": "IOS_PREFLIGHT_READY on C5",
+ "candidate": "C5 be3ba72de6b59665fafd4b3652d68412eba85fdc (android-status 03:18:43Z, integration-ready) = C4 + server repair 98b15344 (shared inbox JS; no native/backend change)",
+ "iosMerge": "a835b42fb66d14f1b943d2123ce10130244c438d (tree 3915efbe69f9b1562ed813a3087c15578f7330e3); non-docs identical to C5",
+ "checksAtMerge": {
+  "legalBindings": "306, 0 mismatched",
+  "test:mobile": "168/168",
+  "test:account-state": "207/207"
+ },
+ "debug": {
+  "result": "BUILD SUCCEEDED, identity OK",
+  "sha256": {
+   "App": "2ec973aeda34a40a80ebb6ad15ba7f28404ebfb1fdec0049810897ec2f95fc9a",
+   "NSE": "dea4ed701b60ff527c68ea89aec8523c167567bfc8e48d6a0b37c775dec9a7ba",
+   "index.html": "ea0bd2db112afb5671bf6794680f4ea12ec8a3288beed9c73a14d4d8dbbde7b4"
+  },
+  "webManifest": "159 files 5ea81425bf1b07e6767dec64dfd22180dfbfd79731e2e558e0cf7cbdf98e644e",
+  "installedUtc": "2026-10-06T03:21:33Z (in place, data kept; container B16B54FB-95EE-4B91-9D02-739CAE262A7B)",
+  "launchedUtc": "03:21:34Z",
+  "artifactCopy": "~/.cache/rora-ios-tooling/artifacts/c5-a835b42f/App.app"
+ },
+ "release": {
+  "result": "ARCHIVE SUCCEEDED, identity OK, 0 debug dylibs",
+  "sha256": {
+   "App": "bd7d2eb9d5b0b5b589617a797ebaf4b2d436830af7312a27c829bce05a97f44f",
+   "NSE": "1d07a135cd392a9dc437eb02998e9a49a93c6302a2d10fe445d64fa6639126e8",
+   "index.html": "ea0bd2db112afb5671bf6794680f4ea12ec8a3288beed9c73a14d4d8dbbde7b4"
+  },
+  "webManifest": "5ea81425 (= Debug)",
+  "archive": "~/.cache/rora-ios-tooling/archives/c5-release-a835b42f.xcarchive",
+  "distributionProof": false
+ },
+ "appState": {
+  "at": "2026-10-06T03:22:03.080Z",
+  "path": "/profile/iamnaym0ri",
+  "online": true,
+  "apiReachMs": 319,
+  "account": {
+   "id": 28,
+   "username": "iamnaym0ri"
+  },
+  "pushBadge": {
+   "badge": 2,
+   "messages": 0,
+   "inbox": 2,
+   "account": 28
+  },
+  "inboxV2Count": {
+   "version": 2,
+   "account": 28,
+   "activity": 2,
+   "messages": 0,
+   "count": 2
+  },
+  "messagesRail": {
+   "direct": 0,
+   "lookInto": 0,
+   "total": 0
+  },
+  "notificationCapabilities": {
+   "notifications": 2,
+   "extension": true,
+   "credentialStorage": true
+  },
+  "permission": {
+   "receive": "granted"
+  },
+  "delivered": 0,
+  "ownerRecord": {
+   "account": "28",
+   "keys": [
+    "v",
+    "account"
+   ]
+  },
+  "bindingRecord": {
+   "v": 1,
+   "installationId": "<present>",
+   "tagPrefix": "1fe7994b"
+  },
+  "installationHint": {
+   "v": 1,
+   "id": "<present>"
+  },
+  "recovery": {
+   "rows": 1,
+   "byType": {
+    "draft": 1
+   },
+   "accounts": [
+    28
+   ],
+   "oldestAgeMin": 586,
+   "unresolvedSubmissions": []
+  },
+  "tapJournal": 2,
+  "textSize": {
+   "inline": "",
+   "marker": null
+  },
+  "reducedMotion": false
+ },
+ "binding": {
+  "nativeBindingCheck": "active",
+  "ms": 579,
+  "path": "/profile/iamnaym0ri",
+  "pendingTaps": 0
+ },
+ "inboxUi": {
+  "at": "2026-10-06T03:22:24.270Z",
+  "button": "Open inbox, 2 unread",
+  "rows": 11,
+  "dmRows": 1,
+  "dm": [
+   {
+    "text": "hack3r1d@mr.jj · No new messagesSocialMessageMAIN",
+    "pic": true
+   }
+  ],
+  "someone": false,
+  "tabs": [
+   {
+    "t": "All",
+    "sel": "true"
+   },
+   {
+    "t": "Unread2",
+    "sel": "false"
+   },
+   {
+    "t": "Requests",
+    "sel": "false"
+   },
+   {
+    "t": "Content",
+    "sel": "false"
+   },
+   {
+    "t": "Mentions",
+    "sel": "false"
+   },
+   {
+    "t": "Social",
+    "sel": "false"
+   }
+  ]
+ },
+ "inboxV2": {
+  "at": "2026-10-06T03:22:35.892Z",
+  "v2": 200,
+  "account": 28,
+  "rows": 11,
+  "dupIds": 0,
+  "dm": [
+   {
+    "id": "dm:2",
+    "kind": "dm",
+    "unread": 0,
+    "label": "0",
+    "status": "read",
+    "ack": false,
+    "user": "mr.jj",
+    "title": "@mr.jj",
+    "pic": "ref",
+    "body": null,
+    "msg": "@mr.jj · Conversation activity",
+    "senders": 0
+   }
+  ],
+  "counts": {
+   "activity": 2,
+   "messages": 0,
+   "count": 2
+  },
+  "v2count": {
+   "version": 2,
+   "account": 28,
+   "activity": 2,
+   "messages": 0,
+   "count": 2
+  },
+  "rail": {
+   "direct": 0,
+   "lookInto": 0,
+   "total": 0
+  },
+  "badge": {
+   "badge": 2,
+   "messages": 0,
+   "inbox": 2,
+   "account": 28
+  }
+ },
+ "menu": "menu ['Close', 'Settings', 'Verse Settings', 'Take the tour', 'Send feedback', 'Report a bug', 'Cancel'] | unread before/after 2 2",
+ "result": "PASS: account 28, binding active (native check 579 ms), protocol 2, permission granted, 0 delivered, badge 2, no pending sends/taps; repaired inbox UI 11 rows = API, one named DM row with picture, opening reads nothing; menu without Create/Log out"
+}
