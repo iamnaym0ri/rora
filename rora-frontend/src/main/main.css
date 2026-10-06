@@ -30246,9 +30246,13 @@ body.main-shell-viewport-lock {
     height: 14px;
     flex: 0 0 auto;
   }
+  /* A label wider than its button (360 px: "Edit profile" cut by 9.6 px)
+     takes a second line inside the same 36 px pill; one that fits is as before. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action span {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: normal;
+    text-align: center;
   }
   /* The main action takes a little more of the row than Share. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:is(.is-primary, .is-requested) {
@@ -30403,9 +30407,11 @@ body.main-shell-viewport-lock {
     gap: 6px;
     padding: 10px 10px 8px;
   }
+  /* Equal thirds while every label fits; a tab never narrower than its label
+     (360 px: "Connections" cut by 10.5 px), the others give it the room. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab {
     flex: 1 1 0;
-    min-width: 0;
+    min-width: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -31747,8 +31753,11 @@ body.main-shell-viewport-lock {
     overflow: hidden;
     overscroll-behavior: none;
   }
+  /* The index scrolls once it is taller than the screen (360 x 740: the last
+     three rows sat under the fold, out of reach). At rest it is unchanged. */
   .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-body {
     gap: 0;
+    overflow-y: auto;
   }
   .main-settings-shell.is-phone-settings .main-settings-rail-wrap {
     position: static;
@@ -32867,6 +32876,14 @@ body.main-shell-viewport-lock {
     text-shadow: 0 2px 10px var(--rora-shade-a90);
   }
 
+  /* The Aesthetics script draws past its line box (A16: cut by 5-6 px). The
+     padding widens the clip box and the equal negative margin hands the space
+     back, so the type and the chip's layout stay exactly as they were. */
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy strong.verse-font-aesthetics {
+    padding-block: 7px;
+    margin-block: -7px;
+  }
+
   .main-shell-root.is-phone .main-overview-mobile-slot-chip-flags {
     position: absolute;
     top: 9px;
@@ -33312,13 +33329,16 @@ body.main-shell-viewport-lock {
     white-space: nowrap;
   }
 
+  /* Where its column is too narrow (A16: "Live structure and content" cut by
+     20 px) the subtitle wraps at its own size. Beside the facts grid (48 px on
+     the A16) the two lines (heading ~34 px) fit the row, which does not grow. */
   .main-shell-root.is-phone .main-vmw-preview-heading small {
     overflow: hidden;
     color: var(--rora-tonetype-e1e7f1-a52);
     font-size: .55rem;
     line-height: 1.15;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
   }
 
   .main-shell-root.is-phone .main-vmw-preview-facts {
@@ -37205,9 +37225,9 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-verses-mobile-block .
   min-height: 34px;
 }
 
-/* Settings on a phone: the index rows wrap ("Platform Intelligence") and the
-   index scrolls once it is taller than the screen; the title and Log out stop
-   overlapping by taking two lines. */
+/* Settings on a phone: the index rows wrap ("Platform Intelligence"); the
+   title and Log out stop overlapping by taking two lines. (The index scrolls
+   at every text size; see the phone settings rules.) */
 html[data-rora-text-scale] .main-settings-shell.is-phone-settings .main-settings-head {
   flex-wrap: wrap;
 }
@@ -37220,9 +37240,6 @@ html[data-rora-text-scale] .main-settings-shell.is-phone-settings .main-settings
   overflow: visible;
   text-overflow: clip;
 }
-html[data-rora-text-scale] .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-body {
-  overflow-y: auto;
-}
 html[data-rora-text-scale] .main-dock-badge {
   height: auto;
   min-height: 17px;
@@ -37234,5 +37251,11 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-mobile-title-copy p {
     calc(1.62rem / var(--rora-text-scale, 1)),
     calc(100cqi / var(--main-mobile-title-ems, 1) / var(--rora-text-scale, 1))
   );
+}
+/* The Aesthetics script title in Overview's chips keeps room past its line
+   box as the text grows (the default rule gives 7 px). */
+html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy strong.verse-font-aesthetics {
+  padding-block: calc(7px * var(--rora-text-scale, 1));
+  margin-block: calc(-7px * var(--rora-text-scale, 1));
 }
 /* ── end of Larger text ── */
