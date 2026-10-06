@@ -33302,9 +33302,6 @@ body.main-shell-viewport-lock {
     align-items: center;
     gap: 7px;
     min-width: 0;
-    /* Its width is its grid column's, so this changes nothing but lets the
-       subtitle below measure it. */
-    container-type: inline-size;
   }
 
   .main-shell-root.is-phone .main-vmw-preview-heading-icon {
@@ -33333,14 +33330,12 @@ body.main-shell-viewport-lock {
   }
 
   /* Where its column is too narrow (A16: "Live structure and content" cut by
-     20 px) the subtitle takes the size that fits it on one line (13.5 em wide
-     beside the 27 px icon and 7 px gap), keeping its line box so nothing moves;
-     if even that does not fit, it wraps. Unchanged wherever it fits. */
+     20 px) the subtitle wraps at its own size. Beside the facts grid (48 px on
+     the A16) the two lines (heading ~34 px) fit the row, which does not grow. */
   .main-shell-root.is-phone .main-vmw-preview-heading small {
-    min-height: calc(.55rem * 1.15);
     overflow: hidden;
     color: var(--rora-tonetype-e1e7f1-a52);
-    font-size: min(.55rem, calc((100cqi - 34px) / 13.5));
+    font-size: .55rem;
     line-height: 1.15;
     text-overflow: ellipsis;
     white-space: normal;

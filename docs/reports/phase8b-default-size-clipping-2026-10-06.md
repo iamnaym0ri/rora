@@ -42,3 +42,11 @@ Branch `helper/clip-default`, based on C5 (`be3ba72d`). Changes are confined to 
 - Legal guard: 306 ok.
 - Detector after the change: Profile and Settings have nothing clipped at 360/384/412/414 × 100/135/200 %.
 - Overview at 100 % keeps only the ~2 px font-metric overflow of the other titles described above. Its larger-text-only hero clip at 360/384 and 200 % is unchanged (reported earlier).
+
+**Integrator decision (Android track, after review).** The subtitle wraps at its designed size instead of shrinking.
+Measured read-only on the A16 (C5, real data, 384 px): the glance row is 66 px, its facts column 48 px (two facts),
+the heading 27 px; wrapped, the heading is about 34 px (title 12.1 + gap 2 + two 10.1 px lines), still inside the
+facts column, so the row and the hero do not move. The 7.4 px cost measured above came from the fixture's
+"unmeasured" facts; a Verse without measured facts would still grow the row by about that. Shrinking would have set
+the type at 6.5-8.0 px. The size container on the heading is dropped (it existed only for the shrink), so the text
+column no longer narrows by 1.6 px. The contract test asserts the designed size and the wrap.

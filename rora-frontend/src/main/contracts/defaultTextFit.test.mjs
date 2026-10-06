@@ -17,12 +17,11 @@ const rule = (selector) => {
   return css.slice(at, css.indexOf("}", at));
 };
 
-test("Overview: the glance subtitle fits its column on one line, keeping its line box, and wraps as a last resort", () => {
-  assert.match(rule("  .main-shell-root.is-phone .main-vmw-preview-heading"), /container-type: inline-size;/);
+test("Overview: the glance subtitle wraps at its own size instead of ending in an ellipsis", () => {
   const small = rule("  .main-shell-root.is-phone .main-vmw-preview-heading small");
-  assert.ok(small.includes("font-size: min(.55rem, calc((100cqi - 34px) / 13.5));"), "never larger than before");
-  assert.ok(small.includes("min-height: calc(.55rem * 1.15);"), "the old line box, so the heading does not move");
+  assert.match(small, /font-size: \.55rem;/, "the designed size, never shrunk to fit");
   assert.match(small, /white-space: normal;/);
+  assert.doesNotMatch(rule("  .main-shell-root.is-phone .main-vmw-preview-heading"), /container-type/, "no size container");
 });
 
 test("Overview: the Aesthetics script title gets room past its line box without moving anything", () => {
