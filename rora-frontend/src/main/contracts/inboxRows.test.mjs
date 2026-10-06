@@ -220,14 +220,14 @@ test("server counterexample b864faaa-expiry-review: an expired Mark all read is 
   const run = hook.slice(hook.indexOf("const runAction"), hook.indexOf("const settleAfter"));
   assert.equal((run.match(/client\.act\(/g) || []).length, 1, "one send per snapshot group, inside one loop");
   assert.doesNotMatch(run, /rereadSection|fetchInbox/, "nothing re-read inside the action, so nothing can be resent with its token");
-  assert.match(run, /if \(client\.mode === "v2" && isSnapshotProblem\(err\)\) return \{ ok: false, outOfDate: true \};/);
+  assert.match(run, /if \(client\.mode === "v2" && isSnapshotProblem\(err\)\) return \{ ok: false, outOfDate: true, partial \};/);
   assert.match(run, /\? \[\{ snapshotToken: sectionTokenRef\.current, rows: targetRows \}\]\s*: actionGroups\(targetRows\);/);
   assert.doesNotMatch(hook, /canRetryAfterRefresh|TOKEN_FRESH_MS|tokenRef\.current = \{/);
   // The failure re-reads (rows come back as they are now) and says so in place.
-  assert.match(hook, /toast\.error\(result\.outOfDate \? OUT_OF_DATE_TEXT\[action\]/);
+  assert.match(hook, /result\.outOfDate \? OUT_OF_DATE_TEXT\[action\]/);
   // A batch the server did not take stays selected for the user's own retry.
   const overlay = readFileSync(new URL("../components/MainInboxOverlay.jsx", import.meta.url), "utf8");
-  assert.match(overlay, /done = Boolean\(await onDismissBatch\?\.\(ids\)\);[\s\S]*?if \(done\) \{\s*setSelectedIds\(new Set\(\)\);\s*setSelectMode\(false\);/);
+  assert.match(overlay, /done = Boolean\(await onDismissBatch\?\.\(rows\)\);[\s\S]*?if \(done\) \{\s*setSelectedIds\(new Set\(\)\);\s*setSelectMode\(false\);/);
 });
 
 test("a legacy answer (no v2 on the server) keeps the same row ids, event-only", () => {
@@ -255,7 +255,7 @@ test("the hook: one account's answers, tokens and counts never reach another; la
 
 test("the shell: a tap acknowledges and navigates; the explicit button reads", () => {
   const shell = readFileSync(new URL("../MainShell.jsx", import.meta.url), "utf8");
-  assert.match(shell, /const openInboxEvent = useCallback\(\(event\) => \{[\s\S]*?void acknowledgeInboxEvent\(event\.id\);[\s\S]*?navigateInboxTarget\(event\)/);
+  assert.match(shell, /const openInboxEvent = useCallback\(\(event\) => \{[\s\S]*?void acknowledgeInboxEvent\(event\);[\s\S]*?navigateInboxTarget\(event\)/);
   assert.doesNotMatch(shell, /String\(event\?\.status \|\| ""\)\.toLowerCase\(\) === "unread"\) \{\s*markInboxEventRead/);
   const item = readFileSync(new URL("../components/MainInboxItem.jsx", import.meta.url), "utf8");
   assert.match(item, /\{unread && !actionable \? \(/, "Mark read is offered on an unread conversation too");

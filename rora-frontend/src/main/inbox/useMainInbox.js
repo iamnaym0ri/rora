@@ -37,6 +37,7 @@ const OUT_OF_DATE_TEXT = {
   dismiss: "Your inbox was out of date, so nothing was dismissed. It's up to date now.",
 };
 const TOO_MANY_TEXT = "Too many changes at once. Wait a moment and try again.";
+const PARTIAL_DISMISS_TEXT = "Some selected items were dismissed. We couldn't confirm the rest. Review your inbox and try again.";
 
 /**
  * The snapshot under a section's rows is replaced by a fresh one: rows the
@@ -249,13 +250,20 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     const groups = action === "read-all"
       ? [{ snapshotToken: sectionTokenRef.current, rows: targetRows }]
       : actionGroups(targetRows);
+    let completedGroups = 0;
     try {
-      for (const group of groups) await client.act(action, group);
+      for (const group of groups) {
+        if (client !== apiRef.current) return { ok: false, stale: true };
+        await client.act(action, group);
+        completedGroups += 1;
+      }
+      if (client !== apiRef.current) return { ok: false, stale: true };
       return { ok: true };
     } catch (err) {
       if (client !== apiRef.current) return { ok: false, stale: true };
-      if (client.mode === "v2" && isSnapshotProblem(err)) return { ok: false, outOfDate: true };
-      return { ok: false, tooMany: inboxError(err).status === 429 };
+      const partial = completedGroups > 0;
+      if (client.mode === "v2" && isSnapshotProblem(err)) return { ok: false, outOfDate: true, partial };
+      return { ok: false, tooMany: inboxError(err).status === 429, partial };
     }
   }, []);
 
@@ -263,26 +271,32 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   // row's count is never decremented by hand). A failure puts back what the
   // optimistic change took away and says why, in place.
   const settleAfter = useCallback((action, result, failureText) => {
+    if (result.stale) return false;
     void fetchUnreadCount();
     if (result.ok) {
       if (openRef.current) void rereadSection();
       return true;
     }
-    if (result.stale) return false;
     void rereadSection();
     if (failureText) {
-      toast.error(result.outOfDate ? OUT_OF_DATE_TEXT[action] || failureText : result.tooMany ? TOO_MANY_TEXT : failureText);
+      toast.error(result.partial && action === "dismiss"
+        ? PARTIAL_DISMISS_TEXT
+        : result.outOfDate ? OUT_OF_DATE_TEXT[action] || failureText : result.tooMany ? TOO_MANY_TEXT : failureText);
     }
     return false;
   }, [fetchUnreadCount, rereadSection]);
 
   const rowById = useCallback((itemId) => {
+    // UI callbacks pass the row they displayed. In particular, a dismissal's
+    // exit animation must not replace its observed token with a later row.
+    if (itemId && typeof itemId === "object") return itemId;
     const key = String(itemId);
     return eventsRef.current.find((row) => String(row?.id) === key) || null;
   }, []);
 
   /** A tap on a row: acknowledged (an event is read; a conversation's messages are not). */
   const acknowledgeEvent = useCallback(async (itemId) => {
+    if (apiRef.current.account !== Number(userId)) return false;
     const target = rowById(itemId);
     if (!target || !shouldAcknowledgeOnOpen(target)) return true;
     const key = String(target.id);
@@ -291,12 +305,13 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     // The tap already went where the row points: a failed acknowledgement only
     // leaves the row as it was, silently.
     return settleAfter("ack", result, null);
-  }, [rowById, runAction, settleAfter]);
+  }, [rowById, runAction, settleAfter, userId]);
 
   /** The user's explicit Mark read: an event is read; a conversation is read up to the message seen. */
   const markEventRead = useCallback(async (itemId) => {
+    if (apiRef.current.account !== Number(userId)) return false;
     const target = rowById(itemId);
-    const key = String(itemId);
+    const key = String(target?.id || itemId);
     if (!target || pendingById[key]) return false;
     if (!rowIsUnread(target) || isActionableStatus(target.status)) return true;
 
@@ -313,7 +328,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     } finally {
       setPending(key, false);
     }
-  }, [pendingById, rowById, runAction, setPending, settleAfter]);
+  }, [pendingById, rowById, runAction, setPending, settleAfter, userId]);
 
   /** Explicit Mark all read: every item of the snapshot, loaded or not; requests stay actionable. */
   const markAllRead = useCallback(async () => {
@@ -330,8 +345,9 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
 
   /** Dismiss: hidden from the inbox, never read; later activity brings a conversation back. */
   const dismissEvent = useCallback(async (itemId) => {
+    if (apiRef.current.account !== Number(userId)) return false;
     const target = rowById(itemId);
-    const key = String(itemId);
+    const key = String(target?.id || itemId);
     if (!target || pendingById[key]) return false;
 
     setPending(key, true);
@@ -342,7 +358,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     } finally {
       setPending(key, false);
     }
-  }, [pendingById, rowById, runAction, setPending, settleAfter]);
+  }, [pendingById, rowById, runAction, setPending, settleAfter, userId]);
 
   const actOnEvent = useCallback(async (itemId, action) => {
     const target = rowById(itemId);
@@ -399,15 +415,16 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   }, [fetchUnreadCount, pendingById, refreshInbox, rowById, setPending]);
 
   const dismissBatch = useCallback(async (itemIds) => {
+    if (apiRef.current.account !== Number(userId)) return false;
     if (!Array.isArray(itemIds) || !itemIds.length) return false;
-    const keys = itemIds.map(String);
-    const targets = eventsRef.current.filter((row) => keys.includes(String(row?.id)));
+    const targets = itemIds.map(rowById).filter(Boolean);
     if (!targets.length) return false;
+    const keys = targets.map((row) => String(row.id));
 
     setEvents((prev) => prev.filter((row) => !keys.includes(String(row?.id))));
     const result = await runAction("dismiss", targets);
     return settleAfter("dismiss", result, targets.length === 1 ? "Couldn't dismiss it. Try again." : "Couldn't dismiss them. Try again.");
-  }, [runAction, settleAfter]);
+  }, [rowById, runAction, settleAfter, userId]);
 
   const loadMore = useCallback(async () => {
     if (!hasMore || loading || loadingMore) return;
