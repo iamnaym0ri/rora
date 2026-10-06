@@ -4,7 +4,7 @@
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
   "stage": "2. Main (active)",
   "trackState": "IOS_PREFLIGHT_READY for the coordinated Main physical acceptance: the iPhone runs C4 (verified on the device and against the archive); iMac automation PAUSED for W-A; ready to lead W-I on the owner's START W-I; W-S follows the server; not MAIN_IOS_READY",
-  "updatedAtUtc": "2026-10-06T02:41:59Z",
+  "updatedAtUtc": "2026-10-06T03:09:30Z",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
     "sha": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad",
@@ -108,7 +108,7 @@
     {
       "id": "I-7 transient inbox list stall (observation, not reproduced)",
       "owner": "server (correlation); android (client UX if it recurs)",
-      "state": "12/12 later samples 1.0-1.25 s; no deployment; no limiter on the route",
+      "state": "server 03:01Z: OBSERVED_NOT_REPRODUCED_CAUSE_UNDETERMINED — no list request reached the edge in that interval, so the stall was before the edge (phone/WebKit/network side); later normal. iOS watches for it in W-I (the extension's details/avatar requests use the same host)",
       "repro": "02:34:46Z-~02:36:40Z: three inbox openings on the iPhone stayed on the skeleton; GET /rora/main/inbox/v2?filter=all&limit=50 unanswered until the 12 s client timeout while a parallel unread-count answered in 944 ms; please check API/edge latency for that route and account 28 in that window"
     },
     {
@@ -137,9 +137,8 @@
     ]
   },
   "nextRunnableWork": [
-    "wait for START W-I (after W_A_DONE); then run W-I per the scripts, one cue at a time, preserving the 10-minute re-alert interval",
-    "W-S: perform only the server-requested local actions",
-    "W-M: iPhone segment after Android's"
+    "consume Android's integration-ready C5 (C4 + 98b15344) when published: merge, build, install, archive, inbox read-only checks; republish IOS_PREFLIGHT_READY on C5",
+    "then wait for SERVER_PREFLIGHT_READY, W-A (paused) and START W-I"
   ],
   "deviceChecksOnC0": {
     "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c0-mcc0n1-results.json",
@@ -224,6 +223,9 @@
     "pendingFixtures": "none: no unresolved send in the recovery store; tap journal empty; no test harness or credential-bearing tooling in the build; one 9 h-old DM composer draft for 28 left untouched",
     "automation": "PAUSED for W-A (no device driving, app control, probes, sends or reads until START W-I); no watcher left running",
     "scripts": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/w-sessions-iphone.md (v2, runbook-corrected: W-I run label WI1, W-S iPhone actions, W-M iPhone segment)",
-    "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/preflight-results.json"
+    "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/preflight-results.json",
+    "recheckedUtc": "2026-10-06T03:09Z: same C4 install (container 6C819119-…), receipt unchanged; no window active",
+    "baselineChange": "server-status 03:01Z (STEP_0_INCOMPLETE): backend 256b58db deployed 02:59Z; inbox snapshot-race repair 98b15344 (shared JS on exact C4, branch server/c4-inbox-snapshot-repair) needs a combined C5 from Android and both phones' installed receipts. iOS consumes C5 as soon as android-status.json marks it integration-ready (bounded watcher running from 03:12Z, ≤ 90 min), then republishes IOS_PREFLIGHT_READY on C5",
+    "groupCase": "owner (03:0xZ): controlled adult 54 (@rora) available, signed in from Chrome; mr.jj in the owner's main browser. W-I reuses W-A's group fixture if Android creates it, else a 28/30/54 group recorded in the fixture ledger"
   }
 }
