@@ -189,6 +189,15 @@ Use a build with `f2bedeeb`.
    - Force-stop, turn the network back on, relaunch, and open the conversation. The row shows pending, then sent. The server has exactly one copy, and every POST in the trace carries the same Idempotency-Key.
 5. **iPhone:** repeat steps 1 to 4 in the DM iamnaym0ri ↔ mr.jj (shared code; the iPhone's localStorage persists like the A16's).
 
+**On the owner's iPhone, check first: the C5 leftover.**
+- The old build saved the refused video's operation as `unknown`. Its text went nowhere: blocked, in memory only, so it is lost. The new build cannot tell that row from a genuine unknown outcome.
+- If `action:message:main:2` is still in `rora.recovery.v1` for account 28, opening the DM resumes it once:
+  - it is checked by its ID;
+  - it is **not posted**, because its file did not survive the restart (`attachment_reselect`);
+  - it then shows "[file name] · Not confirmed · Attach the same files again to send this. Tap to retry".
+- Until that row is deleted (⋮ → Delete message), it keeps the DM's slot, so a new text there says "An earlier message is still waiting." This is honest for an unknown outcome, and the leftover cannot arrive twice.
+- **Delete it before testing step 3 in that DM**, or test in another DM.
+
 ## Files
 
 - `rora-frontend/src/platform/reliableActions.js`
