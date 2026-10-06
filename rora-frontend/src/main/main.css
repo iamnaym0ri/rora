@@ -31753,8 +31753,11 @@ body.main-shell-viewport-lock {
     overflow: hidden;
     overscroll-behavior: none;
   }
+  /* The index scrolls once it is taller than the screen (360 x 740: the last
+     three rows sat under the fold, out of reach). At rest it is unchanged. */
   .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-body {
     gap: 0;
+    overflow-y: auto;
   }
   .main-settings-shell.is-phone-settings .main-settings-rail-wrap {
     position: static;
@@ -37227,9 +37230,9 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-verses-mobile-block .
   min-height: 34px;
 }
 
-/* Settings on a phone: the index rows wrap ("Platform Intelligence") and the
-   index scrolls once it is taller than the screen; the title and Log out stop
-   overlapping by taking two lines. */
+/* Settings on a phone: the index rows wrap ("Platform Intelligence"); the
+   title and Log out stop overlapping by taking two lines. (The index scrolls
+   at every text size; see the phone settings rules.) */
 html[data-rora-text-scale] .main-settings-shell.is-phone-settings .main-settings-head {
   flex-wrap: wrap;
 }
@@ -37241,9 +37244,6 @@ html[data-rora-text-scale] .main-settings-shell.is-phone-settings .main-settings
 html[data-rora-text-scale] .main-settings-shell.is-phone-settings .main-settings-rail-label {
   overflow: visible;
   text-overflow: clip;
-}
-html[data-rora-text-scale] .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-body {
-  overflow-y: auto;
 }
 html[data-rora-text-scale] .main-dock-badge {
   height: auto;

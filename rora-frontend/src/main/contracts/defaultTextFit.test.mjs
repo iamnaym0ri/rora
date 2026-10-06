@@ -39,3 +39,8 @@ test("Profile: a button label takes a second line, and a deck tab is never narro
   const tab = rule("  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab");
   assert.match(tab, /flex: 1 1 0;\s*min-width: auto;/, "equal thirds while the labels fit");
 });
+
+test("Settings: the phone index scrolls at every text size", () => {
+  assert.match(rule("  .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-body"), /overflow-y: auto;/);
+  assert.doesNotMatch(css, /html\[data-rora-text-scale\] \.main-settings-shell\.is-phone-settings:not\(\.is-phone-settings-detail\) \.main-settings-body/, "no larger-text-only copy");
+});
