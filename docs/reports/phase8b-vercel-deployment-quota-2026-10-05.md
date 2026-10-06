@@ -3,7 +3,7 @@
 Rechecked at 2026-10-06 05:33–05:35 UTC (5 October in the owner timezone).
 The last recorded app deployment failure is a deployment-rate limit, not a
 branch-count limit or an application compile failure. No new deployment was
-started solely to test whether the rolling quota has freed a slot.
+started solely to test whether the quota has freed a slot.
 
 ## Direct evidence
 
@@ -28,9 +28,9 @@ One push can therefore cause three deployments. Frequent pushes across the
 working branches amplify use of the shared deployment allowance. This mechanism
 is verified; the exact number of successfully charged deployments is unknown.
 Idle branches do not repeatedly deploy. Removing a branch or old deployment does
-not undo already-created deployment events in the rolling quota.
+not undo already-created deployment events in the quota window.
 
-## Practical remedy
+## Initial diagnosis and options
 
 Keep the branches and their work. Restrict Git-triggered deployments to main and
 any deliberately selected preview branch. Vercel supports this through
@@ -39,7 +39,7 @@ server/Android/iOS work-branch patterns would preserve unrelated preview workflo
 a main-only allowlist is stricter. The configuration must reach the branches whose
 pushes trigger builds; changing only main must not be claimed to have reconfigured
 existing branches that still carry the old files. The three project roots in this
-repository are rora-frontend, rora-landing and rora-waitlist. Currently only
+repository are rora-frontend, rora-landing and rora-waitlist. At diagnosis only
 rora-frontend has vercel.json, and it contains no branch deployment filter.
 
 Do not use Ignored Build Step as the fix for this quota: Vercel explicitly says
@@ -49,19 +49,35 @@ root package.json does not declare workspaces. Converting the full repository's
 package layout is not a small deployment fix and was not attempted.
 
 For the current failed production deployment, either capacity must become
-available as the rolling allowance resets, or the owner must raise the existing
+available as the allowance resets, or the owner must raise the existing
 account limit. Then retry the tested main source, not an unreviewed preview just
 because it exists. No purchase, branch deletion, settings change, repeated retry,
 production deployment or phone operation was performed in this investigation.
-The branch filter is an identified remedy, not a falsely claimed applied change.
+The owner subsequently selected deliberate milestone releases; see below.
 
-This diagnostic is saved locally and in the owner packet; it is not pushed merely
-to announce another quota observation. GitHub itself remains available.
+This diagnostic accompanies the deployment-control handoff and is saved in the
+owner packet. GitHub itself remains available.
 
 Primary documentation:
 - [Default deployment per connected project](https://vercel.com/docs/monorepos)
 - [Branch deployment controls](https://vercel.com/docs/project-configuration/git-configuration)
-- [Deployment limits: Hobby100/day; Pro6000/day; owner-scoped rolling counters](https://vercel.com/docs/limits)
+- [Deployment limits and owner-scoped 24-hour counters](https://vercel.com/docs/limits)
 
 Evidence: phase8b-product-readiness-server-2026-10-05-evidence/vercel-quota-diagnosis.json
 and vercel-quota-recheck.json. No credential values are included.
+
+## Subsequent owner decision: coordinator-controlled milestone releases
+
+The owner requested meaningful releases only and explicitly kept reconciliation
+with the central coordinator. The server track now carries `git.deploymentEnabled:
+false` in all three project configs. Application code/rewrites remain unchanged;
+main and other tracks are not edited. The config-only handoff is usable for the
+coordinator. Existing remote branch snapshots without it remain a deployment risk.
+Ordinary Git updates are saved work; one deliberate deployment of the reconciled
+main milestone is the release. The pending app release does not require deploying
+landing or waitlist. Existing provider quota/access are not bypassed by this change.
+
+At 05:43:52Z the reset timestamp still cannot be obtained. Recent GitHub records are
+only generic quota failures; they are not a live countdown. The 24-hour documented
+window is not a promise that exactly 24 hours remain now. No new deployment was
+started to probe the reset.

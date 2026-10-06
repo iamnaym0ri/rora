@@ -1,5 +1,5 @@
 {
-  "updatedAtUtc": "2026-10-06T03:14:43.462921+00:00",
+  "updatedAtUtc": "2026-10-06T05:45:25.786670+00:00",
   "track": "server",
   "stage": "Main",
   "status": "SERVER_PREFLIGHT_WAITING_DEPENDENCIES",
@@ -98,7 +98,7 @@
   },
   "matchingSource": "C4 phone non-docs parity verified from published C4 and full iOS merge; new shared repair requires C5+ for final parity. Physical installation facts remain each device lead evidence.",
   "nextRunnableWork": [
-    "Restore existing Vercel access/quota, deploy exact256b58db and verify new website asset plus prepared public-asset/synthetic-HTTP browser checks",
+    "Coordinator reconciles the tested application and deployment-control patch; after Vercel access/quota recovery, deliberately deploy that selected main milestone once and verify source/assets/browser behavior",
     "Consume C5+ common candidate including98b15344 and both phones own installed receipts",
     "Publish SERVER_PREFLIGHT_READY and freeze compatible target; only then owner START W-A and bounded readonly correlation"
   ],
@@ -117,7 +117,8 @@
   "ownerDecisions": [
     "Retire every Main tweet/post composer entry and profile Posts surface; retain legacy data/routes and newer backend fixes",
     "Remove phone-menu Log out; preserve Settings logout",
-    "Older DM history loads automatically with anchor preservation and explicit retry"
+    "Older DM history loads automatically with anchor preservation and explicit retry",
+    "Deployment cadence: coordinator reconciles all tracks; release meaningful reviewed milestones, not every small edit/report. Publishing Git commits does not authorize an automatic deployment."
   ],
   "sharedRepair": {
     "sha": "98b15344c7461f40dfeca5a7eedb2a9cd72b1170",
@@ -162,5 +163,21 @@
   "peerObservations": {
     "ios": "03:09:30Z receipt acknowledges98b15344 and awaits Android C5; still installed C4",
     "i7Clarification": "No matching retained edge row does not establish that the request never reached the edge, nor identify client/network fault. Cause remains undetermined."
+  },
+  "deploymentCadence": {
+    "ownerInstruction": "Only meaningful milestones deploy; central coordinator reconciles the three tracks. Ordinary commits and reports are not deployments.",
+    "policy": "git.deploymentEnabled=false for all three Vercel projects in the server track",
+    "integrationReady": true,
+    "scope": [
+      "rora-frontend/vercel.json",
+      "rora-landing/vercel.json",
+      "rora-waitlist/vercel.json"
+    ],
+    "applicationCodeChanged": false,
+    "mainUpdated": false,
+    "otherTracksUpdated": false,
+    "coordinatorIntegration": "Config-only change prepared for normal coordinator reconciliation. Other branch snapshots retaining old configs can still trigger Vercel. No other agent branch is modified by this track.",
+    "releaseMethod": "After coordinator reconciliation and affected checks, one deliberate deployment of the selected main SHA for the affected project only. No per-commit or per-report deploy; preserve reserved-window holds.",
+    "manualAccess": "Existing Vercel management credentials403; provider access and quota still required for the pending website release."
   }
 }

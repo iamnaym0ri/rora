@@ -244,3 +244,31 @@ lifting and restoring the hold; docs-only receipts do not force phone binaries.
 
 Owner packet:
 `/mnt/c/Users/roras/Downloads/roraDev/2026-10-05-phase8b-main-closure-server/`.
+
+## Owner deployment-cadence correction
+
+The owner clarified that the central coordinator reconciles all three tracks;
+ordinary commits/reports must not repeatedly deploy. This supersedes earlier
+routine source-to-production cadence. Main and every other agent branch remain
+unchanged in this correction. The server prepares only its configuration/control
+handoff, preserving application code, native artifacts and existing proofs.
+
+`git.deploymentEnabled: false` is set in the server track's three Vercel project
+configs. It prevents Git-triggered deployments from snapshots carrying this
+configuration. There is no Ignored Build Step because canceled builds still consume
+the quota. Other branch snapshots without the change can still deploy; the
+coordinator must incorporate this usable config-only input through its normal
+reconciliation. This is not a claim that all remote branches or dashboard settings
+have already changed. New branches should inherit the reconciled configuration.
+
+After a meaningful tested milestone, deliberately deploy only the affected project
+from the coordinator's selected main commit, outside any reserved measurement
+window. Saving minor fixes, evidence and status receipts continues without releases.
+The already-tested website integration remains a pending significant release;
+there is no need to redeploy the unchanged landing page or waitlist alongside it.
+Vercel access/quota remain required. Read-only checks cannot expose an exact reset
+timestamp through the current403 credentials. The provider documents a24-hour
+quota window; no precise countdown or midnight reset is inferred.
+
+Config validation and preserved-rewrite evidence are recorded in
+`phase8b-product-readiness-server-2026-10-05-evidence/deployment-cadence-validation.json`.
