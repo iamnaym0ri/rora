@@ -229,3 +229,20 @@ bounded watcher picked it up at 03:19Z.
 
 Evidence: `evidence/device/c5-preflight-results.json`. Matching source: C5 on both phones (A16 pr-8 per Android 03:18Z).
 
+## 9. Deployment-control addendum (2026-10-06 ~07:05Z) — iOS compliance
+
+Read `Rora-Deployment-Control-and-C5-Test-Continuation-2026-10-06.md`. From now on the iOS track **does not push**
+`ios/phase-8b-device-testing` (or any branch) until the server's `DEPLOYMENT_CONTROL_READY` covers it: the branch has no
+`git.deploymentEnabled: false` in `rora-frontend/vercel.json` (and no landing/waitlist configs), so a report-only push can
+start a Vercel build. Reports are committed locally and copied to the owner folder; one coherent handoff later.
+
+- State at 07:0xZ: local branch = origin (nothing unpushed; last pushed receipt `6d86117028c61fec2c0081079e3363d514ff69bd`
+  as the addendum records); the iPhone still runs C5 (container `B16B54FB-…`); API health ok, `256b58db`.
+- For the server's trigger map: the iOS track's push events on 5 October (local reflog of the remote refs):
+  18 on `ios/phase-8b-device-testing` between 01:37 and 21:42 Chicago (06:37Z–02:42Z) and 1 on `ios/dm-auto-older`
+  (17:42 Chicago, 22:42Z), all before Vercel's 02:56:33Z rejection; 2 more after it (03:09Z, 03:23Z). Whether each started a
+  preview build is for the server to read from Vercel; GitHub statuses are not readable from here without credentials.
+- W-I plan: the website read-elsewhere step is deferred (`WEBSITE_CASE_PENDING`); read-here covers the new-run-after-read
+  case; everything else proceeds on C5. Owner: plug the iPhone into the iMac by cable before START W-I (it is reachable
+  over the network tunnel, but not over USB, which Web Inspector and the settings session need).
+

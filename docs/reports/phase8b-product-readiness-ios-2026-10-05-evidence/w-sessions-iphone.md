@@ -1,7 +1,9 @@
 # iPhone physical windows — runbook-corrected scripts (iOS track)
 
-Version 2, 2026-10-06 ~02:42Z, aligned to the coordinator's `Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md`
-(owner folder). Supersedes version 1 (git history). Order of the sitting: **W-A (Android leads; iMac paused) → W-I (iMac
+Version 2.1, 2026-10-06 ~07:10Z: aligned to the coordinator's `Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md` and
+`Rora-Deployment-Control-and-C5-Test-Continuation-2026-10-06.md` (owner folder): browser cases that need the newer
+website are deferred and reported as `WEBSITE_CASES_PENDING`; W-A starts on "START W-A — defer website checks".
+Supersedes version 1 (git history). Order of the sitting: **W-A (Android leads; iMac paused) → W-I (iMac
 leads) → W-S (server leads; iPhone does only the requested local action) → W-M (Android segment → iPhone segment →
 shared call/report)**. One controller at a time; the server freezes deployments and correlates read-only.
 
@@ -78,9 +80,10 @@ owner presses Home, then locks (screen off).
 | — | **quiet period** until message 10 + 11:00 (R3) | phone locked, hands off | nothing happens; no probe | clock |
 | 8 | `[8B test] WI1 07 again` | nothing, locked | **re-alert: wake + sound** with 11 unread; "9+" | owner; [Srv] `s:1` and the gap ≥ 10 min |
 | 9 | `[8B test] WI1 08 hidden` | first: Show Previews → **Never** (note old values); lock; check locked **and** unlocked; then restore previews | quiet (< 10 min after 07); both locked and unlocked show only "Rora · You have 9+ new messages" — never a name; a picture iOS draws anyway = U3 | owner (screenshot optional) |
-| 10 | — | on a computer: rorasocial.com as 28, open the hack3r conversation, close it, close the tab | read elsewhere: no change on the phone (no read push); Q2 `dm:2` unread 0 | iMac Q2 (app may be foregrounded on Feed) |
-| 11 | `[8B test] WI1 09 after-read` | lock first | new run: **sound**, "You have 1 new message" replacing the old entry; badge B0+1 | owner; [Srv] `s:1`; Q2 unread 1, same `dm:2` id |
-| 12 | — | tap it | read here: lands in the conversation; badge B0; delivered 0 | Q1, Q2 |
+| 10 | — | **DEFERRED — WEBSITE_CASE_PENDING** (addendum 2026-10-06 §5): read elsewhere needs the newer website; the public site is still C0, which is not substituted | — | recorded pending |
+| 10b | — | tap the delivered entry (**read here**) | lands in the conversation; read; badge B0; delivered 0 | Q1, Q2 |
+| 11 | `[8B test] WI1 09 after-read` | (iMac first routes to Feed) Home, lock | new run after the read: **sound**, "You have 1 new message"; badge B0+1 | owner; [Srv] `s:1`; Q2 unread 1, same `dm:2` id |
+| 12 | — | tap it | read here again: lands in the conversation; badge B0; delivered 0 | Q1, Q2 |
 | 13 | `[8B test] WI1 10 inbox` | (iMac routes to Feed; Rora in front) open the inbox | banner; inbox: one row unread 1 | owner; `wi-inbox-ui` |
 | 14 | — | **real finger swipes** across the six sections (left, right, at each edge, a diagonal/vertical scroll); tap a tab | sections change in order, no wrap, edge start ignored, vertical scroll keeps the section, tap works | iMac reads the selected tab after each gesture |
 | 15 | — | on the `dm:2` row: **Mark read** | unread 0; the requester's watermark moved; badge −1; note whether the delivered entry stays | Q2 before/after; Q1 |
