@@ -3,8 +3,8 @@
   "track": "ios",
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
   "stage": "2. Main (active)",
-  "trackState": "DEPENDENCY_ONLY for the rest of Main: C4 installed in place and Release-archived; every iMac-alone Main check passes on C4; the remaining Main acceptance (W-I, W-S, W-M) needs the owner's physical windows, and W-S §4a needs the server. Not MAIN_IOS_READY",
-  "updatedAtUtc": "2026-10-05T23:02:51Z",
+  "trackState": "IOS_PREFLIGHT_READY for the coordinated Main physical acceptance: the iPhone runs C4 (verified on the device and against the archive); iMac automation PAUSED for W-A; ready to lead W-I on the owner's START W-I; W-S follows the server; not MAIN_IOS_READY",
+  "updatedAtUtc": "2026-10-06T02:41:59Z",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
     "sha": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad",
@@ -82,28 +82,10 @@
   },
   "unresolvedFindings": [
     {
-      "id": "I-1 DM history lost returning from the participant profile (shared; Android A-3)",
-      "owner": "android (shared JS)",
-      "state": "FIXED in C4; PASS on the iPhone (22:5xZ)",
-      "repro": "DM thread, Load older to 80, scrollTop 500, header name -> profile -> Back from profile: 40 newest messages at scrollTop 0 (reproduced twice on B mcb1, 18:4xZ)"
-    },
-    {
-      "id": "I-2 larger-text clipping at 200 % (shared CSS; Android A-4)",
-      "owner": "android (shared CSS); iOS supplies the scale and now the rora:text-scale signal (01a5e36c)",
-      "state": "FIXED in C4; PASS on the iPhone at 135/200 % (Verse Hub card descriptions are clamped at every size by design)",
-      "repro": "AX3 (200 %): Verse Hub tabs Joined/Library/Owned/Create, profile Edit profile and stat labels, Connections/Friends deck tabs, Settings rail labels clip"
-    },
-    {
       "id": "I-3 bottom sheets animate under Reduce Motion (shared CSS; Android A-4)",
       "owner": "android",
       "state": "C4: profile sheet and inbox overlay PASS; comments sheet visual in W-M",
       "repro": "Reduce Motion on: .main-mobile-sheet transition 0.28s/0.3s transform, animation main-mobile-sheet-rise 0.32s (B)"
-    },
-    {
-      "id": "I-4 Verse Command Panel launcher has no click activation (shared; Android A-4)",
-      "owner": "android",
-      "state": "FIXED in C4 (pointer-free click PASS); real VoiceOver in W-M",
-      "repro": "selfVerseCommandLauncher.jsx opens on pointer events or Enter/Space only; a plain click (VoiceOver activation) does nothing"
     },
     {
       "id": "I-5 inbox identity/grouping (shared UI; Android A-1; server v2 live)",
@@ -122,13 +104,25 @@
       "owner": "server (action) / coordinator (scheduling)",
       "state": "prepared",
       "repro": "The server moves a binding only when its named session ended without a detach (pushRegistrationService transferOnce); end-session, logout and password change all detach; idle timeout 30 days. Genuine replacement needs the server to end exactly the iPhone session in the session store, then an ordinary sign-in as mr.jj (scripts §4a-4f)"
+    },
+    {
+      "id": "I-7 transient inbox list stall (observation, not reproduced)",
+      "owner": "server (correlation); android (client UX if it recurs)",
+      "state": "12/12 later samples 1.0-1.25 s; no deployment; no limiter on the route",
+      "repro": "02:34:46Z-~02:36:40Z: three inbox openings on the iPhone stayed on the skeleton; GET /rora/main/inbox/v2?filter=all&limit=50 unanswered until the 12 s client timeout while a parallel unread-count answered in 944 ms; please check API/edge latency for that route and account 28 in that window"
+    },
+    {
+      "id": "I-3 Reduce Motion comments sheet",
+      "owner": "android",
+      "state": "CLOSED in preflight: Feed comments fade 0.16 s, close at once (02:43Z)",
+      "repro": "n/a"
     }
   ],
   "testWindow": {
     "active": "none",
-    "reserved": "none known (no coordinator reservation; android-status and server-status declare none)",
-    "prepared": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/w-sessions-iphone.md (W-I ~45 min, W-S ~25 min, W-M sections)",
-    "acknowledgement": "iOS will record reservations here"
+    "next": "W-A (Android leads; iMac paused), then W-I (iMac leads on START W-I)",
+    "reserved": "owner available; windows run in runbook order",
+    "acknowledgement": "iOS acknowledges W-A: no iPhone automation during it; the owner operates the iPhone only for Android's cues"
   },
   "matchingSource": "ESTABLISHED for C4: iPhone runs C4 21c6ba73 (7e0b1ca7, non-docs identical; installed 22:53:06Z); A16 runs C4 (android-status 22:53:37Z: pr-7 installed 22:46:54Z); server 4a2f0b54 (server-status MAIN_SERVER_STABLE). Different platform binaries/signatures as expected",
   "fixtures": {
@@ -143,9 +137,9 @@
     ]
   },
   "nextRunnableWork": [
-    "run W-I / W-S / W-M on C4 as installed when reserved (scripts: evidence/w-sessions-iphone.md)",
-    "consume any C5 marked integration-ready (merge, build, install, archive, checks); docs-only commits do not need rebuilds",
-    "stage 3 inventory prepared (evidence/verse-inventory-iphone.md); no V execution before the coordinator opens it"
+    "wait for START W-I (after W_A_DONE); then run W-I per the scripts, one cue at a time, preserving the 10-minute re-alert interval",
+    "W-S: perform only the server-requested local actions",
+    "W-M: iPhone segment after Android's"
   ],
   "deviceChecksOnC0": {
     "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c0-mcc0n1-results.json",
@@ -207,5 +201,29 @@
     "Reserve W-S (~25 min): owner + the server for §4a (end exactly the named iPhone session in the session store, no detach)",
     "Reserve W-M sections: VoiceOver, photo/file pickers and camera permission, one call, playback/export, keyboard, Report submission with the server",
     "Discard the unsent 'Shared from Rora' compose in Mail"
-  ]
+  ],
+  "checkpoint": "IOS_PREFLIGHT_READY",
+  "preflight": {
+    "state": "IOS_PREFLIGHT_READY",
+    "verifiedUtc": "2026-10-06T02:27Z-02:45Z",
+    "runbook": "Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md (coordinator)",
+    "testBaseline": {
+      "application": "C4 21c6ba73172838347093ef9b8c3755ef9e932e04",
+      "iosMerge": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad (non-docs identical to C4)",
+      "server": "4a2f0b542090ffe3f48935fae3b676febff0ebe4 per /health at 02:41Z (SERVER_PREFLIGHT_READY not yet published at 02:45Z)"
+    },
+    "installed": "com.rorasocial.app 1.0.0 (1) in bundle container 6C819119-FEDD-43C0-A6CE-8DA8DBDF07E2 (the C4 install of 22:53:06Z); CoreDevice stash of the last install = App 864a5968…, NSE dea4ed70…, index bec1e8de…; installed-copy re-verified: codesign OK, team 9W8CN9V8NR, IDs, entitlements (aps development, applinks, communication, keychain groups), web manifest 84cc740b…",
+    "archive": "c4-release-7e0b1ca7.xcarchive re-verified: App a347da17…, NSE 9ce931ad…, codesign OK, 0 debug dylibs, web manifest 84cc740b (= installed); Apple Development, not distribution",
+    "device": "iPhone 11, iOS 27.0, booted, Developer Mode, DDI, paired, tunnel connected",
+    "account": "28 iamnaym0ri signed in; owner record 28",
+    "binding": "native binding check: active (618 ms) at 02:31Z; notificationCapabilities 2 (extension + shared credential storage); binding tag prefix 1fe7994b",
+    "permission": "notifications granted; 0 delivered",
+    "counts": "/push/badge 2 (messages 0, inbox 2); inbox v2 count activity 2 / messages 0; Messages rail 0; dm:2 unread 0",
+    "network": "online; API reached in 314-831 ms",
+    "settings": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false",
+    "pendingFixtures": "none: no unresolved send in the recovery store; tap journal empty; no test harness or credential-bearing tooling in the build; one 9 h-old DM composer draft for 28 left untouched",
+    "automation": "PAUSED for W-A (no device driving, app control, probes, sends or reads until START W-I); no watcher left running",
+    "scripts": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/w-sessions-iphone.md (v2, runbook-corrected: W-I run label WI1, W-S iPhone actions, W-M iPhone segment)",
+    "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/preflight-results.json"
+  }
 }

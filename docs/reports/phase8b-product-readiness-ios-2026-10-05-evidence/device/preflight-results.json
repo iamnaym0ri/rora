@@ -1,0 +1,326 @@
+{
+ "label": "IOS preflight for the coordinated Main physical acceptance (runbook 2026-10-05)",
+ "atUtc": "2026-10-06T02:27Z-02:45Z",
+ "controller": "iMac Claude alone; no message, no inbox action, no account change, no app replacement",
+ "source": {
+  "c4": "21c6ba73172838347093ef9b8c3755ef9e932e04",
+  "iosMerge": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad",
+  "nonDocsDiff": "0 files (C4 vs 7e0b1ca7; C4 vs iOS tip f1537487)"
+ },
+ "artifacts": {
+  "installedDebugCopy": {
+   "path": "~/.cache/rora-ios-tooling/artifacts/c4-7e0b1ca7/App.app",
+   "sha256": {
+    "App": "864a59683cfb7e82da4dd829b2d3857033e4f7d78a0143d8dcae3294fb6777e5",
+    "NSE": "dea4ed701b60ff527c68ea89aec8523c167567bfc8e48d6a0b37c775dec9a7ba",
+    "index.html": "bec1e8de8d79229dc32498d96081dd03391f144b0949348a119edd125c060f20"
+   },
+   "webManifest": "159 files 84cc740b1830c9973d08ff1693baa70e3ab424d2da00132cb356b63a706dd003",
+   "codesign": "verify --deep --strict OK",
+   "identity": "team 9W8CN9V8NR, com.rorasocial.app 1.0.0 (1), extension com.rorasocial.app.NotificationService, web view host app.rorasocial.com",
+   "entitlements": "aps-environment development; applinks app.rorasocial.com + rorasocial.com; communication notifications; keychain 9W8CN9V8NR.com.rorasocial.app + .notifications (extension: .notifications only)",
+   "debugDylibs": 4
+  },
+  "releaseArchive": {
+   "path": "~/.cache/rora-ios-tooling/archives/c4-release-7e0b1ca7.xcarchive",
+   "sha256": {
+    "App": "a347da17bd5352586b366852e1e76fcae23265db41ad9999544a3b29dba48187",
+    "NSE": "9ce931ad85045e550c2acb9c2bd6b4f63dc2bb419ca8a0651119e37a1bdc7658",
+    "index.html": "bec1e8de8d79229dc32498d96081dd03391f144b0949348a119edd125c060f20"
+   },
+   "webManifest": "159 files 84cc740b (= installed)",
+   "codesign": "OK",
+   "identity": "same",
+   "entitlements": "same",
+   "debugDylibs": 0,
+   "distributionProof": false
+  },
+  "harnessMarkers": "none in native binaries; the only 'rora-cmd' strings are the Verse launcher's CSS class rora-cmd-launcher"
+ },
+ "device": {
+  "model": "iPhone 11 (iPhone12,1)",
+  "os": "iOS 27.0",
+  "state": "booted, Developer Mode, DDI services, paired, tunnel connected",
+  "installedApp": "com.rorasocial.app 1.0.0 (1), bundle container 6C819119-FEDD-43C0-A6CE-8DA8DBDF07E2 (the C4 install of 22:53:06Z)",
+  "lastInstallFromThisMac": "CoreDevice stash 2026-10-05T22:53:01Z: App 864a5968…, NSE dea4ed70…, index bec1e8de… (= C4)"
+ },
+ "appState": {
+  "at": "2026-10-06T02:30:05.380Z",
+  "path": "/profile/rora",
+  "online": true,
+  "apiReachMs": 314,
+  "account": {
+   "id": 28,
+   "username": "iamnaym0ri"
+  },
+  "pushBadge": {
+   "badge": 2,
+   "messages": 0,
+   "inbox": 2,
+   "account": 28
+  },
+  "inboxV2Count": {
+   "version": 2,
+   "account": 28,
+   "activity": 2,
+   "messages": 0,
+   "count": 2
+  },
+  "messagesRail": {
+   "direct": 0,
+   "lookInto": 0,
+   "total": 0
+  },
+  "notificationCapabilities": {
+   "notifications": 2,
+   "extension": true,
+   "credentialStorage": true
+  },
+  "permission": {
+   "receive": "granted"
+  },
+  "delivered": 0,
+  "ownerRecord": {
+   "account": "28",
+   "keys": [
+    "v",
+    "account"
+   ]
+  },
+  "bindingRecord": {
+   "v": 1,
+   "installationId": "<present>",
+   "tagPrefix": "1fe7994b"
+  },
+  "installationHint": {
+   "v": 1,
+   "id": "<present>"
+  },
+  "recovery": {
+   "rows": 1,
+   "byType": {
+    "draft": 1
+   },
+   "accounts": [
+    28
+   ],
+   "oldestAgeMin": 534,
+   "unresolvedSubmissions": []
+  },
+  "tapJournal": 2,
+  "textSize": {
+   "inline": "",
+   "marker": null
+  },
+  "reducedMotion": false
+ },
+ "tapJournalAndBinding": {
+  "taps": [],
+  "recoveryDraft": {
+   "type": "draft",
+   "keyPrefix": "draft:message",
+   "textChars": null
+  },
+  "nativeBindingCheck": "active",
+  "bindingCheckMs": 618,
+  "path": "/profile/rora"
+ },
+ "accessibilitySettings": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false",
+ "w_i_probesValidated": {
+  "q1": {
+   "at": "2026-10-06T02:34:11.848Z",
+   "path": "/main/feed",
+   "vis": "visible",
+   "owner": "28",
+   "serverBadge": {
+    "badge": 2,
+    "messages": 0,
+    "inbox": 2,
+    "account": 28
+   },
+   "delivered": 0,
+   "deliveredItems": []
+  },
+  "q2": {
+   "at": "2026-10-06T02:34:25.235Z",
+   "v2": 200,
+   "account": 28,
+   "rows": 11,
+   "dupIds": 0,
+   "dm": [
+    {
+     "id": "dm:2",
+     "kind": "dm",
+     "unread": 0,
+     "label": "0",
+     "status": "read",
+     "ack": false,
+     "user": "mr.jj",
+     "title": "@mr.jj",
+     "pic": "ref",
+     "body": null,
+     "msg": "@mr.jj · Conversation activity",
+     "senders": 0
+    }
+   ],
+   "counts": {
+    "activity": 2,
+    "messages": 0,
+    "count": 2
+   },
+   "v2count": {
+    "version": 2,
+    "account": 28,
+    "activity": 2,
+    "messages": 0,
+    "count": 2
+   },
+   "rail": {
+    "direct": 0,
+    "lookInto": 0,
+    "total": 0
+   },
+   "badge": {
+    "badge": 2,
+    "messages": 0,
+    "inbox": 2,
+    "account": 28
+   }
+  },
+  "q7": {
+   "at": "2026-10-06T02:34:32.905Z",
+   "onLine": true,
+   "reached": true,
+   "status": 200,
+   "ms": 712
+  },
+  "threadCues": {
+   "at": "2026-10-06T02:34:54.011Z",
+   "s": 200,
+   "n": 60,
+   "compositeCursor": true,
+   "cues": {}
+  }
+ },
+ "reducedMotionFeedComments": {
+  "on": {
+   "reduce": true,
+   "button": "0 comments",
+   "opening": {
+    "panel": {
+     "cls": "main-media-tile-comments is-open",
+     "animation": "main-reduced-motion-fade 0.16s",
+     "transition": "none 0s",
+     "transform": "matrix(1, 0, 0, 1, 0, 0)",
+     "opacity": "0.625482"
+    },
+    "inner": {
+     "cls": "main-media-tile-comments-inner",
+     "animation": "none 0s",
+     "transition": "none 0s",
+     "transform": "none",
+     "opacity": "1"
+    }
+   },
+   "openSettled": {
+    "cls": "main-media-tile-comments is-open",
+    "animation": "main-reduced-motion-fade 0.16s",
+    "transition": "none 0s",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "opacity": "1"
+   },
+   "closeButton": "Close comments",
+   "closing": {
+    "cls": "main-media-tile-comments",
+    "animation": "none 0s",
+    "transition": "visibility 0s",
+    "transform": "matrix(1, 0, 0, 1, 0, 307.046875)",
+    "opacity": "1"
+   },
+   "closedOpen": false
+  },
+  "off": {
+   "reduce": false,
+   "button": "0 comments",
+   "opening": {
+    "panel": {
+     "cls": "main-media-tile-comments is-open",
+     "animation": "none 0s",
+     "transition": "transform 0.28s",
+     "transform": "matrix(1, 0, 0, 1, 0, 97.580124)",
+     "opacity": "1"
+    },
+    "inner": {
+     "cls": "main-media-tile-comments-inner",
+     "animation": "none 0s",
+     "transition": "transform 0.26s",
+     "transform": "none",
+     "opacity": "1"
+    }
+   },
+   "openSettled": {
+    "cls": "main-media-tile-comments is-open",
+    "animation": "none 0s",
+    "transition": "transform 0.28s",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "opacity": "1"
+   },
+   "closeButton": "Close comments",
+   "closing": {
+    "cls": "main-media-tile-comments",
+    "animation": "none 0s",
+    "transition": "visibility, transform 0s, 0.24s",
+    "transform": "matrix(1, 0, 0, 1, 0, 184.522446)",
+    "opacity": "1"
+   },
+   "closedOpen": false
+  },
+  "result": "PASS: with Reduce Motion the Feed media-tile comments open with main-reduced-motion-fade 0.16 s, no transform transition, and close at once (visibility only); default motion keeps its 0.28 s rise and 0.24 s close. Closes the C4 'comments sheet not located' carry-over. A first try pressed 'open discussion in this Verse', which navigated into /verse/my-liblary/feed; the app was returned to /main/feed"
+ },
+ "observationInboxListStall": {
+  "what": "three openings of the iPhone's inbox overlay between 02:34:46Z and ~02:36:40Z stayed on the loading skeleton; the traced app request GET /rora/main/inbox/v2?filter=all&limit=50 got no answer and hit the client's 12 s axios timeout (12,003 ms; loadend status 0)",
+  "sameWindow": "the app's /inbox/v2/unread-count XHR started 10 s into that hang finished 200 in 944 ms; a probe fetch of /inbox/v2?filter=all&limit=100 at 02:34:25Z finished 200 in ~1.3 s",
+  "after": "the app's own retry at ~02:37:08Z: 200 in 1,150 ms; 12/12 sampled list GETs at 02:38Z: 1,042-1,251 ms (p50 1,150), counts 794-1,030 ms; all 200",
+  "ruledOut": "no limiter or slow-down on GET /inbox/v2 (server source); HTTP/2 through Cloudflare (no per-host connection cap); API health deployedSha 4a2f0b54 throughout (no deployment)",
+  "notes": "the WebView document had been reloaded ~02:28Z (iOS likely ended the web content process during hours in the background); UX during the stall: skeleton for up to 12 s, then 'Failed to load inbox.'; reopening retries",
+  "status": "not reproduced; likely transient; for server correlation of GET /rora/main/inbox/v2 (account 28) latency 02:34-02:37Z",
+  "sample": {
+   "at": "2026-10-06T02:38:47.395Z",
+   "list": {
+    "n": 12,
+    "min": 1042,
+    "p50": 1150,
+    "max": 1251,
+    "over5s": 0,
+    "statuses": [
+     200
+    ]
+   },
+   "count": {
+    "n": 12,
+    "min": 794,
+    "p50": 826,
+    "max": 1030,
+    "over5s": 0,
+    "statuses": [
+     200
+    ]
+   },
+   "listRaw": [
+    1192,
+    1243,
+    1042,
+    1150,
+    1150,
+    1152,
+    1178,
+    1105,
+    1135,
+    1251,
+    1146,
+    1048
+   ]
+  }
+ },
+ "fixtures": "none pending: no unresolved send in the recovery store, tap journal empty; one 9 h-old DM composer draft for account 28 (owner's or an earlier session's; untouched)"
+}

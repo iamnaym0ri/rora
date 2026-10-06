@@ -5,11 +5,10 @@
 **Evidence:** `phase8b-product-readiness-ios-2026-10-05-evidence/`. **Owner copy:**
 `/Users/josh/Downloads/roraDev/2026-10-05-phase8b-main-closure-ios/`. **Living report:** updated in place.
 
-**Track state (23:0xZ): C4 installed and archived; every iMac-alone Main check passes; the rest of Main needs the
-owner's physical windows.** The iPhone runs **C4 = Android `21c6ba73`** (via iOS merge `7e0b1ca7`, non-docs tree
-identical), the A16 runs C4 (`pr-7`, per android-status.json), the server is `4a2f0b54` (MAIN_SERVER_STABLE): **the same
-reviewed application source on both phones.** Not `MAIN_IOS_READY` yet: W-I, W-S and W-M (sound/wake, taps, re-alert,
-binding replacement, VoiceOver, pickers, call, offline) need the owner, and W-S §4a needs the server (§4).
+**Track state (2026-10-06 02:45Z): `IOS_PREFLIGHT_READY`** for the coordinator's physical-acceptance runbook (§8).
+The iPhone runs **C4 = Android `21c6ba73`** (iOS merge `7e0b1ca7bcce27b0a39940d257ee113f61f32cad`, non-docs identical),
+re-verified on the device and against the Release archive; account 28, binding active. iMac automation is paused for
+Android's W-A; the iMac leads W-I on the owner's START W-I. Not `MAIN_IOS_READY` until W-I, W-S and W-M are done.
 
 ## 1. Orientation (fresh session, 20:1xZ)
 
@@ -188,3 +187,27 @@ window's "go".
 
 No message, post or inbox action. Entering `myarchive` records the account's own Verse activity, as in I-0.
 Owner: discard the unsent "Shared from Rora" compose in iOS Mail (from 18:39:45Z).
+
+## 8. Coordinated physical acceptance — iPhone preflight (2026-10-06 02:27Z–02:45Z)
+
+Runbook: `Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md`. iMac alone, read-only apart from the items marked;
+evidence `evidence/device/preflight-results.json`.
+
+| Check | Result |
+| --- | --- |
+| Source | C4 `21c6ba73` = iOS merge `7e0b1ca7` for every non-docs file (also against the iOS tip) |
+| Installed | `com.rorasocial.app` 1.0.0 (1) in container `6C819119-…` = the C4 install of 22:53:06Z; CoreDevice's stash of the last install = App `864a5968…`, NSE `dea4ed70…`, index `bec1e8de…`; the installed copy re-verified (codesign, team, IDs, entitlements, web manifest `84cc740b…`) |
+| Archive | `c4-release-7e0b1ca7` re-verified: App `a347da17…`, NSE `9ce931ad…`, codesign OK, 0 debug dylibs, same web manifest; Apple Development (not distribution) |
+| Device | iOS 27.0, Developer Mode, DDI, paired, tunnel connected |
+| App state | account 28; native binding check **active** (618 ms); capabilities protocol 2; permission granted; 0 delivered; badge 2 (messages 0, inbox 2); `dm:2` unread 0; online (API 314–831 ms); Large text, Reduce Motion off |
+| Leftovers | no unresolved send, empty tap journal, no harness in the build; one 9 h-old DM draft for 28 left untouched |
+| Reduce Motion, Feed comments (C4 carry-over, done now while no window was active) | **PASS**: 0.16 s fade, no transform, closes at once; default keeps its 0.28 s rise |
+| W-I probes | Q1, Q2, Q7, thread-cue counter validated read-only; inbox-UI probe made to wait for rows |
+| Scripts | `evidence/w-sessions-iphone.md` v2 (runbook-corrected): W-I `WI1` 24 numbered cues incl. 1/2/9+, warm/cold taps, suppression, real 10-minute re-alert, hidden previews, read elsewhere/here, inbox actions and real swipes, offline with draft survival, selective enrichment failure; W-S iPhone actions for both server-led cases; W-M iPhone segment |
+
+**Observation for the server (not reproduced, not claimed as a defect):** between 02:34:46Z and ~02:36:40Z three
+openings of the iPhone's inbox stayed on the loading skeleton; the traced `GET /rora/main/inbox/v2?filter=all&limit=50`
+went unanswered until the client's 12 s timeout while a parallel unread-count answered in 944 ms. The app's retry at
+~02:37Z took 1.15 s and 12/12 sampled list requests at 02:38Z took 1.04–1.25 s. No deployment (health `4a2f0b54`), no
+limiter on the route, HTTP/2 via Cloudflare. Server: please check that route's latency for account 28 in that window.
+
