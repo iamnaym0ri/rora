@@ -4,7 +4,7 @@
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
   "trackState": "ANDROID_PREFLIGHT_READY on C4 (A16 verified 02:29Z, 6 Oct); W-A prepared, not started (no test traffic sent); waiting for SERVER_PREFLIGHT_READY, IOS_PREFLIGHT_READY and the owner's START W-A; not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-06T02:30:27Z",
+  "updatedAtUtc": "2026-10-06T02:36:28Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -199,8 +199,9 @@
   ],
   "testWindow": {
     "active": "none",
-    "reserved": "W-A next (Android leads) after all three preflights and the owner's START W-A",
-    "acknowledgement": "Android sends no test traffic, changes no account and runs no inbox action before START W-A"
+    "next": "W-A (Android leads), after SERVER_PREFLIGHT_READY, IOS_PREFLIGHT_READY and the owner's START W-A",
+    "prepared": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/w-a-plan.md (run WA1: cues 0-7, G; tools wa-send-cases.mjs, inbox-live-step.mjs, wa-inbox-swipes.mjs, inbox-expiry-live.mjs, wa-peer-watch.mjs, wa-shared-verse-return.mjs)",
+    "acknowledgement": "no test traffic, account change or inbox action before START W-A; during W-I, W-S and the iPhone's W-M segment Android automation is paused"
   },
   "nextRunnableWork": [
     "W-A with the owner: inbox live traffic (iPhone sends 1, then 1, then 8 [8B test] messages to the A16 with the DM closed; then Mark read / Dismiss + 1 more / Mark all read live) using scripts/inbox-live-step.mjs; send/lost-response cases with msgs-closure-check.mjs",
