@@ -5,7 +5,7 @@
 **Evidence:** `phase8b-product-readiness-ios-2026-10-05-evidence/`. **Owner copy:**
 `/Users/josh/Downloads/roraDev/2026-10-05-phase8b-main-closure-ios/`. **Living report:** updated in place.
 
-**Track state (2026-10-06 02:45Z): `IOS_PREFLIGHT_READY`** for the coordinator's physical-acceptance runbook (§8).
+**Track state (2026-10-06 02:42Z): `IOS_PREFLIGHT_READY`** for the coordinator's physical-acceptance runbook (§8).
 The iPhone runs **C4 = Android `21c6ba73`** (iOS merge `7e0b1ca7bcce27b0a39940d257ee113f61f32cad`, non-docs identical),
 re-verified on the device and against the Release archive; account 28, binding active. iMac automation is paused for
 Android's W-A; the iMac leads W-I on the owner's START W-I. Not `MAIN_IOS_READY` until W-I, W-S and W-M are done.
@@ -188,7 +188,7 @@ window's "go".
 No message, post or inbox action. Entering `myarchive` records the account's own Verse activity, as in I-0.
 Owner: discard the unsent "Shared from Rora" compose in iOS Mail (from 18:39:45Z).
 
-## 8. Coordinated physical acceptance — iPhone preflight (2026-10-06 02:27Z–02:45Z)
+## 8. Coordinated physical acceptance — iPhone preflight (2026-10-06 02:26Z–02:42Z)
 
 Runbook: `Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md`. iMac alone, read-only apart from the items marked;
 evidence `evidence/device/preflight-results.json`.

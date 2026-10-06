@@ -1,6 +1,6 @@
 {
  "label": "IOS preflight for the coordinated Main physical acceptance (runbook 2026-10-05)",
- "atUtc": "2026-10-06T02:27Z-02:45Z",
+ "atUtc": "2026-10-06T02:26Z-02:42Z",
  "controller": "iMac Claude alone; no message, no inbox action, no account change, no app replacement",
  "source": {
   "c4": "21c6ba73172838347093ef9b8c3755ef9e932e04",

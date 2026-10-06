@@ -205,12 +205,12 @@
   "checkpoint": "IOS_PREFLIGHT_READY",
   "preflight": {
     "state": "IOS_PREFLIGHT_READY",
-    "verifiedUtc": "2026-10-06T02:27Z-02:45Z",
+    "verifiedUtc": "2026-10-06T02:26Z-02:42Z",
     "runbook": "Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md (coordinator)",
     "testBaseline": {
       "application": "C4 21c6ba73172838347093ef9b8c3755ef9e932e04",
       "iosMerge": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad (non-docs identical to C4)",
-      "server": "4a2f0b542090ffe3f48935fae3b676febff0ebe4 per /health at 02:41Z (SERVER_PREFLIGHT_READY not yet published at 02:45Z)"
+      "server": "4a2f0b542090ffe3f48935fae3b676febff0ebe4 per /health at 02:41Z (SERVER_PREFLIGHT_READY not yet published at 02:42Z)"
     },
     "installed": "com.rorasocial.app 1.0.0 (1) in bundle container 6C819119-FEDD-43C0-A6CE-8DA8DBDF07E2 (the C4 install of 22:53:06Z); CoreDevice stash of the last install = App 864a5968…, NSE dea4ed70…, index bec1e8de…; installed-copy re-verified: codesign OK, team 9W8CN9V8NR, IDs, entitlements (aps development, applinks, communication, keychain groups), web manifest 84cc740b…",
     "archive": "c4-release-7e0b1ca7.xcarchive re-verified: App a347da17…, NSE 9ce931ad…, codesign OK, 0 debug dylibs, web manifest 84cc740b (= installed); Apple Development, not distribution",

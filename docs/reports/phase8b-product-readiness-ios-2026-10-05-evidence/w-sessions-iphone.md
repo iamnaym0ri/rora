@@ -1,6 +1,6 @@
 # iPhone physical windows — runbook-corrected scripts (iOS track)
 
-Version 2, 2026-10-06 ~02:45Z, aligned to the coordinator's `Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md`
+Version 2, 2026-10-06 ~02:42Z, aligned to the coordinator's `Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md`
 (owner folder). Supersedes version 1 (git history). Order of the sitting: **W-A (Android leads; iMac paused) → W-I (iMac
 leads) → W-S (server leads; iPhone does only the requested local action) → W-M (Android segment → iPhone segment →
 shared call/report)**. One controller at a time; the server freezes deployments and correlates read-only.
