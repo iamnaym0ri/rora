@@ -1,0 +1,48 @@
+{
+  "atUtc": "2026-10-06T18:21:22.414Z",
+  "worker": {
+    "id": "874e9ad4-a838-4a4c-897f-893e092eb0ca",
+    "status": "SLEEPING",
+    "source": "1941fe5ef4d6d41136f347e2a6946315b646930c"
+  },
+  "configured": [
+    {
+      "name": "GOOGLE_VISION_API_KEY",
+      "present": true
+    },
+    {
+      "name": "GOOGLE_VIDEO_INTELLIGENCE_API_KEY",
+      "present": false
+    },
+    {
+      "name": "GOOGLE_APPLICATION_CREDENTIALS",
+      "present": false
+    },
+    {
+      "name": "GOOGLE_SERVICE_ACCOUNT_JSON",
+      "present": false
+    },
+    {
+      "name": "GCP_SERVICE_ACCOUNT_JSON",
+      "present": false
+    },
+    {
+      "name": "RORA_CSAM_PROVIDER",
+      "present": false
+    },
+    {
+      "name": "RORA_CSAM_ENDPOINT",
+      "present": false
+    },
+    {
+      "name": "RORA_CSAM_API_KEY",
+      "present": false
+    },
+    {
+      "name": "RORA_SCAN_MAX_INLINE_BYTES",
+      "present": false
+    }
+  ],
+  "otherGoogleVariableNames": [],
+  "changesMade": false
+}

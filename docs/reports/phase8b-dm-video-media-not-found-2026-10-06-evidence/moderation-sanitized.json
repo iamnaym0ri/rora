@@ -1,0 +1,62 @@
+{
+  "atUtc": "2026-10-06T18:19:40.142Z",
+  "states": [
+    {
+      "subject_type": "main_dm_message",
+      "subject_id": "237",
+      "visibility_state": "visible",
+      "decision_state": "clean",
+      "created_at": "2026-10-06T15:17:40.035Z",
+      "updated_at": "2026-10-06T15:17:39.981Z"
+    },
+    {
+      "subject_type": "main_dm_message",
+      "subject_id": "251",
+      "visibility_state": "visible",
+      "decision_state": "clean",
+      "created_at": "2026-10-06T15:30:06.383Z",
+      "updated_at": "2026-10-06T15:30:06.312Z"
+    },
+    {
+      "subject_type": "main_dm_message",
+      "subject_id": "274",
+      "visibility_state": "visible",
+      "decision_state": "clean",
+      "created_at": "2026-10-06T17:32:55.433Z",
+      "updated_at": "2026-10-06T17:32:55.373Z"
+    },
+    {
+      "subject_type": "main_dm_message",
+      "subject_id": "278",
+      "visibility_state": "quarantined",
+      "decision_state": "pending_review",
+      "created_at": "2026-10-06T18:10:33.686Z",
+      "updated_at": "2026-10-06T18:10:42.084Z"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "23",
+      "subject_type": "main_dm_message",
+      "subject_id": "278",
+      "media_type": "video",
+      "status": "done",
+      "attempts": 1,
+      "created_at": "2026-10-06T18:10:33.758Z",
+      "updated_at": "2026-10-06T18:10:42.084Z",
+      "outcome": {
+        "action": "manual",
+        "provider": "none",
+        "reason": "GOOGLE_VIDEO_INTELLIGENCE_API_KEY not set; video goes to human review",
+        "reasonCodes": [],
+        "successfulVideoClassifierVerdict": false
+      }
+    }
+  ],
+  "copyright": [
+    {
+      "object_restricted": false,
+      "message_restricted": false
+    }
+  ]
+}
