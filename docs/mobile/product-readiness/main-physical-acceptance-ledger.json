@@ -1,17 +1,21 @@
 {
   "schema": "rora-main-physical-acceptance-ledger/1",
-  "updatedAtUtc": "2026-10-06T03:01:38.917171+00:00",
+  "updatedAtUtc": "2026-10-06T06:04:34.396012+00:00",
   "scope": "One shared ledger; device receipts remain primary for physical results",
   "runbook": "Coordinated Main physical acceptance2026-10-05",
   "baseline": {
-    "application": "C4 plus usable98b15344 repair; combined C5+ pending",
+    "application": "C5 be3ba72de6b59665fafd4b3652d68412eba85fdc; A16 pr-8; iOS a835b42fb66d14f1b943d2123ce10130244c438d code-identical",
     "server": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
     "accounts": [
       28,
       30
     ],
     "push": "r5/protocol2/APNs development",
-    "website": "C0 still deployed; C4+repair blocked by Vercel quota"
+    "website": "C0 still deployed; C4+repair blocked by Vercel quota",
+    "deviceReceiptShas": {
+      "android": "095127156998d81f02435c0600a868942c1714ea",
+      "ios": "6d86117028c61fec2c0081079e3363d514ff69bd"
+    }
   },
   "evidenceTiers": [
     "synthetic unit/browser",
@@ -199,5 +203,24 @@
     }
   ],
   "groupOnlyDependency": "Existing controlled adult54 access/eligibility to be asked once by window lead; continue two-account cases if unavailable.",
-  "preflightState": "SERVER_PREFLIGHT_WAITING_DEPENDENCIES"
+  "preflightState": "SERVER_PREFLIGHT_WAITING_DEPENDENCIES",
+  "mobileTestingReadiness": {
+    "technicalState": "READY_FOR_PHONE_ONLY_CASES",
+    "checkedAtUtc": "2026-10-06T06:02:39.871Z",
+    "backendDeploymentNeeded": false,
+    "rootLoginNeededNow": false,
+    "phoneApplication": "be3ba72de6b59665fafd4b3652d68412eba85fdc",
+    "websiteAcceptance": "PENDING: oldC0 public website; Vercel rollout blocked",
+    "runbookStartGate": "Original Step0 requires website rollout before full SERVER_PREFLIGHT_READY. Not silently waived.",
+    "recommendation": "Owner may authorize START W-A \u2014 defer website checks. Run phone-only cases under fixed C5/backend256b58db, Android then iPhone with explicit transitions; preserve every browser-dependent case as pending.",
+    "scopeExceptionApproved": false,
+    "browserDependencies": [
+      "W-A step 6 read elsewhere",
+      "W-I step 10 and dependent step 11 baseline",
+      "W-S normal session UI and browser peer sends"
+    ],
+    "windowStarted": false,
+    "collector": "STOPPED; start bounded read-only collection on the agreed owner cue",
+    "fullServerPreflightReady": false
+  }
 }
