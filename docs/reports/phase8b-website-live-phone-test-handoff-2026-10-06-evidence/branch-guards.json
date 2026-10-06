@@ -1,0 +1,77 @@
+{
+  "checkedAtUtc": "2026-10-06T14:44:00.177Z",
+  "guards": [
+    {
+      "branch": "main",
+      "sha": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "branch": "main",
+      "sha": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "branch": "main",
+      "sha": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "branch": "android/phase8b-device-testing",
+      "sha": "745facd2e4724fab5821894a78d30a54cbb83676",
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "branch": "android/phase8b-device-testing",
+      "sha": "745facd2e4724fab5821894a78d30a54cbb83676",
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "branch": "android/phase8b-device-testing",
+      "sha": "745facd2e4724fab5821894a78d30a54cbb83676",
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "branch": "ios/phase-8b-device-testing",
+      "sha": "e514be1bd303252b9fc3a96b1cee4ac571ac0bfd",
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "branch": "ios/phase-8b-device-testing",
+      "sha": "e514be1bd303252b9fc3a96b1cee4ac571ac0bfd",
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "branch": "ios/phase-8b-device-testing",
+      "sha": "e514be1bd303252b9fc3a96b1cee4ac571ac0bfd",
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "branch": "server/phase8b-main-closure",
+      "sha": "301b589119521afddc7b8e80336bd8feb3c5a417",
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "branch": "server/phase8b-main-closure",
+      "sha": "301b589119521afddc7b8e80336bd8feb3c5a417",
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "branch": "server/phase8b-main-closure",
+      "sha": "301b589119521afddc7b8e80336bd8feb3c5a417",
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ]
+}

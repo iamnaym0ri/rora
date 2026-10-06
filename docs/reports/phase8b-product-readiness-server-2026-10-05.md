@@ -1,16 +1,8 @@
 # Product readiness — server, 5 October 2026
 
-**Current checkpoint: DEPLOYMENT_CONTROL_READY (6 October, 07:15Z).** Both C5
-device receipts are consumed. The API and dispatcher remain healthy on
-`256b58db`; Vercel access is restored. All three Vercel guards are present on
-the four active branches, and seven Railway Git autodeploy triggers are disabled.
-No application release occurred. The public website remains C0 and awaits one
-coordinator-selected release. The 6 October addendum permits independent phone
-cases before website acceptance; the next cue is `START W-A — defer website checks`.
-See `phase8b-deployment-control-2026-10-06.md` for the control handoff and evidence.
-No measurement window or watcher is active. This is not MAIN_SERVER_STABLE or
-physical Main acceptance. The coordinator declares M and opens the broader Verse
-phase only after all tracks finish the required windows.
+**Current checkpoint: SERVER_PREFLIGHT_READY for W-A/W-I including website (6 October, 14:41Z).** Owner-authorized frontend release `e913970e` is READY and both public aliases serve the verified new bundle. Five deployed-bundle browser checks pass with synthetic HTTP. API/dispatcher remain healthy on `256b58db`; both C5 phone receipts are consumed and ordinary account bindings remain active. The website deferral is removed: include the browser-dependent cases in their coordinated windows. Deployment guards remain in place and the release freeze resumes. Collector stopped; await owner `START W-A`.
+
+Saved root admin session now returns401; privately reauthenticate before W-M. This does not block W-A/W-I, but full moderation readiness is not claimed. No physical acceptance case or Main completion is claimed. See `phase8b-website-live-phone-test-handoff-2026-10-06.md` for the pasteable current baseline and evidence. Earlier timestamped observations below are retained as history and are superseded where they describe C0 or root readiness.
 
 The coordinated physical-acceptance runbook in the owner's `rora/docs/parking.md`
 supersedes stale next-step lists. Original dirty `rora` and `rora-p8b-r3` worktrees
@@ -335,3 +327,11 @@ not started, and collectors remain stopped. Evidence:
 `phase8b-product-readiness-server-2026-10-05-evidence/c5-phone-compatibility.json`
 and `c5-live-preflight.json`. Only the assigned server receipt/ledger/report
 are updated; coordinator retains reconciliation of main and the other tracks.
+
+## Owner-authorized website release — 6 October 14:41Z
+
+The owner selected the prepared reviewed frontend release. One production deployment `dpl_HEQbXXKpqdxCPSaQzULBv2x1eHiS` was admitted at14:34:06Z and READY14:34:58Z from main `e913970e5d3b1c832f7a988f547eb0faa2b8b3f5`. Both app aliases serve `/assets/index-u7rCeL4Q.js`, SHA256 `98db32312cbbfa4c2b5561b5121ade27d33c07845722c7e544e4edd216c94d1d`,4,167,317bytes. Five deployed-bundle browser checks pass in27seconds. Only public assets were fetched; authenticated APIs were local synthetic fixtures and other traffic denied. Actual phone/browser acceptance remains pending.
+
+Railway readback14:40:56Z confirms all7 Git autodeploys disabled and active/latest deployments unchanged; API/dispatcher retain256b58db. Vercel landing/waitlist targets unchanged; only this deliberate frontend deployment exists since guard activation.12 branch/config readbacks confirm guards retained. No new migration/env change. A first read with the cached Railway CLI credential returned Not Authorized; the existing configured BUILD_RAILWAY_TOKEN read succeeded without changing credentials.
+
+Readonly preflight14:41:14Z confirms same-account sessions/bindings for28/30, protocol2. Saved admin session401 requires sign-in beforeW-M; no privileged write or account change. The ledger now records formerly deferred browser cases as runnable but pending. Publish this as one coherent release handoff, then retain the deployment freeze and normal batch cadence. The coordinator/owner receives it through the owner packet; no peer messages sent.

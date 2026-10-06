@@ -1,0 +1,121 @@
+{
+  "at": "2026-10-06T14:22:34.438Z",
+  "mode": "read_only_no_deployment_attempt",
+  "team": {
+    "http": 200,
+    "plan": "hobby",
+    "billingStatus": "active",
+    "blocked": null,
+    "softBlock": null
+  },
+  "projects": [
+    {
+      "name": "rora",
+      "http": 200,
+      "root": "rora-frontend",
+      "repository": "iamnaym0ri/rora",
+      "productionBranch": "main",
+      "deployHooks": 0,
+      "production": {
+        "id": "dpl_fvFkcDu1o8j7gTJR8mrdAFzcgwen",
+        "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+        "state": "READY"
+      }
+    },
+    {
+      "name": "rora-landing-page",
+      "http": 200,
+      "root": "rora-landing",
+      "repository": "iamnaym0ri/rora",
+      "productionBranch": "main",
+      "deployHooks": 0,
+      "production": {
+        "id": "dpl_A8g1sENtyP8cy4mX4J8xj5dHaZX2",
+        "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+        "state": "READY"
+      }
+    },
+    {
+      "name": "rora-waitlist",
+      "http": 200,
+      "root": "rora-waitlist",
+      "repository": "iamnaym0ri/rora",
+      "productionBranch": "main",
+      "deployHooks": 0,
+      "production": {
+        "id": "dpl_8kfbzERU3aFdz3uZWK9HM4uy5HfF",
+        "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+        "state": "READY"
+      }
+    }
+  ],
+  "recentDeploymentReadHttp": 200,
+  "recent": [
+    {
+      "id": "dpl_9W2bdd5PHwDn7eH3dkxftwkq73tR",
+      "project": "rora",
+      "state": "READY",
+      "at": "2026-10-06T06:38:18.575Z",
+      "target": null,
+      "sha": "eb337382b185588a657068ab38467a0b3920b363",
+      "branch": "android/phase8b-device-testing"
+    },
+    {
+      "id": "dpl_3ykAj5PSbJkvbKhqskcJDSh2TTYi",
+      "project": "rora-waitlist",
+      "state": "READY",
+      "at": "2026-10-06T06:38:18.572Z",
+      "target": null,
+      "sha": "eb337382b185588a657068ab38467a0b3920b363",
+      "branch": "android/phase8b-device-testing"
+    },
+    {
+      "id": "dpl_7TFj51ofMf6yGHRRpDEaqksRF5PU",
+      "project": "rora-landing-page",
+      "state": "READY",
+      "at": "2026-10-06T06:38:18.529Z",
+      "target": null,
+      "sha": "eb337382b185588a657068ab38467a0b3920b363",
+      "branch": "android/phase8b-device-testing"
+    },
+    {
+      "id": "dpl_8YWkoSAeFByJVLtdYoW2dQB9eEC5",
+      "project": "rora",
+      "state": "READY",
+      "at": "2026-10-06T06:26:54.204Z",
+      "target": null,
+      "sha": "f63bd59b9f227a1559ef03851e0449346b15e181",
+      "branch": "android/phase8b-device-testing"
+    },
+    {
+      "id": "dpl_EA8U18WzUoKLviCUtbAARx6he51L",
+      "project": "rora-landing-page",
+      "state": "READY",
+      "at": "2026-10-06T06:26:53.932Z",
+      "target": null,
+      "sha": "f63bd59b9f227a1559ef03851e0449346b15e181",
+      "branch": "android/phase8b-device-testing"
+    },
+    {
+      "id": "dpl_HQ5fZEivHAkYoZ8RbYwygQcNMgsm",
+      "project": "rora-waitlist",
+      "state": "READY",
+      "at": "2026-10-06T06:26:53.924Z",
+      "target": null,
+      "sha": "f63bd59b9f227a1559ef03851e0449346b15e181",
+      "branch": "android/phase8b-device-testing"
+    }
+  ],
+  "sinceControls": {
+    "http": 200,
+    "count": 0,
+    "pagination": {
+      "count": 0,
+      "next": null,
+      "prev": "1791270480000"
+    }
+  },
+  "exactDeploymentQuotaRemaining": null,
+  "exactDeploymentQuotaReset": null,
+  "quotaQualification": "Read-only responses expose no deployment-creation quota counter/reset. Successful existing deployments show capacity existed after the earlier rejection; no new deployment was submitted to test current admission."
+}

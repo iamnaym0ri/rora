@@ -1,0 +1,41 @@
+{
+  "checkedAtUtc": "2026-10-06T14:41:14.100Z",
+  "root": {
+    "httpStatus": 401,
+    "activeRoot": false,
+    "tier": null,
+    "status": null,
+    "privilegedWrites": 0
+  },
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+    "sessionStore": "healthy"
+  },
+  "bindings": [
+    {
+      "platform": "android",
+      "userId": "30",
+      "protocol": 2,
+      "attachmentRevision": "21",
+      "sessionLive": true,
+      "sameAccount": true,
+      "disabled": false,
+      "detached": false
+    },
+    {
+      "platform": "ios",
+      "userId": "28",
+      "protocol": 2,
+      "attachmentRevision": "19",
+      "sessionLive": true,
+      "sameAccount": true,
+      "disabled": false,
+      "detached": false
+    }
+  ],
+  "independentTestTraffic": false,
+  "accountChanges": false,
+  "rootNeededBefore": "W-M named moderation; does not block W-A/W-I"
+}

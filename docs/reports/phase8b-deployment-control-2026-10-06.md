@@ -1,5 +1,7 @@
 # Deployment controls and C5 continuation
 
+**Current update, 6 October14:41Z:** owner selected and server completed the single frontend release e913970e. Both aliases and five deployed-bundle checks verify it. Guards remain active; backend/landing/waitlist unchanged; deployment freeze resumes. The earlier awaiting-release paragraphs below are historical. See `phase8b-website-live-phone-test-handoff-2026-10-06.md`.
+
 Checkpoint: **DEPLOYMENT_CONTROL_READY**. The coordinator's 6 October addendum
 was read in full and executed as one control batch. Application releases remain
 on hold. No phone test window has started and no collector is running.
@@ -145,3 +147,33 @@ and must be rechecked before W-M. The unavailable request remains non-actionable
 Evidence: `phase8b-deployment-control-2026-10-06-evidence/`. Reconnect/source
 metadata and unfiltered provider responses are retained privately. The owner
 packet contains this report, sanitized evidence, status and publication receipt.
+
+## Owner-requested access/quota recheck — 14:22Z
+
+At 2026-10-06T14:22:34Z the CLI login and all three project/history reads work.
+The Hobby team is active with no reported account block or soft block. These
+account flags are not a live deployment-rate-limit meter. The latest successful
+preview creations remain 06:38:18Z, after the earlier quota rejections; the
+read-only responses still provide no remaining creation allowance or exact reset.
+No deployment was attempted merely to test whether a new release would be admitted.
+
+The four active branch heads match the protected heads published in this control
+batch, including server report commit `301b5891`. Vercel reports zero new deployment
+objects since 07:08Z, over seven hours. All three production targets are unchanged.
+Railway's seven Git autodeploy switches still read disabled at 14:22:31Z; the live
+API remains healthy on `256b58db`.
+
+The prevention fix is already applied and does not need an application deployment
+to take effect. It prevents the observed per-push fan-out on protected snapshots.
+Future source batches must retain the guards, and deliberate releases still count
+toward the provider's limits. No absolute promise that a quota can never be hit is
+made. The separate website feature release remains held for coordinator selection.
+This follow-up is saved locally and in the owner packet without another Git push.
+
+Evidence: `quota-control-recheck-1421Z.json` and
+`railway-control-recheck-1421Z.json` in this report's evidence directory (timestamps
+inside the files are the actual observations, 14:22Z).
+
+## Selected frontend release completed — 14:41Z
+
+One deliberate production release was accepted and is READY; this directly establishes quota did not block the authorized request. All other project/service targets remain unchanged. Twelve branch/config reads and seven Railway control reads verify the protections persist. Actual coordinated website/phone cases remain pending; the deployment deferral is removed. Full release/source/asset/browser evidence is in `phase8b-website-live-phone-test-handoff-2026-10-06-evidence/`. Root needs private sign-in before W-M, which does not block W-A/W-I.
