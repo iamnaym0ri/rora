@@ -33,3 +33,9 @@ test("Overview: the Aesthetics script title gets room past its line box without 
   assert.equal(pad[1], margin[1], "the negative margin gives back exactly the padding");
   assert.doesNotMatch(body.slice(body.indexOf("{")), /font|line-height/, "the type itself is untouched");
 });
+
+test("Profile: a button label takes a second line, and a deck tab is never narrower than its label", () => {
+  assert.match(rule("  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action span"), /white-space: normal;/);
+  const tab = rule("  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab");
+  assert.match(tab, /flex: 1 1 0;\s*min-width: auto;/, "equal thirds while the labels fit");
+});

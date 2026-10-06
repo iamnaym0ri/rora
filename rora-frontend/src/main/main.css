@@ -30246,9 +30246,13 @@ body.main-shell-viewport-lock {
     height: 14px;
     flex: 0 0 auto;
   }
+  /* A label wider than its button (360 px: "Edit profile" cut by 9.6 px)
+     takes a second line inside the same 36 px pill; one that fits is as before. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action span {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: normal;
+    text-align: center;
   }
   /* The main action takes a little more of the row than Share. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:is(.is-primary, .is-requested) {
@@ -30403,9 +30407,11 @@ body.main-shell-viewport-lock {
     gap: 6px;
     padding: 10px 10px 8px;
   }
+  /* Equal thirds while every label fits; a tab never narrower than its label
+     (360 px: "Connections" cut by 10.5 px), the others give it the room. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab {
     flex: 1 1 0;
-    min-width: 0;
+    min-width: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
