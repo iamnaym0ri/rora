@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "run": "STEP0-C4-PROFILE-COLLECTOR-20261006",
+  "collectedAt": "2026-10-06T02:42:05.371Z",
+  "mode": "read_only",
+  "window": {
+    "startInclusive": "2026-10-06T02:38:00Z",
+    "endExclusive": "2026-10-06T02:38:30Z"
+  },
+  "accountAllowlist": [
+    "28",
+    "30"
+  ],
+  "controlledPostAllowlist": [],
+  "controlledProfileReportAllowlist": [
+    "00000000-0000-4000-8000-000000000001"
+  ],
+  "database": {
+    "snapshotAt": "2026-10-06T02:42:01.732786+00:00",
+    "readOnly": true,
+    "timestampZone": "UTC",
+    "messages": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "operations": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "events": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "deliveries": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "bindingsNow": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "id": "1",
+          "platform": "android",
+          "user_id": "30",
+          "protocol": 2,
+          "attachment_revision": "21",
+          "attached_at": "2026-10-05T17:43:41.235+00:00",
+          "detached_at": null,
+          "detached_reason": null,
+          "binding_confirmed_at": "2026-10-05T17:43:41.301+00:00",
+          "disabled_at": null,
+          "expires_at": "2027-01-04T02:28:44.027+00:00",
+          "last_seen_at": "2026-10-06T02:28:44.027+00:00",
+          "attached_session_live_and_same_account": true
+        },
+        {
+          "id": "2",
+          "platform": "ios",
+          "user_id": "28",
+          "protocol": 2,
+          "attachment_revision": "19",
+          "attached_at": "2026-10-04T00:28:43.048+00:00",
+          "detached_at": null,
+          "detached_reason": null,
+          "binding_confirmed_at": "2026-10-04T04:14:24.860346+00:00",
+          "disabled_at": null,
+          "expires_at": "2027-01-04T02:27:26.752+00:00",
+          "last_seen_at": "2026-10-06T02:27:26.752+00:00",
+          "attached_session_live_and_same_account": true
+        }
+      ]
+    },
+    "inboxCountsNow": {
+      "status": "observed",
+      "truncated": false,
+      "rows": [
+        {
+          "account_id": "28",
+          "canonical_unread_message_count": "0",
+          "conversation_rows": 1,
+          "other_event_rows": 12,
+          "unread_conversation_rows": "0",
+          "conversation_unread_message_sum": "0"
+        },
+        {
+          "account_id": "30",
+          "canonical_unread_message_count": "0",
+          "conversation_rows": 1,
+          "other_event_rows": 6,
+          "unread_conversation_rows": "0",
+          "conversation_unread_message_sum": "0"
+        }
+      ]
+    },
+    "windowConversationsNow": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "posts": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "mediaStages": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "profileReportsNow": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    },
+    "profileReportAudit": {
+      "status": "observed",
+      "truncated": false,
+      "rows": []
+    }
+  },
+  "health": {
+    "status": "observed",
+    "at": "2026-10-06T02:42:05.682Z",
+    "httpStatus": 200,
+    "health": "ok",
+    "checks": {
+      "supabase": "healthy",
+      "sessionStore": "healthy",
+      "redis": "healthy"
+    },
+    "deployedSha": "4a2f0b542090ffe3f48935fae3b676febff0ebe4",
+    "expectedSha": "4a2f0b542090ffe3f48935fae3b676febff0ebe4",
+    "matchesExpected": true,
+    "scope": "Current API health/version only. Does not pin the historical window or independently verify dispatcher/embedding/provider."
+  },
+  "railway": {
+    "status": "not_requested"
+  },
+  "nse": {
+    "status": "not_supplied"
+  },
+  "evidenceLimits": [
+    "Database rows are retained metadata, not request logs; operations absent after retention/deletion cannot be reconstructed. Message operation fingerprints join message rows to receipts; no message bodies or request hashes are emitted.",
+    "All bindings and inbox counters are current collection-time state. Account-detached installations have user_id NULL and cannot be attributed from this allowlist; retain before/after receipts to support W-S.",
+    "Queries scope account IDs; they do not prove authentication, API authorization, identity/avatar presentation, filters, snapshot-token actions or a phone journey. Other group members are excluded from message inventory; account counts may include their unread messages.",
+    "Delivery attempts/state are retained latest state. No historical APS payload is stored in push_deliveries. Provider acceptance is not NSE execution, delivery, sound, wake or lock-screen presentation.",
+    "Optional NSE input is supplied recorder evidence, not independently collected phone proof; timestamp pairing is inference without a recorded shared event ID. Diagnostic evidence does not accept a clean install.",
+    "Explicit post IDs must be controlled fixtures. Audit projection omits actor identity; actor tier alone does not prove use of the supplied root. Deleted rows/media stages may be absent. Registry cleanup completion does not independently prove byte absence in storage.",
+    "Explicit profile report UUIDs emit only controlled reporter/subject metadata and window-bounded resolution audit. Privileged actor/session MD5 fingerprints are correlation labels, not authentication proof; privately compare them with the verified supplied root actor/session. A missing audit is not a pass, and report status alone does not prove persistence of the best-effort audit.",
+    "Every truncated/unavailable section is incomplete evidence. Split the named window or investigate the safe database code; do not interpret empty, truncated or unavailable output as a pass."
+  ]
+}

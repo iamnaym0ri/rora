@@ -1,0 +1,14 @@
+✔ database timestamps preserve microseconds and known UTC semantics independently of host timezone (0.840029ms)
+✔ requires explicit narrow window, account allowlist and output; refuses credential URL and unknown switches (1.009ms)
+✔ profile report fixtures require a bounded explicit UUID allowlist (0.750668ms)
+✔ HTTP projection drops query secrets, raw requests and private/unknown paths; upper bound is exclusive (0.401268ms)
+✔ NSE projection accepts only known fields and does not turn unknown outcomes into a failure or sensory proof (0.387798ms)
+✔ collector starts read-only snapshot, contains section failure, caps records and always rolls back (1.107608ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.384957
