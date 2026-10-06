@@ -9681,6 +9681,12 @@ body.main-shell-viewport-lock {
   font-style: italic;
 }
 
+/* "(edited)" ends the message's own words (owner, W-A), not a line above them. */
+.main-chat-row-edited.is-inline {
+  margin-left: 5px;
+  white-space: nowrap;
+}
+
 .main-chat-row-action {
   border: 0;
   background: transparent;
@@ -9710,13 +9716,15 @@ body.main-shell-viewport-lock {
   margin-top: 7px;
 }
 
+/* The edit is black like the rest of Rora, no blue tint (owner, W-A); Save is a
+   subtle green and Cancel a subtle red. */
 .main-chat-inline-edit textarea {
   width: 100%;
   min-height: 66px;
   resize: vertical;
-  border: 1px solid rgba(188, 205, 230, .22);
+  border: 1px solid var(--rora-edge-a11);
   border-radius: 10px;
-  background: var(--rora-tone-070a0f-a82);
+  background: var(--rora-tone-000000-a1);
   color: var(--rora-type-a95);
   padding: 10px 12px;
   font: inherit;
@@ -9725,8 +9733,8 @@ body.main-shell-viewport-lock {
 }
 
 .main-chat-inline-edit textarea:focus {
-  border-color: rgba(171, 211, 255, .52);
-  box-shadow: 0 0 0 3px rgba(121, 183, 255, .08);
+  border-color: var(--rora-edge-a28);
+  box-shadow: none;
 }
 
 .main-chat-inline-edit-actions {
@@ -9735,18 +9743,30 @@ body.main-shell-viewport-lock {
 }
 
 .main-chat-inline-edit-actions button {
-  border: 1px solid rgba(193, 210, 234, .18);
+  border: 1px solid var(--rora-edge-a11);
   border-radius: 999px;
-  background: var(--rora-tone-151b25-a84);
+  background: var(--rora-tone-000000-a1);
   color: var(--rora-tonetype-f2f7ff-a90);
   padding: 6px 11px;
   font-size: .74rem;
   cursor: pointer;
 }
 
-.main-chat-inline-edit-actions button:first-child {
-  background: rgba(101, 158, 226, .2);
-  border-color: rgba(145, 194, 251, .32);
+.main-chat-inline-edit-actions .main-chat-inline-edit-save {
+  background: rgba(46, 204, 113, .12);
+  border-color: rgba(110, 231, 160, .32);
+  color: var(--rora-hue-d5ffe2-a1);
+}
+
+.main-chat-inline-edit-actions .main-chat-inline-edit-cancel {
+  background: rgba(255, 77, 105, .1);
+  border-color: rgba(255, 130, 145, .3);
+  color: var(--rora-hue-ffa6ae-a82);
+}
+
+.main-chat-inline-edit-actions button:disabled {
+  opacity: .5;
+  cursor: default;
 }
 
 .main-chat-row.is-self .main-chat-row-name {
@@ -36815,10 +36835,12 @@ small.main-thread-restricted {
 }
 
 /* The round "back to the latest message" button (useMessageScroll): it rides
-   the bottom of the visible list, above the composer, at the right. */
+   the bottom edge of the list, above the composer, centred on the conversation
+   (owner, W-A). Its dock sits between the list and the composer, outside the
+   list, so the list's scrollbar (10 px on Android) does not move the centre. */
 .main-chat-jump-dock {
-  position: sticky;
-  bottom: 0;
+  position: relative;
+  flex: 0 0 auto;
   height: 0;
   /* Above the rows' menus (.rora-msg-actions, 26), which can sit under it. */
   z-index: 40;
@@ -36826,7 +36848,10 @@ small.main-thread-restricted {
 
 .main-chat-jump {
   position: absolute;
-  right: 4px;
+  /* Centred from one edge by half its 40 px: a transform belongs to its entry
+     animation and press scale, and a left + right pair would stretch it
+     (`.main-shell-root button` sets width: auto over its 40 px). */
+  left: calc(50% - 20px);
   bottom: 12px;
   width: 40px;
   height: 40px;

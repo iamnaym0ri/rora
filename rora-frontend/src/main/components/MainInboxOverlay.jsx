@@ -143,6 +143,8 @@ export default function MainInboxOverlay({
   const tabRefs = useRef([]);
   const scrollMemoryRef = useRef(new Map());
   const restoreSectionRef = useRef(null);
+  // The rows on screen when a section was chosen: the section just left.
+  const switchRowsRef = useRef(null);
   const sectionRef = useRef({ index: sectionIndex, filter, selectMode: false, reducedMotion: false, select: null });
 
   useEffect(() => {
@@ -162,9 +164,10 @@ export default function MainInboxOverlay({
     const list = currentList();
     if (list) scrollMemoryRef.current.set(filter, list.scrollTop);
     restoreSectionRef.current = tab.key;
+    switchRowsRef.current = events;
     setEnterFrom(reducedMotion ? null : (from || (index > sectionIndex ? "next" : "previous")));
     onFilterChange?.(tab.key);
-  }, [currentList, filter, onFilterChange, reducedMotion, sectionIndex]);
+  }, [currentList, events, filter, onFilterChange, reducedMotion, sectionIndex]);
 
   sectionRef.current = { index: sectionIndex, filter, selectMode, reducedMotion, select: selectSection };
 
@@ -220,6 +223,7 @@ export default function MainInboxOverlay({
       // A new visit starts each section at its top.
       scrollMemoryRef.current = new Map();
       restoreSectionRef.current = null;
+      switchRowsRef.current = null;
       setEnterFrom(null);
     }
   }, [open]);
@@ -441,12 +445,17 @@ export default function MainInboxOverlay({
   }, [rendered]);
 
   // Back on a section seen during this visit: its scroll place, once its rows
-  // are on screen (at once from memory, or after its first load).
+  // are on screen (at once from memory, or after its first load). On the render
+  // that switches, the list still holds the section just left (its rows and its
+  // `loading`), and a place deeper than that list was clamped and then lost when
+  // the section's own rows arrived (inbox swipe helper, 6 Oct): wait for them.
   useLayoutEffect(() => {
     if (!rendered || loading || restoreSectionRef.current !== filter) return;
+    if (switchRowsRef.current === events) return;
     const list = currentList();
     if (!list) return;
     restoreSectionRef.current = null;
+    switchRowsRef.current = null;
     list.scrollTop = scrollMemoryRef.current.get(filter) || 0;
   }, [currentList, events, filter, loading, rendered]);
 

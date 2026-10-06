@@ -249,18 +249,22 @@ export default function LookIntoNativeConversation({
                   <div className="main-chat-row-meta">
                     <span className="main-chat-row-name">{name}</span>
                     <span className="main-chat-row-time">{formatMessageTime(message.createdAt)}</span>
-                    {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                   </div>
                   {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}
                   {isEditing ? (
                     <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); onSaveEdit?.(message); }}>
                       <textarea aria-label="Edit message" value={editDraft || ""} onChange={(event) => onEditDraftChange?.(event.target.value)} rows={2} maxLength={discussion ? 2000 : 5000} autoFocus />
-                      <div className="main-chat-inline-edit-actions"><button type="submit" disabled={isMutating || !String(editDraft || "").trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" onClick={onCancelEdit}>Cancel</button></div>
+                      <div className="main-chat-inline-edit-actions"><button type="submit" className="main-chat-inline-edit-save" disabled={isMutating || !String(editDraft || "").trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" className="main-chat-inline-edit-cancel" onClick={onCancelEdit}>Cancel</button></div>
                     </form>
                   ) : (
                     <>
                       <NativeMedia message={message} onOpenImage={onOpenImage} attachmentAccess={attachmentAccess} />
-                      {message.text && !hideBody ? <p className="main-chat-text">{renderText ? renderText(message.text) : message.text}</p> : null}
+                      {message.text && !hideBody ? (
+                        <p className="main-chat-text">
+                          {renderText ? renderText(message.text) : message.text}
+                          {message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
+                        </p>
+                      ) : message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
                     </>
                   )}
                 </div>

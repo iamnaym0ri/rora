@@ -84,6 +84,7 @@ import { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js"
 import { conversationMemory } from "./lib/conversationMemory.js";
 import { readReadingAnchor } from "./lib/readingAnchor.js";
 import { newestShown, withoutSendCopies } from "./lib/sendCopies.js";
+import { announceMessagesRead } from "./useMessagesUnread.js";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -1030,6 +1031,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           ...(target.verseId ? { verseId: target.verseId } : {}),
         });
       }
+      announceMessagesRead();
       setLookInto((prev) => prev.map((summary) => {
         const sameVerse = target.verseId
           ? String(summary.verseId || "") === String(target.verseId)
@@ -1397,8 +1399,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       // server says this read moved the mark (`changed`). Otherwise it may
       // have been an edit or a delete: reread (ownReadEcho.js).
       if (ownReadEchoRef.current.settle(threadKey, res?.data?.changed === true)) void rereadOpenConversationRef.current?.("main", threadKey);
-      // Its notification goes at once and the iPhone badge follows.
+      // Its notification goes at once and the iPhone badge follows; so does
+      // the Messages badge, which no doorbell would update for our own read.
       void conversationRead(threadKey);
+      announceMessagesRead();
       setThreads((prev) => {
         let changed = false;
         const next = prev.map((row) => {
@@ -4443,10 +4447,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 )}
                                 <div className="main-chat-row-body">
                                   {grouped ? (
-                                    message.editedAt || messageMeta.forwarded ? (
+                                    messageMeta.forwarded ? (
                                       <div className="main-chat-row-meta is-grouped">
-                                        {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
-                                        {messageMeta.forwarded ? <span className="main-chat-row-edited">Forwarded</span> : null}
+                                        <span className="main-chat-row-edited">Forwarded</span>
                                       </div>
                                     ) : null
                                   ) : (
@@ -4467,7 +4470,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       </button>
                                     )}
                                     <span className="main-chat-row-time">{formatMessageTime(message.createdAt)}</span>
-                                    {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                                     {messageMeta.forwarded ? <span className="main-chat-row-edited">Forwarded</span> : null}
                                   </div>
                                   )}
@@ -4497,10 +4499,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       aria-label="Edit message"
                                     />
                                     <div className="main-chat-inline-edit-actions">
-                                      <button type="submit" disabled={isMutating || !String(messageEditDraft || "").trim()}>
+                                      <button type="submit" className="main-chat-inline-edit-save" disabled={isMutating || !String(messageEditDraft || "").trim()}>
                                         {isMutating ? "Saving..." : "Save edit"}
                                       </button>
-                                      <button type="button" onClick={cancelEditingMainMessage} disabled={isMutating}>Cancel</button>
+                                      <button type="button" className="main-chat-inline-edit-cancel" onClick={cancelEditingMainMessage} disabled={isMutating}>Cancel</button>
                                     </div>
                                   </form>
                                 ) : messageMeta.type === "shared_content" && messageMeta.sharedContent ? (
@@ -4591,8 +4593,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     {message.body && !hideBody ? (
                                       <p className={`main-chat-text${isEmojiOnlyMessage(message.body) ? " is-emoji-only" : ""}`}>
                                         {linkifyMessage(message.body)}
+                                        {/* At the end of the words, not on a line of its own above them (owner, W-A). */}
+                                        {message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
                                       </p>
-                                    ) : null}
+                                    ) : message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
                                     {message.failed ? (
                                       <button
                                         type="button"
@@ -4702,18 +4706,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   </span>
                                 )}
                                 <div className="main-chat-row-body">
-                                  {grouped ? (
-                                    message.editedAt ? (
-                                      <div className="main-chat-row-meta is-grouped">
-                                        <span className="main-chat-row-edited">(edited)</span>
-                                      </div>
-                                    ) : null
-                                  ) : (
+                                  {grouped ? null : (
                                   <div className="main-chat-row-meta">
                                     <span className="main-chat-row-name">{displayName}</span>
                                     {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
                                     <span className="main-chat-row-time">{formatMessageTime(message.createdAt)}</span>
-                                    {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                                   </div>
                                   )}
                                 {replyId ? (
@@ -4728,7 +4725,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 {isEditing ? (
                                   <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); void saveLookIntoMessageEdit(message); }}>
                                     <textarea aria-label="Edit message" value={messageEditDraft} onChange={(event) => setMessageEditDraft(event.target.value)} rows={2} maxLength={5000} autoFocus />
-                                    <div className="main-chat-inline-edit-actions"><button type="submit" disabled={isMutating || !messageEditDraft.trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" onClick={cancelEditingMainMessage}>Cancel</button></div>
+                                    <div className="main-chat-inline-edit-actions"><button type="submit" className="main-chat-inline-edit-save" disabled={isMutating || !messageEditDraft.trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" className="main-chat-inline-edit-cancel" onClick={cancelEditingMainMessage}>Cancel</button></div>
                                   </form>
                                 ) : <>
                                 {media.length > 0 ? (
@@ -4763,8 +4760,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 {message.text && !hideBody ? (
                                   <p className={`main-chat-text${isEmojiOnlyMessage(message.text) ? " is-emoji-only" : ""}`}>
                                     {linkifyMessage(message.text)}
+                                    {message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
                                   </p>
-                                ) : null}
+                                ) : message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
                                 </>}
                                 </div>
                               </MessageRow>
@@ -4774,14 +4772,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       })()
                   )}
                   <div ref={bottomRef} />
-                  {awayFromBottom ? (
-                    <div className="main-chat-jump-dock">
-                      <button type="button" className="main-chat-jump" onClick={jumpToBottom} aria-label="Jump to the latest message">
-                        <ChevronDown size={20} aria-hidden="true" />
-                      </button>
-                    </div>
-                  ) : null}
                 </div>
+                {/* Over the bottom of the list, centred on the whole conversation:
+                    outside the list, whose scrollbar takes width on Android. */}
+                {awayFromBottom ? (
+                  <div className="main-chat-jump-dock">
+                    <button type="button" className="main-chat-jump" onClick={jumpToBottom} aria-label="Jump to the latest message">
+                      <ChevronDown size={20} aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : null}
 
                 <MessageComposer
                   activeMode={activeMode}
