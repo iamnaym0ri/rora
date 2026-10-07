@@ -198,7 +198,6 @@ export default function MainComposerOverlay({
     document.body.style.overflow = "hidden";
 
     const onKeyDown = (event) => {
-      if (event.defaultPrevented) return;
       if (event.key === "Escape") {
         event.preventDefault();
         if (publishBusy || contentCreate.uploading) return;

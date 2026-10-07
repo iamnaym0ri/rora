@@ -45,7 +45,7 @@ export const mainPostDeleteCopy = Object.freeze({
   retry: "Try again",
   [MAIN_POST_DELETE_OUTCOME.AUTH]: "Sign in again to delete this.",
   [MAIN_POST_DELETE_OUTCOME.RATE]: "Too many deletes at once. Wait a moment, then try again.",
-  [MAIN_POST_DELETE_OUTCOME.FAILED]: "Couldn't confirm deletion. Try again.",
+  [MAIN_POST_DELETE_OUTCOME.FAILED]: "It wasn't deleted. Check your connection and try again.",
 });
 
 const positiveId = (value) => {

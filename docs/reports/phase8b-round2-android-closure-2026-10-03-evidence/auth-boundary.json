@@ -1,0 +1,138 @@
+{
+ "note": "Run 3 is the result. Runs 1-2 were harness faults: older DevTools sessions kept /me paused (run 1), and Fetch.fulfillRequest refuses status 440 without a phrase (run 2); the sign-in helper waited for /main/ while the app lands on /profile (25 s artefact).",
+ "run3": {
+  "setup": {
+   "owner": "set",
+   "credentialStored": true,
+   "cachedIdentities": 1,
+   "fixtureNotificationShown": true
+  },
+  "afterExpiry": {
+   "route": "/login?session=expired",
+   "notice": "",
+   "owner": "set",
+   "credentialStored": true,
+   "cachedIdentities": 1,
+   "fixtureNotificationShown": true
+  },
+  "signIn1": {
+   "landedOn": "/app",
+   "landedAfterMs": 1591,
+   "formError": null,
+   "error": null
+  },
+  "afterSameAccount": {
+   "route": "/profile/mr.jj",
+   "owner": "set",
+   "credentialStored": false,
+   "cachedIdentities": 0,
+   "fixtureNotificationShown": true
+  },
+  "before401": {
+   "owner": "set",
+   "credentialStored": true,
+   "cachedIdentities": 1,
+   "fixtureNotificationShown": true
+  },
+  "after401": {
+   "route": "/login",
+   "notice": "",
+   "owner": "none",
+   "credentialStored": false,
+   "cachedIdentities": 0,
+   "fixtureNotificationShown": false
+  },
+  "signIn2": {
+   "landedOn": "/app",
+   "landedAfterMs": 1528,
+   "formError": null,
+   "error": null
+  },
+  "end": {
+   "route": "/profile/mr.jj",
+   "owner": "set",
+   "credentialStored": false,
+   "cachedIdentities": 0,
+   "fixtureNotificationShown": false
+  },
+  "intercepted": [
+   "03:47:09.900Z 440",
+   "03:47:10.893Z 440",
+   "03:48:39.839Z 401",
+   "03:48:40.673Z 401"
+  ],
+  "meSeen": [
+   "03:47:09.899Z 440",
+   "03:47:10.893Z 440",
+   "03:48:39.839Z 401",
+   "03:48:40.673Z 401"
+  ],
+  "replyErrors": []
+ },
+ "run2": {
+  "setup": {
+   "owner": "none",
+   "credentialStored": true,
+   "cachedIdentities": 1,
+   "fixtureNotificationShown": true
+  },
+  "afterExpiry": {
+   "route": "/profile/mr.jj",
+   "notice": "",
+   "owner": "none",
+   "credentialStored": true,
+   "cachedIdentities": 1,
+   "fixtureNotificationShown": true
+  },
+  "signIn1": {
+   "landedOn": null,
+   "landedAfterMs": null,
+   "formError": null,
+   "error": "login form not on screen"
+  },
+  "afterSameAccount": {
+   "route": "/profile/mr.jj",
+   "owner": "set",
+   "credentialStored": false,
+   "cachedIdentities": 0,
+   "fixtureNotificationShown": true
+  },
+  "before401": {
+   "owner": "set",
+   "credentialStored": true,
+   "cachedIdentities": 1,
+   "fixtureNotificationShown": true
+  },
+  "after401": {
+   "route": "/login",
+   "notice": "",
+   "owner": "none",
+   "credentialStored": false,
+   "cachedIdentities": 0,
+   "fixtureNotificationShown": false
+  },
+  "signIn2": {
+   "landedOn": "/profile/mr.jj",
+   "landedAfterMs": 25551,
+   "formError": null,
+   "error": null
+  },
+  "end": {
+   "route": "/profile/mr.jj",
+   "owner": "set",
+   "credentialStored": false,
+   "cachedIdentities": 0,
+   "fixtureNotificationShown": false
+  },
+  "intercepted": [
+   "03:43:04.103Z 440",
+   "03:44:22.538Z 401",
+   "03:44:23.420Z 401"
+  ],
+  "meSeen": [
+   "03:43:04.102Z 440",
+   "03:44:22.538Z 401",
+   "03:44:23.420Z 401"
+  ]
+ }
+}

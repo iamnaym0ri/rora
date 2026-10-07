@@ -1,0 +1,153 @@
+{
+  "schema": "rora.8b.android.followThrough.v1",
+  "written": "2026-10-03T00:40Z",
+  "brief": "owner's follow-through brief (docs/parking3.md, kept uncommitted)",
+  "report": "docs/reports/mobile-phase-08b-android-device-testing.md §6.14",
+  "packets": {
+    "imac": "docs/mobile/phase8b-android-to-imac-follow-through-2026-10-02.md",
+    "server": "docs/mobile/phase8b-android-to-server-notifications-2026-10-02.md"
+  },
+  "device": {
+    "model": "Samsung Galaxy A16 SM-A166U",
+    "android": "16 (SDK 36)",
+    "webview": "153.0.8010.36",
+    "viewport": "384 x 832 CSS px, devicePixelRatio 2.8125",
+    "signedInAs": "mr.jj (owner-controlled); the iPhone stayed iamnaym0ri throughout",
+    "lockScreen": "show content on (show=1, allowPrivate=1), unchanged"
+  },
+  "source": {
+    "startingBranchHead": "8269151e79c7ed35b258ca5360b0c978ce45d1dd",
+    "startingAppCode": "b6a3fa75ebcaf279ccc967f664fbd85636c06d35",
+    "appCode": "8d4c7aca5ce1f58d75d79ecc426b96b5ffd9a917",
+    "branchHeadBeforeTheseDocs": "d09dd9147db660d6c6660223c1fa8cd5a316717f",
+    "finalBranchHead": "named in the closing message and the owner copies; this receipt is part of the commit after d09dd914"
+  },
+  "commits": [
+    { "sha": "3f5234d43f60743f124280be4e113c7180b658b8", "scope": "shared JS", "what": "A1 send policy, A3 coalescer, C2 3-file cap" },
+    { "sha": "d3fd3097eaeab47244ca66a848b640436d95dca4", "scope": "shared JS, app only", "what": "A2 offline prefix on in-app error notices" },
+    { "sha": "fb10f05cc8f2832a57c8d7ea3bcd975371f71beb", "scope": "Android native", "what": "conversation notifications, contract v2 r1" },
+    { "sha": "67ca5e88770498882aa0eb4fd63893b9f03a0ed3", "scope": "shared JS", "what": "notifications 2 advertised by the native answer; credential to native; boundary clears" },
+    { "sha": "1ff3fa944316528024e80d93e024e5709f13977c", "scope": "shared JS + Android native", "what": "contract r2: conversation key, open-conversation suppression, per-conversation clear, credential null, capability check" },
+    { "sha": "af609116ff4bab30295780735e4410f8c560d515", "scope": "shared JS", "what": "profile: no library interaction loop, friends open by username" },
+    { "sha": "0f69608bb98280fbfe92ffbc1c19f80c5a3af77a", "scope": "shared JS", "what": "doorbells: 200 ms gather, one list refresh, no reread off screen" },
+    { "sha": "ecb248b8a94cb478e663f978493b24daeb472e27", "scope": "Android native", "what": "contract r3: post at once, enrich in place, identity cache" },
+    { "sha": "3b0b98854e37a1ba8babfcc3adedaffe4b574c64", "scope": "Android native", "what": "enrichment in an expedited JobScheduler job" },
+    { "sha": "c519cb8b18229a3c2ceddf645dabcda195ab25cc", "scope": "merge", "what": "server/phase8b-build-hygiene (Gradle pin, LF .gitattributes, Windows-safe test imports)" },
+    { "sha": "199a162548760e251fd597dc5917fd2bef02ee8a", "scope": "shared JS", "what": "own profile stays on screen on a transient lookup failure" },
+    { "sha": "eb3a2c55ead2cff451d4124822983df42de04fd7", "scope": "docs", "what": "first versions of the two packets" },
+    { "sha": "7c78e4db9479452ee8ea407bc41dc40b663a907d", "scope": "shared JS", "what": "a conversation you come back to is credited as read" },
+    { "sha": "8d4c7aca5ce1f58d75d79ecc426b96b5ffd9a917", "scope": "shared JS", "what": "own read's doorbell folded" },
+    { "sha": "d09dd9147db660d6c6660223c1fa8cd5a316717f", "scope": "merge", "what": "main d591b799 (deployed ff126043, contract r4); no frontend file changed; 306 bindings match" }
+  ],
+  "legalBindings": "No bound file changed in the follow-through's own commits (stage-commit: no bound file staged). Both merges brought server-side re-records; 306 of 306 bindings match at d09dd914 (hashed locally).",
+  "integration": {
+    "ios": "origin/ios/phase-8b-device-testing still 512f88a7, already contained; nothing new from the iMac",
+    "server": "build hygiene (c519cb8b) and main d591b799 (d09dd914) merged; contract v2 r4 consumed",
+    "convergence": "pending: the iMac has not merged this branch yet"
+  },
+  "deployedBackend": {
+    "sha": "ff1260433040a72759a46ef2bdbabb260079f6d6",
+    "read": "/health 2026-10-03 ~00:30Z",
+    "per server": "live since 2026-10-02 23:51Z; migration push_installations.protocol 23:52:15Z; RORA_PUSH_V2_COHORT unset (v2 inactive)"
+  },
+  "builds": [
+    { "tag": "batch10-5", "apkSha256": "3a3dd6d26f362bb4b653346b6f29a546e2d8fb94fa835934dab42b966ba1cb28", "tree": "67ca5e88" },
+    { "tag": "batch10-6", "apkSha256": "e0f23426687d0cdd2b8a4e4e9d3cc6783ae2b0e85c3b84983c21dee33117960c", "tree": "r2 before the capability fix (answered 1)" },
+    { "tag": "batch10-7", "apkSha256": "1e97c04e09662facbada358a490d9f83aa659fb7a6ff81d61219b7480aced194", "tree": "1ff3fa94" },
+    { "tag": "batch10-8", "apkSha256": "0b89c85f8adc6cf41d07526de2e2c48ae72e8ae5d387e518dd2b5ee46a9f7a62", "tree": "0f69608b" },
+    { "tag": "batch10-9", "apkSha256": "cc60c925552360ef625bb96e87ed00fce975793d9ea4c34e10a70bf99ff922e2", "tree": "ecb248b8" },
+    { "tag": "batch10-10/11", "apkSha256": "b27c1cc555bab0d87ede26be88f38f891b815dac4de08785bda90d7432f42b40", "tree": "3b0b9885 and c519cb8b (byte-identical)" },
+    { "tag": "batch10-12", "apkSha256": "9494eeefdaa49a2c97d905178678b1f8f724356394171dc38a41c25dda340e5e", "tree": "199a1625" },
+    { "tag": "batch10-13", "apkSha256": "9d9ba29c202b340bc4de66c05486e615f981919234c3c4806bb02b3ef4c86495", "tree": "7c78e4db" },
+    { "tag": "batch10-14", "apkSha256": "72685a5f82adaee64c5141c243b4a73b6b09c7c70556c91912c0a0fb4793c852", "tree": "8d4c7aca (d09dd914 changes no frontend file)", "installed": true }
+  ],
+  "installedNow": "batch10-14: laptop debug signer (cert SHA-256 2883ac87…1556), release profile, com.rorasocial.app 1.0.0 (2), adb install -r (data kept); the pulled base.apk matches",
+  "permissions": "unchanged: INTERNET, CAMERA, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS, POST_NOTIFICATIONS, ACCESS_NETWORK_STATE, WAKE_LOCK, c2dm RECEIVE, DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION (aapt2, batch10-10)",
+  "A1_sendSemantics": {
+    "extraDmExplained": "the harness refused the CORS preflight, so the send got no HTTP answer; the journal retried under the same Idempotency-Key and the server kept one message. Correct behaviour.",
+    "defectsFixed": ["a refusal on a retry was retried blindly", "401 and 429 had no rule", "a tap after an unknown outcome made a new submission (duplicate risk)", "a blocked new send looped on the held slot", "a leftover row duplicated a recovering one"],
+    "deviceProofs_batch10_1_2": {
+      "lostResponse": "1 POST, the check found it, 1 copy on the server",
+      "resetThenRefusal": "stopped after 2 POSTs; a tap sent it under the same key, 1 copy",
+      "rateLimited429": "next POST after 20 s, same key",
+      "unauthorized401": "stopped at once; a tap sent it under the same key",
+      "offline43s": "row 'Not confirmed · Tap to retry'; a tap online sent it under the same key, 1 copy"
+    },
+    "accountBoundary": "unit-tested (recovery.test.mjs, lifecycleRecovery.test.mjs): a job owned by another account is never resumed; the journal is per account"
+  },
+  "A2_loginAndFeedback": {
+    "loginRoute": "password field focused with the keyboard up: the Log in button sits behind the keyboard (requested overlay design); the keyboard shows a Go key; Go (keyevent 66) submitted: POST /login 200, GET /me 200, POST /push/installations 201. The navigation bar's hide-keyboard control also reveals the button. No change made.",
+    "offlineNotice": "an edit while offline: 'You're offline. Could not edit this message.' at the message, 711-740 px, above Save/Cancel at 746-775 (d3fd3097)",
+    "noticesWithServerNoticesOff": "the app's own explanations stay: row labels 'Not sent · <reason> Tap to try again' and 'Not confirmed · Tap to retry', the composer's attachment note, the offline prefix; only raw server text is withheld",
+    "toastsInTheApp": "none (unchanged since b6a3fa75)"
+  },
+  "A3_refreshAndProfile": {
+    "ownSend": { "before_batch10_1_2": "3 doorbells -> 2 full loads", "after_batch10_8_2327Z": "2 events -> 1 full load" },
+    "incomingDmOpen_FT3": { "storedAt": "23:57:23Z (server clock)", "server": "ff126043 (doorbell fixes live)", "events": 4, "fullLoads": 2, "readPosts": 1, "note": "the second load was our own read's echo" },
+    "incomingDmOpen_FT6_withFold": { "storedAt": "00:32:00Z (server clock)", "build": "batch10-14", "events": 4, "fullLoads": 1, "readPosts": 1, "echoFolded": true },
+    "quietMinuteAfterFT3": { "window": "23:57:32-23:58:32Z", "requests": 26, "threadLoads": 0, "mediaDeliveryStatusPolls": 19, "callsActive": 4, "unreadSummary": 1, "inboxCount": 1, "heartbeat": 1 },
+    "behindTheList_FT4": { "storedAt": "00:00:36.8Z", "doorbells": 3, "fullLoads": 0, "pickedUpBy": "the 60 s floor's since-fetch at 00:00:41Z" },
+    "profileOpen": {
+      "before_batch10_7": { "opens": 3, "requests": "31 (65 on the first)", "interactionCalls": 24, "preflightsFirstOpen": 28, "profileAnsweredAt_s": [3.58, 2.81, 2.78], "chain": "pullUser -> resolve -> profile" },
+      "after_batch10_8": { "opens": 3, "requests": "6 (15 on the first)", "interactionCalls": 0, "preflightsFirstOpen": 3, "profileAnsweredAt_s": [2.31, 2.27], "chain": "resolve -> profile", "thirdOpen": "429 on resolve (bucket shared with profile at the time)" },
+      "afterServerDeploy": "friend's profile: 14 requests, none failed (the invite-only Verse hero 404 is gone)"
+    },
+    "readCreditOnReturn": { "found": "FT-4 stayed unread (unreadCount 1, no read POST) after returning to the open conversation through a profile detour", "fix": "7c78e4db", "verified": "batch10-13: read POST 0.1 s after the quiet reload landed" },
+    "ownProfileOn429": { "found": "back from a friend's profile, a 429 replaced the remembered own profile with 'Something went wrong'", "fix": "199a1625", "verified": "batch10-12: two 429s, own profile stayed (header and friends row, no error state)" }
+  },
+  "A4": {
+    "C2": "4 pictures -> 3 kept with the composer note; a 13 MB file -> refused with the note (batch10-1/2); Main DM and Look Into share the limit",
+    "C4": {
+      "preLogoutNotification": "FT-5 (v1), posted 00:18:52Z, left in the shade",
+      "logout": "00:20:15.0Z from the menu; at 00:20:15.96Z all 3 Rora notifications were removed (FT-5, one other, the system group summary); push binding, installation hint and recovery journal removed from WebView storage",
+      "signInAgain": "keyboard Go (A2); registration 201 = new attachment (D3 detached the old)",
+      "staleTapReplay": "the exact tap intent of the FT-5 notification delivered to MainActivity: the new binding's tag differs; the plugin fired pushNotificationActionPerformed; no navigation; tap journal empty; no notice",
+      "sessionExpiryVsLogout": "session expiry does not detach: re-registration finds the installation by token, same revision and tag, so its notifications' taps still resolve after signing in to the same account. Explicit logout detaches (D3); the next sign-in re-attaches with a new revision and tag, so older taps are ignored. Both clear the app's shade at the session boundary.",
+      "recovery": "the conversation is in Messages; nothing stale is left to tap"
+    }
+  },
+  "A5_evidence": {
+    "relabelled": "batch9 20:50:50Z row: foreground delivery (app on the Messages list), not background",
+    "backgroundCase_FT1": { "storedAt": "23:55:18.6Z", "appState": "process alive, not in front", "notification": "v1 drawn by the system ~3 s later (\"New message\" / \"You have a new message.\")", "tap": "warm: straight to /main/messages?threadId=2" },
+    "killedProcess_FT2": { "killedAt": "23:56:00.7Z (am kill, not force-stop)", "storedAt": "23:56:15.3Z", "processStartedByPush": "23:56:17.1Z", "notification": "~1.6-2.4 s after storing", "tap": "straight into the chat (owner); the plugin held the tap until the app's listener attached" },
+    "profileBackgroundCaveat": "6.9 -> 4.9 s (batch 9) spans the server's edge-cache deploy (17:59-18:03Z); not a client-only improvement",
+    "d3Gap": "batch 9 covered different accounts on two phones; two installations of one account remain unproven. The server's same-account run (mr.jj on both phones) is pending: the owner deferred it"
+  },
+  "notifications": {
+    "contract": "v2 r1 -> r2 -> r3 -> r4 (the server accepted: expedited JobScheduler job, iOS-only badge call, optional Android reconcileNotifications, activity-bound suppression)",
+    "capabilityOnA16": 2,
+    "liveNegotiation": { "registeredAt": "00:34:58Z", "sent": { "notifications": 2 }, "status": 200, "answeredProtocol": 1, "displayReturned": false, "nativeCredentialStored": false },
+    "fixtureSuites": {
+      "r1_batch10_5_and_7": "S1-S13 pass",
+      "r2_batch10_6_7_9_10": "suppression 0 requests; clear by key; late answer after read not posted; bundled icon; credential null then 0 requests; capability 1 on batch10-6 (check too strict), 2 from batch10-7",
+      "r3_batch10_9_and_10": "first post at 0.7 s ahead of a 3 s answer; quiet updates for a known conversation 0 requests; identity cache 1 -> 0 on clear",
+      "jobLatency_ms": [161, 754, 134, 82, 138],
+      "fixtureSawCookies": 0
+    },
+    "realFcmV1WithNewService": "FT-1 background + warm tap, FT-2 killed process + tap, FT-4 and FT-5 drawn by the plugin in the foreground; protocol 1 behaves as before",
+    "lockScreen": "public version verified by readback (\"Rora\" / \"You have N new messages\", no picture); not looked at in person; the A16 shows full content by its own setting",
+    "notRunYet": "live v2 (needs the owner's cohort approval) and contract §10 on the A16"
+  },
+  "qualityPass": {
+    "done": ["offline/refused/slow send and edit feedback in place", "login submit route (keyboard Go)", "logout purge: notifications, push binding, recovery journal", "stale tap after logout fails closed", "uploads within the 3 x 12 MB limit", "background, killed-process and foreground deliveries", "permission set unchanged"],
+    "notDone": ["notification permission denial and the Settings return", "lock screen looked at in person", "an account switch to a different account on the A16", "protected media, export and share", "calls", "accessibility audit", "launch samples (5 cold / 10 warm)", "a sensitive-mark flow"],
+    "observations": [
+      "system Back from a profile opened in a conversation returns to the list (history pop without the return snapshot); the profile's own back button returns to the conversation",
+      "media delivery-status: a mutation answered while the global media generation moved carries a ticket, polled every 5 s until complete (up to 5 min): 19 polls for 2 tickets in the quiet minute",
+      "with v2 active, a session expiry (no logout) clears the native credential while the server keeps the binding, so v2 pushes would be dropped until the next sign-in"
+    ]
+  },
+  "checks": {
+    "testMobile": "107/107 (including conversationKey 3, coalescedRuns 6, ownReadEcho 3, pushReconciler 10)",
+    "eslint": "clean on every changed source file (ProfileSection.jsx keeps one existing warning at line 1225)",
+    "legalGate": "every mobile build passed it; 306 bindings match at d09dd914"
+  },
+  "testTraffic": {
+    "fromOwner": "[8B test] FT-1..FT-6 from iamnaym0ri (iPhone) to mr.jj, 23:55-00:32Z",
+    "fromA16": "one [8B test] own send to iamnaym0ri at 23:27Z (doorbell count); A1's sends in batch10-1/2",
+    "accountChanges": "one sign-out and sign-in of mr.jj on the A16 (C4/A2); the iPhone untouched",
+    "fixtures": "local only (adb reverse 127.0.0.1:8787), fixture text and a made-up credential; cleared after every suite",
+    "noOther": "no saves, relationship, age or setting changes"
+  },
+  "privacy": "No password, credential, token, cookie value, attachment tag or message body in this receipt. The password was read inside the sign-in process from the session transcript and put into the field through the page; never printed, written or on a command line. Screenshots with member content were kept private and deleted."
+}

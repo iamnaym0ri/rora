@@ -1,0 +1,108 @@
+{
+ "result": {
+  "original": {
+   "navigation_bar_gesture_while_hidden": "0",
+   "navigation_mode": "0"
+  },
+  "navigation_mode": "2",
+  "conversation": {
+   "focus": null,
+   "route": "/main/messages",
+   "view": "thread",
+   "idx": 1,
+   "scrollFromBottom": 600,
+   "backSeen": 0
+  },
+  "profile": {
+   "focus": "com.rorasocial.app",
+   "route": "/profile/iamnaym0ri",
+   "view": null,
+   "idx": 2,
+   "scrollFromBottom": null,
+   "backSeen": 0
+  },
+  "afterSwipe1": {
+   "focus": "com.rorasocial.app",
+   "route": "/main/messages",
+   "view": "thread",
+   "idx": 1,
+   "scrollFromBottom": 599,
+   "backSeen": 1
+  },
+  "afterSwipe2": {
+   "focus": "com.rorasocial.app",
+   "route": "/main/messages",
+   "view": "list",
+   "idx": 1,
+   "scrollFromBottom": null,
+   "backSeen": 2
+  },
+  "restored": {
+   "navigation_bar_gesture_while_hidden": "0",
+   "navigation_mode": "0",
+   "overlaysEnabled": 0,
+   "focus": "com.rorasocial.app",
+   "dock": {
+    "dockBottom": 778,
+    "gap": 54
+   }
+  }
+ },
+ "probe": {
+  "original": {
+   "navigation_bar_gesture_while_hidden": "0",
+   "navigation_mode": "0"
+  },
+  "navigation_mode": "2",
+  "a": {
+   "before": {
+    "route": "/profile/iamnaym0ri",
+    "idx": null
+   },
+   "focusBefore": "com.rorasocial.app",
+   "focusAfter": "com.sec.android.app.launcher",
+   "after": {
+    "route": "/profile/iamnaym0ri",
+    "idx": null,
+    "backSeen": 1
+   },
+   "systemLog": [
+    "D/EdgeBackGestureHandler( 2017): triggerBack: mBackAnimation: com.android.wm.shell.back.BackAnimationController$BackAnimationImpl@af9fdb2, displayId:0",
+    "D/ShellBackPreview( 2017): Trigger back without dispatching to animator, info=BackNavigationInfo{mType=TYPE_CALLBACK (4), mOnBackNavigationDone=android.os.RemoteCallback@",
+    "D/ShellBackPreview( 2017): dispatchOnBackInvoked, caller=com.android.wm.shell.back.BackAnimationController.invokeOrCancelBack:42 com.android.wm.shell.back.BackAnimationCo",
+    "D/ShellBackPreview( 2017): BackAnimationController: finishBackNavigation()",
+    "D/CoreBackPreview( 1178): onBackNavigationDone backType=4, triggerBack=true",
+    "D/WindowOnBackDispatcher(10551): onBackInvoked, callback=androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@85ba635",
+    "D/WindowOnBackDispatcher(10551): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@c7fe06c",
+    "D/CoreBackPreview( 1178): Window{a72a643 u0 com.rorasocial.app/com.rorasocial.trial.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.windo"
+   ]
+  },
+  "b": {
+   "before": {
+    "route": "/profile/iamnaym0ri",
+    "idx": null
+   },
+   "focusBefore": "com.rorasocial.app",
+   "focusAfter": "com.sec.android.app.launcher",
+   "after": {
+    "route": "/profile/iamnaym0ri",
+    "idx": null,
+    "backSeen": 2
+   },
+   "systemLog": [
+    "D/WindowOnBackDispatcher(10551): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@c7fe06c",
+    "D/CoreBackPreview( 1178): Window{a72a643 u0 com.rorasocial.app/com.rorasocial.trial.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.windo"
+   ]
+  },
+  "restored": {
+   "navigation_bar_gesture_while_hidden": "0",
+   "navigation_mode": "0",
+   "overlaysEnabled": 0,
+   "focus": "com.rorasocial.app"
+  }
+ },
+ "harnessRuns": {
+  "run1": "One UI ignored navigation_bar_gesture_while_hidden written over adb (mode stayed 0)",
+  "run2_3": "navigated with a raw history.pushState, leaving history.state.idx null, so Back minimised (the probe shows the swipe reached the app as TYPE_CALLBACK)"
+ }
+}

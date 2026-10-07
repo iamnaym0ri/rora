@@ -1,0 +1,51 @@
+{
+ "at": "2026-10-03T18:13:47.089Z",
+ "opened": {
+  "rows": 2,
+  "found": true
+ },
+ "view": "/main/messages messages=0",
+ "open12s": {
+  "requests": [
+   {
+    "ms": 1,
+    "method": "OPTIONS",
+    "path": "/rora/main/calls/active"
+   },
+   {
+    "ms": 413,
+    "method": "POST",
+    "path": "/rora/realtime/v1/subscriptions"
+   },
+   {
+    "ms": 1113,
+    "method": "GET",
+    "path": "/rora/main/messages/threads/:n"
+   },
+   {
+    "ms": 2232,
+    "method": "GET",
+    "path": "/rora/main/messages/threads"
+   },
+   {
+    "ms": 2235,
+    "method": "GET",
+    "path": "/rora/main/messages/look-into"
+   }
+  ],
+  "threadFullLoads": 1,
+  "threadSinceLoads": 0,
+  "subscriptionPosts": 1,
+  "reads": 0
+ },
+ "quietMinute": {
+  "total": 8,
+  "byPath": {
+   "GET /rora/main/calls/active": 4,
+   "GET /rora/main/inbox/unread-count": 1,
+   "POST /rora/main/presence/heartbeat": 1,
+   "GET /rora/main/messages/threads": 1,
+   "GET /rora/main/messages/look-into": 1
+  }
+ }
+}

@@ -1,0 +1,118 @@
+{
+  "what": "Phase 8B iPhone: catch-up to the Android branch (app code 9311c73e, then 8575ca8a), iPhone fixes, and the physical retest on the owner's iPhone",
+  "report": "docs/reports/mobile-phase-08b-iphone-device-testing.md",
+  "date": "2026-10-02 (America/Chicago)",
+  "device": {
+    "model": "iPhone 11",
+    "ios": "27.0",
+    "viewport": "414x896 pt, safe area 48 top / 34 bottom",
+    "connection": "USB, Developer Mode on"
+  },
+  "accounts": "iPhone: iamnaym0ri; Galaxy: mr.jj; both owner-controlled, confirmed by the owner on 2026-10-02",
+  "branch": "ios/phase-8b-device-testing",
+  "adoptedAndroidTip": {
+    "branch": "origin/android/phase8b-device-testing",
+    "tip": "014644fd20750081e8fb32bb9e171ccce6254e81",
+    "appCode": "8575ca8a6ce3c9b0332ade5c465225d9fb768356",
+    "earlierAppCode": "9311c73ec109ff61de787bd6cf4ea9ee2686a688"
+  },
+  "iosCommitsThisPass": [
+    {
+      "sha": "b1abb978",
+      "what": "iOS launch screen is the start screen (splash_mark.png at 288 pt, centred); native cover until RoraDevice.startScreenShown (2.5 s limit); black WebView; brandAssets copies splash_mark.png into SplashMark.imageset",
+      "scope": "iOS native at runtime; shared generator scripts (no Android output change)"
+    },
+    {
+      "sha": "9d23da6a",
+      "what": "a thread's doorbell rereads at most once every 2 s (coalesceRings; first ring at once, none dropped)",
+      "scope": "shared"
+    },
+    {
+      "sha": "5188fbbe",
+      "what": "merge of Android 9928270e (app code 9311c73e); brandAssets.mjs conflict resolved (Android icon + iOS launch mark)",
+      "scope": "merge"
+    },
+    {
+      "sha": "8c9ddc53",
+      "what": "no outage toast for a request the background cut off (app_suspended)",
+      "scope": "shared",
+      "bindingReRecorded": "rora-frontend/src/axios.jsx"
+    },
+    {
+      "sha": "2dafbeb2",
+      "what": "merge of Android 014644fd (app code 8575ca8a, profile fixes); clean",
+      "scope": "merge"
+    }
+  ],
+  "finalCandidate": {
+    "source": "2dafbeb2ab00cb09ccd367e228c2dd5f8b39e039",
+    "bundle": "com.rorasocial.app 1.0.0 (1)",
+    "configuration": "Debug, Apple Development signing, team 9W8CN9V8NR",
+    "nativeConfig": {
+      "RoraWebViewHost": "app.rorasocial.com",
+      "aps-environment": "development",
+      "associatedDomains": [
+        "applinks:app.rorasocial.com",
+        "applinks:rorasocial.com"
+      ]
+    },
+    "diagnosticCode": "none (0 probe strings in the built binary; tree clean; cap sync left no tracked change)",
+    "sha256": {
+      "App": "1d30d341ae5fbbd4ff444c383e98f3916a3408ca22de2a8c2e0670e2f5a3f901",
+      "App.debug.dylib": "557510128279470b884711393c718dc4ec6490b5705084f7fb4fdb8ffc1127b5",
+      "public/index.html": "b731f357ca26077193270aeb0ebfabadbfb90f5b97474dfb9d6bfc3519af00ba",
+      "webBundleManifest (159 files)": "2952bfbd60e03ca820aeda8d6f015d267f5bdddda596a580179ccd826f73a4a2"
+    },
+    "installed": "2026-10-02 13:10 CDT, devicectl install (app data kept)",
+    "smoke": "passed (owner, on the clean final build): cold launch clean; background DM 'f1' shown and tapped into the DM; swipe back out of the DM; Feed comments above the dock"
+  },
+  "checks": {
+    "test:mobile": "80/80",
+    "test:account-state": "41/41",
+    "test:main-type": "OK",
+    "test:theme-contrast": "OK, 32 pairings",
+    "bundleFonts --check": "pass",
+    "brandAssets --check": "pass (Android's regenerated icons match byte for byte on this Mac; the iOS launch mark is a copy of splash_mark.png)",
+    "verseGenerateContract": "44/44",
+    "serviceErrorContract": "pass (app_suspended cases added)",
+    "legalIntegrity": "pass, 306 bindings",
+    "eslint": "no new problems on the changed files (pre-existing: FeedSection.jsx 4 unused variables, ProfileSection.jsx 1 warning, SettingsPage.jsx:767)",
+    "build:mobile": "pass; Command Panel contract 18/18; private-data-plane assertion 0 forbidden findings"
+  },
+  "deviceResults": {
+    "launchAndIcon": "owner: icon clean (star centred); cold launches clean, star and wordmark together; log: start screen only at an opening, no start screen on resume; warm reload after sign-out shows the spinner (boot splash present but hidden, app at 174 ms)",
+    "feed": "owner: Rora.JoinedFeed whole; Friends with count between Search and the inbox; card actions and the ... menu; comments sheet full width and above the dock opening/open/closing, scroll, keyboard, swipe-down close, nothing left blocking the dock; pictures edge to edge, square",
+    "dock": "owner: no iOS grey tap flash, no stuck lift, active section clear",
+    "overview": "owner: rail selects the centred chip both ways incl. short drags; panel open/expand/collapse/close smooth",
+    "profile": "owner: buttons and SUBACCOUNTS fit; pinned switcher keeps the stream still; empty tab half height; Friends sheet closes on opening a friend; friend's Message fits, no back pill; after 8575ca8a the owner picture is smaller at the top-left with ... on the same line, the stream reaches just above the bottom and the last post clears the dock and the home indicator",
+    "sheets": "owner: Search closes upward, Friends and profile ... downward from the body; scrolled bodies scroll first; nothing under the finger fires",
+    "swipeBack": "owner: DM (from the edge, from message text, elsewhere), Settings, friend's profile, Verse preview; partial and rapid swipes; reply on swipe left. Native: WKWebView back/forward gestures are off (not enabled by Capacitor or Rora); no navigation controller or edge-pan recognizer",
+    "pickers": "owner: Library filter and Settings select open the iOS wheel; attach opens Photo Library / Take Photo / Choose File; Android's custom dropdown is off on iOS by code (isNativeTrial() && !isNativeIOS())",
+    "settingsNotifications": "owner: push row stacks, switch reachable; panels black",
+    "readState": "log: open DM -> 1 read; new visible message -> 1 read; message while on the list -> no read until the DM opens; messages in the background -> read only after return with the DM on screen; no read loop",
+    "cachedReturns": "owner: Messages, Verse hub and own profile show at once; log: Messages <-> Feed x3 re-subscribes once per visit, no growth; code: caches in memory only, keyed by account, cleared by the sign-out/switch document reload",
+    "notifications": "owner + log: n1 Feed, n2 Messages list, n3 background, n4 locked, n5 app closed, n6 same DM open (no banner), n7 after sign-out and sign-in: each shown and tapped into the DM; n5 launch trace start screen 157 ms -> default route under it 3075 ms -> DM route 4341 ms -> DM visible 4429 ms, no Profile or list frame",
+    "links": "owner: https://rorasocial.com/main/messages (warm) -> Messages; https://app.rorasocial.com/main/feed (after swipe-away) -> Feed",
+    "resumeToast": "owner: no 'server timed out' toast after Home and reopen (after 8c9ddc53); log: no service-status events across resumes",
+    "stability": "no Rora crash report on the phone; the only jetsam event in the period killed maild, not Rora; a signal 9 on the console was the owner's swipe-away"
+  },
+  "measurements": {
+    "idleMessagesBefore": "2.1 req/s on the list, 2.8 req/s in a DM (2026-10-01, before 9d23da6a, with a website tab ringing)",
+    "doorbellStorm": "with the live website open on the DM: messages.thread.changed about 6 per 5 s (the website's read loop, D4); closing the tab stopped it",
+    "withFixUnderStorm": "13-14 -> 6-8 requests per 5 s",
+    "idleMessagesNow": "about 0.5-0.8 req/s on the list or in a DM, website tab closed (designed polling: list 15 s, thread 4.5 s, calls/Look Into 15 s, presence, unread counts)",
+    "preflights": "not observable from the page on iOS",
+    "mediaDeliveryStatus": "tickets after reads completed in 15-40 s (bounded by design: 5 min, 20 tickets)",
+    "failedMedia": "no retry loop; one 404 object fetched 6x concurrently on one profile view (PERF-1); DM images refetched per visit and cancelled on leaving",
+    "coldStartToFirstContent": "about 3.1-4.3 s on the Debug build (launch traces), behind the start screen"
+  },
+  "notRun": [
+    "export sheet with a real attachment export",
+    "people search on a controlled private account",
+    "explicit default-avatar check across search, DMs and profile",
+    "account switching to a second account on the iPhone",
+    "offline/reconnect, interrupted start-up, VoiceOver, calls, video seek, Instruments launch timing",
+    "D3 cross-device logout (awaits server deployment)"
+  ],
+  "privacy": "No credentials, push tokens, device identifiers, signed media URLs or member content recorded. Console logs were read through a redaction filter; the debug-only probe is kept outside the repository as DEBUG-ONLY patch evidence."
+}

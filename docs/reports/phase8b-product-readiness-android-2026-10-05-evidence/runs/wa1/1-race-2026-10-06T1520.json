@@ -1,0 +1,46 @@
+{
+ "scenario": "race",
+ "thread": 2,
+ "started": "2026-10-06T15:20:56.874Z",
+ "log": [
+  "15:20:57.121Z attached to pid 3742; scenario race",
+  "15:21:02.689Z thread row NOT FOUND; 40 rows on screen",
+  "15:21:05.373Z send: sent"
+ ],
+ "network": [
+  "15:20:58.095Z thread full limit=40",
+  "15:20:58.810Z thread since limit=40",
+  "15:20:59.614Z request failed (net::ERR_BLOCKED_BY_RESPONSE.NotSameSite)",
+  "15:21:02.583Z thread since limit=40",
+  "15:21:05.377Z send POST (operation a8741b55)",
+  "15:21:13.416Z thread full limit=41",
+  "15:21:15.762Z operation check"
+ ],
+ "pid": "3742",
+ "before": {
+  "older": "more",
+  "button": false,
+  "rows": 40
+ },
+ "operations": [
+  "a8741b55-9d67-410a-8617-038e23ef3dfe"
+ ],
+ "afterRace": {
+  "older": "more",
+  "button": false,
+  "rows": 41
+ },
+ "contiguity": {
+  "shownRows": 41,
+  "serverRows": 41
+ },
+ "operationsResolved": [
+  {
+   "operation": "a8741b55",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  }
+ ],
+ "ended": "2026-10-06T15:21:16.616Z"
+}

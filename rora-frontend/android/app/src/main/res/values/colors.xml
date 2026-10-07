@@ -25,4 +25,18 @@
     <color name="colorPrimary">#FF4F73</color>
     <color name="colorPrimaryDark">#14101A</color>
     <color name="colorAccent">#FF4F73</color>
+
+    <!--
+      The launch screen is black in both system themes, like the web start
+      screen it hands over to (index.html, LoadingState).
+    -->
+    <color name="rora_splash_background">#000000</color>
+
+    <!--
+      Behind the system bars. This is AppCompat's own light window background,
+      unchanged; values-night/colors.xml replaces AppCompat's dark grey
+      (#303030) with black, so in dark mode the bars no longer frame the black
+      app, and its start screen, in grey.
+    -->
+    <color name="rora_window_background">#FAFAFA</color>
 </resources>

@@ -568,7 +568,7 @@ test.describe("mobile-verses-phase4", () => {
     await preparePhoneVerses(page, { width: 390, height: 844 });
 
     await page.getByRole("tab", { name: "Create" }).click();
-    const panel = page.getByRole("dialog", { name: "Create your new Verse!" });
+    const panel = page.getByRole("dialog", { name: "Create your new verse" });
     await expect(panel).toBeVisible();
 
     const widths = await panel.evaluate((node) => ({

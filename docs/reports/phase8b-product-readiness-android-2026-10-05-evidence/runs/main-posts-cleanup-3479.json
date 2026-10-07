@@ -1,0 +1,183 @@
+{
+ "started": "2026-10-05T22:15:00.941Z",
+ "steps": [
+  {
+   "at": "22:15:04.508Z",
+   "label": "Main posts after restart",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "list",
+    "cards": [
+     {
+      "id": "3479",
+      "state": "in_review",
+      "text": "(member post, not recorded)",
+      "notice": [
+       "Only you can see it until it’s checked."
+      ],
+      "del": true,
+      "like": false
+     },
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": null
+  },
+  {
+   "at": "22:15:05.579Z",
+   "label": "confirm delete 3479",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "list",
+    "cards": [
+     {
+      "id": "3479",
+      "state": "in_review",
+      "text": "(member post, not recorded)",
+      "notice": [
+       "Only you can see it until it’s checked."
+      ],
+      "del": true,
+      "like": false
+     },
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": {
+    "buttons": [
+     "Keep it",
+     "Delete"
+    ]
+   }
+  },
+  {
+   "at": "22:15:07.322Z",
+   "label": "after delete 3479",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "list",
+    "cards": [
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": null
+  }
+ ],
+ "requests": [
+  {
+   "at": "22:15:05.624Z",
+   "method": "DELETE",
+   "path": "/rora/main/content/3479",
+   "query": {}
+  },
+  {
+   "at": "22:15:05.844Z",
+   "status": 204,
+   "path": "/rora/main/content/3479"
+  },
+  {
+   "at": "22:15:06.475Z",
+   "status": 200,
+   "path": "/rora/main/content/3479"
+  },
+  {
+   "at": "22:15:07.367Z",
+   "method": "GET",
+   "path": "/rora/main/content/3479",
+   "query": {}
+  },
+  {
+   "at": "22:15:07.924Z",
+   "status": 404,
+   "path": "/rora/main/content/3479"
+  }
+ ],
+ "created": [],
+ "sheetItems": [
+  "Friends · 1",
+  "Main posts",
+  "Account settings",
+  "Cancel"
+ ],
+ "deletedIds": [
+  3479
+ ],
+ "after": {
+  "3479": 404
+ },
+ "listedBeforeDelete": [
+  {
+   "id": "3479",
+   "state": "in_review"
+  },
+  {
+   "id": "13",
+   "state": "visible"
+  },
+  {
+   "id": "12",
+   "state": "visible"
+  }
+ ],
+ "ended": "2026-10-05T22:15:07.926Z"
+}

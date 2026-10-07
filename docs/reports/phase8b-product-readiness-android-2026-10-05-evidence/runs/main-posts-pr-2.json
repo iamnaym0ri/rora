@@ -1,0 +1,518 @@
+{
+ "started": "2026-10-05T22:11:14.987Z",
+ "steps": [
+  {
+   "at": "22:11:25.890Z",
+   "label": "Tweet published",
+   "route": "/main/feed",
+   "composer": true,
+   "published": "Posted to MainOnly you can see it.",
+   "held": null,
+   "surface": null,
+   "confirm": null,
+   "audience": "private"
+  },
+  {
+   "at": "22:12:05.171Z",
+   "label": "Post published",
+   "route": "/main/feed",
+   "composer": true,
+   "published": null,
+   "held": null,
+   "surface": null,
+   "confirm": null,
+   "audience": "no select"
+  },
+  {
+   "at": "22:12:49.862Z",
+   "label": "Main posts after restart",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "list",
+    "cards": [
+     {
+      "id": "3478",
+      "state": "visible",
+      "text": "[8B test] main posts check 22:11:15Z",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "3477",
+      "state": "visible",
+      "text": "[8B test] main posts check 22:08:16Z",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": null
+  },
+  {
+   "at": "22:12:51.102Z",
+   "label": "tweet detail",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "detail",
+    "cards": [
+     {
+      "id": "3478",
+      "state": "visible",
+      "text": "[8B test] main posts check 22:11:15Z",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "3477",
+      "state": "visible",
+      "text": "[8B test] main posts check 22:08:16Z",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "3478",
+      "state": "visible",
+      "text": "[8B test] main posts check 22:11:15Z",
+      "notice": [],
+      "del": true,
+      "like": true
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": null
+  },
+  {
+   "at": "22:12:52.173Z",
+   "label": "back to list",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "list",
+    "cards": [
+     {
+      "id": "3478",
+      "state": "visible",
+      "text": "[8B test] main posts check 22:11:15Z",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "3477",
+      "state": "visible",
+      "text": "[8B test] main posts check 22:08:16Z",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": null
+  },
+  {
+   "at": "22:12:53.264Z",
+   "label": "confirm delete 3478",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "list",
+    "cards": [
+     {
+      "id": "3478",
+      "state": "visible",
+      "text": "[8B test] main posts check 22:11:15Z",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "3477",
+      "state": "visible",
+      "text": "[8B test] main posts check 22:08:16Z",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": {
+    "buttons": [
+     "Keep it",
+     "Delete"
+    ]
+   }
+  },
+  {
+   "at": "22:12:54.990Z",
+   "label": "after delete 3478",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "list",
+    "cards": [
+     {
+      "id": "3477",
+      "state": "visible",
+      "text": "[8B test] main posts check 22:08:16Z",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": null
+  },
+  {
+   "at": "22:12:56.046Z",
+   "label": "confirm delete 3477",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "list",
+    "cards": [
+     {
+      "id": "3477",
+      "state": "visible",
+      "text": "[8B test] main posts check 22:08:16Z",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": {
+    "buttons": [
+     "Keep it",
+     "Delete"
+    ]
+   }
+  },
+  {
+   "at": "22:12:57.649Z",
+   "label": "after delete 3477",
+   "route": "/profile/mr.jj",
+   "composer": false,
+   "published": null,
+   "held": null,
+   "surface": {
+    "view": "list",
+    "cards": [
+     {
+      "id": "13",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     },
+     {
+      "id": "12",
+      "state": "visible",
+      "text": "(member post, not recorded)",
+      "notice": [],
+      "del": true,
+      "like": true
+     }
+    ],
+    "empty": null,
+    "title": "Main posts"
+   },
+   "confirm": null
+  }
+ ],
+ "requests": [
+  {
+   "at": "22:11:23.448Z",
+   "method": "POST",
+   "path": "/rora/main/content/create",
+   "query": {}
+  },
+  {
+   "at": "22:11:23.616Z",
+   "status": 204,
+   "path": "/rora/main/content/create"
+  },
+  {
+   "at": "22:11:24.855Z",
+   "status": 201,
+   "path": "/rora/main/content/create"
+  },
+  {
+   "at": "22:12:47.831Z",
+   "method": "GET",
+   "path": "/rora/main/content/list",
+   "query": {
+    "authorUserId": "30",
+    "limit": "20"
+   }
+  },
+  {
+   "at": "22:12:48.061Z",
+   "status": 204,
+   "path": "/rora/main/content/list"
+  },
+  {
+   "at": "22:12:48.733Z",
+   "status": 200,
+   "path": "/rora/main/content/list"
+  },
+  {
+   "at": "22:12:53.309Z",
+   "method": "DELETE",
+   "path": "/rora/main/content/3478",
+   "query": {}
+  },
+  {
+   "at": "22:12:53.534Z",
+   "status": 204,
+   "path": "/rora/main/content/3478"
+  },
+  {
+   "at": "22:12:54.137Z",
+   "status": 200,
+   "path": "/rora/main/content/3478"
+  },
+  {
+   "at": "22:12:56.099Z",
+   "method": "DELETE",
+   "path": "/rora/main/content/3477",
+   "query": {}
+  },
+  {
+   "at": "22:12:56.347Z",
+   "status": 204,
+   "path": "/rora/main/content/3477"
+  },
+  {
+   "at": "22:12:57.015Z",
+   "status": 200,
+   "path": "/rora/main/content/3477"
+  },
+  {
+   "at": "22:12:57.690Z",
+   "method": "GET",
+   "path": "/rora/main/content/3478",
+   "query": {}
+  },
+  {
+   "at": "22:12:58.230Z",
+   "status": 404,
+   "path": "/rora/main/content/3478"
+  },
+  {
+   "at": "22:12:58.231Z",
+   "method": "GET",
+   "path": "/rora/main/content/3477",
+   "query": {}
+  },
+  {
+   "at": "22:12:58.658Z",
+   "status": 404,
+   "path": "/rora/main/content/3477"
+  }
+ ],
+ "created": [
+  {
+   "id": 3478,
+   "postType": "tweet",
+   "review": null,
+   "authorUserId": 30,
+   "media": 0
+  }
+ ],
+ "attach": "attached",
+ "attachedShown": 0,
+ "lastList": {
+  "count": 4,
+  "hasMore": false,
+  "items": [
+   {
+    "id": 3478,
+    "type": "tweet",
+    "mod": "full",
+    "restricted": false,
+    "media": 0
+   },
+   {
+    "id": 3477,
+    "type": "tweet",
+    "mod": "full",
+    "restricted": false,
+    "media": 0
+   },
+   {
+    "id": 13,
+    "type": "tweet",
+    "mod": "full",
+    "restricted": false,
+    "media": 0
+   },
+   {
+    "id": 12,
+    "type": "post",
+    "mod": "full",
+    "restricted": false,
+    "media": 4
+   }
+  ]
+ },
+ "sheetItems": [
+  "Friends · 1",
+  "Main posts",
+  "Account settings",
+  "Cancel"
+ ],
+ "deletedIds": [
+  3478,
+  3477
+ ],
+ "after": {
+  "3477": 404,
+  "3478": 404
+ },
+ "listedBeforeDelete": [
+  {
+   "id": "3478",
+   "state": "visible"
+  },
+  {
+   "id": "3477",
+   "state": "visible"
+  },
+  {
+   "id": "13",
+   "state": "visible"
+  },
+  {
+   "id": "12",
+   "state": "visible"
+  }
+ ],
+ "ended": "2026-10-05T22:12:58.661Z"
+}

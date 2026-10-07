@@ -1,0 +1,112 @@
+{
+ "handle": "rora",
+ "started": "2026-10-05T18:36:15.169Z",
+ "steps": [
+  {
+   "label": "block dialog open",
+   "at": "18:36:22.599Z",
+   "modal": {
+    "open": true,
+    "label": "main-block-mobile-sheet-title",
+    "title": "Block or restrict",
+    "buttons": [
+     "BlockCut them off completely",
+     "RestrictQuieter. They never find out",
+     "Cancel",
+     "Block rora"
+    ],
+    "note": null,
+    "error": null
+   },
+   "relation": {
+    "status": 200,
+    "body": {
+     "relation": null,
+     "blocked": false,
+     "restricted": false,
+     "blockedByTarget": false
+    }
+   }
+  },
+  {
+   "label": "after Block",
+   "at": "18:36:25.760Z",
+   "modal": {
+    "open": false
+   },
+   "relation": {
+    "status": 200,
+    "body": {
+     "relation": "block",
+     "blocked": true,
+     "restricted": false,
+     "blockedByTarget": false
+    }
+   }
+  },
+  {
+   "label": "dialog while blocked",
+   "at": "18:36:27.290Z",
+   "modal": {
+    "open": false
+   }
+  },
+  {
+   "label": "after Unblock",
+   "at": "18:36:30.373Z",
+   "modal": {
+    "open": false
+   },
+   "relation": {
+    "status": 200,
+    "body": {
+     "relation": "block",
+     "blocked": true,
+     "restricted": false,
+     "blockedByTarget": false
+    }
+   }
+  },
+  {
+   "label": "report dialog open",
+   "at": "18:36:31.903Z",
+   "modal": {
+    "open": false
+   }
+  },
+  {
+   "label": "after Cancel",
+   "at": "18:36:32.944Z",
+   "modal": {
+    "open": false
+   }
+  }
+ ],
+ "requests": [
+  "18:36:20.728Z 204 /rora/main/settings/blocks/relation/54",
+  "18:36:21.252Z 200 /rora/main/settings/blocks/relation/54",
+  "18:36:22.597Z 200 /rora/main/settings/blocks/relation/54",
+  "18:36:22.788Z 204 /rora/main/settings/blocks",
+  "18:36:23.506Z 200 /rora/main/settings/blocks",
+  "18:36:25.758Z 200 /rora/main/settings/blocks/relation/54",
+  "18:36:30.371Z 200 /rora/main/settings/blocks/relation/54",
+  "18:36:33.542Z 200 /rora/main/settings/blocks/relation/54"
+ ],
+ "openBlock": "tapped Block",
+ "blockTapped": "Block rora",
+ "openUnblock": "no more button",
+ "unblockTapped": "no primary",
+ "openReport": "no more button",
+ "reportCancel": "no cancel",
+ "targetId": "54",
+ "finalRelation": {
+  "status": 200,
+  "body": {
+   "relation": "block",
+   "blocked": true,
+   "restricted": false,
+   "blockedByTarget": false
+  }
+ },
+ "ended": "2026-10-05T18:36:33.543Z"
+}

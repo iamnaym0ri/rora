@@ -1,0 +1,102 @@
+{
+ "started": "2026-10-06T17:08:19.827Z",
+ "original": {
+  "animator": "null",
+  "transition": "1.0",
+  "window": "1.0"
+ },
+ "normalMotion": {
+  "reduce": false,
+  "inboxOpen": {
+   "running": [
+    "main-inbox-section-in",
+    "main-inbox-row-enter",
+    "main-inbox-row-enter",
+    "main-inbox-row-enter",
+    "main-inbox-row-enter",
+    "main-inbox-row-enter",
+    "main-inbox-row-enter",
+    "main-inbox-row-enter",
+    "main-inbox-row-enter",
+    "main-inbox-row-enter"
+   ],
+   "transition": "height, opacity, transform, visibility / 0.34s, 0.22s, 0.34s, 0s"
+  },
+  "inboxClose": [
+   "opacity",
+   "visibility",
+   "opacity",
+   "transform",
+   "visibility"
+  ],
+  "commentsOpen": {
+   "running": [
+    "background-color",
+    "border-bottom-color",
+    "border-left-color",
+    "border-right-color",
+    "border-top-color",
+    "transform",
+    "main-mobile-scrim-in",
+    "rora-loading-spin"
+   ],
+   "transition": "transform / 0.28s",
+   "animation": "none 0s"
+  },
+  "commentsClose": [
+   "rora-loading-spin"
+  ]
+ },
+ "removeAnimations": {
+  "reduce": true,
+  "inboxOpen": {
+   "running": [
+    "main-inbox-skeleton",
+    "main-inbox-skeleton",
+    "main-inbox-skeleton",
+    "main-inbox-skeleton",
+    "main-inbox-skeleton"
+   ],
+   "transition": "opacity, visibility / 0.16s, 0s"
+  },
+  "inboxClose": [
+   "opacity",
+   "visibility",
+   "opacity",
+   "visibility",
+   "visibility",
+   "main-inbox-skeleton",
+   "main-inbox-skeleton",
+   "main-inbox-skeleton",
+   "main-inbox-skeleton",
+   "main-inbox-skeleton"
+  ],
+  "commentsOpen": {
+   "running": [
+    "background-color",
+    "border-bottom-color",
+    "border-left-color",
+    "border-right-color",
+    "border-top-color",
+    "main-reduced-motion-fade",
+    "main-mobile-scrim-in",
+    "rora-loading-spin"
+   ],
+   "transition": "none / 0s",
+   "animation": "main-reduced-motion-fade 0.16s"
+  },
+  "commentsClose": [
+   "rora-loading-spin"
+  ]
+ },
+ "restored": {
+  "animator": "null",
+  "transition": "1.0",
+  "window": "1.0"
+ },
+ "afterRestore": {
+  "reduce": false,
+  "route": "/profile/mr.jj"
+ },
+ "ended": "2026-10-06T17:08:57.928Z"
+}

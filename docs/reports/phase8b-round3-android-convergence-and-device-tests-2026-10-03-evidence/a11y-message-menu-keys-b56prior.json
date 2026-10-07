@@ -1,0 +1,43 @@
+{
+ "setup": "ok",
+ "focusedTrigger": {
+  "menuOpen": false,
+  "focus": "trigger",
+  "focusText": null,
+  "marker": "keys",
+  "triggerOpacity": "0.9",
+  "view": "thread"
+ },
+ "afterEnter": {
+  "menuOpen": true,
+  "focus": "menuitem",
+  "focusText": "Reply",
+  "marker": "keys",
+  "triggerOpacity": "0.9",
+  "view": "thread"
+ },
+ "afterEscape": {
+  "menuOpen": false,
+  "focus": "trigger",
+  "focusText": null,
+  "marker": "keys",
+  "triggerOpacity": "0.9",
+  "view": "thread"
+ },
+ "reopened": {
+  "menuOpen": true,
+  "focus": "menuitem",
+  "focusText": "Reply",
+  "marker": "keys",
+  "triggerOpacity": "0.9",
+  "view": "thread"
+ },
+ "afterAndroidBack": {
+  "menuOpen": false,
+  "focus": "trigger",
+  "focusText": null,
+  "marker": "keys",
+  "triggerOpacity": "0.9",
+  "view": "thread"
+ }
+}

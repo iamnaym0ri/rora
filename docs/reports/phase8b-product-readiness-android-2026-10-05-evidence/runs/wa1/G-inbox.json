@@ -1,0 +1,325 @@
+{
+ "started": "2026-10-06T16:33:51.623Z",
+ "steps": [
+  {
+   "label": "G-before",
+   "action": null,
+   "thread": 209,
+   "before": {
+    "at": "2026-10-06T16:33:54.449Z",
+    "thread": 209,
+    "counts": {
+     "activity": 0,
+     "messages": 0,
+     "count": 0
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 0,
+     "messages": 0,
+     "count": 0
+    },
+    "messagesUnread": {
+     "direct": 0,
+     "lookInto": 0,
+     "total": 0
+    },
+    "row": null,
+    "rowsWithId": 0,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": null,
+    "badges": {
+     "inbox": "Open inbox",
+     "messages": "Messages"
+    }
+   },
+   "requests": [
+    {
+     "at": "16:33:51.987Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "16:33:53.532Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    }
+   ]
+  },
+  {
+   "label": "G-after",
+   "action": "open",
+   "thread": 209,
+   "before": {
+    "at": "2026-10-06T16:37:09.413Z",
+    "thread": 209,
+    "counts": {
+     "activity": 0,
+     "messages": 2,
+     "count": 2
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 0,
+     "messages": 2,
+     "count": 2
+    },
+    "messagesUnread": {
+     "direct": 2,
+     "lookInto": 0,
+     "total": 2
+    },
+    "row": {
+     "unreadCount": 2,
+     "countLabel": "2",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1876",
+     "created_at": "2026-10-06T16:36:50.629+00:00",
+     "title": "[8B test] WA1 G",
+     "senders": [
+      "iamnaym0ri",
+      "rora"
+     ],
+     "senderCount": 2,
+     "message": "[8B test] WA1 G · 2 new messages",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": null,
+    "badges": {
+     "inbox": "Open inbox, 2 unread",
+     "messages": "Messages, 2 unread"
+    }
+   },
+   "result": true,
+   "after": {
+    "at": "2026-10-06T16:37:18.530Z",
+    "thread": 209,
+    "counts": {
+     "activity": 0,
+     "messages": 2,
+     "count": 2
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 0,
+     "messages": 2,
+     "count": 2
+    },
+    "messagesUnread": {
+     "direct": 2,
+     "lookInto": 0,
+     "total": 2
+    },
+    "row": {
+     "unreadCount": 2,
+     "countLabel": "2",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1876",
+     "created_at": "2026-10-06T16:36:50.629+00:00",
+     "title": "[8B test] WA1 G",
+     "senders": [
+      "iamnaym0ri",
+      "rora"
+     ],
+     "senderCount": 2,
+     "message": "[8B test] WA1 G · 2 new messages",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": {
+     "primary": "[8B test] WA1 G",
+     "detail": "@iamnaym0ri and @rora · 2 new messages",
+     "unread": true,
+     "buttons": [
+      "Mark read",
+      "Dismiss notification"
+     ],
+     "picture": "none (initial)",
+     "avatarLabel": null
+    },
+    "badges": {
+     "inbox": "Open inbox, 2 unread",
+     "messages": "Messages, 2 unread"
+    }
+   },
+   "requests": [
+    {
+     "at": "16:37:06.956Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "16:37:08.492Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    },
+    {
+     "at": "16:37:11.203Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "16:37:16.246Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "16:37:17.612Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    }
+   ]
+  },
+  {
+   "label": "G-close",
+   "action": "close",
+   "thread": 209,
+   "before": {
+    "at": "2026-10-06T16:37:21.699Z",
+    "thread": 209,
+    "counts": {
+     "activity": 0,
+     "messages": 2,
+     "count": 2
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 0,
+     "messages": 2,
+     "count": 2
+    },
+    "messagesUnread": {
+     "direct": 2,
+     "lookInto": 0,
+     "total": 2
+    },
+    "row": {
+     "unreadCount": 2,
+     "countLabel": "2",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1876",
+     "created_at": "2026-10-06T16:36:50.629+00:00",
+     "title": "[8B test] WA1 G",
+     "senders": [
+      "iamnaym0ri",
+      "rora"
+     ],
+     "senderCount": 2,
+     "message": "[8B test] WA1 G · 2 new messages",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": {
+     "primary": "[8B test] WA1 G",
+     "detail": "@iamnaym0ri and @rora · 2 new messages",
+     "unread": true,
+     "buttons": [
+      "Mark read",
+      "Dismiss notification"
+     ],
+     "picture": "none (initial)",
+     "avatarLabel": null
+    },
+    "badges": {
+     "inbox": "Open inbox, 2 unread",
+     "messages": "Messages, 2 unread"
+    }
+   },
+   "result": "closed",
+   "after": {
+    "at": "2026-10-06T16:37:27.032Z",
+    "thread": 209,
+    "counts": {
+     "activity": 0,
+     "messages": 2,
+     "count": 2
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 0,
+     "messages": 2,
+     "count": 2
+    },
+    "messagesUnread": {
+     "direct": 2,
+     "lookInto": 0,
+     "total": 2
+    },
+    "row": {
+     "unreadCount": 2,
+     "countLabel": "2",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1876",
+     "created_at": "2026-10-06T16:36:50.629+00:00",
+     "title": "[8B test] WA1 G",
+     "senders": [
+      "iamnaym0ri",
+      "rora"
+     ],
+     "senderCount": 2,
+     "message": "[8B test] WA1 G · 2 new messages",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": null,
+    "badges": {
+     "inbox": "Open inbox, 2 unread",
+     "messages": "Messages, 2 unread"
+    }
+   },
+   "requests": [
+    {
+     "at": "16:37:19.549Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "16:37:20.778Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    },
+    {
+     "at": "16:37:23.928Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    },
+    {
+     "at": "16:37:24.785Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "16:37:26.114Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "before": {
+  "route": "/profile/mr.jj",
+  "roraNotificationsShown": 0,
+  "credentialStored": false
+ },
+ "logoutClicked": true,
+ "afterLogout": {
+  "route": "/login",
+  "roraNotificationsShown": 0,
+  "credentialStored": false,
+  "owner": "none"
+ },
+ "linkWhileSignedOut": {
+  "route": "/login?session=true&next=%2Fmain%2Fmessages"
+ },
+ "signIn": {
+  "landedOn": "/main/messages",
+  "landedAfterMs": 1560,
+  "formError": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/rora/main/login",
+    "status": 200,
+    "setCookieNames": [
+     "connect.sid"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/rora/main/me",
+    "status": 200,
+    "setCookieNames": [
+     "connect.sid"
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/rora/main/push/installations",
+    "status": 201,
+    "setCookieNames": [
+     "rora_push_install",
+     "connect.sid"
+    ]
+   }
+  ]
+ },
+ "afterSignIn": {
+  "route": "/main/messages",
+  "capabilities": "{\"notifications\":2}",
+  "pushState": "{\"devices\":1,\"enabled\":true}",
+  "owner": "set"
+ },
+ "requests": [
+  "08:09:33.534Z POST /logout 200",
+  "08:09:34.610Z GET /me 401",
+  "08:09:36.462Z GET /me 401"
+ ]
+}

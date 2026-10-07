@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import WebKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -28,9 +29,129 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 import AuthenticationServices
 
 class TrialBridgeViewController: CAPBridgeViewController {
+    // WKWebView refuses third-party cookies, and the session and CSRF cookies
+    // come from the API host, so on capacitor://localhost login can never hold.
+    // Serving the bundled document from the app host (RoraWebViewHost, set from
+    // the release profile's RORA_LINK_HOST) puts it on the API's own site and
+    // makes those cookies first-party. iOS only: Android keeps
+    // capacitor.config.ts's hostname, and an empty value (the default build)
+    // leaves Capacitor's configuration untouched.
+    override func instanceDescriptor() -> InstanceDescriptor {
+        let descriptor = super.instanceDescriptor()
+        if let host = Bundle.main.object(forInfoDictionaryKey: "RoraWebViewHost") as? String, !host.isEmpty {
+            descriptor.urlHostname = host
+        }
+        return descriptor
+    }
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(TrialAuthPlugin())
         bridge?.registerPluginInstance(RoraDevicePlugin())
+        applyTextSize(initial: true)
+        textSizeObserver = NotificationCenter.default.addObserver(
+            forName: UIContentSizeCategory.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.applyTextSize(initial: false)
+        }
+    }
+
+    // Settings > Accessibility > Display & Text Size > Larger Text, for the
+    // web content (RoraTextSize). At the default size nothing is injected, so
+    // the page renders exactly as designed; another size is applied before the
+    // first paint of every later document (the last script added wins) and to
+    // the live page at once.
+    private var textSizePercent = 100
+    private var textSizeObserver: NSObjectProtocol?
+
+    private func applyTextSize(initial: Bool) {
+        let percent = RoraTextSize.percent(for: UIApplication.shared.preferredContentSizeCategory)
+        guard percent != textSizePercent else { return }
+        textSizePercent = percent
+        let source = RoraTextSize.script(percent)
+        webView?.configuration.userContentController.addUserScript(
+            WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if !initial { webView?.evaluateJavaScript(source, completionHandler: nil) }
+    }
+
+    // The launch screen (LaunchScreen.storyboard) is the start screen itself:
+    // the star and "Rora" on black, the image Android's launch screen shows
+    // (SplashMark). The bundled page paints that same start screen once it has
+    // loaded, and until it has, a copy of the launch screen covers the
+    // WebView, so the hand-over has no blank or white frame. The page reports
+    // its start screen drawn (RoraDevice.startScreenShown, as on Android) and
+    // the cover fades out over it; if that never comes, the cover lifts after
+    // 2.5 s. The WebView is black too, not the system background (white in
+    // light mode), for the moments before a document paints.
+    private var launchCover: UIView?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        webView?.isOpaque = false
+        webView?.backgroundColor = .black
+        webView?.scrollView.backgroundColor = .black
+
+        let cover = UIView(frame: view.bounds)
+        cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        cover.backgroundColor = .black
+        let mark = UIImageView(image: UIImage(named: "SplashMark"))
+        mark.contentMode = .scaleAspectFit
+        mark.translatesAutoresizingMaskIntoConstraints = false
+        cover.addSubview(mark)
+        // As in LaunchScreen.storyboard: 288 points square, centred on the
+        // whole screen, where the start screen centres the star and wordmark.
+        NSLayoutConstraint.activate([
+            mark.widthAnchor.constraint(equalToConstant: 288),
+            mark.heightAnchor.constraint(equalToConstant: 288),
+            mark.centerXAnchor.constraint(equalTo: cover.centerXAnchor),
+            mark.centerYAnchor.constraint(equalTo: cover.centerYAnchor),
+        ])
+        view.addSubview(cover)
+        launchCover = cover
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
+            self?.startScreenShown()
+        }
+    }
+
+    func startScreenShown() {
+        guard let cover = launchCover else { return }
+        launchCover = nil
+        UIView.animate(withDuration: 0.15, animations: { cover.alpha = 0 }, completion: { _ in
+            cover.removeFromSuperview()
+        })
+    }
+}
+
+/// iOS text size for Rora's web content. WKWebView does not apply the system
+/// text size to web text (Android's WebView follows the system font scale by
+/// itself), so the page's text is scaled with WebKit's text-size-adjust, the
+/// mechanism Capacitor's text-zoom plugin uses on iOS: text grows and the
+/// layout reflows around it; pictures and spacing stay as designed. The
+/// default size (Large, 17 pt body) is 100 %, which leaves the page untouched.
+/// The scale is held to Android's font-scale range, 85-200 %: beyond 200 %
+/// the phone layouts stop being usable, and 200 % is what WCAG asks for.
+enum RoraTextSize {
+    static let defaultBodyPoints: CGFloat = 17
+    static let range: ClosedRange<Int> = 85...200
+
+    static func percent(for category: UIContentSizeCategory) -> Int {
+        let traits = UITraitCollection(preferredContentSizeCategory: category)
+        return percent(bodyPoints: UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits).pointSize)
+    }
+
+    static func percent(bodyPoints: CGFloat) -> Int {
+        let value = Int((bodyPoints / defaultBodyPoints * 100).rounded())
+        return min(max(value, range.lowerBound), range.upperBound)
+    }
+
+    /// 100 % clears the inline value, so the stylesheet's own setting applies
+    /// again, exactly as with no adjustment at all. Then `rora:text-scale`
+    /// tells the page (platform/textScale.js) to measure the size text is now
+    /// drawn at and mark or unmark its larger-text layout. The page measures
+    /// once when it starts, so the event only matters for a live change.
+    static func script(_ percent: Int) -> String {
+        let value = percent == 100 ? "" : "\(percent)%"
+        return "document.documentElement.style.webkitTextSizeAdjust='\(value)';"
+            + "window.dispatchEvent(new Event('rora:text-scale'));"
     }
 }
 
@@ -73,10 +194,21 @@ public class RoraDevicePlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "RoraDevice"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "cleanupCaptures", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "cleanupCaptures", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "startScreenShown", returnType: CAPPluginReturnPromise),
+        // Conversation notifications (RoraNotifications.swift).
+        CAPPluginMethod(name: "notificationCapabilities", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setNotificationCredential", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearNotificationState", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notificationBindingStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setBadgeCount", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearConversationNotifications", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setActiveConversation", returnType: CAPPluginReturnPromise)
     ]
-    private func trusted(_ call: CAPPluginCall) -> Bool {
-        guard let url = bridge?.webView?.url, url.scheme == "capacitor", url.host == "localhost", url.port == nil else {
+    func trusted(_ call: CAPPluginCall) -> Bool {
+        // The bridge's own bundled document, whatever host it is configured with.
+        guard let url = bridge?.webView?.url, let local = bridge?.config.localURL,
+              url.scheme == local.scheme, url.host == local.host, url.port == nil else {
             call.reject("Trusted app document required"); return false
         }
         return true
@@ -87,6 +219,15 @@ public class RoraDevicePlugin: CAPPlugin, CAPBridgedPlugin {
             UIApplication.shared.open(url, options: [:]) { opened in
                 if opened { call.resolve() } else { call.reject("Settings unavailable") }
             }
+        }
+    }
+    // The page has drawn its start screen (scripts/mobile/startScreen.mjs), so
+    // the launch cover over the WebView can go.
+    @objc func startScreenShown(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(call) else { return }
+            (self.bridge?.viewController as? TrialBridgeViewController)?.startScreenShown()
+            call.resolve()
         }
     }
     @objc func cleanupCaptures(_ call: CAPPluginCall) {

@@ -41,6 +41,17 @@ export function isImageMime(type) {
   return String(type || "").toLowerCase().startsWith("image/");
 }
 
+// A video attachment plays in the conversation (owner, W-M: "an actual video on
+// the chat instead of a file"), through ProtectedVideo like every uploaded video.
+export function isVideoMime(type) {
+  return String(type || "").toLowerCase().startsWith("video/");
+}
+
+export function isVideoUrl(url) {
+  const value = String(url || "").toLowerCase();
+  return /\.(mp4|m4v|mov|webm)(\?|$)/.test(value);
+}
+
 export function attachmentNameFromUrl(url, fallback = "attachment") {
   const raw = String(url || "").trim();
   if (!raw) return fallback;
@@ -208,8 +219,13 @@ export function toMainMessage(row) {
     meta,
     attachments,
     createdAt: safe.createdAt || safe.created_at || null,
+    // When it became readable to the conversation (delivery order); a held
+    // message keeps its creation time and gains this on release.
+    visibleAt: safe.visibleAt || safe.visible_at || null,
     editedAt: safe.editedAt || safe.edited_at || null,
     pending: !!safe.pending,
+    // The sender's own view of moderation/admission (never present for others).
+    ...(safe._moderation && typeof safe._moderation === "object" ? { _moderation: safe._moderation } : {}),
   };
 }
 

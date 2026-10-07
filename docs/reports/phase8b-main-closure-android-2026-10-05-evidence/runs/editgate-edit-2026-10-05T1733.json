@@ -1,0 +1,52 @@
+{
+ "cmd": "edit",
+ "verse": "aesthetics",
+ "postId": "3470",
+ "started": "2026-10-05T17:33:50.256Z",
+ "log": [
+  "17:33:50.511Z attached pid 6416",
+  "17:33:52.571Z go /verse/aesthetics/compose?postId=3470",
+  "17:33:57.603Z caption no caption field",
+  "17:33:58.021Z save disabled"
+ ],
+ "answers": [],
+ "pid": "6416",
+ "suppliedGet": {
+  "id": 3470,
+  "hasCaption": true,
+  "media": 0
+ },
+ "loaded": {
+  "route": "/verse/aesthetics/compose?postId=3470",
+  "open": true,
+  "state": "edit-error",
+  "review": null,
+  "reviewDone": false,
+  "reviewDoneFocused": false,
+  "error": null,
+  "retry": false,
+  "caption": null,
+  "publishLabel": "Save",
+  "publishDisabled": true
+ },
+ "nextCaption": "[8B test] edit gate retitled",
+ "watch": {
+  "timeline": [
+   "+11ms {\"route\":\"/verse/aesthetics/compose?postId=3470\",\"open\":true,\"state\":\"edit-error\",\"review\":null,\"reviewDone\":false,\"reviewDoneFocused\":false,\"error\":null,\"retry\":false,\"caption\":null,\"publishLabel\":\"Save\",\"publishDisabled\":true}"
+  ],
+  "final": {
+   "route": "/verse/aesthetics/compose?postId=3470",
+   "open": true,
+   "state": "edit-error",
+   "review": null,
+   "reviewDone": false,
+   "reviewDoneFocused": false,
+   "error": null,
+   "retry": false,
+   "caption": null,
+   "publishLabel": "Save",
+   "publishDisabled": true
+  }
+ },
+ "ended": "2026-10-05T17:34:13.070Z"
+}

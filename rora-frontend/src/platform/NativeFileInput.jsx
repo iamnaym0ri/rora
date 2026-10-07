@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router';
 import { Camera, FolderOpen, Images, Settings } from 'lucide-react';
 import { isNativeIOS, isNativeTrial } from './native.js';
-import { acceptsJpeg, capturePhoto, openDeviceSettings } from './devicePicker.js';
+import { acceptsJpeg, capturePhoto, captureRestore, openDeviceSettings } from './devicePicker.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { useDismissLayer } from './useDismissLayer.js';
 import { useSwipeDownToClose } from './useSwipeDownToClose.js';
@@ -11,8 +11,11 @@ import useModalFocus from '../main/mobile/useModalFocus.js';
 
 /** Drop-in File input: original validation, upload identities and progress own
  * the File objects. Browser/WebView native document pickers keep URI access in
- * the engine; the app neither copies nor deletes the user's selected original. */
-export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, accept = '', multiple, disabled, ...props }) {
+ * the engine; the app neither copies nor deletes the user's selected original.
+ * `cameraReturn` ({ scope, place() }, optional): where a photo goes back to if
+ * Android ends the app while the camera is open (captureRestore.js); the input
+ * with that scope then takes it as a camera return. */
+export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, accept = '', multiple, disabled, cameraReturn = null, ...props }) {
   const input = useRef(null);
   const panel = useRef(null);
   const active = useRef(null);
@@ -48,6 +51,19 @@ export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, a
     onChange?.({ target: node, currentTarget: node, preventDefault() {}, stopPropagation() {} });
     close();
   }
+  // What a camera return does, to this page or (below) to the one Android started again.
+  function finishCamera(result) {
+    if (result.state === 'selected') deliver(result.files);
+    else if (result.state === 'cancelled') close();
+    else setState(result);
+  }
+  const returnScope = native ? cameraReturn?.scope || null : null;
+  const finishRestored = useRef(null);
+  finishRestored.current = result => { generation.current = nativeSessionBoundary.capture(); finishCamera(result); };
+  useEffect(() => {
+    if (!returnScope) return undefined;
+    return captureRestore.take(returnScope, result => finishRestored.current(result));
+  }, [returnScope]);
   function chooseFiles(photosOnly = false) {
     generation.current = nativeSessionBoundary.capture();
     setState(null);
@@ -60,11 +76,9 @@ export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, a
     const controller = new AbortController(); active.current = controller;
     generation.current = nativeSessionBoundary.capture();
     setState({ busy: true, message: 'Opening camera…' });
-    const result = await capturePhoto({ signal: controller.signal });
+    const result = await capturePhoto({ signal: controller.signal, restore: cameraPlace(cameraReturn) });
     if (controller.signal.aborted || active.current !== controller) return;
-    if (result.state === 'selected') deliver(result.files);
-    else if (result.state === 'cancelled') close();
-    else setState(result);
+    finishCamera(result);
   }
   return <>
     <input {...props} type="file" accept={accept} multiple={multiple} disabled={disabled}
@@ -96,6 +110,12 @@ export default function NativeFileInput({ ref: suppliedRef, onChange, onClick, a
       </section>
     </div>, document.body)}
   </>;
+}
+
+// The place named as the camera opens, or none (the photo then has no way back, as before).
+function cameraPlace(cameraReturn) {
+  if (!cameraReturn?.scope) return null;
+  try { return { scope: cameraReturn.scope, ...cameraReturn.place?.() }; } catch { return null; }
 }
 
 function ChooserOption({ icon, label, detail, onClick }) {

@@ -1,0 +1,53 @@
+{
+ "started": "2026-10-06T16:33:28.631Z",
+ "thread": 209,
+ "username": "iamnaym0ri",
+ "steps": [
+  {
+   "at": "16:33:31.521Z",
+   "label": "group row",
+   "result": "ok"
+  },
+  {
+   "at": "16:33:31.560Z",
+   "label": "conversation details",
+   "result": "ok"
+  },
+  {
+   "at": "16:33:31.632Z",
+   "label": "group details",
+   "result": "ok"
+  },
+  {
+   "at": "16:33:32.786Z",
+   "label": "invite more friends",
+   "result": "ok"
+  },
+  {
+   "at": "16:33:33.499Z",
+   "label": "pick friend",
+   "result": "ok"
+  },
+  {
+   "at": "16:33:33.822Z",
+   "label": "add",
+   "result": "ok"
+  },
+  {
+   "at": "16:33:35.687Z",
+   "label": "close",
+   "result": "ok"
+  }
+ ],
+ "inviteStatus": 200,
+ "participantIds": [
+  28,
+  30,
+  54
+ ],
+ "after": {
+  "route": "/main/feed",
+  "threadOnScreen": false
+ },
+ "ended": "2026-10-06T16:33:38.599Z"
+}

@@ -1,0 +1,75 @@
+{
+ "at": "2026-10-06T15:13:41.533Z",
+ "route": "/main/feed",
+ "me": {
+  "status": 200,
+  "id": 30,
+  "username": "mr.jj"
+ },
+ "binding": {
+  "status": "unknown"
+ },
+ "notifications": {
+  "enabled": true,
+  "setUpBefore": true
+ },
+ "online": true,
+ "recovery": [
+  {
+   "key": "draft:message:main:2",
+   "kind": null,
+   "account": 30,
+   "ageMin": 983,
+   "state": null,
+   "draft": {
+    "hasText": false,
+    "files": 0
+   }
+  }
+ ],
+ "inbox": {
+  "status": 200,
+  "version": 2,
+  "account": 30,
+  "counts": {
+   "activity": 3,
+   "messages": 0,
+   "count": 3
+  },
+  "rows": 8,
+  "dm2": {
+   "unreadCount": 0,
+   "countLabel": "0",
+   "status": "read",
+   "acknowledged": false,
+   "activityId": "1813",
+   "title": "@iamnaym0ri",
+   "identity": "available"
+  }
+ },
+ "unreadCountV2": {
+  "version": 2,
+  "account": 30,
+  "activity": 3,
+  "messages": 0,
+  "count": 3
+ },
+ "messagesUnread": {
+  "direct": 0,
+  "lookInto": 0,
+  "total": 0
+ },
+ "thread2": {
+  "status": 200,
+  "newestId": 228,
+  "newestAt": "2026-10-04T06:45:50.638+00:00",
+  "hasMore": true
+ },
+ "appVersion": "Chrome/153.0.8010.36",
+ "network": "Active default network: 105",
+ "wifi": "mWifiInfo SSID: (connected)",
+ "adbForwards": [
+  "tcp:9222 localabstract:webview_devtools_remote_3742"
+ ],
+ "adbReverse": "none"
+}

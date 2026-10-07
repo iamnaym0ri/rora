@@ -1,14 +1,30 @@
 package com.rorasocial.trial;
 
+import android.app.NotificationManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Environment;
 import android.provider.Settings;
+import androidx.core.app.NotificationManagerCompat;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+import org.json.JSONObject;
 
 /** No caller-provided URL/path. Only app settings and the pinned camera's files. */
 @CapacitorPlugin(name = "RoraDevice")
@@ -30,6 +46,13 @@ public class RoraDevicePlugin extends Plugin {
             } catch (Exception error) { call.reject("Settings unavailable"); }
         });
     }
+    /** The app's start screen (scripts/mobile/startScreen.mjs) has been drawn: the launch screen may give way (MainActivity). */
+    @PluginMethod public void startScreenShown(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).onWebStartScreenShown();
+            call.resolve();
+        });
+    }
     @PluginMethod public void cleanupCaptures(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             if (!trusted(call)) return;
@@ -38,6 +61,210 @@ public class RoraDevicePlugin extends Plugin {
             if (ok) call.resolve(); else call.reject("Capture cleanup incomplete");
         });
     }
+    // ── Conversation notifications (contract v2, §7) ─────────────────────────
+    // The production API origin; a debuggable build also accepts a loopback
+    // fixture reached with `adb reverse`. The paths are the contract's, pinned,
+    // so a page cannot point native requests anywhere else.
+    private static final String API_ORIGIN = "https://api.rorasocial.com";
+    private static final Pattern FIXTURE_ORIGIN = Pattern.compile("^http://127\\.0\\.0\\.1:\\d{2,5}$");
+    private static final String DETAILS_PATH = "/rora/main/push/display";
+    private static final String AVATAR_PATH = "/rora/main/push/display/avatar";
+    static final String BINDING_PATH = "/rora/main/push/display/binding";
+    // The binding check's own request budget is 4 s (ConversationNotifications);
+    // the call answers "unknown" at this limit whatever the network does.
+    private static final long BINDING_ANSWER_LIMIT_MS = 4_500;
+    private static final Pattern CREDENTIAL = Pattern.compile("^rpd1\\.[A-Za-z0-9._~+/=-]{8,4096}$");
+    private static final Pattern ATTACHMENT_TAG = Pattern.compile("^[a-f0-9]{16,64}$");
+    private static final Pattern GROUP_KEY = Pattern.compile("^[a-f0-9]{32}$");
+
+    private boolean debuggable() {
+        return (getContext().getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+    }
+
+    /** 2 only when Rora's service is the one owner of push delivery and the Keystore round trip works. */
+    @PluginMethod public void notificationCapabilities(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("notifications", rendererInstalled() && NotificationCredentialStore.usable() ? 2 : 1);
+        call.resolve(result);
+    }
+
+    // Firebase delivers to the best match for MESSAGING_EVENT. That must be
+    // RoraMessagingService, and the only other match Firebase's own built-in
+    // default (priority -500); a second app-level owner, such as the push
+    // plugin's service coming back, would leave the choice undefined.
+    private boolean rendererInstalled() {
+        Intent probe = new Intent("com.google.firebase.MESSAGING_EVENT").setPackage(getContext().getPackageName());
+        PackageManager packages = getContext().getPackageManager();
+        ResolveInfo chosen = packages.resolveService(probe, 0);
+        if (chosen == null || !RoraMessagingService.class.getName().equals(chosen.serviceInfo.name)) return false;
+        List<ResolveInfo> owners = packages.queryIntentServices(probe, 0);
+        for (ResolveInfo owner : owners) {
+            String name = owner.serviceInfo.name;
+            if (!RoraMessagingService.class.getName().equals(name)
+                && !"com.google.firebase.messaging.FirebaseMessagingService".equals(name)) return false;
+        }
+        return true;
+    }
+
+    // The notification calls below all run on the UI thread, so they apply in
+    // the order JS made them: a logout's clear never lands before a store.
+    @PluginMethod public void setNotificationCredential(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            // { credential: null }: a protocol 1 registration; everything stored goes.
+            Object given = call.getData().opt("credential");
+            if (given == null || given == JSONObject.NULL) {
+                NotificationCredentialStore.clear(getContext());
+                // Cached names and pictures go too; shown notifications stay.
+                ConversationNotifications.forgetIdentities(getContext());
+                call.resolve();
+                return;
+            }
+            if (!trusted(call)) return;
+            String credential = call.getString("credential", "");
+            String origin = call.getString("apiOrigin", "");
+            String tag = call.getString("attachmentTag", "");
+            // r5's binding route: pinned when given; absent (an r4 page), none
+            // is derived and the binding check answers "unknown".
+            Object bindingPath = call.getData().opt("bindingPath");
+            boolean bindingPathOk = bindingPath == null || bindingPath == JSONObject.NULL || BINDING_PATH.equals(bindingPath);
+            boolean originOk = API_ORIGIN.equals(origin) || (debuggable() && FIXTURE_ORIGIN.matcher(origin).matches());
+            if (!CREDENTIAL.matcher(credential).matches() || !originOk || !ATTACHMENT_TAG.matcher(tag).matches()
+                || !DETAILS_PATH.equals(call.getString("detailsPath")) || !AVATAR_PATH.equals(call.getString("avatarPath")) || !bindingPathOk) {
+                call.reject("Unrecognised notification credential");
+                return;
+            }
+            try {
+                JSONObject binding = new JSONObject();
+                binding.put("credential", credential);
+                binding.put("expiresAt", call.getString("expiresAt", ""));
+                binding.put("apiOrigin", origin);
+                binding.put("detailsPath", DETAILS_PATH);
+                binding.put("avatarPath", AVATAR_PATH);
+                if (BINDING_PATH.equals(bindingPath)) binding.put("bindingPath", BINDING_PATH);
+                binding.put("attachmentTag", tag);
+                // Another binding's state never carries over to this one.
+                JSONObject previous = NotificationCredentialStore.load(getContext());
+                if (previous != null && !tag.equals(previous.optString("attachmentTag"))) ConversationNotifications.clearAll(getContext());
+                NotificationCredentialStore.save(getContext(), binding);
+                call.resolve();
+            } catch (Exception error) {
+                call.reject("Notification credential could not be stored");
+            }
+        });
+    }
+
+    /** Logout and every account change: credential, tag, open conversation and shown notifications go. */
+    @PluginMethod public void clearNotificationState(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            NotificationCredentialStore.clear(getContext());
+            ConversationNotifications.clearAll(getContext());
+            call.resolve();
+        });
+    }
+
+    /**
+     * Contract r5: after the web session ends, whether this installation is
+     * still enrolled: { status: active | expired | revoked | none | unknown }.
+     * A revoked binding is cleared natively before the answer
+     * (ConversationNotifications.bindingStatus). Answers within
+     * BINDING_ANSWER_LIMIT_MS whatever the network does; a check still running
+     * then finishes on its own, and its cleanup still applies.
+     */
+    @PluginMethod public void notificationBindingStatus(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (!trusted(call)) return;
+            Context context = getContext().getApplicationContext();
+            FutureTask<String> check = new FutureTask<>(() -> ConversationNotifications.bindingStatus(context));
+            new Thread(check, "rora-notifications").start();
+            new Thread(() -> {
+                String status;
+                try {
+                    status = check.get(BINDING_ANSWER_LIMIT_MS, TimeUnit.MILLISECONDS);
+                } catch (Exception slowOrFailed) {
+                    status = "unknown";
+                }
+                JSObject result = new JSObject();
+                result.put("status", status);
+                call.resolve(result);
+            }, "rora-notifications").start();
+        });
+    }
+
+    /** A conversation read here: its notification goes at once. */
+    @PluginMethod public void clearConversationNotifications(PluginCall call) {
+        String groupKey = call.getString("groupKey", "");
+        if (groupKey == null || !GROUP_KEY.matcher(groupKey).matches()) { call.reject("Unrecognised conversation"); return; }
+        getActivity().runOnUiThread(() -> {
+            ConversationNotifications.clearConversation(getContext(), groupKey);
+            call.resolve();
+        });
+    }
+
+    /** The conversation on screen ({ groupKey: null } for none): nothing is posted for it while the app is in front. */
+    @PluginMethod public void setActiveConversation(PluginCall call) {
+        Object given = call.getData().opt("groupKey");
+        String groupKey = given instanceof String ? (String) given : null;
+        if (groupKey != null && !GROUP_KEY.matcher(groupKey).matches()) { call.reject("Unrecognised conversation"); return; }
+        getActivity().runOnUiThread(() -> {
+            ConversationNotifications.setActiveConversation(groupKey);
+            call.resolve();
+        });
+    }
+
+    @Override protected void handleOnResume() {
+        ConversationNotifications.setForeground(true);
+    }
+
+    @Override protected void handleOnPause() {
+        ConversationNotifications.setForeground(false);
+    }
+
+    /**
+     * Whether Android will show Rora's notifications at all, and whether they
+     * were set up on this install before. The push plugin cannot tell "never
+     * asked" from "turned off in Settings" and answers "prompt" for both (and
+     * "granted" below Android 13). Rora creates its channel only once
+     * notifications were allowed, so the channel marks a phone set up before.
+     */
+    @PluginMethod public void notificationsEnabled(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("enabled", NotificationManagerCompat.from(getContext()).areNotificationsEnabled());
+        boolean setUpBefore = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager manager = getContext().getSystemService(NotificationManager.class);
+            setUpBefore = manager != null && manager.getNotificationChannel(ConversationNotifications.CHANNEL_ID) != null;
+        }
+        result.put("setUpBefore", setUpBefore);
+        call.resolve(result);
+    }
+
+    /** Android launchers count notifications themselves; the iPhone sets its icon badge. */
+    @PluginMethod public void setBadgeCount(PluginCall call) {
+        call.resolve();
+    }
+
+    /** Re-reads shown conversation notifications: read or withdrawn ones go, the rest update quietly. */
+    @PluginMethod public void reconcileNotifications(PluginCall call) {
+        Context context = getContext().getApplicationContext();
+        new Thread(() -> ConversationNotifications.reconcile(context), "rora-notifications").start();
+        call.resolve();
+    }
+
+    /** Debuggable builds only: a v2 push handed to the renderer as if FCM had delivered it (local fixtures). */
+    @PluginMethod public void debugDeliverConversationPush(PluginCall call) {
+        if (!debuggable()) { call.reject("Not available"); return; }
+        JSObject data = call.getObject("data", new JSObject());
+        Map<String, String> fields = new HashMap<>();
+        Iterator<String> keys = data.keys();
+        while (keys.hasNext()) {
+            String key = keys.next();
+            fields.put(key, data.optString(key));
+        }
+        Context context = getContext().getApplicationContext();
+        new Thread(() -> ConversationNotifications.deliver(context, "rora-fixture-" + fields.get("e"), fields), "rora-notifications").start();
+        call.resolve();
+    }
+
     private boolean removeCameraFiles(File folder) {
         if (folder == null) return true;
         File[] files = folder.listFiles();

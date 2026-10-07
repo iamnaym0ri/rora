@@ -1,0 +1,10 @@
+{
+ "card": "{\"likeLabel\":\"Like post, 0 likes\",\"commentLabel\":\"0 comments, open discussion in this Verse\"}",
+ "likeRequestsBlocked": [
+  "/rora/main/feed/posts/:n/like"
+ ],
+ "commentNavigated": {
+  "from": "/main/feed",
+  "to": "/verse/rora-verse/feed"
+ }
+}

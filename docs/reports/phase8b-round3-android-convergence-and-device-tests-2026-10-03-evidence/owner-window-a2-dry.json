@@ -1,0 +1,66 @@
+{
+ "started": "2026-10-03T21:04:39.108Z",
+ "dry": true,
+ "steps": {
+  "open": {
+   "opened": true,
+   "view": {
+    "route": "/main/messages",
+    "view": "thread",
+    "composer": true
+   }
+  },
+  "dry": {
+   "view": {
+    "route": "/main/messages",
+    "view": "thread",
+    "composer": true
+   },
+   "composer": true,
+   "afterBack": {
+    "route": "/main/messages",
+    "view": "list",
+    "composer": true
+   },
+   "row": {
+    "row": true,
+    "preview": "<text>",
+    "badge": null,
+    "unread": false
+   },
+   "reopened": {
+    "route": "/main/messages",
+    "view": "thread",
+    "composer": true
+   },
+   "styleNow": "1"
+  }
+ },
+ "network": [
+  "21:04:41.649Z realtime \"hb\""
+ ],
+ "originalPreviewSetting": "1",
+ "originalLockStyle": "1",
+ "source": {
+  "pid": "32175"
+ },
+ "protocolAtStart": {
+  "bindingStatus": "active",
+  "at": "21:04:40.219Z"
+ },
+ "run": {
+  "prefix": "H"
+ },
+ "baseline": {
+  "H4": 0,
+  "H5": 0
+ },
+ "stopped": "dry run: nothing sent",
+ "settingsAtEnd": {
+  "preview": "1",
+  "style": "1",
+  "doze": "ACTIVE",
+  "reverse": "none"
+ },
+ "finished": "2026-10-03T21:04:50.409Z"
+}

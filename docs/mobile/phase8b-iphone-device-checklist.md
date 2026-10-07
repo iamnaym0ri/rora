@@ -1,6 +1,13 @@
 # Phase 8B: iPhone device checklist
 
-Prepared September 30, 2026 (America/Chicago) on the borrowed iMac, before the iPhone was connected. **Status: nothing below has run on a phone.** A row passes only with an observation from this device (or a clearly attributed owner observation), never from a simulator, browser, bundle inspection or provider response alone.
+**Status, October 2, 2026:** the phone has been connected since October 1 and most rows have run. The living matrix (IP01–IP17), with source, UTC and evidence for each row, is in [the iOS parity and notifications report](../reports/mobile-phase-08b-ios-parity-and-notifications-2026-10-02.md) §8. Earlier rounds are in [the device testing report](../reports/mobile-phase-08b-iphone-device-testing.md). Corrections to the text below:
+
+- **Accounts:** the controlled pair is the iPhone's `iamnaym0ri` and the Galaxy's `mr.jj`, owner-confirmed; the table in §2 is the September plan.
+- **Screen:** the iPhone 11 has a **notch** (safe area 48 pt top, 34 pt bottom), not a Dynamic Island.
+- **Screenshots:** debug-only test builds can drive and snapshot the WebView from the Mac through a harness that is never committed; system surfaces (Home Screen, banners, lock screen) still need the owner.
+- **Notifications v2:** the iOS native side (contract r3/r4) is installed. The server deployed and migrated v2 on 2026-10-02 (`ff126043`); its rows wait for the owner's cohort activation (report §5).
+
+Prepared September 30, 2026 (America/Chicago) on the borrowed iMac, before the iPhone was connected. The original status line read: nothing below has run on a phone. A row passes only with an observation from this device (or a clearly attributed owner observation), never from a simulator, browser, bundle inspection or provider response alone.
 
 Companion documents: the [pre-device report](../reports/mobile-phase-08b-ios-predevice-2026-09-30.md) (build, signing and APNs state), the [APNs server handoff](phase8b-apns-server-handoff.md), the [device evidence plan](device-evidence.md) and the [deferred register](deferred-evidence.md). Android runs the same journeys from the [laptop handoff](phase8b-android-laptop-handoff.md).
 

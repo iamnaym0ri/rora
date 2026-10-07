@@ -1,0 +1,94 @@
+{
+ "started": "2026-10-06T15:57:35.894Z",
+ "expectMessagesUnread": 11,
+ "timeline": [
+  {
+   "atMs": 15,
+   "at": "15:57:36.272Z",
+   "panelOpen": true,
+   "samePanel": true,
+   "rowPresent": true,
+   "sameRow": true,
+   "detail": "@iamnaym0ri · 9+ new messages",
+   "unread": true,
+   "rowIndex": 0,
+   "inboxBadge": "Open inbox, 13 unread",
+   "messagesBadge": "Messages, 10 unread"
+  },
+  {
+   "atMs": 22995,
+   "at": "15:57:59.252Z",
+   "panelOpen": true,
+   "samePanel": true,
+   "rowPresent": true,
+   "sameRow": true,
+   "detail": "@iamnaym0ri · 9+ new messages",
+   "unread": true,
+   "rowIndex": 0,
+   "inboxBadge": "Open inbox, 13 unread",
+   "messagesBadge": "Messages, 11 unread"
+  },
+  {
+   "atMs": 23947,
+   "at": "15:58:00.204Z",
+   "panelOpen": true,
+   "samePanel": true,
+   "rowPresent": true,
+   "sameRow": true,
+   "detail": "@iamnaym0ri · 9+ new messages",
+   "unread": true,
+   "rowIndex": 0,
+   "inboxBadge": "Open inbox, 14 unread",
+   "messagesBadge": "Messages, 11 unread"
+  }
+ ],
+ "requests": [
+  {
+   "at": "15:57:41.163Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2"
+  },
+  {
+   "at": "15:57:41.166Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "15:57:47.140Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "15:57:58.662Z",
+   "method": "GET",
+   "path": "/rora/main/messages/unread-summary"
+  },
+  {
+   "at": "15:57:58.966Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "15:57:58.967Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2"
+  },
+  {
+   "at": "15:57:59.406Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2/unread-count"
+  },
+  {
+   "at": "15:57:59.408Z",
+   "method": "GET",
+   "path": "/rora/main/inbox/v2"
+  }
+ ],
+ "tagged": {
+  "panel": true,
+  "row": true
+ },
+ "reached": true,
+ "inboxPosts": 0,
+ "ended": "2026-10-06T15:58:05.299Z"
+}

@@ -1,0 +1,301 @@
+{
+ "started": "2026-10-06T03:16:54.019Z",
+ "cases": {
+  "A_openLive": {
+   "tier": "live",
+   "opened": false,
+   "rows": [],
+   "requests": [],
+   "postsOnOpen": 0
+  },
+  "B_loadMore": {
+   "tier": "live answers; the list limit rewritten 50 -> 2 at the request stage (harness page size)",
+   "pageCounts": [
+    2,
+    4,
+    6,
+    7
+   ],
+   "finalRows": 7,
+   "footerStillOffered": false,
+   "listGets": [
+    {
+     "filter": "all",
+     "limit": "50"
+    },
+    {
+     "filter": "all",
+     "limit": "50"
+    },
+    {
+     "filter": "all",
+     "limit": "50",
+     "cursor": "len 331"
+    },
+    {
+     "filter": "all",
+     "limit": "50",
+     "cursor": "len 340"
+    },
+    {
+     "filter": "all",
+     "limit": "50",
+     "cursor": "len 347"
+    }
+   ],
+   "order": [
+    "missMakim4, @iamnaym0ri · No new messages",
+    "This friend request is currently unavailable.",
+    "You accepted @iamnaym0ri's friend request.",
+    "@iamnaym0ri replied to your tweet: \"reply\"",
+    "Activity from an unavailable account",
+    "Activity from an unavailable account",
+    "Activity from an unavailable account"
+   ]
+  },
+  "C_markReadHarness": {
+   "tier": "harness (POST answered 200 here; the server is unchanged, so its live re-read shows the row unread again)",
+   "row": "Activity from an unavailable account",
+   "markReadButtonsRightAfter": 2,
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/rora/main/inbox/v2/read",
+     "body": {
+      "snapshotToken": "len 271",
+      "itemIds": [
+       "event:8"
+      ]
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count"
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "query": {
+      "filter": "all",
+      "limit": "50"
+     }
+    }
+   ],
+   "injected": [
+    {
+     "t": 1791256642796,
+     "what": "/rora/main/inbox/v2/read answered 200"
+    }
+   ]
+  },
+  "D_expiredNoResend": {
+   "tier": "harness (409 inbox_snapshot_expired injected); the re-read GET after it is live",
+   "row": "Activity from an unavailable account",
+   "notice": "Your inbox was out of date, so nothing was marked read. It's up to date now.",
+   "actionPosts": 1,
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/rora/main/inbox/v2/read",
+     "body": {
+      "snapshotToken": "len 272",
+      "itemIds": [
+       "event:8"
+      ]
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count"
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "query": {
+      "filter": "all",
+      "limit": "50"
+     }
+    }
+   ],
+   "injected": [
+    {
+     "t": 1791256645621,
+     "what": "/rora/main/inbox/v2/read answered 409"
+    }
+   ]
+  },
+  "E_changedNoResend": {
+   "tier": "harness (409 injected; the live re-read answer patched: the first unread event has newer activity)",
+   "row": "Activity from an unavailable account",
+   "notice": "Your inbox was out of date, so nothing was marked read. It's up to date now.",
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/rora/main/inbox/v2/read",
+     "body": {
+      "snapshotToken": "len 272",
+      "itemIds": [
+       "event:8"
+      ]
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count"
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "query": {
+      "filter": "all",
+      "limit": "50"
+     }
+    }
+   ],
+   "injected": [
+    {
+     "t": 1791256653203,
+     "what": "/rora/main/inbox/v2/read answered 409"
+    },
+    {
+     "t": 1791256654575,
+     "what": "list answer patched"
+    }
+   ]
+  },
+  "F_dismiss": {
+   "tier": "harness (POST answered 200 here)",
+   "row": "missMakim4",
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/rora/main/inbox/v2/dismiss",
+     "body": {
+      "snapshotToken": "len 271",
+      "itemIds": [
+       "dm:2"
+      ]
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count"
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "query": {
+      "filter": "all",
+      "limit": "50"
+     }
+    }
+   ],
+   "injected": [
+    {
+     "t": 1791256660586,
+     "what": "/rora/main/inbox/v2/dismiss answered 200"
+    }
+   ]
+  },
+  "F_markAllRead": {
+   "tier": "harness (POST answered 200 here)",
+   "click": "clicked",
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/rora/main/inbox/v2/read-all",
+     "body": {
+      "snapshotToken": "len 271"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count"
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "query": {
+      "filter": "all",
+      "limit": "50"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "query": {
+      "filter": "all",
+      "limit": "50"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count"
+    }
+   ],
+   "injected": [
+    {
+     "t": 1791256663048,
+     "what": "/rora/main/inbox/v2/read-all answered 200"
+    }
+   ]
+  },
+  "G_avatarProfile": {
+   "tier": "live",
+   "avatarLabel": "Open @iamnaym0ri's profile",
+   "routeAfter": "/profile/iamnaym0ri",
+   "inboxOpen": false,
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count"
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/messages/unread-summary"
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/messages/unread-summary"
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count"
+    }
+   ],
+   "injected": []
+  },
+  "H_tapConversation": {
+   "tier": "harness for the ack POST (answered 200 here); navigation and the conversation live",
+   "tapped": "missMakim4, @iamnaym0ri · No new messages",
+   "routeAfter": "/main/messages",
+   "threadHeader": "missMakim4",
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/rora/main/inbox/v2/ack",
+     "body": {
+      "snapshotToken": "len 271",
+      "itemIds": [
+       "dm:2"
+      ]
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count"
+    }
+   ],
+   "injected": [
+    {
+     "t": 1791256673299,
+     "what": "/rora/main/inbox/v2/ack answered 200"
+    }
+   ]
+  }
+ },
+ "routeBefore": "/main/feed",
+ "route": "/main/feed",
+ "badge": "Open inbox, 3 unread",
+ "ended": "2026-10-06T03:17:55.535Z"
+}

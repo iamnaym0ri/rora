@@ -1,0 +1,128 @@
+{
+  "receipt": "Phase 8B Android, batch 9: server client-perf integration, owner UI requests, performance re-measure, D3/D4/push on the A16",
+  "recordedUtc": "2026-10-02T21:05:00Z",
+  "device": {
+    "model": "Samsung Galaxy A16 5G SM-A166U",
+    "android": "16 (SDK 36), One UI 8.0",
+    "webView": "com.google.android.webview 153.0.8010.36 (auto-updated 2026-10-02 03:17 local; draws edge to edge: innerHeight 832 CSS px @ 2.8125, safe areas top 36 / bottom 48)",
+    "network": "Wi-Fi (link 52 Mbps at the after-measurement); the phone had dropped to LTE without connectivity before the baseline and was reconnected"
+  },
+  "source": {
+    "branch": "android/phase8b-device-testing",
+    "appCodeCommit": "b6a3fa75ebcaf279ccc967f664fbd85636c06d35",
+    "commits": {
+      "6d27f347f1c3a5873e3a4b51c86125c755052059": "server PERF-1, taken by fast-forward",
+      "1fb742abd78bda5051247ef94cf2575a0b4b74fe": "server PERF-2, taken by fast-forward",
+      "87d8f87816d2a664ac34784661056248907bf4dd": "merge of main 4c861f69791d7850b7e351d4522b0870d963b9d6 (conflict-free; 306 bindings match)",
+      "140cc588e57632b356b0155bcc793a416ad8015c": "login: no Explore switch in the app",
+      "aac6c5e8c428a4184102c4115f1416601d29afc3": "Android keyboard covers the app instead of resizing it",
+      "9468f64e1bc69fcc550d47dcd8e5e0efa5cd6180": "server-side notices off in the app (switch); axios.jsx binding re-recorded",
+      "33e386db2cb7934b97410c6b026925da230021f3": "profile Verse card Preview button fits",
+      "740db7dba9cc125b5306b2e8e31d757a35351a76": "DMs: open at the latest, jump button, instant sends, grouping, smaller menu, full-screen chat, read credit",
+      "4ba826c02e8efba319fa7c26a5c6ec40badde58a": "profile Verses/Saved swipe follows the finger and slides",
+      "5b74a6acf66ecc9b454a438aab1d54ab8b85ad03": "saved post card fits the screen",
+      "b6a3fa75ebcaf279ccc967f664fbd85636c06d35": "no toasts in the app; messages shown in place (phase 1); main.jsx binding re-recorded"
+    },
+    "installedBuild": {
+      "kind": "debug (laptop debug signer CN=Android Debug, cert SHA-256 2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556), release profile, build number 2",
+      "package": "com.rorasocial.app 1.0.0 (versionCode 2)",
+      "apkSha256": "bd96c4aa00177bb8d772d493aebe8372aa6f401e0ba25a70271825a10f745186",
+      "builtFrom": "working tree identical to b6a3fa75 (git status clean apart from the owner's docs/parking.md, docs/parking2.md and .claude/settings.json)",
+      "install": "adb install -r (app data kept); installed 2026-10-02 20:33:37Z",
+      "buildsThisBatch": {
+        "batch9-1": "2cf4c79f... (all requests up to the DM batch)",
+        "batch9-2": "f1f5b8c1... (jump-button tap fix)",
+        "batch9-3": "d0b71f96... (Not sent label colour)",
+        "batch9-4": "69a979a4... (read credit)",
+        "batch9-5": "bea893ce... (profile swipe, saved card)",
+        "batch9-6": "87447e3b... (saved card caption)",
+        "batch9-7": "3673da3b... (native notices)",
+        "batch9-8": "bd96c4aa... (notice anchoring, Android copy rule) = installed"
+      }
+    }
+  },
+  "uiRequests": {
+    "U1_login": { "build": "batch9-4", "viewSwitchVisible": false, "showcaseVisible": false, "formCss": [278, 510], "pageScrolls": false, "keyboardOpen": { "cover": 358, "innerHeight": 832, "shellTransform": "none", "usernameField": [303, 347], "passwordField": [381, 425], "logInButton": "[470, 510], behind the keyboard" }, "crops": ["ux9-login-before.png", "ux9-login-after.png", "ux9-login-keyboard-after.png", "ux9-login-before-after-keyboard.png"] },
+    "U2_keyboard": { "build": "batch9-1", "dmKeyboardOpen": { "innerHeight": 832, "cover": 358, "composer": [405, 474], "chatHeader": [36, 100], "dockHidden": true } },
+    "U3_serverNotices": { "build": "batch9-2", "outage": "11 API calls answered 503 with raw server text while moving between Feed and Messages: 0 toasts, raw text never on screen", "refusal": "a 403 written for people still reaches the person (batch9-8: on the DM's own row)", "switch": "rora-frontend/src/platform/serverNotices.js SHOW_SERVER_NOTICES = false" },
+    "U4_previewButton": { "build": "batch9-2", "before": { "rowOverflowPx": 5, "rightEdgePx": -4 }, "after": { "rowOverflowPx": 0, "rightEdgePx": 11, "textOverflow": 0, "font": "11.52px", "icons": [14, 12], "groupIcons": 20 }, "crop": "ux9-profile-verse-preview-after.png" },
+    "U5_U6_scroll": { "build": "batch9-2", "openDistanceFromBottomPx": "0-1 from the first frame (48 ms) to 2.5 s", "jumpButton": { "sizePx": 40, "fromRightPx": 24, "aboveComposerPx": 26, "radius": "50%", "appearsBeyond": "max(320, 0.6 x list height) px" }, "jumpTap": "923 px -> 1 px in one frame (654 ms -> 698 ms)" },
+    "U7_sending": {
+      "build": "batch9-1 (refusal rows: batch9-4 and batch9-8)",
+      "normal": "pending at 215 ms, sent at 2148 ms",
+      "slow_2500ms_latency": "sent at 2752 ms",
+      "offline": "pending while offline; back online -> sent after 7969 ms, one row, one message on the server",
+      "refused_403": "failed at 255 ms; retry tap -> sent at 1399 ms (preflight already cached)",
+      "burst_3": "three pending rows, sent in order at 1062, 2010, 2846 ms",
+      "composerFreeImmediately": true, "sendButtonEverDisabled": false, "recoveryPanel": false,
+      "refusedOnRow": "Not sent · You cannot message this conversation right now. Tap to try again (no notice, batch9-8)",
+      "crops": ["ux9-dm-grouping-after.png", "ux9-dm-not-sent-after.png"]
+    },
+    "U8_menu": { "build": "batch9-2", "timestampReplyLinks": 0, "trigger": { "sizePx": "24x24", "topInRowPx": 0, "rightInRowPx": 2, "icon": "lucide-ellipsis-vertical" }, "menu": "Reply / Forward / Copy text (+ Edit / Unsend on own messages)" },
+    "U9_grouping": { "build": "batch9-2", "window": "7 minutes, same sender, same day, no reply quote, not the first unread", "rows": 40, "grouped": 23, "withAvatar": 17, "tappedLineShowsTime": true },
+    "U10_fullScreenChat": { "build": "batch9-2", "topBarInChat": [-93, 0], "topBarInList": [0, 93], "swipeBack": "bar follows progress (-90..3 at 0.03, -40..53 at 0.57, 0..93 at 1.0); list row stays at 258 when the swipe lands" },
+    "readCredit": { "build": "batch9-4", "openConversation": "1 read POST", "ownBlockedSend": "0 read POSTs (before: one per greyed copy and one per settled message)" },
+    "profileTabSwipe": { "build": "batch9-6", "left": "Verses leaned to -74 px, Saved slid in from +92 px to 0 in ~0.3 s", "right": "Saved leaned to +72 px, Verses slid in from -102 px", "short46px": "leaned to -18 px and settled back without switching" },
+    "savedCard": { "build": "batch9-6", "method": "two stand-in saved items added to the own profile's response on the device (CDP); nothing saved to the account", "visibleArea": [36, 784], "tallPicture1080x2400": { "card": [54, 766], "fit": "minimum", "objectFit": "contain", "picture": "349x547, whole", "actions": [673, 757] }, "longText": { "card": [80, 740], "cardScrolls": 0, "frameScrollsPx": 7947, "actions": [647, 732] }, "crops": ["ux9-saved-card-tall-picture-after.png", "ux9-saved-card-long-text-after.png"] },
+    "noToastsInApp": { "build": "batch9-8", "webToasterInApp": false, "afterDockTapFailure": "\"Failed to load threads.\" in a line under the top bar (93-128 px)", "afterMenuAction": "error shown under the message (row 503-525, notice 531-560)", "realCopy": "no app notice; Android's own \"Copied.\" confirms it", "refusedDm": "reason on the row, no notice" }
+  },
+  "performance": {
+    "caveat": "The baseline (17:53-17:55Z) was taken about 5 minutes before the server deployed edge caching for logged-in public images (17:59-18:03Z). Request counts reflect the client fixes; image latency reflects both.",
+    "PERF2_idle60s_threadOpen": {
+      "before": { "build": "the build installed before this batch: debug APK b7ce0bad...474e, app code 8575ca8a (no client-perf)", "total": 27, "perSecond": 0.45, "threadPolls": 13, "threadList": 4, "lookInto": 4, "callsActive": 4, "unreadCount": 1, "heartbeat": 1 },
+      "after": { "build": "batch9-3", "total": 7, "perSecond": 0.12, "threadPolls": 1, "threadList": 0, "lookInto": 0, "callsActive": 4, "unreadCount": 1, "heartbeat": 1 }
+    },
+    "PERF1_profileOpen": {
+      "before": { "mediaGets": 33, "distinctUrls": 9, "maxFetchesOfOneUrl": 25, "mediaP50ms": 2018, "backgroundShownMs": 6921 },
+      "after": { "build": "batch9-3", "mediaGets": 8, "distinctUrls": 8, "maxFetchesOfOneUrl": 1, "mediaP50ms": 325, "cloudflare": { "HIT": 6, "REVALIDATED": 1, "BYPASS_404": 1 }, "backgroundShownMs": 4943 },
+      "reopenBefore": { "mediaGets": 32, "maxFetchesOfOneUrl": 25, "backgroundShownMs": 5025 },
+      "reopenAfter": { "mediaGets": 2, "backgroundShownMs": 3603 },
+      "mediaCacheHeaders": "public, max-age=0, s-maxage=300, must-revalidate (edge keeps 5 min; the WebView never caches); a stale edge copy is REVALIDATED at about 1.2-1.3 s",
+      "backgroundCriticalPath_ms": { "pullUser": [0, 1016], "profileResolve": [1077, 2118], "profileById": [2124, 3547], "imagesEdgeHit": [3648, 4102], "mainThreadLongTasks": "3566-4650 (88, 72, 90, 75, 358, 53, 258 ms)", "backgroundOnScreen": 4926 },
+      "notFoundMediaEveryOpen": "one profile image URL answers 404 (no-store) on every open and is fetched again each time (failures are not cached by design)",
+      "remountWithinGrace": "reopen within 60 s fetched 2 of 7 images (the 404 and one other); the rest came from the shared loader",
+      "cancellation": "not reproducible on the device now: with edge hits the images finished in 100-300 ms before a Back could land; covered by unit tests (release() aborts the in-flight fetch; one consumer leaving does not cancel others)",
+      "accountChange": "covered by unit tests (account change revokes and drops every shared object); the device signed out and back in during D3 without a stale image observed"
+    },
+    "lookInto": { "measured": "GET /rora/main/messages/look-into p50 844 ms, max 964 ms (4 samples, 17:53Z, after the server's 16:39Z deploy)", "singleFlight": "not exercised on the device; covered by the server's spec" },
+    "realtime": {
+      "reconnect": "15 s offline: the app fell back to polling (thread every ~5 s); back online: /me, stream, push re-registration, thread catch-up and lists within 0.4 s, then quiet",
+      "fallback": "stream refused (503) for 70 s: thread polled every ~4.4 s (16), list 5, Look Into 5, stream retried 7 times with backoff; allowed again: stream back, one catch-up, polling back to the floor",
+      "incomingDm_threadOpen": "first doorbell -> message on screen in ~0.7 s; one incoming DM rang 6 doorbells and caused 5 full thread reloads plus 1 since-fetch within ~1 s, and the read credit's own doorbell one more",
+      "listView": "with the list on screen: thread list GET every 60 s, unread-summary every 90 s, inbox unread-count every 60 s; an incoming DM (20:50:45Z) reached the list (preview '1 new message', unread 1) within 45 s; the exact latency was not captured"
+    },
+    "coldStart": { "build": "batch9-3", "startScreen": "0.56 s -> app at 5.16 s", "starCentrePct": 46.94, "note": "the start screen centres star and wordmark as one group (star 25 CSS px above centre by design); with the WebView now edge to edge this matches Android's launch image; no black frame after the star appeared" }
+  },
+  "d3": {
+    "build": "batch9-4 (debug signer)",
+    "accounts": "A16 = mr.jj; iPhone = iamnaym0ri (owner); desktop website = mr.jj (owner)",
+    "steps": {
+      "1_registration": "A16 sign-in 17:57-17:58Z: POST /login 200, /me 200, POST /push/installations 201 with Set-Cookie names rora_push_install and connect.sid; re-registered again on reconnects and the 19:17Z install",
+      "2_webSignInOut": "owner, between 19:20:13Z and 19:22:59Z (exact time not given)",
+      "3_dmWithWebSignedOut": "A16 notification posted 19:22:59Z ('New message', channel rora_notifications): delivered",
+      "4_androidSignOut": "A16 Settings -> Log out 19:28:46-19:28:57Z; owner DM sent between 19:29:54Z and 19:40:00Z; A16 notifications at 19:40:26Z: 0; owner reports the iPhone worked normally",
+      "5_signBackIn": "19:41:07-19:41:40Z: POST /login 200, /me 200, POST /push/installations 201 (Set-Cookie names rora_push_install, connect.sid)"
+    },
+    "coverage": "two different accounts on two phones plus the website; it does not prove two installations of the same account are isolated. Absence of a notification is not proof of detachment by itself: the server's row and delivery evidence for these times is requested"
+  },
+  "d4": { "build": "batch9-4", "readPosts": "1 on opening the conversation (19:25:03.746Z), 1 for the new message (19:27:04.208Z); no loop; 60 s floor poll seen at 59.8 s" },
+  "push": {
+    "deliveries": "19:22:59Z on batch9-4 (D3 step 3); 20:50:50Z on batch9-8, a FOREGROUND delivery (the app on the Messages list)",
+    "correction_2026_10_03": "This key was 'backgroundDelivery'; the 20:50:50Z delivery was in the foreground (follow-through A5). The real background case is FT-1 in follow-through-2026-10-02.json (report 6.14).",
+    "coldTap": { "build": "batch9-8", "tappedBy": "owner", "process": "started 20:53:07.05Z (device clock); launch screen 07.42; web start screen 07.96; tap event delivered to the page 08.30", "frames": "black window frame, start screen ~4.4 s, then the conversation directly (its header, Rora's top bar hidden, a LOADING spinner ~1 s, then the messages); no Profile or Messages-list frame", "landedOn": "/main/messages?threadId=<id>, thread view" },
+    "appLinks": "not re-run: the debug signer cannot verify the release identity's links; run on the next signed build"
+  },
+  "testTraffic": {
+    "dmsFromMrJj": "8 messages marked [8B test] reached the server (normal, slow, offline, refused-then-retried, burst 1/3-3/3 at 18:32Z; one blocked send that the background retry delivered at ~18:44Z); 4 more were blocked on the device and never reached the server",
+    "dmsFromOwner": "iamnaym0ri -> mr.jj for D3/D4/list: ~19:22Z, 19:27:04Z, 19:30-19:40Z (while signed out), 20:50:45Z",
+    "accountActions": "A16 signed out and back in twice (17:57/17:58Z, 19:28/19:41Z); no saves, no relationship or setting changes",
+    "credentials": "the password was read inside the sign-in process only; never printed, written or put on a command line"
+  },
+  "checks": {
+    "test:mobile": "80/80", "test:account-state": "41/41", "backend pushContract": "17/17",
+    "test:main-type": "OK", "test:theme-contrast": "OK (32 pairings)",
+    "test:theme-dark-parity": "3 of 9 files differ: identical on a clean HEAD before this batch (pinned pre-theme baseline 63e1c32c; feature CSS since then)",
+    "eslint": "clean on every changed source file; the whole-tree count (2,013) is in build output (android/app 1,275, dist-mobile 633) and untouched files",
+    "legal": "306 bindings match at every commit; re-recorded: axios.jsx (9468f64e), main.jsx (b6a3fa75); no legal text changed"
+  }
+}

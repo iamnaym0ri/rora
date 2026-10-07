@@ -1,0 +1,49 @@
+{
+  "capturedUtc": "2026-10-01T18:11:07Z",
+  "adbVersion": "Android Debug Bridge version 1.0.41 | Version 37.0.1-15733141",
+  "manufacturer": "samsung",
+  "brand": "samsung",
+  "model": "SM-A166U",
+  "device": "a16x",
+  "androidRelease": "16",
+  "sdk": "36",
+  "securityPatch": "2026-04-05",
+  "buildId": "BP2A.250605.031.A3",
+  "abi": "arm64-v8a",
+  "webViewProvider": "Current WebView package (name, version): (com.google.android.webview, 134.0.6998.135)",
+  "webView": {
+    "package": "com.google.android.webview",
+    "versionName": "134.0.6998.135",
+    "versionCode": "699813531"
+  },
+  "trichrome": {
+    "package": "com.google.android.trichromelibrary",
+    "versionName": "not installed",
+    "versionCode": ""
+  },
+  "chrome": {
+    "package": "com.android.chrome",
+    "versionName": "154.0.8037.92",
+    "versionCode": "803709204"
+  },
+  "playServices": {
+    "package": "com.google.android.gms",
+    "versionName": "26.34.36 (260400-981326859)",
+    "versionCode": "263436035"
+  },
+  "playStore": {
+    "package": "com.android.vending",
+    "versionName": "53.3.21-34 [0] [PR] 986224237",
+    "versionCode": "85332140"
+  },
+  "screenSize": "Physical size: 1080x2340",
+  "screenDensity": "Physical density: 450",
+  "refreshRates": "RefreshRate=0.0, RefreshRate=120.0, RefreshRate=60.0, RefreshRate=90.0",
+  "fontScale": "1.0",
+  "animatorScale": "null",
+  "battery": "AC powered: false; USB powered: true; level: 69; temperature: 345",
+  "thermalStatus": "Thermal Status: 1",
+  "roraPackages": "package:com.rorasocial.app",
+  "oneUi": "80000",
+  "simState": "LOADED,NOT_READY"
+}

@@ -1,0 +1,50 @@
+{
+ "scenario": "older-ro",
+ "thread": 2,
+ "started": "2026-10-05T17:24:45.015Z",
+ "log": [
+  "17:24:45.275Z attached to pid 6416; scenario older-ro",
+  "17:24:53.955Z thread row NOT FOUND; 40 rows on screen",
+  "17:24:57.042Z load older clicked: true",
+  "17:25:00.559Z offline 6 s",
+  "17:25:06.596Z online"
+ ],
+ "network": [
+  "17:24:45.453Z request failed (net::ERR_ABORTED, canceled)",
+  "17:24:49.948Z thread full limit=40",
+  "17:24:50.762Z thread since limit=40",
+  "17:24:54.440Z thread since limit=40",
+  "17:24:57.040Z thread older limit=40",
+  "17:25:00.575Z request failed (net::ERR_ABORTED, canceled)",
+  "17:25:03.436Z thread since limit=40",
+  "17:25:03.468Z request failed (net::ERR_INTERNET_DISCONNECTED)",
+  "17:25:03.634Z request failed (net::ERR_INTERNET_DISCONNECTED)",
+  "17:25:03.635Z request failed (net::ERR_INTERNET_DISCONNECTED)",
+  "17:25:04.955Z request failed (net::ERR_INTERNET_DISCONNECTED)",
+  "17:25:18.635Z thread full limit=80"
+ ],
+ "pid": "6416",
+ "before": {
+  "button": true,
+  "rows": 40
+ },
+ "afterOpen": {
+  "button": true,
+  "rows": 40
+ },
+ "idsAfterOpen": 0,
+ "afterOlder": {
+  "button": true,
+  "rows": 80
+ },
+ "afterReconnect": {
+  "button": true,
+  "rows": 80
+ },
+ "serverCheck": {
+  "shownRows": 80,
+  "serverRowsForThatLimit": 80,
+  "serverHasMore": true
+ },
+ "ended": "2026-10-05T17:25:19.471Z"
+}

@@ -1,0 +1,19 @@
+before: android.permission.POST_NOTIFICATIONS
+plugin before: "granted"
+phone before: "{\"enabled\":true,\"setUpBefore\":true}"
+process after revoke: stopped by Android
+after revoke: android.permission.POST_NOTIFICATIONS
+plugin while denied: "prompt"
+phone while denied: "{\"enabled\":false,\"setUpBefore\":true}"
+capability while denied: "{\"notifications\":2}"
+settings route: "/settings"
+push settings text: "OnNotifications are turned off for Rora in your phone's settings.Open phone settingsCheck this phone again"
+open phone settings button: true
+process after a denied post: alive
+posted while denied: False
+Warning: Activity not started, its current task has been brought to the front
+after grant: android.permission.POST_NOTIFICATIONS
+plugin after grant: "granted"
+phone after grant: "{\"enabled\":true,\"setUpBefore\":true}"
+push settings after return: "OnCheck this phone again"
+push state (server): "{\"devices\":1,\"enabled\":true}"

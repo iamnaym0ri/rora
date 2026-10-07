@@ -1,0 +1,67 @@
+{
+ "scenario": "rst",
+ "thread": 2,
+ "started": "2026-10-06T15:25:14.355Z",
+ "log": [
+  "15:25:14.593Z attached to pid 3742; scenario rst",
+  "15:25:20.226Z thread row tapped; 42 rows; conversation on screen",
+  "15:25:20.463Z send: sent",
+  "15:25:21.454Z answer intercepted (status 201)"
+ ],
+ "network": [
+  "15:25:17.201Z read POST",
+  "15:25:17.408Z thread full limit=42",
+  "15:25:20.470Z send POST (operation 530f67f8)",
+  "15:25:21.483Z request failed (net::ERR_CONNECTION_RESET)",
+  "15:25:21.627Z thread full limit=42",
+  "15:25:22.382Z operation check",
+  "15:25:22.993Z operation check",
+  "15:25:23.270Z operation check",
+  "15:25:23.270Z request failed (net::ERR_ABORTED, canceled)",
+  "15:26:02.045Z thread full limit=60",
+  "15:26:04.347Z operation check"
+ ],
+ "pid": "3742",
+ "before": {
+  "older": "more",
+  "button": false,
+  "rows": 42
+ },
+ "operations": [
+  "530f67f8-1cb1-4b16-ac3d-b92f076f4ce2"
+ ],
+ "watch": {
+  "timeline": [
+   "+51ms [\"sent\",\"pending\"]",
+   "+1984ms [\"sent\",\"sent\",\"pending\"]",
+   "+2815ms [\"sent\",\"sent\"]"
+  ],
+  "final": "[\"sent\",\"sent\"]",
+  "maxCopies": 3,
+  "moreThanExpectedMs": 39994
+ },
+ "after": [
+  "sent",
+  "sent"
+ ],
+ "server": {
+  "count": 2,
+  "ids": [
+   229,
+   243
+  ],
+  "attachments": [
+   0,
+   0
+  ]
+ },
+ "operationsResolved": [
+  {
+   "operation": "530f67f8",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  }
+ ],
+ "ended": "2026-10-06T15:26:05.173Z"
+}

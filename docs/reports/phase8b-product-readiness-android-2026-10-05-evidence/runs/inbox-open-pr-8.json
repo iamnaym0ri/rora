@@ -1,0 +1,72 @@
+{
+ "at": "2026-10-06T03:18:14.606Z",
+ "postsOnOpen": 0,
+ "rows": [
+  {
+   "primary": "missMakim4",
+   "unread": false,
+   "actionable": false,
+   "buttons": [
+    "Dismiss notification"
+   ],
+   "meta": "SocialMessageMAIN"
+  },
+  {
+   "primary": "This friend request is currently unavailable.",
+   "unread": false,
+   "actionable": false,
+   "buttons": [
+    "Dismiss notification"
+   ],
+   "meta": "RequestsFriend requestMAIN"
+  },
+  {
+   "primary": "You accepted @iamnaym0ri's friend request.",
+   "unread": false,
+   "actionable": false,
+   "buttons": [
+    "Dismiss notification"
+   ],
+   "meta": "RequestsFriend requestMAIN"
+  },
+  {
+   "primary": "@iamnaym0ri replied to your tweet: \"reply\"",
+   "unread": false,
+   "actionable": false,
+   "buttons": [
+    "Dismiss notification"
+   ],
+   "meta": "ContentReplyMAIN"
+  },
+  {
+   "primary": "Activity from an unavailable account",
+   "unread": true,
+   "actionable": false,
+   "buttons": [
+    "Mark read",
+    "Dismiss notification"
+   ],
+   "meta": "ContentCommentMAIN"
+  },
+  {
+   "primary": "Activity from an unavailable account",
+   "unread": true,
+   "actionable": false,
+   "buttons": [
+    "Mark read",
+    "Dismiss notification"
+   ],
+   "meta": "ContentLikeMAIN"
+  },
+  {
+   "primary": "Activity from an unavailable account",
+   "unread": true,
+   "actionable": false,
+   "buttons": [
+    "Mark read",
+    "Dismiss notification"
+   ],
+   "meta": "ContentLikeMAIN"
+  }
+ ]
+}

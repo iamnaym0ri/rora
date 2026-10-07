@@ -1,0 +1,34 @@
+{
+ "started": "2026-10-03T21:34:37.643Z",
+ "requests": [
+  "21:34:37.876Z GET /me 200",
+  "21:34:41.992Z GET /me 200"
+ ],
+ "registrations": [],
+ "pre": {
+  "at": "21:34:37.859Z",
+  "account": {
+   "status": 200,
+   "id": 30,
+   "username": "mr.jj"
+  },
+  "binding": "active",
+  "credentialStored": true,
+  "roraShown": 0
+ },
+ "register": {
+  "at": "21:35:03.995Z",
+  "registered": false,
+  "binding": "active",
+  "route": "/main/messages",
+  "leftOn": "/main/feed",
+  "backgroundedAt": "21:35:07.376Z"
+ },
+ "d3a": null,
+ "stopped": "no D3-a notification on the A16 within 15 min",
+ "finished": "2026-10-03T21:50:07.681Z",
+ "settingsAtEnd": {
+  "doze": "ACTIVE",
+  "reverse": "none"
+ }
+}

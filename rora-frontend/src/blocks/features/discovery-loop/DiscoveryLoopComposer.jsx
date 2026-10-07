@@ -19,6 +19,7 @@ import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 
 import { useEffect, useMemo, useState } from "react";
 import axios from "../../../axios.jsx";
+import { EDIT_OUTCOME, createResponseOutcome, editErrorOutcome, editResponseOutcome } from "../../../main/contracts/editOutcome.js";
 import { Ico, Seg, resolveMediaUrl } from "./discoveryLoopKit.jsx";
 
 const CREATE_ENDPOINT = "/verses/aesthetic/posts/create";
@@ -86,6 +87,8 @@ export default function DiscoveryLoopComposer({
   const [filePreview, setFilePreview] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // The post a refusal was for: Save waits until it changes.
+  const [refusedKey, setRefusedKey] = useState(null);
 
   useEffect(() => {
     if (!file) { setFilePreview(""); return undefined; }
@@ -99,9 +102,10 @@ export default function DiscoveryLoopComposer({
 
   // Media-first: a post needs media OR a caption. Title alone is never enough.
   const hasMediaOnEdit = isEdit && Array.isArray(seedSignal?.mediaUrls) && seedSignal.mediaUrls.length > 0;
+  const contentKey = JSON.stringify([fields, file ? [file.name, file.size, file.lastModified] : null]);
   const canSubmit = useMemo(
-    () => !busy && (!!file || !!caption.trim() || hasMediaOnEdit),
-    [busy, file, caption, hasMediaOnEdit],
+    () => !busy && (!!file || !!caption.trim() || hasMediaOnEdit) && !(refusedKey !== null && refusedKey === contentKey),
+    [busy, file, caption, hasMediaOnEdit, refusedKey, contentKey],
   );
 
   const toggleResource = (id) => {
@@ -183,10 +187,17 @@ export default function DiscoveryLoopComposer({
       recovery.discard();
       const postId = res?.data?.postId || res?.data?.id || res?.data?.post?.id || (isEdit ? seedSignal.id : null);
       setBusy(false);
-      if (onSaved) onSaved({ postId, post: res?.data?.post || null });
+      // Published (or showing as before), or held for review; `mode` says
+      // whether it was a new post or an edit.
+      const accepted = isEdit ? editResponseOutcome(res?.data) : createResponseOutcome(res?.data);
+      if (onSaved) onSaved({ postId, post: res?.data?.post || null, outcome: accepted.outcome, mode: isEdit ? "edit" : "create" });
     } catch (err) {
       if (!owned()) return;
       setBusy(false);
+      // A refused post wrote nothing: the fields keep the text to be changed,
+      // and Save waits until something changes.
+      const failure = editErrorOutcome(err);
+      if (failure.outcome === EDIT_OUTCOME.REFUSED) { setRefusedKey(contentKey); setError(failure.notice); return; }
       setError((!err?.response ? "The result is unknown. Check the Verse before trying again. " : "") + (err?.response?.data?.error || "Could not post to the loop. Please try again."));
     }
   };

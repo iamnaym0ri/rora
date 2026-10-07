@@ -1,0 +1,20 @@
+{
+ "mode": "state",
+ "started": "2026-10-05T17:55:04.758Z",
+ "requests": [
+  "17:55:05.473Z /rora/main/me 200"
+ ],
+ "before": {
+  "at": "2026-10-05T17:55:05.073Z",
+  "route": "/profile/mr.jj",
+  "me": {
+   "status": 200,
+   "id": 30
+  },
+  "binding": "{\"status\":\"active\"}",
+  "credentialStored": true,
+  "roraNotifications": 0,
+  "loginForm": false
+ },
+ "ended": "2026-10-05T17:55:06.645Z"
+}

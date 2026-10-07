@@ -1,0 +1,40 @@
+{
+ "mode": "logout",
+ "started": "2026-10-05T17:43:18.179Z",
+ "requests": [
+  "17:43:18.931Z /rora/main/me 200",
+  "17:43:23.890Z /rora/main/logout 204",
+  "17:43:24.498Z /rora/main/logout 200",
+  "17:43:24.587Z /login 200",
+  "17:43:25.639Z /rora/main/me 401",
+  "17:43:28.916Z /rora/main/me 401"
+ ],
+ "before": {
+  "at": "2026-10-05T17:43:18.465Z",
+  "route": "/contact",
+  "me": {
+   "status": 200,
+   "id": 30
+  },
+  "binding": "{\"status\":\"active\"}",
+  "credentialStored": true,
+  "roraNotifications": 0,
+  "loginForm": false
+ },
+ "menu": true,
+ "tappedAt": "2026-10-05T17:43:23.571Z",
+ "logout": true,
+ "after": {
+  "at": "2026-10-05T17:43:28.649Z",
+  "route": "/login",
+  "me": {
+   "status": 401,
+   "id": null
+  },
+  "binding": "{\"status\":\"none\"}",
+  "credentialStored": false,
+  "roraNotifications": 0,
+  "loginForm": true
+ },
+ "ended": "2026-10-05T17:43:29.332Z"
+}

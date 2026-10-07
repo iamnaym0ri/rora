@@ -1,0 +1,402 @@
+{
+  "schema": "rora-product-readiness-status/1",
+  "track": "android",
+  "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
+  "stage": "2. Main (active)",
+  "trackState": "W_A_DONE; C6 published as 0bed06c2 on the guarded Android branch for the server's integration with server/c6-media-admission fd6aad99 (not installed); W-M Android segment under way on C5 (M1, M4 with the owner; M3 waits for the server's media release); not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-07T19:13:56Z",
+  "branch": "android/phase8b-device-testing",
+  "ownerDecisions": [
+    {
+      "atUtc": "2026-10-05T~22:17Z",
+      "givenTo": "android track directly (owner); for the coordinator",
+      "decision": "Rora Main has no tweets or posts any more. A Main profile shows only Verse posts (the Verses a member makes, which behave as posts in Main). No option to make or view tweets/posts is shown to members.",
+      "supersedes": "brief §6 'Main posts must remain reachable' (profile Posts surface) and 'Keep Create on Main as the first phone-menu item'",
+      "applied": "53803f26 (Main posts surface reverted whole) + 7c71eb67 (every tweet/post composer entry removed: phone menu, desktop top bar, Overview and Verse-preview tablet pills)"
+    },
+    {
+      "atUtc": "2026-10-05T~22:25Z",
+      "givenTo": "android track directly (owner)",
+      "decision": "Remove the logout button from the menu.",
+      "applied": "7c71eb67 (phone menu sheet's Log out removed; signing out stays in Settings: header Log out and Sessions > Sign out)"
+    },
+    {
+      "atUtc": "2026-10-05T~22:25Z",
+      "givenTo": "iPhone track directly (owner), with 'make sure the android picks up on this change'",
+      "decision": "DM history loads older messages automatically instead of a 'Load older' button",
+      "applied": "8af46d8b (iPhone track, shared code) reviewed and merged by Android in 21c6ba73"
+    }
+  ],
+  "candidate": {
+    "id": "C5",
+    "sha": "be3ba72de6b59665fafd4b3652d68412eba85fdc",
+    "integrationReady": true,
+    "supersedes": "C4 21c6ba73172838347093ef9b8c3755ef9e932e04 (W-A baseline moves to C5; the iPhone takes C5 directly)",
+    "kind": "shared JS only on top of C4 (the server's reviewed inbox repair); no Android-native or iOS-native change; the iPhone gets it by merging this SHA",
+    "contents": [
+      "b864faaa + d9f954a1 inbox v2 client per contract r2: one row per conversation with authorized identity and protected picture, exact counts and 9+; every action is sent under the snapshot its rows were shown from; an expired/rejected snapshot re-reads and tells the user, nothing is ever resent automatically (server finding INBOX_FRESH_TOKEN_RETRY fixed; its counterexample is a regression test)",
+      "bc1d372e Command Panel launcher opens on a plain click (screen-reader activation), once per tap, never after a drag",
+      "84193268 DM history: every loaded page, cursors and the reading position survive the participant-profile round-trip",
+      "53803f26 + 7c71eb67 owner decisions: no tweet/post surfaces or Create anywhere; no Log out in the phone menu (Settings keeps it)",
+      "20480424 accessibility: one text scale (iOS text-size-adjust read live; Android probe; never stacked), larger text without clipping, Reduce Motion fades for comments and the inbox panel",
+      "61ff3b96 iOS 01a5e36c merged (D4b, D4c, D5, rora:text-scale dispatch; the dispatch is harmless: no listener, the style change is followed directly)",
+      "ff8380da Android Back inside a self-Verse no longer minimizes Rora (entries without a history index step back; the Verse's own popstate owners decide)",
+      "21c6ba73 merge of 8af46d8b (owner request via the iPhone track): older DM messages load by themselves near the top, no 'Load older' button; the message being read stays in place as pages land; a failed older page shows 'Couldn't load older messages.' with Try again in place",
+      "be3ba72d merge of server 98b15344 (C4-parent inbox repair, C4_INBOX_SNAPSHOT_RACES): a Dismiss keeps the clicked row's snapshot through its 220 ms exit animation (row objects passed instead of ids), a batch with an expired later group says some items were dismissed, and an account switch stops a pending batch, discards late results and disarms callbacks captured under the old account"
+    ],
+    "forTheIphone": "state, not a work order: the shared changes since C0 that are WebKit-visible are the inbox v2 rows/actions, the history round-trip, the launcher click, the removed Create/Main posts/Log out entries, the text-scale mark (XXXL -> 1.35 from first load, live to AX3 -> 2, default -> none) and the reduced-motion fades; the Back fix is Android-only behaviour in shared code (the iPhone has no hardware Back; its swipe-back already stepped history); plus the auto-loading history from the iPhone track's own 8af46d8b, now in the combined candidate"
+  },
+  "codeTip": {
+    "sha": "be3ba72de6b59665fafd4b3652d68412eba85fdc",
+    "tested": {
+      "test:account-state": "207/207 (12 new server regressions)",
+      "test:mobile": "165 pass, 3 skipped (iOS Swift suites run on the Mac)",
+      "legalBindings": "306/306 (MainShell.jsx f7849d6a -> 55df1f2d, as refreshed by the server), activationAllowed false",
+      "eslint": "clean on changed files"
+    }
+  },
+  "inputs": {
+    "server": {
+      "sha": "6b88d0c3a341061a2e078bde50852f3663331330",
+      "mergedVia": "38a910cf85739dd9a7cbfd81f47aa73e2f0c43fb (docs-only successor)",
+      "inboxRepair": "98b15344c7461f40dfeca5a7eedb2a9cd72b1170 (origin/server/c4-inbox-snapshot-repair; consumed in be3ba72d)",
+      "deployedObserved": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1 (server-status 03:01Z: API/dispatcher; website still C0, Vercel quota)"
+    },
+    "android": "a8bda4575b7af72dc44712ade4980cad3f63f7cc",
+    "ios": {
+      "textSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
+      "checkpointDocs": "5124908aae2600d4367b008e860a20261a454e19",
+      "buildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc",
+      "nativeRepairs": "01a5e36cef4535410e2dc644b318985490c42183 (consumed in 61ff3b96)"
+    },
+    "rejected": [
+      {
+        "ref": "origin/main 77ffc6d8 (server code 4a2f0b542090ffe3f48935fae3b676febff0ebe4)",
+        "decision": "not merged into the phone candidate (deferred, not disputed)",
+        "why": "its backend changes (profile posts r1, transactional Main save/delete, inbox r2 clarification) change no phone app code: the phones call the deployed server; its frontend is a reviewed subset of C0 re-applied as new commits (merge base 38a910cf), so a merge would conflict across ~128 shared files without adding phone behaviour. Per server-status.json the server takes C1+ into main by its own process; unifying the branch histories is for the server/coordinator at convergence",
+        "checkedAtUtc": "2026-10-05T22:53:37Z"
+      }
+    ],
+    "serverObserved": {
+      "status": "server-status.json at 77ffc6d8: MAIN_SERVER_STABLE, deployed 4a2f0b54 (API 921fc395, dispatcher 54b37d62)",
+      "inboxContract": "r2",
+      "profilePostsContract": "r1 (/rora/main/profile/:userId/posts) has no client after the owner's decision"
+    },
+    "iosSharedForAndroid": "8af46d8b57f3b5f498e922bbd26526414cc3da14 (origin/ios/dm-auto-older; consumed in 21c6ba73)"
+  },
+  "ownedFileAreas": [
+    "rora-frontend/src/** (shared JS/CSS)",
+    "rora-frontend/android/** (Android native)",
+    "docs/mobile/product-readiness/android-status.json",
+    "docs/reports/phase8b-product-readiness-android-2026-10-05*"
+  ],
+  "installed": {
+    "a16": {
+      "device": "Galaxy A16 SM-A166U, Android 16 (384 x 832 dp, dpr 2.8125)",
+      "build": "pr-8",
+      "appSource": "be3ba72de6b59665fafd4b3652d68412eba85fdc (= C5)",
+      "apkSha256": "2353389d240c091c569c7779bcdc4646ccb760adadd4d11bd4014cfd7cf41eea",
+      "apkBytes": 25041102,
+      "webAssets": "159 files, digest 5646004e...ee88, APK = synced",
+      "signer": "laptop debug signer 2883ac87...1556",
+      "version": "1.0.0 (2)",
+      "installedAtUtc": "2026-10-06T03:15:39Z",
+      "account": "mr.jj (30)",
+      "pushBinding": "active, protocol 2, display credential, tag 1a9835e1 (launch probe 03:16Z)"
+    },
+    "iphone": "not reported by this track; see ios-status.json"
+  },
+  "server": {
+    "deployedReported": "256b58db (server receipt 0b8e67a0: API and dispatcher SUCCESS, verified 02:59:43Z, live recheck 06:02:39Z); website still serves C0",
+    "contracts": {
+      "notification": "r5, protocol 2, cohort 28,30, development APNs",
+      "inbox": "docs/mobile/main-inbox-v2-contract-2026-10-05.md"
+    }
+  },
+  "checks": [
+    {
+      "what": "inbox v2 open/rows/identity/pictures/Load more; actions with harness-answered POSTs (read, expired-token resend, changed-no-resend, dismiss, read-all, ack)",
+      "build": "pr-1",
+      "result": "PASS (live list; harness actions)"
+    },
+    {
+      "what": "DM history profile round-trip",
+      "build": "pr-1 FAIL (80 -> 40, scroll 0) / pr-2 PASS (80 kept, same message at the same offset, scrollTop 500)"
+    },
+    {
+      "what": "Command Panel launcher: element.click() and a real tap each open the Verse menu once; Exit Verse leaves",
+      "build": "pr-2",
+      "result": "PASS"
+    },
+    {
+      "what": "held Main create 201 in_review + composer wording; Main posts surface",
+      "build": "pr-2",
+      "result": "PASS, then retired by owner decision (code reverted; fixtures 3477-3479 deleted, 404)"
+    },
+    {
+      "what": "menus: no Create on Main / top Create / composer anywhere; no Log out in the phone menu; no Main posts in profile sheets; Settings keeps Log out",
+      "build": "pr-3",
+      "result": "PASS"
+    },
+    {
+      "what": "accessibility batch: text-scale mark at font 1.0/1.3/2.0, declared 150% read as 1.5 (not stacked), no clipping at any of the three on Verse Hub/profile/Settings, Settings rows reachable, Reduce Motion fades (inbox panel, comments, menu sheet) vs slides at normal motion; phone settings restored",
+      "build": "pr-4",
+      "result": "PASS"
+    },
+    {
+      "what": "inbox r2: expired token -> exactly one POST, live re-read, in-place 'Your inbox was out of date...' notice, no resend; all other inbox cases unchanged",
+      "build": "pr-5 (61ff3b96; inbox code identical in C3)",
+      "result": "PASS"
+    },
+    {
+      "what": "Android Back in a self-Verse via real taps (cold start, dock Verse Hub, Enter): before the fix the launcher became the resumed activity on the first Back (pr-5); after it, Back 1 steps within the Verse and Back 2 returns to the Verse Hub, Rora never leaves the foreground",
+      "build": "pr-5 FAIL / pr-6 PASS"
+    },
+    {
+      "what": "regressions on C3: launcher click/tap, menus (no Create, no Log out, Settings Log out), launch/binding",
+      "build": "pr-6",
+      "result": "PASS"
+    },
+    {
+      "what": "auto-loading history: no button; scrolling near the top loads 40 -> 80 -> 120 through the opaque before cursor, the message being read stays in view; profile round trip keeps 120 rows, same message within 1 px, scrollTop 500 -> 499",
+      "build": "pr-7",
+      "result": "PASS"
+    },
+    {
+      "what": "DM attachment refusals (13 MiB, .exe, empty, 4 files, staged + removed) judged by the server's per-surface rules, in place, with no POST to the server",
+      "build": "pr-7",
+      "result": "PASS"
+    },
+    {
+      "what": "C5 inbox regressions (open: no POST; Load more; Mark read; expired-token no-resend with notice; Dismiss; Mark all read; avatar; tap-ack) and the server's exit-animation race: Dismiss sent once under the clicked snapshot while three newer answers landed during the animation (POST answered by the harness)",
+      "build": "pr-8",
+      "result": "PASS"
+    }
+  ],
+  "unresolvedFindings": [
+    {
+      "id": "M-7b (shared, known gap, W-A step 7b)",
+      "state": "CONFIRMED on C5 at W-A 7b, worse than recorded: Back from a shared Verse post opened in a DM minimizes Rora (wm_task_moved 16:28:59.66Z). Fix prepared and unpublished: 8ca9fb88 in the local C6 preparation a60312e6; rerun 7b after install",
+      "repro": "runs/wa1/7b-shared-return.json; scripts/wa-shared-verse-return.mjs"
+    },
+    {
+      "id": "A-6 (shared, default size)",
+      "state": "on the A16 (384 px, default size, C5): only Overview clips: the 'Aesthetics Verse' title cuts 5-6 px vertically and 'Live structure and content' ellipsizes by 20 px (runs/clip-scan-pr-8-default.json); in Chromium phone emulation at 360 px 'Edit profile' and 'Connections' also clip and Settings rows sit below the fold with no scroll. Repair ready in C6 (a60312e6, unpublished): simulated on the A16 by injecting the rules into the live page, both Overview cuts go to 0 with the row and hero unchanged (runs/overview-fit-sim-pr-8.json)",
+      "repro": "scripts/clip-scan.mjs, scripts/overview-fit-sim.mjs; helper report phase8b-default-size-clipping-2026-10-06.md"
+    },
+    {
+      "id": "A-5",
+      "state": "dormant Main composer still asks with window.confirm('Discard this draft?'); unreachable since 7c71eb67 (no entry point); kept for a later removal of the whole composer",
+      "repro": "n/a (no entry point)"
+    },
+    {
+      "id": "V-1 (Verse stage, product call)",
+      "state": "the Verse 'seal' lets Showcase's own history entries through, so the second Back from a Showcase Verse returns to the Verse Hub (same as an iPhone swipe back). Before ff8380da Android Back minimized the app instead. Whether Back may return to the origin or must stay sealed is for the Verse stage",
+      "repro": "runs/verse-back-pr-6.json"
+    },
+    {
+      "id": "S-2 (server/product follow-up)",
+      "state": "existing Main tweets/posts stay stored and unreachable in the app after the owner's decision; the profile posts route r1 has no client",
+      "repro": "account 30 has two of its own"
+    },
+    {
+      "id": "S-3 (server, website)",
+      "state": "the website still serves C0: the server built and tested the reviewed website source but the Vercel rollout is blocked (quota and access, server receipt 0b8e67a0); browser-dependent cases (W-A step 6) wait for it",
+      "repro": "server-status.json 0b8e67a0 (VERCEL_WEBSITE_ROLLOUT)"
+    }
+  ],
+  "testWindow": {
+    "active": "none",
+    "done": {
+      "W-A": "W_A_DONE 2026-10-06T16:38Z (run WA1, started 15:13:41Z on the owner's START W-A; website live, no case deferred)"
+    },
+    "next": "W-I (iMac leads) on the owner's START W-I; Android pauses and installs nothing until the coordinator schedules C6",
+    "evidence": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/wa1/ (38 files); report section 7"
+  },
+  "nextRunnableWork": [
+    "W-A per w-a-plan.md on the owner's START cue (full or scoped); W_A_DONE stops Android traffic and hands over to W-I",
+    "After W-A: publish C6, prepared locally and unpublished as a60312e6 = C5 + the shared-content return fix 8ca9fb88 + the default-size clipping repair (helper/clip-default, Overview subtitle wraps at its designed size per the A16 measurement 356fafa6); account-state 215/215, mobile 165 (3 skipped), legal 306, vite build PASS; then install on the A16 and retest; the iPhone consumes before parity",
+    "W-M Android segment with the owner: TalkBack, camera/photo/file chooser allow/deny/cancel, private video seek/save/export, one real call, Report with the server's moderator, menu/product checks, keyboard/back/overlays"
+  ],
+  "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched",
+  "peerObservation": {
+    "ios": "6d861170: IOS_PREFLIGHT_READY on C5 via a835b42f, installed 03:21:33Z, paused for W-A; IOS_INBOX_TRANSIENT_STALL observed, not reproduced (server: cause undetermined)",
+    "server": "0b8e67a0 (docs, 06:04:34Z): SERVER_PREFLIGHT_WAITING_DEPENDENCIES / STEP_0_INCOMPLETE; consumed Android 09512715 and iOS 6d861170; backend 256b58db deployed (API and dispatcher), mobileTestingReadiness READY_FOR_PHONE_ONLY_CASES; website still C0 (Vercel quota and access); recommends 'START W-A — defer website checks'"
+  },
+  "runbook": "Coordinated Main physical acceptance (docs/parking.md, 5 Oct 2026): Step 0 preflight",
+  "checkpoint": "C6_PUBLISHED_FOR_INTEGRATION",
+  "preflight": {
+    "verifiedAtUtc": "2026-10-06T03:16:11.757Z",
+    "testBaseline": {
+      "app": "C5 be3ba72de6b59665fafd4b3652d68412eba85fdc",
+      "server": "API/dispatcher 256b58db (reported 02:59Z); server preflight still waiting (website rollout and root session)"
+    },
+    "install": {
+      "apkSha256": "2353389d240c091c569c7779bcdc4646ccb760adadd4d11bd4014cfd7cf41eea (pr-8 = C5, installed and matched)",
+      "bytes": 25041102,
+      "version": "1.0.0 (2)",
+      "lastUpdate": "2026-10-06T03:15:39Z",
+      "signer": "laptop debug signer 2883ac87...1556 (no release-signing switch)"
+    },
+    "account": {
+      "id": 30,
+      "username": "mr.jj"
+    },
+    "push": {
+      "binding": "active",
+      "protocol": 2,
+      "displayCredentialStored": true,
+      "attachmentTagPrefix": "1a9835e1",
+      "phoneNotifications": {
+        "enabled": true,
+        "setUpBefore": true
+      }
+    },
+    "phone": {
+      "network": "online (Wi-Fi, active default network)",
+      "doNotDisturb": "off (zen_mode 0)",
+      "permissions": {
+        "POST_NOTIFICATIONS": "granted",
+        "CAMERA": "not granted (one-time grant from J2 lapsed, as expected)",
+        "RECORD_AUDIO": "not granted (the W-M call will ask)"
+      },
+      "webview": "Chrome/153.0.8010.36"
+    },
+    "leftovers": {
+      "recoveryStoreRows": [
+        {
+          "key": "draft:message:main:2",
+          "kind": null,
+          "account": 30,
+          "ageMin": 266,
+          "state": null,
+          "draft": {
+            "hasText": false,
+            "files": 0
+          }
+        }
+      ],
+      "unsentSubmissions": 0,
+      "note": "one empty DM draft row (no text, no files); no action rows, so no unsent fixture retry",
+      "harness": "adb: DevTools forward tcp:9222 only (the W-A driver's channel), no reverse ports, no stored test credentials"
+    },
+    "baselines": {
+      "inboxCounts": {
+        "activity": 3,
+        "messages": 0,
+        "count": 3
+      },
+      "dm2": {
+        "unreadCount": 0,
+        "countLabel": "0",
+        "status": "read",
+        "acknowledged": false,
+        "activityId": "1813",
+        "title": "@iamnaym0ri",
+        "identity": "available"
+      },
+      "messagesUnread": {
+        "direct": 0,
+        "lookInto": 0,
+        "total": 0
+      },
+      "thread2NewestMessageId": 228,
+      "inboxRows": 7,
+      "note": "activity 4 -> 3 since 02:29Z with no A16 action: the server's 02:59Z deploy made the impossible old request event:36 (sender gone) status \"unavailable\"; the app shows \"This friend request is currently unavailable.\" with Dismiss only (runs/inbox-open-pr-8.json)"
+    },
+    "evidence": "runs/preflight-android-c5.json, runs/launch-pr-8.json"
+  },
+  "githubConnectivity": "From 02:36Z the laptop cannot reach GitHub's 140.82.x front-ends (TCP timeouts on 443 and 22; DNS fine, other sites fine). Fetch/push work through GitHub's other front-end 20.205.243.166 with http.curloptResolve (TLS still verified for github.com). Not a credential problem.",
+  "matchingSource": {
+    "state": "C5 on both phones (each from its own receipt)",
+    "a16": "pr-8 = be3ba72de6b59665fafd4b3652d68412eba85fdc, APK 2353389d..., installed 2026-10-06T03:15:39Z (this track)",
+    "iphone": "C5 via iOS merge a835b42f (0 non-docs files differ from be3ba72d, checked here), installed 2026-10-06T03:21:33Z (ios-status.json 6d861170, IOS_PREFLIGHT_READY)",
+    "server": "API/dispatcher 256b58db; STEP_0_INCOMPLETE at 06:04Z (website rollout dependency only); website still the C0 subset",
+    "checkedAtUtc": "2026-10-06T06:12:56Z"
+  },
+  "deploymentControl": {
+    "addendum": "coordinator, 6 October: deployment control and C5 test continuation (docs/parking.md)",
+    "branchGuard": "android/phase8b-device-testing has no git.deploymentEnabled:false guard (rora-frontend/vercel.json; landing/waitlist configs absent)",
+    "policy": "commits local; reports saved locally and in the roraDev owner copy; one coherent handoff from a guarded branch; no deploys, no main moves, no instructions to other tracks",
+    "pushesBeforeAddendum": [
+      "f63bd59b (~06:25Z, report-only)",
+      "eb337382 (~06:38Z, report-only)"
+    ],
+    "vercelEffectOfThosePushes": "not readable from this laptop (no GitHub CLI, no token extracted); left to the server's deployment-history review"
+  },
+  "wA": {
+    "results": {
+      "0a": "recorded (fresh counts)",
+      "0b": "token captured, deleted after 5",
+      "1": "PASS server-side (every operation confirmed, one message each, twins two, attachment, nothing lost); FAIL on screen F-WA1",
+      "2": "PASS",
+      "3": "PASS (in place, 0 POSTs, gestures); finding F-WA3",
+      "4": "PASS; observation O-WA4",
+      "5": "PASS",
+      "6": "PASS (website read elsewhere)",
+      "7a": "PASS; finding F-WA7a",
+      "7b": "FAIL (known gap, worse): F-WA7b",
+      "G": "PASS"
+    },
+    "findings": {
+      "F-WA1": "own message shown twice ~0.9 s after a lost/late answer with the conversation open; server correct; fix prepared helper/send-dup aee38373 (report cfde82ef), review pending",
+      "F-WA3": "sideways inbox swipe lost when begun on a first-visit section's loading rows (2/6 at 1.3 s); fix prepared helper/inbox-swipe cfce9716 (report 1c82265a), review pending",
+      "F-WA7a": "Messages badge stale ~80 s after the open conversation read a new peer message (server 0 by 16:27:21Z; badge until 16:28:10Z); open",
+      "F-WA7b": "Back from a shared Verse post opened in a DM minimizes Rora (wm_task_moved 16:28:59.66Z); fix prepared 8ca9fb88 in a60312e6",
+      "O-WA4": "observation for server/coordinator: Mark all read on the Social tab read 3 Content items (global), broader than the contract wording",
+      "ownerRequest": "DM edit UI: 'edited' badge at the end of the text; black edit UI; subtle red Cancel, subtle green Save"
+    },
+    "dataChanged": "account 30 inbox read/dismissed states (steps 4-6; 3 March events read); [8B test] WA1 messages in thread 2 (229-270) and group 209 (28, 30, 54) left in place"
+  },
+  "c6": {
+    "sha": "0bed06c2",
+    "published": "fast-forward to origin/android/phase8b-device-testing; guard 80daac4b is an ancestor; three vercel.json git.deploymentEnabled false",
+    "preparation": "b9a6a3c2 (android/c6-shared-return)",
+    "installed": false,
+    "integration": "server creates server/c6-integration from this commit and merges server/c6-media-admission fd6aad99; Android reviews and fast-forwards; both phones build from the same commit",
+    "contents": [
+      "F-WA1 one send one row (sendCopies.js)",
+      "F-WA3 sideways swipe survives rows landing under the finger (swipeGestures.js)",
+      "F-WA7a Messages badge re-reads after own reads",
+      "F-WA7b shared content opened from a DM returns to the conversation",
+      "default-size clipping repair; inbox section scroll place",
+      "owner: edited badge at the end, black edit UI, green Save / red Cancel, centred smooth jump button, DM videos inline (ProtectedVideo)",
+      "DM pictures through ProtectedImage (same-site media policy refused plain img in the apps)",
+      "F-WM2a camera restore after Android ends Rora",
+      "owner: unsent DMs stay until retried or deleted, never resent by themselves; 413/415 release the journal"
+    ],
+    "checks": {
+      "test:account-state": "261/261",
+      "test:mobile": "188 pass, 3 skipped",
+      "legalGuard": "2/2",
+      "viteBuild": "pass"
+    },
+    "integrationNotes": [
+      "keep F-WA1 settle-by-operation-id when 0001 restructures reconcileSends/deliverQueuedMessage",
+      "reconcile C6 'Delete message' for stopped rows with 0001 'Remove from this phone'",
+      "C6 inline ProtectedVideo must show the sender's _moderation.admission state; a bare 404 says unavailable, never review"
+    ]
+  },
+  "wM": {
+    "run": "WM1 on C5 (A16 pr-8)",
+    "results": {
+      "M2": "camera deny/allow/cancel PASS; capture FAIL F-WM2a (fixed in C6); picker cancel and 4-chosen-3-kept PASS; picked photo sent but shown unavailable on C5 (same-site, fixed in C6); file chooser PASS",
+      "M3": "blocked: DM video 278 stored but 404 MEDIA_NOT_FOUND (server brief; handoff A8)",
+      "M5": "report 08449bf8-b614-4ca3-a41c-7857a41a7600 submitted (201, open); root no-action is the server's",
+      "M6": "PASS",
+      "M7": "PASS",
+      "M8": "PASS; finding: offline start screen does not retry by itself on reconnect",
+      "M1": "pending (owner)",
+      "M4": "pending (owner)"
+    },
+    "ownerReports": {
+      "unsentVanish": "reproduced on the A16 (refused send vanished on switching conversations, then resent itself); fixed in C6",
+      "videoAsFile": "C6 plays DM videos inline",
+      "iphoneSendsLost": "nothing from 28 in thread 2 after 270; iMac brief"
+    },
+    "briefs": [
+      "evidence/imac-brief-iphone-send-failure-2026-10-06.md",
+      "evidence/server-brief-dm-video-media-not-found-2026-10-06.md"
+    ]
+  }
+}

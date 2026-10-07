@@ -1,0 +1,92 @@
+{
+  "what": "Phase 8B Android integration retest: iOS branch merged into the Android device branch, then tested on the Galaxy A16",
+  "date": "2026-10-01 (America/Chicago), evening",
+  "device": { "model": "Samsung Galaxy A16 (SM-A166U)", "android": "16 / One UI 8", "webview": "134.0.6998.135", "navigation": "three-button (owner's setting; untouched)" },
+  "revisions": {
+    "previousAndroidHead": "27075289",
+    "integratedIosHead": "512f88a7",
+    "mergeCommit": "8dfcc7f5f506496079a23b83e89a2e37b3efa492",
+    "mergeConflicts": [ { "file": "rora-frontend/src/main/messages/MessagesSection.jsx", "resolution": "kept both top-level declarations: threadIdFromUrl() (Android, D6) and PHONE_THREAD_SWIPE_IGNORE (iOS swipe-back); identical to the iMac's trial merge" } ],
+    "branchHeadPushed": "5a1368b5ad54b22af30ff38e3a6fa3e54a411b41",
+    "iosCanFastForward": true,
+    "newCommitsAfterMerge": [
+      "f3c43ea7 fix(android): system Back closes an open DM, a Settings section and Verse Create",
+      "16e213fd feat(android): Rora's own dropdown and attachment sheet in place of the system ones",
+      "1eef1698 feat(search): a private account in people search opens its profile",
+      "79d99117 fix(brand): accounts without a picture show a black default, not the Rora star",
+      "5a1368b5 fix(mobile): the start screen only while the app is opening"
+    ]
+  },
+  "legalBindings": {
+    "reRecorded": [
+      { "file": "rora-frontend/src/main/settings/SettingsPage.jsx", "from": "f59898b8e2ec8c74af87de60feef4817b3c8dbcf2fc213cc6f3a46b242100db2", "to": "0be559cea90b8a2957639f8ee456770908d938e3fcacc8e5da3166bacdeb1801", "commit": "f3c43ea7", "diff": "one import, one useDismissLayer call" },
+      { "file": "rora-frontend/src/pages/VerseGenerateFlow.jsx", "from": "7af959e07c1cb112900cade6b43b34fc12427864941d9c802559c467c95bf773", "to": "315f7f7c96a4df7bc4216201140a146640a42f4d2d4680c8aff00eed97c11e38", "commit": "f3c43ea7", "diff": "one import, one useDismissLayer call; OpenAI disclosure untouched" },
+      { "file": "rora-frontend/src/main/MainShell.jsx", "from": "c692a1341c1fa58d13ba4c3d347931d788a3b17c6939cac2a8e1aba333c93339", "to": "8d61fdf7fc510e682eb703fe445bba831d868cffeb9cc7252aa48e1367121a61", "commit": "1eef1698", "diff": "people-search result rows only" }
+    ],
+    "integrity": "assertLegalArtifactIntegrity() passes on the working tree; all 306 source bindings match their blobs at 8dfcc7f5, f3c43ea7, 16e213fd, 1eef1698, 79d99117 and 5a1368b5 (checked from git objects)"
+  },
+  "builds": [
+    { "source": "8dfcc7f5 (merge)", "apkSha256": "f450bb04b1a352878fe08d00a66f359c87e0abeee544b8ed1c8903b346a8b72e" },
+    { "source": "+ Back fixes, filter z-index", "apkSha256": "753d6661fc25d5952a2b1c002c2f78b03ec2d023a616c6fd5d902428d767e242" },
+    { "source": "+ dropdown, chooser, search, avatar", "apkSha256": "3b983c7ba926022f6eed82ff8cc67d37d27b21b66eaa23e348c0209285e216aa" },
+    { "source": "+ chooser rows full width", "apkSha256": "dc3c4e4d4a5c77f60e41156ef88bce36b4b422dde9575b10070a67b2c3bc0ec0" },
+    { "source": "+ start screen only while opening", "apkSha256": "989168bcc590867620a14c27f541472b51eaae509ff41e12e6abdd7ace2b9b92" },
+    { "source": "app code of 5a1368b5 (installed now)", "apkSha256": "f572dfb6005a7aca5b4750d3770143143694856dd24b2d26cec7dc8792da941e", "package": "com.rorasocial.app 1.0.0 (2)", "signer": "laptop debug key (cert sha256 2883ac87...1556)", "profile": "rora-release-profile.ps1 -Build 2, build:mobile, cap sync android, assembleDebug", "installedMatchesBuilt": true, "install": "adb install -r (app data kept)" }
+  ],
+  "checks": {
+    "testMobile": "75/75",
+    "verseGenerateContract": "44/44",
+    "eslint": "0 errors; 1 pre-existing warning (SettingsPage.jsx:767 exhaustive-deps)",
+    "brandAssetsCheck": "pass (only default-avatar.png changed when regenerated)",
+    "bundleFontsCheck": "pass",
+    "privateDataPlaneAssertion": "pass (build:mobile)"
+  },
+  "deviceResults": {
+    "launch": "PASS: cold open shows star and wordmark from the first frame until the app is ready; launch hand-over double image found and fixed (slide, then remove)",
+    "startScreenOnlyWhileOpening": "PASS: cold open and reopen after a Recents swipe show it; in-app navigation (5 dock tabs, a DM, another profile, a Verse preview) shows no start screen and no full-screen spinner; same-session reload shows the spinner (data-rora-warm-start); notification taps in foreground and background show the spinner cover",
+    "links": "PASS on the merged build (L1-L6 from both hosts; a foreign host refused). App links show state 1024 on a debug build; OS verification needs the server-signed build 3",
+    "pushTaps": "PASS (simulated FCM taps): cold, background, Messages-open, duplicate refused, stale binding refused; real iPhone-sent DM on this build NOT RUN (owner)",
+    "dmKeyboard": "PASS functionally; useKeyboardInset reports closed on Android because the WebView resizes (harmless here)",
+    "dockAndScrolling": "PASS: Feed, Verse hub, Messages list, Profile; dock blur 18px; last content clears the dock",
+    "backGestures": {
+      "dmSwipe": "PASS", "dmSystemBack": "FIXED (f3c43ea7): thread -> list -> Feed",
+      "settingsSwipe": "PASS (500 ms swipe)", "settingsSystemBack": "FIXED (f3c43ea7): section -> list -> Profile",
+      "otherProfileSwipe": "PASS from the header; a swipe that starts on the horizontally scrolling activity deck is ignored by design; uses replace navigation (history index unchanged), same as the on-screen back arrow",
+      "versePreview": "PASS: swipe -> hub (replace navigation); system Back -> hub (history pop)",
+      "verseCreate": "FIXED (f3c43ea7): system Back closes it; back arrow closes it",
+      "gestureNavigationMode": "NOT RUN: the phone is on three-button navigation; needs the owner to switch and restore"
+    },
+    "gestureConflicts": {
+      "composer": "PASS: a swipe starting on the DM composer stays in the thread",
+      "verticalScroll": "PASS: a mostly vertical drag scrolls the thread",
+      "carousel": "PASS: a swipe starting on a message carousel stays in the thread",
+      "overlay": "PASS: with the details sheet open a sideways swipe does nothing; Back closes only the sheet",
+      "rootNoHistory": "PASS: Feed swipe right does nothing; Back at Feed backgrounds the app (minimise), reopen resumes Feed",
+      "verseHubShelves": "PASS: tab swipes Joined <-> Library <-> Owned, stop at both ends; a swipe on a Library shelf scrolls the shelf (0 -> 373 px) and keeps the tab",
+      "sliders": "NOT APPLICABLE: no range input sits inside a swipe-back page (only the composer's image/video editors, which are overlays)"
+    },
+    "verseHubAndCreate": {
+      "tabTitle": "PASS: Rora.Joined / Rora.VerseLibrary / Rora.Owned 0",
+      "libraryFilter": "FIXED (16e213fd): the tap never opened a picker on Android (hit-area ::after over the select); now opens Rora's dropdown; filtering 34 -> 1 card and reset verified",
+      "createBack": "FIXED (f3c43ea7)",
+      "imageSlots": "PASS: Rora's chooser opens, Back closes only it, the system photo picker opens and cancels, a chosen image shows a 26x26 circular Remove that clears it without opening anything",
+      "createKeyboard": "PASS: header stays at the top (0-64 px) with the keyboard up; focused field above it"
+    },
+    "profileVerseCards": "Code-verified (isPhone -> no rotating comment preview); the owner's profile showed no Verse cards in this session to observe",
+    "searchPrivateRow": "PASS (response rewritten in flight so only the owner's own test account was involved): row keeps 'Send Friend Request'; picture and name (175 px target) open the profile and close search",
+    "defaultAvatar": "PASS: a no-picture account renders the bundled 512x512 black default (grey head and shoulders); bundled sha256 6bddad6b... matches the regenerated file",
+    "androidDropdown": "PASS: replaces the system dialog (0 system rows); Library filter menu 220x360 px (48% of the screen), anchored 5 px under the control, scrolls inside; Settings Appearance select menu matches the select's 319 px width; pick, outside tap, Back and focus return verified",
+    "attachmentSheet": "PASS: bottom sheet 384x356 px, glass rgba(5,5,7,.92) blur 24px, radius 24px, three 64 px rows, pill Cancel; backdrop tap closes"
+  },
+  "measurements": {
+    "messagesPollingIdle": { "messagesList": "3.43 req/s (73 GET threads, 84 GET threads/:id, 31 OPTIONS per minute)", "openDm": "3.52 req/s (74 GET threads, 85 GET threads/:id, 34 OPTIONS per minute)", "feed": "0.07 req/s", "note": "CORS preflights repeat every ~4-5 s per URL, consistent with no Access-Control-Max-Age" },
+    "coldOpenToFirstContent": "about 4-5 s on this debug build (screen recordings without the debugger attached)"
+  },
+  "observations": [
+    "Swipe-back from another profile and from a Verse preview replaces the history entry (index unchanged), as the on-screen back arrows always have; system Back pops instead. Same destination either way.",
+    "On the Owned tab with no verses, the hub swipe works on the tabs and content; the empty space below is outside the hub element.",
+    "A full document load of a path whose last segment has a dot (for example /profile/mr.jj) gets the WebView's 'Webpage not available': Capacitor's local server treats it as a file. In-app navigation never does this; the app's own reloads go to /app or /login. Found by a test-only location.assign.",
+    "The Settings Appearance select has no accessible name (pre-existing); the dropdown falls back to 'Choose an option'."
+  ],
+  "privacy": "No credentials, push tokens or attachment tags recorded. Screens kept are crops of app UI only; full-screen captures were deleted."
+}

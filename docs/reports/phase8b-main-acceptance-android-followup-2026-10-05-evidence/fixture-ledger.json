@@ -1,0 +1,36 @@
+{
+  "purpose": "Controlled production changes made from the A16 in the Main acceptance follow-up (owner-authorized, brief §5). Continues the Main-closure fixture ledger (phase8b-main-closure-android-2026-10-05-evidence/fixture-ledger.json). Sanitized references only.",
+  "entries": [
+    {
+      "what": "Block / unblock of the controlled fixture account 54 (rora) by 30 (mr.jj); not friends, so block severs nothing",
+      "windows": ["2026-10-05T18:36:23Z-~18:38Z (blocked from rora's profile sheet on mc-b2; lifted from Verse Settings › Blocked Users)", "2026-10-05T19:02:06Z-19:02:20Z (blocked from the profile sheet on mc-n1; lifted from the new 'You blocked @rora.' view)"],
+      "state": "restored (relation none, checked through /settings/blocks/relation/54 after each)"
+    },
+    {
+      "what": "Report dialog on rora's profile",
+      "effect": "opened and cancelled at ~18:39Z; nothing submitted",
+      "state": "no change"
+    },
+    {
+      "what": "Private Main tweets for the author delete check (visibility private: nobody else can see them)",
+      "posts": [
+        { "id": 3473, "created": "18:58:56Z", "removed": "18:59:03.8Z through the composer's Delete (200); GET 404 after" },
+        { "id": 3474, "created": "18:59:29Z", "removed": "18:59:39Z through Try again after a harness-failed first DELETE (200); GET 404 after" },
+        { "id": 3475, "created": "~19:01:15Z", "removed": "~19:01:25Z through a real tap on Delete (200); GET 404 after" }
+      ],
+      "state": "removed"
+    },
+    {
+      "what": "Accessibility settings for the reduced-motion and larger-text checks",
+      "effect": "animator_duration_scale (was unset), transition_animation_scale and window_animation_scale (1.0) set to 0, then font_scale (1.0) set to 2.0; Rora force-stopped and relaunched four times between 18:57:32Z and 18:58:25Z to let the WebView read them",
+      "state": "restored exactly (animator unset, 1.0, 1.0, font 1.0; reduced-motion query false and no text-scale marker after the last relaunch)"
+    },
+    {
+      "what": "Inbox overlay swipes and reads",
+      "effect": "opened, sections changed by swipe and tab, closed with Back; no row actions taken, nothing marked read or dismissed",
+      "state": "no change"
+    }
+  ],
+  "messages_sent": 0,
+  "notes": "The earlier Main-closure ledger's Gmail drafts (S4) are still for the owner to discard."
+}

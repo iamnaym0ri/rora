@@ -1,0 +1,21 @@
+# vertical swipe alone
+
+== old == cdp round-trips ms: 5 4 7 18 18 2 19 5 9 16 24 24
+touchstart@6 y455 | touchmove@48 y428 | touchmove@98(uncancelable) y400 | touchmove@198(uncancelable) y373 | touchmove@232(uncancelable) y346 | touchmove@281(uncancelable) y319 | touchmove@331(uncancelable) y291 | touchmove@381(uncancelable) y264 | touchmove@431(uncancelable) y237 | touchmove@482(uncancelable) y182 | touchend@515(uncancelable) y-1
+scroll events 10, first at 82, last at 482, final top 258; tops: 12,40,67,94,121,149,176,203,231,258
+
+== fixed == cdp round-trips ms: 5 6 8 19 18 4 17 9 14 20 13 32
+touchstart@6 y455 | touchmove@49 y428 | touchmove@98(uncancelable) y400 | touchmove@198(uncancelable) y373 | touchmove@232(uncancelable) y346 | touchmove@281(uncancelable) y319 | touchmove@315(uncancelable) y291 | touchmove@381(uncancelable) y264 | touchmove@448(uncancelable) y237 | touchmove@498(uncancelable) y209 | touchmove@531(uncancelable) y182 | touchend@532(uncancelable) y-1
+scroll events 10, first at 81, last at 499, final top 258; tops: 12,40,67,94,121,149,176,203,231,258
+
+# vertical swipe after the regression gestures (OTHERS=1)
+others done |0
+
+== old == cdp round-trips ms: 2 35 6 17 6 3 18 9 2 18 18 33
+touchstart@3 y455 | touchmove@67 y428 | touchmove@119(uncancelable) y400 | touchmove@217(uncancelable) y373 | touchmove@251(uncancelable) y346 | touchmove@300(uncancelable) y319 | touchmove@333(uncancelable) y291 | touchmove@384(uncancelable) y264 | touchmove@433(uncancelable) y237 | touchmove@484(uncancelable) y209 | touchmove@517(uncancelable) y182 | touchend@518(uncancelable) y-1
+scroll events 10, first at 100, last at 485, final top 258; tops: 12,40,67,94,121,149,176,203,231,258
+others done |0
+
+== fixed == cdp round-trips ms: 3 28 18 17 5 2 17 6 6 17 19 33
+touchstart@4 y455 | touchmove@64 y428 | touchmove@115(uncancelable) y400 | touchmove@215(uncancelable) y373 | touchmove@247(uncancelable) y346 | touchmove@297(uncancelable) y319 | touchmove@347(uncancelable) y291 | touchmove@384(uncancelable) y264 | touchmove@431(uncancelable) y237 | touchmove@481(uncancelable) y209 | touchmove@515(uncancelable) y182 | touchend@515(uncancelable) y-1
+scroll events 10, first at 98, last at 482, final top 258; tops: 12,40,67,94,121,149,176,203,231,258

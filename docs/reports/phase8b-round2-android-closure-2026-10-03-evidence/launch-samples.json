@@ -1,0 +1,2788 @@
+{
+ "tool": "launch-samples.mjs",
+ "startedUtc": "2026-10-03T03:49:28.167Z",
+ "finishedUtc": "2026-10-03T03:55:21.382Z",
+ "aborted": false,
+ "error": null,
+ "outPath": "C:\\Users\\Joshua\\AppData\\Local\\Temp\\claude\\C--Users-Joshua-projects-rora-android-testing\\222ac32e-1e9f-4a7e-ac12-3a8fc16437c8\\scratchpad\\launch-samples-20261003T034928Z.json",
+ "config": {
+  "cold": 5,
+  "warm": 10,
+  "settleSec": 8,
+  "windowSec": 10,
+  "usableTimeoutSec": 20,
+  "devtoolsTimeoutSec": 20,
+  "launcherStyleIntent": true,
+  "stayon": false,
+  "port": 9222,
+  "package": "com.rorasocial.app",
+  "activity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+  "dockLabels": [
+   "Feed",
+   "Messages",
+   "Verse Hub",
+   "Overview",
+   "Profile"
+  ]
+ },
+ "method": {
+  "cold": "HOME, ~1 s, then am kill until pidof is empty (never force-stop: it changes push delivery), then am start -W",
+  "warm": "app process alive in the background: HOME, 2 s, attach the probe to the hidden page, then am start -W",
+  "firstUsable": "first animation frame after the launch on which the page is visible, document.readyState is complete, a nav with buttons labelled Feed, Messages, Verse Hub, Overview and Profile is shown (displayed, opacity > 0), and no full-screen cover is up: .rora-boot-splash (index.html start screen), .rora-splash (LoadingState start screen), .native-launch-hold, .rora-loading-state--full",
+  "startScreenGone": "the frame from which neither .rora-boot-splash nor .rora-splash is on screen for good (cameBack/firstGap: it left and returned before that); goneUpperBound = none was seen, so it had gone before the probe was installed",
+  "upperBound": "the condition already held when the probe was installed, so the true time is earlier; excluded from the summary",
+  "timeBases": {
+   "navMs": "page performance.now(): ms from navigation start (performance.timeOrigin); only when the document started during this launch",
+   "fromLaunchCmdMs": "ms from just before adb was spawned for am start -W (PC monotonic clock); page times are mapped through the lowest-round-trip Runtime.evaluate clock sample (clockSyncRttMs is its round trip)",
+   "fromIntentMs": "ms from the ActivityTaskManager START line in logcat (the origin of TotalTime), mapped through the page Date.now() of the same clock sample",
+   "native": "logcat RoraLaunch markers and the Displayed line, ms from the START line (device clock only)"
+  },
+  "network": "Resource Timing entries (PerformanceObserver, buffered) that started inside the window from the launch command (a cold document counts from navigation start). Key: initiator type, host class, path with numbers, hex, uuids, long tokens and names redacted, local asset files collapsed by extension; never query strings. Requests still in flight at collection, CORS preflights and WebSockets are not in Resource Timing",
+  "heap": "CDP Performance.getMetrics JSHeapUsedSize at collection (fallbacks: Runtime.getHeapUsage, performance.memory)",
+  "stats": "over samples whose LaunchState matches the mode (cold: COLD; warm: HOT or WARM); upper-bound values excluded; median, and p90 by nearest rank (net-record.mjs pct)"
+ },
+ "device": {
+  "manufacturer": "samsung",
+  "model": "SM-A166U",
+  "android": "16",
+  "sdk": "36",
+  "oneUi": "80500",
+  "webView": "com.google.android.webview 153.0.8010.36",
+  "animatorDurationScale": null,
+  "screenOffTimeoutMs": 30000,
+  "stayOnWhilePluggedIn": "15",
+  "adbVersion": "Android Debug Bridge version 1.0.41 | Version 37.0.1-15733141",
+  "serialTail": "932P"
+ },
+ "app": {
+  "package": "com.rorasocial.app",
+  "activity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+  "versionName": "1.0.0",
+  "versionCode": 2,
+  "debuggable": true,
+  "lastUpdateTime": "2026-10-02 22:32:18"
+ },
+ "stayon": null,
+ "context": {
+  "before": {
+   "capturedUtc": "2026-10-03T03:49:29.044Z",
+   "battery": {
+    "levelPct": 100,
+    "temperatureC": 30.8,
+    "acPowered": false,
+    "usbPowered": true,
+    "status": 5
+   },
+   "thermal": {
+    "status": 0,
+    "name": "none",
+    "line": "Thermal Status: 0"
+   },
+   "memory": {
+    "totalMB": 3450.1,
+    "freeMB": 101.2,
+    "availableMB": 618.1
+   }
+  },
+  "after": {
+   "capturedUtc": "2026-10-03T03:55:21.187Z",
+   "battery": {
+    "levelPct": 100,
+    "temperatureC": 31,
+    "acPowered": false,
+    "usbPowered": true,
+    "status": 5
+   },
+   "thermal": {
+    "status": 0,
+    "name": "none",
+    "line": "Thermal Status: 0"
+   },
+   "memory": {
+    "totalMB": 3450.1,
+    "freeMB": 99.9,
+    "availableMB": 632.7
+   },
+   "appMemory": {
+    "totalPssMB": 260.8,
+    "totalRssMB": 292.9,
+    "totalSwapPssMB": 47.6,
+    "javaHeapMB": 13.9,
+    "nativeHeapMB": 13.6,
+    "codeMB": 30.3,
+    "stackMB": 1.5,
+    "graphicsMB": 110.1,
+    "privateOtherMB": 18.5,
+    "systemMB": 72.8,
+    "webViews": 1
+   }
+  }
+ },
+ "samples": [
+  {
+   "mode": "cold",
+   "index": 1,
+   "startedUtc": "2026-10-03T03:49:29.048Z",
+   "launchUtc": "2026-10-03T03:49:30.771Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "killAttempts": 1,
+    "processGone": true
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "COLD",
+    "thisTimeMs": null,
+    "totalTimeMs": 1305,
+    "waitTimeMs": 1310,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 1457,
+    "timedOut": false
+   },
+   "pid": 21409,
+   "devtools": {
+    "attachedBeforeLaunch": false,
+    "pageFoundFromLaunchCmdMs": 1790,
+    "probeInstalledFromLaunchCmdMs": 2040
+   },
+   "page": {
+    "navigationInThisLaunch": true,
+    "navigationStart": {
+     "fromLaunchCmdMs": 1230,
+     "fromIntentMs": 1090
+    },
+    "documentAgeAtLaunchMs": null,
+    "warmStartMark": false,
+    "clockSyncRttMs": 5.6,
+    "probeInstalled": {
+     "fromLaunchCmdMs": 1841,
+     "fromIntentMs": 1701,
+     "navMs": 611,
+     "visibility": "visible",
+     "readyState": "loading"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 5129,
+     "fromIntentMs": 4989,
+     "navMs": 3899,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": {
+     "seen": true,
+     "upWhenProbeInstalled": false,
+     "goneUpperBound": false,
+     "gone": {
+      "fromLaunchCmdMs": 5129,
+      "fromIntentMs": 4989,
+      "navMs": 3899
+     },
+     "cameBack": false,
+     "firstGap": null
+    },
+    "visibleFromLaunchCmdMs": null,
+    "firstFrameFromLaunchCmdMs": null,
+    "paint": {
+     "firstPaint": {
+      "fromLaunchCmdMs": 2258,
+      "fromIntentMs": 2118,
+      "navMs": 1028
+     },
+     "firstContentfulPaint": {
+      "fromLaunchCmdMs": 2258,
+      "fromIntentMs": 2118,
+      "navMs": 1028
+     },
+     "largestContentfulPaint": {
+      "fromLaunchCmdMs": 7574,
+      "fromIntentMs": 7434,
+      "navMs": 6344
+     }
+    },
+    "navTiming": {
+     "type": "navigate",
+     "domInteractiveMs": 783,
+     "domContentLoadedMs": 1212,
+     "loadEventEndMs": 1217
+    },
+    "covers": {
+     "boot": {
+      "fromLaunchCmdMs": 1973,
+      "fromIntentMs": 1833,
+      "navMs": 743
+     },
+     "start": {
+      "fromLaunchCmdMs": 2505,
+      "fromIntentMs": 2365,
+      "navMs": 1275
+     }
+    },
+    "coversAfterFirstUsable": {},
+    "frames": 682,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      1841,
+      611,
+      "install",
+      "dock:missing | ready:loading | vis:visible | /"
+     ],
+     [
+      1973,
+      743,
+      "frame",
+      "boot | dock:missing | ready:loading | vis:visible | /"
+     ],
+     [
+      2014,
+      784,
+      "readystate",
+      "boot | dock:missing | ready:interactive | vis:visible | /"
+     ],
+     [
+      2444,
+      1214,
+      "frame",
+      "boot | dock:missing | ready:interactive | vis:visible | /app"
+     ],
+     [
+      2445,
+      1215,
+      "readystate",
+      "boot | dock:missing | ready:complete | vis:visible | /app"
+     ],
+     [
+      2505,
+      1275,
+      "frame",
+      "start | dock:missing | ready:complete | vis:visible | /app"
+     ],
+     [
+      5036,
+      3806,
+      "frame",
+      "start | dock:missing | ready:complete | vis:visible | /profile/<user>"
+     ],
+     [
+      5129,
+      3899,
+      "frame",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999372725,
+    "intentUtc": "2026-10-03T03:49:32.725Z",
+    "displayedMs": 1305,
+    "launchScreenHeldMs": 1456,
+    "webStartScreenDrawnMs": 1882,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 140
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 38,
+    "beforeFirstUsable": 22,
+    "byHost": {
+     "local": 12,
+     "api": 23,
+     "media": 3
+    },
+    "byStatus": {
+     "2xx": 37,
+     "unknown": 1
+    },
+    "byCategory": {
+     "other local /*.png": 3,
+     "css local /fonts/*.woff2": 3,
+     "xhr api /rora/main/me": 2,
+     "xhr api /rora/main/onboarding": 2,
+     "xhr api /rora/main/inbox/unread-count": 2,
+     "xhr api /rora/main/messages/unread-summary": 2,
+     "xhr api /rora/realtime/v1/subscriptions": 2,
+     "fetch media /media/v1/o/*": 2,
+     "link local /fonts/*.css": 1,
+     "link local /fonts/*.woff2": 1,
+     "link local /assets/*.css": 1,
+     "other local /assets/*.js": 1,
+     "script local /assets/*.js": 1,
+     "xhr api /rora/main/legal/consent-status": 1,
+     "xhr api /rora/main/settings": 1,
+     "img local /assets/*.png": 1,
+     "fetch api /rora/main/csrf": 1,
+     "xhr api /rora/main/friends": 1,
+     "xhr api /rora/main/verses/metadata": 1,
+     "xhr api /rora/main/verses/joined-list": 1,
+     "xhr api /rora/main/presence/heartbeat": 1,
+     "xhr api /rora/main/profile/resolve/:name": 1,
+     "xhr api /rora/main/push/installations": 1,
+     "xhr api /rora/main/profile/:id": 1,
+     "css media /media/v1/o/*": 1,
+     "xhr api /rora/main/connectors/activity": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 10.2,
+    "jsHeapTotalMB": 14.2,
+    "domNodes": 620,
+    "jsEventListeners": 850
+   },
+   "pssMB": 255.9
+  },
+  {
+   "mode": "cold",
+   "index": 2,
+   "startedUtc": "2026-10-03T03:49:52.469Z",
+   "launchUtc": "2026-10-03T03:49:54.293Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "killAttempts": 1,
+    "processGone": true
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "COLD",
+    "thisTimeMs": null,
+    "totalTimeMs": 959,
+    "waitTimeMs": 968,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 1095,
+    "timedOut": false
+   },
+   "pid": 21642,
+   "devtools": {
+    "attachedBeforeLaunch": false,
+    "pageFoundFromLaunchCmdMs": 1377,
+    "probeInstalledFromLaunchCmdMs": 1628
+   },
+   "page": {
+    "navigationInThisLaunch": true,
+    "navigationStart": {
+     "fromLaunchCmdMs": 900,
+     "fromIntentMs": 788
+    },
+    "documentAgeAtLaunchMs": null,
+    "warmStartMark": false,
+    "clockSyncRttMs": 4.3,
+    "probeInstalled": {
+     "fromLaunchCmdMs": 1391,
+     "fromIntentMs": 1279,
+     "navMs": 491,
+     "visibility": "visible",
+     "readyState": "loading"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 4044,
+     "fromIntentMs": 3931,
+     "navMs": 3144,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": {
+     "seen": true,
+     "upWhenProbeInstalled": false,
+     "goneUpperBound": false,
+     "gone": {
+      "fromLaunchCmdMs": 4044,
+      "fromIntentMs": 3931,
+      "navMs": 3144
+     },
+     "cameBack": false,
+     "firstGap": null
+    },
+    "visibleFromLaunchCmdMs": null,
+    "firstFrameFromLaunchCmdMs": null,
+    "paint": {
+     "firstPaint": {
+      "fromLaunchCmdMs": 1888,
+      "fromIntentMs": 1776,
+      "navMs": 988
+     },
+     "firstContentfulPaint": {
+      "fromLaunchCmdMs": 1888,
+      "fromIntentMs": 1776,
+      "navMs": 988
+     },
+     "largestContentfulPaint": {
+      "fromLaunchCmdMs": 6572,
+      "fromIntentMs": 6460,
+      "navMs": 5672
+     }
+    },
+    "navTiming": {
+     "type": "navigate",
+     "domInteractiveMs": 729,
+     "domContentLoadedMs": 917,
+     "loadEventEndMs": 928
+    },
+    "covers": {
+     "boot": {
+      "fromLaunchCmdMs": 1577,
+      "fromIntentMs": 1465,
+      "navMs": 677
+     },
+     "start": {
+      "fromLaunchCmdMs": 1894,
+      "fromIntentMs": 1782,
+      "navMs": 994
+     }
+    },
+    "coversAfterFirstUsable": {},
+    "frames": 722,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      1391,
+      491,
+      "install",
+      "dock:missing | ready:loading | vis:visible | /"
+     ],
+     [
+      1577,
+      677,
+      "frame",
+      "boot | dock:missing | ready:loading | vis:visible | /"
+     ],
+     [
+      1630,
+      730,
+      "readystate",
+      "boot | dock:missing | ready:interactive | vis:visible | /"
+     ],
+     [
+      1822,
+      922,
+      "frame",
+      "boot | dock:missing | ready:interactive | vis:visible | /app"
+     ],
+     [
+      1826,
+      926,
+      "readystate",
+      "boot | dock:missing | ready:complete | vis:visible | /app"
+     ],
+     [
+      1894,
+      994,
+      "frame",
+      "start | dock:missing | ready:complete | vis:visible | /app"
+     ],
+     [
+      3954,
+      3054,
+      "frame",
+      "start | dock:missing | ready:complete | vis:visible | /profile/<user>"
+     ],
+     [
+      4044,
+      3144,
+      "frame",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999396221,
+    "intentUtc": "2026-10-03T03:49:56.221Z",
+    "displayedMs": 959,
+    "launchScreenHeldMs": 1018,
+    "webStartScreenDrawnMs": 1523,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 113
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 38,
+    "beforeFirstUsable": 23,
+    "byHost": {
+     "local": 12,
+     "api": 23,
+     "media": 3
+    },
+    "byStatus": {
+     "2xx": 37,
+     "unknown": 1
+    },
+    "byCategory": {
+     "other local /*.png": 3,
+     "css local /fonts/*.woff2": 3,
+     "xhr api /rora/main/me": 2,
+     "xhr api /rora/main/onboarding": 2,
+     "xhr api /rora/main/inbox/unread-count": 2,
+     "xhr api /rora/main/messages/unread-summary": 2,
+     "xhr api /rora/realtime/v1/subscriptions": 2,
+     "fetch media /media/v1/o/*": 2,
+     "link local /fonts/*.css": 1,
+     "link local /fonts/*.woff2": 1,
+     "link local /assets/*.css": 1,
+     "other local /assets/*.js": 1,
+     "script local /assets/*.js": 1,
+     "xhr api /rora/main/legal/consent-status": 1,
+     "xhr api /rora/main/settings": 1,
+     "img local /assets/*.png": 1,
+     "fetch api /rora/main/csrf": 1,
+     "xhr api /rora/main/friends": 1,
+     "xhr api /rora/main/verses/metadata": 1,
+     "xhr api /rora/main/verses/joined-list": 1,
+     "xhr api /rora/main/presence/heartbeat": 1,
+     "xhr api /rora/main/push/installations": 1,
+     "xhr api /rora/main/profile/resolve/:name": 1,
+     "xhr api /rora/main/profile/:id": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "css media /media/v1/o/*": 1,
+     "xhr api /rora/main/connectors/activity": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 10.1,
+    "jsHeapTotalMB": 14.3,
+    "domNodes": 620,
+    "jsEventListeners": 840
+   },
+   "pssMB": 256.4
+  },
+  {
+   "mode": "cold",
+   "index": 3,
+   "startedUtc": "2026-10-03T03:50:16.622Z",
+   "launchUtc": "2026-10-03T03:50:18.305Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "killAttempts": 1,
+    "processGone": true
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "COLD",
+    "thisTimeMs": null,
+    "totalTimeMs": 986,
+    "waitTimeMs": 993,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 1111,
+    "timedOut": false
+   },
+   "pid": 21926,
+   "devtools": {
+    "attachedBeforeLaunch": false,
+    "pageFoundFromLaunchCmdMs": 1369,
+    "probeInstalledFromLaunchCmdMs": 1523
+   },
+   "page": {
+    "navigationInThisLaunch": true,
+    "navigationStart": {
+     "fromLaunchCmdMs": 924,
+     "fromIntentMs": 801
+    },
+    "documentAgeAtLaunchMs": null,
+    "warmStartMark": false,
+    "clockSyncRttMs": 5.1,
+    "probeInstalled": {
+     "fromLaunchCmdMs": 1440,
+     "fromIntentMs": 1317,
+     "navMs": 516,
+     "visibility": "visible",
+     "readyState": "loading"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 4253,
+     "fromIntentMs": 4130,
+     "navMs": 3329,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": {
+     "seen": true,
+     "upWhenProbeInstalled": false,
+     "goneUpperBound": false,
+     "gone": {
+      "fromLaunchCmdMs": 4253,
+      "fromIntentMs": 4130,
+      "navMs": 3329
+     },
+     "cameBack": false,
+     "firstGap": null
+    },
+    "visibleFromLaunchCmdMs": null,
+    "firstFrameFromLaunchCmdMs": null,
+    "paint": {
+     "firstPaint": {
+      "fromLaunchCmdMs": 1752,
+      "fromIntentMs": 1629,
+      "navMs": 828
+     },
+     "firstContentfulPaint": {
+      "fromLaunchCmdMs": 1752,
+      "fromIntentMs": 1629,
+      "navMs": 828
+     },
+     "largestContentfulPaint": {
+      "fromLaunchCmdMs": 6184,
+      "fromIntentMs": 6061,
+      "navMs": 5260
+     }
+    },
+    "navTiming": {
+     "type": "navigate",
+     "domInteractiveMs": 581,
+     "domContentLoadedMs": 906,
+     "loadEventEndMs": 913
+    },
+    "covers": {
+     "boot": {
+      "fromLaunchCmdMs": 1479,
+      "fromIntentMs": 1356,
+      "navMs": 555
+     },
+     "start": {
+      "fromLaunchCmdMs": 1893,
+      "fromIntentMs": 1770,
+      "navMs": 969
+     }
+    },
+    "coversAfterFirstUsable": {},
+    "frames": 729,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      1440,
+      516,
+      "install",
+      "dock:missing | ready:loading | vis:visible | /"
+     ],
+     [
+      1479,
+      555,
+      "frame",
+      "boot | dock:missing | ready:loading | vis:visible | /"
+     ],
+     [
+      1505,
+      581,
+      "readystate",
+      "boot | dock:missing | ready:interactive | vis:visible | /"
+     ],
+     [
+      1834,
+      910,
+      "frame",
+      "boot | dock:missing | ready:interactive | vis:visible | /app"
+     ],
+     [
+      1835,
+      911,
+      "readystate",
+      "boot | dock:missing | ready:complete | vis:visible | /app"
+     ],
+     [
+      1893,
+      969,
+      "frame",
+      "start | dock:missing | ready:complete | vis:visible | /app"
+     ],
+     [
+      4174,
+      3250,
+      "frame",
+      "start | dock:missing | ready:complete | vis:visible | /profile/<user>"
+     ],
+     [
+      4253,
+      3329,
+      "frame",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999420243,
+    "intentUtc": "2026-10-03T03:50:20.243Z",
+    "displayedMs": 986,
+    "launchScreenHeldMs": 1075,
+    "webStartScreenDrawnMs": 1385,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 122
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 38,
+    "beforeFirstUsable": 23,
+    "byHost": {
+     "local": 12,
+     "api": 23,
+     "media": 3
+    },
+    "byStatus": {
+     "2xx": 37,
+     "unknown": 1
+    },
+    "byCategory": {
+     "other local /*.png": 3,
+     "css local /fonts/*.woff2": 3,
+     "xhr api /rora/main/me": 2,
+     "xhr api /rora/main/onboarding": 2,
+     "xhr api /rora/main/inbox/unread-count": 2,
+     "xhr api /rora/main/messages/unread-summary": 2,
+     "xhr api /rora/realtime/v1/subscriptions": 2,
+     "fetch media /media/v1/o/*": 2,
+     "link local /fonts/*.css": 1,
+     "other local /assets/*.js": 1,
+     "link local /assets/*.css": 1,
+     "link local /fonts/*.woff2": 1,
+     "script local /assets/*.js": 1,
+     "xhr api /rora/main/legal/consent-status": 1,
+     "xhr api /rora/main/settings": 1,
+     "img local /assets/*.png": 1,
+     "fetch api /rora/main/csrf": 1,
+     "xhr api /rora/main/verses/metadata": 1,
+     "xhr api /rora/main/friends": 1,
+     "xhr api /rora/main/verses/joined-list": 1,
+     "xhr api /rora/main/profile/resolve/:name": 1,
+     "xhr api /rora/main/presence/heartbeat": 1,
+     "xhr api /rora/main/push/installations": 1,
+     "xhr api /rora/main/profile/:id": 1,
+     "css media /media/v1/o/*": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors/activity": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 10.1,
+    "jsHeapTotalMB": 14.1,
+    "domNodes": 620,
+    "jsEventListeners": 854
+   },
+   "pssMB": 258.9
+  },
+  {
+   "mode": "cold",
+   "index": 4,
+   "startedUtc": "2026-10-03T03:50:40.319Z",
+   "launchUtc": "2026-10-03T03:50:42.049Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "killAttempts": 1,
+    "processGone": true
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "COLD",
+    "thisTimeMs": null,
+    "totalTimeMs": 962,
+    "waitTimeMs": 967,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 1087,
+    "timedOut": false
+   },
+   "pid": 22169,
+   "devtools": {
+    "attachedBeforeLaunch": false,
+    "pageFoundFromLaunchCmdMs": 1334,
+    "probeInstalledFromLaunchCmdMs": 1488
+   },
+   "page": {
+    "navigationInThisLaunch": true,
+    "navigationStart": {
+     "fromLaunchCmdMs": 901,
+     "fromIntentMs": 781
+    },
+    "documentAgeAtLaunchMs": null,
+    "warmStartMark": false,
+    "clockSyncRttMs": 4,
+    "probeInstalled": {
+     "fromLaunchCmdMs": 1351,
+     "fromIntentMs": 1231,
+     "navMs": 450,
+     "visibility": "visible",
+     "readyState": "loading"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 4016,
+     "fromIntentMs": 3897,
+     "navMs": 3116,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": {
+     "seen": true,
+     "upWhenProbeInstalled": false,
+     "goneUpperBound": false,
+     "gone": {
+      "fromLaunchCmdMs": 4016,
+      "fromIntentMs": 3897,
+      "navMs": 3116
+     },
+     "cameBack": false,
+     "firstGap": null
+    },
+    "visibleFromLaunchCmdMs": null,
+    "firstFrameFromLaunchCmdMs": null,
+    "paint": {
+     "firstPaint": {
+      "fromLaunchCmdMs": 1829,
+      "fromIntentMs": 1709,
+      "navMs": 928
+     },
+     "firstContentfulPaint": {
+      "fromLaunchCmdMs": 1829,
+      "fromIntentMs": 1709,
+      "navMs": 928
+     },
+     "largestContentfulPaint": {
+      "fromLaunchCmdMs": 6545,
+      "fromIntentMs": 6425,
+      "navMs": 5644
+     }
+    },
+    "navTiming": {
+     "type": "navigate",
+     "domInteractiveMs": 689,
+     "domContentLoadedMs": 898,
+     "loadEventEndMs": 914
+    },
+    "covers": {
+     "boot": {
+      "fromLaunchCmdMs": 1558,
+      "fromIntentMs": 1438,
+      "navMs": 657
+     },
+     "start": {
+      "fromLaunchCmdMs": 1875,
+      "fromIntentMs": 1755,
+      "navMs": 974
+     }
+    },
+    "coversAfterFirstUsable": {},
+    "frames": 718,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      1351,
+      450,
+      "install",
+      "dock:missing | ready:loading | vis:visible | /"
+     ],
+     [
+      1558,
+      657,
+      "frame",
+      "boot | dock:missing | ready:loading | vis:visible | /"
+     ],
+     [
+      1590,
+      689,
+      "readystate",
+      "boot | dock:missing | ready:interactive | vis:visible | /"
+     ],
+     [
+      1801,
+      900,
+      "frame",
+      "boot | dock:missing | ready:interactive | vis:visible | /app"
+     ],
+     [
+      1803,
+      902,
+      "readystate",
+      "boot | dock:missing | ready:complete | vis:visible | /app"
+     ],
+     [
+      1875,
+      974,
+      "frame",
+      "start | dock:missing | ready:complete | vis:visible | /app"
+     ],
+     [
+      3927,
+      3026,
+      "frame",
+      "start | dock:missing | ready:complete | vis:visible | /profile/<user>"
+     ],
+     [
+      4017,
+      3116,
+      "frame",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999443983,
+    "intentUtc": "2026-10-03T03:50:43.983Z",
+    "displayedMs": 962,
+    "launchScreenHeldMs": 1041,
+    "webStartScreenDrawnMs": 1479,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 119
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 38,
+    "beforeFirstUsable": 23,
+    "byHost": {
+     "local": 12,
+     "api": 23,
+     "media": 3
+    },
+    "byStatus": {
+     "2xx": 37,
+     "unknown": 1
+    },
+    "byCategory": {
+     "other local /*.png": 3,
+     "css local /fonts/*.woff2": 3,
+     "xhr api /rora/main/me": 2,
+     "xhr api /rora/main/onboarding": 2,
+     "xhr api /rora/main/inbox/unread-count": 2,
+     "xhr api /rora/main/messages/unread-summary": 2,
+     "xhr api /rora/realtime/v1/subscriptions": 2,
+     "fetch media /media/v1/o/*": 2,
+     "link local /fonts/*.css": 1,
+     "link local /fonts/*.woff2": 1,
+     "link local /assets/*.css": 1,
+     "other local /assets/*.js": 1,
+     "script local /assets/*.js": 1,
+     "xhr api /rora/main/settings": 1,
+     "xhr api /rora/main/legal/consent-status": 1,
+     "img local /assets/*.png": 1,
+     "fetch api /rora/main/csrf": 1,
+     "xhr api /rora/main/friends": 1,
+     "xhr api /rora/main/verses/metadata": 1,
+     "xhr api /rora/main/verses/joined-list": 1,
+     "xhr api /rora/main/presence/heartbeat": 1,
+     "xhr api /rora/main/profile/resolve/:name": 1,
+     "xhr api /rora/main/push/installations": 1,
+     "xhr api /rora/main/profile/:id": 1,
+     "css media /media/v1/o/*": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors/activity": 1,
+     "xhr api /rora/main/connectors": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 10.3,
+    "jsHeapTotalMB": 14.4,
+    "domNodes": 620,
+    "jsEventListeners": 850
+   },
+   "pssMB": 261.3
+  },
+  {
+   "mode": "cold",
+   "index": 5,
+   "startedUtc": "2026-10-03T03:51:03.590Z",
+   "launchUtc": "2026-10-03T03:51:05.296Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "killAttempts": 1,
+    "processGone": true
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "COLD",
+    "thisTimeMs": null,
+    "totalTimeMs": 963,
+    "waitTimeMs": 978,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 1095,
+    "timedOut": false
+   },
+   "pid": 22432,
+   "devtools": {
+    "attachedBeforeLaunch": false,
+    "pageFoundFromLaunchCmdMs": 1339,
+    "probeInstalledFromLaunchCmdMs": 1513
+   },
+   "page": {
+    "navigationInThisLaunch": true,
+    "navigationStart": {
+     "fromLaunchCmdMs": 905,
+     "fromIntentMs": 784
+    },
+    "documentAgeAtLaunchMs": null,
+    "warmStartMark": false,
+    "clockSyncRttMs": 3.7,
+    "probeInstalled": {
+     "fromLaunchCmdMs": 1401,
+     "fromIntentMs": 1280,
+     "navMs": 496,
+     "visibility": "visible",
+     "readyState": "loading"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 4174,
+     "fromIntentMs": 4053,
+     "navMs": 3269,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": {
+     "seen": true,
+     "upWhenProbeInstalled": false,
+     "goneUpperBound": false,
+     "gone": {
+      "fromLaunchCmdMs": 4174,
+      "fromIntentMs": 4053,
+      "navMs": 3269
+     },
+     "cameBack": false,
+     "firstGap": null
+    },
+    "visibleFromLaunchCmdMs": null,
+    "firstFrameFromLaunchCmdMs": null,
+    "paint": {
+     "firstPaint": {
+      "fromLaunchCmdMs": 1697,
+      "fromIntentMs": 1576,
+      "navMs": 792
+     },
+     "firstContentfulPaint": {
+      "fromLaunchCmdMs": 1697,
+      "fromIntentMs": 1576,
+      "navMs": 792
+     },
+     "largestContentfulPaint": {
+      "fromLaunchCmdMs": 6537,
+      "fromIntentMs": 6416,
+      "navMs": 5632
+     }
+    },
+    "navTiming": {
+     "type": "navigate",
+     "domInteractiveMs": 536,
+     "domContentLoadedMs": 868,
+     "loadEventEndMs": 881
+    },
+    "covers": {
+     "boot": {
+      "fromLaunchCmdMs": 1427,
+      "fromIntentMs": 1306,
+      "navMs": 522
+     },
+     "start": {
+      "fromLaunchCmdMs": 1848,
+      "fromIntentMs": 1727,
+      "navMs": 943
+     }
+    },
+    "coversAfterFirstUsable": {},
+    "frames": 740,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      1401,
+      496,
+      "install",
+      "dock:missing | ready:loading | vis:visible | /"
+     ],
+     [
+      1427,
+      522,
+      "frame",
+      "boot | dock:missing | ready:loading | vis:visible | /"
+     ],
+     [
+      1447,
+      542,
+      "readystate",
+      "boot | dock:missing | ready:interactive | vis:visible | /"
+     ],
+     [
+      1779,
+      874,
+      "frame",
+      "boot | dock:missing | ready:interactive | vis:visible | /app"
+     ],
+     [
+      1781,
+      876,
+      "readystate",
+      "boot | dock:missing | ready:complete | vis:visible | /app"
+     ],
+     [
+      1848,
+      943,
+      "frame",
+      "start | dock:missing | ready:complete | vis:visible | /app"
+     ],
+     [
+      4092,
+      3187,
+      "frame",
+      "start | dock:missing | ready:complete | vis:visible | /profile/<user>"
+     ],
+     [
+      4174,
+      3269,
+      "frame",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999467234,
+    "intentUtc": "2026-10-03T03:51:07.234Z",
+    "displayedMs": 963,
+    "launchScreenHeldMs": 1033,
+    "webStartScreenDrawnMs": 1329,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 121
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 38,
+    "beforeFirstUsable": 23,
+    "byHost": {
+     "local": 12,
+     "api": 23,
+     "media": 3
+    },
+    "byStatus": {
+     "2xx": 37,
+     "unknown": 1
+    },
+    "byCategory": {
+     "other local /*.png": 3,
+     "css local /fonts/*.woff2": 3,
+     "xhr api /rora/main/me": 2,
+     "xhr api /rora/main/onboarding": 2,
+     "xhr api /rora/main/inbox/unread-count": 2,
+     "xhr api /rora/main/messages/unread-summary": 2,
+     "xhr api /rora/realtime/v1/subscriptions": 2,
+     "fetch media /media/v1/o/*": 2,
+     "link local /fonts/*.css": 1,
+     "link local /assets/*.css": 1,
+     "link local /fonts/*.woff2": 1,
+     "other local /assets/*.js": 1,
+     "script local /assets/*.js": 1,
+     "xhr api /rora/main/legal/consent-status": 1,
+     "xhr api /rora/main/settings": 1,
+     "img local /assets/*.png": 1,
+     "fetch api /rora/main/csrf": 1,
+     "xhr api /rora/main/verses/metadata": 1,
+     "xhr api /rora/main/friends": 1,
+     "xhr api /rora/main/verses/joined-list": 1,
+     "xhr api /rora/main/profile/resolve/:name": 1,
+     "xhr api /rora/main/presence/heartbeat": 1,
+     "xhr api /rora/main/push/installations": 1,
+     "xhr api /rora/main/profile/:id": 1,
+     "css media /media/v1/o/*": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/connectors/activity": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 10.1,
+    "jsHeapTotalMB": 14.3,
+    "domNodes": 620,
+    "jsEventListeners": 840
+   },
+   "pssMB": 278.4
+  },
+  {
+   "mode": "warm",
+   "index": 1,
+   "startedUtc": "2026-10-03T03:51:26.903Z",
+   "launchUtc": "2026-10-03T03:51:29.598Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "pidBefore": 22432
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "HOT",
+    "thisTimeMs": null,
+    "totalTimeMs": 97,
+    "waitTimeMs": 103,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 214,
+    "timedOut": false
+   },
+   "pid": 22432,
+   "devtools": {
+    "attachedBeforeLaunch": true,
+    "pageFoundFromLaunchCmdMs": -49,
+    "probeInstalledFromLaunchCmdMs": 0
+   },
+   "page": {
+    "navigationInThisLaunch": false,
+    "navigationStart": null,
+    "documentAgeAtLaunchMs": 23396,
+    "warmStartMark": false,
+    "clockSyncRttMs": 3.8,
+    "probeInstalled": {
+     "fromLaunchCmdMs": -39,
+     "fromIntentMs": -152,
+     "navMs": null,
+     "visibility": "hidden",
+     "readyState": "complete"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 229,
+     "fromIntentMs": 116,
+     "navMs": null,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": null,
+    "visibleFromLaunchCmdMs": 201,
+    "firstFrameFromLaunchCmdMs": 229,
+    "paint": null,
+    "navTiming": null,
+    "covers": {},
+    "coversAfterFirstUsable": {},
+    "frames": 1011,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      -39,
+      null,
+      "install",
+      "dock:shown | ready:complete | vis:hidden | /profile/<user>"
+     ],
+     [
+      201,
+      null,
+      "visibility",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999491527,
+    "intentUtc": "2026-10-03T03:51:31.527Z",
+    "displayedMs": null,
+    "launchScreenHeldMs": null,
+    "webStartScreenDrawnMs": null,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 113
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 8,
+    "beforeFirstUsable": 2,
+    "byHost": {
+     "api": 8
+    },
+    "byStatus": {
+     "2xx": 8
+    },
+    "byCategory": {
+     "xhr api /rora/main/me": 1,
+     "xhr api /rora/main/onboarding": 1,
+     "xhr api /rora/main/inbox/unread-count": 1,
+     "xhr api /rora/main/messages/unread-summary": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/connectors/activity": 1,
+     "xhr api /rora/main/profile/:id/activity": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 9.3,
+    "jsHeapTotalMB": 10.7,
+    "domNodes": 518,
+    "jsEventListeners": 558
+   },
+   "pssMB": 270.3
+  },
+  {
+   "mode": "warm",
+   "index": 2,
+   "startedUtc": "2026-10-03T03:51:51.137Z",
+   "launchUtc": "2026-10-03T03:51:53.871Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "pidBefore": 22432
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "HOT",
+    "thisTimeMs": null,
+    "totalTimeMs": 113,
+    "waitTimeMs": 123,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 268,
+    "timedOut": false
+   },
+   "pid": 22432,
+   "devtools": {
+    "attachedBeforeLaunch": true,
+    "pageFoundFromLaunchCmdMs": -39,
+    "probeInstalledFromLaunchCmdMs": 0
+   },
+   "page": {
+    "navigationInThisLaunch": false,
+    "navigationStart": null,
+    "documentAgeAtLaunchMs": 47670,
+    "warmStartMark": false,
+    "clockSyncRttMs": 2.8,
+    "probeInstalled": {
+     "fromLaunchCmdMs": -27,
+     "fromIntentMs": -175,
+     "navMs": null,
+     "visibility": "hidden",
+     "readyState": "complete"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 262,
+     "fromIntentMs": 115,
+     "navMs": null,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": null,
+    "visibleFromLaunchCmdMs": 252,
+    "firstFrameFromLaunchCmdMs": 262,
+    "paint": null,
+    "navTiming": null,
+    "covers": {},
+    "coversAfterFirstUsable": {},
+    "frames": 1009,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      -27,
+      null,
+      "install",
+      "dock:shown | ready:complete | vis:hidden | /profile/<user>"
+     ],
+     [
+      252,
+      null,
+      "visibility",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999515835,
+    "intentUtc": "2026-10-03T03:51:55.835Z",
+    "displayedMs": null,
+    "launchScreenHeldMs": null,
+    "webStartScreenDrawnMs": null,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 147
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 8,
+    "beforeFirstUsable": 2,
+    "byHost": {
+     "api": 8
+    },
+    "byStatus": {
+     "2xx": 8
+    },
+    "byCategory": {
+     "xhr api /rora/main/me": 1,
+     "xhr api /rora/main/onboarding": 1,
+     "xhr api /rora/main/inbox/unread-count": 1,
+     "xhr api /rora/main/messages/unread-summary": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/connectors/activity": 1,
+     "xhr api /rora/main/profile/:id/activity": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 9.7,
+    "jsHeapTotalMB": 10.9,
+    "domNodes": 576,
+    "jsEventListeners": 818
+   },
+   "pssMB": 265.8
+  },
+  {
+   "mode": "warm",
+   "index": 3,
+   "startedUtc": "2026-10-03T03:52:15.502Z",
+   "launchUtc": "2026-10-03T03:52:18.125Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "pidBefore": 22432
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "HOT",
+    "thisTimeMs": null,
+    "totalTimeMs": 110,
+    "waitTimeMs": 116,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 235,
+    "timedOut": false
+   },
+   "pid": 22432,
+   "devtools": {
+    "attachedBeforeLaunch": true,
+    "pageFoundFromLaunchCmdMs": -33,
+    "probeInstalledFromLaunchCmdMs": 0
+   },
+   "page": {
+    "navigationInThisLaunch": false,
+    "navigationStart": null,
+    "documentAgeAtLaunchMs": 71925,
+    "warmStartMark": false,
+    "clockSyncRttMs": 2.5,
+    "probeInstalled": {
+     "fromLaunchCmdMs": -24,
+     "fromIntentMs": -151,
+     "navMs": null,
+     "visibility": "hidden",
+     "readyState": "complete"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 232,
+     "fromIntentMs": 105,
+     "navMs": null,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": null,
+    "visibleFromLaunchCmdMs": 222,
+    "firstFrameFromLaunchCmdMs": 232,
+    "paint": null,
+    "navTiming": null,
+    "covers": {},
+    "coversAfterFirstUsable": {},
+    "frames": 1008,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      -24,
+      null,
+      "install",
+      "dock:shown | ready:complete | vis:hidden | /profile/<user>"
+     ],
+     [
+      222,
+      null,
+      "visibility",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999540069,
+    "intentUtc": "2026-10-03T03:52:20.069Z",
+    "displayedMs": null,
+    "launchScreenHeldMs": null,
+    "webStartScreenDrawnMs": null,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 127
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 9,
+    "beforeFirstUsable": 2,
+    "byHost": {
+     "api": 9
+    },
+    "byStatus": {
+     "2xx": 9
+    },
+    "byCategory": {
+     "xhr api /rora/main/me": 1,
+     "xhr api /rora/main/onboarding": 1,
+     "xhr api /rora/main/push/installations": 1,
+     "xhr api /rora/main/inbox/unread-count": 1,
+     "xhr api /rora/main/messages/unread-summary": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors/activity": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/profile/:id/activity": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 9.5,
+    "jsHeapTotalMB": 11.4,
+    "domNodes": 634,
+    "jsEventListeners": 1149
+   },
+   "pssMB": 268.2
+  },
+  {
+   "mode": "warm",
+   "index": 4,
+   "startedUtc": "2026-10-03T03:52:39.722Z",
+   "launchUtc": "2026-10-03T03:52:42.466Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "pidBefore": 22432
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "HOT",
+    "thisTimeMs": null,
+    "totalTimeMs": 122,
+    "waitTimeMs": 135,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 279,
+    "timedOut": false
+   },
+   "pid": 22432,
+   "devtools": {
+    "attachedBeforeLaunch": true,
+    "pageFoundFromLaunchCmdMs": -44,
+    "probeInstalledFromLaunchCmdMs": 0
+   },
+   "page": {
+    "navigationInThisLaunch": false,
+    "navigationStart": null,
+    "documentAgeAtLaunchMs": 96267,
+    "warmStartMark": false,
+    "clockSyncRttMs": 2.6,
+    "probeInstalled": {
+     "fromLaunchCmdMs": -21,
+     "fromIntentMs": -174,
+     "navMs": null,
+     "visibility": "hidden",
+     "readyState": "complete"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 261,
+     "fromIntentMs": 107,
+     "navMs": null,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": null,
+    "visibleFromLaunchCmdMs": 256,
+    "firstFrameFromLaunchCmdMs": 261,
+    "paint": null,
+    "navTiming": null,
+    "covers": {},
+    "coversAfterFirstUsable": {},
+    "frames": 1012,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      -21,
+      null,
+      "install",
+      "dock:shown | ready:complete | vis:hidden | /profile/<user>"
+     ],
+     [
+      256,
+      null,
+      "visibility",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999564438,
+    "intentUtc": "2026-10-03T03:52:44.438Z",
+    "displayedMs": null,
+    "launchScreenHeldMs": null,
+    "webStartScreenDrawnMs": null,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 153
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 8,
+    "beforeFirstUsable": 2,
+    "byHost": {
+     "api": 8
+    },
+    "byStatus": {
+     "2xx": 8
+    },
+    "byCategory": {
+     "xhr api /rora/main/me": 1,
+     "xhr api /rora/main/onboarding": 1,
+     "xhr api /rora/main/inbox/unread-count": 1,
+     "xhr api /rora/main/messages/unread-summary": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors/activity": 1,
+     "xhr api /rora/main/profile/:id/activity": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 9,
+    "jsHeapTotalMB": 10.9,
+    "domNodes": 518,
+    "jsEventListeners": 558
+   },
+   "pssMB": 267.4
+  },
+  {
+   "mode": "warm",
+   "index": 5,
+   "startedUtc": "2026-10-03T03:53:04.031Z",
+   "launchUtc": "2026-10-03T03:53:06.712Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "pidBefore": 22432
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "HOT",
+    "thisTimeMs": null,
+    "totalTimeMs": 100,
+    "waitTimeMs": 110,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 194,
+    "timedOut": false
+   },
+   "pid": 22432,
+   "devtools": {
+    "attachedBeforeLaunch": true,
+    "pageFoundFromLaunchCmdMs": -41,
+    "probeInstalledFromLaunchCmdMs": 0
+   },
+   "page": {
+    "navigationInThisLaunch": false,
+    "navigationStart": null,
+    "documentAgeAtLaunchMs": 120513,
+    "warmStartMark": false,
+    "clockSyncRttMs": 2.7,
+    "probeInstalled": {
+     "fromLaunchCmdMs": -29,
+     "fromIntentMs": -116,
+     "navMs": null,
+     "visibility": "hidden",
+     "readyState": "complete"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 192,
+     "fromIntentMs": 106,
+     "navMs": null,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": null,
+    "visibleFromLaunchCmdMs": 182,
+    "firstFrameFromLaunchCmdMs": 192,
+    "paint": null,
+    "navTiming": null,
+    "covers": {},
+    "coversAfterFirstUsable": {},
+    "frames": 1019,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      -29,
+      null,
+      "install",
+      "dock:shown | ready:complete | vis:hidden | /profile/<user>"
+     ],
+     [
+      182,
+      null,
+      "visibility",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999588617,
+    "intentUtc": "2026-10-03T03:53:08.617Z",
+    "displayedMs": null,
+    "launchScreenHeldMs": null,
+    "webStartScreenDrawnMs": null,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 87
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 10,
+    "beforeFirstUsable": 2,
+    "byHost": {
+     "api": 10
+    },
+    "byStatus": {
+     "2xx": 10
+    },
+    "byCategory": {
+     "xhr api /rora/main/inbox/unread-count": 2,
+     "xhr api /rora/main/me": 1,
+     "xhr api /rora/main/onboarding": 1,
+     "xhr api /rora/main/messages/unread-summary": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors/activity": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/profile/:id/activity": 1,
+     "xhr api /rora/main/presence/heartbeat": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 9.6,
+    "jsHeapTotalMB": 11.2,
+    "domNodes": 576,
+    "jsEventListeners": 882
+   },
+   "pssMB": 268.1
+  },
+  {
+   "mode": "warm",
+   "index": 6,
+   "startedUtc": "2026-10-03T03:53:28.145Z",
+   "launchUtc": "2026-10-03T03:53:30.902Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "pidBefore": 22432
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "HOT",
+    "thisTimeMs": null,
+    "totalTimeMs": 108,
+    "waitTimeMs": 117,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 252,
+    "timedOut": false
+   },
+   "pid": 22432,
+   "devtools": {
+    "attachedBeforeLaunch": true,
+    "pageFoundFromLaunchCmdMs": -38,
+    "probeInstalledFromLaunchCmdMs": 0
+   },
+   "page": {
+    "navigationInThisLaunch": false,
+    "navigationStart": null,
+    "documentAgeAtLaunchMs": 144704,
+    "warmStartMark": false,
+    "clockSyncRttMs": 2.8,
+    "probeInstalled": {
+     "fromLaunchCmdMs": -29,
+     "fromIntentMs": -171,
+     "navMs": null,
+     "visibility": "hidden",
+     "readyState": "complete"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 249,
+     "fromIntentMs": 107,
+     "navMs": null,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": null,
+    "visibleFromLaunchCmdMs": 236,
+    "firstFrameFromLaunchCmdMs": 249,
+    "paint": null,
+    "navTiming": null,
+    "covers": {},
+    "coversAfterFirstUsable": {},
+    "frames": 1012,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      -29,
+      null,
+      "install",
+      "dock:shown | ready:complete | vis:hidden | /profile/<user>"
+     ],
+     [
+      236,
+      null,
+      "visibility",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999612863,
+    "intentUtc": "2026-10-03T03:53:32.863Z",
+    "displayedMs": null,
+    "launchScreenHeldMs": null,
+    "webStartScreenDrawnMs": null,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 142
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 9,
+    "beforeFirstUsable": 2,
+    "byHost": {
+     "api": 9
+    },
+    "byStatus": {
+     "2xx": 9
+    },
+    "byCategory": {
+     "xhr api /rora/main/me": 1,
+     "xhr api /rora/main/onboarding": 1,
+     "xhr api /rora/main/push/installations": 1,
+     "xhr api /rora/main/inbox/unread-count": 1,
+     "xhr api /rora/main/messages/unread-summary": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors/activity": 1,
+     "xhr api /rora/main/profile/:id/activity": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 10,
+    "jsHeapTotalMB": 11.9,
+    "domNodes": 634,
+    "jsEventListeners": 1202
+   },
+   "pssMB": 268.6
+  },
+  {
+   "mode": "warm",
+   "index": 7,
+   "startedUtc": "2026-10-03T03:53:52.325Z",
+   "launchUtc": "2026-10-03T03:53:55.057Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "pidBefore": 22432
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "HOT",
+    "thisTimeMs": null,
+    "totalTimeMs": 100,
+    "waitTimeMs": 107,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 243,
+    "timedOut": false
+   },
+   "pid": 22432,
+   "devtools": {
+    "attachedBeforeLaunch": true,
+    "pageFoundFromLaunchCmdMs": -37,
+    "probeInstalledFromLaunchCmdMs": 0
+   },
+   "page": {
+    "navigationInThisLaunch": false,
+    "navigationStart": null,
+    "documentAgeAtLaunchMs": 168860,
+    "warmStartMark": false,
+    "clockSyncRttMs": 3.4,
+    "probeInstalled": {
+     "fromLaunchCmdMs": -29,
+     "fromIntentMs": -176,
+     "navMs": null,
+     "visibility": "hidden",
+     "readyState": "complete"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 240,
+     "fromIntentMs": 93,
+     "navMs": null,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": null,
+    "visibleFromLaunchCmdMs": 237,
+    "firstFrameFromLaunchCmdMs": 240,
+    "paint": null,
+    "navTiming": null,
+    "covers": {},
+    "coversAfterFirstUsable": {},
+    "frames": 1011,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      -29,
+      null,
+      "install",
+      "dock:shown | ready:complete | vis:hidden | /profile/<user>"
+     ],
+     [
+      237,
+      null,
+      "visibility",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999637025,
+    "intentUtc": "2026-10-03T03:53:57.025Z",
+    "displayedMs": null,
+    "launchScreenHeldMs": null,
+    "webStartScreenDrawnMs": null,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 147
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 8,
+    "beforeFirstUsable": 2,
+    "byHost": {
+     "api": 8
+    },
+    "byStatus": {
+     "2xx": 8
+    },
+    "byCategory": {
+     "xhr api /rora/main/me": 1,
+     "xhr api /rora/main/onboarding": 1,
+     "xhr api /rora/main/inbox/unread-count": 1,
+     "xhr api /rora/main/messages/unread-summary": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors/activity": 1,
+     "xhr api /rora/main/profile/:id/activity": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 9.9,
+    "jsHeapTotalMB": 11.2,
+    "domNodes": 576,
+    "jsEventListeners": 720
+   },
+   "pssMB": 268.5
+  },
+  {
+   "mode": "warm",
+   "index": 8,
+   "startedUtc": "2026-10-03T03:54:16.488Z",
+   "launchUtc": "2026-10-03T03:54:19.183Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "pidBefore": 22432
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "HOT",
+    "thisTimeMs": null,
+    "totalTimeMs": 102,
+    "waitTimeMs": 106,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 215,
+    "timedOut": false
+   },
+   "pid": 22432,
+   "devtools": {
+    "attachedBeforeLaunch": true,
+    "pageFoundFromLaunchCmdMs": -41,
+    "probeInstalledFromLaunchCmdMs": 0
+   },
+   "page": {
+    "navigationInThisLaunch": false,
+    "navigationStart": null,
+    "documentAgeAtLaunchMs": 192986,
+    "warmStartMark": false,
+    "clockSyncRttMs": 2.7,
+    "probeInstalled": {
+     "fromLaunchCmdMs": -31,
+     "fromIntentMs": -142,
+     "navMs": null,
+     "visibility": "hidden",
+     "readyState": "complete"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 214,
+     "fromIntentMs": 103,
+     "navMs": null,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": null,
+    "visibleFromLaunchCmdMs": 206,
+    "firstFrameFromLaunchCmdMs": 214,
+    "paint": null,
+    "navTiming": null,
+    "covers": {},
+    "coversAfterFirstUsable": {},
+    "frames": 1012,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      -31,
+      null,
+      "install",
+      "dock:shown | ready:complete | vis:hidden | /profile/<user>"
+     ],
+     [
+      206,
+      null,
+      "visibility",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999661114,
+    "intentUtc": "2026-10-03T03:54:21.114Z",
+    "displayedMs": null,
+    "launchScreenHeldMs": null,
+    "webStartScreenDrawnMs": null,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 111
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 8,
+    "beforeFirstUsable": 2,
+    "byHost": {
+     "api": 8
+    },
+    "byStatus": {
+     "2xx": 8
+    },
+    "byCategory": {
+     "xhr api /rora/main/me": 1,
+     "xhr api /rora/main/onboarding": 1,
+     "xhr api /rora/main/inbox/unread-count": 1,
+     "xhr api /rora/main/messages/unread-summary": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors/activity": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/profile/:id/activity": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 9.8,
+    "jsHeapTotalMB": 10.7,
+    "domNodes": 634,
+    "jsEventListeners": 1062
+   },
+   "pssMB": 267.8
+  },
+  {
+   "mode": "warm",
+   "index": 9,
+   "startedUtc": "2026-10-03T03:54:40.609Z",
+   "launchUtc": "2026-10-03T03:54:43.374Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "pidBefore": 22432
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "HOT",
+    "thisTimeMs": null,
+    "totalTimeMs": 164,
+    "waitTimeMs": 188,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 307,
+    "timedOut": false
+   },
+   "pid": 22432,
+   "devtools": {
+    "attachedBeforeLaunch": true,
+    "pageFoundFromLaunchCmdMs": -64,
+    "probeInstalledFromLaunchCmdMs": 0
+   },
+   "page": {
+    "navigationInThisLaunch": false,
+    "navigationStart": null,
+    "documentAgeAtLaunchMs": 217177,
+    "warmStartMark": false,
+    "clockSyncRttMs": 5.5,
+    "probeInstalled": {
+     "fromLaunchCmdMs": -40,
+     "fromIntentMs": -166,
+     "navMs": null,
+     "visibility": "hidden",
+     "readyState": "complete"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 275,
+     "fromIntentMs": 149,
+     "navMs": null,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": null,
+    "visibleFromLaunchCmdMs": 271,
+    "firstFrameFromLaunchCmdMs": 275,
+    "paint": null,
+    "navTiming": null,
+    "covers": {},
+    "coversAfterFirstUsable": {},
+    "frames": 1008,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      -40,
+      null,
+      "install",
+      "dock:shown | ready:complete | vis:hidden | /profile/<user>"
+     ],
+     [
+      271,
+      null,
+      "visibility",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999685321,
+    "intentUtc": "2026-10-03T03:54:45.321Z",
+    "displayedMs": null,
+    "launchScreenHeldMs": null,
+    "webStartScreenDrawnMs": null,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 126
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 9,
+    "beforeFirstUsable": 2,
+    "byHost": {
+     "api": 9
+    },
+    "byStatus": {
+     "2xx": 9
+    },
+    "byCategory": {
+     "xhr api /rora/main/me": 1,
+     "xhr api /rora/main/onboarding": 1,
+     "xhr api /rora/main/push/installations": 1,
+     "xhr api /rora/main/inbox/unread-count": 1,
+     "xhr api /rora/main/messages/unread-summary": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors/activity": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/profile/:id/activity": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 9.6,
+    "jsHeapTotalMB": 11.7,
+    "domNodes": 518,
+    "jsEventListeners": 558
+   },
+   "pssMB": 266.1
+  },
+  {
+   "mode": "warm",
+   "index": 10,
+   "startedUtc": "2026-10-03T03:55:04.806Z",
+   "launchUtc": "2026-10-03T03:55:07.574Z",
+   "ok": true,
+   "validForMode": true,
+   "failed": null,
+   "warnings": [],
+   "prep": {
+    "screen": {
+     "wakefulness": "Awake",
+     "wokeUp": false
+    },
+    "pidBefore": 22432
+   },
+   "amStart": {
+    "status": "ok",
+    "launchState": "HOT",
+    "thisTimeMs": null,
+    "totalTimeMs": 108,
+    "waitTimeMs": 113,
+    "complete": true,
+    "warning": "Activity not started, its current task has been brought to the front",
+    "error": null,
+    "adbMs": 254,
+    "timedOut": false
+   },
+   "pid": 22432,
+   "devtools": {
+    "attachedBeforeLaunch": true,
+    "pageFoundFromLaunchCmdMs": -40,
+    "probeInstalledFromLaunchCmdMs": 0
+   },
+   "page": {
+    "navigationInThisLaunch": false,
+    "navigationStart": null,
+    "documentAgeAtLaunchMs": 241378,
+    "warmStartMark": false,
+    "clockSyncRttMs": 3.5,
+    "probeInstalled": {
+     "fromLaunchCmdMs": -31,
+     "fromIntentMs": -176,
+     "navMs": null,
+     "visibility": "hidden",
+     "readyState": "complete"
+    },
+    "firstUsable": {
+     "fromLaunchCmdMs": 251,
+     "fromIntentMs": 106,
+     "navMs": null,
+     "upperBound": false,
+     "route": "/profile/<user>",
+     "dockOpacity": 1
+    },
+    "startScreen": null,
+    "visibleFromLaunchCmdMs": 243,
+    "firstFrameFromLaunchCmdMs": 251,
+    "paint": null,
+    "navTiming": null,
+    "covers": {},
+    "coversAfterFirstUsable": {},
+    "frames": 1010,
+    "endState": {
+     "dock": "shown",
+     "boot": false,
+     "start": false,
+     "hold": false,
+     "spinner": false,
+     "ready": "complete",
+     "vis": "visible",
+     "route": "/profile/<user>"
+    },
+    "timeline": [
+     [
+      -31,
+      null,
+      "install",
+      "dock:shown | ready:complete | vis:hidden | /profile/<user>"
+     ],
+     [
+      243,
+      null,
+      "visibility",
+      "dock:shown | ready:complete | vis:visible | /profile/<user>"
+     ]
+    ]
+   },
+   "native": {
+    "intentEpochMs": 1790999709540,
+    "intentUtc": "2026-10-03T03:55:09.540Z",
+    "displayedMs": null,
+    "launchScreenHeldMs": null,
+    "webStartScreenDrawnMs": null,
+    "launchScreenLimitReached": false,
+    "intentFromLaunchCmdMs": 145
+   },
+   "network": {
+    "windowSec": 10,
+    "source": "resource-timing",
+    "total": 10,
+    "beforeFirstUsable": 2,
+    "byHost": {
+     "api": 10
+    },
+    "byStatus": {
+     "2xx": 10
+    },
+    "byCategory": {
+     "xhr api /rora/main/inbox/unread-count": 2,
+     "xhr api /rora/main/me": 1,
+     "xhr api /rora/main/onboarding": 1,
+     "xhr api /rora/main/messages/unread-summary": 1,
+     "xhr api /rora/main/connectors/catalog": 1,
+     "xhr api /rora/main/connectors": 1,
+     "xhr api /rora/main/connectors/activity": 1,
+     "xhr api /rora/main/profile/:id/activity": 1,
+     "xhr api /rora/main/presence/heartbeat": 1
+    },
+    "windowApproximate": false,
+    "bufferMayHaveDropped": false,
+    "dropped": 0,
+    "unsupported": false
+   },
+   "heap": {
+    "source": "Performance.getMetrics",
+    "jsHeapUsedMB": 9.3,
+    "jsHeapTotalMB": 10.9,
+    "domNodes": 576,
+    "jsEventListeners": 858
+   },
+   "pssMB": 266.5
+  }
+ ],
+ "summary": {
+  "cold": {
+   "run": 5,
+   "counted": 5,
+   "ok": 5,
+   "failed": 0,
+   "launchStates": {
+    "COLD": 5
+   },
+   "metrics": {
+    "amTotalTimeMs": {
+     "median": 963,
+     "p90": 1305,
+     "min": 959,
+     "max": 1305,
+     "n": 5
+    },
+    "amWaitTimeMs": {
+     "median": 978,
+     "p90": 1310,
+     "min": 967,
+     "max": 1310,
+     "n": 5
+    },
+    "firstUsableFromLaunchCmdMs": {
+     "median": 4174,
+     "p90": 5129,
+     "min": 4016,
+     "max": 5129,
+     "n": 5
+    },
+    "firstUsableNavMs": {
+     "median": 3269,
+     "p90": 3899,
+     "min": 3116,
+     "max": 3899,
+     "n": 5
+    },
+    "startScreenGoneFromLaunchCmdMs": {
+     "median": 4174,
+     "p90": 5129,
+     "min": 4016,
+     "max": 5129,
+     "n": 5
+    },
+    "webStartScreenDrawnMs": {
+     "median": 1479,
+     "p90": 1882,
+     "min": 1329,
+     "max": 1882,
+     "n": 5
+    },
+    "requestsInWindow": {
+     "median": 38,
+     "p90": 38,
+     "min": 38,
+     "max": 38,
+     "n": 5
+    },
+    "jsHeapUsedMB": {
+     "median": 10.1,
+     "p90": 10.3,
+     "min": 10.1,
+     "max": 10.3,
+     "n": 5
+    },
+    "pssMB": {
+     "median": 258.9,
+     "p90": 278.4,
+     "min": 255.9,
+     "max": 278.4,
+     "n": 5
+    }
+   }
+  },
+  "warm": {
+   "run": 10,
+   "counted": 10,
+   "ok": 10,
+   "failed": 0,
+   "launchStates": {
+    "HOT": 10
+   },
+   "metrics": {
+    "amTotalTimeMs": {
+     "median": 108,
+     "p90": 122,
+     "min": 97,
+     "max": 164,
+     "n": 10
+    },
+    "amWaitTimeMs": {
+     "median": 115,
+     "p90": 135,
+     "min": 103,
+     "max": 188,
+     "n": 10
+    },
+    "firstUsableFromLaunchCmdMs": {
+     "median": 245,
+     "p90": 262,
+     "min": 192,
+     "max": 275,
+     "n": 10
+    },
+    "firstUsableNavMs": {
+     "median": null,
+     "p90": null,
+     "min": null,
+     "max": null,
+     "n": 0
+    },
+    "startScreenGoneFromLaunchCmdMs": {
+     "median": null,
+     "p90": null,
+     "min": null,
+     "max": null,
+     "n": 0
+    },
+    "webStartScreenDrawnMs": {
+     "median": null,
+     "p90": null,
+     "min": null,
+     "max": null,
+     "n": 0
+    },
+    "requestsInWindow": {
+     "median": 9,
+     "p90": 10,
+     "min": 8,
+     "max": 10,
+     "n": 10
+    },
+    "jsHeapUsedMB": {
+     "median": 9.6,
+     "p90": 9.9,
+     "min": 9,
+     "max": 10,
+     "n": 10
+    },
+    "pssMB": {
+     "median": 268,
+     "p90": 268.6,
+     "min": 265.8,
+     "max": 270.3,
+     "n": 10
+    }
+   }
+  }
+ }
+}

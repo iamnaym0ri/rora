@@ -1,0 +1,109 @@
+{
+ "started": "2026-10-03T21:33:04.282Z",
+ "dry": false,
+ "steps": {
+  "open": {
+   "opened": true,
+   "view": {
+    "route": "/main/messages",
+    "view": "thread",
+    "composer": true
+   }
+  },
+  "sC2": {
+   "cue": {
+    "body": "[8B test] ok C2 · the cold-tap video ended too early, once more: the A16 closes Rora; in about 15 s please reply H7",
+    "timeline": [
+     "21:33:10.852Z [\"pending\"]",
+     "21:33:11.932Z [\"sent\"]"
+    ],
+    "final": "[\"sent\"]"
+   },
+   "killedBy": "am kill",
+   "processAfterKill": "gone",
+   "notification": {
+    "at": "21:33:43.118Z",
+    "waitedMs": 28040,
+    "record": {
+     "when": "1791063223611",
+     "channel": "rora_notifications",
+     "title": "<named>",
+     "text": "<name> sent you 1 new message",
+     "vis": "PRIVATE",
+     "tag": "bd7b69f9",
+     "event": "1807",
+     "count": "1",
+     "quiet": false,
+     "onlyAlertOnce": false
+    }
+   },
+   "processStartedByPush": true,
+   "recordBefore": [
+    {
+     "when": "1791063227251",
+     "channel": "rora_notifications",
+     "title": "<named>",
+     "text": "<name> sent you 1 new message",
+     "vis": "PRIVATE",
+     "tag": "bd7b69f9",
+     "event": "1807",
+     "count": "1",
+     "quiet": false,
+     "onlyAlertOnce": true
+    }
+   ],
+   "spot": {
+    "x": 439,
+    "y": 456
+   },
+   "recordingFrom": "21:33:52.332Z",
+   "tapAt": "21:33:53.776Z",
+   "recordingTo": "21:34:28.187Z",
+   "displayed": [
+    "10-03 16:27:38.977 I/ActivityTaskManager( 1178): Displayed com.rorasocial.app/com.rorasocial.trial.MainActivity for user 0: +932ms",
+    "10-03 16:33:55.838 I/ActivityTaskManager( 1178): Displayed com.rorasocial.app/com.rorasocial.trial.MainActivity for user 0: +856ms"
+   ],
+   "landed": {
+    "view": {
+     "route": "/main/messages",
+     "view": "thread",
+     "composer": true
+    },
+    "shown": true
+   },
+   "notificationAfter": [],
+   "ids": {
+    "thread": 2,
+    "H7": [
+     209
+    ]
+   },
+   "expected": "v2: the push starts the killed process and posts the notification; the tap goes straight to the DM (launch screen, then the DM: no start screen, Feed or list on the way); reply shown; notification removed",
+   "leftOn": {
+    "route": "/main/messages",
+    "view": "list",
+    "composer": true
+   }
+  }
+ },
+ "network": [
+  "21:33:07.853Z thread fetch (since)",
+  "21:33:07.887Z realtime \"hb\"",
+  "21:33:10.831Z send POST key=43b0f252",
+  "21:33:11.602Z realtime \"ev\"",
+  "21:33:11.801Z thread fetch (full)",
+  "21:34:34.156Z thread fetch (full)"
+ ],
+ "protocolAtStart": {
+  "bindingStatus": "active",
+  "at": "21:33:05.466Z"
+ },
+ "baseline": {
+  "H7": 0
+ },
+ "protocolAtEnd": {
+  "bindingStatus": "active",
+  "at": "21:34:37.014Z"
+ },
+ "finished": "2026-10-03T21:34:37.113Z"
+}

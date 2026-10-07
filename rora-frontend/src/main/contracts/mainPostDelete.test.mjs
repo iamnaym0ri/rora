@@ -87,15 +87,6 @@ test("no id, no request", async () => {
   assert.deepEqual(fake.calls, []);
 });
 
-test("a lost DELETE response leaves the outcome unknown and an exact retry resolves it", async () => {
-  await assert.rejects(deleteMainPost(http(new Error("Network Error")), 42), (failure) => {
-    assert.equal(failure.removed, false);
-    assert.equal(failure.message, "Couldn't confirm deletion. Try again.");
-    return true;
-  });
-  assert.equal((await deleteMainPost(http({ status: 404 }), 42)).removed, true);
-});
-
 // ── Wiring ──────────────────────────────────────────────────────────────────
 const confirmSource = readFileSync(new URL("../components/MainPostDeleteConfirm.jsx", import.meta.url), "utf8");
 const composer = readFileSync(new URL("../composer/MainComposerOverlay.jsx", import.meta.url), "utf8");

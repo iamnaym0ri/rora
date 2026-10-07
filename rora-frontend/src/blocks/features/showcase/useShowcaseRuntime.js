@@ -296,13 +296,15 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     }
   }, [base]);
 
+  // Both answer with the work and, when it is held for review, `review`
+  // (8B server checkpoint S): the composer tells the person which it was.
   const createWork = useCallback(async ({ showcase, visibility, idempotencyKey }) => {
     const res = await axios.post(`${base}/works`, { showcase, visibility, idempotencyKey });
     const work = normalizeRuntimeWork(res.data?.work);
     if (work) {
       setWorks((prev) => mergeShowcasePages([work], prev));
     }
-    return work;
+    return { work, review: res.data?.review || null };
   }, [base]);
 
   const editWork = useCallback(async ({ workId: id, expectedUpdatedAt, showcase, visibility, idempotencyKey }) => {
@@ -311,7 +313,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     });
     const work = normalizeRuntimeWork(res.data?.work);
     if (work) patchLocalWork(work);
-    return work;
+    return { work, review: res.data?.review || null };
   }, [base, patchLocalWork]);
 
   const deleteWork = useCallback(async (work) => {

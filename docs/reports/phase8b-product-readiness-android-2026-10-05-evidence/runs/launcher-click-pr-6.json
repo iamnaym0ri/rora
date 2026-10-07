@@ -1,0 +1,87 @@
+{
+ "started": "2026-10-05T22:43:22.007Z",
+ "slug": "artwork",
+ "steps": [
+  {
+   "at": "22:43:25.623Z",
+   "label": "in verse",
+   "route": "/verse/artwork",
+   "launcher": {
+    "label": "Open Verse menu",
+    "haspopup": "dialog",
+    "x": 349,
+    "y": 119,
+    "dpr": 2.8125
+   },
+   "panels": [],
+   "exitVerse": false
+  },
+  {
+   "at": "22:43:26.707Z",
+   "label": "after element.click()",
+   "route": "/verse/artwork",
+   "launcher": {
+    "label": "Open Verse menu",
+    "haspopup": "dialog",
+    "x": 350,
+    "y": 120,
+    "dpr": 2.8125
+   },
+   "panels": [
+    {
+     "role": "dialog",
+     "label": "Verse menu",
+     "visible": true
+    }
+   ],
+   "exitVerse": true
+  },
+  {
+   "at": "22:43:27.421Z",
+   "label": "panel closed",
+   "route": "/verse/artwork",
+   "launcher": {
+    "label": "Open Verse menu",
+    "haspopup": "dialog",
+    "x": 351,
+    "y": 121,
+    "dpr": 2.8125
+   },
+   "panels": [],
+   "exitVerse": false
+  },
+  {
+   "at": "22:43:28.968Z",
+   "label": "after real tap",
+   "route": "/verse/artwork",
+   "launcher": {
+    "label": "Open Verse menu",
+    "haspopup": "dialog",
+    "x": 350,
+    "y": 123,
+    "dpr": 2.8125
+   },
+   "panels": [
+    {
+     "role": "dialog",
+     "label": "Verse menu",
+     "visible": true
+    }
+   ],
+   "exitVerse": true
+  },
+  {
+   "at": "22:43:30.407Z",
+   "label": "after Exit Verse",
+   "route": "/main/verses",
+   "launcher": null,
+   "panels": [],
+   "exitVerse": false
+  }
+ ],
+ "syntheticClickOpens": 1,
+ "syntheticClickOpened": true,
+ "realTapOpens": 1,
+ "realTapOpened": true,
+ "ended": "2026-10-05T22:43:30.429Z"
+}

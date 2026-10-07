@@ -17,7 +17,39 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+		B5A100000000000000000001 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A100000000000000000011 /* NotificationService.swift */; };
+		B5A100000000000000000002 /* NotificationPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A100000000000000000012 /* NotificationPlan.swift */; };
+		B5A100000000000000000003 /* RoraNotificationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A100000000000000000013 /* RoraNotificationStore.swift */; };
+		B5A100000000000000000004 /* RoraNotificationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A100000000000000000013 /* RoraNotificationStore.swift */; };
+		B5A100000000000000000005 /* RoraIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = B5A100000000000000000014 /* RoraIcon.png */; };
+		B5A100000000000000000006 /* RoraNotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B5A100000000000000000015 /* RoraNotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B5A100000000000000000007 /* RoraNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A100000000000000000018 /* RoraNotifications.swift */; };
+		B5A100000000000000000008 /* NotificationPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A100000000000000000012 /* NotificationPlan.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B5A1000000000000000000D1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B5A1000000000000000000A0;
+			remoteInfo = RoraNotificationService;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B5A1000000000000000000B4 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B5A100000000000000000006 /* RoraNotificationService.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		B40000000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -32,6 +64,14 @@
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		B5A100000000000000000011 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		B5A100000000000000000012 /* NotificationPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPlan.swift; sourceTree = "<group>"; };
+		B5A100000000000000000013 /* RoraNotificationStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraNotificationStore.swift; sourceTree = "<group>"; };
+		B5A100000000000000000014 /* RoraIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = RoraIcon.png; sourceTree = "<group>"; };
+		B5A100000000000000000015 /* RoraNotificationService.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RoraNotificationService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B5A100000000000000000016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B5A100000000000000000017 /* RoraNotificationService.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RoraNotificationService.entitlements; sourceTree = "<group>"; };
+		B5A100000000000000000018 /* RoraNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraNotifications.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -43,6 +83,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B5A1000000000000000000B2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -51,6 +98,8 @@
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
+				B5A100000000000000000022 /* RoraShared */,
+				B5A100000000000000000021 /* RoraNotificationService */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -59,6 +108,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				B5A100000000000000000015 /* RoraNotificationService.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -67,6 +117,7 @@
 			isa = PBXGroup;
 			children = (
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
+				B5A100000000000000000018 /* RoraNotifications.swift */,
 				B40000000000000000000002 /* PrivacyInfo.xcprivacy */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -80,6 +131,26 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		B5A100000000000000000022 /* RoraShared */ = {
+			isa = PBXGroup;
+			children = (
+				B5A100000000000000000013 /* RoraNotificationStore.swift */,
+			);
+			path = RoraShared;
+			sourceTree = "<group>";
+		};
+		B5A100000000000000000021 /* RoraNotificationService */ = {
+			isa = PBXGroup;
+			children = (
+				B5A100000000000000000011 /* NotificationService.swift */,
+				B5A100000000000000000012 /* NotificationPlan.swift */,
+				B5A100000000000000000014 /* RoraIcon.png */,
+				B5A100000000000000000016 /* Info.plist */,
+				B5A100000000000000000017 /* RoraNotificationService.entitlements */,
+			);
+			path = RoraNotificationService;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -90,10 +161,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				B5A1000000000000000000B4 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B5A1000000000000000000D0 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -102,6 +175,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B5A1000000000000000000A0 /* RoraNotificationService */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B5A1000000000000000000C0 /* Build configuration list for PBXNativeTarget "RoraNotificationService" */;
+			buildPhases = (
+				B5A1000000000000000000B1 /* Sources */,
+				B5A1000000000000000000B2 /* Frameworks */,
+				B5A1000000000000000000B3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RoraNotificationService;
+			productName = RoraNotificationService;
+			productReference = B5A100000000000000000015 /* RoraNotificationService.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -115,6 +205,10 @@
 					504EC3031FED79650016851F = {
 						CreatedOnToolsVersion = 9.2;
 						LastSwiftMigration = 1100;
+						ProvisioningStyle = Automatic;
+					};
+					B5A1000000000000000000A0 = {
+						CreatedOnToolsVersion = 26.3;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -136,6 +230,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				B5A1000000000000000000A0 /* RoraNotificationService */,
 			);
 		};
 /* End PBXProject section */
@@ -155,6 +250,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B5A1000000000000000000B3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B5A100000000000000000005 /* RoraIcon.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -164,10 +267,31 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				B5A100000000000000000007 /* RoraNotifications.swift in Sources */,
+				B5A100000000000000000004 /* RoraNotificationStore.swift in Sources */,
+				B5A100000000000000000008 /* NotificationPlan.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B5A1000000000000000000B1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B5A100000000000000000001 /* NotificationService.swift in Sources */,
+				B5A100000000000000000002 /* NotificationPlan.swift in Sources */,
+				B5A100000000000000000003 /* RoraNotificationStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B5A1000000000000000000D0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B5A1000000000000000000A0 /* RoraNotificationService */;
+			targetProxy = B5A1000000000000000000D1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -245,6 +369,7 @@
 				RORA_APP_ID = com.rorasocial.trial;
 				RORA_APP_NAME = "Rora Trial";
 				RORA_APP_VERSION = 1.0;
+				RORA_LINK_HOST = "";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -299,6 +424,7 @@
 				RORA_APP_ID = com.rorasocial.trial;
 				RORA_APP_NAME = "Rora Trial";
 				RORA_APP_VERSION = 1.0;
+				RORA_LINK_HOST = "";
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -354,6 +480,56 @@
 			};
 			name = Release;
 		};
+		B5A1000000000000000000C1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = RoraNotificationService/RoraNotificationService.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(RORA_APP_BUILD)";
+				DEVELOPMENT_TEAM = 9W8CN9V8NR;
+				INFOPLIST_FILE = RoraNotificationService/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(RORA_APP_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RORA_APP_ID).NotificationService";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B5A1000000000000000000C2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = RoraNotificationService/RoraNotificationService.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(RORA_APP_BUILD)";
+				DEVELOPMENT_TEAM = 9W8CN9V8NR;
+				INFOPLIST_FILE = RoraNotificationService/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(RORA_APP_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RORA_APP_ID).NotificationService";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -371,6 +547,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B5A1000000000000000000C0 /* Build configuration list for PBXNativeTarget "RoraNotificationService" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B5A1000000000000000000C1 /* Debug */,
+				B5A1000000000000000000C2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

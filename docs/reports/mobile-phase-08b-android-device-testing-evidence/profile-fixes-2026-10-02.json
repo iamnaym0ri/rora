@@ -1,0 +1,42 @@
+{
+  "what": "Phase 8B Android: the owner's profile fixes (smaller owner picture and corner layout on profile Verse cards; the stream container reaching the bottom of the screen again), built, installed and verified on the Galaxy A16",
+  "report": "docs/reports/mobile-phase-08b-android-device-testing.md section 6.12",
+  "date": "2026-10-02 (America/Chicago)",
+  "device": { "model": "SM-A166U (Galaxy A16)", "android": "16 / One UI 8", "webview": "134.0.6998.135", "viewport": "384x748 CSS px" },
+  "account": "measured on the owner's second account's profile (36 Verse posts), viewed from the owner's account; the manage button is drawn only for one's own posts, so a stand-in with the same class was added to the DOM for the measurement and removed again",
+  "base": "9928270e (app code 9311c73e)",
+  "commit": { "sha": "8575ca8a", "files": ["rora-frontend/src/main/main.css"], "bindingsRerecorded": [] },
+  "legalBindings": "306 source bindings match at 8575ca8a",
+  "finalBuild": {
+    "appCode": "8575ca8a",
+    "apk": "debug, laptop-signed, release profile build 2",
+    "apkSha256": "b7ce0bad102c5a2fe128270dfa9b679430f02391d56f9a790d51661d73b6474e",
+    "installedMatches": true
+  },
+  "deviceResults": {
+    "cardHeader": {
+      "before": { "picture": "64x64 at (12.7, 11.7) from the card's outer edge", "name": "x 86.7, 18.4px", "manage": "36x36, 13.7px from the right edge", "rowCentre": "y 43.7 (centred in the 86px header)" },
+      "after": { "picture": "41.6x41.6 at (8.7, 8.7)", "name": "x 59.3, 18.4px", "manage": "36x36, 8.7px from the right edge", "rowCentre": "y 29.5 for picture, name and manage alike" },
+      "evidence": "ux-profile-verse-card-header-after.png (the owner's second account; the ... is the stand-in)"
+    },
+    "stream": {
+      "before": { "activeHeight": "554px", "pinned": "111 to 665 px; 84px of the panel's padding below it, with the dock (684 to 742) floating over empty page" },
+      "after": { "activeHeight": "626px", "pinned": "111 to 737 px, 11px above the screen's bottom edge; the panel keeps 12px below it" },
+      "noMoveAfterPin": "the stream's top stays at 111 from the pin (scroll 523) to the end of the profile's scroll; at most 1px of profile scroll remains past the pin, as before",
+      "lastPostClearsDock": "stream scrolled to its end (24 cards): the last card ends at 672, 13px above the dock's top (684). Before removing the pinned-only 8px rule it ended at 728, 44px under the dock",
+      "streamPaddingBottom": "64px pinned and unpinned (dock height 58 + safe area 0 + 6)",
+      "emptyState": "own profile, no Verse posts: shell 313px = half of 626, padding 12px"
+    }
+  },
+  "checks": {
+    "test:mobile": "75/75",
+    "test:main-type": "OK",
+    "test:theme-contrast": "OK",
+    "legalIntegrity": "pass"
+  },
+  "notRun": [
+    "the real manage button on a device (Android account has no Verse posts; geometry measured with a stand-in of the same class)",
+    "iPhone: everything (shared CSS; see docs/mobile/phase8b-imac-brief-profile-fixes-2026-10-02.md)"
+  ],
+  "privacy": "One crop of a card header from the owner's own second account; no other member's content. Full captures were private and deleted, on the laptop and the phone."
+}

@@ -38,10 +38,7 @@ export default function MainPostDeleteConfirm({
     setError("");
   }, [open, postId]);
 
-  const cancel = useCallback((event) => {
-    // Escape belongs to this top dialog even if cancellation synchronously
-    // updates the composer's later window listener before this event bubbles.
-    if (event?.key === "Escape") event.preventDefault();
+  const cancel = useCallback(() => {
     if (busyRef.current) return;
     onCancel?.();
   }, [onCancel]);

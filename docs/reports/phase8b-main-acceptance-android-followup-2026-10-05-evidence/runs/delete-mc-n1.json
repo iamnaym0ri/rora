@@ -1,0 +1,89 @@
+{
+ "started": "2026-10-05T18:58:46.183Z",
+ "steps": [
+  {
+   "label": "before publish",
+   "at": "18:58:54.849Z",
+   "ui": {
+    "composer": true,
+    "published": null,
+    "held": null,
+    "deleteButton": false,
+    "confirm": null
+   }
+  },
+  {
+   "label": "after publish",
+   "at": "18:58:59.418Z",
+   "ui": {
+    "composer": true,
+    "published": "Posted to MainOnly you can see it.",
+    "held": null,
+    "deleteButton": true,
+    "confirm": null
+   }
+  },
+  {
+   "label": "confirmation open",
+   "at": "18:59:00.672Z",
+   "ui": {
+    "composer": true,
+    "published": "Posted to MainOnly you can see it.",
+    "held": null,
+    "deleteButton": true,
+    "confirm": {
+     "title": "Delete this tweet?",
+     "buttons": [
+      "Keep it",
+      "Delete"
+     ],
+     "alert": null,
+     "focused": null
+    }
+   }
+  },
+  {
+   "label": "after Keep it",
+   "at": "18:59:01.721Z",
+   "ui": {
+    "composer": true,
+    "published": "Posted to MainOnly you can see it.",
+    "held": null,
+    "deleteButton": true,
+    "confirm": null
+   }
+  },
+  {
+   "label": "after Delete",
+   "at": "18:59:05.983Z",
+   "ui": {
+    "composer": false,
+    "published": null,
+    "held": null,
+    "deleteButton": false,
+    "confirm": null
+   }
+  }
+ ],
+ "requests": [
+  "18:58:55.053Z 204 /rora/main/content/create",
+  "18:58:56.195Z 201 /rora/main/content/create",
+  "18:59:03.154Z 204 /rora/main/content/3473",
+  "18:59:03.851Z 200 /rora/main/content/3473",
+  "18:59:06.735Z 404 /rora/main/content/3473",
+  "18:59:07.447Z 404 /rora/main/content/3473"
+ ],
+ "text": "[8B test] delete check 18:58:52Z",
+ "privacy": "private",
+ "created": {
+  "id": 3473,
+  "visibility": null,
+  "review": null,
+  "authorUserId": 30
+ },
+ "after": {
+  "getAfter": 404,
+  "deleteAgain": 404
+ },
+ "ended": "2026-10-05T18:59:07.458Z"
+}

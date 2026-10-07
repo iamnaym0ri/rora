@@ -1,0 +1,86 @@
+{
+ "scenario": "hang",
+ "thread": 2,
+ "started": "2026-10-06T15:26:14.547Z",
+ "log": [
+  "15:26:14.785Z attached to pid 3742; scenario hang",
+  "15:26:20.393Z thread row tapped; 43 rows; conversation on screen",
+  "15:26:20.632Z send: sent",
+  "15:26:21.496Z answer intercepted (status 201)",
+  "15:27:03.359Z follow-up send: sent"
+ ],
+ "network": [
+  "15:26:17.570Z thread since limit=40",
+  "15:26:20.639Z send POST (operation 74b9fbe1)",
+  "15:26:21.632Z thread full limit=43",
+  "15:26:22.574Z operation check",
+  "15:26:23.489Z operation check",
+  "15:26:23.489Z request failed (net::ERR_ABORTED, canceled)",
+  "15:27:02.250Z thread full limit=60",
+  "15:27:03.362Z send POST (operation 47a75359)",
+  "15:27:04.328Z thread full limit=45",
+  "15:27:19.913Z operation check",
+  "15:27:20.575Z thread since limit=40",
+  "15:27:20.798Z operation check"
+ ],
+ "pid": "3742",
+ "before": {
+  "older": "more",
+  "button": false,
+  "rows": 43
+ },
+ "operations": [
+  "74b9fbe1-df74-4677-a98d-826a12dcf20a",
+  "47a75359-b594-4ce3-9a0c-e9f7cbebdb59"
+ ],
+ "watch": {
+  "timeline": [
+   "+32ms [\"sent\",\"pending\"]",
+   "+1961ms [\"sent\",\"sent\",\"pending\"]",
+   "+2904ms [\"sent\",\"sent\"]"
+  ],
+  "final": "[\"sent\",\"sent\"]",
+  "maxCopies": 3,
+  "moreThanExpectedMs": 40026
+ },
+ "after": [
+  "sent",
+  "sent"
+ ],
+ "server": {
+  "count": 2,
+  "ids": [
+   230,
+   244
+  ],
+  "attachments": [
+   0,
+   0
+  ]
+ },
+ "followUp": {
+  "timeline": [
+   "+33ms [\"sent\",\"pending\"]",
+   "+858ms [\"sent\",\"sent\"]"
+  ],
+  "final": "[\"sent\",\"sent\"]",
+  "maxCopies": 2,
+  "moreThanExpectedMs": 14997,
+  "msToSent": 15269
+ },
+ "operationsResolved": [
+  {
+   "operation": "74b9fbe1",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  },
+  {
+   "operation": "47a75359",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  }
+ ],
+ "ended": "2026-10-06T15:27:21.546Z"
+}

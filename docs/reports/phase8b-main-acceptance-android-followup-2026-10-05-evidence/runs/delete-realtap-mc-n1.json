@@ -1,0 +1,48 @@
+{
+ "started": "2026-10-05T19:01:10.245Z",
+ "postId": 3475,
+ "opened": {
+  "open": true,
+  "inertAncestor": false,
+  "focusInside": true,
+  "focus": "Close",
+  "keep": {
+   "x": 540,
+   "y": 1936
+  },
+  "del": {
+   "x": 540,
+   "y": 1804
+  }
+ },
+ "afterRealKeep": {
+  "open": false
+ },
+ "reopened": {
+  "open": true,
+  "inertAncestor": false,
+  "focusInside": true,
+  "focus": "Close",
+  "keep": {
+   "x": 540,
+   "y": 1936
+  },
+  "del": {
+   "x": 540,
+   "y": 1804
+  }
+ },
+ "deletes": [
+  "204",
+  "200",
+  "404"
+ ],
+ "afterRealDelete": {
+  "confirm": {
+   "open": false
+  },
+  "composer": false
+ },
+ "cleanup": "already gone",
+ "ended": "2026-10-05T19:01:32.071Z"
+}

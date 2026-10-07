@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode: black behind the system bars, matching the app and its start
+         screen. AppCompat's default here is #303030. See values/colors.xml. -->
+    <color name="rora_window_background">#000000</color>
+</resources>

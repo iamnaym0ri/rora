@@ -40,6 +40,12 @@ export function createRecoveryStore({ storage, now = Date.now, maxBytes = 768 * 
   };
   return {
     get(account, key) { return read().find(row => String(row.account) === String(account) && row.key === key)?.value ?? null; },
+    // Every saved row of this account whose key starts with the prefix (oldest
+    // first), so one conversation can hold several independent submissions.
+    entries(account, prefix) {
+      return read().filter(row => String(row.account) === String(account) && row.key.startsWith(prefix))
+        .map(row => ({ key: row.key, at: row.at, value: row.value }));
+    },
     put(account, key, value, type = 'draft') {
       if (!Number.isSafeInteger(Number(account)) || Number(account) <= 0 || !key) return false;
       const rows = read().filter(row => !(String(row.account) === String(account) && row.key === key));

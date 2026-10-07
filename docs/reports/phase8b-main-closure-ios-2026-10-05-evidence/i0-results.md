@@ -1,0 +1,24 @@
+# I-0 interim results (mc2 = 046d6e5e, account 28, 17:13-17:30Z Oct 5)
+- Control: wired, tunnel connected, unlocked; Web Inspector page Rora(14310) container 18D6137B; binding active 1329 ms; server badge 2 (28); delivered 0.
+- S1 CONFIRMED: "Create on Main" (.main-top-create-btn) present but not visible on /main/feed, /main/messages, /main/verses, /main/overview, /profile at 414 pt; phone menu = Settings, Verse Settings, Take the tour, Send feedback, Report a bug, Log out (no Create). Visible "Create": group chat (Messages), Verse creation tab (Verse Hub).
+- S3 CONFIRMED: /profile/mr.jj: Block/Report in DOM, hidden; "More profile actions" sheet = Mutuals · 0, Unfriend, Cancel.
+- S5 CONFIRMED: own profile ... = Friends · 4, Account settings, Delete posts, Cancel; "Delete posts" closes the sheet, no selection mode, no toolbar, no notice.
+- S4 CONFIRMED: post share sheet = Copy Link, Share with another app, Email, X, Reddit, Copy for Discord; Email -> notices "Email share opened." AND "This link cannot be opened." (no mail composer).
+- Conversation opening: 5/5 no "No messages yet." (3 warm, 2 after cold start); 40 rows within 3-4 ms of the tap (thread already loaded; the nothing-remembered path not reached).
+- S2 CONFIRMED: /verse/myarchive (reader), /verse/caser (showcase_wall), /verse/chatc (channel_hub) all show "UPDATE NEEDED ... needs a newer version of the app"; Back returns to /main/feed. Control /verse/aesthetics renders. Joined list (46): reader 9, showcase_wall 6, channel_hub 15 (+ retired recipes and others).
+- Cold launch n=3: launch cmd -> WebView navigation start 1175-1271 ms (devicectl ~860 ms of it); FCP 242-249 ms; profile data at ~3.3 s after navigation start: sequential /me (0.81 s) -> settings+consent (0.77 s) -> onboarding (0.59 s) -> profile batch (0.81 s).
+- Warm resume n=2: launch cmd -> page visible 760-904 ms (includes devicectl overhead).
+- Tabs: feed, messages, verses, overview, profile, settings render, no error text, no horizontal overflow; Feed unnamed-control candidates have img alt names (not a finding).
+- Feed paging: 92 -> 122 -> 152 -> 182 -> 212 items on four scrolls (30/page) PASS.
+- Saved tab: selected, 16 images; Verse Hub tabs Joined/Library/Owned/Create; Library/Owned/Joined render without errors.
+- Search sheet: opens, input focused, closes. (Dialog has no aria-label: check labelledby.)
+- S8 NEW: Feed Aesthetic card "Oct 5 at 5:27 PM" for a post created 17:27Z (12:27 PM CDT); API feed/joined-verses createdAt "2026-10-05T17:27:21.134227" has no timezone -> parsed as local. Device TZ America/Chicago (offset 300).
+- PAUSED 17:30Z: an iOS system prompt unrelated to Rora was on screen (owner dismissed it); the screenshot that caught it was deleted. Android appears active: [8B test] edit gate 17:27:14Z post by mr.jj in Feed.
+- RESUMED 17:31Z after the owner dismissed the prompt; iPhone confirmed clear by the owner.
+- Inbox: opens with All / Unread 2 / Requests / Content / Mentions / Social; Mark all read, Select items, Refresh inbox, Close inbox; Load more; closed via "Close inbox"; unread still 2. DM items read "You have a new message." / "Someone".
+- Draft through process death PASS (17:35:45Z typed, 17:35:51Z killed, restored; cleared; clear survived restart).
+- Offline: DVT SlowNetwork100PctLoss reported active (17:37:30Z, 17:39:20Z) but traffic flowed (XHR /me 200 384 ms, /inbox/unread-count 200 558 ms). no-cors fetch "Load failed" to the API was an artefact (opaque request refused by the API), not the condition. Cleared 17:4xZ, verified inactive.
+- Reduce Motion (held via the accessibility audit session): page prefers-reduced-motion true; 95 rules; .main-mobile-sheet still transition 0.28s/0.3s transform + animation main-mobile-sheet-rise 0.32s. Released -> False.
+- DYNAMIC_TYPE 0.818 (AX3): -apple-system-body = 40px; Rora root 16px; top sizes 9.76px x105, 16px x74, 9.28px x59, 11.84px x48, 14.4px x38; no -apple-system-body / text-size-adjust rules. Released -> 0.2727.
+- A11y list-items: Feed 422, Messages list 17; 0 unnamed; 26 described images; pop-up buttons without the Button word. Audit (7 types): Feed 1 issue (1002, title rect {{10,53},{187,46}}), Messages 1 issue (1002, title).
+- End 17:47:08Z: /profile/iamnaym0ri, owner 28, binding active 1129 ms, badge 2 (28), delivered 0. No crash lines; 0 extension lines.

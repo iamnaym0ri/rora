@@ -1,0 +1,74 @@
+{
+ "started": "2026-10-05T17:54:00.905Z",
+ "steps": [
+  {
+   "label": "chooser opened",
+   "at": "17:54:06.276Z",
+   "front": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "chooser": {
+    "open": true,
+    "status": null,
+    "options": [
+     "Take photoUse the camera",
+     "Choose photos or videosFrom your gallery",
+     "Choose filesAnything saved on your phone"
+    ]
+   },
+   "opened": "attach tapped"
+  },
+  {
+   "label": "after Don't allow",
+   "at": "17:54:16.142Z",
+   "front": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "chooser": {
+    "open": true,
+    "status": "Camera access is off. Allow it in phone settings, or choose a file.",
+    "options": [
+     "Take photoUse the camera",
+     "Choose photos or videosFrom your gallery",
+     "Choose filesAnything saved on your phone",
+     "Open phone settingsAllow Rora to use the camera"
+    ]
+   },
+   "permission": "android.permission.CAMERA: granted=false, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+  },
+  {
+   "label": "after Only this time",
+   "at": "17:54:27.457Z",
+   "front": "com.sec.android.app.camera/.Camera",
+   "chooser": {
+    "open": true,
+    "status": "Opening camera…",
+    "options": []
+   },
+   "permission": "android.permission.CAMERA: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|ONE_TIME]"
+  },
+  {
+   "label": "after Back from the camera",
+   "at": "17:54:31.371Z",
+   "front": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "chooser": {
+    "open": false
+   }
+  }
+ ],
+ "permissionBefore": "android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+ "prompt1": [
+  "Allow Rora to take pictures and record video?",
+  "While using the app",
+  "Only this time",
+  "Don’t allow"
+ ],
+ "deny": "Don’t allow",
+ "prompt2": [
+  "Allow Rora to take pictures and record video?",
+  "While using the app",
+  "Only this time",
+  "Don’t allow"
+ ],
+ "allowOnce": "Only this time",
+ "composerFiles": 0,
+ "permissionAfter": "android.permission.CAMERA: granted=false, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|ONE_TIME]",
+ "frontAtEnd": "com.sec.android.app.launcher/.activities.LauncherActivity",
+ "ended": "2026-10-05T17:54:31.980Z"
+}

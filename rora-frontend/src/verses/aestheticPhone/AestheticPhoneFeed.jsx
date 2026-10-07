@@ -740,14 +740,16 @@ function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor 
               event.stopPropagation();
               void onLike(item);
             }}
-            aria-label="Like post"
+            aria-label={`${item.likedByMe ? "Unlike" : "Like"} post, ${item.likeCount ?? 0} like${Number(item.likeCount) === 1 ? "" : "s"}`}
           >
             <Heart size={15} fill={item.likedByMe ? "currentColor" : "none"} />
             {item.likeCount}
           </button>
           <span>
-            <MessageCircle size={15} />
+            <MessageCircle size={15} aria-hidden="true" />
             {item.commentCount}
+            {/* The number alone said nothing to a screen reader. */}
+            <span className="rora-sr-only"> {Number(item.commentCount) === 1 ? "comment" : "comments"}</span>
           </span>
         </div>
         {item.text ? (

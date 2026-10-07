@@ -1,0 +1,78 @@
+{
+ "scenario": "hang",
+ "thread": 2,
+ "started": "2026-10-06T15:15:50.712Z",
+ "log": [
+  "15:15:50.952Z attached to pid 3742; scenario hang",
+  "15:15:56.515Z thread row NOT FOUND; 41 rows on screen",
+  "15:15:56.752Z send: sent",
+  "15:15:57.639Z answer intercepted (status 201)",
+  "15:16:13.819Z follow-up send: sent"
+ ],
+ "network": [
+  "15:15:56.764Z send POST (operation 92d947de)",
+  "15:16:08.775Z request failed (net::ERR_ABORTED, canceled)",
+  "15:16:10.279Z operation check",
+  "15:16:12.805Z thread full limit=60",
+  "15:16:13.828Z send POST (operation 6789135a)",
+  "15:16:14.649Z thread since limit=40",
+  "15:16:16.868Z operation check",
+  "15:16:17.701Z operation check"
+ ],
+ "pid": "3742",
+ "before": {
+  "older": "more",
+  "button": false,
+  "rows": 41
+ },
+ "operations": [
+  "92d947de-0fe0-4de3-96ff-0f845b93261a",
+  "6789135a-657f-4908-975c-af99ea3c4737"
+ ],
+ "watch": {
+  "timeline": [
+   "+37ms [\"pending\"]",
+   "+14528ms [\"sent\"]"
+  ],
+  "final": "[\"sent\"]",
+  "maxCopies": 1,
+  "moreThanExpectedMs": 0
+ },
+ "after": [
+  "sent"
+ ],
+ "server": {
+  "count": 1,
+  "ids": [
+   230
+  ],
+  "attachments": [
+   0
+  ]
+ },
+ "followUp": {
+  "timeline": [
+   "+33ms [\"pending\"]",
+   "+906ms [\"sent\"]"
+  ],
+  "final": "[\"sent\"]",
+  "maxCopies": 1,
+  "moreThanExpectedMs": 0,
+  "msToSent": 1745
+ },
+ "operationsResolved": [
+  {
+   "operation": "92d947de",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  },
+  {
+   "operation": "6789135a",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  }
+ ],
+ "ended": "2026-10-06T15:16:18.537Z"
+}

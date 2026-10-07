@@ -1,0 +1,87 @@
+{
+ "started": "2026-10-05T22:15:51.463Z",
+ "slug": "artwork",
+ "steps": [
+  {
+   "at": "22:15:55.408Z",
+   "label": "in verse",
+   "route": "/verse/artwork",
+   "launcher": {
+    "label": "Open Verse menu",
+    "haspopup": "dialog",
+    "x": 349,
+    "y": 119,
+    "dpr": 2.8125
+   },
+   "panels": [],
+   "exitVerse": false
+  },
+  {
+   "at": "22:15:56.401Z",
+   "label": "after element.click()",
+   "route": "/verse/artwork",
+   "launcher": {
+    "label": "Open Verse menu",
+    "haspopup": "dialog",
+    "x": 350,
+    "y": 120,
+    "dpr": 2.8125
+   },
+   "panels": [
+    {
+     "role": "dialog",
+     "label": "Verse menu",
+     "visible": true
+    }
+   ],
+   "exitVerse": true
+  },
+  {
+   "at": "22:15:57.133Z",
+   "label": "panel closed",
+   "route": "/verse/artwork",
+   "launcher": {
+    "label": "Open Verse menu",
+    "haspopup": "dialog",
+    "x": 351,
+    "y": 121,
+    "dpr": 2.8125
+   },
+   "panels": [],
+   "exitVerse": false
+  },
+  {
+   "at": "22:15:58.728Z",
+   "label": "after real tap",
+   "route": "/verse/artwork",
+   "launcher": {
+    "label": "Open Verse menu",
+    "haspopup": "dialog",
+    "x": 350,
+    "y": 123,
+    "dpr": 2.8125
+   },
+   "panels": [
+    {
+     "role": "dialog",
+     "label": "Verse menu",
+     "visible": true
+    }
+   ],
+   "exitVerse": true
+  },
+  {
+   "at": "22:16:00.294Z",
+   "label": "after Exit Verse",
+   "route": "/profile/mr.jj",
+   "launcher": null,
+   "panels": [],
+   "exitVerse": false
+  }
+ ],
+ "syntheticClickOpens": 1,
+ "syntheticClickOpened": true,
+ "realTapOpens": 1,
+ "realTapOpened": true,
+ "ended": "2026-10-05T22:16:00.304Z"
+}

@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import axios from "../../../axios.jsx";
 import { useVerse, useVerseManifest, useVerseRuntime } from "../../../verseContext.js";
 import { createVerseResourcesClient } from "../../../api/verseResourcesCore.js";
+import { EDIT_OUTCOME } from "../../../main/contracts/editOutcome.js";
 import { sortWorks } from "./showcaseWork.js";
 import { draftForWork, resolveFeaturedWork, summarySeriesFacets } from "./showcaseRuntimeModel.js";
 import useShowcaseRuntime from "./useShowcaseRuntime.js";
@@ -378,12 +379,13 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     }
   }, [resourceClient, showToast, verseId]);
 
-  const onComposerSaved = useCallback(async (work) => {
+  const onComposerSaved = useCallback(async (work, accepted = null) => {
     setComposer(null);
     await refresh();
     if (work?.id) navigate({ workId: String(work.id) });
     resetScroll();
-    showToast("Work saved");
+    // A work held for review is saved but hidden from everyone else.
+    showToast(accepted?.outcome === EDIT_OUTCOME.HELD ? accepted.notice : "Work saved");
   }, [navigate, refresh, resetScroll, setComposer, showToast]);
 
   const onTaskClick = useCallback((task) => {

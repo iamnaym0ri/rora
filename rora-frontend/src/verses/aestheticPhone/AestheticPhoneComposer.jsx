@@ -51,6 +51,7 @@ import {
   X,
 } from "lucide-react";
 import axios from "../../axios.jsx";
+import { EDIT_OUTCOME, createResponseOutcome, editErrorOutcome, editResponseOutcome } from "../../main/contracts/editOutcome.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import { pickProfileAvatar, safeUrl } from "./aestheticPhoneUtils.js";
@@ -226,6 +227,12 @@ export default function AestheticPhoneComposer({ verseName }) {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0); // 0..1 aggregate
   const [uploadError, setUploadError] = useState("");
+  // The draft a refusal was for: it cannot go through as it is, so no Retry
+  // and no Save until it changes.
+  const [refusedFingerprint, setRefusedFingerprint] = useState(null);
+  // A post or edit saved but held for review: { notice, postId, mode } until Done.
+  const [inReview, setInReview] = useState(null);
+  const reviewDoneRef = useRef(null);
   const [discardConfirm, setDiscardConfirm] = useState(false);
   const fileInputRef = useRef(null);
   const objectUrlRef = useRef(new Set());
@@ -387,13 +394,14 @@ export default function AestheticPhoneComposer({ verseName }) {
   const editorAvailable = mode !== "edit" || editReady;
 
   const canPost = useMemo(() => {
-    if (uploading) return false;
+    if (uploading || inReview) return false;
+    if (refusedFingerprint !== null && refusedFingerprint === currentFingerprint) return false;
     if (editLoading) return false;
     if (!editorAvailable || editError) return false;
     const hasMedia = media.some((m) => m.status !== "removed");
     const hasCaption = caption.trim().length > 0;
     return hasMedia || hasCaption;
-  }, [uploading, editLoading, editorAvailable, editError, media, caption]);
+  }, [uploading, inReview, refusedFingerprint, currentFingerprint, editLoading, editorAvailable, editError, media, caption]);
 
   // ---- Media handlers ----
   const addFiles = useCallback((files) => {
@@ -503,14 +511,29 @@ export default function AestheticPhoneComposer({ verseName }) {
     navigate(`/verse/${verseName}/feed`, { replace: true });
   }, [navigate, discardSavedDraft, setRouteState, verseName]);
 
+  // Leaving after a post or edit held for review: the same return to a
+  // refreshed feed as any saved one (POST_CREATED), once the person has read why.
+  const finishReview = useCallback(() => {
+    emitIntent({
+      type: "POST_CREATED",
+      from: "AestheticPhoneComposer",
+      payload: { postId: inReview?.postId || postId || null, mode: inReview?.mode || "edit" },
+      meta: { source: "phone_composer" },
+    });
+  }, [emitIntent, inReview, postId]);
+
   const onClose = useCallback(() => {
     if (uploading) return;
+    if (inReview) {
+      finishReview();
+      return;
+    }
     if (dirty) {
       setDiscardConfirm(true);
       return;
     }
     goBackToFeed();
-  }, [uploading, dirty, goBackToFeed]);
+  }, [uploading, inReview, finishReview, dirty, goBackToFeed]);
 
   const confirmDiscard = useCallback(() => {
     setDiscardConfirm(false);
@@ -522,6 +545,7 @@ export default function AestheticPhoneComposer({ verseName }) {
     if (!canPost) return;
     setUploading(true);
     setUploadError("");
+    setRefusedFingerprint(null);
     setUploadProgress(0);
 
     // Cover index over visible (non-removed) media. mediaMeta carries
@@ -593,6 +617,14 @@ export default function AestheticPhoneComposer({ verseName }) {
       discardSavedDraft();
       const respPostId =
         res?.data?.postId || res?.data?.id || res?.data?.post?.id || postId || null;
+      // Saved, but hidden from everyone else until it is checked (8B, the
+      // publication gate): say so here, in place, before going back to the feed.
+      const accepted = isEdit ? editResponseOutcome(res?.data) : createResponseOutcome(res?.data);
+      if (accepted.outcome === EDIT_OUTCOME.HELD) {
+        setInReview({ notice: accepted.notice, postId: respPostId, mode: isEdit ? "edit" : "create" });
+        setUploading(false);
+        return;
+      }
       // Phone branch of POST_CREATED in verseNav.jsx handles feed
       // nonce + return-to-feed navigation. Composer just emits.
       emitIntent({
@@ -602,12 +634,15 @@ export default function AestheticPhoneComposer({ verseName }) {
         meta: { source: "phone_composer" },
       });
     } catch (err) {
-      setUploadError(err?.response?.data?.error || err?.message || "Upload failed. Tap retry to try again.");
+      // A refused post or edit wrote nothing: the draft stays here to be changed.
+      const failure = editErrorOutcome(err);
+      setRefusedFingerprint(failure.outcome === EDIT_OUTCOME.REFUSED ? currentFingerprint : null);
+      setUploadError(failure.notice || err?.response?.data?.error || err?.message || "Upload failed. Tap retry to try again.");
       setUploading(false);
       return;
     }
     setUploading(false);
-  }, [canPost, media, verseId, verseType, caption, primaryAesthetic, vibeTags, derivedHashtags, visibility, contentWarning, mode, postId, discardSavedDraft, emitIntent]);
+  }, [canPost, media, verseId, verseType, caption, primaryAesthetic, vibeTags, derivedHashtags, visibility, contentWarning, mode, postId, currentFingerprint, discardSavedDraft, emitIntent]);
 
   const retryFailedSubmit = useCallback(() => {
     setUploadError("");
@@ -621,6 +656,11 @@ export default function AestheticPhoneComposer({ verseName }) {
     () => visibleMedia.filter((m) => !m.existing).length,
     [visibleMedia]
   );
+
+  // The Save that was tapped is disabled now; its answer gets the focus.
+  useEffect(() => {
+    if (inReview) reviewDoneRef.current?.focus();
+  }, [inReview]);
 
   // ---- Disable Escape during dirty close confirm ----
   useEffect(() => {
@@ -689,13 +729,15 @@ export default function AestheticPhoneComposer({ verseName }) {
       data-state={
         uploading
           ? "uploading"
-          : uploadError
-            ? "error"
-            : editLoading
-              ? "edit-loading"
-              : editError
-                ? "edit-error"
-                : "ready"
+          : inReview
+            ? "in-review"
+            : uploadError
+              ? "error"
+              : editLoading
+                ? "edit-loading"
+                : editError
+                  ? "edit-error"
+                  : "ready"
       }
       role="dialog"
       aria-modal="true"
@@ -756,12 +798,23 @@ export default function AestheticPhoneComposer({ verseName }) {
         </div>
       ) : null}
 
+      {inReview ? (
+        <div className="av-phone-composer__alert av-phone-composer__alert--review" role="status" data-role="composer-edit-review">
+          <span>{inReview.notice}</span>
+          <button type="button" ref={reviewDoneRef} onClick={finishReview} data-role="composer-review-done">
+            Done
+          </button>
+        </div>
+      ) : null}
+
       {(uploadError || recovery.notice || missingFiles.length > 0 && !media.some(item => item.file)) ? (
         <div className="av-phone-composer__alert av-phone-composer__alert--error" role="alert" data-role="composer-upload-error">
           <span>{uploadError || recovery.notice || `Reselect your files: ${missingFiles.join(", ")}. Your text and settings were restored.`}</span>
-          <button type="button" onClick={retryFailedSubmit} data-role="composer-retry-all">
-            <RefreshCcw size={14} /> Retry
-          </button>
+          {refusedFingerprint !== null ? null : (
+            <button type="button" onClick={retryFailedSubmit} data-role="composer-retry-all">
+              <RefreshCcw size={14} /> Retry
+            </button>
+          )}
         </div>
       ) : null}
 
@@ -793,7 +846,7 @@ export default function AestheticPhoneComposer({ verseName }) {
           </div>
         ) : null}
 
-        {!editLoading && editorAvailable ? (
+        {!editLoading && editorAvailable && !inReview ? (
           <>
             <section className="av-phone-composer__stage" data-role="media-stage">
               <div className="av-phone-composer__stageHeader">

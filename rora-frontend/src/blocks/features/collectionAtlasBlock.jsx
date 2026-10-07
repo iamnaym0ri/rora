@@ -29,6 +29,9 @@ import axios from "../../axios.jsx";
 import { useVerse, useVerseManifest, useVerseRuntime } from "../../verseContext.js";
 import { createVerseResourcesClient } from "../../api/verseResourcesCore.js";
 import {
+  CREATE_IN_REVIEW_NOTICE, EDIT_IN_REVIEW_NOTICE, EDIT_OUTCOME, editResponseOutcome, storedPostText,
+} from "../../main/contracts/editOutcome.js";
+import {
   normalizeAtlasEntries, normalizeAtlasEntry, buildRegions, pickKeystone,
   pinnedEntries, filterEntries, collectTags, relatedEntries,
 } from "./collection-atlas/collectionAtlasEntry.js";
@@ -389,13 +392,20 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
       const fd = new FormData();
       fd.append("meta", JSON.stringify({
         verseId, verseType, postId: String(entry.id),
+        // The stored caption, unchanged: without it the update stores an empty
+        // one, which the edit gate screens as a changed post (and holds a
+        // picture entry for a re-scan) instead of a pin.
+        caption: storedPostText(entry.rawPost),
         visibility: entry.rawPost?.visibility || entry.visibility || "public",
         collectionAtlas: patch,
         mediaMeta: preserveMediaMeta(entry),
       }));
-      await axios.post(UPDATE_ENDPOINT, fd, { headers: { "Content-Type": "multipart/form-data" } });
-      if (okMsg) showToast(okMsg);
+      const res = await axios.post(UPDATE_ENDPOINT, fd, { headers: { "Content-Type": "multipart/form-data" } });
+      if (editResponseOutcome(res?.data).outcome === EDIT_OUTCOME.HELD) showToast(EDIT_IN_REVIEW_NOTICE);
+      else if (okMsg) showToast(okMsg);
     } catch {
+      // Unchanged content is never screened, so a pin is never refused by the
+      // rules: an ordinary failure.
       applyLocal((e) => ({ ...e, ...Object.fromEntries(Object.keys(patch).map((k) => [k, entry[k]])) }));
       showToast(failMsg || "Could not update this entry.");
     }
@@ -409,7 +419,11 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
     patchEntryMeta(entry, { featured: !entry.featured }, !entry.featured ? "Entry featured" : "Entry unfeatured", "Could not update feature.");
   }, [patchEntryMeta]);
 
-  const onComposerSaved = useCallback(async ({ postId } = {}) => {
+  const onComposerSaved = useCallback(async ({ postId, outcome, mode } = {}) => {
+    // An entry or edit held for review is saved but hidden from everyone else.
+    const savedMsg = outcome === EDIT_OUTCOME.HELD
+      ? (mode === "edit" ? EDIT_IN_REVIEW_NOTICE : CREATE_IN_REVIEW_NOTICE)
+      : "Entry saved";
     await fetchEntries();
     setComposeSeed(null);
     if (postId) {
@@ -419,13 +433,13 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
         if (entry && entry.id) {
           // give it a grid ref by re-normalizing within the fresh set on next paint
           openEntry(entry);
-          showToast("Entry saved");
+          showToast(savedMsg);
           return;
         }
       } catch { /* fall through to atlas */ }
     }
     setView("atlas");
-    showToast("Entry saved");
+    showToast(savedMsg);
   }, [fetchEntries, verseType, verseId, openEntry, showToast]);
 
   const onTaskClick = useCallback((task) => {

@@ -1,0 +1,310 @@
+{
+  "status": "READY_LOCAL_SERVER_HOLD",
+  "report": "docs/reports/phase8b-round2-ios-closure-2026-10-03.md",
+  "brief": "syncBuild.md (round 2, issued 2026-10-02 20:55 CDT)",
+  "machine": {
+    "host": "borrowed 2017 Intel iMac, macOS 15.7.9 (OCLP)",
+    "xcode": "26.3",
+    "devicectl": "506.7",
+    "phone": "iPhone 11, iOS 27.0, notch"
+  },
+  "source": {
+    "branch": "ios/phase-8b-device-testing",
+    "publishedHeadRound1": "9987fb333772c477ff0ab84364a81bc1270c62b7",
+    "candidate": "cf0a90fbae22a3acad25cfe9b2ac59bf03d3af33",
+    "unpushedCommits": [
+      {
+        "sha": "09a12ea2",
+        "what": "iOS native: account-boundary fence, minimal stale alert, stale sweep, hidden-preview count categories",
+        "scope": "iOS native, fixtures"
+      },
+      {
+        "sha": "cf0a90fbae22a3acad25cfe9b2ac59bf03d3af33",
+        "what": "shared JS: badge never takes a late or older total (platform/badgeSync.js, badgeSync.test.mjs, notificationBridge.js)",
+        "scope": "shared JS, iOS-only effect, overlaps Android-owned notification JS"
+      },
+      {
+        "sha": "(docs commit after this receipt)",
+        "what": "this report and receipt",
+        "scope": "docs"
+      }
+    ],
+    "contains": {
+      "android": "f3087c92cec86618667b2a5e07d9c229e74db8f2",
+      "main": "d591b799828b9c41e3a3127c45b7957ea6cc3974",
+      "deployedBackend": "ff1260433040a72759a46ef2bdbabb260079f6d6"
+    },
+    "lastFetchUtc": "2026-10-03T03:00Z (no newer published commits)",
+    "contract": "v2 r4",
+    "effectiveProtocol": 1,
+    "pushEnvironment": "development"
+  },
+  "installed": {
+    "source": "cf0a90fbae22a3acad25cfe9b2ac59bf03d3af33",
+    "replaced": "9b7fec9ca929180ec128eab5ee3b78b612acc829",
+    "installedUtc": "2026-10-03T03:07:38Z",
+    "configuration": "Debug, Apple Development, team 9W8CN9V8NR, no harness, app data kept",
+    "bundle": "com.rorasocial.app 1.0.0 (1); extension com.rorasocial.app.NotificationService 1.0.0 (1)",
+    "sha256": {
+      "App": "b996e81642ec9a70010df09238fdd105e0035df534954a097cf5f0a67abd9fa2",
+      "App.debug.dylib": "1af227cefaf37395fd6672c77cd81c19046915efee85f857a59239264b699292",
+      "RoraNotificationService": "3a827d431ebd8a5afff675f0c74fc1c86ce34d94d598a73f1298ea88e6ce98de",
+      "RoraNotificationService.debug.dylib": "26489a29ebf9d37170e3ad76dca2f339d90fd3d302124309819a09d9424a10c7",
+      "public/index.html": "278e3b48e0fadd7d7ba2b904f41125285842492dc545524e95869b64c71143bf",
+      "webBundleManifest (159 files)": "2396060d4181f8cb27e09838a738e3947b776a33f2948921d4e7674a7e7856c6"
+    },
+    "profiles": {
+      "app": "iOS Team Provisioning Profile: com.rorasocial.app (communication, keychain groups, associated domains, aps development)",
+      "extension": "iOS Team Provisioning Profile: * (keychain group)",
+      "filteringEntitlementGranted": false
+    },
+    "diagnosticStrings": 0,
+    "fixtureCredentialInBundle": false
+  },
+  "releaseArchive": {
+    "source": "cf0a90fb",
+    "signing": "development (inspection only)",
+    "result": "same entitlements; extension embedded; no debug dylibs; web manifest 2396060d...; PrivacyInfo.xcprivacy and RoraIcon.png present; 0 diagnostic strings"
+  },
+  "checks": {
+    "test:mobile": "117/117 (Swift decision fixtures 74/74 inside one test; badgeSync 9 new)",
+    "test:account-state": "41/41",
+    "legalGuard": "306 bindings, none changed",
+    "brandAssets": "pass",
+    "eslint": "clean on changed files",
+    "build:mobile": "gates pass"
+  },
+  "rows": {
+    "I2a.routing": {
+      "status": "PASS",
+      "kind": "fixture",
+      "evidence": "74 Swift decision fixtures: unavailable/absent/cleared/stored/mismatch/expired x routes; stillCurrent rechecks"
+    },
+    "I2a.recheckBeforeDonationAndCompletion": {
+      "status": "PASS (fixture) / DEPENDENCY HOLD (real)"
+    },
+    "I2a.staleSweep": {
+      "status": "PASS",
+      "kind": "device, harness, local notifications",
+      "utc": "02:53:48-02:54:16",
+      "result": "other binding's v2 removed on becoming active; current-binding v2 and v1 kept"
+    },
+    "I2a.clearConversationNeighbour": {
+      "status": "PASS",
+      "kind": "device",
+      "utc": "02:54:33",
+      "result": "removed 1, v1 neighbour kept"
+    },
+    "I2a.explicitClear": {
+      "status": "PASS",
+      "kind": "device",
+      "utc": "02:54:38 and 03:06:31-39",
+      "result": "all delivered removed; store absent+cleared; badge 5 -> 0"
+    },
+    "I2a.v2AfterClear": {
+      "status": "PASS",
+      "kind": "device",
+      "utc": "02:54:44-02:55:04",
+      "result": "removed by the sweep on return"
+    },
+    "I2a.badgeAuthoritative": {
+      "status": "PASS",
+      "kind": "device",
+      "utc": "02:58:59 / 03:00:15",
+      "result": "server {badge:2}; icon 2 after a foreground"
+    },
+    "I2a.badgeLateOrOlder": {
+      "status": "PASS",
+      "kind": "unit",
+      "evidence": "badgeSync.test.mjs 9 cases, mutation-checked"
+    },
+    "I2a.realWrongTagRevokedSignedOut": {
+      "status": "DEPENDENCY HOLD",
+      "needs": "v2 active"
+    },
+    "I2a.suppression": {
+      "status": "PLATFORM LIMIT",
+      "evidence": "filtering entitlement not granted in either embedded profile; minimal fallback in place"
+    },
+    "I2b.categories": {
+      "status": "PASS",
+      "kind": "fixture",
+      "evidence": "11 bounded categories; wording singular/plural/9+; no identity"
+    },
+    "I2b.osPlaceholderAndPercentU": {
+      "status": "NOT RUN",
+      "needs": "owner eyes with Show Previews Never (section 9 item 4)"
+    },
+    "I2b.unlockedPresentation": {
+      "status": "DEPENDENCY HOLD"
+    },
+    "I2c.realExtensionExecution": {
+      "status": "DEPENDENCY HOLD",
+      "evidence": "registration answers protocol 1 (00:48:16Z and later); no display credential"
+    },
+    "I3.coldLaunchClean": {
+      "status": "PASS",
+      "utc": "03:07:39"
+    },
+    "I3.coldTapNewJs": {
+      "status": "NOT RUN",
+      "needs": "owner"
+    },
+    "I3.offlineSendReal": {
+      "status": "NOT RUN",
+      "needs": "owner airplane mode"
+    },
+    "I3.durableDraftProcessDeath": {
+      "status": "PASS",
+      "kind": "device, harness",
+      "utc": "03:04:20-03:04:44"
+    },
+    "I3.linksRoute": {
+      "status": "PASS",
+      "kind": "device",
+      "utc": "02:56:47-02:57:43",
+      "cases": {
+        "warm app host /main/messages": "/main/messages",
+        "warm web host /main/feed": "/main/feed",
+        "cold app host /profile/mr.jj": "/profile/mr.jj",
+        "cold web host /main/messages": "/main/messages",
+        "foreign origin": "ignored",
+        "path traversal": "ignored"
+      }
+    },
+    "I3.linksAasa": {
+      "status": "PASS",
+      "kind": "network",
+      "result": "origin and Apple CDN identical on both hosts; appID 9W8CN9V8NR.com.rorasocial.app; 8 path rules exact; /p/* claimed; www redirects (Safari)"
+    },
+    "I3.signedOutLoginContinuation": {
+      "status": "NOT RUN",
+      "needs": "D3 window"
+    },
+    "I3.mediaRealPicker": {
+      "status": "NOT RUN",
+      "needs": "owner"
+    },
+    "I3.moderationSensitive": {
+      "status": "NOT RUN",
+      "needs": "owner post; no accessible underage account"
+    },
+    "I3.calls": {
+      "status": "NOT RUN",
+      "needs": "second participant"
+    },
+    "I3.accessibilityDevice": {
+      "status": "NOT RUN",
+      "needs": "owner VoiceOver"
+    },
+    "I3.performanceLaunch": {
+      "status": "PASS",
+      "kind": "harness build of cf0a90fb content",
+      "utc": "03:01:12-03:04:00",
+      "cold": {
+        "n": 6,
+        "startScreenMs": "272-310",
+        "firstContentMs": [
+          3314,
+          3410,
+          3299,
+          3616,
+          3295,
+          3856
+        ],
+        "medianMs": 3410
+      },
+      "warm": {
+        "n": 10,
+        "foregroundToActiveMedianMs": 394,
+        "rangeMs": "378-406"
+      }
+    },
+    "D3.sameAccount": {
+      "status": "DEPENDENCY HOLD",
+      "needs": "owner window"
+    },
+    "v2.liveMatrix": {
+      "status": "DEPENDENCY HOLD",
+      "needs": "cohort 28,30"
+    }
+  },
+  "sharedDependencies": {
+    "D1_clearTooBroad": {
+      "owner": "Android (shared registration/session JS)",
+      "facts": [
+        "/me 401: NativePlatformBridge.jsx:254-255 -> lifecycleRecovery.js:37->21 -> NativePlatformBridge.jsx:174 refreshUser({clearOnError:false}) -> Auth.jsx:304 shouldInvalidateAuthedSession (Auth.jsx:58-68: 401/440, not_authenticated, unauthorized, session_user_missing) -> setAuthedUser(null) -> Auth.jsx:111-112 nativeSessionBoundary.reset(null) -> pushReconciler.js:30 reset() :23-28 -> notifications.clear() -> notificationBridge.js:64-68 -> RoraDevice.clearNotificationState",
+        "every signed-out -> signed-in reset(account), including cold-start session restore (Auth.jsx:210, 302) and login/2FA/signup (Auth.jsx:268, 281; Register.jsx:699; RegisterComplete.jsx:198; form.jsx:141)",
+        "server answers 401 not_authenticated/unauthorized for expiry and for single-session revoke alike; 440 for the 30-day idle timeout"
+      ],
+      "deviceEvidence": "keychain boundary generation advanced on every cold launch this round (1, 4, 9, 16); badge 0 after a cold launch while the server total was 2",
+      "proposal": "sessionBoundary.reset(next, {reason}); pushReconciler clears only on logout / account change / account missing; keeps binding on expiry and same-account sign-in; tests for each (from the read-only review; not implemented)"
+    },
+    "D2_noBadgeRefreshAfterColdLaunchClear": {
+      "owner": "Android",
+      "evidence": "cold launch 02:58:39Z: no /push/badge request from the app; icon 0 vs server 2; after a foreground at ~03:00Z the app asked and the icon read 2"
+    }
+  },
+  "accessibilityStaticReview": {
+    "kind": "read-only source review; device VoiceOver not run",
+    "high": [
+      "message actions button is visibility:hidden until a touch selects the row (threadActions.css:61-66, 82-90; MessageRow.jsx:137-161) -> Reply/Copy/Edit/Unsend/Report unreachable for VoiceOver",
+      "count-only names on Like/Comments (SavedContentFocusOverlay.jsx:389-396) and Verse card Comments/Share (ProfileVerseLibrary.jsx:572-577); confirmed on device: the Feed card's comment control is named only by its count",
+      "SettingsSelect unnamed (SettingsSelect.jsx:3-8; SettingsEmailDigest.jsx:41-46; MainShell.jsx:458, 477)",
+      "Look Into edit textareas unlabelled (MessagesSection.jsx:4394; LookIntoNativeConversation.jsx:257)",
+      "login errors not announced, field errors not associated (Login.jsx:485-499, 612, 665, 695)"
+    ],
+    "medium": "no live region for thread events; notices mounted with text (may not be spoken); tabs without tab semantics (ProfileSection.jsx:5727-5742, MessagesSection.jsx:3717-3734); dock badge count lost from the name (MainShell.jsx:3173, 3200, 2742); div role=button with nested buttons (ThreadList.jsx:96-137, ProfileVerseLibrary.jsx:784-819); dialogs without focus management (image viewer, saved overlay, phone post viewer, Verse Settings drawer, inbox sheet); composer named only by placeholder (MessageComposer.jsx:107-118)",
+    "low": "small tap targets (attachment remove 20x20, saved dots 7x7, 'Not sent' retry ~17 px, Verse Settings info); duplicate avatar alt; identical 'Preview Verse' names; invalid aria-selected on article; heading/landmark gaps; placeholder-only inputs"
+  },
+  "harnessDefect": {
+    "what": "debug-only harness crashed on a bare-string JSON reply (02:49:18Z)",
+    "scope": "never committed",
+    "fixed": true
+  },
+  "ownerActions": [
+    "offline send recheck",
+    "v1 cold tap",
+    "own-send window with the A16 thread closed",
+    "hidden-preview count check (Show Previews Never, then restore)",
+    "D3 same-account window",
+    "real 4-image pick and send",
+    "VoiceOver pass",
+    "later: v2 live matrix after activation"
+  ],
+  "privacy": "No credentials, cookie values, push tokens, device identifiers, signed media URLs, message bodies or other members' content recorded. Fixture credential made up and cleared; local test notifications removed; harness kept out of Git and out of the installed candidate.",
+  "buildsUsed": [
+    {
+      "build": "r2a",
+      "installedUtc": "02:48",
+      "native": "09a12ea2 content (uncommitted then)",
+      "web": "9b7fec9c bundle",
+      "harness": true,
+      "use": "first store reads; harness crash 02:49:18 (harness defect)"
+    },
+    {
+      "build": "r2b",
+      "installedUtc": "02:53",
+      "native": "09a12ea2 content",
+      "web": "9b7fec9c bundle",
+      "harness": true,
+      "use": "store, sweep, clear, link-route tests"
+    },
+    {
+      "build": "r2c",
+      "installedUtc": "02:58",
+      "native": "cf0a90fb",
+      "web": "cf0a90fb",
+      "harness": true,
+      "use": "badge, draft, launch samples"
+    },
+    {
+      "build": "r2final",
+      "installedUtc": "03:07",
+      "native": "cf0a90fb",
+      "web": "cf0a90fb",
+      "harness": false,
+      "use": "installed candidate"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+ "started": "2026-10-06T17:30:52.197Z",
+ "steps": [
+  {
+   "at": "17:30:55.672Z",
+   "label": "after Back in the picker",
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "app": {
+    "route": "/main/messages",
+    "files": 0,
+    "previews": 0,
+    "note": null,
+    "sheet": false
+   }
+  },
+  {
+   "at": "17:31:00.672Z",
+   "label": "picker opened again",
+   "top": "com.google.android.photopicker/com.android.photopicker.PhotopickerGetContentActivity"
+  },
+  {
+   "at": "17:31:09.957Z",
+   "label": "selected four",
+   "addControl": []
+  },
+  {
+   "at": "17:32:22.534Z",
+   "label": "four selected (screenshot: four check marks, \"4\", Preview, Done)",
+   "top": "com.google.android.photopicker/com.android.photopicker.PhotopickerGetContentActivity"
+  },
+  {
+   "at": "17:32:27.152Z",
+   "label": "after Done",
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "app": {
+    "route": "/main/messages",
+    "files": 3,
+    "previews": 0,
+    "names": [
+     "54.png",
+     "51.png",
+     "52.png"
+    ],
+    "note": "Up to 3 attachments per message."
+   }
+  },
+  {
+   "at": "17:32:52.428Z",
+   "label": "one test square kept, caption set",
+   "files": [
+    "Remove 54.png"
+   ],
+   "note": null
+  },
+  {
+   "at": "17:32:52.508Z",
+   "label": "send",
+   "result": "sent"
+  },
+  {
+   "at": "17:32:52.531Z",
+   "label": "copies",
+   "atMs": 22,
+   "copies": [
+    {
+     "state": "pending",
+     "image": "no image"
+    }
+   ]
+  },
+  {
+   "at": "17:32:54.449Z",
+   "label": "copies",
+   "atMs": 1940,
+   "copies": [
+    {
+     "state": "sent",
+     "image": "loading"
+    }
+   ]
+  },
+  {
+   "at": "17:32:55.404Z",
+   "label": "copies",
+   "atMs": 2895,
+   "copies": [
+    {
+     "state": "sent",
+     "image": "Image unavailable"
+    }
+   ]
+  },
+  {
+   "at": "17:33:08.476Z",
+   "label": "server",
+   "copies": [
+    {
+     "id": 274,
+     "attachments": 1,
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "ended": "2026-10-06T17:31:10.079Z",
+ "sent": "[8B test] WM1 M2 photo 173250"
+}

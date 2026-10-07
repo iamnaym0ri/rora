@@ -1,0 +1,70 @@
+{
+ "cmd": "edit",
+ "verse": "aesthetics",
+ "postId": "3470",
+ "started": "2026-10-05T17:36:08.795Z",
+ "log": [
+  "17:36:09.031Z attached pid 6416",
+  "17:36:10.016Z reset /verse/aesthetics/feed",
+  "17:36:12.048Z go /verse/aesthetics/compose?postId=3470",
+  "17:36:12.208Z edit load answered from the feed item (harness)",
+  "17:36:17.089Z caption set",
+  "17:36:17.544Z save tapped",
+  "17:36:17.550Z update answered before the server: 200 review in_review (harness)",
+  "17:36:17.605Z answer {\"at\":\"17:36:17.605Z\",\"path\":\"/verses/aesthetic/posts/update\",\"status\":200,\"ok\":true,\"postId\":3470,\"review\":{\"status\":\"in_review\",\"reason\":\"uncertain_result\"},\"code\":null}"
+ ],
+ "answers": [
+  {
+   "at": "17:36:17.605Z",
+   "path": "/verses/aesthetic/posts/update",
+   "status": 200,
+   "ok": true,
+   "postId": 3470,
+   "review": {
+    "status": "in_review",
+    "reason": "uncertain_result"
+   },
+   "code": null
+  }
+ ],
+ "pid": "6416",
+ "suppliedGet": {
+  "id": 3470,
+  "hasCaption": true,
+  "media": 0
+ },
+ "loaded": {
+  "route": "/verse/aesthetics/compose?postId=3470",
+  "open": true,
+  "state": "ready",
+  "review": null,
+  "reviewDone": false,
+  "reviewDoneFocused": false,
+  "error": null,
+  "retry": false,
+  "caption": "[8B test] edit gate 17:27:14Z retitled",
+  "publishLabel": "Save",
+  "publishDisabled": false
+ },
+ "nextCaption": "[8B test] edit gate 17:27:14Z retitled retitled",
+ "watch": {
+  "timeline": [
+   "+24ms {\"route\":\"/verse/aesthetics/compose?postId=3470\",\"open\":true,\"state\":\"uploading\",\"review\":null,\"reviewDone\":false,\"reviewDoneFocused\":false,\"error\":null,\"retry\":false,\"caption\":\"[8B test] edit gate 17:27:14Z retitled retitled\",\"publishLabel\":\"0%\",\"publishDisabled\":true}",
+   "+298ms {\"route\":\"/verse/aesthetics/compose?postId=3470\",\"open\":true,\"state\":\"in-review\",\"review\":\"Your edit is in review. Only you can see it until it’s checked.\",\"reviewDone\":true,\"reviewDoneFocused\":true,\"error\":null,\"retry\":false,\"caption\":null,\"publishLabel\":\"Save\",\"publishDisabled\":true}"
+  ],
+  "final": {
+   "route": "/verse/aesthetics/compose?postId=3470",
+   "open": true,
+   "state": "in-review",
+   "review": "Your edit is in review. Only you can see it until it’s checked.",
+   "reviewDone": true,
+   "reviewDoneFocused": true,
+   "error": null,
+   "retry": false,
+   "caption": null,
+   "publishLabel": "Save",
+   "publishDisabled": true
+  }
+ },
+ "ended": "2026-10-05T17:36:32.832Z"
+}

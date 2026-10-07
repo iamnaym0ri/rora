@@ -1,0 +1,145 @@
+{
+  "generatedUtc": "2026-10-05T06:55:00Z",
+  "worktree": "/Users/josh/Projects/rora-ios-p8b",
+  "branch": "ios/phase-8b-device-testing",
+  "webManifestDefinition": "sha256 over the LC_ALL=C-sorted lines '<sha256>  <path relative to App.app/public>' (round 3 definition)",
+  "builds": [
+    {
+      "tag": "r3g (installed at session start, replaced)",
+      "source": "36adbe981dcc7348d1e3896fd402637a47669ad3 + debug-only NSE recorder and command-mailbox harness (overlay source lost in the 2026-10-04 03:00Z reboot)",
+      "configuration": "Debug, Apple Development, team 9W8CN9V8NR",
+      "installedUtc": "2026-10-04T00:36:01Z",
+      "container": "3F22159E",
+      "sha256": {
+        "App": "0ace12625ffb38c6091934b014e2b82e5c0c063bae10a4f899c9ae92776ace4f",
+        "App.debug.dylib": "c0d55abc256e471f526a37a10c01dd797ccd9bb38fddea151f9a5f9b7e28b728",
+        "NSE": "d26dfc9462090d60357a1a6b4573b7884511fa08b571cc03e990d9caf2a9574f",
+        "NSE.debug.dylib": "bf33183ba443afe1e9ae54c7133a656790088aac6380cb0f31e31b4e8210fdf4",
+        "index.html": "025329d42ce0443cdf4b45814e491d53d04fd88e56c24c592d6e0249b86225ee"
+      },
+      "webManifest": {
+        "files": 159,
+        "sha256": "aa6a061c05546cfd56a854ee3a7c1efcfe3a89a199838dc42bb8f77ed4cfdc79"
+      },
+      "diagnosticStrings": {
+        "app": 3,
+        "nse": 1
+      },
+      "note": "Built 2026-10-04T00:35Z; artifact preserved off-repo for reinstall if a concrete diagnostic need arises."
+    },
+    {
+      "tag": "mc1",
+      "source": "36adbe981dcc7348d1e3896fd402637a47669ad3 (HEAD cd4021723c9a5b0e8644127f9c3861a5ff88be8c, docs-only successors), clean tree",
+      "configuration": "Debug, Apple Development (get-task-allow), team 9W8CN9V8NR, RORA_APP_ID com.rorasocial.app, version 1.0.0 (1), link host app.rorasocial.com, backend https://api.rorasocial.com",
+      "builtUtc": "2026-10-05T06:21:27Z",
+      "installedUtc": "2026-10-05T06:25:53Z",
+      "container": "2DE4BB8C",
+      "dataKept": true,
+      "sha256": {
+        "App": "0b19f921091b09dca401d57617e8d322b36f5e18fb19b32262c858f36822522d",
+        "App.debug.dylib": "6b54fb628f64475e0bd05099d55b5e8e073f2e00a9ff6cc4838242bfc63f70f7",
+        "NSE": "511d6bd6c8a6b22a7a4e4e539876ef3f6d8e3b09f1d2580dd2015ea12c8da8f3",
+        "NSE.debug.dylib": "50e44d334906ca2572792322b9027b838e428f27549745825d8468a7b5f27686",
+        "index.html": "025329d42ce0443cdf4b45814e491d53d04fd88e56c24c592d6e0249b86225ee"
+      },
+      "webManifest": {
+        "files": 159,
+        "sha256": "aa6a061c05546cfd56a854ee3a7c1efcfe3a89a199838dc42bb8f77ed4cfdc79"
+      },
+      "diagnosticStrings": {
+        "app": 0,
+        "nse": 0,
+        "commandMailbox": 0
+      },
+      "codesignVerifyDeepStrict": "OK",
+      "entitlements": {
+        "app": {
+          "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+          "aps-environment": "development",
+          "associated-domains": [
+            "applinks:app.rorasocial.com",
+            "applinks:rorasocial.com"
+          ],
+          "usernotifications.communication": true,
+          "keychain-access-groups": [
+            "9W8CN9V8NR.com.rorasocial.app",
+            "9W8CN9V8NR.com.rorasocial.app.notifications"
+          ],
+          "get-task-allow": true
+        },
+        "nse": {
+          "application-identifier": "9W8CN9V8NR.com.rorasocial.app.NotificationService",
+          "keychain-access-groups": [
+            "9W8CN9V8NR.com.rorasocial.app.notifications"
+          ],
+          "get-task-allow": true
+        }
+      },
+      "profiles": {
+        "app": "iOS Team Provisioning Profile: com.rorasocial.app (created 2026-10-02, expires 2027-10-02, aps development, communication true, filtering absent)",
+        "nse": "iOS Team Provisioning Profile: * (created 2026-10-02, expires 2027-10-02)"
+      },
+      "replacedUtc": "2026-10-05T06:52:58Z"
+    },
+    {
+      "tag": "mc1-release (archive check, not installed)",
+      "source": "36adbe981dcc7348d1e3896fd402637a47669ad3, clean tree, same synced web bundle as mc1",
+      "configuration": "Release (optimized) archive, generic iOS, Apple Development signing; NOT a distribution export",
+      "archivedUtc": "2026-10-05T06:3xZ",
+      "result": "ARCHIVE SUCCEEDED",
+      "versions": {
+        "app": "1.0.0 (1)",
+        "nse": "1.0.0 (1)"
+      },
+      "debugDylibs": 0,
+      "sha256": {
+        "App": "71b26642607ad06755797ac6daba6b4e7f291b8095030c4f4462ad0441970b99",
+        "NSE": "9df4bcc7e38dabbfcdd47e67772d5a2b469f09c3b4638c5b6cddb10bf5477473",
+        "index.html": "025329d42ce0443cdf4b45814e491d53d04fd88e56c24c592d6e0249b86225ee"
+      },
+      "webManifest": {
+        "files": 159,
+        "sha256": "aa6a061c05546cfd56a854ee3a7c1efcfe3a89a199838dc42bb8f77ed4cfdc79",
+        "equalsDebug": true
+      },
+      "diagnosticStrings": {
+        "app": 0,
+        "nse": 0
+      },
+      "entitlements": "identical to mc1",
+      "codesignVerifyDeepStrict": "OK",
+      "bundled": [
+        "PrivacyInfo.xcprivacy (app)",
+        "RoraIcon.png (NSE)"
+      ]
+    },
+    {
+      "tag": "mc2",
+      "source": "046d6e5ea36e66845eda176b842b2ac8e2ae621a (native review fixes D1-D4a), clean tracked tree (only untracked report evidence present)",
+      "configuration": "Debug, Apple Development (get-task-allow), team 9W8CN9V8NR, same overrides as mc1",
+      "builtUtc": "2026-10-05T06:51Z",
+      "installedUtc": "2026-10-05T06:52:58Z",
+      "container": "18D6137B",
+      "dataKept": true,
+      "installNote": "installed while the phone was locked; first launch and binding check pending",
+      "sha256": {
+        "App": "b0e26cab9999fbdedeca5f2f5cedd752143a1201a508664c943fa4f3fae81007",
+        "App.debug.dylib": "71eefcf0604d3bde062ddec20cd946ec2f91c2f51e5df6ecd44810bdddc874a3",
+        "NSE": "2a17ec9e39ebc8457c163f81729c8e6331d3a1a6c0fc7dd0a908a7d8bcfc3fb8",
+        "NSE.debug.dylib": "f80a7cf30293aa4998823c335603705ad1aa824e2b876b00571d48276e32d1c7",
+        "index.html": "025329d42ce0443cdf4b45814e491d53d04fd88e56c24c592d6e0249b86225ee"
+      },
+      "webManifest": {
+        "files": 159,
+        "sha256": "aa6a061c05546cfd56a854ee3a7c1efcfe3a89a199838dc42bb8f77ed4cfdc79",
+        "equalsMc1": true
+      },
+      "diagnosticStrings": {
+        "app": 0,
+        "nse": 0
+      },
+      "codesignVerifyDeepStrict": "OK",
+      "entitlements": "identical to mc1"
+    }
+  ]
+}

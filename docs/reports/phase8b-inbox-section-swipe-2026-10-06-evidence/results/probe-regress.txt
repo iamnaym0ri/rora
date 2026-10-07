@@ -1,0 +1,16 @@
+
+== old tracker ==
+start: All | scrollTop 0 | translate ""
+swipe right at the first section (no wrap): All | scrollTop 0 | translate ""
+edge start x=8 swipe left (left to back gestures): All | scrollTop 0 | translate ""
+slow short drag left 80px in 700ms (settles back): All | scrollTop 0 | translate ""
+vertical swipe up (scrolls, same section): All | scrollTop 258 | translate ""
+tap the Requests tab: Requests | scrollTop 0 | translate ""
+
+== fixed tracker ==
+start: All | scrollTop 0 | translate ""
+swipe right at the first section (no wrap): All | scrollTop 0 | translate ""
+edge start x=8 swipe left (left to back gestures): All | scrollTop 0 | translate ""
+slow short drag left 80px in 700ms (settles back): All | scrollTop 0 | translate ""
+vertical swipe up (scrolls, same section): All | scrollTop 360 | translate ""
+tap the Requests tab: Requests | scrollTop 0 | translate ""

@@ -1,0 +1,89 @@
+{
+ "started": "2026-10-05T22:39:22.804Z",
+ "slug": "artwork",
+ "steps": [
+  {
+   "at": "22:39:30.116Z",
+   "label": "cold start",
+   "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "route": "/profile/mr.jj",
+   "historyLength": 1,
+   "idx": 0,
+   "guard": false,
+   "state": [
+    "usr",
+    "key",
+    "idx",
+    "masked"
+   ],
+   "panel": false
+  },
+  {
+   "at": "22:39:33.370Z",
+   "label": "verse hub",
+   "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "route": "/main/verses",
+   "historyLength": 2,
+   "idx": 1,
+   "guard": false,
+   "state": [
+    "usr",
+    "key",
+    "idx",
+    "masked"
+   ],
+   "panel": false
+  },
+  {
+   "at": "22:39:36.287Z",
+   "label": "in verse",
+   "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "route": "/verse/artwork/feed",
+   "historyLength": 4,
+   "idx": null,
+   "guard": false,
+   "state": [
+    "usr",
+    "key",
+    "idx",
+    "masked"
+   ],
+   "panel": false
+  },
+  {
+   "at": "22:39:38.086Z",
+   "label": "after Back 1",
+   "focus": "com.sec.android.app.launcher/.activities.LauncherActivity",
+   "route": "/verse/artwork/feed",
+   "historyLength": 4,
+   "idx": null,
+   "guard": false,
+   "state": [
+    "usr",
+    "key",
+    "idx",
+    "masked"
+   ],
+   "panel": false
+  },
+  {
+   "at": "22:39:41.064Z",
+   "label": "brought back to front",
+   "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "route": "/verse/artwork/feed",
+   "historyLength": 4,
+   "idx": null,
+   "guard": false,
+   "state": [
+    "usr",
+    "key",
+    "idx",
+    "masked"
+   ],
+   "panel": false
+  }
+ ],
+ "entered": "entered",
+ "minimizedAfterFirstBack": true,
+ "ended": "2026-10-05T22:39:41.162Z"
+}

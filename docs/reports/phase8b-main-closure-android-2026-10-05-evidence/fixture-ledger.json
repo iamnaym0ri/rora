@@ -1,0 +1,47 @@
+{
+  "purpose": "Controlled production changes made from the A16 in the Android Main closure session (owner-authorized, brief §2/§4). Sanitized references only.",
+  "entries": [
+    {
+      "what": "Aesthetic Verse picture post (owner-approved edit-gate fixture)",
+      "account": "30 (mr.jj)",
+      "where": "Aesthetics Verse (verse_id 1), visibility Everyone",
+      "content": "generated 64x64 pink-to-purple gradient PNG; caption \"[8B test] edit gate 17:27:14Z\"",
+      "id": "post 3470",
+      "created": "2026-10-05T17:27:20Z (POST /verses/aesthetic/posts/create 200, no review)",
+      "changes": "none reached the server: the phone composer's edit load answered 404 (finding F1); the held/refused answers were supplied before the server (harness); one supplied-load update answered 400 validation_error and wrote nothing",
+      "removed": "2026-10-05T17:39Z (DELETE /verses/aesthetic/posts/3470?verseType=aesthetics&verseId=1 200; feed item 404 afterwards). A first DELETE without verseId answered 404 and changed nothing.",
+      "state": "removed"
+    },
+    {
+      "what": "Sign-out and sign-in of the A16's mr.jj session (A7 targeted logout regression)",
+      "account": "30 (mr.jj)",
+      "logout": "2026-10-05T17:43:24.498Z POST /logout 200 (phone menu \"Log out\")",
+      "signin": "2026-10-05T17:43:38.687Z POST /login 200; registration 201 at 17:43:40.582Z; binding active, credential stored at 17:43:57Z",
+      "credential_handling": "password given by the owner in chat, passed to the sign-in step on stdin only; never on a command line, in a file, a log or this evidence",
+      "state": "restored (signed in as 30, binding active)"
+    },
+    {
+      "what": "Mail hand-off check (S4)",
+      "where": "the A16's Gmail app",
+      "effect": "Gmail's compose screen opened twice (to the Contact address; and subject \"[8B test] share check\" with a rorasocial.com link); nothing was sent. Gmail may have kept unsent drafts.",
+      "state": "owner: discard the drafts if present"
+    },
+    {
+      "what": "TalkBack probes (Samsung TalkBack 16.2)",
+      "effect": "switched on through settings four times between 17:48Z and 17:52Z and off again each time (secure enabled_accessibility_services back to unset, accessibility_enabled 0, touch exploration 0); TalkBack's tutorial was finished once; its phone-permission prompt was answered Don't allow and the permission's user-set flag cleared (never asked again)",
+      "state": "restored"
+    },
+    {
+      "what": "Camera permission flow (J2)",
+      "effect": "Rora's CAMERA permission: Don't allow, then Only this time; then revoked and user flags cleared (a residual ONE_TIME marker cannot be cleared through pm). Revoking the live one-time grant killed Rora; relaunched cold 17:55Z, signed in, binding active. POST_NOTIFICATIONS untouched (granted). No photo taken.",
+      "state": "restored (camera: not granted, not user-set)"
+    },
+    {
+      "what": "Read-only checks",
+      "effect": "the DM with account 28 opened (read credit only if unread; none was); \"Load older\" pages read; a 6 s offline flap through DevTools network emulation (restored); profiles of iamnaym0ri and rora opened and their action sheets read without tapping Block/Report; the Main composer opened and closed without posting; the Showcase Verse \"Artwork\" (306) opened",
+      "state": "no change"
+    }
+  ],
+  "messages_sent": 0,
+  "settings_changed": "none (network emulation restored; no adb reverse)"
+}

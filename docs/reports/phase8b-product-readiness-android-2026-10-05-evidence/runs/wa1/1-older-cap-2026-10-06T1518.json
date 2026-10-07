@@ -1,0 +1,69 @@
+{
+ "scenario": "older-cap",
+ "thread": 2,
+ "started": "2026-10-06T15:18:20.676Z",
+ "log": [
+  "15:18:20.901Z attached to pid 3742; scenario older-cap",
+  "15:18:26.482Z thread row NOT FOUND; 50 rows on screen",
+  "15:18:49.719Z send: sent"
+ ],
+ "network": [
+  "15:18:28.759Z thread older limit=40",
+  "15:18:32.526Z thread older limit=40",
+  "15:18:36.391Z thread older limit=40",
+  "15:18:49.722Z send POST (operation 794e1469)",
+  "15:18:50.650Z thread full limit=142",
+  "15:18:55.307Z thread full limit=60",
+  "15:18:57.632Z operation check"
+ ],
+ "pid": "3742",
+ "before": {
+  "older": "more",
+  "button": false,
+  "rows": 50
+ },
+ "pagesLoaded": 3,
+ "afterAllOlder": {
+  "older": "none",
+  "button": false,
+  "rows": 141
+ },
+ "anchorBefore": {
+  "index": 11,
+  "key": null,
+  "offset": 140,
+  "scrollTop": 2933
+ },
+ "operations": [
+  "794e1469-f5b5-4395-a904-3505ef8d0250"
+ ],
+ "afterReread": {
+  "older": "none",
+  "button": false,
+  "rows": 142
+ },
+ "anchorAfter": {
+  "index": 128,
+  "key": null,
+  "offset": 10,
+  "scrollTop": 9177
+ },
+ "server": {
+  "count": 1,
+  "ids": [
+   239
+  ],
+  "attachments": [
+   0
+  ]
+ },
+ "operationsResolved": [
+  {
+   "operation": "794e1469",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  }
+ ],
+ "ended": "2026-10-06T15:18:58.481Z"
+}

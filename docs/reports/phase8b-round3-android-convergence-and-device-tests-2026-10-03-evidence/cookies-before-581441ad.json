@@ -1,0 +1,55 @@
+{
+ "label": "before: installed APK 085ba412 (app 581441ad)",
+ "at": "2026-10-03T17:22:59.873Z",
+ "setProbe": true,
+ "jarBefore": [
+  "fixture_probe"
+ ],
+ "store": "\"ok\"",
+ "binding": "rejected: UNIMPLEMENTED \"RoraDevice.notificationBindingStatus()\" is not implemented on android",
+ "requests": [
+  {
+   "path": "/rora/main/push/display",
+   "bearer": "fixture",
+   "cookie": true,
+   "cookieNames": [
+    "fixture_probe"
+   ]
+  },
+  {
+   "path": "/rora/main/push/display/avatar",
+   "bearer": "fixture",
+   "cookie": true,
+   "cookieNames": [
+    "fixture_probe",
+    "fixture_display_set"
+   ]
+  },
+  {
+   "path": "/rora/main/push/display",
+   "bearer": "fixture",
+   "cookie": true,
+   "cookieNames": [
+    "fixture_probe",
+    "fixture_display_set"
+   ]
+  },
+  {
+   "path": "/rora/main/push/display/avatar",
+   "bearer": "fixture",
+   "cookie": true,
+   "cookieNames": [
+    "fixture_probe",
+    "fixture_display_set"
+   ]
+  }
+ ],
+ "jarAfter": [
+  "fixture_display_set",
+  "fixture_probe"
+ ],
+ "responseCookieWrittenToJar": true,
+ "requestsWithCookie": 4,
+ "clear": "\"ok\"",
+ "jarCleaned": []
+}

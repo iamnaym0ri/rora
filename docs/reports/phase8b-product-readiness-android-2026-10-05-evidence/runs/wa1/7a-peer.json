@@ -1,0 +1,239 @@
+{
+ "started": "2026-10-06T16:18:50.474Z",
+ "changes": [
+  {
+   "at": "2026-10-06T16:21:09.362Z",
+   "rows": 109,
+   "anchor": {
+    "id": "251",
+    "offset": -130
+   },
+   "tail": [
+    {
+     "id": "266",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    },
+    {
+     "id": "267",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    },
+    {
+     "id": "268",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    },
+    {
+     "id": "269",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    }
+   ]
+  },
+  {
+   "at": "2026-10-06T16:22:10.691Z",
+   "rows": 109,
+   "anchor": {
+    "id": "251",
+    "offset": -152
+   },
+   "tail": [
+    {
+     "id": "266",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    },
+    {
+     "id": "267",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    },
+    {
+     "id": "268",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    },
+    {
+     "id": "269",
+     "self": false,
+     "edited": true,
+     "pending": false,
+     "text": "<other>"
+    }
+   ]
+  },
+  {
+   "at": "2026-10-06T16:25:06.537Z",
+   "rows": 109,
+   "anchor": {
+    "id": "251",
+    "offset": -130
+   },
+   "tail": [
+    {
+     "id": "265",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    },
+    {
+     "id": "266",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    },
+    {
+     "id": "267",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    },
+    {
+     "id": "268",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    }
+   ]
+  },
+  {
+   "at": "2026-10-06T16:26:48.175Z",
+   "rows": 110,
+   "anchor": {
+    "id": "251",
+    "offset": -184
+   },
+   "tail": [
+    {
+     "id": "266",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    },
+    {
+     "id": "267",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    },
+    {
+     "id": "268",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    },
+    {
+     "id": "270",
+     "self": false,
+     "edited": false,
+     "pending": false,
+     "text": "<other>"
+    }
+   ]
+  }
+ ],
+ "rowTapped": true,
+ "onScreen": true,
+ "start": {
+  "open": true,
+  "rows": 108,
+  "anchor": {
+   "id": "251",
+   "offset": -130
+  },
+  "tail": [
+   {
+    "id": "259",
+    "self": false,
+    "edited": false,
+    "pending": false,
+    "text": "<other>"
+   },
+   {
+    "id": "260",
+    "self": false,
+    "edited": false,
+    "pending": false,
+    "text": "<other>"
+   },
+   {
+    "id": "261",
+    "self": false,
+    "edited": false,
+    "pending": false,
+    "text": "<other>"
+   },
+   {
+    "id": "262",
+    "self": false,
+    "edited": false,
+    "pending": false,
+    "text": "<other>"
+   },
+   {
+    "id": "263",
+    "self": false,
+    "edited": false,
+    "pending": false,
+    "text": "<other>"
+   },
+   {
+    "id": "264",
+    "self": false,
+    "edited": false,
+    "pending": false,
+    "text": "<other>"
+   },
+   {
+    "id": "265",
+    "self": false,
+    "edited": false,
+    "pending": false,
+    "text": "<other>"
+   },
+   {
+    "id": "266",
+    "self": false,
+    "edited": false,
+    "pending": false,
+    "text": "<other>"
+   },
+   {
+    "id": "267",
+    "self": false,
+    "edited": false,
+    "pending": false,
+    "text": "<other>"
+   },
+   {
+    "id": "268",
+    "self": false,
+    "edited": false,
+    "pending": false,
+    "text": "<other>"
+   }
+  ]
+ }
+}

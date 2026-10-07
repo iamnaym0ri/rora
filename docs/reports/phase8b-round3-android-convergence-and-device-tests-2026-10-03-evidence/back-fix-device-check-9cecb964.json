@@ -1,0 +1,81 @@
+{
+ "at": "2026-10-03T20:58:16.844Z",
+ "steps": {
+  "A_threadToList": {
+   "opened": true,
+   "before": {
+    "route": "/main/messages",
+    "view": "thread"
+   },
+   "censusInThread": {
+    "ariaModal": 0,
+    "showing": [],
+    "commentsOpen": 0
+   },
+   "after": {
+    "route": "/main/messages",
+    "view": "list"
+   },
+   "foreground": true,
+   "censusAfter": {
+    "ariaModal": 0,
+    "showing": [],
+    "commentsOpen": 0
+   },
+   "pass": true
+  },
+  "C_fallbackStillWorks": {
+   "before": {
+    "route": "/main/messages",
+    "view": "list"
+   },
+   "census": {
+    "ariaModal": 2,
+    "showing": [
+     "r3-probe-shown"
+    ],
+    "commentsOpen": 0
+   },
+   "escapeReached": [
+    "r3-probe-shown"
+   ],
+   "after": {
+    "route": "/main/messages",
+    "view": "list"
+   },
+   "foreground": true,
+   "shownStillThere": false,
+   "pass": true
+  },
+  "B_feedComments": {
+   "route": "/main/feed",
+   "censusNothingOpen": {
+    "ariaModal": 0,
+    "showing": [],
+    "commentsOpen": 0
+   },
+   "commentButton": true,
+   "censusOpen": {
+    "ariaModal": 1,
+    "showing": [
+     "Comments"
+    ],
+    "commentsOpen": 1
+   },
+   "censusAfterBack": {
+    "ariaModal": 0,
+    "showing": [],
+    "commentsOpen": 0
+   },
+   "routeAfterBack": "/main/feed",
+   "foreground": true,
+   "pass": true
+  }
+ },
+ "webview": {
+  "chrome": "153",
+  "checkVisibility": true
+ },
+ "foregroundAtStart": true,
+ "foregroundAtEnd": true
+}

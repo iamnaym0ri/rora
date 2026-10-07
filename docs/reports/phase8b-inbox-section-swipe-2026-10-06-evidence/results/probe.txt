@@ -1,0 +1,18 @@
+
+== old tracker ==
+open: All | loadingRows false, rows 8, empty false, list translate ""
+swipe left on All (rows on screen): All -> Unread | loadingRows true, rows 0, empty false, list translate "" | finger first on .main-inbox-list
+swipe left on Unread while loading; its rows land after move 3: Unread -> Unread | loadingRows false, rows 3, empty false, list translate "-69px" | finger first on .main-inbox-skeleton-row | landed mid-swipe
+the same swipe again, rows already on screen: Unread -> Requests | loadingRows true, rows 0, empty false, list translate "" | finger first on .main-inbox-row-body
+Requests: rows land first, then swipe left:  | landed true
+swipe left on Requests (rows on screen): Requests -> Content | loadingRows true, rows 0, empty false, list translate "" | finger first on .main-inbox-row-body
+swipe left on Content while loading; its answer (empty) lands right after touchstart: Content -> Content | loadingRows false, rows 0, empty true, list translate "" | finger first on .main-inbox-skeleton-row | landed mid-swipe
+the same swipe again, Content on screen: Content -> Mentions | loadingRows true, rows 0, empty false, list translate "" | finger first on .main-inbox-empty
+
+== fixed tracker ==
+open: All | loadingRows false, rows 8, empty false, list translate ""
+swipe left on All (rows on screen): All -> Unread | loadingRows true, rows 0, empty false, list translate "" | finger first on .main-inbox-list
+swipe left on Unread while loading; its rows land after move 3: Unread -> Requests | loadingRows true, rows 0, empty false, list translate "" | finger first on .main-inbox-skeleton-row | landed mid-swipe
+Requests: rows land first, then swipe left:  | landed true
+swipe left on Requests (rows on screen): Requests -> Content | loadingRows true, rows 0, empty false, list translate "" | finger first on .main-inbox-row-body
+swipe left on Content while loading; its answer (empty) lands right after touchstart: Content -> Mentions | loadingRows true, rows 0, empty false, list translate "" | finger first on .main-inbox-skeleton-row | landed mid-swipe
