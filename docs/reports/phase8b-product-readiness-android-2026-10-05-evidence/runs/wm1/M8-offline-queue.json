@@ -1,0 +1,153 @@
+{
+ "started": "2026-10-06T17:09:57.291Z",
+ "queued": "[8B test] WM1 M8 queued 170957",
+ "draft": "[8B test] WM1 M8 draft 170957",
+ "steps": [
+  {
+   "at": "17:10:01.291Z",
+   "label": "thread on screen",
+   "onScreen": true
+  },
+  {
+   "at": "17:10:02.060Z",
+   "label": "network off",
+   "pageOffline": true
+  },
+  {
+   "at": "17:10:02.491Z",
+   "label": "send pressed (offline)",
+   "result": "clicked"
+  },
+  {
+   "at": "17:10:02.570Z",
+   "label": "copies",
+   "atMs": 79,
+   "copies": [
+    "pending"
+   ]
+  },
+  {
+   "at": "17:10:24.147Z",
+   "label": "draft typed",
+   "composer": "the draft"
+  },
+  {
+   "at": "17:10:29.474Z",
+   "label": "back in the conversation",
+   "onScreen": true,
+   "composer": "the draft",
+   "copies": [
+    "pending"
+   ]
+  },
+  {
+   "at": "17:10:29.535Z",
+   "label": "recovery store (offline)",
+   "rows": []
+  },
+  {
+   "at": "17:10:58.143Z",
+   "label": "after app restart",
+   "onScreen": false,
+   "composer": "no composer",
+   "copies": [],
+   "recovery": [],
+   "online": false
+  },
+  {
+   "at": "17:10:58.789Z",
+   "label": "network on",
+   "pageOnline": true
+  },
+  {
+   "at": "17:10:58.794Z",
+   "label": "copies",
+   "atMs": 5,
+   "copies": []
+  },
+  {
+   "at": "17:11:24.951Z",
+   "label": "server",
+   "ids": []
+  },
+  {
+   "at": "17:11:26.175Z",
+   "label": "draft cleared",
+   "composer": "no composer",
+   "recovery": []
+  },
+  {
+   "at": "17:12:02.724Z",
+   "label": "online, conversation reopened",
+   "tapped": false,
+   "onScreen": false,
+   "copies": [],
+   "composer": "no composer",
+   "recoveryStore": {
+    "topKeys": [
+     "v",
+     "rows"
+    ],
+    "rows": []
+   },
+   "serverIds": []
+  },
+  {
+   "at": "17:12:59.438Z",
+   "label": "offline start screen seen after reconnect",
+   "screen": "Rora can’t be reached (stays until Try again)",
+   "networkBackFor": "about 3 min"
+  },
+  {
+   "at": "17:12:59.488Z",
+   "label": "Try again",
+   "result": "tapped"
+  },
+  {
+   "at": "17:13:16.157Z",
+   "label": "after Try again, conversation opened",
+   "tapped": true,
+   "onScreen": true,
+   "copies": [
+    "sent"
+   ],
+   "composer": "the draft",
+   "serverIds": [
+    273
+   ],
+   "sendPosts": [
+    "17:13:10.775 /rora/main/messages/send"
+   ]
+  },
+  {
+   "at": "17:13:32.243Z",
+   "label": "settled",
+   "copies": [
+    "sent"
+   ],
+   "composer": "the draft",
+   "serverIds": [
+    273
+   ],
+   "sendPosts": [
+    "17:13:10.775 /rora/main/messages/send"
+   ]
+  },
+  {
+   "at": "17:13:53.231Z",
+   "label": "draft cleared, left to Feed",
+   "recoveryStore": [
+    {
+     "key": "draft:message:main:2",
+     "hasText": false
+    }
+   ]
+  }
+ ],
+ "networkRestored": {
+  "wifi": "1",
+  "mobileData": "1"
+ },
+ "ended": "2026-10-06T17:11:26.625Z",
+ "endedAll": "2026-10-06T17:13:53.232Z"
+}

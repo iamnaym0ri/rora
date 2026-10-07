@@ -1,0 +1,169 @@
+{
+ "started": "2026-10-06T17:23:28.121Z",
+ "steps": [
+  {
+   "at": "17:23:30.808Z",
+   "label": "permission dialog",
+   "buttons": [
+    {
+     "text": "While using the app",
+     "desc": "",
+     "id": "permission_allow_foreground_only_button",
+     "pkg": "com.google.android.permissioncontroller",
+     "at": [
+      540,
+      1761
+     ]
+    },
+    {
+     "text": "Don’t allow",
+     "desc": "",
+     "id": "permission_deny_button",
+     "pkg": "com.google.android.permissioncontroller",
+     "at": [
+      540,
+      2047
+     ]
+    }
+   ]
+  },
+  {
+   "at": "17:23:33.089Z",
+   "label": "after Don’t allow",
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "app": {
+    "files": 0,
+    "note": null,
+    "sheet": true,
+    "sheetMessage": "Camera access is off. Allow it in phone settings, or choose a file.",
+    "sheetOptions": [
+     "Take photo",
+     "Choose photos or videos",
+     "Choose files",
+     "Open phone settings"
+    ]
+   }
+  },
+  {
+   "at": "17:23:33.111Z",
+   "label": "Take photo again",
+   "result": "ok"
+  },
+  {
+   "at": "17:23:35.600Z",
+   "label": "permission dialog again",
+   "shown": true
+  },
+  {
+   "at": "17:23:39.480Z",
+   "label": "camera opened",
+   "top": "com.sec.android.app.camera/.Camera"
+  },
+  {
+   "at": "17:23:42.959Z",
+   "label": "after Back in the camera",
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "app": {
+    "files": 0,
+    "note": null,
+    "sheet": false,
+    "sheetMessage": null,
+    "sheetOptions": []
+   }
+  },
+  {
+   "at": "17:25:01.227Z",
+   "label": "camera reopened",
+   "sheet": "missing",
+   "take": "missing",
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+   "at": "17:26:32.646Z",
+   "label": "camera reopened",
+   "sheet": "ok",
+   "take": "ok",
+   "top": "com.sec.android.app.camera/.Camera"
+  },
+  {
+   "at": "17:26:40.044Z",
+   "label": "switched to the rear camera"
+  },
+  {
+   "at": "17:26:49.480Z",
+   "label": "after the shutter",
+   "top": "com.sec.android.app.camera/.Camera",
+   "controls": [
+    {
+     "text": "",
+     "desc": "Retry",
+     "id": "retry",
+     "pkg": "com.sec.android.app.camera",
+     "at": [
+      296,
+      2104
+     ]
+    },
+    {
+     "text": "",
+     "desc": "OK",
+     "id": "okay",
+     "pkg": "com.sec.android.app.camera",
+     "at": [
+      785,
+      2104
+     ]
+    }
+   ]
+  },
+  {
+   "at": "17:26:55.664Z",
+   "label": "confirmed",
+   "control": {
+    "text": "",
+    "desc": "OK",
+    "id": "okay",
+    "pkg": "com.sec.android.app.camera",
+    "at": [
+     785,
+     2104
+    ]
+   }
+  },
+  {
+   "at": "17:27:41.770Z",
+   "label": "back in Rora after the capture",
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "app": {
+    "route": "/profile/mr.jj",
+    "files": [],
+    "note": null
+   }
+  },
+  {
+   "at": "17:27:42.594Z",
+   "label": "capture removed (not sent)",
+   "result": "nothing to remove",
+   "app": {
+    "route": "/profile/mr.jj",
+    "files": [],
+    "note": null
+   }
+  }
+ ],
+ "cameraActivity": "com.sec.android.app.camera/.Camera",
+ "cameraControls": [],
+ "ended": "2026-10-06T17:23:47.702Z",
+ "finding": {
+  "id": "F-WM2a",
+  "summary": "Take photo can lose the photo and the conversation: while the camera is in front, Android reclaims Rora's process (low memory) and restarts it when the camera returns; the start route opens and the camera's result is not consumed",
+  "evidence": {
+   "camera": "12:26:28.972 local wm_create_activity com.sec.android.app.camera/.Camera IMAGE_CAPTURE from com.rorasocial.app",
+   "lowMemory": "12:26:30-12:26:40 am_low_memory 38-42",
+   "died": "12:26:40.010 am_proc_died pid 26622 com.rorasocial.app (oom adj 700)",
+   "restart": "12:26:53.206 am_proc_start pid 28261 via FileProvider; activity recreated at /profile/mr.jj",
+   "result": "12:26:55.863 Capacitor/AppPlugin appRestoredResult: No listeners found; later listeners added/removed; nothing attached",
+   "earlier": "12:24:10.730 am_proc_died pid 23021 during the first camera open (Back): the route reset seen then was this, not a launcher intent"
+  }
+ }
+}

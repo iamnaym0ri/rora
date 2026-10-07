@@ -1,0 +1,55 @@
+{
+ "started": "2026-10-06T17:16:07.239Z",
+ "target": "@rora",
+ "reason": "Spam or scams",
+ "steps": [
+  {
+   "at": "17:16:11.645Z",
+   "label": "profile actions",
+   "result": "ok"
+  },
+  {
+   "at": "17:16:11.744Z",
+   "label": "Report",
+   "result": "ok"
+  },
+  {
+   "at": "17:16:12.013Z",
+   "label": "reason",
+   "result": "ok"
+  },
+  {
+   "at": "17:16:12.325Z",
+   "label": "not urgent",
+   "result": "ok"
+  },
+  {
+   "at": "17:16:12.336Z",
+   "label": "note",
+   "result": "ok"
+  },
+  {
+   "at": "17:16:12.675Z",
+   "label": "submit",
+   "result": "ok"
+  },
+  {
+   "at": "17:16:14.101Z",
+   "label": "Done",
+   "result": "ok"
+  }
+ ],
+ "posts": 1,
+ "submitStatus": 201,
+ "answer": {
+  "keys": [
+   "reportId",
+   "status",
+   "autoActioned"
+  ],
+  "reportId": "08449bf8-b614-4ca3-a41c-7857a41a7600",
+  "status": "open"
+ },
+ "confirmation": null,
+ "ended": "2026-10-06T17:16:15.126Z"
+}

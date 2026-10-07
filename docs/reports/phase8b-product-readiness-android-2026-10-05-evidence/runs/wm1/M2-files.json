@@ -1,0 +1,67 @@
+{
+ "started": "2026-10-06T17:33:38.626Z",
+ "steps": [
+  {
+   "at": "17:33:47.324Z",
+   "label": "chooser opened",
+   "top": "com.google.android.documentsui/com.android.documentsui.picker.PickActivity",
+   "packages": [
+    "com.google.android.documentsui"
+   ]
+  },
+  {
+   "at": "17:33:50.395Z",
+   "label": "after Back in the chooser",
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "app": {
+    "route": "/main/messages",
+    "files": [],
+    "note": null
+   }
+  },
+  {
+   "at": "17:33:55.376Z",
+   "label": "chooser opened again",
+   "top": "com.google.android.documentsui/com.android.documentsui.picker.PickActivity"
+  },
+  {
+   "at": "17:33:58.016Z",
+   "label": "test file found",
+   "node": [
+    {
+     "text": "rora-wm1-test.txt",
+     "desc": "",
+     "id": "title",
+     "pkg": "com.google.android.documentsui",
+     "at": [
+      352,
+      1395
+     ]
+    }
+   ]
+  },
+  {
+   "at": "17:34:02.062Z",
+   "label": "after choosing the file",
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "app": {
+    "route": "/main/messages",
+    "files": [
+     "Remove rora-wm1-test.txt"
+    ],
+    "note": null
+   }
+  },
+  {
+   "at": "17:34:02.701Z",
+   "label": "file removed (not sent)",
+   "result": "removed",
+   "app": {
+    "route": "/main/messages",
+    "files": [],
+    "note": null
+   }
+  }
+ ],
+ "ended": "2026-10-06T17:34:02.830Z"
+}
