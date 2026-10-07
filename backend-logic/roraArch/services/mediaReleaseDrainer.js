@@ -31,6 +31,7 @@ import { logger } from "../../shared/logger.js";
 import { isMissingSchemaObject } from "../../shared/schemaCapabilities.js";
 import { emitLookIntoThreadChanged, emitMainThreadChanged } from "../../realtimeArch/realtimeEmit.js";
 import { openMessageRow } from "../contracts/protectedConversations.js";
+import { recipientWantsDmActivity, verseDmActivityDedupeKey, verseDmActor } from "../contracts/verseDmActivity.js";
 
 /** The outbox functions this API calls (MEDIA_SAFETY_2026-10-06_06_release_outbox.sql). */
 export const RELEASE_OUTBOX_RPC = Object.freeze({
@@ -90,6 +91,9 @@ export const defaultReleaseDeps = Object.freeze({
   },
   async upsertDmMessageActivity(args) {
     return (await import("../../verseArch/verseModel.js")).upsertDmMessageActivity(args);
+  },
+  async readVerseSettings(args) {
+    return (await import("../../verseArch/verseModel.js")).getVerseSettingsForSubAccId(args);
   },
   emitLookIntoThreadChanged,
   emitMainThreadChanged,
@@ -158,19 +162,26 @@ async function releaseVerseDmMessage(row, { db, deps, once }) {
       lastSenderSubAccId: senderSubaccountId, lastMessageAt: raw.visible_at,
     }));
   }
+  // Activity exactly as Verse's own send writes it (verseService.sendDmMessage):
+  // gated by each recipient's notifications.dms, the same rollup key (so a
+  // release never adds a second row for the thread), the same actor and intent.
   await once("activity", async () => {
+    const verseType = thread.verse_type;
     const sender = await checked(db.from("verse_sub_accounts").select("id,profiledata").eq("id", senderSubaccountId).maybeSingle());
-    const senderName = sender?.profiledata?.displayName || sender?.profiledata?.username || "Someone";
+    const actor = verseDmActor(sender || { id: senderSubaccountId });
+    const preview = text ? text.slice(0, 280) : "[media]";
     const members = (await deps.getDmThreadMemberSubAccIds({ threadId })) || [];
     for (const recipientSubAccId of members.filter((id) => Number(id) !== senderSubaccountId)) {
+      if (!(await recipientWantsDmActivity({ recipientSubAccId, verseType, readSettings: deps.readVerseSettings }))) continue;
       await deps.upsertDmMessageActivity({
-        verseType: thread.verse_type,
-        recipientSubAccId,
+        verseType,
+        recipientSubAccId: Number(recipientSubAccId),
         actorSubAccId: senderSubaccountId,
         threadId,
-        messagePreview: text ? text.slice(0, 60) : "[attachment]",
-        actor: { subAccId: senderSubaccountId, name: senderName },
-        dedupeKey: `dm:${threadId}:${senderSubaccountId}`,
+        messagePreview: preview.slice(0, 120),
+        actor,
+        intent: { type: "OPEN_DM_THREAD", payload: { threadId, label: actor.name || "DM" } },
+        dedupeKey: verseDmActivityDedupeKey({ verseType, threadId, senderSubaccountId }),
       });
     }
   });
@@ -282,12 +293,24 @@ export function wakeMediaReleaseDrainer() {
   current?.wake?.();
 }
 
+// The Verse surfaces register their release effects (verse_chat_message,
+// verse_profile, board_cover, verse_visual, verse_resource) when this module is
+// loaded. Loading it here guarantees registration in whatever process drains,
+// not only one that happens to have loaded the Verse routes. (Dynamic: the
+// effects module imports registerReleaseEffect from this one.)
+export const loadVerseReleaseEffects = () => import("../../verseArch/services/mediaReleaseEffects.js");
+
 export function startMediaReleaseDrainer({
   enabled = process.env.RORA_MEDIA_RELEASE_DRAINER !== "false",
   db = supabase, deps = defaultReleaseDeps, fastMs = FAST_MS, slowMs = SLOW_MS, batch = 10, maxBatchesPerTick = 5,
-  log = logger, now = () => Date.now(),
+  log = logger, now = () => Date.now(), loadEffects = loadVerseReleaseEffects,
 } = {}) {
   if (!enabled) return { enabled: false, stop() {}, wake() {}, tick: async () => null };
+  // A failed load leaves those subject types unregistered: their rows fail with
+  // no_release_handler and are retried, never dropped.
+  const effectsLoaded = Promise.resolve().then(loadEffects).catch((error) => {
+    log.error({ context: "media.release", err: error }, "Verse release effects could not be loaded; their rows will retry");
+  });
   let running = false, stopped = false, timer = null, wakeRequested = false;
   let backoffUntil = 0, warnedMissing = false;
   const delay = () => {
@@ -306,6 +329,7 @@ export function startMediaReleaseDrainer({
     running = true;
     let total = { claimed: 0, done: 0, failed: 0, skipped: 0 };
     try {
+      await effectsLoaded;
       for (let i = 0; i < maxBatchesPerTick && !stopped; i += 1) {
         const result = await drainReleaseOutbox({ db, deps, limit: batch, log });
         for (const key of Object.keys(total)) total[key] += result[key] || 0;

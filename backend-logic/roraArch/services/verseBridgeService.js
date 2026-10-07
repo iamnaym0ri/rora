@@ -21,6 +21,8 @@ import {
 } from "../../verseArch/verseModel.js";
 import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import { getVerseSettingsForSubAccId } from "../../verseArch/verseModel.js";
+import { recipientWantsDmActivity, verseDmActivityDedupeKey } from "../contracts/verseDmActivity.js";
 
 async function hasBlockWithThreadMembers({ userId, threadId, selfSubAccId }) {
   const memberSubAccIds = await getDmThreadMemberSubAccIds({ threadId: Number(threadId) });
@@ -150,6 +152,8 @@ export async function replyToVerseDm(req, res) {
       const preview = content ? String(content).trim().slice(0, 60) : "[media]";
 
       for (const recipientId of otherMembers) {
+        // Verse's preference and rollup key (contracts/verseDmActivity.js).
+        if (!(await recipientWantsDmActivity({ recipientSubAccId: recipientId, verseType: verseKey, readSettings: getVerseSettingsForSubAccId }))) continue;
         await upsertDmMessageActivity({
           verseType: verseKey,
           recipientSubAccId: recipientId,
@@ -157,7 +161,7 @@ export async function replyToVerseDm(req, res) {
           threadId: Number(threadId),
           messagePreview: preview,
           actor: { subAccId: sa.id, name: senderName },
-          dedupeKey: `dm:${threadId}:${sa.id}`,
+          dedupeKey: verseDmActivityDedupeKey({ verseType: verseKey, threadId, senderSubaccountId: sa.id }),
         });
       }
     } catch (actErr) {

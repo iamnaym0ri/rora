@@ -10,7 +10,7 @@ const h = vi.hoisted(() => {
     Object.assign(state, {
       inserted: [], effects: [], uploads: [], mutations: [], dispatched: 0, pending: 0,
       receipt: null, tombstoned: false, cancel: { state: "cancelled" },
-      uploadError: null, insertError: null, insertVisibleAt: undefined, admissionRow: null, dbInserts: [], dbDeletes: [], dmInsertError: null, touchError: null,
+      uploadError: null, insertError: null, insertVisibleAt: undefined, admissionRow: null, dbInserts: [], dbDeletes: [], dmInsertError: null, touchError: null, activities: [], verseSettings: {},
       ownerView: (message) => message, slotAdmissions: [], filterSource: null,
     });
   };
@@ -42,7 +42,8 @@ vi.mock("../verseArch/verseModel.js", () => ({
   insertDmMessage: async () => { h.effects.push("insertDmMessage"); if (h.dmInsertError) throw h.dmInsertError; return { id: "dm-text", created_at: "c", visible_at: "c" }; },
   touchDmThread: async () => { h.effects.push("touchDmThread"); if (h.touchError) throw h.touchError; },
   getDmThreadMemberSubAccIds: async () => [500, 501],
-  upsertDmMessageActivity: async () => { h.effects.push("activity"); },
+  upsertDmMessageActivity: async (args) => { h.effects.push("activity"); h.activities.push(args); },
+  getVerseSettingsForSubAccId: async ({ subAccId }) => h.verseSettings[subAccId] ?? null,
   fetchSubAccountUser: async () => ({ id: 500, profiledata: { displayName: "Ana" } }),
   fetchVerseById: async () => ({ verse_id: 9, slug: "s" }),
 }));
@@ -478,5 +479,20 @@ describe("Look Into text: a failure that may follow a commit is never 'retry'", 
     h.dmInsertError = null; h.touchError = new Error("preview write failed");
     const after = res(); await lookInto.sendLookIntoMessage(lookIntoReq(), after);
     expect([after.statusCode, after.body.code]).toEqual([503, "outcome_unknown"]);
+  });
+});
+
+describe("Look Into text activity follows Verse's rules (MOD review)", () => {
+  it("skips a recipient with notifications.dms off and uses Verse's rollup key", async () => {
+    const lookInto = await import("../roraArch/services/lookIntoService.js");
+    h.verseSettings = { 501: { notifications: { dms: false } } };
+    const r = res();
+    await lookInto.sendLookIntoMessage(req({ key: null, body: { verseKey: "aesthetic_club", verseId: 9, threadId: "t-1", text: "hi" } }), r);
+    expect(r.statusCode).toBe(200);
+    expect(h.activities).toEqual([]);
+    h.verseSettings = {};
+    const again = res();
+    await lookInto.sendLookIntoMessage(req({ key: null, body: { verseKey: "aesthetic_club", verseId: 9, threadId: "t-1", text: "hi" } }), again);
+    expect(h.activities.map((a) => [a.recipientSubAccId, a.dedupeKey])).toEqual([[501, "aesthetic_club:dm:t-1:500"]]);
   });
 });

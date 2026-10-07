@@ -149,6 +149,7 @@ function recordingDeps(overrides = {}) {
     touchDmThreadPreview: async (args) => { effects.push(["preview", args.threadId, args.lastMessageAt]); },
     getDmThreadMemberSubAccIds: async () => [500, 501],
     upsertDmMessageActivity: async (args) => { effects.push(["activity", args.recipientSubAccId, args.dedupeKey]); },
+    readVerseSettings: async () => null,
     emitLookIntoThreadChanged: ({ threadId }) => { effects.push(["lookIntoDoorbell", threadId]); },
     emitMainThreadChanged: ({ threadId }) => { effects.push(["threadDoorbell", threadId]); },
     emitUpdatedProfile: (userId, fields) => { effects.push(["profile", userId, fields]); },
@@ -217,7 +218,7 @@ test("M05.1 a released Look Into message: preview moves forward only, activity i
   const a = recordingDeps();
   await drainReleaseOutbox({ db: newer.db, deps: a.deps, owner: "o5", log: quietLog });
   assert.equal(a.effects.some(([kind]) => kind === "preview"), false, "a later message keeps the preview");
-  assert.deepEqual(a.effects.filter(([kind]) => kind === "activity"), [["activity", 501, "dm:t-1:500"]]);
+  assert.deepEqual(a.effects.filter(([kind]) => kind === "activity"), [["activity", 501, "aesthetic_club:dm:t-1:500"]]);
   assert.deepEqual(a.effects.filter(([kind]) => kind !== "activity"), [["lookIntoDoorbell", "t-1"], ["signal", "look_into", "t-1", [40]]]);
   const older = outboxDb({ rows: [{ id: 6, subject_type: "verse_dm_message", subject_id: "m-1" }], dm,
     threads: [{ id: "t-1", verse_type: "aesthetic_club", last_message_at: "2026-10-06T16:00:00Z" }], subaccounts: [] });
@@ -271,4 +272,47 @@ test("review: a lost lease (record_release_effect → false) stops the row inste
   const result = await drainReleaseOutbox({ db: box.db, deps, owner: "o12", log: quietLog });
   assert.deepEqual({ done: result.done, failed: result.failed }, { done: 0, failed: 1 });
   assert.equal(box.finished[0].p_error, "release_lease_lost");
+});
+
+test("MOD review: a released Verse DM writes activity by Verse's rules — notifications.dms, Verse's rollup key, actor and intent", async () => {
+  const dm = [{ id: "m-2", thread_id: "t-2", sender_subaccount_id: 500, content: "hello there", created_at: "2026-10-06T17:00:00Z", visible_at: "2026-10-06T17:00:09Z" }];
+  const box = outboxDb({ rows: [{ id: 13, subject_type: "verse_dm_message", subject_id: "m-2" }], dm,
+    threads: [{ id: "t-2", verse_type: "anime", last_message_at: "2026-10-06T16:00:00Z" }],
+    subaccounts: [{ id: 500, profiledata: { displayName: "Ana", username: "ana", pfp: "p.png" } }] });
+  const written = [];
+  const settings = { 501: { notifications: { dms: false } }, 502: { notifications: { dms: true } }, 503: {} };
+  const { deps } = recordingDeps({
+    getDmThreadMemberSubAccIds: async () => [500, 501, 502, 503, 504],
+    readVerseSettings: async ({ subAccId, verseType }) => {
+      assert.equal(verseType, "anime");
+      if (subAccId === 504) throw new Error("settings unavailable");
+      return settings[subAccId] ?? null;
+    },
+    upsertDmMessageActivity: async (args) => { written.push(args); },
+  });
+  await drainReleaseOutbox({ db: box.db, deps, owner: "o13", log: quietLog });
+  // 501 turned DM notifications off; 503 (unset) and 504 (unreadable) notify, as verseService.shouldNotify does.
+  assert.deepEqual(written.map((a) => a.recipientSubAccId), [502, 503, 504]);
+  for (const args of written) {
+    assert.equal(args.dedupeKey, "anime:dm:t-2:500", "the key verseService.sendDmMessage uses: one row per sender per thread");
+    assert.deepEqual(args.intent, { type: "OPEN_DM_THREAD", payload: { threadId: "t-2", label: "Ana" } });
+    assert.deepEqual(args.actor, { subAccId: 500, name: "Ana", username: "ana", pfp: "p.png" });
+    assert.equal(args.messagePreview, "hello there");
+    assert.equal(args.verseType, "anime");
+  }
+});
+
+test("MOD review: the drainer loads the Verse release effects in its own process before draining", async () => {
+  const order = [];
+  const box = outboxDb({ rows: [] });
+  const loop = startMediaReleaseDrainer({ db: box.db, deps: recordingDeps().deps, log: quietLog, fastMs: 60_000, slowMs: 60_000,
+    loadEffects: async () => { order.push("load"); } });
+  const origClaim = box.db.rpc;
+  box.db.rpc = async (name, args) => { if (name === RELEASE_OUTBOX_RPC.claim) order.push("claim"); return origClaim(name, args); };
+  await loop.tick();
+  loop.stop();
+  assert.deepEqual(order.slice(0, 2), ["load", "claim"]);
+  // The real module registers verse_chat_message and the Verse slot types with this drainer.
+  const effects = await import("../verseArch/services/mediaReleaseEffects.js");
+  assert.ok(effects.VERSE_RELEASE_SUBJECT_TYPES.includes("verse_chat_message"));
 });

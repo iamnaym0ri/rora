@@ -34,6 +34,7 @@ import {
   touchDmThread,
   getDmThreadMemberSubAccIds,
   upsertDmMessageActivity,
+  getVerseSettingsForSubAccId,
   fetchSubAccountUser,
   fetchVerseById,
 } from "../../verseArch/verseModel.js";
@@ -60,6 +61,7 @@ import { fetchAllowlistedGif } from "../../shared/externalMediaImport.js";
 import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
 import { withOptionalColumn } from "../../shared/schemaCapabilities.js";
 import { afterDeliveryCursor, deliveredAtOf, deliveredBetween, orderByDelivery } from "../contracts/deliveryOrder.js";
+import { recipientWantsDmActivity, verseDmActivityDedupeKey } from "../contracts/verseDmActivity.js";
 import { latestAdmission } from "../models/mediaAdmissionModel.js";
 import { noteMediaAdmissionPending } from "./mediaReleaseDrainer.js";
 import { afterMessageCursor } from "../contracts/messageCursor.js";
@@ -1099,6 +1101,10 @@ export async function sendLookIntoMessage(req, res) {
       const preview = messageText ? messageText.slice(0, 60) : "[attachment]";
 
       for (const recipientId of otherMembers) {
+        // Verse's rules (contracts/verseDmActivity.js): the recipient's
+        // notifications.dms, and Verse's rollup key, so Look Into and Verse
+        // (and a later media release) share one activity row per sender.
+        if (!(await recipientWantsDmActivity({ recipientSubAccId: recipientId, verseType: verseKey, readSettings: getVerseSettingsForSubAccId }))) continue;
         await upsertDmMessageActivity({
           verseType: verseKey,
           recipientSubAccId: recipientId,
@@ -1106,7 +1112,7 @@ export async function sendLookIntoMessage(req, res) {
           threadId,
           messagePreview: preview,
           actor: { subAccId: sa.id, name: senderName },
-          dedupeKey: `dm:${threadId}:${sa.id}`,
+          dedupeKey: verseDmActivityDedupeKey({ verseType: verseKey, threadId, senderSubaccountId: sa.id }),
         });
       }
     } catch (actErr) {
