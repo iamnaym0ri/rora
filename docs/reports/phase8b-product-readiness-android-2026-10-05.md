@@ -5,7 +5,7 @@ Android Claude assignment (`docs/parking.md`, 5 Oct 2026, 14:52–14:54 Chicago)
 `phase8b-product-readiness-android-2026-10-05-evidence/`. **Status file:** `docs/mobile/product-readiness/android-status.json`.
 **Owner copy:** `C:\Users\Joshua\Downloads\roraDev\2026-10-05-phase8b-main-closure-android\`.
 
-**Status: LIVING REPORT, checkpoint 7 (6 Oct, 16:45Z). Stage 2 (Main) — W-A done (`W_A_DONE` 16:38Z, §7) on C5 = `be3ba72de6b59665fafd4b3652d68412eba85fdc` (A16 pr-8; the iPhone on the same source). Findings F-WA1, F-WA3, F-WA7a, F-WA7b and an owner request go to C6 (local). Not `MAIN_ANDROID_READY`. Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
+**Status: LIVING REPORT, checkpoint 8 (7 Oct). Stage 2 (Main): W-A done; C6 published for the coordinated integration as `0bed06c2` (§8), not installed; W-M Android segment under way on C5 (§9). Not `MAIN_ANDROID_READY`. Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
 
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT. Tiers: *live* (real server, real app on the A16),
 *harness* (an answer injected through DevTools before the server; the case says which), *unit/contract* (node).
@@ -429,6 +429,51 @@ row's picture, and observes a group row (`--thread`).
 **Data changed by the window (recorded, not restorable):** account 30's inbox read/dismissed states (steps 4–6;
 three March activity events read by Mark all read); test messages labelled `[8B test] WA1 …` remain in thread 2 (ids
 229–270) and group 209, which stays in place with 28, 30 and 54.
+
+## 8. C6 published for the coordinated integration (7 Oct): `0bed06c2`, not installed
+
+Following the server's device handoff (`server/c6-media-admission` `fd6aad99`, four client patches on our `d1483fb4`):
+the local C6 preparation (`b9a6a3c2`) was merged into the guarded Android branch as `0bed06c2` and pushed
+fast-forward; the guard merge `80daac4b` is an ancestor and all three `vercel.json` files carry
+`git.deploymentEnabled: false`. The server integrates its series on `server/c6-integration` from this commit; this track
+reviews that and fast-forwards; both phones then build from the same commit. Nothing is installed until then.
+
+C6 contents (each reviewed here; helper reports under `docs/reports/`):
+- W-A: F-WA1 one send, one row (`phase8b-send-duplicate-flicker-2026-10-06.md`); F-WA3 a sideways swipe survives rows
+  landing under the finger (`phase8b-inbox-section-swipe-2026-10-06.md`); F-WA7a the Messages badge re-reads after this
+  device's own read; F-WA7b shared content opened from a DM returns to the conversation (`8ca9fb88`).
+- Default-size clipping (`phase8b-default-size-clipping-2026-10-06.md`, with the Overview subtitle wrapping at its own
+  size per the A16 measurement); the inbox section's scroll place waits for its own rows.
+- Owner requests: "(edited)" at the end of the words; a black edit UI with a subtle green Save and red Cancel; the down
+  button centred (out of the list, whose 10 px Android scrollbar moved the centre) with one smooth scroll all the way
+  down; DM videos play in the conversation (ProtectedVideo) instead of a file link.
+- DM pictures through ProtectedImage: the API's media answer `Cross-Origin-Resource-Policy: same-site`, which the apps'
+  origin is not, so a plain `<img>` showed "Image unavailable" on the phones (`ERR_BLOCKED_BY_RESPONSE.NotSameSite`).
+- F-WM2a camera restore: a photo taken while Android ends Rora goes back to its conversation
+  (`phase8b-camera-restore-2026-10-06.md`).
+- Owner (W-M): a DM that did not go stays in its conversation until retried or deleted and is never sent by itself; 413
+  and 415 release the journal like 400/403/404/422 (`phase8b-failed-sends-2026-10-06.md`).
+
+Checks on `0bed06c2`: `test:account-state` 261/261, `test:mobile` 188 pass (3 Mac-only skipped), legal guard 2/2, `vite
+build` passes with the private-data-plane assertion. For the integration (server notes): keep F-WA1's settle-by-
+operation rule when `0001` restructures the queue; reconcile C6's "Delete message" for stopped rows with `0001`'s
+"Remove from this phone"; C6's inline ProtectedVideo must show the sender's `_moderation.admission` state.
+
+## 9. W-M Android segment so far (run WM1, on C5)
+
+| Case | Result |
+|---|---|
+| M2 camera / picker / files | Deny shows "Camera access is off…" with Open phone settings in place; Allow while using opens the camera; Back cancels, nothing attached. **F-WM2a:** the capture was lost: Android ended Rora for memory while the camera was open (`am_proc_died` 12:26:40 local), restarted it at the start route, and `appRestoredResult` found no listener; fixed in C6, device check pending. Photo picker: cancel attaches nothing; four test squares chosen, three kept with "Up to 3 attachments per message."; one sent (server 274, 1 attachment) showed "Image unavailable" on C5 (the same-site defect, fixed in C6). File chooser: cancel, then the test file attached and removed |
+| M3 private video | Blocked: a 4.35 MB test video sent from the A16 (278) is stored but answered 404 `MEDIA_NOT_FOUND` (server brief); C5 shows it as a file link whose tap does nothing and whose Save file says "no longer available". Now the server's media-admission work (handoff A8); player checks after C6 and the server's release |
+| M5 Report (Android part) | One POST, 201, report `08449bf8-b614-4ca3-a41c-7857a41a7600`, open, reason Spam or scams, note asks for no action |
+| M6 menus / keyboard / Back / history / overlays | PASS (history walked back in order; only the root's Back leaves; menu without Create or Log out; Back closes menu, inbox, sheets, details, then the keyboard before the conversation; the keyboard overlays without resizing) |
+| M7 comments Reduce Motion | PASS (slide at normal motion; fade under Remove animations; settings restored) |
+| M8 offline draft and queue | PASS (pending, never shown sent; draft kept through leaving and a restart; one copy after reconnect). Finding: the offline start screen ("Rora can't be reached") does not retry by itself when the network returns |
+| Owner report (iPhone) | Sends lost in thread 2: nothing from 28 reached the server after 270; the vanishing of unsent rows reproduced on the A16 and fixed in C6; the iPhone-only part is with the iMac (brief) |
+| M1 TalkBack, M4 call | Pending with the owner |
+
+Briefs: `phase8b-product-readiness-android-2026-10-05-evidence/imac-brief-iphone-send-failure-2026-10-06.md`,
+`phase8b-product-readiness-android-2026-10-05-evidence/server-brief-dm-video-media-not-found-2026-10-06.md`.
 
 Owner cleanups still open from earlier rounds: discard the unsent "Shared from Rora" compose in iOS Mail (iMac) and any
 "[8B test] share check" Gmail drafts on the A16.

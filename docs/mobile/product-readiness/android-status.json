@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "W_A_DONE (16:38Z) on C5; Android automation stopped for W-I; findings F-WA1, F-WA3, F-WA7a, F-WA7b and an owner request go to C6 (local); not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-06T16:39:09Z",
+  "trackState": "W_A_DONE; C6 published as 0bed06c2 on the guarded Android branch for the server's integration with server/c6-media-admission fd6aad99 (not installed); W-M Android segment under way on C5 (M1, M4 with the owner; M3 waits for the server's media release); not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-07T19:13:56Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -224,7 +224,7 @@
     "server": "0b8e67a0 (docs, 06:04:34Z): SERVER_PREFLIGHT_WAITING_DEPENDENCIES / STEP_0_INCOMPLETE; consumed Android 09512715 and iOS 6d861170; backend 256b58db deployed (API and dispatcher), mobileTestingReadiness READY_FOR_PHONE_ONLY_CASES; website still C0 (Vercel quota and access); recommends 'START W-A — defer website checks'"
   },
   "runbook": "Coordinated Main physical acceptance (docs/parking.md, 5 Oct 2026): Step 0 preflight",
-  "checkpoint": "W_A_DONE",
+  "checkpoint": "C6_PUBLISHED_FOR_INTEGRATION",
   "preflight": {
     "verifiedAtUtc": "2026-10-06T03:16:11.757Z",
     "testBaseline": {
@@ -347,5 +347,56 @@
       "ownerRequest": "DM edit UI: 'edited' badge at the end of the text; black edit UI; subtle red Cancel, subtle green Save"
     },
     "dataChanged": "account 30 inbox read/dismissed states (steps 4-6; 3 March events read); [8B test] WA1 messages in thread 2 (229-270) and group 209 (28, 30, 54) left in place"
+  },
+  "c6": {
+    "sha": "0bed06c2",
+    "published": "fast-forward to origin/android/phase8b-device-testing; guard 80daac4b is an ancestor; three vercel.json git.deploymentEnabled false",
+    "preparation": "b9a6a3c2 (android/c6-shared-return)",
+    "installed": false,
+    "integration": "server creates server/c6-integration from this commit and merges server/c6-media-admission fd6aad99; Android reviews and fast-forwards; both phones build from the same commit",
+    "contents": [
+      "F-WA1 one send one row (sendCopies.js)",
+      "F-WA3 sideways swipe survives rows landing under the finger (swipeGestures.js)",
+      "F-WA7a Messages badge re-reads after own reads",
+      "F-WA7b shared content opened from a DM returns to the conversation",
+      "default-size clipping repair; inbox section scroll place",
+      "owner: edited badge at the end, black edit UI, green Save / red Cancel, centred smooth jump button, DM videos inline (ProtectedVideo)",
+      "DM pictures through ProtectedImage (same-site media policy refused plain img in the apps)",
+      "F-WM2a camera restore after Android ends Rora",
+      "owner: unsent DMs stay until retried or deleted, never resent by themselves; 413/415 release the journal"
+    ],
+    "checks": {
+      "test:account-state": "261/261",
+      "test:mobile": "188 pass, 3 skipped",
+      "legalGuard": "2/2",
+      "viteBuild": "pass"
+    },
+    "integrationNotes": [
+      "keep F-WA1 settle-by-operation-id when 0001 restructures reconcileSends/deliverQueuedMessage",
+      "reconcile C6 'Delete message' for stopped rows with 0001 'Remove from this phone'",
+      "C6 inline ProtectedVideo must show the sender's _moderation.admission state; a bare 404 says unavailable, never review"
+    ]
+  },
+  "wM": {
+    "run": "WM1 on C5 (A16 pr-8)",
+    "results": {
+      "M2": "camera deny/allow/cancel PASS; capture FAIL F-WM2a (fixed in C6); picker cancel and 4-chosen-3-kept PASS; picked photo sent but shown unavailable on C5 (same-site, fixed in C6); file chooser PASS",
+      "M3": "blocked: DM video 278 stored but 404 MEDIA_NOT_FOUND (server brief; handoff A8)",
+      "M5": "report 08449bf8-b614-4ca3-a41c-7857a41a7600 submitted (201, open); root no-action is the server's",
+      "M6": "PASS",
+      "M7": "PASS",
+      "M8": "PASS; finding: offline start screen does not retry by itself on reconnect",
+      "M1": "pending (owner)",
+      "M4": "pending (owner)"
+    },
+    "ownerReports": {
+      "unsentVanish": "reproduced on the A16 (refused send vanished on switching conversations, then resent itself); fixed in C6",
+      "videoAsFile": "C6 plays DM videos inline",
+      "iphoneSendsLost": "nothing from 28 in thread 2 after 270; iMac brief"
+    },
+    "briefs": [
+      "evidence/imac-brief-iphone-send-failure-2026-10-06.md",
+      "evidence/server-brief-dm-video-media-not-found-2026-10-06.md"
+    ]
   }
 }
