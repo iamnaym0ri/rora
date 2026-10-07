@@ -326,6 +326,10 @@ export async function listResourcesForVerse(
     resourceType = null,
     q = null,
     includeRemoved = false,
+    // Media safety: callers that must see an owner's pending upload (profile
+    // image validation) widen this to ['clean','pending']; default lists stay
+    // clean-only.
+    moderationStatuses = null,
     resourceIds = null,
     limit = 50,
     beforeCreatedAt = null,
@@ -343,7 +347,8 @@ export async function listResourcesForVerse(
 
   if (Array.isArray(statuses) && statuses.length) query = query.in("status", statuses);
   if (Array.isArray(allowedVisibilities)) query = query.in("visibility", allowedVisibilities);
-  if (!includeRemoved) query = query.eq("moderation_status", "clean");
+  if (Array.isArray(moderationStatuses) && moderationStatuses.length) query = query.in("moderation_status", moderationStatuses);
+  else if (!includeRemoved) query = query.eq("moderation_status", "clean");
   if (resourceType) query = query.eq("resource_type", String(resourceType));
   if (Array.isArray(resourceIds)) query = query.in("id", resourceIds.map(String));
   if (q && String(q).trim()) {

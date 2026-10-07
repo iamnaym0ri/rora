@@ -179,6 +179,16 @@ export async function moderateAtWriteTime(subject, options = {}) {
       policyVersionId: state.policy_version || null,
     };
   }
+  // A message inserted under a private media admission (contract §3.3) already
+  // carries its hold, created by the insert trigger in the same transaction.
+  // The text pass still runs, but it may only make the hold STRICTER: a clean
+  // text verdict must not write a clean baseline over the hold, and a
+  // non-clean one escalates the hold so the media release cannot publish
+  // offending text alongside cleared media.
+  const admission = subject.metadata_snapshot?.media_admission || subject.metadata_snapshot?.meta?.mediaAdmission;
+  if (subject.subject_type !== 'post' && admission && typeof admission === 'object' && admission.state !== 'released') {
+    return moderateAdmissionHeldMessage(subject, options);
+  }
   const decision = await evaluate(subject, options);
   const skipCleanBaseline = options && options.skipCleanBaseline === true;
   let persisted;
@@ -209,6 +219,57 @@ export async function moderateAtWriteTime(subject, options = {}) {
     policyVersionId: persisted.policy_version || null,
   };
   return decision;
+}
+
+function decisionFromState(state) {
+  return {
+    decision: state.decision_state,
+    visibility: state.visibility_state,
+    reasonCodes: state.reason_codes || [],
+    confidenceScores: state.confidence_scores || {},
+    policyVersionId: state.policy_version || null,
+  };
+}
+
+/**
+ * The text half of an admission-held message. Never lowers the hold, never
+ * writes a clean baseline, never releases. A non-clean verdict escalates the
+ * hold to quarantine (or removal for a hard-policy hit) through the optimistic
+ * automated writer, so a moderator's concurrent decision is not overwritten.
+ */
+async function moderateAdmissionHeldMessage(subject, options = {}) {
+  const state = await repository.getSubjectState(subject.subject_type, subject.subject_id);
+  // The insert trigger writes the hold in the insert's transaction, so a
+  // missing row means the admission trigger is absent: fail closed rather than
+  // writing a visible baseline for unscreened media.
+  if (!state) throw new Error('Media admission hold state is unavailable');
+  const decision = await evaluate(subject, options);
+  // Any non-clean text verdict (flagged included) goes to a person: the media
+  // release would otherwise publish the text with the flag erased, which is
+  // the same rule the publication gate applies to a post's text hit.
+  if (decision.decision === DECISION_STATES.CLEAN) return decisionFromState(state);
+  const removed = decision.visibility === VISIBILITY_STATES.REMOVED;
+  const updates = {
+    visibility_state: removed ? VISIBILITY_STATES.REMOVED : VISIBILITY_STATES.QUARANTINED,
+    decision_state: removed ? DECISION_STATES.ACTIONED : DECISION_STATES.PENDING_REVIEW,
+    reason_codes: [...new Set([...(state.reason_codes || []), ...(decision.reasonCodes || [])])],
+    confidence_scores: { ...(state.confidence_scores || {}), ...(decision.confidenceScores || {}) },
+    policy_version: decision.policyVersionId || state.policy_version || null,
+    metadata: { ...(state.metadata || {}), admissionTextEscalatedAt: new Date().toISOString() },
+  };
+  const changed = await repository.updateAutomatedSubjectState(subject.subject_type, subject.subject_id, state, updates);
+  if (!changed) return decisionFromState(await repository.getSubjectState(subject.subject_type, subject.subject_id) || state);
+  recordSystemEvent({
+    subjectType: subject.subject_type,
+    subjectId: subject.subject_id,
+    eventType: removed ? MOD_EVENT_TYPES.AUTO_REMOVED : MOD_EVENT_TYPES.AUTO_QUARANTINED,
+    previousState: { visibility: state.visibility_state, decision: state.decision_state },
+    newState: { visibility: updates.visibility_state, decision: updates.decision_state, admission: 'text_escalation' },
+    reasonCodes: decision.reasonCodes,
+    policyVersion: decision.policyVersionId,
+  }).catch((err) => logger.error({ err, context: "moderationAudit" }, "Moderation audit event failed"));
+  await dispatchMediaInvalidation();
+  return decisionFromState(changed);
 }
 
 // ─── Internal Classifiers ───────────────────────────────────────────

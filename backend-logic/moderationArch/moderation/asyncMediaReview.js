@@ -9,6 +9,7 @@ import { supabase } from "../../shared/db.js";
 import { recordSystemEvent } from "../shared/audit.js";
 import * as policyService from "./policyService.js";
 import { logger } from "../../shared/logger.js";
+import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
 import {
   VISIBILITY_STATES,
   DECISION_STATES,
@@ -34,6 +35,8 @@ import {
  */
 export async function queueForMediaReview(subject) {
   const mediaEnabled = await policyService.isClassifierEnabled("mediaScanning");
+  // Disabling media scanning in policy never approves media (D-005). Items
+  // admitted under a hold simply stay held for a person; nothing is released.
   if (!mediaEnabled) return;
 
   // Main stores { visualMedia: [url, ...] }; Verse/chat also use arrays or
@@ -80,6 +83,9 @@ export async function queueForMediaReview(subject) {
       { subjectType: subject.subject_type, subjectId: subject.subject_id, count: rows.length },
       "Queued media for safety review",
     );
+    // Contract §4.4: wake the worker after the job commits instead of waiting
+    // for its 60 s sweep. Best effort; the sweep remains the recovery path.
+    requestMediaWorkerDispatch();
   } catch (err) {
     logger.error(
       { err, subjectType: subject.subject_type, subjectId: subject.subject_id },

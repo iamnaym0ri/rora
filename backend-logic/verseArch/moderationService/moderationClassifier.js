@@ -6,17 +6,22 @@
 // and asks what happens when it fails. Repository truth is different in a way
 // that decides this file's whole shape:
 //
-//   * Vision lives in the PYTHON EMBED WORKER (`embed-worker/rora_embed_worker.py`),
-//     not in this process. It is called from the worker's own `/process` queue
-//     loop as it embeds an image, and its SafeSearch verdict is written into
-//     `moderation_subject_state`.
-//   * The worker exposes exactly three endpoints — `/embed/text`,
-//     `/embed/image`, `/process`. THERE IS NO CLASSIFY ENDPOINT. Nothing in
-//     this process can ask "is this image safe"; it can only read a verdict the
-//     worker already reached.
-//   * The worker FAILS OPEN on any Vision error: `check_image_safety` returns
-//     `{}`, the image is counted as a safety error and skipped, and no
-//     `moderation_subject_state` row records that it was never looked at.
+//   * Vision (images) and Video Intelligence (video) live in the PYTHON EMBED
+//     WORKER (`embed-worker/`), not in this process. The worker drains
+//     `moderation_media_jobs` (`POST /moderation/dispatch` wakes it; its
+//     essential tick is the recovery sweep) and writes its verdict through
+//     `media_safety_apply_automated_decision_v1` / the publication-gate release
+//     into `moderation_subject_state` and `media_admissions`.
+//   * The worker has no "is this image safe" call for this process to make
+//     (its endpoints are `/embed/text`, `/embed/image`, `/process`,
+//     `/moderation/scan-media`, `/moderation/dispatch`). This service can only
+//     read a verdict the worker already reached.
+//   * A check that cannot run is NOT a pass (media safety, 2026-10): new media
+//     is admitted held, and a required capability that errors, times out or is
+//     unconfigured leaves the subject held with an operational reason
+//     (`screening_unavailable`, `required_capability_unavailable`) for retry
+//     and then for a person. The old fail-open path — a Vision error returning
+//     `{}` and the image skipped with no state recorded — no longer exists.
 //
 // So the image half of a verdict is not something this service performs — it is
 // something it READS. That is not a workaround; given 5a §I12 (an

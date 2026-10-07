@@ -86,9 +86,15 @@ function sendFailure(res, err, context) {
  * in production — and the gate has already re-proved the Work's visibility, so
  * the authorised response is explicitly embeddable.
  */
+// Media safety (M04.7): a public Work image used `private, max-age=60`, so a
+// browser could keep showing it for up to a minute after the Work (or its
+// image) was held or removed. `no-cache` keeps the cheap conditional request
+// (the streamer answers 304 from the ETag) while every reuse re-runs the gate.
+const PUBLIC_WORK_IMAGE_CACHE = "private, no-cache";
+
 async function streamImageAccess(req, res, result, { publicScope }, deps = {}) {
   const stream = deps.streamStorageObject || streamStorageObject;
-  res.set("Cache-Control", publicScope ? "private, max-age=60" : "private, no-store");
+  res.set("Cache-Control", publicScope ? PUBLIC_WORK_IMAGE_CACHE : "private, no-store");
   res.set("Cross-Origin-Resource-Policy", "cross-origin");
   try {
     await stream({
@@ -98,7 +104,7 @@ async function streamImageAccess(req, res, result, { publicScope }, deps = {}) {
       objectKey: result.target.objectKey,
       // The gate's own policy wins; the streamer must not substitute a public
       // media policy for a Work whose visibility is the authority.
-      cacheControl: publicScope ? "private, max-age=60" : "private, no-store",
+      cacheControl: publicScope ? PUBLIC_WORK_IMAGE_CACHE : "private, no-store",
       corp: CORP.PUBLIC,
       contentType: result.target.mimeType || undefined,
       // Work images render inline on a wall. No disposition, exactly as before.

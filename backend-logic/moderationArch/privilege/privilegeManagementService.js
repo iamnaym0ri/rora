@@ -19,6 +19,7 @@ import {
   invalidatePrivilegedSessionsFor,
 } from "./privilegeSafetyGuard.js";
 import { logger } from "../../shared/logger.js";
+import { isSafetySystemActor } from "./privilegeAuthService.js";
 import {
   PRIVILEGE_TIERS,
   PRIV_ACCOUNT_STATUSES,
@@ -26,6 +27,22 @@ import {
   PRIV_AUDIT_TARGETS,
   validatePasswordPolicy,
 } from "../shared/contracts.js";
+
+/**
+ * The safety system actor exists only to attribute automated case handoffs
+ * (media safety M10.1). It must never become login-capable: no credential
+ * reset, reactivation, tier change or network allowlist through the portal.
+ * Login, session validation and step-up already refuse it
+ * (privilegeAuthService.isSafetySystemActor); this closes the account-management
+ * door. Retiring the account itself is an owner/DB step.
+ */
+function assertNotSafetySystemActor(targetAccountId) {
+  if (isSafetySystemActor(targetAccountId)) {
+    throw Object.assign(new Error("The safety system actor is not an interactive account"), {
+      status: 403, code: "safety_system_actor_not_interactive",
+    });
+  }
+}
 
 /**
  * Create a new privileged account (promotion).
@@ -181,6 +198,7 @@ export async function revokeAccount(actor, targetAccountId, reqContext = {}) {
  * Reactivate a suspended account (not revoked).
  */
 export async function reactivateAccount(actor, targetAccountId, reqContext = {}) {
+  assertNotSafetySystemActor(targetAccountId);
   const target = await accountModel.getAccountById(targetAccountId);
   if (!target) throw Object.assign(new Error("Account not found"), { status: 404 });
 
@@ -214,6 +232,7 @@ export async function reactivateAccount(actor, targetAccountId, reqContext = {})
  * Demote a privileged account (Admin → Mod, or revoke).
  */
 export async function demoteAccount(actor, targetAccountId, newTier, reqContext = {}) {
+  assertNotSafetySystemActor(targetAccountId);
   const target = await accountModel.getAccountById(targetAccountId);
   if (!target) throw Object.assign(new Error("Account not found"), { status: 404 });
 
@@ -282,6 +301,7 @@ export async function listAccounts(actor, { tier = null, includeInactive = false
  * Reset credentials for a target account.
  */
 export async function resetCredentials(actor, targetAccountId, { newPassword = null, resetTotp = false }, reqContext = {}) {
+  assertNotSafetySystemActor(targetAccountId);
   const target = await accountModel.getAccountById(targetAccountId);
   if (!target) throw Object.assign(new Error("Account not found"), { status: 404 });
 
@@ -339,6 +359,7 @@ export async function resetCredentials(actor, targetAccountId, { newPassword = n
  * Admin can edit Mod allowlists; Root can edit any.
  */
 export async function updateIpAllowlist(actor, targetAccountId, ipAllowlist, reqContext = {}) {
+  assertNotSafetySystemActor(targetAccountId);
   const target = await accountModel.getAccountById(targetAccountId);
   if (!target) throw Object.assign(new Error("Account not found"), { status: 404 });
 

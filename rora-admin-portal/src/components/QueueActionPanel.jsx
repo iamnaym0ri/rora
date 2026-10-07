@@ -5,6 +5,14 @@ import ReasonCodeField from "./ReasonCodeField.jsx";
 import StatusBadge from "./StatusBadge.jsx";
 import OperatorLabel from "./OperatorLabel.jsx";
 import { formatOrigin, formatReasonCode, formatScore, formatSubjectType, getTopConfidence } from "../lib/format.js";
+import {
+  ADMISSION_STAGE_LABEL,
+  GUARD_REFUSALS,
+  RESTRICTED_GUARD_MESSAGE,
+  admissionStageOf,
+  isChildSafetyRestricted,
+  maySafetyOperate,
+} from "../lib/mediaSafety.js";
 
 const ACTIONS = {
   clear: { label: "Clear", permission: "clear_content", tone: "secondary", effect: "Clears the moderation decision and restores normal visibility." },
@@ -69,9 +77,15 @@ export default function QueueActionPanel({
 
   const top = getTopConfidence(item.confidence_scores);
   const isSeedAsset = item.subject_type === "seed_asset";
+  // Child-safety restricted items are cleared only by a safety operator; the
+  // server enforces it (moderationDecisionGuard.js) and this says so up front.
+  const restricted = isChildSafetyRestricted(item);
+  const lowerBlocked = restricted && !maySafetyOperate(can);
+  const stage = admissionStageOf(item);
   const available = Object.entries(ACTIONS).filter(([key, action]) => {
     if (key === "soft-hide" && isSeedAsset) return false;
     if (key === "clear" && item.subject_type === "post") return false;
+    if (key === "clear" && lowerBlocked) return false;
     return can(action.permission);
   });
   const meta = pending ? ACTIONS[pending] : null;
@@ -85,7 +99,7 @@ export default function QueueActionPanel({
       setReasonCodes([]);
       setNote("");
     } catch (failure) {
-      setError(failure?.message || "The action failed.");
+      setError(GUARD_REFUSALS[failure?.code] || failure?.message || "The action failed.");
     }
   }
 
@@ -123,9 +137,19 @@ export default function QueueActionPanel({
 
         <div className="tag-list">
           {(item.reason_codes || []).map((code) => (
-            <StatusBadge key={code} tone="neutral">{formatReasonCode(code)}</StatusBadge>
+            <StatusBadge key={code} tone={code === "csam_suspected_derived" ? "warning" : "neutral"}>{formatReasonCode(code)}</StatusBadge>
           ))}
         </div>
+
+        {stage ? (
+          <p className="screen-note" data-admission-stage={stage}>
+            {ADMISSION_STAGE_LABEL[stage]}
+            {stage === "checking" ? " — the automated check has not answered yet; nothing has been found." : " — a person decides this item."}
+          </p>
+        ) : null}
+        {restricted ? (
+          <p className="screen-note screen-note--warning" role="note">{RESTRICTED_GUARD_MESSAGE}</p>
+        ) : null}
 
         {/* Long evidence stays inspectable — the full subject, its media, its
             reports and its audit trail are one click away and keep a return

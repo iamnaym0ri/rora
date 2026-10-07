@@ -13,6 +13,7 @@ import {filterContactContent} from '../../roraArch/services/contactBoundary.js';
  */
 
 import * as repository from "./repository.js";
+import { holdStageOf } from "./publicationGate.js";
 import { filterLifecycleContent } from "../../roraArch/models/lifecycleVisibility.js";
 import {
   VISIBILITY_STATES,
@@ -170,6 +171,7 @@ export async function annotateContentPackets(packets, {
         removalReasonCode: (isOwner || isPrivileged) && modState?.reason_codes?.length
           ? modState.reason_codes[0]
           : null,
+        ...((isOwner || isPrivileged) ? (describeAdmission(modState) || {}) : {}),
       },
     };
 
@@ -196,14 +198,14 @@ function annotateItem(item, modState, { viewerUserId, viewerTier, reportedByView
   if (visibility === VISIBILITY_STATES.REMOVED) {
     if (isPrivileged) {
       // Mods/admins/root see full content + audit markers
-      return addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility: "full_audit" });
+      return addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility: "full_audit", ownerOrPrivileged: true });
     }
     if (isOwner) {
       // Owner sees redacted version with "Removed" notice
       return addModerationFields(
         redactContent(item),
         modState,
-        { reportedByViewer, subjectType, viewerVisibility: "removed_notice" }
+        { reportedByViewer, subjectType, viewerVisibility: "removed_notice", ownerOrPrivileged: true }
       );
     }
     // Normal viewers: stripped body only
@@ -216,34 +218,38 @@ function annotateItem(item, modState, { viewerUserId, viewerTier, reportedByView
 
   if (visibility === VISIBILITY_STATES.QUARANTINED || modState?.decision_state === DECISION_STATES.PENDING_REVIEW) {
     if (isPrivileged) {
-      return addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility: "full_audit" });
+      return addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility: "full_audit", ownerOrPrivileged: true });
     }
     if (isOwner) {
-      return addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility: "under_review_notice" });
+      return addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility: "under_review_notice", ownerOrPrivileged: true });
     }
     return null; // not returned to normal viewers
   }
 
   if (visibility === VISIBILITY_STATES.SOFT_HIDDEN) {
     if (isPrivileged) {
-      return addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility: "full_audit" });
+      return addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility: "full_audit", ownerOrPrivileged: true });
     }
     if (isOwner) {
-      return addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility: "own_content" });
+      return addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility: "own_content", ownerOrPrivileged: true });
     }
     return null; // omitted from feeds for normal viewers
   }
 
-  // Visible content — add moderation annotation fields
-  return addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility: "full" });
+  // Visible content — add moderation annotation fields. Its owner also learns
+  // that an admitted submission was released.
+  return addModerationFields(item, modState, {
+    reportedByViewer, subjectType, viewerVisibility: "full", ownerOrPrivileged: Boolean(isOwner || isPrivileged),
+  });
 }
 
 /**
  * Add moderation annotation fields to an item.
  */
-function addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility }) {
+function addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility, ownerOrPrivileged = false }) {
   const visibility = modState?.visibility_state || VISIBILITY_STATES.VISIBLE;
   const sid = String(item.id || item.subject_id || "");
+  const admissionFields = ownerOrPrivileged ? describeAdmission(modState) : null;
 
   return {
     ...item,
@@ -261,7 +267,54 @@ function addModerationFields(item, modState, { reportedByViewer, subjectType, vi
         viewerVisibility === "full_audit" || viewerVisibility === "removed_notice"
           ? modState?.reason_codes?.[0] || null
           : null,
+      // Owner/privileged only, additive (contract §4.3). `viewerVisibility`
+      // above is unchanged so C5 clients keep working.
+      ...(admissionFields || {}),
     },
+  };
+}
+
+/**
+ * The owner-facing admission state of a held (or decided) submission:
+ *   admission = { state: checking | awaiting_review | refused | released, since, reasonCode? }
+ *   review    = { stage: automated | human }
+ *
+ * "Checking" is the automated stage (a scan that has not answered yet);
+ * "awaiting review" is a person's queue. A post gate hold distinguishes them
+ * by whether the worker could release it on its own (`holdStageOf`); a message
+ * admission records its state in `metadata.admission` (contract §3.3).
+ * Returns null for content that was never admitted under a hold.
+ */
+export function describeAdmission(modState) {
+  if (!modState) return null;
+  const metadata = modState.metadata && typeof modState.metadata === "object" ? modState.metadata : {};
+  const admission = metadata.admission && typeof metadata.admission === "object" ? metadata.admission : null;
+  const gate = metadata.publicationGate && typeof metadata.publicationGate === "object" ? metadata.publicationGate : null;
+  if (!admission && !gate) return null;
+  const visibility = modState.visibility_state || VISIBILITY_STATES.VISIBLE;
+  const decision = modState.decision_state || DECISION_STATES.CLEAN;
+  const codes = Array.isArray(modState.reason_codes) ? modState.reason_codes : [];
+  // The database's hold marker records `heldAt`; a gate block records `heldAt` too.
+  const since = admission?.since || admission?.heldAt || admission?.admittedAt || gate?.heldAt
+    || modState.updated_at || modState.created_at || null;
+
+  let state;
+  if (visibility === VISIBILITY_STATES.REMOVED) state = "refused";
+  else if (visibility === VISIBILITY_STATES.VISIBLE && decision !== DECISION_STATES.PENDING_REVIEW) state = "released";
+  else if (visibility === VISIBILITY_STATES.QUARANTINED) state = "awaiting_review";
+  else if (admission?.state === "awaiting_review" || admission?.state === "checking") state = admission.state;
+  else if (gate) state = holdStageOf(gate) === "automated" ? "checking" : "awaiting_review";
+  else state = "awaiting_review";
+
+  const reasonCode = state === "released" ? null
+    : admission?.reasonCode || codes[0] || (Array.isArray(gate?.reasonCodes) ? gate.reasonCodes[0] : null) || null;
+  const stage = state === "checking" ? "automated"
+    : state === "refused" && !modState.actioned_by ? "automated"
+      : state === "released" && !metadata.humanClearedAt && !modState.actioned_by ? "automated"
+        : "human";
+  return {
+    admission: { state, since, ...(reasonCode ? { reasonCode } : {}) },
+    review: { stage },
   };
 }
 

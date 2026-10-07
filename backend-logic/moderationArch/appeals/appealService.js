@@ -1,3 +1,4 @@
+import { admissionMarkerOf, decideHeldAdmission, HUMAN_DECISIONS } from "../mediaSafety/humanAdmissionDecision.js";
 import { getPostReviewSnapshot, decideReviewedPost } from "../privilege/reviewedPostService.js";
 /**
  * Appeal Service (V2)
@@ -174,21 +175,47 @@ export async function overturnAppeal(appealId, notes, callerAccount, reviewConte
   if (!appeal) throw Object.assign(new Error("Appeal not found"), { status: 404 });
 
   if (appeal.subject_type === "post") {
-    const { onReviewedDecision, ...decisionContext } = reviewContext;
+    const { onReviewedDecision, restricted: _restricted, ...decisionContext } = reviewContext;
     const result = await decideReviewedPost({ postId: appeal.subject_id, action: "overturn", appealId,
       actor: callerAccount, note: notes, ...decisionContext });
     onReviewedDecision?.(result);
     return result.appeal;
   }
 
-  // Restore the content via repository-enforced scope check
+  // Restore the content via repository-enforced scope check. An
+  // admission-held subject becomes visible only through the database's
+  // human-decision/release path (media safety contract §3.4); its event is
+  // written in that transaction.
+  let viaAdmission = false;
   const { prev } = await repository.restoreSubject(
     appeal.subject_type,
     appeal.subject_id,
     { actorAccountId: callerAccount.id, actorTier: callerAccount.tier },
+    {
+      apply: async (current) => {
+        const marker = admissionMarkerOf(current);
+        if (!marker) {
+          return repository.updateSubjectState(appeal.subject_type, appeal.subject_id, {
+            visibility_state: VISIBILITY_STATES.VISIBLE,
+            decision_state: DECISION_STATES.CLEAN,
+            actioned_by: callerAccount.id,
+          });
+        }
+        const decision = await decideHeldAdmission({
+          marker, decision: HUMAN_DECISIONS.CLEAR, actor: callerAccount,
+          sessionId: reviewContext.sessionId || null, ipAddress: reviewContext.ipAddress || null,
+          note: `Appeal overturned: ${notes || ""}`,
+          // The router's guard already required a safety operator for a
+          // restricted subject; the database re-checks the tier.
+          restricted: reviewContext.restricted === true,
+        });
+        viaAdmission = true;
+        return decision.subjectState || repository.getSubjectState(appeal.subject_type, appeal.subject_id);
+      },
+    },
   );
 
-  if (prev) {
+  if (prev && !viaAdmission) {
     recordPrivilegedEvent({
       subjectType: appeal.subject_type,
       subjectId: appeal.subject_id,

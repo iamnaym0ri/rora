@@ -26,7 +26,12 @@ const policy = {
 const set = (next) => Object.assign(policy, next);
 
 const gate = await import("../moderationArch/moderation/publicationGate.js");
-const screen = (args) => gate.screenForPublication({ ...args, policy });
+// These cases exercise the LEGACY decision table: what the gate does when the
+// authoritative stage lookup is unavailable and only URL extensions are known.
+// Authoritative MIME classification, digest binding and external URLs are
+// covered by tests/modMediaSafetyPublicationGate.contract.mjs.
+const legacyResolver = async () => { throw new Error("stage lookup unavailable in this decision-table test"); };
+const screen = (args) => gate.screenForPublication({ resolveMedia: legacyResolver, ...args, policy });
 
 const IMG = ["https://cdn.invalid/a/b/photo.jpg"];
 const VIDEO = ["https://cdn.invalid/a/b/clip.mp4"];
@@ -131,14 +136,23 @@ await withEnv(withProvider, async () => {
     "the verdict is asynchronous; an unfinished check is not a pass");
 });
 
-// ── Turning media scanning off in policy is a decision, and it is honoured ───
+// ── Turning media scanning off in policy never approves media (D-005) ───────
+//
+// Changed deliberately (media-safety M04): this used to APPROVE media
+// unscreened and skip the queue — one policy toggle away from publish-first.
+// Disabling scanning now holds the media as a required check that cannot run.
 
 set({ classifiers: { textPatternMatching: true, mediaScanning: false } });
-await withEnv(noProvider, async () => {
-  const result = await screen({ mediaUrls: IMG });
-  assert.equal(result.outcome, gate.GATE_OUTCOMES.APPROVED);
-  assert.equal(result.checks.media.required, false);
-});
+for (const env of [noProvider, withProvider]) {
+  await withEnv(env, async () => {
+    const result = await screen({ mediaUrls: IMG });
+    assert.equal(result.outcome, gate.GATE_OUTCOMES.HELD);
+    assert.equal(result.holdReason, gate.HOLD_REASONS.PROVIDER_UNAVAILABLE);
+    assert.equal(result.operationalError, "required_capability_unavailable");
+    assert.equal(result.checks.media.required, true, "media is always a required check");
+    assert.equal(result.checks.media.policyEnabled, false);
+  });
+}
 set({ classifiers: { textPatternMatching: true, mediaScanning: true } });
 
 // ── The gate block, and what the trigger reads ──────────────────────────────
@@ -283,7 +297,7 @@ const { validatePolicyConfig } = await import("../moderationArch/moderation/poli
   ];
   for (const [label, env, media, reason] of cases) {
     await withEnv(env, async () => {
-      const result = await gate.screenForPublication({ text: "an ordinary caption", mediaUrls: media, policy: live });
+      const result = await gate.screenForPublication({ text: "an ordinary caption", mediaUrls: media, policy: live, resolveMedia: legacyResolver });
       assert.equal(result.outcome, gate.GATE_OUTCOMES.HELD, label);
       assert.equal(result.holdReason, reason, label);
       assert.notEqual(result.outcome, gate.GATE_OUTCOMES.APPROVED,

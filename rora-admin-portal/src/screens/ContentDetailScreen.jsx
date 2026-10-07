@@ -2,6 +2,7 @@ import PageHeading from "../components/PageHeading.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import JsonBlock from "../components/JsonBlock.jsx";
+import { ADMISSION_STAGE_LABEL, RESTRICTED_GUARD_MESSAGE, admissionStageOf, isChildSafetyRestricted } from "../lib/mediaSafety.js";
 import ModerationActionBar from "../components/ModerationActionBar.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
@@ -407,12 +408,27 @@ export default function ContentDetailScreen() {
             <h2>Reason codes</h2>
             <div className="tag-list">
               {(modState.reason_codes || []).map((reasonCode) => (
-                <StatusBadge key={reasonCode} tone="neutral">
+                <StatusBadge key={reasonCode} tone={reasonCode === "csam_suspected_derived" ? "warning" : "neutral"}>
                   {formatReasonCode(reasonCode)}
                 </StatusBadge>
               ))}
             </div>
+            {isChildSafetyRestricted(modState) ? (
+              <p className="screen-note screen-note--warning" role="note">{RESTRICTED_GUARD_MESSAGE}</p>
+            ) : null}
           </div>
+
+          {admissionStageOf(modState) ? (
+            <div className="detail-panel__section" data-admission-stage={admissionStageOf(modState)}>
+              <h2>Media admission</h2>
+              <p>
+                {ADMISSION_STAGE_LABEL[admissionStageOf(modState)]}
+                {admissionStageOf(modState) === "checking"
+                  ? ". The automated check has not answered yet; nothing has been found. Recipients see nothing until it is released."
+                  : ". A person decides this item. Clearing it releases it to its recipients through the media release path."}
+              </p>
+            </div>
+          ) : null}
 
           {latestModerationNote ? (
             <div className="detail-panel__section">

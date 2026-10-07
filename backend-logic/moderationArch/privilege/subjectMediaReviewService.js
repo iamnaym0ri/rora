@@ -21,8 +21,9 @@
  *   · the object is one the subject's own row references (resolved here from
  *     the database, never taken from the request), registered as Rora-owned,
  *     not erased and not being removed;
- *   · CHILD-SAFETY MATERIAL IS NEVER SERVED: a subject with a `csam` reason, a
- *     `csam` report or a child-safety case that was not closed without
+ *   · CHILD-SAFETY MATERIAL IS NEVER SERVED: a subject carrying any code in
+ *     the restricted child-safety set (CHILD_SAFETY_RESTRICTED_CODES), a report
+ *     with such a code, or a child-safety case that was not closed without
  *     escalation gets no bytes at any tier, matching the case view's rule
  *     ("object keys are included because an operator acts on them; bytes never
  *     are", childSafetyCaseService.getCase).
@@ -56,7 +57,7 @@ import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { canDo } from "./privilegePolicyGate.js";
 import * as auditService from "./privilegeAuditService.js";
-import { ALL_SUBJECT_TYPES, PRIV_AUDIT_TARGETS } from "../shared/contracts.js";
+import { ALL_SUBJECT_TYPES, CHILD_SAFETY_RESTRICTED_CODES, PRIV_AUDIT_TARGETS, hasRestrictedChildSafetyCode } from "../shared/contracts.js";
 import { objectsForPost, ownedMediaIdsForPost } from "../../mediaArch/mediaRestrictions.js";
 import { resolveOwnMediaUrl, resolveTrustedStorageUrl } from "../../mediaArch/mediaReference.js";
 import { CACHE_POLICY, MEDIA_ERROR, bucketEntryForName, isSafeObjectKey } from "../../mediaArch/mediaContract.js";
@@ -69,13 +70,21 @@ export const OPEN_REPORT_STATUSES = Object.freeze(["open", "under_review", "esca
 export const OPEN_APPEAL_STATUSES = Object.freeze(["open", "under_review", "escalated"]);
 export const AUDIT_WINDOW_MS = 10 * 60 * 1000;
 export const MAX_REVIEW_OBJECTS = 32;
-const CHILD_SAFETY_REASON = "csam";
+// One restricted set for byte withholding, clear guards, queue filters and the
+// worker (contract §2): `csam`, `csam_match`, `csam_uncertain`, the legacy
+// `csam_suspected_derived` and `child_safety_review_priority`. Matching only
+// `csam` served the other four.
+const isRestrictedCode = (code) => CHILD_SAFETY_RESTRICTED_CODES.has(String(code ?? ""));
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NUMERIC = /^[1-9][0-9]{0,18}$/;
 // The id shape each subject table uses. Anything else names no subject.
+// A pending profile slot is its own subject, `<id>:<slot>` (media safety
+// contract §3.4): a held picture is reviewed without holding the account.
+const PROFILE_OR_SLOT = /^[1-9][0-9]{0,18}(?::[a-z_]{1,40})?$/;
+const SLOT_ID = /^[1-9][0-9]{0,18}:[a-z_]{1,40}$/;
 const SUBJECT_ID_SHAPE = Object.freeze({
-  post: NUMERIC, comment: NUMERIC, main_dm_message: NUMERIC, user_profile: NUMERIC, verse_profile: NUMERIC,
+  post: NUMERIC, comment: NUMERIC, main_dm_message: NUMERIC, user_profile: PROFILE_OR_SLOT, verse_profile: PROFILE_OR_SLOT,
   verse_dm_message: UUID, verse_chat_message: UUID, seed_asset: UUID,
 });
 
@@ -108,9 +117,8 @@ export async function decideSubjectMediaReview({ actor, subjectType, subjectId }
     rowsOf(db.from("child_safety_cases").select("state").eq("subject_type", subjectType).eq("subject_id", id).limit(20)),
   ]);
 
-  const reasons = Array.isArray(state?.reason_codes) ? state.reason_codes : [];
-  if (reasons.includes(CHILD_SAFETY_REASON)
-    || (reports || []).some((r) => r.reason_code === CHILD_SAFETY_REASON)
+  if (hasRestrictedChildSafetyCode(state?.reason_codes)
+    || (reports || []).some((r) => isRestrictedCode(r.reason_code))
     || (cases || []).some((c) => c.state !== "closed_no_escalation")) {
     return deny("child_safety_bytes_withheld");
   }
@@ -167,7 +175,8 @@ function entriesFor(subjectType, row) {
       ...list(row.attachments),
     ];
     case "user_profile": return [row.profile_picture, row.banner_picture, row.background_image].filter(Boolean);
-    case "verse_profile": return [row.profiledata?.profilePicture, row.profiledata?.banner].filter(Boolean);
+    case "verse_profile": return [row.profiledata?.pfp, row.profiledata?.profilePicture, row.profiledata?.avatarUrl, row.profiledata?.banner]
+      .filter((value) => typeof value === "string" && value);
     case "seed_asset": return [
       ...(row.storage_object_key ? [{ objectKey: row.storage_object_key }] : []),
       ...[row.image_url, row.thumb_url].filter(Boolean),
@@ -221,9 +230,23 @@ function referencesOf(subjectType, row) {
 export async function subjectReviewObjects(subjectType, subjectId, { db = supabase } = {}) {
   const spec = SUBJECT_MEDIA[subjectType];
   if (!spec || !isReviewSubject(subjectType, subjectId)) return { items: [], withheld: 0 };
-  const row = await rowsOf(db.from(spec.table).select(spec.columns).eq(spec.key, String(subjectId)).maybeSingle());
-  if (!row) return { items: [], withheld: 0 };
-  const { found, ownedIds } = referencesOf(subjectType, row);
+  let found;
+  let ownedIds;
+  if (SLOT_ID.test(String(subjectId))) {
+    // A pending slot's objects are named by its open admission, not by the
+    // live row (which keeps the last released picture until release).
+    const admission = await rowsOf(db.from("media_admissions").select("objects")
+      .eq("subject_type", subjectType).eq("subject_id", String(subjectId))
+      .in("state", ["checking", "awaiting_review"]).order("admitted_at", { ascending: false }).limit(1).maybeSingle());
+    if (!admission) return { items: [], withheld: 0 };
+    found = [];
+    ownedIds = new Set((Array.isArray(admission.objects) ? admission.objects : [])
+      .map((o) => String(o?.objectId || "").toLowerCase()).filter((id) => UUID.test(id)));
+  } else {
+    const row = await rowsOf(db.from(spec.table).select(spec.columns).eq(spec.key, String(subjectId)).maybeSingle());
+    if (!row) return { items: [], withheld: 0 };
+    ({ found, ownedIds } = referencesOf(subjectType, row));
+  }
 
   // `/media/owned/<id>` names an object by id; recover its key from the registry.
   if (ownedIds.size) {

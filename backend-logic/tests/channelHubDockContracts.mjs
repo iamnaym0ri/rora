@@ -286,6 +286,7 @@ test("authoritative unread count uses the explicit sender relationship and same-
     eq(field, value) { calls.push(["eq", field, value]); return this; },
     neq(field, value) { calls.push(["neq", field, value]); return this; },
     gt(field, value) { calls.push(["gt", field, value]); return this; },
+    not(field, operator, value) { calls.push(["not", field, operator, value]); return this; },
   };
   const client = {
     from(table) {
@@ -317,6 +318,10 @@ test("authoritative unread count uses the explicit sender relationship and same-
     calls.find(([kind, field]) => kind === "eq" && field === "sender.verse_id"),
     ["eq", "sender.verse_id", VERSE_ID],
   );
+  // Media safety (contract §3.2): unread is counted in delivery order, and a
+  // message held under a media admission (visible_at NULL) is not unread.
+  assert.deepEqual(calls.find(([kind]) => kind === "not"), ["not", "visible_at", "is", null]);
+  assert.deepEqual(calls.find(([kind]) => kind === "gt"), ["gt", "visible_at", "2026-07-23T17:50:00.000Z"]);
 });
 
 for (const [label, options, expectedCode, expectedStatus] of [

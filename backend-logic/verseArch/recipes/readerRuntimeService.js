@@ -1338,6 +1338,7 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
       next: { text: nextBody, media: existing.media, metadata: { ...existing.metadata, reader: nextReader } },
       postId: existing.id,
       surface: "reader_work_edit",
+      ownerUserId: existing.user_id ?? null,
     });
     if (editGate.decision === EDIT_DECISIONS.REFUSED) {
       throw new ReaderRuntimeError("content_refused", editGate.safeReason, 422);

@@ -1072,7 +1072,18 @@ export async function createShowcaseWork({ verseId, userId, body }) {
   if (!verseType) {
     throw new ShowcaseRuntimeError("SHOWCASE_CONTEXT_INVALID", "This Showcase has no resolved verse type.", 503);
   }
-  const gate = await screenForPublication({ metadata: { showcase }, surface: "showcase_work" });
+  // The Work image is a Resource admitted on its own (served only once
+  // `clean`); the gate records it — and any attached Resources — as gated
+  // media rather than screening the Work's metadata alone.
+  const gate = await screenForPublication({
+    metadata: { showcase },
+    surface: "showcase_work",
+    ownerUserId: context.userId,
+    resources: [
+      { id: String(showcase.coverResourceId), moderationStatus: validated.moderationStatuses?.[0] || "clean" },
+      ...(Array.isArray(showcase.resourceIds) ? showcase.resourceIds : []).map((id) => ({ id: String(id), moderationStatus: "clean" })),
+    ],
+  });
   if (gate.outcome === GATE_OUTCOMES.REJECTED) {
     throw new ShowcaseRuntimeError("content_refused", gate.safeReason, 422);
   }
@@ -1209,6 +1220,7 @@ export async function mutateShowcaseWork({ verseId, userId, workId, operation, b
       next: { text: existing.text_content, media: existing.media, metadata: { ...existing.metadata, showcase: patch.showcase } },
       postId: existing.id,
       surface: "showcase_work_edit",
+      ownerUserId: context.userId,
     });
     if (editGate.decision === EDIT_DECISIONS.REFUSED) {
       throw new ShowcaseRuntimeError("content_refused", editGate.safeReason, 422);

@@ -1,4 +1,5 @@
 import { supabase } from "../../../shared/db.js";
+import { withDeliveryOrder } from "../../shared/messageDeliveryOrder.js";
 import { attachmentModel } from "../attachments/attachmentModel.js";
 import { openMessageRows } from "../../../roraArch/contracts/protectedConversations.js";
 import { CHANNEL_HUB_DOCK_LIMITS } from "./dockLimits.js";
@@ -140,23 +141,28 @@ export function createChannelHubDockModel(
       actorSubaccountId,
       lastReadAt,
     }) {
-      let query = client
-        .from("verse_chat_messages")
-        .select(
-          "id,sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey!inner(verse_id)",
-          {
-            count: "exact",
-            head: true,
-          },
-        )
-        .eq("room_id", roomId)
-        .eq("channel_id", channelId)
-        .eq("sender.verse_id", verseId);
-      if (actorSubaccountId != null) {
-        query = query.neq("sender_subaccount_id", actorSubaccountId);
-      }
-      if (lastReadAt) query = query.gt("created_at", lastReadAt);
-      const { count, error } = await query;
+      // Delivery order (contract §3.2): a held message is not unread; a
+      // released one counts from when it became visible.
+      const { count, error } = await withDeliveryOrder((delivery) => {
+        let query = client
+          .from("verse_chat_messages")
+          .select(
+            "id,sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey!inner(verse_id)",
+            {
+              count: "exact",
+              head: true,
+            },
+          )
+          .eq("room_id", roomId)
+          .eq("channel_id", channelId)
+          .eq("sender.verse_id", verseId);
+        if (actorSubaccountId != null) {
+          query = query.neq("sender_subaccount_id", actorSubaccountId);
+        }
+        if (delivery) query = query.not("visible_at", "is", null);
+        if (lastReadAt) query = query.gt(delivery ? "visible_at" : "created_at", lastReadAt);
+        return query;
+      });
       if (error) throw error;
       return Number(count || 0);
     },

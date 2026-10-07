@@ -164,7 +164,7 @@ vi.mock("../moderationArch/bugReport/bugReportService.js", async () => {
 });
 
 const { default: privilegeRouter } = await import("../moderationArch/privilege/privilegeRouter.js");
-const { ALL_SUBJECT_TYPES, ALL_REASON_CODES, PRIV_AUDIT_ACTIONS, PRIV_AUDIT_TARGETS } =
+const { ALL_SUBJECT_TYPES, ALL_REASON_CODES, EMITTED_REASON_CODES, PRIV_AUDIT_ACTIONS, PRIV_AUDIT_TARGETS } =
   await import("../moderationArch/shared/contracts.js");
 const { MAX_PAGE_SIZE } = await import("../moderationArch/privilege/privQueryContract.js");
 
@@ -240,7 +240,11 @@ describe("queue list contract", () => {
     };
     const response = await request(app).get("/priv/queue/pending");
     expect(response.body.facets.subjectTypes).toEqual([...ALL_SUBJECT_TYPES]);
-    expect(response.body.facets.reasonCodes).toEqual([...ALL_REASON_CODES]);
+    // Media safety: queue rows carry worker-emitted codes too (violent_imagery,
+    // coverage_incomplete, the restricted child-safety set), so the queue's
+    // declared vocabulary is the EMITTED one; reports keep the reportable one.
+    expect(response.body.facets.reasonCodes).toEqual([...EMITTED_REASON_CODES]);
+    expect(response.body.facets.reasonCodes).toEqual(expect.arrayContaining([...ALL_REASON_CODES, "violent_imagery", "csam_match"]));
     expect(response.body.facets.origins).toEqual(["main", "verse"]);
     // The single row on the page must not have narrowed the offered options.
     expect(response.body.facets.reasonCodes.length).toBeGreaterThan(1);

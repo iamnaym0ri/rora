@@ -18,6 +18,7 @@ import {
   sortModerationItems,
 } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
+import { ADMISSION_STAGE_LABEL, admissionStageOf, isChildSafetyRestricted } from "../lib/mediaSafety.js";
 
 // R2 / F-05 + F-28 — THE QUEUE, MADE SCANNABLE.
 //
@@ -71,9 +72,17 @@ const HOLD_REASON_LABEL = {
 };
 
 function holdReasonOf(item) {
+  // Media admission (messages, profile slots): checking vs a person's queue.
+  const admission = item?.metadata?.admission;
+  if (admission && typeof admission === "object" && !item?.metadata?.publicationGate) {
+    const stage = admissionStageOf(item);
+    return stage ? ADMISSION_STAGE_LABEL[stage] : null;
+  }
   const gate = item?.metadata?.publicationGate;
   if (!gate || gate.hold !== true) return null;
-  return HOLD_REASON_LABEL[gate.holdReason] || gate.holdReason || "Held at publication";
+  const label = HOLD_REASON_LABEL[gate.holdReason] || gate.holdReason || "Held at publication";
+  const stage = admissionStageOf(item);
+  return stage ? `${label} · ${ADMISSION_STAGE_LABEL[stage]}` : label;
 }
 
 export default function QueueScreen() {
@@ -591,6 +600,9 @@ export default function QueueScreen() {
                         </div>
                       </td>
                       <td>
+                        {isChildSafetyRestricted(item) ? (
+                          <StatusBadge tone="danger">Restricted</StatusBadge>
+                        ) : null}
                         <span>{(item.reason_codes || []).slice(0, 2).map(formatReasonCode).join(", ") || "—"}</span>
                         {(item.reason_codes || []).length > 2 ? (
                           <span className="muted"> +{item.reason_codes.length - 2}</span>

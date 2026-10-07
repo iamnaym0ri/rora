@@ -29,6 +29,27 @@ export class ModerationStateUnavailableError extends Error {
 /**
  * Get moderation state for a subject. Returns null if no record exists.
  */
+/**
+ * The media-admission guards (DB migration 04) refuse, with their own
+ * SQLSTATEs, any write that would make a subject with an open admission
+ * visible (RMS01) or rewrite an admission record (RMS02). Surface them as
+ * typed refusals instead of a bare 500; the caller routes the decision through
+ * media_safety_human_decision_v1.
+ */
+export function mapAdmissionGuardError(error) {
+  const code = String(error?.code || "");
+  const message = String(error?.message || "");
+  if (code === "RMS01" || message.includes("media_admission_release_required")) {
+    return Object.assign(new Error("This item is held for media review; release it through the media decision path."),
+      { status: 409, code: "media_admission_release_required", cause: error });
+  }
+  if (code === "RMS02" || message.includes("media_admission_write_forbidden")) {
+    return Object.assign(new Error("Media admission records are written only by the database's decision paths."),
+      { status: 409, code: "media_admission_write_forbidden", cause: error });
+  }
+  return error;
+}
+
 export async function getSubjectState(subjectType, subjectId) {
   const { data, error } = await supabase
     .from("moderation_subject_state")
@@ -125,7 +146,7 @@ export async function upsertSubjectState({
   }
   const { data, error } = result;
 
-  if (error) throw error;
+  if (error) throw mapAdmissionGuardError(error);
   if (!data) return null;
 
   // Tell the owner their content was actioned.
@@ -173,7 +194,7 @@ export async function updateSubjectState(subjectType, subjectId, updates) {
     .select()
     .single();
 
-  if (error) throw error;
+  if (error) throw mapAdmissionGuardError(error);
   return data;
 }
 
@@ -187,7 +208,7 @@ export async function updateAutomatedSubjectState(subjectType, subjectId, curren
     .eq("subject_type", subjectType).eq("subject_id", String(subjectId))
     .eq("updated_at", current.updated_at).is("actioned_by", null)
     .select().maybeSingle();
-  if (error) throw error;
+  if (error) throw mapAdmissionGuardError(error);
   return data;
 }
 
@@ -205,7 +226,7 @@ export async function updateAutomatedSubjectState(subjectType, subjectId, curren
  * @param {{ actorAccountId: string, actorTier: 'mod'|'admin'|'root' }} actorContext
  * @returns {Promise<{ prev: object, updated: object, restoredOwnDecision: boolean }>}
  */
-export async function restoreSubject(subjectType, subjectId, actorContext) {
+export async function restoreSubject(subjectType, subjectId, actorContext, { apply = null } = {}) {
   if (subjectType === "post") {
     throw Object.assign(new Error("Post restores require the reviewed decision transaction"), { status: 428, code: "review_precondition_required" });
   }
@@ -243,11 +264,16 @@ export async function restoreSubject(subjectType, subjectId, actorContext) {
     throw Object.assign(new Error("Unknown actor tier"), { status: 403 });
   }
 
-  const updated = await updateSubjectState(subjectType, subjectId, {
-    visibility_state: VISIBILITY_STATES.VISIBLE,
-    decision_state: DECISION_STATES.CLEAN,
-    actioned_by: actorAccountId,
-  });
+  // `apply` lets a caller route the write elsewhere after the scope check —
+  // an admission-held subject is restored only through the database's
+  // human-decision/release path (media safety contract §3.4).
+  const updated = typeof apply === "function"
+    ? await apply(prev)
+    : await updateSubjectState(subjectType, subjectId, {
+      visibility_state: VISIBILITY_STATES.VISIBLE,
+      decision_state: DECISION_STATES.CLEAN,
+      actioned_by: actorAccountId,
+    });
 
   return { prev, updated, restoredOwnDecision };
 }

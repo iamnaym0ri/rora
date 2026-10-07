@@ -224,7 +224,7 @@ export function createReliableSendService({
         // through the canonical writer's content seam, so without this hook a
         // Verse sending through the reliable lane would look silent. A
         // replayed send records nothing (the table is write-once anyway).
-        void noteMessagePublication({
+        if (!committed.attachment) void noteMessagePublication({
           verseId: routeVerseId,
           messageId: receipt.messageId,
           userId: actorId,
@@ -232,14 +232,23 @@ export function createReliableSendService({
           publishedAt: committed.createdAt ? new Date(committed.createdAt).toISOString() : null,
         });
 
+        // A message with an attachment is admitted privately (contract §3.3):
+        // the database's AFTER INSERT trigger on channel_hub_message_attachments
+        // (media_safety_hub_attachment_hold_v1, migration 04) holds the message
+        // and writes its admission in the commit's transaction, and the byte
+        // route returns nothing while it is held. It rings no doorbell here;
+        // the release outbox rings it once (verseArch/services/mediaReleaseEffects.js).
+        const admissionHeld = Boolean(committed.attachment);
         // Realtime doorbell, after the commit and outside the onCreated
         // try/catch that follows: this cannot throw by construction, and a
         // replayed (idempotent duplicate) send must not re-notify.
-        emitVerseChatChanged({
-          verseId: routeVerseId,
-          roomId: receipt.target.roomId,
-          channelId: receipt.target.channelId,
-        });
+        if (!admissionHeld) {
+          emitVerseChatChanged({
+            verseId: routeVerseId,
+            roomId: receipt.target.roomId,
+            channelId: receipt.target.channelId,
+          });
+        }
         try {
           await onCreated({
             messageId: receipt.messageId,
@@ -253,6 +262,16 @@ export function createReliableSendService({
             content: normalizedBody,
             replyToMessageId: parsed.replyToMessageId,
             createdAt: receipt.createdAt,
+            // The attachment reaches moderation (it used to pass no media, so
+            // Channel Hub attachments were never queued for screening).
+            attachments: committed.attachment ? [{
+              url: `/verses/${routeVerseId}/channel-hub/messages/${receipt.messageId}/attachments/${committed.attachment.id}/content`,
+              type: committed.attachment.mediaClass || null,
+              mime: committed.attachment.mimeType || null,
+              attachmentId: committed.attachment.id,
+              stageId: committed.attachment.stageId,
+            }] : [],
+            admissionHeld,
           });
         } catch {
           try {

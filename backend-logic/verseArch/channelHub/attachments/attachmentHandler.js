@@ -155,6 +155,22 @@ export function createAttachmentContentHandler({ service = productionService } =
         disposition: String(req.query?.dl || "") === "1"
           ? { type: "attachment", filename: target.filename }
           : null,
+        // Re-decided before the first byte (and so on every Range request):
+        // a message held or removed while the upstream fetch was in flight is
+        // not served (media safety M04.7).
+        beforeResponse: async () => {
+          try {
+            await service.resolveAccessTarget({
+              actorUserId,
+              pathVerseId: req.params?.id,
+              messageId: req.params?.messageId,
+              attachmentId: req.params?.attachmentId,
+            });
+            return true;
+          } catch {
+            return false;
+          }
+        },
       });
     } catch (error) {
       sendMediaFailure(res, error);

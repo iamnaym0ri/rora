@@ -3,6 +3,7 @@ import Paginator from "../components/Paginator.jsx";
 import PageHeading from "../components/PageHeading.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
+import { LEGACY_DERIVED_LABEL, isLegacyDerivedCase } from "../lib/mediaSafety.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 /**
@@ -181,7 +182,10 @@ export default function SafetyScreen() {
             {cases.map((row) => (
               <tr key={row.case_reference}>
                 <td className="mono">{row.case_reference}</td>
-                <td>{row.subject_type}:{row.subject_id}</td>
+                <td>
+                  {row.subject_type}:{row.subject_id}
+                  {isLegacyDerivedCase(row) ? <div className="muted" data-legacy-derived="true">{LEGACY_DERIVED_LABEL}</div> : null}
+                </td>
                 <td><Axis kind="state" value={row.state} /></td>
                 <td><Axis kind="external" value={row.external_report_status} /></td>
                 <td>{operators.find((o) => o.id === row.assigned_to)?.username || "—"}</td>
@@ -206,6 +210,15 @@ export default function SafetyScreen() {
             <dt>State</dt><dd><Axis kind="state" value={selected.state} /></dd>
             <dt>External report</dt><dd><Axis kind="external" value={selected.external_report_status} /></dd>
             <dt>Assessment reference</dt><dd className="mono">{selected.assessment_ref || "—"}</dd>
+            {isLegacyDerivedCase(selected) ? (
+              <>
+                <dt>Origin</dt>
+                <dd data-legacy-derived="true">
+                  {LEGACY_DERIVED_LABEL}. Raised from a general adult-content score, which no longer opens
+                  cases; it is kept as history and its hold stays restricted.
+                </dd>
+              </>
+            ) : null}
             <dt>Opened</dt><dd>{formatDateTime(selected.opened_at)}</dd>
             {selected.external_reported_at && (
               <>

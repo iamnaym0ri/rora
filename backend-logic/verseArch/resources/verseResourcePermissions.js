@@ -146,6 +146,17 @@ export function computeEffectiveAccess(context, resource, link = null) {
   const status = lower(resource.status) || "active";
   const moderationStatus = lower(resource.moderation_status) || "clean";
 
+  // Media safety (contract §0): a file whose media admission has not been
+  // released (stored `removed` with a pending marker; resourceMediaAdmission.js)
+  // is visible to its uploader only. Managers are recipients too — a Verse
+  // moderator does not see a member's upload before it is screened.
+  const pendingMarker = resource.metadata && typeof resource.metadata === "object" ? resource.metadata.mediaAdmission : null;
+  if (moderationStatus === "removed" && pendingMarker && typeof pendingMarker === "object"
+      && ["pending", "withdrawn_by_verse"].includes(pendingMarker.state)) {
+    const uploader = ctx.userId != null && Number(resource.created_by_user_id) === Number(ctx.userId);
+    return { effectiveVisibility, canView: uploader, reason: uploader ? "UPLOADER_PENDING" : "MODERATION_PENDING", isManager: ctx.isManager };
+  }
+
   if (!ctx.isManager) {
     if (status === "deleted" || status === "archived") {
       return { effectiveVisibility, canView: false, reason: `STATUS_${status.toUpperCase()}`, isManager: false };
