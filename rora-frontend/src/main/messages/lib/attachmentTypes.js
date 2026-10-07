@@ -29,9 +29,10 @@ const MiB = 1024 * 1024;
 const CHAT_MIME = Object.freeze([
   "image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif",
   "video/mp4", "video/webm", "video/quicktime",
-  "audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg",
-  "application/pdf", "text/plain",
 ]);
+// Audio, PDF and plain text are not offered for DMs (server D-010: the private
+// media bucket never accepted them, so they never sent). Channel Hub keeps PDF
+// and text in its own list.
 const CHANNEL_HUB_MIME = Object.freeze([
   "image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf", "text/plain",
 ]);
@@ -114,7 +115,7 @@ export function attachmentAccept(surface = "chat") {
 }
 
 const KINDS = Object.freeze({
-  chat: "photos (JPEG, PNG, WebP, GIF), videos (MP4, WebM, MOV), audio (MP3, WAV, OGG), PDF and text files",
+  chat: "photos (JPEG, PNG, WebP, GIF) and videos (MP4, WebM, MOV)",
   channelHub: "photos (JPEG, PNG, WebP, GIF), PDF and text files",
 });
 
