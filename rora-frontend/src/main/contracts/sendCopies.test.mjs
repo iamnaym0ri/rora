@@ -232,6 +232,34 @@ test("what a send is posted after: the newest server row of its conversation, in
   assert.equal(isSendCopy(server(253, "cue", "15:32:34"), { ...pending("cue"), postedAfter: newestShown([micro], THREAD) }, ME), true);
 });
 
+test("twins on their way at once (a text goes on while the first waits out a retry): a copy settled to its own send is never taken by the other", () => {
+  // Integration with the media-safety queues: each submission has its own
+  // journal entry and one queue per conversation, so the second can be posted
+  // while the first waits out a retry after a lost answer.
+  const first = pending("twin2");
+  const second = pending("twin2");
+  let rows = markPosted([...HISTORY, first, second], first.id);
+  rows = markPosted(rows, second.id);
+  const settled = new Set();
+  const copiesNow = () => states(withoutSendCopies(rows, ME, { settled }), "twin2");
+  // The second commits first; its answer settles it by ID.
+  const b = server(254, "twin2", "15:32:40");
+  rows = settle(rows, second.id, b);
+  settled.add(String(b.id));
+  // Negative control: without the settled ids the waiting first row took the
+  // second's copy, and the second message vanished while the first waited.
+  assert.deepEqual(states(withoutSendCopies(rows, ME), "twin2"), ["pending"]);
+  assert.deepEqual(copiesNow(), ["pending", "sent"], "the first still waits; the second shows as sent");
+  // The first's retry posts it (its first POST never committed); its copy comes later.
+  const a = server(255, "twin2", "15:32:52");
+  rows = sinceMerge(rows, [a]);
+  assert.deepEqual(copiesNow(), ["pending", "sent"], "the first's own copy is hidden behind its row, not the second's");
+  rows = settle(rows, first.id, a);
+  settled.add(String(a.id));
+  assert.deepEqual(copiesNow(), ["sent", "sent"]);
+  assert.equal(isSendCopy(b, { ...first, postedAfter: newestShown(HISTORY, THREAD) }, ME, { settled }), false);
+});
+
 // The wiring lives inside the component; these stop a later edit quietly
 // undoing it.
 const section = readFileSync(new URL("../messages/MessagesSection.jsx", import.meta.url), "utf8");
@@ -240,11 +268,11 @@ const between = (from, to) => {
   assert.ok(start > 0, `${from} is where this file says it is`);
   return section.slice(start, section.indexOf(to, start));
 };
-const deliver = between("const deliverQueuedMessage = useCallback(", "const drainSendQueue = useCallback(");
+const deliver = between("const deliverQueuedMessage = useCallback(", "deliverJobRef.current = deliverQueuedMessage;");
 const settleSource = between("const settleSentMessage = useCallback(", "}, []);");
 
 test("the conversation renders without send copies; its count and newest row are what it shows", () => {
-  assert.match(section, /const shownMessages = useMemo\(\(\) => withoutSendCopies\(messages, user\?\.id\), \[messages, user\?\.id\]\);/);
+  assert.match(section, /const shownMessages = useMemo\(\(\) => withoutSendCopies\(messages, user\?\.id, \{ settled: settledSendIdsRef\.current \}\), \[messages, user\?\.id\]\);/);
   assert.match(section, /return shownMessages\.map\(\(message\) => \{/);
   assert.doesNotMatch(section, /return messages\.map\(\(message\) => \{/);
   assert.match(section, /const activeMessageCount = activeMode === "main" \? shownMessages\.length/);
@@ -252,11 +280,17 @@ test("the conversation renders without send copies; its count and newest row are
 });
 
 test("a new submission is marked as it is posted, a retry of it keeps the mark, and a released stop clears it", () => {
-  assert.match(deliver, /if \(!job\.owned\(\)\) return;\s*if \(!sameOperation\) markPosted\(\);\s*try \{\s*result = sameOperation/);
+  // Each submission's first POST (attempt 0 of a job that is not resuming an
+  // operation); every later try of the same operation keeps the mark.
+  assert.match(deliver, /if \(!job\.owned\(\)\) return undefined;\s*(\/\/[^\n]*\n\s*)*if \(!job\.recovering && job\.attempt === 0\) markPosted\(\);\s*try \{\s*result = await job\.actions\.retry\(/);
   assert.match(deliver, /if \(loadedThreadRef\.current !== String\(job\.threadId\)\) return;/);
   assert.match(deliver, /postedAfter: newestShown\(prev, job\.threadId\)/);
   assert.match(deliver, /\.\.\.\(released \? \{ postedAfter: null \} : \{\}\)/);
   assert.equal((section.match(/postedAfter/g) || []).length, 2, "set once, cleared once, nowhere else");
+});
+
+test("settleSentMessage records the copy it settled, so no other send stands for it", () => {
+  assert.match(settleSource, /if \(payload\?\.id != null\) settledSendIdsRef\.current\.add\(String\(payload\.id\)\);/);
 });
 
 test("settleSentMessage and the full reread are the state changes these cases replay", () => {

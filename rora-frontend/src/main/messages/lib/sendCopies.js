@@ -22,9 +22,12 @@
  *  - the same words, reply and number of attachments;
  *  - not taken already by an earlier pending row.
  *
- * Twins stay two: a conversation holds one submission at a time, so a second
- * send is posted only once the first is settled, and its `postedAfter` covers
- * the first's copy; a send not posted yet stands for nothing. Nothing is
+ * Twins stay two. A conversation may have several sends on their way at once
+ * (each submission has its own journal entry, and a text goes on while a media
+ * send waits out a retry: lib/sendQueues.js), so a copy already settled by ID
+ * to its own send (`settled`, the ids MessagesSection's settleSentMessage
+ * recorded) is that send's and never stands for another; every pending row
+ * takes a different copy; and a send not posted yet stands for nothing. Nothing is
  * dropped: a copy is only hidden while its pending row is in the list, so if
  * the send settles as another message, both show. A send stopped unconfirmed
  * keeps standing for its copy, its row saying so, until a check or a retry
@@ -62,8 +65,9 @@ function attachmentCount(row) {
 }
 
 /** Whether a server row can be the copy of a pending (or stopped unconfirmed) send. */
-export function isSendCopy(row, send, viewerId) {
+export function isSendCopy(row, send, viewerId, { settled = null } = {}) {
   if (!row || row.pending || row.failed || !send?.postedAfter) return false;
+  if (settled?.has?.(String(row.id))) return false;
   if (viewerId == null || Number(row.senderId) !== Number(viewerId)) return false;
   if (String(row.threadId ?? send.threadId) !== String(send.threadId)) return false;
   if (!newer(row, send.postedAfter)) return false;
@@ -76,12 +80,12 @@ export function isSendCopy(row, send, viewerId) {
 }
 
 /** The rows to show: every send's server copy is left out while its pending row is there. */
-export function withoutSendCopies(rows, viewerId) {
+export function withoutSendCopies(rows, viewerId, { settled = null } = {}) {
   if (!Array.isArray(rows) || !rows.some((row) => (row?.pending || row?.failed) && row.postedAfter)) return rows;
   const taken = new Set();
   for (const send of rows) {
     if (!(send?.pending || send?.failed) || !send.postedAfter) continue;
-    const copy = rows.find((row) => !taken.has(String(row?.id)) && isSendCopy(row, send, viewerId));
+    const copy = rows.find((row) => !taken.has(String(row?.id)) && isSendCopy(row, send, viewerId, { settled }));
     if (copy) taken.add(String(copy.id));
   }
   return taken.size === 0 ? rows : rows.filter((row) => row?.pending || row?.failed || !taken.has(String(row?.id)));

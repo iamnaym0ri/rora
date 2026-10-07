@@ -36,6 +36,13 @@ import {
  * phone whose storage outlives Messages being left and the app restarting,
  * against a fake API that stores a message once per operation ID.
  *
+ * Integrated with the media-safety client (server/c6-integration): each DM
+ * submission has its own journal entry, saved before the composer clears, and
+ * one queue per conversation. So a kept refusal holds nothing back, and
+ * deleting a message whose operation the journal still holds asks the server
+ * to cancel it first (it never arrives later; already stored, it shows as
+ * sent). The harness below replays those decisions.
+ *
  * Run: node --test src/main/contracts/failedSendsPersist.test.mjs
  */
 
@@ -60,18 +67,32 @@ let typed = 0;
 const draft = (name, type, size) => ({ file: new File([new Uint8Array(4)], name, { type }), name, type, size, previewUrl: `blob:https://localhost/${name}` });
 
 // The API: stores a message once per operation ID; `refuse` answers instead.
+// Its cancel route (media safety, operationService.cancelOperationRequest)
+// answers with the committed message, or tombstones the operation so it can
+// never be stored later.
 function api() {
   const stored = new Map();
   const posts = [];
+  const cancels = [];
+  const tombstones = new Set();
   let refuse = null;
   return {
     stored,
     posts,
+    cancels,
     refuse(next) { refuse = next; },
     copies: (text) => [...stored.values()].filter((row) => row.body === text).map((row) => row.id),
     http: {
-      post: async (url, body, { headers }) => {
+      post: async (url, body, { headers } = {}) => {
+        const cancel = url.match(/\/rora\/main\/actions\/[^/]+\/([^/]+)\/cancel$/);
+        if (cancel) {
+          cancels.push(cancel[1]);
+          if (stored.has(cancel[1])) return { data: { state: "committed", committed: true, result: { payload: stored.get(cancel[1]) } } };
+          tombstones.add(cancel[1]);
+          return { data: { state: "cancelled" } };
+        }
         const key = headers["Idempotency-Key"];
+        if (tombstones.has(key)) throw answered(409, { code: "operation_cancelled", definite: true, operation: { state: "cancelled" } });
         const form = typeof body?.get === "function";
         const text = form ? body.get("text") || "" : body.text;
         const files = form ? body.getAll("attachments").map((file) => file.name) : [];
@@ -123,34 +144,48 @@ function phone() {
     return { store, boundary, journal, unsent: createUnsentSends(store), account };
   };
   const keys = () => (JSON.parse(storage.getItem(RECOVERY_KEY) || "{\"rows\":[]}").rows || []).map((row) => row.key).sort();
-  return { storage, server, launch, keys };
+  // A submission's journal key names its conversation and the submission.
+  const shapes = () => keys().map((key) => key.replace(/^(action:message:main:\d+):.+$/, "$1:<submission>"));
+  return { storage, server, launch, keys, shapes };
 }
 
-// One mount of Messages: its queue, its stopped sends and the open
-// conversation's rows, as MessagesSection keeps them.
+// One mount of Messages: its queues, its stopped sends and the open
+// conversation's rows, as MessagesSection keeps them (C6 integrated with the
+// media-safety client: one journal entry per submission, saved before it is
+// sent; one queue per conversation, here drained in turn and without waits).
 function messages(app) {
   const { journal, unsent, account } = app;
   const queue = [];
   const failedSends = new Map();
   let rows = [];
   let selected = null;
-  const scope = (threadId) => `message:main:${threadId}`;
-  // useReliableAction's methods for one conversation, as a job captures them.
-  const actionsFor = (threadId) => ({
-    submit: async (body) => {
-      if (!(body instanceof FormData)) return journal.run(account, scope(threadId), { snapshot: { format: "json", fields: body, files: [] }, kind: "main_message", endpoint: "/rora/main/messages/send" });
-      const fields = [], files = [], liveFiles = [];
-      for (const [field, value] of body.entries()) {
-        if (value instanceof File) { files.push({ field, name: value.name, type: value.type, size: value.size }); liveFiles.push(value); }
-        else fields.push([field, value]);
+  let retries = 0;
+  const conversation = (threadId) => `message:main:${threadId}`;
+  // useReliableAction's submissionHandle: one saved submission.
+  const handle = (scope) => ({
+    scope,
+    get: () => journal.get(account, scope),
+    prepare: async (body) => {
+      let snapshot = { format: "json", fields: body, files: [] };
+      if (body instanceof FormData) {
+        const fields = [], files = [];
+        for (const [field, value] of body.entries()) {
+          if (value instanceof File) files.push({ field, name: value.name, type: value.type, size: value.size });
+          else fields.push([field, value]);
+        }
+        snapshot = { format: "form", fields, files };
       }
-      return journal.run(account, scope(threadId), { snapshot: { format: "form", fields, files }, files: liveFiles, kind: "main_message", endpoint: "/rora/main/messages/send" });
+      return { row: journal.prepare(account, scope, { snapshot, kind: "main_message", endpoint: "/rora/main/messages/send" }) };
     },
-    retry: (files) => journal.run(account, scope(threadId), { files }),
-    clear: () => journal.clear(account, scope(threadId)),
-    saved: () => journal.get(account, scope(threadId)),
-    discard: () => journal.discard(account, scope(threadId)),
+    retry: (files) => journal.run(account, scope, { files }),
+    check: () => journal.run(account, scope, { checkOnly: true }),
+    clear: () => journal.clear(account, scope),
+    remove: () => journal.cancelOperation(account, scope),
   });
+  const forSubmission = (threadId, id) => handle(`${conversation(threadId)}:${id}`);
+  // useReliableSubmissions' `saved`: this conversation's saved submissions,
+  // including C5's one slot.
+  const saved = (threadId) => journal.list(account, conversation(threadId));
   const jobs = () => [...queue, ...failedSends.values()];
   // The effect that keeps each send's row with its job.
   const show = (next) => {
@@ -162,71 +197,55 @@ function messages(app) {
   };
   // adoptUnsentSendsRef.current
   const adopt = (threadId) => {
-    const slot = actionsFor(threadId).saved();
+    const savedScopes = new Map(saved(threadId).map(({ scope, row }) => [String(row.id), scope]));
     for (const entry of unsent.list(account, threadId)) {
       if (jobs().some((job) => String(job.optimisticId) === entry.id || (entry.op && job.op === entry.op))) continue;
-      const recovering = Boolean(entry.op) && slot?.id === entry.op;
+      const scope = entry.op ? savedScopes.get(String(entry.op)) : null;
+      const recovering = Boolean(scope);
       const gone = Boolean(entry.op) && !recovering;
       failedSends.set(entry.id, {
         optimisticId: entry.id, threadId, payload: unsentPayload(entry), files: [],
         recovering, refused: true, op: entry.op, final: gone || entry.files.length > 0,
-        actions: actionsFor(threadId), row: unsentRow(entry, account, { retry: !gone }),
+        actions: recovering ? handle(scope) : null, row: unsentRow(entry, account, { retry: !gone }),
       });
-    }
-  };
-  // resolveHeldSlot
-  const resolveHeldSlot = async (job) => {
-    const held = [...failedSends.values()].find((other) => other.recovering && other !== job && String(other.threadId) === String(job.threadId));
-    if (held?.refused) return;
-    try {
-      const settled = await job.actions.retry(held ? held.files.map((d) => d.file) : []);
-      job.actions.clear();
-      if (held) {
-        failedSends.delete(String(held.optimisticId));
-        show(rows.map((row) => (row.id === held.optimisticId ? { ...settled.data.payload, pending: false } : row)));
-      }
-    } catch {
-      // Still unknown.
     }
   };
   // deliverQueuedMessage: its decisions, without the waits.
   const deliver = async (job) => {
-    let sameOperation = Boolean(job.recovering), slotResolved = false, result = null, stopped = null;
-    for (let attempt = 0; ; attempt += 1) {
+    let result = null, stopped = null;
+    if (!Number.isInteger(job.attempt)) job.attempt = 0;
+    for (;;) {
       try {
-        result = sameOperation ? await job.actions.retry(job.files.map((d) => d.file)) : await job.actions.submit(job.payload);
+        result = await job.actions.retry(job.files.map((d) => d.file));
         break;
       } catch (error) {
-        const decision = sendFailureDecision(error, attempt);
+        const decision = sendFailureDecision(error, job.attempt);
+        job.attempt += 1;
         if (decision.action === "gone") {
           show(rows.filter((row) => row.id !== job.optimisticId));
           if (String(job.threadId) === String(selected)) adopt(job.threadId);
           return;
         }
-        if (decision.action === "slot-taken") {
-          if (!slotResolved) {
-            slotResolved = true;
-            await resolveHeldSlot(job);
-            attempt = -1;
-            continue;
-          }
-          stopped = { outcome: "blocked", reason: "An earlier message is still waiting." };
+        if (decision.action === "committed") { result = { data: {} }; break; }
+        if (decision.action === "stop" || decision.action === "slot-taken") {
+          stopped = decision.action === "stop" ? decision : { outcome: "unknown", reason: null };
           break;
         }
-        if (decision.action === "stop") {
-          stopped = decision;
-          break;
-        }
-        if (job.giveUpAfter != null && attempt + 1 >= job.giveUpAfter) return; // the app closes mid-retry
-        sameOperation = true;
+        if (job.giveUpAfter != null && job.attempt >= job.giveUpAfter) return; // the app closes mid-retry
       }
     }
-    const saved = stopped && stopped.outcome !== "blocked" ? job.actions.saved() : null;
-    const released = stopped?.outcome === "blocked" ? true : job.actions.clear();
+    if (result?.cancelled || stopped?.outcome === "cancelled") {
+      if (stopped) job.actions.clear();
+      failedSends.delete(String(job.optimisticId));
+      show(rows.filter((row) => row.id !== job.optimisticId));
+      return;
+    }
+    const savedRow = stopped ? job.actions.get?.() : null;
+    const released = job.actions.clear();
     if (stopped) {
-      const stop = { pending: false, failed: true, failLabel: stoppedSendLabel(stopped.outcome, stopped.reason), ...(released ? { postedAfter: null } : {}) };
-      const refused = stopped.outcome === "refused" || stopped.outcome === "blocked";
-      const op = released ? null : saved?.id || null;
+      const stop = { pending: false, failed: true, failUnknown: stopped.outcome === "unknown", failLabel: stoppedSendLabel(stopped.outcome, stopped.reason), ...(released ? { postedAfter: null } : {}) };
+      const refused = stopped.outcome === "refused";
+      const op = released ? null : savedRow?.id || null;
       const failed = { ...job, recovering: !released, refused, op, row: job.row && { ...job.row, ...stop } };
       failedSends.set(String(job.optimisticId), failed);
       if (refused) unsent.keep(account, job.threadId, unsentEntry(failed, { outcome: stopped.outcome, reason: stopped.reason, op }));
@@ -234,6 +253,10 @@ function messages(app) {
       return;
     }
     const payload = result.data.payload;
+    if (!payload) {
+      show(rows.filter((row) => row.id !== job.optimisticId));
+      return;
+    }
     show(rows.some((row) => row.id === payload.id)
       ? rows.filter((row) => row.id !== job.optimisticId)
       : rows.map((row) => (row.id === job.optimisticId ? { ...payload, pending: false } : row)));
@@ -244,41 +267,54 @@ function messages(app) {
       queue.shift();
     }
   };
-  // The leftover send effect.
+  // The saved-submission recovery effect (leftover sends).
   const leftover = (threadId) => {
-    const actions = actionsFor(threadId);
-    const left = actions.saved();
-    if (!left || queue.length > 0) return Promise.resolve();
-    if ([...failedSends.values()].some((job) => job.recovering && String(job.threadId) === String(threadId))) return Promise.resolve();
-    if (left.state === "confirmed") { actions.clear(); return Promise.resolve(); }
-    const fields = Array.isArray(left.snapshot?.fields) ? Object.fromEntries(left.snapshot.fields) : left.snapshot?.fields || {};
-    const optimisticId = `tmp_saved_${left.id}`;
-    const entry = unsentEntry({ optimisticId, threadId, payload: fields, files: left.snapshot?.files }, { reason: left.message || null });
-    if (left.state === "failed") {
-      unsent.keep(account, threadId, { ...entry, createdAt: new Date(left.at).toISOString() });
-      actions.clear();
-      adopt(threadId);
-      const kept = failedSends.get(optimisticId)?.row;
-      if (kept && !rows.some((row) => row.id === optimisticId)) show([...rows, kept]);
-      return Promise.resolve();
+    adopt(threadId);
+    const keptOps = new Set(unsent.list(account, threadId).map((entry) => entry.op).filter(Boolean));
+    let queued = false;
+    for (const { scope, row: left } of saved(threadId)) {
+      const owned = (job) => job.actions?.scope === scope;
+      if (keptOps.has(String(left.id)) || queue.some(owned) || [...failedSends.values()].some(owned)) continue;
+      const actions = handle(scope);
+      if (left.state === "confirmed") { actions.clear(); continue; }
+      const fields = Array.isArray(left.snapshot?.fields) ? Object.fromEntries(left.snapshot.fields) : left.snapshot?.fields || {};
+      const optimisticId = `tmp_saved_${left.id}`;
+      const entry = unsentEntry({ optimisticId, threadId, payload: fields, files: left.snapshot?.files }, { reason: left.message || null });
+      if (left.state === "failed") {
+        unsent.keep(account, threadId, { ...entry, createdAt: new Date(left.at).toISOString() });
+        actions.clear();
+        adopt(threadId);
+        const kept = failedSends.get(optimisticId)?.row;
+        if (kept && !rows.some((row) => row.id === optimisticId)) show([...rows, kept]);
+        continue;
+      }
+      const needsFiles = entry.files.length > 0;
+      const shown = {
+        id: optimisticId, threadId, senderId: account, body: entry.text.trim() || "[attachment]", createdAt: new Date(left.at).toISOString(),
+        pending: !needsFiles, failed: needsFiles, failUnknown: needsFiles, meta: unsentMeta(entry),
+      };
+      if (!rows.some((row) => row.id === optimisticId)) show([...rows, shown]);
+      if (needsFiles) {
+        failedSends.set(optimisticId, { optimisticId, threadId, payload: unsentPayload(entry), files: [], recovering: true, needsFiles: true, op: left.id, row: shown, actions });
+        continue;
+      }
+      queue.unshift({ optimisticId, threadId, payload: unsentPayload(entry), files: [], recovering: true, op: left.id, row: shown, actions });
+      queued = true;
     }
-    const row = { id: optimisticId, threadId, senderId: account, body: entry.text.trim() || "[attachment]", createdAt: new Date(left.at).toISOString(), pending: true, meta: unsentMeta(entry) };
-    show([...rows, row]);
-    queue.unshift({ optimisticId, threadId, payload: unsentPayload(entry), files: entry.files, recovering: true, op: left.id, row, actions });
-    return drain();
+    return queued ? drain() : Promise.resolve();
   };
   return {
     failedSends,
     queue,
     get rows() { return rows; },
-    /** Opens a conversation whose server rows are `server` (from memory or its load); resolves once its leftover send, if any, has run. */
+    /** Opens a conversation whose server rows are `server` (from memory or its load); resolves once its leftover sends, if any, have run. */
     open(threadId, server = []) {
       selected = threadId;
       adopt(threadId);
       show(mergeById([...server, ...liveSendRows(jobs(), threadId)]));
       return leftover(threadId);
     },
-    /** sendMainMessage, then the queue. */
+    /** sendMainMessage (saved first, then the composer is cleared), then its queue. */
     async send(threadId, text, files = [], { giveUpAfter = null } = {}) {
       const optimisticId = `tmp_${++typed}`;
       const row = {
@@ -293,7 +329,9 @@ function messages(app) {
         if (text) payload.append("text", text);
         files.forEach((d) => payload.append("attachments", d.file, d.name));
       }
-      queue.push({ optimisticId, threadId, payload, files, row, actions: actionsFor(threadId), giveUpAfter });
+      const actions = forSubmission(threadId, optimisticId);
+      await actions.prepare(payload);
+      queue.push({ optimisticId, threadId, payload, files, row, actions, giveUpAfter });
       await drain();
       return optimisticId;
     },
@@ -301,23 +339,42 @@ function messages(app) {
     async tap(id) {
       const job = failedSends.get(String(id));
       if (!job || job.final) return false;
+      const sameOperation = Boolean(job.recovering && job.actions);
+      let actions = job.actions;
+      if (!sameOperation) {
+        actions = forSubmission(job.threadId, `${id}_r${++retries}`);
+        await actions.prepare(job.payload);
+      }
       failedSends.delete(String(id));
       if (job.refused) unsent.drop(account, job.threadId, id);
-      const retried = { pending: true, failed: false, failLabel: null, createdAt: new Date().toISOString() };
+      const retried = { pending: true, failed: false, failUnknown: false, failLabel: null, createdAt: new Date().toISOString() };
       show(rows.map((row) => (row.id === id ? { ...row, ...retried } : row)));
-      queue.push({ ...job, row: job.row && { ...job.row, ...retried } });
+      queue.push({ ...job, actions, recovering: sameOperation, attempt: 0, row: job.row && { ...job.row, ...retried } });
       await drain();
       return true;
     },
-    /** deleteFailedMainMessage: the row's "Delete message". */
-    remove(id) {
+    /** deleteFailedMainMessage: the row's "Delete message" / "Remove from this phone". */
+    async remove(id) {
       const job = failedSends.get(String(id));
-      const holds = Boolean(job?.recovering && job.op) && job.actions.saved()?.id === job.op;
-      if (holds && !job.actions.clear() && !job.actions.discard()) return false;
-      failedSends.delete(String(id));
-      unsent.drop(account, job?.threadId ?? THREAD, id);
-      show(rows.filter((row) => row.id !== id));
-      return true;
+      const forget = () => {
+        failedSends.delete(String(id));
+        unsent.drop(account, job?.threadId ?? THREAD, id);
+      };
+      if (!job?.recovering || typeof job.actions?.remove !== "function") {
+        forget();
+        show(rows.filter((row) => row.id !== id));
+        return { state: "dropped" };
+      }
+      const outcome = await job.actions.remove();
+      forget();
+      if (outcome?.state === "committed") {
+        const payload = outcome.result?.payload;
+        show(rows.some((row) => row.id === payload.id) ? rows.filter((row) => row.id !== id) : rows.map((row) => (row.id === id ? { ...payload, pending: false } : row)));
+        job.actions.clear();
+      } else {
+        show(rows.filter((row) => row.id !== id));
+      }
+      return outcome;
     },
   };
 }
@@ -404,7 +461,8 @@ test("the owner's case: a refused video does not hold back the text after it, an
   // Kept: words and names only, never bytes or a preview link.
   assert.doesNotMatch(device.storage.getItem(RECOVERY_KEY), /blob:|previewUrl/);
   // Deleting it sends nothing and it is gone for good.
-  assert.equal(screen.remove(kept.id), true);
+  assert.equal((await screen.remove(kept.id)).state, "dropped");
+  assert.deepEqual(device.server.cancels, [], "nothing of it was held: nothing to cancel");
   assert.deepEqual(states(screen, "[attachment]"), []);
   app = device.launch();
   screen = messages(app);
@@ -413,7 +471,13 @@ test("the owner's case: a refused video does not hold back the text after it, an
   assert.equal(device.server.posts.length, 3);
 });
 
-test("a refusal the journal keeps (409) says Not sent after a restart, is never posted by itself, and a delete frees its conversation", async () => {
+test("a refusal the journal keeps (409) says Not sent after a restart, is never posted by itself, holds nothing back, and a delete cancels it", async () => {
+  // Integration change (media safety): each submission has its own journal
+  // entry, so the kept refusal no longer holds its conversation's one slot and
+  // a later message goes at once (C6 alone held it back "An earlier message is
+  // still waiting" until the refusal was deleted). Deleting one whose operation
+  // the journal still holds asks the server to cancel it first, so it can
+  // never be stored later; nothing is sent.
   const device = phone();
   let app = device.launch();
   let screen = messages(app);
@@ -422,33 +486,55 @@ test("a refusal the journal keeps (409) says Not sent after a restart, is never 
   await screen.send(THREAD, CUE);
   const label = "failed: Not sent · This conversation was closed by everyone in it. Tap to try again";
   assert.deepEqual(states(screen, CUE), [label]);
-  assert.deepEqual(device.keys(), ["action:message:main:2", "unsent:message:main:2"], "kept by the journal and as Not sent");
+  assert.deepEqual(device.shapes(), ["action:message:main:2:<submission>", "unsent:message:main:2"], "kept by the journal and as Not sent");
   device.server.refuse(null); // the conversation could take it now
 
   app = device.launch();
   screen = messages(app);
   await screen.open(THREAD, HISTORY);
   assert.deepEqual(states(screen, CUE), [label], "shown as it stopped");
-  assert.equal(device.server.posts.length, 1, "the leftover send left it alone");
+  assert.equal(device.server.posts.length, 1, "the leftover recovery left it alone");
 
-  // A later message: the kept refusal holds the conversation's one slot and is
-  // not posted to free it; the later one says why it waits.
+  // A later message is not held back by it, and it is still not posted.
   await screen.send(THREAD, "after");
-  assert.deepEqual(states(screen, "after"), ["failed: Not sent · An earlier message is still waiting. Tap to try again"]);
-  assert.equal(device.server.posts.length, 1);
-
-  // Delete the refused one: nothing is sent, the slot is free, and the waiting one goes on its tap.
-  assert.equal(screen.remove(idOf(screen, CUE)), true);
-  assert.deepEqual(states(screen, CUE), []);
-  assert.deepEqual(device.keys(), ["unsent:message:main:2"], "only the waiting one is kept");
-  await screen.tap(idOf(screen, "after"));
   assert.deepEqual(states(screen, "after"), ["sent"]);
+  assert.equal(device.server.posts.length, 2);
+  assert.deepEqual(device.server.copies(CUE), []);
+
+  // Delete the refused one: its operation is cancelled on the server, nothing is sent.
+  assert.equal((await screen.remove(idOf(screen, CUE))).state, "cancelled");
+  assert.deepEqual(states(screen, CUE), []);
+  assert.equal(device.server.cancels.length, 1);
+  assert.deepEqual(device.keys(), [], "nothing is kept");
   app = device.launch();
   screen = messages(app);
   await screen.open(THREAD, [...HISTORY, ...device.server.stored.values()]);
   assert.deepEqual(states(screen, CUE), [], "deleted for good");
   assert.deepEqual(device.server.copies(CUE), []);
   assert.equal(device.server.posts.length, 2);
+});
+
+test("a stopped message whose outcome is unknown, removed from this phone: committed shows as sent, never \"recalled\"", async () => {
+  // The server stored it but the answer was lost; the sender removes the row.
+  const device = phone();
+  const app = device.launch();
+  const screen = messages(app);
+  await screen.open(THREAD, HISTORY);
+  device.server.refuse(({ key, text }) => {
+    if (!device.server.stored.has(key)) device.server.stored.set(key, { id: 301, threadId: THREAD, senderId: ME, body: text, meta: {}, createdAt: new Date().toISOString() });
+    return offline();
+  });
+  // The network is gone for the checks too, so the retries run out unconfirmed.
+  const check = device.server.http.get;
+  device.server.http.get = async () => { throw offline(); };
+  await screen.send(THREAD, CUE);
+  assert.deepEqual(states(screen, CUE), ["failed: Not confirmed · Tap to retry"]);
+  device.server.http.get = check;
+  device.server.refuse(null);
+  assert.equal((await screen.remove(idOf(screen, CUE))).state, "committed");
+  assert.deepEqual(states(screen, CUE), ["sent"], "the real message, never \"recalled\"");
+  assert.deepEqual(device.server.copies(CUE), [301]);
+  assert.deepEqual(device.keys(), []);
 });
 
 test("a kept refusal retried by its tap goes under its own operation, so it can never arrive twice", async () => {
@@ -476,8 +562,8 @@ test("an unknown outcome stays visible, and after a restart it is checked and re
   // No answer at all; the app closes during the retries.
   device.server.refuse(() => offline());
   await screen.send(THREAD, CUE, [], { giveUpAfter: 2 });
-  assert.equal(app.journal.get(ME, "message:main:2").state, "unknown");
-  assert.deepEqual(device.keys(), ["action:message:main:2"], "the journal keeps it; it is not kept as Not sent");
+  assert.deepEqual(app.journal.list(ME, "message:main:2").map(({ row }) => row.state), ["unknown"]);
+  assert.deepEqual(device.shapes(), ["action:message:main:2:<submission>"], "the journal keeps it; it is not kept as Not sent");
 
   device.server.refuse(null);
   app = device.launch();
@@ -645,39 +731,44 @@ const between = (from, to) => {
   assert.ok(start > 0, `${from} is where this file says it is`);
   return section.slice(start, section.indexOf(to, start));
 };
-const deliver = between("const deliverQueuedMessage = useCallback(", "const drainSendQueue = useCallback(");
+const deliver = between("const deliverQueuedMessage = useCallback(", "deliverJobRef.current = deliverQueuedMessage;");
 const restore = between("useLayoutEffect(() => {\n    rememberedThreadRef.current = null;", "}, [activeMode, selectedThreadId]);");
 const loadThread = between("const loadThread = useCallback(async (", "}, []);");
-const leftover = between("const leftoverSend = activeMode === \"main\" ? reliableMessage.pending : null;", "}, [leftoverSend?.id, selectedThreadId]);");
-const adopt = between("adoptUnsentSendsRef.current = (threadId) => {", "const leftoverSend");
+const leftover = between("const savedSubmissions = activeMode === \"main\" ? mainSubmissions.saved : [];", "}, [savedSubmissionsKey, selectedThreadId]);");
+const adopt = between("adoptUnsentSendsRef.current = (threadId) => {", "const savedSubmissions");
 const retry = between("const retryFailedMainMessage = useCallback(", "const deleteFailedMainMessage = useCallback(");
 const remove = between("const deleteFailedMainMessage = useCallback(", "adoptUnsentSendsRef.current = (threadId) => {");
 const reconcile = between("const reconcileSends = useCallback(", "reconcileSendsRef.current = reconcileSends;");
 
 test("a full load and a conversation coming back from memory both give back its sends' rows", () => {
-  assert.match(loadThread, /\.\.\.liveSendRows\(\[\.\.\.sendQueueRef\.current, \.\.\.failedSendsRef\.current\.values\(\)\], threadId\),\s*\.\.\.prev\.filter\(\(row\) => \(row\.pending \|\| row\.failed\)/);
+  assert.match(section, /const liveSendJobs = \(\) => \[\.\.\.sendQueuesRef\.current\.jobs\(\), \.\.\.failedSendsRef\.current\.values\(\)\];/);
+  assert.match(loadThread, /\.\.\.liveSendRows\(liveSendJobs\(\), threadId\),\s*\.\.\.prev\.filter\(\(row\) => \(row\.pending \|\| row\.failed\)/);
   assert.match(restore, /adoptUnsentSendsRef\.current\?\.\(selectedThreadId\);\s*if \(loadedThreadRef\.current === String\(selectedThreadId\)\) return;/);
-  assert.match(restore, /setMessages\(mergeById\(\[\.\.\.remembered, \.\.\.liveSendRows\(\[\.\.\.sendQueueRef\.current, \.\.\.failedSendsRef\.current\.values\(\)\], selectedThreadId\)\]\)\);/);
+  assert.match(restore, /setMessages\(mergeById\(\[\.\.\.remembered, \.\.\.liveSendRows\(liveSendJobs\(\), selectedThreadId\)\]\)\);/);
   assert.doesNotMatch(restore, /setMessages\(remembered\);/);
   assert.match(section, /for \(const job of jobs\) if \(String\(job\.optimisticId\) === String\(row\.id\)\) job\.row = row;\s*\}\s*\}, \[messages\]\);/);
-  assert.match(section, /enqueueMainMessage\(\{ optimisticId, threadId: selectedThreadId, payload, files: pendingFiles, row \}\);/);
+  assert.match(section, /enqueueMainMessage\(\{ optimisticId, threadId: selectedThreadId, payload, files: pendingFiles, row, actions \}\);/);
 });
 
 test("a stop reads the journal before releasing it, and keeps a Not sent message past the screen", () => {
-  assert.match(deliver, /const saved = stopped && stopped\.outcome !== "blocked" \? job\.actions\.saved\?\.\(\) : null;\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*const released = /);
-  assert.match(deliver, /const refused = stopped\.outcome === "refused" \|\| stopped\.outcome === "blocked";/);
+  assert.match(deliver, /const saved = stopped \? job\.actions\.get\?\.\(\) : null;\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*const released = job\.actions\.clear\(\);/);
+  assert.match(deliver, /const refused = stopped\.outcome === "refused";/);
   assert.match(deliver, /const op = released \? null : saved\?\.id \|\| null;/);
-  assert.match(deliver, /const failed = \{ \.\.\.job, recovering: !released, refused, op, row: job\.row && \{ \.\.\.job\.row, \.\.\.stop \} \};/);
+  assert.match(deliver, /const failed = \{ \.\.\.job, started: false, recovering: !released, refused, op, outcome: stopped\.outcome, row: job\.row && \{ \.\.\.job\.row, \.\.\.stop \} \};/);
   assert.match(deliver, /if \(refused && job\.owned\(\)\) unsentSends\.keep\(user\?\.id, job\.threadId, unsentEntry\(failed, \{ outcome: stopped\.outcome, reason: stopped\.reason, op \}\)\);/);
 });
 
-test("a Not sent message is never posted by itself: not to free its conversation, not as a leftover", () => {
-  assert.match(deliver, /const resolveHeldSlot = async \(\) => \{\s*const held = [\s\S]*?\);\s*if \(held\?\.refused\) return;\s*try \{/);
-  assert.match(leftover, /if \(\[\.\.\.failedSendsRef\.current\.values\(\)\]\.some\(\(job\) => job\.recovering && String\(job\.threadId\) === String\(selectedThreadId\)\)\) return;/);
-  assert.match(adopt, /const recovering = Boolean\(entry\.op\) && slot\?\.id === entry\.op;/);
+test("a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone", () => {
+  // Each submission has its own journal entry: nothing is posted to free a
+  // conversation, and a slot still taken is the submission's own request.
+  assert.doesNotMatch(section, /resolveHeldSlot/);
+  assert.match(deliver, /if \(decision\.action === "stop" \|\| decision\.action === "slot-taken"\) \{/);
+  assert.match(leftover, /const keptOps = new Set\(unsentSends\.list\(user\.id, selectedThreadId\)\.map\(\(entry\) => entry\.op\)\.filter\(Boolean\)\);/);
+  assert.match(leftover, /if \(keptOps\.has\(String\(row\.id\)\) \|\| sendQueuesRef\.current\.has\(owned\) \|\| \[\.\.\.failedSendsRef\.current\.values\(\)\]\.some\(owned\)\) continue;/);
+  assert.match(adopt, /const recovering = Boolean\(scope\);/);
   assert.match(adopt, /recovering, refused: true, op: entry\.op, final: gone \|\| entry\.files\.length > 0,/);
-  assert.match(leftover, /if \(leftoverSend\.state === "failed"\) \{[\s\S]*?unsentSends\.keep\(user\.id, selectedThreadId,[\s\S]*?reliableMessage\.clear\(\);\s*adoptUnsentSendsRef\.current\?\.\(selectedThreadId\);/);
-  assert.match(leftover, /recovering: true, op: leftoverSend\.id, row,/);
+  assert.match(leftover, /if \(row\.state === "failed"\) \{[\s\S]*?unsentSends\.keep\(user\.id, selectedThreadId,[\s\S]*?actions\.clear\(\);\s*adoptUnsentSendsRef\.current\?\.\(selectedThreadId\);/);
+  assert.match(leftover, /recovering: true, op: row\.id, row: shown,/);
 });
 
 test("a run whose operation another run settled says nothing of its own", () => {
@@ -691,11 +782,14 @@ test("a tap retries and forgets the kept copy; a row without its files has no ta
   assert.match(reconcile, /if \(job\.refused\) unsentSends\.drop\(user\?\.id, job\.threadId, job\.optimisticId\);/);
 });
 
-test("a stopped message can be deleted: nothing is sent, and the journal drops it only if its slot holds it", () => {
+test("a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first", () => {
   assert.match(section, /canDelete=\{mine && !message\.pending\}/);
-  assert.match(section, /deleteLabel=\{message\.failed \? "Delete message" : "Unsend for everyone"\}/);
-  assert.match(section, /onConfirmDelete=\{\(\) => \(message\.failed \? deleteFailedMainMessage\(message\) : void unsendMainMessage\(message\)\)\}/);
-  assert.match(remove, /const holds = Boolean\(job\?\.recovering && job\.op\) && job\.actions\.saved\?\.\(\)\?\.id === job\.op;\s*if \(holds && !job\.actions\.clear\(\) && !job\.actions\.discard\?\.\(\)\) return;/);
+  assert.match(section, /deleteLabel=\{message\.failed \? \(message\.failUnknown \? "Remove from this phone" : "Delete message"\) : "Unsend for everyone"\}/);
+  assert.match(section, /onConfirmDelete=\{\(\) => \(message\.failed \? void deleteFailedMainMessage\(message\) : void unsendMainMessage\(message\)\)\}/);
+  assert.match(remove, /if \(!job\?\.recovering \|\| typeof job\.actions\?\.remove !== "function"\) \{\s*forget\(\);\s*dropRow\(\);\s*return;\s*\}/);
+  assert.match(remove, /const outcome = await job\.actions\.remove\(\);/);
   assert.match(remove, /unsentSends\.drop\(user\?\.id, job\?\.threadId \?\? message\.threadId, id\);/);
   assert.doesNotMatch(remove, /submit|retry\(|axios/, "deleting never sends");
+  // There is no second action for the same thing.
+  assert.doesNotMatch(section, /removeFailedMainMessage/);
 });

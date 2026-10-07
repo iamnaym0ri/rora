@@ -37309,3 +37309,14 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
   margin-block: calc(-7px * var(--rora-text-scale, 1));
 }
 /* ── end of Larger text ── */
+
+/* Media admission (media-safety contract): the sender's own status line under
+   a message whose media is being checked, held for review or refused. (A
+   stopped message is removed through its actions menu, C6's Delete.) */
+.main-chat-row .main-chat-row-status {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: .7rem;
+  font-weight: 500;
+  opacity: .7;
+}
