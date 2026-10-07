@@ -1,0 +1,251 @@
+/**
+ * Media safety DB rehearsal 3/5 — who may decide: the worker's fencing and
+ * fail-closed rules, human precedence, the restricted-code guard, the human
+ * decision function, decide_reviewed_post_v1 routed through the release path,
+ * and slot (profile picture) release.
+ *
+ *   RORA_MEDIA_SAFETY_SCHEMA_DUMP=/abs/schema-public-storage.sql node tests/mediaSafetyDecisions.pgproof.mjs [--out=/abs/receipt.json] [--keep]
+ */
+import { randomUUID } from "node:crypto";
+import { openProof, assert, rejects } from "./helpers/mediaSafetySchemaProof.mjs";
+import * as F from "./helpers/mediaSafetySchemaFixtures.mjs";
+
+const proof = await openProof("decisions");
+const { env } = proof;
+const DB = await env.clone("ms_decisions");
+const c = await env.client(DB);
+const one = async (sql, params = []) => (await c.query(sql, params)).rows[0];
+const rows = async (sql, params = []) => (await c.query(sql, params)).rows;
+
+const A = 9301, B = 9302, T = 883001, WORKER = "media-worker:decisions";
+const POLICY = randomUUID(), OLD_POLICY = randomUUID();
+F.applyMigrations(env, DB, F.MIGRATIONS.filter((m) => m !== "12_storage_quicktime"));
+await F.seedBucket(c);
+await F.seedPeople(c, [A, B]);
+await F.seedMainThread(c, { threadId: T, userIds: [A, B] });
+await c.query(`INSERT INTO moderation_policy_versions (id, version, policy_config, is_active, activated_at) VALUES
+  ($1,'1.1.0','{"mediaSafety":{"mappingVersion":"sfw-2026-10-06.1"}}',true,now()), ($2,'1.0.0','{}',false,NULL)`, [POLICY, OLD_POLICY]);
+const accounts = {};
+for (const tier of ["mod", "admin", "root"]) {
+  const acc = await one(`INSERT INTO privileged_accounts (username, password_hash, totp_secret, tier) VALUES ($1,'x','x',$2) RETURNING id`, [`ms-${tier}`, tier]);
+  const ses = await one(`INSERT INTO privileged_sessions (account_id, session_token_hash, tier_at_creation, expires_at) VALUES ($1,$2,$3, now()+interval '1 hour') RETURNING id`, [acc.id, F.sha(tier), tier]);
+  accounts[tier] = { id: acc.id, session: ses.id };
+}
+const objs = [];
+for (let i = 0; i < 12; i += 1) objs.push(await F.seedObject(c, { ownerId: A, key: `main/messages/883001/9301/${i}.jpg` }));
+let n = 0;
+async function heldMessage() {
+  const m = await F.insertOldApiMainMessage(c, { threadId: T, senderId: A, attachments: [{ url: objs[n++].url, type: "image" }] });
+  const adm = await one(`SELECT * FROM media_admissions WHERE subject_type='main_dm_message' AND subject_id=$1`, [String(m.id)]);
+  return { m, adm };
+}
+async function claim(subjectId) {
+  const claimed = (await rows(`SELECT j FROM media_safety_claim_jobs_v1($1, 20) j`, [WORKER])).map((r) => r.j);
+  const mine = claimed.find((j) => j.subjectId === String(subjectId));
+  const others = claimed.filter((j) => j !== mine).map((j) => j.jobId);
+  if (others.length) await c.query(`UPDATE moderation_media_jobs SET status='pending', claimed_by=NULL, claimed_at=NULL, attempts=attempts-1 WHERE id = ANY($1::bigint[])`, [others]);
+  return mine;
+}
+function result(adm, job, { action = "release", verdict = "pass", codes = [], caps, complete = true, policy = POLICY, retryAfterSeconds } = {}) {
+  return {
+    schema: "rora.media-safety.v1",
+    subject: { type: adm.subject_type, id: adm.subject_id, revision: adm.revision },
+    objects: adm.objects.map((o) => ({ objectId: o.objectId, sha256: o.sha256, mime: o.mime, bytes: o.bytes, class: o.class })),
+    policy: { versionId: policy, version: "1.1.0", mappingVersion: "sfw-2026-10-06.1", required: adm.required_capabilities },
+    capabilities: caps ?? Object.fromEntries(adm.required_capabilities.map((cap) => [cap, { status: "completed", outcome: verdict === "pass" ? "pass" : verdict }])),
+    suitability: { verdict, reasonCodes: codes },
+    childSafety: { status: "not_screened" },
+    decision: { action, complete, writer: "system:media-worker", jobId: job?.jobId ?? 0, ...(retryAfterSeconds ? { retryAfterSeconds } : {}) },
+  };
+}
+const apply = async (job, adm, res, policy = POLICY) => (await one(`SELECT media_safety_apply_automated_decision_v1($1,$2,$3,$4,$5,$6,$7) r`,
+  [job.jobId, WORKER, job.attempt, adm.id, adm.revision, policy, res])).r;
+const human = async (tier, adm, decision, { restricted = false, revision = adm.revision, session } = {}) => (await one(
+  `SELECT media_safety_human_decision_v1($1,$2,$3,$4,$5,'{}',$6,'127.0.0.1','proof') r`,
+  [adm.id, accounts[tier].id, session ?? accounts[tier].session, decision, revision, restricted])).r;
+
+await proof.check("claim fencing: another worker, an old attempt or a job of another admission cannot apply", async () => {
+  const { m, adm } = await heldMessage();
+  const job = await claim(m.id);
+  const other = await apply({ ...job, attempt: job.attempt + 1 }, adm, result(adm, job));
+  assert.equal(other.reason, "claim_lost");
+  const wrongWorker = (await one(`SELECT media_safety_apply_automated_decision_v1($1,'someone-else',$2,$3,$4,$5,$6) r`, [job.jobId, job.attempt, adm.id, adm.revision, POLICY, result(adm, job)])).r;
+  assert.equal(wrongWorker.reason, "claim_lost");
+  assert.equal((await one(`SELECT state FROM media_admissions WHERE id=$1`, [adm.id])).state, "checking", "nothing changed");
+  const ok = await apply(job, adm, result(adm, job));
+  assert.equal(ok.outcome, "released");
+  return { fenced: other.reason };
+});
+
+await proof.check("policy must be active and named by the result; digests must match the admitted bytes", async () => {
+  const { m, adm } = await heldMessage();
+  const job = await claim(m.id);
+  assert.equal((await apply(job, adm, result(adm, job, { policy: OLD_POLICY }), OLD_POLICY)).reason, "policy_inactive");
+  const forged = result(adm, job); forged.objects = [{ ...forged.objects[0], sha256: "9".repeat(64) }];
+  assert.equal((await apply(job, adm, forged)).reason, "digest_mismatch");
+  const mismatch = result(adm, job); mismatch.subject = { ...mismatch.subject, revision: "1".repeat(64) };
+  assert.equal((await apply(job, adm, mismatch)).reason, "revision_mismatch");
+  return { policy: "refused", digest: "refused", revision: "refused" };
+});
+
+await proof.check("unscreened is never clean: pending -> retry (job available later), failed/missing -> hold, incomplete coverage -> hold", async () => {
+  const p = await heldMessage(); const jp = await claim(p.m.id);
+  const retry = await apply(jp, p.adm, result(p.adm, jp, { caps: { "suitability.image": { status: "pending" } }, retryAfterSeconds: 30 }));
+  assert.equal(retry.outcome, "retry_scheduled");
+  const job = await one(`SELECT status, available_at > now() + interval '20 seconds' later FROM moderation_media_jobs WHERE id=$1`, [jp.jobId]);
+  assert.deepEqual(job, { status: "pending", later: true });
+  const f = await heldMessage(); const jf = await claim(f.m.id);
+  const failed = await apply(jf, f.adm, result(f.adm, jf, { caps: { "suitability.image": { status: "failed", error: "DEADLINE_EXCEEDED" } } }));
+  assert.deepEqual([failed.outcome, failed.reason], ["held_for_review", "required_capability_unavailable"]);
+  const i = await heldMessage(); const ji = await claim(i.m.id);
+  const partial = await apply(ji, i.adm, result(i.adm, ji, { complete: false }));
+  assert.deepEqual([partial.outcome, partial.reason], ["held_for_review", "coverage_incomplete"]);
+  return { pending: retry.outcome, failed: failed.reason, partial: partial.reason };
+});
+
+await proof.check("service failures: fail_job backs off, then holds for a person (screening_unavailable) -- never released, never refused", async () => {
+  const { m, adm } = await heldMessage();
+  let last;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    await c.query(`UPDATE moderation_media_jobs SET available_at = now() WHERE admission_id=$1`, [adm.id]);
+    const job = await claim(m.id);
+    last = (await one(`SELECT media_safety_fail_job_v1($1,$2,$3,'provider_timeout',5,3) r`, [job.jobId, WORKER, job.attempt])).r;
+  }
+  assert.deepEqual([last.outcome, last.reason], ["held_for_review", "screening_unavailable"]);
+  const a = await one(`SELECT state, hold_reason FROM media_admissions WHERE id=$1`, [adm.id]);
+  assert.deepEqual(a, { state: "awaiting_review", hold_reason: "screening_unavailable" });
+  assert.equal((await one(`SELECT visible_at FROM main_messages WHERE id=$1`, [m.id])).visible_at, null);
+  return a;
+});
+
+await proof.check("a general classifier never produces a child-safety code: dropped, item held for a person, no case", async () => {
+  const { m, adm } = await heldMessage(); const job = await claim(m.id);
+  const r = await apply(job, adm, result(adm, job, { action: "refuse", verdict: "refuse", codes: ["adult_policy_violation", "csam_suspected_derived"] }));
+  assert.equal(r.outcome, "held_for_review");
+  const st = await one(`SELECT reason_codes FROM moderation_subject_state WHERE subject_type='main_dm_message' AND subject_id=$1`, [String(m.id)]);
+  assert.ok(!st.reason_codes.includes("csam_suspected_derived"));
+  assert.equal(Number((await one(`SELECT count(*) n FROM child_safety_cases WHERE subject_id=$1`, [String(m.id)])).n), 0);
+  const a = await one(`SELECT assessment->>'anomaly' anomaly FROM media_admissions WHERE id=$1`, [adm.id]);
+  assert.equal(a.anomaly, "restricted_code_without_specialist");
+  return { codes: st.reason_codes, anomaly: a.anomaly };
+});
+
+await proof.check("human decisions are authoritative for their revision: a stale worker result cannot change them", async () => {
+  const { m, adm } = await heldMessage();
+  const job = await claim(m.id);
+  const held = await human("mod", adm, "hold");
+  assert.equal(held.outcome, "held_for_review");
+  // The worker's (now stale) job: its admission is no longer checking.
+  const late = await apply(job, adm, result(adm, job));
+  assert.equal(late.outcome, "stale");
+  const cleared = await human("mod", adm, "clear");
+  assert.equal(cleared.outcome, "released");
+  const replay = await human("mod", adm, "clear");
+  assert.equal(replay.outcome, "already_decided");
+  const st = await one(`SELECT visibility_state, actioned_by, metadata->>'humanClearedBy' by FROM moderation_subject_state WHERE subject_type='main_dm_message' AND subject_id=$1`, [String(m.id)]);
+  assert.deepEqual(st, { visibility_state: "visible", actioned_by: accounts.mod.id, by: accounts.mod.id });
+  const audit = await rows(`SELECT action_type FROM privilege_audit_log WHERE target_id=$1 ORDER BY created_at`, [`main_dm_message:${m.id}`]);
+  assert.deepEqual(audit.map((a) => a.action_type), ["media_admission_hold", "media_admission_clear"]);
+  const ev = await one(`SELECT actor_type, actor_id FROM moderation_events WHERE subject_id=$1 AND event_type='cleared'`, [String(m.id)]);
+  assert.deepEqual(ev, { actor_type: "mod", actor_id: accounts.mod.id });
+  return { worker: late.reason, human: cleared.outcome, audit: audit.length };
+});
+
+await proof.check("a worker never acts over a person's decision on the subject (actioned_by) or a human decision for the revision", async () => {
+  const { m, adm } = await heldMessage(); const job = await claim(m.id);
+  await c.query(`UPDATE moderation_subject_state SET actioned_by=$1 WHERE subject_type='main_dm_message' AND subject_id=$2`, [accounts.admin.id, String(m.id)]);
+  const r = await apply(job, adm, result(adm, job));
+  assert.equal(r.outcome, "human_decision_preserved");
+  return r;
+});
+
+await proof.check("human decisions need a live session of an active privileged account", async () => {
+  const { adm } = await heldMessage();
+  await rejects(() => human("mod", adm, "clear", { session: randomUUID() }), /moderator_session_required/);
+  await rejects(() => human("mod", adm, "clear", { session: accounts.admin.session }), /moderator_session_required/);
+  await c.query(`UPDATE privileged_sessions SET invalidated_at=now() WHERE id=$1`, [accounts.root.session]);
+  await rejects(() => human("root", adm, "clear"), /moderator_session_required/);
+  await c.query(`UPDATE privileged_sessions SET invalidated_at=NULL WHERE id=$1`, [accounts.root.session]);
+  await rejects(() => human("mod", adm, "clear", { revision: "2".repeat(64) }), /review_conflict/);
+  return { refused: 4 };
+});
+
+await proof.check("restricted-code guard: a moderator cannot clear; admin/root only through the restricted path; the worker changes nothing", async () => {
+  const { m, adm } = await heldMessage(); const job = await claim(m.id);
+  await c.query(`UPDATE moderation_subject_state SET reason_codes='["csam_uncertain"]' WHERE subject_type='main_dm_message' AND subject_id=$1`, [String(m.id)]);
+  assert.equal((await apply(job, adm, result(adm, job))).outcome, "human_decision_preserved");
+  await rejects(() => human("mod", adm, "clear"), /restricted_review_required/);
+  await rejects(() => human("mod", adm, "clear", { restricted: true }), /restricted_review_required/);
+  await rejects(() => human("admin", adm, "clear"), /restricted_review_required/);
+  // A moderator may still make it stricter, and the floor code survives their codes.
+  const refused = (await one(`SELECT media_safety_human_decision_v1($1,$2,$3,'refuse',$4,'{adult_policy_violation}',false,NULL,NULL) r`,
+    [adm.id, accounts.mod.id, accounts.mod.session, adm.revision])).r;
+  assert.equal(refused.outcome, "refused");
+  const codes = (await one(`SELECT reason_codes FROM moderation_subject_state WHERE subject_type='main_dm_message' AND subject_id=$1`, [String(m.id)])).reason_codes;
+  assert.deepEqual(codes.sort(), ["adult_policy_violation", "csam_uncertain"]);
+  const released = await human("admin", adm, "clear", { restricted: true });
+  assert.equal(released.outcome, "released", "admin through the restricted path");
+  // An open case blocks the ordinary path too.
+  const o = await heldMessage();
+  await c.query(`INSERT INTO child_safety_cases (case_reference, subject_type, subject_id) VALUES ($1,'main_dm_message',$2)`, [`RORA-${randomUUID()}`, String(o.m.id)]);
+  await rejects(() => human("admin", o.adm, "clear"), /restricted_review_required/);
+  const viaRoot = await human("root", o.adm, "clear", { restricted: true });
+  assert.equal(viaRoot.outcome, "released");
+  return { mod: "refused", adminRestrictedPath: released.outcome, openCase: "refused without restricted path" };
+});
+
+await proof.check("decide_reviewed_post_v1: clear of a post with an open admission goes through the release path; restricted posts refused for every tier", async () => {
+  const post = await one(`INSERT INTO rora_posts (user_id, post_type, visibility, scope, metadata, media)
+    VALUES ($1,'post','public','shell','{"moderationGate":{"hold":true,"holdReason":"awaiting_human_review","reasonCodes":[]}}','[]') RETURNING id`, [A]);
+  const st = await one(`SELECT visibility_state FROM moderation_subject_state WHERE subject_type='post' AND subject_id=$1`, [String(post.id)]);
+  assert.equal(st.visibility_state, "soft_hidden", "publication gate hold");
+  await c.query(`INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state, objects, required_capabilities)
+    VALUES ('post',$1,$2,$3,'checking',$4,'{suitability.image}')`, [String(post.id), "3".repeat(64), A, JSON.stringify([{ objectId: objs[11].id, sha256: objs[11].sha256, mime: "image/jpeg", class: "image" }])]);
+  // The old direct path is closed:
+  await rejects(() => c.query(`UPDATE moderation_subject_state SET visibility_state='visible' WHERE subject_type='post' AND subject_id=$1`, [String(post.id)]), /media_admission_release_required/);
+  const version = (await one(`SELECT get_post_moderation_review_v1($1) r`, [post.id])).r.reviewVersion;
+  const decided = (await one(`SELECT decide_reviewed_post_v1($1,'clear',$2,$3,$4,'127.0.0.1') r`, [post.id, version, accounts.mod.id, accounts.mod.session])).r;
+  assert.equal(decided.updated.visibility_state, "visible");
+  const adm = await one(`SELECT state, human_decision->>'via' via FROM media_admissions WHERE subject_type='post' AND subject_id=$1`, [String(post.id)]);
+  assert.deepEqual(adm, { state: "released", via: "decide_reviewed_post_v1" });
+  assert.equal(Number((await one(`SELECT count(*) n FROM moderation_events WHERE subject_type='post' AND subject_id=$1 AND event_type='cleared'`, [String(post.id)])).n), 1, "one event");
+  assert.equal(Number((await one(`SELECT count(*) n FROM media_safety_release_outbox WHERE subject_type='post' AND subject_id=$1`, [String(post.id)])).n), 1, "one outbox row");
+  // Restricted: refused for admin too on this (ordinary) path.
+  const p2 = await one(`INSERT INTO rora_posts (user_id, post_type, visibility, scope, metadata, media)
+    VALUES ($1,'post','public','shell','{"moderationGate":{"hold":true,"reasonCodes":["child_safety_review_priority"]}}','[]') RETURNING id`, [A]);
+  const v2 = (await one(`SELECT get_post_moderation_review_v1($1) r`, [p2.id])).r.reviewVersion;
+  await rejects(() => c.query(`SELECT decide_reviewed_post_v1($1,'clear',$2,$3,$4)`, [p2.id, v2, accounts.admin.id, accounts.admin.session]), /restricted_review_required/);
+  await rejects(() => c.query(`SELECT decide_reviewed_post_v1($1,'clear',$2,$3,$4)`, [p2.id, v2, accounts.mod.id, accounts.mod.session]), /restricted_review_required/);
+  // Without an admission, the ordinary clear is unchanged.
+  const p3 = await one(`INSERT INTO rora_posts (user_id, post_type, visibility, scope, metadata, media)
+    VALUES ($1,'post','public','shell','{"moderationGate":{"hold":true,"reasonCodes":[]}}','[]') RETURNING id`, [A]);
+  const v3 = (await one(`SELECT get_post_moderation_review_v1($1) r`, [p3.id])).r.reviewVersion;
+  const d3 = (await one(`SELECT decide_reviewed_post_v1($1,'clear',$2,$3,$4) r`, [p3.id, v3, accounts.mod.id, accounts.mod.session])).r;
+  assert.equal(d3.updated.visibility_state, "visible");
+  return { routed: adm, restricted: "refused (admin, mod)", unchanged: d3.updated.visibility_state };
+});
+
+await proof.check("slot release: a profile picture waits in pending_target; release installs it; an older upload never overwrites a newer one", async () => {
+  await c.query(`INSERT INTO user_profiles (user_id, profile_picture) VALUES ($1,'/old.jpg')`, [A]);
+  const ins = async (rev, value) => one(`INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state, objects, required_capabilities, pending_target)
+    VALUES ('user_profile',$1,$2,$4,'awaiting_review','[]','{}',$3) RETURNING *`, [String(A), rev, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value }, A]);
+  const older = await ins("4".repeat(64), "/media/owned/older");
+  assert.equal((await one(`SELECT profile_picture FROM user_profiles WHERE user_id=$1`, [A])).profile_picture, "/old.jpg", "live field unchanged while pending");
+  const newer = await ins("5".repeat(64), "/media/owned/newer");
+  assert.equal((await one(`SELECT state FROM media_admissions WHERE id=$1`, [older.id])).state, "superseded", "the newer upload supersedes the older");
+  const r = await human("mod", newer, "clear");
+  assert.equal(r.outcome, "released"); assert.equal(r.delivery, "slot");
+  assert.equal((await one(`SELECT profile_picture FROM user_profiles WHERE user_id=$1`, [A])).profile_picture, "/media/owned/newer");
+  await rejects(() => human("mod", older, "clear"), /review_conflict/);
+  // A target outside the allowlist, or someone else's profile, is refused at release.
+  const bad = await one(`INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state, objects, pending_target)
+    VALUES ('user_profile',$1,$2,$4,'awaiting_review','[]',$3) RETURNING *`, [String(A), "6".repeat(64), { table: "rora", key: { id: A }, column: "password", value: "x" }, A]);
+  await rejects(() => human("mod", bad, "clear"), /slot_target_unsupported/);
+  const other = await one(`INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state, objects, pending_target)
+    VALUES ('user_profile',$1,$2,$4,'awaiting_review','[]',$3) RETURNING *`, [String(A), "7".repeat(64), { table: "user_profiles", key: { user_id: B }, column: "profile_picture", value: "/x" }, A]);
+  await rejects(() => human("mod", other, "clear"), /slot_target_invalid/);
+  return { installed: "/media/owned/newer", supersede: true };
+});
+
+await c.end();
+await proof.finish();
