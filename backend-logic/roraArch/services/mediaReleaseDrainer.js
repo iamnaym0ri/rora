@@ -281,7 +281,10 @@ export async function drainReleaseOutbox({ db = supabase, limit = 10, owner = ra
 
 // ─── The loop ────────────────────────────────────────────────────────────────
 
-const FAST_MS = 2_000;
+// While media this process admitted may be pending: a release by the worker is
+// picked up within 1 s (0.5 s on average). One indexed outbox query per second,
+// for the window only; Supavisor transaction pooling rules out LISTEN/NOTIFY.
+const FAST_MS = 1_000;
 const SLOW_MS = 15_000;
 const MISSING_SCHEMA_MS = 5 * 60_000;
 const FAST_WINDOW_MS = 15 * 60_000;

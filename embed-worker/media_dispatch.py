@@ -4,7 +4,12 @@
 drain `moderation_media_jobs` in the background:
 
     image lane   up to RORA_MEDIA_IMAGE_CONCURRENCY (4) scans at a time
-    video lane   up to RORA_MEDIA_VIDEO_CONCURRENCY (2) scans at a time
+    video lane   up to RORA_MEDIA_VIDEO_CONCURRENCY (4) scans at a time
+
+A video pass may keep polling its running operation for up to
+RORA_VIDEO_INLINE_POLL_SECONDS (30) before handing it back (safety_providers);
+that wait holds its slot, so the video lane is 4 wide: a burst of videos is
+submitted at once instead of queuing behind each other's waits.
 
 Each lane claims only as many jobs as it has free slots, through the claim
 function the worker supplies — which is atomic and never hands out a second
@@ -69,7 +74,7 @@ class MediaDispatcher:
         self._started = False
         self.lanes = {
             "image": Lane("image", image_concurrency or _int_env("RORA_MEDIA_IMAGE_CONCURRENCY", 4, 1, 16)),
-            "video": Lane("video", video_concurrency or _int_env("RORA_MEDIA_VIDEO_CONCURRENCY", 2, 1, 8)),
+            "video": Lane("video", video_concurrency or _int_env("RORA_MEDIA_VIDEO_CONCURRENCY", 4, 1, 8)),
         }
         self.last_wake: Optional[str] = None
 

@@ -75,7 +75,8 @@ DUMMY = json.dumps({"type": "service_account", "client_email": "a@b", "private_k
 configured_video = sp.VideoIntelligenceAdapter(
     loader=gc.GoogleCredentialLoader({gc.ENV_JSON: DUMMY}, from_info=lambda i, s: object(),
                                      session_factory=lambda c: video),
-    probe=lambda data, mime=None: {"durationMs": None, "method": None, "durationUnknown": True})
+    probe=lambda data, mime=None: {"durationMs": None, "method": None, "durationUnknown": True},
+    inline_poll_seconds=0)  # these checks step the queue path one pass at a time
 store = InMemoryScreeningStore()
 
 IMAGE, CLIP = sm.jpeg(), sm.mjpeg_avi()

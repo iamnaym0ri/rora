@@ -99,6 +99,7 @@ Artifact sha256s are in the plan receipt and are printed by every run.
 |---|---|---|
 | `adorable-analysis` | `RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_JSON` | Add in the window with `scripts/setVideoIntelligenceCredential.mjs --key-file <private key file> --confirm adorable-analysis` (no deployment; restart the worker after). The key is validated and was tested live on 2026-10-07 (6.2 s check, decision `release`) |
 | `adorable-analysis` | `GOOGLE_VIDEO_INTELLIGENCE_API_KEY` | Must remain **unset** |
+| `adorable-analysis` | `RORA_VIDEO_INLINE_POLL_SECONDS`, `RORA_MEDIA_VIDEO_CONCURRENCY` | Leave **unset** (defaults 30 s and 4; see `docs/reports/media-safety-latency-review-2026-10-07.md`). `RORA_VIDEO_INLINE_POLL_SECONDS=0` restores the earlier queue-only polling |
 | `adorable-analysis` | `sleepApplication` | Optional later step (WORKER-WAKE-AND-COST.md) |
 | `rora` | `RORA_MEDIA_ADMISSION_MODE` | Unset means `enforce`. Rollback values: `hold_all`, `refuse_new` |
 | `rora`, `adorable-analysis` | `RORA_MATURE_VERSES_ENABLED` | Must remain **unset/false** |

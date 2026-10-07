@@ -83,14 +83,16 @@ def one(sql, args=None):
     return rows[0] if rows else None
 
 
-def fresh_worker_process():
-    """A restart: lanes, credentials, token, session and adapters rebuilt; only the database remembers."""
+def fresh_worker_process(inline_poll_seconds=None):
+    """A restart: lanes, credentials, token, session and adapters rebuilt; only the database remembers.
+    `inline_poll_seconds=0` is a worker that hands every running operation back to the queue (the
+    restart cases: it dies after its submit, before any poll)."""
     w.reset_media_dispatcher()
     w.reset_catalog_cache()
     gc.reset_default_loader()
     sp.configure_providers(sp.ProviderSet(
         vision=sp.VisionSafeSearchAdapter(endpoint=FAKE.base_url + "/v1/images:annotate"),
-        video=sp.VideoIntelligenceAdapter(base_url=FAKE.base_url),
+        video=sp.VideoIntelligenceAdapter(base_url=FAKE.base_url, inline_poll_seconds=inline_poll_seconds),
         specialists=default_specialists({})))
 
 
@@ -284,6 +286,7 @@ class RealMigrations(unittest.TestCase):
         self.assert_held(message, admission, "api", ["suitability.image", "suitability.video"])
         self.assertEqual(message["meta"]["mediaAdmission"]["policy"], "mediaSafety.v1")
         submits, polls = len(FAKE.submits), FAKE.polls
+        fresh_worker_process(inline_poll_seconds=0)  # this worker dies after its submit, before polling
         one_round(self.client, fast_forward=False)
         # (c) submitted, persisted in the REAL media_screening_results, not yet polled
         self.assertEqual((len(FAKE.submits) - submits, FAKE.polls - polls), (1, 0))
@@ -332,8 +335,9 @@ class RealMigrations(unittest.TestCase):
         video = seed_object(A, "main/messages/883001/9301/d1.webm", "video/webm", fixture_clip("webm_seekable.webm"))
         message = send_main([video])
         admission = admission_of("main_dm_message", message["id"])
-        one_round(self.client, fast_forward=False)  # submitted
-        FAKE.on_poll = lambda: human_decision(admission, "hold")  # lands mid-scan, job still claimed
+        # Lands on the first poll, inside the worker's own pass (in-pass polling), job still claimed.
+        FAKE.on_poll = lambda: human_decision(admission, "hold")
+        one_round(self.client, fast_forward=False)  # submitted and polled in the same pass
         drive(self.client, admission["id"])
         after = admission_of("main_dm_message", message["id"])
         self.assertEqual((after["state"], after["human_decision"]["decision"]), ("awaiting_review", "hold"))
@@ -347,10 +351,10 @@ class RealMigrations(unittest.TestCase):
         video = seed_object(A, "main/messages/883001/9301/d2.webm", "video/webm", fixture_clip("webm_vp9.webm"))
         message = send_main([video])
         admission = admission_of("main_dm_message", message["id"])
-        one_round(self.client, fast_forward=False)
         FAKE.on_poll = lambda: q("""UPDATE moderation_subject_state SET visibility_state='quarantined',
                                     decision_state='pending_review', actioned_by=%s WHERE subject_type='main_dm_message'
                                     AND subject_id=%s""", (MOD, str(message["id"])))
+        one_round(self.client, fast_forward=False)  # the person acts during the worker's in-pass wait
         one_round(self.client)
         job = job_of(admission["id"])
         self.assertEqual((job["status"], job["result"].get("outcome")), ("done", "human_decision_preserved"))
@@ -363,8 +367,8 @@ class RealMigrations(unittest.TestCase):
         message = send_main([video])
         admission = admission_of("main_dm_message", message["id"])
         self.assertEqual(admission["required"], ["suitability.video"])
+        FAKE.on_poll = lambda: human_decision(admission, "clear")  # during the worker's in-pass wait
         one_round(self.client, fast_forward=False)
-        FAKE.on_poll = lambda: human_decision(admission, "clear")
         one_round(self.client)
         self.assertEqual(admission_of("main_dm_message", message["id"])["state"], "released")
         self.assertEqual(job_of(admission["id"])["result"].get("outcome"), "already_released")

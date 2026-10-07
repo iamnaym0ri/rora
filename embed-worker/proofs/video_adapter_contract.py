@@ -112,6 +112,8 @@ class FakeVideoService:
 def adapter(service, clock, **kw):
     loader = gc.GoogleCredentialLoader({gc.ENV_JSON: DUMMY_SA}, from_info=lambda info, scopes: object(),
                                        session_factory=lambda creds: service)
+    # These cases are the queue path (one step per pass); in-pass polling has its own cases below.
+    kw.setdefault("inline_poll_seconds", 0)
     return sp.VideoIntelligenceAdapter(loader=loader, base_url="https://vi.invalid", clock=clock, **kw)
 
 
@@ -137,6 +139,88 @@ def run_to_end(a, store, clock, limit=10):
             return result
         clock.now += result["retryAfterSeconds"]
     return result
+
+
+class FakeTime:
+    """sleep/monotonic for in-pass polling, driving the same fake clock."""
+
+    def __init__(self, clock):
+        self.clock, self.slept = clock, []
+
+    def sleep(self, seconds):
+        self.slept.append(seconds)
+        self.clock.now += seconds
+
+    def monotonic(self):
+        return self.clock.now
+
+
+def inline_adapter(service, clock, budget=20, **kw):
+    t = FakeTime(clock)
+    return adapter(service, clock, inline_poll_seconds=budget, sleep=t.sleep, monotonic=t.monotonic, **kw), t
+
+
+class InPassPolling(unittest.TestCase):
+    """The pass keeps polling a running operation itself, briefly, instead of a 5 s queue retry."""
+
+    def test_completes_in_the_same_pass_soon_after_google_finishes(self):
+        store, clock = InMemoryScreeningStore(), Clock()
+        service = FakeVideoService(store)
+        service.scenarios = [{"likelihood": "VERY_UNLIKELY", "progress_polls": 5}]  # done on the 6th poll
+        a, t = inline_adapter(service, clock)
+        result = screen(a, store)
+        self.assertEqual((result["status"], result["outcome"]), ("completed", "pass"))
+        self.assertEqual((len(service.submits), service.gets), (1, 6))
+        self.assertTrue(all(service.persisted_before_poll), "the operation is persisted before the first poll")
+        self.assertEqual(t.slept, [1.0] * 6, "1 s steps early on: at most ~1 s after Google finishes")
+        self.assertEqual(decide(result)["action"], "release")
+
+    def test_a_long_operation_goes_back_to_the_queue_within_the_budget_and_resumes(self):
+        store, clock = InMemoryScreeningStore(), Clock()
+        service = FakeVideoService(store)
+        service.scenarios = [{"likelihood": "VERY_UNLIKELY", "progress_polls": 40}]
+        a, t = inline_adapter(service, clock, budget=20)
+        first = screen(a, store)
+        self.assertEqual(first["status"], "pending")
+        self.assertLessEqual(sum(t.slept), 20.0, "never holds the pass past its budget")
+        self.assertEqual(decide(first)["action"], "retry", "held, never released while running")
+        resumed = run_to_end(a, store, clock)
+        self.assertEqual((resumed["status"], len(service.submits)), ("completed", 1), "same operation, no resubmit")
+
+    def test_held_until_the_decision_an_explicit_clip_is_never_released(self):
+        store, clock = InMemoryScreeningStore(), Clock()
+        service = FakeVideoService(store)
+        service.scenarios = [{"likelihood": "VERY_LIKELY", "progress_polls": 2}]
+        a, _ = inline_adapter(service, clock)
+        result = screen(a, store)
+        self.assertEqual(result["status"], "completed")
+        self.assertNotEqual(decide(result)["action"], "release")
+
+    def test_a_transport_failure_stops_the_pass_and_keeps_the_operation(self):
+        store, clock = InMemoryScreeningStore(), Clock()
+        service = FakeVideoService(store)
+        service.scenarios = [{"likelihood": "VERY_UNLIKELY", "progress_polls": 3}]
+        a, t = inline_adapter(service, clock)
+        original = service.request
+
+        def flaky(method, url, **kw):
+            if method == "GET" and service.gets >= 1:
+                raise ConnectionError("network down")
+            return original(method, url, **kw)
+
+        service.request = flaky
+        result = screen(a, store)
+        self.assertEqual(result["status"], "pending")
+        self.assertEqual(decide(result)["action"], "retry")
+        service.request = original
+        resumed = run_to_end(a, store, clock)
+        self.assertEqual((resumed["status"], len(service.submits)), ("completed", 1))
+
+    def test_zero_budget_is_the_queue_path_and_the_budget_is_reported(self):
+        store, clock = InMemoryScreeningStore(), Clock()
+        a, t = inline_adapter(FakeVideoService(store), clock, budget=0)
+        self.assertEqual((screen(a, store)["status"], t.slept), ("pending", []))
+        self.assertEqual(adapter(FakeVideoService(), clock, inline_poll_seconds=7).describe()["inlinePollSeconds"], 7.0)
 
 
 class Lifecycle(unittest.TestCase):
