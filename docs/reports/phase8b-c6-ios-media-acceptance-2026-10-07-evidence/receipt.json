@@ -1,0 +1,105 @@
+{
+  "schema": "rora-ios-c6-receipt/1",
+  "checkpoint": "IOS_C6_READY_FOR_OWNER_WINDOW",
+  "writtenUtc": "2026-10-07T22:58Z",
+  "source": {
+    "iosMerge": "2340e6d13d2eb68d3dbe0f519c780a6f262ed021",
+    "tree": "1809d69a8ab1c59d6d5dd24d83aef03802d75f8e",
+    "appSource": "301af7af1c93cc6fc9a152dbb9da6d00ee80245c",
+    "nonDocsIdenticalTo301af7af": true,
+    "androidTipMerged": "e0fbfc97bef36d18186942dd1be58cceb5457f63 (301af7af + docs only)",
+    "retainedIosOnly": [
+      "three vercel.json guards (byte-identical to 745facd2)",
+      "iOS reports"
+    ],
+    "nativeChangeC5toC6": false,
+    "localBackupRef": "backup/ios-p8b-pre-c6-2026-10-07 = 92f0ad9d (not pushed)"
+  },
+  "guards": {
+    "rora-frontend/vercel.json": "deploymentEnabled false",
+    "rora-landing/vercel.json": "deploymentEnabled false",
+    "rora-waitlist/vercel.json": "deploymentEnabled false"
+  },
+  "checks": {
+    "test:mobile": "205/205 (0 skipped)",
+    "test:account-state": "265/265",
+    "c6Contracts": "22/22",
+    "failedSendsPersist": "18/18",
+    "sendCopies": "15/15",
+    "mediaAdmissionClient": "14/14",
+    "sendRefusalRelease": "5/5",
+    "legalArtifactGuard": "2/2",
+    "legalBindings": "306, 0 mismatched"
+  },
+  "install": {
+    "device": "iPhone 11 (iPhone12,1), iOS 27.0 (24A437), Developer Mode, paired; USB from ~22:48Z",
+    "method": "xcrun devicectl device install app (in place, same identity)",
+    "startUtc": "2026-10-07T22:45:31Z",
+    "endUtc": "2026-10-07T22:45:37Z",
+    "bundleContainer": "99537821-4AB3-4E74-A245-F5B8F9416C76",
+    "previousBundleContainer": "B16B54FB-95EE-4B91-9D02-739CAE262A7B (C5)",
+    "uninstalled": false,
+    "dataCleared": false,
+    "launchUtc": "2026-10-07T22:46:14Z",
+    "pid": 25177,
+    "App": "0b2d278251977151ec61540b61a1185f384e1edc1966232af4f74a00ffcb64a8",
+    "NSE": "2b1e57e327d2b3dfd85a773290e25f4c46a2d4e314e3d01215b9f0a3973d342b",
+    "indexHtml": "885574cd3bfe9c82d74298b61a9aa4a526df79d5323671fc686c2359846ccbd6",
+    "webManifest": "159 files 3f32878d2ccfdf575b35d49ded33d4dc9db5d13f019a72e5b99f88bc2f7d4d12",
+    "details": "builds.json"
+  },
+  "dataPreserved": {
+    "account": "28 iamnaym0ri",
+    "bindingRecord": "v1, installation id present, tag prefix 1fe7994b (same as C5)",
+    "capabilities": "protocol 2, extension, credential storage",
+    "permission": "granted",
+    "recoveryRows": "3 (2 empty drafts, the stuck submission)",
+    "tapJournal": "empty",
+    "evidence": "device/c6-launch-1.json"
+  },
+  "stuckOperation": {
+    "key": "action:message:main:2",
+    "opPrefix": "779e7900",
+    "attempts": "6/6",
+    "state": "unknown",
+    "textChars": 6,
+    "file": {
+      "type": "video/quicktime",
+      "size": 548036,
+      "digestPrefix": "34c278783a3c"
+    },
+    "rowRewrittenUtc": "2026-10-07T22:52:23.714Z (by the app: hidden-thread status check; journal message = operation_not_found path)",
+    "removeTapped": false,
+    "thread2OnScreen": false,
+    "sentToThread2": false
+  },
+  "serverBaseline": {
+    "observedHealth": "deployedSha ae7211531cbbd0205b60b13a9c6245eec07c8f5f at 22:43:08Z",
+    "observedWebsite": "/assets/index-Bal0YWJy.js, last-modified 22:32:54Z",
+    "relayedReceipt": "release window 22:23-22:37Z: migrations 01-15 (105/105), worker/API/dispatcher at ae721153, website dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi, smoke image 5.1 s / video 9.8 s to recipient"
+  },
+  "deviceChecks": {
+    "safeLaunch": "PASS",
+    "dmAcceptListD010": "PASS (device/c6-composer-209.json)",
+    "historyIndices": "finite 0->1->2, app navigation only",
+    "attachmentSheet": "owner window (iOS system chooser)"
+  },
+  "cases": {
+    "A1": "ready; iPhone window step 1",
+    "A2": "owner window",
+    "A3": "owner window",
+    "A4": "server-led staging; iPhone observes UI",
+    "A5": "owner window",
+    "A6": "owner window",
+    "A7": "owner window",
+    "A8": "observe only",
+    "A9": "D-010 accept list PASS; uploads in owner window"
+  },
+  "findings": {
+    "O-1": "Messages list selects the newest thread behind the list; C6 saved-submission recovery runs a read-only status GET for it (shared code; observation)",
+    "O-2": "probe tap-journal miscount corrected",
+    "O-3": "first archive path mistake corrected"
+  },
+  "noProductionAction": true,
+  "nextStep": "iPhone window after Android's: A1 (Remove from this phone through the real cancel route), then the A1 re-pick as a new submission, A2/A3/A5/A6/A7/A9 with the owner"
+}

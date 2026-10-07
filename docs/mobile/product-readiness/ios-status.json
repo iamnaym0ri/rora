@@ -2,38 +2,38 @@
   "schema": "rora-product-readiness-status/1",
   "track": "ios",
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
-  "stage": "2. Main (active)",
-  "trackState": "IOS_PREFLIGHT_READY on C5: the iPhone runs C5 be3ba72d (iOS merge a835b42f, non-docs identical), Release-archived; iMac automation PAUSED for W-A; leads W-I on START W-I; not MAIN_IOS_READY",
-  "updatedAtUtc": "2026-10-06T03:23:32Z",
+  "stage": "2. Main (active): C6 media acceptance",
+  "trackState": "IOS_C6_READY_FOR_OWNER_WINDOW: the iPhone runs the C6 app source 301af7af (iOS merge 2340e6d1, non-docs identical), installed in place 2026-10-07 22:45:31Z with data kept (account 28, binding record, stuck operation 779e7900 intact); server release ae721153 relayed; A1 and the paired media cases wait for the iPhone window after Android's",
+  "updatedAtUtc": "2026-10-07T22:58:00Z",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
-    "sha": "a835b42fb66d14f1b943d2123ce10130244c438d",
-    "tree": "3915efbe69f9b1562ed813a3087c15578f7330e3",
-    "what": "merge of Android C5 be3ba72de6b59665fafd4b3652d68412eba85fdc (integration-ready) into the iOS branch; every non-docs file identical to C5",
+    "sha": "2340e6d13d2eb68d3dbe0f519c780a6f262ed021",
+    "tree": "1809d69a8ab1c59d6d5dd24d83aef03802d75f8e",
+    "what": "merge of Android e0fbfc97 (= C6 integration 301af7af + docs only) into the iOS branch; every non-docs file identical to 301af7af",
     "tested": {
       "legalBindings": "306, 0 mismatched",
-      "test:mobile": "168/168",
-      "test:account-state": "207/207"
+      "legalGuard": "2/2",
+      "test:mobile": "205/205",
+      "test:account-state": "265/265",
+      "c6Contracts": "22/22"
     }
   },
   "integrationReadiness": {
     "ready": true,
-    "scope": "the iPhone runs C4 exactly; iOS has no unconsumed in-scope code (01a5e36c and 8af46d8b are inside C4)",
-    "deviceProof": "C4 iMac-alone checks PASS (evidence/device/c4-installed-results.json); owner-window rows pending"
+    "scope": "the iPhone runs 301af7af exactly; iOS has no unconsumed shared change",
+    "deviceProof": "C6 install receipt and iMac-alone checks (docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07-evidence/); A1-A9 live cases pending the iPhone window"
   },
   "inputs": {
     "commonB": "6397f654d895604caede416f54693beeedb30b41",
     "iosTextSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
     "iosBuildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc (parent 5124908aae2600d4367b008e860a20261a454e19, docs; the helper is in 698541d3, not in 5124908a)",
     "androidObserved": {
-      "statusReceipt": "android-status.json 03:18:43Z: C5 be3ba72d integration-ready, ANDROID_PREFLIGHT_READY on C5 (A16 pr-8 verified 03:16Z)",
-      "candidateConsumed": "C5 be3ba72d (merged a835b42f, installed 03:21:33Z)",
-      "superseded": "C4 21c6ba73"
+      "branchTip": "e0fbfc97bef36d18186942dd1be58cceb5457f63 (docs over 301af7af)",
+      "installed": "pr-9 = 301af7af on the A16 (Android report §10)"
     },
     "serverObserved": {
-      "statusReceipt": "server-status.json 03:01:38Z STEP_0_INCOMPLETE",
-      "deployed": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1 (API 37f238a7, dispatcher b1503a55; verified there 02:59:43Z)",
-      "repairConsumed": "98b15344 via C5"
+      "release": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f on main and in /health (22:43:08Z)",
+      "receipt": "relayed by the owner: window 22:23-22:37Z, migrations 01-15 105/105, worker/API/dispatcher ae721153, website dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi (C6 client)"
     },
     "rejected": []
   },
@@ -45,31 +45,21 @@
   ],
   "installed": {
     "iphone": {
-      "device": "iPhone 11 (iPhone12,1), iOS 27.0 (24A437), wired, paired, Developer Mode, DDI services",
-      "build": "c5 (Debug, inspectable for the windows)",
-      "appSource": "C5 be3ba72d via a835b42f (non-docs identical)",
-      "configuration": "Debug, Apple Development, team 9W8CN9V8NR, com.rorasocial.app 1.0.0 (1), extension com.rorasocial.app.NotificationService, aps-environment development, applinks app.rorasocial.com + rorasocial.com, communication notifications, keychain groups",
-      "installedUtc": "2026-10-06T03:21:33Z (in place, data kept; container B16B54FB-95EE-4B91-9D02-739CAE262A7B)",
-      "sha256": {
-        "App": "2ec973aeda34a40a80ebb6ad15ba7f28404ebfb1fdec0049810897ec2f95fc9a",
-        "NSE": "dea4ed701b60ff527c68ea89aec8523c167567bfc8e48d6a0b37c775dec9a7ba",
-        "index.html": "ea0bd2db112afb5671bf6794680f4ea12ec8a3288beed9c73a14d4d8dbbde7b4"
-      },
-      "webManifest": {
-        "files": 159,
-        "sha256": "5ea81425bf1b07e6767dec64dfd22180dfbfd79731e2e558e0cf7cbdf98e644e"
-      },
-      "previous": "C4 c4 build (22:53:06Z) <- T1 <- mcc0n1 <- mcb1",
-      "account": "28 iamnaym0ri; /push/badge 2 at 03:22Z; binding active",
-      "settings": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false"
+      "device": "iPhone 11 (iPhone12,1), iOS 27.0 (24A437), Developer Mode, paired, USB",
+      "build": "C6 Debug (inspectable) from 2340e6d1",
+      "installedUtc": "2026-10-07T22:45:31Z",
+      "bundleContainer": "99537821-4AB3-4E74-A245-F5B8F9416C76",
+      "App": "0b2d278251977151ec61540b61a1185f384e1edc1966232af4f74a00ffcb64a8",
+      "NSE": "2b1e57e327d2b3dfd85a773290e25f4c46a2d4e314e3d01215b9f0a3973d342b (unsigned = C5; re-signed only)",
+      "webManifest": "159 files 3f32878d2ccfdf575b35d49ded33d4dc9db5d13f019a72e5b99f88bc2f7d4d12",
+      "dataKept": true
     },
     "releaseArchive": {
-      "source": "a835b42f (= C5)",
-      "App": "bd7d2eb9d5b0b5b589617a797ebaf4b2d436830af7312a27c829bce05a97f44f",
-      "NSE": "1d07a135cd392a9dc437eb02998e9a49a93c6302a2d10fe445d64fa6639126e8",
-      "webManifest": "5ea81425 (= Debug)",
-      "debugDylibs": 0,
-      "distributionProof": false
+      "source": "2340e6d1",
+      "App": "8ff9ba6543ea3aae31a79544f8d9e99399fc4a1bfd68de0b58a85ab07703749e",
+      "NSE": "f04f93778e49edc9eb4da678ccd24d36a4812340f914fac836692d99b015d407",
+      "webManifest": "same as installed",
+      "signing": "Apple Development (build proof)"
     }
   },
   "contracts": {
@@ -116,12 +106,11 @@
     }
   ],
   "testWindow": {
-    "active": "none",
-    "next": "W-A (Android leads; iMac paused), then W-I (iMac leads on START W-I)",
-    "reserved": "owner available; windows run in runbook order",
-    "acknowledgement": "iOS acknowledges W-A: no iPhone automation during it; the owner operates the iPhone only for Android's cues"
+    "active": "Android's live media window (per the coordinator, ~22:55Z)",
+    "next": "iPhone window: A1, then A1 re-pick / A2 / A3 / A5 / A6 / A7 / A9 with the owner",
+    "acknowledgement": "iOS does not open DM 2 or send while Android's window runs; nothing overlaps its message tests"
   },
-  "matchingSource": "C5 on both phones: iPhone a835b42f (= C5, installed 03:21:33Z); A16 pr-8 per android-status 03:18Z; server 256b58db per server-status 03:01Z",
+  "matchingSource": "C6 on both phones: iPhone 2340e6d1 (non-docs = 301af7af, installed 22:45:31Z); A16 pr-9 = 301af7af (Android report §10); website C6 client per the server's release receipt",
   "fixtures": {
     "created": [
       "block relation 28->54 at 23:00:4xZ (profile UI)"
@@ -134,9 +123,9 @@
     ]
   },
   "nextRunnableWork": [
-    "wait for SERVER_PREFLIGHT_READY and the owner's START W-A (iMac paused during W-A)",
-    "START W-I: run the scripts on C5, one cue at a time, preserving the 10-minute re-alert interval",
-    "W-S: only the server-requested local actions; W-M: iPhone segment after Android's"
+    "iPhone window after Android's (A1 first)",
+    "Dynamic Type / Reduce Motion re-run on C6 (iMac alone)",
+    "Android's 126 px return offset and self-Verse NaN hardening ride the next shared batch"
   ],
   "deviceChecksOnC0": {
     "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c0-mcc0n1-results.json",
@@ -147,7 +136,7 @@
     "inboxV2Snapshot": "one dm row @mr.jj with actor and protected picture, unread 0; counts 2/0/2 = /push/badge 2",
     "dmHistoryRoundTrip": "FAIL as on B (Android A-3): 80 rows at 500 -> profile -> Back -> 40 rows at 0"
   },
-  "report": "docs/reports/phase8b-product-readiness-ios-2026-10-05.md",
+  "report": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07.md",
   "sharedChangesForAndroid": [
     {
       "what": "DM history loads by itself near the top; no 'Load older messages' button (owner request to the iPhone track, 2026-10-05 ~22:25Z: 'add auto pagination instead of a button ... make sure the android picks up on this change')",
@@ -194,12 +183,11 @@
     ]
   },
   "ownerActionsNeeded": [
-    "Reserve W-I (~45 min): owner at the iPhone + typing cues on the A16",
-    "Reserve W-S (~25 min): owner + the server for §4a (end exactly the named iPhone session in the session store, no detach)",
-    "Reserve W-M sections: VoiceOver, photo/file pickers and camera permission, one call, playback/export, keyboard, Report submission with the server",
-    "Discard the unsent 'Shared from Rora' compose in Mail"
+    "keep the iPhone on USB and unlocked for the iPhone window",
+    "in the window: re-pick the original video, camera/picker media, playback, Airplane Mode, push observation",
+    "discard the unsent 'Shared from Rora' compose in iOS Mail (from 5 Oct) if still present"
   ],
-  "checkpoint": "IOS_PREFLIGHT_READY",
+  "checkpoint": "IOS_C6_READY_FOR_OWNER_WINDOW",
   "preflight": {
     "state": "IOS_PREFLIGHT_READY",
     "verifiedUtc": "2026-10-06T03:21Z-03:23Z (C5); C4 preflight 02:26Z-02:42Z carried for unchanged items",
@@ -224,5 +212,17 @@
     "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c5-preflight-results.json (C5) and preflight-results.json (C4 items carried)",
     "recheckedUtc": "2026-10-06T03:09Z: same C4 install (container 6C819119-…), receipt unchanged; no window active",
     "groupCase": "owner (03:0xZ): controlled adult 54 (@rora) available, signed in from Chrome; mr.jj in the owner's main browser. W-I reuses W-A's group fixture if Android creates it, else a 28/30/54 group recorded in the fixture ledger"
+  },
+  "c6": {
+    "report": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07.md",
+    "receipt": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07-evidence/receipt.json",
+    "stuckOperation": "779e7900: 6/6 unknown, text 6 chars, video/quicktime 548036 B digest 34c278783a3c; status on the released server = not found (22:52Z); Remove not tapped",
+    "deviceChecks": {
+      "safeLaunch": "PASS",
+      "dmAcceptListD010": "PASS"
+    },
+    "findings": [
+      "O-1 Messages list selects the newest thread behind the list; C6's saved-submission recovery runs a read-only status GET for it (shared; observation)"
+    ]
   }
 }

@@ -1,0 +1,58 @@
+{
+  "source": {
+    "iosMerge": "2340e6d13d2eb68d3dbe0f519c780a6f262ed021",
+    "tree": "1809d69a8ab1c59d6d5dd24d83aef03802d75f8e",
+    "appSource": "301af7af1c93cc6fc9a152dbb9da6d00ee80245c (every non-docs file identical)",
+    "parents": [
+      "92f0ad9d39137068c500a383f5382459610dfead (iOS)",
+      "e0fbfc97bef36d18186942dd1be58cceb5457f63 (Android = 301af7af + docs only)"
+    ],
+    "trackedChangesAtBuild": 0
+  },
+  "helper": "rora-frontend/ios/rora-build.sh (unchanged since 698541d3): npm run build:mobile (vite --mode native-trial with the helper's release profile: VITE_BACKEND_URL https://api.rorasocial.com, VITE_MOBILE_SITE_ORIGIN https://rorasocial.com, RORA_LINK_HOST app.rorasocial.com) + private-data-plane bundle assertion + npx cap sync ios + xcodebuild; refuses a build without the app identity",
+  "debug": {
+    "configuration": "Debug (inspectable), installed",
+    "result": "BUILD SUCCEEDED; identity OK: com.rorasocial.app 1.0.0 (1), team 9W8CN9V8NR, extension, aps development, applinks, keychain groups",
+    "App": "0b2d278251977151ec61540b61a1185f384e1edc1966232af4f74a00ffcb64a8",
+    "App.debug.dylib": "02b8e96d63463b7d (prefix)",
+    "NSE": "2b1e57e327d2b3dfd85a773290e25f4c46a2d4e314e3d01215b9f0a3973d342b",
+    "NSEUnsigned": "f4bf8f8729aeef4aaa0435b4a9ee9a0d13d0e37f07512495dfd2a087ddcdce41 = C5's unsigned NSE; LC_UUID CA4F111D-386E-34E4-A827-60679B83D7B4 and CDHash e0460532c01b101a2d5f5c190b30570e92ab929c identical to C5: re-signed only (signing time), no native change",
+    "indexHtml": "885574cd3bfe9c82d74298b61a9aa4a526df79d5323671fc686c2359846ccbd6",
+    "webManifest": {
+      "files": 159,
+      "sha256": "3f32878d2ccfdf575b35d49ded33d4dc9db5d13f019a72e5b99f88bc2f7d4d12",
+      "list": "web-manifest-c6.txt"
+    },
+    "packagedVsSynced": "App.app/public == rora-frontend/dist-mobile byte for byte, plus Capacitor's cordova.js and cordova_plugins.js (both identical to C5's)"
+  },
+  "releaseArchive": {
+    "path": "rora-frontend/ios/build/c6-release-2340e6d1.xcarchive (local, not committed)",
+    "result": "ARCHIVE SUCCEEDED; identity OK; no debug dylibs (helper check)",
+    "App": "8ff9ba6543ea3aae31a79544f8d9e99399fc4a1bfd68de0b58a85ab07703749e",
+    "NSE": "f04f93778e49edc9eb4da678ccd24d36a4812340f914fac836692d99b015d407",
+    "indexHtml": "885574cd3bfe9c82d74298b61a9aa4a526df79d5323671fc686c2359846ccbd6",
+    "webManifest": "159 files 3f32878d2ccfdf575b35d49ded33d4dc9db5d13f019a72e5b99f88bc2f7d4d12 (= the installed Debug build)",
+    "signing": "Apple Development: build proof, not a distribution export",
+    "note": "a first archive run passed a relative -archivePath, which xcodebuild resolved under ios/App; the helper's identity check then failed to find it. That archive was moved out of the tree unused and the helper re-run with an absolute path (this entry)"
+  },
+  "identityVsC5": {
+    "capacitor.config.json": "identical",
+    "Info.plist": "identical (CFBundleIdentifier com.rorasocial.app, 1.0.0 (1), RoraWebViewHost app.rorasocial.com)",
+    "appEntitlements": "identical: aps-environment development; applinks app.rorasocial.com + rorasocial.com; communication notifications; keychain groups 9W8CN9V8NR.com.rorasocial.app and 9W8CN9V8NR.com.rorasocial.app.notifications; get-task-allow (Debug)",
+    "nseEntitlements": "identical: com.rorasocial.app.NotificationService, keychain group 9W8CN9V8NR.com.rorasocial.app.notifications",
+    "appGroup": "none in either target (the shared store is the keychain group above), as in C5"
+  },
+  "bundleContent": {
+    "apiOrigin": "https://api.rorasocial.com present",
+    "webViewOrigin": "capacitor://app.rorasocial.com (native RoraWebViewHost; seen by Web Inspector)",
+    "c6ClientStrings": [
+      "dm-media-admission-1",
+      "Remove from this phone",
+      "Checking media",
+      "Awaiting review",
+      "Not delivered",
+      "Pick the same file again"
+    ],
+    "harnessMarkers": "none (__harness__, HarnessApp, __wi_, test-route, injectFault, '8B test' absent from web assets and native binaries)"
+  }
+}
