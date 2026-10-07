@@ -29,5 +29,38 @@ class PublicationPipeline(unittest.TestCase):
         self.assertFalse(worker.release_publication_hold(Cursor(), 1))
 
 
+    def test_only_a_machine_hold_is_screened(self):
+        self.assertTrue(worker.publication_hold_active({"visibility_state": "soft_hidden",
+                                                        "decision_state": "pending_review", "actioned_by": None}))
+        for state in (None, {}, {"visibility_state": "visible", "decision_state": "clean"},
+                      {"visibility_state": "soft_hidden", "decision_state": "pending_review", "actioned_by": "x"},
+                      {"visibility_state": "quarantined", "decision_state": "pending_review"}):
+            self.assertFalse(worker.publication_hold_active(state), state)
+
+    def test_general_results_cannot_carry_child_safety(self):
+        self.assertEqual(worker.sanitize_general_result({"action": "remove", "reasonCodes": ["csam_suspected_derived"],
+                                                         "opensChildSafetyCase": True}),
+                         {"action": "review", "reasonCodes": ["screening_unavailable"], "opensChildSafetyCase": False})
+        mixed = worker.sanitize_general_result({"action": "remove", "reasonCodes": ["adult_policy_violation",
+                                                                                    "csam_match"],
+                                                "opensChildSafetyCase": True})
+        self.assertEqual((mixed["action"], mixed["reasonCodes"], mixed["opensChildSafetyCase"]),
+                         ("remove", ["adult_policy_violation"], False))
+        for broken in ({}, None, {"action": "approve"}, "pass"):
+            self.assertEqual(worker.sanitize_general_result(broken)["action"], "review")
+
+    def test_legacy_records_are_valid_media_safety_results(self):
+        import media_result
+        policy = worker.media_policy.resolve_policy(("p", "1", {}))
+        for action in ("pass", "review", "remove", "manual", "pending"):
+            obj = worker.legacy_object({"url": "u", "kind": "image", "sha256": "a" * 64, "mime": "image/png"},
+                                       "image", {"action": action, "reasonCodes": [] if action == "pass"
+                                                 else ["adult_policy_violation"]}, policy)
+            record = worker.legacy_media_safety({"type": "post", "id": "1", "revision": None}, [obj],
+                                                {"action": action, "reasonCodes": obj["capabilities"]
+                                                 [worker.media_policy.CAP_IMAGE]["reasonCodes"]}, policy, (5, 1), {})
+            self.assertEqual(media_result.validate_result(record), [], (action, record["decision"]))
+
+
 if __name__ == "__main__":
     unittest.main()

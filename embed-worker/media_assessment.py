@@ -1,0 +1,340 @@
+"""Whole-subject assessment: every object, every required capability, one decision.
+
+A subject (a message, a post, a profile picture change) is released only when
+every object's every required capability has completed with a pass for the
+exact bytes, under the active policy. Anything else holds it:
+
+    any refusal                          → refuse        (no need to wait for the rest)
+    a provider still working             → retry         (job requeued, no attempt spent)
+    a provider failing / unconfigured    → retry         (attempt spent; at the limit → review)
+    review, coverage short, unsupported,
+    undecodable, digest mismatch         → hold_review
+    all required completed, all pass     → release
+
+Optional capabilities (the supplementary frame sampler, specialists a policy
+has not activated) can only make the outcome stricter. A general classifier
+cannot produce a child-safety code; anything restricted it hands back is
+dropped and logged, and the subject goes to review instead.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import logging
+import threading
+import time
+from typing import Any, Dict, Iterable, List, Mapping, Optional
+
+import media_policy as mp
+import safety_providers as sp
+from specialist_providers import normalize_specialist
+
+logger = logging.getLogger("embed_worker.media_assessment")
+
+MAX_ATTEMPTS = 3
+
+_HOLD_FOR_FAILURE = {
+    "coverage": mp.COVERAGE_INCOMPLETE,
+    "timeout": mp.SCREENING_UNAVAILABLE,
+    "permanent": mp.SCREENING_UNAVAILABLE,
+}
+
+
+def _object_class(mime: Optional[str], data: Optional[bytes], declared: Optional[str]) -> str:
+    media_class = mp.class_for_mime(mime) if mime else mp.class_for_kind(declared)
+    if media_class == "image" and data:
+        # The decoder, not the label, says whether it moves.
+        try:
+            import media_rendition
+            frames = media_rendition.inspect_image(data).frames_total
+            return mp.class_for_mime(mime or "image/*", frames_total=frames)
+        except Exception:  # noqa: BLE001 - undecodable images are still images; the adapter reports it
+            return "image"
+    return media_class
+
+
+def _failed_all(required: Iterable[str], error: Dict[str, Any], attempt: int) -> Dict[str, Any]:
+    return {cap: sp.capability_result("failed", provider=None, error=error, attempt=attempt) for cap in required}
+
+
+def assess_object(obj: Mapping[str, Any], *, policy: Mapping[str, Any], owner: Optional[int], store,
+                  provider_set: Optional[sp.ProviderSet] = None, attempt: int = 1) -> Dict[str, Any]:
+    """One object → its class, its required capabilities and their results.
+
+    `obj` = {objectId, sha256 (expected), mime, data, declaredClass, resolveError}.
+    """
+    current = provider_set or sp.providers()
+    data: Optional[bytes] = obj.get("data")
+    expected = obj.get("sha256")
+    actual = hashlib.sha256(data).hexdigest() if data is not None else None
+    media_class = obj.get("class") or _object_class(obj.get("mime"), data, obj.get("declaredClass"))
+    mapping = policy.get("mappingVersion") or mp.MAPPING_VERSION
+    required = mp.required_for_class(media_class, policy) + list(policy.get("unknownRequired") or [])
+    out = {"objectId": obj.get("objectId"), "sha256": expected or actual, "mime": obj.get("mime"),
+           "bytes": len(data) if data is not None else obj.get("bytes"), "class": media_class,
+           "required": sorted(set(required)) if media_class not in mp.UNSUPPORTED_CLASSES else [],
+           "capabilities": {}}
+    if media_class in mp.UNSUPPORTED_CLASSES:
+        return out
+    if obj.get("resolveError"):
+        out["capabilities"] = _failed_all(out["required"], dict(obj["resolveError"]), attempt)
+        return out
+    if data is None:
+        out["capabilities"] = _failed_all(out["required"], {"kind": "transient", "code": "object_unreadable"}, attempt)
+        return out
+    if expected and actual != expected:
+        # The stored bytes are not the bytes that were admitted. Never a pass.
+        logger.error("Object digest does not match its admission",
+                     extra={"extra": {"objectId": obj.get("objectId")}})
+        out["sha256"] = expected
+        out["capabilities"] = _failed_all(out["required"], {"kind": "permanent", "code": "object_digest_mismatch"},
+                                          attempt)
+        return out
+
+    sha = expected or actual
+    results: Dict[str, Any] = {}
+    for capability in out["required"]:
+        if capability == mp.CAP_IMAGE:
+            results[capability] = current.vision.screen(data, sha256=sha, owner=owner, store=store,
+                                                        attempt=attempt, mapping_version=mapping)
+        elif capability == mp.CAP_VIDEO:
+            results[capability] = current.video.screen(data, sha256=sha, owner=owner, store=store,
+                                                       mime=obj.get("mime"), attempt=attempt,
+                                                       mapping_version=mapping)
+        elif capability in current.specialists:
+            results[capability] = _run_specialist(current.specialists[capability], policy, data, sha,
+                                                  obj.get("mime"), attempt)
+        else:
+            results[capability] = sp.capability_result(
+                "unavailable_required", provider=None, attempt=attempt,
+                error={"kind": "config", "code": "capability_not_implemented"})
+    # Specialists the policy does not require: recorded as unavailable, never as a pass.
+    for capability, adapter in current.specialists.items():
+        if capability not in results and media_class in mp.CAPABILITY_CLASSES.get(capability, ()):
+            state = adapter.activation(policy)
+            results[capability] = sp.capability_result(state["status"], provider=adapter.vendor, attempt=attempt,
+                                                       reason=state["reason"])
+    # The supplementary sampler runs once, after the required check finished.
+    if media_class == "video" and current.video_frames.enabled and \
+            results.get(mp.CAP_VIDEO, {}).get("status") == "completed":
+        duration = (results[mp.CAP_VIDEO].get("coverage") or {}).get("durationMs")
+        results[mp.CAP_VIDEO_FRAMES] = current.video_frames.screen(data, duration_ms=duration, attempt=attempt,
+                                                                   mapping_version=mapping)
+    for capability, result in results.items():
+        if capability not in mp.SPECIALIST_CAPABILITIES:
+            allowed, dropped = mp.assert_general_classifier_codes(result.get("reasonCodes") or [])
+            if dropped:
+                logger.error("A general classifier returned a child-safety code; dropped",
+                             extra={"extra": {"capability": capability, "codes": dropped}})
+                result["reasonCodes"] = allowed or [mp.SCREENING_UNAVAILABLE]
+                if result.get("outcome") in (None, "pass"):
+                    result["outcome"] = "review"
+    out["capabilities"] = results
+    return out
+
+
+def _run_specialist(adapter, policy, data, sha, mime, attempt) -> Dict[str, Any]:
+    state = adapter.activation(policy)
+    if not state["active"]:
+        return sp.capability_result(state["status"], provider=adapter.vendor, attempt=attempt, reason=state["reason"],
+                                    error={"kind": "config", "code": state["reason"]}
+                                    if state["status"] == "unavailable_required" else None)
+    started = time.time()
+    try:
+        raw = adapter.screen(data, sha256=sha, mime=mime or "")
+    except NotImplementedError:
+        return sp.capability_result("unavailable_required", provider=adapter.vendor, attempt=attempt,
+                                    error={"kind": "config", "code": "vendor_protocol_pending_access"})
+    except Exception as exc:  # noqa: BLE001
+        return sp.capability_result("failed", provider=adapter.vendor, attempt=attempt,
+                                    error={"kind": "transient", "code": "specialist_error",
+                                           "reason": type(exc).__name__})
+    normalized = normalize_specialist(adapter.capability, raw, provider=adapter.vendor)
+    status = normalized.pop("status")
+    error = normalized.pop("error", None)
+    child = normalized.pop("childSafety", None)
+    codes = normalized.pop("reasonCodes", [])
+    return sp.capability_result(status, provider=adapter.vendor, attempt=attempt, error=error,
+                                reason_codes=[c for c in codes if c in mp.SPECIALIST_CODES.get(adapter.capability, ())],
+                                started_at=started, completed_at=time.time() if status == "completed" else None,
+                                childSafety=child)
+
+
+_CHILD_RANK = {"not_screened": 0, "unknown": 1, "no_match": 1, "suspicion": 2, "match": 3}
+
+
+def decide_subject(objects: List[Mapping[str, Any]], *, attempt: int = 1,
+                   max_attempts: int = MAX_ATTEMPTS) -> Dict[str, Any]:
+    refuse, hold = set(), set()
+    exhausted_failure = set()
+    pending_delays: List[float] = []
+    failure_retry = False
+    complete = True
+    suitability_decisions = []
+    child = {"status": "not_screened", "restrictedReview": False, "caseReference": None}
+    any_specialist_ran = False
+
+    if not objects:
+        # Nothing assessed is nothing proven. Release is never the default.
+        hold.add(mp.SCREENING_UNAVAILABLE)
+        complete = False
+    for obj in objects:
+        if obj.get("class") in mp.UNSUPPORTED_CLASSES:
+            hold.add(mp.UNSUPPORTED_MEDIA_CLASS)
+            complete = False
+            continue
+        if not obj.get("required"):
+            hold.add(mp.REQUIRED_CAPABILITY_UNAVAILABLE)
+            complete = False
+        capabilities = obj.get("capabilities") or {}
+        for capability in obj.get("required") or []:
+            if capability not in capabilities:
+                hold.add(mp.REQUIRED_CAPABILITY_UNAVAILABLE)
+                complete = False
+        for capability, result in capabilities.items():
+            required = capability in (obj.get("required") or [])
+            status = result.get("status")
+            codes = set(result.get("reasonCodes") or [])
+            if capability in mp.SPECIALIST_CAPABILITIES and status == "completed":
+                any_specialist_ran = True
+                finding = result.get("childSafety") or "unknown"
+                if _CHILD_RANK.get(finding, 0) > _CHILD_RANK.get(child["status"], 0):
+                    child["status"] = finding
+                if finding == "match":
+                    refuse |= codes
+                    child["restrictedReview"] = True
+                elif finding == "suspicion":
+                    hold |= codes
+                    child["restrictedReview"] = True
+                continue
+            if status == "completed":
+                outcome = result.get("outcome")
+                if capability in mp.SUITABILITY_CAPABILITIES or capability == mp.CAP_VIDEO_FRAMES:
+                    if required:
+                        suitability_decisions.append({"verdict": outcome, "reasonCodes": list(codes)})
+                    if outcome == "refuse":
+                        refuse |= codes or {mp.SCREENING_UNAVAILABLE}
+                    elif outcome == "review" or outcome not in mp.SUITABILITY_OUTCOMES:
+                        hold |= codes or {mp.SCREENING_UNAVAILABLE}
+                continue
+            if not required:
+                continue  # optional and unfinished: adds nothing, blocks nothing
+            complete = False
+            error = result.get("error") or {}
+            if status == "pending":
+                pending_delays.append(float(result.get("retryAfterSeconds") or 5.0))
+            elif status == "unavailable_required" or error.get("kind") == "config" or \
+                    (status == "failed" and error.get("kind") in ("transient", "auth")):
+                # A service or configuration failure: retried while attempts
+                # remain, then held for a person under a reason that says so.
+                if attempt < max_attempts:
+                    failure_retry = True
+                elif status == "unavailable_required" or error.get("kind") == "config":
+                    exhausted_failure.add(mp.REQUIRED_CAPABILITY_UNAVAILABLE)
+                else:
+                    exhausted_failure.add(mp.SCREENING_UNAVAILABLE)
+            elif status == "failed":
+                hold.add(_HOLD_FOR_FAILURE.get(error.get("kind"), mp.SCREENING_UNAVAILABLE))
+            else:
+                hold.add(mp.REQUIRED_CAPABILITY_UNAVAILABLE)
+
+    hold |= exhausted_failure
+    suitability_refuse = refuse - mp.CHILD_SAFETY_RESTRICTED_CODES
+    suitability_hold = hold - mp.CHILD_SAFETY_RESTRICTED_CODES
+    if refuse:
+        action, reasons = "refuse", refuse
+    elif pending_delays or failure_retry:
+        action, reasons = "retry", hold | ({mp.SCREENING_UNAVAILABLE} if failure_retry else set())
+    elif hold:
+        action, reasons = "hold_review", hold
+    elif complete:
+        action, reasons = "release", set()
+    else:
+        action, reasons = "hold_review", {mp.SCREENING_UNAVAILABLE}
+
+    if suitability_refuse:
+        verdict = {"verdict": "refuse", "reasonCodes": sorted(suitability_refuse)}
+    elif suitability_hold or action != "release":
+        verdict = {"verdict": "review", "reasonCodes": sorted(suitability_hold)}
+    else:
+        verdict = mp.combine_suitability(suitability_decisions) if suitability_decisions else \
+            {"verdict": "pass", "reasonCodes": []}
+    if not any_specialist_ran:
+        child["status"] = "not_screened"
+    decision = {"action": action, "complete": complete and not pending_delays,
+                "reasonCodes": sorted(reasons), "suitability": verdict, "childSafety": child}
+    if action == "retry":
+        decision["retryKind"] = "pending" if pending_delays and not failure_retry else "failure"
+        decision["retryAfterSeconds"] = min(pending_delays) if pending_delays and not failure_retry else \
+            float(120 * max(1, attempt))
+    return decision
+
+
+def legacy_action(decision: Mapping[str, Any]) -> str:
+    action = decision["action"]
+    if action == "refuse":
+        return "remove"
+    if action == "release":
+        return "pass"
+    if action == "retry":
+        return "pending" if decision.get("retryKind") == "pending" else "retry"
+    reasons = set(decision.get("reasonCodes") or [])
+    if reasons and reasons <= {mp.UNSUPPORTED_MEDIA_CLASS, mp.REQUIRED_CAPABILITY_UNAVAILABLE}:
+        return "manual"
+    return "review"
+
+
+# ── the legacy per-reference seam ────────────────────────────────────────────
+#
+# `safety_providers.screen_media(url, kind)` keeps its two-argument contract
+# (proof harnesses double it). What the worker knows beyond the URL — the
+# owner, the registered digest, the policy, the store and the attempt — rides
+# in a thread-local context for the duration of one call.
+
+_context = threading.local()
+
+
+@contextlib.contextmanager
+def screening_context(**values):
+    previous = getattr(_context, "values", None)
+    _context.values = values
+    try:
+        yield
+    finally:
+        _context.values = previous
+
+
+def current_context() -> Dict[str, Any]:
+    return dict(getattr(_context, "values", None) or {})
+
+
+def screen_reference(target: Mapping[str, Any]) -> Dict[str, Any]:
+    ctx = current_context()
+    policy = ctx.get("policy") or mp.resolve_policy(None)
+    kind = str(target.get("kind") or ctx.get("kind") or "").lower()
+    mime = ctx.get("mime") or (kind if "/" in kind else None)
+    declared = kind.split("/")[0] if kind else "image"
+    if declared not in ("image", "video", "audio", "pdf", "text"):
+        declared = "unknown" if kind else "image"
+    data = None
+    timings = {}
+    screenable = (mp.class_for_mime(mime) if mime else declared) not in mp.UNSUPPORTED_CLASSES
+    if screenable:
+        t0 = time.monotonic()
+        data = sp._fetch_bytes(target["url"])
+        timings["fetchMs"] = int((time.monotonic() - t0) * 1000)
+    obj = {"objectId": ctx.get("objectId"), "sha256": ctx.get("sha256"), "mime": mime,
+           "declaredClass": declared, "data": data}
+    if not mime and declared == "video":
+        obj["mime"] = "video/*"
+    assessed = assess_object(obj, policy=policy, owner=ctx.get("owner"), store=ctx.get("store"),
+                             attempt=int(ctx.get("attempt") or 1))
+    decision = decide_subject([assessed], attempt=int(ctx.get("attempt") or 1),
+                              max_attempts=int(ctx.get("maxAttempts") or MAX_ATTEMPTS))
+    action = legacy_action(decision)
+    return {"action": action, "reasonCodes": list(decision["reasonCodes"]) if action != "pass" else [],
+            "opensChildSafetyCase": False, "decision": decision, "assessment": assessed, "timings": timings,
+            "detail": {"class": assessed["class"],
+                       "capabilities": {k: {"status": v.get("status"), "outcome": v.get("outcome")}
+                                        for k, v in assessed["capabilities"].items()}}}

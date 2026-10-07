@@ -62,6 +62,10 @@ check("MATURE permits a purely adult-content verdict",
       ct.apply_tier("remove", ["adult_policy_violation"], ct.MATURE)["action"], "pass")
 check("MATURE does not permit a verdict resting on anything else",
       ct.apply_tier("remove", ["adult_policy_violation", "credible_threat"], ct.MATURE)["action"], "remove")
+check("MATURE does not permit violent imagery either (corrected classifier code)",
+      ct.apply_tier("review", ["adult_policy_violation", "violent_imagery"], ct.MATURE)["action"], "review")
+check("the legacy derived code stays on the floor (historic holds stay restricted)",
+      ct.is_floor_violation(["csam_suspected_derived"]), True)
 check("MATURE never turns unscreened into clean",
       ct.apply_tier("manual", [], ct.MATURE)["action"], "manual")
 

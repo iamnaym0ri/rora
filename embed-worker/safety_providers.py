@@ -1,111 +1,100 @@
-"""Per-format safety screening, with a switchable CSAM backend.
+"""Media screening providers behind capability interfaces.
 
-WHAT THIS IS FOR
-────────────────
-Three formats, three different products, one decision vocabulary:
+    suitability.image                       Cloud Vision SAFE_SEARCH_DETECTION on a bounded rendition
+    suitability.video                       Video Intelligence EXPLICIT_CONTENT_DETECTION (service account)
+    suitability.video_frames_supplementary  optional Vision on sampled frames; off by default; never "complete"
+    child_safety.*                          specialist_providers.py (interfaces + mocks; inactive)
 
-    image  → Cloud Vision  SAFE_SEARCH_DETECTION
-    video  → Video Intelligence  EXPLICIT_CONTENT_DETECTION
-    csam   → a SEPARATE axis, run in addition to the above, whose provider is
-             switchable so a dedicated program can replace the interim one by
-             changing an environment variable and nothing else.
+Each adapter returns one capability result (contract §2):
 
-Every screen returns the same triple — (action, reason_codes, detail) — where
-action is one of:
+    {"status": completed|pending|failed|unavailable_required|unavailable_not_required|not_applicable,
+     "outcome": pass|review|refuse|None, "reasonCodes": [...], "provider", "model",
+     "coverage", "operationRef", "startedAt", "completedAt", "attempt", "error", ...}
 
-    "remove"  extreme or illegal material. Taken down automatically.
-    "review"  uncertain, or the provider could not answer. A human decides.
-    "manual"  no provider is configured for this format at all. A human decides,
-              and the record says so rather than implying a clean scan.
-    "pass"    screened, and nothing found.
-
-"manual" and "pass" are deliberately different values. Collapsing them is the
-false-coverage bug this whole module exists to avoid: an unscreened video and a
-screened-clean video must never look the same in the record.
-
-THE BYTES NEVER LEAVE BY REFERENCE
-──────────────────────────────────
-Both classifiers are given the object inline, base64-encoded, rather than a URL
-they fetch themselves. Handing Google an `imageUri` or `inputUri` would require
-Rora media to be publicly reachable, which is exactly what the private data
-plane exists to prevent. The worker already runs inside that network, so it
-reads the object and posts the bytes. Reads are streamed under a hard cap so a
-hostile URL cannot make the worker buy an unbounded body.
+The mapping from Google's likelihoods to an outcome is media_policy.decide_suitability,
+versioned and pure. No adapter can produce a child-safety code: an adult score
+is not a child-safety finding, and the old "adult VERY_LIKELY ⇒ suspected CSAM"
+derivation is gone.
 
 FAILURE IS NOT A PASS
 ─────────────────────
-If a provider errors, times out or returns something unparseable, the result is
-"review", never "pass". The previous image path counted an error and moved on,
-which meant a Vision outage published everything it touched. An unanswered
-question is not a negative answer.
+An error, a timeout, a partial answer, an unknown bucket, an undecodable file
+or a frame count over the limit is never `pass`. Service failures are `failed`
+(retryable) or `unavailable_required` (configuration), so they can be retried
+and then held for a person; content outcomes are `review` / `refuse`. The two
+are kept apart so a reviewer can tell "Google was down" from "this looked
+explicit".
 
-CONFIGURATION
-─────────────
-    GOOGLE_VISION_API_KEY               images. Absent → images are "manual".
-    RORA_SCAN_MAX_INLINE_BYTES          cap on an object read for inline scanning
-    GOOGLE_VIDEO_INTELLIGENCE_API_KEY   video.  Absent → video  is "manual".
-    RORA_CSAM_PROVIDER                  "derived" (default) | "dedicated"
-    RORA_CSAM_ENDPOINT                  dedicated program endpoint
-    RORA_CSAM_API_KEY                   dedicated program credential
+THE BYTES NEVER LEAVE BY REFERENCE
+──────────────────────────────────
+Both classifiers get the object inline. Handing Google a URL would require Rora
+media to be publicly reachable, which the private data plane exists to prevent.
+The worker reads the object from inside that network under a hard cap.
 
-THE CSAM AXIS, STATED HONESTLY
-──────────────────────────────
-In "derived" mode this module does NOT detect child sexual abuse material, and
-nothing in it should ever be described as doing so. Vision and Video
-Intelligence report how likely an image or frame is to be sexual; neither
-estimates age, and neither performs hash matching against a known-material
-corpus. What "derived" gives is a *suspicion* raised from the strongest sexual
-signal the general classifier can produce — which is worth acting on, because
-the action is removal plus a child-safety case for a human operator, and that
-is exactly the workflow a suspicion should enter.
+CONFIGURATION (names only; values are never logged)
+───────────────────────────────────────────────────
+    GOOGLE_VISION_API_KEY                         images (sent as the x-goog-api-key header)
+    RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_JSON  video (see google_credentials.py for the order)
+    RORA_SCAN_MAX_INLINE_BYTES                    cap on an object read for screening (12 MiB)
+    RORA_VIDEO_INLINE_MAX_BYTES                   largest clip sent inline (12 MiB); larger → held
+    RORA_VIDEO_OPERATION_WINDOW_SECONDS           how long an operation may run before review (600)
+    RORA_VIDEO_MAX_SUBMISSIONS                    submissions per digest after partial results (2)
+    RORA_VIDEO_FRAME_SAMPLING                     "on" enables the supplementary sampler (off)
+    GOOGLE_VIDEO_INTELLIGENCE_API_KEY             IGNORED (logged once, by name)
+    RORA_CSAM_PROVIDER / _ENDPOINT / _API_KEY     IGNORED (the derived axis and its HTTP switch are gone)
 
-It will miss material those classifiers do not score as explicit, and it will
-raise cases on adult pornography that involves no minor. Both are expected. The
-reason code says `csam_suspected_derived` precisely so a reviewer reading a case
-knows which of the two they are looking at, and so no report to an external
-authority is ever generated from this signal alone.
-
-"dedicated" mode is the real thing: a hash-matching or purpose-built classifier
-reached over HTTP. The switch exists so that acquiring that program is a
-configuration change, not a rewrite.
+The provider endpoints are constants. Tests point an adapter elsewhere only
+through its constructor (`endpoint=` / `base_url=`); no environment variable
+can redirect production traffic.
 """
 
 from __future__ import annotations
 
+import base64
 import logging
+import math
 import os
-from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import urlsplit, urlunsplit, unquote, quote
+import re
+import shutil
+import subprocess
+import tempfile
+import threading
+import time
+from datetime import datetime, timezone
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
-logger = logging.getLogger(__name__)
+import media_policy as mp
+import media_rendition as mr
+import video_probe
+from google_credentials import CredentialsUnavailable, GoogleCredentialLoader, default_loader
+from screening_store import ScreeningKey, ScreeningStore, reusable
+from specialist_providers import default_specialists
 
-# Shared with the worker; repeated here so this module imports cleanly on its own.
-LIKELIHOOD_SCORE = {
-    "UNKNOWN": 0,
-    "VERY_UNLIKELY": 1,
-    "UNLIKELY": 2,
-    "POSSIBLE": 3,
-    "LIKELY": 4,
-    "VERY_LIKELY": 5,
-}
+logger = logging.getLogger("embed_worker.safety_providers")
 
-ACTION_PRIORITY = {"pass": 0, "manual": 1, "review": 2, "remove": 3}
+# Shared with the worker; repeated in media_policy so that module stands alone.
+LIKELIHOOD_SCORE = mp.LIKELIHOOD_SCORE
 
-#: At or above this, the material is treated as extreme/illegal and removed
-#: without a human in the loop. Matches the image thresholds already in
-#: production so video does not become quietly stricter or laxer than images.
-REMOVE_AT = LIKELIHOOD_SCORE["LIKELY"]
-#: At or above this, a human looks at it.
-REVIEW_AT = LIKELIHOOD_SCORE["POSSIBLE"]
-#: Sexual signal strong enough to raise a child-safety case in derived mode.
-CSAM_DERIVED_AT = LIKELIHOOD_SCORE["VERY_LIKELY"]
+#: Legacy action vocabulary used by the post and per-URL message paths.
+#: `pending` = a provider is still working (no attempt consumed);
+#: `retry`   = a provider failed transiently (attempt consumed, then review).
+ACTION_PRIORITY = {"pass": 0, "pending": 1, "retry": 2, "manual": 3, "review": 4, "remove": 5}
 
 VISION_ENDPOINT = "https://vision.googleapis.com/v1/images:annotate"
-VIDEO_ENDPOINT = "https://videointelligence.googleapis.com/v1/videos:annotate"
+VIDEO_BASE_URL = "https://videointelligence.googleapis.com"
 
 
 def _env(name: str) -> str:
     return os.environ.get(name, "").strip()
+
+
+def _int_env(name: str, default: int, low: int, high: int) -> int:
+    try:
+        value = int(_env(name) or default)
+    except ValueError:
+        value = default
+    return max(low, min(high, value))
 
 
 def _requests():
@@ -113,71 +102,46 @@ def _requests():
     return requests
 
 
+def _iso(epoch: Optional[float]) -> Optional[str]:
+    if epoch is None:
+        return None
+    return datetime.fromtimestamp(epoch, timezone.utc).isoformat().replace("+00:00", "Z")
+
+
 def strongest(a: str, b: str) -> str:
-    """The more serious of two actions."""
-    return a if ACTION_PRIORITY[a] >= ACTION_PRIORITY[b] else b
+    """The more serious of two legacy actions."""
+    return a if ACTION_PRIORITY.get(a, 4) >= ACTION_PRIORITY.get(b, 4) else b
 
 
-# ── capability reporting ─────────────────────────────────────────────────────
-
-def image_screening_available() -> bool:
-    return bool(_env("GOOGLE_VISION_API_KEY"))
-
-
-def video_screening_available() -> bool:
-    return bool(_env("GOOGLE_VIDEO_INTELLIGENCE_API_KEY"))
-
-
-def csam_provider() -> str:
-    """`dedicated` only when it is both selected AND actually configured.
-
-    Selecting a provider whose credentials are missing must not silently fall
-    back to the weaker one while the configuration claims otherwise, so this
-    reports what is genuinely usable and the caller logs the discrepancy.
-    """
-    choice = (_env("RORA_CSAM_PROVIDER") or "derived").lower()
-    if choice == "dedicated":
-        if _env("RORA_CSAM_ENDPOINT") and _env("RORA_CSAM_API_KEY"):
-            return "dedicated"
-        logger.error(
-            "RORA_CSAM_PROVIDER=dedicated but endpoint/key are missing; "
-            "the required dedicated check needs human review",
-        )
-        return "derived_misconfigured"
-    return "derived"
+def capability_result(status: str, *, provider: Optional[str], model: Optional[str] = None,
+                      outcome: Optional[str] = None, reason_codes: Sequence[str] = (),
+                      coverage: Any = None, operation_ref: Optional[str] = None,
+                      started_at: Optional[float] = None, completed_at: Optional[float] = None,
+                      attempt: int = 1, error: Optional[Dict[str, Any]] = None,
+                      retry_after: Optional[float] = None, **extra) -> Dict[str, Any]:
+    result = {"status": status, "outcome": outcome, "reasonCodes": sorted(set(reason_codes)),
+              "provider": provider, "model": model, "coverage": coverage, "operationRef": operation_ref,
+              "startedAt": _iso(started_at), "completedAt": _iso(completed_at), "attempt": attempt,
+              "error": error}
+    if retry_after is not None:
+        result["retryAfterSeconds"] = round(float(retry_after), 3)
+    result.update(extra)
+    return result
 
 
-def capability_report() -> Dict[str, Any]:
-    """What is actually screened right now. For the operator surface."""
-    return {
-        "image": "vision_safesearch" if image_screening_available() else "manual_review",
-        "video": "video_intelligence" if video_screening_available() else "manual_review",
-        "csam": csam_provider(),
-        "audio": "manual_review",
-        "text": "policy_blocklist",
-        "note": "csam=derived means a sexual-content suspicion raised from a general "
-                "classifier, not child-abuse detection and not hash matching.",
-    }
+# ── the object read ──────────────────────────────────────────────────────────
 
-
-# ── image ────────────────────────────────────────────────────────────────────
-
-#: Vision accepts up to 20 MB of image. Base64 inflates by a third, so the raw
-#: cap is set below that and an object over it is a human's problem rather than
-#: a silently truncated scan.
+#: Vision accepts up to 20 MB of image and the upload limit is 12 MB. An object
+#: over the cap is a human's problem rather than a silently truncated scan.
 MAX_INLINE_BYTES = int(os.environ.get("RORA_SCAN_MAX_INLINE_BYTES", str(12 * 1024 * 1024)))
 
 
 def _fetch_bytes(url: str, max_bytes: int = MAX_INLINE_BYTES) -> Optional[bytes]:
     """Read the object HERE, so the classifier never needs to reach it.
 
-    Handing Vision an `imageUri` makes Google fetch the URL, which requires the
-    media to be publicly reachable — the opposite of the private data plane.
-    The worker already sits inside that network, so it fetches the bytes and
-    posts them inline instead. Nothing about the object's location leaves.
-
     Streamed with a hard cap: an attacker-supplied URL must not be able to make
-    the worker buy an unbounded body.
+    the worker buy an unbounded body. Only our configured Storage origin is
+    authenticated, and never across a redirect.
     """
     try:
         headers = {}
@@ -220,242 +184,711 @@ def _fetch_bytes(url: str, max_bytes: int = MAX_INLINE_BYTES) -> Optional[bytes]
                     return None
             return bytes(buffer)
     except Exception as exc:  # noqa: BLE001
-        logger.error("Could not read object for screening", extra={"extra": {"error": str(exc)}})
+        logger.error("Could not read object for screening", extra={"extra": {"error_type": type(exc).__name__}})
         return None
 
 
-def _vision_safesearch(url: str, key: str) -> Optional[Dict[str, str]]:
-    import base64
+def storage_reference(bucket: str, object_key: str) -> Optional[str]:
+    """The internal reference `_fetch_bytes` converts to an authenticated read."""
+    base = _env("SUPABASE_URL")
+    if not base or not bucket or not object_key:
+        return None
+    return base.rstrip("/") + "/storage/v1/object/public/" + quote(bucket, safe="") + "/" + quote(object_key, safe="/")
 
-    raw = _fetch_bytes(url)
-    if raw is None:
-        return None  # unread is unanswered, and the caller turns that into review
+
+# ── HTTP error classification shared by both Google adapters ─────────────────
+
+_TRANSIENT_HTTP = {408, 429, 500, 502, 503, 504}
+_TRANSIENT_RPC = {4, 8, 10, 13, 14}  # DEADLINE_EXCEEDED, RESOURCE_EXHAUSTED, ABORTED, INTERNAL, UNAVAILABLE
+
+
+def _error_reason(body: Any) -> Optional[str]:
     try:
-        response = _requests().post(
-            f"{VISION_ENDPOINT}?key={key}",
-            json={"requests": [{
-                "image": {"content": base64.b64encode(raw).decode("ascii")},
-                "features": [{"type": "SAFE_SEARCH_DETECTION"}],
-            }]},
-            timeout=30,
-        )
-        response.raise_for_status()
-        payload = (response.json().get("responses") or [{}])[0]
-        if payload.get("error"):
-            logger.error("Vision returned an error payload",
-                         extra={"extra": {"error": payload["error"]}})
+        for detail in body["error"].get("details") or []:
+            if isinstance(detail, dict) and detail.get("reason"):
+                return str(detail["reason"])
+        return str(body["error"].get("status") or "") or None
+    except (KeyError, TypeError, AttributeError):
+        return None
+
+
+def classify_http_failure(status_code: int, body: Any) -> Tuple[str, Dict[str, Any]]:
+    """(capability status, error) for a non-200 Google response."""
+    reason = _error_reason(body)
+    if status_code in _TRANSIENT_HTTP:
+        return "failed", {"kind": "transient", "code": f"http_{status_code}", "reason": reason}
+    if status_code == 401:
+        return "failed", {"kind": "auth", "code": "http_401", "reason": reason}
+    if status_code == 403:
+        code = "api_disabled" if reason in ("SERVICE_DISABLED", "ACCESS_NOT_CONFIGURED", "API_KEY_SERVICE_BLOCKED") \
+            else "permission_denied"
+        return "unavailable_required", {"kind": "config", "code": code, "reason": reason}
+    if status_code == 413:
+        return "failed", {"kind": "coverage", "code": "request_too_large", "reason": reason}
+    return "failed", {"kind": "permanent", "code": f"http_{status_code}", "reason": reason}
+
+
+def _safe_json(response) -> Any:
+    try:
+        return response.json()
+    except Exception:  # noqa: BLE001
+        return None
+
+
+# ── suitability.image : Cloud Vision SafeSearch ──────────────────────────────
+
+class VisionSafeSearchAdapter:
+    capability = mp.CAP_IMAGE
+    provider = "google.vision"
+    model = "builtin/stable"
+
+    def __init__(self, api_key: Optional[str] = None, *, transport: Any = None,
+                 endpoint: str = VISION_ENDPOINT, budget: int = mr.REQUEST_BUDGET_BYTES,
+                 max_batch: int = mr.MAX_BATCH_IMAGES, frame_limit: int = mr.ANIMATED_FRAME_LIMIT,
+                 timeout: float = 30.0, clock: Callable[[], float] = time.time):
+        self._api_key = api_key
+        self._transport = transport
+        self.endpoint = endpoint
+        self.budget = budget
+        self.max_batch = max_batch
+        self.frame_limit = frame_limit
+        self.timeout = timeout
+        self.clock = clock
+        self.requests_sent: List[int] = []  # serialized sizes, for proofs
+
+    @property
+    def api_key(self) -> str:
+        return self._api_key if self._api_key is not None else _env("GOOGLE_VISION_API_KEY")
+
+    def configured(self) -> bool:
+        return bool(self.api_key)
+
+    def describe(self) -> Dict[str, Any]:
+        return {"provider": self.provider, "model": self.model, "auth": "api_key_header",
+                "status": "configured" if self.configured() else "missing",
+                "credentialEnv": ["GOOGLE_VISION_API_KEY"], "requestBudgetBytes": self.budget,
+                "maxBatchImages": self.max_batch, "animatedFrameLimit": self.frame_limit,
+                "renditionVersion": mr.RENDITION_VERSION}
+
+    def _post(self, body: bytes):
+        transport = self._transport or _requests()
+        return transport.post(self.endpoint, data=body, timeout=self.timeout,
+                              headers={"x-goog-api-key": self.api_key, "Content-Type": "application/json"})
+
+    def annotate(self, renditions: Sequence[mr.Rendition]) -> Dict[str, Any]:
+        """digest → safeSearchAnnotation; raises _ProviderFailure on any batch failure."""
+        answers: Dict[str, Any] = {}
+        for batch in mr.plan_batches(renditions, budget=self.budget, max_images=self.max_batch):
+            body = mr.request_body(batch)
+            if len(body) > self.budget:  # the plan is exact; this is the belt to its braces
+                raise _ProviderFailure("failed", {"kind": "permanent", "code": "request_over_budget"})
+            self.requests_sent.append(len(body))
+            try:
+                response = self._post(body)
+            except Exception as exc:  # noqa: BLE001
+                raise _ProviderFailure("failed", {"kind": "transient", "code": "transport_error",
+                                                  "reason": type(exc).__name__}) from exc
+            payload = _safe_json(response)
+            if response.status_code != 200:
+                status, error = classify_http_failure(response.status_code, payload)
+                raise _ProviderFailure(status, error)
+            entries = (payload or {}).get("responses") if isinstance(payload, dict) else None
+            if not isinstance(entries, list) or len(entries) != len(batch):
+                raise _ProviderFailure("failed", {"kind": "transient", "code": "malformed_response"})
+            for rendition, entry in zip(batch, entries):
+                if not isinstance(entry, dict) or entry.get("error"):
+                    code = (entry or {}).get("error", {}).get("code") if isinstance(entry, dict) else None
+                    kind = "transient" if code in _TRANSIENT_RPC else "permanent"
+                    raise _ProviderFailure("failed", {"kind": kind, "code": "image_error", "rpcCode": code})
+                answers[rendition.sha256] = entry.get("safeSearchAnnotation")
+        return answers
+
+    def screen(self, data: bytes, *, sha256: str, owner: Optional[int], store: Optional[ScreeningStore],
+               attempt: int = 1, mapping_version: str = mp.MAPPING_VERSION) -> Dict[str, Any]:
+        started = self.clock()
+        common = dict(provider=self.provider, model=self.model, started_at=started, attempt=attempt)
+        key = ScreeningKey(sha256, self.capability, self.provider, self.model, mr.RENDITION_VERSION, int(owner)) \
+            if store is not None and owner is not None else None
+        if key is not None:
+            stored = store.get(key)
+            if reusable(stored, started):
+                return self._evaluate(stored["signals"], stored.get("coverage"), mapping_version,
+                                      common, reused=True, timings={"normalizeMs": 0, "providerSubmitMs": 0})
+        if not self.configured():
+            return capability_result("unavailable_required", error={"kind": "config", "code": "credentials_missing"},
+                                     **common)
+        t0 = time.monotonic()
+        try:
+            inspection, renditions = mr.render(data, frame_limit=self.frame_limit, budget=self.budget)
+        except mr.DecodeError as exc:
+            return capability_result("failed", error={"kind": "permanent", "code": "decode_failed",
+                                                      "reason": str(exc).split(":")[0]},
+                                     completed_at=self.clock(), **common)
+        normalize_ms = int((time.monotonic() - t0) * 1000)
+        if renditions is None:
+            return capability_result("failed", completed_at=self.clock(),
+                                     error={"kind": "coverage", "code": "frame_limit_exceeded"},
+                                     coverage={"kind": "frames", "framesTotal": inspection.frames_total,
+                                               "framesScreened": 0, "frameLimit": self.frame_limit,
+                                               "complete": False}, **common)
+        unique, by_frame = mr.unique_renditions(renditions)
+        t1 = time.monotonic()
+        try:
+            answers = self.annotate(unique)
+        except _ProviderFailure as failure:
+            return capability_result(failure.status, error=failure.error, completed_at=self.clock(), **common)
+        except mr.DecodeError as exc:
+            return capability_result("failed", error={"kind": "permanent", "code": "decode_failed",
+                                                      "reason": str(exc)}, completed_at=self.clock(), **common)
+        submit_ms = int((time.monotonic() - t1) * 1000)
+        frames = []
+        for index in range(inspection.frames_total):
+            annotation = answers.get(by_frame.get(index))
+            annotation = annotation if isinstance(annotation, dict) else {}  # malformed → UNKNOWN → review
+            frames.append({"index": index, **{d: annotation.get(d) for d in ("adult", "racy", "violence")}})
+        coverage = {"kind": "frames" if inspection.animated else "image", "framesTotal": inspection.frames_total,
+                    "framesScreened": len(frames), "providerImages": len(unique), "complete": True,
+                    "renditionVersion": mr.RENDITION_VERSION}
+        signals = {"frames": frames}
+        complete = all(isinstance(f.get(d), str) and f.get(d) in LIKELIHOOD_SCORE and f.get(d) != "UNKNOWN"
+                       for f in frames for d in ("adult", "racy", "violence"))
+        if key is not None and complete:
+            store.complete(key, signals, coverage, self.clock())
+        return self._evaluate(signals, coverage, mapping_version, common, reused=False,
+                              timings={"normalizeMs": normalize_ms, "providerSubmitMs": submit_ms})
+
+    def _evaluate(self, signals, coverage, mapping_version, common, *, reused, timings):
+        decisions = [mp.decide_suitability({"modality": "image", **frame}, mapping_version)
+                     for frame in (signals or {}).get("frames") or []]
+        if not decisions:
+            return capability_result("failed", error={"kind": "permanent", "code": "no_frames"},
+                                     completed_at=self.clock(), **common)
+        verdict = mp.combine_suitability(decisions)
+        return capability_result("completed", outcome=verdict["verdict"], reason_codes=verdict["reasonCodes"],
+                                 coverage=coverage, completed_at=self.clock(), reused=reused,
+                                 mappingVersion=mapping_version, timings=timings, **common)
+
+
+class _ProviderFailure(Exception):
+    def __init__(self, status: str, error: Dict[str, Any]):
+        super().__init__(error.get("code"))
+        self.status = status
+        self.error = error
+
+
+# ── suitability.video : Video Intelligence ───────────────────────────────────
+
+_DURATION_RE = re.compile(r"^(-?\d+(?:\.\d+)?)s$")
+
+
+def parse_offset_ms(value: Any) -> Optional[int]:
+    """Google's JSON Duration ("9.5s"), or the {seconds, nanos} object form."""
+    if isinstance(value, str):
+        match = _DURATION_RE.match(value.strip())
+        return int(round(float(match.group(1)) * 1000)) if match else None
+    if isinstance(value, dict):
+        try:
+            return int(int(value.get("seconds", 0)) * 1000 + int(value.get("nanos", 0)) / 1_000_000)
+        except (TypeError, ValueError):
             return None
-        return payload.get("safeSearchAnnotation") or {}
-    except Exception as exc:  # noqa: BLE001 - any failure is "unanswered"
-        logger.error("Vision SafeSearch call failed", extra={"extra": {"error": str(exc)}})
-        return None
+    return None
 
 
-def screen_image(url: str) -> Tuple[str, List[str], Dict[str, Any]]:
-    key = _env("GOOGLE_VISION_API_KEY")
-    if not key:
-        return "manual", [], {"provider": "none", "reason": "GOOGLE_VISION_API_KEY not set"}
-
-    annotation = _vision_safesearch(url, key)
-    if (not isinstance(annotation, dict)
-            or any(not isinstance(annotation.get(field), str)
-                   or annotation[field] not in LIKELIHOOD_SCORE
-                   or annotation[field] == "UNKNOWN"
-                   for field in ("adult", "violence", "racy"))):
-        return "review", ["screening_unavailable"], {"provider": "vision_safesearch", "error": True}
-
-    adult = LIKELIHOOD_SCORE.get(annotation.get("adult", "UNKNOWN"), 0)
-    violence = LIKELIHOOD_SCORE.get(annotation.get("violence", "UNKNOWN"), 0)
-    racy = LIKELIHOOD_SCORE.get(annotation.get("racy", "UNKNOWN"), 0)
-    detail = {"provider": "vision_safesearch", "adult": adult, "violence": violence, "racy": racy}
-
-    reasons: List[str] = []
-    if adult >= REMOVE_AT:
-        reasons.append("adult_policy_violation")
-    if violence >= REMOVE_AT:
-        reasons.append("credible_threat")
-    if reasons:
-        return "remove", sorted(set(reasons)), detail
-
-    if adult >= REVIEW_AT or racy >= REMOVE_AT:
-        reasons.append("adult_policy_violation")
-    if violence >= REVIEW_AT:
-        reasons.append("credible_threat")
-    if reasons:
-        return "review", sorted(set(reasons)), detail
-
-    return "pass", [], detail
+VIDEO_START_TOLERANCE_MS = _int_env("RORA_VIDEO_START_TOLERANCE_MS", 500, 0, 5000)
+VIDEO_EDGE_TOLERANCE_MS = _int_env("RORA_VIDEO_EDGE_TOLERANCE_MS", 1500, 250, 10000)
+VIDEO_FRAME_GAP_MAX_MS = _int_env("RORA_VIDEO_FRAME_GAP_MAX_MS", 2500, 500, 30000)
 
 
-# ── video ────────────────────────────────────────────────────────────────────
+def video_coverage(segment: Any, offsets_ms: Sequence[int], duration_ms: Optional[int]) -> Dict[str, Any]:
+    """Whether the provider's frames cover the whole clip, stated with its numbers.
 
-def _video_explicit_content(url: str, key: str) -> Optional[List[Dict[str, Any]]]:
-    """Start an EXPLICIT_CONTENT_DETECTION annotation and return its frames.
-
-    `videos:annotate` is a long-running operation: it returns an operation name
-    that has to be polled. The poll loop is bounded — an annotation that has not
-    finished by the deadline is an unanswered question, so the caller turns it
-    into "review" rather than waiting forever on a worker tick.
+    Against the probed duration when there is one. Without it, the provider's
+    own segment is the only reference and the record says so
+    (`durationUnknown`). Missing both, coverage cannot be established.
     """
-    import base64
-
-    requests = _requests()
-    # Same reasoning as images: the bytes are read inside the network and posted
-    # inline, so Video Intelligence never needs to reach a Rora URL. `inputUri`
-    # would only accept a GCS path anyway, which would mean staging every clip
-    # in a public-ish bucket to screen it.
-    raw = _fetch_bytes(url)
-    if raw is None:
-        return None
-    try:
-        started = requests.post(
-            f"{VIDEO_ENDPOINT}?key={key}",
-            json={"inputContent": base64.b64encode(raw).decode("ascii"),
-                  "features": ["EXPLICIT_CONTENT_DETECTION"]},
-            timeout=60,
-        )
-        started.raise_for_status()
-        operation = started.json().get("name")
-        if not operation:
-            return None
-
-        import time
-        deadline = time.time() + float(_env("RORA_VIDEO_SCAN_TIMEOUT_SECONDS") or 120)
-        poll_url = f"https://videointelligence.googleapis.com/v1/{operation}?key={key}"
-        while time.time() < deadline:
-            time.sleep(5)
-            polled = requests.get(poll_url, timeout=20)
-            polled.raise_for_status()
-            body = polled.json()
-            if body.get("error"):
-                logger.error("Video Intelligence operation failed",
-                             extra={"extra": {"error": body["error"]}})
-                return None
-            if body.get("done"):
-                results = (body.get("response") or {}).get("annotationResults") or [{}]
-                return (results[0].get("explicitAnnotation") or {}).get("frames") or []
-        logger.warning("Video Intelligence did not finish before the deadline",
-                       extra={"extra": {"url": url}})
-        return None
-    except Exception as exc:  # noqa: BLE001
-        logger.error("Video Intelligence call failed", extra={"extra": {"error": str(exc)}})
-        return None
+    segment = segment if isinstance(segment, dict) else {}
+    seg_start = parse_offset_ms(segment.get("startTimeOffset")) if segment else None
+    seg_end = parse_offset_ms(segment.get("endTimeOffset")) if segment else None
+    offsets = sorted(o for o in offsets_ms if isinstance(o, int))
+    reference = duration_ms if duration_ms else seg_end
+    coverage = {"kind": "provider_frames", "durationMs": duration_ms, "durationUnknown": not duration_ms,
+                "segmentStartMs": seg_start, "segmentEndMs": seg_end,
+                "firstOffsetMs": offsets[0] if offsets else None, "lastOffsetMs": offsets[-1] if offsets else None,
+                "frames": len(offsets), "maxGapMs": None, "complete": False, "shortfall": None}
+    if not offsets:
+        coverage["shortfall"] = "no_frames"
+        return coverage
+    gaps = [b - a for a, b in zip(offsets, offsets[1:])]
+    coverage["maxGapMs"] = max(gaps) if gaps else 0
+    edge = max(VIDEO_EDGE_TOLERANCE_MS, int((reference or 0) * 0.02))
+    if reference is None:
+        coverage["shortfall"] = "no_reference_duration"
+    elif seg_start is not None and seg_start > VIDEO_START_TOLERANCE_MS:
+        coverage["shortfall"] = "segment_starts_late"
+    elif duration_ms and seg_end is not None and seg_end < duration_ms - edge:
+        coverage["shortfall"] = "segment_ends_early"
+    elif offsets[0] > VIDEO_EDGE_TOLERANCE_MS:
+        coverage["shortfall"] = "first_frame_late"
+    elif offsets[-1] < reference - edge:
+        coverage["shortfall"] = "last_frame_early"
+    elif coverage["maxGapMs"] > VIDEO_FRAME_GAP_MAX_MS:
+        coverage["shortfall"] = "frame_gap"
+    else:
+        coverage["complete"] = True
+    return coverage
 
 
-def screen_video(url: str) -> Tuple[str, List[str], Dict[str, Any]]:
-    """Default is manual review until a key exists — and it says so."""
-    key = _env("GOOGLE_VIDEO_INTELLIGENCE_API_KEY")
-    if not key:
-        return "manual", [], {
-            "provider": "none",
-            "reason": "GOOGLE_VIDEO_INTELLIGENCE_API_KEY not set; video goes to human review",
-        }
+class VideoIntelligenceAdapter:
+    capability = mp.CAP_VIDEO
+    provider = "google.videointelligence"
+    model = "builtin/stable"
+    rendition_version = "inline-original-v1"
 
-    frames = _video_explicit_content(url, key)
-    if (not isinstance(frames, list) or not frames
-            or any(not isinstance(frame, dict)
-                   or not isinstance(frame.get("pornographyLikelihood"), str)
-                   or frame["pornographyLikelihood"] not in LIKELIHOOD_SCORE
-                   or frame["pornographyLikelihood"] == "UNKNOWN"
-                   for frame in frames)):
-        return "review", ["screening_unavailable"], {"provider": "video_intelligence", "error": True}
+    def __init__(self, *, loader: Optional[GoogleCredentialLoader] = None, base_url: str = VIDEO_BASE_URL,
+                 inline_max_bytes: Optional[int] = None, operation_window_seconds: Optional[int] = None,
+                 max_submissions: Optional[int] = None, lost_reservation_seconds: float = 120.0,
+                 request_timeout: float = 60.0, clock: Callable[[], float] = time.time,
+                 probe: Callable[..., Dict[str, Any]] = video_probe.probe_duration):
+        self._loader = loader
+        self.base_url = base_url.rstrip("/")
+        self.inline_max_bytes = inline_max_bytes or _int_env("RORA_VIDEO_INLINE_MAX_BYTES", 12 * 1024 * 1024,
+                                                             1024, 64 * 1024 * 1024)
+        self.window = operation_window_seconds or _int_env("RORA_VIDEO_OPERATION_WINDOW_SECONDS", 600, 30, 3600)
+        self.max_submissions = max_submissions or _int_env("RORA_VIDEO_MAX_SUBMISSIONS", 2, 1, 5)
+        self.lost_reservation_seconds = lost_reservation_seconds
+        self.timeout = request_timeout
+        self.clock = clock
+        self.probe = probe
+        self.submits = 0
+        self.polls = 0
 
-    # One frame of extreme material condemns the video, so the peak is what
-    # matters, not an average over a long clip that is mostly innocuous.
-    peak = 0
-    for frame in frames:
-        peak = max(peak, LIKELIHOOD_SCORE.get(frame.get("pornographyLikelihood", "UNKNOWN"), 0))
-    detail = {"provider": "video_intelligence", "frames": len(frames), "peakPornography": peak}
+    @property
+    def loader(self) -> GoogleCredentialLoader:
+        return self._loader or default_loader()
 
-    if peak >= REMOVE_AT:
-        return "remove", ["adult_policy_violation"], detail
-    if peak >= REVIEW_AT:
-        return "review", ["adult_policy_violation"], detail
-    return "pass", [], detail
+    def configured(self) -> bool:
+        return self.loader.configured()
+
+    def describe(self) -> Dict[str, Any]:
+        return {"provider": self.provider, "model": self.model, "auth": "service_account_oauth",
+                **{k: v for k, v in self.loader.status().public().items() if k != "scope"},
+                "credentialEnv": ["RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_JSON",
+                                  "RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_FILE", "GOOGLE_APPLICATION_CREDENTIALS"],
+                "inlineMaxBytes": self.inline_max_bytes, "operationWindowSeconds": self.window,
+                "maxSubmissions": self.max_submissions,
+                "durationProbe": "ffprobe" if shutil.which("ffprobe") else "container_parser"}
+
+    def poll_delay(self, elapsed: float) -> float:
+        if elapsed < 30:
+            return 5.0
+        if elapsed < 120:
+            return 10.0
+        return 20.0
+
+    # ── HTTP ────────────────────────────────────────────────────────────────
+
+    def _request(self, method: str, url: str, **kwargs):
+        try:
+            session = self.loader.session()
+        except CredentialsUnavailable as exc:
+            raise _ProviderFailure("unavailable_required", {"kind": "config", "code": "credentials_" + exc.status.status,
+                                                            "reason": exc.status.reason}) from exc
+        try:
+            return session.request(method, url, timeout=self.timeout, **kwargs)
+        except Exception as exc:  # noqa: BLE001
+            if type(exc).__name__ in ("RefreshError", "TransportError") or "google.auth" in type(exc).__module__:
+                # The token endpoint refused or could not be reached. Stated as
+                # an authentication failure; the item stays held and retries.
+                raise _ProviderFailure("failed", {"kind": "auth", "code": "token_refresh_failed",
+                                                  "reason": type(exc).__name__}) from exc
+            raise _ProviderFailure("failed", {"kind": "transient", "code": "transport_error",
+                                              "reason": type(exc).__name__}) from exc
+
+    def submit(self, data: bytes) -> str:
+        body = {"inputContent": base64.b64encode(data).decode("ascii"),
+                "features": ["EXPLICIT_CONTENT_DETECTION"],
+                "videoContext": {"explicitContentDetectionConfig": {"model": self.model}}}
+        response = self._request("POST", f"{self.base_url}/v1/videos:annotate", json=body)
+        payload = _safe_json(response)
+        if response.status_code != 200:
+            status, error = classify_http_failure(response.status_code, payload)
+            raise _ProviderFailure(status, error)
+        name = payload.get("name") if isinstance(payload, dict) else None
+        if not isinstance(name, str) or "/operations/" not in name:
+            raise _ProviderFailure("failed", {"kind": "transient", "code": "malformed_operation"})
+        self.submits += 1
+        return name
+
+    def fetch_operation(self, name: str) -> Tuple[int, Any]:
+        self.polls += 1
+        response = self._request("GET", f"{self.base_url}/v1/{name}")
+        return response.status_code, _safe_json(response)
+
+    # ── the capability ──────────────────────────────────────────────────────
+
+    def screen(self, data: bytes, *, sha256: str, owner: Optional[int], store: Optional[ScreeningStore],
+               mime: Optional[str] = None, attempt: int = 1,
+               mapping_version: str = mp.MAPPING_VERSION) -> Dict[str, Any]:
+        now = self.clock()
+        common = dict(provider=self.provider, model=self.model, started_at=now, attempt=attempt)
+        t0 = time.monotonic()
+        probe = self.probe(data, mime)
+        normalize_ms = int((time.monotonic() - t0) * 1000)
+        context = {"probe": probe, "normalizeMs": normalize_ms, "mapping": mapping_version, "common": common}
+        if store is None or owner is None:
+            # Operation names must be persisted before polling. Without a store
+            # there is nowhere to persist one, so nothing is submitted.
+            return capability_result("failed", error={"kind": "transient", "code": "no_operation_store"}, **common)
+        key = ScreeningKey(sha256, self.capability, self.provider, self.model, self.rendition_version, int(owner))
+        row = store.get(key)
+        if reusable(row, now):
+            return self._evaluate_frames(key, store, row["signals"], context, reused=True, row=row)
+        if not self.configured():
+            status = self.loader.status()
+            return capability_result("unavailable_required",
+                                     error={"kind": "config", "code": "credentials_" + status.status,
+                                            "reason": status.reason}, **common)
+        if len(data) > self.inline_max_bytes:
+            return capability_result("failed", completed_at=now, coverage={
+                "kind": "provider_frames", "complete": False, "shortfall": "inline_size_exceeded",
+                "bytes": len(data), "inlineMaxBytes": self.inline_max_bytes},
+                error={"kind": "coverage", "code": "inline_size_exceeded"}, **common)
+        try:
+            if row and row.get("status") == "pending":
+                if row.get("operationName"):
+                    return self._poll(key, store, row, data, context)
+                if now - (row.get("submittedAt") or now) < self.lost_reservation_seconds:
+                    # Another worker reserved these bytes and is submitting now.
+                    return capability_result("pending", retry_after=5.0, error=None,
+                                             coverage=None, waitingFor="reservation", **common)
+                # A reservation without an operation outlived its grace period:
+                # its submitter died before persisting. Take it over.
+                store.requeue(key, {"kind": "transient", "code": "reservation_abandoned"}, now)
+                return self._submit(key, store, data, context, submissions=(row.get("error") or {}).get("submissions", 0))
+            row, owned = store.reserve(key, now)
+            if not owned:
+                if reusable(row, now):
+                    return self._evaluate_frames(key, store, row["signals"], context, reused=True, row=row)
+                if row and row.get("operationName"):
+                    return self._poll(key, store, row, data, context)
+                return capability_result("pending", retry_after=5.0, waitingFor="reservation", **common)
+            return self._submit(key, store, data, context, submissions=(row.get("error") or {}).get("submissions", 0))
+        except _ProviderFailure as failure:
+            return capability_result(failure.status, error=failure.error, **common)
+
+    def _submit(self, key, store, data, context, *, submissions: int):
+        common = context["common"]
+        if submissions >= self.max_submissions:
+            store.fail(key, {"kind": "coverage", "code": "submissions_exhausted"}, self.clock())
+            return capability_result("failed", error={"kind": "coverage", "code": "submissions_exhausted"},
+                                     completed_at=self.clock(), **common)
+        t0 = time.monotonic()
+        try:
+            name = self.submit(data)
+        except _ProviderFailure as failure:
+            # Nothing billable was created; the reservation is released for a retry.
+            store.fail(key, failure.error, self.clock())
+            raise
+        submit_ms = int((time.monotonic() - t0) * 1000)
+        # Persist BEFORE polling: a restart from here resumes this operation.
+        store.set_operation(key, name, submissions + 1, self.clock())
+        logger.info("Video Intelligence operation submitted",
+                    extra={"extra": {"operation": name.rsplit("/", 1)[-1], "submission": submissions + 1}})
+        return capability_result("pending", operation_ref=name, retry_after=self.poll_delay(0),
+                                 timings={"normalizeMs": context["normalizeMs"], "providerSubmitMs": submit_ms},
+                                 **common)
+
+    def _resubmit_or_fail(self, key, store, row, data, context, error):
+        submissions = (row.get("error") or {}).get("submissions", 0)
+        if submissions < self.max_submissions:
+            store.requeue(key, error, self.clock())
+            logger.warning("Video Intelligence result incomplete; resubmitting once",
+                           extra={"extra": {"code": error.get("code"), "submissions": submissions}})
+            return self._submit(key, store, data, context, submissions=submissions)
+        store.fail(key, error, self.clock())
+        return capability_result("failed", error=error, completed_at=self.clock(), **context["common"])
+
+    def _poll(self, key, store, row, data, context):
+        common = context["common"]
+        name = row["operationName"]
+        submitted = row.get("submittedAt") or self.clock()
+        elapsed = self.clock() - submitted
+        status_code, body = self.fetch_operation(name)
+        if status_code == 404:
+            return self._resubmit_or_fail(key, store, row, data, context,
+                                          {"kind": "transient", "code": "operation_not_found"})
+        if status_code != 200:
+            status, error = classify_http_failure(status_code, body)
+            if status == "failed" and error["kind"] == "transient" and elapsed < self.window:
+                return capability_result("pending", operation_ref=name, retry_after=self.poll_delay(elapsed),
+                                         error=error, **common)
+            return capability_result(status, operation_ref=name, error=error, **common)
+        if not isinstance(body, dict) or not body.get("done"):
+            if elapsed >= self.window:
+                error = {"kind": "timeout", "code": "operation_window_exceeded", "elapsedSeconds": int(elapsed)}
+                store.fail(key, error, self.clock())
+                return capability_result("failed", operation_ref=name, error=error, completed_at=self.clock(), **common)
+            progress = None
+            try:
+                progress = body["metadata"]["annotationProgress"][0].get("progressPercent")
+            except (KeyError, IndexError, TypeError, AttributeError):
+                pass
+            return capability_result("pending", operation_ref=name, retry_after=self.poll_delay(elapsed),
+                                     progressPercent=progress, **common)
+        if body.get("error"):
+            code = body["error"].get("code") if isinstance(body["error"], dict) else None
+            error = {"kind": "transient" if code in _TRANSIENT_RPC else "permanent",
+                     "code": "operation_error", "rpcCode": code}
+            if error["kind"] == "transient":
+                return self._resubmit_or_fail(key, store, row, data, context, error)
+            store.fail(key, error, self.clock())
+            return capability_result("failed", operation_ref=name, error=error, completed_at=self.clock(), **common)
+        results = (body.get("response") or {}).get("annotationResults")
+        if not isinstance(results, list) or len(results) != 1 or not isinstance(results[0], dict):
+            return self._resubmit_or_fail(key, store, row, data, context,
+                                          {"kind": "transient", "code": "malformed_annotation_results"})
+        result = results[0]
+        frames = (result.get("explicitAnnotation") or {}).get("frames")
+        if result.get("error"):
+            # A per-video error means the frames, if any, are partial. Never a pass.
+            rpc = result["error"].get("code") if isinstance(result["error"], dict) else None
+            return self._resubmit_or_fail(key, store, row, data, context,
+                                          {"kind": "coverage", "code": "video_error", "rpcCode": rpc})
+        if not isinstance(frames, list) or not frames:
+            error = {"kind": "permanent", "code": "empty_frames"}
+            store.fail(key, error, self.clock())
+            return capability_result("failed", operation_ref=name, error=error, completed_at=self.clock(), **common)
+        signals = {"segment": result.get("segment"),
+                   "frames": [{"timeOffsetMs": parse_offset_ms((f or {}).get("timeOffset")) if isinstance(f, dict) else None,
+                               "adult": (f or {}).get("pornographyLikelihood") if isinstance(f, dict) else None}
+                              for f in frames]}
+        coverage = video_coverage(signals["segment"], [f["timeOffsetMs"] for f in signals["frames"]],
+                                  context["probe"].get("durationMs"))
+        coverage["durationSource"] = context["probe"].get("method")
+        if not coverage["complete"]:
+            return self._resubmit_or_fail(key, store, row, data, context,
+                                          {"kind": "coverage", "code": "coverage_incomplete",
+                                           "shortfall": coverage["shortfall"]})
+        known = all(isinstance(f["adult"], str) and f["adult"] in LIKELIHOOD_SCORE and f["adult"] != "UNKNOWN"
+                    for f in signals["frames"])
+        if known:
+            store.complete(key, signals, coverage, self.clock())
+        else:
+            # An UNKNOWN or unrecognised bucket is not a complete answer: nothing
+            # is stored for reuse, and the evaluation below routes it to review.
+            store.fail(key, {"kind": "permanent", "code": "unknown_likelihood"}, self.clock())
+        wait_ms = int((self.clock() - submitted) * 1000)
+        return self._evaluate_frames(key, store, signals, context, reused=False, row=row,
+                                     coverage=coverage, wait_ms=wait_ms)
+
+    def _evaluate_frames(self, key, store, signals, context, *, reused, row, coverage=None, wait_ms=0):
+        common = context["common"]
+        frames = (signals or {}).get("frames") or []
+        if coverage is None:
+            coverage = (row or {}).get("coverage") or video_coverage(
+                (signals or {}).get("segment"), [f.get("timeOffsetMs") for f in frames],
+                context["probe"].get("durationMs"))
+        decisions = [mp.decide_suitability({"modality": "video", "adult": f.get("adult")}, context["mapping"])
+                     for f in frames]
+        if not decisions:
+            return capability_result("failed", error={"kind": "permanent", "code": "empty_frames"}, **common)
+        verdict = mp.combine_suitability(decisions)
+        return capability_result("completed", outcome=verdict["verdict"], reason_codes=verdict["reasonCodes"],
+                                 coverage=coverage, operation_ref=(row or {}).get("operationName"),
+                                 completed_at=self.clock(), reused=reused, mappingVersion=context["mapping"],
+                                 timings={"normalizeMs": context["normalizeMs"], "providerWaitMs": wait_ms},
+                                 **common)
 
 
-# ── csam, switchable ─────────────────────────────────────────────────────────
+# ── suitability.video_frames_supplementary : optional, never complete ────────
 
-def _dedicated_csam(url: str, kind: str) -> Tuple[str, List[str], Dict[str, Any]]:
-    endpoint, key = _env("RORA_CSAM_ENDPOINT"), _env("RORA_CSAM_API_KEY")
-    try:
-        response = _requests().post(
-            endpoint,
-            json={"url": url, "kind": kind},
-            headers={"Authorization": f"Bearer {key}"},
-            timeout=30,
-        )
-        response.raise_for_status()
-        body = response.json()
-        if (not isinstance(body, dict) or not isinstance(body.get("match"), bool)
-                or ("uncertain" in body and not isinstance(body["uncertain"], bool))):
-            return "review", ["csam_screening_unavailable"], {"provider": "dedicated", "error": True}
-        detail = {"provider": "dedicated", "matched": bool(body.get("match")),
-                  "classification": body.get("classification")}
-        if body.get("match"):
-            return "remove", ["csam_match"], detail
-        if body.get("uncertain"):
-            return "review", ["csam_uncertain"], detail
-        return "pass", [], detail
-    except Exception as exc:  # noqa: BLE001
-        logger.error("Dedicated CSAM provider call failed", extra={"extra": {"error": str(exc)}})
-        # Never a pass. A child-safety screen that cannot run is a human's problem.
-        return "review", ["csam_screening_unavailable"], {"provider": "dedicated", "error": True}
+class FfmpegFrameExtractor:
+    """Bounded single-frame extraction. Used only when ffmpeg is on PATH."""
+
+    def __init__(self, binary: Optional[str] = None, timeout: float = 20.0):
+        self.binary = binary or shutil.which("ffmpeg")
+
+    def available(self) -> bool:
+        return bool(self.binary)
+
+    def extract(self, data: bytes, timestamps_ms: Sequence[int]) -> List[Tuple[int, bytes]]:
+        directory = tempfile.mkdtemp(prefix="rora-frames-")
+        path = os.path.join(directory, "clip")
+        out: List[Tuple[int, bytes]] = []
+        try:
+            descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(descriptor, "wb") as handle:
+                handle.write(data)
+            for stamp in timestamps_ms:
+                completed = subprocess.run(
+                    [self.binary, "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe", "-threads", "1",
+                     "-ss", f"{stamp / 1000:.3f}", "-i", path, "-frames:v", "1", "-vf", "scale=640:-2",
+                     "-f", "image2pipe", "-vcodec", "mjpeg", "-"],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                    timeout=20, env={"PATH": "/usr/bin:/bin"},
+                    preexec_fn=video_probe._limit_child if os.name == "posix" else None, check=False)
+                if completed.returncode == 0 and completed.stdout:
+                    out.append((stamp, completed.stdout))
+        except (OSError, subprocess.SubprocessError):
+            pass
+        finally:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+            try:
+                os.rmdir(directory)
+            except OSError:
+                pass
+        return out
 
 
-def screen_csam(url: str, kind: str, general: Optional[Dict[str, Any]] = None
-                ) -> Tuple[str, List[str], Dict[str, Any]]:
-    """The CSAM axis. In derived mode it reuses the general classifier's signal.
+class SupplementaryVideoFrames:
+    """Vision on sampled video frames. Supplementary ONLY.
 
-    `general` is the detail dict from screen_image/screen_video, so derived mode
-    costs no extra API call — it reinterprets a score that was already paid for.
+    It never substitutes for `suitability.video`, its coverage is always
+    `complete: false`, and its result can only make an outcome stricter. The
+    record states the exact sample timestamps and interval; `framesTotal` is not
+    invented from the number of samples.
     """
-    provider = csam_provider()
-    if provider == "dedicated":
-        return _dedicated_csam(url, kind)
-    if provider == "derived_misconfigured":
-        return "review", ["csam_screening_unavailable"], {"provider": provider, "error": True}
 
-    detail: Dict[str, Any] = {"provider": provider, "derivedFrom": (general or {}).get("provider")}
-    if not general or general.get("error"):
-        # No usable general signal means the derived axis has nothing to read.
-        return "manual", [], {**detail, "reason": "no general classifier result to derive from"}
+    capability = mp.CAP_VIDEO_FRAMES
+    provider = "google.vision"
+    model = "builtin/stable"
 
-    peak = max(int(general.get("adult", 0) or 0), int(general.get("peakPornography", 0) or 0))
-    detail["peakSexualSignal"] = peak
-    if peak >= CSAM_DERIVED_AT:
-        # Removal plus a case. The reason code names the derivation so nobody
-        # reads this as a child-abuse determination or reports it as one.
-        return "remove", ["csam_suspected_derived"], detail
-    return "pass", [], detail
+    def __init__(self, vision: VisionSafeSearchAdapter, *, enabled: Optional[bool] = None,
+                 extractor: Any = None, max_samples: int = 32, min_interval_ms: int = 1000):
+        self.vision = vision
+        self.enabled = (_env("RORA_VIDEO_FRAME_SAMPLING").lower() == "on") if enabled is None else enabled
+        self.extractor = extractor if extractor is not None else FfmpegFrameExtractor()
+        self.max_samples = max_samples
+        self.min_interval_ms = min_interval_ms
+
+    def describe(self) -> Dict[str, Any]:
+        return {"enabled": self.enabled, "extractor": "available" if self.extractor.available() else "unavailable",
+                "maxSamples": self.max_samples, "minIntervalMs": self.min_interval_ms, "neverComplete": True}
+
+    def plan(self, duration_ms: Optional[int]) -> Tuple[List[int], int]:
+        if not duration_ms:
+            interval = self.min_interval_ms
+            return [i * interval for i in range(self.max_samples)], interval
+        interval = max(self.min_interval_ms, int(math.ceil(duration_ms / self.max_samples)))
+        stamps = [interval // 2 + i * interval for i in range(self.max_samples) if interval // 2 + i * interval < duration_ms]
+        return stamps or [0], interval
+
+    def screen(self, data: bytes, *, duration_ms: Optional[int], attempt: int = 1,
+               mapping_version: str = mp.MAPPING_VERSION) -> Dict[str, Any]:
+        common = dict(provider=self.provider, model=self.model, started_at=time.time(), attempt=attempt)
+        if not self.enabled:
+            return capability_result("unavailable_not_required", error=None, reason="disabled", **common)
+        if not self.extractor.available():
+            return capability_result("unavailable_not_required", reason="extractor_unavailable", **common)
+        if not self.vision.configured():
+            return capability_result("unavailable_not_required", reason="vision_unconfigured", **common)
+        stamps, interval = self.plan(duration_ms)
+        extracted = self.extractor.extract(data, stamps)
+        coverage = {"kind": "sampled_frames", "sampleTimestampsMs": [s for s, _ in extracted],
+                    "requestedTimestampsMs": stamps, "intervalMs": interval, "durationMs": duration_ms,
+                    "framesSampled": len(extracted), "complete": False}
+        renditions = []
+        for index, (_stamp, jpeg) in enumerate(extracted):
+            try:
+                _inspection, rendered = mr.render(jpeg, frame_limit=1)
+                renditions.append(mr.Rendition(index, rendered[0].jpeg, rendered[0].width, rendered[0].height))
+            except mr.DecodeError:
+                continue
+        if not renditions:
+            return capability_result("failed", coverage=coverage, error={"kind": "permanent", "code": "no_samples"},
+                                     **common)
+        unique, by_frame = mr.unique_renditions(renditions)
+        try:
+            answers = self.vision.annotate(unique)
+        except _ProviderFailure as failure:
+            return capability_result("failed", coverage=coverage, error=failure.error, **common)
+        decisions = [mp.decide_suitability({"modality": "image", **(answers.get(by_frame[r.frame_index])
+                                                                     if isinstance(answers.get(by_frame[r.frame_index]), dict)
+                                                                     else {})}, mapping_version) for r in renditions]
+        verdict = mp.combine_suitability(decisions)
+        return capability_result("completed", outcome=verdict["verdict"], reason_codes=verdict["reasonCodes"],
+                                 coverage=coverage, completed_at=time.time(), **common)
 
 
-# ── one call per object ──────────────────────────────────────────────────────
+# ── registry ─────────────────────────────────────────────────────────────────
+
+class ProviderSet:
+    def __init__(self, *, vision: Optional[VisionSafeSearchAdapter] = None,
+                 video: Optional[VideoIntelligenceAdapter] = None,
+                 video_frames: Optional[SupplementaryVideoFrames] = None,
+                 specialists: Optional[Dict[str, Any]] = None):
+        self.vision = vision or VisionSafeSearchAdapter()
+        self.video = video or VideoIntelligenceAdapter()
+        self.video_frames = video_frames or SupplementaryVideoFrames(self.vision)
+        self.specialists = specialists if specialists is not None else default_specialists()
+
+
+_providers: Optional[ProviderSet] = None
+_providers_lock = threading.Lock()
+
+
+def providers() -> ProviderSet:
+    global _providers
+    with _providers_lock:
+        if _providers is None:
+            _providers = ProviderSet()
+        return _providers
+
+
+def configure_providers(provider_set: Optional[ProviderSet]) -> None:
+    """Install a provider set explicitly (tests, the E2E proof). None resets."""
+    global _providers
+    with _providers_lock:
+        _providers = provider_set
+
+
+# ── capability reporting ─────────────────────────────────────────────────────
+
+def image_screening_available() -> bool:
+    return providers().vision.configured()
+
+
+def video_screening_available() -> bool:
+    return providers().video.configured()
+
+
+#: Read by the previous adapter; inert now. Reported by NAME when set, so a
+#: stale setting cannot look as if it still does something.
+OBSOLETE_ENV = ("GOOGLE_VIDEO_INTELLIGENCE_API_KEY", "RORA_CSAM_PROVIDER", "RORA_CSAM_ENDPOINT",
+                "RORA_CSAM_API_KEY", "RORA_VIDEO_SCAN_TIMEOUT_SECONDS")
+
+
+def capability_report(policy: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+    """What is actually screened right now. Non-secret, for the operator surface."""
+    policy = policy or mp.resolve_policy(None)
+    current = providers()
+    specialists = {cap: adapter.describe(policy) for cap, adapter in current.specialists.items()}
+    return {
+        "mappingVersion": mp.MAPPING_VERSION,
+        "ignoredEnv": [name for name in OBSOLETE_ENV if _env(name)],
+        "capabilities": {
+            mp.CAP_IMAGE: current.vision.describe(),
+            mp.CAP_VIDEO: current.video.describe(),
+            mp.CAP_VIDEO_FRAMES: current.video_frames.describe(),
+            **specialists,
+        },
+        "unsupportedClasses": sorted(mp.UNSUPPORTED_CLASSES - {"unknown"}),
+        "note": "No general classifier produces a child-safety finding. Specialist capabilities are "
+                "interfaces awaiting vendor access and are not active.",
+    }
+
+
+# ── legacy single-object entry point ─────────────────────────────────────────
 
 def screen_media(url: str, kind: str) -> Dict[str, Any]:
-    """Screen one object across every axis that applies to it."""
-    kind = (kind or "").lower()
-    if kind.startswith("video"):
-        action, reasons, detail = screen_video(url)
-    elif kind.startswith("image") or not kind:
-        action, reasons, detail = screen_image(url)
-    elif kind.startswith("audio"):
-        return {"action": "manual", "reasonCodes": [], "opensChildSafetyCase": False,
-                "detail": {"provider": "none", "reason": "no audio classifier in this deployment"}}
-    else:
-        return {"action": "manual", "reasonCodes": [], "opensChildSafetyCase": False,
-                "detail": {"provider": "none", "reason": f"unscreenable kind: {kind}"}}
+    """Screen one object by reference; the legacy per-URL contract.
 
-    csam_action, csam_reasons, csam_detail = screen_csam(url, kind, detail)
-
-    return {
-        "action": strongest(action, csam_action),
-        "reasonCodes": sorted(set(reasons) | set(csam_reasons)),
-        # The one signal the caller must act on beyond visibility: a suspected
-        # child-safety matter enters the operator case workflow.
-        "opensChildSafetyCase": any(
-            r in ("csam_match", "csam_suspected_derived", "csam_uncertain")
-            for r in csam_reasons
-        ),
-        "detail": {"general": detail, "csam": csam_detail},
-    }
+    Returns `{"action", "reasonCodes", "opensChildSafetyCase": False, "detail"}`
+    with action in pass / pending / retry / manual / review / remove. A general
+    classifier never opens a child-safety case.
+    """
+    import media_assessment  # local: media_assessment imports this module
+    return media_assessment.screen_reference({"url": url, "kind": kind})

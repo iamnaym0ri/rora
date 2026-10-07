@@ -3,5 +3,6 @@ uvicorn[standard]
 psycopg[binary]
 requests
 pillow
+google-auth>=2.40
 torch
 open_clip_torch

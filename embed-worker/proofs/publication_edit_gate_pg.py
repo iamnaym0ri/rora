@@ -21,6 +21,12 @@ Commands arrive one JSON object per stdin line; each answer is one JSON line.
 `during` runs once, inside the first provider call, i.e. after the worker took
 its pre-scan snapshot and before it applies: a concurrent edit or a person's
 decision arriving while the scan is in flight.
+
+2026-10-06 (media-safety implementation): a job for a post that is not under an
+active machine hold (soft_hidden + pending_review, no person's action) is now
+skipped with reason `gate_not_pending` instead of re-scanning the whole post —
+the N² sibling fix, and no implicit re-screen of visible content. Cells that
+expected a scan of a NON-held post will observe `skipped/gate_not_pending`.
 """
 import json
 import os
@@ -130,7 +136,11 @@ def drain(command):
             # the retry now, and makes it due without touching anything else.
             query("UPDATE moderation_media_jobs SET available_at = now() WHERE id = %s AND status = 'pending'", (job_id,))
         elif action == "skipped":
-            query(w.MEDIA_DONE_SQL, ("skipped", json.dumps(result), job_id, w.WORKER_ID, attempts))
+            query(w.MEDIA_DONE_SQL, ("skipped", json.dumps(result, default=str), job_id, w.WORKER_ID, attempts))
+        elif action in ("pending", "retry"):
+            # A provider still working / failing transiently (2026-10-06): the
+            # worker's own finalizer requeues it. The doubles here never return it.
+            w.finalize_media_job({"id": job_id, "attempts": attempts}, result)
         results.append({"job": job_id, **{k: v for k, v in result.items() if k in ("action", "reason", "released", "completed", "scanned")}})
     return {"results": results, "providerCalls": calls}
 

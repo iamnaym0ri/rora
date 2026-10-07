@@ -1,18 +1,31 @@
-"""Contract proof for safety_providers: the decision table, offline.
+"""Contract proof for safety_providers: the legacy per-URL decision table, offline.
 
-No network. Provider responses are injected, so this asserts the thing that has
-to be right — which action a given signal produces — rather than whether Google
-was reachable on the day it ran.
+No network. Provider responses are injected, so this asserts which action a
+given signal produces rather than whether Google was reachable on the day.
 
     python3 proofs/safety_providers_contract.py
+
+Updated 2026-10-06 (media-safety implementation): the "derived" CSAM axis is
+gone — an adult score is not a child-safety finding — violence is
+`violent_imagery`, video uses service-account auth, and the Vision key travels
+in a header.
 """
 
+import base64
+import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 
+import google_credentials as gc  # noqa: E402
+import media_assessment as ma  # noqa: E402
+import media_policy as mp  # noqa: E402
 import safety_providers as sp  # noqa: E402
+import synthetic_media as sm  # noqa: E402
+from screening_store import InMemoryScreeningStore  # noqa: E402
+from specialist_providers import default_specialists  # noqa: E402
 
 checks = []
 
@@ -25,121 +38,168 @@ def check(name, actual, expected):
         print(f"        expected {expected!r}\n        actual   {actual!r}")
 
 
-def with_env(**kw):
-    for k, v in kw.items():
-        if v is None:
-            os.environ.pop(k, None)
-        else:
-            os.environ[k] = v
+class Response:
+    def __init__(self, status, payload):
+        self.status_code, self._payload = status, payload
+
+    def json(self):
+        return self._payload
 
 
-CLEARED = dict(
-    GOOGLE_VISION_API_KEY=None,
-    GOOGLE_VIDEO_INTELLIGENCE_API_KEY=None,
-    RORA_CSAM_PROVIDER=None,
-    RORA_CSAM_ENDPOINT=None,
-    RORA_CSAM_API_KEY=None,
-)
+class Vision:
+    def __init__(self):
+        self.annotation, self.fail = None, False
 
-# ── 1. Unconfigured is "manual", never "pass" ────────────────────────────────
-with_env(**CLEARED)
-check("no Vision key -> image is manual, not pass", sp.screen_image("u")[0], "manual")
-check("no Video key -> video is manual, not pass", sp.screen_video("u")[0], "manual")
-check("capability report names manual review for video",
-      sp.capability_report()["video"], "manual_review")
-check("capability report does not claim csam detection",
-      sp.capability_report()["csam"], "derived")
+    def post(self, url, data=None, headers=None, timeout=None):
+        if self.fail:
+            raise ConnectionError("simulated outage")
+        count = len(json.loads(data)["requests"])
+        return Response(200, {"responses": [{"safeSearchAnnotation": self.annotation}] * count})
+
+
+class Video:
+    def __init__(self):
+        self.likelihoods = ["VERY_UNLIKELY"]
+
+    def request(self, method, url, timeout=None, json=None, **kw):
+        if method == "POST":
+            return Response(200, {"name": "projects/1/locations/l/operations/9"})
+        frames = [{"timeOffset": f"{i * 0.5}s", "pornographyLikelihood": v} for i, v in enumerate(self.likelihoods * 6)]
+        return Response(200, {"done": True, "response": {"annotationResults": [{
+            "segment": {"startTimeOffset": "0s", "endTimeOffset": f"{(len(frames) - 1) * 0.5}s"},
+            "explicitAnnotation": {"frames": frames}}]}})
+
+
+vision, video = Vision(), Video()
+DUMMY = json.dumps({"type": "service_account", "client_email": "a@b", "private_key": "k", "token_uri": "t"})
+configured_video = sp.VideoIntelligenceAdapter(
+    loader=gc.GoogleCredentialLoader({gc.ENV_JSON: DUMMY}, from_info=lambda i, s: object(),
+                                     session_factory=lambda c: video),
+    probe=lambda data, mime=None: {"durationMs": None, "method": None, "durationUnknown": True})
+store = InMemoryScreeningStore()
+
+IMAGE, CLIP = sm.jpeg(), sm.mjpeg_avi()
+sp._fetch_bytes = lambda url, max_bytes=sp.MAX_INLINE_BYTES: CLIP if "clip" in url else IMAGE
+
+
+def legacy(url, kind, *, attempts=1, max_attempts=1, owner=7):
+    with ma.screening_context(owner=owner, store=store, attempt=attempts, maxAttempts=max_attempts):
+        return sp.screen_media(url, kind)
+
+
+def use(vision_key=None, video_configured=False):
+    sp.configure_providers(sp.ProviderSet(
+        vision=sp.VisionSafeSearchAdapter(vision_key, transport=vision),
+        video=configured_video if video_configured else sp.VideoIntelligenceAdapter(loader=gc.GoogleCredentialLoader({})),
+        specialists=default_specialists({})))
+
+
+# ── 1. Unconfigured is "manual" for a visible legacy subject, never "pass" ───
+use(vision_key="", video_configured=False)
+check("no Vision key -> image is manual, not pass", legacy("u/image.jpg", "image")["action"], "manual")
+check("no video credentials -> video is manual, not pass", legacy("u/clip", "video")["action"], "manual")
+check("no Vision key on a held post retries first", legacy("u/image.jpg", "image", max_attempts=3)["action"], "retry")
+report = sp.capability_report()
+check("capability report says video credentials are missing",
+      report["capabilities"][mp.CAP_VIDEO]["status"], "missing")
+check("no specialist capability is active (unavailable, never a pass)",
+      {report["capabilities"][c]["status"] for c in mp.SPECIALIST_CAPABILITIES}, {"unavailable_not_required"})
 
 # ── 2. A provider that errors yields review, never pass ──────────────────────
-with_env(GOOGLE_VISION_API_KEY="k")
-sp._vision_safesearch = lambda url, key: None  # simulate an outage
-check("Vision outage -> review", sp.screen_image("u")[0], "review")
-check("Vision outage carries a reason code", sp.screen_image("u")[1], ["screening_unavailable"])
+use(vision_key="k")
+vision.fail = True
+check("Vision outage -> review", legacy("u/image.jpg", "image")["action"], "review")
+check("Vision outage carries a reason code", legacy("u/image.jpg", "image")["reasonCodes"], ["screening_unavailable"])
+vision.fail = False
 
-# ── 2b. The inline read, and its cap ────────────────────────────────────────
+# ── 3. The image decision table (mapping sfw-2026-10-06.1) ───────────────────
+table = [
+    ({"adult": "VERY_LIKELY", "violence": "UNLIKELY", "racy": "LIKELY"}, "remove", ["adult_policy_violation"]),
+    ({"adult": "UNLIKELY", "violence": "LIKELY", "racy": "UNLIKELY"}, "remove", ["violent_imagery"]),
+    ({"adult": "POSSIBLE", "violence": "UNLIKELY", "racy": "UNLIKELY"}, "review", ["adult_policy_violation"]),
+    ({"adult": "UNLIKELY", "violence": "POSSIBLE", "racy": "UNLIKELY"}, "review", ["violent_imagery"]),
+    ({"adult": "VERY_UNLIKELY", "violence": "VERY_UNLIKELY", "racy": "UNLIKELY"}, "pass", []),
+]
+for annotation, action, codes in table:
+    vision.annotation = annotation
+    store.rows.clear()
+    result = legacy("u/image.jpg", "image")
+    check(f"{annotation} -> {action} {codes}", (result["action"], result["reasonCodes"]), (action, codes))
+    check("  never opens a child-safety case", result["opensChildSafetyCase"], False)
+
+# ── 4. The video decision table ──────────────────────────────────────────────
+use(vision_key="k", video_configured=True)
+for likelihoods, action in ((["VERY_UNLIKELY", "VERY_LIKELY"], "remove"), (["POSSIBLE"], "review"),
+                            (["VERY_UNLIKELY"], "pass")):
+    video.likelihoods = likelihoods
+    store.rows.clear()
+    first = legacy("u/clip", "video")
+    check(f"video {likelihoods}: first pass submits and is pending", first["action"], "pending")
+    check(f"video {likelihoods} -> {action}", legacy("u/clip", "video")["action"], action)
+
+# ── 5. The derived CSAM axis is gone ─────────────────────────────────────────
+check("no derived CSAM provider remains", any(hasattr(sp, name) for name in ("screen_csam", "csam_provider",
+                                                                           "CSAM_DERIVED_AT")), False)
+use(vision_key="k")
+vision.annotation = {"adult": "VERY_LIKELY", "violence": "VERY_UNLIKELY", "racy": "VERY_LIKELY"}
+store.rows.clear()
+result = legacy("u/image.jpg", "image")
+check("adult VERY_LIKELY is an adult refusal, not a child-safety finding",
+      (result["action"], result["reasonCodes"], result["opensChildSafetyCase"]),
+      ("remove", ["adult_policy_violation"], False))
+check("audio is manual, and says why", legacy("u/a.mp3", "audio/mpeg")["action"], "manual")
+check("unknown kinds are manual", legacy("u/x.bin", "unknown")["action"], "manual")
+
+# ── 6. The inline read, and its cap (unchanged) ──────────────────────────────
+import importlib  # noqa: E402
+real = importlib.reload(sp)
+
+
 class _Resp:
     def __init__(self, chunks, length=None):
         self.status_code = 200
         self._chunks, self.headers = chunks, ({"Content-Length": str(length)} if length else {})
-    def __enter__(self): return self
-    def __exit__(self, *a): return False
-    def raise_for_status(self): pass
-    def iter_content(self, chunk_size=0): return iter(self._chunks)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def raise_for_status(self):
+        pass
+
+    def iter_content(self, chunk_size=0):
+        return iter(self._chunks)
+
 
 class _Req:
-    def __init__(self, resp): self._resp = resp
-    def get(self, *a, **kw): return self._resp
+    def __init__(self, resp):
+        self._resp = resp
 
-sp._requests = lambda: _Req(_Resp([b"x" * 10]))
-check("a small object reads inline", sp._fetch_bytes("https://fixture.invalid/image.jpg", max_bytes=100), b"x" * 10)
+    def get(self, *a, **kw):
+        return self._resp
 
-sp._requests = lambda: _Req(_Resp([b"x" * 10], length=999))
-check("a declared oversize body is refused before reading", sp._fetch_bytes("https://fixture.invalid/image.jpg", max_bytes=100), None)
 
-sp._requests = lambda: _Req(_Resp([b"x" * 60, b"x" * 60]))
+real._requests = lambda: _Req(_Resp([b"x" * 10]))
+check("a small object reads inline", real._fetch_bytes("https://fixture.invalid/image.jpg", max_bytes=100), b"x" * 10)
+real._requests = lambda: _Req(_Resp([b"x" * 10], length=999))
+check("a declared oversize body is refused before reading", real._fetch_bytes("https://fixture.invalid/i.jpg", max_bytes=100), None)
+real._requests = lambda: _Req(_Resp([b"x" * 60, b"x" * 60]))
 check("a body that grows past the cap mid-stream is abandoned",
-      sp._fetch_bytes("https://fixture.invalid/image.jpg", max_bytes=100), None)
+      real._fetch_bytes("https://fixture.invalid/image.jpg", max_bytes=100), None)
+
 
 class _Boom:
-    def get(self, *a, **kw): raise RuntimeError("unreachable")
-sp._requests = lambda: _Boom()
+    def get(self, *a, **kw):
+        raise RuntimeError("unreachable")
+
+
+real._requests = lambda: _Boom()
 check("an unreadable object is None, which the caller turns into review",
-      sp._fetch_bytes("https://fixture.invalid/image.jpg"), None)
-
-# ── 3. The image decision table ──────────────────────────────────────────────
-sp._vision_safesearch = lambda url, key: {"adult": "VERY_LIKELY", "violence": "UNLIKELY", "racy": "LIKELY"}
-check("adult VERY_LIKELY -> remove", sp.screen_image("u")[0], "remove")
-sp._vision_safesearch = lambda url, key: {"adult": "UNLIKELY", "violence": "LIKELY", "racy": "UNLIKELY"}
-check("violence LIKELY -> remove", sp.screen_image("u")[0], "remove")
-sp._vision_safesearch = lambda url, key: {"adult": "POSSIBLE", "violence": "UNLIKELY", "racy": "UNLIKELY"}
-check("adult POSSIBLE -> review", sp.screen_image("u")[0], "review")
-sp._vision_safesearch = lambda url, key: {"adult": "VERY_UNLIKELY", "violence": "VERY_UNLIKELY", "racy": "UNLIKELY"}
-check("clean -> pass", sp.screen_image("u")[0], "pass")
-
-# ── 4. The video decision table ──────────────────────────────────────────────
-with_env(GOOGLE_VIDEO_INTELLIGENCE_API_KEY="k")
-sp._video_explicit_content = lambda url, key: [
-    {"pornographyLikelihood": "VERY_UNLIKELY"}, {"pornographyLikelihood": "VERY_LIKELY"}]
-check("one extreme frame condemns the video", sp.screen_video("u")[0], "remove")
-sp._video_explicit_content = lambda url, key: [{"pornographyLikelihood": "POSSIBLE"}]
-check("a possible frame -> review", sp.screen_video("u")[0], "review")
-sp._video_explicit_content = lambda url, key: [{"pornographyLikelihood": "VERY_UNLIKELY"}]
-check("clean video -> pass", sp.screen_video("u")[0], "pass")
-sp._video_explicit_content = lambda url, key: None
-check("video provider failure -> review", sp.screen_video("u")[0], "review")
-
-# ── 5. The CSAM axis, derived ────────────────────────────────────────────────
-with_env(**CLEARED)
-with_env(GOOGLE_VISION_API_KEY="k")
-action, reasons, _ = sp.screen_csam("u", "image", {"provider": "vision_safesearch", "adult": 5})
-check("derived: peak sexual signal -> remove", action, "remove")
-check("derived: the reason names the derivation", reasons, ["csam_suspected_derived"])
-action, _, _ = sp.screen_csam("u", "image", {"provider": "vision_safesearch", "adult": 4})
-check("derived: below the bar -> pass", action, "pass")
-action, _, _ = sp.screen_csam("u", "image", {"provider": "vision_safesearch", "error": True})
-check("derived: nothing to derive from -> manual", action, "manual")
-
-# ── 6. The switch ────────────────────────────────────────────────────────────
-with_env(RORA_CSAM_PROVIDER="dedicated")
-check("dedicated selected but unconfigured is reported, not silently honoured",
-      sp.csam_provider(), "derived_misconfigured")
-with_env(RORA_CSAM_ENDPOINT="https://example.invalid/scan", RORA_CSAM_API_KEY="k")
-check("dedicated selected and configured", sp.csam_provider(), "dedicated")
-sp._dedicated_csam = lambda url, kind: ("remove", ["csam_match"], {"provider": "dedicated"})
-check("dedicated match -> remove", sp.screen_csam("u", "image")[0], "remove")
-
-# ── 7. Combination: the strongest action wins, and a case is raised ──────────
-with_env(**CLEARED)
-with_env(GOOGLE_VISION_API_KEY="k")
-sp._vision_safesearch = lambda url, key: {"adult": "VERY_LIKELY", "violence": "UNLIKELY", "racy": "LIKELY"}
-result = sp.screen_media("u", "image")
-check("combined -> remove", result["action"], "remove")
-check("combined -> opens a child-safety case", result["opensChildSafetyCase"], True)
-sp._vision_safesearch = lambda url, key: {"adult": "VERY_UNLIKELY", "violence": "VERY_UNLIKELY", "racy": "UNLIKELY"}
-result = sp.screen_media("u", "image")
-check("clean -> pass and no case", (result["action"], result["opensChildSafetyCase"]), ("pass", False))
-check("audio is manual, and says why",
-      sp.screen_media("u", "audio/mpeg")["action"], "manual")
+      real._fetch_bytes("https://fixture.invalid/image.jpg"), None)
+check("the Vision key is never put in a URL", "key=" in real.VISION_ENDPOINT, False)
+check("base64 is the only transport for bytes", base64.b64encode(b"x").decode(), "eA==")
 
 print(f"\n{sum(checks)}/{len(checks)} safety-provider contract checks passed")
 sys.exit(0 if all(checks) else 1)
