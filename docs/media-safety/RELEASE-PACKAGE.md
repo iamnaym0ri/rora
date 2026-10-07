@@ -97,7 +97,7 @@ Artifact sha256s are in the plan receipt and are printed by every run.
 
 | Service | Variable | Action |
 |---|---|---|
-| `adorable-analysis` | `RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_JSON` | Add (owner key, card step 5) |
+| `adorable-analysis` | `RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_JSON` | Add in the window with `scripts/setVideoIntelligenceCredential.mjs --key-file <private key file> --confirm adorable-analysis` (no deployment; restart the worker after). The key is validated and was tested live on 2026-10-07 (6.2 s check, decision `release`) |
 | `adorable-analysis` | `GOOGLE_VIDEO_INTELLIGENCE_API_KEY` | Must remain **unset** |
 | `adorable-analysis` | `sleepApplication` | Optional later step (WORKER-WAKE-AND-COST.md) |
 | `rora` | `RORA_MEDIA_ADMISSION_MODE` | Unset means `enforce`. Rollback values: `hold_all`, `refuse_new` |
@@ -113,7 +113,7 @@ Artifact sha256s are in the plan receipt and are printed by every run.
 2. Apply migrations 01–15 with the driver: `plan`, then `apply --confirm MEDIA_SAFETY_2026-10-06`, which ends in `verify`. Keep the three receipts. 01, 10 and 11 must precede the API, because the account-deletion manifest names their tables. 12 (QuickTime) refuses to run without 04. The ★ approval is recorded in §2. All of 01–15 are required for admission; there is no partial set.
 3. Deploy the worker (new adapters; it reads the new tables and functions and is inert until admission rows exist). This is a manual deploy of the pinned commit; Railway autodeploy stays off.
 4. Deploy API + dispatcher (admission on in `enforce` mode).
-5. Add the worker credential (if supplied) and restart the worker only. Then, where the worker runs, run `python3 tools/verify_video_setup.py --adapter`. It screens one benign synthetic 3-second clip through the worker's own adapter, mapping and decision, and should end in `decision: release` and `result: OK`. Before the window, the same check can run on the server with the key in `~/.config/rora-secrets/video-intelligence-sa.json`: `RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_FILE=$HOME/.config/rora-secrets/video-intelligence-sa.json python3 -I embed-worker/tools/verify_video_setup.py --adapter`.
+5. Add the worker credential with the helper above (`adorable-analysis` only; it starts no deployment), then restart the worker only. Then, where the worker runs, run `python3 tools/verify_video_setup.py --adapter`. It screens one benign synthetic 3-second clip through the worker's own adapter, mapping and decision, and should end in `decision: release` and `result: OK`. Before the window, the same check can run on the server with the key in `~/.config/rora-secrets/video-intelligence-sa.json`: `RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_FILE=$HOME/.config/rora-secrets/video-intelligence-sa.json python3 -I embed-worker/tools/verify_video_setup.py --adapter`.
 6. Smoke test: a benign image DM between test accounts, by the device leads in the window, produces checking → released with exactly one notification. A video DM is held → automatic once Video Intelligence is validated, otherwise "Awaiting review".
 7. Website release only if the C6 shared JS is part of the batch.
 
