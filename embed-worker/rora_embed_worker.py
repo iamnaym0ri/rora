@@ -2437,23 +2437,42 @@ def record_scanner_event(cur, post_id: int, event_type: str, new_state: Dict[str
                      extra={"extra": {"post_id": post_id, "error": str(exc)}})
 
 
-def fetch_verse_governance(cur, verse_type: str) -> Optional[Dict[str, Any]]:
-    """The Verse's stored governance, for the content tier. None for Main."""
-    if not verse_type or verse_type in ("main", "none"):
+def post_tier_disposition(post: Dict[str, Any], action: str, reason_codes: List[str]) -> Dict[str, Any]:
+    """The content tier for a scanned post, as the SFW launch applies it.
+
+    The tier comes only from the post's own Verse (numeric id → that row). A
+    MATURE relaxation is `classify_mature`, never `pass`, and the launch turns
+    it into a hold: mature distribution is disabled everywhere.
+    """
+    tier = content_tier.resolve_authoritative_tier(post.get("verse_id"), fetch_authoritative_verse_row(post.get("verse_id")))
+    decided = content_tier.apply_tier(action, reason_codes, tier)
+    disposition = content_tier.launch_disposition(decided)
+    out = {"action": disposition["action"], "reasonCodes": decided["reasonCodes"], "tier": tier}
+    if disposition.get("reason"):
+        out["tierHold"] = disposition["reason"]
+    return out
+
+
+def fetch_authoritative_verse_row(verse_id: Any) -> Optional[Dict[str, Any]]:
+    """The Verse row for the content's OWN numeric verse id, for the content tier.
+
+    Never by slug or verse_type (two Verses can share a template key). Read only
+    while the tier switch is on; with it off every Verse is STANDARD anyway. An
+    unreadable row is None, which resolves to STANDARD: the strict tier, which
+    relaxes nothing.
+    """
+    if not content_tier.mature_verses_enabled() or content_tier.positive_verse_id(verse_id) is None:
         return None
     try:
-        cur.execute(
-            "SELECT governance FROM public.verses WHERE verse_id::text=%s OR slug=%s LIMIT 1",
-            (verse_type, verse_type),
-        )
-        row = cur.fetchone()
-        return (row[0] if row else None) or None
+        with _connect() as conn, conn.cursor() as cur:
+            cur.execute("SELECT verse_id, status, governance FROM public.verses WHERE verse_id = %s",
+                        (content_tier.positive_verse_id(verse_id),))
+            row = cur.fetchone()
     except Exception as exc:  # noqa: BLE001
-        # An unreadable Verse must not silently become permissive. Returning
-        # None resolves to STANDARD, which is the strict tier.
-        logger.error("Could not read Verse governance; treating as STANDARD",
-                     extra={"extra": {"verse_type": verse_type, "error": str(exc)}})
+        logger.error("Could not read the Verse for its content tier; treating as STANDARD",
+                     extra={"extra": {"error_type": type(exc).__name__}})
         return None
+    return {"verse_id": row[0], "status": row[1], "governance": row[2]} if row else None
 
 
 def post_source_revision(post) -> str:
@@ -2706,10 +2725,7 @@ def screen_post_for_publication(post_id, *, job=None):
         verdict["retryAfterSeconds"] = min(delays) if verdict["action"] == "pending" and delays else 120.0 * max(1, attempts)
         verdict["reason"] = "provider_pending" if verdict["action"] == "pending" else "provider_failure"
         return verdict
-    decided = content_tier.apply_tier(verdict["action"], verdict["reasonCodes"], content_tier.resolve_tier(None))
-    # Mature relaxation is dormant: nothing automated publishes what a scan held.
-    action = decided["action"] if not (decided["action"] == "pass" and verdict["action"] != "pass") else verdict["action"]
-    verdict.update(action=action, reasonCodes=decided["reasonCodes"])
+    verdict.update(post_tier_disposition(post, verdict["action"], verdict["reasonCodes"]))
     if targets and targets != [resolve_screening_target(url, post.get("user_id")) for url, _ in attachments]:
         return {"action": "stale", "reason": "media_source_changed"}
     with psycopg.connect(DATABASE_URL, autocommit=False) as conn, conn.cursor() as cur:

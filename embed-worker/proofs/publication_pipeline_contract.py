@@ -62,5 +62,22 @@ class PublicationPipeline(unittest.TestCase):
             self.assertEqual(media_result.validate_result(record), [], (action, record["decision"]))
 
 
+    def test_post_tier_never_publishes_a_relaxation(self):
+        mature = {"verse_id": 42, "status": "active", "governance": {"contentTier": "mature"}}
+        with patch.dict("os.environ", {"RORA_MATURE_VERSES_ENABLED": "true"}), \
+                patch.object(worker, "fetch_authoritative_verse_row", lambda verse_id: mature if str(verse_id) == "42" else None):
+            held = worker.post_tier_disposition({"verse_id": "42"}, "remove", ["adult_policy_violation"])
+            self.assertEqual((held["action"], held["tier"], held["tierHold"]), ("review", "mature", "mature_distribution_disabled"))
+            self.assertEqual(worker.post_tier_disposition({"verse_id": "42"}, "remove", ["csam_match"])["action"], "remove")
+            self.assertEqual(worker.post_tier_disposition({"verse_id": "aesthetics"}, "remove",
+                                                          ["adult_policy_violation"])["action"], "remove")
+            self.assertEqual(worker.post_tier_disposition({"verse_id": "42"}, "pass", [])["action"], "pass")
+            self.assertEqual(worker.post_tier_disposition({"verse_id": "42"}, "manual", [])["action"], "manual")
+        with patch.dict("os.environ", {"RORA_MATURE_VERSES_ENABLED": ""}):
+            off = worker.post_tier_disposition({"verse_id": "42"}, "remove", ["adult_policy_violation"])
+            self.assertEqual((off["action"], off["tier"]), ("remove", "standard"))
+            self.assertIsNone(worker.fetch_authoritative_verse_row("42"))  # no read while the switch is off
+
+
 if __name__ == "__main__":
     unittest.main()
