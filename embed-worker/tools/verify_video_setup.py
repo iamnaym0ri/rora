@@ -89,8 +89,10 @@ def main(argv=None, *, env: Optional[Mapping[str, str]] = None, base_url: str = 
     project_ok = status.project_id == args.expect_project
     say("project_matches_expected", "yes" if project_ok else f"no (expected {args.expect_project})")
 
+    token_started = time.monotonic()
     token = loader.verify_token()
     say("token_minted", "yes" if token.get("ok") else f"no ({token.get('errorType', 'unknown')})")
+    say("token_mint_ms", int((time.monotonic() - token_started) * 1000))
     if not token.get("ok"):
         say("result", "FAIL token")
         return 2
@@ -180,9 +182,12 @@ def _adapter_check(loader, *, base_url: str, say, timeout: float, poll_seconds: 
     obj = {"objectId": "verify-adapter", "mime": "video/x-msvideo", "data": clip}
     started = time.monotonic()
     deadline = started + timeout
+    submit_ms = None
     while True:
         assessed = ma.assess_object(obj, policy=policy, owner=0, store=store, provider_set=providers, attempt=1)
         result = (assessed.get("capabilities") or {}).get(mp.CAP_VIDEO) or {}
+        if submit_ms is None and (result.get("timings") or {}).get("providerSubmitMs") is not None:
+            submit_ms = result["timings"]["providerSubmitMs"]
         if result.get("status") != "pending":
             break
         if time.monotonic() >= deadline:
@@ -203,6 +208,17 @@ def _adapter_check(loader, *, base_url: str, say, timeout: float, poll_seconds: 
     say("coverage_complete", "yes" if coverage.get("complete") else f"no ({coverage.get('shortfall') or '-'})")
     say("submits", adapter.submits)
     say("polls", adapter.polls)
+    timings = result.get("timings") or {}
+    say("frames", coverage.get("frames", coverage.get("frameCount", "-")))
+    say("video_duration_ms", coverage.get("durationMs", "-"))
+    say("max_gap_ms", coverage.get("maxGapMs", "-"))
+    say("normalize_ms", timings.get("normalizeMs", "-"))
+    say("provider_submit_ms", submit_ms if submit_ms is not None else "-")
+    # Submit to completion as the worker saw it: bounded below by its poll cadence.
+    say("provider_wait_ms", timings.get("providerWaitMs", "-"))
+    # Google's own processing time, from the finished operation's progress record
+    # (one extra read of the operation; not billed).
+    say("provider_processing_ms", _provider_processing_ms(adapter, result.get("operationRef")))
     say("mapping_version", policy.get("mappingVersion"))
     say("decision", decision.get("action"))
     say("decision_reasons", ",".join(decision.get("reasonCodes") or []) or "-")
@@ -210,6 +226,22 @@ def _adapter_check(loader, *, base_url: str, say, timeout: float, poll_seconds: 
     ok = result.get("status") == "completed" and decision.get("action") == "release" and adapter.submits == 1
     say("result", "OK" if ok else "FAIL adapter")
     return 0 if ok else 4
+
+
+def _provider_processing_ms(adapter, name: Optional[str]):
+    if not name:
+        return "-"
+    try:
+        status, body = adapter.fetch_operation(name)
+        progress = ((body or {}).get("metadata") or {}).get("annotationProgress") or [{}]
+        start, end = progress[0].get("startTime"), progress[0].get("updateTime")
+        if status != 200 or not start or not end:
+            return "-"
+        from datetime import datetime
+        parse = lambda v: datetime.fromisoformat(v.replace("Z", "+00:00"))  # noqa: E731
+        return int((parse(end) - parse(start)).total_seconds() * 1000)
+    except Exception:  # noqa: BLE001 - a report line, never a failure of the check
+        return "-"
 
 
 if __name__ == "__main__":
