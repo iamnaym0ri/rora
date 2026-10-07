@@ -208,8 +208,13 @@ export function toMainMessage(row) {
     meta,
     attachments,
     createdAt: safe.createdAt || safe.created_at || null,
+    // When it became readable to the conversation (delivery order); a held
+    // message keeps its creation time and gains this on release.
+    visibleAt: safe.visibleAt || safe.visible_at || null,
     editedAt: safe.editedAt || safe.edited_at || null,
     pending: !!safe.pending,
+    // The sender's own view of moderation/admission (never present for others).
+    ...(safe._moderation && typeof safe._moderation === "object" ? { _moderation: safe._moderation } : {}),
   };
 }
 

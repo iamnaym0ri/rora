@@ -37236,3 +37236,25 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-mobile-title-copy p {
   );
 }
 /* ── end of Larger text ── */
+
+/* Media admission (media-safety contract): the sender's own status line under
+   a message whose media is being checked, held for review or refused, and the
+   pair of actions on a stopped message (try again / remove). */
+.main-chat-row .main-chat-row-failed-actions {
+  display: inline-flex;
+  gap: 12px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.main-chat-row .main-chat-row-remove {
+  color: var(--rora-hue-ff4d69-a1);
+  opacity: .8;
+  font-weight: 500;
+}
+.main-chat-row .main-chat-row-status {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: .7rem;
+  font-weight: 500;
+  opacity: .7;
+}

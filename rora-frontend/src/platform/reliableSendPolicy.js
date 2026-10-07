@@ -31,17 +31,45 @@ const REFUSED_STATUSES = new Set([400, 403, 404, 409, 410, 413, 422]);
 
 const REASONS = {
   invalid_gif: "That GIF couldn’t be sent. Try another.",
+  unsupported_media_type: "This file type can’t be sent.",
+  invalid_media_bytes: "This file couldn’t be read. Try another.",
+  external_media_unverified: "That link can’t be attached. Attach the file instead.",
+  media_upload_key_conflict: "Pick the file again to send it.",
+  media_upload_expired: "Pick the file again to send it.",
+  operation_cancelled: "This message was removed before it was sent.",
   too_many_files: "Up to 3 attachments can go in one message.",
   file_too_large: "An attachment is over the 12 MB limit.",
   idempotency_conflict: "This message changed after it was first sent.",
   operation_expired: "This message waited too long to be sent.",
 };
 
+// Typed transient answers (media-safety contract §4.1): the server took
+// nothing and says when to come back. Bounded so one answer cannot park a
+// message for long.
+const RETRY_AFTER_MIN_MS = 1000;
+const RETRY_AFTER_MAX_MS = 60000;
+function retryAfterMs(error, fallback) {
+  const raw = error?.response?.headers?.["retry-after"] ?? error?.response?.headers?.["Retry-After"];
+  const seconds = Number(raw);
+  if (!Number.isFinite(seconds) || seconds <= 0) return fallback;
+  return Math.min(RETRY_AFTER_MAX_MS, Math.max(RETRY_AFTER_MIN_MS, seconds * 1000));
+}
+
 export function sendFailureDecision(error, attempt) {
   const status = Number(error?.response?.status || 0);
   const code = String(error?.code || error?.response?.data?.code || "").trim();
   const serverCode = String(error?.response?.data?.code || "").trim().toLowerCase();
   if (error?.response?.data?.committed === true) return { action: "committed" };
+  if (serverCode === "operation_cancelled") return { action: "stop", outcome: "cancelled", reason: REASONS.operation_cancelled };
+  // Media sending is paused (rollback mode refuse_new): nothing was taken, text still works.
+  if (serverCode === "media_uploads_paused") {
+    return { action: "stop", outcome: "refused", reason: "Sending photos and videos is paused for now. Text still works." };
+  }
+  if (status === 503 && (serverCode === "media_upload_transient" || serverCode === "temporarily_unavailable")) {
+    return attempt < SEND_RETRY_DELAYS_MS.length
+      ? { action: "retry", delayMs: retryAfterMs(error, SEND_RETRY_DELAYS_MS[attempt]) }
+      : { action: "stop", outcome: "unknown", reason: null };
+  }
   if (code === "account_changed") return { action: "abandon" };
   if (code === "operation_pending") return { action: "slot-taken" };
   if (code === "attachment_reselect") return { action: "stop", outcome: "unknown", reason: "Attach the same files again to send this." };
@@ -69,6 +97,7 @@ export function sendFailureDecision(error, attempt) {
 
 /** The row's words once the queue has stopped. */
 export function stoppedSendLabel(outcome, reason) {
+  if (outcome === "cancelled") return reason || "Removed before it was sent.";
   if (outcome === "unknown") return reason ? `Not confirmed · ${reason} Tap to retry` : "Not confirmed · Tap to retry";
   return reason ? `Not sent · ${reason} Tap to try again` : "Not sent · Tap to try again";
 }
