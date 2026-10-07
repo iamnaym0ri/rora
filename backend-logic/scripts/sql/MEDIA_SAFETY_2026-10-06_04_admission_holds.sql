@@ -54,9 +54,14 @@
 --     media_safety_release_v1. Old human-clear or worker code gets
 --     SQLSTATE RMS01 media_admission_release_required. Deleting the state row
 --     is not guarded (purge paths delete it with the content).
---   * media_admissions direct writes (the API's slot admissions via PostgREST)
---     may only create checking/awaiting_review rows and may not change
---     state, revision, objects, decisions or release fields afterwards.
+--   * media_admissions direct writes: service_role gains INSERT (the API's slot
+--     admissions via PostgREST), never UPDATE/DELETE. An insert outside the
+--     database's writers may only create a checking/awaiting_review row with no
+--     decision fields; message subjects are refused (the hold trigger creates
+--     them); slot subjects must carry a pending_target in the allowlist
+--     (media_safety_slot_target_check_v1) whose row the owner owns and whose key
+--     equals subject_id; origin is forced to 'api'. Nothing may change state,
+--     revision, objects, decisions or release fields afterwards.
 --
 -- The writer flag `rora.media_safety_writer` (transaction-local) marks the
 -- database's own writers. It protects against code that does not know about
@@ -446,6 +451,71 @@ BEGIN
   RETURN NULL;
 END $$;
 
+-- ── Slot targets: which live field a slot admission may install, for whom ──
+-- One allowlist for the ledger guard (at insert) and the release (at install).
+-- Returns NULL when the target is acceptable, else the reason.
+--   subject_type       table                 key           field
+--   user_profile       user_profiles         user_id       column profile_picture | banner_picture | background_image
+--   verse_profile      verse_sub_accounts    id            path under profiledata
+--   board_cover        verse_boards          id            column cover_image_url | cover_media_url (+ objectKey)
+--   verse_visual       verses                verse_id      path under builder_config
+--   verse_resource     verse_resources       id            column moderation_status='clean' | status='active'
+--   main_group_avatar  main_message_threads  id            path under meta (e.g. ["avatarUrl"])
+-- subject_id must equal the key; the owner must own the row (a group: an open
+-- owner/admin seat of a group thread).
+CREATE OR REPLACE FUNCTION public.media_safety_slot_target_check_v1(p_subject_type text, p_subject_id text, p_target jsonb, p_owner bigint)
+ RETURNS text LANGUAGE plpgsql STABLE SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $$
+DECLARE tbl text := p_target ->> 'table'; col text := p_target ->> 'column'; v jsonb := p_target -> 'value';
+  k jsonb := p_target -> 'key'; path text[]; key_text text; ok boolean := false;
+BEGIN
+  IF jsonb_typeof(p_target) IS DISTINCT FROM 'object' OR v IS NULL OR jsonb_typeof(k) IS DISTINCT FROM 'object' OR p_owner IS NULL
+     OR p_subject_type IS NULL OR p_subject_id IS NULL THEN
+    RETURN 'slot_target_invalid';
+  END IF;
+  IF tbl IS NULL THEN RETURN 'slot_target_unsupported'; END IF;
+  IF jsonb_typeof(p_target -> 'path') = 'array' THEN
+    SELECT array_agg(x ORDER BY o) INTO path FROM jsonb_array_elements_text(p_target -> 'path') WITH ORDINALITY y(x, o);
+    IF cardinality(path) NOT BETWEEN 1 AND 6 OR EXISTS (SELECT 1 FROM unnest(path) x WHERE x !~ '^[A-Za-z0-9_]{1,64}$') THEN
+      RETURN 'slot_target_invalid';
+    END IF;
+  END IF;
+  IF (p_subject_type, tbl) NOT IN (('user_profile','user_profiles'), ('verse_profile','verse_sub_accounts'), ('board_cover','verse_boards'),
+       ('verse_visual','verses'), ('verse_resource','verse_resources'), ('main_group_avatar','main_message_threads')) THEN
+    RETURN CASE WHEN tbl IN ('user_profiles','verse_sub_accounts','verse_boards','verses','verse_resources','main_message_threads')
+                THEN 'slot_target_invalid' ELSE 'slot_target_unsupported' END;
+  END IF;
+  key_text := k ->> CASE tbl WHEN 'user_profiles' THEN 'user_id' WHEN 'verses' THEN 'verse_id' ELSE 'id' END;
+  IF key_text IS NULL OR key_text IS DISTINCT FROM p_subject_id THEN RETURN 'slot_target_invalid'; END IF;
+  BEGIN
+    CASE tbl
+    WHEN 'user_profiles' THEN
+      ok := col IN ('profile_picture','banner_picture','background_image') AND jsonb_typeof(v) IN ('string','null')
+            AND key_text::bigint = p_owner;
+    WHEN 'verse_sub_accounts' THEN
+      ok := path IS NOT NULL AND EXISTS (SELECT 1 FROM public.verse_sub_accounts a WHERE a.id = key_text::bigint AND a.user_id = p_owner);
+    WHEN 'verse_boards' THEN
+      ok := col IN ('cover_image_url','cover_media_url') AND jsonb_typeof(v) IN ('string','null')
+            AND EXISTS (SELECT 1 FROM public.verse_boards b JOIN public.verse_sub_accounts a ON a.id = b.subaccount_id
+                         WHERE b.id = key_text::uuid AND a.user_id = p_owner);
+    WHEN 'verses' THEN
+      ok := path IS NOT NULL AND EXISTS (SELECT 1 FROM public.verses x WHERE x.verse_id = key_text::integer AND x.owner_user_id = p_owner);
+    WHEN 'verse_resources' THEN
+      ok := ((col = 'moderation_status' AND v = '"clean"'::jsonb) OR (col = 'status' AND v = '"active"'::jsonb))
+            AND EXISTS (SELECT 1 FROM public.verse_resources r WHERE r.id = key_text::uuid AND r.created_by_user_id = p_owner);
+    WHEN 'main_message_threads' THEN
+      ok := path IS NOT NULL AND EXISTS (SELECT 1 FROM public.main_message_threads t JOIN public.main_message_participants p ON p.thread_id = t.id
+              WHERE t.id = key_text::bigint AND t.kind = 'group' AND p.user_id = p_owner AND p.closed_at IS NULL AND p.role IN ('owner','admin'));
+    ELSE
+      ok := false;
+    END CASE;
+  EXCEPTION WHEN invalid_text_representation OR numeric_value_out_of_range THEN
+    RETURN 'slot_target_invalid';
+  END;
+  RETURN CASE WHEN ok THEN NULL ELSE 'slot_target_invalid' END;
+END $$;
+
 -- ── Direct writes to the ledger cannot decide or release ───────────────────
 CREATE OR REPLACE FUNCTION public.media_safety_admission_write_guard_v1()
  RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
@@ -463,6 +533,21 @@ BEGIN
       RAISE EXCEPTION USING ERRCODE = 'RMS02', MESSAGE = 'media_admission_write_forbidden',
         DETAIL = 'A new admission starts checking or awaiting_review; decisions and release belong to the database functions.';
     END IF;
+    -- Message admissions come only from the insert-hold trigger.
+    IF NEW.subject_type IN ('main_dm_message','verse_dm_message','verse_chat_message') THEN
+      RAISE EXCEPTION USING ERRCODE = 'RMS02', MESSAGE = 'media_admission_write_forbidden',
+        DETAIL = 'message admissions are created by the database when the message is inserted';
+    END IF;
+    -- Slot admissions name an allowlisted live field the owner owns; other subjects carry none.
+    IF NEW.subject_type IN ('user_profile','verse_profile','board_cover','verse_visual','verse_resource','main_group_avatar') THEN
+      IF NEW.pending_target IS NULL OR public.media_safety_slot_target_check_v1(NEW.subject_type, NEW.subject_id, NEW.pending_target, NEW.owner_user_id) IS NOT NULL THEN
+        RAISE EXCEPTION USING ERRCODE = 'RMS02', MESSAGE = 'media_admission_write_forbidden',
+          DETAIL = coalesce(public.media_safety_slot_target_check_v1(NEW.subject_type, NEW.subject_id, NEW.pending_target, NEW.owner_user_id), 'slot_target_required');
+      END IF;
+    ELSIF NEW.pending_target IS NOT NULL THEN
+      RAISE EXCEPTION USING ERRCODE = 'RMS02', MESSAGE = 'media_admission_write_forbidden', DETAIL = 'pending_target is for slot subjects only';
+    END IF;
+    NEW.origin := 'api';
     NEW.admitted_at := clock_timestamp();
     NEW.updated_at := NEW.admitted_at;
     RETURN NEW;
@@ -583,7 +668,7 @@ BEGIN
     'public.media_safety_admission_hold_v1()', 'public.media_safety_admission_record_v1()',
     'public.media_safety_hub_attachment_hold_v1()', 'public.media_safety_admission_job_v1()',
     'public.media_safety_admission_write_guard_v1()', 'public.media_safety_release_guard_v1()',
-    'public.media_safety_admission_supersede_v1()',
+    'public.media_safety_admission_supersede_v1()', 'public.media_safety_slot_target_check_v1(text, text, jsonb, bigint)',
     'public.media_safety_held_target_v1()'] LOOP
     EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', f);
   END LOOP;
@@ -638,5 +723,10 @@ CREATE TRIGGER media_safety_release_guard BEFORE UPDATE ON public.moderation_sub
 DROP TRIGGER IF EXISTS media_safety_held_target ON public.inbox_events;
 CREATE TRIGGER media_safety_held_target BEFORE INSERT ON public.inbox_events
   FOR EACH ROW EXECUTE FUNCTION public.media_safety_held_target_v1();
+
+-- The API (PostgREST, service_role) admits slot media itself; the guard above
+-- decides what an insert may contain. No UPDATE or DELETE: decisions go through
+-- the media_safety_* functions.
+GRANT INSERT ON TABLE public.media_admissions TO service_role;
 
 COMMIT;

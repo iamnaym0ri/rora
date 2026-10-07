@@ -27,7 +27,11 @@ const c = await env.client(DB);
 const one = async (sql, params = []) => (await c.query(sql, params)).rows[0];
 const ref = () => `RORA-${randomUUID()}`;
 const accounts = {};
-for (const tier of ["mod", "admin"]) accounts[tier] = (await one(`INSERT INTO privileged_accounts (username, password_hash, totp_secret, tier) VALUES ($1,'x','x',$2) RETURNING id`, [`cs-${tier}`, tier])).id;
+const sessions = {};
+for (const tier of ["mod", "admin"]) {
+  accounts[tier] = (await one(`INSERT INTO privileged_accounts (username, password_hash, totp_secret, tier) VALUES ($1,'x','x',$2) RETURNING id`, [`cs-${tier}`, tier])).id;
+  sessions[tier] = (await one(`INSERT INTO privileged_sessions (account_id, session_token_hash, tier_at_creation, expires_at) VALUES ($1,$2,$3, now()+interval '1 hour') RETURNING id`, [accounts[tier], F.sha(`cs-${tier}`), tier])).id;
+}
 const POLICY = randomUUID();
 await c.query(`INSERT INTO moderation_policy_versions (id, version, policy_config, is_active, activated_at) VALUES ($1,'1.1.0','{"mediaSafety":{"reporting":{"enabled":false}}}',true,now())`, [POLICY]);
 
@@ -39,6 +43,11 @@ await proof.check("QuickTime allowlist refuses to run before database-enforced a
   assert.match(r.errors.join(" "), /apply MEDIA_SAFETY_2026-10-06_04_admission_holds.sql first/);
   assert.ok(!(await one(`SELECT allowed_mime_types FROM storage.buckets WHERE id='rora-media'`)).allowed_mime_types.includes("video/quicktime"));
   return { refused: true };
+});
+
+await proof.check("before 13: production's CHECK refuses a case on a slot surface (board_cover)", async () => {
+  await rejects(() => c.query(`INSERT INTO child_safety_cases (case_reference, subject_type, subject_id) VALUES ($1,'board_cover',$2)`, [ref(), randomUUID()]), /child_safety_cases_subject_type_check/);
+  return { refused: "board_cover" };
 });
 
 let dupSubject;
@@ -69,37 +78,59 @@ await proof.check("one open case per subject: a second open case is refused; ope
   return { existing };
 });
 
+await proof.check("13 widens the case subject types (additive): a case can open on every slot surface", async () => {
+  const out = {};
+  for (const type of ["board_cover", "verse_visual", "verse_resource", "main_group_avatar", "user_profile", "verse_profile", "post"]) {
+    out[type] = (await one(`SELECT open_child_safety_case_v1($1,$2,$3,'specialist-match-ref') r`, [accounts.admin, type, `slot-${type}`])).r;
+    assert.match(out[type], /^RORA-/);
+  }
+  await rejects(() => c.query(`INSERT INTO child_safety_cases (case_reference, subject_type, subject_id) VALUES ($1,'not_a_surface','x')`, [ref()]), /child_safety_cases_subject_type_check/);
+  const def = (await one(`SELECT pg_get_constraintdef(oid) d FROM pg_constraint WHERE conname='child_safety_cases_subject_type_check'`)).d;
+  return { opened: Object.keys(out), constraint: def };
+});
+
 let caseRef; let sub;
 const review = (actor, extra = {}) => ({ decision: "report", basis: "human_review", reviewedAt: new Date(Date.now() - 1000).toISOString(), actorId: actor, ...extra });
 await proof.check("reporting outbox: admin/root only, a person's review only, deduplicated by (case, object)", async () => {
   caseRef = (await one(`SELECT case_reference FROM child_safety_cases WHERE subject_id=$1 AND state='open'`, [dupSubject])).case_reference;
   const object = randomUUID();
   const key = `${caseRef}:${object}`;
-  await rejects(() => c.query(`SELECT * FROM prepare_child_safety_report_submission_v1($1,$2,$3,$4,$5)`, [caseRef, object, accounts.mod, review(accounts.mod), key]), /safety_operator_required/);
-  await rejects(() => c.query(`SELECT * FROM prepare_child_safety_report_submission_v1($1,$2,$3,$4,$5)`, [caseRef, object, accounts.admin, review(accounts.admin, { basis: "classifier" }), key]), /review_invalid/);
-  await rejects(() => c.query(`SELECT * FROM prepare_child_safety_report_submission_v1($1,$2,$3,$4,$5)`, [caseRef, object, accounts.admin, review(accounts.admin), `${caseRef}:other`]), /review_invalid/);
-  sub = await one(`SELECT * FROM prepare_child_safety_report_submission_v1($1,$2,$3,$4,$5)`, [caseRef, object, accounts.admin, review(accounts.admin, { score: 0.99 }), key]);
+  await rejects(() => c.query(`SELECT * FROM prepare_child_safety_report_submission_v1($1,$2,$3,$6,$4,$5)`, [caseRef, object, accounts.mod, review(accounts.mod), key, sessions.mod]), /safety_operator_required/);
+  await rejects(() => c.query(`SELECT * FROM prepare_child_safety_report_submission_v1($1,$2,$3,$6,$4,$5)`, [caseRef, object, accounts.admin, review(accounts.admin, { basis: "classifier" }), key, sessions.admin]), /review_invalid/);
+  await rejects(() => c.query(`SELECT * FROM prepare_child_safety_report_submission_v1($1,$2,$3,$6,$4,$5)`, [caseRef, object, accounts.admin, review(accounts.admin), `${caseRef}:other`, sessions.admin]), /review_invalid/);
+  // A live session of that account is required (as for media_safety_human_decision_v1).
+  for (const session of [null, randomUUID(), sessions.mod]) {
+    await rejects(() => c.query(`SELECT * FROM prepare_child_safety_report_submission_v1($1,$2,$3,$6,$4,$5)`, [caseRef, object, accounts.admin, review(accounts.admin), key, session]), /safety_operator_session_required/);
+  }
+  await c.query(`UPDATE privileged_sessions SET expires_at = now() - interval '1 minute' WHERE id=$1`, [sessions.admin]);
+  await rejects(() => c.query(`SELECT * FROM prepare_child_safety_report_submission_v1($1,$2,$3,$6,$4,$5)`, [caseRef, object, accounts.admin, review(accounts.admin), key, sessions.admin]), /safety_operator_session_required/);
+  await c.query(`UPDATE privileged_sessions SET expires_at = now() + interval '1 hour' WHERE id=$1`, [sessions.admin]);
+  sub = await one(`SELECT * FROM prepare_child_safety_report_submission_v1($1,$2,$3,$6,$4,$5)`, [caseRef, object, accounts.admin, review(accounts.admin, { score: 0.99 }), key, sessions.admin]);
   assert.equal(sub.state, null, "prepared = nothing sent");
   assert.equal(sub.review.score, undefined, "classifier fields are not carried");
-  const again = await one(`SELECT * FROM prepare_child_safety_report_submission_v1($1,$2,$3,$4,$5)`, [caseRef, object, accounts.admin, review(accounts.admin), key]);
+  const again = await one(`SELECT * FROM prepare_child_safety_report_submission_v1($1,$2,$3,$6,$4,$5)`, [caseRef, object, accounts.admin, review(accounts.admin), key, sessions.admin]);
   assert.equal(again.id, sub.id, "deduplicated");
   return { submission: sub.id };
 });
 
 await proof.check("nothing can be marked sent while the active policy keeps reporting disabled; transitions are a closed set", async () => {
-  await rejects(() => c.query(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY[NULL]::text[],'submitted',$2,'ext-1','{}')`, [sub.id, accounts.admin]), /reporting_disabled/);
-  await rejects(() => c.query(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY[NULL]::text[],'unknown',$2,NULL,'{}')`, [sub.id, accounts.admin]), /reporting_disabled/);
-  await rejects(() => c.query(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY[NULL]::text[],'finished',$2,NULL,'{}')`, [sub.id, accounts.admin]), /submission_state_conflict/);
+  await rejects(() => c.query(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY[NULL]::text[],'submitted',$2,$3,'ext-1','{}')`, [sub.id, accounts.admin, sessions.admin]), /reporting_disabled/);
+  await rejects(() => c.query(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY[NULL]::text[],'unknown',$2,$3,NULL,'{}')`, [sub.id, accounts.admin, sessions.admin]), /reporting_disabled/);
+  await rejects(() => c.query(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY[NULL]::text[],'submitted',$2,$3,'ext-1','{}')`, [sub.id, accounts.admin, sessions.mod]), /safety_operator_session_required/);
+  await c.query(`UPDATE privileged_sessions SET invalidated_at = now() WHERE id=$1`, [sessions.admin]);
+  await rejects(() => c.query(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY[NULL]::text[],'submitted',$2,$3,'ext-1','{}')`, [sub.id, accounts.admin, sessions.admin]), /safety_operator_session_required/);
+  await c.query(`UPDATE privileged_sessions SET invalidated_at = NULL WHERE id=$1`, [sessions.admin]);
+  await rejects(() => c.query(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY[NULL]::text[],'finished',$2,$3,NULL,'{}')`, [sub.id, accounts.admin, sessions.admin]), /submission_state_conflict/);
   // Rehearsal only: a policy that enables reporting (not the launch policy).
   await c.query(`UPDATE moderation_policy_versions SET policy_config='{"mediaSafety":{"reporting":{"enabled":true}}}' WHERE id=$1`, [POLICY]);
-  const unknown = await one(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY[NULL]::text[],'unknown',$2,NULL,'{"error":"timeout"}')`, [sub.id, accounts.admin]);
+  const unknown = await one(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY[NULL]::text[],'unknown',$2,$3,NULL,'{"error":"timeout"}')`, [sub.id, accounts.admin, sessions.admin]);
   assert.equal(unknown.state, "unknown");
-  await rejects(() => c.query(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY[NULL]::text[],'submitted',$2,'x','{}')`, [sub.id, accounts.admin]), /submission_state_conflict/);
-  const submitted = await one(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY['unknown'],'submitted',$2,'ext-1','{}')`, [sub.id, accounts.admin]);
+  await rejects(() => c.query(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY[NULL]::text[],'submitted',$2,$3,'x','{}')`, [sub.id, accounts.admin, sessions.admin]), /submission_state_conflict/);
+  const submitted = await one(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY['unknown'],'submitted',$2,$3,'ext-1','{}')`, [sub.id, accounts.admin, sessions.admin]);
   assert.equal(submitted.external_reference, "ext-1");
-  const finished = await one(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY['submitted'],'finished',$2,NULL,'{}')`, [sub.id, accounts.admin]);
+  const finished = await one(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY['submitted'],'finished',$2,$3,NULL,'{}')`, [sub.id, accounts.admin, sessions.admin]);
   assert.equal(finished.state, "finished");
-  await rejects(() => c.query(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY['finished'],'retracted',$2,NULL,'{}')`, [sub.id, accounts.admin]), /submission_state_conflict/);
+  await rejects(() => c.query(`SELECT * FROM transition_child_safety_report_submission_v1($1,ARRAY['finished'],'retracted',$2,$3,NULL,'{}')`, [sub.id, accounts.admin, sessions.admin]), /submission_state_conflict/);
   await c.query(`UPDATE moderation_policy_versions SET policy_config='{"mediaSafety":{"reporting":{"enabled":false}}}' WHERE id=$1`, [POLICY]);
   return { disabled: "refused", enabledPath: ["unknown", "submitted", "finished"] };
 });
@@ -132,6 +163,16 @@ await proof.check("QuickTime added once behind admission; rollback removes only 
   const after = (await one(`SELECT allowed_mime_types FROM storage.buckets WHERE id='rora-media'`)).allowed_mime_types;
   assert.deepEqual(after, before.filter((m) => m !== "video/quicktime"));
   return { before, after };
+});
+
+await proof.check("rollback of 13 refuses to narrow the subject types while a case exists on a slot surface (nothing changes)", async () => {
+  const r = env.psqlTry(DB, F.sqlFile("13_child_safety", { rollback: true }));
+  assert.equal(r.ok, false);
+  assert.match(r.errors.join(" "), /child_safety_cases_on_slot_surfaces/);
+  const def = (await one(`SELECT pg_get_constraintdef(oid) d FROM pg_constraint WHERE conname='child_safety_cases_subject_type_check'`)).d;
+  assert.ok(def.includes("main_group_avatar"), "still the widened CHECK");
+  assert.equal(Number((await one(`SELECT count(*) n FROM information_schema.tables WHERE table_name='child_safety_report_submissions'`)).n), 1);
+  return { refused: true };
 });
 
 await c.end();

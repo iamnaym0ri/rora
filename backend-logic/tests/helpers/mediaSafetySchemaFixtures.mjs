@@ -11,6 +11,7 @@ export const MIGRATIONS = [
   "01_media_admissions", "02_delivery_order", "03_delivery_order_backfill", "04_admission_holds",
   "05_unread_visibility", "06_release_outbox", "07_release", "08_automated_decision", "09_human_decisions",
   "10_operation_cancellation", "11_screening_results", "12_storage_quicktime", "13_child_safety", "14_media_worker_role",
+  "15_stage_lifetime",
 ];
 export const sqlFile = (name, { rollback = false } = {}) =>
   readFileSync(new URL(`../../scripts/sql/MEDIA_SAFETY_2026-10-06_${name}${rollback ? ".rollback" : ""}.sql`, import.meta.url), "utf8");

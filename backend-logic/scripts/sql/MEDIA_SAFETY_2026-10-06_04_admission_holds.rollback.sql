@@ -5,7 +5,7 @@
 -- publish-first. Run after the rollbacks of 14..05.
 --
 -- Drops the hold, record, Channel Hub, job, ledger-guard, release-guard and
--- inbox triggers and their functions; restores production's
+-- inbox triggers and their functions, revokes service_role's INSERT on the ledger; restores production's
 -- enqueue_main_message_notification_v1, claim_main_message_notifications_v1 and
 -- get_channel_hub_attachment_access_target exactly; drops the two
 -- media_admission columns and moderation_media_jobs.admission_id.
@@ -31,6 +31,7 @@ DO $$ BEGIN
     DROP TRIGGER IF EXISTS media_safety_admission_job ON public.media_admissions;
     DROP TRIGGER IF EXISTS media_safety_write_guard ON public.media_admissions;
     DROP TRIGGER IF EXISTS media_safety_admission_supersede ON public.media_admissions;
+    REVOKE INSERT ON TABLE public.media_admissions FROM service_role;
   END IF;
 END $$;
 DROP TRIGGER IF EXISTS media_safety_release_guard ON public.moderation_subject_state;
@@ -81,6 +82,7 @@ DROP FUNCTION IF EXISTS public.media_safety_held_target_v1();
 DROP FUNCTION IF EXISTS public.media_safety_release_guard_v1();
 DROP FUNCTION IF EXISTS public.media_safety_admission_write_guard_v1();
 DROP FUNCTION IF EXISTS public.media_safety_admission_supersede_v1();
+DROP FUNCTION IF EXISTS public.media_safety_slot_target_check_v1(text, text, jsonb, bigint);
 DROP FUNCTION IF EXISTS public.media_safety_admission_job_v1();
 DROP FUNCTION IF EXISTS public.media_safety_hub_attachment_hold_v1();
 DROP FUNCTION IF EXISTS public.media_safety_admission_record_v1();

@@ -3,6 +3,14 @@
 -- case per subject, and a DISABLED, review-gated reporting outbox
 -- (contract §3.9; MOD's moderationArch/childSafety/childSafetyReportingService.js).
 --
+-- 0. child_safety_cases.subject_type accepts the slot surfaces too (additive
+--    CHECK widening: board_cover, verse_visual, verse_resource,
+--    main_group_avatar join post, comment, seed_asset, main_dm_message,
+--    verse_dm_message, verse_chat_message, user_profile, verse_profile), so a
+--    future specialist match on a profile picture, board cover, Verse visual,
+--    Resource or group avatar can open a case. No function validates the list
+--    separately (open_child_safety_case_v1 relies on the CHECK). Existing rows
+--    are unaffected; the constraint is re-validated over them.
 -- 1. child_safety_cases gains nullable columns, no backfill:
 --      origin           human_review | user_report | specialist_match | specialist_priority | legacy_automated
 --      resolved_by      the privileged account that resolved it
@@ -23,13 +31,15 @@
 --    to enable reporting (policy_config.mediaSafety.reporting.enabled = true),
 --    which it does not at launch. The review must be a person's
 --    (basis human_review | specialist_match_confirmed_by_human) and may not
---    carry classifier fields.
+--    carry classifier fields. Both functions need a live privileged session
+--    of that account, as media_safety_human_decision_v1 does.
 --      prepare_child_safety_report_submission_v1(p_case text, p_object uuid, p_actor uuid,
---        p_review jsonb, p_idempotency_key text) -> child_safety_report_submissions
+--        p_session_ref uuid, p_review jsonb, p_idempotency_key text) -> child_safety_report_submissions
 --      transition_child_safety_report_submission_v1(p_id uuid, p_from text[], p_state text,
---        p_actor uuid, p_external_reference text, p_detail jsonb) -> child_safety_report_submissions
---    Errors: safety_operator_required, case_not_found, submission_not_found,
---    submission_state_conflict, reporting_disabled, review_invalid.
+--        p_actor uuid, p_session_ref uuid, p_external_reference text, p_detail jsonb) -> child_safety_report_submissions
+--    Errors: safety_operator_required, safety_operator_session_required,
+--    case_not_found, submission_not_found, submission_state_conflict,
+--    reporting_disabled, review_invalid.
 --    Access: RLS on; service_role SELECT only (like child_safety_cases); anon,
 --    authenticated nothing.
 --
@@ -40,6 +50,18 @@
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.child_safety_cases'::regclass
+                  AND conname = 'child_safety_cases_subject_type_check' AND pg_get_constraintdef(oid) LIKE '%main_group_avatar%') THEN
+    ALTER TABLE public.child_safety_cases DROP CONSTRAINT IF EXISTS child_safety_cases_subject_type_check;
+    ALTER TABLE public.child_safety_cases ADD CONSTRAINT child_safety_cases_subject_type_check
+      CHECK (subject_type = ANY (ARRAY['post'::text, 'comment'::text, 'seed_asset'::text, 'main_dm_message'::text, 'verse_dm_message'::text,
+        'verse_chat_message'::text, 'user_profile'::text, 'verse_profile'::text,
+        'board_cover'::text, 'verse_visual'::text, 'verse_resource'::text, 'main_group_avatar'::text]));
+  END IF;
+END $$;
 
 ALTER TABLE public.child_safety_cases ADD COLUMN IF NOT EXISTS origin text;
 ALTER TABLE public.child_safety_cases ADD COLUMN IF NOT EXISTS resolved_by uuid;
@@ -104,16 +126,33 @@ REVOKE ALL ON TABLE public.child_safety_report_submissions FROM PUBLIC;
 REVOKE ALL ON TABLE public.child_safety_report_submissions FROM anon, authenticated;
 GRANT SELECT ON TABLE public.child_safety_report_submissions TO service_role;
 
+-- The first draft of these two had no session parameter; a database that ran it drops it here.
+DROP FUNCTION IF EXISTS public.prepare_child_safety_report_submission_v1(text, uuid, uuid, jsonb, text);
+DROP FUNCTION IF EXISTS public.transition_child_safety_report_submission_v1(uuid, text[], text, uuid, text, jsonb);
+
+-- A live privileged session of an active admin/root account.
+CREATE OR REPLACE FUNCTION public.child_safety_operator_session_v1(p_actor uuid, p_session_ref uuid)
+ RETURNS void LANGUAGE plpgsql STABLE SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.privileged_accounts WHERE id = p_actor AND status = 'active' AND tier IN ('root','admin')) THEN
+    RAISE EXCEPTION 'safety_operator_required';
+  END IF;
+  IF p_session_ref IS NULL OR NOT EXISTS (SELECT 1 FROM public.privileged_sessions s WHERE s.id = p_session_ref
+       AND s.account_id = p_actor AND s.invalidated_at IS NULL AND s.expires_at > clock_timestamp()) THEN
+    RAISE EXCEPTION 'safety_operator_session_required';
+  END IF;
+END $$;
+
 CREATE OR REPLACE FUNCTION public.prepare_child_safety_report_submission_v1(p_case text, p_object uuid, p_actor uuid,
-  p_review jsonb, p_idempotency_key text)
+  p_session_ref uuid, p_review jsonb, p_idempotency_key text)
  RETURNS public.child_safety_report_submissions LANGUAGE plpgsql SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
 AS $$
 DECLARE c public.child_safety_cases; sub public.child_safety_report_submissions;
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.privileged_accounts WHERE id = p_actor AND status = 'active' AND tier IN ('root','admin')) THEN
-    RAISE EXCEPTION 'safety_operator_required';
-  END IF;
+  PERFORM public.child_safety_operator_session_v1(p_actor, p_session_ref);
   SELECT * INTO c FROM public.child_safety_cases WHERE case_reference = p_case FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'case_not_found'; END IF;
   IF c.state IN ('resolved','closed_no_escalation') OR c.external_report_status <> 'not_reported' THEN
@@ -138,15 +177,13 @@ EXCEPTION WHEN check_violation THEN
 END $$;
 
 CREATE OR REPLACE FUNCTION public.transition_child_safety_report_submission_v1(p_id uuid, p_from text[], p_state text,
-  p_actor uuid, p_external_reference text DEFAULT NULL, p_detail jsonb DEFAULT '{}'::jsonb)
+  p_actor uuid, p_session_ref uuid, p_external_reference text DEFAULT NULL, p_detail jsonb DEFAULT '{}'::jsonb)
  RETURNS public.child_safety_report_submissions LANGUAGE plpgsql SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
 AS $$
 DECLARE sub public.child_safety_report_submissions; allowed boolean; enabled boolean;
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.privileged_accounts WHERE id = p_actor AND status = 'active' AND tier IN ('root','admin')) THEN
-    RAISE EXCEPTION 'safety_operator_required';
-  END IF;
+  PERFORM public.child_safety_operator_session_v1(p_actor, p_session_ref);
   IF p_state IS NOT NULL AND p_state NOT IN ('submitted','finished','retracted','unknown') THEN RAISE EXCEPTION 'submission_state_conflict'; END IF;
   SELECT * INTO sub FROM public.child_safety_report_submissions WHERE id = p_id FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'submission_not_found'; END IF;
@@ -176,9 +213,10 @@ BEGIN
   RETURN sub;
 END $$;
 
-REVOKE ALL ON FUNCTION public.prepare_child_safety_report_submission_v1(text, uuid, uuid, jsonb, text) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.transition_child_safety_report_submission_v1(uuid, text[], text, uuid, text, jsonb) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.prepare_child_safety_report_submission_v1(text, uuid, uuid, jsonb, text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.transition_child_safety_report_submission_v1(uuid, text[], text, uuid, text, jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.child_safety_operator_session_v1(uuid, uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.prepare_child_safety_report_submission_v1(text, uuid, uuid, uuid, jsonb, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.transition_child_safety_report_submission_v1(uuid, text[], text, uuid, uuid, text, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.prepare_child_safety_report_submission_v1(text, uuid, uuid, uuid, jsonb, text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.transition_child_safety_report_submission_v1(uuid, text[], text, uuid, uuid, text, jsonb) TO service_role;
 
 COMMIT;

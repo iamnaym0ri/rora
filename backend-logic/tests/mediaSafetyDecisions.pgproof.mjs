@@ -7,7 +7,7 @@
  *   RORA_MEDIA_SAFETY_SCHEMA_DUMP=/abs/schema-public-storage.sql node tests/mediaSafetyDecisions.pgproof.mjs [--out=/abs/receipt.json] [--keep]
  */
 import { randomUUID } from "node:crypto";
-import { openProof, assert, rejects } from "./helpers/mediaSafetySchemaProof.mjs";
+import { openProof, assert, asApiRole, rejects } from "./helpers/mediaSafetySchemaProof.mjs";
 import * as F from "./helpers/mediaSafetySchemaFixtures.mjs";
 
 const proof = await openProof("decisions");
@@ -281,26 +281,119 @@ await proof.check("decide_reviewed_post_v1: clear of a post with an open admissi
   return { routed: adm, restricted: "refused (admin, mod)", unchanged: d3.updated.visibility_state };
 });
 
-await proof.check("slot release: a profile picture waits in pending_target; release installs it; an older upload never overwrites a newer one", async () => {
+const slotRow = (subjectType, subjectId, rev, owner, target, objects = [], state = "awaiting_review", caps = []) => ({
+  sql: `INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state, objects, required_capabilities, pending_target)
+    VALUES ($1,$2,$3,$4,$5,$6,$8::text[],$7) RETURNING *`,
+  params: [subjectType, String(subjectId), rev, owner, state, JSON.stringify(objects), target, caps],
+});
+
+await proof.check("API-shaped slot inserts succeed as service_role (PostgREST); forged inserts are refused (RMS02)", async () => {
   await c.query(`INSERT INTO user_profiles (user_id, profile_picture) VALUES ($1,'/old.jpg')`, [A]);
-  const ins = async (rev, value) => one(`INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state, objects, required_capabilities, pending_target)
-    VALUES ('user_profile',$1,$2,$4,'awaiting_review','[]','{}',$3) RETURNING *`, [String(A), rev, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value }, A]);
-  const older = await ins("4".repeat(64), "/media/owned/older");
-  assert.equal((await one(`SELECT profile_picture FROM user_profiles WHERE user_id=$1`, [A])).profile_picture, "/old.jpg", "live field unchanged while pending");
-  const newer = await ins("5".repeat(64), "/media/owned/newer");
+  const svc = await asApiRole(env, DB, "service_role");
+  try {
+    const ok = slotRow("user_profile", A, "8".repeat(64), A, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value: "/media/owned/api" });
+    const row = (await svc.query(ok.sql, ok.params)).rows[0];
+    assert.deepEqual([row.state, row.origin], ["awaiting_review", "api"]);
+    const forged = {
+      released: [`INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state, released_at, pending_target) VALUES ('user_profile',$1,$2,$3,'released',now(),$4)`,
+        [String(A), "a1".repeat(32), A, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value: "/x" }]],
+      humanDecision: [`INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state, human_decision, pending_target) VALUES ('user_profile',$1,$2,$3,'checking','{"decision":"clear"}',$4)`,
+        [String(A), "a2".repeat(32), A, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value: "/x" }]],
+      otherOwnersProfile: [slotRow("user_profile", B, "a3".repeat(32), A, { table: "user_profiles", key: { user_id: B }, column: "profile_picture", value: "/x" }).sql,
+        slotRow("user_profile", B, "a3".repeat(32), A, { table: "user_profiles", key: { user_id: B }, column: "profile_picture", value: "/x" }).params],
+      subjectNotKey: [slotRow("user_profile", B, "a4".repeat(32), A, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value: "/x" }).sql,
+        slotRow("user_profile", B, "a4".repeat(32), A, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value: "/x" }).params],
+      unlistedColumn: [slotRow("user_profile", A, "a5".repeat(32), A, { table: "user_profiles", key: { user_id: A }, column: "privacy_settings", value: "/x" }).sql,
+        slotRow("user_profile", A, "a5".repeat(32), A, { table: "user_profiles", key: { user_id: A }, column: "privacy_settings", value: "/x" }).params],
+      unlistedTable: [slotRow("user_profile", A, "a6".repeat(32), A, { table: "rora", key: { id: A }, column: "password", value: "x" }).sql,
+        slotRow("user_profile", A, "a6".repeat(32), A, { table: "rora", key: { id: A }, column: "password", value: "x" }).params],
+      slotWithoutTarget: [`INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state) VALUES ('user_profile',$1,$2,$3,'checking')`, [String(A), "a7".repeat(32), A]],
+      messageSubject: [`INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state) VALUES ('main_dm_message','1',$1,$2,'checking')`, ["a8".repeat(32), A]],
+    };
+    const out = {};
+    for (const [label, [sql, params]] of Object.entries(forged)) out[label] = (await rejects(() => svc.query(sql, params), /media_admission_write_forbidden/)).code;
+    await rejects(() => svc.query(`UPDATE media_admissions SET state='released' WHERE id=$1`, [row.id]), /permission denied/);
+    await rejects(() => svc.query(`DELETE FROM media_admissions WHERE id=$1`, [row.id]), /permission denied/);
+    return { inserted: row.id, refused: out };
+  } finally { await svc.end(); }
+});
+
+await proof.check("slot release: a profile picture waits in pending_target; release installs it; an older upload never overwrites a newer one", async () => {
+  const svc = await asApiRole(env, DB, "service_role");
+  let older; let newer;
+  try {
+    const o = slotRow("user_profile", A, "4".repeat(64), A, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value: "/media/owned/older" });
+    older = (await svc.query(o.sql, o.params)).rows[0];
+    assert.equal((await one(`SELECT profile_picture FROM user_profiles WHERE user_id=$1`, [A])).profile_picture, "/old.jpg", "live field unchanged while pending");
+    const n2 = slotRow("user_profile", A, "5".repeat(64), A, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value: "/media/owned/newer" });
+    newer = (await svc.query(n2.sql, n2.params)).rows[0];
+  } finally { await svc.end(); }
   assert.equal((await one(`SELECT state FROM media_admissions WHERE id=$1`, [older.id])).state, "superseded", "the newer upload supersedes the older");
   const r = await human("mod", newer, "clear");
   assert.equal(r.outcome, "released"); assert.equal(r.delivery, "slot");
   assert.equal((await one(`SELECT profile_picture FROM user_profiles WHERE user_id=$1`, [A])).profile_picture, "/media/owned/newer");
   await rejects(() => human("mod", older, "clear"), /review_conflict/);
-  // A target outside the allowlist, or someone else's profile, is refused at release.
-  const bad = await one(`INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state, objects, pending_target)
-    VALUES ('user_profile',$1,$2,$4,'awaiting_review','[]',$3) RETURNING *`, [String(A), "6".repeat(64), { table: "rora", key: { id: A }, column: "password", value: "x" }, A]);
-  await rejects(() => human("mod", bad, "clear"), /slot_target_unsupported/);
-  const other = await one(`INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state, objects, pending_target)
-    VALUES ('user_profile',$1,$2,$4,'awaiting_review','[]',$3) RETURNING *`, [String(A), "7".repeat(64), { table: "user_profiles", key: { user_id: B }, column: "profile_picture", value: "/x" }, A]);
-  await rejects(() => human("mod", other, "clear"), /slot_target_invalid/);
   return { installed: "/media/owned/newer", supersede: true };
+});
+
+await proof.check("group avatar slot (main_group_avatar): owner/admin seat only; release installs meta.avatarUrl and publishes the stage", async () => {
+  const G = 883900;
+  await F.seedMainThread(c, { threadId: G, userIds: [A, B], kind: "group" });
+  await c.query(`UPDATE main_message_participants SET role = CASE WHEN user_id=$2 THEN 'owner' ELSE 'member' END WHERE thread_id=$1`, [G, A]);
+  const avatar = await F.seedObject(c, { ownerId: A, key: "main/groups/883900/avatar.png", mime: "image/png" });
+  const target = { table: "main_message_threads", key: { id: G }, path: ["avatarUrl"], value: avatar.url };
+  const objects = [{ objectId: avatar.id, sha256: avatar.sha256, mime: "image/png", class: "image", bytes: avatar.bytes }];
+  const svc = await asApiRole(env, DB, "service_role");
+  let adm;
+  try {
+    const member = slotRow("main_group_avatar", G, "b1".repeat(32), B, target, objects, "checking");
+    await rejects(() => svc.query(member.sql, member.params), /media_admission_write_forbidden/);
+    const owner = slotRow("main_group_avatar", G, "b2".repeat(32), A, target, objects, "checking", ["suitability.image"]);
+    adm = (await svc.query(owner.sql, owner.params)).rows[0];
+  } finally { await svc.end(); }
+  assert.equal((await one(`SELECT meta->>'avatarUrl' a FROM main_message_threads WHERE id=$1`, [G])).a, null, "not installed while checking");
+  const job = await claim(String(G));
+  assert.ok(job, "a checking slot admission gets a worker job");
+  const r = await apply(job, adm, result(adm, job));
+  assert.deepEqual([r.outcome, r.delivery, r.slot.stagesPublished], ["released", "slot", 1]);
+  assert.equal((await one(`SELECT meta->>'avatarUrl' a FROM main_message_threads WHERE id=$1`, [G])).a, avatar.url);
+  assert.equal((await one(`SELECT status FROM media_upload_stages WHERE object_id=$1`, [avatar.id])).status, "published");
+  // A DM thread has no group avatar.
+  const dm = slotRow("main_group_avatar", T, "b3".repeat(32), A, { ...target, key: { id: T } }, objects);
+  await rejects(() => c.query(dm.sql, dm.params), /media_admission_write_forbidden/);
+  return { installed: avatar.url, stage: "published" };
+});
+
+await proof.check("upload stage lifetime: an open admission keeps its stage through an expired-claim pass; release publishes it; refusal returns it to cleanup", async () => {
+  const mk = async (i) => {
+    const o = await F.seedObject(c, { ownerId: A, key: `users/9301/avatar-${i}.png`, mime: "image/png" });
+    await c.query(`UPDATE media_upload_stages SET expires_at = now() - interval '1 hour' WHERE object_id=$1`, [o.id]);
+    const r = slotRow("user_profile", A, `c${i}`.padEnd(64, "0"), A, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value: o.url },
+      [{ objectId: o.id, sha256: o.sha256, mime: "image/png", class: "image" }]);
+    return { o, adm: await one(r.sql, r.params) };
+  };
+  const stageOf = async (o) => (await one(`SELECT status FROM media_upload_stages WHERE object_id=$1`, [o.id])).status;
+  const pass = async () => (await c.query(`SELECT object_key FROM claim_expired_media_uploads_v1(20)`)).rows.map((x) => x.object_key);
+  // Kept while open (awaiting_review), then published by release.
+  const kept = await mk(1);
+  // An unrelated expired stage is still cleaned in the same pass (no starvation, normal rule).
+  const loose = await F.seedObject(c, { ownerId: A, key: "users/9301/abandoned.png", mime: "image/png" });
+  await c.query(`UPDATE media_upload_stages SET expires_at = now() - interval '2 hours' WHERE object_id=$1`, [loose.id]);
+  const first = await pass();
+  assert.ok(!first.includes(kept.o.key), "open admission's stage not claimed");
+  assert.ok(first.includes(loose.key), "an unreferenced expired stage is claimed as before");
+  assert.equal(await stageOf(kept.o), "stored");
+  const released = await human("mod", kept.adm, "clear");
+  assert.equal(released.outcome, "released");
+  assert.equal(await stageOf(kept.o), "published");
+  assert.ok(!(await pass()).includes(kept.o.key));
+  // Refused: back under the normal rule, claimable for cleanup on the next pass.
+  const refused = await mk(2);
+  assert.ok(!(await pass()).includes(refused.o.key));
+  await human("mod", refused.adm, "refuse");
+  assert.ok((await pass()).includes(refused.o.key), "refused admission's stage is claimed for cleanup");
+  assert.equal(await stageOf(refused.o), "cleanup");
+  return { kept: "stored -> published", refused: "cleanup", unrelated: "cleanup" };
 });
 
 await c.end();

@@ -11,7 +11,8 @@
 --     metadata came with the row, e.g. an older API build) -- lead addendum.
 --   * human_decision: {actor, decision, revision, at}; binds only that revision.
 --   * pending_target: slot surfaces (profile picture, banner, Verse picture,
---     board cover, Verse visual) carry the value to install at release.
+--     board cover, Verse visual, Resource, Main group avatar) carry the value
+--     to install at release.
 --
 -- Also: four small helpers the later migrations share (media class from MIME,
 -- capabilities required by a set of classes, the restricted child-safety
@@ -35,7 +36,7 @@ CREATE TABLE IF NOT EXISTS public.media_admissions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   subject_type text NOT NULL CHECK (subject_type IN (
     'post','comment','seed_asset','main_dm_message','verse_dm_message','verse_chat_message',
-    'user_profile','verse_profile','board_cover','verse_visual','verse_resource')),
+    'user_profile','verse_profile','board_cover','verse_visual','verse_resource','main_group_avatar')),
   subject_id text NOT NULL CHECK (length(subject_id) BETWEEN 1 AND 200),
   revision text NOT NULL CHECK (revision ~ '^[0-9a-f]{64}$'),
   owner_user_id bigint,

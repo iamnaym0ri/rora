@@ -29,8 +29,11 @@
 --   * Main DM first delivery: the push job is armed once (pending, attempts 0,
 --     4 h expiry); a job already `done` is never re-armed;
 --   * slot surfaces: pending_target is installed in the live field (allowlisted
---     tables/columns, owner-checked); an older admission than one already
---     released for the same subject is superseded instead (no stale avatar);
+--     tables/columns, owner-checked by media_safety_slot_target_check_v1;
+--     main_group_avatar = an open owner/admin seat of the group) and the stored
+--     upload stages of the admitted objects are marked published; an older
+--     admission than one already released for the same subject is superseded
+--     instead (no stale avatar);
 --   * exactly one media_safety_release_outbox row (unique admission_id);
 --   * the `cleared` moderation_events row (system actor + automation provenance,
 --     or the person's tier, account and session);
@@ -86,61 +89,64 @@ AS $$
     false)
 $$;
 
--- Install a slot admission's pending_target (allowlisted, owner-checked).
+-- Install a slot admission's pending_target. The allowlist and the owner
+-- check are media_safety_slot_target_check_v1 (04), re-run here because
+-- ownership can change while an item waits. The stored upload stages of the
+-- admitted objects are marked published BEFORE the live field is written: the
+-- bytes are about to be referenced (main_message_threads has no
+-- media_upload_finalize trigger, so this is what keeps a group avatar's bytes),
+-- and the finalize trigger on the other tables refuses a stored stage whose
+-- reservation expired while a person reviewed it.
 CREATE OR REPLACE FUNCTION public.media_safety_install_slot_v1(p_admission public.media_admissions)
  RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
 AS $$
 DECLARE t jsonb := p_admission.pending_target; tbl text := t ->> 'table'; col text := t ->> 'column';
-  path text[]; v jsonb := t -> 'value'; n integer := 0; owner bigint := p_admission.owner_user_id; ok boolean;
+  path text[]; v jsonb := t -> 'value'; n integer := 0; owner bigint := p_admission.owner_user_id; reason text; published integer := 0;
+  key_text text := p_admission.subject_id;
 BEGIN
-  IF jsonb_typeof(t) <> 'object' OR v IS NULL THEN RAISE EXCEPTION 'slot_target_invalid'; END IF;
+  reason := public.media_safety_slot_target_check_v1(p_admission.subject_type, p_admission.subject_id, t, owner);
+  IF reason IS NOT NULL THEN RAISE EXCEPTION '%', reason; END IF;
   IF jsonb_typeof(t -> 'path') = 'array' THEN
-    SELECT array_agg(p ORDER BY o) INTO path FROM jsonb_array_elements_text(t -> 'path') WITH ORDINALITY x(p, o);
-    IF cardinality(path) NOT BETWEEN 1 AND 6 OR EXISTS (SELECT 1 FROM unnest(path) p WHERE p !~ '^[A-Za-z0-9_]{1,64}$') THEN
-      RAISE EXCEPTION 'slot_target_invalid';
-    END IF;
+    SELECT array_agg(x ORDER BY o) INTO path FROM jsonb_array_elements_text(t -> 'path') WITH ORDINALITY y(x, o);
   END IF;
+  -- Publish first: a stage that waited longer than its 24 h reservation for a
+  -- person is still `stored`, and media_upload_finalize (the trigger on the
+  -- live tables) refuses an expired stored stage but passes a published one.
+  UPDATE public.media_upload_stages st SET status = 'published', published_at = clock_timestamp()
+   WHERE st.status = 'stored' AND st.owner_user_id = owner
+     AND EXISTS (SELECT 1 FROM jsonb_array_elements(p_admission.objects) o
+                  WHERE (o ->> 'objectId' IS NOT NULL AND o ->> 'objectId' = st.object_id::text)
+                     OR (o ->> 'objectKey' IS NOT NULL AND o ->> 'objectKey' = st.object_key AND coalesce(o ->> 'bucket', st.bucket) = st.bucket));
+  GET DIAGNOSTICS published = ROW_COUNT;
   CASE tbl
   WHEN 'user_profiles' THEN
-    IF col NOT IN ('profile_picture','banner_picture','background_image') OR jsonb_typeof(v) NOT IN ('string','null')
-       OR (t -> 'key' ->> 'user_id')::bigint IS DISTINCT FROM owner THEN RAISE EXCEPTION 'slot_target_invalid'; END IF;
     EXECUTE format('UPDATE public.user_profiles SET %I = $1 WHERE user_id = $2', col) USING v #>> '{}', owner;
     GET DIAGNOSTICS n = ROW_COUNT;
   WHEN 'verse_sub_accounts' THEN
-    IF path IS NULL THEN RAISE EXCEPTION 'slot_target_invalid'; END IF;
     UPDATE public.verse_sub_accounts SET profiledata = jsonb_set(CASE WHEN jsonb_typeof(profiledata) = 'object' THEN profiledata ELSE '{}'::jsonb END, path, v, true)
-     WHERE id = (t -> 'key' ->> 'id')::bigint AND user_id = owner;
+     WHERE id = key_text::bigint AND user_id = owner;
     GET DIAGNOSTICS n = ROW_COUNT;
   WHEN 'verse_boards' THEN
-    IF col NOT IN ('cover_image_url','cover_media_url') OR jsonb_typeof(v) NOT IN ('string','null') THEN RAISE EXCEPTION 'slot_target_invalid'; END IF;
     EXECUTE format('UPDATE public.verse_boards b SET %I = $1, cover_image_object_key = CASE WHEN $3 IS NOT NULL THEN $3 ELSE b.cover_image_object_key END
-      WHERE b.id = $2 AND EXISTS (SELECT 1 FROM public.verse_sub_accounts a WHERE a.id = b.subaccount_id AND a.user_id = $4)', col)
-      USING v #>> '{}', (t -> 'key' ->> 'id')::uuid, t ->> 'objectKey', owner;
+      WHERE b.id = $2', col)
+      USING v #>> '{}', key_text::uuid, t ->> 'objectKey';
     GET DIAGNOSTICS n = ROW_COUNT;
   WHEN 'verses' THEN
-    IF path IS NULL THEN RAISE EXCEPTION 'slot_target_invalid'; END IF;
     UPDATE public.verses SET builder_config = jsonb_set(CASE WHEN jsonb_typeof(builder_config) = 'object' THEN builder_config ELSE '{}'::jsonb END, path, v, true)
-     WHERE verse_id = (t -> 'key' ->> 'verse_id')::integer AND owner_user_id = owner;
+     WHERE verse_id = key_text::integer AND owner_user_id = owner;
     GET DIAGNOSTICS n = ROW_COUNT;
   WHEN 'main_message_threads' THEN
-    IF path IS NULL THEN RAISE EXCEPTION 'slot_target_invalid'; END IF;
-    SELECT EXISTS (SELECT 1 FROM public.main_message_participants p WHERE p.thread_id = (t -> 'key' ->> 'id')::bigint
-                    AND p.user_id = owner AND p.closed_at IS NULL) INTO ok;
-    IF NOT ok THEN RAISE EXCEPTION 'slot_target_invalid'; END IF;
     UPDATE public.main_message_threads SET meta = jsonb_set(coalesce(meta, '{}'::jsonb), path, v, true), updated_at = now()
-     WHERE id = (t -> 'key' ->> 'id')::bigint;
+     WHERE id = key_text::bigint AND kind = 'group';
     GET DIAGNOSTICS n = ROW_COUNT;
   WHEN 'verse_resources' THEN
-    IF NOT ((col = 'moderation_status' AND v = '"clean"'::jsonb) OR (col = 'status' AND v = '"active"'::jsonb)) THEN RAISE EXCEPTION 'slot_target_invalid'; END IF;
     EXECUTE format('UPDATE public.verse_resources SET %I = $1 WHERE id = $2 AND created_by_user_id = $3', col)
-      USING v #>> '{}', (t -> 'key' ->> 'id')::uuid, owner;
+      USING v #>> '{}', key_text::uuid, owner;
     GET DIAGNOSTICS n = ROW_COUNT;
-  ELSE
-    RAISE EXCEPTION 'slot_target_unsupported';
   END CASE;
   IF n <> 1 THEN RAISE EXCEPTION 'slot_target_missing'; END IF;
-  RETURN jsonb_build_object('table', tbl, 'column', col, 'path', to_jsonb(path), 'installed', true);
+  RETURN jsonb_build_object('table', tbl, 'column', col, 'path', to_jsonb(path), 'installed', true, 'stagesPublished', published);
 END $$;
 
 CREATE OR REPLACE FUNCTION public.media_safety_release_v1(p_admission_id uuid, p_revision text, p_actor jsonb)
@@ -180,7 +186,7 @@ BEGIN
   END IF;
   -- Profile-like subjects are released only as slots: their state row is the
   -- account's or persona's moderation state, which an upload never changes.
-  IF a.pending_target IS NULL AND a.subject_type IN ('user_profile','verse_profile','board_cover','verse_visual','verse_resource') THEN
+  IF a.pending_target IS NULL AND a.subject_type IN ('user_profile','verse_profile','board_cover','verse_visual','verse_resource','main_group_avatar') THEN
     RETURN jsonb_build_object('outcome', 'not_releasable', 'admissionId', a.id, 'state', a.state, 'reason', 'slot_target_required');
   END IF;
   IF human THEN

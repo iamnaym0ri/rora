@@ -1,5 +1,5 @@
 /**
- * Media safety DB rehearsal 1/5 — the DEPLOY rehearsal of the fourteen
+ * Media safety DB rehearsal 1/5 — the DEPLOY rehearsal of the fifteen
  * migrations on production's schema (schema-only dump, restored into the
  * Supabase image production runs; tests/helpers/mediaSafetySchema.mjs).
  *
@@ -29,12 +29,14 @@ const c = await env.client(DB);
 
 const TABLES = ["main_messages", "dm_messages", "verse_chat_messages", "moderation_media_jobs", "moderation_subject_state", "inbox_events",
   "channel_hub_message_attachments", "child_safety_cases", "main_message_notification_jobs", "client_operation_receipts",
-  "media_admissions", "media_safety_release_outbox", "client_operation_tombstones", "media_screening_results", "child_safety_report_submissions"];
+  "media_admissions", "media_safety_release_outbox", "client_operation_tombstones", "media_screening_results", "child_safety_report_submissions",
+  "media_upload_stages"];
 const FUNCTIONS = ["message_commit_order_v1", "enqueue_main_message_notification_v1", "claim_main_message_notifications_v1",
   "get_channel_hub_attachment_access_target", "main_thread_unread_counts_v1", "main_unread_message_count_v1", "mark_main_thread_read",
   "mark_dm_thread_read", "inbox_conversation_snapshot_v2", "mutate_inbox_presentation_v2", "decide_reviewed_post_v1",
   "record_client_operation_v1", "cancel_client_operation_v1", "client_operation_guard_v1", "dm_thread_unread_counts_v1",
-  "prepare_child_safety_report_submission_v1", "transition_child_safety_report_submission_v1", "media_screening_results_touch_v1"];
+  "prepare_child_safety_report_submission_v1", "transition_child_safety_report_submission_v1", "media_screening_results_touch_v1",
+  "claim_expired_media_uploads_v1", "child_safety_operator_session_v1"];
 async function fingerprint() {
   const fp = await catalogFingerprint(c, { tables: TABLES, functions: FUNCTIONS, functionPrefixes: ["media_safety_"] });
   fp.bucket = (await c.query("SELECT allowed_mime_types FROM storage.buckets WHERE id='rora-media'")).rows[0]?.allowed_mime_types ?? null;
@@ -99,7 +101,11 @@ const perMigration = {
     assert.ok(order.indexOf("a_media_admission") < order.indexOf("a_thread_commit_order"));
     for (const t of ["dm_messages", "verse_chat_messages"]) assert.equal(await has(`SELECT count(*)::int FROM information_schema.columns WHERE table_name=$1 AND column_name='media_admission'`, [t]), 1);
     assert.equal(await has(`SELECT count(*)::int FROM information_schema.columns WHERE table_name='moderation_media_jobs' AND column_name='admission_id'`), 1);
-    return { triggers };
+    const grants = await one(`SELECT has_table_privilege('service_role','public.media_admissions','INSERT') ins,
+      has_table_privilege('service_role','public.media_admissions','UPDATE') upd, has_table_privilege('service_role','public.media_admissions','DELETE') del,
+      has_table_privilege('authenticated','public.media_admissions','INSERT') auth_ins`);
+    assert.deepEqual(grants, { ins: true, upd: false, del: false, auth_ins: false }, "service_role inserts slot admissions; never updates or deletes");
+    return { triggers, grants };
   },
   "05_unread_visibility": async () => {
     assert.equal(await has(`SELECT has_function_privilege('service_role','public.dm_thread_unread_counts_v1(bigint,uuid[])','EXECUTE')`), true);
@@ -135,6 +141,14 @@ const perMigration = {
   "13_child_safety": async () => {
     assert.equal(await has(`SELECT count(*)::int FROM pg_indexes WHERE indexname='child_safety_cases_one_open_per_subject' AND indexdef LIKE '%UNIQUE%'`), 1);
     for (const col of ["origin", "resolved_by", "acknowledged_by"]) assert.equal(await has(`SELECT count(*)::int FROM information_schema.columns WHERE table_name='child_safety_cases' AND column_name=$1 AND is_nullable='YES'`, [col]), 1, col);
+    const def = await has(`SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname='child_safety_cases_subject_type_check'`);
+    for (const t of ["post", "verse_profile", "board_cover", "verse_visual", "verse_resource", "main_group_avatar"]) assert.ok(def.includes(`'${t}'`), t);
+  },
+  "15_stage_lifetime": async () => {
+    const def = (await one(`SELECT pg_get_functiondef('public.claim_expired_media_uploads_v1(integer)'::regprocedure) d`)).d;
+    assert.ok(def.includes("media_admissions"), "open admissions keep their stages");
+    assert.equal(await has(`SELECT has_function_privilege('service_role','public.claim_expired_media_uploads_v1(integer)','EXECUTE')`), true, "grant kept");
+    assert.equal(await has(`SELECT has_function_privilege('anon','public.claim_expired_media_uploads_v1(integer)','EXECUTE')`), false);
   },
   "14_media_worker_role": async () => {
     const r = await one(`SELECT rolcanlogin, rolbypassrls, rolsuper, rolinherit FROM pg_roles WHERE rolname='rora_media_worker'`);
