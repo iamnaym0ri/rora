@@ -182,3 +182,14 @@ test('the build declares the media-admission capability without breaking recipe 
   assert.match(header, /caps=[^;]*dm-media-admission-1/);
   assert.ok(header.length <= 512);
 });
+
+test('Verse design images: pending states and an honest upload notice', async () => {
+  const { pendingLabel, uploadNotice } = await import('../blocks/features/commandPanelDesignPending.js');
+  assert.equal(pendingLabel({ admission: { state: 'checking' } }), 'Checking image…');
+  assert.equal(pendingLabel({ admission: { state: 'awaiting_review' } }), 'Waiting for review');
+  assert.equal(pendingLabel({ admission: { state: 'refused' } }), 'Not approved');
+  assert.equal(pendingLabel(null), null);
+  assert.equal(uploadNotice('Hero image', { status: 202, data: { pending: true } }).tone, 'info');
+  assert.match(uploadNotice('Hero image', { status: 202 }).message, /appears once it has been checked/);
+  assert.equal(uploadNotice('Hero image', { status: 200, data: {} }).message, 'Hero image updated.');
+});

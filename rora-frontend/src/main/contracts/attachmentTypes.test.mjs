@@ -19,15 +19,20 @@ const file = (name, type, size = 1024) => new File([new Uint8Array(Math.min(size
 // A File whose size is reported without allocating it (size is all the check reads).
 const sized = (name, type, size) => Object.defineProperty(file(name, type), "size", { value: size });
 
-test("the client's lists are the server's, verbatim (reads multer.js)", () => {
+test("the client's lists are the server's, verbatim (reads multer.js, or the server's media table)", async () => {
   const multer = readFileSync(new URL("../../../../backend-logic/middlewares/multer.js", import.meta.url), "utf8");
+  // The media-safety server keeps one MIME table (shared/mediaClasses.js) that
+  // multer.js reads; an older server lists the sets inline in multer.js.
+  const tableUrl = new URL("../../../../backend-logic/shared/mediaClasses.js", import.meta.url);
+  const table = /SURFACE_MIME\.chat/.test(multer) ? await import(tableUrl.href) : null;
   const setOf = (name) => {
     const body = multer.match(new RegExp(`const ${name} = new Set\\(\\[([\\s\\S]*?)\\]\\);`))?.[1];
     assert.ok(body, `${name} found in multer.js`);
     return [...body.matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort();
   };
-  assert.deepEqual([...ATTACHMENT_RULES.chat.mimes].sort(), setOf("CHAT_ALLOWED_MIME"));
-  assert.deepEqual([...ATTACHMENT_RULES.channelHub.mimes].sort(), setOf("CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME"));
+  const serverSet = (name, surface) => (table ? [...table.SURFACE_MIME[surface]].sort() : setOf(name));
+  assert.deepEqual([...ATTACHMENT_RULES.chat.mimes].sort(), serverSet("CHAT_ALLOWED_MIME", "chat"));
+  assert.deepEqual([...ATTACHMENT_RULES.channelHub.mimes].sort(), serverSet("CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME", "channelHub"));
   assert.match(multer, /CHAT_ATTACHMENT_LIMITS = Object\.freeze\(\{ files: 3, fileSize: 12 \* 1024 \* 1024 \}\)/);
   assert.deepEqual([ATTACHMENT_RULES.chat.maxFiles, ATTACHMENT_RULES.chat.maxBytes], [3, 12 * MiB]);
   const reliable = multer.slice(multer.indexOf("export const uploadReliableAttachment"));
