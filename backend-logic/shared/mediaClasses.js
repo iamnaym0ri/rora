@@ -76,10 +76,14 @@ export const IMAGE_MIME = Object.freeze(["image/jpeg", "image/png", "image/webp"
 export const SURFACE_MIME = Object.freeze({
   // Main posts and the legacy post uploader (publication gate owns screening).
   post: Object.freeze(new Set([...IMAGE_MIME, "video/mp4", "video/webm"])),
-  // Main DMs, Look Into, Verse DM and Verse chat. QuickTime is admitted here
-  // together with private admission; the bucket allowlist change ships with it.
-  chat: withAliases([...IMAGE_MIME, "video/mp4", "video/webm", "video/quicktime",
-    "audio/mpeg", "audio/wav", "audio/ogg", "application/pdf", "text/plain"]),
+  // Main DMs, Look Into, Verse DM and Verse chat: images and video only.
+  // QuickTime is admitted together with private admission (the bucket
+  // allowlist change ships with it). Audio, PDF and plain text are refused at
+  // the parser (D-010): the private `rora-media` bucket has never accepted
+  // them, so they never worked, and no automated screening exists for them.
+  // Enabling them later is a deliberate owner decision (bucket allowlist +
+  // this set + a human-review admission policy), not a side effect.
+  chat: withAliases([...IMAGE_MIME, "video/mp4", "video/webm", "video/quicktime"]),
   resource: withAliases([...IMAGE_MIME, "application/pdf", "text/plain", "text/markdown", "text/csv", "application/json"]),
   verseGeneration: withAliases([...IMAGE_MIME]),
   channelHub: Object.freeze(new Set([...IMAGE_MIME, "application/pdf", "text/plain"])),

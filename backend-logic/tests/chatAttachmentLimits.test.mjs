@@ -81,9 +81,19 @@ test("the MIME allowlist is unchanged: an executable is refused", async () => {
 const allowed = [
   "image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif",
   "video/mp4", "video/webm", "video/quicktime",
-  "audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg",
-  "application/pdf", "text/plain",
 ];
+// D-010 (media safety): audio, PDF and plain text are refused at the parser for
+// DMs and Verse chat. The private bucket never accepted them (they never
+// worked) and no automated screening exists for them; enabling them is a
+// deliberate owner decision, not a side effect.
+for (const mime of ["audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg", "application/pdf", "text/plain"]) {
+  test(`chat parser refuses ${mime} with a typed, definite answer (D-010)`, async () => {
+    const res = await request(app()).post("/send")
+      .attach("attachments", png(), { filename: "no-extension", contentType: mime });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.code, "unsupported_media_type");
+  });
+}
 for (const mime of allowed) {
   test(`chat parser accepts ${mime} independently of the original filename extension`, async () => {
     const res = await request(app()).post("/send")

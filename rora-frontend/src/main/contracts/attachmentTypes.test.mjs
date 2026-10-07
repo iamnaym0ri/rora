@@ -31,7 +31,13 @@ test("the client's lists are the server's, verbatim (reads multer.js, or the ser
     return [...body.matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort();
   };
   const serverSet = (name, surface) => (table ? [...table.SURFACE_MIME[surface]].sort() : setOf(name));
-  assert.deepEqual([...ATTACHMENT_RULES.chat.mimes].sort(), serverSet("CHAT_ALLOWED_MIME", "chat"));
+  // The client never offers a type the server refuses. It may leave out types
+  // an older server still lists but that never sent (audio, PDF and plain text
+  // in DMs: server D-010), so the same client works against both.
+  const NOT_OFFERED_FOR_DMS = new Set(["audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg", "application/pdf", "text/plain"]);
+  const serverChat = serverSet("CHAT_ALLOWED_MIME", "chat");
+  for (const mime of ATTACHMENT_RULES.chat.mimes) assert.ok(serverChat.includes(mime), `${mime} is accepted by the server`);
+  for (const mime of serverChat) assert.ok(ATTACHMENT_RULES.chat.mimes.includes(mime) || NOT_OFFERED_FOR_DMS.has(mime), `${mime} is offered or deliberately not offered`);
   assert.deepEqual([...ATTACHMENT_RULES.channelHub.mimes].sort(), serverSet("CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME", "channelHub"));
   assert.match(multer, /CHAT_ATTACHMENT_LIMITS = Object\.freeze\(\{ files: 3, fileSize: 12 \* 1024 \* 1024 \}\)/);
   assert.deepEqual([ATTACHMENT_RULES.chat.maxFiles, ATTACHMENT_RULES.chat.maxBytes], [3, 12 * MiB]);
@@ -42,15 +48,16 @@ test("the client's lists are the server's, verbatim (reads multer.js, or the ser
 
 test("a DM takes the server's types and refuses the rest at the pick", () => {
   for (const [name, type] of [["a.jpg", "image/jpeg"], ["a.png", "image/png"], ["a.webp", "image/webp"], ["a.gif", "image/gif"],
-    ["a.mp4", "video/mp4"], ["a.webm", "video/webm"], ["a.mov", "video/quicktime"], ["a.mp3", "audio/mpeg"], ["a.wav", "audio/wav"],
-    ["a.ogg", "audio/ogg"], ["a.pdf", "application/pdf"], ["a.txt", "text/plain"]]) {
+    ["a.mp4", "video/mp4"], ["a.webm", "video/webm"], ["a.mov", "video/quicktime"]]) {
     const checked = checkAttachment(file(name, type), "chat");
     assert.equal(checked.ok, true, name);
     assert.equal(checked.file.type, type, `${name} keeps its type`);
   }
   for (const [name, type] of [["a.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"], ["a.doc", "application/msword"],
     ["a.zip", "application/zip"], ["a.rar", "application/vnd.rar"], ["a.csv", "text/csv"], ["a.html", "text/html"], ["a.3gp", "video/3gpp"],
-    ["a.m4a", "audio/mp4"], ["a.aac", "audio/aac"], ["a.svg", "image/svg+xml"], ["a.json", "application/json"]]) {
+    ["a.m4a", "audio/mp4"], ["a.aac", "audio/aac"], ["a.svg", "image/svg+xml"], ["a.json", "application/json"],
+    // Not offered for DMs (server D-010): they never sent.
+    ["a.mp3", "audio/mpeg"], ["a.wav", "audio/wav"], ["a.ogg", "audio/ogg"], ["a.pdf", "application/pdf"], ["a.txt", "text/plain"]]) {
     assert.deepEqual(checkAttachment(file(name, type), "chat"), { ok: false, reason: "type", name }, name);
   }
 });
@@ -60,35 +67,38 @@ test("a specific type decides; only a missing or generic one falls back to the e
   assert.equal(checkAttachment(file("photo.jpg", "application/zip"), "chat").ok, false);
   // No type from the picker: the extension decides, within the surface's own list, and the file is sent as that type.
   for (const generic of ["", "application/octet-stream", "binary/octet-stream"]) {
-    const pdf = checkAttachment(file("notes.pdf", generic), "chat");
+    const pdf = checkAttachment(file("notes.pdf", generic), "channelHub");
     assert.equal(pdf.ok, true, generic);
     assert.equal(pdf.file.type, "application/pdf");
     assert.equal(pdf.file.name, "notes.pdf");
-    assert.equal(checkAttachment(file("deck.pptx", generic), "chat").ok, false, "never wider than the server");
+    assert.equal(checkAttachment(file("deck.pptx", generic), "channelHub").ok, false, "never wider than the server");
+    const clip = checkAttachment(file("clip.mov", generic), "chat");
+    assert.equal(clip.ok, true, generic);
+    assert.equal(clip.file.type, "video/quicktime");
     assert.equal(checkAttachment(file("noextension", generic), "chat").ok, false);
   }
-  assert.equal(checkAttachment(file("song.mp3", ""), "chat").file.type, "audio/mpeg");
+  assert.equal(checkAttachment(file("song.mp3", ""), "chat").ok, false, "audio is not offered for DMs (D-010)");
   assert.equal(checkAttachment(file("clip.mp4", ""), "channelHub").ok, false, "Channel Hub takes no video");
 });
 
 test("the server's spelling of the same formats", () => {
-  // Android reports WAV as audio/x-wav; the server lists audio/wav.
-  assert.equal(checkAttachment(file("a.wav", "audio/x-wav"), "chat").file.type, "audio/wav");
+  // Audio is not offered for DMs (D-010), in any spelling.
+  assert.equal(checkAttachment(file("a.wav", "audio/x-wav"), "chat").ok, false);
   // The DM list has image/jpg itself; the Channel Hub list only image/jpeg.
   assert.equal(checkAttachment(file("a.jpg", "image/jpg"), "chat").file.type, "image/jpg");
   assert.equal(checkAttachment(file("a.jpg", "image/jpg"), "channelHub").file.type, "image/jpeg");
   // A parameter does not change the type.
-  assert.equal(checkAttachment(file("a.txt", "text/plain; charset=utf-8"), "chat").ok, true);
+  assert.equal(checkAttachment(file("a.txt", "text/plain; charset=utf-8"), "channelHub").ok, true);
 });
 
 test("HEIC, empty and oversized files are left out with their own reason", () => {
   assert.equal(checkAttachment(file("IMG_1.HEIC", "image/heic"), "chat").reason, "heic");
   assert.equal(checkAttachment(file("IMG_1.heif", ""), "chat").reason, "heic");
-  assert.equal(checkAttachment(sized("empty.txt", "text/plain", 0), "chat").reason, "empty");
+  assert.equal(checkAttachment(sized("empty.jpg", "image/jpeg", 0), "chat").reason, "empty");
   assert.equal(checkAttachment(sized("big.mp4", "video/mp4", 12 * MiB), "chat").ok, true, "exactly the limit");
   assert.equal(checkAttachment(sized("big.mp4", "video/mp4", 12 * MiB + 1), "chat").reason, "size");
   assert.equal(checkAttachment(sized("scan.pdf", "application/pdf", 10 * MiB + 1), "channelHub").reason, "size");
-  assert.equal(checkAttachment(sized("scan.pdf", "application/pdf", 10 * MiB + 1), "chat").ok, true, "a DM takes up to 12 MB");
+  assert.equal(checkAttachment(sized("photo.png", "image/png", 10 * MiB + 1), "chat").ok, true, "a DM takes up to 12 MB");
 });
 
 test("the picker offers the surface's types and extensions, nothing wider", () => {
@@ -97,10 +107,13 @@ test("the picker offers the surface's types and extensions, nothing wider", () =
   for (const wide of ["image/*", "video/*", "audio/*", "application/*", "text/*", ".doc", ".docx", ".zip", ".rar"]) {
     assert.equal(chat.includes(wide), false, wide);
   }
-  for (const type of ["image/jpeg", "video/quicktime", "audio/mpeg", "audio/wav", "application/pdf", "text/plain", ".jpg", ".mov", ".mp3", ".wav", ".pdf", ".txt"]) {
+  for (const type of ["image/jpeg", "video/quicktime", ".jpg", ".mov"]) {
     assert.ok(chat.includes(type), type);
   }
-  assert.equal(chat.includes("image/jpg") || chat.includes("audio/mp3"), false, "aliases are not offered twice");
+  for (const type of ["audio/mpeg", "audio/wav", "application/pdf", "text/plain", ".mp3", ".wav", ".pdf", ".txt"]) {
+    assert.equal(chat.includes(type), false, `${type} is not offered for DMs (D-010)`);
+  }
+  assert.equal(chat.includes("image/jpg"), false, "aliases are not offered twice");
   assert.ok(hub.includes("image/png") && hub.includes("application/pdf") && hub.includes(".txt"));
   assert.equal(hub.some((part) => /^(video|audio)\//.test(part) || [".mp4", ".mov", ".mp3"].includes(part)), false);
   // The camera option needs a JPEG to be acceptable (devicePicker.acceptsJpeg).
