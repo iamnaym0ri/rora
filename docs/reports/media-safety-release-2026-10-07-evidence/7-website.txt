@@ -1,0 +1,5 @@
+22:31:38Z create: 200 dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi INITIALIZING None 
+22:31:38Z INITIALIZING +0s
+22:31:49Z BUILDING +11s
+22:32:42Z READY +64s
+{"deploymentId": "dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi", "state": "READY", "url": "rora-4ox9ph8j3-joshua-nyamoris-projects.vercel.app", "aliases": ["rorasocial.com", "app.rorasocial.com", "rora-iota.vercel.app", "www.rorasocial.com", "rora-joshua-nyamoris-projects.vercel.app", "rora-git-main-joshua-nyamoris-projects.vercel.app"], "sha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f", "target": "production"}

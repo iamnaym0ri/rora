@@ -2,6 +2,14 @@
 
 **The coordinator delivers this to the device leads; the server does not message them.** Nothing here is installed or deployed.
 
+## 0. RELEASED (2026-10-07, 22:37Z): ready for device tests
+
+- **Production:** API, dispatcher and worker run `ae7211531cbbd0205b60b13a9c6245eec07c8f5f`, all 15 migrations are applied, and video screening is configured.
+- **Website:** serves the same commit. Its `rora-frontend/` is identical to `301af7af`.
+- **Phones:** the A16 already runs `301af7af` (pr-9). The iPhone builds the same commit before its cases.
+- **Smoke:** a harmless image and video were each released automatically (2.8 s and 7.7 s after admission) and reached the recipient once.
+- **Report:** `docs/reports/media-safety-release-2026-10-07.md`.
+
 ## 1. Client patch (shared JS, Android-owned)
 
 **Status (2026-10-07, evening): integrated, ready for Android's review**

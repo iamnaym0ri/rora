@@ -1,0 +1,28 @@
+{
+ "at": "2026-10-07T22:23:09.523882Z",
+ "services": {
+  "rora": {
+   "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+   "activeDeploymentId": "37f238a7-f7b2-47f7-846a-d7ef2061475c",
+   "activeCommit": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+   "activeCreatedAt": "2026-10-06T02:56:31.287Z"
+  },
+  "push dispatcher": {
+   "serviceId": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+   "activeDeploymentId": "b1503a55-6734-409c-95ea-1ad49d48b1f8",
+   "activeCommit": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+   "activeCreatedAt": "2026-10-06T02:56:31.287Z"
+  },
+  "adorable-analysis": {
+   "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+   "activeDeploymentId": null,
+   "activeCommit": null,
+   "activeCreatedAt": null
+  }
+ },
+ "apiHealth": {
+  "status": "ok",
+  "version": "256b58db6bc7",
+  "deployedSha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+ }
+}

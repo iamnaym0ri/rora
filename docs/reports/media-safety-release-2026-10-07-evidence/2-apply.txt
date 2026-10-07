@@ -1,0 +1,159 @@
+connected: db=postgres user=postgres PostgreSQL 17.6
+state:
+  pending  01_media_admissions
+  pending  02_delivery_order
+  pending  03_delivery_order_backfill  ★
+  pending  04_admission_holds  ★
+  pending  05_unread_visibility
+  pending  06_release_outbox
+  pending  07_release
+  pending  08_automated_decision
+  pending  09_human_decisions  ★
+  pending  10_operation_cancellation
+  pending  11_screening_results
+  pending  12_storage_quicktime  ★
+  pending  13_child_safety  ★
+  pending  14_media_worker_role  ★
+  pending  15_stage_lifetime  ★
+records: {}
+✓ applied  01_media_admissions — 211 ms
+✓ applied  02_delivery_order — 377 ms
+✓ applied  03_delivery_order_backfill — 585 ms
+✓ applied  04_admission_holds — 383 ms
+✓ applied  05_unread_visibility — 185 ms
+✓ applied  06_release_outbox — 207 ms
+✓ applied  07_release — 202 ms
+✓ applied  08_automated_decision — 186 ms
+✓ applied  09_human_decisions — 196 ms
+✓ applied  10_operation_cancellation — 215 ms
+✓ applied  11_screening_results — 189 ms
+✓ applied  12_storage_quicktime — 219 ms
+✓ applied  13_child_safety — 246 ms
+✓ applied  14_media_worker_role — 216 ms
+✓ applied  15_stage_lifetime — 214 ms
+✓ PostgREST schema reload requested
+state after:
+  applied  01_media_admissions
+  applied  02_delivery_order
+  applied  03_delivery_order_backfill  ★
+  applied  04_admission_holds  ★
+  applied  05_unread_visibility
+  applied  06_release_outbox
+  applied  07_release
+  applied  08_automated_decision
+  applied  09_human_decisions  ★
+  applied  10_operation_cancellation
+  applied  11_screening_results
+  applied  12_storage_quicktime  ★
+  applied  13_child_safety  ★
+  applied  14_media_worker_role  ★
+  applied  15_stage_lifetime  ★
+
+verification:
+✓ 01_media_admissions present
+✓ 02_delivery_order present
+✓ 03_delivery_order_backfill present
+✓ 04_admission_holds present
+✓ 05_unread_visibility present
+✓ 06_release_outbox present
+✓ 07_release present
+✓ 08_automated_decision present
+✓ 09_human_decisions present
+✓ 10_operation_cancellation present
+✓ 11_screening_results present
+✓ 12_storage_quicktime present
+✓ 13_child_safety present
+✓ 14_media_worker_role present
+✓ 15_stage_lifetime present
+✓ media_admissions: RLS on
+✓ media_admissions: anon and authenticated have no table privilege
+✓ media_admissions: service_role SELECT
+✓ media_admissions: service_role cannot DELETE
+✓ media_safety_release_outbox: RLS on
+✓ media_safety_release_outbox: anon and authenticated have no table privilege
+✓ media_safety_release_outbox: service_role SELECT
+✓ media_safety_release_outbox: service_role cannot DELETE
+✓ client_operation_tombstones: RLS on
+✓ client_operation_tombstones: anon and authenticated have no table privilege
+✓ client_operation_tombstones: service_role SELECT
+✓ client_operation_tombstones: service_role cannot DELETE
+✓ media_screening_results: RLS on
+✓ media_screening_results: anon and authenticated have no table privilege
+✓ media_screening_results: service_role SELECT
+✓ media_screening_results: service_role INSERT
+✓ media_screening_results: service_role UPDATE
+✓ media_screening_results: service_role cannot DELETE
+✓ child_safety_report_submissions: RLS on
+✓ child_safety_report_submissions: anon and authenticated have no table privilege
+✓ child_safety_report_submissions: service_role SELECT
+✓ child_safety_report_submissions: service_role cannot DELETE
+✓ media_safety_media_class_v1(text): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_required_capabilities_v1(text[]): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_restricted_codes_v1(): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_revision_v1(jsonb, text): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ dm_thread_unread_counts_v1(bigint, uuid[]): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_claim_release_outbox_v1(text, integer, integer): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_complete_release_outbox_v1(bigint, text): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_fail_release_outbox_v1(bigint, text, text, integer): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_record_release_effect_v1(bigint, text, text): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_release_v1(uuid, text, jsonb): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_admission_restricted_v1(uuid): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_restricted_subject_v1(text, text): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_active_policy_v1(): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_apply_automated_decision_v1(bigint, text, integer, uuid, text, uuid, jsonb): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_claim_jobs_v1(text, integer, text[]): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_fail_job_v1(bigint, text, integer, text, integer, integer): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_human_decision_v1(uuid, uuid, uuid, text, text, text[], boolean, text, text): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ cancel_client_operation_v1(bigint, text, uuid, text): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ prepare_child_safety_report_submission_v1(text, uuid, uuid, uuid, jsonb, text): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ transition_child_safety_report_submission_v1(uuid, text[], text, uuid, uuid, text, jsonb): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_worker_legal_documents_v1(): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ media_safety_record_worker_run_v1(text, text, timestamp with time zone, text, integer, integer, jsonb, text): present, service_role EXECUTE, no anon/authenticated — present=true service=true anon=false authenticated=false
+✓ no media-safety function is executable by anon or authenticated
+✓ trigger main_messages.thread_commit_order enabled — O
+✓ trigger dm_messages.a_thread_commit_order enabled — O
+✓ trigger verse_chat_messages.a_thread_commit_order enabled — O
+✓ trigger main_messages.a_media_admission enabled — O
+✓ trigger main_messages.a_media_admission_record enabled — O
+✓ trigger dm_messages.a_media_admission enabled — O
+✓ trigger dm_messages.a_media_admission_record enabled — O
+✓ trigger verse_chat_messages.a_media_admission enabled — O
+✓ trigger verse_chat_messages.a_media_admission_record enabled — O
+✓ trigger channel_hub_message_attachments.a_media_admission_attachment enabled — O
+✓ trigger media_admissions.media_safety_admission_job enabled — O
+✓ trigger media_admissions.media_safety_admission_supersede enabled — O
+✓ trigger main_messages.a_client_operation_guard enabled — O
+✓ trigger media_screening_results.media_screening_results_touch enabled — O
+✓ main_messages.visible_at timestamptz
+✓ dm_messages.visible_at timestamptz
+✓ verse_chat_messages.visible_at timestamptz
+✓ every unheld message has a delivery time (03) — unfilled=0
+✓ bucket rora-media accepts video/quicktime — image/*,video/mp4,video/webm,video/quicktime
+✓ child_safety_cases.origin
+✓ child_safety_cases.resolved_by
+✓ child_safety_cases.acknowledged_by
+✓ child_safety_cases one-open-per-subject index
+✓ rora_media_worker: no login, no RLS bypass, no superuser/createrole/createdb
+✓ rora_media_worker EXECUTE media_safety_active_policy_v1
+✓ rora_media_worker EXECUTE media_safety_claim_jobs_v1
+✓ rora_media_worker EXECUTE media_safety_fail_job_v1
+✓ rora_media_worker EXECUTE media_safety_apply_automated_decision_v1
+✓ rora_media_worker EXECUTE media_safety_worker_legal_documents_v1
+✓ rora_media_worker EXECUTE media_safety_record_worker_run_v1
+✓ rora_media_worker has no direct read of media_admissions
+✓ runtime read as service_role (SQL): SELECT media_admissions — → "0"
+✓ runtime read as service_role (SQL): SELECT media_safety_release_outbox — → "0"
+✓ runtime read as service_role (SQL): SELECT client_operation_tombstones — → "0"
+✓ runtime read as service_role (SQL): SELECT media_screening_results — → "0"
+✓ runtime read as service_role (SQL): SELECT child_safety_report_submissions — → "0"
+✓ runtime read as service_role (SQL): media_safety_active_policy_v1() mappingVersion — → null
+✓ runtime read as service_role (SQL): dm_thread_unread_counts_v1(0, '{}') — → "0"
+✓ runtime read as service_role (SQL): media_safety_worker_legal_documents_v1() — → "2"
+✓ runtime read through PostgREST with the backend's key: GET media_admissions — HTTP 200
+✓ runtime read through PostgREST with the backend's key: GET media_safety_release_outbox — HTTP 200
+✓ runtime read through PostgREST with the backend's key: GET client_operation_tombstones — HTTP 200
+✓ runtime read through PostgREST with the backend's key: GET media_screening_results — HTTP 200
+✓ runtime read through PostgREST with the backend's key: GET child_safety_report_submissions — HTTP 200
+✓ runtime read through PostgREST with the backend's key: rpc media_safety_active_policy_v1 — HTTP 200
+
+105/105 checks pass

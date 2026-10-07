@@ -1,0 +1,75 @@
+// Release smoke: one harmless image and one harmless video, mr.test (50) -> test (64), thread 208.
+import { readFileSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+const pg = createRequire("/home/iamnaym0ri/projects/rora-media-safety/backend-logic/package.json")("pg");
+import { mintSession, dropSession } from "/home/iamnaym0ri/projects/rora-media-safety/backend-logic/scripts/intelligence/e2eSession.mjs";
+const API = "https://api.rorasocial.com", THREAD = 208, DIR = process.argv[2];
+const conn = process.env.DATABASE_URL, secret = process.env.SESSION_SECRET;
+const now = () => Date.now(), iso = () => new Date().toISOString();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function session(userId) {
+  const s = await mintSession({ userId, connectionString: conn, secret, ttlMs: 30 * 60 * 1000 });
+  const r = await fetch(`${API}/rora/main/csrf`, { headers: { cookie: s.cookie } });
+  const set = r.headers.getSetCookie?.() || [];
+  const xsrf = set.map((c) => c.split(";")[0]).find((c) => c.startsWith("XSRF-TOKEN="))?.slice(11) || (await r.json().catch(() => ({})))?.csrfToken;
+  return { ...s, xsrf, headers: { cookie: `${s.cookie}; XSRF-TOKEN=${xsrf}`, "x-csrf-token": xsrf } };
+}
+async function thread(s) {
+  const r = await fetch(`${API}/rora/main/messages/threads/${THREAD}?limit=10`, { headers: s.headers });
+  const b = await r.json().catch(() => ({}));
+  return { status: r.status, rows: b.messages || b.items || b.rows || [] };
+}
+const db = new pg.Client({ connectionString: conn, ssl: { rejectUnauthorized: false } });
+await db.connect();
+const sender = await session(50), recipient = await session(64);
+const out = { at: iso(), cases: [] };
+for (const [label, file, mime, name] of [["image", `${DIR}/smoke.jpg`, "image/jpeg", "release-smoke.jpg"], ["video", `${DIR}/smoke.mp4`, "video/mp4", "release-smoke.mp4"]]) {
+  const text = `[release smoke ${label}] ${iso().slice(11, 19)}Z`;
+  const form = new FormData();
+  form.append("threadId", String(THREAD)); form.append("text", text);
+  form.append("attachments", new Blob([readFileSync(file)], { type: mime }), name);
+  const t0 = now();
+  const res = await fetch(`${API}/rora/main/messages/send`, { method: "POST", body: form, headers: { ...sender.headers, "Idempotency-Key": randomUUID() } });
+  const body = await res.json().catch(() => ({}));
+  const msg = body.payload || body.message || body;
+  const c = { label, sendStatus: res.status, sendMs: now() - t0, messageId: msg?.id ?? null, senderAdmissionAtSend: msg?._moderation?.admission?.state ?? null };
+  // Recipient before release (immediately): must not see it.
+  const early = await thread(recipient);
+  c.recipientSeesBeforeRelease = early.rows.some((r) => String(r.id) === String(c.messageId));
+  // Poll the ledger and the recipient view until released or 120 s.
+  let adm = null, seenAt = null;
+  while (now() - t0 < 120_000) {
+    adm = (await db.query(`select state, admitted_at, released_at, assessment->'decision'->>'action' action from public.media_admissions
+                            where subject_type='main_dm_message' and subject_id=$1`, [String(c.messageId)])).rows[0] || null;
+    if (adm?.state === "released" && seenAt === null) {
+      const v = await thread(recipient);
+      if (v.rows.some((r) => String(r.id) === String(c.messageId))) seenAt = now();
+    }
+    if (seenAt || ["refused", "awaiting_review"].includes(adm?.state)) break;
+    await sleep(500);
+  }
+  c.finalState = adm?.state ?? null; c.decision = adm?.action ?? null;
+  c.admittedToReleasedMs = adm?.released_at ? new Date(adm.released_at) - new Date(adm.admitted_at) : null;
+  c.sendToRecipientVisibleMs = seenAt ? seenAt - t0 : null;
+  // Media as the recipient, and as an outsider (no session).
+  const v = await thread(recipient);
+  const row = v.rows.find((r) => String(r.id) === String(c.messageId));
+  const url = row?.attachments?.[0]?.url || row?.meta?.attachments?.[0]?.url || null;
+  c.recipientRowHasMedia = Boolean(url);
+  if (url) {
+    const abs = url.startsWith("http") ? url : `${API}${url}`;
+    const m = await fetch(abs, { headers: { ...recipient.headers, ...(label === "video" ? { Range: "bytes=0-1023" } : {}) } });
+    c.recipientMediaStatus = m.status; c.recipientMediaType = m.headers.get("content-type"); c.recipientMediaRange = m.headers.get("content-range");
+    await m.arrayBuffer().catch(() => null);
+    const o = await fetch(abs, { redirect: "manual" });
+    c.outsiderMediaStatus = o.status;
+  }
+  out.cases.push(c);
+  console.log(JSON.stringify(c));
+}
+await db.end();
+await dropSession({ sid: sender.sid, connectionString: conn });
+await dropSession({ sid: recipient.sid, connectionString: conn });
+out.sessionsDropped = true;
+writeFileSync(`${DIR}/8-smoke.json`, JSON.stringify(out, null, 1));

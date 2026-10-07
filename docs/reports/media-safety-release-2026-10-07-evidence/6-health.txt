@@ -1,0 +1,5 @@
+API /health: {"status": "ok", "version": "ae7211531cbb", "deployedSha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f"} | components: {"checks": null, "variantLayer": null, "workers": null}
+worker capabilities keys: ['child_safety.known_image', 'child_safety.known_video', 'child_safety.priority', 'suitability.image', 'suitability.video', 'suitability.video_frames_supplementary']
+   suitability.image {'status': 'configured', 'auth': 'api_key_header', 'provider': 'google.vision'}
+   suitability.video {'status': 'configured', 'auth': 'service_account_oauth', 'provider': 'google.videointelligence', 'reason': None}
+  worker id/boot: {'worker_id': 'rora-embed-89e01d50', 'workerBootAt': '2026-10-07T22:28:29.119560Z', 'mappingVersion': 'sfw-2026-10-06.1', 'policy': {'active': True, 'versionId': '99af5178-4da2-4f09-aeab-fcb7d8028a05', 'version': '1.1.0', 'mappingVersion': 'sfw-2026-10-06.1', 'required': ['suitability.image', 'suitability.video'], 'unknownRequired': []}}

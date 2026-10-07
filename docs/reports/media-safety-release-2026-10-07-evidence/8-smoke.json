@@ -1,0 +1,40 @@
+{
+ "at": "2026-10-07T22:33:54.528Z",
+ "cases": [
+  {
+   "label": "image",
+   "sendStatus": 201,
+   "sendMs": 1718,
+   "messageId": 284,
+   "senderAdmissionAtSend": "checking",
+   "recipientSeesBeforeRelease": false,
+   "finalState": "released",
+   "decision": "release",
+   "admittedToReleasedMs": 2805,
+   "sendToRecipientVisibleMs": 5062,
+   "recipientRowHasMedia": true,
+   "recipientMediaStatus": 200,
+   "recipientMediaType": "image/jpeg",
+   "recipientMediaRange": null,
+   "outsiderMediaStatus": 404
+  },
+  {
+   "label": "video",
+   "sendStatus": 201,
+   "sendMs": 1070,
+   "messageId": 285,
+   "senderAdmissionAtSend": "checking",
+   "recipientSeesBeforeRelease": false,
+   "finalState": "released",
+   "decision": "release",
+   "admittedToReleasedMs": 7687,
+   "sendToRecipientVisibleMs": 9815,
+   "recipientRowHasMedia": true,
+   "recipientMediaStatus": 206,
+   "recipientMediaType": "video/mp4",
+   "recipientMediaRange": "bytes 0-1023/12823",
+   "outsiderMediaStatus": 404
+  }
+ ],
+ "sessionsDropped": true
+}

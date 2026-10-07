@@ -4,6 +4,13 @@
 
 ## 1. Source pins
 
+**Released 2026-10-07, 22:23–22:37Z.**
+- API `cbf30cc4`, dispatcher `9214ec71`, worker `c5a9faa0`, website `dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi`.
+- All at `ae7211531cbbd0205b60b13a9c6245eec07c8f5f`.
+- Receipt: `docs/reports/media-safety-release-2026-10-07.md`.
+
+The table below is the pre-release plan.
+
 The candidate for API, dispatcher and worker is `server/media-safety-implementation` at the head current at the release checkpoint. Runtime code has not changed since `3f37318c`; later commits add only the release driver, its proof and documents. Record the full SHA in the release receipt.
 
 | Service | Current production | Candidate | Notes |

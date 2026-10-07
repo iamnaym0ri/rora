@@ -1,0 +1,108 @@
+{
+  "mode": "plan",
+  "startedAt": "2026-10-07T22:23:28.763Z",
+  "artifacts": {
+    "01_media_admissions": {
+      "sha256": "1b7f978282f274f2835e27c9d24be648e23cda00b4eefeebb1ba881d4e5a48e0",
+      "rollbackSha256": "1346289e2e5406b5760363a0fdfb0ec9dfb697a18300e9cd2d283b2ed599f8ef"
+    },
+    "02_delivery_order": {
+      "sha256": "a04438b18613416c5c70412fade3e0ce8c4f7f3dbef618314ccb80705efc4594",
+      "rollbackSha256": "287f6854f8e3e7f00cafae3b22730baa1bac0f6d4c56de7394931239f68709a8"
+    },
+    "03_delivery_order_backfill": {
+      "sha256": "0231f18ab7ff398901542ce3790389c70fd15be1e06ed0614cb6142aa243ed85",
+      "rollbackSha256": "850ccc37d1a93d1261b7a970634b9c124da11ee2255f253ab8ab95108306cc2b"
+    },
+    "04_admission_holds": {
+      "sha256": "a21373935a93c03da5d79e1958d6ad3b3116c323ff30e4f17b349d760c6894bc",
+      "rollbackSha256": "469363f20d790a8c93986027b72c03ea4e4e63d90079cb8bf1494ae679607a6f"
+    },
+    "05_unread_visibility": {
+      "sha256": "ef75a683e7cd455377534008773139a4e2a2bfebbc8892f62df3f70d0cc96d34",
+      "rollbackSha256": "a6eabd79bdc18e28a71f7a1b0e30997030aa440d914dfc6b7e36fe38b62055ad"
+    },
+    "06_release_outbox": {
+      "sha256": "4161fd3c0bb8d2829fc6d357a3aa280437d5a6793de6413a2e3f4c7e535a198f",
+      "rollbackSha256": "7dfcc8e6f083d8e7c034a7433f61c562bf881faecb161c61705805626a27f31c"
+    },
+    "07_release": {
+      "sha256": "b0a5d2bcadd95c05ef792c78d05c390e113809731d7bd00f7d3670500a652d62",
+      "rollbackSha256": "2a0041b56009cfcb06ddff7e286e957d4392b80ca14682d604be64ba6e993894"
+    },
+    "08_automated_decision": {
+      "sha256": "f11b9d1ecbc1a45616da66bda0f2696175563b5309e29455ac16acef522be288",
+      "rollbackSha256": "d21dd5eb1cee3b488262ce0455c3ce7d55ff5f73d09768dd10e059a83ef515cc"
+    },
+    "09_human_decisions": {
+      "sha256": "bd70d2ec9b846206ed2f9f201125babda06fa58c7d3d2ea5357d06c831d64352",
+      "rollbackSha256": "a8acee0003d142a8eb35f76c34e2d38e1ab526417f3a3ecf3d80efdfe89ec7d4"
+    },
+    "10_operation_cancellation": {
+      "sha256": "28faef68ce3e30d77a4b04f7129bd1e488cc71ff80408bf2e0df1d39ca02f796",
+      "rollbackSha256": "438f63deb41210ffba6e65fe1ac94436f3ce99d5c82f3b0be96bc2127b4ee02a"
+    },
+    "11_screening_results": {
+      "sha256": "f8755829a9d7a458adb60615623443cf036ec6c539647fca0f8ee091d2a5dc7f",
+      "rollbackSha256": "aefcdb1e6433842d96fc95c370736f25748cdfa3ad4cdea90b0a0365d09d9393"
+    },
+    "12_storage_quicktime": {
+      "sha256": "87577816aaf5739061811b171363fadb4c2798553c76f19bfbc3dbc08427185b",
+      "rollbackSha256": "c5ab014e0c411dd1eeb0cec8df92007b1ca13a681077bdeee2fb0d86c5804437"
+    },
+    "13_child_safety": {
+      "sha256": "d40c9b027bd11b18ca9a27d545c2fc814569f6e2b75ecea64f7291b9bfc6647f",
+      "rollbackSha256": "4a3f521f790bdefc7bc2ce30a742dccc137db0d6f383b7d2ef7ef4e01d1df077"
+    },
+    "14_media_worker_role": {
+      "sha256": "b74cc7283c2187cadc0c3e3b2dc81f8089f2f0b8f8d2f105a25ea6940064b536",
+      "rollbackSha256": "336140f2cf80556129efbfdceb83c93f70b6bb32a18b833c2c279f1fdd5d8a78"
+    },
+    "15_stage_lifetime": {
+      "sha256": "c75e82801f75469b3d4fd0824fc8886e031d92c87c2406dcf13cb90a0167e52f",
+      "rollbackSha256": "7b39dd647463d85039cf49c71078ba0dc4776c80d2aee803819df8de0d6590c1"
+    }
+  },
+  "steps": [],
+  "connection": {
+    "db": "postgres",
+    "user": "postgres"
+  },
+  "before": {
+    "01_media_admissions": false,
+    "02_delivery_order": false,
+    "03_delivery_order_backfill": false,
+    "04_admission_holds": false,
+    "05_unread_visibility": false,
+    "06_release_outbox": false,
+    "07_release": false,
+    "08_automated_decision": false,
+    "09_human_decisions": false,
+    "10_operation_cancellation": false,
+    "11_screening_results": false,
+    "12_storage_quicktime": false,
+    "13_child_safety": false,
+    "14_media_worker_role": false,
+    "15_stage_lifetime": false
+  },
+  "recordsBefore": {},
+  "after": {
+    "01_media_admissions": false,
+    "02_delivery_order": false,
+    "03_delivery_order_backfill": false,
+    "04_admission_holds": false,
+    "05_unread_visibility": false,
+    "06_release_outbox": false,
+    "07_release": false,
+    "08_automated_decision": false,
+    "09_human_decisions": false,
+    "10_operation_cancellation": false,
+    "11_screening_results": false,
+    "12_storage_quicktime": false,
+    "13_child_safety": false,
+    "14_media_worker_role": false,
+    "15_stage_lifetime": false
+  },
+  "finishedAt": "2026-10-07T22:23:32.461Z",
+  "exitCode": 0
+}
