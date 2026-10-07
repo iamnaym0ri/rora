@@ -1,20 +1,22 @@
-# Media-safety release package (DRAFT, filled in during integration)
+# Media-safety release package (final, 2026-10-07)
 
 **Not a release instruction.** The coordinator selects the release window; nothing here deploys. Deployment controls stay in place: Vercel `git.deploymentEnabled:false` in three roots, Railway autodeploy off, APNs development, no landing/waitlist release.
 
-## 1. Source pins (filled in at the release checkpoint)
+## 1. Source pins
+
+The candidate for API, dispatcher and worker is `server/media-safety-implementation` at the head current at the release checkpoint. Runtime code has not changed since `3f37318c`; later commits add only the release driver, its proof and documents. Record the full SHA in the release receipt.
 
 | Service | Current production | Candidate | Notes |
 |---|---|---|---|
-| API `rora` | `256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1` | _pending integration commit_ | |
-| Dispatcher `push dispatcher` | `256b58db…` | same as API if push code changed | |
-| Worker `adorable-analysis` | `1941fe5ef4d6d41136f347e2a6946315b646930c` | _pending_ | Legally bound files: rebuild bindings |
-| Website (Vercel `rora`) | `e913970e5d3b1c832f7a988f547eb0faa2b8b3f5` | only if C6 shared JS ships to web | |
+| API `rora` | `256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1` | `server/media-safety-implementation` head | Manual deploy of the pinned commit; autodeploy stays off |
+| Dispatcher `push dispatcher` | `256b58db…` | same commit as the API | Push arming changed (held rows arm no job; release re-arms once) |
+| Worker `adorable-analysis` | `1941fe5ef4d6d41136f347e2a6946315b646930c` | same branch head | Legal bindings already rebuilt (`ff7fb46f`); `releaseGuard` passes |
+| Website (Vercel `rora`) | `e913970e5d3b1c832f7a988f547eb0faa2b8b3f5` | `server/c6-media-admission` merged into published C6 | Only with the phones' C6 build; see DEVICE-HANDOFF §1 |
 | Landing, waitlist | unchanged | **not released** | |
 
 ## 2. Migrations (rehearsed locally; applied only in the release window)
 
-All migrations are in `backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_<nn>_*.sql`, each with a `.rollback.sql`. Proof: on the restored production schema (no rows) each applies twice, the catalog and D-066 runtime reads are checked, rollback runs in reverse to the exact baseline (function md5s and ACLs) and re-apply matches. Six proof files, **57/57** (`backend-logic/tests/mediaSafety*.pgproof.mjs`).
+All migrations are in `backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_<nn>_*.sql`, each with a `.rollback.sql`. Proof: on the restored production schema (no rows) each applies twice, the catalog and D-066 runtime reads are checked, rollback runs in reverse to the exact baseline (function md5s and ACLs) and re-apply matches. Six proof files, **68/68** (`backend-logic/tests/mediaSafety*.pgproof.mjs`), plus the release-driver rehearsal **9/9** (`mediaSafetyRelease.pgproof.mjs`, §2a).
 
 | # | Migration | Purpose | Owner decision (AGENTS.md) |
 |---|---|---|---|
@@ -34,13 +36,62 @@ All migrations are in `backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_<nn>_*.
 | 14 | media_worker_role | `rora_media_worker` (no login, no RLS bypass, function-only access) | **★ role and grants.** The login credential is an operator cutover step later |
 | 15 | stage_lifetime | `claim_expired_media_uploads_v1` keeps stages an open admission references; slot release publishes the stage before installing | **★ changes the cleanup behaviour of an existing function** (rollback restores the exact original) |
 
-Final rehearsal counts are in §6.
+**Owner approval (recorded 2026-10-07).** The owner wrote: "I approve of anything that needs to be approved to streamline thing and speed up development". This covers:
+- every ★ item above (03, 04, 09, 12, 13, 14, 15);
+- the account-deletion classification below.
+
+The approval is to apply in the coordinator-selected window. **Nothing is applied before that window.** Applying 04 ahead of the new API and worker would hold every photo and video the current API accepts, with no automatic release path; the deployed worker cannot clear an admission. The device leads would see stuck sends.
 
 **Rollback notes.**
 - Rollbacks for 01, 06, 10, 11 and 13 refuse to discard records unless `SET rora.media_safety_rollback_discard='yes'` is given.
 - **Rolling back 04 removes database enforcement**, so do it only with the API in `refuse_new` or `hold_all`.
 
-**Data-retention note (★, owner).** `media_admissions` and `media_screening_results` rows survive account deletion today. Adding them to the account-deletion pipeline is a separate decision; see the MSG workstream's manifest check.
+**Account deletion (approved and rehearsed).** The new API's manifest (`roraArch/contracts/accountDeletion.js`) handles the new tables as follows:
+- `media_admissions` is detached (`owner_user_id` set to NULL; the decision record stays, like `moderation_subject_state`);
+- `client_operation_tombstones` and `media_screening_results` are purged.
+
+The purge function (`purge_account_database_v2`, security definer) runs those statements. None of the new tables has a foreign key to `public.rora`, so its unclassified-reference check is unaffected. Rehearsal check 9 runs the whole manifest on the migrated schema exactly as the purge does: the ledger is detached with its state kept, and the other two are emptied.
+
+Order matters. The manifest names 01, 10 and 11's tables, so the API must not serve before those exist. Until the API ships, the old manifest leaves those rows in place (nothing fails).
+
+## 2a. Release driver (`backend-logic/scripts/mediaSafetyRelease.mjs`)
+
+Run from `backend-logic/` with its `.env`:
+- `DATABASE_URL` through the `:6543` pooler;
+- `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, for the PostgREST runtime reads.
+
+The driver prints no secret.
+
+```
+node scripts/mediaSafetyRelease.mjs plan   --receipt <dir>/plan.json                                    # default; read-only
+node scripts/mediaSafetyRelease.mjs apply  --confirm MEDIA_SAFETY_2026-10-06 --receipt <dir>/apply.json  # applies only what is absent, in order
+node scripts/mediaSafetyRelease.mjs verify --receipt <dir>/verify.json                                  # catalog + D-066 runtime reads
+node scripts/mediaSafetyRelease.mjs rollback --confirm MEDIA_SAFETY_2026-10-06 [--to N] [--discard-records] [--allow-enforcement-removal]
+```
+
+**How it runs.** Each file is one transaction sent as one query, so it is pooler-safe. The driver stops at the first failure, and a failed file leaves nothing behind. An out-of-order state is refused before anything runs. After a change, the driver asks PostgREST to reload its schema cache.
+
+**Rollback guards.** Rollback refuses up front in two cases:
+- it would discard records (needs `--discard-records`, the owner's call);
+- its range removes 04's enforcement (needs `--allow-enforcement-removal`, and only after `RORA_MEDIA_ADMISSION_MODE=refuse_new`).
+
+**Rehearsal (2026-10-07, production schema restored: 241 tables, 315 functions, 0 restore errors): 9/9.**
+1. Plan writes nothing.
+2. Apply without the token is refused.
+3. Apply runs all 15 in order; 99/99 verify checks pass.
+4. A re-apply is a no-op.
+5. The rollback refusals fire before any change.
+6. `--to 14` round-trips 15 exactly.
+7. An out-of-order state is refused.
+8. A full rollback returns the catalog to the baseline exactly (function md5s and ACLs, triggers, columns, constraints, indexes, policies, grants, role, bucket); the held message is not deleted. Re-applying then equals the first apply.
+9. The account-deletion manifest check passes (above).
+
+**Production plan, read-only (2026-10-07):**
+- all 15 pending, nothing applied;
+- no subject with two open child-safety cases (13's precondition);
+- bucket `rora-media` present with `image/*,video/mp4,video/webm` (12 adds `video/quicktime`).
+
+Artifact sha256s are in the plan receipt and are printed by every run.
 
 ## 3. Configuration (names only)
 
@@ -58,8 +109,8 @@ Final rehearsal counts are in §6.
 ## 4. Order of operations in the window
 
 1. Confirm no device measurement is running. Record the baseline (health SHAs, job queue empty or known).
-2. Apply migrations 01–15 in order. 01, 10 and 11 must precede the API, because the account-deletion manifest names their tables. 12 (QuickTime) refuses to run without 04. ★ items need the owner's recorded approval. All of 01–15 are required for admission; there is no partial set.
-3. Deploy the worker (new adapters; reads new tables/functions; inert until admission rows exist).
+2. Apply migrations 01–15 with the driver: `plan`, then `apply --confirm MEDIA_SAFETY_2026-10-06`, which ends in `verify`. Keep the three receipts. 01, 10 and 11 must precede the API, because the account-deletion manifest names their tables. 12 (QuickTime) refuses to run without 04. The ★ approval is recorded in §2. All of 01–15 are required for admission; there is no partial set.
+3. Deploy the worker (new adapters; it reads the new tables and functions and is inert until admission rows exist). This is a manual deploy of the pinned commit; Railway autodeploy stays off.
 4. Deploy API + dispatcher (admission on in `enforce` mode).
 5. Add the worker credential (if supplied) and restart the worker only.
 6. Smoke test: a benign image DM between test accounts, by the device leads in the window, produces checking → released with exactly one notification. A video DM is held → automatic once Video Intelligence is validated, otherwise "Awaiting review".
@@ -72,7 +123,7 @@ Final rehearsal counts are in §6.
 | Worker or provider failing | Do nothing to admission. Items stay `checking`, then `awaiting_review` after the bounded window | No exposure; humans can review |
 | New admission path misbehaving | Set `RORA_MEDIA_ADMISSION_MODE=hold_all` on `rora` | Every new media item is held for a human; text unaffected |
 | Severe issue with media handling | `RORA_MEDIA_ADMISSION_MODE=refuse_new` | New media gets a typed 503 `media_uploads_paused`; text and existing lawful access unaffected |
-| Code rollback | Redeploy API `256b58db` / worker `1941fe5e` **only after** setting `refuse_new`-equivalent protection. The old API publishes first, so a code rollback alone is **not** admission-preserving. The ★ migration rollback order is reverse, and leaves held items held (no automatic release) | See §2 receipts |
+| Code rollback | Redeploy API `256b58db` / worker `1941fe5e` **only after** setting `refuse_new`-equivalent protection. The old API publishes first, so a code rollback alone is **not** admission-preserving. Schema rollback is `mediaSafetyRelease.mjs rollback` (reverse order, refusal guards in §2a); it leaves held items held (no automatic release) | §2a rehearsal |
 
 **Important:** the previous API is publish-first for DMs. A plain code rollback would reintroduce exposure. Safe options:
 - keep the new code with `hold_all` / `refuse_new`, or

@@ -4,9 +4,28 @@
 
 ## 1. Client patch (shared JS, Android-owned)
 
-**Base and status**
-- **Base:** published C5 `be3ba72de6b59665fafd4b3652d68412eba85fdc`. C6 is unpublished (Android `eb337382`: "C6 prepared locally (unpublished)"). The C5 send/journal files are blob-identical to what the server analysed.
-- **Series** (local server branch `server/c6-media-admission-patch`; **never pushed**, because it predates the deployment guards). It is exported to the owner folder as `c6-media-admission-patches/0001…0004.patch` with `SHA256SUMS`.
+**Base and status (2026-10-07)**
+- **Pushed, guarded:** `origin/server/c6-media-admission` at `fd6aad99066450597e195c26de7233a2f0428632`.
+  - It is the four patches on top of the Android branch head `d1483fb4`, which is C5 `be3ba72d` plus docs and the deployment-guard merge `80daac4b`. No client source differs from C5.
+  - It carries `git.deploymentEnabled:false` for `rora-frontend`, `rora-landing` and `rora-waitlist`, and it touches no `vercel.json`.
+  - Both phones are on C5 plus guards (`ios/phase-8b-device-testing` = C5 + guard), so this one branch serves both.
+- **C6 is still unpublished** on the Android laptop: `eb337382`, "C6 prepared locally (unpublished)". The C5 send/journal files are blob-identical to what the server analysed.
+- **Patch files:** the same series is exported to the owner folder as `c6-media-admission-patches/0001…0004.patch` with `SHA256SUMS` (same content, earlier SHAs on the unpushed C5 base).
+
+**The one remaining step: Android publishes C6 to its guarded branch**
+
+The server never writes to the Android branch. Integration happens on a new server branch, so C6 is never overwritten. On the Android laptop:
+1. `git fetch origin`.
+2. Confirm the local C6 branch contains `80daac4b`, i.e. the guard is present: `git merge-base --is-ancestor 80daac4b HEAD`.
+3. Publish fast-forward only: `git push origin HEAD:android/phase8b-device-testing`. Never `--force`. If the push is rejected, `git pull --rebase origin android/phase8b-device-testing` first.
+
+Then the server lead integrates without overwriting:
+1. Create `server/c6-integration` from the published C6.
+2. Merge `origin/server/c6-media-admission`, resolving `MessagesSection.jsx` against F-WA1 (notes below).
+3. Run `mediaAdmissionClient` (12), `messagesSendReconcile` (7) and `attachmentTypes` (9), the platform and contract suites, and `vite build`.
+4. Push only that integration branch.
+
+Android reviews it and fast-forwards its own branch. Both phones then build C6 from the same commit.
 
 **Patches**
 1. `0001`: per-submission journal, per-conversation queues, typed answers, Remove from this phone, admission labels, `_moderation`/`visibleAt` passthrough, capability `dm-media-admission-1`.
@@ -14,7 +33,7 @@
 3. `0003`: the DM picker offers images and video only (server D-010); the drift test tolerates the older server.
 4. `0004`: notice copy for DMs names photos and videos only.
 
-**Verification on C5**
+**Verification.** On the pushed guarded branch `fd6aad99` (2026-10-07, with the Android tree's dependencies): `node --test src/platform/*.test.mjs` 163/163, `node --test src/main/contracts/*.test.mjs` 208/208, and `vite build` passes. Earlier, on C5:
 - New `mediaAdmissionClient.test.mjs`: 12/12.
 - `messagesSendReconcile` contract: 7/7 (assertions updated to the new structure; same properties).
 - `attachmentTypes`: 9/9.
