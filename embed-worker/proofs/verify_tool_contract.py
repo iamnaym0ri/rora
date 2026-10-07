@@ -65,6 +65,32 @@ class VerifyTool(unittest.TestCase):
         self.assertEqual((facts["annotate_http_status"], facts["operation_done"], facts["coverage_complete"],
                           facts["peak_pornography_likelihood"]), ("200", "yes", "yes", "VERY_UNLIKELY"))
 
+    def test_adapter_screens_one_clip_through_the_worker_path(self):
+        # The worker's own adapter, mapping and decision: a benign clip is
+        # released with a complete video check, after exactly one submit.
+        before = len(self.fake.submits)
+        code, facts = self.run_tool(["--adapter"])
+        self.assertEqual(code, 0, facts)
+        self.assertEqual(len(self.fake.submits), before + 1)
+        self.assertEqual((facts["media_class"], facts["required"], facts["video_check"], facts["video_outcome"],
+                          facts["coverage_complete"], facts["submits"], facts["decision"], facts["result"]),
+                         ("video", "suitability.video", "completed", "pass", "yes", "1", "release", "OK"))
+
+    def test_adapter_is_not_a_rubber_stamp(self):
+        # The same path refuses or holds what the mapping says to, and says so.
+        saved = list(self.fake.scenarios)
+        try:
+            self.fake.scenarios[:] = [{"likelihood": "VERY_LIKELY"}]
+            code, facts = self.run_tool(["--adapter"])
+        finally:
+            self.fake.scenarios[:] = saved
+        self.assertEqual(code, 4, facts)
+        self.assertEqual(facts["video_check"], "completed")
+        self.assertNotEqual(facts["decision"], "release")
+        self.assertEqual(facts["result"], "FAIL adapter")
+        # Without credentials nothing is submitted and it says why.
+        self.assertEqual(self.run_tool(["--adapter"], env={})[0], 1)
+
     def test_failures_have_distinct_exit_codes(self):
         self.assertEqual(self.run_tool([], env={})[0], 1)
         code, facts = self.run_tool([], env={"GOOGLE_APPLICATION_CREDENTIALS": json.dumps(self.info)})

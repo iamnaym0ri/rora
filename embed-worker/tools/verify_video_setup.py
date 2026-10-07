@@ -3,6 +3,7 @@
 
     python3 tools/verify_video_setup.py            credentials + token only (no annotate call)
     python3 tools/verify_video_setup.py --probe    also submits ONE tiny benign synthetic clip
+    python3 tools/verify_video_setup.py --adapter  screens ONE such clip through the worker's own path
 
 Run it where the worker runs (same variables). It reads the credential the
 same way the worker does — RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_JSON, then
@@ -17,7 +18,15 @@ here, nothing real in it) to videos:annotate with EXPLICIT_CONTENT_DETECTION,
 polls the operation for up to --timeout seconds, and reports the HTTP status,
 whether it finished, the frame count and segment, and the elapsed time. One
 probe is one billable request (Video Intelligence bills per started minute
-after the free tier). Without --probe no annotate call is made.
+after the free tier). Without --probe or --adapter no annotate call is made.
+
+--adapter screens the same kind of clip through the worker's own path instead:
+media_assessment.assess_object → VideoIntelligenceAdapter.screen (submit, the
+operation persisted before polling, poll) → the versioned mapping →
+decide_subject, and reports the capability status, outcome, coverage and the
+decision the worker would hand the database. A benign clip should end in
+`decision: release` with a complete video check. The operation is kept in
+memory only; nothing is written to a database.
 
 Exit codes: 0 ok · 1 credentials missing/invalid · 2 token not minted ·
 3 project mismatch · 4 probe failed.
@@ -54,6 +63,8 @@ def main(argv=None, *, env: Optional[Mapping[str, str]] = None, base_url: str = 
     """`env`, `base_url` and `poll_seconds` are parameters for the proof only; the CLI has no way to change them."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--probe", action="store_true", help="submit one tiny benign synthetic clip")
+    parser.add_argument("--adapter", action="store_true",
+                        help="screen one tiny benign synthetic clip through the worker's adapter, mapping and decision")
     parser.add_argument("--expect-project", default=EXPECTED_PROJECT)
     parser.add_argument("--timeout", type=float, default=180.0, help="seconds to wait for the probe operation")
     args = parser.parse_args(argv)
@@ -86,8 +97,10 @@ def main(argv=None, *, env: Optional[Mapping[str, str]] = None, base_url: str = 
     if not project_ok:
         say("result", "FAIL project")
         return 3
+    if args.adapter:
+        return _adapter_check(loader, base_url=base_url, say=say, timeout=args.timeout, poll_seconds=poll_seconds)
     if not args.probe:
-        say("annotate_call", "not made (pass --probe to submit one synthetic clip)")
+        say("annotate_call", "not made (pass --probe or --adapter to submit one synthetic clip)")
         say("result", "OK")
         return 0
 
@@ -145,6 +158,58 @@ def main(argv=None, *, env: Optional[Mapping[str, str]] = None, base_url: str = 
     say("operation_done", f"no (still running after {args.timeout:.0f} s)")
     say("result", "FAIL probe")
     return 4
+
+
+def _adapter_check(loader, *, base_url: str, say, timeout: float, poll_seconds: float) -> int:
+    """One benign synthetic clip through the worker's own screening path."""
+    import media_assessment as ma  # noqa: E402 (worker modules, imported where used)
+    import media_policy as mp  # noqa: E402
+    from screening_store import InMemoryScreeningStore  # noqa: E402
+
+    clip = synthetic_media.mjpeg_avi(fps=2, seconds=3)
+    say("adapter_clip", f"synthetic motion-jpeg avi, {len(clip)} bytes, 3.0 s")
+    adapter = sp.VideoIntelligenceAdapter(loader=loader, base_url=base_url)
+    vision = sp.VisionSafeSearchAdapter()
+    # The worker's composition, with the supplementary frame sampler off: the
+    # required video check alone decides, as it does in production by default.
+    providers = sp.ProviderSet(vision=vision, video=adapter,
+                               video_frames=sp.SupplementaryVideoFrames(vision, enabled=False))
+    # The launch policy (no mediaSafety block): the defaults the worker applies.
+    policy = mp.resolve_policy(("verify-tool", "verify", {}))
+    store = InMemoryScreeningStore()
+    obj = {"objectId": "verify-adapter", "mime": "video/x-msvideo", "data": clip}
+    started = time.monotonic()
+    deadline = started + timeout
+    while True:
+        assessed = ma.assess_object(obj, policy=policy, owner=0, store=store, provider_set=providers, attempt=1)
+        result = (assessed.get("capabilities") or {}).get(mp.CAP_VIDEO) or {}
+        if result.get("status") != "pending":
+            break
+        if time.monotonic() >= deadline:
+            say("video_check", f"pending (still running after {timeout:.0f} s)")
+            say("result", "FAIL adapter")
+            return 4
+        time.sleep(poll_seconds)
+    decision = ma.decide_subject([assessed], attempt=1)
+    coverage = result.get("coverage") or {}
+    error = result.get("error") or {}
+    say("media_class", assessed.get("class"))
+    say("required", ",".join(assessed.get("required") or []) or "-")
+    say("video_check", result.get("status"))
+    if error:
+        say("video_error", f"{error.get('kind')} {error.get('code') or ''}".strip())
+    say("video_outcome", result.get("outcome") or "-")
+    say("reason_codes", ",".join(result.get("reasonCodes") or []) or "-")
+    say("coverage_complete", "yes" if coverage.get("complete") else f"no ({coverage.get('shortfall') or '-'})")
+    say("submits", adapter.submits)
+    say("polls", adapter.polls)
+    say("mapping_version", policy.get("mappingVersion"))
+    say("decision", decision.get("action"))
+    say("decision_reasons", ",".join(decision.get("reasonCodes") or []) or "-")
+    say("elapsed_seconds", f"{time.monotonic() - started:.1f}")
+    ok = result.get("status") == "completed" and decision.get("action") == "release" and adapter.submits == 1
+    say("result", "OK" if ok else "FAIL adapter")
+    return 0 if ok else 4
 
 
 if __name__ == "__main__":
