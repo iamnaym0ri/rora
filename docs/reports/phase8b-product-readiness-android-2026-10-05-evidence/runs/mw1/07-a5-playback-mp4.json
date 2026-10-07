@@ -1,0 +1,206 @@
+{
+ "case": "playback",
+ "started": "2026-10-07T23:20:42.554Z",
+ "options": {
+  "thread": "210",
+  "message": "288"
+ },
+ "steps": [
+  {
+   "at": "23:20:42.964Z",
+   "label": "conversation",
+   "open": "already open"
+  },
+  {
+   "at": "23:20:44.498Z",
+   "label": "video before play",
+   "video": {
+    "state": "ready",
+    "readyState": 4,
+    "paused": true,
+    "t": 0,
+    "duration": 6.48,
+    "error": null,
+    "w": 720,
+    "h": 1560,
+    "buffered": 6.48
+   }
+  },
+  {
+   "at": "23:20:49.642Z",
+   "label": "playing (real tap on the player)",
+   "samples": [
+    {
+     "state": "ready",
+     "readyState": 3,
+     "paused": false,
+     "t": 0.17,
+     "duration": 6.48,
+     "error": null,
+     "w": 720,
+     "h": 1560,
+     "buffered": 6.48
+    },
+    {
+     "state": "ready",
+     "readyState": 4,
+     "paused": false,
+     "t": 0.67,
+     "duration": 6.48,
+     "error": null,
+     "w": 720,
+     "h": 1560,
+     "buffered": 6.48
+    },
+    {
+     "state": "ready",
+     "readyState": 4,
+     "paused": false,
+     "t": 1.19,
+     "duration": 6.48,
+     "error": null,
+     "w": 720,
+     "h": 1560,
+     "buffered": 6.48
+    },
+    {
+     "state": "ready",
+     "readyState": 4,
+     "paused": false,
+     "t": 1.7,
+     "duration": 6.48,
+     "error": null,
+     "w": 720,
+     "h": 1560,
+     "buffered": 6.48
+    },
+    {
+     "state": "ready",
+     "readyState": 4,
+     "paused": false,
+     "t": 2.22,
+     "duration": 6.48,
+     "error": null,
+     "w": 720,
+     "h": 1560,
+     "buffered": 6.48
+    },
+    {
+     "state": "ready",
+     "readyState": 4,
+     "paused": false,
+     "t": 2.75,
+     "duration": 6.48,
+     "error": null,
+     "w": 720,
+     "h": 1560,
+     "buffered": 6.48
+    },
+    {
+     "state": "ready",
+     "readyState": 4,
+     "paused": false,
+     "t": 3.27,
+     "duration": 6.48,
+     "error": null,
+     "w": 720,
+     "h": 1560,
+     "buffered": 6.48
+    },
+    {
+     "state": "ready",
+     "readyState": 4,
+     "paused": false,
+     "t": 3.78,
+     "duration": 6.48,
+     "error": null,
+     "w": 720,
+     "h": 1560,
+     "buffered": 6.48
+    }
+   ]
+  },
+  {
+   "at": "23:20:51.195Z",
+   "label": "seek to 60%",
+   "seeked": 3.89,
+   "video": {
+    "state": "ready",
+    "readyState": 4,
+    "paused": false,
+    "t": 4.91,
+    "duration": 6.48,
+    "error": null,
+    "w": 720,
+    "h": 1560,
+    "buffered": 6.48
+   }
+  },
+  {
+   "at": "23:20:52.731Z",
+   "label": "after seek",
+   "video": {
+    "state": "ready",
+    "readyState": 4,
+    "paused": false,
+    "t": 6.43,
+    "duration": 6.48,
+    "error": null,
+    "w": 720,
+    "h": 1560,
+    "buffered": 6.48
+   }
+  },
+  {
+   "at": "23:20:52.754Z",
+   "label": "media requests while playing",
+   "requests": [
+    {
+     "at": "23:20:44.800Z",
+     "status": 206,
+     "range": "bytes=32768-",
+     "contentRange": "bytes 32768-346788/346789",
+     "contentType": "video/mp4",
+     "acceptRanges": "bytes",
+     "bytes": 315065,
+     "type": "Media"
+    }
+   ]
+  },
+  {
+   "at": "23:21:01.242Z",
+   "label": "save action",
+   "menu": "tapped",
+   "before": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "after": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "packagesOnScreen": [
+    "com.rorasocial.app"
+   ]
+  },
+  {
+   "at": "23:21:01.366Z",
+   "label": "sheet closed (Back)",
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  }
+ ],
+ "network": [
+  {
+   "kind": "media",
+   "method": "GET",
+   "path": "/media/v1/o/<object>",
+   "at": "23:20:44.800Z",
+   "range": "bytes=32768-",
+   "type": "Media",
+   "status": 206,
+   "answeredMs": 773,
+   "serverDate": "Wed, 07 Oct 2026 23:20:47 GMT",
+   "contentType": "video/mp4",
+   "contentRange": "bytes 32768-346788/346789",
+   "contentLength": "314021",
+   "acceptRanges": "bytes",
+   "doneMs": 881,
+   "bytes": 315065
+  }
+ ],
+ "ended": "2026-10-07T23:21:01.369Z"
+}

@@ -5,7 +5,7 @@ Android Claude assignment (`docs/parking.md`, 5 Oct 2026, 14:52–14:54 Chicago)
 `phase8b-product-readiness-android-2026-10-05-evidence/`. **Status file:** `docs/mobile/product-readiness/android-status.json`.
 **Owner copy:** `C:\Users\Joshua\Downloads\roraDev\2026-10-05-phase8b-main-closure-android\`.
 
-**Status: LIVING REPORT, checkpoint 9 (7 Oct). Stage 2 (Main): the C6 integration `301af7af` is installed on the A16 as pr-9 (§10) and checked against the current server. Ready for the production media tests once the server releases the media-safety backend and the iPhone runs the same commit. Not `MAIN_ANDROID_READY`. Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
+**Status: LIVING REPORT, checkpoint 10 (7 Oct). Stage 2 (Main): the live media window is under way on production `ae721153` with the A16 on pr-9 = `301af7af` (§11). The Android-driven cases (A2, A3, A5, A6, and screening reuse) are done; the website and the A16's push measurements wait for the owner. Defects: F-MW2 (server: reads drop the sender's admission), F-MW1 (client: a brief duplicate row on a real tap; fix prepared). Not `MAIN_ANDROID_READY`. Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
 
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT. Tiers: *live* (real server, real app on the A16),
 *harness* (an answer injected through DevTools before the server; the case says which), *unit/contract* (node).
@@ -525,6 +525,64 @@ iPhone runs the same commit.
 Still to run on pr-9:
 - with the owner: W-M M1 (TalkBack) and M4 (a call), and the visual check of the edit UI and the down button;
 - by this track: the camera-restore device test (F-WM2a).
+
+## 11. Live media window, Android side (7 Oct): production `ae721153`, A16 pr-9 = `301af7af`
+
+**Gate.** The server released media safety (`ae721153`: server = tested `a6c22217`, website client = `301af7af`) and the
+coordinator opened the window. The A16 checks:
+- The live API's `/health` reports `deployedSha` `ae7211531cbb…`.
+- `main`'s client source differs from the A16's `301af7af` only by a new test file.
+- The A16's binding is active and phone notifications are on.
+
+**Setup.**
+- **Conversation:** a new DM **210**, mr.jj (30) → @rora (54), whose side is the website. It was started with Rora's
+  own contact search (23:07:10Z).
+- **Test media,** made for the window and benign, recorded by digest only:
+  - JPEG 86,239 B (`92dd8d68…`);
+  - WebM 177,992 B (`9dc0f6d8…`; VP8, 6 s test pattern);
+  - MP4 346,789 B (`7c1d56da…`), recorded on the A16 (H.264, 6.5 s). Its frames were checked first: the test pattern,
+    the player and status-bar icons only;
+  - a second JPEG for the offline case, 159,472 B (`9ad3ab70…`).
+- **Driving:** every case was driven through Rora's own UI with real taps (`scripts/mw-case.mjs`, `mw-common.mjs`).
+- **Window:** opened 23:07:06Z; the Android-driven cases ended 23:43:45Z.
+
+| Case | Result |
+|---|---|
+| A2 photo | **PASS.** 287: pending → "Sending…" (2.2 s) → "Checking media…" (4.3 s) → shown 1600×1200 (9.0 s); one server copy; admission → visible 4.77 s |
+| A3 video (picker) | **Released automatically; plays.** MP4 288: 19.3 s admission → visible, playable 25.1 s after the tap. WebM 290: 18.4 s, playable at 22.2 s. **Defect F-MW2 (server):** the sender saw "Awaiting review" during the automatic check (288: 6.6–23.3 s), because conversation reads drop `_moderation.admission` (brief §1) |
+| A5 playback (the A16) | **PASS.** 288 and 290 play from a real tap; a seek to 60% fires `seeked` and plays on; the API answers 206 with `Content-Range`. Save opens Rora's Export panel, which downloads the file; "Share or save a copy" opens Android's share sheet, closed with nothing saved. The recipient side on the website is the owner's check |
+| A6 text while media is checked | **PASS.** 289 was sent 3.9 s after the MP4, while the MP4 was checked; sent in 1.2 s, never waiting for the video |
+| A6 restart | **PASS.** Rora was stopped and relaunched while 290 was checked: one row, nothing resent, released and playable |
+| A6 Remove | **PASS.** A media send held on the phone before it left (its POST never reached the server), then Rora restarted. The row said "Pick the same file again to finish sending, or remove it." Remove from this phone → Confirm delete: cancel 200 `cancelled`, the row gone, the caption back in the composer, no server copy |
+| A6 offline and reconnect | **PASS.** 292 stayed pending, never "sent", through 11 s offline. After reconnecting it was sent once under the same operation, released after 2.95 s and shown |
+| Screening reuse (same user, identical file) | Photo 2.31 s (new: 2.95–4.77 s); WebM 4.26 s (new: 18.39 s) |
+| A7 | @rora on the website as recipient: the server correlates its records (ids in the brief). The A16 as recipient: waits for the owner's sends from the website (the A16's push watcher is running) |
+| A8 (278) | Waits for an authorized reviewer (held-media queue). 278 still reads `quarantined` / `under_review_notice` |
+
+The sender saw each release 1.6–2.2 s after the server's `visibleAt`, so even a 2.3 s check flashed "Checking media…".
+The server's clock ran 1.56–2.13 s ahead of the laptop. Timings, ids and operations for the server are in
+`phase8b-product-readiness-android-2026-10-05-evidence/server-brief-media-window-2026-10-07.md`.
+
+**F-MW1, a client defect: prepared, not installed.**
+- **Seen:** a text sent by a real tap showed two pending rows for about a second, the pending row (`tmp_…`) and the
+  journal's copy (`tmp_saved_<op>`). The server stored one copy. A/B: 293 by a script click showed one row; 294 by a
+  real tap showed two.
+- **Cause:** `sendMainMessage` writes the submission's journal row (`prepare`) before its job joins the queue. A real tap
+  renders inside its own event, in between, so the saved-submission recovery effect took the screen's own new
+  submission for one left by an earlier session. The retry of a kept refusal had the same gap. The earlier pr-9 send
+  cases pressed Send with a script click and could not see it.
+- **Fix:** on local `android/c7-mw-fixes` `20bfa8ee`, together with `5099ed31`, the planned hardening of Back against
+  `idx: NaN`.
+  - Contract tests 268/268, including replay tests that fail without the fix; mobile 203 passed, 3 skipped; legal guard
+    2/2; mobile build and bundle assertion pass.
+  - Not published or installed until the next coordinated batch.
+
+**Still to do with the owner.**
+1. On the website as @rora: open the conversation from mr.jj; its photos show and videos 288, 290 and 295 play (A5,
+   recipient side).
+2. With the A16 in the background: send a photo, then a short video, from the website to mr.jj. The watcher records the
+   pushes (none before release, exactly one each after) (A7 on a phone).
+3. Then the A16 opens the received media (A5, Android recipient side).
 
 Owner cleanups still open from earlier rounds: discard the unsent "Shared from Rora" compose in iOS Mail (iMac) and any
 "[8B test] share check" Gmail drafts on the A16.

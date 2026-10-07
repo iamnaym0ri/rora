@@ -1,0 +1,237 @@
+{
+ "case": "photo",
+ "started": "2026-10-07T23:18:18.815Z",
+ "options": {
+  "thread": "210",
+  "tile": "Photo.*5:57"
+ },
+ "steps": [
+  {
+   "at": "23:18:19.223Z",
+   "label": "conversation",
+   "open": "already open"
+  },
+  {
+   "at": "23:18:28.958Z",
+   "label": "chosen in the photo picker",
+   "result": "attached",
+   "tile": "Photo taken on Oct 7, 2026 5:57 PM",
+   "confirm": "Done",
+   "files": 1
+  },
+  {
+   "at": "23:18:29.374Z",
+   "label": "send tapped",
+   "cue": "[8B test] MW A2 photo 231828"
+  },
+  {
+   "at": "23:18:29.397Z",
+   "label": "row",
+   "atMs": 159,
+   "rows": [
+    {
+     "id": "tmp_1791415110874_devy40",
+     "caption": "[8B test] MW A2 photo 231828",
+     "state": "pending",
+     "media": "plain chip"
+    }
+   ]
+  },
+  {
+   "at": "23:18:31.396Z",
+   "label": "row",
+   "atMs": 2158,
+   "rows": [
+    {
+     "id": "291",
+     "caption": "[8B test] MW A2 photo 231828",
+     "state": "sent",
+     "status": "Sending…",
+     "media": "plain chip"
+    }
+   ]
+  },
+  {
+   "at": "23:18:33.776Z",
+   "label": "row",
+   "atMs": 4538,
+   "rows": [
+    {
+     "id": "291",
+     "caption": "[8B test] MW A2 photo 231828",
+     "state": "sent",
+     "status": "Checking media…",
+     "media": "plain chip"
+    }
+   ]
+  },
+  {
+   "at": "23:18:35.458Z",
+   "label": "row",
+   "atMs": 6220,
+   "rows": [
+    {
+     "id": "291",
+     "caption": "[8B test] MW A2 photo 231828",
+     "state": "sent",
+     "media": "picture loading"
+    }
+   ]
+  },
+  {
+   "at": "23:18:36.127Z",
+   "label": "row",
+   "atMs": 6889,
+   "rows": [
+    {
+     "id": "291",
+     "caption": "[8B test] MW A2 photo 231828",
+     "state": "sent",
+     "media": "picture shown 1600x1200 (blob)"
+    }
+   ]
+  },
+  {
+   "at": "23:18:37.832Z",
+   "label": "server copies (expected one each)",
+   "media": [
+    {
+     "id": 291,
+     "createdAt": "2026-10-07T23:18:32.588+00:00",
+     "visibleAt": "2026-10-07T23:18:34.93809+00:00",
+     "admission": null,
+     "moderationState": "visible",
+     "viewerVisibility": "full",
+     "attachments": [
+      {
+       "type": "image/jpeg",
+       "size": 77878
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "cue": "[8B test] MW A2 photo 231828",
+ "sendTapAt": "2026-10-07T23:18:29.374Z",
+ "settledAt": "2026-10-07T23:18:36.127Z",
+ "network": [
+  {
+   "kind": "thread",
+   "method": "GET",
+   "path": "/rora/main/messages/threads/210",
+   "at": "23:18:25.262Z",
+   "type": "XHR",
+   "status": 200,
+   "answeredMs": 1,
+   "serverDate": "Wed, 07 Oct 2026 23:18:25 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 2,
+   "bytes": 1641,
+   "summary": []
+  },
+  {
+   "kind": "post",
+   "method": "POST",
+   "path": "/rora/main/push/installations",
+   "at": "23:18:29.207Z",
+   "type": "XHR",
+   "status": 200,
+   "answeredMs": 527,
+   "serverDate": "Wed, 07 Oct 2026 23:18:31 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 531,
+   "bytes": 1198
+  },
+  {
+   "kind": "send",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "at": "23:18:29.665Z",
+   "op": "50264961",
+   "type": "XHR",
+   "status": 201,
+   "answeredMs": 1658,
+   "serverDate": "Wed, 07 Oct 2026 23:18:32 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 1662,
+   "bytes": 2017,
+   "summary": {
+    "id": 291,
+    "createdAt": "2026-10-07T23:18:32.588+00:00",
+    "visibleAt": null,
+    "admission": {
+     "state": "checking",
+     "since": "2026-10-07T23:18:32.627642+00:00",
+     "reasonCode": null
+    },
+    "moderationState": "soft_hidden",
+    "viewerVisibility": "under_review_notice",
+    "attachments": [
+     {
+      "type": "image/jpeg",
+      "size": 77878
+     }
+    ]
+   }
+  },
+  {
+   "kind": "thread",
+   "method": "GET",
+   "path": "/rora/main/messages/threads/210",
+   "at": "23:18:34.658Z",
+   "type": "XHR",
+   "status": 200,
+   "answeredMs": 655,
+   "serverDate": "Wed, 07 Oct 2026 23:18:36 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 658,
+   "bytes": 2968,
+   "summary": [
+    {
+     "id": 291,
+     "createdAt": "2026-10-07T23:18:32.588+00:00",
+     "visibleAt": "2026-10-07T23:18:34.93809+00:00",
+     "admission": null,
+     "moderationState": "visible",
+     "viewerVisibility": "full",
+     "attachments": [
+      {
+       "type": "image/jpeg",
+       "size": 77878
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "media",
+   "method": "GET",
+   "path": "/media/v1/o/<object>",
+   "at": "23:18:35.331Z",
+   "type": "Fetch",
+   "status": 200,
+   "answeredMs": 707,
+   "serverDate": "Wed, 07 Oct 2026 23:18:37 GMT",
+   "contentType": "image/jpeg",
+   "contentLength": "77878",
+   "acceptRanges": "bytes",
+   "doneMs": 722,
+   "bytes": 78665
+  },
+  {
+   "kind": "thread",
+   "method": "GET",
+   "path": "/rora/main/messages/threads/210",
+   "at": "23:18:37.144Z",
+   "type": "Fetch",
+   "status": 200,
+   "answeredMs": 660,
+   "serverDate": "Wed, 07 Oct 2026 23:18:39 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 687,
+   "bytes": 2201
+  }
+ ],
+ "ended": "2026-10-07T23:18:37.840Z"
+}
