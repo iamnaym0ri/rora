@@ -262,3 +262,18 @@ After an admission or job insert commits, the API calls `POST {EMBED_WORKER_URL}
 | **MSG** (messaging and upload) | `backend-logic/roraArch/**`, `backend-logic/shared/**` (except `shared/legal/**`), `backend-logic/middlewares/**`, `backend-logic/pushArch/**`, `backend-logic/realtimeArch/**`, `backend-logic/server.js`, their tests |
 | **MOD** (moderation, Verse and media) | `backend-logic/moderationArch/**`, `backend-logic/verseArch/**`, `backend-logic/mediaArch/**`, `rora-admin-portal/**`, their tests |
 | **LEAD** | `shared/legal/release.json` bindings, `docs/**`, integration, production reads, provider probes, the release package, the C6 patch |
+
+## 7. As-built deltas (2026-10-07; these supersede the sections above where they differ)
+
+- **Holds are enforced by the database for any media-bearing insert** (migration 04), whether or not the API sent an envelope. API metadata only adds detail; origin is `db_default` or `api`. One job per checking admission (`moderation_media_jobs.media_url = 'admission:<id>'`).
+- **Slot subjects:** one subject per slot, `subject_id` = key or `key:<slot>`, where the slot is the target column or last path element. API slot inserts are allowed by an INSERT-only grant, constrained by the write guard. `main_group_avatar` was added.
+- **Restricted check:** `media_safety_admission_restricted_v1` also counts an admission's own hold reason and assessment codes. `human_decision.restricted` is recorded on the restricted path.
+- **Worker:** uses the DB claim/decide/fail/active-policy functions when present, so it can run as `rora_media_worker`.
+  - Retries with a pending capability do not consume attempts.
+  - `retryAfterSeconds` decimals are accepted.
+  - Posts are screened only while under an active machine hold, so visible posts are never re-screened incidentally.
+- **Upload classes:** DMs and Verse chat accept images and video only (D-010); audio, PDF and text are refused at the parser. Channel Hub and Resources keep PDF/text under human review.
+- **Mature rules:** a MATURE relaxation returns `classify_mature` (held at launch), never `pass`, in both JS and Python, with parity proven.
+- **Release effects:** `verseArch/services/mediaReleaseEffects.js` handles Verse subjects; the drainer loads it before its first claim. A canonical Verse visual is written through the canonical configuration writer (the DB records `canonicalWriter=true`).
+- **Errors:** RMS01 (release required), RMS02 (write forbidden), RMS03 (automated result invalid), RMS10 (operation cancelled), `safety_operator_session_required`.
+- **Migration 15** (stage lifetime) and the decision function changes are listed in `RELEASE-PACKAGE.md`.

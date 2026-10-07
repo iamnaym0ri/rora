@@ -32,6 +32,9 @@ All migrations are in `backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_<nn>_*.
 | 12 | storage_quicktime | Adds `video/quicktime` to bucket `rora-media`; refuses to run unless 04 is installed | Listed separately: storage configuration |
 | 13 | child_safety | `origin`, `resolved_by`, `acknowledged_by` (no backfill); one-open-case index (counts duplicates first, refuses rather than merging; production has 0); disabled reporting outbox | **★ child-safety records, new constraint** |
 | 14 | media_worker_role | `rora_media_worker` (no login, no RLS bypass, function-only access) | **★ role and grants.** The login credential is an operator cutover step later |
+| 15 | stage_lifetime | `claim_expired_media_uploads_v1` keeps stages an open admission references; slot release publishes the stage before installing | **★ changes the cleanup behaviour of an existing function** (rollback restores the exact original) |
+
+Final rehearsal counts are in §6.
 
 **Rollback notes.**
 - Rollbacks for 01, 06, 10, 11 and 13 refuse to discard records unless `SET rora.media_safety_rollback_discard='yes'` is given.
@@ -48,12 +51,14 @@ All migrations are in `backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_<nn>_*.
 | `adorable-analysis` | `sleepApplication` | Optional later step (WORKER-WAKE-AND-COST.md) |
 | `rora` | `RORA_MEDIA_ADMISSION_MODE` | Unset means `enforce`. Rollback values: `hold_all`, `refuse_new` |
 | `rora`, `adorable-analysis` | `RORA_MATURE_VERSES_ENABLED` | Must remain **unset/false** |
+| `rora` | `RORA_MEDIA_RELEASE_DRAINER` | Optional; unset means on. Set `false` only to stop release delivery (held items stay held) |
+| `rora` | `VARIANT_AUTHORITY_AWARE_WRITERS_ENABLED` | Already on in production (`/health`); canonical Verse visuals need it |
 | Storage | bucket `rora-media` `allowed_mime_types` adds `video/quicktime` | Applied by migration together with admission, never alone |
 
 ## 4. Order of operations in the window
 
 1. Confirm no device measurement is running. Record the baseline (health SHAs, job queue empty or known).
-2. Apply the migrations in rehearsed order (additive first; ★ items only with the owner's recorded approval).
+2. Apply migrations 01–15 in order. 01, 10 and 11 must precede the API, because the account-deletion manifest names their tables. 12 (QuickTime) refuses to run without 04. ★ items need the owner's recorded approval. All of 01–15 are required for admission; there is no partial set.
 3. Deploy the worker (new adapters; reads new tables/functions; inert until admission rows exist).
 4. Deploy API + dispatcher (admission on in `enforce` mode).
 5. Add the worker credential (if supplied) and restart the worker only.
