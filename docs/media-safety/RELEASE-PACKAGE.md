@@ -11,7 +11,7 @@ The candidate for API, dispatcher and worker is `server/media-safety-implementat
 | API `rora` | `256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1` | `server/media-safety-implementation` head | Manual deploy of the pinned commit; autodeploy stays off |
 | Dispatcher `push dispatcher` | `256b58db…` | same commit as the API | Push arming changed (held rows arm no job; release re-arms once) |
 | Worker `adorable-analysis` | `1941fe5ef4d6d41136f347e2a6946315b646930c` | same branch head | Legal bindings already rebuilt (`ff7fb46f`); `releaseGuard` passes |
-| Website (Vercel `rora`) | `e913970e5d3b1c832f7a988f547eb0faa2b8b3f5` | `server/c6-media-admission` merged into published C6 | Only with the phones' C6 build; see DEVICE-HANDOFF §1 |
+| Website (Vercel `rora`) | `e913970e5d3b1c832f7a988f547eb0faa2b8b3f5` | `server/c6-integration` `301af7af` (C6 + the admission client), once Android fast-forwards its branch to it | Only with the phones' build of that commit; see DEVICE-HANDOFF §1 |
 | Landing, waitlist | unchanged | **not released** | |
 
 ## 2. Migrations (rehearsed locally; applied only in the release window)
@@ -108,13 +108,35 @@ Artifact sha256s are in the plan receipt and are printed by every run.
 
 ## 4. Order of operations in the window
 
+0. **Release merge (prepared, §4a).** Production deploys from `main`. Fast-forward `main` to the prepared `server/media-safety-release` only in the window: `git push origin origin/server/media-safety-release:main`. Autodeploy is off, so this deploys nothing by itself. Never merge the server branch into `main` by hand (§4a explains why).
 1. Confirm no device measurement is running. Record the baseline (health SHAs, job queue empty or known).
 2. Apply migrations 01–15 with the driver: `plan`, then `apply --confirm MEDIA_SAFETY_2026-10-06`, which ends in `verify`. Keep the three receipts. 01, 10 and 11 must precede the API, because the account-deletion manifest names their tables. 12 (QuickTime) refuses to run without 04. The ★ approval is recorded in §2. All of 01–15 are required for admission; there is no partial set.
 3. Deploy the worker (new adapters; it reads the new tables and functions and is inert until admission rows exist). This is a manual deploy of the pinned commit; Railway autodeploy stays off.
 4. Deploy API + dispatcher (admission on in `enforce` mode).
-5. Add the worker credential (if supplied) and restart the worker only.
+5. Add the worker credential (if supplied) and restart the worker only. Then, where the worker runs, run `python3 tools/verify_video_setup.py --adapter`. It screens one benign synthetic 3-second clip through the worker's own adapter, mapping and decision, and should end in `decision: release` and `result: OK`. Before the window, the same check can run on the server with the key in `~/.config/rora-secrets/video-intelligence-sa.json`: `RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_FILE=$HOME/.config/rora-secrets/video-intelligence-sa.json python3 -I embed-worker/tools/verify_video_setup.py --adapter`.
 6. Smoke test: a benign image DM between test accounts, by the device leads in the window, produces checking → released with exactly one notification. A video DM is held → automatic once Video Intelligence is validated, otherwise "Awaiting review".
 7. Website release only if the C6 shared JS is part of the batch.
+
+## 4a. The release merge into `main` (preflight 2026-10-07)
+
+`main` (`e913970e`) and this branch share no recent history. `main` reached the deployed code (`256b58db`) through its own commits, while the server track reached a byte-identical `backend-logic`, `embed-worker`, `shared` and admin portal through others. A plain `git merge` therefore reports **23 conflicts**: backend moderation and messaging files, the portal dist, `shared/legal/release.json`, `attachmentTypes`, and four Phase 8B status documents.
+
+**The trap.** Git also auto-merged one file *without* a conflict into code that cannot run: `backend-logic/roraArch/contracts/messageCursor.js` came out with two `export function beforeMessageCursor` declarations. That is `SyntaxError: Identifier 'beforeMessageCursor' has already been declared`, so the API would not boot.
+
+**The prepared resolution** (`origin/server/media-safety-release`) is a merge commit whose parents are `main` and this branch's head:
+- Every server file in `main` equals this branch's base, so each conflict takes this branch's version.
+- The four status documents take the server track's later (6 Oct) revisions.
+- `messageCursor.js` takes this branch's version.
+
+The result's **tree is identical to this branch's tree**: `main` contributes nothing that this branch lacks. Check before pushing it to `main`:
+
+```
+git fetch origin
+git merge-base --is-ancestor origin/main origin/server/media-safety-release && echo "main is contained"
+test "$(git rev-parse origin/server/media-safety-release^{tree})" = "$(git rev-parse origin/server/media-safety-implementation^{tree})" && echo "tree identical to the tested branch"
+```
+
+If `main` moves before the window, regenerate the merge the same way and repeat both checks.
 
 ## 5. Admission-preserving rollback (never publish-first)
 

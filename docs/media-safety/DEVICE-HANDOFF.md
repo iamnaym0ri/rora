@@ -4,28 +4,50 @@
 
 ## 1. Client patch (shared JS, Android-owned)
 
-**Base and status (2026-10-07)**
-- **Pushed, guarded:** `origin/server/c6-media-admission` at `fd6aad99066450597e195c26de7233a2f0428632`.
-  - It is the four patches on top of the Android branch head `d1483fb4`, which is C5 `be3ba72d` plus docs and the deployment-guard merge `80daac4b`. No client source differs from C5.
-  - It carries `git.deploymentEnabled:false` for `rora-frontend`, `rora-landing` and `rora-waitlist`, and it touches no `vercel.json`.
-  - Both phones are on C5 plus guards (`ios/phase-8b-device-testing` = C5 + guard), so this one branch serves both.
-- **C6 is still unpublished** on the Android laptop: `eb337382`, "C6 prepared locally (unpublished)". The C5 send/journal files are blob-identical to what the server analysed.
-- **Patch files:** the same series is exported to the owner folder as `c6-media-admission-patches/0001…0004.patch` with `SHA256SUMS` (same content, earlier SHAs on the unpushed C5 base).
+**Status (2026-10-07, evening): integrated, ready for Android's review**
+- **Android published C6:** `origin/android/phase8b-device-testing` at `490eeb24` (merge `0bed06c2` plus docs), fast-forward, guarded.
+- **Integrated commit:** `origin/server/c6-integration` at **`301af7af1c93cc6fc9a152dbb9da6d00ee80245c`**.
+  - It merges `490eeb24` (C6) with `server/c6-media-admission` `fd6aad99` (the four patches below).
+  - The Android branch was not written to.
+  - All three Vercel guards are intact.
+- **Checks on `301af7af`:**
+  - `test:account-state` 265/265 (C6: 261);
+  - `test:mobile` 202 passed, 3 skipped (C6: 188 passed, 3 skipped);
+  - legal guard 2/2;
+  - `vite build` plus the private-data-plane bundle assertion pass.
+- **Android's next step:** review `301af7af`, then fast-forward its branch: `git fetch origin && git merge --ff-only origin/server/c6-integration && git push origin HEAD:android/phase8b-device-testing`. Both phones then build from that one commit.
 
-**The one remaining step: Android publishes C6 to its guarded branch**
+**How Android's three overlap points were resolved**
+1. **Settle by operation id, never by text (F-WA1).**
+   - `reconcileSends` still asks the server by operation id.
+   - C6's copy hiding (`sendCopies.js`) assumed one submission per conversation. With per-conversation queues, several can be on their way at once, so a copy already settled by id to its own send is never taken by another (`settledSendIdsRef`).
+   - The new test's negative control shows the second of two identical messages vanished while the first waited, without the guard.
+2. **Delete message and Remove from this phone are one action** (`deleteFailedMainMessage`, in the message's actions menu).
+   - The label follows the row: "Remove from this phone" when the outcome is unknown ("Not confirmed"), "Delete message" when it is "Not sent".
+   - A refused or never-posted message is dropped, and nothing is sent.
+   - One whose operation the journal still holds is cancelled on the server first:
+     - cancelled: its words return to an empty composer;
+     - committed: it shows as sent, never "recalled";
+     - no answer: it goes from this phone.
+   - On an API without the cancel route (before the release), the row is dropped locally, as C6's delete did.
+3. **The sender's inline video and picture.**
+   - While the server checks, holds or refused the media, there is no player, picture or link.
+   - The server's admission state is the status line: "Sending…", "Checking media…", "Awaiting review", "Not delivered".
+   - A plain 404 keeps the player's own failure text ("Video could not play…"), never "review".
 
-The server never writes to the Android branch. Integration happens on a new server branch, so C6 is never overwritten. On the Android laptop:
-1. `git fetch origin`.
-2. Confirm the local C6 branch contains `80daac4b`, i.e. the guard is present: `git merge-base --is-ancestor 80daac4b HEAD`.
-3. Publish fast-forward only: `git push origin HEAD:android/phase8b-device-testing`. Never `--force`. If the push is rejected, `git pull --rebase origin android/phase8b-device-testing` first.
+**Two defects found and fixed during integration (in `301af7af`)**
+- **Refusals of a saved send were never released.** With save-before-send, a plain refusal of a message's first POST (400/403/404/413/415/422, e.g. a proxy's 413) was never released, because `run()` got no snapshot. "First POST" is now tracked explicitly, and a refused check after a lost answer still never releases. Regression test with a negative control.
+- **A cancelled send could be re-sent.** A send the server reports cancelled now disappears instead of offering a tap that would send it again.
 
-Then the server lead integrates without overwriting:
-1. Create `server/c6-integration` from the published C6.
-2. Merge `origin/server/c6-media-admission`, resolving `MessagesSection.jsx` against F-WA1 (notes below).
-3. Run `mediaAdmissionClient` (12), `messagesSendReconcile` (7) and `attachmentTypes` (9), the platform and contract suites, and `vite build`.
-4. Push only that integration branch.
+**C6's own tests**
+- `failedSendsPersist` (now 18), `sendCopies` (now 15) and `messagesSendReconcile` replay the component's decisions and check its wiring. They are ported to the merged send model, and their scenarios are unchanged with two deliberate exceptions:
+  - A refusal the journal keeps (409) no longer holds back the conversation's later message.
+  - Deleting that refusal cancels it on the server.
+- One case is added: a message removed after it was in fact committed shows as sent.
 
-Android reviews it and fast-forwards its own branch. Both phones then build C6 from the same commit.
+**Earlier stages of the same patch**
+- **Pushed, guarded:** `origin/server/c6-media-admission` `fd6aad99` (on `d1483fb4` = C5 + guards).
+- **Patch files:** `c6-media-admission-patches/0001…0004.patch` with `SHA256SUMS`, same content.
 
 **Patches**
 1. `0001`: per-submission journal, per-conversation queues, typed answers, Remove from this phone, admission labels, `_moderation`/`visibleAt` passthrough, capability `dm-media-admission-1`.
@@ -40,7 +62,7 @@ Android reviews it and fast-forwards its own branch. Both phones then build C6 f
 - Platform suite 165/170 and contracts 196/197, with only C5's pre-existing failures (`protectedMedia` camera test, `accessibility`).
 - `vite build` passes.
 
-**Rebase notes for Android**
+**Rebase notes for Android (done in `301af7af`; kept for the record)**
 - **Overlap:** the local F-WA1 fix (sender's message shown twice after a lost answer) is in `MessagesSection.jsx` `reconcileSends`/`deliverQueuedMessage`, which `0001` restructures. Keep F-WA1's intent: settle by operation id and never by text.
 - Re-run `messagesSendReconcile.test.mjs` after the merge.
 - If C6 changed `reliableActions`/`useReliableAction`/`reliableSendPolicy`, merge at function level. The server answers in `CLIENT-CONTRACT-C6.md` §1 are fixed.
@@ -61,7 +83,7 @@ Android reviews it and fast-forwards its own branch. Both phones then build C6 f
 
 **With C6 installed**
 1. Open thread 2. The leftover row shows "Not confirmed".
-2. Tap **Remove from this phone**. The server answers `cancelled`, the row disappears and the six-character caption returns to the composer.
+2. Tap the row to show its actions and choose **Remove from this phone** (on a computer, hover the row). The server answers `cancelled`, the row disappears and the six-character caption returns to the composer.
 3. To send the video, pick it again. That is a new submission: QuickTime is admitted and held until checked.
 
 **Before C6:** use another conversation, or wait for the C5 journal TTL (about 2026-10-13).

@@ -79,7 +79,7 @@ Recipient: held items are never returned. A released item arrives through the no
 4. **Exit from exhausted unknown.** The actions are:
    - **Check again:** GET status. Consumes no attempts.
    - **Retry:** same operation and files, if attempts remain or the server answered `outcome_unknown` / transient.
-   - **Remove from this phone:** POST `/cancel`.
+   - **Remove from this phone:** POST `/cancel`. As integrated with C6 (`301af7af`), this is the row's one delete action in its actions menu (C6's "Delete message" for a "Not sent" row, which sends nothing). An API without the cancel route answers a bare 404, and the row is then dropped locally.
      - `cancelled` → remove the row and restore the text to the composer.
      - `committed` → show the real message state; offer delete.
      - Offline → mark the row `remove_pending` (hidden) and resolve on reconnect. Copy: "Removed from this phone. If Rora already received it, it will still appear."
@@ -112,7 +112,7 @@ Recipient: held items are never returned. A released item arrives through the no
 - **Do not** clear app data, uninstall, or resend under a new key.
 - **With C6 installed:**
   1. Open thread 2. The row shows "Not confirmed".
-  2. Tap **Remove from this phone**.
+  2. Tap the row to show its actions and choose **Remove from this phone**.
   3. The server answers `cancelled` (no receipt exists), the row is removed, and the six-character caption returns to the composer.
   4. To send the video, pick it again. That is a new submission and passes through admission with QuickTime now allowed.
 - **Before C6:** use a different conversation for tests, or wait for the C5 journal TTL (about 2026-10-13 17:57Z).
