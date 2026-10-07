@@ -1,0 +1,70 @@
+{
+ "scenario": "twins",
+ "thread": 2,
+ "started": "2026-10-07T21:00:00.161Z",
+ "log": [
+  "21:00:00.421Z attached to pid 11380; scenario twins",
+  "21:00:06.057Z thread row tapped; 162 rows; conversation on screen",
+  "21:00:06.334Z send: sent",
+  "21:00:06.764Z send twin: sent"
+ ],
+ "network": [
+  "21:00:06.341Z send POST (operation 767091b9)",
+  "21:00:07.280Z send POST (operation c692028a)",
+  "21:00:07.477Z thread full limit=163",
+  "21:00:08.480Z thread full limit=164",
+  "21:00:09.811Z thread full limit=60",
+  "21:00:12.154Z operation check",
+  "21:00:12.887Z operation check"
+ ],
+ "pid": "11380",
+ "before": {
+  "older": "more",
+  "button": false,
+  "rows": 162
+ },
+ "operations": [
+  "767091b9-a0b4-4050-9675-6c513b4d3eca",
+  "c692028a-de51-4737-9130-fb1c7ee1855e"
+ ],
+ "watch": {
+  "timeline": [
+   "+84ms [\"pending\",\"pending\"]",
+   "+584ms [\"sent\",\"pending\"]",
+   "+1365ms [\"sent\",\"sent\"]"
+  ],
+  "final": "[\"sent\",\"sent\"]",
+  "maxCopies": 2,
+  "moreThanExpectedMs": 0
+ },
+ "after": [
+  "sent",
+  "sent"
+ ],
+ "server": {
+  "count": 2,
+  "ids": [
+   281,
+   282
+  ],
+  "attachments": [
+   0,
+   0
+  ]
+ },
+ "operationsResolved": [
+  {
+   "operation": "767091b9",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  },
+  {
+   "operation": "c692028a",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  }
+ ],
+ "ended": "2026-10-07T21:00:13.610Z"
+}

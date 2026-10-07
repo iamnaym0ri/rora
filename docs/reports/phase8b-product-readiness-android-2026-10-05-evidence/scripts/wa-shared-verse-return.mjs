@@ -33,8 +33,14 @@ const state = async (label) => {
 };
 
 try {
-  await ev(`(() => { try { sessionStorage.setItem('main.messages.openThreadId', '2'); } catch {} history.pushState({}, '', '/main/messages'); dispatchEvent(new PopStateEvent('popstate')); })()`);
-  await until(`document.querySelector('.main-messages-center .main-chat-body .main-chat-row')`);
+  // Reached the way a person does, through the app's own navigation, so every history entry is React Router's
+  // (a harness pushState without an index made the next push NaN, and NaN read as "nothing behind": 7 Oct).
+  // Run after a cold start (launch-probe.mjs or a relaunch): Messages from the dock, then the conversation's row.
+  await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => (x.getAttribute('aria-label') || '').startsWith('Messages') && x.getBoundingClientRect().width > 0); b?.click(); return Boolean(b); })()`);
+  await sleep(3000);
+  await ev(`(() => { const r = [...document.querySelectorAll('.main-thread-row')].find((x) => { const f = Object.keys(x).find((k) => k.startsWith('__reactFiber$')); return f && String(x[f]?.key) === '2'; }); r?.click(); return Boolean(r); })()`);
+  await until(`(() => { const c = document.querySelector('.main-messages-center'); const b = c ? c.getBoundingClientRect() : null; return b && b.width > 0 && document.querySelector('.main-messages-center .main-chat-body .main-chat-row'); })()`);
+  out.historyAtConversation = JSON.parse(await ev(`JSON.stringify({ idx: Number.isFinite(history.state?.idx) ? history.state.idx : String(history.state?.idx), length: history.length })`));
   await sleep(2400);
   // Older pages by scrolling to the top until the shared message is loaded.
   for (let i = 0; i < 8; i += 1) {

@@ -1,0 +1,85 @@
+{
+ "started": "2026-10-07T21:00:39.577Z",
+ "cue": "[8B test] C6 photo 210039",
+ "steps": [
+  {
+   "at": "21:00:47.794Z",
+   "label": "attachment sheet",
+   "options": [
+    "Take photo",
+    "Choose photos or videos",
+    "Choose files"
+   ],
+   "accept": "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov"
+  },
+  {
+   "at": "21:00:57.607Z",
+   "label": "picked",
+   "files": [
+    "Remove 54.png"
+   ]
+  },
+  {
+   "at": "21:00:57.727Z",
+   "label": "row",
+   "atMs": 30,
+   "row": []
+  },
+  {
+   "at": "21:00:58.145Z",
+   "label": "row",
+   "atMs": 448,
+   "row": [
+    {
+     "state": "pending",
+     "status": null,
+     "picture": "none"
+    }
+   ]
+  },
+  {
+   "at": "21:00:59.689Z",
+   "label": "row",
+   "atMs": 1992,
+   "row": [
+    {
+     "state": "sent",
+     "status": null,
+     "picture": "loading"
+    }
+   ]
+  },
+  {
+   "at": "21:01:00.582Z",
+   "label": "row",
+   "atMs": 2885,
+   "row": [
+    {
+     "state": "sent",
+     "status": null,
+     "picture": "shown 96x96"
+    }
+   ]
+  },
+  {
+   "at": "21:01:01.288Z",
+   "label": "server",
+   "copies": [
+    {
+     "id": 283,
+     "attachments": [
+      "image/png"
+     ],
+     "moderation": [
+      "moderationState",
+      "reportable",
+      "reportTarget",
+      "viewerVisibility",
+      "removalReasonCode"
+     ]
+    }
+   ]
+  }
+ ],
+ "ended": "2026-10-07T21:01:01.392Z"
+}

@@ -8,7 +8,7 @@ import { adb, attach, sleep } from './cdp.mjs';
 
 const OUT = process.argv[2];
 const PKG = 'com.rorasocial.app';
-const TEXT = `[8B test] WM1 refused ${new Date().toISOString().slice(11, 19).replace(/:/g, '')}`;
+const TEXT = `[8B test] C6 refused ${new Date().toISOString().slice(11, 19).replace(/:/g, '')}`;
 const out = { started: new Date().toISOString(), cue: TEXT, steps: [] };
 let s = null;
 const ev = (e) => s.eval(e);
