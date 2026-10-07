@@ -19,5 +19,6 @@ DO $$ BEGIN
   END IF;
 END $$;
 DROP FUNCTION IF EXISTS public.media_safety_restricted_subject_v1(text, text);
+DROP FUNCTION IF EXISTS public.media_safety_jsonb_set_path_v1(jsonb, text[], jsonb);
 
 COMMIT;

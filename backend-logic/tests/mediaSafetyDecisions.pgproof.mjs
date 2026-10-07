@@ -336,6 +336,53 @@ await proof.check("slot release: a profile picture waits in pending_target; rele
   return { installed: "/media/owned/newer", supersede: true };
 });
 
+await proof.check("one subject per slot: '<key>:<slot>' ids; the suffix must name the target's field; a banner never supersedes a pending profile picture", async () => {
+  const svc = await asApiRole(env, DB, "service_role");
+  let pic; let banner;
+  try {
+    const p1 = slotRow("user_profile", `${A}:profile_picture`, "d1".repeat(32), A, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value: "/media/owned/pic" });
+    pic = (await svc.query(p1.sql, p1.params)).rows[0];
+    const wrong = slotRow("user_profile", `${A}:banner_picture`, "d2".repeat(32), A, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value: "/media/owned/x" });
+    await rejects(() => svc.query(wrong.sql, wrong.params), /media_admission_write_forbidden/);
+    const otherKey = slotRow("user_profile", `${B}:profile_picture`, "d3".repeat(32), A, { table: "user_profiles", key: { user_id: A }, column: "profile_picture", value: "/media/owned/x" });
+    await rejects(() => svc.query(otherKey.sql, otherKey.params), /media_admission_write_forbidden/);
+    const b1 = slotRow("user_profile", `${A}:banner_picture`, "d4".repeat(32), A, { table: "user_profiles", key: { user_id: A }, column: "banner_picture", value: "/media/owned/banner" });
+    banner = (await svc.query(b1.sql, b1.params)).rows[0];
+  } finally { await svc.end(); }
+  assert.equal((await one(`SELECT state FROM media_admissions WHERE id=$1`, [pic.id])).state, "awaiting_review", "the banner did not supersede the picture");
+  assert.equal((await human("mod", banner, "clear")).outcome, "released");
+  assert.equal((await human("mod", pic, "clear")).outcome, "released");
+  const prof = await one(`SELECT profile_picture, banner_picture FROM user_profiles WHERE user_id=$1`, [A]);
+  assert.deepEqual(prof, { profile_picture: "/media/owned/pic", banner_picture: "/media/owned/banner" });
+  return { picture: pic.subject_id, banner: banner.subject_id, installed: prof };
+});
+
+await proof.check("Verse visual '<verseId>:hero' (path showcase.hero): installed into builder_config; a canonical Verse is left to the canonical writer (no VL018)", async () => {
+  const plain = await one(`INSERT INTO verses (compiled_payload, slug, owner_user_id, builder_config) VALUES ('{}','ms-visual-plain',$1,'{}') RETURNING verse_id`, [A]);
+  const canon = await one(`INSERT INTO verses (compiled_payload, slug, owner_user_id, builder_config) VALUES ('{}','ms-visual-canon',$1,'{"showcase":{"hero":"/old"}}') RETURNING verse_id`, [A]);
+  await c.query(`INSERT INTO verse_configs (verse_id, schema_version, config, config_hash, effective_hash, config_authority) VALUES ($1,1,'{}',repeat('a',64),repeat('b',64),'canonical')`, [canon.verse_id]);
+  const svc = await asApiRole(env, DB, "service_role");
+  const rows = {};
+  try {
+    for (const [name, v] of [["plain", plain.verse_id], ["canon", canon.verse_id]]) {
+      const r = slotRow("verse_visual", `${v}:hero`, `e${name === "plain" ? 1 : 2}`.padEnd(64, "0"), A,
+        { table: "verses", key: { verse_id: v }, path: ["showcase", "hero"], value: `/media/owned/${name}-hero` });
+      rows[name] = (await svc.query(r.sql, r.params)).rows[0];
+    }
+    const mismatch = slotRow("verse_visual", `${plain.verse_id}:banner`, "e3".padEnd(64, "0"), A,
+      { table: "verses", key: { verse_id: plain.verse_id }, path: ["showcase", "hero"], value: "/x" });
+    await rejects(() => svc.query(mismatch.sql, mismatch.params), /media_admission_write_forbidden/);
+  } finally { await svc.end(); }
+  const r1 = await human("mod", rows.plain, "clear");
+  assert.deepEqual([r1.outcome, r1.slot.installed, r1.slot.canonicalWriter], ["released", true, false]);
+  assert.equal((await one(`SELECT builder_config #>> '{showcase,hero}' h FROM verses WHERE verse_id=$1`, [plain.verse_id])).h, "/media/owned/plain-hero");
+  const r2 = await human("mod", rows.canon, "clear");
+  assert.deepEqual([r2.outcome, r2.slot.installed, r2.slot.canonicalWriter], ["released", false, true]);
+  assert.equal((await one(`SELECT builder_config #>> '{showcase,hero}' h FROM verses WHERE verse_id=$1`, [canon.verse_id])).h, "/old", "the outbox effect writes canonical config");
+  assert.equal(Number((await one(`SELECT count(*) n FROM media_safety_release_outbox WHERE admission_id=$1`, [rows.canon.id])).n), 1);
+  return { plain: r1.slot, canonical: r2.slot };
+});
+
 await proof.check("group avatar slot (main_group_avatar): owner/admin seat only; release installs meta.avatarUrl and publishes the stage", async () => {
   const G = 883900;
   await F.seedMainThread(c, { threadId: G, userIds: [A, B], kind: "group" });

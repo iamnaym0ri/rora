@@ -89,6 +89,23 @@ AS $$
     false)
 $$;
 
+-- jsonb_set that also creates missing parent objects (jsonb_set alone leaves
+-- the document unchanged when an intermediate key is missing, e.g. a Verse's
+-- first builder_config.showcase.hero).
+CREATE OR REPLACE FUNCTION public.media_safety_jsonb_set_path_v1(p_doc jsonb, p_path text[], p_value jsonb)
+ RETURNS jsonb LANGUAGE plpgsql IMMUTABLE
+ SET search_path TO 'pg_catalog'
+AS $$
+DECLARE doc jsonb := CASE WHEN jsonb_typeof(p_doc) = 'object' THEN p_doc ELSE '{}'::jsonb END; i integer;
+BEGIN
+  FOR i IN 1 .. coalesce(cardinality(p_path), 0) - 1 LOOP
+    IF jsonb_typeof(doc #> p_path[1:i]) IS DISTINCT FROM 'object' THEN
+      doc := jsonb_set(doc, p_path[1:i], '{}'::jsonb, true);
+    END IF;
+  END LOOP;
+  RETURN jsonb_set(doc, p_path, p_value, true);
+END $$;
+
 -- Install a slot admission's pending_target. The allowlist and the owner
 -- check are media_safety_slot_target_check_v1 (04), re-run here because
 -- ownership can change while an item waits. The stored upload stages of the
@@ -103,7 +120,9 @@ CREATE OR REPLACE FUNCTION public.media_safety_install_slot_v1(p_admission publi
 AS $$
 DECLARE t jsonb := p_admission.pending_target; tbl text := t ->> 'table'; col text := t ->> 'column';
   path text[]; v jsonb := t -> 'value'; n integer := 0; owner bigint := p_admission.owner_user_id; reason text; published integer := 0;
-  key_text text := p_admission.subject_id;
+  -- The row comes from the target's key; subject_id may carry a ':<slot>' suffix.
+  key_text text := t -> 'key' ->> CASE t ->> 'table' WHEN 'user_profiles' THEN 'user_id' WHEN 'verses' THEN 'verse_id' ELSE 'id' END;
+  canonical boolean := false;
 BEGIN
   reason := public.media_safety_slot_target_check_v1(p_admission.subject_type, p_admission.subject_id, t, owner);
   IF reason IS NOT NULL THEN RAISE EXCEPTION '%', reason; END IF;
@@ -124,7 +143,7 @@ BEGIN
     EXECUTE format('UPDATE public.user_profiles SET %I = $1 WHERE user_id = $2', col) USING v #>> '{}', owner;
     GET DIAGNOSTICS n = ROW_COUNT;
   WHEN 'verse_sub_accounts' THEN
-    UPDATE public.verse_sub_accounts SET profiledata = jsonb_set(CASE WHEN jsonb_typeof(profiledata) = 'object' THEN profiledata ELSE '{}'::jsonb END, path, v, true)
+    UPDATE public.verse_sub_accounts SET profiledata = public.media_safety_jsonb_set_path_v1(profiledata, path, v)
      WHERE id = key_text::bigint AND user_id = owner;
     GET DIAGNOSTICS n = ROW_COUNT;
   WHEN 'verse_boards' THEN
@@ -133,11 +152,19 @@ BEGIN
       USING v #>> '{}', key_text::uuid, t ->> 'objectKey';
     GET DIAGNOSTICS n = ROW_COUNT;
   WHEN 'verses' THEN
-    UPDATE public.verses SET builder_config = jsonb_set(CASE WHEN jsonb_typeof(builder_config) = 'object' THEN builder_config ELSE '{}'::jsonb END, path, v, true)
-     WHERE verse_id = key_text::integer AND owner_user_id = owner;
-    GET DIAGNOSTICS n = ROW_COUNT;
+    -- A canonical Verse's builder_config is frozen (variant_config_guard_builder_config,
+    -- VL018): its configuration is written by the canonical configuration writer, which
+    -- the API's release effect runs from the outbox. Install directly only otherwise.
+    SELECT EXISTS (SELECT 1 FROM public.verse_configs vc WHERE vc.verse_id = key_text::bigint AND vc.config_authority = 'canonical') INTO canonical;
+    IF canonical THEN
+      n := 1;
+    ELSE
+      UPDATE public.verses SET builder_config = public.media_safety_jsonb_set_path_v1(builder_config, path, v)
+       WHERE verse_id = key_text::integer AND owner_user_id = owner;
+      GET DIAGNOSTICS n = ROW_COUNT;
+    END IF;
   WHEN 'main_message_threads' THEN
-    UPDATE public.main_message_threads SET meta = jsonb_set(coalesce(meta, '{}'::jsonb), path, v, true), updated_at = now()
+    UPDATE public.main_message_threads SET meta = public.media_safety_jsonb_set_path_v1(meta, path, v), updated_at = now()
      WHERE id = key_text::bigint AND kind = 'group';
     GET DIAGNOSTICS n = ROW_COUNT;
   WHEN 'verse_resources' THEN
@@ -146,7 +173,8 @@ BEGIN
     GET DIAGNOSTICS n = ROW_COUNT;
   END CASE;
   IF n <> 1 THEN RAISE EXCEPTION 'slot_target_missing'; END IF;
-  RETURN jsonb_build_object('table', tbl, 'column', col, 'path', to_jsonb(path), 'installed', true, 'stagesPublished', published);
+  RETURN jsonb_build_object('table', tbl, 'column', col, 'path', to_jsonb(path), 'installed', NOT canonical,
+    'canonicalWriter', canonical, 'stagesPublished', published);
 END $$;
 
 CREATE OR REPLACE FUNCTION public.media_safety_release_v1(p_admission_id uuid, p_revision text, p_actor jsonb)
@@ -349,6 +377,7 @@ END $$;
 REVOKE ALL ON FUNCTION public.media_safety_restricted_subject_v1(text, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.media_safety_assessment_releasable_v1(public.media_admissions) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.media_safety_install_slot_v1(public.media_admissions) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.media_safety_jsonb_set_path_v1(jsonb, text[], jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.media_safety_release_v1(uuid, text, jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.media_safety_restricted_subject_v1(text, text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.media_safety_release_v1(uuid, text, jsonb) TO service_role;

@@ -461,14 +461,18 @@ END $$;
 --   verse_visual       verses                verse_id      path under builder_config
 --   verse_resource     verse_resources       id            column moderation_status='clean' | status='active'
 --   main_group_avatar  main_message_threads  id            path under meta (e.g. ["avatarUrl"])
--- subject_id must equal the key; the owner must own the row (a group: an open
--- owner/admin seat of a group thread).
+-- subject_id is the key, or '<key>:<slot>' -- one subject per slot, so a banner
+-- upload never supersedes a pending profile picture (supersede is per
+-- subject) -- where <slot> must be the target's column, or the last element of
+-- its path (e.g. '<userId>:profile_picture', '<subaccountId>:profilePicture',
+-- '<verseId>:hero'): the suffix cannot name a different field than the target.
+-- The owner must own the row (a group: an open owner/admin seat of a group thread).
 CREATE OR REPLACE FUNCTION public.media_safety_slot_target_check_v1(p_subject_type text, p_subject_id text, p_target jsonb, p_owner bigint)
  RETURNS text LANGUAGE plpgsql STABLE SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
 AS $$
 DECLARE tbl text := p_target ->> 'table'; col text := p_target ->> 'column'; v jsonb := p_target -> 'value';
-  k jsonb := p_target -> 'key'; path text[]; key_text text; ok boolean := false;
+  k jsonb := p_target -> 'key'; path text[]; key_text text; slot text; ok boolean := false;
 BEGIN
   IF jsonb_typeof(p_target) IS DISTINCT FROM 'object' OR v IS NULL OR jsonb_typeof(k) IS DISTINCT FROM 'object' OR p_owner IS NULL
      OR p_subject_type IS NULL OR p_subject_id IS NULL THEN
@@ -487,7 +491,10 @@ BEGIN
                 THEN 'slot_target_invalid' ELSE 'slot_target_unsupported' END;
   END IF;
   key_text := k ->> CASE tbl WHEN 'user_profiles' THEN 'user_id' WHEN 'verses' THEN 'verse_id' ELSE 'id' END;
-  IF key_text IS NULL OR key_text IS DISTINCT FROM p_subject_id THEN RETURN 'slot_target_invalid'; END IF;
+  slot := coalesce(col, path[cardinality(path)]);
+  IF key_text IS NULL OR NOT (p_subject_id = key_text OR (slot IS NOT NULL AND p_subject_id = key_text || ':' || slot)) THEN
+    RETURN 'slot_target_invalid';
+  END IF;
   BEGIN
     CASE tbl
     WHEN 'user_profiles' THEN
