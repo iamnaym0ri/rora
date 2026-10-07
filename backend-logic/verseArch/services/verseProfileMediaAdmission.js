@@ -30,7 +30,7 @@ import {
 } from "../../shared/mediaAdmission.js";
 import { mediaError } from "../../shared/mediaErrors.js";
 import { canonicalizeMediaUrl } from "../../mediaArch/mediaProjection.js";
-import { slotAdmissionError } from "./verseSlotMediaAdmission.js";
+import { releasableSlotAdmission, slotAdmissionError } from "./verseSlotMediaAdmission.js";
 import { supabase } from "../../shared/db.js";
 
 export const VERSE_PROFILE_SUBJECT = "verse_profile";
@@ -85,7 +85,7 @@ export async function verseProfileSlotState(subAccId, { db = supabase } = {}) {
 export async function admitVerseProfileSlot({ subAcc, slot, uploaded, mode, db = supabase }) {
   if (!VERSE_PROFILE_SLOTS.includes(slot)) throw new Error(`unknown Verse profile slot: ${slot}`);
   const object = admissionObjectFromUpload(uploaded);
-  const admission = buildMediaAdmission({ objects: [object], mode });
+  const admission = releasableSlotAdmission(buildMediaAdmission({ objects: [object], mode }));
   const value = canonicalizeMediaUrl(uploaded.publicUrl) || uploaded.publicUrl;
   const row = await admitSlotMedia({
     subjectType: VERSE_PROFILE_SUBJECT,

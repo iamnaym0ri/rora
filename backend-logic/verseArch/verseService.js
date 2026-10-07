@@ -18113,7 +18113,7 @@ export async function getVerseDesignVisuals(req, res) {
     // leaves `pending` null rather than failing the settings screen.
     let pending = null;
     try {
-      pending = await pendingVerseVisuals(verseId, Object.keys(VERSE_DESIGN_VISUAL_SLOTS));
+      pending = await pendingVerseVisuals(verseId, Object.fromEntries(Object.entries(VERSE_DESIGN_VISUAL_SLOTS).map(([slot, entry]) => [slot, entry.urlField])));
     } catch (err) {
       logger.warn({ err, verseId, traceId, context: "getVerseDesignVisuals" }, "Pending design images could not be read");
     }

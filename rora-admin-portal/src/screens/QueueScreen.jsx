@@ -5,6 +5,7 @@ import PortalTime from "../components/PortalTime.jsx";
 import { NewDataBanner } from "../components/LiveStatus.jsx";
 import Paginator from "../components/Paginator.jsx";
 import QueueActionPanel, { QueueBatchPanel } from "../components/QueueActionPanel.jsx";
+import HeldMediaList from "../components/HeldMediaList.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { loadAccountDirectory } from "../lib/accountDirectory.js";
 import { api } from "../lib/api.js";
@@ -113,7 +114,8 @@ export default function QueueScreen() {
   // selection change cannot silently redirect a reviewed confirmation.
   const [armedBatch, setArmedBatch] = useState(null);
 
-  const tab = searchParams.get("tab") === "flagged" ? "flagged" : "pending";
+  const rawTab = searchParams.get("tab");
+  const tab = rawTab === "flagged" ? "flagged" : rawTab === "held" ? "held" : "pending";
   const subjectTypeFilter = searchParams.get("subjectType") || "all";
   const assignedToFilter = searchParams.get("assignedTo") || "";
   // Origin, reason and sort used to be component state applied to the loaded
@@ -130,6 +132,8 @@ export default function QueueScreen() {
   const canBatchClear = canBatchActions && can("clear_content");
 
   const loadQueue = useCallback(async () => {
+    // The held-media tab loads its own list (HeldMediaList).
+    if (tab === "held") { setLoading(false); return; }
     setLoading(true);
     setError("");
 
@@ -184,7 +188,7 @@ export default function QueueScreen() {
   useEffect(() => { setDepthDrift(0); }, [knownTotal, tab, subjectTypeFilter, originFilter, reasonFilter, assignedToFilter]);
 
   useEffect(() => {
-    if (knownTotal === null || armedBatch || focusedKey) return undefined;
+    if (tab === "held" || knownTotal === null || armedBatch || focusedKey) return undefined;
     let cancelled = false;
 
     async function pollDepth() {
@@ -395,6 +399,7 @@ export default function QueueScreen() {
   return (
     <section className={`screen-panel screen-panel--queue${panelOpen ? " has-panel" : ""}`}>
       <PageHeading>
+        {tab === "held" ? null : (<>
           {canBatchActions ? (
             <button
               type="button"
@@ -421,6 +426,7 @@ export default function QueueScreen() {
           <button type="button" className="button button--ghost" onClick={loadQueue} disabled={loading}>
             {loading ? "Refreshing…" : "Refresh"}
           </button>
+        </>)}
       </PageHeading>
 
       <div className="tabs">
@@ -430,7 +436,13 @@ export default function QueueScreen() {
         <button type="button" className={`tab${tab === "flagged" ? " tab--active" : ""}`} onClick={() => updateSearch({ tab: "flagged" })}>
           Flagged
         </button>
+        <button type="button" className={`tab${tab === "held" ? " tab--active" : ""}`} onClick={() => updateSearch({ tab: "held" })}>
+          Held media
+        </button>
       </div>
+
+      {tab === "held" ? <HeldMediaList /> : null}
+      {tab === "held" ? null : (<>
 
       <div className="toolbar">
         <label className="field">
@@ -676,6 +688,7 @@ export default function QueueScreen() {
           />
         ) : null}
       </div>
+      </>)}
     </section>
   );
 }

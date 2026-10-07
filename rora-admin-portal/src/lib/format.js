@@ -67,6 +67,10 @@ export function formatSubjectType(type) {
   if (normalized === "verse_chat_message") return "Verse Chat";
   if (normalized === "user_profile") return "User Profile";
   if (normalized === "verse_profile") return "Verse Profile";
+  if (normalized === "board_cover") return "Board Cover";
+  if (normalized === "verse_visual") return "Verse Visual";
+  if (normalized === "verse_resource") return "Verse Resource";
+  if (normalized === "main_group_avatar") return "Group Avatar";
   return titleCase(normalized);
 }
 

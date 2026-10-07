@@ -2,7 +2,20 @@ import { getPostReviewSnapshot, decideReviewedPost } from "./reviewedPostService
 import { executeReviewedErasure } from "./reviewedErasureService.js";
 import { runCaseNoteTask, CASE_NOTES_APPROVED, CASE_NOTES_NOTICE } from "./caseNoteService.js";
 import { lookupTaskContact, CONTACT_LOOKUP_APPROVED } from "./contactAccessService.js";
-import { describeSubjectMediaReview, serveSubjectMediaForReview } from "./subjectMediaReviewService.js";
+import {
+  describeAdmissionMediaReview,
+  describeSubjectMediaReview,
+  serveAdmissionMediaForReview,
+  serveSubjectMediaForReview,
+} from "./subjectMediaReviewService.js";
+import {
+  DECISION_CAPABILITY,
+  HELD_MEDIA_SUBJECT_TYPES,
+  HELD_MEDIA_VIEWS,
+  decideHeldMedia,
+  getHeldMedia,
+  listHeldMedia,
+} from "../mediaSafety/heldMediaService.js";
 import {
   describeClassification,
   isClassification,
@@ -887,6 +900,92 @@ router.get("/queue/item/:subjectType/:subjectId/media/:index", async (req, res) 
     return res.status(404).json({ ok: false, error: "MEDIA_NOT_FOUND" });
   }
   return serveSubjectMediaForReview(req, res);
+});
+
+// ─── Held media (media admissions, every subject type) ──────────────
+//
+// Slot admissions (profile/persona pictures, board covers, Verse visuals,
+// Resources, group avatars) have no queue row; this is where a person sees
+// and decides them. heldMediaService.js has the rules.
+
+router.get("/held-media", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    assertCan(req.privilegedActor, "review_queue");
+    const { limit, offset } = parsePage(req.query);
+    const view = parseEnum(req.query.view, HELD_MEDIA_VIEWS, "open");
+    const subjectType = parseEnum(req.query.subjectType, HELD_MEDIA_SUBJECT_TYPES);
+    const result = await listHeldMedia({ view, subjectType, limit, offset });
+    return res.json({
+      items: result.items,
+      count: result.items.length,
+      page: describePage({ items: result.items, total: result.total, limit, offset }),
+      facets: { views: HELD_MEDIA_VIEWS, subjectTypes: HELD_MEDIA_SUBJECT_TYPES },
+      appliedFilters: { view, subjectType },
+      checkingThresholdSeconds: result.checkingThresholdSeconds,
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+router.get("/held-media/:admissionId", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    assertCan(req.privilegedActor, "review_queue");
+    const held = await getHeldMedia(req.params.admissionId);
+    if (!held) return res.status(404).json({ error: "Held media not found", code: "admission_not_found" });
+    const mediaReview = await describeAdmissionMediaReview({ actor: req.privilegedActor, admission: held.row });
+    return res.json({ item: held.item, mediaReview });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+// Private review bytes for one object an open admission names. Same rules,
+// headers and audit as the queue's media route; every refusal is a 404.
+router.get("/held-media/:admissionId/media/:index", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_subject_media", { sessionId: req.privilegedSession?.id });
+  } catch {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(404).json({ ok: false, error: "MEDIA_NOT_FOUND" });
+  }
+  return serveAdmissionMediaForReview(req, res);
+});
+
+router.post("/held-media/:admissionId/decision", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    const decision = String(req.body?.decision || "");
+    const capability = DECISION_CAPABILITY[decision];
+    if (!capability) return res.status(400).json({ error: "Choose clear, hold or refuse.", code: "invalid_review_action" });
+    assertCan(req.privilegedActor, capability);
+    const result = await decideHeldMedia({
+      actor: req.privilegedActor,
+      sessionId: req.privilegedSession?.id,
+      admissionId: req.params.admissionId,
+      decision,
+      revision: req.body?.revision,
+      reasonCodes: req.body?.reasonCodes,
+      note: typeof req.body?.note === "string" ? req.body.note : "",
+      ipAddress: req.ip,
+      recordRestrictedIntent: ({ subjectType, subjectId }) => recordRestrictedDecisionIntent({
+        req, actionType: PRIV_AUDIT_ACTIONS.CONTENT_CLEARED, subjectType, subjectId, action: "clear",
+      }),
+    });
+    if (result.released) wakeMediaReleaseDrainer();
+    return res.json({
+      admissionId: result.admissionId,
+      decision: result.decision,
+      outcome: result.outcome,
+      released: result.released,
+      replayed: result.replayed,
+      auditId: result.auditId,
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code, ...(err.details ? { details: err.details } : {}) });
+  }
 });
 
 // ─── Moderation Actions ─────────────────────────────────────────────

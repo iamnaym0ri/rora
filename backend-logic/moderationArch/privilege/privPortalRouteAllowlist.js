@@ -13,7 +13,12 @@ export const PRIV_PORTAL_API_PATTERNS = [
   // Private review bytes for one object of a subject under open review. GET
   // only, extensionless (so the request classifier never mistakes it for a
   // static asset), and bounded: a subject type, its id and an object index.
-  /^\/queue\/item\/[a-z_]{1,32}\/[0-9A-Za-z-]{1,64}\/media\/[0-9]{1,2}$/,
+  // A slot subject id carries `:<slot>` (`12:pfp`), so `:` (raw or %3A) is allowed.
+  /^\/queue\/item\/[a-z_]{1,32}\/(?:[0-9A-Za-z_-]|:|%3[Aa]){1,96}\/media\/[0-9]{1,2}$/,
+  // Held media (media admissions): the list, one admission, its decision and
+  // the private review bytes of an object it names. Admission ids are UUIDs.
+  /^\/held-media$/,
+  /^\/held-media\/[0-9a-fA-F-]{36}(?:\/(?:decision|media\/[0-9]{1,2}))?$/,
   /^\/actions(?:\/.*)?$/,
   /^\/reports(?:\/(?:transparency|\d+|(?:\d+\/(?:resolve|escalate)))?)?$/,
   // Child-safety cases. The reference format is RORA-<uuid>, so the segment

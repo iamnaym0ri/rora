@@ -1,9 +1,10 @@
 import PageHeading from "../components/PageHeading.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import JsonBlock from "../components/JsonBlock.jsx";
 import { ADMISSION_STAGE_LABEL, RESTRICTED_GUARD_MESSAGE, admissionStageOf, isChildSafetyRestricted } from "../lib/mediaSafety.js";
 import ModerationActionBar from "../components/ModerationActionBar.jsx";
+import HeldMediaDecisionPanel from "../components/HeldMediaDecisionPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { NOTIFICATION_TYPES } from "../lib/constants.js";
@@ -74,6 +75,12 @@ function extractAuditNote(event) {
 
 export default function ContentDetailScreen() {
   const { subjectType, subjectId } = useParams();
+  const [searchParams] = useSearchParams();
+  // Opened from the held-media list: the admission being decided. A slot
+  // admission (profile picture, board cover, Verse visual, Resource, group
+  // avatar) has no queue item, so it can be the only thing on this screen.
+  const admissionId = searchParams.get("admission") || "";
+  const [held, setHeld] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { can } = usePortal();
@@ -97,19 +104,30 @@ export default function ContentDetailScreen() {
     setNotice("");
     setActiveMediaIndex(-1);
 
-    try {
-      const nextPayload = await api.get(`/queue/item/${subjectType}/${subjectId}`);
-      setPayload(nextPayload);
-    } catch (loadError) {
-      setError(loadError?.message || "Unable to load the moderation subject.");
-    } finally {
-      setLoading(false);
+    const subjectPath = `/queue/item/${encodeURIComponent(subjectType)}/${encodeURIComponent(subjectId)}`;
+    const [subjectResult, heldResult] = await Promise.allSettled([
+      api.get(subjectPath),
+      admissionId ? api.get(`/held-media/${encodeURIComponent(admissionId)}`) : Promise.resolve(null),
+    ]);
+    const nextHeld = heldResult.status === "fulfilled" ? heldResult.value : null;
+    setHeld(nextHeld);
+    if (subjectResult.status === "fulfilled") {
+      setPayload(subjectResult.value);
+    } else {
+      setPayload(null);
+      // A slot admission has no queue item; that is not an error when the held item loaded.
+      const notFound = subjectResult.reason?.status === 404;
+      if (!(notFound && nextHeld)) setError(subjectResult.reason?.message || "Unable to load the moderation subject.");
     }
+    if (admissionId && heldResult.status === "rejected") {
+      setError(heldResult.reason?.message || "Unable to load the held media.");
+    }
+    setLoading(false);
   }
 
   useEffect(() => {
     loadItem();
-  }, [subjectId, subjectType]);
+  }, [subjectId, subjectType, admissionId]);
 
   const reports = payload?.reports || [];
   const modState = payload?.modState || null;
@@ -281,6 +299,23 @@ export default function ContentDetailScreen() {
     );
   }
 
+  if (!payload && held?.item) {
+    return (
+      <section className="screen-panel">
+        <PageHeading title={`${formatSubjectType(subjectType)} ${subjectId}`}>
+          <button type="button" className="button button--ghost" onClick={loadItem}>Reload</button>
+          <button type="button" className="button button--ghost" onClick={handleBack}>{backLabel}</button>
+        </PageHeading>
+        {error ? <div className="inline-error" role="alert">{error}</div> : null}
+        <div className="detail-layout">
+          <div className="detail-panel">
+            <HeldMediaDecisionPanel item={held.item} mediaReview={held.mediaReview} can={can} onDecided={loadItem} />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   if (!payload) {
     return (
       <section className="screen-panel">
@@ -304,6 +339,9 @@ export default function ContentDetailScreen() {
 
       <div className="detail-layout">
         <div className="detail-panel">
+          {held?.item ? (
+            <HeldMediaDecisionPanel item={held.item} mediaReview={held.mediaReview} can={can} onDecided={loadItem} />
+          ) : null}
           <div className="detail-panel__section">
             <div className="stacked-cell">
               <span className="mono">{subjectId}</span>

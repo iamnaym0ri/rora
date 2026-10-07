@@ -175,13 +175,31 @@ export const ADMISSION_STATES = Object.freeze({
 /**
  * Admission subject types beyond the moderation subject types. The media
  * admission ledger's `subject_type` CHECK is the moderation subject types plus
- * these three slot-replacement surfaces (contract §3.1).
+ * these slot-replacement surfaces (contract §3.1, DB migration 01).
  */
 export const ADMISSION_EXTRA_SUBJECT_TYPES = Object.freeze({
   BOARD_COVER: "board_cover",
   VERSE_VISUAL: "verse_visual",
   VERSE_RESOURCE: "verse_resource",
+  MAIN_GROUP_AVATAR: "main_group_avatar",
 });
+
+/** Every `media_admissions.subject_type` (the ledger's CHECK, exactly). */
+export const ADMISSION_SUBJECT_TYPES = Object.freeze([
+  ...Object.values(SUBJECT_TYPES),
+  ...Object.values(ADMISSION_EXTRA_SUBJECT_TYPES),
+]);
+
+/**
+ * Subjects whose admission installs into a live field on release (a
+ * `pending_target`): the live row keeps its released value meanwhile, so the
+ * held object is named by the admission, not by the row.
+ */
+export const SLOT_ADMISSION_SUBJECT_TYPES = Object.freeze([
+  SUBJECT_TYPES.USER_PROFILE,
+  SUBJECT_TYPES.VERSE_PROFILE,
+  ...Object.values(ADMISSION_EXTRA_SUBJECT_TYPES),
+]);
 
 /** Media classes (contract §1), decided from the authoritative stage MIME. */
 export const MEDIA_CLASSES = Object.freeze({

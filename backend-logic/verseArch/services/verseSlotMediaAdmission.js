@@ -42,7 +42,20 @@ import { supabase } from "../../shared/db.js";
 export const BOARD_COVER_SUBJECT = "board_cover";
 export const VERSE_VISUAL_SUBJECT = "verse_visual";
 
-export const verseVisualSubjectId = (verseId, slot) => `${Number(verseId)}:${slot}`;
+// One subject per slot, so one slot's upload never supersedes another's pending
+// admission. The suffix is the installed field (the last `pending_target.path`
+// element), which the ledger guard requires: `<verse_id>:heroImageUrl`.
+export const verseVisualSubjectId = (verseId, field) => `${Number(verseId)}:${field}`;
+
+/**
+ * A slot admission the worker can release names at least one capability. A
+ * class with none mapped (an unknown or unscreenable file) would sit in
+ * `checking` forever, so it starts with a person instead.
+ */
+export function releasableSlotAdmission(admission) {
+  if (admission?.hold || (Array.isArray(admission?.requiredCapabilities) && admission.requiredCapabilities.length)) return admission;
+  return { ...admission, hold: { stage: "human", reason: "unsupported_media_class" } };
+}
 
 export function boardCoverTarget({ boardId, url, objectKey }) {
   return {
@@ -68,7 +81,7 @@ export function verseVisualTarget({ verseId, field, value, positionField = null,
 
 async function admit({ subjectType, subjectId, ownerUserId, uploaded, mode, pendingTarget, surface, db }) {
   const object = admissionObjectFromUpload(uploaded);
-  const admission = buildMediaAdmission({ objects: [object], mode });
+  const admission = releasableSlotAdmission(buildMediaAdmission({ objects: [object], mode }));
   let row;
   try {
     row = await admitSlotMedia({ subjectType, subjectId, ownerUserId: Number(ownerUserId), admission, pendingTarget }, { db });
@@ -111,7 +124,7 @@ export async function admitVerseVisual({ verseId, ownerUserId, slot, field, posi
   const value = canonicalizeMediaUrl(uploaded.publicUrl) || uploaded.publicUrl;
   return admit({
     subjectType: VERSE_VISUAL_SUBJECT,
-    subjectId: verseVisualSubjectId(verseId, slot),
+    subjectId: verseVisualSubjectId(verseId, field),
     ownerUserId,
     uploaded,
     mode,
@@ -134,15 +147,16 @@ export async function readAdmission(admissionId, { db = supabase } = {}) {
 /**
  * The owner's view of each design-visual slot's newest admission that has not
  * been released (`checking`, `awaiting_review`, `refused`), as
- * `{ [slot]: { admission, review } | null }`. A slot that is live, or has no
- * admission, is null. Owner-only: the caller has checked ownership.
+ * `{ [slot]: { admission, review } | null }`. `fields` maps each slot to its
+ * installed field (`{ hero: "heroImageUrl", ... }`). A slot that is live, or
+ * has no admission, is null. Owner-only: the caller has checked ownership.
  */
-export async function pendingVerseVisuals(verseId, slots, { db = supabase } = {}) {
-  const keys = (slots || []).map(String);
-  const rows = await latestAdmissions(VERSE_VISUAL_SUBJECT, keys.map((slot) => verseVisualSubjectId(verseId, slot)), { db });
+export async function pendingVerseVisuals(verseId, fields, { db = supabase } = {}) {
+  const entries = Object.entries(fields || {}).filter(([, field]) => typeof field === "string" && field);
+  const rows = await latestAdmissions(VERSE_VISUAL_SUBJECT, entries.map(([, field]) => verseVisualSubjectId(verseId, field)), { db });
   const out = {};
-  for (const slot of keys) {
-    const view = ownerAdmissionView(rows.get(verseVisualSubjectId(verseId, slot)));
+  for (const [slot, field] of entries) {
+    const view = ownerAdmissionView(rows.get(verseVisualSubjectId(verseId, field)));
     out[slot] = view && view.admission.state !== "released" ? view : null;
   }
   return out;

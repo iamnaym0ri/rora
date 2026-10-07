@@ -96,3 +96,56 @@ export function isLegacyDerivedCase(row) {
   const ref = String(row?.assessment_ref || "");
   return ref.startsWith("automated:") && ref.includes("csam_suspected_derived");
 }
+
+// ─── Held media (media admissions; GET /held-media) ─────────────────────────
+
+/** Every admission subject type (the ledger's CHECK). */
+export const HELD_MEDIA_SUBJECT_TYPES = Object.freeze([
+  "post", "comment", "seed_asset", "main_dm_message", "verse_dm_message", "verse_chat_message",
+  "user_profile", "verse_profile", "board_cover", "verse_visual", "verse_resource", "main_group_avatar",
+]);
+
+export const HELD_MEDIA_VIEW_LABEL = Object.freeze({
+  open: "Waiting (all)",
+  awaiting_review: "Awaiting a person",
+  checking: "Automated check overdue",
+});
+
+/** What the portal says for an item's stage. */
+export function heldStageLabel(item) {
+  if (item?.stage === "automated") return item?.longRunning ? "Automated check overdue" : "Checking media (automated)";
+  return "Awaiting human review";
+}
+
+/** The live field a slot admission installs on release, in words. */
+export function heldTargetLabel(item) {
+  const target = item?.target;
+  if (!target?.table) return item?.slot ? "Pending slot" : "Message or post media";
+  const field = target.field ? ` · ${target.field}` : "";
+  return `${target.table}${field}`;
+}
+
+/** Waiting time, coarse. */
+export function formatWaiting(seconds) {
+  const s = Number(seconds);
+  if (!Number.isFinite(s) || s < 0) return "—";
+  if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min`;
+  if (s < 172800) return `${Math.round(s / 3600)} h`;
+  return `${Math.round(s / 86400)} d`;
+}
+
+/** Refusals from POST /held-media/:id/decision, in words. */
+export const HELD_DECISION_REFUSALS = Object.freeze({
+  ...GUARD_REFUSALS,
+  restricted_review_required: RESTRICTED_GUARD_MESSAGE,
+  review_conflict: "This item changed since you opened it. Reload and review the current version.",
+  revision_required: "This item changed since you opened it. Reload and review the current version.",
+  moderator_session_required: "Your session has ended. Sign in again; nothing was changed.",
+  restore_scope_forbidden: "This item was decided by a higher tier. Only that tier can clear it.",
+  admission_not_released: "Your decision was recorded, but the item could not be released (the owner or slot changed). Reload.",
+  admission_not_found: "This held item no longer exists.",
+  invalid_review_action: "Choose clear, keep held or refuse.",
+  review_note_too_long: "The note is longer than 2000 characters.",
+  held_media_unavailable: "Held media could not be read. Nothing was changed; try again.",
+  admission_decision_failed: "The decision could not be recorded. Nothing was changed; try again.",
+});

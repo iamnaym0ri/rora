@@ -137,6 +137,11 @@ function assertNoClassifierInput(input, path = "input") {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CASE_REF = /^RORA-[0-9a-f-]{36}$/;
 
+/** Every write is made under the operator's live privileged session (DB 13). */
+function requireSession(sessionId) {
+  if (!UUID.test(String(sessionId || ""))) throw new ChildSafetyReportingError("safety_operator_session_required", 403);
+}
+
 function validateReview(review, now) {
   if (!review || typeof review !== "object") throw new ChildSafetyReportingError("human_review_required", 400);
   if (!UUID.test(String(review.actorId || ""))) throw new ChildSafetyReportingError("human_review_required", 400);
@@ -155,7 +160,8 @@ export function createSupabaseReportingStore(db = supabase) {
   const translate = (error) => {
     const message = String(error?.message || "");
     // DB migration 13's refusals.
-    for (const [code, status] of [["safety_operator_required", 403], ["case_not_found", 404], ["submission_not_found", 404],
+    for (const [code, status] of [["safety_operator_session_required", 403], ["safety_operator_required", 403],
+      ["case_not_found", 404], ["submission_not_found", 404],
       ["submission_state_conflict", 409], ["reporting_disabled", 409], ["review_invalid", 400]]) {
       if (message.includes(code)) return new ChildSafetyReportingError(code, status);
     }
@@ -186,16 +192,18 @@ export function createSupabaseReportingStore(db = supabase) {
       if (error) throw translate(error);
       return data || [];
     },
-    async prepare({ caseReference, objectId, actorId, review, idempotencyKey }) {
+    // Both functions require the actor's live privileged session (p_session_ref).
+    async prepare({ caseReference, objectId, actorId, sessionId, review, idempotencyKey }) {
       const { data, error } = await db.rpc("prepare_child_safety_report_submission_v1", {
-        p_case: caseReference, p_object: objectId, p_actor: actorId, p_review: review, p_idempotency_key: idempotencyKey,
+        p_case: caseReference, p_object: objectId, p_actor: actorId, p_session_ref: sessionId,
+        p_review: review, p_idempotency_key: idempotencyKey,
       });
       if (error) throw translate(error);
       return Array.isArray(data) ? data[0] : data;
     },
-    async transition({ id, fromStates, state, actorId, externalReference = null, detail = {} }) {
+    async transition({ id, fromStates, state, actorId, sessionId, externalReference = null, detail = {} }) {
       const { data, error } = await db.rpc("transition_child_safety_report_submission_v1", {
-        p_id: id, p_from: fromStates, p_state: state, p_actor: actorId,
+        p_id: id, p_from: fromStates, p_state: state, p_actor: actorId, p_session_ref: sessionId,
         p_external_reference: externalReference, p_detail: detail,
       });
       if (error) throw translate(error);
@@ -234,8 +242,9 @@ export function createChildSafetyReportingService({
    * reporting is disabled, because preparing is not sending: the reviewed
    * intent then waits for activation or for the manual root path.
    */
-  async function prepareSubmission({ caseReference, objectId, review, ...rest } = {}) {
+  async function prepareSubmission({ caseReference, objectId, review, sessionId, ...rest } = {}) {
     assertNoClassifierInput(rest, "input");
+    requireSession(sessionId);
     assertNoClassifierInput(review, "review");
     if (!CASE_REF.test(String(caseReference || ""))) throw new ChildSafetyReportingError("case_reference_invalid", 400);
     if (!UUID.test(String(objectId || ""))) throw new ChildSafetyReportingError("object_reference_invalid", 400);
@@ -260,6 +269,7 @@ export function createChildSafetyReportingService({
       caseReference,
       objectId,
       actorId: review.actorId,
+      sessionId,
       idempotencyKey,
       review: { decision: review.decision, basis: review.basis, reviewedAt: review.reviewedAt, actorId: review.actorId },
     });
@@ -270,7 +280,8 @@ export function createChildSafetyReportingService({
    * Send a prepared submission. Refused while disabled. A lost response is
    * recorded as `unknown` and must be reconciled — never blindly resent.
    */
-  async function submit({ submissionId, actorId }) {
+  async function submit({ submissionId, actorId, sessionId }) {
+    requireSession(sessionId);
     await requireEnabled();
     const row = await store.getSubmission(submissionId);
     if (!row) throw new ChildSafetyReportingError("submission_not_found", 404);
@@ -288,13 +299,13 @@ export function createChildSafetyReportingService({
         throw new ChildSafetyReportingError("provider_refused", 502);
       }
       const unknown = await store.transition({
-        id: row.id, fromStates: [null], state: SUBMISSION_STATES.UNKNOWN, actorId,
+        id: row.id, fromStates: [null], state: SUBMISSION_STATES.UNKNOWN, actorId, sessionId,
         detail: { at: now().toISOString(), error: String(error?.code || "outcome_unknown") },
       });
       return { submission: unknown, outcomeUnknown: true };
     }
     const submitted = await store.transition({
-      id: row.id, fromStates: [null, SUBMISSION_STATES.UNKNOWN], state: SUBMISSION_STATES.SUBMITTED, actorId,
+      id: row.id, fromStates: [null, SUBMISSION_STATES.UNKNOWN], state: SUBMISSION_STATES.SUBMITTED, actorId, sessionId,
       externalReference: outcome?.reference || null, detail: { at: now().toISOString() },
     });
     return { submission: submitted };
@@ -305,7 +316,8 @@ export function createChildSafetyReportingService({
    * Found → submitted. Definitely absent → back to prepared (eligible for one
    * resend with the SAME key). Still unanswerable → stays unknown.
    */
-  async function reconcileUnknown({ actorId, limit = 20 } = {}) {
+  async function reconcileUnknown({ actorId, sessionId, limit = 20 } = {}) {
+    requireSession(sessionId);
     await requireEnabled();
     const rows = await store.listByState(SUBMISSION_STATES.UNKNOWN, Math.min(50, Math.max(1, limit)));
     const out = { reconciled: 0, stillUnknown: 0, absent: 0 };
@@ -319,11 +331,11 @@ export function createChildSafetyReportingService({
         continue;
       }
       if (found?.exists === true) {
-        await store.transition({ id: row.id, fromStates: [SUBMISSION_STATES.UNKNOWN], state: SUBMISSION_STATES.SUBMITTED, actorId,
+        await store.transition({ id: row.id, fromStates: [SUBMISSION_STATES.UNKNOWN], state: SUBMISSION_STATES.SUBMITTED, actorId, sessionId,
           externalReference: found.reference || null, detail: { reconciledAt: now().toISOString() } });
         out.reconciled += 1;
       } else if (found?.exists === false) {
-        await store.transition({ id: row.id, fromStates: [SUBMISSION_STATES.UNKNOWN], state: null, actorId,
+        await store.transition({ id: row.id, fromStates: [SUBMISSION_STATES.UNKNOWN], state: null, actorId, sessionId,
           detail: { reconciledAbsentAt: now().toISOString() } });
         out.absent += 1;
       } else {
@@ -334,7 +346,8 @@ export function createChildSafetyReportingService({
   }
 
   /** The provider's acknowledgement closes a submission. Requires a real reference. */
-  async function recordAcknowledgement({ submissionId, actorId, acknowledgementReference }) {
+  async function recordAcknowledgement({ submissionId, actorId, sessionId, acknowledgementReference }) {
+    requireSession(sessionId);
     const reference = String(acknowledgementReference || "").trim();
     if (!reference || reference.length > 300) throw new ChildSafetyReportingError("acknowledgment_reference_required", 400);
     const row = await store.getSubmission(submissionId);
@@ -342,7 +355,7 @@ export function createChildSafetyReportingService({
     if (row.state === SUBMISSION_STATES.FINISHED) return { submission: row, alreadyFinished: true };
     if (row.state !== SUBMISSION_STATES.SUBMITTED) throw new ChildSafetyReportingError("submission_state_conflict", 409);
     const finished = await store.transition({ id: row.id, fromStates: [SUBMISSION_STATES.SUBMITTED], state: SUBMISSION_STATES.FINISHED,
-      actorId, detail: { acknowledgementReference: reference, at: now().toISOString() } });
+      actorId, sessionId, detail: { acknowledgementReference: reference, at: now().toISOString() } });
     return { submission: finished };
   }
 
@@ -351,7 +364,8 @@ export function createChildSafetyReportingService({
    * never sent and stays as the record of the reviewed intent (the database
    * allows prepared → submitted | unknown only); there is nothing to retract.
    */
-  async function retract({ submissionId, actorId, reason }) {
+  async function retract({ submissionId, actorId, sessionId, reason }) {
+    requireSession(sessionId);
     const why = String(reason || "").trim();
     if (why.length < 12 || why.length > 500) throw new ChildSafetyReportingError("retraction_reason_required", 400);
     const row = await store.getSubmission(submissionId);
@@ -363,7 +377,7 @@ export function createChildSafetyReportingService({
     await requireEnabled();
     await adapter.retract({ idempotencyKey: row.idempotency_key, reference: row.external_reference });
     const retracted = await store.transition({ id: row.id, fromStates: [SUBMISSION_STATES.SUBMITTED], state: SUBMISSION_STATES.RETRACTED,
-      actorId, detail: { reason: why, at: now().toISOString() } });
+      actorId, sessionId, detail: { reason: why, at: now().toISOString() } });
     return { submission: retracted };
   }
 

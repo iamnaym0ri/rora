@@ -224,20 +224,31 @@ describe("Verse design visuals: the owner sees a pending image", () => {
   test("pendingVerseVisuals reports open and refused admissions per slot, never a released one", async () => {
     const { pendingVerseVisuals } = await import("../verseArch/services/verseSlotMediaAdmission.js");
     const rows = [
-      { subject_id: "41:hero", state: "checking", admitted_at: "2026-10-06T10:00:00.000001+00:00" },
-      { subject_id: "41:background", state: "awaiting_review", hold_reason: "screening_unavailable", admitted_at: "2026-10-06T09:00:00+00:00" },
-      { subject_id: "41:search", state: "released", admitted_at: "2026-10-06T08:00:00+00:00", released_at: "2026-10-06T08:01:00+00:00" },
+      { subject_id: "41:heroImageUrl", state: "checking", admitted_at: "2026-10-06T10:00:00.000001+00:00" },
+      { subject_id: "41:backgroundImageUrl", state: "awaiting_review", hold_reason: "screening_unavailable", admitted_at: "2026-10-06T09:00:00+00:00" },
+      { subject_id: "41:browseAnimationUrl", state: "released", admitted_at: "2026-10-06T08:00:00+00:00", released_at: "2026-10-06T08:01:00+00:00" },
     ];
     const calls = [];
     const db = { from: (table) => ({ select: () => ({ eq: (c, v) => ({ in: (c2, ids) => ({ order: async () => {
       calls.push({ table, subjectType: v, ids });
       return { data: rows.filter((r) => ids.includes(r.subject_id)), error: null };
     } }) }) }) }) };
-    const out = await pendingVerseVisuals(41, ["hero", "background", "search"], { db });
-    expect(calls).toEqual([{ table: "media_admissions", subjectType: "verse_visual", ids: ["41:hero", "41:background", "41:search"] }]);
+    const out = await pendingVerseVisuals(41, { hero: "heroImageUrl", background: "backgroundImageUrl", search: "browseAnimationUrl" }, { db });
+    expect(calls).toEqual([{ table: "media_admissions", subjectType: "verse_visual", ids: ["41:heroImageUrl", "41:backgroundImageUrl", "41:browseAnimationUrl"] }]);
     expect(out.hero).toEqual({ admission: { state: "checking", since: "2026-10-06T10:00:00.000001+00:00" }, review: { stage: "automated" } });
     expect(out.background.admission).toMatchObject({ state: "awaiting_review", reasonCode: "screening_unavailable" });
     expect(out.background.review.stage).toBe("human");
     expect(out.search).toBeNull();
+  });
+});
+
+describe("slot admissions the worker can release", () => {
+  test("a slot with no mapped capability starts with a person, never as an unreleasable 'checking' row", async () => {
+    const { releasableSlotAdmission } = await import("../verseArch/services/verseSlotMediaAdmission.js");
+    expect(releasableSlotAdmission({ requiredCapabilities: [], hold: null }).hold).toEqual({ stage: "human", reason: "unsupported_media_class" });
+    const image = { requiredCapabilities: ["suitability.image"], hold: null };
+    expect(releasableSlotAdmission(image)).toBe(image);
+    const held = { requiredCapabilities: [], hold: { stage: "human", reason: "admission_mode_hold_all" } };
+    expect(releasableSlotAdmission(held)).toBe(held);
   });
 });

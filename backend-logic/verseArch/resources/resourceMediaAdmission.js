@@ -22,6 +22,7 @@
 
 import crypto from "node:crypto";
 import { admitSlotMedia } from "../../roraArch/models/mediaAdmissionModel.js";
+import { releasableSlotAdmission } from "../services/verseSlotMediaAdmission.js";
 import {
   admissionMode,
   buildMediaAdmission,
@@ -90,7 +91,7 @@ export function resourceAdmissionObject(file, storage) {
 /** Admit a just-created pending Resource. Returns the owner's view. */
 export async function admitResourceMedia({ resourceId, ownerUserId, file, storage, mode = admissionMode(), db = supabase }) {
   const object = resourceAdmissionObject(file, storage);
-  const admission = buildMediaAdmission({ objects: [object], mode });
+  const admission = releasableSlotAdmission(buildMediaAdmission({ objects: [object], mode }));
   // The shared builder keeps {objectId, sha256, mime, class, bytes}; a Resource
   // has no object id, so its storage location rides along for the worker.
   admission.objects = admission.objects.map((entry) => ({ ...entry, bucket: object.bucket, objectKey: object.objectKey }));
