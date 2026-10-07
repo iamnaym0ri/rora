@@ -1,9 +1,10 @@
-import { getOperationResult } from "./reliability/operationService.js";
+import { getOperationResult, cancelOperationRequest } from "./reliability/operationService.js";
+import { pendingProfileView, profileSlotState } from "./services/profileMediaAdmission.js";
 import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAudience.js";
 import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import express from "express";
-import { upload, uploadChat, CHAT_ATTACHMENT_LIMITS } from "../middlewares/multer.js";
+import { upload, uploadChat, uploadProfileImages, uploadGroupAvatar, CHAT_ATTACHMENT_LIMITS } from "../middlewares/multer.js";
 import requireAuth from "../middlewares/requireAuth.js";
 import checkHeaders from "../middlewares/checkHeaders.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
@@ -757,7 +758,7 @@ router.post("/platform/client-errors", requireAuth, rateLimit("client-error", 60
 });
 
 router.get("/users/search", requireAuth, rateLimit("user-search", 60, 120), identity.searchUsers);
-router.post("/updateProfile", requireAuth, upload.fields([
+router.post("/updateProfile", requireAuth, uploadProfileImages.fields([
   { name: "pfp", maxCount: 1 },
   { name: "banner", maxCount: 1 },
   { name: "background", maxCount: 1 },
@@ -1337,6 +1338,9 @@ router.get("/push/badge", requireAuth, rateLimit("push-badge", 60, 60), pushDisp
 // ─── Main Content V1 (Canonical) ────────────────────────────────────
 
 router.get("/actions/:kind/:operationId", requireAuth, rateLimit("action-read", 60, 120), getOperationResult);
+// Media safety §4.2: cancel a submission. Serialized in the database against the
+// insert and its receipt; answers `cancelled` or the real committed result.
+router.post("/actions/:kind/:operationId/cancel", requireAuth, rateLimit("action-cancel", 60, 30), cancelOperationRequest);
 
 router.post("/content/create", requireAuth, rateLimit("create", 60, 10), upload.array("media"), validate(createContentSchema), mainContent.createContent);
 router.get("/content/list", requireAuth, mainContent.listContent);
@@ -1415,9 +1419,9 @@ router.post("/messages/threads/:threadId/open", requireAuth, rateLimit("msg-thre
 
 // Group threads. `createGroup` and `updateGroup` are multipart because both
 // carry the group picture; the rest are plain JSON.
-router.post("/messages/group", requireAuth, rateLimit("msg-group", 300, 10), uploadChat.single("avatar"), messaging.createGroup);
+router.post("/messages/group", requireAuth, rateLimit("msg-group", 300, 10), uploadGroupAvatar.single("avatar"), messaging.createGroup);
 router.get("/messages/threads/:threadId/group", requireAuth, messaging.getGroupDetail);
-router.patch("/messages/threads/:threadId/group", requireAuth, rateLimit("msg-group", 60, 20), uploadChat.single("avatar"), messaging.updateGroup);
+router.patch("/messages/threads/:threadId/group", requireAuth, rateLimit("msg-group", 60, 20), uploadGroupAvatar.single("avatar"), messaging.updateGroup);
 router.post("/messages/threads/:threadId/members", requireAuth, rateLimit("msg-group", 60, 20), messaging.inviteGroupMembers);
 router.post("/messages/threads/:threadId/members/:memberId/role", requireAuth, rateLimit("msg-group", 60, 20), messaging.setGroupMemberRole);
 router.post("/messages/threads/:threadId/transfer", requireAuth, rateLimit("msg-group", 60, 10), messaging.transferGroupOwnership);
@@ -2356,6 +2360,18 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
         hasMore: !!saved.hasMore,
         nextCursor: (saved.items || []).length > 0 ? saved.items[saved.items.length - 1].savedAt : null,
       };
+    }
+
+    // Media safety M04.4 (additive, owner only): pictures waiting for screening.
+    // The live fields above keep the last cleared values until release.
+    if (Number(viewerUserId) === Number(profileUserId)) {
+      try {
+        const { pending } = await profileSlotState(profileUserId);
+        const pendingMedia = pendingProfileView(pending);
+        if (Object.keys(pendingMedia).length) aggregated.pendingMedia = pendingMedia;
+      } catch (pendingErr) {
+        logger.warn({ err: pendingErr, context: "profile.aggregate.pendingMedia" }, "Pending profile media unavailable");
+      }
     }
 
     return res.json(aggregated);

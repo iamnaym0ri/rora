@@ -263,10 +263,73 @@ const OWNER = { verseId: 100, userId: 10 };
 const MEMBER = { verseId: 100, userId: 11 };
 const VISITOR = { verseId: 100, userId: 999 };
 
-async function createPdf(db, ctx, visibility) {
+// Media safety (M04.4): a file Resource is created `pending` and admitted;
+// these storage/access cases are about a Resource AFTER its admission was
+// released, so `createPdf` applies the release the database would perform
+// (moderation_status → clean). `createPendingPdf` keeps it pending.
+let admissionCalls = [];
+service.__deps.admitResourceMedia = async (args) => {
+  admissionCalls.push(args);
+  return { row: { id: "adm", state: "awaiting_review", admitted_at: new Date().toISOString() },
+    view: { admission: { state: "awaiting_review", since: null, reasonCode: "unsupported_media_class" }, review: { stage: "human" } } };
+};
+
+async function createPendingPdf(db, ctx, visibility) {
   const file = { mimetype: "application/pdf", size: 1024, originalname: "doc.pdf", buffer: Buffer.from("x") };
   return service.createResource(ctx, { resource_type: "pdf", title: `Doc ${visibility}`, visibility }, file, db);
 }
+
+async function createPdf(db, ctx, visibility) {
+  const created = await createPendingPdf(db, ctx, visibility);
+  if (created?.ok) {
+    const row = db._tables.verse_resources.find((r) => String(r.id) === String(created.resource.id));
+    // What media_safety_release_v1 installs (pending_target column/value).
+    if (row) row.moderation_status = "clean";
+  }
+  return created;
+}
+
+await assertAsync("media safety: a new file Resource is created pending and admitted", async () => {
+  const db = freshWorld(); admissionCalls = [];
+  const res = await createPendingPdf(db, OWNER, "members");
+  const row = db._tables.verse_resources[0];
+  return res.ok && row.moderation_status === "removed" && row.metadata?.mediaAdmission?.state === "pending"
+    && res.resource.moderationStatus === "pending"
+    && admissionCalls.length === 1
+    && admissionCalls[0].resourceId === row.id && res.pending === true
+    && res._moderation?.admission?.state === "awaiting_review";
+});
+
+await assertAsync("media safety: a pending file is visible to its uploader only — not to members or managers", async () => {
+  const db = freshWorld(); signedCalls = [];
+  // The member uploads? Members cannot create; the owner (a manager) uploads,
+  // and a second manager would be refused like a member. Uploader = OWNER.
+  const created = await createPendingPdf(db, OWNER, "members");
+  const asMember = await service.getResourceAccess(MEMBER, created.resource.id, db);
+  const asUploader = await service.getResourceAccess(OWNER, created.resource.id, db);
+  const listed = await service.listResources(MEMBER, {}, db);
+  return asMember.ok === false && asMember.httpStatus === 404
+    && asUploader.ok === true
+    && (listed.resources || []).length === 0
+    && signedCalls.length === 0;
+});
+
+await assertAsync("media safety: a Verse-level restore cannot publish a pending file; a removal is recorded", async () => {
+  const db = freshWorld();
+  const created = await createPendingPdf(db, OWNER, "members");
+  const restore = await service.moderateResource({ verseId: 100, resourceId: created.resource.id, moderationStatus: "clean", actor: { userId: 10 } }, db);
+  const remove = await service.moderateResource({ verseId: 100, resourceId: created.resource.id, moderationStatus: "removed", actor: { userId: 10 } }, db);
+  const row = db._tables.verse_resources[0];
+  return restore.ok === false && restore.code === "MEDIA_ADMISSION_PENDING"
+    && remove.ok === true && row.moderation_status === "removed"
+    && row.metadata.mediaAdmission.state === "withdrawn_by_verse";
+});
+
+await assertAsync("media safety: a link resource carries no media and is not admitted", async () => {
+  const db = freshWorld(); admissionCalls = [];
+  const res = await service.createResource(OWNER, { resource_type: "link", title: "L", url: "https://x.test", visibility: "members" }, null, db);
+  return res.ok && db._tables.verse_resources[0].moderation_status === "clean" && admissionCalls.length === 0;
+});
 
 // — Upload mode by visibility —
 await assertAsync("members file upload uses PRIVATE storage + stores NO public url", async () => {

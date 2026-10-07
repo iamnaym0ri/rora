@@ -15,6 +15,28 @@ import {
   protectedConversationsMode,
 } from "../contracts/protectedConversations.js";
 import { afterMessageCursor, beforeMessageCursor, parseMessageCursor } from "../contracts/messageCursor.js";
+import { columnAvailableOr } from "../../shared/schemaCapabilities.js";
+import { afterDeliveryCursor, deliveredAtOf, deliveredFilter, orderByDelivery } from "../contracts/deliveryOrder.js";
+
+// Delivery order (media safety, contract §3.2): `visible_at` is NULL while a
+// message is held for media screening and is stamped at release. Against a
+// schema without the column (not yet migrated, or rolled back) every message
+// is visible at its creation, so reads fall back to created_at and stay correct.
+const MESSAGE_COLUMNS = "id, thread_id, sender_id, body, body_enc, meta, attachments, created_at, edited_at";
+async function deliveryColumn() {
+  return (await columnAvailableOr("main_messages", "visible_at", false)) ? "visible_at" : null;
+}
+function messageSelect(delivery) {
+  return delivery ? `${MESSAGE_COLUMNS}, visible_at` : MESSAGE_COLUMNS;
+}
+/**
+ * When a row became (or becomes) visible to recipients; null while held. A NULL
+ * visible_at without an admission envelope is a row from before the column:
+ * visible since created_at (contracts/deliveryOrder.js).
+ */
+export function visibleAtOf(row) {
+  return deliveredAtOf(row, "main_messages");
+}
 
 // The JSON-file store behind `RORA_ALLOW_MAIN_RUNTIME_FALLBACK` is a development
 // artifact: bodies there are never sealed. Only the DB path speaks the codec.
@@ -126,7 +148,9 @@ function shapeThreadSummary({
     if (!lastMessage) return 0;
     const lastRead = selfParticipant?.last_read_at || selfParticipant?.lastReadAt || null;
     if (!lastRead) return 1;
-    return String(lastMessage.created_at || lastMessage.createdAt) > String(lastRead) ? 1 : 0;
+    const deliveredAt = visibleAtOf(lastMessage);
+    if (!deliveredAt) return 0; // held: not yet anyone's unread
+    return String(deliveredAt) > String(lastRead) ? 1 : 0;
   })();
 
   return {
@@ -158,6 +182,7 @@ function shapeThreadSummary({
           body: lastMessage.body || "",
           meta: lastMessage.meta || {},
           createdAt: lastMessage.created_at || lastMessage.createdAt || null,
+          visibleAt: visibleAtOf(lastMessage),
         }
       : null,
     unreadCount: Number(unreadCount ?? derivedUnread),
@@ -199,12 +224,17 @@ async function listThreadsFromDb(userId) {
     .in("thread_id", threadIds);
   if (allParticipantError) throw allParticipantError;
 
-  const { data: sealedMessages, error: messageError } = await supabase
+  // Previews are the newest DELIVERED message: a message held for media
+  // screening (visible_at NULL) is nobody's preview and never reorders the rail.
+  const delivery = await deliveryColumn();
+  let previewQuery = supabase
     .from("main_messages")
-    .select("id, thread_id, sender_id, body, body_enc, meta, created_at")
-    .in("thread_id", threadIds)
-    .order("created_at", { ascending: false })
-    .limit(3000);
+    .select(delivery ? "id, thread_id, sender_id, body, body_enc, meta, created_at, visible_at" : "id, thread_id, sender_id, body, body_enc, meta, created_at")
+    .in("thread_id", threadIds);
+  previewQuery = delivery
+    ? orderByDelivery(previewQuery.or(deliveredFilter("main_messages")), { ascending: false })
+    : previewQuery.order("created_at", { ascending: false });
+  const { data: sealedMessages, error: messageError } = await previewQuery.limit(3000);
   if (messageError) throw messageError;
   // The bounded scan supplies recent previews only. Unread counts below use
   // the same exact SQL authority as the inbox and badge, not this row ceiling.
@@ -248,8 +278,8 @@ async function listThreadsFromDb(userId) {
   );
 
   return out.sort((a, b) => {
-    const aTime = a.lastMessage?.createdAt || a.updatedAt || "";
-    const bTime = b.lastMessage?.createdAt || b.updatedAt || "";
+    const aTime = a.lastMessage?.visibleAt || a.lastMessage?.createdAt || a.updatedAt || "";
+    const bTime = b.lastMessage?.visibleAt || b.lastMessage?.createdAt || b.updatedAt || "";
     if (aTime < bTime) return 1;
     if (aTime > bTime) return -1;
     return String(a.id).localeCompare(String(b.id));
@@ -314,6 +344,21 @@ export async function listThreadsForUser(userId) {
   }
 }
 
+function shapeThreadMessageRow(m) {
+  return {
+    id: m.id,
+    threadId: m.thread_id,
+    senderId: Number(m.sender_id),
+    body: m.body || "",
+    meta: m.meta || {},
+    attachments: m.attachments || [],
+    createdAt: m.created_at || null,
+    editedAt: m.edited_at || null,
+    // Additive: when recipients could first see it (null while held).
+    visibleAt: visibleAtOf(m),
+  };
+}
+
 async function getThreadFromDb(userId, threadId, { limit = 60, before = null, since = null } = {}) {
   const { data: membership, error: memberError } = await supabase
     .from("main_message_participants")
@@ -339,22 +384,31 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
   if (participantsError) throw participantsError;
 
   const requestedLimit = Math.max(1, Math.min(Number(limit) || 60, 200));
+  const delivery = await deliveryColumn();
+  const orderColumn = delivery || "created_at";
 
-  // "since" mode: return only messages newer than cursor (ascending for append).
-  // Newer is (created_at, id) order, so a page that ends inside one instant
-  // resumes inside it (contracts/messageCursor.js).
+  // "since" mode: return only messages delivered after the cursor (ascending
+  // for append). Delivery order is (visible_at, id): a message released from a
+  // media hold arrives here once, after everything that was visible before it,
+  // while its createdAt keeps its original position (contracts/messageCursor.js).
   if (since) {
     const sinceParsed = parseMessageCursor(since);
     let sinceQuery = supabase
       .from("main_messages")
-      .select("id, thread_id, sender_id, body, body_enc, meta, attachments, created_at, edited_at")
-      .eq("thread_id", threadId)
-      .order("created_at", { ascending: true })
-      .order("id", { ascending: true })
-      .limit(requestedLimit + 1);
+      .select(messageSelect(delivery))
+      .eq("thread_id", threadId);
+    sinceQuery = delivery
+      ? orderByDelivery(sinceQuery, { ascending: true })
+      : sinceQuery.order(orderColumn, { ascending: true }).order("id", { ascending: true });
+    sinceQuery = sinceQuery.limit(requestedLimit + 1);
 
     if (sinceParsed) {
-      sinceQuery = afterMessageCursor(sinceQuery, sinceParsed, { id: "bigint" });
+      // Delivered rows only: the cursor expression never matches a held row.
+      sinceQuery = delivery
+        ? afterDeliveryCursor(sinceQuery, sinceParsed, { table: "main_messages", id: "bigint" })
+        : afterMessageCursor(sinceQuery, sinceParsed, { id: "bigint" });
+    } else if (delivery) {
+      sinceQuery = sinceQuery.or(deliveredFilter("main_messages"));
     }
 
     const { data: sinceMessages, error: sinceErr } = await sinceQuery;
@@ -372,19 +426,10 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
         allParticipants: participants || [],
         lastMessage: newest || null,
       }),
-      messages: sincePaged.map((m) => ({
-        id: m.id,
-        threadId: m.thread_id,
-        senderId: Number(m.sender_id),
-        body: m.body || "",
-        meta: m.meta || {},
-        attachments: m.attachments || [],
-        createdAt: m.created_at || null,
-        editedAt: m.edited_at || null,
-      })),
+      messages: sincePaged.map(shapeThreadMessageRow),
       pagination: {
         hasMore: sinceHasMore,
-        nextSince: newest ? `${newest.created_at}|${newest.id}` : null,
+        nextSince: newest ? `${visibleAtOf(newest) || newest.created_at}|${newest.id}` : null,
         limit: requestedLimit,
       },
     };
@@ -393,7 +438,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
   // Default mode: paginate backwards from newest, including historical ties.
   let messageQuery = supabase
     .from("main_messages")
-    .select("id, thread_id, sender_id, body, body_enc, meta, attachments, created_at, edited_at")
+    .select(messageSelect(delivery))
     .eq("thread_id", threadId)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
@@ -417,16 +462,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
       allParticipants: participants || [],
       lastMessage: pagedRows[0] || null,
     }),
-    messages: sortMessagesAsc(pagedRows).map((m) => ({
-      id: m.id,
-      threadId: m.thread_id,
-      senderId: Number(m.sender_id),
-      body: m.body || "",
-      meta: m.meta || {},
-      attachments: m.attachments || [],
-      createdAt: m.created_at || null,
-      editedAt: m.edited_at || null,
-    })),
+    messages: sortMessagesAsc(pagedRows).map(shapeThreadMessageRow),
     pagination: {
       hasMore,
       nextBefore,
@@ -695,7 +731,7 @@ export async function findOrCreateDirectThread(userA, userB) {
   }
 }
 
-async function addMessageInDb({ threadId, senderUserId, body, meta = {}, operation = null }) {
+async function addMessageInDb({ threadId, senderUserId, body, meta = {}, operation = null, held = false }) {
   // Extract attachments for dedicated column (parity with dm_messages)
   const attachments = Array.isArray(meta.attachments) && meta.attachments.length > 0
     ? meta.attachments
@@ -731,6 +767,12 @@ async function addMessageInDb({ threadId, senderUserId, body, meta = {}, operati
   const data = openMessageRow({ table: "main_messages", row: inserted });
   if (inserted.operationReplayed) { Object.defineProperty(data, "operationReplayed", { value: true }); return data; }
 
+  // A message held for media screening has NO recipient effect at send: no
+  // thread touch (it would reorder the recipient's rail), no doorbell, no
+  // notification job. The database holds it in the insert transaction; the
+  // release outbox drainer produces these effects once, after release.
+  if (held) return data;
+
   const { error: updateError } = await supabase
     .from("main_message_threads")
     .update({ updated_at: new Date().toISOString() })
@@ -746,6 +788,25 @@ async function addMessageInDb({ threadId, senderUserId, body, meta = {}, operati
   emitMainThreadMessage({ threadId, row: data });
   notifyCommittedMessage(data.id);
   return data;
+}
+
+/**
+ * A message released from a media hold, delivered as if it had just been sent:
+ * the thread moves up the rail, open views reread (doorbell), and the DM
+ * notification job (re-armed by the database's release path) is claimed. Each
+ * part is idempotent: a repeated touch moves a timestamp, a repeated doorbell
+ * causes a reread, and the inbox write is keyed `dm:<message>:<seat>`.
+ */
+export async function deliverReleasedMessage({ threadId, messageId }) {
+  const { error } = await supabase
+    .from("main_message_threads")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", threadId);
+  if (error && !shouldFallback(error)) {
+    logger.warn({ code: error.code, context: "messaging.release.touchThread", threadId }, "Released message; thread timestamp update failed");
+  }
+  emitMainThreadMessage({ threadId });
+  notifyCommittedMessage(messageId);
 }
 
 async function addMessageInFile({ threadId, senderUserId, body, meta = {} }) {
@@ -769,16 +830,19 @@ async function addMessageInFile({ threadId, senderUserId, body, meta = {} }) {
   return message;
 }
 
-export async function addMessage({ threadId, senderUserId, body, meta = {}, operation = null }) {
+export async function addMessage({ threadId, senderUserId, body, meta = {}, operation = null, held = false }) {
   const mode = await detectMode();
   if (mode === "file") {
     if (operation) throw Object.assign(new Error("Durable send storage unavailable"), { code: "operation_store_unavailable" });
+    // The development file store cannot hold media privately: fail closed.
+    if (held) throw Object.assign(new Error("Media admission is unavailable in file mode"), { code: "media_uploads_paused" });
     return await addMessageInFile({ threadId, senderUserId, body, meta });
   }
 
   try {
-    return await addMessageInDb({ threadId, senderUserId, body, meta, operation });
+    return await addMessageInDb({ threadId, senderUserId, body, meta, operation, held });
   } catch (error) {
+    if (held) throw error;
     if (operation || !canFallback(error)) throw error;
     cachedMode = "file";
     return await addMessageInFile({ threadId, senderUserId, body, meta });
@@ -797,7 +861,7 @@ async function findMessageForParticipantInDb({ userId, threadId, messageId }) {
 
   const { data, error } = await supabase
     .from("main_messages")
-    .select("id, thread_id, sender_id, body, body_enc, meta, attachments, created_at, edited_at")
+    .select(messageSelect(await deliveryColumn()))
     .eq("id", messageId)
     .eq("thread_id", threadId)
     .maybeSingle();
@@ -844,6 +908,7 @@ function normalizeMutationResult(row) {
     attachments: row.attachments || (Array.isArray(meta.attachments) ? meta.attachments : []),
     createdAt: row.created_at ?? row.createdAt ?? null,
     editedAt: row.edited_at ?? row.editedAt ?? null,
+    visibleAt: visibleAtOf(row),
   };
 }
 

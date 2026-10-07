@@ -1,0 +1,132 @@
+{
+  "checkedAtUtc": "2026-10-06T06:02:39Z",
+  "candidate": "be3ba72de6b59665fafd4b3652d68412eba85fdc",
+  "repair": "98b15344c7461f40dfeca5a7eedb2a9cd72b1170",
+  "androidReceipt": "095127156998d81f02435c0600a868942c1714ea",
+  "iosReceipt": "6d86117028c61fec2c0081079e3363d514ff69bd",
+  "iosMerge": "a835b42fb66d14f1b943d2123ce10130244c438d",
+  "android": {
+    "updatedAtUtc": "2026-10-06T03:18:43Z",
+    "checkpoint": "ANDROID_PREFLIGHT_READY",
+    "installed": {
+      "device": "Galaxy A16 SM-A166U, Android 16 (384 x 832 dp, dpr 2.8125)",
+      "build": "pr-8",
+      "appSource": "be3ba72de6b59665fafd4b3652d68412eba85fdc (= C5)",
+      "apkSha256": "2353389d240c091c569c7779bcdc4646ccb760adadd4d11bd4014cfd7cf41eea",
+      "apkBytes": 25041102,
+      "webAssets": "159 files, digest 5646004e...ee88, APK = synced",
+      "signer": "laptop debug signer 2883ac87...1556",
+      "version": "1.0.0 (2)",
+      "installedAtUtc": "2026-10-06T03:15:39Z",
+      "account": "mr.jj (30)",
+      "pushBinding": "active, protocol 2, display credential, tag 1a9835e1 (launch probe 03:16Z)"
+    }
+  },
+  "ios": {
+    "updatedAtUtc": "2026-10-06T03:23:32Z",
+    "checkpoint": "IOS_PREFLIGHT_READY",
+    "installed": {
+      "device": "iPhone 11 (iPhone12,1), iOS 27.0 (24A437), wired, paired, Developer Mode, DDI services",
+      "build": "c5 (Debug, inspectable for the windows)",
+      "appSource": "C5 be3ba72d via a835b42f (non-docs identical)",
+      "configuration": "Debug, Apple Development, team 9W8CN9V8NR, com.rorasocial.app 1.0.0 (1), extension com.rorasocial.app.NotificationService, aps-environment development, applinks app.rorasocial.com + rorasocial.com, communication notifications, keychain groups",
+      "installedUtc": "2026-10-06T03:21:33Z (in place, data kept; container B16B54FB-95EE-4B91-9D02-739CAE262A7B)",
+      "sha256": {
+        "App": "2ec973aeda34a40a80ebb6ad15ba7f28404ebfb1fdec0049810897ec2f95fc9a",
+        "NSE": "dea4ed701b60ff527c68ea89aec8523c167567bfc8e48d6a0b37c775dec9a7ba",
+        "index.html": "ea0bd2db112afb5671bf6794680f4ea12ec8a3288beed9c73a14d4d8dbbde7b4"
+      },
+      "webManifest": {
+        "files": 159,
+        "sha256": "5ea81425bf1b07e6767dec64dfd22180dfbfd79731e2e558e0cf7cbdf98e644e"
+      },
+      "previous": "C4 c4 build (22:53:06Z) <- T1 <- mcc0n1 <- mcb1",
+      "account": "28 iamnaym0ri; /push/badge 2 at 03:22Z; binding active",
+      "settings": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false"
+    }
+  },
+  "repairToC5": {
+    "status": "ahead",
+    "ahead": 6,
+    "behind": 0,
+    "files": [
+      "docs/mobile/product-readiness/android-status.json",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/attach-refusal-pr-7.json",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/history-roundtrip-pr-7-auto-older.json",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/launch-pr-7.json",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/launch-preflight.json",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/preflight-android.json",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/scripts/attach-refusal-check.mjs",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/scripts/history-profile-roundtrip.mjs",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/scripts/inbox-expiry-live.mjs",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/scripts/preflight-check.mjs",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/scripts/wa-inbox-swipes.mjs",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/scripts/wa-peer-watch.mjs",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/scripts/wa-send-cases.mjs",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/scripts/wa-shared-verse-return.mjs",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/w-a-plan.md",
+      "docs/reports/phase8b-product-readiness-android-2026-10-05.md"
+    ],
+    "nonDocsChanged": 0
+  },
+  "c5ToIos": {
+    "status": "ahead",
+    "ahead": 11,
+    "behind": 0,
+    "files": [
+      "docs/mobile/product-readiness/ios-status.json",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/auto-older-history-tests.md",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/builds.json",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c0-mcc0n1-results.json",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c4-installed-results.json",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/preflight-results.json",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/t1-autoolder-results.json",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/receipt.json",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/keychain-probe/README.md",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/keychain-probe/entitlements.plist",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/keychain-probe/main.swift",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/keychain-probe/results-2026-10-05.txt",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/arm.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/audit-settings.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/audit-tabs.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/auto-older-all.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/auto-older.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/block-confirm.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/block-unblock.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/cold.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/dm-roundtrip.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/fontcheck.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/inbox-v2-snap.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/menu-inbox.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/preflight.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/rm-feed-comments.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/rm.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/rm2.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/roundtrip2.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/state.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/wi-inbox-ui.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/wi-q1-state.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/wi-q2-inbox.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/wi-q7-net.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/probes/wi-thread-cues.js",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/tooling/wi.py",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/verse-inventory-iphone.md",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/w-sessions-iphone.md",
+      "docs/reports/phase8b-product-readiness-ios-2026-10-05.md"
+    ],
+    "nonDocsChanged": 0
+  },
+  "backend": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+  "deploymentRequiredForPhoneTests": false,
+  "installedEvidenceTier": "Device leads' published receipts; source parity independently verified through Git comparisons",
+  "root": "Active exact actor/session verified 200 in fresh read-only preflight",
+  "runbookExceptionApproved": false,
+  "windowsStarted": false,
+  "collectors": "Prepared, stopped",
+  "browserDependentCases": [
+    "W-A step 6 read elsewhere",
+    "W-I step 10 and dependent step 11 baseline",
+    "W-S normal session UI and browser peer sends"
+  ],
+  "correction": "Event36 sender74/request398 exist; sender is currently ineligible. Not a deleted/missing account."
+}

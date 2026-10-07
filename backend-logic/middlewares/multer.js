@@ -1,5 +1,6 @@
 import multer from "multer";
 import { randomUUID } from "node:crypto";
+import { SURFACE_MIME, surfaceAllows } from "../shared/mediaClasses.js";
 
 function recordUploadAttempt(req, file) {
   const supplied = String(req.get?.("Idempotency-Key") || "");
@@ -10,70 +11,21 @@ function recordUploadAttempt(req, file) {
 
 const storage = multer.memoryStorage();
 
-const ALLOWED = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-  "video/mp4",
-  "video/webm",
-]);
-
-const CHAT_ALLOWED_MIME = new Set([
-  // Images
-  "image/jpeg",
-  "image/jpg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-
-  // Video
-  "video/mp4",
-  "video/webm",
-  "video/quicktime",
-
-  // Audio
-  "audio/mpeg",
-  "audio/mp3",
-  "audio/wav",
-  "audio/ogg",
-
-  // Documents
-  "application/pdf",
-  "text/plain",
-]);
-
+// Every parser reads the shared media-class table (shared/mediaClasses.js), so
+// the parser, the byte validator, the staging path and media admission agree
+// on what a type is. The per-surface sets below are views of that one table.
+const ALLOWED = SURFACE_MIME.post;
+const CHAT_ALLOWED_MIME = SURFACE_MIME.chat;
 // Verse Resources (R1) — dedicated upload config. Resources get their OWN
 // limit + MIME set; they do NOT silently reuse the post (`upload`) or chat
 // (`uploadChat`) middleware (brief §6.6). Public-safe file types only: images,
 // pdf, and a constrained safe text/data set. Kept in sync with
 // resourceTypeRegistry's allowed MIME union (the service re-checks per-type).
-const RESOURCE_ALLOWED_MIME = new Set([
-  // Images
-  "image/jpeg",
-  "image/jpg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-  // Documents / data
-  "application/pdf",
-  "text/plain",
-  "text/markdown",
-  "text/csv",
-  "application/json",
-]);
-
+const RESOURCE_ALLOWED_MIME = SURFACE_MIME.resource;
 // Channel Hub R4A2 — intentionally narrower than the legacy chat uploader.
 // A second byte-level verifier runs after parsing and again after private
 // storage upload; this header check only bounds what multer retains in memory.
-const CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-  "application/pdf",
-  "text/plain",
-]);
+const CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME = SURFACE_MIME.channelHub;
 
 function makeUnsupportedMimeError() {
   const error = new Error("Unsupported attachment type.");
@@ -124,15 +76,11 @@ export function mapUploadError(error) {
 }
 
 function isAllowedChatMime(mime) {
-  const normalized = String(mime || "").toLowerCase().trim();
-  if (!normalized) return false;
-  return CHAT_ALLOWED_MIME.has(normalized);
+  return surfaceAllows("chat", mime);
 }
 
 function isAllowedResourceMime(mime) {
-  const normalized = String(mime || "").toLowerCase().trim();
-  if (!normalized) return false;
-  return RESOURCE_ALLOWED_MIME.has(normalized);
+  return surfaceAllows("resource", mime);
 }
 
 export const upload = multer({
@@ -145,7 +93,7 @@ export const upload = multer({
     fieldNestingDepth: 0,
   },
   fileFilter: (req, file, cb) => {
-    if (!ALLOWED.has(file.mimetype)) {
+    if (!ALLOWED.has(String(file.mimetype || ""))) {
       return cb(makeUnsupportedMimeError());
     }
     recordUploadAttempt(req, file);
@@ -158,10 +106,16 @@ export const upload = multer({
 // route can never promise a file the parser refuses.
 export const CHAT_ATTACHMENT_LIMITS = Object.freeze({ files: 3, fileSize: 12 * 1024 * 1024 });
 
+// Busboy reports its file-size limit as soon as a file REACHES the limit (it
+// cannot tell whether more bytes follow), so a limit of N accepts only files
+// smaller than N. The parser is given N + 1 so a file of exactly the declared
+// maximum is accepted, matching prepareUploadBytes' 12 MiB ceiling.
+const CHAT_PARSER_FILE_SIZE = CHAT_ATTACHMENT_LIMITS.fileSize + 1;
+
 export const uploadChat = multer({
   storage,
   limits: {
-    fileSize: CHAT_ATTACHMENT_LIMITS.fileSize, // 12MB each
+    fileSize: CHAT_PARSER_FILE_SIZE, // 12MB each, inclusive
     files: CHAT_ATTACHMENT_LIMITS.files,
     fields: 24,
     parts: 30,
@@ -210,8 +164,7 @@ export const uploadVerseGeneration = multer({
     fieldNestingDepth: 0,
   },
   fileFilter: (req, file, cb) => {
-    const mime = String(file?.mimetype || "").toLowerCase().trim();
-    if (!["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"].includes(mime)) {
+    if (!surfaceAllows("verseGeneration", file?.mimetype)) {
       return cb(makeUnsupportedMimeError());
     }
     recordUploadAttempt(req, file);
@@ -233,6 +186,47 @@ export const uploadReliableAttachment = multer({
   fileFilter: (req, file, cb) => {
     const mime = String(file?.mimetype || "").trim().toLowerCase();
     if (!CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME.has(mime)) {
+      return cb(makeUnsupportedMimeError());
+    }
+    recordUploadAttempt(req, file);
+    cb(null, true);
+  },
+});
+
+// Profile picture, banner and background (POST /updateProfile): still images
+// only, at the post parser's 8 MB / 3 field limits. Video on a profile field is
+// refused at the parser with the stable unsupported_media_type answer (M04.4).
+export const uploadProfileImages = multer({
+  storage,
+  limits: {
+    fileSize: 8 * 1024 * 1024,
+    files: 3,
+    fields: 32,
+    parts: 35,
+    fieldNestingDepth: 0,
+  },
+  fileFilter: (req, file, cb) => {
+    if (!surfaceAllows("profileImage", file?.mimetype)) {
+      return cb(makeUnsupportedMimeError());
+    }
+    recordUploadAttempt(req, file);
+    cb(null, true);
+  },
+});
+
+// Group avatar (POST /messages/group, PATCH /messages/threads/:id/group): one
+// still image. The chat parser it replaces accepted video, audio and PDF.
+export const uploadGroupAvatar = multer({
+  storage,
+  limits: {
+    fileSize: CHAT_ATTACHMENT_LIMITS.fileSize,
+    files: 1,
+    fields: 24,
+    parts: 26,
+    fieldNestingDepth: 0,
+  },
+  fileFilter: (req, file, cb) => {
+    if (!surfaceAllows("profileImage", file?.mimetype)) {
       return cb(makeUnsupportedMimeError());
     }
     recordUploadAttempt(req, file);

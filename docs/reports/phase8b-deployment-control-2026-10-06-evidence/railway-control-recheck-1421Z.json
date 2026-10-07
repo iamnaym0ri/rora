@@ -1,0 +1,38 @@
+{
+  "at": "2026-10-06T14:22:31.825Z",
+  "services": [
+    {
+      "name": "scrapper",
+      "autoDeploy": false
+    },
+    {
+      "name": "verse rec worker",
+      "autoDeploy": false
+    },
+    {
+      "name": "rora",
+      "autoDeploy": false
+    },
+    {
+      "name": "builder",
+      "autoDeploy": false
+    },
+    {
+      "name": "adorable-analysis",
+      "autoDeploy": false
+    },
+    {
+      "name": "growth daily",
+      "autoDeploy": false
+    },
+    {
+      "name": "push dispatcher",
+      "autoDeploy": false
+    }
+  ],
+  "allDisabled": true,
+  "health": {
+    "status": "ok",
+    "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+  }
+}

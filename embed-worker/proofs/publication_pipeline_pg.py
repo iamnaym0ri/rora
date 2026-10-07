@@ -121,10 +121,21 @@ for late in ('review','remove'):
     assert state(pid)[:3]==('visible','clean',None)
     later=query("""INSERT INTO moderation_media_jobs(subject_type,subject_id,media_url,media_type,status,attempts,claimed_by,claimed_at)
                    VALUES('post',%s,'https://api.fixture.invalid/media/v1/o/fixture-edit','image','claimed',1,%s,clock_timestamp()) RETURNING id""",(str(pid),w.WORKER_ID))[0][0]
+    # 2026-10-06: a job for a post with no active hold is skipped (no implicit
+    # re-screen of visible content; the N² sibling fix). New content arrives
+    # with a hold — the edit-gate trigger re-holds an approved post — and THAT
+    # is screened.
+    calls_before=[]
+    with patch.object(w.safety_providers,'screen_media',lambda *a:calls_before.append(a) or verdict(late)):
+        assert w.screen_post_for_publication(pid,job=(later,1))=={'action':'skipped','reason':'gate_not_pending'}
+    assert calls_before==[] and state(pid)[:3]==('visible','clean',None)
+    query("""UPDATE moderation_subject_state SET visibility_state='soft_hidden',decision_state='pending_review',
+             metadata=(metadata-'humanClearedAt'-'humanClearedBy')||jsonb_build_object('editHeldAt',to_jsonb(clock_timestamp())),
+             updated_at=clock_timestamp() WHERE subject_type='post' AND subject_id=%s""",(str(pid),))
     with patch.object(w.safety_providers,'screen_media',lambda *a:verdict(late)):
         assert w.screen_post_for_publication(pid,job=(later,1))['action']!='skipped'
     assert state(pid)[0]==('removed' if late=='remove' else 'quarantined'), (late,state(pid))
-print('PASS a person\'s approval survives jobs queued before it; jobs queued after it are still screened')
+print('PASS a person\'s approval survives jobs queued before it; a visible post is not re-screened; re-held new content is')
 
 # Missing private credential cannot silently become a successful anonymous read.
 url=w.resolve_screening_target(base['media']['visualMedia'][0],42)['url']
@@ -132,21 +143,27 @@ with patch.dict(os.environ,{'SUPABASE_SERVICE_ROLE_KEY':''}): assert w.safety_pr
 assert w.safety_providers._fetch_bytes(url,max_bytes=2) is None
 print('PASS private-byte missing credentials and byte cap fail closed')
 
-# Harmless deterministic suspicion reaches the existing SECURITY DEFINER case writer.
-# A missing system actor leaves removal intact; a retry with the approved identity
-# opens the case without touching the original state or claiming an external report.
+# 2026-10-06: a general classifier can no longer produce a child-safety finding.
+# A substituted provider that tries (the old derived "suspicion") is sanitized:
+# the code is dropped and logged, the post goes to ordinary human review, and no
+# case is opened — with or without a configured system actor.
 pid=fixture()
 def suspected(*args):
     return {'action':'remove','reasonCodes':['csam_suspected_derived'],'opensChildSafetyCase':True}
-with patch.dict(os.environ,{'RORA_SAFETY_SYSTEM_ACTOR_ID':''}), patch.object(w.safety_providers,'screen_media',suspected):
-    assert w.screen_post_for_publication(pid)['reason']=='safety_case_pending'
-assert state(pid)[0]=='removed'
+for configured in ('',actor):
+    with patch.dict(os.environ,{'RORA_SAFETY_SYSTEM_ACTOR_ID':configured}), patch.object(w.safety_providers,'screen_media',suspected):
+        w.screen_post_for_publication(pid)
+assert state(pid)[0]=='quarantined' and 'csam_suspected_derived' not in (state(pid)[3] or []), state(pid)
+assert query('SELECT count(*) FROM child_safety_cases WHERE subject_id=%s',(str(pid),))[0][0]==0
+# A legacy restricted hold stays exactly as it is: no relabel, no new case, no retry loop.
+legacy=fixture()
+query("""UPDATE moderation_subject_state SET visibility_state='removed',decision_state='actioned',
+         reason_codes='["csam_suspected_derived"]'::jsonb WHERE subject_type='post' AND subject_id=%s""",(str(legacy),))
 with patch.dict(os.environ,{'RORA_SAFETY_SYSTEM_ACTOR_ID':actor}):
-    assert w.screen_post_for_publication(pid)['reason']=='already_decided'
-    w.screen_post_for_publication(pid)
-case=query('SELECT state,external_report_status,opened_by FROM child_safety_cases WHERE subject_id=%s',(str(pid),))
-assert len(case)==1 and case[0][0:2]==('open','not_reported') and str(case[0][2])==actor
-print('PASS configured automated safety case, missing actor removal preserved, retry handoff and duplicate case idempotency; no external referral')
+    assert w.screen_post_for_publication(legacy)=={'action':'skipped','reason':'already_decided'}
+assert state(legacy)[0]=='removed' and state(legacy)[3]==['csam_suspected_derived']
+assert query('SELECT count(*) FROM child_safety_cases WHERE subject_id=%s',(str(legacy),))[0][0]==0
+print('PASS no general-classifier child-safety finding or case; legacy restricted hold preserved untouched')
 
 # Exercise the formerly independent message consumer through its actual claim path.
 def message_fixture():
@@ -164,12 +181,9 @@ for late in ('pass','review'):
     assert str(query("SELECT actioned_by FROM moderation_subject_state WHERE subject_type='main_dm_message' AND subject_id=%s",(str(mid),))[0][0])==actor
     assert query('SELECT status FROM moderation_media_jobs WHERE id=%s',(jid,))[0][0]=='done'
 mid,jid=message_fixture()
-with patch.dict(os.environ,{'RORA_SAFETY_SYSTEM_ACTOR_ID':''}), patch.object(w.safety_providers,'screen_media',suspected):
+with patch.dict(os.environ,{'RORA_SAFETY_SYSTEM_ACTOR_ID':actor}), patch.object(w.safety_providers,'screen_media',suspected):
     w.process_media_scan_jobs(50)
-assert query("SELECT visibility_state FROM moderation_subject_state WHERE subject_type='main_dm_message' AND subject_id=%s",(str(mid),))[0][0]=='removed'
-query('UPDATE moderation_media_jobs SET available_at=now() WHERE id=%s',(jid,))
-with patch.dict(os.environ,{'RORA_SAFETY_SYSTEM_ACTOR_ID':actor}), patch.object(w.safety_providers,'screen_media',lambda *args:verdict()):
-    w.process_media_scan_jobs(50)
-assert query("SELECT count(*) FROM child_safety_cases WHERE subject_type='main_dm_message' AND subject_id=%s",(str(mid),))[0][0]==1
+assert query("SELECT visibility_state FROM moderation_subject_state WHERE subject_type='main_dm_message' AND subject_id=%s",(str(mid),))[0][0]=='quarantined'
+assert query("SELECT count(*) FROM child_safety_cases WHERE subject_type='main_dm_message' AND subject_id=%s",(str(mid),))[0][0]==0
 assert query('SELECT status FROM moderation_media_jobs WHERE id=%s',(jid,))[0][0]=='done'
-print('PASS old message queue late pass/review preserves human actor; missing-actor removal retries case even if next verdict passes')
+print('PASS old message queue late pass/review preserves human actor; a general-classifier suspicion is ordinary review, no case')

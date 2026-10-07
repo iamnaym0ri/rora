@@ -19,7 +19,12 @@ from datetime import date, datetime, timedelta
 from urllib.parse import quote
 
 import content_tier
+import media_assessment
+import media_policy
+import media_result
 import safety_providers
+from media_dispatch import MediaDispatcher
+from screening_store import JobResultScreeningStore, PgScreeningStore
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
@@ -83,6 +88,7 @@ RUN_POLLER = os.environ.get("RUN_POLLER", "0").strip().lower() in ("1", "true", 
 LOAD_MODEL_ON_STARTUP = os.environ.get("LOAD_MODEL_ON_STARTUP", "0").strip().lower() in ("1", "true", "yes", "on")
 
 AUTH_TOKEN = os.environ.get("AUTH_TOKEN", os.environ.get("EMBED_WORKER_TOKEN", "")).strip()
+MEDIA_DISPATCH_ON_STARTUP = os.environ.get("RORA_MEDIA_DISPATCH_ON_STARTUP", "1").strip().lower() in ("1", "true", "yes", "on")
 
 # Canonical matching controls.
 #
@@ -143,20 +149,9 @@ AESTHETIC_TOPK = int(os.environ.get("AESTHETIC_TOPK", "3"))
 EMB_VERSION = int(os.environ.get("EMB_VERSION", "1"))
 LABEL_VERSION = int(os.environ.get("LABEL_VERSION", "1"))
 
-LIKELIHOOD_SCORE = {
-    "UNKNOWN": 0,
-    "VERY_UNLIKELY": 1,
-    "UNLIKELY": 2,
-    "POSSIBLE": 3,
-    "LIKELY": 4,
-    "VERY_LIKELY": 5,
-}
-
-SAFETY_ACTION_PRIORITY = {
-    "pass": 0,
-    "review": 1,
-    "remove": 2,
-}
+# Process start, recorded on every media-safety result (`timings.workerBootAt`)
+# so a cold start is visible in the latency record rather than folded into it.
+WORKER_BOOT_AT = time.time()
 
 if not GOOGLE_VISION_API_KEY:
     logger.warning("GOOGLE_VISION_API_KEY not set - image safety scanning disabled")
@@ -278,57 +273,9 @@ def _startup():
     assert_legal_release_ready()
     if LOAD_MODEL_ON_STARTUP:
         load_model()
-
-
-def check_image_safety(image_url: str, api_key: str) -> Dict[str, Any]:
-    """Call Google Cloud Vision SafeSearch and fail open on any error."""
-    try:
-        requests = _lazy_requests()
-        url = f"https://vision.googleapis.com/v1/images:annotate?key={api_key}"
-        payload = {
-            "requests": [{
-                "image": {"source": {"imageUri": image_url}},
-                "features": [{"type": "SAFE_SEARCH_DETECTION"}],
-            }]
-        }
-        response = requests.post(url, json=payload, timeout=10)
-        response.raise_for_status()
-        result = response.json()
-        responses = result.get("responses") or [{}]
-        return responses[0].get("safeSearchAnnotation") or {}
-    except Exception as e:
-        logger.error(
-            "Vision API call failed",
-            extra={"extra": {"error": str(e), "image_url": image_url}},
-        )
-        return {}
-
-
-def evaluate_safety(annotation: Dict[str, Any]) -> Tuple[str, List[str]]:
-    """Translate a SafeSearch annotation into moderation action + reason codes."""
-    adult_score = LIKELIHOOD_SCORE.get(annotation.get("adult", "UNKNOWN"), 0)
-    violence_score = LIKELIHOOD_SCORE.get(annotation.get("violence", "UNKNOWN"), 0)
-    racy_score = LIKELIHOOD_SCORE.get(annotation.get("racy", "UNKNOWN"), 0)
-
-    reason_codes: List[str] = []
-
-    if adult_score >= 4:
-        reason_codes.append("adult_policy_violation")
-    if violence_score >= 4:
-        reason_codes.append("credible_threat")
-    if reason_codes:
-        return ("remove", sorted(set(reason_codes)))
-
-    if adult_score >= 3:
-        reason_codes.append("adult_policy_violation")
-    if violence_score >= 3:
-        reason_codes.append("credible_threat")
-    if racy_score >= 4:
-        reason_codes.append("adult_policy_violation")
-    if reason_codes:
-        return ("review", sorted(set(reason_codes)))
-
-    return ("pass", [])
+    if DATABASE_URL and MEDIA_DISPATCH_ON_STARTUP:
+        # A worker woken from sleep drains anything already due.
+        media_dispatcher().wake("startup")
 
 
 # ---------------- API models ----------------
@@ -511,19 +458,65 @@ def _record_worker_run(started_at: float, claimed: int, done: int, errors: int, 
 
 
 @app.post("/moderation/scan-media")
-def scan_media(max_jobs: int = 8, authorization: Optional[str] = Header(default=None)):
-    """Drain the moderation media queue on demand.
+def scan_media(max_jobs: int = 8, max_seconds: float = 20.0, authorization: Optional[str] = Header(default=None)):
+    """The recovery sweeper: drain due jobs now, then hand the rest to the lanes.
 
-    The queue is also drained by /process on every embedding batch. This exists so
-    an operator can flush a backlog directly — the two paths claim with SKIP
-    LOCKED, so running both concurrently is safe.
+    The API's 60 s essential tick calls this. It claims only jobs whose
+    `available_at` has passed, so a video operation still running is not
+    polled early, and it answers within its time budget (the tick aborts at
+    30 s). Anything left is drained in the background by the dispatcher.
+    `errors` counts only real failures; the tick treats any as an outage.
     """
     _check_auth(authorization)
     try:
-        return {"ok": True, **process_media_scan_jobs(max_jobs=max_jobs), "worker_id": WORKER_ID}
+        counts = process_media_scan_jobs(max_jobs=max_jobs, max_seconds=max_seconds)
     except Exception as e:
         logger.error("scan-media failed", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"scan-media failed: {type(e).__name__}: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"scan-media failed: {type(e).__name__}")
+    if DATABASE_URL:
+        dispatcher = media_dispatcher()
+        dispatcher.wake("scan-media")
+        for lane, delay in (counts.get("nextDueSeconds") or {}).items():
+            dispatcher.schedule(lane, delay)  # e.g. the next poll of a running video operation
+    return {"ok": True, **counts, "worker_id": WORKER_ID}
+
+
+@app.post("/moderation/dispatch", status_code=202)
+def moderation_dispatch(authorization: Optional[str] = Header(default=None)):
+    """Wake the bounded media lanes; returns at once.
+
+    The API calls this after an admission or job insert commits. Nothing in
+    the request is trusted beyond "there may be work": the lanes claim from the
+    database, which remains the only source of what to scan.
+    """
+    _check_auth(authorization)
+    if not DATABASE_URL:
+        raise HTTPException(status_code=503, detail="DATABASE_URL not set")
+    dispatcher = media_dispatcher()
+    dispatcher.wake("dispatch")
+    return {"accepted": True, "worker_id": WORKER_ID, "lanes": dispatcher.stats()}
+
+
+@app.get("/moderation/capabilities")
+def moderation_capabilities(authorization: Optional[str] = Header(default=None)):
+    """What this worker can screen right now. Names and states only, never secrets."""
+    _check_auth(authorization)
+    policy = media_policy.resolve_policy(None)
+    if DATABASE_URL:
+        try:
+            policy = current_policy()
+        except Exception as e:  # noqa: BLE001 - capability status must still answer
+            logger.warning("Active policy unreadable for capability report",
+                           extra={"extra": {"error_type": type(e).__name__}})
+    report = safety_providers.capability_report(policy)
+    return {"ok": True, "worker_id": WORKER_ID, "workerBootAt": media_result.iso(WORKER_BOOT_AT),
+            "policy": {k: policy.get(k) for k in ("active", "versionId", "version", "mappingVersion",
+                                                   "required", "unknownRequired")},
+            **report,
+            "dispatch": media_dispatcher().stats() if DATABASE_URL else None,
+            "admissionLedger": _table_exists("media_admissions") if DATABASE_URL else None,
+            "screeningResults": _table_exists("media_screening_results") if DATABASE_URL else None}
+
 
 def current_public_post_payload(post_id: int):
     psycopg = _lazy_psycopg()
@@ -602,7 +595,10 @@ def process_queue(
                 logger.info("Processing job", extra={"extra": {"job_id": job_id, "post_id": post_id, "verse_type": verse_type}})
                 # Moderation has its own authorized source read. Public embedding
                 # still requires the unchanged visibility/audience guard below.
-                review = screen_post_for_publication(int(post_id))
+                # Only a post with an active hold and no queued media job is
+                # screened here; a visible post is never re-screened as a side
+                # effect of an embedding job.
+                review = screen_post_from_embedding(int(post_id))
                 safety_scanned += review.get("scanned", 0)
                 safety_released += int(review.get("released", False))
                 safety_removed += int(review.get("action") == "remove")
@@ -772,51 +768,6 @@ def process_queue(
         if (time.time() - t0) >= max_seconds:
             break
 
-    while False and claimed < max_jobs and (time.time() - t0) < max_seconds:
-        remaining = max_jobs - claimed
-
-        try:
-            with psycopg.connect(DATABASE_URL, autocommit=False) as conn:
-                with conn.cursor() as cur:
-                    cur.execute(CLAIM_SEED_BATCH_SQL, (remaining, WORKER_ID))
-                    seed_rows = cur.fetchall() or []
-                conn.commit()
-        except Exception as e:
-            logger.error("Seed DB claim failed", exc_info=True, extra={"extra": {"error": f"{type(e).__name__}: {str(e)[:200]}"}})
-            raise HTTPException(status_code=500, detail=f"Seed DB claim failed: {type(e).__name__}: {str(e)[:200]}")
-
-        if not seed_rows:
-            break
-
-        claimed += len(seed_rows)
-        logger.info("Seed jobs claimed", extra={"extra": {"count": len(seed_rows), "worker_id": WORKER_ID}})
-
-        for (job_id, asset_id, verse_type, payload, attempt_count) in seed_rows:
-            try:
-                logger.info("Processing seed job", extra={"extra": {"job_id": job_id, "asset_id": asset_id, "verse_type": verse_type}})
-                process_seed_asset_job(job_id, asset_id, verse_type, payload or {}, int(attempt_count or 1))
-                done += 1
-            except Exception as e:
-                errors += 1
-                err_msg = f"{type(e).__name__}: {str(e)}"[:900]
-                logger.error("Seed job processing failed", exc_info=True, extra={"extra": {"job_id": job_id, "asset_id": asset_id, "error": err_msg}})
-                try:
-                    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
-                        with conn.cursor() as cur:
-                            if int(attempt_count or 1) >= MAX_SEED_ASSET_RETRIES:
-                                cur.execute(MARK_SEED_ASSET_ERROR_SQL, (str(asset_id),))
-                                cur.execute(ERROR_SEED_SQL, (err_msg, str(job_id)))
-                            else:
-                                retry_delay = max(15, min(300, 30 * int(attempt_count or 1)))
-                                cur.execute(MARK_SEED_ASSET_QUEUED_SQL, (str(asset_id),))
-                                cur.execute(REQUEUE_SEED_SQL, (err_msg, retry_delay, str(job_id)))
-                    logger.error("Seed job state updated after failure", extra={"extra": {"job_id": job_id, "asset_id": asset_id}})
-                except Exception as mark_err:
-                    logger.error("Failed to mark seed job after error", extra={"extra": {"job_id": job_id, "asset_id": asset_id, "mark_error": str(mark_err)}})
-
-        if (time.time() - t0) >= max_seconds:
-            break
-
     logger.info(
         "Batch complete",
         extra={
@@ -840,19 +791,13 @@ def process_queue(
 
     _record_worker_run(t0, claimed, done, errors)
 
-    # Drain the moderation media queue on the same tick. It shares this process
-    # because it needs the same Vision credentials and the same outbound network,
-    # and giving it its own scheduler would double the deploy surface for work
-    # measured in a handful of rows per batch.
-    #
-    # Wrapped: a scan failure must not turn a successful embedding batch into a
-    # failed one. The per-job truth already lives in moderation_media_jobs.status.
+    # The moderation media queue shares this process (same credentials, same
+    # outbound network) but no longer this request: the bounded lanes drain it
+    # in the background, so an embedding batch never waits on a provider.
     try:
-        media = process_media_scan_jobs()
-        if media.get("claimed"):
-            logger.info("media scan batch", extra={"extra": media})
-    except Exception as e:
-        logger.error("media scan batch failed", extra={"extra": {"error": f"{type(e).__name__}: {str(e)[:200]}"}})
+        media_dispatcher().wake("process")
+    except Exception as e:  # noqa: BLE001 - a wake failure must not fail the embedding batch
+        logger.error("media dispatch wake failed", extra={"extra": {"error_type": type(e).__name__}})
 
     return {"ok": True, "claimed": claimed, "done": done, "errors": errors, "worker_id": WORKER_ID}
 
@@ -897,34 +842,52 @@ def _log_classification_tripwire(results: list, worker_id: str):
 
 # ---------------- moderation media scan queue ----------------
 #
-# The Vision SafeSearch scan already existed here, but only INSIDE the
-# post-embedding job — keyed to post_id, so it reached aesthetic feed posts and
-# nothing else. Chat messages have no post_id and need no embedding; they need
-# only the scan. `moderation_media_jobs` carries them.
+# `moderation_media_jobs` carries every media subject: posts, messages,
+# profiles and anything admitted through `media_admissions`.
 #
-# Claiming mirrors CLAIM_BATCH_SQL: SKIP LOCKED so two workers never take the
-# same row, and attempts incremented on claim rather than on failure so a job
-# that crashes the worker mid-scan still counts its try and cannot spin forever.
+# CLAIMS ARE ATOMIC AND PER SUBJECT. Claimers serialize on one transaction-level
+# advisory lock (safe through the transaction pooler), and each claim takes at
+# most one job per subject and none for a subject that already has a claimed
+# job. Two lanes, the sweeper and a second replica therefore never scan the same
+# subject at once, and a subject's sibling jobs wait for its decision instead of
+# re-scanning it (the old N² rescan). Attempts are incremented on claim, so a job
+# that crashes the worker still counts its try.
+
+MEDIA_JOB_COLUMNS = ("id", "subject_type", "subject_id", "media_url", "media_type", "verse_type",
+                     "channel_key", "user_id", "subaccount_id", "attempts", "created_at", "claimed_at")
+
+MEDIA_CLAIM_LOCK_SQL = "SELECT pg_advisory_xact_lock(hashtextextended('rora-media-claim', 0))"
 
 CLAIM_MEDIA_BATCH_SQL = """
-with jobs as (
-  select id
-  from moderation_media_jobs
-  where status = 'pending' and available_at <= now()
-  order by created_at asc
-  limit %s
-  for update skip locked
+with locked as (
+  select j.id, j.subject_type, j.subject_id, j.created_at
+  from moderation_media_jobs j
+  where j.status = 'pending' and j.available_at <= now()
+    and (%(video)s::boolean is null or (coalesce(j.media_type, '') = 'video') = %(video)s::boolean)
+    /*ADMISSION_FILTER*/
+    and not exists (select 1 from moderation_media_jobs c
+                     where c.subject_type = j.subject_type and c.subject_id = j.subject_id
+                       and c.status = 'claimed')
+  order by j.created_at asc, j.id asc
+  limit %(window)s
+  for update of j skip locked
+), one_per_subject as (
+  select distinct on (subject_type, subject_id) id, created_at
+  from locked
+  order by subject_type, subject_id, created_at, id
+), chosen as (
+  select id from one_per_subject order by created_at, id limit %(limit)s
 )
 update moderation_media_jobs j
 set status = 'claimed',
     attempts = j.attempts + 1,
     claimed_at = now(),
-    claimed_by = %s,
+    claimed_by = %(worker)s,
     updated_at = now()
-from jobs
-where j.id = jobs.id
+from chosen
+where j.id = chosen.id
 returning j.id, j.subject_type, j.subject_id, j.media_url, j.media_type,
-          j.verse_type, j.channel_key, j.user_id, j.subaccount_id, j.attempts;
+          j.verse_type, j.channel_key, j.user_id, j.subaccount_id, j.attempts, j.created_at, j.claimed_at;
 """
 
 MEDIA_DONE_SQL = """
@@ -945,6 +908,29 @@ set status = case when attempts >= 3 then 'failed' else 'pending' end,
 where id = %s and status='claimed' and claimed_by=%s and attempts=%s;
 """
 
+# A provider still working (a Video Intelligence operation in flight) is not a
+# failed attempt: the job goes back with the attempt returned and a short delay.
+# Its partial result (including the fallback operation store) is merged, never
+# replaced.
+MEDIA_REQUEUE_PENDING_SQL = """
+update moderation_media_jobs
+set status = 'pending', attempts = greatest(attempts - 1, 0), claimed_by = null, claimed_at = null,
+    available_at = now() + (%s * interval '1 second'), last_error = null,
+    result = coalesce(result, '{}'::jsonb) || %s::jsonb, updated_at = now()
+where id = %s and status='claimed' and claimed_by=%s and attempts=%s;
+"""
+
+# A transient provider failure on a held subject: retried with backoff, the
+# attempt spent. At the attempt limit the assessment holds for a person instead.
+MEDIA_RETRY_FAILURE_SQL = """
+update moderation_media_jobs
+set status = case when attempts >= 3 then 'failed' else 'pending' end,
+    claimed_by = null, claimed_at = null,
+    available_at = now() + (interval '2 minutes' * attempts),
+    last_error = %s, result = coalesce(result, '{}'::jsonb) || %s::jsonb, updated_at = now()
+where id = %s and status='claimed' and claimed_by=%s and attempts=%s;
+"""
+
 MEDIA_REAP_SQL = """
 update moderation_media_jobs
 set status = case when attempts >= 3 then 'failed' else 'pending' end,
@@ -953,48 +939,655 @@ where status = 'claimed' and claimed_at < now() - (%s * interval '1 minute');
 """
 
 
-def process_media_scan_jobs(max_jobs: int = 8) -> Dict[str, Any]:
-    """Consume the existing queue with the same per-format provider as posts."""
+def _connect(autocommit: bool = True):
+    return _lazy_psycopg().connect(DATABASE_URL, autocommit=autocommit)
+
+
+_catalog_cache: Dict[str, Tuple[bool, float]] = {}
+
+
+def _catalog_check(key: str, sql: str, args: tuple, ttl: float = 60.0) -> bool:
+    cached = _catalog_cache.get(key)
+    if cached and time.time() - cached[1] < ttl:
+        return cached[0]
+    with _connect() as conn, conn.cursor() as cur:
+        cur.execute(sql, args)
+        value = bool(cur.fetchone()[0])
+    _catalog_cache[key] = (value, time.time())
+    return value
+
+
+def reset_catalog_cache() -> None:
+    """Forget what the database provides (a new connection identity, a migration)."""
+    _catalog_cache.clear()
+
+
+def _table_exists(name: str, ttl: float = 60.0) -> bool:
+    """Whether an object from a pending migration exists yet (cached briefly)."""
+    return _catalog_check(f"table:{name}", "SELECT to_regclass(%s) IS NOT NULL", (f"public.{name}",), ttl)
+
+
+def _column_exists(table: str, column: str) -> bool:
+    return _catalog_check(f"column:{table}.{column}", """
+        SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass(%s)
+                        AND attname = %s AND NOT attisdropped)""", (f"public.{table}", column))
+
+
+#: The database's worker interface (MEDIA_SAFETY_2026-10-06_08). When it exists
+#: the worker claims, decides and fails admission jobs ONLY through it, which is
+#: also everything the least-privilege role `rora_media_worker` may do.
+ADMISSION_FUNCTIONS = {
+    "claim": "public.media_safety_claim_jobs_v1(text,integer,text[])",
+    "fail": "public.media_safety_fail_job_v1(bigint,text,integer,text,integer,integer)",
+    "apply": "public.media_safety_apply_automated_decision_v1(bigint,text,integer,uuid,text,uuid,jsonb)",
+    "policy": "public.media_safety_active_policy_v1()",
+}
+#: media_safety_fail_job_v1's own default; the worker holds for a person at the same count.
+FUNCTION_MAX_ATTEMPTS = 8
+
+
+def _function_exists(signature: str) -> bool:
+    return _catalog_check(f"fn:{signature}", "SELECT to_regprocedure(%s) IS NOT NULL", (signature,))
+
+
+def admission_functions_available() -> bool:
+    return all(_function_exists(signature) for signature in ADMISSION_FUNCTIONS.values())
+
+
+def legacy_queue_privileged() -> bool:
+    """Whether this connection may run the legacy direct-SQL queue paths.
+
+    The least-privilege worker role has no table access; under it only the
+    admission functions run, and the legacy per-URL queue is left to a worker
+    connected with the owner identity.
+    """
+    return _catalog_check("priv:legacy", """
+        SELECT has_table_privilege('public.moderation_media_jobs', 'SELECT')
+           AND has_table_privilege('public.moderation_media_jobs', 'UPDATE')
+           AND has_table_privilege('public.moderation_subject_state', 'UPDATE')""", ())
+
+
+def current_policy() -> Dict[str, Any]:
+    with _connect() as conn, conn.cursor() as cur:
+        if _function_exists(ADMISSION_FUNCTIONS["policy"]):
+            cur.execute("SELECT public.media_safety_active_policy_v1()")
+            row = cur.fetchone()
+            found = row[0] if row else None
+            if not isinstance(found, dict) or not found.get("id"):
+                return media_policy.resolve_policy(None)
+            block = found.get("mediaSafety") if isinstance(found.get("mediaSafety"), dict) else {}
+            return media_policy.resolve_policy((found["id"], found.get("version"), {"mediaSafety": block} if block else {}))
+        return media_policy.read_active_policy(cur)
+
+
+def screening_store_for(job_id: Optional[int]):
+    """The persistent store for provider answers and video operations."""
+    if _table_exists("media_screening_results"):
+        return PgScreeningStore(_connect)
+    if job_id is not None:
+        return JobResultScreeningStore(_connect, int(job_id))
+    return None
+
+
+def active_specialist_capabilities(policy: Dict[str, Any]) -> List[str]:
+    return [cap for cap, adapter in safety_providers.providers().specialists.items()
+            if adapter.activation(policy)["active"]]
+
+
+CLAIM_ADMISSION_JOBS_SQL = "SELECT j FROM public.media_safety_claim_jobs_v1(%s, %s, %s::text[]) AS j"
+FAIL_JOB_SQL = "SELECT public.media_safety_fail_job_v1(%s::bigint, %s::text, %s::int, %s::text, %s::int, %s::int)"
+LANE_CLASSES = {"video": ["video"], "image": ["image", "animated_image"]}
+
+
+def claim_admission_jobs(limit: int, lane: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Admission jobs through media_safety_claim_jobs_v1 (atomic, one claimed job per subject)."""
+    with _connect() as conn, conn.cursor() as cur:
+        cur.execute(CLAIM_ADMISSION_JOBS_SQL, (WORKER_ID, int(limit), LANE_CLASSES.get(lane) if lane else None))
+        payloads = [row[0] for row in cur.fetchall() or []]
+    claimed_at = time.time()
+    rows = []
+    for payload in payloads:
+        objects = payload.get("objects") if isinstance(payload.get("objects"), list) else []
+        rows.append({
+            "id": int(payload["jobId"]), "attempts": int(payload["attempt"]),
+            "subject_type": payload.get("subjectType"), "subject_id": str(payload.get("subjectId")),
+            "media_url": f"admission:{payload.get('admissionId')}",
+            "media_type": "video" if any((o or {}).get("class") == "video" for o in objects) else None,
+            "verse_type": None, "channel_key": None, "user_id": payload.get("ownerUserId"), "subaccount_id": None,
+            "created_at": payload.get("admittedAt"), "claimed_at": claimed_at, "via": "function",
+            "admission": {"id": payload.get("admissionId"), "subject_type": payload.get("subjectType"),
+                          "subject_id": str(payload.get("subjectId")), "revision": payload.get("revision"),
+                          "owner_user_id": payload.get("ownerUserId"), "state": "checking",
+                          "required_capabilities": payload.get("requiredCapabilities") or [], "objects": objects,
+                          "policy_version_id": payload.get("policyVersionId"),
+                          "mapping_version": payload.get("mappingVersion"), "human_decision": None},
+        })
+    return rows
+
+
+def claim_legacy_jobs(limit: int, lane: Optional[str] = None, *, exclude_admissions: bool = False) -> List[Dict[str, Any]]:
+    video = None if lane is None else (lane == "video")
+    sql = CLAIM_MEDIA_BATCH_SQL.replace("/*ADMISSION_FILTER*/", "and j.admission_id is null" if exclude_admissions else "")
+    with _connect(autocommit=False) as conn:
+        with conn.cursor() as cur:
+            cur.execute(MEDIA_REAP_SQL, (10,))
+            cur.execute(MEDIA_CLAIM_LOCK_SQL)
+            cur.execute(sql, {"video": video, "window": max(16, limit * 4), "limit": limit, "worker": WORKER_ID})
+            rows = cur.fetchall() or []
+        conn.commit()
+    return [dict(zip(MEDIA_JOB_COLUMNS, row)) for row in rows]
+
+
+def claim_media_jobs(limit: int, lane: Optional[str] = None) -> List[Dict[str, Any]]:
+    if not DATABASE_URL:
+        return []
+    limit = int(max(1, min(limit, 50)))
+    function_mode = admission_functions_available()
+    rows = claim_admission_jobs(limit, lane) if function_mode else []
+    remaining = limit - len(rows)
+    if remaining > 0 and legacy_queue_privileged():
+        rows += claim_legacy_jobs(remaining, lane, exclude_admissions=function_mode
+                                  and _column_exists("moderation_media_jobs", "admission_id"))
+    return rows
+
+
+def _job_meta(job) -> Dict[str, Any]:
+    return job[2] if job and len(job) > 2 and isinstance(job[2], dict) else {}
+
+
+def _timings(job, **values) -> Dict[str, Any]:
+    meta = _job_meta(job)
+    out = {"enqueuedAt": media_result.iso(meta.get("created_at")), "claimedAt": media_result.iso(meta.get("claimed_at")),
+           "workerBootAt": media_result.iso(WORKER_BOOT_AT)}
+    out.update(values)
+    return out
+
+
+def _sum_timing(assessed: List[Dict[str, Any]], key: str) -> Optional[int]:
+    values = [((cap or {}).get("timings") or {}).get(key) for obj in assessed
+              for cap in (obj.get("capabilities") or {}).values()]
+    values = [v for v in values if isinstance(v, (int, float))]
+    return int(sum(values)) if values else None
+
+
+def _legacy_timings(job, results: List[Dict[str, Any]], objects: List[Dict[str, Any]], elapsed_ms: int) -> Dict[str, Any]:
+    fetch = [((r or {}).get("timings") or {}).get("fetchMs") for r in results]
+    fetch = [v for v in fetch if isinstance(v, (int, float))]
+    return _timings(job, fetchMs=int(sum(fetch)) if fetch else None,
+                    normalizeMs=_sum_timing(objects, "normalizeMs"),
+                    providerSubmitMs=_sum_timing(objects, "providerSubmitMs") if _sum_timing(objects, "providerSubmitMs")
+                    is not None else elapsed_ms,
+                    providerWaitMs=_sum_timing(objects, "providerWaitMs"), applyMs=None)
+
+
+_OUTCOME_COUNTER = {"pass": "passed", "release": "passed", "remove": "removed", "refuse": "removed",
+                    "review": "flagged", "manual": "flagged", "hold_review": "flagged",
+                    "skipped": "skipped", "stale": "stale", "pending": "retried", "retry": "retried"}
+
+
+def fail_function_job(row: Dict[str, Any], error: str, retry_seconds: int = 60) -> Dict[str, Any]:
+    """A service failure, through media_safety_fail_job_v1 (backoff; at the limit a person decides)."""
+    with _connect() as conn, conn.cursor() as cur:
+        cur.execute(FAIL_JOB_SQL, (int(row["id"]), WORKER_ID, int(row["attempts"]), str(error or "provider_failure")[:300],
+                                   int(retry_seconds), FUNCTION_MAX_ATTEMPTS))
+        found = cur.fetchone()
+    return found[0] if found and isinstance(found[0], dict) else {"outcome": "unknown"}
+
+
+def finalize_function_job(row: Dict[str, Any], result: Dict[str, Any]) -> Dict[str, Any]:
+    """Function mode: the decision functions already moved the job; only failures remain."""
+    action = result.get("action")
+    retry_after = result.get("retryAfterSeconds")
+    if action in ("retry", "stale"):
+        failed = fail_function_job(row, result.get("reason") or "provider_failure")
+        if failed.get("outcome") == "held_for_review":
+            action, retry_after = "review", None
+        elif failed.get("outcome") == "retry_scheduled":
+            retry_after = 60.0 * max(1, int(row["attempts"]))
+    return {"outcome": _OUTCOME_COUNTER.get(action, "flagged"), "action": action,
+            "retryAfterSeconds": retry_after, "scanned": result.get("scanned", 0)}
+
+
+def finalize_media_job(row: Dict[str, Any], result: Dict[str, Any]) -> Dict[str, Any]:
+    """Put the job where the outcome says; every write is fenced on our claim."""
+    if row.get("via") == "function":
+        return finalize_function_job(row, result)
+    action = result.get("action")
+    job_id, attempts = row["id"], row["attempts"]
+    partial = {k: v for k, v in (result.get("mediaSafety") or {}).items()} if result.get("mediaSafety") else {}
+    retry_after = None
+    with _connect() as conn, conn.cursor() as cur:
+        if action == "stale":
+            cur.execute(MEDIA_FAIL_SQL, (result.get("reason"), job_id, WORKER_ID, attempts))
+            retry_after = 120.0 * max(1, attempts)
+        elif action == "skipped":
+            cur.execute(MEDIA_DONE_SQL, ("skipped", json.dumps(result.get("mediaSafety") or result, default=str),
+                                         job_id, WORKER_ID, attempts))
+        elif action == "pending":
+            retry_after = float(result.get("retryAfterSeconds") or 5.0)
+            cur.execute(MEDIA_REQUEUE_PENDING_SQL, (retry_after, json.dumps(partial, default=str),
+                                                    job_id, WORKER_ID, attempts))
+        elif action == "retry":
+            retry_after = 120.0 * max(1, attempts)
+            cur.execute(MEDIA_RETRY_FAILURE_SQL, (result.get("reason") or "provider_failure",
+                                                  json.dumps(partial, default=str), job_id, WORKER_ID, attempts))
+        else:
+            # Terminal outcomes were written inside their apply transaction. A
+            # job still claimed by us here is closed as done with what we know.
+            cur.execute(MEDIA_DONE_SQL, ("done", json.dumps(result.get("mediaSafety") or result, default=str),
+                                         job_id, WORKER_ID, attempts))
+    return {"outcome": _OUTCOME_COUNTER.get(action, "flagged"), "action": action,
+            "retryAfterSeconds": retry_after, "scanned": result.get("scanned", 0)}
+
+
+def run_media_job(row: Dict[str, Any]) -> Dict[str, Any]:
+    """Scan one claimed job's whole subject and record the outcome."""
+    job = (row["id"], row["attempts"], row)
+    try:
+        if row.get("via") == "function":
+            return finalize_media_job(row, screen_admission(job, row["admission"], function_mode=True))
+        admission = find_admission(row["subject_type"], row["subject_id"]) \
+            if _table_exists("media_admissions") else None
+        if admission is not None and admission_functions_available():
+            # A per-URL job for a subject the admission ledger already holds:
+            # the admission's own job decides it, through the functions.
+            result = {"action": "skipped", "reason": "covered_by_admission"}
+        elif admission is not None:
+            result = screen_admission(job, admission)
+        elif row["subject_type"] == "post":
+            result = screen_post_for_publication(int(row["subject_id"]), job=job)
+        else:
+            result = screen_message_media(row["subject_type"], row["subject_id"], row["media_url"],
+                                          row["media_type"], row["verse_type"], row["user_id"],
+                                          row["subaccount_id"], job)
+        return finalize_media_job(row, result)
+    except Exception as exc:  # noqa: BLE001 - recorded on the job; never a pass
+        logger.error("Media scan job failed", extra={"extra": {"job_id": row["id"], "error_type": type(exc).__name__}})
+        try:
+            if row.get("via") == "function":
+                fail_function_job(row, type(exc).__name__)
+                return {"outcome": "error", "action": "error", "retryAfterSeconds": 60.0 * max(1, row["attempts"])}
+            with _connect() as conn, conn.cursor() as cur:
+                cur.execute(MEDIA_FAIL_SQL, (type(exc).__name__, row["id"], WORKER_ID, row["attempts"]))
+        except Exception:  # noqa: BLE001
+            logger.error("Could not record a failed media job", extra={"extra": {"job_id": row["id"]}})
+        return {"outcome": "error", "action": "error", "retryAfterSeconds": 120.0 * max(1, row["attempts"])}
+
+
+def process_media_scan_jobs(max_jobs: int = 8, max_seconds: Optional[float] = None) -> Dict[str, Any]:
+    """Synchronous drain (the recovery sweeper), with the same claim and scan as the lanes."""
     if not DATABASE_URL:
         return {"claimed": 0, "skipped": "no_database_url"}
-    psycopg = _lazy_psycopg()
-    counts = dict(claimed=0, scanned=0, removed=0, flagged=0, passed=0, errors=0)
-    with psycopg.connect(DATABASE_URL, autocommit=True) as conn, conn.cursor() as cur:
-        cur.execute(MEDIA_REAP_SQL, (10,))
-        cur.execute(CLAIM_MEDIA_BATCH_SQL, (int(max(1, min(max_jobs, 50))), WORKER_ID))
-        rows = cur.fetchall() or []
-        counts["claimed"] = len(rows)
-        for (job_id, subject_type, subject_id, media_url, media_type,
-             verse_type, channel_key, user_id, subaccount_id, attempts) in rows:
-            try:
-                if subject_type == "post":
-                    result = screen_post_for_publication(int(subject_id), job=(job_id, attempts))
-                else:
-                    result = screen_message_media(subject_type, subject_id, media_url, media_type,
-                                                  verse_type, user_id, subaccount_id, (job_id, attempts))
-                action = result.get("action")
-                counts["scanned"] += result.get("scanned", 0)
-                if action == "stale":
-                    cur.execute(MEDIA_FAIL_SQL, (result["reason"], job_id, WORKER_ID, attempts))
-                elif action == "skipped":
-                    cur.execute(MEDIA_DONE_SQL, ("skipped", json.dumps(result), job_id, WORKER_ID, attempts))
-                else:
-                    counts["removed" if action == "remove" else "passed" if action == "pass" else "flagged"] += 1
-            except Exception as exc:
+    counts = dict(claimed=0, scanned=0, removed=0, flagged=0, passed=0, errors=0, skipped=0, stale=0, retried=0)
+    next_due: Dict[str, float] = {}
+    deadline = time.time() + float(max_seconds) if max_seconds else None
+    remaining = int(max(1, min(max_jobs, 50)))
+    while remaining > 0 and (deadline is None or time.time() < deadline):
+        rows = claim_media_jobs(min(remaining, 8))
+        if not rows:
+            break
+        counts["claimed"] += len(rows)
+        remaining -= len(rows)
+        for row in rows:
+            outcome = run_media_job(row)
+            counts["scanned"] += outcome.get("scanned", 0) or 0
+            if outcome.get("retryAfterSeconds") is not None:
+                lane = "video" if (row.get("media_type") or "") == "video" else "image"
+                next_due[lane] = min(next_due.get(lane, float("inf")), float(outcome["retryAfterSeconds"]))
+            key = outcome.get("outcome")
+            if key == "error":
                 counts["errors"] += 1
-                logger.error("Media scan job failed", extra={"extra": {"job_id": job_id, "error_type": type(exc).__name__}})
-                cur.execute(MEDIA_FAIL_SQL, (type(exc).__name__, job_id, WORKER_ID, attempts))
+            elif key in counts:
+                counts[key] += 1
+    if next_due:
+        counts["nextDueSeconds"] = {lane: round(delay, 3) for lane, delay in next_due.items()}
     return counts
 
+
+_dispatcher: Optional[MediaDispatcher] = None
+_dispatcher_lock = __import__("threading").Lock()
+
+
+def media_dispatcher() -> MediaDispatcher:
+    global _dispatcher
+    with _dispatcher_lock:
+        if _dispatcher is None:
+            _dispatcher = MediaDispatcher(lambda lane, limit: claim_media_jobs(limit, lane), run_media_job)
+        return _dispatcher
+
+
+def reset_media_dispatcher() -> None:
+    """Stop the lanes and forget them (a simulated restart in proofs)."""
+    global _dispatcher
+    with _dispatcher_lock:
+        current, _dispatcher = _dispatcher, None
+    if current is not None:
+        current.stop()
+
+
+# ---------------- admissions (whole subject, one decision per revision) ----------------
+
+ADMISSION_SQL = """
+SELECT id::text, subject_type, subject_id, revision, owner_user_id, state, required_capabilities,
+       objects, policy_version_id::text, mapping_version, human_decision
+  FROM public.media_admissions
+ WHERE subject_type = %s AND subject_id = %s
+ ORDER BY admitted_at DESC NULLS LAST
+ LIMIT 1
+"""
+
+ADMISSION_COLUMNS = ("id", "subject_type", "subject_id", "revision", "owner_user_id", "state",
+                     "required_capabilities", "objects", "policy_version_id", "mapping_version", "human_decision")
+
+# media_safety_apply_automated_decision_v1 (contract §3.6) is the only writer
+# for admission-held subjects: it checks the claim, revision, digests, policy
+# and human precedence, and releases only through media_safety_release_v1.
+APPLY_DECISION_SQL = """
+SELECT public.media_safety_apply_automated_decision_v1(
+  %s::bigint, %s::text, %s::int, %s::uuid, %s::text, %s::uuid, %s::jsonb)
+"""
+
+OBJECT_BY_ID_SQL = """
+SELECT o.id::text, o.bucket, o.object_key, o.owner_user_id, o.deleted_at IS NOT NULL,
+       st.sha256, st.mime_type, st.size_bytes
+  FROM public.owned_media_objects o
+  LEFT JOIN LATERAL (
+    SELECT s.sha256, s.mime_type, s.size_bytes FROM public.media_upload_stages s
+     WHERE s.object_id = o.id AND s.status IN ('stored', 'published')
+     ORDER BY s.created_at DESC LIMIT 1) st ON true
+ WHERE o.id = %s::uuid
+"""
+
+OBJECT_BY_DIGEST_SQL = """
+SELECT o.id::text, o.bucket, o.object_key, o.owner_user_id, o.deleted_at IS NOT NULL,
+       s.sha256, s.mime_type, s.size_bytes
+  FROM public.media_upload_stages s
+  JOIN public.owned_media_objects o ON o.id = s.object_id
+ WHERE s.sha256 = %s AND s.owner_user_id = %s AND s.status IN ('stored', 'published')
+ ORDER BY s.created_at DESC LIMIT 1
+"""
+
+
+def find_admission(subject_type: str, subject_id: str) -> Optional[Dict[str, Any]]:
+    with _connect() as conn, conn.cursor() as cur:
+        cur.execute(ADMISSION_SQL, (subject_type, str(subject_id)))
+        row = cur.fetchone()
+    return dict(zip(ADMISSION_COLUMNS, row)) if row else None
+
+
+def _fetch_admitted(out: Dict[str, Any], bucket: str, key: str) -> Dict[str, Any]:
+    reference = safety_providers.storage_reference(bucket, key)
+    t0 = time.monotonic()
+    out["data"] = safety_providers._fetch_bytes(reference) if reference else None
+    out["fetchMs"] = int((time.monotonic() - t0) * 1000)
+    if out["data"] is None:
+        out["resolveError"] = {"kind": "transient", "code": "object_unreadable"}
+    return out
+
+
+def resolve_admission_object(obj: Dict[str, Any], owner: Optional[int], *, use_database: bool = True) -> Dict[str, Any]:
+    """The admitted object's bytes, bound to the admitted digest and owner.
+
+    An admission object written by the database (MEDIA_SAFETY_04) names its
+    bucket and key: those are read directly, and the bytes must hash to the
+    admitted digest (checked in assess_object). Only an object without a
+    location is looked up — which needs table access the least-privilege role
+    does not have.
+    """
+    expected = str(obj.get("sha256") or "").lower() or None
+    out = {"objectId": obj.get("objectId"), "sha256": expected, "mime": obj.get("mime"),
+           "declaredClass": obj.get("class"), "bytes": obj.get("bytes"), "data": None}
+    if obj.get("bucket") and obj.get("objectKey"):
+        return _fetch_admitted(out, str(obj["bucket"]), str(obj["objectKey"]))
+    if not use_database:
+        out["resolveError"] = {"kind": "permanent", "code": "object_reference_missing"}
+        return out
+    try:
+        with _connect() as conn, conn.cursor() as cur:
+            if obj.get("objectId"):
+                cur.execute(OBJECT_BY_ID_SQL, (str(obj["objectId"]),))
+            elif expected and owner is not None:
+                cur.execute(OBJECT_BY_DIGEST_SQL, (expected, owner))
+            else:
+                out["resolveError"] = {"kind": "permanent", "code": "object_reference_missing"}
+                return out
+            row = cur.fetchone()
+    except Exception as exc:  # noqa: BLE001 - a malformed id is not a pass
+        out["resolveError"] = {"kind": "permanent", "code": "object_reference_invalid", "reason": type(exc).__name__}
+        return out
+    if not row:
+        out["resolveError"] = {"kind": "transient", "code": "object_unresolved"}
+        return out
+    object_id, bucket, key, object_owner, deleted, stage_sha, stage_mime, size = row
+    out["objectId"] = object_id
+    if deleted:
+        out["resolveError"] = {"kind": "permanent", "code": "object_deleted"}
+    elif owner is not None and object_owner is not None and int(object_owner) != int(owner):
+        out["resolveError"] = {"kind": "permanent", "code": "object_owner_mismatch"}
+    elif expected and stage_sha and stage_sha != expected:
+        out["resolveError"] = {"kind": "permanent", "code": "object_digest_mismatch"}
+    if out.get("resolveError"):
+        return out
+    # The stage MIME is authoritative; the admission's copy is a hint.
+    out["mime"] = stage_mime or out["mime"]
+    out["sha256"] = expected or stage_sha
+    return _fetch_admitted(out, bucket, key)
+
+
+def _apply_outcome(value: Any) -> Tuple[str, Optional[str]]:
+    """(outcome, reason) from the decision writer's answer (jsonb object or text)."""
+    if isinstance(value, dict):
+        for key in ("outcome", "status", "result", "action"):
+            if isinstance(value.get(key), str):
+                return value[key], value.get("reason") if isinstance(value.get("reason"), str) else None
+        return "unknown", None
+    return (str(value) if value is not None else "unknown"), None
+
+
+#: The writer's outcomes (MEDIA_SAFETY_08/07) → the worker's job action.
+_APPLIED_ACTIONS = {"released": "pass", "held_for_review": "review", "held": "review", "refused": "remove",
+                    "retry_scheduled": "pending", "already_released": "skipped"}
+#: `stale` reasons where the writer already moved the job, or it is no longer ours.
+_STALE_SETTLED = ("claim_lost", "revision_mismatch")
+
+
+def _call_apply(job_id: int, attempts: int, admission: Dict[str, Any], policy: Dict[str, Any],
+                result: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Optional[str], int]:
+    t0 = time.monotonic()
+    try:
+        with _connect(autocommit=False) as conn:
+            with conn.cursor() as cur:
+                cur.execute(APPLY_DECISION_SQL, (int(job_id), WORKER_ID, int(attempts), admission["id"],
+                                                 admission["revision"], policy["versionId"], json.dumps(result, default=str)))
+                response = cur.fetchone()
+            conn.commit()
+    except Exception as exc:  # noqa: BLE001 - a refused or failed write is retried, never assumed
+        sqlstate = getattr(exc, "sqlstate", None)
+        logger.error("Automated media decision was not applied",
+                     extra={"extra": {"job_id": job_id, "sqlstate": sqlstate, "error_type": type(exc).__name__}})
+        return None, f"apply_failed:{sqlstate or type(exc).__name__}"[:120], int((time.monotonic() - t0) * 1000)
+    return (response[0] if response else None), None, int((time.monotonic() - t0) * 1000)
+
+
+def screen_admission(job, admission: Dict[str, Any], *, function_mode: bool = False) -> Dict[str, Any]:
+    """One admission revision → one assessment → one call to the decision writer.
+
+    `function_mode`: the job came from media_safety_claim_jobs_v1 and every
+    write goes through the database's functions (no table access needed).
+    """
+    job_id, attempts = job[0], job[1]
+    if admission.get("state") != "checking":
+        return {"action": "skipped", "reason": "admission_not_checking", "admissionState": admission.get("state")}
+    human = admission.get("human_decision")
+    if isinstance(human, dict) and human.get("revision") == admission.get("revision"):
+        return {"action": "skipped", "reason": "human_decision_preserved"}
+    policy = current_policy()
+    if not policy["active"] or not policy.get("versionId"):
+        # The decision writer requires an active policy; nothing can be decided.
+        return {"action": "retry", "reason": "no_active_policy"}
+    max_attempts = FUNCTION_MAX_ATTEMPTS if function_mode else media_assessment.MAX_ATTEMPTS
+    store = screening_store_for(job_id)
+    owner = admission.get("owner_user_id")
+    objects = admission.get("objects") if isinstance(admission.get("objects"), list) else []
+    if admission.get("required_capabilities"):
+        extra = [c for c in admission["required_capabilities"] if c in media_policy.KNOWN_CAPABILITIES]
+        policy = {**policy, "required": sorted(set(policy["required"]) | set(extra))}
+    assessed, fetch_ms = [], 0
+    for obj in objects:
+        resolved = resolve_admission_object(obj if isinstance(obj, dict) else {}, owner, use_database=not function_mode)
+        fetch_ms += resolved.pop("fetchMs", 0) or 0
+        assessed.append(media_assessment.assess_object(resolved, policy=policy, owner=owner, store=store,
+                                                       attempt=attempts))
+    if assessed:
+        decision = media_assessment.decide_subject(assessed, attempt=attempts, max_attempts=max_attempts)
+    else:
+        decision = {"action": "hold_review", "complete": False, "reasonCodes": [media_policy.SCREENING_UNAVAILABLE],
+                    "suitability": {"verdict": "review", "reasonCodes": [media_policy.SCREENING_UNAVAILABLE]},
+                    "childSafety": {"status": "not_screened", "restrictedReview": False, "caseReference": None}}
+    subject = {"type": admission["subject_type"], "id": admission["subject_id"], "revision": admission["revision"]}
+    timings = _timings(job, fetchMs=fetch_ms, normalizeMs=_sum_timing(assessed, "normalizeMs"),
+                       providerSubmitMs=_sum_timing(assessed, "providerSubmitMs"),
+                       providerWaitMs=_sum_timing(assessed, "providerWaitMs"), applyMs=None)
+    result = media_result.build_result(subject=subject, objects=assessed, policy=policy, decision=decision,
+                                       timings=timings, job_id=int(job_id))
+    problems = media_result.validate_result(result)
+    if problems:
+        # Our own result is malformed: never release on it.
+        logger.error("Media-safety result failed validation; holding",
+                     extra={"extra": {"job_id": job_id, "problems": problems[:5]}})
+        decision = {**decision, "action": "hold_review", "complete": False,
+                    "reasonCodes": sorted(set(decision.get("reasonCodes") or []) | {media_policy.SCREENING_UNAVAILABLE})}
+        result = media_result.build_result(subject=subject, objects=assessed, policy=policy, decision=decision,
+                                           timings=timings, job_id=int(job_id))
+    legacy = media_assessment.legacy_action(decision)
+    scanned = sum(1 for obj in assessed if obj.get("capabilities"))
+    if decision["action"] == "retry" and not (function_mode and legacy == "pending"):
+        # A provider failure (or, without the functions, any retry) is a job-level
+        # requeue; the admission stays `checking`.
+        return {"action": legacy, "reason": "provider_pending" if legacy == "pending" else "provider_failure",
+                "retryAfterSeconds": decision.get("retryAfterSeconds"), "mediaSafety": result, "scanned": scanned}
+    # Terminal decisions — and, through the functions, a provider still working
+    # (the writer's `retry`: the job comes back after retryAfterSeconds).
+    response, failure, apply_ms = _call_apply(job_id, attempts, admission, policy, result)
+    if failure:
+        return {"action": "stale", "reason": failure, "mediaSafety": result, "scanned": scanned}
+    outcome, reason = _apply_outcome(response)
+    result["timings"]["applyMs"] = apply_ms
+    result["applied"] = {"outcome": outcome, "reason": reason}
+    logger.info("Media admission decided", extra={"extra": {
+        "job_id": job_id, "subject_type": subject["type"], "action": decision["action"], "applied": outcome,
+        "reason": reason, "apply_ms": apply_ms}})
+    base = {"applied": outcome, "mediaSafety": result, "scanned": scanned}
+    if "preserved" in outcome:
+        return {**base, "action": "skipped", "reason": outcome}
+    if outcome == "stale":
+        if reason in _STALE_SETTLED or (reason or "").startswith("admission_"):
+            return {**base, "action": "skipped", "reason": f"stale:{reason}"}
+        return {**base, "action": "stale", "reason": f"stale:{reason}"}
+    if outcome in ("claim_lost", "revision_mismatch") or outcome.startswith("already_"):
+        return {**base, "action": "skipped", "reason": outcome}
+    if outcome in ("policy_inactive", "digest_mismatch"):
+        return {**base, "action": "stale", "reason": outcome}
+    action = _APPLIED_ACTIONS.get(outcome)
+    if action == "pending":
+        return {**base, "action": "pending", "retryAfterSeconds": decision.get("retryAfterSeconds")}
+    if action:
+        return {**base, "action": action}
+    # Any other release outcome (assessment_incomplete, subject_state_conflict,
+    # restricted_review_required, owner_unavailable, ...): nothing was released,
+    # and the writer recorded the job. The subject stays held.
+    return {**base, "action": "review", "reason": outcome}
+
+
+# ---------------- legacy per-URL subjects (no admission row) ----------------
 
 # Static table names only; no queued value can become a SQL identifier.
 MESSAGE_SOURCE_TABLES = {"verse_chat_message": ("verse_chat_messages", "id"),
                          "main_dm_message": ("main_messages", "id"), "verse_dm_message": ("dm_messages", "id"),
                          "user_profile": ("user_profiles", "user_id"), "verse_profile": ("verse_sub_accounts", "id")}
 
+_LEGACY_TO_DECISION = {"pass": "release", "remove": "refuse", "review": "hold_review", "manual": "hold_review",
+                       "pending": "retry", "retry": "retry"}
+
+
+def sanitize_general_result(result: Any) -> Dict[str, Any]:
+    """A general classifier's legacy result, with the child-safety boundary enforced.
+
+    Restricted codes are dropped (and logged) and never open a case; an
+    unrecognised action is review. This is the invariant, applied to whatever
+    `screen_media` returned — including a substituted provider.
+    """
+    if not isinstance(result, dict) or result.get("action") not in safety_providers.ACTION_PRIORITY:
+        return {"action": "review", "reasonCodes": [media_policy.SCREENING_UNAVAILABLE], "opensChildSafetyCase": False}
+    allowed, dropped = media_policy.assert_general_classifier_codes(result.get("reasonCodes") or [])
+    clean = dict(result)
+    clean["opensChildSafetyCase"] = False
+    clean["reasonCodes"] = allowed
+    if dropped:
+        logger.error("A general classifier returned a child-safety code; dropped",
+                     extra={"extra": {"codes": dropped}})
+        if not allowed:
+            # Nothing but a child-safety label: a person looks at it as an
+            # ordinary review. No removal, case or report rests on that label.
+            clean["reasonCodes"] = [media_policy.SCREENING_UNAVAILABLE]
+            clean["action"] = "review"
+        elif clean["action"] in ("pass", "pending", "retry"):
+            clean["action"] = "review"
+    return clean
+
+
+def legacy_object(target: Optional[Dict[str, Any]], kind: Optional[str], result: Dict[str, Any],
+                  policy: Dict[str, Any]) -> Dict[str, Any]:
+    """The per-object record for a legacy scan, from the assessment when there is one."""
+    assessed = result.get("assessment")
+    if isinstance(assessed, dict):
+        return assessed
+    media_class = media_policy.class_for_mime((target or {}).get("mime")) if (target or {}).get("mime") \
+        else media_policy.class_for_kind(kind)
+    required = media_policy.required_for_class(media_class, policy)
+    action = result.get("action")
+    outcome = {"pass": "pass", "remove": "refuse", "review": "review"}.get(action)
+    status = "completed" if outcome else ("pending" if action == "pending" else
+                                          "unavailable_required" if action == "manual" else "failed")
+    sha = (target or {}).get("sha256")
+    return {"objectId": None, "sha256": sha if isinstance(sha, str) and len(sha) == 64 else None,
+            "mime": (target or {}).get("mime"), "bytes": None, "class": media_class, "required": required,
+            "capabilities": {cap: safety_providers.capability_result(
+                status, provider=None, outcome=outcome, reason_codes=result.get("reasonCodes") or [])
+                for cap in required}}
+
+
+def legacy_media_safety(subject: Dict[str, Any], objects: List[Dict[str, Any]], verdict: Dict[str, Any],
+                        policy: Dict[str, Any], job, timings: Dict[str, Any]) -> Dict[str, Any]:
+    action = verdict.get("action")
+    reasons = sorted(set(verdict.get("reasonCodes") or []))
+    decision = {"action": _LEGACY_TO_DECISION.get(action, "hold_review"),
+                "complete": action in ("pass", "remove") and all(
+                    (cap or {}).get("status") == "completed"
+                    for obj in objects for name, cap in (obj.get("capabilities") or {}).items()
+                    if name in (obj.get("required") or [])),
+                "reasonCodes": reasons,
+                "suitability": {"verdict": "pass" if action == "pass" else "refuse" if action == "remove" else "review",
+                                "reasonCodes": [c for c in reasons if c in media_policy.SUITABILITY_REASON_CODES]},
+                "childSafety": {"status": "not_screened", "restrictedReview": False, "caseReference": None}}
+    if decision["action"] == "release" and (not decision["complete"] or verdict.get("released") is False):
+        # Media passed but nothing was released (a hold only a person can lift,
+        # or an incomplete record): the subject stays held, and says so.
+        decision["action"] = "hold_review"
+    legacy = {k: verdict.get(k) for k in ("action", "reasonCodes", "completed", "scanned", "released", "reason")
+              if k in verdict}
+    return media_result.build_result(subject=subject, objects=objects, policy=policy, decision=decision,
+                                     timings=timings, job_id=int(job[0]) if job else None, legacy=legacy)
+
 
 def screen_message_media(subject_type, subject_id, media_url, media_type,
                          verse_type, user_id, subaccount_id, job):
+    """A subject published before admission existed: screened after the fact, per URL.
+
+    Kept for subjects with no `media_admissions` row. Its writes are the
+    guarded direct writes it always made — and a general classifier can no
+    longer give it a child-safety code.
+    """
     address = MESSAGE_SOURCE_TABLES.get(subject_type)
     if not address:
         return {"action": "skipped", "reason": "unsupported_subject_requires_review"}
@@ -1023,11 +1616,33 @@ def screen_message_media(subject_type, subject_id, media_url, media_type,
     actual = dict(extract_screenable_media(attachments))
     if media_url not in actual:
         return {"action": "skipped", "reason": "attachment_obsolete"}
+    policy = current_policy()
+    attempts = int(job[1]) if job else 1
     target = resolve_screening_target(media_url, user_id)
-    result = (safety_providers.screen_media(target["url"], target["kind"])
-              if target else {"action": "manual", "reasonCodes": ["screening_unavailable"]})
-    if not isinstance(result, dict) or result.get("action") not in safety_providers.ACTION_PRIORITY:
-        result = {"action": "review", "reasonCodes": ["screening_unavailable"]}
+    t0 = time.monotonic()
+    if target:
+        # The message is already visible, so a provider failure is not retried
+        # while it stays visible: it goes to a person now (maxAttempts=1), as
+        # before. A video operation in flight is `pending` and polled later.
+        with media_assessment.screening_context(owner=user_id, sha256=target.get("sha256"), mime=target.get("mime"),
+                                                store=screening_store_for(job[0] if job else None),
+                                                attempt=attempts, maxAttempts=1, policy=policy):
+            result = safety_providers.screen_media(target["url"], target["kind"])
+    else:
+        result = {"action": "manual", "reasonCodes": ["screening_unavailable"]}
+    result = sanitize_general_result(result)
+    if result["action"] == "retry":
+        result["action"] = "review"
+    elapsed_ms = int((time.monotonic() - t0) * 1000)
+    obj = legacy_object(target, media_type, result, policy)
+    subject = {"type": subject_type, "id": str(subject_id), "revision": None}
+    timings = _legacy_timings(job, [result], [obj], elapsed_ms)
+    if result["action"] == "pending":
+        partial = legacy_media_safety(subject, [obj], result, policy, job, timings)
+        delay = min([float((cap or {}).get("retryAfterSeconds") or 5.0)
+                     for cap in (obj.get("capabilities") or {}).values() if (cap or {}).get("status") == "pending"]
+                    or [5.0])
+        return {"action": "pending", "reason": "provider_pending", "retryAfterSeconds": delay, "mediaSafety": partial}
     if resolve_screening_target(media_url, user_id) != target:
         return {"action": "stale", "reason": "media_identity_changed"}
     with psycopg.connect(DATABASE_URL, autocommit=False) as conn, conn.cursor() as cur:
@@ -1041,11 +1656,18 @@ def screen_message_media(subject_type, subject_id, media_url, media_type,
         cur.execute("SELECT actioned_by,visibility_state,reason_codes FROM moderation_subject_state WHERE subject_type=%s AND subject_id=%s FOR UPDATE",
                     (subject_type, str(subject_id)))
         current = cur.fetchone()
+        restricted = set((current or (None, None, []))[2] or []) & media_policy.CHILD_SAFETY_RESTRICTED_CODES
         if current and current[0] is not None:
             result = {"action": "skipped", "reason": "human_decision_preserved"}
-        elif current and current[1] == "removed" and set(current[2] or []) & {"csam_match", "csam_suspected_derived", "csam_uncertain"}:
-            result = {"action": "skipped", "reason": "already_decided",
-                      "casePending": not bool(open_derived_child_safety_case(cur, subject_id, current[2], subject_type=subject_type))}
+        elif current and current[1] == "removed" and restricted:
+            # Legacy and restricted holds stay exactly as they are. Only a code
+            # from a specialist capability a policy has activated gets a case
+            # handoff retry; none is active at launch.
+            active = restricted & media_policy.active_specialist_codes(active_specialist_capabilities(policy))
+            result = {"action": "skipped", "reason": "already_decided"}
+            if active:
+                result["casePending"] = not bool(open_derived_child_safety_case(cur, subject_id, sorted(active),
+                                                                                subject_type=subject_type))
         elif action != "pass":
             visibility = "removed" if action == "remove" else "quarantined"
             decision = "actioned" if action == "remove" else "pending_review"
@@ -1057,12 +1679,14 @@ def screen_message_media(subject_type, subject_id, media_url, media_type,
             if changed:
                 record_scanner_event(cur, subject_id, "auto_removed" if action == "remove" else "auto_quarantined",
                     {"visibility_state": visibility, "decision_state": decision}, result.get("reasonCodes") or [], subject_type=subject_type)
-            if result.get("opensChildSafetyCase"):
-                result["casePending"] = not bool(open_derived_child_safety_case(cur, subject_id,
-                    result.get("reasonCodes") or [], subject_type=subject_type))
         result["scanned"] = 1
         if not result.get("casePending"):
-            cur.execute(MEDIA_DONE_SQL, ("done", json.dumps(result), job[0], WORKER_ID, job[1]))
+            # A preserved human decision or an already-decided restricted hold
+            # is recorded as the skip it is, not as a decision nobody applied.
+            record = legacy_media_safety(subject, [obj], result, policy, job, timings) \
+                if result.get("action") != "skipped" else {k: v for k, v in result.items() if k != "mediaSafety"}
+            result["mediaSafety"] = record
+            cur.execute(MEDIA_DONE_SQL, ("done", json.dumps(record, default=str), job[0], WORKER_ID, job[1]))
     if result.get("casePending"):
         return {"action": "stale", "reason": "safety_case_pending"}
     return result
@@ -1596,171 +2220,12 @@ def compute_seed_asset_embeddings(asset_row: Dict[str, Any]) -> Dict[str, Any]:
 def process_seed_asset_job(job_id: str, asset_id: str, verse_type: str, payload: Dict[str, Any], attempt_count: int):
     # No cached/imported source is assumed to carry AI/ML permission. Preserve
     # the original asset; a separate rights review decides permitted uses.
+    #
+    # The unreachable body that followed this refusal screened seed assets with
+    # a fail-open Vision call (an error read as "no annotation", which read as
+    # a pass). It was removed with that call; seed imports are operator-
+    # controlled and screened, if ever re-enabled, through the media queue.
     raise RuntimeError("source_permission_review_required")
-
-    psycopg = _lazy_psycopg()
-
-    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
-        with conn.cursor() as cur:
-            cur.execute(UPDATE_SEED_ASSET_PROCESSING_SQL, (str(asset_id),))
-            asset_row = fetch_seed_asset_context(cur, str(asset_id))
-
-            image_url = resolve_seed_asset_image_url(asset_row)
-
-            safety_action = "pass"
-            safety_reason_codes = set()
-            if GOOGLE_VISION_API_KEY and image_url:
-                annotation = check_image_safety(image_url, GOOGLE_VISION_API_KEY)
-                if annotation:
-                    safety_action, safety_codes = evaluate_safety(annotation)
-                    safety_reason_codes.update(safety_codes)
-
-            thresh = float(payload.get("thresh") or AESTHETIC_MATCH_THRESH)
-            topk = int(payload.get("topk") or AESTHETIC_TOPK)
-            feats = compute_seed_asset_embeddings(asset_row)
-
-            img_lit = vec_literal(feats.get("img_emb"))
-            txt_lit = vec_literal(feats.get("txt_emb"))
-            query_lit = img_lit or txt_lit
-
-            if not query_lit:
-                raise Exception("No usable image or text embeddings for seed asset")
-
-            top_aesthetic, top_sim, top_aesthetics, aesthetic_vec = classify_aesthetic(
-                cur=cur,
-                verse_type=str(verse_type),
-                emb_lit=query_lit,
-                topk=max(1, topk),
-                thresh=float(thresh),
-            )
-
-            cur.execute(
-                UPSERT_SEED_FEATURES_SQL,
-                (
-                    str(asset_id),
-                    str(verse_type),
-                    img_lit,
-                    txt_lit,
-                    feats["emb_model"],
-                    int(feats["emb_version"]),
-                    top_aesthetic,
-                    top_aesthetics,
-                    top_sim,
-                ),
-            )
-
-            moderation_status = "approved"
-            visibility_state = "visible"
-            decision_state = "clean"
-            note = None
-            confidence_scores: Dict[str, Any] = {}
-            sorted_reason_codes = sorted(safety_reason_codes)
-
-            if safety_action == "review":
-                moderation_status = "review"
-                visibility_state = "quarantined"
-                decision_state = "pending_review"
-                confidence_scores = {"vision_api": 0.7}
-                note = f"Flagged by safety scanner: {', '.join(sorted_reason_codes)}"
-            elif safety_action == "remove":
-                moderation_status = "blocked"
-                visibility_state = "removed"
-                decision_state = "pending_review"
-                confidence_scores = {"vision_api": 1.0}
-                note = f"Blocked by safety scanner: {', '.join(sorted_reason_codes)}"
-
-            cur.execute(UPDATE_SEED_ASSET_MODERATION_SQL, (moderation_status, str(asset_id)))
-            upsert_moderation_subject_state(
-                cur=cur,
-                subject_type="seed_asset",
-                subject_id=str(asset_id),
-                origin_architecture="verse",
-                verse_type=str(verse_type),
-                owner_user_id=None,
-                owner_subaccount_id=None,
-                visibility_state=visibility_state,
-                decision_state=decision_state,
-                reason_codes=sorted_reason_codes,
-                confidence_scores=confidence_scores,
-            )
-            logger.info(
-                "Seed asset moderation state synced",
-                extra={
-                    "extra": {
-                        "asset_id": str(asset_id),
-                        "verse_type": str(verse_type),
-                        "moderation_status": moderation_status,
-                        "visibility_state": visibility_state,
-                        "decision_state": decision_state,
-                    }
-                },
-            )
-            cur.execute(MARK_SEED_ASSET_PROCESSED_SQL, (str(asset_id),))
-
-            promoted_post_id = asset_row.get("promoted_post_id")
-            if promoted_post_id:
-                try:
-                    owner_user_id, owner_subaccount_id = fetch_post_owner_context(cur, int(promoted_post_id))
-                    upsert_moderation_subject_state(
-                        cur=cur,
-                        subject_type="post",
-                        subject_id=str(promoted_post_id),
-                        origin_architecture="verse",
-                        verse_type=str(verse_type),
-                        owner_user_id=owner_user_id,
-                        owner_subaccount_id=owner_subaccount_id,
-                        visibility_state=visibility_state,
-                        decision_state=decision_state,
-                        reason_codes=sorted_reason_codes,
-                        confidence_scores=confidence_scores,
-                    )
-                except Exception as sync_err:
-                    logger.warning(
-                        "Promoted post moderation sync failed",
-                        extra={
-                            "extra": {
-                                "asset_id": asset_id,
-                                "job_id": job_id,
-                                "promoted_post_id": promoted_post_id,
-                                "error": str(sync_err),
-                            }
-                        },
-                    )
-
-            if note:
-                cur.execute(DONE_SEED_WITH_NOTE_SQL, (note, str(job_id)))
-            else:
-                cur.execute(DONE_SEED_SQL, (str(job_id),))
-
-            if safety_action == "remove":
-                logger.warning(
-                    "Seed asset blocked by safety scanner",
-                    extra={
-                        "extra": {
-                            "asset_id": asset_id,
-                            "job_id": job_id,
-                            "reason_codes": sorted_reason_codes,
-                            "attempt_count": attempt_count,
-                        }
-                    },
-                )
-            elif safety_action == "review":
-                logger.info(
-                    "Seed asset flagged for human review",
-                    extra={
-                        "extra": {
-                            "asset_id": asset_id,
-                            "job_id": job_id,
-                            "reason_codes": sorted_reason_codes,
-                            "attempt_count": attempt_count,
-                        }
-                    },
-                )
-            else:
-                logger.info(
-                    "Seed asset processed",
-                    extra={"extra": {"asset_id": asset_id, "job_id": job_id, "attempt_count": attempt_count}},
-                )
 
 
 # ---------------- canonical matching helper ----------------
@@ -1972,23 +2437,42 @@ def record_scanner_event(cur, post_id: int, event_type: str, new_state: Dict[str
                      extra={"extra": {"post_id": post_id, "error": str(exc)}})
 
 
-def fetch_verse_governance(cur, verse_type: str) -> Optional[Dict[str, Any]]:
-    """The Verse's stored governance, for the content tier. None for Main."""
-    if not verse_type or verse_type in ("main", "none"):
+def post_tier_disposition(post: Dict[str, Any], action: str, reason_codes: List[str]) -> Dict[str, Any]:
+    """The content tier for a scanned post, as the SFW launch applies it.
+
+    The tier comes only from the post's own Verse (numeric id → that row). A
+    MATURE relaxation is `classify_mature`, never `pass`, and the launch turns
+    it into a hold: mature distribution is disabled everywhere.
+    """
+    tier = content_tier.resolve_authoritative_tier(post.get("verse_id"), fetch_authoritative_verse_row(post.get("verse_id")))
+    decided = content_tier.apply_tier(action, reason_codes, tier)
+    disposition = content_tier.launch_disposition(decided)
+    out = {"action": disposition["action"], "reasonCodes": decided["reasonCodes"], "tier": tier}
+    if disposition.get("reason"):
+        out["tierHold"] = disposition["reason"]
+    return out
+
+
+def fetch_authoritative_verse_row(verse_id: Any) -> Optional[Dict[str, Any]]:
+    """The Verse row for the content's OWN numeric verse id, for the content tier.
+
+    Never by slug or verse_type (two Verses can share a template key). Read only
+    while the tier switch is on; with it off every Verse is STANDARD anyway. An
+    unreadable row is None, which resolves to STANDARD: the strict tier, which
+    relaxes nothing.
+    """
+    if not content_tier.mature_verses_enabled() or content_tier.positive_verse_id(verse_id) is None:
         return None
     try:
-        cur.execute(
-            "SELECT governance FROM public.verses WHERE verse_id::text=%s OR slug=%s LIMIT 1",
-            (verse_type, verse_type),
-        )
-        row = cur.fetchone()
-        return (row[0] if row else None) or None
+        with _connect() as conn, conn.cursor() as cur:
+            cur.execute("SELECT verse_id, status, governance FROM public.verses WHERE verse_id = %s",
+                        (content_tier.positive_verse_id(verse_id),))
+            row = cur.fetchone()
     except Exception as exc:  # noqa: BLE001
-        # An unreadable Verse must not silently become permissive. Returning
-        # None resolves to STANDARD, which is the strict tier.
-        logger.error("Could not read Verse governance; treating as STANDARD",
-                     extra={"extra": {"verse_type": verse_type, "error": str(exc)}})
+        logger.error("Could not read the Verse for its content tier; treating as STANDARD",
+                     extra={"extra": {"error_type": type(exc).__name__}})
         return None
+    return {"verse_id": row[0], "status": row[1], "governance": row[2]} if row else None
 
 
 def post_source_revision(post) -> str:
@@ -2100,7 +2584,7 @@ def resolve_screening_target(url, owner_id):
     # The provider transport converts this internal reference to an authenticated
     # Storage GET. Nothing is made public or sent to the browser.
     target = SUPABASE_URL.rstrip("/") + "/storage/v1/object/public/" + quote(bucket, safe="") + "/" + quote(key, safe="/")
-    return {"url": target, "kind": mime.split("/")[0], "sha256": digest}
+    return {"url": target, "kind": mime.split("/")[0], "sha256": digest, "mime": mime}
 
 
 def human_approval_covers_job(subject_type, subject_id, job):
@@ -2130,12 +2614,42 @@ def human_approval_covers_job(subject_type, subject_id, job):
     return bool(row and row[0])
 
 
+def publication_hold_active(state: Optional[Dict[str, Any]]) -> bool:
+    """A machine hold a scan can still decide: soft-hidden, pending review, no person's action."""
+    state = state or {}
+    return (state.get("visibility_state") == "soft_hidden" and state.get("decision_state") == "pending_review"
+            and state.get("actioned_by") is None)
+
+
+def screen_post_from_embedding(post_id: int) -> Dict[str, Any]:
+    """The embedding batch screens only an orphaned hold.
+
+    A visible post is never re-screened here (that was an implicit bulk rescreen
+    of historic content after any mapping change), and a held post with a queued
+    or running media job is left to that job, which owns the subject's claim.
+    """
+    with _connect() as conn, conn.cursor() as cur:
+        snapshot = moderation_post_snapshot(cur, post_id)
+        if not snapshot or not publication_hold_active(snapshot.get("state")):
+            return {"action": "skipped", "reason": "no_active_hold"}
+        cur.execute("""SELECT 1 FROM public.moderation_media_jobs
+                       WHERE subject_type='post' AND subject_id=%s AND status IN ('pending','claimed') LIMIT 1""",
+                    (str(post_id),))
+        if cur.fetchone():
+            return {"action": "skipped", "reason": "media_job_queued"}
+    return screen_post_for_publication(post_id)
+
+
 def screen_post_for_publication(post_id, *, job=None):
     """Both existing queues share one whole-post assessment and fenced apply.
 
     No provider call holds DB locks. The transaction then locks and compares the
     source and moderation state; an edit, deletion, human action or competing
     result invalidates this assessment. A retry scans the current whole subject.
+
+    Only a post under an active hold is scanned. Once its hold is decided (by
+    this scan, a sibling job's scan, or a person) the remaining per-attachment
+    jobs are skipped instead of re-scanning the whole post each.
     """
     psycopg = _lazy_psycopg()
     with psycopg.connect(DATABASE_URL, autocommit=True) as conn, conn.cursor() as cur:
@@ -2145,11 +2659,15 @@ def screen_post_for_publication(post_id, *, job=None):
     if human_approval_covers_job("post", post_id, job):
         return {"action": "skipped", "reason": "human_decision_preserved"}
     state = snapshot.get("state") or {}
+    policy = current_policy()
     if (state.get("actioned_by") is not None or state.get("decision_state") == "actioned"
             or state.get("visibility_state") in ("quarantined", "removed")):
         # A failed case RPC must not roll back removal. Retrying only the case
-        # handoff recovers it without rescanning or changing the human decision.
-        suspected = set(state.get("reason_codes") or []) & {"csam_match", "csam_suspected_derived", "csam_uncertain"}
+        # handoff recovers it without rescanning or changing the human decision —
+        # and only for a code from a specialist capability a policy activated.
+        # Legacy `csam_suspected_derived` holds stay as they are, with no new case.
+        restricted = set(state.get("reason_codes") or []) & media_policy.CHILD_SAFETY_RESTRICTED_CODES
+        suspected = restricted & media_policy.active_specialist_codes(active_specialist_capabilities(policy))
         if state.get("actioned_by") is None and suspected:
             with psycopg.connect(DATABASE_URL, autocommit=False) as conn, conn.cursor() as cur:
                 current = moderation_post_snapshot(cur, post_id, lock=True)
@@ -2159,14 +2677,19 @@ def screen_post_for_publication(post_id, *, job=None):
                 if not reference:
                     return {"action": "stale", "reason": "safety_case_pending"}
         return {"action": "skipped", "reason": "already_decided"}
+    if not publication_hold_active(state):
+        return {"action": "skipped", "reason": "gate_not_pending"}
     post = snapshot["post"]
     attachments = extract_screenable_media(post.get("media"))
     if not attachments:
         return {"action": "skipped", "reason": "no_media"}
+    attempts = int(job[1]) if job else 1
+    store = screening_store_for(job[0] if job else None)
     # Unknown and over-budget subjects stay held for a person, never truncated.
     verdict = {"action": "pass", "reasonCodes": [], "opensChildSafetyCase": False,
                "completed": 0, "scanned": 0}
-    targets = []
+    targets, objects, delays, results = [], [], [], []
+    t0 = time.monotonic()
     if len(attachments) > 16:
         verdict["action"] = "manual"
         verdict["reasonCodes"] = ["awaiting_manual_review"]
@@ -2174,18 +2697,35 @@ def screen_post_for_publication(post_id, *, job=None):
         for url, kind in attachments:
             target = resolve_screening_target(url, post.get("user_id"))
             targets.append(target)
-            result = (safety_providers.screen_media(target["url"], target["kind"])
-                      if target else {"action": "manual", "reasonCodes": ["screening_unavailable"]})
-            action = result.get("action") if isinstance(result, dict) else None
-            if action not in safety_providers.ACTION_PRIORITY:
-                result, action = {"reasonCodes": ["screening_unavailable"]}, "review"
+            if target:
+                with media_assessment.screening_context(owner=post.get("user_id"), sha256=target.get("sha256"),
+                                                        mime=target.get("mime"), store=store, attempt=attempts,
+                                                        policy=policy):
+                    result = safety_providers.screen_media(target["url"], target["kind"])
+            else:
+                result = {"action": "manual", "reasonCodes": ["screening_unavailable"]}
+            result = sanitize_general_result(result)
+            results.append(result)
+            action = result["action"]
             verdict["action"] = safety_providers.strongest(verdict["action"], action)
             verdict["reasonCodes"] = sorted(set(verdict["reasonCodes"] + (result.get("reasonCodes") or [])))
-            verdict["opensChildSafetyCase"] |= result.get("opensChildSafetyCase") is True
             verdict["completed"] += int(action == "pass")
             verdict["scanned"] += 1
-    decided = content_tier.apply_tier(verdict["action"], verdict["reasonCodes"], content_tier.resolve_tier(None))
-    verdict.update(action=decided["action"], reasonCodes=decided["reasonCodes"])
+            obj = legacy_object(target, kind, result, policy)
+            objects.append(obj)
+            delays += [float((cap or {}).get("retryAfterSeconds") or 5.0)
+                       for cap in (obj.get("capabilities") or {}).values() if (cap or {}).get("status") == "pending"]
+    elapsed_ms = int((time.monotonic() - t0) * 1000)
+    subject = {"type": "post", "id": str(post_id), "revision": post_source_revision(post)}
+    if verdict["action"] in ("pending", "retry"):
+        # Still held; nothing is applied. A pending video is polled again soon
+        # without spending an attempt; a provider failure backs off.
+        verdict["mediaSafety"] = legacy_media_safety(subject, objects, verdict, policy, job,
+                                                     _legacy_timings(job, results, objects, elapsed_ms))
+        verdict["retryAfterSeconds"] = min(delays) if verdict["action"] == "pending" and delays else 120.0 * max(1, attempts)
+        verdict["reason"] = "provider_pending" if verdict["action"] == "pending" else "provider_failure"
+        return verdict
+    verdict.update(post_tier_disposition(post, verdict["action"], verdict["reasonCodes"]))
     if targets and targets != [resolve_screening_target(url, post.get("user_id")) for url, _ in attachments]:
         return {"action": "stale", "reason": "media_source_changed"}
     with psycopg.connect(DATABASE_URL, autocommit=False) as conn, conn.cursor() as cur:
@@ -2196,7 +2736,7 @@ def screen_post_for_publication(post_id, *, job=None):
             cur.execute("SELECT status, claimed_by, attempts FROM moderation_media_jobs WHERE id=%s FOR UPDATE", (job[0],))
             if cur.fetchone() != ("claimed", WORKER_ID, job[1]):
                 return {"action": "stale", "reason": "claim_lost"}
-        if verdict["action"] == "pass" and not verdict["opensChildSafetyCase"]:
+        if verdict["action"] == "pass":
             verdict["released"] = release_publication_hold(cur, post_id, snapshot=current, verdict=verdict)
             if verdict["released"]:
                 record_scanner_event(cur, post_id, "cleared",
@@ -2212,23 +2752,23 @@ def screen_post_for_publication(post_id, *, job=None):
             if changed:
                 record_scanner_event(cur, post_id, "auto_removed" if remove else "auto_quarantined",
                                      {"visibility_state": visibility, "decision_state": decision}, verdict["reasonCodes"])
-                if verdict["opensChildSafetyCase"]:
-                    verdict["casePending"] = not bool(open_derived_child_safety_case(cur, post_id, verdict["reasonCodes"]))
-        if job and not verdict.get("casePending"):
-            cur.execute(MEDIA_DONE_SQL, ("done", json.dumps(verdict), job[0], WORKER_ID, job[1]))
-    if verdict.get("casePending"):
-        return {"action": "stale", "reason": "safety_case_pending"}
+        record = legacy_media_safety(subject, objects, verdict, policy, job,
+                                     _legacy_timings(job, results, objects, elapsed_ms))
+        verdict["mediaSafety"] = record
+        if job:
+            cur.execute(MEDIA_DONE_SQL, ("done", json.dumps(record, default=str), job[0], WORKER_ID, job[1]))
     return verdict
 
 
 def open_derived_child_safety_case(cur, post_id: int, reason_codes: List[str], *, subject_type="post") -> Optional[str]:
-    """Put a suspected child-safety matter in front of an operator.
+    """Put a specialist child-safety finding in front of an operator.
 
-    Called when the CSAM axis fires. In derived mode that is a suspicion raised
-    from a general sexual-content classifier, NOT a determination and NOT a
-    report to anybody — `open_child_safety_case_v1` only creates the internal
+    Called only for codes from a specialist capability that a policy has
+    activated (media_policy.active_specialist_codes); none is active at launch.
+    A general classifier never reaches this: an adult score is not a
+    child-safety finding. `open_child_safety_case_v1` only creates the internal
     case, and `external_report_status` stays `not_reported` until a named
-    operator records a real referral.
+    operator records a real referral. Nothing here reports externally.
 
     The assessment reference points at the post, never at the material. Nothing
     here copies bytes, filenames or descriptions into the case.

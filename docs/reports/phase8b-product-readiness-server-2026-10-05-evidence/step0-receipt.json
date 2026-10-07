@@ -1,0 +1,76 @@
+{
+  "at": "2026-10-06T03:14:43.462921+00:00",
+  "state": "SERVER_PREFLIGHT_WAITING_DEPENDENCIES",
+  "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+  "testedLocal": "1490605268088f34fbc89ba9a97782d4e2ddda66",
+  "tree": "de7f96a11d3dce0de6786d74627aacfdec55b1dc",
+  "sharedRepair": {
+    "sha": "98b15344c7461f40dfeca5a7eedb2a9cd72b1170",
+    "branch": "server/c4-inbox-snapshot-repair",
+    "base": "21c6ba73172838347093ef9b8c3755ef9e932e04",
+    "integrationReady": true,
+    "scope": "three shared inbox/shell source files plus tests, report and MainShell legal binding; no backend/native change",
+    "findings": [
+      "Delayed dismissal substituted newer row snapshot after 220 ms animation",
+      "Partial batch success falsely claimed nothing was dismissed",
+      "Subsequent batch groups submitted after account changed; server token guard already prevented cross-account mutation"
+    ],
+    "verification": "45/45, targeted ESLint, four C4 negative controls; integrated build and18 browser cases pass",
+    "commonCandidate": "C5+ and matching install receipts required under runbook after shared repair; no phone replacement performed here"
+  },
+  "actualDeployment": {
+    "verifiedAtUtc": "2026-10-06T02:59:43.014Z",
+    "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+    "apiRevision": "37f238a7-f7b2-47f7-846a-d7ef2061475c",
+    "dispatcherRevision": "b1503a55-6734-409c-95ea-1ad49d48b1f8",
+    "apiAndDispatcherState": "SUCCESS",
+    "artifactHash": "Railway artifact digests unavailable; exact published/tested tree de7f96a11d3dce0de6786d74627aacfdec55b1dc",
+    "webAssets": [
+      {
+        "path": "/assets/index-C3hH-Out.js",
+        "bytes": 4147587,
+        "sha256": "b22bff2ed62d9a88498f24c7300d963da6c8093841931e8af939a9d8f3e94019"
+      }
+    ],
+    "health": "200/ok; Supabase/sessionStore/Redis healthy; poller/essential workers successful",
+    "embedding": "unchanged; watch trigger skipped",
+    "webState": "BLOCKED: Vercel deployment rate limited; both website domains still C0"
+  },
+  "unresolved": [
+    {
+      "id": "VERCEL_WEBSITE_ROLLOUT",
+      "state": "Git statuses: Deployment rate limited \u2014 retry in24hours; existing CLI token invalid, release token403 for team; oldC0asset still served",
+      "prerequisite": "Existing-team access/quota restored privately or reset; deploy exact256b58db then verify source/public asset and synthetic-HTTP browser checks"
+    },
+    {
+      "id": "C4_INBOX_SNAPSHOT_RACES",
+      "state": "Reproduced and fixed; repair98b15344 usable on exact C4; final common candidate/install receipts pending"
+    },
+    {
+      "id": "PHYSICAL_WINDOWS",
+      "state": "Not started; owner START cues required after all preflights ready"
+    },
+    {
+      "id": "IOS_INBOX_TRANSIENT_STALL",
+      "state": "OBSERVED_NOT_REPRODUCED_CAUSE_UNDETERMINED; no list edge request during reported interval, later normal, no runtime completion over1102ms; account/route/request-ID attribution unavailable"
+    }
+  ],
+  "noProductionAccountOrMessageActions": true,
+  "noActiveWindowOrWatcher": true,
+  "next": [
+    "Restore existing Vercel access/quota, deploy exact256b58db and verify new website asset plus prepared public-asset/synthetic-HTTP browser checks",
+    "Consume C5+ common candidate including98b15344 and both phones own installed receipts",
+    "Publish SERVER_PREFLIGHT_READY and freeze compatible target; only then owner START W-A and bounded readonly correlation"
+  ],
+  "rootAccess": {
+    "verifiedAtUtc": "2026-10-06T03:13:11.253Z",
+    "state": "ACTIVE_ROOT_VERIFIED",
+    "httpStatus": 200,
+    "exactActorAndSessionVerified": true,
+    "dashboardLoaded": true,
+    "reauthentication": "Existing operator signed in with owner-provided TOTP; saved storage state refreshed privately; no credential in committed evidence",
+    "recheckBefore": "W-M named moderation action"
+  },
+  "authorizedRootAuthenticationPerformed": true,
+  "noModerationAction": true
+}

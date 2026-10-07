@@ -1,0 +1,38 @@
+{
+  "at": "2026-10-06T07:10:29.292Z",
+  "projects": [
+    {
+      "project": "rora",
+      "http": 200,
+      "production": {
+        "id": "dpl_fvFkcDu1o8j7gTJR8mrdAFzcgwen",
+        "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+        "readyState": "READY"
+      },
+      "settingsChanged": [],
+      "deployHookCount": 0
+    },
+    {
+      "project": "rora-landing-page",
+      "http": 200,
+      "production": {
+        "id": "dpl_A8g1sENtyP8cy4mX4J8xj5dHaZX2",
+        "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+        "readyState": "READY"
+      },
+      "settingsChanged": [],
+      "deployHookCount": 0
+    },
+    {
+      "project": "rora-waitlist",
+      "http": 200,
+      "production": {
+        "id": "dpl_8kfbzERU3aFdz3uZWK9HM4uy5HfF",
+        "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f",
+        "readyState": "READY"
+      },
+      "settingsChanged": [],
+      "deployHookCount": 0
+    }
+  ]
+}

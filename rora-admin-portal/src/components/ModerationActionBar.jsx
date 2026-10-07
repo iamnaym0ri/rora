@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import ReasonCodeField from "./ReasonCodeField.jsx";
+import { GUARD_REFUSALS, isChildSafetyRestricted, maySafetyOperate } from "../lib/mediaSafety.js";
 
 const ACTIONS = {
   clear: {
@@ -86,12 +87,16 @@ export default function ModerationActionBar({
       });
     }
 
-    if (can("clear_content")) entries.push({ key: "clear", ...ACTIONS.clear });
+    // Child-safety restricted items: clear/restore belong to a safety operator
+    // (the server refuses anyone else; see lib/mediaSafety.js).
+    const lowerBlocked = isChildSafetyRestricted(item) && !maySafetyOperate(can);
+    if (can("clear_content") && !lowerBlocked) entries.push({ key: "clear", ...ACTIONS.clear });
     if (!isSeedAsset && can("soft_hide_content")) entries.push({ key: "softHide", ...ACTIONS.softHide });
     if (can("quarantine_content")) entries.push({ key: "quarantine", ...ACTIONS.quarantine });
     if (can("remove_content")) entries.push({ key: "remove", ...ACTIONS.remove });
     if (
       allowRestore &&
+      !lowerBlocked &&
       item?.visibility_state !== "visible" &&
       ACTIONS.restore.permissions.some((permission) => can(permission))
     ) {
@@ -99,7 +104,7 @@ export default function ModerationActionBar({
     }
 
     return entries;
-  }, [allowRestore, can, item?.visibility_state, onViewDetail]);
+  }, [allowRestore, can, item, onViewDetail]);
 
   async function invokeAction(actionKey) {
     const action = ACTIONS[actionKey];
@@ -117,7 +122,7 @@ export default function ModerationActionBar({
       setNoteDraft("");
       setConfirmAction("");
     } catch (actionError) {
-      setError(actionError?.message || "Action failed.");
+      setError(GUARD_REFUSALS[actionError?.code] || actionError?.message || "Action failed.");
     } finally {
       setBusyAction("");
     }

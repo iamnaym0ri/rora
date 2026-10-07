@@ -1,0 +1,77 @@
+{
+  "at": "2026-10-06T03:01:59.892Z",
+  "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+  "state": "failure",
+  "statuses": [
+    {
+      "context": "reasonable-integrity - adorable-analysis",
+      "state": "success",
+      "description": "No deployment needed - watched paths not modified",
+      "target_url": "https://railway.com/project/694d97d3-76cc-4fac-a1e0-1c376221b722/service/93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "updated_at": "2026-10-06T02:56:31Z"
+    },
+    {
+      "context": "reasonable-integrity - builder",
+      "state": "success",
+      "description": "No deployment needed - watched paths not modified",
+      "target_url": "https://railway.com/project/694d97d3-76cc-4fac-a1e0-1c376221b722/service/86116cb2-35ff-4192-a6cc-d988384dd828",
+      "updated_at": "2026-10-06T02:56:31Z"
+    },
+    {
+      "context": "Vercel \u2013 rora-landing-page",
+      "state": "failure",
+      "description": "Deployment rate limited \u2014 retry in 24 hours.",
+      "target_url": "https://vercel.com/joshua-nyamoris-projects?upgradeToPro=build-rate-limit",
+      "updated_at": "2026-10-06T02:56:33Z"
+    },
+    {
+      "context": "Vercel \u2013 rora-waitlist",
+      "state": "failure",
+      "description": "Deployment rate limited \u2014 retry in 24 hours.",
+      "target_url": "https://vercel.com/joshua-nyamoris-projects?upgradeToPro=build-rate-limit",
+      "updated_at": "2026-10-06T02:56:33Z"
+    },
+    {
+      "context": "Vercel \u2013 rora",
+      "state": "failure",
+      "description": "Deployment rate limited \u2014 retry in 24 hours.",
+      "target_url": "https://vercel.com/joshua-nyamoris-projects?upgradeToPro=build-rate-limit",
+      "updated_at": "2026-10-06T02:56:33Z"
+    },
+    {
+      "context": "reasonable-integrity - scrapper",
+      "state": "success",
+      "description": "Success",
+      "target_url": "https://railway.com/project/694d97d3-76cc-4fac-a1e0-1c376221b722/service/20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38?id=26cadcfc-2aa1-480a-872e-3ce11cd278b7&environmentId=85b92c97-449a-42ec-9919-0be2d81e43b8",
+      "updated_at": "2026-10-06T02:57:27Z"
+    },
+    {
+      "context": "reasonable-integrity - rora",
+      "state": "success",
+      "description": "Success - api.rorasocial.com",
+      "target_url": "https://railway.com/project/694d97d3-76cc-4fac-a1e0-1c376221b722/service/6c69ae7e-7a42-40a1-9cf7-45936d7e298c?id=37f238a7-f7b2-47f7-846a-d7ef2061475c&environmentId=85b92c97-449a-42ec-9919-0be2d81e43b8",
+      "updated_at": "2026-10-06T02:57:38Z"
+    },
+    {
+      "context": "reasonable-integrity - growth daily",
+      "state": "success",
+      "description": "Success",
+      "target_url": "https://railway.com/project/694d97d3-76cc-4fac-a1e0-1c376221b722/service/b1c49293-4a96-461d-9755-ab97016872aa?id=fdbe9986-60e7-49bd-be91-110df5129f54&environmentId=85b92c97-449a-42ec-9919-0be2d81e43b8",
+      "updated_at": "2026-10-06T02:57:40Z"
+    },
+    {
+      "context": "reasonable-integrity - verse rec worker",
+      "state": "success",
+      "description": "Success",
+      "target_url": "https://railway.com/project/694d97d3-76cc-4fac-a1e0-1c376221b722/service/26a2ef99-1d85-41e3-abd9-410055bc19cc?id=af429663-a7ce-4e89-8306-9ec85ac377c2&environmentId=85b92c97-449a-42ec-9919-0be2d81e43b8",
+      "updated_at": "2026-10-06T02:58:19Z"
+    },
+    {
+      "context": "reasonable-integrity - push dispatcher",
+      "state": "success",
+      "description": "Success",
+      "target_url": "https://railway.com/project/694d97d3-76cc-4fac-a1e0-1c376221b722/service/d1aadb19-79ef-4302-a31b-efa420cf9b0d?id=b1503a55-6734-409c-95ea-1ad49d48b1f8&environmentId=85b92c97-449a-42ec-9919-0be2d81e43b8",
+      "updated_at": "2026-10-06T02:58:28Z"
+    }
+  ]
+}

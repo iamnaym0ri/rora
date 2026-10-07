@@ -10,6 +10,10 @@ const REFUSALS = {
   appeal_not_found: 404, restore_scope_forbidden: 403, moderator_required: 403,
   moderator_session_required: 401, classification_lowering_requires_admin: 403,
   invalid_classification: 400, invalid_review_action: 400, account_pending_deletion: 409,
+  // Media safety (DB migration 09): a restricted child-safety post is never
+  // cleared on this ordinary path, for any tier; an open admission is released
+  // only through media_safety_release_v1, which may refuse.
+  restricted_review_required: 403, media_admission_release_refused: 409,
 };
 export function reviewError(error) {
   const code = Object.keys(REFUSALS).find((value) => String(error?.message || "").includes(value));

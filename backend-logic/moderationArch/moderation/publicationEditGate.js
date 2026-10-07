@@ -45,7 +45,7 @@
  */
 
 import { recipePublicationText } from "./recipePublicationText.js";
-import { GATE_OUTCOMES, gateBlockFor, screenForPublication, sourceRevisionFor } from "./publicationGate.js";
+import { GATE_OUTCOMES, gateBlockFor, holdStageOf, screenForPublication, sourceRevisionFor } from "./publicationGate.js";
 import * as policyService from "./policyService.js";
 import * as repository from "./repository.js";
 import { resolveOwnMediaUrl, resolveTrustedStorageUrl } from "../../mediaArch/mediaReference.js";
@@ -149,6 +149,12 @@ export async function screenPostEdit({
   surface = "post_edit",
   policy = policyService,
   readState = readPostState,
+  // Passed through to the create-time gate: the submitter (stage lookups
+  // match only their objects), server-staged objects for new uploads, and
+  // the resolver seam for tests.
+  ownerUserId = null,
+  mediaObjects = null,
+  resolveMedia = undefined,
 } = {}) {
   const nextText = String(next?.text ?? "");
   const nextMedia = mediaItemsOf(next?.media);
@@ -166,7 +172,10 @@ export async function screenPostEdit({
     }
   }
 
-  const gate = await screenForPublication({ text: nextText, mediaUrls: nextMedia, metadata: nextMetadata, surface, policy });
+  const gate = await screenForPublication({
+    text: nextText, mediaUrls: nextMedia, metadata: nextMetadata, surface, policy, ownerUserId, mediaObjects,
+    ...(resolveMedia ? { resolveMedia } : {}),
+  });
   if (gate.outcome === GATE_OUTCOMES.REJECTED) {
     return { decision: EDIT_DECISIONS.REFUSED, gate, safeReason: gate.safeReason, review: null };
   }
@@ -176,7 +185,7 @@ export async function screenPostEdit({
     decision: held ? EDIT_DECISIONS.HELD : EDIT_DECISIONS.APPROVED,
     gate,
     moderationGate: block,
-    review: held ? { status: "in_review", reason: block.holdReason } : null,
+    review: held ? { status: "in_review", reason: block.holdReason, stage: holdStageOf(block) } : null,
   };
 }
 

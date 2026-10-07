@@ -8,6 +8,8 @@ import { canReadMainPost, mainPostAudience } from '../roraArch/contracts/mainPos
 import { loadPublishedProfileVerse } from '../roraArch/services/profileVerseLibraryService.js';
 import { revealInviteTokenForRecipient, inviteTokenHash } from '../roraArch/contracts/inviteToken.js';
 import { ttlSecondsFor, isPushableEvent } from './pushContract.js';
+import { columnAvailableOr } from '../shared/schemaCapabilities.js';
+import { deliveredAtOf, isHeldRow } from '../roraArch/contracts/deliveryOrder.js';
 
 export async function checked(query) {
   const { data, error } = await query;
@@ -54,19 +56,27 @@ export async function strictVersePreference({ userId, verseId, category }, db = 
 // message silences it. There is no separate Main thread-mute field: restrict,
 // closed seats, account category and device switches are the existing controls.
 export async function dmEligibility(event, { db = supabase, now = Date.now(), mode = 'dispatch' } = {}) {
-  const message = await checked(db.from('main_messages').select('id,thread_id,sender_id,created_at')
+  const delivery = await columnAvailableOr('main_messages', 'visible_at', false, { db });
+  const message = await checked(db.from('main_messages').select(delivery ? 'id,thread_id,sender_id,created_at,visible_at,meta' : 'id,thread_id,sender_id,created_at')
     .eq('id', event.target_id).maybeSingle());
   if (!message || String(message.thread_id) !== String(event.nav_target?.threadId)
     || Number(message.sender_id) !== Number(event.actor_id)) return deny('message_unavailable');
+  // Held for media screening: not deliverable to anyone yet (contract §3.3).
+  if (delivery && isHeldRow(message, 'main_messages')) return deny('message_unavailable');
+  // Read and expiry are measured from DELIVERY (visible_at), so a message
+  // released after a hold is neither "already read" nor expired because of
+  // the time it spent being checked. Closure and membership keep created_at:
+  // a close made after the send is not undone by the release.
+  const deliveredAt = Date.parse(deliveredAtOf(message, 'main_messages') || message.created_at);
   const recipient = Number(event.user_id), sender = Number(message.sender_id);
-  if (recipient === sender || Date.parse(message.created_at)+4*3600_000<=now) return deny('message_expired');
+  if (recipient === sender || deliveredAt+4*3600_000<=now) return deny('message_expired');
   const seats = await checked(db.from('main_message_participants').select('user_id,joined_at,last_read_at,closed_at')
     .eq('thread_id', message.thread_id).in('user_id', [recipient,sender]));
   const seat = seats?.find(row => Number(row.user_id) === recipient);
   if (!seat || !seats.some(row => Number(row.user_id) === sender)
     || Date.parse(seat.joined_at)>Date.parse(message.created_at)) return deny('membership_ended');
   if (seat.closed_at && Date.parse(seat.closed_at)>=Date.parse(message.created_at)) return deny('thread_closed');
-  if (mode !== 'tap' && Date.parse(seat.last_read_at)>=Date.parse(message.created_at)) return deny('message_read');
+  if (mode !== 'tap' && Date.parse(seat.last_read_at)>=deliveredAt) return deny('message_read');
   if (!await relationAllows(recipient, sender, db, { restricted: true })) return deny('relationship_denied');
   if (!await accountEligible(sender, db, now) || !await subjectVisible('main_dm_message', message.id, db, now)) return deny('message_unavailable');
   return { ok: true };

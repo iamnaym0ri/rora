@@ -1,0 +1,37 @@
+{
+  "atUtc": "2026-10-06T18:26:49.562Z",
+  "messageId": 278,
+  "mode": "read_only",
+  "scope": "Private storage byte integrity; not a participant session or public gateway acceptance test",
+  "checks": [
+    {
+      "range": null,
+      "status": 200,
+      "mime": "video/webm",
+      "contentLength": "4351895",
+      "contentRange": null,
+      "acceptRanges": "bytes",
+      "bytesRead": 4351895,
+      "sha256": "6246a44b388b404a5f5482799a38ed00fde62dace4f28883d6554ffab1559b05",
+      "matchesPublishedStage": true
+    },
+    {
+      "range": "bytes=0-31",
+      "status": 206,
+      "mime": "video/webm",
+      "contentLength": "32",
+      "contentRange": "bytes 0-31/4351895",
+      "acceptRanges": "bytes",
+      "bytesRead": 32
+    },
+    {
+      "range": "bytes=4351863-4351894",
+      "status": 206,
+      "mime": "video/webm",
+      "contentLength": "32",
+      "contentRange": "bytes 4351863-4351894/4351895",
+      "acceptRanges": "bytes",
+      "bytesRead": 32
+    }
+  ]
+}

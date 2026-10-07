@@ -1,16 +1,22 @@
 {
   "schema": "rora-main-physical-acceptance-ledger/1",
-  "updatedAtUtc": "2026-10-06T02:54:42.857019+00:00",
+  "updatedAtUtc": "2026-10-06T14:44:00.235424+00:00",
   "scope": "One shared ledger; device receipts remain primary for physical results",
   "runbook": "Coordinated Main physical acceptance2026-10-05",
   "baseline": {
-    "application": "C4 plus usable98b15344 repair; combined C5+ pending",
-    "server": "Step0 rollout pending",
+    "application": "C5 be3ba72de6b59665fafd4b3652d68412eba85fdc; A16 pr-8; iOS a835b42fb66d14f1b943d2123ce10130244c438d code-identical",
+    "server": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
     "accounts": [
       28,
       30
     ],
-    "push": "r5/protocol2/APNs development"
+    "push": "r5/protocol2/APNs development",
+    "website": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5;dpl_HEQbXXKpqdxCPSaQzULBv2x1eHiS;index-u7rCeL4Q.js;live verified14:39Z",
+    "deviceReceiptShas": {
+      "android": "095127156998d81f02435c0600a868942c1714ea",
+      "ios": "6d86117028c61fec2c0081079e3363d514ff69bd"
+    },
+    "preparedWebsiteSource": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5"
   },
   "evidenceTiers": [
     "synthetic unit/browser",
@@ -73,7 +79,8 @@
         },
         {
           "case": "read elsewhere",
-          "state": "pending"
+          "state": "pending",
+          "websitePrerequisite": "resolved; execute on new website during the coordinated window"
         },
         {
           "case": "peer edit/delete/order",
@@ -110,7 +117,8 @@
         },
         {
           "case": "read here/elsewhere and inbox actions",
-          "state": "pending"
+          "state": "pending",
+          "websiteDependentPart": "New website prerequisite resolved; actual browser-dependent action and baseline still pending in this window"
         },
         {
           "case": "real offline/fallback/draft recovery",
@@ -131,7 +139,8 @@
       "cases": [
         {
           "case": "normal exact named-session revoke/detach",
-          "state": "pending"
+          "state": "pending",
+          "websiteDependentPart": "New website prerequisite resolved; actual browser-dependent action and baseline still pending in this window"
         },
         {
           "case": "GO-gated exact session end retaining binding",
@@ -143,7 +152,8 @@
         },
         {
           "case": "delayed old push privacy/new binding/badge",
-          "state": "pending"
+          "state": "pending",
+          "websiteDependentPart": "New website prerequisite resolved; actual browser-dependent action and baseline still pending in this window"
         },
         {
           "case": "restore iPhone28/A1630",
@@ -197,5 +207,29 @@
       ]
     }
   ],
-  "groupOnlyDependency": "Existing controlled adult54 access/eligibility to be asked once by window lead; continue two-account cases if unavailable."
+  "groupOnlyDependency": "Existing controlled adult54 access/eligibility to be asked once by window lead; continue two-account cases if unavailable.",
+  "preflightState": "SERVER_PREFLIGHT_READY forW-A/W-I including website;W-M needs fresh root sign-in",
+  "mobileTestingReadiness": {
+    "technicalState": "READY_FOR_PHONE_AND_WEBSITE_CASES",
+    "checkedAtUtc": "2026-10-06T14:41:14.100Z",
+    "backendDeploymentNeeded": false,
+    "rootLoginNeededNow": false,
+    "phoneApplication": "be3ba72de6b59665fafd4b3652d68412eba85fdc",
+    "websiteAcceptance": "LIVE_WEBSITE_VERIFIED; coordinated browser acceptance cases pending",
+    "runbookStartGate": "Await owner START W-A; freshly confirm C5 devices/accounts/controller/health; include website cases",
+    "recommendation": "W-A thenW-I with browser cases included under owner cues; retain all unperformed cases as pending",
+    "scopeExceptionApproved": false,
+    "browserDependencies": [
+      "W-A step 6 read elsewhere",
+      "W-I step 10 and dependent step 11 baseline",
+      "W-S normal session UI and browser peer sends"
+    ],
+    "windowStarted": false,
+    "collector": "STOPPED; start bounded read-only collection on the agreed owner cue",
+    "fullServerPreflightReady": false,
+    "authority": "Owner explicitly authorized website release and inclusion of website checks;6October addendum requires root revalidation before moderation",
+    "requiresFreshDeviceCheckAtStart": true,
+    "rootLoginNeededBefore": "W-M named moderation"
+  },
+  "deploymentHold": true
 }

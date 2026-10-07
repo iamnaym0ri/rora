@@ -1,0 +1,25 @@
+{
+  "checkedAtUtc": "2026-10-06T14:39:34.477Z",
+  "command": "./node_modules/.bin/playwright test -c playwright.step0-live.config.ts",
+  "exitCode": 0,
+  "passed": 5,
+  "failed": 0,
+  "durationSeconds": 27,
+  "source": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+  "publicAsset": {
+    "path": "/assets/index-u7rCeL4Q.js",
+    "httpStatus": 200,
+    "bytes": 4167317,
+    "sha256": "98db32312cbbfa4c2b5561b5121ade27d33c07845722c7e544e4edd216c94d1d"
+  },
+  "tier": "live deployed JavaScript with synthetic HTTP responses; no real authenticated conversation or phone traffic",
+  "networkIsolation": "fresh browser contexts; default deny except production static assets; WebSockets closed; fixture API routes local",
+  "cases": [
+    "Main retirement and Settings logout at390px",
+    "Main retirement and Settings logout at900px",
+    "Main retirement and Settings logout at1440px",
+    "Verse Create retained; profile Posts retired",
+    "Inbox r2 read-only opening; expiry409 refresh requires renewed explicit action"
+  ],
+  "physicalAcceptance": "not performed"
+}

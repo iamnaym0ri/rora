@@ -1,0 +1,326 @@
+{
+  "atUtc": "2026-10-06T18:18:35.320Z",
+  "mode": "read_only",
+  "messages": [
+    {
+      "id": "237",
+      "threadId": "2",
+      "senderId": "30",
+      "createdAt": "2026-10-06T15:17:39.681Z",
+      "attachments": [
+        {
+          "type": "image/png",
+          "size": 427,
+          "provider": "supabase",
+          "bucket": "rora-media",
+          "keyFingerprint": "d0b7183a432445916a61",
+          "registry": [
+            {
+              "id": "94702d1f-045e-4fdb-91cc-74f33d73e943",
+              "ownerId": "30",
+              "audience": "owner",
+              "deletedAt": null,
+              "provenance": "upload",
+              "aliasCount": 1
+            }
+          ],
+          "stage": [
+            {
+              "id": "0cc9f1fb-f4dd-4605-951d-390ca8bcb081",
+              "object_id": "94702d1f-045e-4fdb-91cc-74f33d73e943",
+              "status": "published",
+              "size_bytes": "427",
+              "mime_type": "image/png",
+              "sha256": "4a0f5c1844ccb5dbf2a065cdc2ed953200b17ef8bd02a788af6b05c4b90c6659",
+              "created_at": "2026-10-06T15:17:39.525Z",
+              "published_at": "2026-10-06T15:17:39.728Z",
+              "expires_at": "2026-10-07T15:17:39.525Z"
+            }
+          ],
+          "storage": [
+            {
+              "id": "4c0ca696-e9b3-4a51-9119-0018a50a251f",
+              "createdAt": "2026-10-06T15:17:39.572Z",
+              "updatedAt": "2026-10-06T15:17:39.572Z",
+              "mimeType": "image/png",
+              "size": 427,
+              "cacheControl": "max-age=3600"
+            }
+          ],
+          "fences": [
+            {
+              "state": "live"
+            }
+          ],
+          "erasureRows": 0,
+          "authority": [
+            {
+              "viewer": null,
+              "allowed": false,
+              "attachmentReferencesMatch": true
+            },
+            {
+              "viewer": 28,
+              "allowed": true,
+              "attachmentReferencesMatch": true
+            },
+            {
+              "viewer": 30,
+              "allowed": true,
+              "attachmentReferencesMatch": true
+            }
+          ],
+          "storageHead": {
+            "status": 200,
+            "mime": "image/png",
+            "length": "427",
+            "acceptRanges": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "id": "251",
+      "threadId": "2",
+      "senderId": "30",
+      "createdAt": "2026-10-06T15:30:05.998Z",
+      "attachments": [
+        {
+          "type": "image/png",
+          "size": 427,
+          "provider": "supabase",
+          "bucket": "rora-media",
+          "keyFingerprint": "647f7fe6b75345ad07d7",
+          "registry": [
+            {
+              "id": "10b4644b-ba75-44f1-b626-d83ae3c9d711",
+              "ownerId": "30",
+              "audience": "owner",
+              "deletedAt": null,
+              "provenance": "upload",
+              "aliasCount": 1
+            }
+          ],
+          "stage": [
+            {
+              "id": "c9fee5e2-2943-46f0-8a48-e7560671e21c",
+              "object_id": "10b4644b-ba75-44f1-b626-d83ae3c9d711",
+              "status": "published",
+              "size_bytes": "427",
+              "mime_type": "image/png",
+              "sha256": "4a0f5c1844ccb5dbf2a065cdc2ed953200b17ef8bd02a788af6b05c4b90c6659",
+              "created_at": "2026-10-06T15:30:05.822Z",
+              "published_at": "2026-10-06T15:30:06.046Z",
+              "expires_at": "2026-10-07T15:30:05.822Z"
+            }
+          ],
+          "storage": [
+            {
+              "id": "7e040db9-242a-4b24-b2ab-05558c20aee4",
+              "createdAt": "2026-10-06T15:30:05.877Z",
+              "updatedAt": "2026-10-06T15:30:05.877Z",
+              "mimeType": "image/png",
+              "size": 427,
+              "cacheControl": "max-age=3600"
+            }
+          ],
+          "fences": [
+            {
+              "state": "live"
+            }
+          ],
+          "erasureRows": 0,
+          "authority": [
+            {
+              "viewer": null,
+              "allowed": false,
+              "attachmentReferencesMatch": true
+            },
+            {
+              "viewer": 28,
+              "allowed": true,
+              "attachmentReferencesMatch": true
+            },
+            {
+              "viewer": 30,
+              "allowed": true,
+              "attachmentReferencesMatch": true
+            }
+          ],
+          "storageHead": {
+            "status": 200,
+            "mime": "image/png",
+            "length": "427",
+            "acceptRanges": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "id": "274",
+      "threadId": "2",
+      "senderId": "30",
+      "createdAt": "2026-10-06T17:32:55.052Z",
+      "attachments": [
+        {
+          "type": "image/png",
+          "size": 677,
+          "provider": "supabase",
+          "bucket": "rora-media",
+          "keyFingerprint": "09ab2559a97c6addf5c8",
+          "registry": [
+            {
+              "id": "471051b0-e85b-427d-a3ea-3b7d5a53e9a8",
+              "ownerId": "30",
+              "audience": "owner",
+              "deletedAt": null,
+              "provenance": "upload",
+              "aliasCount": 1
+            }
+          ],
+          "stage": [
+            {
+              "id": "2749f946-3aef-4294-a2b5-0403b1a25307",
+              "object_id": "471051b0-e85b-427d-a3ea-3b7d5a53e9a8",
+              "status": "published",
+              "size_bytes": "677",
+              "mime_type": "image/png",
+              "sha256": "cd55af0799f45065504ca2363cb37b8e26ef11cfb18335b1848ec72eda40f1c1",
+              "created_at": "2026-10-06T17:32:54.878Z",
+              "published_at": "2026-10-06T17:32:55.110Z",
+              "expires_at": "2026-10-07T17:32:54.878Z"
+            }
+          ],
+          "storage": [
+            {
+              "id": "e897f18f-fcce-4cbe-809e-2591aa0df834",
+              "createdAt": "2026-10-06T17:32:54.930Z",
+              "updatedAt": "2026-10-06T17:32:54.930Z",
+              "mimeType": "image/png",
+              "size": 677,
+              "cacheControl": "max-age=3600"
+            }
+          ],
+          "fences": [
+            {
+              "state": "live"
+            }
+          ],
+          "erasureRows": 0,
+          "authority": [
+            {
+              "viewer": null,
+              "allowed": false,
+              "attachmentReferencesMatch": true
+            },
+            {
+              "viewer": 28,
+              "allowed": true,
+              "attachmentReferencesMatch": true
+            },
+            {
+              "viewer": 30,
+              "allowed": true,
+              "attachmentReferencesMatch": true
+            }
+          ],
+          "storageHead": {
+            "status": 200,
+            "mime": "image/png",
+            "length": "677",
+            "acceptRanges": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "id": "278",
+      "threadId": "2",
+      "senderId": "30",
+      "createdAt": "2026-10-06T18:10:33.296Z",
+      "attachments": [
+        {
+          "type": "video/webm",
+          "size": 4351895,
+          "provider": "supabase",
+          "bucket": "rora-media",
+          "keyFingerprint": "094e6bd5bd2dd4fab97c",
+          "registry": [
+            {
+              "id": "d35967ae-9fe0-40ba-af5e-1806c0f3b03c",
+              "ownerId": "30",
+              "audience": "owner",
+              "deletedAt": null,
+              "provenance": "upload",
+              "aliasCount": 1
+            }
+          ],
+          "stage": [
+            {
+              "id": "425f3f56-8827-424d-bcef-88e6bbf3f931",
+              "object_id": "d35967ae-9fe0-40ba-af5e-1806c0f3b03c",
+              "status": "published",
+              "size_bytes": "4351895",
+              "mime_type": "video/webm",
+              "sha256": "6246a44b388b404a5f5482799a38ed00fde62dace4f28883d6554ffab1559b05",
+              "created_at": "2026-10-06T18:10:32.857Z",
+              "published_at": "2026-10-06T18:10:33.350Z",
+              "expires_at": "2026-10-07T18:10:32.857Z"
+            }
+          ],
+          "storage": [
+            {
+              "id": "4b77549c-dbca-48b8-a549-fff2392766b9",
+              "createdAt": "2026-10-06T18:10:33.180Z",
+              "updatedAt": "2026-10-06T18:10:33.180Z",
+              "mimeType": "video/webm",
+              "size": 4351895,
+              "cacheControl": "max-age=3600"
+            }
+          ],
+          "fences": [
+            {
+              "state": "live"
+            }
+          ],
+          "erasureRows": 0,
+          "authority": [
+            {
+              "viewer": null,
+              "allowed": false,
+              "attachmentReferencesMatch": true
+            },
+            {
+              "viewer": 28,
+              "allowed": false,
+              "attachmentReferencesMatch": true
+            },
+            {
+              "viewer": 30,
+              "allowed": false,
+              "attachmentReferencesMatch": true
+            }
+          ],
+          "storageHead": {
+            "status": 200,
+            "mime": "video/webm",
+            "length": "4351895",
+            "acceptRanges": "bytes"
+          }
+        }
+      ]
+    }
+  ],
+  "participants": [
+    {
+      "thread_id": "2",
+      "user_id": "28",
+      "closed_at": null
+    },
+    {
+      "thread_id": "2",
+      "user_id": "30",
+      "closed_at": null
+    }
+  ]
+}

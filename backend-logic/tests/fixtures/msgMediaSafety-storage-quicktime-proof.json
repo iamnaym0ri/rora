@@ -1,0 +1,56 @@
+{
+  "proof": "msgMediaSafety storage QuickTime boundary",
+  "image": "supabase/storage-api:v1.60.4",
+  "database": "public.ecr.aws/supabase/postgres:17.6.1.165 (disposable, internal network)",
+  "ranAt": "2026-10-07T04:07:44.943Z",
+  "bucket": {
+    "id": "rora-media",
+    "public": false,
+    "allowed_mime_types_initial": [
+      "image/*",
+      "video/mp4",
+      "video/webm"
+    ]
+  },
+  "fixture": {
+    "mime": "video/quicktime",
+    "bytes": 208,
+    "sha256": "a582f4bb8d3567f17ffa6c506b0d5149a5280aa9e34b7db00e6ac1a8e65ed933",
+    "signature": "ftyp 'qt  ' + moov + mdat"
+  },
+  "raw": {
+    "httpStatus": 400,
+    "body": {
+      "statusCode": "415",
+      "error": "invalid_mime_type",
+      "message": "mime type video/quicktime is not supported"
+    }
+  },
+  "supabaseJsError": {
+    "name": "StorageApiError",
+    "status": 400,
+    "statusCode": "415",
+    "message": "mime type video/quicktime is not supported"
+  },
+  "mapped": {
+    "code": "unsupported_media_type",
+    "status": 400,
+    "source": "storage",
+    "storageStatus": 400,
+    "storageStatusCode": "415"
+  },
+  "afterAllowlist": {
+    "allowed_mime_types": [
+      "image/*",
+      "video/mp4",
+      "video/webm",
+      "video/quicktime"
+    ],
+    "result": {
+      "mime": "video/quicktime",
+      "mediaClass": "video",
+      "bytes": 208,
+      "sha256Matches": true
+    }
+  }
+}

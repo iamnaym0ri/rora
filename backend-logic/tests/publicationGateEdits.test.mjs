@@ -219,7 +219,7 @@ describe("Verse post update (also Collection Atlas and Discovery Loop entries)",
     expect(update.metadata.moderationGate).toMatchObject({ hold: true, holdReason: "awaiting_human_review", reasonCodes: ["targeted_harassment"] });
     // Bound to exactly what is stored, so the worker can only ever act on this revision.
     expect(update.metadata.moderationGate.checks.sourceRevision).toBe(revisionOf(update));
-    expect(response.body.review).toEqual({ status: "in_review", reason: "awaiting_human_review" });
+    expect(response.body.review).toMatchObject({ status: "in_review", reason: "awaiting_human_review", stage: "human" });
   });
 
   test("freeform display tags cannot bypass an unchanged caption", async () => {
@@ -246,15 +246,21 @@ describe("Verse post update (also Collection Atlas and Discovery Loop entries)",
     expect(update.metadata.moderationGate).toMatchObject({ hold: true, holdReason: "uncertain_result" });
     expect(update.metadata.moderationGate.checks.media).toMatchObject({ required: true, total: 1 });
     expect(update.metadata.moderationGate.checks.sourceRevision).toBe(revisionOf(update));
-    expect(response.body.review).toEqual({ status: "in_review", reason: "uncertain_result" });
+    expect(response.body.review).toMatchObject({ status: "in_review", reason: "uncertain_result", stage: "automated" });
     expect(fetchCalls.some((url) => url.startsWith("https://worker.edit-gate.invalid/process"))).toBe(true);
   });
 
-  test("an attachment added by reference is held for media review", async () => {
+  // Changed deliberately (media safety M04): an outside URL was never staged,
+  // so nothing can screen or serve it under Rora's byte authority. It is held
+  // for a person and its reason code makes it non-auto-releasable; it never
+  // waits as an ordinary "uncertain result" the worker could release.
+  test("an attachment added by outside reference is held for a person, never auto-released", async () => {
     const added = { url: "https://elsewhere.edit-gate.invalid/added.png", kind: "image", id: "m3" };
     const response = await updateVersePost({ meta: { caption: "A harmless caption", mediaMeta: [ORIGINAL, added] } });
     expect(response.statusCode).toBe(200);
-    expect(lastUpdate().metadata.moderationGate).toMatchObject({ hold: true, holdReason: "uncertain_result" });
+    expect(lastUpdate().metadata.moderationGate).toMatchObject({
+      hold: true, holdReason: "awaiting_human_review", reasonCodes: ["external_media_unverified"],
+    });
   });
 
   test("re-saving unchanged content (a pin, a cover, a visibility change) keeps the stored decision and is not re-screened", async () => {
@@ -410,7 +416,7 @@ describe("Reader work edit (typed route)", () => {
       expect(a.args.p_patch.moderationGate.heldAt).not.toBe(b.args.p_patch.moderationGate.heldAt);
       // The fingerprint names the author's change only, so the same retry key replays.
       expect(a.args.p_fingerprint).toBe(b.args.p_fingerprint);
-      expect(first.review).toEqual({ status: "in_review", reason: "awaiting_human_review" });
+      expect(first.review).toMatchObject({ status: "in_review", reason: "awaiting_human_review", stage: "human" });
     } finally {
       vi.useRealTimers();
     }
@@ -433,7 +439,8 @@ describe("Reader work edit (typed route)", () => {
     const result = await edit("A harmless body");
     expect(result.replayed).toBe(true);
     expect(mocks.policyReads.autoRemove).toBe(0);
-    expect(result.review).toEqual(pending ? { status: "in_review", reason: "uncertain_result" } : undefined);
+    if (pending) expect(result.review).toMatchObject({ status: "in_review", reason: "uncertain_result", stage: "automated" });
+    else expect(result.review).toBeUndefined();
   });
 
   test("an edit that leaves the body alone is not re-screened and sends no gate key", async () => {
@@ -547,7 +554,8 @@ describe("Showcase typed writer", () => {
     } });
     expect(response.replayed).toBe(true);
     expect(mocks.creates).toHaveLength(0);
-    expect(response.review).toEqual(pending ? { status: "in_review", reason: "uncertain_result" } : undefined);
+    if (pending) expect(response.review).toMatchObject({ status: "in_review", reason: "uncertain_result", stage: "automated" });
+    else expect(response.review).toBeUndefined();
   });
   test.each([true, false])("lost-response Showcase edit retry reports current hold=%s", async (pending) => {
     mocks.replayed = true;
@@ -557,7 +565,8 @@ describe("Showcase typed writer", () => {
     const response = await mutate({ title: "Harmless title" });
     expect(response.replayed).toBe(true);
     expect(mocks.policyReads.autoRemove).toBe(0);
-    expect(response.review).toEqual(pending ? { status: "in_review", reason: "uncertain_result" } : undefined);
+    if (pending) expect(response.review).toMatchObject({ status: "in_review", reason: "uncertain_result", stage: "automated" });
+    else expect(response.review).toBeUndefined();
   });
   test("held create stores gate block and returns in-review feedback", async () => {
     mocks.workRow = null;

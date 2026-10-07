@@ -430,7 +430,11 @@ export async function importResourcePack(ctxInput, packSlug, rawBody = {}, db = 
       // Reuse the CERTIFIED Resource Core create path — it owns upload (bucket per
       // visibility), storage metadata, the content CHECK, and the row write. Pack
       // code never invents storage (parking2 §6).
-      const created = await resourceService.createResource(ctx, payload, file, db);
+      // Repository bytes, digest-verified by createResource, are operator
+      // content and are not held for media admission (they never were a
+      // member's upload).
+      const created = await resourceService.createResource(ctx, payload, file, db,
+        file && assetInfo?.checksumSha256 ? { trustedRepoAsset: { checksumSha256: assetInfo.checksumSha256 } } : undefined);
       if (!created.ok) {
         throw Object.assign(new Error(created.error || "resource create failed"), { stage: "create", itemKey: item.key, code: created.code });
       }

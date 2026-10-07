@@ -67,3 +67,43 @@ export function operationError(error) {
   return ['operation_target_unavailable','invalid_operation_identity','idempotency_conflict','operation_expired','operation_committed_unavailable','attachment_unavailable'].includes(error?.code)
     ? {status:error.status,body:{code:error.code,message:error.code==='idempotency_conflict'?'This retry differs from the original submission. Recover the original before sending again.':'This submission cannot be retried.',...(error.committed?{committed:true}:{})}} : null;
 }
+
+// ─── Cancellation (IMPLEMENTATION-CONTRACTS §3.7, §4.2) ─────────────────────
+// A tombstone is written by `cancel_client_operation_v1` under the same
+// advisory lock as the receipt trigger and the main_messages insert guard, so a
+// cancelled operation can never commit later, and an operation that already
+// committed is answered `committed` (never "recalled"). Only main_message
+// inserts are guarded in the database, so only they can be cancelled.
+export const CANCELLABLE_OPERATION_KINDS = Object.freeze(new Set(['main_message']));
+const missingSchema = error => ['42P01','42883','PGRST202','PGRST205'].includes(String(error?.code || ''))
+  || /does not exist|could not find the (function|table)/i.test(String(error?.message || ''));
+
+/** True when this operation is tombstoned. A schema without tombstones has none. */
+export async function operationTombstoned(operation, db = supabase) {
+  if (!operation) return false;
+  const { data, error } = await db.from('client_operation_tombstones').select('operation_id')
+    .eq('user_id', operation.userId).eq('kind', operation.kind).eq('operation_id', operation.id).maybeSingle();
+  if (error) {
+    if (missingSchema(error)) return false;
+    throw error;
+  }
+  return Boolean(data);
+}
+
+/**
+ * Cancel an operation: `{state:'cancelled'}` or `{state:'committed', resultId}`.
+ * Throws `operation_cancel_unavailable` when the database cannot cancel.
+ */
+export async function cancelOperation({ userId, kind, id }, db = supabase) {
+  const { data, error } = await db.rpc('cancel_client_operation_v1', { p_user: Number(userId), p_kind: kind, p_operation: id });
+  if (error) {
+    throw Object.assign(new Error('operation_cancel_unavailable'), {
+      code: 'operation_cancel_unavailable', status: 503, schemaMissing: missingSchema(error), cause: error,
+    });
+  }
+  const row = Array.isArray(data) ? data[0] : data;
+  const state = String((typeof row === 'string' ? row : row?.state ?? row?.result ?? row?.cancel_client_operation_v1) || '').toLowerCase();
+  const resultId = row && typeof row === 'object' ? (row.result_id ?? row.resultId ?? row.message_id ?? row.messageId ?? null) : null;
+  if (state === 'cancelled' || state === 'committed') return { state, resultId: resultId == null ? null : String(resultId) };
+  throw Object.assign(new Error('operation_cancel_unavailable'), { code: 'operation_cancel_unavailable', status: 503 });
+}

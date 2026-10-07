@@ -33,7 +33,10 @@ check("the backend maps all three universal slots and enforces canonical ownersh
   assert.match(service, /search:[\s\S]*urlField: "browseAnimationUrl"/);
   assert.match(service, /Number\(verse\.owner_user_id\) !== Number\(userId\)/);
   assert.match(service, /uploadToBucket\([\s\S]*folder: `verse\/\$\{verseId\}\/design\/\$\{slotKey\}`/);
-  assert.match(service, /return updateVerseAdminConfig\(req, res\)/);
+  // Media safety: the upload waits in a pending slot (admitVerseVisual); the
+  // release applies it through the same canonical writer, as the owner.
+  assert.match(service, /const admitted = await admitVerseVisual\(/);
+  assert.match(service, /callVerseHandlerInProcess\(updateVerseAdminConfig, \{/);
 });
 
 check("the panel injects its native owner Design destination without command supply", () => {

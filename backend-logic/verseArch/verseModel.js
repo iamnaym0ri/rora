@@ -20,6 +20,7 @@ import { emitLookIntoThreadChanged } from "../realtimeArch/realtimeEmit.js";
 import { effectiveBuilderSurface } from "./shared/verseOwnerSurface.js";
 import { outreachDraftGuard } from "./outreach/outreachDraftGuardInstance.js";
 import { randomUUID } from "node:crypto";
+import { withDeliveryOrder } from "./shared/messageDeliveryOrder.js";
 import {
   activityPreviewFields,
   messageColumns,
@@ -752,15 +753,20 @@ async function getUnreadDmCountsByThread({ threadIds, memberships, selfSubAccId 
 
   const minLastRead = Array.from(lastReadByThread.values()).filter(Boolean).sort()[0] || null;
 
-  let q = supabase
-    .from("dm_messages")
-    .select("id, thread_id, created_at")
-    .in("thread_id", ids)
-    .neq("sender_subaccount_id", selfSubAccId);
-
-  if (minLastRead) q = q.gt("created_at", minLastRead);
-
-  const { data, error } = await q;
+  // Unread is counted in DELIVERY order (contract §3.2): a held message has no
+  // `visible_at` and is not counted; a released one is compared by when it
+  // became visible, so it is counted once even though it was submitted before
+  // the recipient's last read.
+  const { data, error } = await withDeliveryOrder((delivery) => {
+    let q = supabase
+      .from("dm_messages")
+      .select(delivery ? "id, thread_id, created_at, visible_at" : "id, thread_id, created_at")
+      .in("thread_id", ids)
+      .neq("sender_subaccount_id", selfSubAccId);
+    if (delivery) q = q.not("visible_at", "is", null);
+    if (minLastRead) q = q.gt(delivery ? "visible_at" : "created_at", minLastRead);
+    return q;
+  });
   if (error) throw error;
 
   const self = await fetchSubAccountById({subAccId:selfSubAccId});
@@ -770,7 +776,9 @@ async function getUnreadDmCountsByThread({ threadIds, memberships, selfSubAccId 
   for (const row of visible) {
     const tid = String(row.thread_id);
     const lastReadAt = lastReadByThread.get(tid);
-    if (lastReadAt && String(row.created_at || "") <= String(lastReadAt)) continue;
+    const deliveredAt = row.visible_at || row.created_at || "";
+    // String comparison keeps PostgREST's microseconds (a Date would drop them).
+    if (lastReadAt && String(deliveredAt) <= String(lastReadAt)) continue;
     unreadByThread.set(tid, Number(unreadByThread.get(tid) || 0) + 1);
   }
 
@@ -907,6 +915,14 @@ export async function insertDmMessage({
   mediaStorageBucket = null,
   mediaStorageObjectKey = null,
   replyToMessageId,
+  // Every file of the message, in one insert, so the admission trigger sees
+  // the whole subject (Look Into used to write these in a second UPDATE after
+  // the moderation hook had already run on the primary file alone).
+  attachments = null,
+  // Contract §3.3: the insert-hold admission. When present the DB trigger
+  // materialises the hold in this insert's transaction and no recipient
+  // effect may follow until release.
+  mediaAdmission = null,
 }) {
   // The envelope is bound to the row id, so the id is chosen here rather
   // than by the database default.
@@ -924,6 +940,10 @@ export async function insertDmMessage({
       media_storage_bucket: mediaStorageBucket,
       media_storage_object_key: mediaStorageObjectKey,
       reply_to_message_id: replyToMessageId ?? null,
+      // Keys only when set: a text-only message writes exactly the columns it
+      // always did.
+      ...(Array.isArray(attachments) && attachments.length ? { attachments } : {}),
+      ...(mediaAdmission ? { media_admission: mediaAdmission } : {}),
     })
     .select("*")
     .single();
@@ -931,7 +951,9 @@ export async function insertDmMessage({
   if (error) throw error;
   // A doorbell, not the row: the client refetches incrementally from its cursor
   // and that path applies the Verse-bound sender projection a raw row would not.
-  emitLookIntoThreadChanged({ threadId });
+  // A held submission rings nothing: the release outbox rings it exactly once
+  // (verseArch/services/mediaReleaseEffects.js).
+  if (!mediaAdmission || mediaAdmission.state === "released") emitLookIntoThreadChanged({ threadId });
   return openMessageRow({ table: "dm_messages", row: data });
 }
 
@@ -1125,40 +1147,46 @@ export async function getLatestRoomMessage({
   senderSubaccountIds = null,
 }) {
   if (Array.isArray(senderSubaccountIds) && senderSubaccountIds.length === 0) return null;
-  let query = supabase
-    .from("verse_chat_messages")
-    .select(`
-      id,
-      verse_type,
-      channel_key,
-      sender_subaccount_id,
-      content,
-      content_enc,
-      reply_to_message_id,
-      media_url,
-      media_type,
-      media_storage_provider,
-      media_storage_bucket,
-      media_storage_object_key,
-      created_at,
-      edited_at,
-      sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (
+  // The room preview is the newest DELIVERED message: a held submission is
+  // never previewed (contract §3.3), and a released one previews from when it
+  // became visible.
+  const { data, error } = await withDeliveryOrder((delivery) => {
+    let query = supabase
+      .from("verse_chat_messages")
+      .select(`
         id,
-        profiledata
-      )
-    `)
-    .eq("verse_type", verseType)
-    .eq("channel_key", channelKey);
+        verse_type,
+        channel_key,
+        sender_subaccount_id,
+        content,
+        content_enc,
+        reply_to_message_id,
+        media_url,
+        media_type,
+        media_storage_provider,
+        media_storage_bucket,
+        media_storage_object_key,
+        created_at,
+        edited_at,
+        sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (
+          id,
+          profiledata
+        )
+      `)
+      .eq("verse_type", verseType)
+      .eq("channel_key", channelKey);
 
-  if (roomId != null) query = query.eq("room_id", roomId);
-  if (channelId != null) query = query.eq("channel_id", channelId);
-  else if (roomOnly) query = query.is("channel_id", null);
-  if (Array.isArray(senderSubaccountIds)) query = query.in("sender_subaccount_id", senderSubaccountIds);
+    if (roomId != null) query = query.eq("room_id", roomId);
+    if (channelId != null) query = query.eq("channel_id", channelId);
+    else if (roomOnly) query = query.is("channel_id", null);
+    if (Array.isArray(senderSubaccountIds)) query = query.in("sender_subaccount_id", senderSubaccountIds);
+    if (delivery) query = query.not("visible_at", "is", null);
 
-  const { data, error } = await query
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    return query
+      .order(delivery ? "visible_at" : "created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+  });
 
   if (error) throw error;
   return data ? openMessageRow({ table: "verse_chat_messages", row: data }) : null;
@@ -1175,20 +1203,24 @@ export async function countUnreadRoomMessages({
   senderSubaccountIds = null,
 }) {
   if (Array.isArray(senderSubaccountIds) && senderSubaccountIds.length === 0) return 0;
-  let q = supabase
-    .from("verse_chat_messages")
-    .select("id", { count: "exact", head: true })
-    .eq("verse_type", verseType)
-    .eq("channel_key", channelKey)
-    .neq("sender_subaccount_id", selfSubAccId);
+  // Delivery order (contract §3.2): held rows are not unread, released rows
+  // count from when they became visible.
+  const { count, error } = await withDeliveryOrder((delivery) => {
+    let q = supabase
+      .from("verse_chat_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("verse_type", verseType)
+      .eq("channel_key", channelKey)
+      .neq("sender_subaccount_id", selfSubAccId);
 
-  if (roomId != null) q = q.eq("room_id", roomId);
-  if (channelId != null) q = q.eq("channel_id", channelId);
-  else if (roomOnly) q = q.is("channel_id", null);
-  if (Array.isArray(senderSubaccountIds)) q = q.in("sender_subaccount_id", senderSubaccountIds);
-  if (after) q = q.gt("created_at", after);
-
-  const { count, error } = await q;
+    if (roomId != null) q = q.eq("room_id", roomId);
+    if (channelId != null) q = q.eq("channel_id", channelId);
+    else if (roomOnly) q = q.is("channel_id", null);
+    if (Array.isArray(senderSubaccountIds)) q = q.in("sender_subaccount_id", senderSubaccountIds);
+    if (delivery) q = q.not("visible_at", "is", null);
+    if (after) q = q.gt(delivery ? "visible_at" : "created_at", after);
+    return q;
+  });
   if (error) throw error;
   return Number(count || 0);
 }
@@ -1238,6 +1270,8 @@ export async function sendRoomMessage({
   mediaStorageProvider = null,
   mediaStorageBucket = null,
   mediaStorageObjectKey = null,
+  // Contract §3.3 insert-hold admission (see insertDmMessage).
+  mediaAdmission = null,
 }) {
   // The envelope is bound to the row id, so the id is chosen here rather
   // than by the database default.
@@ -1256,6 +1290,7 @@ export async function sendRoomMessage({
       media_storage_provider: mediaStorageProvider,
       media_storage_bucket: mediaStorageBucket,
       media_storage_object_key: mediaStorageObjectKey,
+      ...(mediaAdmission ? { media_admission: mediaAdmission } : {}),
     }])
     .select(`
       id, verse_type, channel_key, sender_subaccount_id, content, content_enc, reply_to_message_id, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, created_at, edited_at,
@@ -4744,22 +4779,28 @@ export async function listVerseChannelReadsForUser({ verseId, userId }) {
 // to compute unread (latest > last_read_at). Best-effort; an empty array
 // here just means "no messages anywhere yet."
 export async function listLatestChannelMessageAt({ verseId }) {
-  const { data, error } = await supabase
-    .from("verse_chat_messages")
-    .select("channel_id, created_at")
-    .not("channel_id", "is", null)
-    .in("channel_id", (
-      await supabase
-        .from("verse_chat_channels")
-        .select("id")
-        .eq("verse_id", verseId)
-    ).data?.map((c) => Number(c.id)) || [])
-    .order("created_at", { ascending: false });
+  const channelIds = (
+    await supabase
+      .from("verse_chat_channels")
+      .select("id")
+      .eq("verse_id", verseId)
+  ).data?.map((c) => Number(c.id)) || [];
+  // The unread badge compares this with `last_read_at`, so it is the latest
+  // DELIVERY time; a held message neither lights the badge nor moves it.
+  const { data, error } = await withDeliveryOrder((delivery) => {
+    let q = supabase
+      .from("verse_chat_messages")
+      .select(delivery ? "channel_id, created_at, visible_at" : "channel_id, created_at")
+      .not("channel_id", "is", null)
+      .in("channel_id", channelIds);
+    if (delivery) q = q.not("visible_at", "is", null);
+    return q.order(delivery ? "visible_at" : "created_at", { ascending: false });
+  });
   if (error) throw error;
   const latest = new Map();
   for (const row of data || []) {
     const cid = Number(row.channel_id);
-    if (!latest.has(cid)) latest.set(cid, row.created_at);
+    if (!latest.has(cid)) latest.set(cid, row.visible_at || row.created_at);
   }
   return Array.from(latest.entries()).map(([channelId, lastAt]) => ({
     channel_id:  channelId,
@@ -5038,6 +5079,8 @@ export async function sendRoomMessageByRoomId({
   // renames/archives we can trace it back to a recipe instance for
   // analytics and the chat disappearance debugging trail. Nullable.
   recipeInstanceId = null,
+  // Contract §3.3 insert-hold admission (see insertDmMessage).
+  mediaAdmission = null,
 }) {
   // The envelope is bound to the row id, so the id is chosen here rather
   // than by the database default.
@@ -5058,6 +5101,7 @@ export async function sendRoomMessageByRoomId({
   };
   if (channelId != null) insertRow.channel_id = channelId;
   if (recipeInstanceId != null) insertRow.recipe_instance_id = recipeInstanceId;
+  if (mediaAdmission) insertRow.media_admission = mediaAdmission;
 
   const { data, error } = await supabase
     .from("verse_chat_messages")

@@ -34,6 +34,7 @@ import {
   touchDmThread,
   getDmThreadMemberSubAccIds,
   upsertDmMessageActivity,
+  getVerseSettingsForSubAccId,
   fetchSubAccountUser,
   fetchVerseById,
 } from "../../verseArch/verseModel.js";
@@ -43,7 +44,26 @@ import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycl
 import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import * as messageSignalModel from "../models/messageSignalModel.js";
-import { openMessageRows, openThreadRows } from "../contracts/protectedConversations.js";
+import { messageColumns, openMessageRow, openMessageRows, openThreadRows } from "../contracts/protectedConversations.js";
+import { randomUUID } from "node:crypto";
+import {
+  ADMISSION_SUBJECTS,
+  admissionObjectFromUpload,
+  assertMediaAdmissionReady,
+  buildMediaAdmission,
+  initialOwnerAdmissionView,
+  logAdmission,
+  ownerAdmissionView,
+  withOwnerAdmission,
+} from "../../shared/mediaAdmission.js";
+import { classifyCommitError, classifyPrecommitError, isTypedMediaError, mediaErrorResponse, mediaError, toTypedMediaError } from "../../shared/mediaErrors.js";
+import { fetchAllowlistedGif } from "../../shared/externalMediaImport.js";
+import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
+import { withOptionalColumn } from "../../shared/schemaCapabilities.js";
+import { afterDeliveryCursor, deliveredAtOf, deliveredBetween, orderByDelivery } from "../contracts/deliveryOrder.js";
+import { recipientWantsDmActivity, verseDmActivityDedupeKey } from "../contracts/verseDmActivity.js";
+import { latestAdmission } from "../models/mediaAdmissionModel.js";
+import { noteMediaAdmissionPending } from "./mediaReleaseDrainer.js";
 import { afterMessageCursor } from "../contracts/messageCursor.js";
 import { listRecipeCommunicationTargets } from "./lookIntoCommunicationService.js";
 import {
@@ -168,6 +188,8 @@ export function projectLookIntoMessageForResponse(msg) {
     attachments: (attachments || []).map((attachment) => projectLookIntoAttachment(attachment, msg)),
     replyToMessageId: msg.reply_to_message_id || null,
     createdAt: msg.created_at,
+    // Additive (media safety §3.2): when recipients could first see it; null while held.
+    visibleAt: deliveredAtOf(msg, "dm_messages"),
   };
 }
 
@@ -180,8 +202,17 @@ function parseAttachments(mediaUrl, mediaType) {
   return [{ type: mediaType || "file", url: mediaUrl }];
 }
 
+// Since-cursors follow delivery order (visible_at, id). A held row (the
+// owner's own) carries no visible_at and falls back to its creation time, which
+// only ever re-fetches, never skips.
 function buildCursor(msg) {
-  return `${msg.created_at}|${msg.id}`;
+  return `${deliveredAtOf(msg, "dm_messages") || msg.created_at}|${msg.id}`;
+}
+
+// Look Into reads assume the delivery column and fall back once if this schema
+// lacks it (shared/schemaCapabilities.js): no probe query on the hot path.
+function withDmDelivery(build) {
+  return withOptionalColumn("dm_messages", "visible_at", build);
 }
 
 function parseCursor(cursor) {
@@ -297,6 +328,45 @@ export async function countUnreadLookInto(userId) {
   });
   if (live.length === 0) return 0;
 
+  // (2) Exact counts from the database's delivery rule (media safety §3.2):
+  // a held or hidden message is nobody's unread, and a released one counts
+  // from its release. One call per subaccount with new activity.
+  const bySubaccount = new Map();
+  for (const membership of live) {
+    const key = Number(membership.subaccount_id);
+    if (!bySubaccount.has(key)) bySubaccount.set(key, []);
+    bySubaccount.get(key).push(membership.thread_id);
+  }
+  const counted = await dmUnreadCounts(bySubaccount);
+  if (counted) return counted.total;
+  return countUnreadLookIntoLegacy({ live, subaccountIds });
+}
+
+/**
+ * dm_thread_unread_counts_v1 for each subaccount (thread → count), or null
+ * when this schema does not have the function yet (old schema: legacy path).
+ */
+async function dmUnreadCounts(threadIdsBySubaccount) {
+  const entries = [...threadIdsBySubaccount.entries()];
+  const answers = await Promise.all(entries.map(([subaccountId, threadIds]) => supabase.rpc("dm_thread_unread_counts_v1", {
+    p_subaccount_id: subaccountId, p_thread_ids: threadIds,
+  })));
+  const missing = answers.find(({ error }) => error && /PGRST202|42883/.test(String(error.code || "")));
+  if (missing) return null;
+  const failed = answers.find(({ error }) => error);
+  if (failed) throw failed.error;
+  const bySubaccount = new Map();
+  let total = 0;
+  answers.forEach(({ data }, index) => {
+    const counts = new Map((data || []).map((row) => [String(row.thread_id), Number(row.unread_count) || 0]));
+    bySubaccount.set(entries[index][0], counts);
+    for (const value of counts.values()) total += value;
+  });
+  return { total, bySubaccount };
+}
+
+// The pre-migration count (no dm_thread_unread_counts_v1): bounded scan.
+async function countUnreadLookIntoLegacy({ live, subaccountIds }) {
   // (2) Floor the scan. A membership that has never been read has no floor,
   // so the whole fetch is unfloored in that case — correct, and still capped.
   const floors = live.map((membership) => membership.last_read_at);
@@ -304,16 +374,21 @@ export async function countUnreadLookInto(userId) {
     ? null
     : floors.slice().sort()[0];
 
-  let query = supabase
-    .from("dm_messages")
-    .select("thread_id, sender_subaccount_id, created_at")
-    .in("thread_id", [...new Set(live.map((membership) => membership.thread_id))])
-    .not("sender_subaccount_id", "in", `(${subaccountIds.join(",")})`)
-    .order("created_at", { ascending: false })
-    .limit(UNREAD_SCAN_CAP); // (3)
-  if (floor) query = query.gt("created_at", floor);
-
-  const { data: messages, error: messageError } = await query;
+  // Unread follows delivery (visible_at): a held message is nobody's unread.
+  const { data: messages, error: messageError } = await withDmDelivery((column) => {
+    let query = supabase
+      .from("dm_messages")
+      .select(`thread_id, sender_subaccount_id, created_at${column ? ", visible_at" : ""}`)
+      .in("thread_id", [...new Set(live.map((membership) => membership.thread_id))])
+      .not("sender_subaccount_id", "in", `(${subaccountIds.join(",")})`);
+    if (column) {
+      query = orderByDelivery(deliveredBetween(query, { table: "dm_messages", after: floor || null }), { ascending: false });
+    } else {
+      query = query.order("created_at", { ascending: false });
+      if (floor) query = query.gt("created_at", floor);
+    }
+    return query.limit(UNREAD_SCAN_CAP); // (3)
+  });
   if (messageError) throw messageError;
 
   // Index by thread once, then fold. The previous shape compared every
@@ -333,7 +408,7 @@ export async function countUnreadLookInto(userId) {
     if (!bucket) continue;
     for (const message of bucket) {
       if (Number(message.sender_subaccount_id) === Number(membership.subaccount_id)) continue;
-      if (membership.last_read_at && !(message.created_at > membership.last_read_at)) continue;
+      if (membership.last_read_at && !((message.visible_at || message.created_at) > membership.last_read_at)) continue;
       total += 1;
     }
   }
@@ -668,7 +743,11 @@ export async function getLookIntoSummaries(req, res) {
         .map((t) => t.id);
 
       let unreadByThread = new Map();
-      if (unreadThreadIds.length > 0) {
+      // Exact per-thread counts by the database's delivery rule (held and
+      // hidden messages excluded); the legacy batch scan only on an old schema.
+      const counted = unreadThreadIds.length > 0 ? await dmUnreadCounts(new Map([[Number(sa.id), unreadThreadIds]])) : null;
+      if (counted) unreadByThread = counted.bySubaccount.get(Number(sa.id)) || new Map();
+      else if (unreadThreadIds.length > 0) {
         // Get earliest last_read_at to use as floor filter
         const minLastRead = memberships
           .filter((m) => unreadThreadIds.includes(m.thread_id) && m.last_read_at)
@@ -676,17 +755,18 @@ export async function getLookIntoSummaries(req, res) {
           .sort()[0] || null;
 
         // Fetch unread messages in batch
-        let unreadQuery = supabase
-          .from("dm_messages")
-          .select("thread_id")
-          .in("thread_id", unreadThreadIds)
-          .neq("sender_subaccount_id", sa.id);
-
-        if (minLastRead) {
-          unreadQuery = unreadQuery.gt("created_at", minLastRead);
-        }
-
-        const { data: unreadRows } = await unreadQuery;
+        const { data: unreadRows } = await withDmDelivery((column) => {
+          let unreadQuery = supabase
+            .from("dm_messages")
+            .select("thread_id")
+            .in("thread_id", unreadThreadIds)
+            .neq("sender_subaccount_id", sa.id);
+          if (column) return deliveredBetween(unreadQuery, { table: "dm_messages", after: minLastRead || null });
+          if (minLastRead) {
+            unreadQuery = unreadQuery.gt("created_at", minLastRead);
+          }
+          return unreadQuery;
+        });
         for (const row of unreadRows || []) {
           const tid = String(row.thread_id);
           const lr = lastReadMap.get(tid);
@@ -814,31 +894,31 @@ export async function getLookIntoThread(req, res) {
 
     const requestedLimit = Math.max(1, Math.min(Number(limitStr) || 40, 100));
     const sinceCursor = since || cursor;
-
-    let q = supabase
-      .from("dm_messages")
-      .select(`
-        id, thread_id, sender_subaccount_id, content, content_enc, media_url, media_type,
-        media_storage_provider, media_storage_bucket, media_storage_object_key,
-        attachments, reply_to_message_id, created_at,
-        sender:verse_sub_accounts!dm_messages_sender_subaccount_id_fkey (id, profiledata)
-      `)
-      .eq("thread_id", threadId)
-      .order("created_at", { ascending: true })
-      .order("id", { ascending: true });
-
-    // Newer is (created_at, id) order: a page that ends inside one instant
-    // resumes inside it (contracts/messageCursor.js).
-    if (sinceCursor) {
-      const parsed = parseCursor(sinceCursor);
-      if (parsed) {
-        q = afterMessageCursor(q, parsed, { id: "uuid" });
+    // A since read follows delivery order (visible_at, id) and never returns a
+    // held row; a first read keeps its creation order (the owner's held rows
+    // are filtered to the owner by the read filter).
+    const { data: messages, error: msgErr } = await withDmDelivery((delivery) => {
+      let q = supabase
+        .from("dm_messages")
+        .select(`
+          id, thread_id, sender_subaccount_id, content, content_enc, media_url, media_type,
+          media_storage_provider, media_storage_bucket, media_storage_object_key,
+          attachments, reply_to_message_id, created_at,${delivery ? " visible_at, media_admission," : ""}
+          sender:verse_sub_accounts!dm_messages_sender_subaccount_id_fkey (id, profiledata)
+        `)
+        .eq("thread_id", threadId);
+      const parsed = sinceCursor ? parseCursor(sinceCursor) : null;
+      if (parsed && delivery) {
+        // Delivered rows after the cursor, in delivery order; never a held row.
+        q = afterDeliveryCursor(orderByDelivery(q, { ascending: true }), parsed, { table: "dm_messages", id: "uuid" });
+      } else {
+        // Newer is (created_at, id) order: a page that ends inside one instant
+        // resumes inside it (contracts/messageCursor.js).
+        q = q.order("created_at", { ascending: true }).order("id", { ascending: true });
+        if (parsed) q = afterMessageCursor(q, parsed, { id: "uuid" });
       }
-    }
-
-    q = q.limit(requestedLimit + 1);
-
-    const { data: messages, error: msgErr } = await q;
+      return q.limit(requestedLimit + 1);
+    });
     if (msgErr) throw msgErr;
 
     // Opened before anything shapes, filters or cursors them: a sealed body
@@ -855,7 +935,11 @@ export async function getLookIntoThread(req, res) {
 
     const normalized = paged.map(normalizeMessage);
     const filtered = await filterVerseDmMessages(normalized, userId);
-    const nextCursor = paged.length > 0 ? buildCursor(paged[paged.length - 1]) : null;
+    // A since page continues in delivery order; a first read was ordered by
+    // creation, so its cursor is the last row's creation time (a delivery-time
+    // cursor there could skip rows delivered before a late release).
+    const last = paged[paged.length - 1];
+    const nextCursor = last ? (sinceCursor ? buildCursor(last) : `${last.created_at}|${last.id}`) : null;
 
     // Phase 5: canonical instance context for re-entry. Self-verses carry
     // verseId/slug/recipeKey/defaultSurface + a safe route; the enter URL routes
@@ -890,6 +974,11 @@ export async function getLookIntoThread(req, res) {
 // ─── POST /rora/main/messages/look-into/send ────────────────────────
 
 export async function sendLookIntoMessage(req, res) {
+  // prepare → commit (the insert) → committed (thread preview, read mark,
+  // activity). Look Into has no idempotency key, so a failure that may follow a
+  // commit must not invite a blind retry: it is outcome_unknown (the client
+  // rereads the thread), never temporarily_unavailable.
+  let phase = "prepare";
   try {
     const userId = req.session.user.id;
     const { verseKey, threadId, verseId, text, replyToMessageId, gif } = req.body;
@@ -949,46 +1038,31 @@ export async function sendLookIntoMessage(req, res) {
       });
     }
 
-    // Process attachments
-    const attachments = [];
+    // Media is admitted privately (contract §3.3): staged, described in the
+    // row's `media_admission`, held in the insert transaction, and announced
+    // only by the release outbox drainer. Text-only sends are unchanged.
     const files = req.files || [];
-    for (const file of files) {
-      try {
-        const folder = `verse-dm/${verseKey}/${threadId}`;
-        const { publicUrl, objectKey } = await uploadToBucket({ file, folder, ownerId: req.user?.id || req.session?.user?.id });
-        const mimeBase = (file.mimetype || "").split("/")[0];
-        attachments.push({
-          type: mimeBase === "image" ? "image" : mimeBase === "video" ? "video" : "file",
-          url: publicUrl,
-          name: file.originalname || null,
-          size: file.size || null,
-          mime: file.mimetype || null,
-          _storageObjectKey: objectKey || null,
-        });
-      } catch (uploadErr) {
-        logger.error({ err: uploadErr, context: "lookInto.sendLookIntoMessage" }, "Attachment upload failed");
-        return res.status(503).json({ code: "media_upload_incomplete", error: "Could not upload the attachment. Please retry; the message was not sent." });
-      }
-    }
-
-    // Process GIF metadata (validated)
+    let gifAttachment = null;
     if (gif) {
-      const { gif: gifAttachment, error: gifError } = parseAndValidateGif(gif);
+      const { gif: parsedGif, error: gifError } = parseAndValidateGif(gif);
       if (gifError) {
         return res.status(400).json({ error: gifError.message, code: gifError.code });
       }
-      if (gifAttachment) {
-        attachments.push(gifAttachment);
-      }
+      gifAttachment = parsedGif;
     }
-
     const messageText = text ? String(text).trim() : null;
-    if (!messageText && attachments.length === 0) {
+    if (!messageText && files.length === 0 && !gifAttachment) {
       return res.status(400).json({ error: "text or attachments required" });
     }
+    if (files.length > 0 || gifAttachment) {
+      return await sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messageText, files, gifAttachment, replyToMessageId });
+    }
+
+    const attachments = [];
 
     // Insert message — threadId passed as string (UUID)
     const primaryAttachment = attachments[0] || null;
+    phase = "commit";
     const message = await insertDmMessage({
       threadId,
       senderSubAccId: sa.id,
@@ -1002,18 +1076,10 @@ export async function sendLookIntoMessage(req, res) {
       mediaStorageObjectKey: primaryAttachment?._storageObjectKey || null,
       replyToMessageId: replyToMessageId || null,
     });
+    phase = "committed";
 
     // Fire-and-forget write-time moderation
     moderateVerseDm(message, verseKey).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
-
-    // Store full attachments array
-    if (attachments.length > 0) {
-      const persistedAttachments = attachments.map(({ _storageObjectKey, ...attachment }) => attachment);
-      await supabase
-        .from("dm_messages")
-        .update({ attachments: persistedAttachments })
-        .eq("id", message.id);
-    }
 
     await touchDmThread({
       threadId,
@@ -1035,6 +1101,10 @@ export async function sendLookIntoMessage(req, res) {
       const preview = messageText ? messageText.slice(0, 60) : "[attachment]";
 
       for (const recipientId of otherMembers) {
+        // Verse's rules (contracts/verseDmActivity.js): the recipient's
+        // notifications.dms, and Verse's rollup key, so Look Into and Verse
+        // (and a later media release) share one activity row per sender.
+        if (!(await recipientWantsDmActivity({ recipientSubAccId: recipientId, verseType: verseKey, readSettings: getVerseSettingsForSubAccId }))) continue;
         await upsertDmMessageActivity({
           verseType: verseKey,
           recipientSubAccId: recipientId,
@@ -1042,7 +1112,7 @@ export async function sendLookIntoMessage(req, res) {
           threadId,
           messagePreview: preview,
           actor: { subAccId: sa.id, name: senderName },
-          dedupeKey: `dm:${threadId}:${sa.id}`,
+          dedupeKey: verseDmActivityDedupeKey({ verseType: verseKey, threadId, senderSubaccountId: sa.id }),
         });
       }
     } catch (actErr) {
@@ -1074,23 +1144,158 @@ export async function sendLookIntoMessage(req, res) {
         senderDisplayName: sa.profiledata?.displayName || sa.profiledata?.username || "Unknown",
         senderPfp: projectMediaUrl(sa.profiledata?.profilePicture || sa.profiledata?.pfp || null),
         text: messageText,
-        attachments: attachments.map((attachment) => {
-          const projected = projectLookIntoAttachment(attachment, {
-            media_storage_provider: attachment._storageObjectKey ? "supabase" : null,
-            media_storage_bucket: attachment._storageObjectKey
-              ? (process.env.SUPABASE_MEDIA_BUCKET || "rora-media")
-              : null,
-            media_storage_object_key: attachment._storageObjectKey || null,
-          });
-          const { _storageObjectKey, ...publicAttachment } = projected;
-          return publicAttachment;
-        }),
+        attachments: [],
         replyToMessageId: replyToMessageId || null,
         createdAt: message.created_at,
+        visibleAt: deliveredAtOf(message, "dm_messages"),
       },
     });
   } catch (err) {
+    const typed = phase === "commit" ? (isTypedMediaError(err) ? err : classifyCommitError(err).typed)
+      : phase === "committed" ? mediaError("outcome_unknown")
+        : (toTypedMediaError(err) || classifyPrecommitError(err));
+    if (typed) return sendLookIntoTypedError(res, typed);
     logger.error({ err, context: "lookInto.sendLookIntoMessage" }, "Failed to send Look Into message");
+    return res.status(500).json({ error: "Failed to send message" });
+  }
+}
+
+// Look Into answers carry `error` beside the typed `code`/`message` it always had.
+function sendLookIntoTypedError(res, typed) {
+  const mapped = mediaErrorResponse(typed);
+  if (!mapped) return false;
+  for (const [name, value] of Object.entries(mapped.headers)) res.set(name, value);
+  res.status(mapped.status).json({ ...mapped.body, error: mapped.body.message });
+  return true;
+}
+
+function lookIntoAttachmentFor(file, uploaded, extra = null) {
+  const mimeBase = (file.mimetype || "").split("/")[0];
+  return {
+    type: mimeBase === "image" ? "image" : mimeBase === "video" ? "video" : "file",
+    url: uploaded.publicUrl,
+    name: file.originalname || null,
+    size: file.size || null,
+    mime: file.mimetype || null,
+    ...(extra || {}),
+    _storageObjectKey: uploaded.objectKey || null,
+  };
+}
+
+/** One insert: the row, its attachments and its admission, held by the database. */
+async function insertHeldDmMessage({ threadId, senderSubAccId, content, attachments, replyToMessageId, mediaAdmission }) {
+  const id = randomUUID();
+  const primary = attachments[0] || null;
+  const { data, error } = await supabase
+    .from("dm_messages")
+    .insert({
+      id,
+      thread_id: threadId,
+      sender_subaccount_id: senderSubAccId,
+      ...messageColumns({ table: "dm_messages", id, text: content }),
+      media_url: primary?.url || null,
+      media_type: primary?.type || null,
+      media_storage_provider: primary?._storageObjectKey ? "supabase" : null,
+      media_storage_bucket: primary?._storageObjectKey ? (process.env.SUPABASE_MEDIA_BUCKET || "rora-media") : null,
+      media_storage_object_key: primary?._storageObjectKey || null,
+      attachments: attachments.map(({ _storageObjectKey, ...attachment }) => attachment),
+      reply_to_message_id: replyToMessageId ?? null,
+      media_admission: mediaAdmission,
+    })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return openMessageRow({ table: "dm_messages", row: data });
+}
+
+async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messageText, files, gifAttachment, replyToMessageId }) {
+  const ownerId = Number(req.user?.id || req.session?.user?.id);
+  let phase = "prepare";
+  const objects = [];
+  try {
+    const mode = await assertMediaAdmissionReady({ surface: "look_into" });
+    const folder = `verse-dm/${verseKey}/${threadId}`;
+    const attachments = [];
+    for (const file of files) {
+      const uploaded = await uploadToBucket({ file, folder, ownerId });
+      attachments.push(lookIntoAttachmentFor(file, uploaded));
+      objects.push(admissionObjectFromUpload(uploaded));
+    }
+    if (gifAttachment) {
+      const fetched = await fetchAllowlistedGif({ url: gifAttachment.url, provider: gifAttachment.provider });
+      const uploaded = await uploadToBucket({ file: fetched, folder, ownerId });
+      attachments.push(lookIntoAttachmentFor(fetched, uploaded, {
+        type: "gif", provider: gifAttachment.provider, providerId: gifAttachment.providerId,
+        width: gifAttachment.width ?? null, height: gifAttachment.height ?? null,
+      }));
+      objects.push(admissionObjectFromUpload(uploaded));
+    }
+    const mediaAdmission = buildMediaAdmission({ objects, mode });
+
+    phase = "commit";
+    const message = await insertHeldDmMessage({
+      threadId, senderSubAccId: sa.id, content: messageText, attachments, replyToMessageId, mediaAdmission,
+    });
+    phase = "committed";
+    if (Object.prototype.hasOwnProperty.call(message, "visible_at") && message.visible_at !== null) {
+      // The schema did not hold it: withdraw rather than leave it visible.
+      logger.error({ context: "media.admission.not_enforced", surface: "look_into" }, "Database did not hold a Look Into media message; withdrawing it");
+      await supabase.from("dm_messages").delete().eq("id", message.id)
+        .then(({ error }) => { if (error) throw error; })
+        .catch((error) => logger.error({ err: error, context: "media.admission.not_enforced" }, "Withdrawing an unheld media message failed"));
+      return sendLookIntoTypedError(res, mediaError("media_uploads_paused", { reason: "admission_not_enforced" }));
+    }
+
+    // Moderation sees the row WITH its attachments (they are in the insert).
+    moderateVerseDm(message, verseKey).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+    await supabase.rpc("mark_dm_thread_read", { p_thread_id: threadId, p_subaccount_id: sa.id })
+      .then(({ error }) => { if (error) throw error; })
+      .catch((err) => logger.warn({ err, context: "lookInto.sendHeld.markRead" }, "Sender read marker failed"));
+    // No thread preview, activity, doorbell or unread signal until release.
+    requestMediaWorkerDispatch();
+    noteMediaAdmissionPending();
+    logAdmission({ surface: "look_into", objects, outcome: "admitted", held: true });
+
+    let view = null;
+    try {
+      view = ownerAdmissionView(await latestAdmission(ADMISSION_SUBJECTS.VERSE_DM_MESSAGE, message.id));
+    } catch (error) {
+      logger.warn({ err: error, context: "lookInto.sendHeld.admissionView" }, "Admission state unavailable for the send response");
+    }
+    const shaped = {
+      id: message.id,
+      messageId: message.id,
+      threadId,
+      senderSubaccountId: sa.id,
+      senderDisplayName: sa.profiledata?.displayName || sa.profiledata?.username || "Unknown",
+      senderPfp: projectMediaUrl(sa.profiledata?.profilePicture || sa.profiledata?.pfp || null),
+      text: messageText,
+      attachments: attachments.map((attachment) => {
+        const projected = projectLookIntoAttachment(attachment, {
+          media_storage_provider: attachment._storageObjectKey ? "supabase" : null,
+          media_storage_bucket: attachment._storageObjectKey ? (process.env.SUPABASE_MEDIA_BUCKET || "rora-media") : null,
+          media_storage_object_key: attachment._storageObjectKey || null,
+        });
+        const { _storageObjectKey, ...publicAttachment } = projected;
+        return publicAttachment;
+      }),
+      replyToMessageId: replyToMessageId || null,
+      createdAt: message.created_at,
+      visibleAt: message.visible_at ?? null,
+    };
+    return res.json({
+      success: true,
+      message: withOwnerAdmission(shaped, view || initialOwnerAdmissionView(message.media_admission || mediaAdmission, message.created_at), { held: true }),
+    });
+  } catch (err) {
+    const typed = isTypedMediaError(err) ? err
+      : phase === "commit" ? classifyCommitError(err).typed
+        : phase === "committed" ? mediaError("outcome_unknown")
+          : (toTypedMediaError(err) || classifyPrecommitError(err));
+    logAdmission({ surface: "look_into", objects: objects.length ? objects : files, outcome: typed?.code || "failed", held: false,
+      storageStatus: typed?.storageStatus, storageStatusCode: typed?.storageStatusCode, source: typed?.source, reason: typed?.reason });
+    if (typed && sendLookIntoTypedError(res, typed)) return undefined;
+    logger.error({ err, context: "lookInto.sendHeldLookIntoMessage" }, "Failed to send Look Into message");
     return res.status(500).json({ error: "Failed to send message" });
   }
 }
@@ -1128,12 +1333,16 @@ export async function markLookIntoRead(req, res) {
     if (rpcErr) throw rpcErr;
 
     // Compute remaining unread (should be 0 after mark-read unless new messages arrived)
-    const { count: remainingUnread } = await supabase
-      .from("dm_messages")
-      .select("id", { count: "exact", head: true })
-      .eq("thread_id", threadId)
-      .neq("sender_subaccount_id", sa.id)
-      .gt("created_at", readAt || new Date().toISOString());
+    const { count: remainingUnread } = await withDmDelivery((column) => {
+      const query = supabase
+        .from("dm_messages")
+        .select("id", { count: "exact", head: true })
+        .eq("thread_id", threadId)
+        .neq("sender_subaccount_id", sa.id);
+      return column
+        ? deliveredBetween(query, { table: "dm_messages", after: readAt || new Date().toISOString() })
+        : query.gt("created_at", readAt || new Date().toISOString());
+    });
 
     // Clear this user's signals for the thread.
     //

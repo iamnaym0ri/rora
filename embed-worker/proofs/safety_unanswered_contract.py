@@ -1,68 +1,120 @@
-"""Unanswered provider checks must never approve content. No network or DB."""
+"""Unanswered provider checks must never approve content. No network or DB.
 
+Updated 2026-10-06: providers sit behind capability adapters; the dedicated
+"CSAM provider" HTTP switch was replaced by specialist interfaces that cannot
+activate without a policy, credentials and a vendor protocol.
+"""
+
+import hashlib
+import json
 import os
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import safety_providers as safety
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import google_credentials as gc  # noqa: E402
+import media_assessment as ma  # noqa: E402
+import media_policy as mp  # noqa: E402
+import safety_providers as safety  # noqa: E402
+import specialist_providers as spec  # noqa: E402
+import synthetic_media as sm  # noqa: E402
+from screening_store import InMemoryScreeningStore  # noqa: E402
+
+CLEAN = {"adult": "VERY_UNLIKELY", "violence": "UNLIKELY", "racy": "UNLIKELY"}
+IMAGE = sm.jpeg()
+
+
+class Response:
+    def __init__(self, status, payload):
+        self.status_code, self._payload = status, payload
+
+    def json(self):
+        return self._payload
+
+
+class Transport:
+    def __init__(self, answer):
+        self.answer = answer
+
+    def post(self, url, data=None, headers=None, timeout=None):
+        count = len(json.loads(data)["requests"])
+        return Response(200, {"responses": [{"safeSearchAnnotation": self.answer}] * count}
+                        if not isinstance(self.answer, Response) else self.answer._payload) \
+            if not isinstance(self.answer, Response) else self.answer
+
+
+class VideoSession:
+    def __init__(self, frames):
+        self.frames = frames
+
+    def request(self, method, url, timeout=None, json=None, **kw):
+        if method == "POST":
+            return Response(200, {"name": "projects/1/locations/l/operations/1"})
+        return Response(200, {"done": True, "response": {"annotationResults": [{
+            "segment": {"startTimeOffset": "0s", "endTimeOffset": "1s"},
+            "explicitAnnotation": {"frames": self.frames}}]}})
+
+
+def decide_image(answer):
+    adapter = safety.VisionSafeSearchAdapter("synthetic", transport=Transport(answer))
+    result = adapter.screen(IMAGE, sha256=hashlib.sha256(IMAGE).hexdigest(), owner=1, store=None)
+    return ma.decide_subject([{"class": "image", "required": [mp.CAP_IMAGE], "capabilities": {mp.CAP_IMAGE: result}}],
+                             attempt=3)
+
+
+def decide_video(frames):
+    loader = gc.GoogleCredentialLoader({gc.ENV_JSON: json.dumps({"type": "service_account", "client_email": "a",
+                                                                 "private_key": "b", "token_uri": "c"})},
+                                       from_info=lambda i, s: object(), session_factory=lambda c: VideoSession(frames))
+    adapter = safety.VideoIntelligenceAdapter(loader=loader, probe=lambda d, m=None: {"durationMs": None,
+                                                                                       "durationUnknown": True})
+    store, result = InMemoryScreeningStore(), None
+    for _ in range(4):
+        result = adapter.screen(b"clip", sha256="c" * 64, owner=1, store=store)
+        if result["status"] != "pending":
+            break
+    return ma.decide_subject([{"class": "video", "required": [mp.CAP_VIDEO], "capabilities": {mp.CAP_VIDEO: result}}],
+                             attempt=3)
 
 
 class UnansweredScreening(unittest.TestCase):
-    def setUp(self):
-        self.environment = patch.dict(os.environ, {
-            "GOOGLE_VISION_API_KEY": "synthetic",
-            "GOOGLE_VIDEO_INTELLIGENCE_API_KEY": "synthetic",
-            "RORA_CSAM_PROVIDER": "derived",
-            "RORA_CSAM_ENDPOINT": "",
-            "RORA_CSAM_API_KEY": "",
-        })
-        self.environment.start()
-        self.addCleanup(self.environment.stop)
-
     def test_incomplete_image_scores_require_review(self):
-        clean = {"adult": "VERY_UNLIKELY", "violence": "UNLIKELY", "racy": "UNLIKELY"}
-        for result in ({}, [], "invalid", {"adult": "UNLIKELY"},
-                       {**clean, "adult": "UNKNOWN"}, {**clean, "violence": "unexpected"}):
-            with self.subTest(result=result), patch.object(safety, "_vision_safesearch", return_value=result):
-                self.assertEqual(safety.screen_media("https://fixture.invalid/image", "image")["action"], "review")
+        for answer in ({}, [], "invalid", {"adult": "UNLIKELY"}, {**CLEAN, "adult": "UNKNOWN"},
+                       {**CLEAN, "violence": "unexpected"}, None):
+            with self.subTest(answer=answer):
+                self.assertEqual(decide_image(answer)["action"], "hold_review")
+
+    def test_image_transport_failures_never_pass(self):
+        for response in (Response(500, {}), Response(200, {"responses": []}), Response(200, "garbage"),
+                         Response(200, {"responses": [{"error": {"code": 13}}]})):
+            with self.subTest(status=response.status_code):
+                self.assertNotEqual(decide_image(response)["action"], "release")
 
     def test_incomplete_video_scores_require_review(self):
-        for result in ([], {}, "invalid", [{}], [None],
-                       [{"pornographyLikelihood": "UNKNOWN"}],
-                       [{"pornographyLikelihood": "unexpected"}]):
-            with self.subTest(result=result), patch.object(safety, "_video_explicit_content", return_value=result):
-                self.assertEqual(safety.screen_media("https://fixture.invalid/video", "video")["action"], "review")
+        for frames in ([], {}, "invalid", [{}], [None],
+                       [{"timeOffset": "0s", "pornographyLikelihood": "UNKNOWN"}],
+                       [{"timeOffset": "0s", "pornographyLikelihood": "unexpected"}]):
+            with self.subTest(frames=frames):
+                self.assertNotEqual(decide_video(frames)["action"], "release")
 
-    def test_selected_but_unavailable_dedicated_provider_cannot_pass(self):
-        with patch.dict(os.environ, {"RORA_CSAM_PROVIDER": "dedicated"}), patch.object(
-            safety, "_vision_safesearch", return_value={
-                "adult": "UNLIKELY", "violence": "UNLIKELY", "racy": "UNLIKELY",
-            },
-        ):
-            self.assertEqual(safety.screen_media("https://fixture.invalid/image", "image")["action"], "review")
+    def test_selected_but_unavailable_specialist_cannot_pass(self):
+        policy = mp.resolve_policy(("id", "v", {"mediaSafety": {"required": [mp.CAP_KNOWN_IMAGE]}}))
+        current = safety.ProviderSet(vision=safety.VisionSafeSearchAdapter("synthetic", transport=Transport(CLEAN)),
+                                     specialists=spec.default_specialists({"RORA_PHOTODNA_SUBSCRIPTION_KEY": "x",
+                                                                           "RORA_PHOTODNA_ENDPOINT": "y"}))
+        assessed = ma.assess_object({"mime": "image/jpeg", "data": IMAGE}, policy=policy, owner=1, store=None,
+                                    provider_set=current)
+        self.assertEqual(assessed["capabilities"][mp.CAP_KNOWN_IMAGE]["status"], "unavailable_required")
+        self.assertEqual(ma.decide_subject([assessed], attempt=3)["action"], "hold_review")
 
-    def test_dedicated_provider_requires_explicit_boolean_verdict(self):
-        class Response:
-            def raise_for_status(self):
-                pass
-
-            def json(self):
-                return self.payload
-
-        class Transport:
-            def post(self, *args, **kwargs):
-                return response
-
-        response = Response()
-        for payload in ({}, {"match": None}, {"match": "false"},
-                        {"match": False, "uncertain": "false"}, []):
-            response.payload = payload
-            with self.subTest(payload=payload), patch.object(safety, "_requests", return_value=Transport()):
-                self.assertEqual(safety._dedicated_csam("https://fixture.invalid/image", "image")[0], "review")
+    def test_specialist_requires_explicit_boolean_verdict(self):
+        for payload in ({}, {"match": None}, {"match": "false"}, [], None):
+            with self.subTest(payload=payload):
+                self.assertEqual(spec.normalize_specialist(mp.CAP_KNOWN_IMAGE, payload, provider="x")["status"], "failed")
 
 
 if __name__ == "__main__":
+    os.environ.pop("GOOGLE_VISION_API_KEY", None)
     unittest.main()

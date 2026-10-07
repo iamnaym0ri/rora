@@ -1,16 +1,18 @@
 {
-  "updatedAtUtc": "2026-10-06T02:54:42.857019+00:00",
+  "updatedAtUtc": "2026-10-06T14:44:00.235424+00:00",
   "track": "server",
   "stage": "Main",
-  "status": "SERVER_PREFLIGHT_IN_PROGRESS",
-  "testedCodeSha": "4a2f0b542090ffe3f48935fae3b676febff0ebe4",
+  "status": "SERVER_PREFLIGHT_READY",
+  "testedCodeSha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
   "inputs": {
-    "commonCandidate": "21c6ba73172838347093ef9b8c3755ef9e932e04",
-    "iosMerge": "7e0b1ca7bcce27b0a39940d257ee113f61f32cad",
+    "commonCandidate": "be3ba72de6b59665fafd4b3652d68412eba85fdc",
+    "iosMerge": "a835b42fb66d14f1b943d2123ce10130244c438d",
     "inboxExpiryFix": "d9f954a1741b33075eff30e223f19b193b404e5f",
     "priorBackend": "880f9bbfb2e0025ddf16b7f1751b8ff030f6e317",
-    "androidReceiptAtUtc": "2026-10-06T02:30:27Z",
-    "iosReceiptAtUtc": "2026-10-06T02:41:59Z"
+    "androidReceiptAtUtc": "2026-10-06T03:18:43Z",
+    "iosReceiptAtUtc": "2026-10-06T03:23:32Z",
+    "androidReceiptSha": "095127156998d81f02435c0600a868942c1714ea",
+    "iosReceiptSha": "6d86117028c61fec2c0081079e3363d514ff69bd"
   },
   "ownedFileAreas": [
     "backend-logic",
@@ -20,28 +22,33 @@
     "production main integration"
   ],
   "integrationReadiness": {
-    "ready": false,
-    "scope": "Step0 website C4 plus reviewed repair; preserve live backend",
-    "codeSha": "4a2f0b542090ffe3f48935fae3b676febff0ebe4",
-    "deployment": "Scoped tested code prepared; actual rollout and source verification next",
-    "combinedApplicationCandidate": "C4 consumed; scoped C4-parent repair98b15344 published usable; final common candidate pending"
+    "ready": true,
+    "scope": "C5-compatible website deployed and verified; W-A/W-I including browser cases ready for owner START",
+    "codeSha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+    "deployment": "Website e913970e READY; API/dispatcher remain256b58db; deployment freeze resumed",
+    "combinedApplicationCandidate": "C5 be3ba72d verified as code-identical to reviewed repair98b15344; Android and iOS installed receipts consumed"
   },
   "actualDeployment": {
-    "verifiedAtUtc": "2026-10-05T21:47:28.461Z",
-    "source": "4a2f0b542090ffe3f48935fae3b676febff0ebe4",
-    "apiRevision": "921fc395-bfff-4e42-8a56-9e0360863dc2",
-    "dispatcherRevision": "54b37d62-539d-41a0-a520-4729287e1d9b",
+    "verifiedAtUtc": "2026-10-06T14:39:34.477Z",
+    "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+    "apiRevision": "37f238a7-f7b2-47f7-846a-d7ef2061475c",
+    "dispatcherRevision": "b1503a55-6734-409c-95ea-1ad49d48b1f8",
     "apiAndDispatcherState": "SUCCESS",
-    "artifactHash": "Railway artifact digests unavailable; exact published/tested Git tree bcb79880e7a512c49d1fdbe4d749849925f6588f",
+    "artifactHash": "Railway artifact digests unavailable; exact published/tested tree de7f96a11d3dce0de6786d74627aacfdec55b1dc",
     "webAssets": [
       {
-        "path": "/assets/index-C3hH-Out.js",
-        "bytes": 4147587,
-        "sha256": "b22bff2ed62d9a88498f24c7300d963da6c8093841931e8af939a9d8f3e94019"
+        "path": "/assets/index-u7rCeL4Q.js",
+        "httpStatus": 200,
+        "bytes": 4167317,
+        "sha256": "98db32312cbbfa4c2b5561b5121ade27d33c07845722c7e544e4edd216c94d1d"
       }
     ],
-    "health": "200/ok; Supabase/sessionStore/Redis healthy; all GitHub deployment contexts success",
-    "embedding": "unchanged prior source1941fe5e; watch trigger skipped; no SHA-only redeploy"
+    "health": "200/ok; Supabase/sessionStore/Redis healthy; poller/essential workers successful",
+    "embedding": "unchanged; watch trigger skipped",
+    "webState": "READY_AND_VERIFIED; both public aliases serve new reviewed website",
+    "liveRecheckAtUtc": "2026-10-06T14:40:56.056Z",
+    "webSource": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+    "webDeploymentId": "dpl_HEQbXXKpqdxCPSaQzULBv2x1eHiS"
   },
   "contractRevision": {
     "push": "r5, protocol 2, development cohort 28,30",
@@ -57,29 +64,28 @@
     "45 inbox callback/contract checks pass;4 new regressions fail on untouched C4",
     "Event36 repair29/29 unit,15/15 current-schema router/PostgREST,7/7 push neighbors",
     "Collector6/6 and disposable PostgreSQL/profile-report proof; live bounded readonly collection works",
-    "Carried profile9/9,delete7/7,concurrency6/6,backend61/61 and applied RPC migration; no new migration"
+    "Carried profile9/9,delete7/7,concurrency6/6,backend61/61 and applied RPC migration; no new migration",
+    "API and dispatcher SUCCESS256b58db; healthy live dependencies/essential workers; unchanged cohort28/30",
+    "After deployment, same-source live service projection leaves event36/request398 unchanged and unavailable",
+    "Owner-authorized existing root login succeeded; auth/me200 active root and exact stored actor/session verified; no moderation action",
+    "Fresh C5 gate: Android09512715/iOS6d861170 consumed; no non-docs diff from reviewed repair; live backend256b58db healthy; exact root/session verified200; both same-account protocol2 bindings active",
+    "Deployment control:12 branch/config readbacks,3 exact config-only diffs,3 project settings/targets preserved,7 Railway autodeploy toggles verified with unchanged active releases,0 new deployments after guarded handoffs",
+    "Five browser checks pass against live e913970e assets with default-deny synthetic HTTP; no live phone acceptance inferred",
+    "Website production source/aliases/asset hashes verified; only one explicit release since guards; landing/waitlist and all7 Railway active deployments unchanged",
+    "14:41Z ordinary sessions and protocol2 bindings active for28/30; saved root session401, reauthentication required beforeW-M"
   ],
   "unresolvedFindings": [
     {
-      "id": "ROOT_SESSION_EXPIRED",
-      "state": "GET auth/me401, absolute expiry2026-10-06T02:21:29.962Z; root account active; owner private reauthentication requested",
-      "prerequisite": "Refresh supplied operator storage-state privately; no substitute account"
-    },
-    {
-      "id": "EVENT36_UNAVAILABLE_REQUEST",
-      "state": "Fixed in reviewed backend code; actor/request exist but actor ineligible. No production mutation, migration or phone-code dependency; pending rollout verification."
-    },
-    {
-      "id": "C4_INBOX_SNAPSHOT_RACES",
-      "state": "Reproduced and fixed; repair98b15344 usable on exact C4; final common candidate/install receipts pending"
-    },
-    {
       "id": "PHYSICAL_WINDOWS",
-      "state": "Not started; owner START cues required after all preflights ready"
+      "state": "Not started. Website deferral removed; await owner START W-A and fresh device/controller/account/health checks."
     },
     {
       "id": "IOS_INBOX_TRANSIENT_STALL",
-      "state": "Reported02:34:46\u201302:36:40Z; later12/12samples normal; bounded existing-log correlation in progress"
+      "state": "OBSERVED_NOT_REPRODUCED_CAUSE_UNDETERMINED; no list edge request during reported interval, later normal, no runtime completion over1102ms; account/route/request-ID attribution unavailable"
+    },
+    {
+      "id": "ROOT_REAUTH_BEFORE_W_M",
+      "state": "Saved admin session401 at14:41Z; private reauthentication before named moderation action. Does not blockW-A/W-I."
     }
   ],
   "testWindow": {
@@ -91,33 +97,35 @@
       "W-M"
     ],
     "order": "W-A Android, W-I iMac, W-S server, W-M device segments then shared",
-    "deploymentHold": false,
-    "holdState": "Final scoped Step0 rollout still authorized; freeze immediately after SERVER_PREFLIGHT_READY and throughout measurements",
-    "watcher": "STOPPED; bounded read-only collector starts only on owner START W-A; no independent traffic/account changes"
+    "deploymentHold": true,
+    "holdState": "One owner-authorized frontend release complete; deployments frozen for reserved windows; no active measurement window",
+    "watcher": "STOPPED; start bounded read-only segment on owner START W-A; maximum90minutes, stop on end/pause/source change/error/truncation"
   },
-  "matchingSource": "C4 phone non-docs parity verified from published C4 and full iOS merge; new shared repair requires C5+ for final parity. Physical installation facts remain each device lead evidence.",
+  "matchingSource": "C5 and iOS merge differ from reviewed repair only in docs; website e913970e serves scoped C5-compatible integration on backend256b58db. C6 unpublished work not included.",
   "nextRunnableWork": [
-    "Finish affected browser and backend request36 checks; publish and verify scoped main rollout",
-    "Verify refreshed supplied root session after owner private reauthentication",
-    "Consume published repaired common-candidate receipt; publish SERVER_PREFLIGHT_READY then hold deployments",
-    "On owner START W-A begin bounded read-only correlation; no watcher is active now"
+    "On START W-A confirm actual phones/accounts/controller and health, then collect read-only; Android leads, iMac paused; include website step6",
+    "On START W-I include browser read/baseline cases; preserve originalW-S exact-target cue",
+    "BeforeW-M privately reauthenticate root and verify exact actor/session; keep deployments frozen throughout reserved windows"
   ],
   "schema": "rora-product-readiness-status/1",
-  "checkpoint": "STEP_0",
-  "localTestedSha": "cc760e45f9e8cda01ad2989faff36927b44cd015",
+  "checkpoint": "SERVER_PREFLIGHT_READY",
+  "localTestedSha": "1490605268088f34fbc89ba9a97782d4e2ddda66",
   "readyMain": false,
   "fixtureRestoration": {
     "post3476": "absent; exact derived activity cleaned; no media uploaded; audit preserved",
     "separateBrowserSessions": "logged out",
     "phoneBindings": "account28 iOS revision19 and account30 Android revision21 preserved; protocol2 development",
     "privateProofMaterial": "4 disposable containers and task-created decrypted recovery directories removed; encrypted recovery retained and verified",
-    "root": "Expired supplied root session; private owner reauthentication pending"
+    "root": "Previously verified06:02Z; current saved session401 at14:41Z. Reauthenticate beforeW-M; no moderation action."
   },
   "runbook": "Coordinated Main physical acceptance, 5 October 2026; Step0 before owner START W-A",
   "ownerDecisions": [
     "Retire every Main tweet/post composer entry and profile Posts surface; retain legacy data/routes and newer backend fixes",
     "Remove phone-menu Log out; preserve Settings logout",
-    "Older DM history loads automatically with anchor preservation and explicit retry"
+    "Older DM history loads automatically with anchor preservation and explicit retry",
+    "Deployment cadence: coordinator reconciles all tracks; release meaningful reviewed milestones, not every small edit/report. Publishing Git commits does not authorize an automatic deployment.",
+    "6 October addendum: controls on active snapshots authorized; independent C5 phone cases may precede website; production remains held until coordinator selects a release batch",
+    "Owner explicitly requested the newest reviewed website release; one frontend-only e913970e deployment completed and verified6October14:39Z. Website checks may join phone windows."
   ],
   "sharedRepair": {
     "sha": "98b15344c7461f40dfeca5a7eedb2a9cd72b1170",
@@ -131,6 +139,122 @@
       "Subsequent batch groups submitted after account changed; server token guard already prevented cross-account mutation"
     ],
     "verification": "45/45, targeted ESLint, four C4 negative controls; integrated build and18 browser cases pass",
-    "commonCandidate": "C5+ and matching install receipts required under runbook after shared repair; no phone replacement performed here"
-  }
+    "commonCandidate": "Consumed C5 be3ba72de6b59665fafd4b3652d68412eba85fdc and both device leads installed receipts; iOS a835b42f differs only in docs"
+  },
+  "exactTree": "de7f96a11d3dce0de6786d74627aacfdec55b1dc",
+  "serverPreflightReady": true,
+  "fixedFindings": [
+    {
+      "id": "EVENT36_UNAVAILABLE_REQUEST",
+      "state": "Deployed256b58db. Actor74/request398 exist but actor currently ineligible; non-actionable projection, stale-action409, historical rows preserved.15API/DB,29unit,7push checks; live same-source readonly projection passes; no phone change/migration."
+    },
+    {
+      "id": "INBOX_FRESH_TOKEN_RETRY",
+      "state": "C4 d9 fix verified; old b864 report superseded"
+    },
+    {
+      "id": "C4_INBOX_SNAPSHOT_RACES",
+      "state": "Repair98b15344 consumed in C5 installed device receipts and now deployed website e913970e; live bundle browser checks pass."
+    },
+    {
+      "id": "VERCEL_WEBSITE_ROLLOUT",
+      "state": "Owner-selected e913970e production deploymentREADY14:34:58Z; both domains/asset verified14:39Z; five deployed-bundle browser checks pass."
+    }
+  ],
+  "coverageLedger": "docs/mobile/product-readiness/main-physical-acceptance-ledger.json",
+  "rootAccess": {
+    "verifiedAtUtc": "2026-10-06T14:41:14.100Z",
+    "state": "REAUTHENTICATION_REQUIRED_BEFORE_W_M",
+    "httpStatus": 401,
+    "exactActorAndSessionVerified": false,
+    "dashboardLoaded": false,
+    "reauthentication": "Saved session expired; fresh private sign-in needed before moderation, not beforeW-A/W-I",
+    "recheckBefore": "W-M named moderation action",
+    "lastSuccessfulVerificationAtUtc": "2026-10-06T06:02:39.871Z"
+  },
+  "peerObservations": {
+    "ios": "6d861170: IOS_PREFLIGHT_READY on C5 via a835b42f, installed03:21:33Z, paused for W-A",
+    "i7Clarification": "No matching retained edge row does not establish that the request never reached the edge, nor identify client/network fault. Cause remains undetermined.",
+    "android": "Read latest eb337382 status/report before adding guard745facd2. Still installed C5/pr-8, plan updated to C5. C6 local a60312e6 preparation remains unpublished and is not silently integrated.",
+    "correction": "Earlier website/root block descriptions superseded: website now deployed; root expired again by14:41Z but is only needed beforeW-M. Event36 actor/request exist but actor ineligible."
+  },
+  "deploymentCadence": {
+    "ownerInstruction": "Only meaningful milestones deploy; central coordinator reconciles the three tracks. Ordinary commits and reports are not deployments.",
+    "policy": "git.deploymentEnabled=false in all three Vercel project roots on main, Android, iOS and server active branches; Railway Git autodeploy disabled for seven connected services",
+    "integrationReady": true,
+    "scope": [
+      "rora-frontend/vercel.json",
+      "rora-landing/vercel.json",
+      "rora-waitlist/vercel.json"
+    ],
+    "applicationCodeChanged": false,
+    "mainUpdated": true,
+    "otherTracksUpdated": true,
+    "coordinatorIntegration": "6 October addendum authorizes these config-only fast-forward handoffs. Existing remote work retained. Historical branches unmodified and remain under no-push hold until guarded.",
+    "releaseMethod": "After coordinator reconciliation and affected checks, one deliberate deployment of the selected main SHA for the affected project only. No per-commit or per-report deploy; preserve reserved-window holds.",
+    "manualAccess": "Existing CLI OAuth refreshed successfully; all three Vercel project reads200. No owner interactive step needed. No production env/release-token change.",
+    "controlReport": "docs/reports/phase8b-deployment-control-2026-10-06.md"
+  },
+  "mobileTestingReadiness": {
+    "technicalState": "READY_FOR_PHONE_AND_WEBSITE_CASES",
+    "checkedAtUtc": "2026-10-06T14:41:14.100Z",
+    "backendDeploymentNeeded": false,
+    "rootLoginNeededNow": false,
+    "phoneApplication": "be3ba72de6b59665fafd4b3652d68412eba85fdc",
+    "websiteAcceptance": "LIVE_WEBSITE_VERIFIED; coordinated browser acceptance cases pending",
+    "runbookStartGate": "Await owner START W-A; freshly confirm C5 devices/accounts/controller/health; include website cases",
+    "recommendation": "W-A thenW-I with browser cases included under owner cues; retain all unperformed cases as pending",
+    "scopeExceptionApproved": false,
+    "browserDependencies": [
+      "W-A step 6 read elsewhere",
+      "W-I step 10 and dependent step 11 baseline",
+      "W-S normal session UI and browser peer sends"
+    ],
+    "windowStarted": false,
+    "collector": "STOPPED; start bounded read-only collection on the agreed owner cue",
+    "fullServerPreflightReady": false,
+    "authority": "Owner explicitly authorized website release and inclusion of website checks;6October addendum requires root revalidation before moderation",
+    "requiresFreshDeviceCheckAtStart": true,
+    "rootLoginNeededBefore": "W-M named moderation"
+  },
+  "deploymentControl": {
+    "state": "DEPLOYMENT_CONTROL_READY",
+    "verifiedAtUtc": "2026-10-06T14:40:56.056Z",
+    "guardedBranches": {
+      "main": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+      "android/phase8b-device-testing": "745facd2e4724fab5821894a78d30a54cbb83676",
+      "ios/phase-8b-device-testing": "e514be1bd303252b9fc3a96b1cee4ac571ac0bfd",
+      "server/phase8b-main-closure": "301b589119521afddc7b8e80336bd8feb3c5a417; guards retained by this documentation-only receipt"
+    },
+    "vercelProjects": [
+      "rora",
+      "rora-landing-page",
+      "rora-waitlist"
+    ],
+    "railwayAutoDeployDisabled": 7,
+    "newVercelDeploymentsObserved": 1,
+    "newRailwayDeploymentsObserved": 0,
+    "runningBackendUnchanged": true,
+    "historicalBranches": "Unchanged; no pushing unguarded snapshots",
+    "quotaResetUtc": null,
+    "automaticResumeWhenQuotaAvailable": false,
+    "unexpectedVercelDeploymentsObserved": 0
+  },
+  "preparedWebsiteRelease": {
+    "sha": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+    "runtimeCodeEquivalent": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+    "project": "rora",
+    "root": "rora-frontend",
+    "selection": "Selected and explicitly authorized by owner; deployed and verified",
+    "backendDeploymentRequired": false,
+    "landingDeploymentRequired": false,
+    "waitlistDeploymentRequired": false,
+    "rollbackDeployment": "dpl_fvFkcDu1o8j7gTJR8mrdAFzcgwen",
+    "releaseStarted": true,
+    "releaseCompleted": true,
+    "deploymentId": "dpl_HEQbXXKpqdxCPSaQzULBv2x1eHiS",
+    "readyAtUtc": "2026-10-06T14:34:58.765Z"
+  },
+  "serverPreflightScope": "W-A/W-I including website; W-M requires fresh root authentication",
+  "websiteReleaseReport": "docs/reports/phase8b-website-live-phone-test-handoff-2026-10-06.md"
 }

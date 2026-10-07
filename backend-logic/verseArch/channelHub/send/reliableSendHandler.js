@@ -35,6 +35,11 @@ const productionService = createReliableSendService({
       channel_key: message.channelKey,
       created_at: message.createdAt,
       chat_id: message.channelKey,
+      verse_id: message.verseId,
+      attachments: Array.isArray(message.attachments) ? message.attachments : [],
+      // Marks the subject as admission-held so the text pass escalates the
+      // hold instead of writing a clean baseline over it.
+      media_admission: message.admissionHeld ? { state: "checking", surface: "channel_hub" } : null,
     }, {
       verseType: message.verseType,
       verseId: message.verseId,

@@ -49,7 +49,7 @@ import { recipePublicationText } from "./recipePublicationText.js";
 import { logger } from "../../shared/logger.js";
 import { createHash } from "node:crypto";
 import * as policyService from "./policyService.js";
-import { HARD_POLICY_REASONS, REASON_CODES } from "../shared/contracts.js";
+import { HARD_POLICY_REASONS, REASON_CODES, SYSTEM_REASON_CODES, MEDIA_CLASSES } from "../shared/contracts.js";
 
 export const GATE_OUTCOMES = Object.freeze({
   APPROVED: "approved",
@@ -111,6 +111,16 @@ export function imageScreeningAvailable() {
 }
 
 /**
+ * Whether a worker exists to run video screening. The Video Intelligence
+ * credential lives on the worker only (contract §5), so the API can know only
+ * that a worker is configured; the worker records `unavailable_required` when
+ * its credential is missing and the item stays held. Never a pass.
+ */
+export function videoScreeningDispatchable() {
+  return Boolean(process.env.EMBED_WORKER_URL || process.env.RORA_EMBED_WORKER_URL);
+}
+
+/**
  * The revision a gate verdict is bound to: text, attachments and public recipe prose.
  *
  * The embed worker computes the same digest from the stored row
@@ -127,18 +137,87 @@ export function sourceRevisionFor({ text = "", mediaUrls = [], metadata = null }
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 }
 
-/** Formats the image classifier can actually assess. */
+/**
+ * LEGACY classification by URL extension. Used only for an item whose
+ * authoritative stage could not be read (lookup unavailable, legacy URL). It
+ * can only HOLD: nothing classified this way is ever approved.
+ */
 const SCANNABLE_IMAGE = /\.(jpe?g|png|webp|gif|bmp)$/i;
-/** Formats nothing in this deployment can assess. Video and audio have no classifier at all. */
 const UNSCANNABLE = /\.(mp4|webm|mov|m4v|avi|mkv|mp3|wav|m4a|aac|ogg|flac)$/i;
 
-function describeMedia(mediaUrls) {
-  const urls = (Array.isArray(mediaUrls) ? mediaUrls : []).map((item) =>
-    typeof item === "string" ? item : String(item?.url || item?.image || item?.src || "")).filter(Boolean);
-  const scannable = urls.filter((u) => SCANNABLE_IMAGE.test(new URL(u, "https://x.invalid").pathname));
-  const unscannable = urls.filter((u) => UNSCANNABLE.test(new URL(u, "https://x.invalid").pathname));
-  const unknown = urls.filter((u) => !scannable.includes(u) && !unscannable.includes(u));
-  return { total: urls.length, scannable, unscannable, unknown };
+function itemUrlOf(item) {
+  return typeof item === "string" ? item : String(item?.url || item?.image || item?.src || "");
+}
+
+function extensionClass(url) {
+  let pathname = "";
+  try { pathname = new URL(url, "https://x.invalid").pathname; } catch { return "unknown"; }
+  if (SCANNABLE_IMAGE.test(pathname)) return "image_by_extension";
+  if (UNSCANNABLE.test(pathname)) return "unscannable_by_extension";
+  return "unknown";
+}
+
+/** The default resolver, loaded lazily so the gate has no static database import. */
+async function defaultResolveMedia(items, { ownerUserId }) {
+  const { resolveMediaObjects } = await import("../mediaSafety/mediaObjectResolver.js");
+  return resolveMediaObjects(items, { ownerUserId });
+}
+
+/**
+ * Classify a submission's media. Each item is classified by the MIME its
+ * bytes were verified as at staging (contract §1), found from the server's
+ * own upload (`mediaObjects`) or from `media_upload_stages`. URL extension is
+ * a fallback that can only hold.
+ */
+async function describeMedia(mediaUrls, { mediaObjects = null, ownerUserId = null, resolveMedia = defaultResolveMedia } = {}) {
+  const raw = (Array.isArray(mediaUrls) ? mediaUrls : []).filter((item) => itemUrlOf(item));
+  const urls = raw.map(itemUrlOf);
+  let resolved = null;
+  let resolverAvailable = false;
+  try {
+    resolved = await resolveMedia(raw, { ownerUserId });
+    resolverAvailable = Array.isArray(resolved) && resolved.length === raw.length;
+  } catch {
+    resolved = null;
+  }
+  const items = raw.map((item, index) => {
+    const supplied = Array.isArray(mediaObjects) ? mediaObjects[index] : null;
+    const found = resolverAvailable ? resolved[index] : null;
+    const object = supplied?.sha256 && supplied?.mime ? supplied : found?.object || null;
+    if (object) {
+      return { url: urls[index], authoritative: true, internal: true, class: object.class, mime: object.mime,
+        sha256: object.sha256, objectId: object.objectId || null };
+    }
+    if (resolverAvailable && found && found.internal === false) {
+      return { url: urls[index], authoritative: true, internal: false, class: MEDIA_CLASSES.EXTERNAL, mime: null, sha256: null, objectId: null };
+    }
+    return { url: urls[index], authoritative: false, internal: true, class: extensionClass(urls[index]), mime: null, sha256: null, objectId: null };
+  });
+  const byClass = (...classes) => items.filter((item) => classes.includes(item.class)).map((item) => item.url);
+  return {
+    total: items.length,
+    items,
+    resolverAvailable,
+    images: byClass(MEDIA_CLASSES.IMAGE, MEDIA_CLASSES.ANIMATED_IMAGE),
+    videos: byClass(MEDIA_CLASSES.VIDEO),
+    unsupportedClass: byClass(MEDIA_CLASSES.AUDIO, MEDIA_CLASSES.PDF, MEDIA_CLASSES.TEXT),
+    external: byClass(MEDIA_CLASSES.EXTERNAL),
+    // Legacy buckets, for items without an authoritative stage.
+    scannable: byClass("image_by_extension"),
+    unscannable: byClass("unscannable_by_extension"),
+    unknown: byClass("unknown", MEDIA_CLASSES.UNKNOWN),
+  };
+}
+
+async function activePolicyBinding(policy) {
+  if (typeof policy.getActivePolicy === "function") {
+    const active = await policy.getActivePolicy();
+    return { active: active?.is_active === true, versionId: active?.id || null, version: active?.version || null };
+  }
+  if (typeof policy.getActivePolicyId === "function") {
+    try { return { versionId: (await policy.getActivePolicyId()) || null }; } catch { return { versionId: null }; }
+  }
+  return {};
 }
 
 /**
@@ -159,6 +238,21 @@ export async function screenForPublication({
   // here, and it exists because the alternative — a test that reshapes the
   // module to suit itself — tests something other than what ships.
   policy = policyService,
+  // Authoritative objects the SERVER staged for this submission, aligned with
+  // `mediaUrls` ({ objectId, sha256, mime, class, bytes }). Never taken from a
+  // request body. Items without one are resolved from `media_upload_stages`.
+  mediaObjects = null,
+  // The submitter. Resolution matches only their own objects.
+  ownerUserId = null,
+  // Resolver seam (tests). Defaults to the `media_upload_stages` lookup.
+  resolveMedia = defaultResolveMedia,
+  // Resource-backed images the submission references (Reader/Atlas/Discovery
+  // Loop `resourceIds` / `coverResourceId`, a Showcase work image), as
+  // `{ id, moderationStatus }`. A Resource's bytes are admitted on the
+  // Resource itself (`verse_resources.moderation_status`, served only when
+  // `clean`); the gate records them as gated media and holds a submission
+  // that names a refused or removed one.
+  resources = null,
 } = {}) {
   const checks = {};
   try {
@@ -170,9 +264,11 @@ export async function screenForPublication({
     // The real policy reader returns an inactive empty fallback when no row
     // is active. That is unavailable configuration, not a completed check.
     // Existing injected decision-table policies need not implement this reader.
+    // The verdict is bound to the policy version that produced it (contract
+    // §3): a release under a different active policy re-screens.
+    const binding = await activePolicyBinding(policy);
     if (typeof policy.getActivePolicy === "function") {
-      const active = await policy.getActivePolicy();
-      checks.policy = { active: active?.is_active === true };
+      checks.policy = { active: binding.active === true, versionId: binding.versionId, version: binding.version };
       if (!checks.policy.active) {
         return {
           outcome: GATE_OUTCOMES.HELD,
@@ -180,6 +276,8 @@ export async function screenForPublication({
           reasonCodes: [], checks, operationalError: "active_policy_unavailable",
         };
       }
+    } else if (binding.versionId !== undefined) {
+      checks.policy = { versionId: binding.versionId };
     }
 
     // ── 1. Hard policy. Prohibited material is refused outright ────────────
@@ -226,19 +324,80 @@ export async function screenForPublication({
     if (checks.text.ran && !blocklist.length) checks.text.vacuous = true;
 
     // ── 3. Media ───────────────────────────────────────────────────────────
-    const media = describeMedia(mediaUrls);
+    const media = await describeMedia(mediaUrls, { mediaObjects, ownerUserId, resolveMedia });
     const mediaEnabled = await policy.isClassifierEnabled("mediaScanning");
     checks.media = {
-      required: media.total > 0 && Boolean(mediaEnabled),
+      // D-005: media is ALWAYS a required check when present. A policy with
+      // `mediaScanning: false` used to approve media unscreened and skip the
+      // queue — a single fail-open lever. Disabling scanning now holds.
+      required: media.total > 0,
+      policyEnabled: Boolean(mediaEnabled),
       total: media.total, scannable: media.scannable.length,
       unscannable: media.unscannable.length, unknown: media.unknown.length,
+      images: media.images.length, videos: media.videos.length,
+      unsupportedClass: media.unsupportedClass.length, external: media.external.length,
+      authoritative: media.items.filter((item) => item.authoritative).length,
+      // Bound to the exact bytes (contract §3): a release for different
+      // digests, a stale job or an edited attachment cannot inherit this.
+      digests: media.items.map((item) => item.sha256 || null),
+      objects: media.items.map(({ objectId, sha256, mime, class: cls }) => ({ objectId, sha256, mime, class: cls })),
       providerAvailable: imageScreeningAvailable(),
+      videoDispatchable: videoScreeningDispatchable(),
     };
+    if (!media.resolverAvailable && media.total > 0) checks.media.resolver = "unavailable";
+
+    // Resource images count as gated media (their admission is the Resource's).
+    if (Array.isArray(resources) && resources.length) {
+      const statuses = resources.map((entry) => String(entry?.moderationStatus || entry?.moderation_status || "unknown").toLowerCase());
+      checks.resources = {
+        total: statuses.length,
+        clean: statuses.filter((status) => status === "clean").length,
+        pending: statuses.filter((status) => status === "pending").length,
+        refused: statuses.filter((status) => status !== "clean" && status !== "pending").length,
+      };
+      if (checks.resources.refused) {
+        return {
+          outcome: GATE_OUTCOMES.HELD,
+          holdReason: HOLD_REASONS.AWAITING_HUMAN_REVIEW,
+          reasonCodes: [SYSTEM_REASON_CODES.SCREENING_UNAVAILABLE],
+          checks,
+        };
+      }
+    }
 
     if (checks.media.required) {
-      // No classifier exists for video or audio in this codebase — the worker
-      // exposes image SafeSearch and nothing else. Claiming an image scanner
-      // covers them would be the false-coverage claim the brief warns about.
+      // An outside URL was never staged, so nothing can screen or serve it
+      // under Rora's byte authority. It never bypasses admission: it waits for
+      // a person and is never auto-released (reason codes block release).
+      if (media.external.length) {
+        return {
+          outcome: GATE_OUTCOMES.HELD,
+          holdReason: HOLD_REASONS.AWAITING_HUMAN_REVIEW,
+          reasonCodes: [SYSTEM_REASON_CODES.EXTERNAL_MEDIA_UNVERIFIED],
+          checks,
+        };
+      }
+      // Audio, PDF and text have no automated check at launch (contract §1).
+      // Declared, held for a person, never auto-released.
+      if (media.unsupportedClass.length) {
+        return {
+          outcome: GATE_OUTCOMES.HELD,
+          holdReason: HOLD_REASONS.AWAITING_HUMAN_REVIEW,
+          reasonCodes: [SYSTEM_REASON_CODES.UNSUPPORTED_MEDIA_CLASS],
+          checks,
+        };
+      }
+      if (!mediaEnabled) {
+        return {
+          outcome: GATE_OUTCOMES.HELD,
+          holdReason: HOLD_REASONS.PROVIDER_UNAVAILABLE,
+          reasonCodes: [],
+          checks,
+          operationalError: SYSTEM_REASON_CODES.REQUIRED_CAPABILITY_UNAVAILABLE,
+        };
+      }
+      // Items with no authoritative stage keep the legacy rule: by extension,
+      // and anything that is not plainly an image waits as unsupported.
       if (media.unscannable.length || media.unknown.length) {
         return {
           outcome: GATE_OUTCOMES.HELD,
@@ -248,13 +407,22 @@ export async function screenForPublication({
         };
       }
       // Missing credentials are never a pass.
-      if (!checks.media.providerAvailable) {
+      if ((media.images.length || media.scannable.length) && !checks.media.providerAvailable) {
         return {
           outcome: GATE_OUTCOMES.HELD,
           holdReason: HOLD_REASONS.PROVIDER_UNAVAILABLE,
           reasonCodes: [],
           checks,
           operationalError: "image_screening_unconfigured",
+        };
+      }
+      if (media.videos.length && !checks.media.videoDispatchable) {
+        return {
+          outcome: GATE_OUTCOMES.HELD,
+          holdReason: HOLD_REASONS.PROVIDER_UNAVAILABLE,
+          reasonCodes: [],
+          checks,
+          operationalError: "video_screening_unconfigured",
         };
       }
       // The provider exists and the format is supported, but the verdict is
@@ -340,4 +508,26 @@ export function gateStatusOf(metadata) {
 /** Is this reason one that carries no review threshold anywhere in the system? */
 export function isHardPolicyReason(reasonCode) {
   return HARD_POLICY_REASONS.has(reasonCode);
+}
+
+/** Hold reasons the worker may resolve on its own after a complete clean scan. */
+export const AUTOMATED_HOLD_REASONS = Object.freeze([
+  HOLD_REASONS.UNCERTAIN_RESULT,
+  HOLD_REASONS.PROVIDER_UNAVAILABLE,
+  HOLD_REASONS.UNSUPPORTED_FORMAT,
+]);
+
+/**
+ * Which stage a gate hold is in, for the owner's "checking" vs "awaiting
+ * review" (contract §4.3). Mirrors the SQL `rora_publication_gate_auto_
+ * releasable_v1`: only a block the worker could release is `automated`;
+ * anything with reason codes, a gate error or a human hold reason is `human`.
+ */
+export function holdStageOf(block) {
+  if (!block || typeof block !== "object") return "human";
+  const codes = Array.isArray(block.reasonCodes) ? block.reasonCodes : [];
+  // A gate error, or a required check this deployment has switched off, waits
+  // for a person: no worker will complete it.
+  if (codes.length || ["gate_error", "required_capability_unavailable"].includes(block.operationalError)) return "human";
+  return AUTOMATED_HOLD_REASONS.includes(block.holdReason) ? "automated" : "human";
 }

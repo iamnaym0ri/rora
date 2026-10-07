@@ -2,7 +2,20 @@ import { getPostReviewSnapshot, decideReviewedPost } from "./reviewedPostService
 import { executeReviewedErasure } from "./reviewedErasureService.js";
 import { runCaseNoteTask, CASE_NOTES_APPROVED, CASE_NOTES_NOTICE } from "./caseNoteService.js";
 import { lookupTaskContact, CONTACT_LOOKUP_APPROVED } from "./contactAccessService.js";
-import { describeSubjectMediaReview, serveSubjectMediaForReview } from "./subjectMediaReviewService.js";
+import {
+  describeAdmissionMediaReview,
+  describeSubjectMediaReview,
+  serveAdmissionMediaForReview,
+  serveSubjectMediaForReview,
+} from "./subjectMediaReviewService.js";
+import {
+  DECISION_CAPABILITY,
+  HELD_MEDIA_SUBJECT_TYPES,
+  HELD_MEDIA_VIEWS,
+  decideHeldMedia,
+  getHeldMedia,
+  listHeldMedia,
+} from "../mediaSafety/heldMediaService.js";
 import {
   describeClassification,
   isClassification,
@@ -76,6 +89,14 @@ import { DEFAULT_INACTIVE_AFTER_DAYS } from "../../roraArch/contracts/audienceMe
 import * as executionIntentService from "./executionIntentService.js";
 import * as opsRunLedger from "./opsRunLedgerService.js";
 import * as privilegeSafety from "./privilegeSafetyGuard.js";
+import {
+  assertMayDecideSubject,
+  preserveRestrictedCodes,
+  recordDecisionAudit,
+  validateHumanReasonCodes,
+} from "./moderationDecisionGuard.js";
+import { admissionMarkerOf, decideHeldAdmission, HUMAN_DECISIONS } from "../mediaSafety/humanAdmissionDecision.js";
+import { wakeMediaReleaseDrainer } from "../../roraArch/services/mediaReleaseDrainer.js";
 import opsRouter from "./router/opsRouter.js";
 import privStreamRouter, { notifyPrivilegedChange } from "./privStreamRouter.js";
 import { PRIV_TOPIC } from "./privStreamContract.js";
@@ -123,6 +144,7 @@ import {
   SUBJECT_TYPES,
   ALL_SUBJECT_TYPES,
   ALL_REASON_CODES,
+  EMITTED_REASON_CODES,
   isTierAtLeast,
 } from "../shared/contracts.js";
 
@@ -545,7 +567,7 @@ async function assertAppealActionAuthority(actor, appealId) {
   }
 }
 
-async function restoreContentWithScope({ actor, subjectType, subjectId }) {
+async function restoreContentWithScope({ actor, subjectType, subjectId, sessionId = null, note = "", restricted = false, ipAddress = null }) {
   // The tier gate is applied once, by the route, for BOTH subject branches
   // (C-7). This helper keeps the ownership delegation only.
   //
@@ -553,10 +575,106 @@ async function restoreContentWithScope({ actor, subjectType, subjectId }) {
   // anything, admin cannot restore an admin or root decision, a mod restores
   // only its own. That is the rule that decides the outcome, and it has always
   // applied to the seed-asset path too.
-  return repository.restoreSubject(subjectType, subjectId, {
+  //
+  // An admission-held subject is made visible only by the database's release
+  // path, so after the scope check its restore is a human release decision.
+  let viaAdmission = false;
+  const result = await repository.restoreSubject(subjectType, subjectId, {
     actorAccountId: actor.id,
     actorTier: actor.tier,
+  }, {
+    apply: async (prev) => {
+      const marker = admissionMarkerOf(prev);
+      if (!marker) {
+        return repository.updateSubjectState(subjectType, subjectId, {
+          visibility_state: VISIBILITY_STATES.VISIBLE,
+          decision_state: DECISION_STATES.CLEAN,
+          actioned_by: actor.id,
+        });
+      }
+      const decision = await decideHeldAdmission({
+        marker, decision: HUMAN_DECISIONS.CLEAR, actor, sessionId, note, ipAddress,
+        restricted: restricted && isTierAtLeast(actor?.tier, PRIVILEGE_TIERS.ADMIN),
+      });
+      viaAdmission = true;
+      if (decision.released) wakeMediaReleaseDrainer();
+      return decision.subjectState || repository.getSubjectState(subjectType, subjectId);
+    },
   });
+  return { ...result, viaAdmission };
+}
+
+// ─── Guarded content decisions (media safety M10.1) ──────────────────
+//
+// One write path for clear / soft-hide / quarantine / remove on subjects that
+// are neither posts (decide_reviewed_post_v1) nor seed assets. It applies the
+// subject-aware guard's code preservation, and routes an admission-held subject
+// through the database's human-decision function so a human clear has exactly
+// the effects of an automated release (contract §3.4). A release never falls
+// back to a direct write; a stricter decision may, when that function is not
+// yet on the database, because the database admits stricter writes.
+const CONTENT_DECISION_SHAPES = Object.freeze({
+  clear: { visibility: VISIBILITY_STATES.VISIBLE, decision: DECISION_STATES.CLEAN, human: HUMAN_DECISIONS.CLEAR },
+  "soft-hide": { visibility: VISIBILITY_STATES.SOFT_HIDDEN, decision: DECISION_STATES.ACTIONED, human: HUMAN_DECISIONS.HOLD },
+  quarantine: { visibility: VISIBILITY_STATES.QUARANTINED, decision: DECISION_STATES.PENDING_REVIEW, human: HUMAN_DECISIONS.HOLD },
+  remove: { visibility: VISIBILITY_STATES.REMOVED, decision: DECISION_STATES.ACTIONED, human: HUMAN_DECISIONS.REFUSE },
+});
+
+async function applyGuardedContentDecision({ actor, sessionId, action, subjectType, subjectId, prev, reasonCodes = [], note = "",
+  restricted = false, ipAddress = null }) {
+  const shape = CONTENT_DECISION_SHAPES[action];
+  if (!shape) throw Object.assign(new Error("Invalid action"), { status: 400 });
+  const marker = admissionMarkerOf(prev);
+  if (marker) {
+    try {
+      // `restricted`: the guard already proved a safety operator is deciding a
+      // restricted subject; the database re-checks the tier (restricted path).
+      const result = await decideHeldAdmission({
+        marker, decision: shape.human, actor, sessionId, reasonCodes, note, ipAddress,
+        restricted: restricted && isTierAtLeast(actor?.tier, PRIVILEGE_TIERS.ADMIN),
+      });
+      if (result.released) wakeMediaReleaseDrainer();
+      const updated = result.subjectState || await repository.getSubjectState(subjectType, subjectId);
+      return { updated, viaAdmission: true, replayed: result.replayed };
+    } catch (err) {
+      if (!(err?.code === "admission_decision_unavailable" && action !== "clear")) throw err;
+      logger.warn({ subjectType, action, context: "privilegeRouter.admissionDecision" },
+        "Human media decision function unavailable; applying the stricter decision directly");
+    }
+  }
+  const updates = action === "clear"
+    ? {
+      visibility_state: shape.visibility,
+      decision_state: shape.decision,
+      // Clear leaves actioned_by empty, so without this an automated result
+      // from a job queued before the approval (a retry or a re-queued claim)
+      // re-held what a person had just approved. The worker skips such jobs;
+      // jobs queued later, for new content, are still screened.
+      metadata: { ...(prev.metadata || {}), humanClearedAt: new Date().toISOString(), humanClearedBy: actor.id },
+    }
+    : {
+      visibility_state: shape.visibility,
+      decision_state: shape.decision,
+      // A restricted child-safety code is never overwritten by a relabel.
+      reason_codes: preserveRestrictedCodes(prev.reason_codes, reasonCodes),
+      actioned_by: actor.id,
+    };
+  const updated = await repository.updateSubjectState(subjectType, subjectId, updates);
+  return { updated, viaAdmission: false };
+}
+
+/** Fail-closed intent audit before a decision on a restricted child-safety subject. */
+async function recordRestrictedDecisionIntent({ req, actionType, subjectType, subjectId, action }) {
+  await recordDecisionAudit({
+    actorAccountId: req.privilegedActor.id,
+    actorTier: req.privilegedActor.tier,
+    actionType,
+    targetType: PRIV_AUDIT_TARGETS.CONTENT,
+    targetId: `${subjectType}:${subjectId}`,
+    payload: { phase: "authorized", restrictedChildSafety: true, action },
+    ipAddress: req.ip,
+    sessionId: req.privilegedSession?.id || null,
+  }, { required: true });
 }
 
 function applyNoStoreHeaders(res) {
@@ -659,7 +777,10 @@ function enrichVerdictChain(events) {
 const QUEUE_FACETS = Object.freeze({
   subjectTypes: ALL_SUBJECT_TYPES,
   origins: QUEUE_ORIGIN_VOCABULARY,
-  reasonCodes: ALL_REASON_CODES,
+  // Queue rows carry worker-emitted codes (violent_imagery, coverage_incomplete,
+  // csam_match, ...) as well as reportable ones, so the queue filter offers and
+  // accepts the emitted vocabulary. Reports keep the reportable one.
+  reasonCodes: EMITTED_REASON_CODES,
   sorts: QUEUE_SORT_VOCABULARY,
 });
 
@@ -671,7 +792,7 @@ router.get("/queue/pending", async (req, res) => {
     const subjectType = parseEnum(req.query.subjectType, ALL_SUBJECT_TYPES);
     const assignedTo = parseIdentifier(req.query.assignedTo);
     const origin = parseEnum(req.query.origin, QUEUE_ORIGIN_VOCABULARY);
-    const reasonCode = parseEnum(req.query.reasonCode, ALL_REASON_CODES);
+    const reasonCode = parseEnum(req.query.reasonCode, EMITTED_REASON_CODES);
     const sort = parseEnum(req.query.sort, QUEUE_SORT_VOCABULARY, "time-desc");
 
     const result = await repository.listByDecisionState(DECISION_STATES.PENDING_REVIEW, {
@@ -699,7 +820,7 @@ router.get("/queue/flagged", async (req, res) => {
     const assignedTo = parseIdentifier(req.query.assignedTo);
     const subjectType = parseEnum(req.query.subjectType, ALL_SUBJECT_TYPES);
     const origin = parseEnum(req.query.origin, QUEUE_ORIGIN_VOCABULARY);
-    const reasonCode = parseEnum(req.query.reasonCode, ALL_REASON_CODES);
+    const reasonCode = parseEnum(req.query.reasonCode, EMITTED_REASON_CODES);
     const sort = parseEnum(req.query.sort, QUEUE_SORT_VOCABULARY, "time-desc");
 
     const result = await repository.listByDecisionState(DECISION_STATES.FLAGGED, {
@@ -781,6 +902,92 @@ router.get("/queue/item/:subjectType/:subjectId/media/:index", async (req, res) 
   return serveSubjectMediaForReview(req, res);
 });
 
+// ─── Held media (media admissions, every subject type) ──────────────
+//
+// Slot admissions (profile/persona pictures, board covers, Verse visuals,
+// Resources, group avatars) have no queue row; this is where a person sees
+// and decides them. heldMediaService.js has the rules.
+
+router.get("/held-media", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    assertCan(req.privilegedActor, "review_queue");
+    const { limit, offset } = parsePage(req.query);
+    const view = parseEnum(req.query.view, HELD_MEDIA_VIEWS, "open");
+    const subjectType = parseEnum(req.query.subjectType, HELD_MEDIA_SUBJECT_TYPES);
+    const result = await listHeldMedia({ view, subjectType, limit, offset });
+    return res.json({
+      items: result.items,
+      count: result.items.length,
+      page: describePage({ items: result.items, total: result.total, limit, offset }),
+      facets: { views: HELD_MEDIA_VIEWS, subjectTypes: HELD_MEDIA_SUBJECT_TYPES },
+      appliedFilters: { view, subjectType },
+      checkingThresholdSeconds: result.checkingThresholdSeconds,
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+router.get("/held-media/:admissionId", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    assertCan(req.privilegedActor, "review_queue");
+    const held = await getHeldMedia(req.params.admissionId);
+    if (!held) return res.status(404).json({ error: "Held media not found", code: "admission_not_found" });
+    const mediaReview = await describeAdmissionMediaReview({ actor: req.privilegedActor, admission: held.row });
+    return res.json({ item: held.item, mediaReview });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+// Private review bytes for one object an open admission names. Same rules,
+// headers and audit as the queue's media route; every refusal is a 404.
+router.get("/held-media/:admissionId/media/:index", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_subject_media", { sessionId: req.privilegedSession?.id });
+  } catch {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(404).json({ ok: false, error: "MEDIA_NOT_FOUND" });
+  }
+  return serveAdmissionMediaForReview(req, res);
+});
+
+router.post("/held-media/:admissionId/decision", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    const decision = String(req.body?.decision || "");
+    const capability = DECISION_CAPABILITY[decision];
+    if (!capability) return res.status(400).json({ error: "Choose clear, hold or refuse.", code: "invalid_review_action" });
+    assertCan(req.privilegedActor, capability);
+    const result = await decideHeldMedia({
+      actor: req.privilegedActor,
+      sessionId: req.privilegedSession?.id,
+      admissionId: req.params.admissionId,
+      decision,
+      revision: req.body?.revision,
+      reasonCodes: req.body?.reasonCodes,
+      note: typeof req.body?.note === "string" ? req.body.note : "",
+      ipAddress: req.ip,
+      recordRestrictedIntent: ({ subjectType, subjectId }) => recordRestrictedDecisionIntent({
+        req, actionType: PRIV_AUDIT_ACTIONS.CONTENT_CLEARED, subjectType, subjectId, action: "clear",
+      }),
+    });
+    if (result.released) wakeMediaReleaseDrainer();
+    return res.json({
+      admissionId: result.admissionId,
+      decision: result.decision,
+      outcome: result.outcome,
+      released: result.released,
+      replayed: result.replayed,
+      auditId: result.auditId,
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code, ...(err.details ? { details: err.details } : {}) });
+  }
+});
+
 // ─── Moderation Actions ─────────────────────────────────────────────
 
 router.post("/actions/clear", async (req, res) => {
@@ -788,7 +995,27 @@ router.post("/actions/clear", async (req, res) => {
     const { subjectType, subjectId, note = "" } = req.body;
     assertCan(req.privilegedActor, "clear_content");
 
+    // Subject-aware gate: an open child-safety case blocks every tier; a
+    // restricted code needs a safety operator, whose decision is audited
+    // before it takes effect (fail closed).
+    const current = await repository.getSubjectState(subjectType, subjectId);
+    const guard = await assertMayDecideSubject({ actor: req.privilegedActor, action: "clear", subjectType, subjectId, state: current });
+    if (guard.restricted) {
+      await recordRestrictedDecisionIntent({ req, actionType: PRIV_AUDIT_ACTIONS.CONTENT_CLEARED, subjectType, subjectId, action: "clear" });
+    }
+
     if (subjectType === SUBJECT_TYPES.POST) {
+      // decide_reviewed_post_v1 is the ORDINARY path and refuses a restricted
+      // post for every tier. A safety operator clears a restricted post that
+      // carries an open admission through the restricted review path.
+      if (guard.restricted && admissionMarkerOf(current) && isTierAtLeast(req.privilegedActor.tier, PRIVILEGE_TIERS.ADMIN)) {
+        const decision = await applyGuardedContentDecision({
+          actor: req.privilegedActor, sessionId: req.privilegedSession.id, action: "clear", subjectType, subjectId,
+          prev: current, note, restricted: true, ipAddress: req.ip,
+        });
+        neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, "clear");
+        return res.json({ updated: decision.updated, admissionDecision: "clear" });
+      }
       const result = await decideReviewedPost({
         postId: subjectId, action: "clear", expectedReviewVersion: req.body.expectedReviewVersion,
         actor: req.privilegedActor, sessionId: req.privilegedSession.id, ipAddress: req.ip, note,
@@ -801,6 +1028,7 @@ router.post("/actions/clear", async (req, res) => {
     let updated;
     let previousState;
     let newState;
+    let viaAdmission = false;
 
     if (isSeedAssetSubjectType(subjectType)) {
       const seedResult = await applySeedAssetModerationAction({
@@ -821,51 +1049,51 @@ router.post("/actions/clear", async (req, res) => {
         note,
       });
     } else {
-      prev = await repository.getSubjectState(subjectType, subjectId);
+      prev = current;
       if (!prev) return res.status(404).json({ error: "Subject not found" });
 
-      updated = await repository.updateSubjectState(subjectType, subjectId, {
-        visibility_state: VISIBILITY_STATES.VISIBLE,
-        decision_state: DECISION_STATES.CLEAN,
-        // Clear leaves actioned_by empty, so without this an automated result
-        // from a job queued before the approval (a retry or a re-queued claim)
-        // re-held what a person had just approved. The worker skips such jobs;
-        // jobs queued later, for new content, are still screened.
-        metadata: { ...(prev.metadata || {}), humanClearedAt: new Date().toISOString(), humanClearedBy: req.privilegedActor.id },
+      const decision = await applyGuardedContentDecision({
+        actor: req.privilegedActor, sessionId: req.privilegedSession.id, action: "clear", subjectType, subjectId, prev, note,
+        restricted: guard.restricted, ipAddress: req.ip,
       });
+      updated = decision.updated;
+      viaAdmission = decision.viaAdmission;
       previousState = buildModerationAuditState(prev, note);
       newState = buildModerationAuditState(updated, note);
     }
 
     neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, "clear");
 
-    recordPrivilegedEvent({
-      subjectType, subjectId,
-      eventType: MOD_EVENT_TYPES.CLEARED,
-      actor: req.privilegedActor,
-      previousState,
-      newState,
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
-
-    auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
-      actionType: PRIV_AUDIT_ACTIONS.CONTENT_CLEARED,
-      targetType: PRIV_AUDIT_TARGETS.CONTENT,
-      targetId: `${subjectType}:${subjectId}`,
-      payload: buildPrivilegeContentPayload({
-        subjectType,
+    // An admission decision wrote its event and audit in its own transaction.
+    if (!viaAdmission) {
+      await recordPrivilegedEvent({
+        subjectType, subjectId,
+        eventType: MOD_EVENT_TYPES.CLEARED,
+        actor: req.privilegedActor,
         previousState,
         newState,
-        note,
-      }),
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
-    return res.json({ updated });
+      await recordDecisionAudit({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.CONTENT_CLEARED,
+        targetType: PRIV_AUDIT_TARGETS.CONTENT,
+        targetId: `${subjectType}:${subjectId}`,
+        payload: buildPrivilegeContentPayload({
+          subjectType,
+          previousState,
+          newState,
+          note,
+        }),
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      });
+    }
+
+    return res.json({ updated, ...(viaAdmission ? { admissionDecision: "clear" } : {}) });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
@@ -873,67 +1101,79 @@ router.post("/actions/clear", async (req, res) => {
 
 router.post("/actions/soft-hide", async (req, res) => {
   try {
-    const { subjectType, subjectId, reasonCodes = [], note = "" } = req.body;
+    const { subjectType, subjectId, note = "" } = req.body;
     assertCan(req.privilegedActor, "soft_hide_content");
+    const reasonCodes = validateHumanReasonCodes(req.body.reasonCodes);
     if (isSeedAssetSubjectType(subjectType)) {
       return res.status(400).json({ error: "Soft-hide is not supported for seed assets" });
     }
 
     const prev = await repository.getSubjectState(subjectType, subjectId);
     if (!prev) return res.status(404).json({ error: "Subject not found" });
+    const guard = await assertMayDecideSubject({ actor: req.privilegedActor, action: "soft-hide", subjectType, subjectId, state: prev });
+    if (guard.restricted) {
+      await recordRestrictedDecisionIntent({ req, actionType: PRIV_AUDIT_ACTIONS.CONTENT_SOFT_HIDDEN, subjectType, subjectId, action: "soft-hide" });
+    }
 
-    const updated = await repository.updateSubjectState(subjectType, subjectId, {
-      visibility_state: VISIBILITY_STATES.SOFT_HIDDEN,
-      decision_state: DECISION_STATES.ACTIONED,
-      reason_codes: reasonCodes.length ? reasonCodes : prev.reason_codes,
-      actioned_by: req.privilegedActor.id,
+    const { updated, viaAdmission } = await applyGuardedContentDecision({
+      actor: req.privilegedActor, sessionId: req.privilegedSession.id, action: "soft-hide", subjectType, subjectId, prev, reasonCodes, note,
+      restricted: guard.restricted, ipAddress: req.ip,
     });
 
     neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, "soft_hide");
 
-    recordPrivilegedEvent({
-      subjectType, subjectId,
-      eventType: MOD_EVENT_TYPES.SOFT_HIDDEN,
-      actor: req.privilegedActor,
-      previousState: buildModerationAuditState(prev, note),
-      newState: buildModerationAuditState(updated, note),
-      reasonCodes,
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
-
-    auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
-      actionType: PRIV_AUDIT_ACTIONS.CONTENT_SOFT_HIDDEN,
-      targetType: PRIV_AUDIT_TARGETS.CONTENT,
-      targetId: `${subjectType}:${subjectId}`,
-      payload: buildPrivilegeContentPayload({
-        subjectType,
+    if (!viaAdmission) {
+      await recordPrivilegedEvent({
+        subjectType, subjectId,
+        eventType: MOD_EVENT_TYPES.SOFT_HIDDEN,
+        actor: req.privilegedActor,
         previousState: buildModerationAuditState(prev, note),
         newState: buildModerationAuditState(updated, note),
         reasonCodes,
-        note,
-      }),
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+
+      await recordDecisionAudit({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.CONTENT_SOFT_HIDDEN,
+        targetType: PRIV_AUDIT_TARGETS.CONTENT,
+        targetId: `${subjectType}:${subjectId}`,
+        payload: buildPrivilegeContentPayload({
+          subjectType,
+          previousState: buildModerationAuditState(prev, note),
+          newState: buildModerationAuditState(updated, note),
+          reasonCodes,
+          note,
+        }),
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      });
+    }
 
     return res.json({ updated });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
 router.post("/actions/quarantine", async (req, res) => {
   try {
-    const { subjectType, subjectId, reasonCodes = [], note = "" } = req.body;
+    const { subjectType, subjectId, note = "" } = req.body;
     assertCan(req.privilegedActor, "quarantine_content");
+    const reasonCodes = validateHumanReasonCodes(req.body.reasonCodes);
+    const current = await repository.getSubjectState(subjectType, subjectId);
+    const guard = await assertMayDecideSubject({ actor: req.privilegedActor, action: "quarantine", subjectType, subjectId, state: current });
+    if (guard.restricted) {
+      await recordRestrictedDecisionIntent({ req, actionType: PRIV_AUDIT_ACTIONS.CONTENT_QUARANTINED, subjectType, subjectId, action: "quarantine" });
+    }
 
     let prev;
     let updated;
     let previousState;
     let newState;
+    let viaAdmission = false;
 
     if (isSeedAssetSubjectType(subjectType)) {
       const seedResult = await applySeedAssetModerationAction({
@@ -955,22 +1195,22 @@ router.post("/actions/quarantine", async (req, res) => {
         note,
       });
     } else {
-      prev = await repository.getSubjectState(subjectType, subjectId);
+      prev = current;
       if (!prev) return res.status(404).json({ error: "Subject not found" });
 
-      updated = await repository.updateSubjectState(subjectType, subjectId, {
-        visibility_state: VISIBILITY_STATES.QUARANTINED,
-        decision_state: DECISION_STATES.PENDING_REVIEW,
-        reason_codes: reasonCodes.length ? reasonCodes : prev.reason_codes,
-        actioned_by: req.privilegedActor.id,
+      const decision = await applyGuardedContentDecision({
+        actor: req.privilegedActor, sessionId: req.privilegedSession.id, action: "quarantine", subjectType, subjectId, prev, reasonCodes, note,
+        restricted: guard.restricted, ipAddress: req.ip,
       });
+      updated = decision.updated;
+      viaAdmission = decision.viaAdmission;
       previousState = buildModerationAuditState(prev, note);
       newState = buildModerationAuditState(updated, note);
     }
 
     neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, "quarantine");
 
-    recordPrivilegedEvent({
+    if (!viaAdmission) await recordPrivilegedEvent({
       subjectType, subjectId,
       eventType: MOD_EVENT_TYPES.QUARANTINED,
       actor: req.privilegedActor,
@@ -981,7 +1221,7 @@ router.post("/actions/quarantine", async (req, res) => {
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
-    auditService.recordAuditEvent({
+    if (!viaAdmission) await recordDecisionAudit({
       actorAccountId: req.privilegedActor.id,
       actorTier: req.privilegedActor.tier,
       actionType: PRIV_AUDIT_ACTIONS.CONTENT_QUARANTINED,
@@ -996,23 +1236,30 @@ router.post("/actions/quarantine", async (req, res) => {
       }),
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+    });
 
     return res.json({ updated });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
 router.post("/actions/remove", async (req, res) => {
   try {
-    const { subjectType, subjectId, reasonCodes = [], note = "" } = req.body;
+    const { subjectType, subjectId, note = "" } = req.body;
     assertCan(req.privilegedActor, "remove_content");
+    const reasonCodes = validateHumanReasonCodes(req.body.reasonCodes);
+    const current = await repository.getSubjectState(subjectType, subjectId);
+    const guard = await assertMayDecideSubject({ actor: req.privilegedActor, action: "remove", subjectType, subjectId, state: current });
+    if (guard.restricted) {
+      await recordRestrictedDecisionIntent({ req, actionType: PRIV_AUDIT_ACTIONS.CONTENT_REMOVED, subjectType, subjectId, action: "remove" });
+    }
 
     let prev;
     let updated;
     let previousState;
     let newState;
+    let viaAdmission = false;
 
     if (isSeedAssetSubjectType(subjectType)) {
       const seedResult = await applySeedAssetModerationAction({
@@ -1034,22 +1281,22 @@ router.post("/actions/remove", async (req, res) => {
         note,
       });
     } else {
-      prev = await repository.getSubjectState(subjectType, subjectId);
+      prev = current;
       if (!prev) return res.status(404).json({ error: "Subject not found" });
 
-      updated = await repository.updateSubjectState(subjectType, subjectId, {
-        visibility_state: VISIBILITY_STATES.REMOVED,
-        decision_state: DECISION_STATES.ACTIONED,
-        reason_codes: reasonCodes.length ? reasonCodes : prev.reason_codes,
-        actioned_by: req.privilegedActor.id,
+      const decision = await applyGuardedContentDecision({
+        actor: req.privilegedActor, sessionId: req.privilegedSession.id, action: "remove", subjectType, subjectId, prev, reasonCodes, note,
+        restricted: guard.restricted, ipAddress: req.ip,
       });
+      updated = decision.updated;
+      viaAdmission = decision.viaAdmission;
       previousState = buildModerationAuditState(prev, note);
       newState = buildModerationAuditState(updated, note);
     }
 
     neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, "remove");
 
-    recordPrivilegedEvent({
+    if (!viaAdmission) await recordPrivilegedEvent({
       subjectType, subjectId,
       eventType: MOD_EVENT_TYPES.REMOVED,
       actor: req.privilegedActor,
@@ -1060,7 +1307,7 @@ router.post("/actions/remove", async (req, res) => {
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
-    auditService.recordAuditEvent({
+    if (!viaAdmission) await recordDecisionAudit({
       actorAccountId: req.privilegedActor.id,
       actorTier: req.privilegedActor.tier,
       actionType: PRIV_AUDIT_ACTIONS.CONTENT_REMOVED,
@@ -1075,11 +1322,11 @@ router.post("/actions/remove", async (req, res) => {
       }),
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+    });
 
     return res.json({ updated });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
@@ -1108,6 +1355,12 @@ router.post("/actions/restore", async (req, res) => {
       ipAddress: req.ip,
       sessionId: req.privilegedSession?.id,
     });
+    const current = await repository.getSubjectState(subjectType, subjectId);
+    const guard = await assertMayDecideSubject({ actor, action: "restore", subjectType, subjectId, state: current });
+    if (guard.restricted) {
+      await recordRestrictedDecisionIntent({ req, actionType: PRIV_AUDIT_ACTIONS.CONTENT_RESTORED, subjectType, subjectId, action: "restore" });
+    }
+    let viaAdmission = false;
 
     if (subjectType === SUBJECT_TYPES.POST) {
       const result = await decideReviewedPost({
@@ -1137,7 +1390,12 @@ router.post("/actions/restore", async (req, res) => {
         actor,
         subjectType,
         subjectId,
+        sessionId: req.privilegedSession?.id || null,
+        note,
+        restricted: guard.restricted,
+        ipAddress: req.ip,
       });
+      viaAdmission = restoreResult.viaAdmission === true;
       prev = restoreResult.prev;
       updated = restoreResult.updated;
       restoredOwnDecision = restoreResult.restoredOwnDecision;
@@ -1145,7 +1403,7 @@ router.post("/actions/restore", async (req, res) => {
       newState = buildModerationAuditState(updated, note);
     }
 
-    recordPrivilegedEvent({
+    if (!viaAdmission) await recordPrivilegedEvent({
       subjectType, subjectId,
       eventType: MOD_EVENT_TYPES.RESTORED,
       actor,
@@ -1155,7 +1413,7 @@ router.post("/actions/restore", async (req, res) => {
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
-    auditService.recordAuditEvent({
+    if (!viaAdmission) await recordDecisionAudit({
       actorAccountId: actor.id,
       actorTier: actor.tier,
       actionType: PRIV_AUDIT_ACTIONS.CONTENT_RESTORED,
@@ -1170,7 +1428,7 @@ router.post("/actions/restore", async (req, res) => {
       }),
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+    });
 
     return res.json({ updated });
   } catch (err) {
@@ -1592,6 +1850,8 @@ router.post("/users/:userId/ban", async (req, res) => {
     const userId = req.params.userId;
     const { reason } = req.body;
 
+    // A restricted child-safety code already on the account is kept.
+    const priorProfileState = await repository.getSubjectState("user_profile", String(userId));
     await repository.upsertSubjectState({
       subjectType: "user_profile",
       subjectId: String(userId),
@@ -1599,7 +1859,7 @@ router.post("/users/:userId/ban", async (req, res) => {
       ownerUserId: Number(userId),
       visibilityState: VISIBILITY_STATES.REMOVED,
       decisionState: DECISION_STATES.ACTIONED,
-      reasonCodes: [reason || "other"],
+      reasonCodes: preserveRestrictedCodes(priorProfileState?.reason_codes, [reason || "other"]),
       actionedBy: req.privilegedActor.id,
       metadata: { ban_type: "permanent" },
     });
@@ -1642,6 +1902,8 @@ router.post("/users/:userId/suspend", async (req, res) => {
     const days = Math.max(1, Math.min(365, parseInt(duration_days) || 7));
     const suspendedUntil = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
 
+    // A restricted child-safety code already on the account is kept.
+    const priorProfileState = await repository.getSubjectState("user_profile", String(userId));
     await repository.upsertSubjectState({
       subjectType: "user_profile",
       subjectId: String(userId),
@@ -1649,7 +1911,7 @@ router.post("/users/:userId/suspend", async (req, res) => {
       ownerUserId: Number(userId),
       visibilityState: VISIBILITY_STATES.REMOVED,
       decisionState: DECISION_STATES.ACTIONED,
-      reasonCodes: [reason || "other"],
+      reasonCodes: preserveRestrictedCodes(priorProfileState?.reason_codes, [reason || "other"]),
       actionedBy: req.privilegedActor.id,
       metadata: { ban_type: "suspension", suspended_until: suspendedUntil },
     });
@@ -1697,6 +1959,14 @@ router.post("/users/:userId/lift-ban", async (req, res) => {
     } else {
       assertCan(actor, "lift_any_ban");
     }
+    const guard = await assertMayDecideSubject({ actor, action: "lift_ban", subjectType: "user_profile", subjectId: String(userId), state: prev });
+    if (guard.restricted) {
+      await recordDecisionAudit({
+        actorAccountId: actor.id, actorTier: actor.tier, actionType: PRIV_AUDIT_ACTIONS.USER_BAN_LIFTED,
+        targetType: PRIV_AUDIT_TARGETS.USER, targetId: userId,
+        payload: { phase: "authorized", restrictedChildSafety: true }, ipAddress: req.ip, sessionId: req.privilegedSession.id,
+      }, { required: true });
+    }
 
     await repository.updateSubjectState("user_profile", String(userId), {
       visibility_state: VISIBILITY_STATES.VISIBLE,
@@ -1704,7 +1974,7 @@ router.post("/users/:userId/lift-ban", async (req, res) => {
       actioned_by: actor.id,
     });
 
-    auditService.recordAuditEvent({
+    await recordDecisionAudit({
       actorAccountId: actor.id,
       actorTier: actor.tier,
       actionType: PRIV_AUDIT_ACTIONS.USER_BAN_LIFTED,
@@ -1713,7 +1983,7 @@ router.post("/users/:userId/lift-ban", async (req, res) => {
       payload: { liftedOwnBan: isOwnBan },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+    });
 
     return res.json({ banLifted: true });
   } catch (err) {
@@ -3376,13 +3646,27 @@ router.post("/appeals/:appealId/overturn", async (req, res) => {
   try {
     await assertAppealActionAuthority(req.privilegedActor, req.params.appealId);
     const { notes } = req.body;
+    // Overturning is a lowering decision: the child-safety guard applies.
+    const { data: appealSubject, error: appealSubjectError } = await supabase
+      .from("appeal_submissions").select("subject_type, subject_id").eq("id", req.params.appealId).maybeSingle();
+    if (appealSubjectError || !appealSubject) return res.status(404).json({ error: "Appeal not found" });
+    const appealState = await repository.getSubjectState(appealSubject.subject_type, appealSubject.subject_id);
+    const appealGuard = await assertMayDecideSubject({
+      actor: req.privilegedActor, action: "overturn",
+      subjectType: appealSubject.subject_type, subjectId: appealSubject.subject_id, state: appealState,
+    });
+    if (appealGuard.restricted) {
+      await recordRestrictedDecisionIntent({ req, actionType: PRIV_AUDIT_ACTIONS.APPEAL_OVERTURNED,
+        subjectType: appealSubject.subject_type, subjectId: appealSubject.subject_id, action: "overturn" });
+    }
     let reviewedReplay = false;
     const appeal = await appealService.overturnAppeal(req.params.appealId, notes, req.privilegedActor, {
       expectedReviewVersion: req.body.expectedReviewVersion, sessionId: req.privilegedSession.id, ipAddress: req.ip,
+      restricted: appealGuard.restricted,
       onReviewedDecision: (result) => { reviewedReplay = result.replayed === true; },
     });
 
-    if (!reviewedReplay) auditService.recordAuditEvent({
+    if (!reviewedReplay) await recordDecisionAudit({
       actorAccountId: req.privilegedActor.id,
       actorTier: req.privilegedActor.tier,
       actionType: PRIV_AUDIT_ACTIONS.APPEAL_OVERTURNED,
@@ -3391,7 +3675,7 @@ router.post("/appeals/:appealId/overturn", async (req, res) => {
       payload: { notes },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+    });
 
     return res.json({ appeal });
   } catch (err) {
@@ -3651,8 +3935,9 @@ router.get("/users/:userId/detail", async (req, res) => {
 router.post("/actions/batch", async (req, res) => {
   try {
     assertCan(req.privilegedActor, "batch_action");
-    const { action, items, reasonCodes = [], note = "" } = req.body;
+    const { action, items, note = "" } = req.body;
     const actor = req.privilegedActor;
+    const reasonCodes = validateHumanReasonCodes(req.body.reasonCodes);
 
     if (!action || !items || !Array.isArray(items)) {
       return res.status(400).json({ error: "Missing action or items array" });
@@ -3685,6 +3970,22 @@ router.post("/actions/batch", async (req, res) => {
         let prev;
         let previousState;
         let newState;
+        let viaAdmission = false;
+
+        // A child-safety item is never decided in bulk: an open case blocks
+        // lowering for every tier, and a restricted item needs a single,
+        // individually audited decision by a safety operator.
+        const itemState = await repository.getSubjectState(item.subjectType, item.subjectId);
+        const guard = await assertMayDecideSubject({
+          actor, action: action === "clear" ? "batch_clear" : action,
+          subjectType: item.subjectType, subjectId: item.subjectId, state: itemState,
+        });
+        if (guard.restricted) {
+          results.push({ ...item, success: false, code: "child_safety_single_decision_required", status: 409,
+            error: "Child-safety items are decided one at a time" });
+          failed++;
+          continue;
+        }
 
         if (action === "clear" && item.subjectType === SUBJECT_TYPES.POST) {
           const result = await decideReviewedPost({ postId: item.subjectId, action: "clear",
@@ -3721,23 +4022,27 @@ router.post("/actions/batch", async (req, res) => {
             note,
           });
         } else {
-          prev = await repository.getSubjectState(item.subjectType, item.subjectId);
+          prev = itemState;
           if (!prev) { results.push({ ...item, success: false, error: "Not found" }); failed++; continue; }
 
-          const updated = await repository.updateSubjectState(item.subjectType, item.subjectId, {
-            visibility_state: mapping.v,
-            decision_state: mapping.d,
-            reason_codes: reasonCodes.length ? reasonCodes : prev.reason_codes,
-            actioned_by: actor.id,
+          // The same write path as the single actions: a batch clear records
+          // humanClearedAt like a single clear, codes are preserved, and an
+          // admission-held item goes through the human-decision function.
+          const decision = await applyGuardedContentDecision({
+            actor, sessionId: req.privilegedSession.id, action,
+            subjectType: item.subjectType, subjectId: item.subjectId, prev, reasonCodes, note, ipAddress: req.ip,
           });
+          const updated = decision.updated;
+          viaAdmission = decision.viaAdmission;
           previousState = buildModerationAuditState(prev, note);
           newState = buildModerationAuditState(updated, note);
 
           neutralizeSelfVerseAdaptiveFootprint(item.subjectType, item.subjectId, action === "soft-hide" ? "soft_hide" : action);
         }
 
-        // Individual audit entry per item (per brief requirement)
-        recordPrivilegedEvent({
+        // Individual audit entry per item (per brief requirement). An
+        // admission decision wrote its own, in its transaction.
+        if (!viaAdmission) await recordPrivilegedEvent({
           subjectType: item.subjectType, subjectId: item.subjectId,
           eventType: mapping.e, actor,
           previousState,
@@ -3745,7 +4050,7 @@ router.post("/actions/batch", async (req, res) => {
           reasonCodes, ipAddress: req.ip, sessionId: req.privilegedSession.id,
         }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
-        auditService.recordAuditEvent({
+        if (!viaAdmission) await recordDecisionAudit({
           actorAccountId: actor.id, actorTier: actor.tier,
           actionType: mapping.a, targetType: PRIV_AUDIT_TARGETS.CONTENT,
           targetId: `${item.subjectType}:${item.subjectId}`,
@@ -3758,7 +4063,7 @@ router.post("/actions/batch", async (req, res) => {
             extra: { batchAction: true },
           }),
           ipAddress: req.ip, sessionId: req.privilegedSession.id,
-        }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+        });
 
         results.push({ ...item, success: true });
         processed++;
@@ -3770,7 +4075,7 @@ router.post("/actions/batch", async (req, res) => {
 
     return res.json({ processed, failed, results });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 

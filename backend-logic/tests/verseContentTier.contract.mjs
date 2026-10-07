@@ -66,9 +66,12 @@ check("STANDARD does not soften anything", () => {
 });
 
 // ── the mature tier, when it is eventually reachable ─────────────────────────
-check("MATURE permits a purely adult-content verdict", () => {
+// Changed deliberately (media-safety M09.3): a relaxation is an UPWARD
+// classification, never a pass. `pass` would publish unclassified material.
+check("MATURE turns a purely adult-content verdict into classify_mature, never pass", () => {
   const out = applyTier("remove", ["adult_policy_violation"], CONTENT_TIERS.MATURE);
-  assert.equal(out.action, "pass");
+  assert.equal(out.action, "classify_mature");
+  assert.notEqual(out.action, "pass");
   assert.equal(out.relaxedBy, CONTENT_TIERS.MATURE);
 });
 

@@ -60,7 +60,98 @@ export const REASON_CODES = {
   OTHER: "other",
 };
 
+// The REPORTABLE vocabulary: what a member may choose when filing a report and
+// what a moderator may attach by hand. `content_reports.reason_code` carries a
+// CHECK over these values, so a system-only code below must never be added
+// here — a member must not be able to file a report "as" a specialist match.
 export const ALL_REASON_CODES = Object.values(REASON_CODES);
+
+// ─── System-emitted reason codes (media safety, contract §2) ────────────────
+// Written by the screening worker, the publication gate and the admission
+// ledger, never chosen by a member. They live in
+// `moderation_subject_state.reason_codes` (jsonb, no CHECK) and in
+// `moderation_events.reason_codes`. The Python mirror is
+// `embed-worker/media_policy.py`; keep the spellings identical.
+export const SYSTEM_REASON_CODES = Object.freeze({
+  // Classifier output for violence. Replaces the old violence → credible_threat
+  // mapping: `credible_threat` stays a user-report and text reason only.
+  VIOLENT_IMAGERY: "violent_imagery",
+  // Operational, not a policy finding: the item is held because a check could
+  // not be completed, not because anything was found.
+  SCREENING_UNAVAILABLE: "screening_unavailable",
+  COVERAGE_INCOMPLETE: "coverage_incomplete",
+  UNSUPPORTED_MEDIA_CLASS: "unsupported_media_class",
+  REQUIRED_CAPABILITY_UNAVAILABLE: "required_capability_unavailable",
+  EXTERNAL_MEDIA_UNVERIFIED: "external_media_unverified",
+  // Child safety. Only a specialist capability (PhotoDNA, CSAI Match, Content
+  // Safety API) or a person may produce these; a general classifier never does.
+  CHILD_SAFETY_REVIEW_PRIORITY: "child_safety_review_priority",
+  CSAM_MATCH: "csam_match",
+  CSAM_UNCERTAIN: "csam_uncertain",
+  // LEGACY, NEVER EMITTED AGAIN. It was raised from a general adult-content
+  // score, which is not a child-safety finding. Historic holds keep it, so it
+  // stays in the restricted and floor sets and nothing about them is relabelled.
+  CSAM_SUSPECTED_DERIVED: "csam_suspected_derived",
+});
+
+/** Codes that exist only for historic rows. A writer emitting one is a defect. */
+export const LEGACY_REASON_CODES = Object.freeze(new Set([
+  SYSTEM_REASON_CODES.CSAM_SUSPECTED_DERIVED,
+]));
+
+/**
+ * Every reason code the system can store or emit: the reportable vocabulary
+ * plus the system codes. Queue and audit FILTERS use this, so filtering by a
+ * worker-emitted code is never silently refused as "unknown".
+ */
+export const EMITTED_REASON_CODES = Object.freeze([
+  ...new Set([...ALL_REASON_CODES, ...Object.values(SYSTEM_REASON_CODES)]),
+]);
+
+/**
+ * THE ONE RESTRICTED CHILD-SAFETY SET (contract §2).
+ *
+ * The worker, the queue filters, the clear/restore guards and byte withholding
+ * all read this set. A subject carrying any of these codes:
+ *   - is never served as bytes to anyone, at any tier, through the ordinary
+ *     review viewer;
+ *   - cannot be cleared or restored by an ordinary moderator;
+ *   - is handled through the child-safety case workflow only.
+ */
+export const CHILD_SAFETY_RESTRICTED_CODES = Object.freeze(new Set([
+  REASON_CODES.CSAM,
+  SYSTEM_REASON_CODES.CSAM_MATCH,
+  SYSTEM_REASON_CODES.CSAM_UNCERTAIN,
+  SYSTEM_REASON_CODES.CSAM_SUSPECTED_DERIVED,
+  SYSTEM_REASON_CODES.CHILD_SAFETY_REVIEW_PRIORITY,
+]));
+
+/** Reason codes, from any jsonb shape a state row stores, as a clean string list. */
+export function reasonCodeList(value) {
+  let codes = value;
+  if (typeof codes === "string") {
+    try { codes = JSON.parse(codes); } catch { codes = [codes]; }
+  }
+  if (!Array.isArray(codes)) return [];
+  return codes.map((code) => String(code ?? "").trim()).filter(Boolean);
+}
+
+/** True when any stored code is in the restricted child-safety set. */
+export function hasRestrictedChildSafetyCode(reasonCodes) {
+  return reasonCodeList(reasonCodes).some((code) => CHILD_SAFETY_RESTRICTED_CODES.has(code));
+}
+
+/**
+ * Codes that mean "held because a check could not complete", which a person
+ * may resolve, as opposed to a policy finding. Shown to operators as such.
+ */
+export const OPERATIONAL_HOLD_CODES = Object.freeze(new Set([
+  SYSTEM_REASON_CODES.SCREENING_UNAVAILABLE,
+  SYSTEM_REASON_CODES.COVERAGE_INCOMPLETE,
+  SYSTEM_REASON_CODES.UNSUPPORTED_MEDIA_CLASS,
+  SYSTEM_REASON_CODES.REQUIRED_CAPABILITY_UNAVAILABLE,
+  SYSTEM_REASON_CODES.EXTERNAL_MEDIA_UNVERIFIED,
+]));
 
 // Hard-policy reason codes that trigger immediate action (synchronous)
 export const HARD_POLICY_REASONS = new Set([
@@ -68,6 +159,68 @@ export const HARD_POLICY_REASONS = new Set([
   REASON_CODES.CREDIBLE_THREAT,
   REASON_CODES.ILLEGAL_CONTENT,
 ]);
+
+// ─── Media admission (contract §3.1 / §4.3) ─────────────────────────────────
+
+/** `media_admissions.state` (DB CHECK). */
+export const ADMISSION_STATES = Object.freeze({
+  CHECKING: "checking",
+  AWAITING_REVIEW: "awaiting_review",
+  REFUSED: "refused",
+  RELEASED: "released",
+  CANCELLED: "cancelled",
+  SUPERSEDED: "superseded",
+});
+
+/**
+ * Admission subject types beyond the moderation subject types. The media
+ * admission ledger's `subject_type` CHECK is the moderation subject types plus
+ * these slot-replacement surfaces (contract §3.1, DB migration 01).
+ */
+export const ADMISSION_EXTRA_SUBJECT_TYPES = Object.freeze({
+  BOARD_COVER: "board_cover",
+  VERSE_VISUAL: "verse_visual",
+  VERSE_RESOURCE: "verse_resource",
+  MAIN_GROUP_AVATAR: "main_group_avatar",
+});
+
+/** Every `media_admissions.subject_type` (the ledger's CHECK, exactly). */
+export const ADMISSION_SUBJECT_TYPES = Object.freeze([
+  ...Object.values(SUBJECT_TYPES),
+  ...Object.values(ADMISSION_EXTRA_SUBJECT_TYPES),
+]);
+
+/**
+ * Subjects whose admission installs into a live field on release (a
+ * `pending_target`): the live row keeps its released value meanwhile, so the
+ * held object is named by the admission, not by the row.
+ */
+export const SLOT_ADMISSION_SUBJECT_TYPES = Object.freeze([
+  SUBJECT_TYPES.USER_PROFILE,
+  SUBJECT_TYPES.VERSE_PROFILE,
+  ...Object.values(ADMISSION_EXTRA_SUBJECT_TYPES),
+]);
+
+/** Media classes (contract §1), decided from the authoritative stage MIME. */
+export const MEDIA_CLASSES = Object.freeze({
+  IMAGE: "image",
+  ANIMATED_IMAGE: "animated_image",
+  VIDEO: "video",
+  AUDIO: "audio",
+  PDF: "pdf",
+  TEXT: "text",
+  EXTERNAL: "external",
+  UNKNOWN: "unknown",
+});
+
+/** Capabilities the launch policy `mediaSafety.v1` requires per class. */
+export const MEDIA_CAPABILITIES = Object.freeze({
+  SUITABILITY_IMAGE: "suitability.image",
+  SUITABILITY_VIDEO: "suitability.video",
+  KNOWN_IMAGE: "child_safety.known_image",
+  KNOWN_VIDEO: "child_safety.known_video",
+  CHILD_SAFETY_PRIORITY: "child_safety.priority",
+});
 
 // ─── Report Statuses ────────────────────────────────────────────────
 
@@ -432,6 +585,9 @@ export const MODERATION_PACKET_FIELDS = {
   reportTarget: null,           // populated per-content
   viewerVisibility: "full",     // what current viewer sees
   removalReasonCode: null,      // only for owner/mod contexts
+  // Owner-only, additive (contract §4.3). Absent for everyone else.
+  //   admission: { state: checking|awaiting_review|refused|released, since, reasonCode? }
+  //   review:    { stage: automated|human }
 };
 
 // ─── Normalized Subject Shape (for documentation) ───────────────────

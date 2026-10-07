@@ -74,6 +74,43 @@ const h = vi.hoisted(() => {
     },
   };
 
+  // PostgREST logic trees as the delivery filters use them (media safety):
+  // `a.op.v,and(b.op.v,c.is.null)` — gt/gte/lt/lte/eq on quoted values, is.null,
+  // not.is.null; top-level terms are OR'd, and(...) terms AND'd.
+  const splitTerms = (text) => {
+    const out = []; let depth = 0, start = 0, quoted = false;
+    for (let i = 0; i < text.length; i += 1) {
+      const ch = text[i];
+      if (ch === '"') quoted = !quoted;
+      else if (!quoted && ch === "(") depth += 1;
+      else if (!quoted && ch === ")") depth -= 1;
+      else if (!quoted && ch === "," && depth === 0) { out.push(text.slice(start, i)); start = i + 1; }
+    }
+    out.push(text.slice(start));
+    return out;
+  };
+  const term = (row, t) => {
+    const nested = /^(and|or)\((.*)\)$/.exec(t);
+    if (nested) {
+      const parts = splitTerms(nested[2]);
+      return nested[1] === "and" ? parts.every((p) => term(row, p)) : parts.some((p) => term(row, p));
+    }
+    const m = /^([a-z_]+)\.(not\.is|is|gt|gte|lt|lte|eq)\.(.*)$/.exec(t);
+    if (!m) throw new Error(`db double: unsupported filter ${t}`);
+    const [, column, op, raw] = m;
+    const value = raw.replace(/^"|"$/g, "");
+    const cell = row[column] ?? null;
+    if (op === "is") return cell === null;
+    if (op === "not.is") return cell !== null;
+    if (cell === null) return false;
+    if (op === "gt") return String(cell) > value;
+    if (op === "gte") return String(cell) >= value;
+    if (op === "lt") return String(cell) < value;
+    if (op === "lte") return String(cell) <= value;
+    return String(cell) === value;
+  };
+  state.orMatches = (row, expression) => splitTerms(expression).some((t) => term(row, t));
+
   state.adapter = vi.fn(async ({ subaccount }) => {
     const seatId = Number(subaccount.id);
     await state.work.start(seatId);
@@ -105,6 +142,7 @@ vi.mock("../shared/db.js", () => {
         const excluded = String(extra).replace(/[()"]/g, "").split(",");
         rows = rows.filter((row) => !excluded.includes(String(row[column])));
       } else if (op === "not" && value === "is") rows = rows.filter((row) => (row[column] ?? null) !== extra);
+      else if (op === "or") rows = rows.filter((row) => h.orMatches(row, column));
       else if (op === "order") orders.push([column, value?.ascending !== false]);
       else if (op === "limit") limit = column;
       else if (op === "maybeSingle" || op === "single") single = true;
@@ -152,7 +190,27 @@ vi.mock("../shared/db.js", () => {
     });
     return proxy;
   }
-  return { supabase: { from: (table) => builder(table), rpc: async () => ({ data: null, error: null }) } };
+  // dm_thread_unread_counts_v1 (MEDIA_SAFETY 05): a DM seat's unread read.
+  // Delivered = visible_at set, or NULL with no admission envelope (pre-column);
+  // after the member's read mark; not the seat's own messages.
+  async function rpc(name, args = {}) {
+    if (name !== "dm_thread_unread_counts_v1") return { data: null, error: null };
+    const seatId = Number(args.p_subaccount_id);
+    h.calls.push({ table: "rpc:dm_thread_unread_counts_v1", ops: [["rpc", seatId]], issued: true, settled: false });
+    await h.work.start(seatId);
+    if (h.failingUnreadSeats.has(seatId)) throw new Error(`synthetic dm_messages failure for seat ${seatId}`);
+    const members = (h.tables.dm_members || []).filter((m) => Number(m.subaccount_id) === seatId
+      && (!args.p_thread_ids || args.p_thread_ids.map(String).includes(String(m.thread_id))));
+    const data = members.map((m) => ({
+      thread_id: m.thread_id,
+      unread_count: (h.tables.dm_messages || []).filter((row) => String(row.thread_id) === String(m.thread_id)
+        && Number(row.sender_subaccount_id) !== seatId
+        && (row.visible_at != null || row.media_admission == null)
+        && (!m.last_read_at || (row.visible_at || row.created_at) > m.last_read_at)).length,
+    }));
+    return { data, error: null };
+  }
+  return { supabase: { from: (table) => builder(table), rpc } };
 });
 vi.mock("../roraArch/services/lookIntoCommunicationService.js", () => ({
   listRecipeCommunicationTargets: h.adapter,
@@ -285,14 +343,19 @@ function buildTables() {
     // Every DM thread looks unread at thread level, so every DM seat runs its
     // unread read; the rows decide the count (read history and own replies do
     // not count).
+    // Delivery order (media safety §3.2): an unheld row has visible_at =
+    // created_at; a row held for media screening (visible_at null) is nobody's
+    // unread, so the held row below must never change a count.
     dm_messages: dmSeats.flatMap((seat) => [
-      { thread_id: threadIdOf(seat), sender_subaccount_id: seat.other, created_at: "2026-09-18T08:00:00.000Z" },
-      { thread_id: threadIdOf(seat), sender_subaccount_id: seat.id, created_at: "2026-09-19T09:00:00.000Z" },
+      { thread_id: threadIdOf(seat), sender_subaccount_id: seat.other, created_at: "2026-09-18T08:00:00.000Z", visible_at: "2026-09-18T08:00:00.000Z" },
+      { thread_id: threadIdOf(seat), sender_subaccount_id: seat.id, created_at: "2026-09-19T09:00:00.000Z", visible_at: "2026-09-19T09:00:00.000Z" },
       ...Array.from({ length: seat.unread }, (_, n) => ({
         thread_id: threadIdOf(seat),
         sender_subaccount_id: seat.other,
         created_at: `2026-09-19T1${n}:00:00.000Z`,
+        visible_at: `2026-09-19T1${n}:00:00.000Z`,
       })),
+      { thread_id: threadIdOf(seat), sender_subaccount_id: seat.other, created_at: "2026-09-19T19:30:00.000Z", visible_at: null, media_admission: { admissionId: "held" } },
     ]),
   };
 }

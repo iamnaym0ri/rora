@@ -17,6 +17,100 @@ import {
 } from "../../verseArch/seedAssetModel.js";
 import { revealForModeration } from "../../roraArch/contracts/protectedConversations.js";
 
+// ─── Media payload helpers ──────────────────────────────────────────────────
+//
+// Every surface spells its media differently: Main posts `{ visualMedia }`,
+// Main DMs `meta.attachments`, Verse DMs `media_url` plus an `attachments`
+// array (Look Into writes both), Verse chat `media_url`, Channel Hub a separate
+// attachment table, profiles a handful of key spellings. A normalizer that
+// reads the wrong spelling produces `media_payload: null` and the media is
+// never examined, which is how DM, Look Into and profile pictures went
+// unscreened. These helpers accept every spelling in use and keep each item's
+// declared type and storage identity together.
+
+function positiveIntOrNull(value) {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+}
+
+function mediaTypeOf(raw) {
+  const type = String(raw || "").trim().toLowerCase();
+  if (!type) return null;
+  if (type === "gif") return "image";
+  return type.split("/")[0] || null;
+}
+
+/** One media item in the queue's shape, or null. Strings are URLs. */
+function mediaItem(entry, fallbackType = null) {
+  if (typeof entry === "string") {
+    const url = entry.trim();
+    return url ? { url, type: fallbackType || null } : null;
+  }
+  if (!entry || typeof entry !== "object") return null;
+  const url = String(entry.url || entry.media_url || entry.image || entry.src || entry.publicUrl || "").trim();
+  const resourceId = entry.resourceId || entry.resource_id || null;
+  if (!url && !resourceId) return null;
+  const item = {
+    url: url || null,
+    type: mediaTypeOf(entry.type || entry.kind || entry.mime || entry.mimeType || entry.media_type) || fallbackType || null,
+  };
+  const mime = entry.mime || entry.mimeType || entry.mime_type || null;
+  if (mime) item.mime = String(mime);
+  for (const [from, to] of [
+    ["storage_provider", "storage_provider"], ["storageProvider", "storage_provider"],
+    ["storage_bucket", "storage_bucket"], ["storageBucket", "storage_bucket"], ["bucket", "storage_bucket"],
+    ["storage_object_key", "storage_object_key"], ["storageObjectKey", "storage_object_key"], ["objectKey", "storage_object_key"],
+    ["sha256", "sha256"], ["objectId", "object_id"], ["mediaId", "object_id"],
+    ["attachmentId", "attachment_id"], ["attachment_id", "attachment_id"], ["stageId", "stage_id"], ["stage_id", "stage_id"],
+  ]) {
+    if (entry[from] != null && item[to] == null) item[to] = entry[from];
+  }
+  if (resourceId) item.resource_id = String(resourceId);
+  return item;
+}
+
+/** Merge media lists, dropping duplicates by URL (or resource id). */
+function mergeMedia(...lists) {
+  const out = [];
+  const seen = new Set();
+  for (const list of lists) {
+    for (const entry of Array.isArray(list) ? list : list ? [list] : []) {
+      const item = mediaItem(entry);
+      if (!item) continue;
+      const key = item.url ? `url:${item.url}` : `resource:${item.resource_id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(item);
+    }
+  }
+  return out.length ? out : null;
+}
+
+/** A stored jsonb array that may arrive as a string. */
+function jsonArray(value) {
+  if (Array.isArray(value)) return value;
+  if (typeof value === "string") {
+    try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch { return []; }
+  }
+  return [];
+}
+
+/** The single `media_url` column most message tables carry, as one item. */
+function mediaUrlItem(row) {
+  const mediaUrl = String(row?.media_url || "").trim();
+  if (!mediaUrl) return null;
+  return {
+    url: mediaUrl,
+    // Default to "image" rather than null: an unlabelled attachment must
+    // still reach an image scanner, and mislabelling a video as an image
+    // costs one wasted scan where skipping it costs a missed violation.
+    type: mediaTypeOf(row.media_type) || "image",
+    storage_provider: row.media_storage_provider || null,
+    storage_bucket: row.media_storage_bucket || null,
+    storage_object_key: row.media_storage_object_key || null,
+  };
+}
+
 /**
  * Normalize a Main post (rora_posts, no verse_type) into moderation subject.
  */
@@ -116,18 +210,27 @@ export function normalizeMainDm(row) {
  * Normalize a Verse DM message (dm_messages).
  */
 export function normalizeVerseDm(row, verseType = null) {
+  // `dm_messages` stores the primary item in `media_url` and (Look Into, and
+  // Verse DMs with several files) the full list in `attachments`. Reading only
+  // `media`/`attachments` left every single-file Verse DM unscanned.
+  const mediaPayload = mergeMedia(jsonArray(row.attachments), row.media, mediaUrlItem(row));
   return {
     subject_type: SUBJECT_TYPES.VERSE_DM_MESSAGE,
     subject_id: String(row.id),
     origin_architecture: ORIGIN_ARCH.VERSE,
     verse_type: verseType,
-    user_id: Number(row.sender_id || row.user_id),
-    verse_subaccount_id: row.sender_subaccount_id ? Number(row.sender_subaccount_id) : null,
+    // `dm_messages` has no user column; callers pass `sender_id`, and the hook
+    // resolves it from the sender persona when they do not. Never NaN.
+    user_id: positiveIntOrNull(row.sender_id || row.user_id),
+    verse_subaccount_id: positiveIntOrNull(row.sender_subaccount_id),
     content_kind: "verse_dm",
     text_payload: row.content || row.body || null,
-    media_payload: row.media || row.attachments || null,
+    media_payload: mediaPayload,
     metadata_snapshot: {
       thread_id: row.thread_id,
+      has_media: !!mediaPayload,
+      // Contract §3.3: the insert-hold admission this row was written under.
+      media_admission: row.media_admission ?? null,
     },
     created_at: row.created_at || new Date().toISOString(),
   };
@@ -149,30 +252,17 @@ export function normalizeVerseDm(row, verseType = null) {
  * so neither path depends on the other's column naming.
  */
 export function normalizeVerseChatMessage(row, verseType = null) {
-  const mediaUrl = String(row.media_url || "").trim();
-  const mediaPayload =
-    row.attachments ||
-    row.media ||
-    (mediaUrl
-      ? [{
-          url: mediaUrl,
-          // Default to "image" rather than null: an unlabelled attachment must
-          // still reach an image scanner, and mislabelling a video as an image
-          // costs one wasted scan where skipping it costs a missed violation.
-          type: String(row.media_type || "image").split("/")[0] || "image",
-          storage_provider: row.media_storage_provider || null,
-          storage_bucket: row.media_storage_bucket || null,
-          storage_object_key: row.media_storage_object_key || null,
-        }]
-      : null);
+  // Channel Hub messages carry their file in `channel_hub_message_attachments`;
+  // the reliable-send hook passes those as `attachments`.
+  const mediaPayload = mergeMedia(jsonArray(row.attachments), row.media, mediaUrlItem(row));
 
   return {
     subject_type: SUBJECT_TYPES.VERSE_CHAT_MESSAGE,
     subject_id: String(row.id),
     origin_architecture: ORIGIN_ARCH.VERSE,
     verse_type: verseType,
-    user_id: Number(row.user_id || row.sender_id),
-    verse_subaccount_id: row.subaccount_id ? Number(row.subaccount_id) : null,
+    user_id: positiveIntOrNull(row.user_id || row.sender_id),
+    verse_subaccount_id: positiveIntOrNull(row.subaccount_id || row.sender_subaccount_id),
     content_kind: "verse_chat",
     text_payload: row.content || row.body || null,
     media_payload: mediaPayload,
@@ -186,6 +276,7 @@ export function normalizeVerseChatMessage(row, verseType = null) {
       channel_id: row.channel_id ?? null,
       verse_id: row.verse_id ?? null,
       has_media: !!mediaPayload,
+      media_admission: row.media_admission ?? null,
     },
     created_at: row.created_at || new Date().toISOString(),
   };
@@ -195,6 +286,20 @@ export function normalizeVerseChatMessage(row, verseType = null) {
  * Normalize a user profile (user_profiles / rora).
  */
 export function normalizeUserProfile(userId, profileData) {
+  const data = profileData || {};
+  const { _textPayload, _mediaPayload, ...snapshot } = data;
+  // The profile writer passes `pfp` / `banner` / `background`; the stored row
+  // uses `profile_picture` / `banner_picture` / `background_image`. Both are
+  // read, plus the hook's explicit payload, so neither spelling goes unscanned.
+  const slotValues = [
+    data.profile_picture, data.pfp, data.profilePicture,
+    data.banner_picture, data.banner,
+    data.background_image, data.background, data.backgroundImage,
+  ].map((value) => (typeof value === "string" ? { url: value, type: "image" } : value));
+  const mediaPayload = mergeMedia(Array.isArray(_mediaPayload) ? _mediaPayload : _mediaPayload ? [_mediaPayload] : [], slotValues);
+  const text = typeof _textPayload === "string" && _textPayload.trim()
+    ? _textPayload
+    : [data.bio, data.name, data.username].filter(Boolean).join(" | ");
   return {
     subject_type: SUBJECT_TYPES.USER_PROFILE,
     subject_id: String(userId),
@@ -203,14 +308,10 @@ export function normalizeUserProfile(userId, profileData) {
     user_id: Number(userId),
     verse_subaccount_id: null,
     content_kind: "profile",
-    text_payload: [profileData.bio, profileData.name, profileData.username]
-      .filter(Boolean)
-      .join(" | "),
-    media_payload: [profileData.profile_picture, profileData.banner_picture]
-      .filter(Boolean)
-      .map((url) => ({ url, type: "image" })),
-    metadata_snapshot: profileData,
-    created_at: profileData.updated_at || new Date().toISOString(),
+    text_payload: text,
+    media_payload: (mediaPayload || []).map((item) => ({ ...item, type: item.type || "image" })),
+    metadata_snapshot: snapshot,
+    created_at: data.updated_at || new Date().toISOString(),
   };
 }
 
@@ -219,6 +320,18 @@ export function normalizeUserProfile(userId, profileData) {
  */
 export function normalizeVerseProfile(row) {
   const pd = row.profiledata || {};
+  // Verse personas store the picture as `pfp` (settings sync, Reader, Channel
+  // Hub descriptors) and older rows as `profilePicture` / `avatarUrl`. Reading
+  // only `profilePicture` meant no Verse profile picture was ever scanned.
+  // Channel Hub/Reader descriptors `{ resourceId }` carry no URL: they are kept
+  // as resource references, and the Resource's own admission gates them.
+  const slotValues = [pd.pfp, pd.profilePicture, pd.avatarUrl, pd.banner, pd.bannerUrl]
+    .map((value) => (typeof value === "string" ? { url: value, type: "image" } : value));
+  const explicit = Array.isArray(row._mediaPayload) ? row._mediaPayload : row._mediaPayload ? [row._mediaPayload] : [];
+  const mediaPayload = mergeMedia(explicit, slotValues);
+  const text = typeof row._textPayload === "string" && row._textPayload.trim()
+    ? row._textPayload
+    : [pd.displayName, pd.bio, pd.tagline].filter(Boolean).join(" | ");
   return {
     subject_type: SUBJECT_TYPES.VERSE_PROFILE,
     subject_id: String(row.id),
@@ -227,8 +340,8 @@ export function normalizeVerseProfile(row) {
     user_id: Number(row.user_id),
     verse_subaccount_id: Number(row.id),
     content_kind: "profile",
-    text_payload: [pd.displayName, pd.bio, pd.tagline].filter(Boolean).join(" | "),
-    media_payload: [pd.profilePicture, pd.banner].filter(Boolean).map((url) => ({ url, type: "image" })),
+    text_payload: text,
+    media_payload: (mediaPayload || []).map((item) => ({ ...item, type: item.type || "image" })),
     metadata_snapshot: pd,
     created_at: row.created_at || new Date().toISOString(),
   };

@@ -135,6 +135,28 @@ import { mutateOwnedComment } from "../shared/commentMutationModel.js";
 import { applyContentAccess, guardSingleContent } from "../roraArch/services/contentAccessService.js";
 import { classifyContent, readEnforcedClassification } from "../roraArch/contracts/contentEligibility.js";
 import { recordPostMediaRestriction } from "../mediaArch/mediaRestrictions.js";
+import {
+  activePolicyVersionId,
+  admissionMode,
+  admissionObjectFromUpload,
+  assertVerseMediaAdmissionReady,
+  attachmentKindForClass,
+  buildVerseMessageAdmission,
+  classifyCommitError,
+  logAdmission,
+  mediaError,
+  requestMediaWorkerDispatch,
+  sendVerseMediaError,
+  VERSE_ADMISSION_SURFACES,
+  withInsertedAdmissionView,
+} from "./shared/verseMediaAdmission.js";
+import { noteMediaAdmissionPending } from "../roraArch/services/mediaReleaseDrainer.js";
+import { admitVerseProfileSlot, sanitizeVerseProfileMediaFields } from "./services/verseProfileMediaAdmission.js";
+import { admitBoardCover, admitVerseVisual, pendingVerseVisuals } from "./services/verseSlotMediaAdmission.js";
+import { checkVerseConfigImages } from "./services/verseConfigMediaGuard.js";
+import { callHandler as callVerseHandlerInProcess } from "./translation/core/requestBridge.mjs";
+// Registers the Verse release effects with the outbox drainer (side effect).
+import "./services/mediaReleaseEffects.js";
 import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../moderationArch/moderation/publicationGate.js";
 import { EDIT_DECISIONS, metadataWithEditGate, screenPostEdit } from "../moderationArch/moderation/publicationEditGate.js";
 import { logger } from "../shared/logger.js";
@@ -777,6 +799,14 @@ async function uploadChatAttachmentWithFallback({ req, file, folder }) {
       storageProvider: "supabase",
       storageBucket: process.env.SUPABASE_MEDIA_BUCKET || "rora-media",
       storageObjectKey: uploaded?.objectKey || null,
+      mediaId: uploaded?.mediaId || null,
+      // The exact staged bytes (re-encoded by prepareUploadBytes), their
+      // authoritative MIME and class: what a media admission binds to.
+      sha256: uploaded?.sha256 || null,
+      mime: uploaded?.mime || null,
+      bytes: uploaded?.bytes ?? null,
+      mediaClass: uploaded?.mediaClass || null,
+      admissionObject: admissionObjectFromUpload(uploaded),
     };
   } catch (bucketErr) {
     logger.warn({ err: bucketErr, context: "uploadChatAttachment" }, "Protected attachment upload failed");
@@ -8915,6 +8945,13 @@ export async function getDmMessages(req, res) {
 /**
  * POST /verses/dm/message
  * body: { verseType, threadId, content?, mediaUrl?, mediaType?, replyToMessageId? }
+ *
+ * Media is admitted privately (contract §3.3): every file is staged, the row
+ * is inserted with `media_admission`, and the DB trigger holds it in the same
+ * transaction. While held there is no doorbell, thread preview or activity
+ * row for recipients; the release outbox performs them exactly once
+ * (verseArch/services/mediaReleaseEffects.js). A client-supplied `mediaUrl`
+ * is unverified external media and is refused.
  */
 export async function sendDmMessage(req, res) {
   try {
@@ -8932,14 +8969,26 @@ export async function sendDmMessage(req, res) {
     const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
     const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(rawVerseId);
     const threadId = String(rawThreadId || "").trim();
-    const mediaUrl = canonicalizeMediaUrl(String(rawMediaUrl || "").trim()) || null;
-    const mediaType = String(rawMediaType || "").trim() || null;
     const replyToMessageId = String(rawReplyToMessageId || "").trim() || null;
     const uploadedFiles = Array.isArray(req.files) ? req.files : [];
+    void rawMediaType;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!threadId) return res.status(400).json({ error: "Missing threadId" });
+    // A URL string is not admitted media: nothing staged it, nothing screened
+    // it, and the byte authority cannot bind it to an object (contract §1).
+    if (String(rawMediaUrl || "").trim()) {
+      return sendVerseMediaError(res, mediaError("external_media_unverified"));
+    }
+    let admissionModeForSend = null;
+    if (uploadedFiles.length) {
+      try {
+        admissionModeForSend = await assertVerseMediaAdmissionReady({ surface: VERSE_ADMISSION_SURFACES.VERSE_DM });
+      } catch (paused) {
+        return sendVerseMediaError(res, paused);
+      }
+    }
 
     const subAcc = await fetchSubAccountUserForRequest({
       userId,
@@ -8985,39 +9034,75 @@ export async function sendDmMessage(req, res) {
 
     const trimmed = typeof content === "string" ? content.trim() : "";
     const hasText = !!trimmed;
-    let uploadedMediaUrl = null;
-    let uploadedMediaType = null;
-    let uploadedStorage = null;
-
-    if (uploadedFiles.length > 0) {
-      const primary = uploadedFiles[0];
-      const folder = `verse/${verseType}/dm/${threadId}`;
-      const uploaded = await uploadChatAttachmentWithFallback({ req, file: primary, folder });
-      uploadedMediaUrl = uploaded?.publicUrl || null;
-      uploadedMediaType = normalizeStoredChatMediaType(uploaded?.mediaType || primary?.mimetype);
-      uploadedStorage = uploaded;
+    const folder = `verse/${verseType}/dm/${threadId}`;
+    const staged = [];
+    // Every file is admitted (multer caps the array at CHAT_ATTACHMENT_LIMITS);
+    // files beyond the first are no longer parsed and silently dropped.
+    for (const file of uploadedFiles) {
+      let uploaded;
+      try {
+        uploaded = await uploadChatAttachmentWithFallback({ req, file, folder });
+      } catch (uploadErr) {
+        if (sendVerseMediaError(res, uploadErr)) return;
+        throw uploadErr;
+      }
+      staged.push({ file, uploaded });
     }
-
-    const finalMediaUrl = uploadedMediaUrl || mediaUrl || null;
-    const finalMediaType = uploadedMediaType || normalizeStoredChatMediaType(mediaType) || null;
+    const attachments = staged.map(({ file, uploaded }) => ({
+      type: attachmentKindForClass(uploaded?.mediaClass, uploaded?.mime || file?.mimetype),
+      url: uploaded?.publicUrl || null,
+      name: file?.originalname || null,
+      size: uploaded?.bytes ?? file?.size ?? null,
+      mime: uploaded?.mime || file?.mimetype || null,
+    }));
+    const primary = staged[0]?.uploaded || null;
+    const finalMediaUrl = primary?.publicUrl || null;
+    const finalMediaType = primary ? normalizeStoredChatMediaType(primary.mediaType || staged[0].file?.mimetype) : null;
     const hasMedia = !!finalMediaUrl;
 
     if (!hasText && !hasMedia) {
       return res.status(400).json({ error: "Message must include content or media" });
     }
     const storedContent = hasText ? trimmed : (hasMedia ? "[attachment]" : null);
+    const admissionObjects = staged.map(({ uploaded }) => uploaded?.admissionObject);
+    const mediaAdmission = hasMedia
+      ? buildVerseMessageAdmission({
+        objects: admissionObjects,
+        mode: admissionModeForSend || admissionMode(),
+        policyVersionId: await activePolicyVersionId(),
+        surface: VERSE_ADMISSION_SURFACES.VERSE_DM,
+      })
+      : null;
+    // Every media submission is written held; the database decides the rest.
+    const held = Boolean(mediaAdmission);
 
-    const msg = await verseModel.insertDmMessage({
-      threadId,
-      senderSubAccId: subAcc.id,
-      content: storedContent,
-      mediaUrl: finalMediaUrl,
-      mediaType: finalMediaType,
-      mediaStorageProvider: uploadedStorage?.storageProvider || null,
-      mediaStorageBucket: uploadedStorage?.storageBucket || null,
-      mediaStorageObjectKey: uploadedStorage?.storageObjectKey || null,
-      replyToMessageId,
-    });
+    let msg;
+    try {
+      msg = await verseModel.insertDmMessage({
+        threadId,
+        senderSubAccId: subAcc.id,
+        content: storedContent,
+        mediaUrl: finalMediaUrl,
+        mediaType: finalMediaType,
+        mediaStorageProvider: primary?.storageProvider || null,
+        mediaStorageBucket: primary?.storageBucket || null,
+        mediaStorageObjectKey: primary?.storageObjectKey || null,
+        replyToMessageId,
+        attachments: attachments.length > 1 ? attachments : null,
+        mediaAdmission,
+      });
+    } catch (insertErr) {
+      // A database answer means nothing committed; no answer means the insert
+      // may have committed, and the client reconciles before retrying.
+      const commit = classifyCommitError(insertErr);
+      if (hasMedia && commit.typed && sendVerseMediaError(res, commit.typed)) return;
+      throw insertErr;
+    }
+    if (held) {
+      logAdmission({ surface: "verse_dm", objects: admissionObjects, outcome: "admitted", held: true });
+      requestMediaWorkerDispatch();
+      noteMediaAdmissionPending();
+    }
 
     // ── Write-time moderation for verse DM ──
     moderateVerseDm({
@@ -9026,7 +9111,21 @@ export async function sendDmMessage(req, res) {
       sender_subaccount_id: subAcc.id,
       content: storedContent,
       thread_id: threadId,
+      attachments: attachments.length ? attachments : msg?.attachments,
+      media_admission: msg?.media_admission || mediaAdmission,
     }, verseType).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+
+    // Auto-mark sender as read using DB server time (avoids clock skew)
+    await supabase.rpc("mark_dm_thread_read", {
+      p_thread_id: threadId,
+      p_subaccount_id: subAcc.id,
+    });
+
+    // A held submission produces no recipient effect: no thread preview, no
+    // activity row, no doorbell. Release performs them once.
+    if (held) {
+      return res.json({ message: withInsertedAdmissionView(projectVerseMessageForResponse(msg), msg, mediaAdmission) });
+    }
 
     // denormalize thread sidebar fields
     const preview = hasText ? trimmed.slice(0, 280) : "[media]";
@@ -9034,12 +9133,6 @@ export async function sendDmMessage(req, res) {
       threadId,
       lastMessageText: preview,
       lastSenderSubAccId: subAcc.id,
-    });
-
-    // Auto-mark sender as read using DB server time (avoids clock skew)
-    await supabase.rpc("mark_dm_thread_read", {
-      p_thread_id: threadId,
-      p_subaccount_id: subAcc.id,
     });
 
     // notify recipients (gated by notifications.dms setting)
@@ -10516,8 +10609,9 @@ export async function sendChatMessage(req, res) {
     const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
     const channelKey = String(rawChannelKey || "").trim();
     const replyToId = String(rawReplyToId || "").trim() || null;
-    const mediaUrl = canonicalizeMediaUrl(String(rawMediaUrl || "").trim()) || null;
-    const mediaType = String(rawMediaType || "").trim() || null;
+    // A URL string is not admitted media (contract §1): refused below.
+    const mediaUrl = String(rawMediaUrl || "").trim() || null;
+    void rawMediaType;
     const effectiveSendVerseId = ctx?.verseId ?? rawSendVerseId ?? null;
     const sendVerseId = effectiveSendVerseId == null
       ? null
@@ -10533,6 +10627,19 @@ export async function sendChatMessage(req, res) {
     }
 
     const text = String(content || "").trim();
+    if (mediaUrl) return sendVerseMediaError(res, mediaError("external_media_unverified"));
+    // `verse_chat_messages` holds one media column, and the byte authority
+    // binds only that column, so a second file can be neither stored nor
+    // served. It is refused with a typed error instead of silently dropped.
+    if (uploadedFiles.length > 1) return sendVerseMediaError(res, mediaError("too_many_files"));
+    let admissionModeForSend = null;
+    if (uploadedFiles.length) {
+      try {
+        admissionModeForSend = await assertVerseMediaAdmissionReady({ surface: VERSE_ADMISSION_SURFACES.VERSE_CHAT });
+      } catch (paused) {
+        return sendVerseMediaError(res, paused);
+      }
+    }
     if (!text && !mediaUrl && uploadedFiles.length === 0) {
       return res.status(400).json({ error: "Missing content" });
     }
@@ -10705,14 +10812,32 @@ export async function sendChatMessage(req, res) {
       const primary = uploadedFiles[0];
       const channelFolderKey = String(resolvedChannelKey || channelKey).replace(/[^a-zA-Z0-9_-]/g, "_");
       const folder = `verse/${effectiveVerseType}/chat/${channelFolderKey}`;
-      const uploaded = await uploadChatAttachmentWithFallback({ req, file: primary, folder });
+      let uploaded;
+      try {
+        uploaded = await uploadChatAttachmentWithFallback({ req, file: primary, folder });
+      } catch (uploadErr) {
+        if (sendVerseMediaError(res, uploadErr)) return;
+        throw uploadErr;
+      }
       uploadedMediaUrl = uploaded?.publicUrl || null;
       uploadedMediaType = normalizeStoredChatMediaType(uploaded?.mediaType || primary?.mimetype);
       uploadedStorage = uploaded;
     }
-    const finalMediaUrl = uploadedMediaUrl || mediaUrl || null;
-    const finalMediaType = uploadedMediaType || normalizeStoredChatMediaType(mediaType) || null;
+    const finalMediaUrl = uploadedMediaUrl || null;
+    const finalMediaType = uploadedMediaType || null;
     const storedContent = text || (finalMediaUrl ? "[attachment]" : null);
+    // Contract §3.3: the row carries its admission and the DB trigger holds it
+    // in the insert's transaction. A held message rings no doorbell and is not
+    // counted as published until release.
+    const mediaAdmission = uploadedStorage?.admissionObject
+      ? buildVerseMessageAdmission({
+        objects: [uploadedStorage.admissionObject],
+        mode: admissionModeForSend || admissionMode(),
+        policyVersionId: await activePolicyVersionId(),
+        surface: VERSE_ADMISSION_SURFACES.VERSE_CHAT,
+      })
+      : null;
+    const held = Boolean(mediaAdmission);
 
     const msg = resolvedRoomId != null
       ? await verseModel.sendRoomMessageByRoomId({
@@ -10729,6 +10854,7 @@ export async function sendChatMessage(req, res) {
           mediaStorageObjectKey: uploadedStorage?.storageObjectKey || null,
           channelId:      resolvedChannelId,
           recipeInstanceId: resolvedRecipeInstanceId,
+          mediaAdmission,
         })
       : await verseModel.sendRoomMessage({
           verseType:      effectiveVerseType,
@@ -10741,7 +10867,14 @@ export async function sendChatMessage(req, res) {
           mediaStorageProvider: uploadedStorage?.storageProvider || null,
           mediaStorageBucket: uploadedStorage?.storageBucket || null,
           mediaStorageObjectKey: uploadedStorage?.storageObjectKey || null,
+          mediaAdmission,
         });
+
+    if (held) {
+      logAdmission({ surface: "verse_chat", objects: [uploadedStorage.admissionObject], outcome: "admitted", held: true });
+      requestMediaWorkerDispatch();
+      noteMediaAdmissionPending();
+    }
 
     // Write-time moderation for verse chat message
     moderateVerseChatMessage({
@@ -10750,6 +10883,8 @@ export async function sendChatMessage(req, res) {
       subaccount_id: subAcc.id,
       content: storedContent,
       chat_id: resolvedChannelKey,
+      verse_id: sendVerseId,
+      media_admission: msg?.media_admission || mediaAdmission,
     }, {
       verseType: effectiveVerseType,
       verseId: sendVerseId,
@@ -10776,7 +10911,8 @@ export async function sendChatMessage(req, res) {
     // two shapes of the same write and both land here.
     // Track A / A2c — a message is published the moment it is sent; it has no
     // private state to leave. Write-once per message id.
-    void noteMessagePublication({
+    // A held message is not published yet: the release effect records it.
+    if (!held) void noteMessagePublication({
       verseId: sendVerseId,
       messageId: msg?.id,
       userId,
@@ -10800,14 +10936,16 @@ export async function sendChatMessage(req, res) {
     // idempotent reliable replay. Numeric coordinates come only from the
     // authority/routing work above; channelKey-only legacy lanes deliberately
     // remain polling-only because the frozen topic grammar cannot name them.
-    emitVerseChatChanged({
-      verseId: sendVerseRow?.id ?? sendVerseId,
-      roomId: resolvedRoomId,
-      channelId: resolvedChannelId,
-    });
+    if (!held) {
+      emitVerseChatChanged({
+        verseId: sendVerseRow?.id ?? sendVerseId,
+        roomId: resolvedRoomId,
+        channelId: resolvedChannelId,
+      });
+    }
 
     return res.json({
-      message: projectVerseMessageForResponse(msg),
+      message: withInsertedAdmissionView(projectVerseMessageForResponse(msg), msg, mediaAdmission),
       routing: {
         requestedChannelKey: String(channelKey),
         resolvedChannelKey,
@@ -13678,12 +13816,23 @@ export async function createAestheticPost(req, res) {
     // state reads as visible, so a hook that runs after the commit leaves a
     // window in which anything is public. Refused content is never written;
     // held content carries a block the insert trigger materialises atomically.
+    // Resource images (Reader / Atlas / Discovery Loop) were resolved above to
+    // this Verse's admitted (`clean`) Resources only; the gate records them as
+    // gated media. Media items are classified by their staged MIME and bound
+    // to their digests (stage lookup scoped to this author).
+    const referencedResourceIds = [
+      ...(readerMeta?.resourceIds || []), readerMeta?.coverResourceId,
+      ...(collectionAtlasMeta?.resourceIds || []), collectionAtlasMeta?.coverResourceId,
+      ...(discoveryLoopMeta?.resourceIds || []), discoveryLoopMeta?.coverResourceId,
+    ].filter(Boolean).map(String);
     const gate = await screenForPublication({
       text: caption || "",
       mediaUrls: Array.isArray(media) ? media : [],
       metadata: { reader: readerMeta, collectionAtlas: collectionAtlasMeta, discoveryLoop: discoveryLoopMeta,
         vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [] },
       surface: "verse_post",
+      ownerUserId: userId,
+      resources: [...new Set(referencedResourceIds)].map((id) => ({ id, moderationStatus: "clean" })),
     });
     if (gate.outcome === GATE_OUTCOMES.REJECTED) {
       logger.warn({ context: "createAestheticPost", userId, reasonCodes: gate.reasonCodes },
@@ -14056,6 +14205,7 @@ export async function updateAestheticPost(req, res) {
       next: { text: caption, media, metadata: builtMetadata },
       postId,
       surface: "verse_post_edit",
+      ownerUserId: userId,
     });
     if (editGate.decision === EDIT_DECISIONS.REFUSED) {
       logger.warn({ context: "updateAestheticPost", userId, postId, reasonCodes: editGate.gate?.reasonCodes || [] },
@@ -15404,9 +15554,17 @@ export async function uploadVerseProfileMedia(req, res) {
       `verse/${verseType}/profile/${kind}`
     );
 
+    // A persona picture is admitted into a pending slot (contract §3.4): the
+    // persona keeps its last released picture until the database releases
+    // this one. The URL returned here is the owner's preview; saving it in
+    // settings keeps the pending value pending.
+    const mode = await assertVerseMediaAdmissionReady({ surface: VERSE_ADMISSION_SURFACES.SLOT });
     const uploaded = await uploadChatAttachmentWithFallback({ req, file, folder });
     const mediaUrl = uploaded?.publicUrl || null;
     if (!mediaUrl) return sendError(res, traceId, 500, "Failed to upload media");
+    const admitted = await admitVerseProfileSlot({ subAcc, slot: kind, uploaded, mode });
+    requestMediaWorkerDispatch();
+    noteMediaAdmissionPending();
 
     return res.json({
       ok: true,
@@ -15418,9 +15576,12 @@ export async function uploadVerseProfileMedia(req, res) {
         media_storage_bucket: uploaded?.storageBucket || null,
         media_storage_object_key: uploaded?.storageObjectKey || null,
       }).media_url,
+      pending: true,
+      _moderation: admitted.view || undefined,
       traceId,
     });
   } catch (err) {
+    if (sendVerseMediaError(res, err)) return;
     logError({ traceId, where: "uploadVerseProfileMedia.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to upload profile media");
   }
@@ -15538,6 +15699,8 @@ export async function patchVerseSettings(req, res) {
       : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
+    let pendingProfileMedia = {};
+
     const currentSettings = await getRuntimeViewerSettings({
       subAcc,
       userId,
@@ -15572,6 +15735,14 @@ export async function patchVerseSettings(req, res) {
         }
       }
     }
+    // Persona picture/banner URLs go live only when already admitted; a
+    // pending upload stays pending (verseProfileMediaAdmission.js).
+    if (isPlainObj(cleanPatch.profile) && !channelHubProfileHandled) {
+      const sanitized = await sanitizeVerseProfileMediaFields({ subAcc, profile: cleanPatch.profile });
+      cleanPatch.profile = sanitized.profile;
+      pendingProfileMedia = sanitized.pending;
+      nextSettings = deepMerge(currentSettings, cleanPatch);
+    }
     const persisted = await persistRuntimeViewerSettings({
       subAcc,
       userId,
@@ -15599,10 +15770,12 @@ export async function patchVerseSettings(req, res) {
       settings: projectMediaDeep(persisted.settings ?? nextSettings),
       subAccount: projectMediaDeep(subAcc ?? null),
       updatedAt: persisted.updatedAt ?? null,
+      ...(Object.keys(pendingProfileMedia).length ? { pendingProfileMedia } : {}),
       traceId,
     });
   } catch (err) {
     if (sendVerseSettingsProfileError(res, traceId, err)) return;
+    if (sendVerseMediaError(res, err)) return;
     logError({ traceId, where: "patchVerseSettings.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to patch settings");
   }
@@ -15632,6 +15805,7 @@ export async function replaceVerseSettings(req, res) {
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const clean = canonicalizeMediaDeep(sanitizeAny(settings));
+    let pendingProfileMedia = {};
     let nextSettings = clean;
     let channelHubProfileHandled = false;
     if (isPlainObj(clean.profile)) {
@@ -15650,6 +15824,12 @@ export async function replaceVerseSettings(req, res) {
         subAcc = profileResult.subAccount || subAcc;
         nextSettings = { ...clean, profile: profileResult.profile };
       }
+    }
+    if (isPlainObj(clean.profile) && !channelHubProfileHandled) {
+      const sanitized = await sanitizeVerseProfileMediaFields({ subAcc, profile: clean.profile });
+      clean.profile = sanitized.profile;
+      pendingProfileMedia = sanitized.pending;
+      nextSettings = clean;
     }
     const persisted = await persistRuntimeViewerSettings({
       subAcc,
@@ -15676,10 +15856,12 @@ export async function replaceVerseSettings(req, res) {
       settings: projectMediaDeep(persisted.settings ?? nextSettings),
       subAccount: projectMediaDeep(subAcc ?? null),
       updatedAt: persisted.updatedAt ?? null,
+      ...(Object.keys(pendingProfileMedia).length ? { pendingProfileMedia } : {}),
       traceId,
     });
   } catch (err) {
     if (sendVerseSettingsProfileError(res, traceId, err)) return;
+    if (sendVerseMediaError(res, err)) return;
     logError({ traceId, where: "replaceVerseSettings.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to replace settings");
   }
@@ -15783,7 +15965,9 @@ export async function setVerseSettingPath(req, res) {
       : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
-    const cleanValue = canonicalizeMediaDeep(sanitizeAny(value));
+    let cleanValue = canonicalizeMediaDeep(sanitizeAny(value));
+    let pendingProfileMedia = {};
+    const pathText = String(path);
     const currentSettings = await getRuntimeViewerSettings({
       subAcc,
       userId,
@@ -15815,6 +15999,20 @@ export async function setVerseSettingPath(req, res) {
         }
       }
     }
+    // Persona picture/banner: only admitted values go live (see PATCH).
+    if (!channelHubProfileHandled && (pathText === "profile" || pathText === "profile.pfp" || pathText === "profile.banner")) {
+      if (pathText === "profile" && isPlainObj(cleanValue)) {
+        const sanitized = await sanitizeVerseProfileMediaFields({ subAcc, profile: cleanValue });
+        cleanValue = sanitized.profile;
+        pendingProfileMedia = sanitized.pending;
+      } else if (pathText !== "profile") {
+        const slot = pathText.slice("profile.".length);
+        const sanitized = await sanitizeVerseProfileMediaFields({ subAcc, profile: { [slot]: cleanValue } });
+        cleanValue = sanitized.profile[slot];
+        pendingProfileMedia = sanitized.pending;
+      }
+      nextSettings = setNestedSettingValue(currentSettings, path, cleanValue);
+    }
     const persisted = await persistRuntimeViewerSettings({
       subAcc,
       userId,
@@ -15844,10 +16042,12 @@ export async function setVerseSettingPath(req, res) {
       settings: projectMediaDeep(persisted.settings ?? nextSettings),
       subAccount: projectMediaDeep(subAcc ?? null),
       updatedAt: persisted.updatedAt ?? null,
+      ...(Object.keys(pendingProfileMedia).length ? { pendingProfileMedia } : {}),
       traceId,
     });
   } catch (err) {
     if (sendVerseSettingsProfileError(res, traceId, err)) return;
+    if (sendVerseMediaError(res, err)) return;
     logError({ traceId, where: "setVerseSettingPath.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to set setting");
   }
@@ -16192,19 +16392,19 @@ export async function createBoard(req, res) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
 
-    let displayImageUrl = null;
-    let coverStoragePath = null;
+    // A cover is admitted into a pending slot (contract §3.4): the board is
+    // created without it, and the database installs it on release.
+    let uploadedCover = null;
+    let coverMode = null;
     if (file) {
       if (!String(file.mimetype || "").startsWith("image/")) {
         return res.status(400).json({ error: "Board cover must be an image file" });
       }
-
-      const uploaded = await uploadToBucket({
+      coverMode = await assertVerseMediaAdmissionReady({ surface: VERSE_ADMISSION_SURFACES.SLOT });
+      uploadedCover = await uploadToBucket({
         file,
         folder: `verse/${verseType}/boards/${userId}`,
       });
-      displayImageUrl = uploaded.publicUrl || null;
-      coverStoragePath = uploaded.objectKey || null;
     }
 
     const board = await verseModel.createBoard({
@@ -16213,26 +16413,25 @@ export async function createBoard(req, res) {
       name,
       description,
       isPrivate,
-      displayImageUrl,
-      coverStoragePath,
+      displayImageUrl: null,
+      coverStoragePath: null,
     });
 
-    const warning =
-      file && board?.coverPersisted === false
-        ? "Board created, but cover image was not persisted."
-        : null;
-
-    if (warning) {
-      logger.warn({ warning, verseType, userId, context: 'createBoard' }, 'Board created with warning');
-      await cleanupOwnedPublicStorageKey(coverStoragePath, `verse/${verseType}/boards/${userId}/`);
+    let coverAdmission = null;
+    if (uploadedCover && board?.id != null) {
+      coverAdmission = await admitBoardCover({ boardId: board.id, ownerUserId: userId, uploaded: uploadedCover, mode: coverMode });
+      requestMediaWorkerDispatch();
+      noteMediaAdmissionPending();
     }
 
     return res.status(201).json({
       ok: true,
       board: projectVerseBoardForResponse(board),
-      warning,
+      warning: null,
+      ...(coverAdmission ? { coverPending: true, coverAdmission: coverAdmission.view } : {}),
     });
   } catch (err) {
+    if (sendVerseMediaError(res, err)) return;
     logger.error({ err, body: req.body, context: 'createBoard' }, 'Failed to create board');
     const status = Number(err?.status) || 500;
     return res.status(status).json({ error: err?.message || "Failed to create board" });
@@ -16269,16 +16468,19 @@ export async function updateBoard(req, res) {
     let displayImageUrl = undefined;
     let coverStoragePath = undefined;
 
+    // A new cover waits in a pending slot; the live cover (and its stored
+    // object) stays until release, so nothing is cleaned up here.
+    let uploadedCover = null;
+    let coverMode = null;
     if (file) {
       if (!String(file.mimetype || "").startsWith("image/")) {
         return res.status(400).json({ error: "Board cover must be an image file" });
       }
-      const uploaded = await uploadToBucket({
+      coverMode = await assertVerseMediaAdmissionReady({ surface: VERSE_ADMISSION_SURFACES.SLOT });
+      uploadedCover = await uploadToBucket({
         file,
         folder: `verse/${verseType}/boards/${userId}`,
       });
-      displayImageUrl = uploaded.publicUrl || null;
-      coverStoragePath = uploaded.objectKey || null;
     }
 
     // Clear cover image if user explicitly requested it (no new file uploaded)
@@ -16314,8 +16516,20 @@ export async function updateBoard(req, res) {
       await cleanupOwnedPublicStorageKey(previousCoverStoragePath, `verse/${verseType}/boards/${userId}/`);
     }
 
-    return res.json({ ok: true, board: projectVerseBoardForResponse(board) });
+    let coverAdmission = null;
+    if (uploadedCover) {
+      coverAdmission = await admitBoardCover({ boardId, ownerUserId: userId, uploaded: uploadedCover, mode: coverMode });
+      requestMediaWorkerDispatch();
+      noteMediaAdmissionPending();
+    }
+
+    return res.json({
+      ok: true,
+      board: projectVerseBoardForResponse(board),
+      ...(coverAdmission ? { coverPending: true, coverAdmission: coverAdmission.view } : {}),
+    });
   } catch (err) {
+    if (sendVerseMediaError(res, err)) return;
     logger.error({ err, params: req.params, body: req.body, context: 'updateBoard' }, 'Failed to update board');
     const status = Number(err?.status) || 500;
     return res.status(status).json({ error: err?.message || "Failed to update board" });
@@ -17894,6 +18108,16 @@ export async function getVerseDesignVisuals(req, res) {
       ? effectiveBuilder.showcase
       : {};
 
+    // Additive, owner-only: an uploaded image waiting for review (or declined)
+    // is shown as such, while `showcase` keeps the live image. A failed read
+    // leaves `pending` null rather than failing the settings screen.
+    let pending = null;
+    try {
+      pending = await pendingVerseVisuals(verseId, Object.fromEntries(Object.entries(VERSE_DESIGN_VISUAL_SLOTS).map(([slot, entry]) => [slot, entry.urlField])));
+    } catch (err) {
+      logger.warn({ err, verseId, traceId, context: "getVerseDesignVisuals" }, "Pending design images could not be read");
+    }
+
     return res.json({
       ok: true,
       showcase: {
@@ -17903,6 +18127,7 @@ export async function getVerseDesignVisuals(req, res) {
         heroImagePosition: showcase.heroImagePosition || null,
         backgroundImagePosition: showcase.backgroundImagePosition || null,
       },
+      pending,
       traceId,
     });
   } catch (err) {
@@ -17970,6 +18195,12 @@ export async function updateVerseDesignVisual(req, res) {
       ? effectiveBuilder.showcase
       : {};
 
+    // The image is admitted into a pending slot (contract §3.4). The Verse
+    // keeps its current image until release; the release effect then applies
+    // this one through updateVerseAdminConfig (applyReleasedVerseDesignVisual),
+    // so the owner check, compiler validation, canonical/legacy writer split,
+    // audit event and payload-version behaviour still decide the write.
+    const mode = await assertVerseMediaAdmissionReady({ surface: VERSE_ADMISSION_SURFACES.SLOT });
     const uploaded = await uploadToBucket({
       file: req.file,
       folder: `verse/${verseId}/design/${slotKey}`,
@@ -17978,20 +18209,67 @@ export async function updateVerseDesignVisual(req, res) {
     const publicUrl = uploaded?.publicUrl || null;
     if (!publicUrl) return sendError(res, traceId, 502, "The design image could not be stored");
 
-    const showcase = {
-      ...currentShowcase,
-      [slot.urlField]: publicUrl,
-      ...(slot.positionField
-        ? { [slot.positionField]: normalizeVerseDesignImagePosition(req.body?.imagePosition) }
-        : {}),
-    };
+    const admitted = await admitVerseVisual({
+      verseId,
+      ownerUserId: Number(verse.owner_user_id),
+      slot: slotKey,
+      field: slot.urlField,
+      positionField: slot.positionField,
+      position: slot.positionField ? normalizeVerseDesignImagePosition(req.body?.imagePosition) : null,
+      uploaded,
+      mode,
+      previousValue: typeof currentShowcase[slot.urlField] === "string" ? currentShowcase[slot.urlField] : null,
+    });
+    requestMediaWorkerDispatch();
+    noteMediaAdmissionPending();
 
-    req.body = { builder_config: { showcase } };
-    return updateVerseAdminConfig(req, res);
+    return res.status(202).json({
+      ok: true,
+      pending: true,
+      slot: slotKey,
+      _moderation: admitted.view || undefined,
+      traceId,
+    });
   } catch (err) {
+    if (sendVerseMediaError(res, err)) return;
     logError({ traceId, where: "updateVerseDesignVisual", req, err });
     return sendError(res, traceId, 500, "Failed to update Verse design image");
   }
+}
+
+/**
+ * Release effect for a Verse design visual (verseArch/services/
+ * mediaReleaseEffects.js). Applies the released image through the owner's
+ * canonical configuration writer, as the owner, only if the slot still holds
+ * the value it held at admission (compare-and-set): an image the owner
+ * replaced or cleared meanwhile is not overwritten.
+ */
+export async function applyReleasedVerseDesignVisual({ verseId, field, value, positionField = null, position = null, previousValue = null } = {}) {
+  const id = Number(verseId);
+  if (!Number.isSafeInteger(id) || id <= 0 || !field || typeof value !== "string" || !value) {
+    return { applied: false, reason: "invalid_target" };
+  }
+  const allowedFields = new Set(Object.values(VERSE_DESIGN_VISUAL_SLOTS).map((entry) => entry.urlField));
+  if (!allowedFields.has(field)) return { applied: false, reason: "invalid_target" };
+  const verse = await verseModel.fetchVerseById(id);
+  if (!verse) return { applied: false, reason: "verse_missing" };
+  const effectiveBuilder = await readEffectiveVerseBuilderConfig(verse);
+  const currentShowcase = effectiveBuilder?.showcase && typeof effectiveBuilder.showcase === "object" && !Array.isArray(effectiveBuilder.showcase)
+    ? effectiveBuilder.showcase : {};
+  const live = typeof currentShowcase[field] === "string" ? currentShowcase[field] : null;
+  // The database installed builder_config.showcase.<field> at release (live ===
+  // value on the legacy lane); a canonical Verse still shows the value from
+  // admission time (live === previousValue). Either way the canonical writer
+  // runs, recompiling the payload and applying the position. A slot the owner
+  // changed meanwhile is left alone.
+  if (live !== value && (live || null) !== (previousValue || null)) return { applied: false, reason: "slot_changed" };
+  const showcase = { ...currentShowcase, [field]: value, ...(positionField && position ? { [positionField]: position } : {}) };
+  const result = await callVerseHandlerInProcess(updateVerseAdminConfig, {
+    user: { id: Number(verse.owner_user_id) },
+    params: { id: String(id) },
+    body: { builder_config: { showcase } },
+  });
+  return { applied: result.status >= 200 && result.status < 300, status: result.status };
 }
 
 // 4C — PATCH /verses/:id/admin/config
@@ -18066,6 +18344,18 @@ export async function updateVerseAdminConfig(req, res) {
       || String(req.query?.dryRun || "").toLowerCase() === "true";
 
     const incomingConfig = { ...(req.body.builder_config || {}) };
+    // Media safety: an image field may name only admitted media (released
+    // design visuals, this Verse's Resources, bundled assets) — never an
+    // unscreened upload or an outside URL (verseConfigMediaGuard.js).
+    const imageCheck = await checkVerseConfigImages({ verseId, incoming: incomingConfig, current: baseBuilderConfig });
+    if (!imageCheck.ok) {
+      return res.status(400).json({
+        code: "external_media_unverified",
+        error: "That image can't be used here. Upload it from the Verse design settings instead.",
+        field: imageCheck.path || null,
+        traceId,
+      });
+    }
     if (Object.prototype.hasOwnProperty.call(incomingConfig, "authorDescription")) {
       if (typeof incomingConfig.authorDescription !== "string") {
         return sendError(res, traceId, 400, "Author description must be text");

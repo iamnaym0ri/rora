@@ -1,4 +1,4 @@
-import { REASON_CODES } from "../lib/constants.js";
+import { APPLICABLE_REASON_CODES } from "../lib/constants.js";
 import { formatReasonCode } from "../lib/format.js";
 
 export default function ReasonCodeField({
@@ -22,7 +22,7 @@ export default function ReasonCodeField({
         {required ? " *" : ""}
       </legend>
       <div className="reason-field__grid">
-        {REASON_CODES.map((reasonCode) => (
+        {APPLICABLE_REASON_CODES.map((reasonCode) => (
           <label key={reasonCode} className="reason-field__option">
             <input
               type="checkbox"

@@ -1,3 +1,11 @@
+import {
+  admitResourceMedia,
+  effectiveResourceModerationStatus,
+  isResourcePendingAdmission,
+  pendingResourceMarker,
+  RESOURCE_HELD_STATUS,
+  WITHDRAWN_MARKER_STATE,
+} from "./resourceMediaAdmission.js";
 import { requireMediaPurgeCheckpoint, runMediaRemovalTask } from '../../mediaArch/mediaInvalidation.js';
 // VERSE RESOURCES — R1 Service (backend, orchestration)
 // Owner: business logic for the verse resource core — load verse context,
@@ -100,6 +108,9 @@ export const __deps = {
   uploadResourceObject,
   createResourceSignedUrl,
   deleteResourceObject,
+  // Media admission seam: contract tests observe the admission without a
+  // database (resourceMediaAdmission.js).
+  admitResourceMedia,
 };
 
 // ─── Managed image intake adapters ──────────────────────────────────────────
@@ -240,7 +251,8 @@ export function shapeResource(row, { context = null, link = null } = {}) {
     url: row.url || null,
     visibility: row.visibility || "members",
     status: row.status || "active",
-    moderationStatus: row.moderation_status || "clean",
+    // A Resource still being checked reads `pending`, not `removed`.
+    moderationStatus: effectiveResourceModerationStatus(row),
     metadata: row.metadata && typeof row.metadata === "object" ? row.metadata : {},
     createdByUserId: coerceId(row.created_by_user_id),
     createdBySubaccountId: coerceId(row.created_by_subaccount_id),
@@ -629,6 +641,9 @@ export async function getResourceContentTarget(ctxInput, resourceId, db = supaba
   const bucket = row.storage_bucket || null;
   const objectKey = row.storage_object_key || null;
   if (!bucket || !objectKey) return fail("FILE_UNAVAILABLE", "this file has no stored object", 404);
+  if (await resourceBytesWithheld({ db, resourceId: row.id, bucket, objectKey })) {
+    return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  }
 
   return {
     ok: true,
@@ -640,6 +655,34 @@ export async function getResourceContentTarget(ctxInput, resourceId, db = supaba
       originalFilename: row.original_filename || null,
     },
   };
+}
+
+/**
+ * The byte route answers the same preconditions the public byte authority
+ * (`authorize_public_resource_media`) applies, so a member's route is never
+ * looser than the gateway: a platform moderation hold on the Resource, a
+ * removal fence or an erasure record withholds the bytes from everyone. A
+ * failed lookup withholds (fail closed). Media safety M04.7.
+ */
+async function resourceBytesWithheld({ db, resourceId, bucket, objectKey }) {
+  try {
+    const [state, fence, erased] = await Promise.all([
+      db.from("moderation_subject_state").select("visibility_state, decision_state")
+        .eq("subject_type", "resource").eq("subject_id", String(resourceId)).maybeSingle(),
+      db.from("media_storage_fences").select("state").eq("bucket", bucket).eq("object_key", objectKey).maybeSingle(),
+      db.from("media_erasure_ledger").select("object_key").eq("bucket", bucket).eq("object_key", objectKey).maybeSingle(),
+    ]);
+    for (const result of [state, fence, erased]) {
+      if (result?.error && !model.isMissingTableError(result.error)) throw result.error;
+    }
+    if (state?.data && (state.data.visibility_state !== "visible" || state.data.decision_state === "pending_review")) return true;
+    if (fence?.data && fence.data.state !== "live") return true;
+    if (erased?.data) return true;
+    return false;
+  } catch (err) {
+    logger.warn({ err, context: "resource.bytesWithheld" }, "Resource byte preconditions unavailable; withholding");
+    return true;
+  }
 }
 
 /**
@@ -842,6 +885,11 @@ async function loadProfileImageRows({ loaded, descriptors, db, requireOwned, aut
     verseId: loaded.verseId,
     statuses: ["active"],
     includeRemoved: false,
+    // An owner may save a profile image that is still being checked: it is
+    // served to others only once its admission releases it (every delegated
+    // image read requires `clean`), and `canViewResource` below lets only its
+    // uploader resolve a pending row.
+    moderationStatuses: ["clean", RESOURCE_HELD_STATUS],
     resourceIds: ids,
     limit: ids.length,
   }, db);
@@ -855,6 +903,9 @@ async function loadProfileImageRows({ loaded, descriptors, db, requireOwned, aut
     if (
       !row
       || String(row.resource_type) !== "image"
+      // `removed` rows load only so an owner's still-pending upload can be
+      // saved; a genuinely removed image never can.
+      || (String(row.moderation_status || "clean") !== "clean" && !isResourcePendingAdmission(row))
       || !canViewResource(loaded.context, row)
       || (requireOwned && !profileOwned)
     ) {
@@ -877,6 +928,9 @@ export async function validateProfileImageResources(ctxInput, descriptors, db = 
   return {
     ok: true,
     descriptors: result.descriptors.map((descriptor) => ({ ...descriptor })),
+    // Parallel to `descriptors`, never persisted with them: whether each image
+    // is admitted (`clean`) or still being checked (`pending`).
+    moderationStatuses: result.rows.map((row) => effectiveResourceModerationStatus(row)),
   };
 }
 
@@ -1084,6 +1138,8 @@ export async function createProfileImageResource(
     }
     return fail(inserted.code || "CREATE_FAILED", "could not create profile image", 503);
   }
+  const admission = await admitCreatedResource({ resource: inserted.resource, loaded, file, storage, db });
+  if (!admission.ok) return admission;
   await emitResourceEvent({
     event: RESOURCE_EVENTS.CREATED,
     verseId: loaded.verseId,
@@ -1099,6 +1155,7 @@ export async function createProfileImageResource(
       resourceId: inserted.resource.id,
       renditionKey,
     }),
+    ...(admission.view ? { pending: true, _moderation: admission.view } : {}),
   };
 }
 
@@ -1216,7 +1273,7 @@ function shapeViewer(context) {
 
 // ─── Create ─────────────────────────────────────────────────────────────────
 
-async function buildResourceRow({ loaded, value, storage = null }) {
+async function buildResourceRow({ loaded, value, storage = null, trustedRepoAsset = false }) {
   const metadata = value.metadata && typeof value.metadata === "object" ? value.metadata : {};
   const hasText =
     (typeof value.description === "string" && value.description.trim().length > 0) ||
@@ -1250,13 +1307,40 @@ async function buildResourceRow({ loaded, value, storage = null }) {
     created_by_subaccount_id: loaded.context.subaccountId ?? null,
     visibility: value.visibility || "members",
     status: "active",
-    moderation_status: "clean",
-    metadata,
+    // Media safety: stored bytes are admitted before anyone but the uploader
+    // can reach them (resourceMediaAdmission.js). Link and text Resources
+    // carry no stored media and stay `clean`.
+    // A Resource Pack item whose bytes are a repository asset (verified
+    // against the pack's recorded digest before upload) is operator content,
+    // not a member's upload, and is not admitted. Everything else stored is
+    // held (`removed` + pending marker) until its admission releases it.
+    moderation_status: storage?.storage_object_key && !trustedRepoAsset ? RESOURCE_HELD_STATUS : "clean",
+    metadata: storage?.storage_object_key && !trustedRepoAsset
+      ? { ...metadata, mediaAdmission: pendingResourceMarker() }
+      : metadata,
   };
   return { ok: true, row };
 }
 
-export async function createResource(ctxInput, rawPayload = {}, file = null, db = supabase) {
+/**
+ * Admit a just-created file Resource. A failure leaves the Resource pending
+ * (invisible to everyone but its uploader) and answers 503: it never goes live
+ * unadmitted.
+ */
+async function admitCreatedResource({ resource, loaded, file, storage, db }) {
+  if (!storage?.storage_object_key || !isResourcePendingAdmission(resource)) return { ok: true, view: null };
+  try {
+    const admitted = await __deps.admitResourceMedia({
+      resourceId: resource.id, ownerUserId: loaded.context.userId, file, storage, db,
+    });
+    return { ok: true, view: admitted.view };
+  } catch (err) {
+    logger.error({ err, verseId: loaded.verseId, context: "resource.admission" }, "Resource media admission failed; the resource stays pending");
+    return fail("MEDIA_ADMISSION_UNAVAILABLE", "The file was stored but could not be queued for checking. Please retry.", 503);
+  }
+}
+
+export async function createResource(ctxInput, rawPayload = {}, file = null, db = supabase, { trustedRepoAsset = null } = {}) {
   const loaded = await loadContext({ ...ctxInput, db });
   if (!loaded.ok) return loaded;
   if (!canCreateResource(loaded.context)) {
@@ -1277,6 +1361,7 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
   // public fallback for a private file — if the private bucket is unprovisioned
   // the create fails loudly so a sensitive file is never world-readable.
   let storage = null;
+  let trustedRepoAssetVerified = false;
   const def = getResourceTypeDef(value.resource_type);
   if (def.requiresStorage) {
     if (!file) return fail("FILE_REQUIRED", `${value.resource_type} resources require an uploaded file`, 422);
@@ -1287,6 +1372,14 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
       return fail("FILE_TOO_LARGE", `file exceeds ${RESOURCE_MAX_SIZE_BYTES} bytes`, 413);
     }
     const accessMode = resolveAccessModeForVisibility(value.visibility || "members");
+    // Server-side callers only (never a request field): the exact repository
+    // bytes a Resource Pack declares, checked before any re-encoding.
+    if (trustedRepoAsset) {
+      const declared = String(trustedRepoAsset.checksumSha256 || "").toLowerCase();
+      const actual = Buffer.isBuffer(file.buffer) ? crypto.createHash("sha256").update(file.buffer).digest("hex") : "";
+      trustedRepoAssetVerified = /^[0-9a-f]{64}$/.test(declared) && declared === actual;
+      if (!trustedRepoAssetVerified) return fail("ASSET_DIGEST_MISMATCH", "pack asset bytes do not match the pack", 422);
+    }
     try {
       storage = await __deps.uploadResourceObject({ file, accessMode, verseId: loaded.verseId, ownerId: loaded.context.userId });
     } catch (err) {
@@ -1305,7 +1398,7 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
     return fail("FILE_NOT_ALLOWED", `${value.resource_type} resources do not accept a file`, 422);
   }
 
-  const built = await buildResourceRow({ loaded, value, storage });
+  const built = await buildResourceRow({ loaded, value, storage, trustedRepoAsset: trustedRepoAssetVerified });
   if (!built.ok) return fail(built.code, built.error, 422);
 
   const result = await model.createResource(built.row, db);
@@ -1316,6 +1409,8 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
     return fail(result.code || "CREATE_FAILED", "could not create resource", 400);
   }
   const resource = result.resource;
+  const admission = await admitCreatedResource({ resource, loaded, file, storage, db });
+  if (!admission.ok) return admission;
 
   await emitResourceEvent({ event: RESOURCE_EVENTS.CREATED, verseId: loaded.verseId, context: loaded.context, resource });
 
@@ -1348,6 +1443,7 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
   return {
     ok: true,
     resource: shapeResource(resource, { context: loaded.context }),
+    ...(admission.view ? { pending: true, _moderation: admission.view } : {}),
     permissions: { canManage: true },
     links: link ? [shapeLink(link)] : [],
     outcome: placementOutcome || {
@@ -1751,6 +1847,22 @@ export async function moderateResource(
   if (!existing) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
 
   const previous = String(existing.moderation_status || "clean").toLowerCase();
+  // A pending Resource is released only by its media admission (the screening
+  // result or a platform moderator's decision on it): a Verse-level "restore"
+  // must not publish bytes nobody has checked.
+  if (isResourcePendingAdmission(existing) && nextStatus === "clean") {
+    return fail("MEDIA_ADMISSION_PENDING", "This file is still being checked and can't be restored yet.", 409);
+  }
+  // Removing a pending Resource records the Verse's removal on the marker, so
+  // the release effect puts it back to `removed` if screening later clears it.
+  if (isResourcePendingAdmission(existing) && nextStatus === "removed") {
+    const metadata = existing.metadata && typeof existing.metadata === "object" ? existing.metadata : {};
+    const updated = await model.updateResourceRow({ resourceId, verseId: vid, patch: {
+      metadata: { ...metadata, mediaAdmission: { ...(metadata.mediaAdmission || {}), state: WITHDRAWN_MARKER_STATE, withdrawnAt: new Date().toISOString() } },
+    } }, db);
+    if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
+    return { ok: true, changed: true, previousModerationStatus: "pending", newModerationStatus: "removed", resource: shapeResource(updated) };
+  }
   if (previous === nextStatus) {
     return {
       ok: true,

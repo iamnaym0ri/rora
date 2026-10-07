@@ -161,29 +161,20 @@ await asyncCheck("LiveKit webhook verification requires Authorization and verifi
   assert(countOccurrences(handleSection, "return res.status(401).json({") >= 2, "handleWebhook should return 401 for both missing and invalid signatures");
 });
 
-await asyncCheck("Embed worker includes SafeSearch helpers, moderation SQL path, and batch counters", async () => {
+await asyncCheck("Embed worker screens through the media-safety providers, never fails open, and keeps the embedding contract", async () => {
   const worker = await readRepoFile("embed-worker", "rora_embed_worker.py");
-
-  assert(worker.includes('GOOGLE_VISION_API_KEY = os.environ.get("GOOGLE_VISION_API_KEY", "").strip()'), "worker should read GOOGLE_VISION_API_KEY");
-  assert(worker.includes("LIKELIHOOD_SCORE = {"), "worker should define LIKELIHOOD_SCORE");
-  assert(worker.includes("def check_image_safety(image_url: str, api_key: str)"), "worker should define check_image_safety");
-  assert(worker.includes("def evaluate_safety(annotation: Dict[str, Any])"), "worker should define evaluate_safety");
-  assert(worker.includes("def extract_candidate_image_urls(media) -> List[str]"), "worker should define extract_candidate_image_urls");
-  assert(worker.includes("safety_scanned = 0"), "worker should initialize safety_scanned");
-  assert(worker.includes("safety_removed = 0"), "worker should initialize safety_removed");
-  assert(worker.includes("safety_flagged = 0"), "worker should initialize safety_flagged");
-  assert(worker.includes("safety_errors = 0"), "worker should initialize safety_errors");
-  assert(worker.includes("if GOOGLE_VISION_API_KEY and image_urls:"), "worker should skip safety scanning for text-only posts");
-  assert(worker.includes("UPSERT_MODERATION_SUBJECT_STATE_SQL"), "worker should upsert moderation_subject_state");
-  assert(worker.includes("DONE_WITH_NOTE_SQL"), "worker should mark removed jobs done with a note");
-  assert(worker.includes('if safety_action in ("remove", "review"):'), "worker should handle remove/review actions");
-  assert(worker.includes("Removed by safety scanner:"), "worker should record removal note");
-  assert(worker.includes("continue"), "worker should continue after auto-removal");
+  const providers = await readRepoFile("embed-worker", "safety_providers.py");
+  // Media safety (2026-10-06): one provider module and one versioned mapping.
+  assert(worker.includes("import safety_providers"), "worker should screen through safety_providers");
+  assert(worker.includes("import media_policy"), "worker should decide through media_policy");
+  assert(worker.includes('"/moderation/dispatch"'), "worker should expose the dispatch wake");
+  assert(worker.includes("media_safety_apply_automated_decision_v1"), "admission decisions go through the audited SQL writer");
+  // The old helpers failed open (an error answered {} and published): they are gone.
+  assert(!worker.includes("def check_image_safety"), "the fail-open check_image_safety helper must not return");
+  assert(!worker.includes("def evaluate_safety"), "the duplicate threshold table must not return");
+  assert(providers.includes("x-goog-api-key"), "the Vision key travels in a header, not the URL");
+  assert(!providers.includes("csam_suspected_derived"), "no general classifier may emit a child-safety code");
   assert(countOccurrences(worker, "top_aesthetics = []") >= 2, "worker should preserve the NOT NULL top_aesthetics contract without embeddings");
-  assert(worker.includes('"safety_scanned": safety_scanned'), "worker batch log should include safety_scanned");
-  assert(worker.includes('"safety_removed": safety_removed'), "worker batch log should include safety_removed");
-  assert(worker.includes('"safety_flagged": safety_flagged'), "worker batch log should include safety_flagged");
-  assert(worker.includes('"safety_errors": safety_errors'), "worker batch log should include safety_errors");
 });
 
 await asyncCheck("Backend console cleanup is complete outside approved exceptions", async () => {

@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-06T03:14:43.462921+00:00",
+  "github": {
+    "connectorRead": true,
+    "reportedPermissions": {
+      "pull": true,
+      "push": true,
+      "maintain": true,
+      "admin": true
+    },
+    "ssh": "Permission denied (publickey)"
+  },
+  "vercel": {
+    "applicationCommit": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+    "applicationCommitContexts": "All three Vercel contexts still report Deployment rate limited \u2014 retry in24hours",
+    "receiptCommit": "78f175c3b9acbbfa0f8b5dd38fecf9d5da2e05cc",
+    "receiptContexts": {
+      "rora": "rate limited",
+      "rora-waitlist": "rate limited",
+      "rora-landing-page": "success"
+    },
+    "inference": "Server-branch receipt commits also trigger Vercel jobs; their contribution to exhausted quota cannot be quantified without management access. Exact plan, usage counter and reset timestamp not verified.",
+    "documentation": "https://vercel.com/docs/limits"
+  }
+}

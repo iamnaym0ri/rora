@@ -46,7 +46,14 @@ function buildWriteModerationResult(decision, extra = {}) {
 }
 
 async function runWriteModeration(subject, options = {}) {
-  const decision = await decisionService.moderateAtWriteTime(subject, options);
+  let decision;
+  try {
+    decision = await decisionService.moderateAtWriteTime(subject, options);
+  } finally {
+    // Queued even when the text decision throws: a text-classifier outage
+    // must not also leave the media unreviewed.
+    queueForMediaReview(subject).catch(() => {});
+  }
 
   // Text is decided synchronously; media cannot be. An image needs a network
   // round trip to a vision service, and blocking a member's send on that would
@@ -57,8 +64,8 @@ async function runWriteModeration(subject, options = {}) {
   // this call existed, `queueForMediaReview` was implemented but invoked by
   // nothing, so the async half of moderation was inert.
   //
-  // Deliberately not awaited: a queue outage must not fail the send.
-  queueForMediaReview(subject).catch(() => {});
+  // Deliberately not awaited (queued in the `finally` above): a queue outage
+  // must not fail the send.
 
   return buildWriteModerationResult(decision);
 }
@@ -221,6 +228,16 @@ export async function moderateMainDm(row) {
 export async function moderateVerseDm(row, verseType) {
   try {
     const subject = normalizer.normalizeVerseDm(row, verseType);
+    // `dm_messages` has no user column. Look Into passes the stored row as-is,
+    // so the owner is resolved from the sender persona rather than left NaN,
+    // which made the subject state unattributable to its owner.
+    if (subject.user_id == null && subject.verse_subaccount_id != null) {
+      const { data, error } = await supabase
+        .from("verse_sub_accounts").select("user_id").eq("id", subject.verse_subaccount_id).maybeSingle();
+      if (error) throw error;
+      const owner = Number(data?.user_id);
+      if (Number.isSafeInteger(owner) && owner > 0) subject.user_id = owner;
+    }
     return await runWriteModeration(subject);
   } catch (err) {
     logger.error({ err, context: "moderationHooks.moderateVerseDm" }, "Moderation hook failed");

@@ -25,7 +25,8 @@ const [service, feed, model, controller] = await Promise.all([
 assert.match(controller, /messages\/forward/);
 assert.match(service, /findMessageForParticipant/);
 assert.match(service, /forwardedFrom/);
-assert.match(service, /cloneMainAttachmentForForward/);
+// Media safety M04.6: a forward re-stages each attachment as a new admitted object.
+assert.match(service, /restageForwardAttachment/);
 assert.match(service, /validateFriendDestinations/);
 assert.match(service, /at least two friends/);
 assert.match(service, /participantProfiles/);

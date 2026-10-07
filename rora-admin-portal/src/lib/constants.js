@@ -25,6 +25,16 @@ export const REASON_CODES = [
   "other",
 ];
 
+// Codes a moderator may attach by hand (server: EMITTED_REASON_CODES minus the
+// specialist-only `csam_match` and the legacy derived code). Reports keep the
+// reportable list above.
+export const APPLICABLE_REASON_CODES = [
+  ...REASON_CODES,
+  "violent_imagery",
+  "csam_uncertain",
+  "child_safety_review_priority",
+];
+
 export const REPORT_STATUSES = [
   "open",
   "under_review",

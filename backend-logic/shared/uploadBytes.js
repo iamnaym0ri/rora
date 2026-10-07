@@ -1,7 +1,10 @@
 import {spawn} from 'node:child_process';import {fileURLToPath} from 'node:url';import path from 'node:path';
 import {inspectAttachmentBytes,__test as signatures} from '../verseArch/channelHub/attachments/attachmentInspection.js';
+import {mediaEntry,normalizeMime} from './mediaClasses.js';
 const MAX_BYTES=12*1024*1024,prepared=new WeakMap();let active=false;const queue=[];
 const invalid=()=>Object.assign(Error('This file could not be safely processed. Use a supported image or attachment.'),{code:'invalid_media_bytes',status:400});
+// A MIME type outside the shared media-class table is a type refusal, not a byte failure.
+const unsupported=()=>Object.assign(Error("This file type can't be sent."),{code:'unsupported_media_type',status:400});
 async function decode(bytes,format){
  if(active){if(queue.length>=4)throw Object.assign(Error('Image processing is busy. Please retry.'),{code:'image_processing_busy',status:503});await new Promise(resolve=>queue.push(resolve));}active=true;
  try{return await new Promise((resolve,reject)=>{
@@ -17,11 +20,15 @@ function isIsoMedia(bytes){
  return offset===bytes.length&&ftyp&&body;
 }
 export async function prepareUploadBytes(file){
- if(!Buffer.isBuffer(file?.buffer)||!file.buffer.length||file.buffer.length>MAX_BYTES)throw invalid();
+ if(!Buffer.isBuffer(file?.buffer)||!file.buffer.length)throw invalid();
+ if(file.buffer.length>MAX_BYTES)throw Object.assign(Error('Attachment exceeds upload size limit.'),{code:'file_too_large',status:400});
  if(prepared.get(file)===file.buffer)return file;
- const mime=String(file.mimetype||'').split(';')[0].toLowerCase().replace('image/jpg','image/jpeg').replace('audio/mp3','audio/mpeg');const bytes=file.buffer;
+ // One table (shared/mediaClasses.js) decides which types exist; this function
+ // decides whether the bytes really are that type.
+ const mime=normalizeMime(file.mimetype);const bytes=file.buffer;const entry=mediaEntry(mime);
+ if(!entry)throw unsupported();
  if(mime.startsWith('image/')){
-  const formats={'image/jpeg':'jpeg','image/png':'png','image/webp':'webp','image/gif':'gif'};const format=formats[mime];if(!format)throw invalid();
+  const format=entry.format;if(!format)throw unsupported();
   // Common Channel Hub signature/name rules, followed by full safe decoding.
   inspectAttachmentBytes({buffer:bytes,claimedMimeType:mime,displayName:'upload.'+(format==='jpeg'?'jpg':format),maxBytes:MAX_BYTES});
   const result=await decode(bytes,format);file.buffer=result;file.originalname=path.parse(path.basename(file.originalname||'upload')).name+'.'+(format==='jpeg'?'jpg':format);
