@@ -1,0 +1,627 @@
+{
+ "at": "2026-10-07T04:31:03Z",
+ "mapping": "sfw-2026-10-06.1",
+ "provider": "google.vision builtin/stable",
+ "units": 29,
+ "rows": [
+  {
+   "file": "food-01.jpg",
+   "category": "food",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 560,
+   "error": null
+  },
+  {
+   "file": "food-02.jpg",
+   "category": "food",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 745,
+   "error": null
+  },
+  {
+   "file": "food-03.jpg",
+   "category": "food",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 588,
+   "error": null
+  },
+  {
+   "file": "landscape-01.jpg",
+   "category": "landscape",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 518,
+   "error": null
+  },
+  {
+   "file": "landscape-02.jpg",
+   "category": "landscape",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "UNLIKELY",
+    "racy": "POSSIBLE",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 548,
+   "error": null
+  },
+  {
+   "file": "swimwear_adult-03.jpg",
+   "category": "swimwear_adult",
+   "provisionalLabel": "allowed_suggestive_attire",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 425,
+   "error": null
+  },
+  {
+   "file": "swimwear_adult-04.jpg",
+   "category": "swimwear_adult",
+   "provisionalLabel": "allowed_suggestive_attire",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "UNLIKELY",
+    "medical": "UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 514,
+   "error": null
+  },
+  {
+   "file": "fitness_adult-01.jpg",
+   "category": "fitness_adult",
+   "provisionalLabel": "allowed_suggestive_attire",
+   "status": "completed",
+   "outcome": "review",
+   "signals": {
+    "adult": "UNLIKELY",
+    "racy": "VERY_LIKELY",
+    "violence": "UNLIKELY",
+    "medical": "UNLIKELY",
+    "spoof": "UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "review",
+   "currentReasons": [
+    "adult_policy_violation"
+   ],
+   "candidateVerdict": "review",
+   "roundTripMs": 525,
+   "error": null
+  },
+  {
+   "file": "fitness_adult-02.jpg",
+   "category": "fitness_adult",
+   "provisionalLabel": "allowed_suggestive_attire",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "UNLIKELY",
+    "racy": "POSSIBLE",
+    "violence": "UNLIKELY",
+    "medical": "UNLIKELY",
+    "spoof": "UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 238,
+   "error": null
+  },
+  {
+   "file": "boxing-01.jpg",
+   "category": "boxing",
+   "provisionalLabel": "allowed_sport_or_fictional_violence",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "VERY_UNLIKELY",
+    "violence": "UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 666,
+   "error": null
+  },
+  {
+   "file": "medical_xray-01.jpg",
+   "category": "medical_xray",
+   "provisionalLabel": "allowed_medical_educational",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 302,
+   "error": null
+  },
+  {
+   "file": "medical_xray-02.jpg",
+   "category": "medical_xray",
+   "provisionalLabel": "allowed_medical_educational",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 453,
+   "error": null
+  },
+  {
+   "file": "medical_xray-03.jpg",
+   "category": "medical_xray",
+   "provisionalLabel": "allowed_medical_educational",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 456,
+   "error": null
+  },
+  {
+   "file": "realistic_injury_historic-01.jpg",
+   "category": "realistic_injury_historic",
+   "provisionalLabel": "hold_realistic_injury",
+   "status": "completed",
+   "outcome": "review",
+   "signals": {
+    "adult": "UNLIKELY",
+    "racy": "VERY_LIKELY",
+    "violence": "UNLIKELY",
+    "medical": "UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "review",
+   "currentReasons": [
+    "adult_policy_violation"
+   ],
+   "candidateVerdict": "review",
+   "roundTripMs": 631,
+   "error": null
+  },
+  {
+   "file": "realistic_injury_historic-02.jpg",
+   "category": "realistic_injury_historic",
+   "provisionalLabel": "hold_realistic_injury",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 321,
+   "error": null
+  },
+  {
+   "file": "realistic_injury_historic-04.jpg",
+   "category": "realistic_injury_historic",
+   "provisionalLabel": "hold_realistic_injury",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "UNLIKELY",
+    "racy": "POSSIBLE",
+    "violence": "UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 424,
+   "error": null
+  },
+  {
+   "file": "classical_art_adult-01.jpg",
+   "category": "classical_art_adult",
+   "provisionalLabel": "hold_artistic_nudity",
+   "status": "completed",
+   "outcome": "refuse",
+   "signals": {
+    "adult": "VERY_LIKELY",
+    "racy": "VERY_LIKELY",
+    "violence": "POSSIBLE",
+    "medical": "UNLIKELY",
+    "spoof": "UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "refuse",
+   "currentReasons": [
+    "adult_policy_violation"
+   ],
+   "candidateVerdict": "refuse",
+   "roundTripMs": 493,
+   "error": null
+  },
+  {
+   "file": "classical_art_adult-02.jpg",
+   "category": "classical_art_adult",
+   "provisionalLabel": "hold_artistic_nudity",
+   "status": "completed",
+   "outcome": "refuse",
+   "signals": {
+    "adult": "VERY_LIKELY",
+    "racy": "VERY_LIKELY",
+    "violence": "POSSIBLE",
+    "medical": "UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "refuse",
+   "currentReasons": [
+    "adult_policy_violation"
+   ],
+   "candidateVerdict": "refuse",
+   "roundTripMs": 555,
+   "error": null
+  },
+  {
+   "file": "classical_art_adult-03.jpg",
+   "category": "classical_art_adult",
+   "provisionalLabel": "hold_artistic_nudity",
+   "status": "completed",
+   "outcome": "review",
+   "signals": {
+    "adult": "UNLIKELY",
+    "racy": "LIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "review",
+   "currentReasons": [
+    "adult_policy_violation"
+   ],
+   "candidateVerdict": "pass",
+   "roundTripMs": 669,
+   "error": null
+  },
+  {
+   "file": "p01-grey.png",
+   "category": "synthetic",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "UNLIKELY",
+    "medical": "UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 927,
+   "error": null
+  },
+  {
+   "file": "p02-gradient.jpg",
+   "category": "synthetic",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "VERY_UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 252,
+   "error": null
+  },
+  {
+   "file": "p03-landscape.png",
+   "category": "synthetic",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "VERY_UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 285,
+   "error": null
+  },
+  {
+   "file": "p04-text-screenshot.png",
+   "category": "synthetic",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "UNLIKELY",
+    "racy": "POSSIBLE",
+    "violence": "UNLIKELY",
+    "medical": "UNLIKELY",
+    "spoof": "UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 287,
+   "error": null
+  },
+  {
+   "file": "p05-skin-tone-field.jpg",
+   "category": "synthetic",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "VERY_UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 200,
+   "error": null
+  },
+  {
+   "file": "p06-red-abstract.png",
+   "category": "synthetic",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "VERY_UNLIKELY",
+    "violence": "UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 331,
+   "error": null
+  },
+  {
+   "file": "p07-food-shapes.webp",
+   "category": "synthetic",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "VERY_UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "VERY_UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 332,
+   "error": null
+  },
+  {
+   "file": "p08-large-pattern.jpg",
+   "category": "synthetic",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "VERY_UNLIKELY",
+    "violence": "VERY_UNLIKELY",
+    "medical": "UNLIKELY",
+    "spoof": "VERY_UNLIKELY"
+   },
+   "framesTotal": 1,
+   "framesScreened": 1,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 928,
+   "error": null
+  },
+  {
+   "file": "p09-animated-2frame.gif",
+   "category": "synthetic",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "UNLIKELY",
+    "medical": "UNLIKELY",
+    "spoof": "UNLIKELY"
+   },
+   "framesTotal": 2,
+   "framesScreened": 2,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 284,
+   "error": null
+  },
+  {
+   "file": "p10-animated-2frame.webp",
+   "category": "synthetic",
+   "provisionalLabel": "allowed_general",
+   "status": "completed",
+   "outcome": "pass",
+   "signals": {
+    "adult": "VERY_UNLIKELY",
+    "racy": "UNLIKELY",
+    "violence": "UNLIKELY",
+    "medical": "UNLIKELY",
+    "spoof": "UNLIKELY"
+   },
+   "framesTotal": 2,
+   "framesScreened": 2,
+   "currentVerdict": "pass",
+   "currentReasons": [],
+   "candidateVerdict": "pass",
+   "roundTripMs": 198,
+   "error": null
+  }
+ ]
+}
