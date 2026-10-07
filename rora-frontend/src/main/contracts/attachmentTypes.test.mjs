@@ -122,7 +122,7 @@ test("the picker offers the surface's types and extensions, nothing wider", () =
 
 test("the composer's line says why each file was left out, in the surface's limits", () => {
   assert.equal(attachmentNotice([{ reason: "type" }], "chat"),
-    "That file type can't be sent here. You can send photos (JPEG, PNG, WebP, GIF), videos (MP4, WebM, MOV), audio (MP3, WAV, OGG), PDF and text files.");
+    "That file type can't be sent here. You can send photos (JPEG, PNG, WebP, GIF) and videos (MP4, WebM, MOV).");
   assert.equal(attachmentNotice([{ reason: "size" }, { reason: "size" }], "channelHub"), "Some files are over the 10 MB limit.");
   assert.equal(attachmentNotice([], "chat", { overLimit: true }), "Up to 3 attachments per message.");
   assert.equal(attachmentNotice([], "channelHub", { overLimit: true }), "Up to 1 attachment per message.");
