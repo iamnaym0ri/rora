@@ -23,9 +23,12 @@
 --    revision or closed admission), restricted_review_required,
 --    restore_scope_forbidden.
 --    Returns {outcome, admissionId, decision, auditId, ...release fields}.
--- 2. Restricted clear guard (contract §2 set + open child_safety case): an
---    ordinary moderator cannot clear; admin/root only with p_restricted = true
---    (the restricted review path), and the release re-checks it.
+-- 2. Restricted clear guard (contract §2 set + open child_safety case, on the
+--    subject OR in the admission itself: hold_reason, assessment reason codes,
+--    child-safety status -- media_safety_admission_restricted_v1): an ordinary
+--    moderator cannot clear; admin/root only with p_restricted = true (the
+--    restricted review path, recorded as human_decision.restricted = true), and
+--    the release re-checks it.
 -- 3. decide_reviewed_post_v1 (replaced; same signature, same grant):
 --    * locks the post's open admission (before the state row, the shared lock order);
 --    * clear / restore / overturn of a restricted subject -> restricted_review_required
@@ -77,7 +80,8 @@ BEGIN
     RAISE EXCEPTION 'review_conflict';
   END IF;
 
-  restricted := public.media_safety_restricted_subject_v1(a.subject_type, a.subject_id);
+  -- The subject's codes and cases, and the admission's own codes (a slot has no state row).
+  restricted := public.media_safety_admission_restricted_v1(a.id);
   IF restricted AND p_decision = 'clear' AND (actor_tier = 'mod' OR NOT coalesce(p_restricted, false)) THEN
     RAISE EXCEPTION 'restricted_review_required';
   END IF;
@@ -96,7 +100,8 @@ BEGIN
   codes := CASE WHEN cardinality(coalesce(p_reason_codes, '{}'::text[])) > 0 THEN to_jsonb(p_reason_codes) END;
   hd := jsonb_strip_nulls(jsonb_build_object('actor', p_actor_account_id, 'tier', actor_tier, 'decision', p_decision,
     'revision', a.revision, 'at', clock_timestamp(), 'session', p_session_ref,
-    'restricted', CASE WHEN restricted AND coalesce(p_restricted, false) AND actor_tier IN ('admin','root') THEN true END,
+    -- Recorded whenever an admin/root decides through the restricted path.
+    'restricted', CASE WHEN coalesce(p_restricted, false) AND actor_tier IN ('admin','root') THEN true END,
     'reasonCodes', codes, 'note', p_note));
   PERFORM set_config('rora.media_safety_writer', 'decision', true);
   UPDATE public.media_admissions SET human_decision = hd, decided_at = clock_timestamp() WHERE id = a.id RETURNING * INTO a;
@@ -214,7 +219,8 @@ BEGIN
  -- open child-safety case, is not cleared, restored or overturned here by any
  -- tier; admin/root use the restricted path (media_safety_human_decision_v1
  -- with p_restricted, or the child-safety case workflow).
- IF p_action IN ('clear','restore','overturn') AND public.media_safety_restricted_subject_v1('post', p_post_id::text) THEN
+ IF p_action IN ('clear','restore','overturn') AND (public.media_safety_restricted_subject_v1('post', p_post_id::text)
+     OR (has_adm AND public.media_safety_admission_restricted_v1(adm.id))) THEN
    RAISE EXCEPTION 'restricted_review_required';
  END IF;
  own_decision := prior.actioned_by IS NOT DISTINCT FROM p_actor;

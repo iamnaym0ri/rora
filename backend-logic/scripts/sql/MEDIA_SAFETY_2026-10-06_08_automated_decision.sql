@@ -30,8 +30,9 @@
 --       the subject's state carries a person's action (moderation_subject_state
 --       .actioned_by, or metadata.humanClearedAt) -- a revision hold clears both
 --       when it re-hides a visible subject, so they cover the revision they remain on;
---   * a restricted child-safety code or an open case -> human_decision_preserved
---     (the worker changes nothing on a restricted subject);
+--   * a restricted child-safety code (on the subject, or in the admission's own
+--     hold_reason / assessment: media_safety_admission_restricted_v1) or an open
+--     case -> human_decision_preserved (the worker changes nothing on it);
 --   * races with media_safety_human_decision_v1: both lock the admission row
 --     first. If the person's decision commits first, the admission is no
 --     longer `checking` and this returns stale (reason admission_<state>), or
@@ -230,7 +231,7 @@ BEGIN
   has_mss := FOUND;
   IF (a.human_decision IS NOT NULL AND a.human_decision ->> 'revision' = a.revision)
      OR (has_mss AND (mss.actioned_by IS NOT NULL OR coalesce(mss.metadata, '{}'::jsonb) ? 'humanClearedAt'))
-     OR public.media_safety_restricted_subject_v1(a.subject_type, a.subject_id) THEN
+     OR public.media_safety_admission_restricted_v1(a.id) THEN
     UPDATE public.moderation_media_jobs SET status = 'done', result = r || jsonb_build_object('outcome', 'human_decision_preserved'), updated_at = now() WHERE id = j.id;
     RETURN jsonb_build_object('outcome', 'human_decision_preserved', 'admissionId', a.id);
   END IF;

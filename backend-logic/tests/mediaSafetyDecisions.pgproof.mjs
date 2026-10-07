@@ -383,6 +383,51 @@ await proof.check("Verse visual '<verseId>:hero' (path showcase.hero): installed
   return { plain: r1.slot, canonical: r2.slot };
 });
 
+await proof.check("restricted slot admissions: a code in the admission itself (no state row, no case) blocks a moderator's clear; the restricted path records human_decision.restricted", async () => {
+  const bg = await F.seedObject(c, { ownerId: A, key: "users/9301/bg-restricted.png", mime: "image/png" });
+  const svc = await asApiRole(env, DB, "service_role");
+  let viaWorker; let viaApi;
+  try {
+    const r1 = slotRow("user_profile", `${A}:background_image`, "f1".repeat(32), A, { table: "user_profiles", key: { user_id: A }, column: "background_image", value: bg.url },
+      [{ objectId: bg.id, sha256: bg.sha256, mime: "image/png", class: "image", bytes: bg.bytes }], "checking", ["suitability.image"]);
+    viaWorker = (await svc.query(r1.sql, r1.params)).rows[0];
+    const r3 = { sql: `INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state, hold_reason, objects, pending_target)
+      VALUES ('user_profile',$1,$2,$3,'awaiting_review','child_safety_review_priority','[]',$4) RETURNING *`,
+      params: [`${A}:banner_picture`, "f3".repeat(32), A, { table: "user_profiles", key: { user_id: A }, column: "banner_picture", value: "/media/owned/priority" }] };
+    viaApi = (await svc.query(r3.sql, r3.params)).rows[0];
+  } finally { await svc.end(); }
+  // The worker's (specialist-confirmed) hold writes the code into the admission only: a slot has no state row.
+  const job = await claim(`${A}:background_image`);
+  const held = await apply(job, viaWorker, result(viaWorker, job, { action: "hold_review", verdict: "review", codes: ["csam_match"],
+    caps: { "suitability.image": { status: "completed", outcome: "pass" }, "child_safety.known_image": { status: "completed", outcome: "match", reasonCodes: ["csam_match"] } } }));
+  assert.deepEqual([held.outcome, held.reason], ["held_for_review", "csam_match"]);
+  assert.equal(await one(`SELECT 1 x FROM moderation_subject_state WHERE subject_id=$1`, [`${A}:background_image`]), undefined, "no state row");
+  assert.equal((await one(`SELECT media_safety_admission_restricted_v1($1) r`, [viaWorker.id])).r, true);
+  assert.equal((await one(`SELECT media_safety_restricted_subject_v1('user_profile',$1) r`, [`${A}:background_image`])).r, false, "the subject check alone would have missed it");
+  const fresh = (id) => one(`SELECT * FROM media_admissions WHERE id=$1`, [id]);
+  const a1 = await fresh(viaWorker.id);
+  await rejects(() => human("mod", a1, "clear"), /restricted_review_required/);
+  await rejects(() => human("mod", a1, "clear", { restricted: true }), /restricted_review_required/);
+  await rejects(() => human("admin", a1, "clear"), /restricted_review_required/);
+  // A direct release with a forged human decision is refused too.
+  const direct = (await one(`SELECT media_safety_release_v1($1,$2,$3) r`, [a1.id, a1.revision, { type: "human", accountId: accounts.admin.id, tier: "admin" }])).r;
+  assert.equal(direct.outcome, "human_decision_required");
+  const ok1 = await human("admin", a1, "clear", { restricted: true });
+  assert.equal(ok1.outcome, "released");
+  const hd1 = (await fresh(viaWorker.id)).human_decision;
+  assert.deepEqual([hd1.restricted, hd1.tier], [true, "admin"]);
+  assert.equal((await one(`SELECT background_image FROM user_profiles WHERE user_id=$1`, [A])).background_image, bg.url);
+  // API-held with a restricted hold_reason.
+  const a2 = await fresh(viaApi.id);
+  await rejects(() => human("mod", a2, "clear"), /restricted_review_required/);
+  const ok2 = await human("root", a2, "clear", { restricted: true });
+  assert.equal(ok2.outcome, "released");
+  assert.equal((await fresh(viaApi.id)).human_decision.restricted, true);
+  const audit = await one(`SELECT payload FROM privilege_audit_log WHERE target_id=$1 AND action_type='media_admission_clear'`, [`user_profile:${A}:banner_picture`]);
+  assert.deepEqual([audit.payload.restricted, audit.payload.restrictedPath], [true, true]);
+  return { workerHeld: held.reason, modRefused: true, adminRestrictedPath: hd1.restricted, apiHeldRoot: ok2.outcome };
+});
+
 await proof.check("group avatar slot (main_group_avatar): owner/admin seat only; release installs meta.avatarUrl and publishes the stage", async () => {
   const G = 883900;
   await F.seedMainThread(c, { threadId: G, userIds: [A, B], kind: "group" });

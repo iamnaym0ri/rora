@@ -14,9 +14,11 @@
 --     `release`, every required capability `completed` + `pass`, verdict pass,
 --     and no human decision on this revision;
 --     person: human_decision = {decision:'clear', revision: this revision};
---   * a subject carrying a restricted child-safety code, or with an open
---     child_safety case, is released only by a person whose decision was
---     recorded through the restricted path (human_decision.restricted = true);
+--   * a restricted admission -- a restricted child-safety code on the subject
+--     or in the admission itself (hold_reason, assessment reason codes,
+--     child-safety status), or an open child_safety case -- is released only
+--     by an admin/root whose decision was recorded through the restricted path
+--     (human_decision.restricted = true);
 --   * the system never overrides someone else's stricter state (removed, or
 --     a state a person actioned): outcome subject_state_conflict.
 -- Then, in one transaction:
@@ -68,6 +70,30 @@ AS $$
       OR EXISTS (SELECT 1 FROM public.child_safety_cases c
                   WHERE c.subject_type = p_subject_type AND c.subject_id = p_subject_id
                     AND c.state NOT IN ('resolved','closed_no_escalation'))
+$$;
+
+-- Restricted ADMISSION: the subject is restricted (above), or the admission
+-- itself carries a restricted child-safety code -- its hold_reason, or reason
+-- codes in its assessment (suitability.reasonCodes, childSafety.reasonCodes,
+-- any capability's reasonCodes), or a child-safety status of match/suspicion /
+-- restrictedReview. Slot admissions have no subject state row and no case, so
+-- without this their own codes would not count.
+CREATE OR REPLACE FUNCTION public.media_safety_admission_restricted_v1(p_admission_id uuid)
+ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $$
+  SELECT coalesce((
+    SELECT public.media_safety_restricted_subject_v1(a.subject_type, a.subject_id)
+        OR a.hold_reason = ANY (public.media_safety_restricted_codes_v1())
+        OR (jsonb_typeof(a.assessment -> 'suitability' -> 'reasonCodes') = 'array'
+            AND a.assessment -> 'suitability' -> 'reasonCodes' ?| public.media_safety_restricted_codes_v1())
+        OR (jsonb_typeof(a.assessment -> 'childSafety' -> 'reasonCodes') = 'array'
+            AND a.assessment -> 'childSafety' -> 'reasonCodes' ?| public.media_safety_restricted_codes_v1())
+        OR a.assessment -> 'childSafety' ->> 'status' IN ('match','suspicion')
+        OR a.assessment -> 'childSafety' -> 'restrictedReview' = 'true'::jsonb
+        OR EXISTS (SELECT 1 FROM jsonb_each(CASE WHEN jsonb_typeof(a.assessment -> 'capabilities') = 'object' THEN a.assessment -> 'capabilities' ELSE '{}'::jsonb END) c
+                    WHERE jsonb_typeof(c.value -> 'reasonCodes') = 'array' AND c.value -> 'reasonCodes' ?| public.media_safety_restricted_codes_v1())
+      FROM public.media_admissions a WHERE a.id = p_admission_id), false)
 $$;
 
 -- A system release needs a complete passing assessment of THIS revision.
@@ -229,7 +255,7 @@ BEGIN
       RETURN jsonb_build_object('outcome', 'assessment_incomplete', 'admissionId', a.id);
     END IF;
   END IF;
-  IF public.media_safety_restricted_subject_v1(a.subject_type, a.subject_id)
+  IF public.media_safety_admission_restricted_v1(a.id)
      AND NOT (human AND tier IN ('admin','root') AND a.human_decision -> 'restricted' = 'true'::jsonb) THEN
     RETURN jsonb_build_object('outcome', 'restricted_review_required', 'admissionId', a.id);
   END IF;
@@ -375,11 +401,13 @@ BEGIN
 END $$;
 
 REVOKE ALL ON FUNCTION public.media_safety_restricted_subject_v1(text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.media_safety_admission_restricted_v1(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.media_safety_assessment_releasable_v1(public.media_admissions) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.media_safety_install_slot_v1(public.media_admissions) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.media_safety_jsonb_set_path_v1(jsonb, text[], jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.media_safety_release_v1(uuid, text, jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.media_safety_restricted_subject_v1(text, text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.media_safety_admission_restricted_v1(uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.media_safety_release_v1(uuid, text, jsonb) TO service_role;
 
 COMMIT;

@@ -18,6 +18,7 @@ DO $$ BEGIN
     DROP FUNCTION IF EXISTS public.media_safety_assessment_releasable_v1(public.media_admissions);
   END IF;
 END $$;
+DROP FUNCTION IF EXISTS public.media_safety_admission_restricted_v1(uuid);
 DROP FUNCTION IF EXISTS public.media_safety_restricted_subject_v1(text, text);
 DROP FUNCTION IF EXISTS public.media_safety_jsonb_set_path_v1(jsonb, text[], jsonb);
 
