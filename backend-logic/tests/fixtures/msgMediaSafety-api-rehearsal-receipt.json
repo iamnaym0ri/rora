@@ -1,24 +1,24 @@
 {
  "proof": "msg-api",
- "at": "2026-10-07T08:34:24.879Z",
+ "at": "2026-10-07T08:58:08.784Z",
  "image": "public.ecr.aws/supabase/postgres:17.6.1.165",
  "checks": [
   {
    "label": "text-only send: 201, delivered at creation (visible_at = created_at, microseconds), no envelope",
    "pass": true,
-   "ms": 120,
+   "ms": 97,
    "evidence": {
     "id": 1,
-    "visibleAt": "2026-10-07T08:36:51.116+00:00"
+    "visibleAt": "2026-10-07T09:00:36.444+00:00"
    }
   },
   {
    "label": "media send: 201 numeric id (C5), held in the insert by the database, owner sees checking; no push job, no recipient unread",
    "pass": true,
-   "ms": 296,
+   "ms": 246,
    "evidence": {
     "heldId": 2,
-    "admission": "74ca821c-b3b7-4a05-91be-83b1e88b9da0",
+    "admission": "4c6b55e1-99a6-456e-9d31-8b00419565e4",
     "revision": "4468b4ac0d8f9256cade490fdf2f0066450de72059d8e173c490643a42b54ce0",
     "origin": "api"
    }
@@ -26,7 +26,7 @@
   {
    "label": "reads: the recipient never sees the held message (history or since); the sender sees it under review",
    "pass": true,
-   "ms": 105,
+   "ms": 96,
    "evidence": {
     "recipientIds": [
      1
@@ -37,13 +37,13 @@
   {
    "label": "GET /actions: the owner's held message is 200 committed with the admission state (not 410)",
    "pass": true,
-   "ms": 54,
+   "ms": 56,
    "evidence": null
   },
   {
    "label": "cancel (cancel_client_operation_v1): unknown → cancelled; GET → 404 operation_cancelled; a later POST → 409 definite; the DB guard refuses the insert itself (RMS10)",
    "pass": true,
-   "ms": 99,
+   "ms": 93,
    "evidence": {
     "guard": {
      "code": "RMS10",
@@ -54,7 +54,7 @@
   {
    "label": "audio: the bucket allowlist refuses it (typed 400 source:storage, definite); with audio allowed, the database holds it for a person",
    "pass": true,
-   "ms": 117,
+   "ms": 120,
    "evidence": {
     "bucketAllowlist": [
      "image/jpeg",
@@ -79,7 +79,7 @@
   {
    "label": "release (media_safety_release_v1) → the API's outbox drainer delivers once: seats, doorbell, inbox dm:<msg>:<seat>, unread signal; a second drain does nothing",
    "pass": true,
-   "ms": 329,
+   "ms": 356,
    "evidence": {
     "outcome": "released",
     "effects": [
@@ -88,55 +88,67 @@
      "signal_unread"
     ],
     "inboxKey": "dm:2:9302",
-    "visibleAt": "2026-10-07T08:36:51.851224+00:00"
+    "visibleAt": "2026-10-07T09:00:37.103239+00:00"
    }
   },
   {
    "label": "after release: the recipient's since page delivers it once, nextSince is the database's visible_at string (microseconds), unread counts from release",
    "pass": true,
-   "ms": 29,
+   "ms": 74,
    "evidence": {
-    "nextSince": "2026-10-07T08:36:51.851224+00:00|2"
+    "nextSince": "2026-10-07T09:00:37.103239+00:00|2"
    }
   },
   {
    "label": "forward: a held source is not found; a released one is re-staged as the forwarder's object and admitted",
    "pass": true,
-   "ms": 423,
+   "ms": 419,
    "evidence": null
   },
   {
    "label": "Look Into unread uses dm_thread_unread_counts_v1: a held Verse DM is nobody's unread",
    "pass": true,
-   "ms": 69,
+   "ms": 62,
    "evidence": null
   },
   {
-   "label": "slot surfaces against the real ledger: profile and group-avatar admissions fail CLOSED (typed), the live value is unchanged",
+   "label": "profile picture: admitted into a pending slot (subject <userId>:profile_picture), live field unchanged, the owner sees it pending; release installs it and the drainer rings friends",
    "pass": true,
-   "ms": 327,
+   "ms": 218,
    "evidence": {
-    "profile": {
-     "status": 503,
-     "code": "media_uploads_paused",
-     "reason": "admission_write_unavailable"
-    },
-    "group": {
-     "status": 201,
-     "avatar": {
-      "admission": {
-       "state": "refused",
-       "since": null,
-       "reasonCode": "media_uploads_paused"
-      }
-     }
+    "admission": "6c0952da-5da1-4998-af9a-6525bef56841",
+    "delivery": "slot",
+    "installed": "/media/owned/4279a3ea-f2e3-48f8-8c9b-b5f0266e9ead"
+   }
+  },
+  {
+   "label": "group avatar (D-001): owned by the creator, admitted (subject = thread id), meta.avatarUrl unset until release installs it",
+   "pass": true,
+   "ms": 176,
+   "evidence": {
+    "threadId": 1,
+    "installed": "/media/owned/2beb60f6-f4c2-4b5e-8bfb-6687701cbdcc"
+   }
+  },
+  {
+   "label": "profile picture AND banner in one request: a banner never supersedes a pending picture; both install on release",
+   "pass": true,
+   "ms": 346,
+   "evidence": {
+    "subjects": [
+     "9302:profile_picture",
+     "9302:banner_picture"
+    ],
+    "installed": {
+     "profile_picture": "/media/owned/e74e61ac-ca68-48fa-94f8-44fd983e9a9b",
+     "banner_picture": "/media/owned/b2bd356b-bd07-4bb4-87f1-e6a00629b804"
     }
    }
   },
   {
    "label": "account deletion census: every user column of the migrated schema is classified by the manifest",
    "pass": true,
-   "ms": 12,
+   "ms": 11,
    "evidence": {
     "mediaSafetyTables": [
      "client_operation_tombstones",
@@ -169,8 +181,8 @@
    "securityDefiner": 232
   }
  },
- "passed": 12,
+ "passed": 14,
  "failed": 0,
  "result": "PASS",
- "ms": 148574
+ "ms": 150397
 }

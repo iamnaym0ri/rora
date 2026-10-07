@@ -6,7 +6,9 @@
 // database's release path installs the new one (contract §3.4). The account's
 // own `user_profile` moderation subject is NOT held — that would silence every
 // push for the account (investigation §5.1.8) — each slot is its own subject,
-// `<userId>:<column>`.
+// `<userId>:<column>` (media_safety_slot_target_check_v1 accepts `<key>:<slot>`
+// with slot = pending_target.column), so a banner never supersedes a pending
+// profile picture.
 //
 // URL inputs (pfpUrl/bannerUrl/backgroundUrl) cannot bypass this: a URL is
 // accepted only when it clears the field, keeps the current value, names this
@@ -36,6 +38,7 @@ export const PROFILE_SLOTS = Object.freeze({
   background: Object.freeze({ column: "background_image", urlField: "backgroundUrl", folder: "background", changed: "background" }),
 });
 
+// `<key>:<slot>`: the key is pending_target.key.user_id, the slot its column.
 export const profileSlotSubjectId = (userId, column) => `${Number(userId)}:${column}`;
 
 /** What the release path installs (contract §3.4 `pending_target`). */
@@ -69,7 +72,7 @@ export function resolveProfileUrlInput({ input, current, pendingValue = null, re
   throw mediaError("external_media_unverified");
 }
 
-/** Pending (open) slot admissions for this account, by slot. */
+/** Pending (open) slot admissions for this account, by slot (newest per slot). */
 export async function profileSlotState(userId, { db = supabase } = {}) {
   const ids = Object.values(PROFILE_SLOTS).map((slot) => profileSlotSubjectId(userId, slot.column));
   const latest = await latestAdmissions(ADMISSION_SUBJECTS.USER_PROFILE, ids, { db });

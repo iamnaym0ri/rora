@@ -500,9 +500,8 @@ export async function updateProfile(req, res) {
   try {
     const hasFiles = Object.values(files).some(Boolean);
     const urlInputs = Object.entries(PROFILE_SLOTS).filter(([name, slot]) => !files[name] && bodyHasField(req.body, slot.urlField));
-    const slotState = hasFiles || urlInputs.length
-      ? await profileSlotState(authedUserId)
-      : { pending: {}, released: [] };
+    // Always read: every profile response tells the owner what is still pending.
+    const slotState = await profileSlotState(authedUserId);
     for (const [name, slot] of urlInputs) {
       const resolved = resolveProfileUrlInput({
         input: req.body[slot.urlField],

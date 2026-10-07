@@ -119,11 +119,11 @@ test("push eligibility measures read and expiry from delivery, and denies a held
 
 // Mirrors MEDIA_SAFETY_2026-10-06_06_release_outbox.sql: claim leases rows,
 // record_release_effect marks one effect in `effects`, complete/fail finish.
-function outboxDb({ rows, messages = [released], dm = [], threads = [], subaccounts = [] }) {
+function outboxDb({ rows, messages = [released], dm = [], threads = [], subaccounts = [], admissions = [] }) {
   const finished = [];
   const store = new Map(rows.map((row) => [row.id, { delivery: "first_delivery", effects: {}, attempts: 0, ...row }]));
   let queue = rows.map((row) => row.id);
-  const db = fakeDb({ main_messages: messages, dm_messages: dm, dm_threads: threads, verse_sub_accounts: subaccounts }, {
+  const db = fakeDb({ main_messages: messages, dm_messages: dm, dm_threads: threads, verse_sub_accounts: subaccounts, media_admissions: admissions }, {
     [RELEASE_OUTBOX_RPC.claim]: async ({ p_limit }) => {
       const ids = queue.slice(0, p_limit); queue = queue.slice(p_limit);
       return { data: ids.map((id) => { const row = store.get(id); row.attempts += 1; return structuredClone(row); }), error: null };
@@ -315,4 +315,13 @@ test("MOD review: the drainer loads the Verse release effects in its own process
   // The real module registers verse_chat_message and the Verse slot types with this drainer.
   const effects = await import("../verseArch/services/mediaReleaseEffects.js");
   assert.ok(effects.VERSE_RELEASE_SUBJECT_TYPES.includes("verse_chat_message"));
+});
+
+test("DB round: a profile slot's subject is the user id; the drainer reads the slot from pending_target.column", async () => {
+  const box = outboxDb({ rows: [{ id: 14, admission_id: "adm-14", subject_type: "user_profile", subject_id: "28", delivery: "slot" }],
+    admissions: [{ id: "adm-14", pending_target: { table: "user_profiles", column: "banner_picture", key: { user_id: 28 }, value: "/media/owned/x" } }] });
+  const { deps, effects } = recordingDeps();
+  const result = await drainReleaseOutbox({ db: box.db, deps, owner: "o14", log: quietLog });
+  assert.equal(result.done, 1);
+  assert.deepEqual(effects, [["profile", 28, ["banner"]]]);
 });

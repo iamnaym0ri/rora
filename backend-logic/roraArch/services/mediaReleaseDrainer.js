@@ -197,9 +197,15 @@ async function releaseVerseDmMessage(row, { db, deps, once }) {
   return { delivered: true };
 }
 
-// Profile slot subject ids are `<userId>:<field>` (see identityService).
-async function releaseUserProfileSlot(row, { deps, once }) {
-  const [userId, field] = String(row.subject_id || "").split(":");
+// Profile slots: subject_id is the user id; the slot is the admission's
+// pending_target.column (the database installed it in the release).
+async function releaseUserProfileSlot(row, { db, deps, once }) {
+  const [userId, legacyField] = String(row.subject_id || "").split(":");
+  let field = legacyField || null;
+  if (!field && row.admission_id) {
+    const admission = await checked(db.from("media_admissions").select("pending_target").eq("id", row.admission_id).maybeSingle());
+    field = admission?.pending_target?.column || null;
+  }
   const changed = { profile_picture: "pfp", banner_picture: "banner", background_image: "background" }[field];
   if (!Number.isSafeInteger(Number(userId)) || !changed) return { skipped: "not_a_slot" };
   await once("profile_doorbell", () => deps.emitUpdatedProfile(Number(userId), [changed]));

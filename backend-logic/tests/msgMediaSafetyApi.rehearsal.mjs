@@ -261,7 +261,10 @@ try {
     assert.deepEqual(page.messages.map((m) => m.id), [heldId]);
     assert.equal(page.messages[0].visibleAt, releasedVisibleAt);
     assert.equal(page.pagination.nextSince, `${releasedVisibleAt}|${heldId}`);
-    assert.match(releasedVisibleAt, /\.\d{6}\+00:00$/, "microseconds kept");
+    // The cursor is the database's own text, byte for byte (Postgres prints up
+    // to six fractional digits and drops trailing zeros); never a JS Date.
+    assert.match(releasedVisibleAt, /:\d{2}(\.\d{1,6})?\+00:00$/);
+    assert.equal(page.pagination.nextSince.split("|")[0], (await one(`SELECT to_jsonb(visible_at)#>>'{}' v FROM main_messages WHERE id=$1`, [heldId])).v);
     const again = await model.getThreadForUser(B, T, { since: page.pagination.nextSince });
     assert.deepEqual(again.messages, []);
     const unread = await one(`SELECT unread_count::int n FROM main_thread_unread_counts_v1($1) WHERE thread_id=$2`, [B, T]);
@@ -294,16 +297,75 @@ try {
     assert.equal(await lookInto.countUnreadLookInto(B), 1);
   });
 
-  await proof.check("slot surfaces against the real ledger: profile and group-avatar admissions fail CLOSED (typed), the live value is unchanged", async () => {
-    const before = await one(`SELECT profile_picture FROM user_profiles WHERE user_id=$1`, [A]);
-    const profile = await call(identity.updateProfile, { user: A, body: {}, files: { pfp: [pngFile()] } });
-    const group = await call(messaging.createGroup, { user: A, body: { title: "G", participantUserIds: `[${C}]` }, file: pngFile() });
-    const after = await one(`SELECT profile_picture FROM user_profiles WHERE user_id=$1`, [A]);
-    assert.equal(after.profile_picture, before.profile_picture);
-    return {
-      profile: { status: profile.statusCode, code: profile.body?.code, reason: profile.body?.reason },
-      group: { status: group.statusCode, avatar: group.body?.avatar },
-    };
+  // A release as the worker's decision path makes it: a complete passing
+  // assessment of this revision, then media_safety_release_v1 (system).
+  async function releaseAdmission(admissionId) {
+    const adm = await one(`SELECT id, revision, subject_type, subject_id FROM media_admissions WHERE id=$1`, [admissionId]);
+    await admin.query("BEGIN");
+    await admin.query("SELECT set_config('rora.media_safety_writer','decision',true)");
+    await admin.query(`UPDATE media_admissions SET assessment=$2 WHERE id=$1`, [adm.id, {
+      schema: "rora.media-safety.v1", subject: { type: adm.subject_type, id: adm.subject_id, revision: adm.revision },
+      capabilities: { "suitability.image": { status: "completed", outcome: "pass" } },
+      suitability: { verdict: "pass", reasonCodes: [] }, decision: { action: "release", complete: true },
+    }]);
+    await admin.query("COMMIT");
+    return (await one(`SELECT media_safety_release_v1($1,$2,'{"type":"system","workerId":"msg-api-proof"}'::jsonb) r`, [adm.id, adm.revision])).r;
+  }
+
+  await proof.check("profile picture: admitted into a pending slot (subject <userId>:profile_picture), live field unchanged, the owner sees it pending; release installs it and the drainer rings friends", async () => {
+    const before = (await one(`SELECT profile_picture FROM user_profiles WHERE user_id=$1`, [A])).profile_picture;
+    const r = await call(identity.updateProfile, { user: A, body: {}, files: { pfp: [pngFile()] } });
+    assert.equal(r.statusCode, 200, JSON.stringify(r.body));
+    assert.equal(r.body.pendingMedia?.pfp?.admission?.state, "checking");
+    assert.equal((await one(`SELECT profile_picture FROM user_profiles WHERE user_id=$1`, [A])).profile_picture, before, "live value unchanged");
+    const adm = await one(`SELECT id, subject_id, state, required_capabilities, pending_target FROM media_admissions WHERE subject_type='user_profile' AND subject_id=$1 ORDER BY admitted_at DESC LIMIT 1`, [`${A}:profile_picture`]);
+    assert.deepEqual([adm.subject_id, adm.state, adm.required_capabilities, adm.pending_target.column], [`${A}:profile_picture`, "checking", ["suitability.image"], "profile_picture"]);
+    const owner = await call(identity.updateProfile, { user: A, body: {}, files: {} });
+    assert.equal(owner.body.pendingMedia?.pfp?.admission?.state, "checking", "the owner still sees it pending");
+    const { profileSlotState, pendingProfileView } = await import("../roraArch/services/profileMediaAdmission.js");
+    assert.equal(pendingProfileView((await profileSlotState(A)).pending).pfp?.admission?.state, "checking", "the owner's profile read (GET /profile/:id) shows it pending");
+    assert.ok(await one(`SELECT 1 FROM moderation_media_jobs WHERE admission_id=$1`, [adm.id]), "a worker job exists");
+    const released = await releaseAdmission(adm.id);
+    assert.equal(released.outcome, "released", JSON.stringify(released));
+    const installed = (await one(`SELECT profile_picture FROM user_profiles WHERE user_id=$1`, [A])).profile_picture;
+    assert.equal(installed, adm.pending_target.value);
+    const drained = await drainer.drainReleaseOutbox({ db: supabase, owner: "msg-api-slot" });
+    assert.equal(drained.done, 1);
+    const box = await one(`SELECT effects FROM media_safety_release_outbox WHERE admission_id=$1`, [adm.id]);
+    assert.deepEqual(Object.keys(box.effects), ["profile_doorbell"]);
+    return { admission: adm.id, delivery: released.delivery, installed };
+  });
+
+  await proof.check("group avatar (D-001): owned by the creator, admitted (subject = thread id), meta.avatarUrl unset until release installs it", async () => {
+    const r = await call(messaging.createGroup, { user: A, body: { title: "G", participantUserIds: `[${C}]` }, file: pngFile() });
+    assert.equal(r.statusCode, 201, JSON.stringify(r.body));
+    assert.equal(r.body.avatar?.admission?.state, "checking", JSON.stringify(r.body.avatar));
+    const threadId = r.body.threadId;
+    assert.equal((await one(`SELECT meta->>'avatarUrl' a FROM main_message_threads WHERE id=$1`, [threadId])).a, null);
+    const adm = await one(`SELECT id, subject_id, pending_target FROM media_admissions WHERE subject_type='main_group_avatar' AND subject_id=$1`, [String(threadId)]);
+    assert.deepEqual(adm.pending_target.path, ["avatarUrl"]);
+    const released = await releaseAdmission(adm.id);
+    assert.equal(released.outcome, "released", JSON.stringify(released));
+    const avatar = (await one(`SELECT meta->>'avatarUrl' a FROM main_message_threads WHERE id=$1`, [threadId])).a;
+    assert.equal(avatar, adm.pending_target.value);
+    const drained = await drainer.drainReleaseOutbox({ db: supabase, owner: "msg-api-avatar" });
+    assert.equal(drained.done, 1);
+    return { threadId, installed: avatar };
+  });
+
+  await proof.check("profile picture AND banner in one request: a banner never supersedes a pending picture; both install on release", async () => {
+    const r = await call(identity.updateProfile, { user: B, body: {}, files: { pfp: [pngFile()], banner: [pngFile()] } });
+    assert.equal(r.statusCode, 200, JSON.stringify(r.body));
+    assert.deepEqual([r.body.pendingMedia?.pfp?.admission?.state, r.body.pendingMedia?.banner?.admission?.state], ["checking", "checking"]);
+    const rowsNow = await rows(`SELECT id, subject_id, state, pending_target FROM media_admissions WHERE subject_type='user_profile' AND subject_id LIKE $1 ORDER BY admitted_at`, [`${B}:%`]);
+    assert.deepEqual(Object.fromEntries(rowsNow.map((x) => [x.subject_id, x.state])), { [`${B}:profile_picture`]: "checking", [`${B}:banner_picture`]: "checking" });
+    for (const row of rowsNow) assert.equal((await releaseAdmission(row.id)).outcome, "released");
+    const live = await one(`SELECT profile_picture, banner_picture FROM user_profiles WHERE user_id=$1`, [B]);
+    const byColumn = Object.fromEntries(rowsNow.map((x) => [x.pending_target.column, x.pending_target.value]));
+    assert.deepEqual(live, { profile_picture: byColumn.profile_picture, banner_picture: byColumn.banner_picture });
+    const drained = await drainer.drainReleaseOutbox({ db: supabase, owner: "msg-api-slots" });
+    assert.equal(drained.done, 2);
+    return { subjects: rowsNow.map((x) => x.subject_id), installed: live };
   });
 
   await proof.check("account deletion census: every user column of the migrated schema is classified by the manifest", async () => {
