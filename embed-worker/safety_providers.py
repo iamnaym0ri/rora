@@ -39,6 +39,7 @@ CONFIGURATION (names only; values are never logged)
     RORA_VIDEO_INLINE_MAX_BYTES                   largest clip sent inline (12 MiB); larger → held
     RORA_VIDEO_OPERATION_WINDOW_SECONDS           how long an operation may run before review (600)
     RORA_VIDEO_MAX_SUBMISSIONS                    submissions per digest after partial results (2)
+    RORA_VIDEO_INLINE_POLL_SECONDS                how long one pass polls a running operation itself (30; 0 = off)
     RORA_VIDEO_FRAME_SAMPLING                     "on" enables the supplementary sampler (off)
     GOOGLE_VIDEO_INTELLIGENCE_API_KEY             IGNORED (logged once, by name)
     RORA_CSAM_PROVIDER / _ENDPOINT / _API_KEY     IGNORED (the derived axis and its HTTP switch are gone)
@@ -448,7 +449,9 @@ class VideoIntelligenceAdapter:
                  inline_max_bytes: Optional[int] = None, operation_window_seconds: Optional[int] = None,
                  max_submissions: Optional[int] = None, lost_reservation_seconds: float = 120.0,
                  request_timeout: float = 60.0, clock: Callable[[], float] = time.time,
-                 probe: Callable[..., Dict[str, Any]] = video_probe.probe_duration):
+                 probe: Callable[..., Dict[str, Any]] = video_probe.probe_duration,
+                 inline_poll_seconds: Optional[float] = None, sleep: Callable[[float], None] = time.sleep,
+                 monotonic: Callable[[], float] = time.monotonic):
         self._loader = loader
         self.base_url = base_url.rstrip("/")
         self.inline_max_bytes = inline_max_bytes or _int_env("RORA_VIDEO_INLINE_MAX_BYTES", 12 * 1024 * 1024,
@@ -459,6 +462,14 @@ class VideoIntelligenceAdapter:
         self.timeout = request_timeout
         self.clock = clock
         self.probe = probe
+        # How long one pass keeps polling a running operation itself before it
+        # hands the job back to the queue (whose retries are whole seconds, at
+        # least 5, and re-read the object). Google's processing time is not
+        # shortened; only the wait after it finishes is. 0 turns it off.
+        self.inline_poll_seconds = (_int_env("RORA_VIDEO_INLINE_POLL_SECONDS", 30, 0, 60)
+                                    if inline_poll_seconds is None else max(0.0, float(inline_poll_seconds)))
+        self.sleep = sleep
+        self.monotonic = monotonic
         self.submits = 0
         self.polls = 0
 
@@ -475,7 +486,7 @@ class VideoIntelligenceAdapter:
                 "credentialEnv": ["RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_JSON",
                                   "RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_FILE", "GOOGLE_APPLICATION_CREDENTIALS"],
                 "inlineMaxBytes": self.inline_max_bytes, "operationWindowSeconds": self.window,
-                "maxSubmissions": self.max_submissions,
+                "maxSubmissions": self.max_submissions, "inlinePollSeconds": self.inline_poll_seconds,
                 "durationProbe": "ffprobe" if shutil.which("ffprobe") else "container_parser"}
 
     def poll_delay(self, elapsed: float) -> float:
@@ -484,6 +495,14 @@ class VideoIntelligenceAdapter:
         if elapsed < 120:
             return 10.0
         return 20.0
+
+    def inline_step(self, elapsed: float) -> float:
+        """The wait between two polls inside one pass (seconds since the submit)."""
+        if elapsed < 10:
+            return 1.0
+        if elapsed < 30:
+            return 2.0
+        return 3.0
 
     # ── HTTP ────────────────────────────────────────────────────────────────
 
@@ -554,27 +573,60 @@ class VideoIntelligenceAdapter:
                 "bytes": len(data), "inlineMaxBytes": self.inline_max_bytes},
                 error={"kind": "coverage", "code": "inline_size_exceeded"}, **common)
         try:
-            if row and row.get("status") == "pending":
-                if row.get("operationName"):
-                    return self._poll(key, store, row, data, context)
-                if now - (row.get("submittedAt") or now) < self.lost_reservation_seconds:
-                    # Another worker reserved these bytes and is submitting now.
-                    return capability_result("pending", retry_after=5.0, error=None,
-                                             coverage=None, waitingFor="reservation", **common)
-                # A reservation without an operation outlived its grace period:
-                # its submitter died before persisting. Take it over.
-                store.requeue(key, {"kind": "transient", "code": "reservation_abandoned"}, now)
-                return self._submit(key, store, data, context, submissions=(row.get("error") or {}).get("submissions", 0))
-            row, owned = store.reserve(key, now)
-            if not owned:
-                if reusable(row, now):
-                    return self._evaluate_frames(key, store, row["signals"], context, reused=True, row=row)
-                if row and row.get("operationName"):
-                    return self._poll(key, store, row, data, context)
-                return capability_result("pending", retry_after=5.0, waitingFor="reservation", **common)
-            return self._submit(key, store, data, context, submissions=(row.get("error") or {}).get("submissions", 0))
+            result = self._advance(key, store, row, data, context, now)
         except _ProviderFailure as failure:
             return capability_result(failure.status, error=failure.error, **common)
+        return self._settle_inline(key, store, data, context, result)
+
+    def _advance(self, key, store, row, data, context, now):
+        """One step: submit, take over an abandoned reservation, or poll once."""
+        common = context["common"]
+        if row and row.get("status") == "pending":
+            if row.get("operationName"):
+                return self._poll(key, store, row, data, context)
+            if now - (row.get("submittedAt") or now) < self.lost_reservation_seconds:
+                # Another worker reserved these bytes and is submitting now.
+                return capability_result("pending", retry_after=5.0, error=None,
+                                         coverage=None, waitingFor="reservation", **common)
+            # A reservation without an operation outlived its grace period:
+            # its submitter died before persisting. Take it over.
+            store.requeue(key, {"kind": "transient", "code": "reservation_abandoned"}, now)
+            return self._submit(key, store, data, context, submissions=(row.get("error") or {}).get("submissions", 0))
+        row, owned = store.reserve(key, now)
+        if not owned:
+            if reusable(row, now):
+                return self._evaluate_frames(key, store, row["signals"], context, reused=True, row=row)
+            if row and row.get("operationName"):
+                return self._poll(key, store, row, data, context)
+            return capability_result("pending", retry_after=5.0, waitingFor="reservation", **common)
+        return self._submit(key, store, data, context, submissions=(row.get("error") or {}).get("submissions", 0))
+
+    def _settle_inline(self, key, store, data, context, result):
+        """Keep polling a running operation for up to `inline_poll_seconds`.
+
+        The operation name is already persisted, so a worker that dies here
+        resumes it on the next pass; nothing is released before the operation
+        has finished with complete coverage (the same _poll decides). On a
+        transport or credential failure the pass stops and the pending result
+        goes back to the queue's retry, as it always did.
+        """
+        if self.inline_poll_seconds <= 0:
+            return result
+        deadline = self.monotonic() + self.inline_poll_seconds
+        while result.get("status") == "pending" and result.get("operationRef"):
+            row = store.get(key)
+            if not row or row.get("status") != "pending" or not row.get("operationName"):
+                break
+            elapsed = self.clock() - (row.get("submittedAt") or self.clock())
+            step = self.inline_step(elapsed)
+            if self.monotonic() + step > deadline:
+                break
+            self.sleep(step)
+            try:
+                result = self._poll(key, store, row, data, context)
+            except _ProviderFailure:
+                break
+        return result
 
     def _submit(self, key, store, data, context, *, submissions: int):
         common = context["common"]

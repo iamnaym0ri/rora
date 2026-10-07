@@ -91,12 +91,15 @@ def q(sql, args=None):
     return DB.execute(sql, args)
 
 
-def fresh_worker_process():
+def fresh_worker_process(inline_poll_seconds=None):
     """What a restart leaves behind: nothing in memory. Credentials, token,
-    session and adapter are rebuilt; only the database remembers."""
+    session and adapter are rebuilt; only the database remembers.
+    `inline_poll_seconds=0`: a worker that hands a running operation back to
+    the queue, so the restart cases can die after the submit, before a poll."""
     w.reset_media_dispatcher()
     gc.reset_default_loader()
-    sp.configure_providers(sp.ProviderSet(video=sp.VideoIntelligenceAdapter(base_url=FAKE.base_url),
+    sp.configure_providers(sp.ProviderSet(video=sp.VideoIntelligenceAdapter(base_url=FAKE.base_url,
+                                                                            inline_poll_seconds=inline_poll_seconds),
                                           specialists=default_specialists({})))
 
 
@@ -182,6 +185,8 @@ class EndToEnd(unittest.TestCase):
     def run_to_decision(self, admission, rounds=12, restart_after_first=True):
         submits_before = len(FAKE.submits)
         polls_before = FAKE.polls
+        if restart_after_first:
+            fresh_worker_process(inline_poll_seconds=0)  # this worker dies after its submit
         one_round(self.client, fast_forward=False)
         first = {"submits": len(FAKE.submits) - submits_before, "polls": FAKE.polls - polls_before}
         persisted = q("SELECT operation_name FROM media_screening_results ORDER BY submitted_at DESC LIMIT 1")
@@ -237,6 +242,21 @@ class EndToEnd(unittest.TestCase):
                     self.assertEqual(verified["claims"]["aud"], GOOGLE_TOKEN_AUDIENCE)
                 self.assertNotIn("api_key_in_query", FAKE.rejected)
                 self.assertNotIn("bad_bearer", FAKE.rejected)
+
+    def test_in_pass_polling_releases_a_clean_clip_in_one_pass(self):
+        # The production default: the pass keeps polling the running operation
+        # (1 s steps) and decides as soon as it finishes; no 5 s queue retry.
+        use_credentials("env_json")
+        admission, revision, job, _ = admit_clip(81900, seed=901)
+        submits_before, polls_before = len(FAKE.submits), FAKE.polls
+        one_round(self.client, fast_forward=False)
+        calls = apply_calls(admission)
+        self.assertEqual(len(calls), 1, "decided in the first pass")
+        result, outcome = self.assert_shape(calls[0], revision, job)
+        self.assertEqual((result["decision"]["action"], outcome), ("release", "released"))
+        self.assertEqual(len(FAKE.submits) - submits_before, 1)
+        self.assertGreaterEqual(FAKE.polls - polls_before, 1)
+        self.assertEqual(q("SELECT state FROM media_admissions WHERE id=%s", (admission,))[0][0], "released")
 
     def test_possible_is_held_for_review(self):
         FAKE.scenarios = [{"likelihood": "POSSIBLE"}]
