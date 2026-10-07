@@ -5,7 +5,9 @@
 
 Needs: fastapi, pydantic, psycopg[binary], requests, pillow, google-auth, httpx
 (torch and open_clip are NOT needed; the worker imports them lazily).
-The two `_pg` harnesses driven by backend-logic (publication_pipeline_pg.py,
+integration_real_migrations_pg needs node too: it starts the DB workstream's
+rehearsal database (backend-logic/tests/helpers/mediaSafetySchema.mjs) with all
+14 MEDIA_SAFETY migrations. The two `_pg` harnesses driven by backend-logic (publication_pipeline_pg.py,
 publication_edit_gate_pg.py) are not run here; their Node harnesses own them.
 """
 
@@ -19,7 +21,7 @@ OFFLINE = ["media_policy_contract", "google_credentials_contract", "vision_rendi
            "video_adapter_contract", "specialist_and_result_contract", "safety_providers_contract",
            "safety_unanswered_contract", "content_tier_contract", "publication_pipeline_contract",
            "verify_tool_contract", "database_url_contract"]
-DOCKER = ["media_dispatch_pg", "video_e2e_pg"]
+DOCKER = ["media_dispatch_pg", "video_e2e_pg", "integration_real_migrations_pg"]
 
 
 def main() -> int:

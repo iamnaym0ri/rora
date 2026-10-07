@@ -66,12 +66,19 @@ def selected_from_database(database_url):
     with psycopg.connect(database_url, autocommit=True, connect_timeout=10) as conn:
         with conn.cursor() as cur:
             cur.execute("SET LOCAL statement_timeout='15s'")
-            cur.execute("""
-                SELECT d.kind, d.id, d.version, d.sha256, d.content_text
-                FROM public.legal_current_documents c
-                JOIN public.legal_documents d ON d.id IN (c.terms_id, c.privacy_id)
-                WHERE c.singleton
-            """)
+            # The least-privilege media worker role reads the same selection
+            # through a narrow function (MEDIA_SAFETY_2026-10-06_14); the owner
+            # identity can read the tables directly, as before.
+            cur.execute("SELECT to_regprocedure('public.media_safety_worker_legal_documents_v1()') IS NOT NULL")
+            if cur.fetchone()[0]:
+                cur.execute("SELECT kind, id, version, sha256, content_text FROM public.media_safety_worker_legal_documents_v1()")
+            else:
+                cur.execute("""
+                    SELECT d.kind, d.id, d.version, d.sha256, d.content_text
+                    FROM public.legal_current_documents c
+                    JOIN public.legal_documents d ON d.id IN (c.terms_id, c.privacy_id)
+                    WHERE c.singleton
+                """)
             rows = cur.fetchall()
     selected = {}
     for kind, identifier, version, sha256, content_text in rows:

@@ -25,6 +25,7 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 import threading
 import time
 import uuid
@@ -99,6 +100,14 @@ class FakeGoogle:
         # Per-submission scenario: each submit pops the next one (the last repeats).
         self.scenarios: List[Dict[str, Any]] = [{"likelihood": "VERY_UNLIKELY"}]
         self.project_number = "123456789012"
+        # Vision (images:annotate): key in the x-goog-api-key header only.
+        self.vision_key = "vision-fixture-" + uuid.uuid4().hex
+        self.vision_answer: Any = {"adult": "VERY_UNLIKELY", "racy": "VERY_UNLIKELY", "violence": "VERY_UNLIKELY",
+                                   "spoof": "VERY_UNLIKELY", "medical": "VERY_UNLIKELY"}
+        self.vision_calls: List[Dict[str, Any]] = []
+        # Called once (then cleared) when an operation is polled: lets a proof
+        # act while the worker holds its claim, e.g. a person deciding mid-scan.
+        self.on_poll = None
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
 
@@ -214,9 +223,25 @@ class FakeGoogle:
             self.submits.append({"name": name, "bytes": len(content), "videoContext": body.get("videoContext")})
         return self._json(handler, 200, {"name": name})
 
+    def _vision(self, handler) -> None:
+        if "key" in parse_qs(urlsplit(handler.path).query):
+            self.rejected.append("vision_key_in_query")
+            return self._json(handler, 400, {"error": {"code": 400, "status": "INVALID_ARGUMENT"}})
+        if handler.headers.get("x-goog-api-key") != self.vision_key:
+            return self._json(handler, 403, {"error": {"code": 403, "status": "PERMISSION_DENIED"}})
+        length = int(handler.headers.get("Content-Length") or 0)
+        body = json.loads(handler.rfile.read(length) or b"{}")
+        requests = body.get("requests") or []
+        self.vision_calls.append({"images": len(requests), "bytes": length})
+        answer = self.vision_answer
+        return self._json(handler, 200, {"responses": [{"safeSearchAnnotation": answer} for _ in requests]})
+
     def _operation(self, handler, name: str) -> None:
         if not self._authorized(handler):
             return
+        hook, self.on_poll = self.on_poll, None
+        if hook is not None:
+            hook()
         with self.lock:
             self.polls += 1
             operation = self.operations.get(name)
@@ -291,6 +316,8 @@ class FakeGoogle:
                     return fake._token(self)
                 if path == "/v1/videos:annotate":
                     return fake._annotate(self)
+                if path == "/v1/images:annotate":
+                    return fake._vision(self)
                 return fake._json(self, 404, {"error": "no route"})
 
             def do_GET(self):
@@ -389,6 +416,69 @@ class DisposablePostgres:
     def stop(self) -> None:
         subprocess.run(["docker", "rm", "-f", self.name], capture_output=True)
         subprocess.run(["docker", "network", "rm", self.name], capture_output=True)
+
+
+class MediaSafetyDatabase:
+    """The DB workstream's rehearsal database (production schema + all 14 migrations).
+
+    Started by media_safety_db_launcher.mjs, which uses
+    backend-logic/tests/helpers/mediaSafetySchema.mjs unchanged. The cluster
+    lives as long as the launcher's stdin is open.
+    """
+
+    def __init__(self):
+        self.process = None
+        self.info: Dict[str, Any] = {}
+
+    def start(self, timeout: float = 900.0) -> "MediaSafetyDatabase":
+        import select
+        env = dict(os.environ, RORA_MEDIA_SAFETY_SCHEMA_DUMP=schema_dump_path() or "")
+        self.process = subprocess.Popen(["node", os.path.join(HERE, "media_safety_db_launcher.mjs")], env=env,
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        ready, _, _ = select.select([self.process.stdout], [], [], timeout)
+        line = self.process.stdout.readline() if ready else ""
+        if not line:
+            self.stop()
+            raise RuntimeError("media-safety rehearsal database did not start: "
+                               + (self.process.stderr.read()[-1500:] if self.process.stderr else ""))
+        self.info = json.loads(line)
+        return self
+
+    def dsn(self, user: str = "postgres") -> str:
+        return f"postgres://{user}@{self.info['host']}:5432/{self.info['database']}"
+
+    def execute(self, sql: str, args=None, *, user: str = "postgres"):
+        import psycopg
+        with psycopg.connect(self.dsn(user), autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute(sql, args)
+            return cur.fetchall() if cur.description else cur.rowcount
+
+    def stop(self) -> None:
+        if self.process is None:
+            return
+        try:
+            if self.process.stdin:
+                self.process.stdin.close()
+            self.process.wait(timeout=120)
+        except Exception:  # noqa: BLE001
+            self.process.kill()
+        self.process = None
+
+
+def api_envelope(uploads: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """`meta.mediaAdmission` exactly as the API builds it (backend-logic/shared/mediaAdmission.js)."""
+    out = os.path.join(tempfile.mkdtemp(prefix="rora-envelope-"), "envelope.json")
+    try:
+        subprocess.run(["node", os.path.join(HERE, "api_envelope.mjs"), out], input=json.dumps(uploads), text=True,
+                       capture_output=True, check=True, timeout=60)
+        with open(out) as handle:
+            return json.load(handle)
+    finally:
+        try:
+            os.unlink(out)
+            os.rmdir(os.path.dirname(out))
+        except OSError:
+            pass
 
 
 # ── contract FIXTURES (test-local; the real objects come from the DB workstream) ──

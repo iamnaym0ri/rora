@@ -22,6 +22,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import logging
+import math
 import threading
 import time
 from typing import Any, Dict, Iterable, List, Mapping, Optional
@@ -266,8 +267,9 @@ def decide_subject(objects: List[Mapping[str, Any]], *, attempt: int = 1,
                 "reasonCodes": sorted(reasons), "suitability": verdict, "childSafety": child}
     if action == "retry":
         decision["retryKind"] = "pending" if pending_delays and not failure_retry else "failure"
-        decision["retryAfterSeconds"] = min(pending_delays) if pending_delays and not failure_retry else \
-            float(120 * max(1, attempt))
+        # Whole seconds, at least 5: the database's retry writer casts it to integer.
+        delay = min(pending_delays) if pending_delays and not failure_retry else float(120 * max(1, attempt))
+        decision["retryAfterSeconds"] = max(5, int(math.ceil(delay)))
     return decision
 
 

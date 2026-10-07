@@ -864,6 +864,7 @@ with locked as (
   from moderation_media_jobs j
   where j.status = 'pending' and j.available_at <= now()
     and (%(video)s::boolean is null or (coalesce(j.media_type, '') = 'video') = %(video)s::boolean)
+    /*ADMISSION_FILTER*/
     and not exists (select 1 from moderation_media_jobs c
                      where c.subject_type = j.subject_type and c.subject_id = j.subject_id
                        and c.status = 'claimed')
@@ -942,23 +943,80 @@ def _connect(autocommit: bool = True):
     return _lazy_psycopg().connect(DATABASE_URL, autocommit=autocommit)
 
 
-_table_cache: Dict[str, Tuple[bool, float]] = {}
+_catalog_cache: Dict[str, Tuple[bool, float]] = {}
+
+
+def _catalog_check(key: str, sql: str, args: tuple, ttl: float = 60.0) -> bool:
+    cached = _catalog_cache.get(key)
+    if cached and time.time() - cached[1] < ttl:
+        return cached[0]
+    with _connect() as conn, conn.cursor() as cur:
+        cur.execute(sql, args)
+        value = bool(cur.fetchone()[0])
+    _catalog_cache[key] = (value, time.time())
+    return value
+
+
+def reset_catalog_cache() -> None:
+    """Forget what the database provides (a new connection identity, a migration)."""
+    _catalog_cache.clear()
 
 
 def _table_exists(name: str, ttl: float = 60.0) -> bool:
     """Whether an object from a pending migration exists yet (cached briefly)."""
-    cached = _table_cache.get(name)
-    if cached and time.time() - cached[1] < ttl:
-        return cached[0]
-    with _connect() as conn, conn.cursor() as cur:
-        cur.execute("SELECT to_regclass(%s) IS NOT NULL", (f"public.{name}",))
-        exists = bool(cur.fetchone()[0])
-    _table_cache[name] = (exists, time.time())
-    return exists
+    return _catalog_check(f"table:{name}", "SELECT to_regclass(%s) IS NOT NULL", (f"public.{name}",), ttl)
+
+
+def _column_exists(table: str, column: str) -> bool:
+    return _catalog_check(f"column:{table}.{column}", """
+        SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass(%s)
+                        AND attname = %s AND NOT attisdropped)""", (f"public.{table}", column))
+
+
+#: The database's worker interface (MEDIA_SAFETY_2026-10-06_08). When it exists
+#: the worker claims, decides and fails admission jobs ONLY through it, which is
+#: also everything the least-privilege role `rora_media_worker` may do.
+ADMISSION_FUNCTIONS = {
+    "claim": "public.media_safety_claim_jobs_v1(text,integer,text[])",
+    "fail": "public.media_safety_fail_job_v1(bigint,text,integer,text,integer,integer)",
+    "apply": "public.media_safety_apply_automated_decision_v1(bigint,text,integer,uuid,text,uuid,jsonb)",
+    "policy": "public.media_safety_active_policy_v1()",
+}
+#: media_safety_fail_job_v1's own default; the worker holds for a person at the same count.
+FUNCTION_MAX_ATTEMPTS = 8
+
+
+def _function_exists(signature: str) -> bool:
+    return _catalog_check(f"fn:{signature}", "SELECT to_regprocedure(%s) IS NOT NULL", (signature,))
+
+
+def admission_functions_available() -> bool:
+    return all(_function_exists(signature) for signature in ADMISSION_FUNCTIONS.values())
+
+
+def legacy_queue_privileged() -> bool:
+    """Whether this connection may run the legacy direct-SQL queue paths.
+
+    The least-privilege worker role has no table access; under it only the
+    admission functions run, and the legacy per-URL queue is left to a worker
+    connected with the owner identity.
+    """
+    return _catalog_check("priv:legacy", """
+        SELECT has_table_privilege('public.moderation_media_jobs', 'SELECT')
+           AND has_table_privilege('public.moderation_media_jobs', 'UPDATE')
+           AND has_table_privilege('public.moderation_subject_state', 'UPDATE')""", ())
 
 
 def current_policy() -> Dict[str, Any]:
     with _connect() as conn, conn.cursor() as cur:
+        if _function_exists(ADMISSION_FUNCTIONS["policy"]):
+            cur.execute("SELECT public.media_safety_active_policy_v1()")
+            row = cur.fetchone()
+            found = row[0] if row else None
+            if not isinstance(found, dict) or not found.get("id"):
+                return media_policy.resolve_policy(None)
+            block = found.get("mediaSafety") if isinstance(found.get("mediaSafety"), dict) else {}
+            return media_policy.resolve_policy((found["id"], found.get("version"), {"mediaSafety": block} if block else {}))
         return media_policy.read_active_policy(cur)
 
 
@@ -976,20 +1034,61 @@ def active_specialist_capabilities(policy: Dict[str, Any]) -> List[str]:
             if adapter.activation(policy)["active"]]
 
 
-def claim_media_jobs(limit: int, lane: Optional[str] = None) -> List[Dict[str, Any]]:
-    if not DATABASE_URL:
-        return []
-    limit = int(max(1, min(limit, 50)))
+CLAIM_ADMISSION_JOBS_SQL = "SELECT j FROM public.media_safety_claim_jobs_v1(%s, %s, %s::text[]) AS j"
+FAIL_JOB_SQL = "SELECT public.media_safety_fail_job_v1(%s::bigint, %s::text, %s::int, %s::text, %s::int, %s::int)"
+LANE_CLASSES = {"video": ["video"], "image": ["image", "animated_image"]}
+
+
+def claim_admission_jobs(limit: int, lane: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Admission jobs through media_safety_claim_jobs_v1 (atomic, one claimed job per subject)."""
+    with _connect() as conn, conn.cursor() as cur:
+        cur.execute(CLAIM_ADMISSION_JOBS_SQL, (WORKER_ID, int(limit), LANE_CLASSES.get(lane) if lane else None))
+        payloads = [row[0] for row in cur.fetchall() or []]
+    claimed_at = time.time()
+    rows = []
+    for payload in payloads:
+        objects = payload.get("objects") if isinstance(payload.get("objects"), list) else []
+        rows.append({
+            "id": int(payload["jobId"]), "attempts": int(payload["attempt"]),
+            "subject_type": payload.get("subjectType"), "subject_id": str(payload.get("subjectId")),
+            "media_url": f"admission:{payload.get('admissionId')}",
+            "media_type": "video" if any((o or {}).get("class") == "video" for o in objects) else None,
+            "verse_type": None, "channel_key": None, "user_id": payload.get("ownerUserId"), "subaccount_id": None,
+            "created_at": payload.get("admittedAt"), "claimed_at": claimed_at, "via": "function",
+            "admission": {"id": payload.get("admissionId"), "subject_type": payload.get("subjectType"),
+                          "subject_id": str(payload.get("subjectId")), "revision": payload.get("revision"),
+                          "owner_user_id": payload.get("ownerUserId"), "state": "checking",
+                          "required_capabilities": payload.get("requiredCapabilities") or [], "objects": objects,
+                          "policy_version_id": payload.get("policyVersionId"),
+                          "mapping_version": payload.get("mappingVersion"), "human_decision": None},
+        })
+    return rows
+
+
+def claim_legacy_jobs(limit: int, lane: Optional[str] = None, *, exclude_admissions: bool = False) -> List[Dict[str, Any]]:
     video = None if lane is None else (lane == "video")
+    sql = CLAIM_MEDIA_BATCH_SQL.replace("/*ADMISSION_FILTER*/", "and j.admission_id is null" if exclude_admissions else "")
     with _connect(autocommit=False) as conn:
         with conn.cursor() as cur:
             cur.execute(MEDIA_REAP_SQL, (10,))
             cur.execute(MEDIA_CLAIM_LOCK_SQL)
-            cur.execute(CLAIM_MEDIA_BATCH_SQL, {"video": video, "window": max(16, limit * 4),
-                                                "limit": limit, "worker": WORKER_ID})
+            cur.execute(sql, {"video": video, "window": max(16, limit * 4), "limit": limit, "worker": WORKER_ID})
             rows = cur.fetchall() or []
         conn.commit()
     return [dict(zip(MEDIA_JOB_COLUMNS, row)) for row in rows]
+
+
+def claim_media_jobs(limit: int, lane: Optional[str] = None) -> List[Dict[str, Any]]:
+    if not DATABASE_URL:
+        return []
+    limit = int(max(1, min(limit, 50)))
+    function_mode = admission_functions_available()
+    rows = claim_admission_jobs(limit, lane) if function_mode else []
+    remaining = limit - len(rows)
+    if remaining > 0 and legacy_queue_privileged():
+        rows += claim_legacy_jobs(remaining, lane, exclude_admissions=function_mode
+                                  and _column_exists("moderation_media_jobs", "admission_id"))
+    return rows
 
 
 def _job_meta(job) -> Dict[str, Any]:
@@ -1026,8 +1125,33 @@ _OUTCOME_COUNTER = {"pass": "passed", "release": "passed", "remove": "removed", 
                     "skipped": "skipped", "stale": "stale", "pending": "retried", "retry": "retried"}
 
 
+def fail_function_job(row: Dict[str, Any], error: str, retry_seconds: int = 60) -> Dict[str, Any]:
+    """A service failure, through media_safety_fail_job_v1 (backoff; at the limit a person decides)."""
+    with _connect() as conn, conn.cursor() as cur:
+        cur.execute(FAIL_JOB_SQL, (int(row["id"]), WORKER_ID, int(row["attempts"]), str(error or "provider_failure")[:300],
+                                   int(retry_seconds), FUNCTION_MAX_ATTEMPTS))
+        found = cur.fetchone()
+    return found[0] if found and isinstance(found[0], dict) else {"outcome": "unknown"}
+
+
+def finalize_function_job(row: Dict[str, Any], result: Dict[str, Any]) -> Dict[str, Any]:
+    """Function mode: the decision functions already moved the job; only failures remain."""
+    action = result.get("action")
+    retry_after = result.get("retryAfterSeconds")
+    if action in ("retry", "stale"):
+        failed = fail_function_job(row, result.get("reason") or "provider_failure")
+        if failed.get("outcome") == "held_for_review":
+            action, retry_after = "review", None
+        elif failed.get("outcome") == "retry_scheduled":
+            retry_after = 60.0 * max(1, int(row["attempts"]))
+    return {"outcome": _OUTCOME_COUNTER.get(action, "flagged"), "action": action,
+            "retryAfterSeconds": retry_after, "scanned": result.get("scanned", 0)}
+
+
 def finalize_media_job(row: Dict[str, Any], result: Dict[str, Any]) -> Dict[str, Any]:
     """Put the job where the outcome says; every write is fenced on our claim."""
+    if row.get("via") == "function":
+        return finalize_function_job(row, result)
     action = result.get("action")
     job_id, attempts = row["id"], row["attempts"]
     partial = {k: v for k, v in (result.get("mediaSafety") or {}).items()} if result.get("mediaSafety") else {}
@@ -1060,9 +1184,15 @@ def run_media_job(row: Dict[str, Any]) -> Dict[str, Any]:
     """Scan one claimed job's whole subject and record the outcome."""
     job = (row["id"], row["attempts"], row)
     try:
+        if row.get("via") == "function":
+            return finalize_media_job(row, screen_admission(job, row["admission"], function_mode=True))
         admission = find_admission(row["subject_type"], row["subject_id"]) \
             if _table_exists("media_admissions") else None
-        if admission is not None:
+        if admission is not None and admission_functions_available():
+            # A per-URL job for a subject the admission ledger already holds:
+            # the admission's own job decides it, through the functions.
+            result = {"action": "skipped", "reason": "covered_by_admission"}
+        elif admission is not None:
             result = screen_admission(job, admission)
         elif row["subject_type"] == "post":
             result = screen_post_for_publication(int(row["subject_id"]), job=job)
@@ -1074,6 +1204,9 @@ def run_media_job(row: Dict[str, Any]) -> Dict[str, Any]:
     except Exception as exc:  # noqa: BLE001 - recorded on the job; never a pass
         logger.error("Media scan job failed", extra={"extra": {"job_id": row["id"], "error_type": type(exc).__name__}})
         try:
+            if row.get("via") == "function":
+                fail_function_job(row, type(exc).__name__)
+                return {"outcome": "error", "action": "error", "retryAfterSeconds": 60.0 * max(1, row["attempts"])}
             with _connect() as conn, conn.cursor() as cur:
                 cur.execute(MEDIA_FAIL_SQL, (type(exc).__name__, row["id"], WORKER_ID, row["attempts"]))
         except Exception:  # noqa: BLE001
@@ -1182,11 +1315,33 @@ def find_admission(subject_type: str, subject_id: str) -> Optional[Dict[str, Any
     return dict(zip(ADMISSION_COLUMNS, row)) if row else None
 
 
-def resolve_admission_object(obj: Dict[str, Any], owner: Optional[int]) -> Dict[str, Any]:
-    """The admitted object's bytes, bound to the admitted digest and owner."""
+def _fetch_admitted(out: Dict[str, Any], bucket: str, key: str) -> Dict[str, Any]:
+    reference = safety_providers.storage_reference(bucket, key)
+    t0 = time.monotonic()
+    out["data"] = safety_providers._fetch_bytes(reference) if reference else None
+    out["fetchMs"] = int((time.monotonic() - t0) * 1000)
+    if out["data"] is None:
+        out["resolveError"] = {"kind": "transient", "code": "object_unreadable"}
+    return out
+
+
+def resolve_admission_object(obj: Dict[str, Any], owner: Optional[int], *, use_database: bool = True) -> Dict[str, Any]:
+    """The admitted object's bytes, bound to the admitted digest and owner.
+
+    An admission object written by the database (MEDIA_SAFETY_04) names its
+    bucket and key: those are read directly, and the bytes must hash to the
+    admitted digest (checked in assess_object). Only an object without a
+    location is looked up — which needs table access the least-privilege role
+    does not have.
+    """
     expected = str(obj.get("sha256") or "").lower() or None
     out = {"objectId": obj.get("objectId"), "sha256": expected, "mime": obj.get("mime"),
            "declaredClass": obj.get("class"), "bytes": obj.get("bytes"), "data": None}
+    if obj.get("bucket") and obj.get("objectKey"):
+        return _fetch_admitted(out, str(obj["bucket"]), str(obj["objectKey"]))
+    if not use_database:
+        out["resolveError"] = {"kind": "permanent", "code": "object_reference_missing"}
+        return out
     try:
         with _connect() as conn, conn.cursor() as cur:
             if obj.get("objectId"):
@@ -1216,26 +1371,50 @@ def resolve_admission_object(obj: Dict[str, Any], owner: Optional[int]) -> Dict[
     # The stage MIME is authoritative; the admission's copy is a hint.
     out["mime"] = stage_mime or out["mime"]
     out["sha256"] = expected or stage_sha
-    reference = safety_providers.storage_reference(bucket, key)
-    t0 = time.monotonic()
-    out["data"] = safety_providers._fetch_bytes(reference) if reference else None
-    out["fetchMs"] = int((time.monotonic() - t0) * 1000)
-    if out["data"] is None:
-        out["resolveError"] = {"kind": "transient", "code": "object_unreadable"}
-    return out
+    return _fetch_admitted(out, bucket, key)
 
 
-def _apply_outcome(value: Any) -> str:
+def _apply_outcome(value: Any) -> Tuple[str, Optional[str]]:
+    """(outcome, reason) from the decision writer's answer (jsonb object or text)."""
     if isinstance(value, dict):
         for key in ("outcome", "status", "result", "action"):
             if isinstance(value.get(key), str):
-                return value[key]
-        return "unknown"
-    return str(value) if value is not None else "unknown"
+                return value[key], value.get("reason") if isinstance(value.get("reason"), str) else None
+        return "unknown", None
+    return (str(value) if value is not None else "unknown"), None
 
 
-def screen_admission(job, admission: Dict[str, Any]) -> Dict[str, Any]:
-    """One admission revision → one assessment → one call to the decision writer."""
+#: The writer's outcomes (MEDIA_SAFETY_08/07) → the worker's job action.
+_APPLIED_ACTIONS = {"released": "pass", "held_for_review": "review", "held": "review", "refused": "remove",
+                    "retry_scheduled": "pending", "already_released": "skipped"}
+#: `stale` reasons where the writer already moved the job, or it is no longer ours.
+_STALE_SETTLED = ("claim_lost", "revision_mismatch")
+
+
+def _call_apply(job_id: int, attempts: int, admission: Dict[str, Any], policy: Dict[str, Any],
+                result: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Optional[str], int]:
+    t0 = time.monotonic()
+    try:
+        with _connect(autocommit=False) as conn:
+            with conn.cursor() as cur:
+                cur.execute(APPLY_DECISION_SQL, (int(job_id), WORKER_ID, int(attempts), admission["id"],
+                                                 admission["revision"], policy["versionId"], json.dumps(result, default=str)))
+                response = cur.fetchone()
+            conn.commit()
+    except Exception as exc:  # noqa: BLE001 - a refused or failed write is retried, never assumed
+        sqlstate = getattr(exc, "sqlstate", None)
+        logger.error("Automated media decision was not applied",
+                     extra={"extra": {"job_id": job_id, "sqlstate": sqlstate, "error_type": type(exc).__name__}})
+        return None, f"apply_failed:{sqlstate or type(exc).__name__}"[:120], int((time.monotonic() - t0) * 1000)
+    return (response[0] if response else None), None, int((time.monotonic() - t0) * 1000)
+
+
+def screen_admission(job, admission: Dict[str, Any], *, function_mode: bool = False) -> Dict[str, Any]:
+    """One admission revision → one assessment → one call to the decision writer.
+
+    `function_mode`: the job came from media_safety_claim_jobs_v1 and every
+    write goes through the database's functions (no table access needed).
+    """
     job_id, attempts = job[0], job[1]
     if admission.get("state") != "checking":
         return {"action": "skipped", "reason": "admission_not_checking", "admissionState": admission.get("state")}
@@ -1243,9 +1422,10 @@ def screen_admission(job, admission: Dict[str, Any]) -> Dict[str, Any]:
     if isinstance(human, dict) and human.get("revision") == admission.get("revision"):
         return {"action": "skipped", "reason": "human_decision_preserved"}
     policy = current_policy()
-    if not policy["active"]:
+    if not policy["active"] or not policy.get("versionId"):
         # The decision writer requires an active policy; nothing can be decided.
         return {"action": "retry", "reason": "no_active_policy"}
+    max_attempts = FUNCTION_MAX_ATTEMPTS if function_mode else media_assessment.MAX_ATTEMPTS
     store = screening_store_for(job_id)
     owner = admission.get("owner_user_id")
     objects = admission.get("objects") if isinstance(admission.get("objects"), list) else []
@@ -1254,12 +1434,12 @@ def screen_admission(job, admission: Dict[str, Any]) -> Dict[str, Any]:
         policy = {**policy, "required": sorted(set(policy["required"]) | set(extra))}
     assessed, fetch_ms = [], 0
     for obj in objects:
-        resolved = resolve_admission_object(obj if isinstance(obj, dict) else {}, owner)
+        resolved = resolve_admission_object(obj if isinstance(obj, dict) else {}, owner, use_database=not function_mode)
         fetch_ms += resolved.pop("fetchMs", 0) or 0
         assessed.append(media_assessment.assess_object(resolved, policy=policy, owner=owner, store=store,
                                                        attempt=attempts))
     if assessed:
-        decision = media_assessment.decide_subject(assessed, attempt=attempts)
+        decision = media_assessment.decide_subject(assessed, attempt=attempts, max_attempts=max_attempts)
     else:
         decision = {"action": "hold_review", "complete": False, "reasonCodes": [media_policy.SCREENING_UNAVAILABLE],
                     "suitability": {"verdict": "review", "reasonCodes": [media_policy.SCREENING_UNAVAILABLE]},
@@ -1281,37 +1461,42 @@ def screen_admission(job, admission: Dict[str, Any]) -> Dict[str, Any]:
                                            timings=timings, job_id=int(job_id))
     legacy = media_assessment.legacy_action(decision)
     scanned = sum(1 for obj in assessed if obj.get("capabilities"))
-    if decision["action"] == "retry":
-        # Retry is a job-level requeue; the admission stays `checking` and the
-        # decision writer is called only once the assessment is terminal.
+    if decision["action"] == "retry" and not (function_mode and legacy == "pending"):
+        # A provider failure (or, without the functions, any retry) is a job-level
+        # requeue; the admission stays `checking`.
         return {"action": legacy, "reason": "provider_pending" if legacy == "pending" else "provider_failure",
                 "retryAfterSeconds": decision.get("retryAfterSeconds"), "mediaSafety": result, "scanned": scanned}
-    t0 = time.monotonic()
-    try:
-        with _connect(autocommit=False) as conn:
-            with conn.cursor() as cur:
-                cur.execute(APPLY_DECISION_SQL, (int(job_id), WORKER_ID, int(attempts), admission["id"],
-                                                 admission["revision"], policy["versionId"], json.dumps(result)))
-                response = cur.fetchone()
-            conn.commit()
-    except Exception as exc:  # noqa: BLE001 - a refused or failed write is retried, never assumed
-        sqlstate = getattr(exc, "sqlstate", None)
-        logger.error("Automated media decision was not applied",
-                     extra={"extra": {"job_id": job_id, "sqlstate": sqlstate, "error_type": type(exc).__name__}})
-        return {"action": "stale", "reason": f"apply_failed:{sqlstate or type(exc).__name__}"[:120],
-                "mediaSafety": result, "scanned": scanned}
-    apply_ms = int((time.monotonic() - t0) * 1000)
-    outcome = _apply_outcome(response[0] if response else None)
+    # Terminal decisions — and, through the functions, a provider still working
+    # (the writer's `retry`: the job comes back after retryAfterSeconds).
+    response, failure, apply_ms = _call_apply(job_id, attempts, admission, policy, result)
+    if failure:
+        return {"action": "stale", "reason": failure, "mediaSafety": result, "scanned": scanned}
+    outcome, reason = _apply_outcome(response)
     result["timings"]["applyMs"] = apply_ms
-    result["applied"] = {"outcome": outcome}
+    result["applied"] = {"outcome": outcome, "reason": reason}
     logger.info("Media admission decided", extra={"extra": {
         "job_id": job_id, "subject_type": subject["type"], "action": decision["action"], "applied": outcome,
-        "apply_ms": apply_ms}})
+        "reason": reason, "apply_ms": apply_ms}})
+    base = {"applied": outcome, "mediaSafety": result, "scanned": scanned}
     if "preserved" in outcome:
-        return {"action": "skipped", "reason": outcome, "mediaSafety": result, "scanned": scanned}
-    if any(marker in outcome for marker in ("claim", "stale", "mismatch", "superseded_revision")):
-        return {"action": "stale", "reason": outcome[:120], "mediaSafety": result, "scanned": scanned}
-    return {"action": legacy, "applied": outcome, "mediaSafety": result, "scanned": scanned}
+        return {**base, "action": "skipped", "reason": outcome}
+    if outcome == "stale":
+        if reason in _STALE_SETTLED or (reason or "").startswith("admission_"):
+            return {**base, "action": "skipped", "reason": f"stale:{reason}"}
+        return {**base, "action": "stale", "reason": f"stale:{reason}"}
+    if outcome in ("claim_lost", "revision_mismatch") or outcome.startswith("already_"):
+        return {**base, "action": "skipped", "reason": outcome}
+    if outcome in ("policy_inactive", "digest_mismatch"):
+        return {**base, "action": "stale", "reason": outcome}
+    action = _APPLIED_ACTIONS.get(outcome)
+    if action == "pending":
+        return {**base, "action": "pending", "retryAfterSeconds": decision.get("retryAfterSeconds")}
+    if action:
+        return {**base, "action": action}
+    # Any other release outcome (assessment_incomplete, subject_state_conflict,
+    # restricted_review_required, owner_unavailable, ...): nothing was released,
+    # and the writer recorded the job. The subject stays held.
+    return {**base, "action": "review", "reason": outcome}
 
 
 # ---------------- legacy per-URL subjects (no admission row) ----------------
