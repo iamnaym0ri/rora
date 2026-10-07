@@ -47,14 +47,24 @@ export function startsOnSideways(target, boundary, extra = "") {
 // distance and the finger's speed over its last few moves, in px/ms (the
 // speed at the moment of release, not the average since the start, so a slow
 // drag finished with a flick reads as a flick).
+//
+// A touch's later events all go to the element it began on, even once that
+// element has left the page, and from there they never reach `target`: React
+// swapping an inbox section's loading rows for its rows under the finger lost
+// the rest of the swipe and left the list part-way across. So a followed
+// touch is also heard on that element, which takes an event only when it is
+// no longer inside `target`; until then everything happens on `target`.
 export function trackSidewaysSwipe(target, { canStart, onDrag, onRelease }) {
   let track = null;
+  let origin = null;
   const start = (event) => {
+    unfollow();
     track = null;
     if (event.touches.length !== 1) return;
     const touch = event.touches[0];
     if (canStart && !canStart(event.target, touch)) return;
     track = { x: touch.clientX, y: touch.clientY, time: event.timeStamp, sideways: null, dx: 0, samples: [[touch.clientX, event.timeStamp]] };
+    follow(event.target);
   };
   const move = (event) => {
     if (!track) return;
@@ -70,6 +80,7 @@ export function trackSidewaysSwipe(target, { canStart, onDrag, onRelease }) {
       track.sideways = Math.abs(dx) > Math.abs(dy) * 1.2;
       if (!track.sideways) {
         track = null;
+        unfollow();
         return;
       }
     }
@@ -83,6 +94,7 @@ export function trackSidewaysSwipe(target, { canStart, onDrag, onRelease }) {
     if (!track) return;
     const { sideways, dx, time, samples } = track;
     track = null;
+    unfollow();
     if (!sideways) return;
     const [first, last] = [samples[0], samples[samples.length - 1]];
     const recent = last[1] - first[1] > 8 ? Math.abs(last[0] - first[0]) / (last[1] - first[1]) : 0;
@@ -91,12 +103,34 @@ export function trackSidewaysSwipe(target, { canStart, onDrag, onRelease }) {
   const cancel = () => {
     if (track?.sideways) onRelease?.(0, 0);
     track = null;
+    unfollow();
+  };
+  const away = (handler) => (event) => {
+    if (origin && !target.contains(origin)) handler(event);
+  };
+  const awayMove = away(move);
+  const awayEnd = away(end);
+  const awayCancel = away(cancel);
+  const follow = (node) => {
+    if (!node || node === target) return;
+    origin = node;
+    origin.addEventListener("touchmove", awayMove, { passive: false });
+    origin.addEventListener("touchend", awayEnd, { passive: true });
+    origin.addEventListener("touchcancel", awayCancel, { passive: true });
+  };
+  const unfollow = () => {
+    if (!origin) return;
+    origin.removeEventListener("touchmove", awayMove);
+    origin.removeEventListener("touchend", awayEnd);
+    origin.removeEventListener("touchcancel", awayCancel);
+    origin = null;
   };
   target.addEventListener("touchstart", start, { passive: true });
   target.addEventListener("touchmove", move, { passive: false });
   target.addEventListener("touchend", end, { passive: true });
   target.addEventListener("touchcancel", cancel, { passive: true });
   return () => {
+    unfollow();
     target.removeEventListener("touchstart", start);
     target.removeEventListener("touchmove", move);
     target.removeEventListener("touchend", end);
@@ -277,6 +311,12 @@ function listen() {
       if (!active) return;
       const { page, element, width, left } = active;
       active = null;
+      // The page left while the finger was down (its touch is followed to the
+      // end): only what the drag showed is undone, and nothing goes back.
+      if (!element.isConnected) {
+        endSwipe(element);
+        return;
+      }
       if (dx > Math.min(120, width * 0.3) || (dx > 40 && speed > 0.5)) {
         // The rest of the way off the screen, shadow included, at the
         // finger's own pace within reason.

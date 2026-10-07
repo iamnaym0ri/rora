@@ -1,0 +1,65 @@
+{
+ "started": "2026-10-06T18:02:43.708Z",
+ "cue": "[8B test] WM1 refused 180243",
+ "steps": [
+  {
+   "at": "18:02:50.643Z",
+   "label": "conversation 2",
+   "open": "ok"
+  },
+  {
+   "at": "18:02:56.739Z",
+   "label": "refused send",
+   "posts": 1,
+   "row": [
+    "failed: Not sent · File too large Tap to try again"
+   ],
+   "store": [
+    "draft:message:main:2",
+    "action:message:main:2"
+   ]
+  },
+  {
+   "at": "18:03:03.346Z",
+   "label": "another conversation (group 209)",
+   "open": "ok"
+  },
+  {
+   "at": "18:03:10.022Z",
+   "label": "back in conversation 2",
+   "open": "ok",
+   "row": [],
+   "store": [
+    "draft:message:main:2",
+    "action:message:main:2"
+   ]
+  },
+  {
+   "at": "18:03:19.161Z",
+   "label": "Messages left and reopened",
+   "open": "ok",
+   "row": [
+    "sent"
+   ]
+  },
+  {
+   "at": "18:03:37.801Z",
+   "label": "after a restart",
+   "open": "ok",
+   "row": [
+    "sent"
+   ],
+   "store": [
+    "draft:message:main:2"
+   ]
+  },
+  {
+   "at": "18:03:38.534Z",
+   "label": "server copies (expected none)",
+   "ids": [
+    277
+   ]
+  }
+ ],
+ "ended": "2026-10-06T18:03:38.562Z"
+}

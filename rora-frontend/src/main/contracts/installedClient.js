@@ -49,6 +49,15 @@ export const SUPPORTED_RECIPE_KEYS = Object.freeze([
 
 export const CLIENT_HEADER = "X-Rora-Client";
 
+/**
+ * Non-recipe capabilities this build understands. `dm-media-admission-1`: the
+ * Messages screen renders `_moderation.admission` (checking / awaiting review
+ * / refused) and calls the operation cancel route (media-safety contract).
+ * The server matches recipes only against recipe keys, so these extra tokens
+ * never make a recipe look supported.
+ */
+export const CLIENT_FEATURES = Object.freeze(["dm-media-admission-1"]);
+
 export const RECIPE_STATE = Object.freeze({
   SUPPORTED: "supported",
   UPDATE_REQUIRED: "update_required",
@@ -115,7 +124,7 @@ export function buildInstalledClientHeader({ platform, appVersion, build } = {})
   fields.push(`contract=${MOBILE_CONTRACT_REVISION}`);
   // The server matches a stored key, or its part before a dot, against these
   // (roraArch/contracts/installedClient.js supportsRecipe): families and keys.
-  fields.push(`caps=${[...SUPPORTED_RECIPE_FAMILIES, ...SUPPORTED_RECIPE_KEYS].join(",")}`);
+  fields.push(`caps=${[...SUPPORTED_RECIPE_FAMILIES, ...SUPPORTED_RECIPE_KEYS, ...CLIENT_FEATURES].join(",")}`);
 
   const value = fields.join("; ");
   // The server ignores an over-long header outright, which would lose the

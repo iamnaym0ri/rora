@@ -1,0 +1,22 @@
+{
+ "started": "2026-10-06T16:30:33.280Z",
+ "title": "[8B test] WA1 G",
+ "listReady": true,
+ "sheetOpen": true,
+ "picked": [
+  "missing @iamnaym0ri",
+  "@rora"
+ ],
+ "selected": [
+  "@rora"
+ ],
+ "createClicked": "clicked",
+ "createStatus": 201,
+ "threadId": 209,
+ "openedAfterCreate": true,
+ "after": {
+  "route": "/main/feed",
+  "threadOpen": false
+ },
+ "ended": "2026-10-06T16:30:40.950Z"
+}

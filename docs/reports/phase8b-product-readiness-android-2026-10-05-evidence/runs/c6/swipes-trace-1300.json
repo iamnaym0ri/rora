@@ -1,0 +1,3714 @@
+{
+ "started": "2026-10-07T21:25:23.148Z",
+ "waitMs": 1300,
+ "rounds": [
+  {
+   "round": 1,
+   "sectionsFresh": true,
+   "steps": [
+    {
+     "label": "r1 left 1",
+     "before": "All",
+     "after": "Unread0",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       345
+      ],
+      "toCss": [
+       77,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-row-footer",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": null,
+         "translate": null,
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All",
+        "viewportWidth": 384
+       },
+       "moves": 6,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": -201,
+         "right": 182,
+         "enter": null,
+         "translate": "-201.616px",
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": -49,
+        "right": 334,
+        "enter": null,
+        "translate": "-49.766px",
+        "rows": 9,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 547,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": false,
+         "loadingRows": true,
+         "animations": "finished"
+        },
+        "selected": "Unread0"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r1 left 2",
+     "before": "Unread0",
+     "after": "Requests",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       211
+      ],
+      "toCss": [
+       77,
+       211
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 287
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 211,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-empty",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div",
+         "main-shell-viewport-lock"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0",
+        "viewportWidth": 384
+       },
+       "moves": 3,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": -225,
+         "right": 157,
+         "enter": "next",
+         "translate": "-225.861px",
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 287,
+        "left": -132,
+        "right": 251,
+        "enter": "next",
+        "translate": "-132.709px",
+        "rows": 0,
+        "empty": true,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 547,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": false,
+         "loadingRows": true,
+         "animations": "finished"
+        },
+        "selected": "Requests"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r1 left 3",
+     "before": "Requests",
+     "after": "Content",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       341
+      ],
+      "toCss": [
+       77,
+       341
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 547
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 341,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "p",
+         "main-inbox-row-head",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 546,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests",
+        "viewportWidth": 384
+       },
+       "moves": 5,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 546,
+         "left": -200,
+         "right": 183,
+         "enter": "next",
+         "translate": "-200.34px",
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 546,
+        "left": -61,
+        "right": 322,
+        "enter": "next",
+        "translate": "-61.2504px",
+        "rows": 3,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 547,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": false,
+         "loadingRows": true,
+         "animations": "finished"
+        },
+        "selected": "Content"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r1 left 4",
+     "before": "Content",
+     "after": "Mentions",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       341
+      ],
+      "toCss": [
+       77,
+       341
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 547
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 341,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "p",
+         "main-inbox-row-head",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content",
+        "viewportWidth": 384
+       },
+       "moves": 4,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": -161,
+         "right": 221,
+         "enter": "next",
+         "translate": "-162.058px",
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": -57,
+        "right": 326,
+        "enter": "next",
+        "translate": "-57.4222px",
+        "rows": 4,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 547,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": false,
+         "loadingRows": true,
+         "animations": "finished"
+        },
+        "selected": "Mentions"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r1 left 5",
+     "before": "Mentions",
+     "after": "Social",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       211
+      ],
+      "toCss": [
+       77,
+       211
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 287
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 211,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "span",
+         "main-inbox-empty",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div",
+         "main-shell-viewport-lock"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions",
+        "viewportWidth": 384
+       },
+       "moves": 9,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": -209,
+         "right": 174,
+         "enter": "next",
+         "translate": "-209.272px",
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 287,
+        "left": -20,
+        "right": 363,
+        "enter": "next",
+        "translate": "-20.4167px",
+        "rows": 0,
+        "empty": true,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 547,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": false,
+         "loadingRows": true,
+         "animations": "finished"
+        },
+        "selected": "Social"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r1 left at the last section (expect no change)",
+     "before": "Social",
+     "after": "Social",
+     "moved": false,
+     "planned": {
+      "fromCss": [
+       307,
+       341
+      ],
+      "toCss": [
+       77,
+       341
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 547
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 341,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-row-footer",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social",
+        "viewportWidth": 384
+       },
+       "moves": 6,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": -39,
+         "right": 344,
+         "enter": "next",
+         "translate": "-39.5065px",
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 371,
+        "left": -8,
+        "right": 374,
+        "enter": "next",
+        "translate": "-9.18756px",
+        "rows": 2,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r1 right 1",
+     "before": "Social",
+     "after": "Mentions",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       253
+      ],
+      "toCss": [
+       307,
+       253
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 371
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 253,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social",
+        "viewportWidth": 384
+       },
+       "moves": 7,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 211,
+         "right": 594,
+         "enter": "next",
+         "translate": "210.548px",
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 371,
+        "left": 21,
+        "right": 404,
+        "enter": "next",
+        "translate": "20.4167px",
+        "rows": 2,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r1 right 2",
+     "before": "Mentions",
+     "after": "Content",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       211
+      ],
+      "toCss": [
+       307,
+       211
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 287
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 211,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "span",
+         "main-inbox-empty",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div",
+         "main-shell-viewport-lock"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 200,
+         "right": 582,
+         "enter": "previous",
+         "translate": "199.064px",
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 287,
+        "left": 24,
+        "right": 406,
+        "enter": "previous",
+        "translate": "22.9688px",
+        "rows": 0,
+        "empty": true,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r1 right 3",
+     "before": "Content",
+     "after": "Requests",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       345
+      ],
+      "toCss": [
+       307,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "p",
+         "main-inbox-row-head",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 210,
+         "right": 593,
+         "enter": "previous",
+         "translate": "209.272px",
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": 21,
+        "right": 404,
+        "enter": "previous",
+        "translate": "20.4167px",
+        "rows": 4,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r1 right 4",
+     "before": "Requests",
+     "after": "Unread0",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       345
+      ],
+      "toCss": [
+       307,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "p",
+         "main-inbox-row-head",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests",
+        "viewportWidth": 384
+       },
+       "moves": 7,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 196,
+         "right": 579,
+         "enter": "previous",
+         "translate": "195.235px",
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": 38,
+        "right": 420,
+        "enter": "previous",
+        "translate": "37.0056px",
+        "rows": 3,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r1 right 5",
+     "before": "Unread0",
+     "after": "All",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       211
+      ],
+      "toCss": [
+       307,
+       211
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 287
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 211,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-empty",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div",
+         "main-shell-viewport-lock"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0",
+        "viewportWidth": 384
+       },
+       "moves": 9,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 210,
+         "right": 593,
+         "enter": "previous",
+         "translate": "209.272px",
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 287,
+        "left": 22,
+        "right": 405,
+        "enter": "previous",
+        "translate": "21.6927px",
+        "rows": 0,
+        "empty": true,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r1 right at the first section (expect no change)",
+     "before": "All",
+     "after": "All",
+     "moved": false,
+     "planned": {
+      "fromCss": [
+       77,
+       345
+      ],
+      "toCss": [
+       307,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "span",
+         "main-inbox-row-meta",
+         "main-inbox-row-footer",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All",
+        "viewportWidth": 384
+       },
+       "moves": 9,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 38,
+         "right": 421,
+         "enter": "previous",
+         "translate": "37.669px",
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": 9,
+        "right": 392,
+        "enter": "previous",
+        "translate": "8.26881px",
+        "rows": 9,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "sectionsFresh": false,
+   "steps": [
+    {
+     "label": "r2 left 1",
+     "before": "All",
+     "after": "Unread0",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       345
+      ],
+      "toCss": [
+       77,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-row-footer",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": -211,
+         "right": 171,
+         "enter": "previous",
+         "translate": "-211.824px",
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": -24,
+        "right": 359,
+        "enter": "previous",
+        "translate": "-24.2448px",
+        "rows": 9,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r2 left 2",
+     "before": "Unread0",
+     "after": "Requests",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       211
+      ],
+      "toCss": [
+       77,
+       211
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 287
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 211,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-empty",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div",
+         "main-shell-viewport-lock"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0",
+        "viewportWidth": 384
+       },
+       "moves": 10,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": -225,
+         "right": 157,
+         "enter": "next",
+         "translate": "-225.861px",
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 287,
+        "left": -20,
+        "right": 363,
+        "enter": "next",
+        "translate": "-20.4167px",
+        "rows": 0,
+        "empty": true,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 546,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r2 left 3",
+     "before": "Requests",
+     "after": "Content",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       341
+      ],
+      "toCss": [
+       77,
+       341
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 546
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 341,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "p",
+         "main-inbox-row-head",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 546,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests",
+        "viewportWidth": 384
+       },
+       "moves": 7,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 546,
+         "left": -189,
+         "right": 193,
+         "enter": "next",
+         "translate": "-190.131px",
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 546,
+        "left": -32,
+        "right": 350,
+        "enter": "next",
+        "translate": "-33.1774px",
+        "rows": 3,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r2 left 4",
+     "before": "Content",
+     "after": "Mentions",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       345
+      ],
+      "toCss": [
+       77,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "p",
+         "main-inbox-row-head",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content",
+        "viewportWidth": 384
+       },
+       "moves": 9,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": -224,
+         "right": 159,
+         "enter": "next",
+         "translate": "-224.585px",
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": -66,
+        "right": 317,
+        "enter": "next",
+        "translate": "-66.3545px",
+        "rows": 4,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r2 left 5",
+     "before": "Mentions",
+     "after": "Social",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       211
+      ],
+      "toCss": [
+       77,
+       211
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 287
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 211,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "span",
+         "main-inbox-empty",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div",
+         "main-shell-viewport-lock"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": -207,
+         "right": 175,
+         "enter": "next",
+         "translate": "-207.996px",
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 287,
+        "left": -43,
+        "right": 340,
+        "enter": "next",
+        "translate": "-43.3858px",
+        "rows": 0,
+        "empty": true,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r2 left at the last section (expect no change)",
+     "before": "Social",
+     "after": "Social",
+     "moved": false,
+     "planned": {
+      "fromCss": [
+       307,
+       253
+      ],
+      "toCss": [
+       77,
+       253
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 371
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 253,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social",
+        "viewportWidth": 384
+       },
+       "moves": 9,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": -40,
+         "right": 343,
+         "enter": "next",
+         "translate": "-40.4253px",
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 371,
+        "left": -3,
+        "right": 380,
+        "enter": "next",
+        "translate": "-3.675px",
+        "rows": 2,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r2 right 1",
+     "before": "Social",
+     "after": "Mentions",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       253
+      ],
+      "toCss": [
+       307,
+       253
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 371
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 253,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 210,
+         "right": 593,
+         "enter": "next",
+         "translate": "209.272px",
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 371,
+        "left": 22,
+        "right": 405,
+        "enter": "next",
+        "translate": "21.6927px",
+        "rows": 2,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r2 right 2",
+     "before": "Mentions",
+     "after": "Content",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       211
+      ],
+      "toCss": [
+       307,
+       211
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 287
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 211,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "span",
+         "main-inbox-empty",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div",
+         "main-shell-viewport-lock"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions",
+        "viewportWidth": 384
+       },
+       "moves": 9,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 219,
+         "right": 601,
+         "enter": "previous",
+         "translate": "218.205px",
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 287,
+        "left": 31,
+        "right": 414,
+        "enter": "previous",
+        "translate": "30.6254px",
+        "rows": 0,
+        "empty": true,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r2 right 3",
+     "before": "Content",
+     "after": "Requests",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       345
+      ],
+      "toCss": [
+       307,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "p",
+         "main-inbox-row-head",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 193,
+         "right": 576,
+         "enter": "previous",
+         "translate": "192.683px",
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": 21,
+        "right": 404,
+        "enter": "previous",
+        "translate": "20.4167px",
+        "rows": 4,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r2 right 4",
+     "before": "Requests",
+     "after": "Unread0",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       345
+      ],
+      "toCss": [
+       307,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "p",
+         "main-inbox-row-head",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 218,
+         "right": 600,
+         "enter": "previous",
+         "translate": "216.928px",
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": 35,
+        "right": 418,
+        "enter": "previous",
+        "translate": "34.4535px",
+        "rows": 3,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r2 right 5",
+     "before": "Unread0",
+     "after": "All",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       211
+      ],
+      "toCss": [
+       307,
+       211
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 287
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 211,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-empty",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div",
+         "main-shell-viewport-lock"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0",
+        "viewportWidth": 384
+       },
+       "moves": 9,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 201,
+         "right": 584,
+         "enter": "previous",
+         "translate": "200.34px",
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 287,
+        "left": 21,
+        "right": 404,
+        "enter": "previous",
+        "translate": "20.4167px",
+        "rows": 0,
+        "empty": true,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r2 right at the first section (expect no change)",
+     "before": "All",
+     "after": "All",
+     "moved": false,
+     "planned": {
+      "fromCss": [
+       77,
+       345
+      ],
+      "toCss": [
+       307,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "span",
+         "main-inbox-row-meta",
+         "main-inbox-row-footer",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All",
+        "viewportWidth": 384
+       },
+       "moves": 9,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 36,
+         "right": 418,
+         "enter": "previous",
+         "translate": "34.9127px",
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": 9,
+        "right": 391,
+        "enter": "previous",
+        "translate": "7.80944px",
+        "rows": 9,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "sectionsFresh": false,
+   "steps": [
+    {
+     "label": "r3 left 1",
+     "before": "All",
+     "after": "Unread0",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       345
+      ],
+      "toCss": [
+       77,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-row-footer",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": -207,
+         "right": 175,
+         "enter": "previous",
+         "translate": "-207.996px",
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": -43,
+        "right": 340,
+        "enter": "previous",
+        "translate": "-43.3858px",
+        "rows": 9,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r3 left 2",
+     "before": "Unread0",
+     "after": "Requests",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       211
+      ],
+      "toCss": [
+       77,
+       211
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 287
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 211,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-empty",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div",
+         "main-shell-viewport-lock"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0",
+        "viewportWidth": 384
+       },
+       "moves": 10,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": -217,
+         "right": 165,
+         "enter": "next",
+         "translate": "-218.205px",
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 287,
+        "left": -20,
+        "right": 363,
+        "enter": "next",
+        "translate": "-20.4167px",
+        "rows": 0,
+        "empty": true,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 546,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r3 left 3",
+     "before": "Requests",
+     "after": "Content",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       341
+      ],
+      "toCss": [
+       77,
+       341
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 546
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 341,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "p",
+         "main-inbox-row-head",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 546,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 546,
+         "left": -201,
+         "right": 182,
+         "enter": "next",
+         "translate": "-201.616px",
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 546,
+        "left": -53,
+        "right": 330,
+        "enter": "next",
+        "translate": "-53.5941px",
+        "rows": 3,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r3 left 4",
+     "before": "Content",
+     "after": "Mentions",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       345
+      ],
+      "toCss": [
+       77,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "p",
+         "main-inbox-row-head",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content",
+        "viewportWidth": 384
+       },
+       "moves": 9,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": -211,
+         "right": 171,
+         "enter": "next",
+         "translate": "-211.824px",
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": -26,
+        "right": 356,
+        "enter": "next",
+        "translate": "-26.7969px",
+        "rows": 4,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r3 left 5",
+     "before": "Mentions",
+     "after": "Social",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       307,
+       211
+      ],
+      "toCss": [
+       77,
+       211
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 287
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 211,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "span",
+         "main-inbox-empty",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div",
+         "main-shell-viewport-lock"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions",
+        "viewportWidth": 384
+       },
+       "moves": 10,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": -225,
+         "right": 157,
+         "enter": "next",
+         "translate": "-225.861px",
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 287,
+        "left": -21,
+        "right": 362,
+        "enter": "next",
+        "translate": "-21.6927px",
+        "rows": 0,
+        "empty": true,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r3 left at the last section (expect no change)",
+     "before": "Social",
+     "after": "Social",
+     "moved": false,
+     "planned": {
+      "fromCss": [
+       307,
+       253
+      ],
+      "toCss": [
+       77,
+       253
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 371
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 307,
+        "y": 253,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": -35,
+         "right": 347,
+         "enter": "next",
+         "translate": "-36.0611px",
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 371,
+        "left": -4,
+        "right": 379,
+        "enter": "next",
+        "translate": "-4.36406px",
+        "rows": 2,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r3 right 1",
+     "before": "Social",
+     "after": "Mentions",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       253
+      ],
+      "toCss": [
+       307,
+       253
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 371
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 253,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 1,
+         "right": 383,
+         "enter": "next",
+         "translate": null,
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 371,
+         "left": 225,
+         "right": 608,
+         "enter": "next",
+         "translate": "224.585px",
+         "rows": 2,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Social",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 371,
+        "left": 28,
+        "right": 410,
+        "enter": "next",
+        "translate": "26.7969px",
+        "rows": 2,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r3 right 2",
+     "before": "Mentions",
+     "after": "Content",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       211
+      ],
+      "toCss": [
+       307,
+       211
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 287
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 211,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "span",
+         "main-inbox-empty",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div",
+         "main-shell-viewport-lock"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions",
+        "viewportWidth": 384
+       },
+       "moves": 10,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 227,
+         "right": 609,
+         "enter": "previous",
+         "translate": "225.861px",
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Mentions",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 287,
+        "left": 21,
+        "right": 404,
+        "enter": "previous",
+        "translate": "20.4167px",
+        "rows": 0,
+        "empty": true,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r3 right 3",
+     "before": "Content",
+     "after": "Requests",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       345
+      ],
+      "toCss": [
+       307,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "p",
+         "main-inbox-row-head",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 206,
+         "right": 589,
+         "enter": "previous",
+         "translate": "205.444px",
+         "rows": 4,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Content",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": 21,
+        "right": 404,
+        "enter": "previous",
+        "translate": "20.4167px",
+        "rows": 4,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r3 right 4",
+     "before": "Requests",
+     "after": "Unread0",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       345
+      ],
+      "toCss": [
+       307,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "p",
+         "main-inbox-row-head",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list",
+         "main-inbox-surface"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 218,
+         "right": 600,
+         "enter": "previous",
+         "translate": "216.928px",
+         "rows": 3,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Requests",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": 42,
+        "right": 424,
+        "enter": "previous",
+        "translate": "40.8337px",
+        "rows": 3,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r3 right 5",
+     "before": "Unread0",
+     "after": "All",
+     "moved": true,
+     "planned": {
+      "fromCss": [
+       77,
+       211
+      ],
+      "toCss": [
+       307,
+       211
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 287
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 211,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "main-inbox-empty",
+         "main-inbox-list",
+         "main-inbox-surface",
+         "main-inbox-overlay",
+         "main-shell-root",
+         "div",
+         "main-shell-viewport-lock"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0",
+        "viewportWidth": 384
+       },
+       "moves": 9,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 287,
+         "left": 215,
+         "right": 598,
+         "enter": "previous",
+         "translate": "214.376px",
+         "rows": 0,
+         "empty": true,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "Unread0",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 287,
+        "left": 34,
+        "right": 416,
+        "enter": "previous",
+        "translate": "33.1774px",
+        "rows": 0,
+        "empty": true,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All"
+       }
+      }
+     ]
+    },
+    {
+     "label": "r3 right at the first section (expect no change)",
+     "before": "All",
+     "after": "All",
+     "moved": false,
+     "planned": {
+      "fromCss": [
+       77,
+       345
+      ],
+      "toCss": [
+       307,
+       345
+      ],
+      "listCss": {
+       "top": 135,
+       "bottom": 555
+      }
+     },
+     "touches": [
+      {
+       "start": {
+        "x": 77,
+        "y": 345,
+        "touches": 1,
+        "inList": true,
+        "chain": [
+         "span",
+         "main-inbox-row-meta",
+         "main-inbox-row-footer",
+         "main-inbox-row-body",
+         "main-inbox-row",
+         "main-inbox-row-motion-inner",
+         "main-inbox-row-slot",
+         "main-inbox-list"
+        ],
+        "sideways": null,
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All",
+        "viewportWidth": 384
+       },
+       "moves": 8,
+       "movesOnDetachedTarget": 0,
+       "listsAdded": 0,
+       "end": {
+        "kind": "end",
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 40,
+         "right": 423,
+         "enter": "previous",
+         "translate": "39.7362px",
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All",
+        "originConnected": true
+       },
+       "middle": {
+        "top": 135,
+        "bottom": 555,
+        "left": 8,
+        "right": 391,
+        "enter": "previous",
+        "translate": "7.57975px",
+        "rows": 9,
+        "empty": false,
+        "loadingRows": false,
+        "animations": "finished"
+       },
+       "after700ms": {
+        "list": {
+         "top": 135,
+         "bottom": 555,
+         "left": 1,
+         "right": 383,
+         "enter": "previous",
+         "translate": null,
+         "rows": 9,
+         "empty": false,
+         "loadingRows": false,
+         "animations": "finished"
+        },
+        "selected": "All"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "inboxPosts": [],
+ "dock": true,
+ "openButton": "Open inbox",
+ "inboxOpen": true,
+ "recorder": "installed",
+ "tabs": [
+  "All",
+  "Unread0",
+  "Requests",
+  "Content",
+  "Mentions",
+  "Social"
+ ],
+ "afterBack": {
+  "inboxOpen": false,
+  "route": "/main/feed"
+ },
+ "summary": {
+  "swipes": 36,
+  "missed": [],
+  "unexpectedMoves": [],
+  "inboxPosts": 0
+ },
+ "ended": "2026-10-07T21:26:45.707Z"
+}

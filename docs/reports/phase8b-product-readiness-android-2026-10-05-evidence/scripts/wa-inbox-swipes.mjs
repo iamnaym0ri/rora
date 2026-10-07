@@ -43,14 +43,22 @@ const state = async () => JSON.parse(await evaluate(`JSON.stringify((() => {
 })())`) || '{}');
 const selected = (s) => (s.tabs || []).find((t) => t.selected)?.label || null;
 const swipe = (x1, y1, x2, y2, ms) => adb('shell', 'input', 'swipe', String(x1), String(y1), String(x2), String(y2), String(ms));
-async function step(label, action) { if (action) action(); await sleep(1300); const s = await state(); out.steps.push({ label, selected: selected(s), scrollTop: s.listScrollTop }); console.log(`${label}: ${selected(s)} (scrollTop ${s.listScrollTop})`); return s; }
+// --wait=<ms> between a gesture and its reading (default 1300).
+const WAIT = Number((process.argv.find((a) => a.startsWith('--wait=')) || '--wait=1300').split('=')[1]);
+out.waitMs = WAIT;
+async function step(label, action) { if (action) action(); await sleep(WAIT); const s = await state(); out.steps.push({ label, selected: selected(s), scrollTop: s.listScrollTop }); console.log(`${label}: ${selected(s)} (scrollTop ${s.listScrollTop})`); return s; }
 
 await send('Network.enable');
 try {
-  await evaluate(`(() => { history.pushState({}, '', '/main/feed'); window.dispatchEvent(new PopStateEvent('popstate')); return true; })()`);
-  await sleep(2500);
-  out.openButton = await evaluate(`(() => { const b = [...document.querySelectorAll('button[aria-label^="Open inbox"]')].find((x) => x.getBoundingClientRect().width > 0); if (!b) return null; const label = b.getAttribute('aria-label'); b.click(); return label; })()`);
-  await sleep(2500);
+  // The inbox may already be open (W-A step 3 opens it before the live message): the button toggles, so it is only
+  // pressed when the inbox is closed.
+  out.alreadyOpen = await evaluate(`Boolean(document.querySelector('.main-inbox-overlay.is-visible'))`);
+  if (!out.alreadyOpen) {
+    await evaluate(`(() => { history.pushState({}, '', '/main/feed'); window.dispatchEvent(new PopStateEvent('popstate')); return true; })()`);
+    await sleep(2500);
+    out.openButton = await evaluate(`(() => { const b = [...document.querySelectorAll('button[aria-label^="Open inbox"]')].find((x) => x.getBoundingClientRect().width > 0); if (!b) return null; const label = b.getAttribute('aria-label'); b.click(); return label; })()`);
+    await sleep(2500);
+  }
   const s0 = await state();
   out.initial = s0;
   if (!s0.listRect) throw new Error('inbox list not on screen');

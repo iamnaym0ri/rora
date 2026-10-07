@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { RATE_LIMIT_RETRIES, SEND_RETRY_DELAYS_MS, sendFailureDecision, stoppedSendLabel } from "./reliableSendPolicy.js";
+import { RATE_LIMIT_RETRIES, REFUSED_STATUSES, SEND_RETRY_DELAYS_MS, sendFailureDecision, stoppedSendLabel } from "./reliableSendPolicy.js";
+import { DEFINITE_REFUSALS } from "./reliableActions.js";
 
 const answered = (status, data = {}) => Object.assign(new Error(`status ${status}`), { response: { status, data } });
 const unanswered = (code = "ERR_NETWORK") => Object.assign(new Error("Network Error"), { code });
@@ -27,9 +28,25 @@ test("a refusal is never retried automatically, on the first attempt or a later 
     const decision = sendFailureDecision(answered(403, { message: "You cannot message this conversation right now." }), attempt);
     assert.deepEqual(decision, { action: "stop", outcome: "refused", reason: "You cannot message this conversation right now." });
   }
-  for (const status of [400, 404, 409, 410, 413, 422]) {
+  for (const status of [400, 404, 409, 410, 413, 415, 422]) {
     assert.equal(sendFailureDecision(answered(status), 1).outcome, "refused", `status ${status}`);
   }
+});
+
+test("the journal and the queue agree: every status the journal releases is a refusal, and only 409/410 are refusals it keeps", () => {
+  for (const status of DEFINITE_REFUSALS) assert.equal(REFUSED_STATUSES.has(status), true, `status ${status}`);
+  assert.deepEqual([...REFUSED_STATUSES].filter((status) => !DEFINITE_REFUSALS.includes(status)).sort(), [409, 410]);
+  for (const status of [413, 415]) assert.equal(DEFINITE_REFUSALS.includes(status), true, `${status} is released`);
+});
+
+test("a 413 says why: the server's words, or the status's when a proxy answers without them", () => {
+  // The A16 harness and the owner's refused send: { message: "File too large" }.
+  const fileTooLarge = sendFailureDecision(answered(413, { message: "File too large" }), 0);
+  assert.deepEqual(fileTooLarge, { action: "stop", outcome: "refused", reason: "File too large" });
+  assert.equal(stoppedSendLabel(fileTooLarge.outcome, fileTooLarge.reason), "Not sent · File too large. Tap to try again");
+  const proxy = Object.assign(new Error("status 413"), { response: { status: 413, data: "<html>413 Request Entity Too Large</html>" } });
+  assert.equal(sendFailureDecision(proxy, 0).reason, "This message is too large to send.");
+  assert.equal(sendFailureDecision(answered(415), 0).reason, "This attachment type can’t be sent.");
 });
 
 test("known refusal codes are worded for people", () => {
@@ -59,7 +76,9 @@ test("journal states: another account drops the job, a held slot is resolved fir
   assert.deepEqual(sendFailureDecision(problem("operation_pending"), 0), { action: "slot-taken" });
   assert.deepEqual(sendFailureDecision(problem("operation_limit"), 6), { action: "stop", outcome: "unknown", reason: null });
   assert.equal(sendFailureDecision(problem("attachment_reselect"), 1).outcome, "unknown");
-  assert.deepEqual(sendFailureDecision(problem("operation_format"), 1), { action: "stop", outcome: "refused", reason: null });
+  // The journal no longer holds the operation this try resumed: another run of
+  // it settled or released it. Never "Not sent", never a new submission.
+  assert.deepEqual(sendFailureDecision(problem("operation_format"), 1), { action: "gone" });
 });
 
 test("the row never claims an unknown message was not sent", () => {
@@ -67,4 +86,11 @@ test("the row never claims an unknown message was not sent", () => {
   assert.equal(stoppedSendLabel("refused", "You cannot message this conversation right now."), "Not sent · You cannot message this conversation right now. Tap to try again");
   assert.equal(stoppedSendLabel("auth", "Sign in again to send this."), "Not sent · Sign in again to send this. Tap to try again");
   assert.match(stoppedSendLabel("unknown", "Attach the same files again to send this."), /^Not confirmed/);
+});
+
+test("a row that cannot be sent as it stands offers no tap", () => {
+  assert.equal(stoppedSendLabel("refused", "Attach the same files again to send this.", { retry: false }), "Not sent · Attach the same files again to send this.");
+  assert.equal(stoppedSendLabel("refused", null, { retry: false }), "Not sent");
+  assert.doesNotMatch(stoppedSendLabel("unknown", "Gone", { retry: false }), /Tap/);
+  assert.equal(stoppedSendLabel("blocked", null), "Not sent · Tap to try again");
 });

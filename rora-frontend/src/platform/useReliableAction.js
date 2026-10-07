@@ -55,5 +55,44 @@ export function useReliableAction(scope, kind, endpoint, accountId) {
     peek: () => actions.peek(account, scope),
     cancel: () => actions.cancel(account, scope),
     clear: () => actions.clear(account, scope),
+    // For a surface that keeps a stopped submission past this render
+    // (MessagesSection): the journal's row now, and deleting it unsent.
+    saved: () => actions.get(account, scope),
+    discard: () => actions.discard(account, scope),
   };
+}
+
+// One saved submission among several in a conversation (media-safety contract:
+// a text never waits behind a media send). `prepare` saves the submission
+// durably before anything is sent; the composer is cleared only after it
+// succeeds. `remove` asks the server to cancel before forgetting anything.
+export function submissionHandle(account, scope, kind, endpoint) {
+  return {
+    scope,
+    get: () => actions.get(account, scope),
+    prepare: async body => {
+      const generation = nativeSessionBoundary.capture();
+      const snapshot = await actionSnapshot(body);
+      if (!nativeSessionBoundary.current(generation)) throw Object.assign(new Error('The active account changed.'), { code: 'account_changed' });
+      const { liveFiles, ...saved } = snapshot;
+      const row = actions.prepare(account, scope, { snapshot: saved, kind, endpoint });
+      return { row, liveFiles };
+    },
+    send: files => actions.run(account, scope, { files }),
+    retry: files => actions.run(account, scope, { files }),
+    check: () => actions.run(account, scope, { checkOnly: true }),
+    peek: () => actions.peek(account, scope),
+    cancel: () => actions.cancel(account, scope),
+    clear: () => actions.clear(account, scope),
+    remove: () => actions.cancelOperation(account, scope),
+  };
+}
+export function useReliableSubmissions(conversationScope, kind, endpoint, accountId) {
+  const auth = useContext(AuthContext);
+  const account = accountId || auth?.user?.id;
+  const [, update] = useState(0);
+  useEffect(() => { const callback = () => update(value => value + 1); listeners.add(callback); return () => listeners.delete(callback); }, []);
+  const forSubmission = useCallback(submissionId => submissionHandle(account, `${conversationScope}:${submissionId}`, kind, endpoint), [account, conversationScope, kind, endpoint]);
+  const forScope = useCallback(scope => submissionHandle(account, scope, kind, endpoint), [account, kind, endpoint]);
+  return { saved: account ? actions.list(account, conversationScope) : [], forSubmission, forScope };
 }

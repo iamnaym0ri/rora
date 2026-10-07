@@ -1,0 +1,44 @@
+{
+ "scenario": "race",
+ "thread": 2,
+ "started": "2026-10-06T15:22:11.254Z",
+ "log": [
+  "15:22:11.508Z attached to pid 3742; scenario race",
+  "15:22:17.095Z thread row NOT FOUND; 41 rows on screen",
+  "15:22:25.677Z older page was not asked for: no race",
+  "15:22:25.913Z send: sent"
+ ],
+ "network": [
+  "15:22:25.918Z send POST (operation ce0c2bf6)",
+  "15:22:34.969Z thread full limit=42",
+  "15:22:37.595Z operation check"
+ ],
+ "pid": "3742",
+ "before": {
+  "older": "more",
+  "button": false,
+  "rows": 41
+ },
+ "olderRequestHeld": false,
+ "operations": [
+  "ce0c2bf6-79e4-4039-8cb0-673ed1bca2ba"
+ ],
+ "afterRace": {
+  "older": "more",
+  "button": false,
+  "rows": 42
+ },
+ "contiguity": {
+  "shownRows": 42,
+  "serverRows": 42
+ },
+ "operationsResolved": [
+  {
+   "operation": "ce0c2bf6",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  }
+ ],
+ "ended": "2026-10-06T15:22:38.431Z"
+}

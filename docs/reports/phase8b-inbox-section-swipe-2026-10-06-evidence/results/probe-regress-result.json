@@ -1,0 +1,174 @@
+{
+ "old": [
+  [
+   "start",
+   {
+    "section": "All",
+    "scrollTop": 0,
+    "translate": "",
+    "rect": {
+     "x": 0,
+     "y": 98,
+     "w": 384,
+     "h": 420
+    }
+   }
+  ],
+  [
+   "swipe right at the first section (no wrap)",
+   {
+    "section": "All",
+    "scrollTop": 0,
+    "translate": "",
+    "rect": {
+     "x": 0,
+     "y": 98,
+     "w": 384,
+     "h": 420
+    }
+   }
+  ],
+  [
+   "edge start x=8 swipe left (left to back gestures)",
+   {
+    "section": "All",
+    "scrollTop": 0,
+    "translate": "",
+    "rect": {
+     "x": 0,
+     "y": 98,
+     "w": 384,
+     "h": 420
+    }
+   }
+  ],
+  [
+   "slow short drag left 80px in 700ms (settles back)",
+   {
+    "section": "All",
+    "scrollTop": 0,
+    "translate": "",
+    "rect": {
+     "x": 0,
+     "y": 98,
+     "w": 384,
+     "h": 420
+    }
+   }
+  ],
+  [
+   "vertical swipe up (scrolls, same section)",
+   {
+    "section": "All",
+    "scrollTop": 258,
+    "translate": "",
+    "rect": {
+     "x": 0,
+     "y": 98,
+     "w": 384,
+     "h": 420
+    }
+   }
+  ],
+  [
+   "tap the Requests tab",
+   {
+    "section": "Requests",
+    "scrollTop": 0,
+    "translate": "",
+    "rect": {
+     "x": 0,
+     "y": 98,
+     "w": 384,
+     "h": 412
+    }
+   }
+  ]
+ ],
+ "fixed": [
+  [
+   "start",
+   {
+    "section": "All",
+    "scrollTop": 0,
+    "translate": "",
+    "rect": {
+     "x": 0,
+     "y": 98,
+     "w": 384,
+     "h": 420
+    }
+   }
+  ],
+  [
+   "swipe right at the first section (no wrap)",
+   {
+    "section": "All",
+    "scrollTop": 0,
+    "translate": "",
+    "rect": {
+     "x": 0,
+     "y": 98,
+     "w": 384,
+     "h": 420
+    }
+   }
+  ],
+  [
+   "edge start x=8 swipe left (left to back gestures)",
+   {
+    "section": "All",
+    "scrollTop": 0,
+    "translate": "",
+    "rect": {
+     "x": 0,
+     "y": 98,
+     "w": 384,
+     "h": 420
+    }
+   }
+  ],
+  [
+   "slow short drag left 80px in 700ms (settles back)",
+   {
+    "section": "All",
+    "scrollTop": 0,
+    "translate": "",
+    "rect": {
+     "x": 0,
+     "y": 98,
+     "w": 384,
+     "h": 420
+    }
+   }
+  ],
+  [
+   "vertical swipe up (scrolls, same section)",
+   {
+    "section": "All",
+    "scrollTop": 360,
+    "translate": "",
+    "rect": {
+     "x": 0,
+     "y": 98,
+     "w": 384,
+     "h": 420
+    }
+   }
+  ],
+  [
+   "tap the Requests tab",
+   {
+    "section": "Requests",
+    "scrollTop": 0,
+    "translate": "",
+    "rect": {
+     "x": 0,
+     "y": 98,
+     "w": 384,
+     "h": 412
+    }
+   }
+  ]
+ ]
+}

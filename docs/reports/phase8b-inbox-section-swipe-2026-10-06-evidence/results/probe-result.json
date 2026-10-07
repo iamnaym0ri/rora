@@ -1,0 +1,242 @@
+{
+ "old": {
+  "log": [
+   {
+    "step": "open",
+    "state": {
+     "section": "All",
+     "loadingRows": false,
+     "rows": 8,
+     "empty": false,
+     "listTranslate": "",
+     "rect": {
+      "x": 0,
+      "y": 98,
+      "w": 384,
+      "h": 420
+     }
+    }
+   },
+   {
+    "step": "swipe left on All (rows on screen)",
+    "from": "All",
+    "touchedFirst": "main-inbox-list",
+    "landedDuringSwipe": null,
+    "after": {
+     "section": "Unread",
+     "loadingRows": true,
+     "rows": 0,
+     "empty": false,
+     "listTranslate": "",
+     "rect": {
+      "x": 0,
+      "y": 98,
+      "w": 384,
+      "h": 412
+     }
+    }
+   },
+   {
+    "step": "swipe left on Unread while loading; its rows land after move 3",
+    "from": "Unread",
+    "touchedFirst": "main-inbox-skeleton-row",
+    "landedDuringSwipe": true,
+    "after": {
+     "section": "Unread",
+     "loadingRows": false,
+     "rows": 3,
+     "empty": false,
+     "listTranslate": "-69px",
+     "rect": {
+      "x": -69,
+      "y": 98,
+      "w": 384,
+      "h": 312
+     }
+    }
+   },
+   {
+    "step": "the same swipe again, rows already on screen",
+    "from": "Unread",
+    "touchedFirst": "main-inbox-row-body",
+    "landedDuringSwipe": null,
+    "after": {
+     "section": "Requests",
+     "loadingRows": true,
+     "rows": 0,
+     "empty": false,
+     "listTranslate": "",
+     "rect": {
+      "x": 0,
+      "y": 98,
+      "w": 384,
+      "h": 412
+     }
+    }
+   },
+   {
+    "step": "Requests: rows land first, then swipe left",
+    "landed": true
+   },
+   {
+    "step": "swipe left on Requests (rows on screen)",
+    "from": "Requests",
+    "touchedFirst": "main-inbox-row-body",
+    "landedDuringSwipe": null,
+    "after": {
+     "section": "Content",
+     "loadingRows": true,
+     "rows": 0,
+     "empty": false,
+     "listTranslate": "",
+     "rect": {
+      "x": 0,
+      "y": 98,
+      "w": 384,
+      "h": 412
+     }
+    }
+   },
+   {
+    "step": "swipe left on Content while loading; its answer (empty) lands right after touchstart",
+    "from": "Content",
+    "touchedFirst": "main-inbox-skeleton-row",
+    "landedDuringSwipe": true,
+    "after": {
+     "section": "Content",
+     "loadingRows": false,
+     "rows": 0,
+     "empty": true,
+     "listTranslate": "",
+     "rect": {
+      "x": 0,
+      "y": 98,
+      "w": 384,
+      "h": 152
+     }
+    }
+   },
+   {
+    "step": "the same swipe again, Content on screen",
+    "from": "Content",
+    "touchedFirst": "main-inbox-empty",
+    "landedDuringSwipe": null,
+    "after": {
+     "section": "Mentions",
+     "loadingRows": true,
+     "rows": 0,
+     "empty": false,
+     "listTranslate": "",
+     "rect": {
+      "x": 0,
+      "y": 98,
+      "w": 384,
+      "h": 412
+     }
+    }
+   }
+  ],
+  "errors": []
+ },
+ "fixed": {
+  "log": [
+   {
+    "step": "open",
+    "state": {
+     "section": "All",
+     "loadingRows": false,
+     "rows": 8,
+     "empty": false,
+     "listTranslate": "",
+     "rect": {
+      "x": 0,
+      "y": 98,
+      "w": 384,
+      "h": 420
+     }
+    }
+   },
+   {
+    "step": "swipe left on All (rows on screen)",
+    "from": "All",
+    "touchedFirst": "main-inbox-list",
+    "landedDuringSwipe": null,
+    "after": {
+     "section": "Unread",
+     "loadingRows": true,
+     "rows": 0,
+     "empty": false,
+     "listTranslate": "",
+     "rect": {
+      "x": 0,
+      "y": 98,
+      "w": 384,
+      "h": 412
+     }
+    }
+   },
+   {
+    "step": "swipe left on Unread while loading; its rows land after move 3",
+    "from": "Unread",
+    "touchedFirst": "main-inbox-skeleton-row",
+    "landedDuringSwipe": true,
+    "after": {
+     "section": "Requests",
+     "loadingRows": true,
+     "rows": 0,
+     "empty": false,
+     "listTranslate": "",
+     "rect": {
+      "x": 0,
+      "y": 98,
+      "w": 384,
+      "h": 412
+     }
+    }
+   },
+   {
+    "step": "Requests: rows land first, then swipe left",
+    "landed": true
+   },
+   {
+    "step": "swipe left on Requests (rows on screen)",
+    "from": "Requests",
+    "touchedFirst": "main-inbox-row-body",
+    "landedDuringSwipe": null,
+    "after": {
+     "section": "Content",
+     "loadingRows": true,
+     "rows": 0,
+     "empty": false,
+     "listTranslate": "",
+     "rect": {
+      "x": 0,
+      "y": 98,
+      "w": 384,
+      "h": 412
+     }
+    }
+   },
+   {
+    "step": "swipe left on Content while loading; its answer (empty) lands right after touchstart",
+    "from": "Content",
+    "touchedFirst": "main-inbox-skeleton-row",
+    "landedDuringSwipe": true,
+    "after": {
+     "section": "Mentions",
+     "loadingRows": true,
+     "rows": 0,
+     "empty": false,
+     "listTranslate": "",
+     "rect": {
+      "x": 0,
+      "y": 98,
+      "w": 384,
+      "h": 412
+     }
+    }
+   }
+  ],
+  "errors": []
+ }
+}

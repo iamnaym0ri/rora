@@ -1,0 +1,59 @@
+{
+ "scenario": "attach",
+ "thread": 2,
+ "started": "2026-10-06T15:17:27.258Z",
+ "log": [
+  "15:17:27.477Z attached to pid 3742; scenario attach",
+  "15:17:33.036Z thread row NOT FOUND; 48 rows on screen",
+  "15:17:37.597Z attach: attached",
+  "15:17:37.837Z send: sent",
+  "15:17:39.142Z answer intercepted (status 201)"
+ ],
+ "network": [
+  "15:17:37.890Z send POST (operation b53c9add)",
+  "15:17:39.162Z request failed (net::ERR_CONNECTION_RESET)",
+  "15:17:40.678Z operation check",
+  "15:17:42.793Z request failed (net::ERR_BLOCKED_BY_RESPONSE.NotSameSite)",
+  "15:17:43.432Z thread full limit=60",
+  "15:17:45.758Z operation check"
+ ],
+ "pid": "3742",
+ "before": {
+  "older": "more",
+  "button": false,
+  "rows": 48
+ },
+ "operations": [
+  "b53c9add-d7bd-4f2d-b1a2-240e45c0ce94"
+ ],
+ "watch": {
+  "timeline": [
+   "+9ms [\"pending\"]",
+   "+4066ms [\"sent\"]"
+  ],
+  "final": "[\"sent\"]",
+  "maxCopies": 1,
+  "moreThanExpectedMs": 0
+ },
+ "after": [
+  "sent"
+ ],
+ "server": {
+  "count": 1,
+  "ids": [
+   237
+  ],
+  "attachments": [
+   1
+  ]
+ },
+ "operationsResolved": [
+  {
+   "operation": "b53c9add",
+   "status": 200,
+   "state": "confirmed",
+   "messageId": null
+  }
+ ],
+ "ended": "2026-10-06T15:17:46.596Z"
+}

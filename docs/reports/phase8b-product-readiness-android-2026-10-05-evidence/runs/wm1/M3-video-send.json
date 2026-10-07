@@ -1,0 +1,118 @@
+{
+ "started": "2026-10-06T18:10:18.860Z",
+ "cue": "[8B test] WM1 M3 video 181018",
+ "steps": [
+  {
+   "at": "18:10:25.121Z",
+   "label": "video chosen",
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "files": [
+    "Remove 58.webm"
+   ],
+   "note": null
+  },
+  {
+   "at": "18:10:25.188Z",
+   "label": "row",
+   "atMs": 10,
+   "row": []
+  },
+  {
+   "at": "18:10:25.598Z",
+   "label": "row",
+   "atMs": 420,
+   "row": [
+    {
+     "state": "pending",
+     "video": false,
+     "fileLink": true,
+     "fileLabel": "58.webm"
+    }
+   ]
+  },
+  {
+   "at": "18:10:32.749Z",
+   "label": "row",
+   "atMs": 7571,
+   "row": [
+    {
+     "state": "sent",
+     "video": false,
+     "fileLink": true,
+     "fileLabel": "58.webm"
+    }
+   ]
+  },
+  {
+   "at": "18:10:34.268Z",
+   "label": "settled",
+   "row": [
+    {
+     "state": "sent",
+     "video": false,
+     "fileLink": true,
+     "fileLabel": "58.webm"
+    }
+   ],
+   "sendAnswers": [
+    204,
+    201
+   ]
+  },
+  {
+   "at": "18:10:35.007Z",
+   "label": "server",
+   "copies": [
+    {
+     "id": 278,
+     "attachments": [
+      {
+       "type": "video/webm",
+       "size": 4351895
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "at": "18:11:02.143Z",
+   "label": "message actions",
+   "actions": [
+    "Reply",
+    "Forward",
+    "Copy text",
+    "Save file",
+    "Unsend for everyone"
+   ]
+  },
+  {
+   "at": "18:11:13.157Z",
+   "label": "file link tapped",
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "packages": [
+    "com.rorasocial.app"
+   ],
+   "visibleNotes": []
+  },
+  {
+   "at": "18:11:37.407Z",
+   "label": "Save file",
+   "result": "tapped"
+  },
+  {
+   "at": "18:12:00.212Z",
+   "label": "after Save file",
+   "atMs": 22803,
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "appNotice": "This attachment is no longer available to this account.",
+   "systemControls": []
+  },
+  {
+   "at": "18:12:00.576Z",
+   "label": "back (target cancelled)",
+   "top": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+   "appNotice": "This attachment is no longer available to this account."
+  }
+ ],
+ "ended": "2026-10-06T18:10:35.098Z"
+}

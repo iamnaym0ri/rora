@@ -1,0 +1,10 @@
+{
+"at": "2026-10-06T17:07:23Z",
+"accessibilityServices": "null",
+"accessibilityEnabled": "0",
+"animator": "null", "transition": "1.0", "window": "1.0",
+"removeAnimations": "null",
+"permissions": " android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|ONE_TIME] android.permission.RECORD_AUDIO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+"wifi": "1", "airplane": "0", "mobileData": "1",
+"talkbackInstalled": "1"
+}

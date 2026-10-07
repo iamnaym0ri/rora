@@ -12,8 +12,10 @@ import {
 
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
+import { pendingLabel, uploadNotice } from "./commandPanelDesignPending.js";
 
 const DEFAULT_POSITION = Object.freeze({ x: 50, y: 50 });
+
 
 const VISUAL_SLOTS = Object.freeze([
   Object.freeze({
@@ -142,6 +144,9 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
   const [loading, setLoading] = useState(true);
   const [savingSlot, setSavingSlot] = useState("");
   const [notice, setNotice] = useState(null);
+  // Owner-only: an uploaded image still being checked, waiting for review or
+  // not approved (media-safety contract). The live image stays in `current`.
+  const [pendingSlots, setPendingSlots] = useState({});
 
   const displayName = String(
     rawPayload?.verse?.name
@@ -170,6 +175,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
         hero: parsePosition(visuals.heroImagePosition),
         background: parsePosition(visuals.backgroundImagePosition),
       });
+      setPendingSlots(response?.data?.pending && typeof response.data.pending === "object" ? response.data.pending : {});
       setNotice(null);
     } catch (error) {
       setNotice({
@@ -232,7 +238,9 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
         objectUrlsRef.current.delete(localUrl);
       }
       await loadVisuals();
-      setNotice({ tone: "success", message: `${VISUAL_SLOTS.find((entry) => entry.key === slot)?.label || "Image"} updated.` });
+      const label = VISUAL_SLOTS.find((entry) => entry.key === slot)?.label || "Image";
+      // 202: the image is admitted privately and appears once its check passes.
+      setNotice(uploadNotice(label, response));
     } catch (error) {
       setNotice({
         tone: "error",
@@ -283,7 +291,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
                     <strong>{slot.label}</strong>
                     <small>{slot.description}</small>
                   </div>
-                  <span className="v-command-panel-design-state">{hasDraft ? "Ready" : hasCurrent ? "Set" : "Optional"}</span>
+                  <span className="v-command-panel-design-state">{hasDraft ? "Ready" : pendingLabel(pendingSlots[slot.key]) || (hasCurrent ? "Set" : "Optional")}</span>
                 </div>
                 <div className="v-command-panel-design-form-actions">
                   <label className="v-command-panel-design-file">

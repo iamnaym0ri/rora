@@ -10,6 +10,15 @@ import { subscribeToMessageSignals } from "../lib/roraRealtimeAdapter.js";
 // 66 messages in its lifetime is not a real cost.
 const POLL_MS = 90000;
 
+// This device's own read of a conversation rings no doorbell here, so the badge
+// would wait for the poll (W-A on the A16: "1 unread" for ~80 s after the open
+// conversation had read the message). Messages announces its reads; the badge
+// re-reads at once.
+export const MESSAGES_READ_EVENT = "rora:messages-read";
+export function announceMessagesRead() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(MESSAGES_READ_EVENT));
+}
+
 /**
  * Unread message counts for the Messages dock badge.
  *
@@ -67,6 +76,13 @@ export default function useMessagesUnread({ enabled = true, userId = null } = {}
     const sub = subscribeToMessageSignals({ onSignal: () => { refresh(); } });
     return () => sub.unsubscribe();
   }, [enabled, refresh, userId]);
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const onRead = () => { refresh(); };
+    window.addEventListener(MESSAGES_READ_EVENT, onRead);
+    return () => window.removeEventListener(MESSAGES_READ_EVENT, onRead);
+  }, [enabled, refresh]);
 
   return { ...counts, refreshMessagesUnread: refresh };
 }

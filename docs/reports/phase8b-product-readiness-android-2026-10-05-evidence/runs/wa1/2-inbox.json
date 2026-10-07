@@ -1,0 +1,857 @@
+{
+ "started": "2026-10-06T15:34:25.516Z",
+ "steps": [
+  {
+   "label": "2-before",
+   "action": null,
+   "thread": 2,
+   "before": {
+    "at": "2026-10-06T15:34:27.928Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 0,
+     "count": 3
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 0,
+     "count": 3
+    },
+    "messagesUnread": {
+     "direct": 0,
+     "lookInto": 0,
+     "total": 0
+    },
+    "row": {
+     "unreadCount": 0,
+     "countLabel": "0",
+     "status": "read",
+     "acknowledged": false,
+     "activityId": "1813",
+     "created_at": "2026-10-04T00:22:45.177+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [],
+     "senderCount": 0,
+     "message": "@iamnaym0ri · Conversation activity",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": null,
+    "badges": {
+     "inbox": "Open inbox, 3 unread",
+     "messages": "Messages"
+    }
+   },
+   "requests": [
+    {
+     "at": "15:34:25.852Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:34:27.107Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    }
+   ]
+  },
+  {
+   "label": "2a",
+   "action": "open",
+   "thread": 2,
+   "before": {
+    "at": "2026-10-06T15:45:56.593Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 1,
+     "count": 4
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 1,
+     "count": 4
+    },
+    "messagesUnread": {
+     "direct": 1,
+     "lookInto": 0,
+     "total": 1
+    },
+    "row": {
+     "unreadCount": 1,
+     "countLabel": "1",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1858",
+     "created_at": "2026-10-06T15:45:27.043+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [
+      "iamnaym0ri"
+     ],
+     "senderCount": 1,
+     "message": "(text not recorded, 27 chars)",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": null,
+    "badges": {
+     "inbox": "Open inbox, 4 unread",
+     "messages": "Messages, 1 unread"
+    }
+   },
+   "result": true,
+   "after": {
+    "at": "2026-10-06T15:46:06.008Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 1,
+     "count": 4
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 1,
+     "count": 4
+    },
+    "messagesUnread": {
+     "direct": 1,
+     "lookInto": 0,
+     "total": 1
+    },
+    "row": {
+     "unreadCount": 1,
+     "countLabel": "1",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1858",
+     "created_at": "2026-10-06T15:45:27.043+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [
+      "iamnaym0ri"
+     ],
+     "senderCount": 1,
+     "message": "(text not recorded, 27 chars)",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": {
+     "primary": "missMakim4",
+     "detail": "@iamnaym0ri · 1 new message",
+     "unread": true,
+     "buttons": [
+      "Mark read",
+      "Dismiss notification"
+     ],
+     "picture": "loaded",
+     "avatarLabel": "Open @iamnaym0ri's profile"
+    },
+    "badges": {
+     "inbox": "Open inbox, 4 unread",
+     "messages": "Messages, 1 unread"
+    }
+   },
+   "requests": [
+    {
+     "at": "15:45:54.394Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:45:55.752Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    },
+    {
+     "at": "15:45:58.631Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:46:03.828Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:46:05.169Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    }
+   ]
+  },
+  {
+   "label": "2a-close",
+   "action": "close",
+   "thread": 2,
+   "before": {
+    "at": "2026-10-06T15:46:30.376Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 1,
+     "count": 4
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 1,
+     "count": 4
+    },
+    "messagesUnread": {
+     "direct": 1,
+     "lookInto": 0,
+     "total": 1
+    },
+    "row": {
+     "unreadCount": 1,
+     "countLabel": "1",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1858",
+     "created_at": "2026-10-06T15:45:27.043+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [
+      "iamnaym0ri"
+     ],
+     "senderCount": 1,
+     "message": "(text not recorded, 27 chars)",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": {
+     "primary": "missMakim4",
+     "detail": "@iamnaym0ri · 1 new message",
+     "unread": true,
+     "buttons": [
+      "Mark read",
+      "Dismiss notification"
+     ],
+     "picture": "loaded",
+     "avatarLabel": "Open @iamnaym0ri's profile"
+    },
+    "badges": {
+     "inbox": "Open inbox, 4 unread",
+     "messages": "Messages, 1 unread"
+    }
+   },
+   "result": "closed",
+   "after": {
+    "at": "2026-10-06T15:46:35.598Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 1,
+     "count": 4
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 1,
+     "count": 4
+    },
+    "messagesUnread": {
+     "direct": 1,
+     "lookInto": 0,
+     "total": 1
+    },
+    "row": {
+     "unreadCount": 1,
+     "countLabel": "1",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1858",
+     "created_at": "2026-10-06T15:45:27.043+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [
+      "iamnaym0ri"
+     ],
+     "senderCount": 1,
+     "message": "(text not recorded, 27 chars)",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": null,
+    "badges": {
+     "inbox": "Open inbox, 4 unread",
+     "messages": "Messages, 1 unread"
+    }
+   },
+   "requests": [
+    {
+     "at": "15:46:28.101Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:46:29.536Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    },
+    {
+     "at": "15:46:33.524Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:46:34.756Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    }
+   ]
+  },
+  {
+   "label": "2b",
+   "action": "open",
+   "thread": 2,
+   "before": {
+    "at": "2026-10-06T15:50:31.844Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 2,
+     "count": 5
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 2,
+     "count": 5
+    },
+    "messagesUnread": {
+     "direct": 2,
+     "lookInto": 0,
+     "total": 2
+    },
+    "row": {
+     "unreadCount": 2,
+     "countLabel": "2",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1859",
+     "created_at": "2026-10-06T15:47:53.867+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [
+      "iamnaym0ri"
+     ],
+     "senderCount": 1,
+     "message": "(text not recorded, 28 chars)",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": null,
+    "badges": {
+     "inbox": "Open inbox, 5 unread",
+     "messages": "Messages, 2 unread"
+    }
+   },
+   "result": true,
+   "after": {
+    "at": "2026-10-06T15:50:39.511Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 2,
+     "count": 5
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 2,
+     "count": 5
+    },
+    "messagesUnread": {
+     "direct": 2,
+     "lookInto": 0,
+     "total": 2
+    },
+    "row": {
+     "unreadCount": 2,
+     "countLabel": "2",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1859",
+     "created_at": "2026-10-06T15:47:53.867+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [
+      "iamnaym0ri"
+     ],
+     "senderCount": 1,
+     "message": "(text not recorded, 28 chars)",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": {
+     "primary": "missMakim4",
+     "detail": "@iamnaym0ri · 2 new messages",
+     "unread": true,
+     "buttons": [
+      "Mark read",
+      "Dismiss notification"
+     ],
+     "picture": "loaded",
+     "avatarLabel": "Open @iamnaym0ri's profile"
+    },
+    "badges": {
+     "inbox": "Open inbox, 5 unread",
+     "messages": "Messages, 2 unread"
+    }
+   },
+   "requests": [
+    {
+     "at": "15:50:29.476Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:50:31.001Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    },
+    {
+     "at": "15:50:33.814Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:50:37.366Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:50:38.659Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    }
+   ]
+  },
+  {
+   "label": "2b-close",
+   "action": "close",
+   "thread": 2,
+   "before": {
+    "at": "2026-10-06T15:50:42.750Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 2,
+     "count": 5
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 2,
+     "count": 5
+    },
+    "messagesUnread": {
+     "direct": 2,
+     "lookInto": 0,
+     "total": 2
+    },
+    "row": {
+     "unreadCount": 2,
+     "countLabel": "2",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1859",
+     "created_at": "2026-10-06T15:47:53.867+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [
+      "iamnaym0ri"
+     ],
+     "senderCount": 1,
+     "message": "(text not recorded, 28 chars)",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": {
+     "primary": "missMakim4",
+     "detail": "@iamnaym0ri · 2 new messages",
+     "unread": true,
+     "buttons": [
+      "Mark read",
+      "Dismiss notification"
+     ],
+     "picture": "loaded",
+     "avatarLabel": "Open @iamnaym0ri's profile"
+    },
+    "badges": {
+     "inbox": "Open inbox, 5 unread",
+     "messages": "Messages, 2 unread"
+    }
+   },
+   "result": "closed",
+   "after": {
+    "at": "2026-10-06T15:50:48.238Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 2,
+     "count": 5
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 2,
+     "count": 5
+    },
+    "messagesUnread": {
+     "direct": 2,
+     "lookInto": 0,
+     "total": 2
+    },
+    "row": {
+     "unreadCount": 2,
+     "countLabel": "2",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1859",
+     "created_at": "2026-10-06T15:47:53.867+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [
+      "iamnaym0ri"
+     ],
+     "senderCount": 1,
+     "message": "(text not recorded, 28 chars)",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": null,
+    "badges": {
+     "inbox": "Open inbox, 5 unread",
+     "messages": "Messages, 2 unread"
+    }
+   },
+   "requests": [
+    {
+     "at": "15:50:40.684Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:50:41.905Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    },
+    {
+     "at": "15:50:45.950Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:50:47.147Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    },
+    {
+     "at": "15:50:47.389Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    }
+   ]
+  },
+  {
+   "label": "2c",
+   "action": "open",
+   "thread": 2,
+   "before": {
+    "at": "2026-10-06T15:56:04.311Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 10,
+     "count": 13
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 10,
+     "count": 13
+    },
+    "messagesUnread": {
+     "direct": 10,
+     "lookInto": 0,
+     "total": 10
+    },
+    "row": {
+     "unreadCount": 10,
+     "countLabel": "9+",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1867",
+     "created_at": "2026-10-06T15:55:51.426+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [
+      "iamnaym0ri"
+     ],
+     "senderCount": 1,
+     "message": "(text not recorded, 29 chars)",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": null,
+    "badges": {
+     "inbox": "Open inbox, 13 unread",
+     "messages": "Messages, 10 unread"
+    }
+   },
+   "result": true,
+   "after": {
+    "at": "2026-10-06T15:56:12.306Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 10,
+     "count": 13
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 10,
+     "count": 13
+    },
+    "messagesUnread": {
+     "direct": 10,
+     "lookInto": 0,
+     "total": 10
+    },
+    "row": {
+     "unreadCount": 10,
+     "countLabel": "9+",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1867",
+     "created_at": "2026-10-06T15:55:51.426+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [
+      "iamnaym0ri"
+     ],
+     "senderCount": 1,
+     "message": "(text not recorded, 29 chars)",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": {
+     "primary": "missMakim4",
+     "detail": "@iamnaym0ri · 9+ new messages",
+     "unread": true,
+     "buttons": [
+      "Mark read",
+      "Dismiss notification"
+     ],
+     "picture": "loaded",
+     "avatarLabel": "Open @iamnaym0ri's profile"
+    },
+    "badges": {
+     "inbox": "Open inbox, 13 unread",
+     "messages": "Messages, 10 unread"
+    }
+   },
+   "requests": [
+    {
+     "at": "15:56:02.042Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:56:03.445Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    },
+    {
+     "at": "15:56:06.281Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:56:09.886Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:56:11.445Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    }
+   ]
+  },
+  {
+   "label": "2c-close",
+   "action": "close",
+   "thread": 2,
+   "before": {
+    "at": "2026-10-06T15:56:15.719Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 10,
+     "count": 13
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 10,
+     "count": 13
+    },
+    "messagesUnread": {
+     "direct": 10,
+     "lookInto": 0,
+     "total": 10
+    },
+    "row": {
+     "unreadCount": 10,
+     "countLabel": "9+",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1867",
+     "created_at": "2026-10-06T15:55:51.426+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [
+      "iamnaym0ri"
+     ],
+     "senderCount": 1,
+     "message": "(text not recorded, 29 chars)",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": {
+     "primary": "missMakim4",
+     "detail": "@iamnaym0ri · 9+ new messages",
+     "unread": true,
+     "buttons": [
+      "Mark read",
+      "Dismiss notification"
+     ],
+     "picture": "loaded",
+     "avatarLabel": "Open @iamnaym0ri's profile"
+    },
+    "badges": {
+     "inbox": "Open inbox, 13 unread",
+     "messages": "Messages, 10 unread"
+    }
+   },
+   "result": "closed",
+   "after": {
+    "at": "2026-10-06T15:56:21.326Z",
+    "thread": 2,
+    "counts": {
+     "activity": 3,
+     "messages": 10,
+     "count": 13
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 3,
+     "messages": 10,
+     "count": 13
+    },
+    "messagesUnread": {
+     "direct": 10,
+     "lookInto": 0,
+     "total": 10
+    },
+    "row": {
+     "unreadCount": 10,
+     "countLabel": "9+",
+     "status": "unread",
+     "acknowledged": false,
+     "activityId": "1867",
+     "created_at": "2026-10-06T15:55:51.426+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [
+      "iamnaym0ri"
+     ],
+     "senderCount": 1,
+     "message": "(text not recorded, 29 chars)",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": null,
+    "badges": {
+     "inbox": "Open inbox, 13 unread",
+     "messages": "Messages, 10 unread"
+    }
+   },
+   "requests": [
+    {
+     "at": "15:56:13.604Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:56:14.859Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    },
+    {
+     "at": "15:56:18.928Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "15:56:20.467Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    }
+   ]
+  }
+ ]
+}

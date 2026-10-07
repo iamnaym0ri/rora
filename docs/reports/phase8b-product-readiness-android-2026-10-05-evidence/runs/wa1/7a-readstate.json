@@ -1,0 +1,65 @@
+{
+ "started": "2026-10-06T16:27:18.809Z",
+ "steps": [
+  {
+   "label": "7a-after",
+   "action": null,
+   "thread": 2,
+   "before": {
+    "at": "2026-10-06T16:27:21.536Z",
+    "thread": 2,
+    "counts": {
+     "activity": 0,
+     "messages": 0,
+     "count": 0
+    },
+    "unreadCountV2": {
+     "version": 2,
+     "account": 30,
+     "activity": 0,
+     "messages": 0,
+     "count": 0
+    },
+    "messagesUnread": {
+     "direct": 0,
+     "lookInto": 0,
+     "total": 0
+    },
+    "row": {
+     "unreadCount": 0,
+     "countLabel": "0",
+     "status": "read",
+     "acknowledged": false,
+     "activityId": "1873",
+     "created_at": "2026-10-06T16:26:47.854+00:00",
+     "title": "@iamnaym0ri",
+     "senders": [],
+     "senderCount": 0,
+     "message": "@iamnaym0ri · Conversation activity",
+     "bodyPreview": null
+    },
+    "rowsWithId": 1,
+    "dmCarrierRowsUngrouped": 0,
+    "ui": null,
+    "badges": {
+     "inbox": "Open inbox",
+     "messages": "Messages, 1 unread"
+    }
+   },
+   "requests": [
+    {
+     "at": "16:27:19.189Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2",
+     "body": null
+    },
+    {
+     "at": "16:27:20.630Z",
+     "method": "GET",
+     "path": "/rora/main/inbox/v2/unread-count",
+     "body": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "at": "2026-10-07T20:58:54.334Z",
+ "binding": {
+  "status": "active"
+ },
+ "open": "ok",
+ "media": [
+  {
+   "id": "237",
+   "picture": "shown 8x8",
+   "pictureVia": "ProtectedImage ready",
+   "video": null,
+   "status": null,
+   "mediaNote": null
+  },
+  {
+   "id": "251",
+   "picture": "shown 8x8",
+   "pictureVia": "ProtectedImage ready",
+   "video": null,
+   "status": null,
+   "mediaNote": null
+  },
+  {
+   "id": "274",
+   "picture": "shown 96x96",
+   "pictureVia": "ProtectedImage ready",
+   "video": null,
+   "status": null,
+   "mediaNote": null
+  },
+  {
+   "id": "278",
+   "picture": null,
+   "pictureVia": null,
+   "video": null,
+   "status": "Awaiting review",
+   "mediaNote": null
+  }
+ ]
+}

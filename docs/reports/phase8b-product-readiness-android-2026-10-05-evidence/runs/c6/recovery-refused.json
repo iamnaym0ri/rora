@@ -1,0 +1,226 @@
+{
+ "started": "2026-10-07T21:01:16.357Z",
+ "cue": "[8B test] C6 refused 210116",
+ "steps": [
+  {
+   "at": "21:01:23.311Z",
+   "label": "conversation 2",
+   "open": "ok"
+  },
+  {
+   "at": "21:01:29.435Z",
+   "label": "refused send",
+   "posts": 1,
+   "row": [
+    "failed: Not sent · File too large. Tap to try again"
+   ],
+   "store": [
+    "draft:message:main:2",
+    "unsent:message:main:2"
+   ]
+  },
+  {
+   "at": "21:01:36.094Z",
+   "label": "another conversation (group 209)",
+   "open": "ok"
+  },
+  {
+   "at": "21:01:42.777Z",
+   "label": "back in conversation 2",
+   "open": "ok",
+   "row": [
+    "failed: Not sent · File too large. Tap to try again"
+   ],
+   "store": [
+    "draft:message:main:2",
+    "unsent:message:main:2"
+   ]
+  },
+  {
+   "at": "21:01:51.923Z",
+   "label": "Messages left and reopened",
+   "open": "ok",
+   "row": [
+    "failed: Not sent · File too large. Tap to try again"
+   ]
+  },
+  {
+   "at": "21:02:11.987Z",
+   "label": "after a restart",
+   "open": "ok",
+   "row": [
+    "failed: Not sent · File too large. Tap to try again"
+   ],
+   "store": [
+    "draft:message:main:2",
+    "unsent:message:main:2"
+   ]
+  },
+  {
+   "at": "21:02:12.788Z",
+   "label": "server copies (expected none)",
+   "ids": []
+  },
+  {
+   "at": "21:02:50.804Z",
+   "label": "server copies (expected none)",
+   "ids": []
+  },
+  {
+   "at": "21:03:10.139Z",
+   "label": "row actions",
+   "actions": [
+    "Not sent · File too large. Tap to try again",
+    "Copy text",
+    "Delete message"
+   ]
+  },
+  {
+   "at": "21:03:10.179Z",
+   "label": "Delete message",
+   "result": "tapped"
+  },
+  {
+   "at": "21:03:11.406Z",
+   "label": "confirmation",
+   "result": "no confirmation asked"
+  },
+  {
+   "at": "21:03:13.938Z",
+   "label": "after delete",
+   "rowPresent": true,
+   "store": "[\"draft:message:main:2\",\"unsent:message:main:2\"]",
+   "posts": []
+  },
+  {
+   "at": "21:03:14.719Z",
+   "label": "server copies (expected none)",
+   "ids": []
+  },
+  {
+   "at": {
+    "x": 479,
+    "y": 1904,
+    "visible": true
+   },
+   "label": "long-press the message"
+  },
+  {
+   "at": "21:04:01.672Z",
+   "label": "menu shown",
+   "visibleItems": [
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Copy text",
+    "Delete message"
+   ]
+  },
+  {
+   "at": {
+    "x": 743,
+    "y": 1783,
+    "visible": true
+   },
+   "label": "Delete message tapped"
+  },
+  {
+   "at": "21:04:04.914Z",
+   "label": "after delete",
+   "rowPresent": true,
+   "store": [
+    "draft:message:main:2",
+    "unsent:message:main:2"
+   ],
+   "posts": [
+    "/rora/main/messages/threads/2/read"
+   ]
+  },
+  {
+   "at": "21:04:05.824Z",
+   "label": "server copies (expected none)",
+   "ids": []
+  },
+  {
+   "at": "21:06:06.325Z",
+   "label": "open menu",
+   "menus": 41,
+   "x": 743,
+   "y": 1783
+  },
+  {
+   "at": "21:06:09.040Z",
+   "label": "after Delete message",
+   "rowPresent": true,
+   "store": [
+    "draft:message:main:2",
+    "unsent:message:main:2"
+   ],
+   "posts": []
+  },
+  {
+   "at": "21:06:09.848Z",
+   "label": "server copies (expected none)",
+   "ids": []
+  },
+  {
+   "at": "21:06:49.261Z",
+   "label": "open menu",
+   "menus": 41,
+   "x": 743,
+   "y": 1673
+  },
+  {
+   "at": "21:06:51.907Z",
+   "label": "after Delete message",
+   "rowPresent": false,
+   "store": [
+    "draft:message:main:2"
+   ],
+   "posts": []
+  },
+  {
+   "at": "21:06:52.856Z",
+   "label": "server copies (expected none)",
+   "ids": []
+  }
+ ],
+ "ended": "2026-10-07T21:02:12.819Z"
+}

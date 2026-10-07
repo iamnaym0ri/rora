@@ -19,6 +19,9 @@ export default function MessageComposer({
   fileInputRef,
   composerInputRef,
   onPickComposerFiles,
+  // Where a photo goes back to if Android ends the app while the camera is
+  // open (NativeFileInput); none where the conversation cannot be reopened.
+  cameraReturn = null,
   // The send surface's own types (attachmentTypes.js), so the picker offers
   // only what the server takes; a DM's when not given.
   attachmentAccept = acceptFor("chat"),
@@ -95,6 +98,7 @@ export default function MessageComposer({
           multiple
           accept={attachmentAccept}
           onChange={onPickComposerFiles}
+          cameraReturn={cameraReturn}
         />
 
         <button
