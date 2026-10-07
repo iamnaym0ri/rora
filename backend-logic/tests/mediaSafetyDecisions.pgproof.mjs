@@ -32,7 +32,7 @@ for (const tier of ["mod", "admin", "root"]) {
   accounts[tier] = { id: acc.id, session: ses.id };
 }
 const objs = [];
-for (let i = 0; i < 12; i += 1) objs.push(await F.seedObject(c, { ownerId: A, key: `main/messages/883001/9301/${i}.jpg` }));
+for (let i = 0; i < 24; i += 1) objs.push(await F.seedObject(c, { ownerId: A, key: `main/messages/883001/9301/${i}.jpg` }));
 let n = 0;
 async function heldMessage() {
   const m = await F.insertOldApiMainMessage(c, { threadId: T, senderId: A, attachments: [{ url: objs[n++].url, type: "image" }] });
@@ -103,6 +103,57 @@ await proof.check("unscreened is never clean: pending -> retry (job available la
   return { pending: retry.outcome, failed: failed.reason, partial: partial.reason };
 });
 
+await proof.check("provider still working: 20 consecutive poll-retries leave the job claimable and unescalated; real failures keep the 8-attempt cap", async () => {
+  const { m, adm } = await heldMessage();
+  const polling = { "suitability.image": { status: "pending", operationRef: "projects/p/operations/9" } };
+  let last;
+  for (let i = 0; i < 20; i += 1) {
+    await c.query(`UPDATE moderation_media_jobs SET available_at = now() WHERE admission_id=$1`, [adm.id]);
+    const job = await claim(m.id);
+    assert.ok(job, `claimable at poll ${i + 1}`);
+    last = await apply(job, adm, result(adm, job, { action: "retry", caps: polling, retryAfterSeconds: 5 }));
+    assert.deepEqual([last.outcome, last.polling, last.attemptCounted], ["retry_scheduled", true, false]);
+  }
+  const job = await one(`SELECT status, attempts, (result->>'pollRetries')::int polls FROM moderation_media_jobs WHERE admission_id=$1`, [adm.id]);
+  assert.deepEqual(job, { status: "pending", attempts: 0, polls: 20 });
+  assert.deepEqual(await one(`SELECT state, hold_reason FROM media_admissions WHERE id=$1`, [adm.id]), { state: "checking", hold_reason: null });
+  // A retry that is not polling (no capability pending) counts.
+  await c.query(`UPDATE moderation_media_jobs SET available_at = now() WHERE admission_id=$1`, [adm.id]);
+  const counted = await claim(m.id);
+  const r2 = await apply(counted, adm, result(adm, counted, { action: "retry", caps: { "suitability.image": { status: "failed" } }, retryAfterSeconds: 5 }));
+  assert.equal(r2.attemptCounted, true);
+  assert.equal((await one(`SELECT attempts FROM moderation_media_jobs WHERE admission_id=$1`, [adm.id])).attempts, 1);
+  // Real failures: escalated on the 8th attempt, not before.
+  const outcomes = [];
+  for (let i = 0; i < 7; i += 1) {
+    await c.query(`UPDATE moderation_media_jobs SET available_at = now() WHERE admission_id=$1`, [adm.id]);
+    const jf = await claim(m.id);
+    outcomes.push({ attempt: jf.attempt, ...(await one(`SELECT media_safety_fail_job_v1($1,$2,$3,'provider_unavailable') r`, [jf.jobId, WORKER, jf.attempt])).r });
+  }
+  assert.deepEqual(outcomes.map((o) => o.outcome), [...Array(6).fill("retry_scheduled"), "held_for_review"]);
+  assert.equal(outcomes[6].attempt, 8);
+  assert.deepEqual(await one(`SELECT state, hold_reason FROM media_admissions WHERE id=$1`, [adm.id]), { state: "awaiting_review", hold_reason: "screening_unavailable" });
+  return { polls: 20, attemptsAfterPolls: 0, escalatedAtAttempt: outcomes[6].attempt };
+});
+
+await proof.check("decision.retryAfterSeconds accepts decimals (5.0 -> 5 s, 7.4 -> 8 s) and clamps to [5, 3600]", async () => {
+  const out = {};
+  for (const [label, raw, expected] of [["5.0", "5.0", 5], ["7.4", "7.4", 8], ["2", "2", 5], ["99999.5", "99999.5", 3600], ["\"12.5\"", "\"12.5\"", 13], ["\"soon\"", "\"soon\"", 60]]) {
+    const { m, adm } = await heldMessage();
+    const job = await claim(m.id);
+    const base = result(adm, job, { action: "retry", caps: { "suitability.video": { status: "pending" } } });
+    base.decision.retryAfterSeconds = "__RA__";
+    const text = JSON.stringify(base).replace('"__RA__"', raw); // the literal JSON number, e.g. 5.0
+    const r = (await one(`SELECT media_safety_apply_automated_decision_v1($1,$2,$3,$4,$5,$6,$7::jsonb) r`, [job.jobId, WORKER, job.attempt, adm.id, adm.revision, POLICY, text])).r;
+    assert.equal(r.retryAfterSeconds, expected, label);
+    const wait = Number((await one(`SELECT extract(epoch FROM available_at - now()) s FROM moderation_media_jobs WHERE id=$1`, [job.jobId])).s);
+    assert.ok(wait > expected - 1.5 && wait <= expected + 0.5, `${label}: waits ${wait}s`);
+    out[label] = r.retryAfterSeconds;
+  }
+  assert.equal((await one(`SELECT '{"x":5.0}'::jsonb->>'x' v`)).v, "5.0", "the decimal reached SQL as 5.0");
+  return out;
+});
+
 await proof.check("service failures: fail_job backs off, then holds for a person (screening_unavailable) -- never released, never refused", async () => {
   const { m, adm } = await heldMessage();
   let last;
@@ -151,12 +202,17 @@ await proof.check("human decisions are authoritative for their revision: a stale
   return { worker: late.reason, human: cleared.outcome, audit: audit.length };
 });
 
-await proof.check("a worker never acts over a person's decision on the subject (actioned_by) or a human decision for the revision", async () => {
+await proof.check("a worker never acts over a person's decision on the subject (actioned_by or humanClearedAt) or a human decision for the revision", async () => {
   const { m, adm } = await heldMessage(); const job = await claim(m.id);
   await c.query(`UPDATE moderation_subject_state SET actioned_by=$1 WHERE subject_type='main_dm_message' AND subject_id=$2`, [accounts.admin.id, String(m.id)]);
   const r = await apply(job, adm, result(adm, job));
   assert.equal(r.outcome, "human_decision_preserved");
-  return r;
+  // humanClearedAt on the subject state (no actioned_by) is a person's decision too.
+  const h = await heldMessage(); const jh = await claim(h.m.id);
+  await c.query(`UPDATE moderation_subject_state SET metadata = metadata || jsonb_build_object('humanClearedAt', now()) WHERE subject_type='main_dm_message' AND subject_id=$1`, [String(h.m.id)]);
+  const r2 = await apply(jh, h.adm, result(h.adm, jh));
+  assert.equal(r2.outcome, "human_decision_preserved");
+  return { actionedBy: r.outcome, humanClearedAt: r2.outcome };
 });
 
 await proof.check("human decisions need a live session of an active privileged account", async () => {
@@ -200,7 +256,7 @@ await proof.check("decide_reviewed_post_v1: clear of a post with an open admissi
   const st = await one(`SELECT visibility_state FROM moderation_subject_state WHERE subject_type='post' AND subject_id=$1`, [String(post.id)]);
   assert.equal(st.visibility_state, "soft_hidden", "publication gate hold");
   await c.query(`INSERT INTO media_admissions (subject_type, subject_id, revision, owner_user_id, state, objects, required_capabilities)
-    VALUES ('post',$1,$2,$3,'checking',$4,'{suitability.image}')`, [String(post.id), "3".repeat(64), A, JSON.stringify([{ objectId: objs[11].id, sha256: objs[11].sha256, mime: "image/jpeg", class: "image" }])]);
+    VALUES ('post',$1,$2,$3,'checking',$4,'{suitability.image}')`, [String(post.id), "3".repeat(64), A, JSON.stringify([{ objectId: objs[23].id, sha256: objs[23].sha256, mime: "image/jpeg", class: "image" }])]);
   // The old direct path is closed:
   await rejects(() => c.query(`UPDATE moderation_subject_state SET visibility_state='visible' WHERE subject_type='post' AND subject_id=$1`, [String(post.id)]), /media_admission_release_required/);
   const version = (await one(`SELECT get_post_moderation_review_v1($1) r`, [post.id])).r.reviewVersion;

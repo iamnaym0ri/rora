@@ -23,7 +23,8 @@
 --     the documents in force (embed-worker/legal_release.py's database fallback)
 --   media_safety_record_worker_run_v1(p_process_key, p_run_id, p_started_at, p_outcome,
 --     p_duration_ms, p_rows_affected, p_detail, p_release_id) -> boolean
---     the platform_process_runs heartbeat row (process keys 'embed-worker%' / 'media-worker%' only)
+--     the platform_process_runs heartbeat row (process key 'worker.embed' -- the existing
+--     worker heartbeat the control plane reads -- or 'embed-worker%' / 'media-worker%' only)
 --
 -- Cutover (an OPERATOR step at release, not this migration): create a login
 -- for the worker -- e.g. a role `rora_media_worker_login` LOGIN PASSWORD <secret>
@@ -67,7 +68,7 @@ CREATE OR REPLACE FUNCTION public.media_safety_record_worker_run_v1(p_process_ke
  SET search_path TO 'pg_catalog', 'public'
 AS $$
 BEGIN
-  IF p_process_key IS NULL OR (p_process_key NOT LIKE 'embed-worker%' AND p_process_key NOT LIKE 'media-worker%')
+  IF p_process_key IS NULL OR (p_process_key <> 'worker.embed' AND p_process_key NOT LIKE 'embed-worker%' AND p_process_key NOT LIKE 'media-worker%')
      OR length(p_process_key) > 120 OR p_run_id IS NULL OR length(p_run_id) > 200 OR p_outcome NOT IN ('succeeded','failed') THEN
     RAISE EXCEPTION 'worker_run_invalid';
   END IF;

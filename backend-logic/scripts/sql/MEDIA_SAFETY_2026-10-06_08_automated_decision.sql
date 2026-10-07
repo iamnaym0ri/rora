@@ -24,10 +24,19 @@
 --     belongs to this admission;
 --   * revision, subject and object digests (stale otherwise);
 --   * the policy version is active and is the one the result names;
---   * human precedence: a human decision on this revision, or a person's
---     action on the subject (actioned_by), wins -> human_decision_preserved;
+--   * human precedence -> human_decision_preserved (job done, nothing else
+--     changes) when a person's decision covers this revision:
+--       media_admissions.human_decision.revision = this revision, or
+--       the subject's state carries a person's action (moderation_subject_state
+--       .actioned_by, or metadata.humanClearedAt) -- a revision hold clears both
+--       when it re-hides a visible subject, so they cover the revision they remain on;
 --   * a restricted child-safety code or an open case -> human_decision_preserved
 --     (the worker changes nothing on a restricted subject);
+--   * races with media_safety_human_decision_v1: both lock the admission row
+--     first. If the person's decision commits first, the admission is no
+--     longer `checking` and this returns stale (reason admission_<state>), or
+--     already_released after a clear; if the worker commits first, the person's
+--     decision applies to the worker's outcome (or answers already_released).
 --   * a general classifier never produces a restricted code: one without a
 --     completed child_safety.* capability is dropped and the item held for a person;
 --   * `release` only when every required capability is completed + pass, the
@@ -35,7 +44,13 @@
 --     failed / unavailable / manual -> hold_review (unscreened is never clean).
 -- Actions: release (-> media_safety_release_v1), hold_review (subject
 -- quarantined, awaiting_review), refuse (subject removed/actioned, refused),
--- retry (stays held, job available again after retryAfterSeconds).
+-- retry (stays held, job available again after decision.retryAfterSeconds:
+-- a number or numeric string, decimals rounded up, clamped to [5, 3600],
+-- default 60). A retry while a provider is still working (any capability
+-- `pending`, e.g. a Video Intelligence operation being polled) gives the
+-- claim's attempt back -- polling never spends the failure budget, which
+-- media_safety_fail_job_v1 enforces (default 8) for real failures; the count
+-- of such polls is kept in the job result (pollRetries). Any other retry counts.
 -- Writes moderation_events with actor_type `system` and new_state.automation =
 -- {jobId, workerId, attempt, revision, digests, policyVersionId, mappingVersion}.
 -- Returns {outcome, admissionId, action, ...}; outcome in released |
@@ -166,6 +181,7 @@ DECLARE a public.media_admissions; j public.moderation_media_jobs; mss public.mo
   adm_digests text[]; res_digests text[]; caps jsonb; cap text; st text; outc text; any_pending boolean := false; any_missing boolean := false;
   automation jsonb; released jsonb; outcome jsonb; mapping text; writer text := coalesce(current_setting('rora.media_safety_writer', true), '');
   restricted text[] := public.media_safety_restricted_codes_v1();
+  polling boolean := false; raw_after text; retry_after integer;
 BEGIN
   IF jsonb_typeof(r) IS DISTINCT FROM 'object' OR r ->> 'schema' IS DISTINCT FROM 'rora.media-safety.v1' THEN
     RAISE EXCEPTION USING ERRCODE = 'RMS03', MESSAGE = 'automated_result_invalid', DETAIL = 'schema must be rora.media-safety.v1';
@@ -213,7 +229,7 @@ BEGIN
   SELECT * INTO mss FROM public.moderation_subject_state WHERE subject_type = a.subject_type AND subject_id = a.subject_id FOR UPDATE;
   has_mss := FOUND;
   IF (a.human_decision IS NOT NULL AND a.human_decision ->> 'revision' = a.revision)
-     OR (has_mss AND mss.actioned_by IS NOT NULL)
+     OR (has_mss AND (mss.actioned_by IS NOT NULL OR coalesce(mss.metadata, '{}'::jsonb) ? 'humanClearedAt'))
      OR public.media_safety_restricted_subject_v1(a.subject_type, a.subject_id) THEN
     UPDATE public.moderation_media_jobs SET status = 'done', result = r || jsonb_build_object('outcome', 'human_decision_preserved'), updated_at = now() WHERE id = j.id;
     RETURN jsonb_build_object('outcome', 'human_decision_preserved', 'admissionId', a.id);
@@ -248,11 +264,21 @@ BEGIN
     'digests', to_jsonb(res_digests), 'policyVersionId', p_policy_version_id, 'mappingVersion', mapping);
 
   IF action = 'retry' THEN
+    -- A provider still working is not a failed attempt: give the claim's attempt back.
+    SELECT EXISTS (SELECT 1 FROM jsonb_each(caps) e WHERE e.value ->> 'status' = 'pending') INTO polling;
+    raw_after := btrim(r -> 'decision' ->> 'retryAfterSeconds');
+    retry_after := CASE WHEN raw_after ~ '^-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]{1,3})?$'
+                        THEN ceil(least(greatest(raw_after::numeric, 5), 3600))::integer ELSE 60 END;
     UPDATE public.moderation_media_jobs SET status = 'pending', claimed_by = NULL, claimed_at = NULL, updated_at = now(),
-           result = r, last_error = NULL,
-           available_at = now() + make_interval(secs => least(greatest(coalesce((r -> 'decision' ->> 'retryAfterSeconds')::integer, 60), 5), 3600))
+           attempts = CASE WHEN polling THEN greatest(j.attempts - 1, 0) ELSE j.attempts END,
+           result = r || jsonb_build_object('pollRetries',
+             CASE WHEN j.result ->> 'pollRetries' ~ '^[0-9]{1,9}$' THEN (j.result ->> 'pollRetries')::integer ELSE 0 END
+             + CASE WHEN polling THEN 1 ELSE 0 END),
+           last_error = NULL,
+           available_at = now() + make_interval(secs => retry_after)
      WHERE id = j.id;
-    RETURN jsonb_build_object('outcome', 'retry_scheduled', 'admissionId', a.id);
+    RETURN jsonb_build_object('outcome', 'retry_scheduled', 'admissionId', a.id, 'polling', polling,
+      'attemptCounted', NOT polling, 'retryAfterSeconds', retry_after);
   END IF;
 
   PERFORM set_config('rora.media_safety_writer', 'decision', true);

@@ -122,7 +122,7 @@ await proof.check("CAN screen end to end through the functions: policy, claim, s
   return { released: r.outcome, screening: stored };
 });
 
-await proof.check("CAN report a service failure, read the legal documents in force and record a heartbeat -- only through functions", async () => {
+await proof.check("CAN report a service failure, read the legal documents in force and record a heartbeat (incl. worker.embed) -- only through functions", async () => {
   const m = await F.insertOldApiMainMessage(c, { threadId: T, senderId: A, attachments: [{ url: obj.url, type: "image" }] });
   const job = (await w.query(`SELECT j FROM media_safety_claim_jobs_v1('media-worker:least', 4) j`)).rows[0].j;
   assert.equal(job.subjectId, String(m.id));
@@ -133,9 +133,14 @@ await proof.check("CAN report a service failure, read the legal documents in for
   await rejects(() => w.query(`SELECT 1 FROM legal_documents`), /permission denied/);
   const hb = (await w.query(`SELECT media_safety_record_worker_run_v1('media-worker','run-1',now(),'succeeded',12,1,'{}') r`)).rows[0].r;
   assert.equal(hb, true);
+  // The existing heartbeat key the control plane reads.
+  const embed = (await w.query(`SELECT media_safety_record_worker_run_v1('worker.embed','worker-1:1700000000000',now(),'succeeded',40,3,'{"claimed":3}') r`)).rows[0].r;
+  assert.equal(embed, true);
+  assert.equal((await one(`SELECT outcome FROM platform_process_runs WHERE process_key='worker.embed' AND run_id='worker-1:1700000000000'`)).outcome, "succeeded");
+  await rejects(() => w.query(`SELECT media_safety_record_worker_run_v1('worker.embedx','r',now(),'succeeded',1,1,'{}')`), /worker_run_invalid/);
   await rejects(() => w.query(`SELECT media_safety_record_worker_run_v1('account-purge','run-1',now(),'succeeded',12,1,'{}')`), /worker_run_invalid/);
   await rejects(() => w.query(`INSERT INTO platform_process_runs (process_key, run_id) VALUES ('media-worker','x')`), /permission denied/);
-  return { fail: f.outcome, legal: docs, heartbeat: hb };
+  return { fail: f.outcome, legal: docs, heartbeat: hb, workerEmbedHeartbeat: embed };
 });
 
 await w.end();
