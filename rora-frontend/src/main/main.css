@@ -9681,6 +9681,12 @@ body.main-shell-viewport-lock {
   font-style: italic;
 }
 
+/* "(edited)" ends the message's own words (owner, W-A), not a line above them. */
+.main-chat-row-edited.is-inline {
+  margin-left: 5px;
+  white-space: nowrap;
+}
+
 .main-chat-row-action {
   border: 0;
   background: transparent;
@@ -9710,13 +9716,15 @@ body.main-shell-viewport-lock {
   margin-top: 7px;
 }
 
+/* The edit is black like the rest of Rora, no blue tint (owner, W-A); Save is a
+   subtle green and Cancel a subtle red. */
 .main-chat-inline-edit textarea {
   width: 100%;
   min-height: 66px;
   resize: vertical;
-  border: 1px solid rgba(188, 205, 230, .22);
+  border: 1px solid var(--rora-edge-a11);
   border-radius: 10px;
-  background: var(--rora-tone-070a0f-a82);
+  background: var(--rora-tone-000000-a1);
   color: var(--rora-type-a95);
   padding: 10px 12px;
   font: inherit;
@@ -9725,8 +9733,8 @@ body.main-shell-viewport-lock {
 }
 
 .main-chat-inline-edit textarea:focus {
-  border-color: rgba(171, 211, 255, .52);
-  box-shadow: 0 0 0 3px rgba(121, 183, 255, .08);
+  border-color: var(--rora-edge-a28);
+  box-shadow: none;
 }
 
 .main-chat-inline-edit-actions {
@@ -9735,18 +9743,30 @@ body.main-shell-viewport-lock {
 }
 
 .main-chat-inline-edit-actions button {
-  border: 1px solid rgba(193, 210, 234, .18);
+  border: 1px solid var(--rora-edge-a11);
   border-radius: 999px;
-  background: var(--rora-tone-151b25-a84);
+  background: var(--rora-tone-000000-a1);
   color: var(--rora-tonetype-f2f7ff-a90);
   padding: 6px 11px;
   font-size: .74rem;
   cursor: pointer;
 }
 
-.main-chat-inline-edit-actions button:first-child {
-  background: rgba(101, 158, 226, .2);
-  border-color: rgba(145, 194, 251, .32);
+.main-chat-inline-edit-actions .main-chat-inline-edit-save {
+  background: rgba(46, 204, 113, .12);
+  border-color: rgba(110, 231, 160, .32);
+  color: var(--rora-hue-d5ffe2-a1);
+}
+
+.main-chat-inline-edit-actions .main-chat-inline-edit-cancel {
+  background: rgba(255, 77, 105, .1);
+  border-color: rgba(255, 130, 145, .3);
+  color: var(--rora-hue-ffa6ae-a82);
+}
+
+.main-chat-inline-edit-actions button:disabled {
+  opacity: .5;
+  cursor: default;
 }
 
 .main-chat-row.is-self .main-chat-row-name {
@@ -9829,6 +9849,25 @@ body.main-shell-viewport-lock {
   width: auto;
   max-width: 100%;
   height: auto;
+}
+
+/* A video attachment plays in the conversation (owner, W-M), at the width a
+   picture takes, black behind its frames. */
+.main-chat-attachment-video {
+  display: block;
+  width: min(100%, 460px);
+  max-width: 100%;
+  justify-self: start;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--rora-tone-000000-a1);
+}
+
+.main-chat-attachment-video video {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  background: var(--rora-tone-000000-a1);
 }
 
 .main-chat-attachment-link.is-file {
@@ -30246,9 +30285,13 @@ body.main-shell-viewport-lock {
     height: 14px;
     flex: 0 0 auto;
   }
+  /* A label wider than its button (360 px: "Edit profile" cut by 9.6 px)
+     takes a second line inside the same 36 px pill; one that fits is as before. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action span {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: normal;
+    text-align: center;
   }
   /* The main action takes a little more of the row than Share. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:is(.is-primary, .is-requested) {
@@ -30403,9 +30446,11 @@ body.main-shell-viewport-lock {
     gap: 6px;
     padding: 10px 10px 8px;
   }
+  /* Equal thirds while every label fits; a tab never narrower than its label
+     (360 px: "Connections" cut by 10.5 px), the others give it the room. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab {
     flex: 1 1 0;
-    min-width: 0;
+    min-width: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -31747,8 +31792,11 @@ body.main-shell-viewport-lock {
     overflow: hidden;
     overscroll-behavior: none;
   }
+  /* The index scrolls once it is taller than the screen (360 x 740: the last
+     three rows sat under the fold, out of reach). At rest it is unchanged. */
   .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-body {
     gap: 0;
+    overflow-y: auto;
   }
   .main-settings-shell.is-phone-settings .main-settings-rail-wrap {
     position: static;
@@ -32867,6 +32915,14 @@ body.main-shell-viewport-lock {
     text-shadow: 0 2px 10px var(--rora-shade-a90);
   }
 
+  /* The Aesthetics script draws past its line box (A16: cut by 5-6 px). The
+     padding widens the clip box and the equal negative margin hands the space
+     back, so the type and the chip's layout stay exactly as they were. */
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy strong.verse-font-aesthetics {
+    padding-block: 7px;
+    margin-block: -7px;
+  }
+
   .main-shell-root.is-phone .main-overview-mobile-slot-chip-flags {
     position: absolute;
     top: 9px;
@@ -33312,13 +33368,16 @@ body.main-shell-viewport-lock {
     white-space: nowrap;
   }
 
+  /* Where its column is too narrow (A16: "Live structure and content" cut by
+     20 px) the subtitle wraps at its own size. Beside the facts grid (48 px on
+     the A16) the two lines (heading ~34 px) fit the row, which does not grow. */
   .main-shell-root.is-phone .main-vmw-preview-heading small {
     overflow: hidden;
     color: var(--rora-tonetype-e1e7f1-a52);
     font-size: .55rem;
     line-height: 1.15;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
   }
 
   .main-shell-root.is-phone .main-vmw-preview-facts {
@@ -36794,11 +36853,19 @@ small.main-thread-restricted {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* One that cannot be sent as it stands (its files did not survive a restart):
+   words only, no tap; its menu deletes it. */
+.main-chat-row .main-chat-row-failed.is-final {
+  cursor: default;
+}
+
 /* The round "back to the latest message" button (useMessageScroll): it rides
-   the bottom of the visible list, above the composer, at the right. */
+   the bottom edge of the list, above the composer, centred on the conversation
+   (owner, W-A). Its dock sits between the list and the composer, outside the
+   list, so the list's scrollbar (10 px on Android) does not move the centre. */
 .main-chat-jump-dock {
-  position: sticky;
-  bottom: 0;
+  position: relative;
+  flex: 0 0 auto;
   height: 0;
   /* Above the rows' menus (.rora-msg-actions, 26), which can sit under it. */
   z-index: 40;
@@ -36806,7 +36873,10 @@ small.main-thread-restricted {
 
 .main-chat-jump {
   position: absolute;
-  right: 4px;
+  /* Centred from one edge by half its 40 px: a transform belongs to its entry
+     animation and press scale, and a left + right pair would stretch it
+     (`.main-shell-root button` sets width: auto over its 40 px). */
+  left: calc(50% - 20px);
   bottom: 12px;
   width: 40px;
   height: 40px;
@@ -37205,9 +37275,9 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-verses-mobile-block .
   min-height: 34px;
 }
 
-/* Settings on a phone: the index rows wrap ("Platform Intelligence") and the
-   index scrolls once it is taller than the screen; the title and Log out stop
-   overlapping by taking two lines. */
+/* Settings on a phone: the index rows wrap ("Platform Intelligence"); the
+   title and Log out stop overlapping by taking two lines. (The index scrolls
+   at every text size; see the phone settings rules.) */
 html[data-rora-text-scale] .main-settings-shell.is-phone-settings .main-settings-head {
   flex-wrap: wrap;
 }
@@ -37220,9 +37290,6 @@ html[data-rora-text-scale] .main-settings-shell.is-phone-settings .main-settings
   overflow: visible;
   text-overflow: clip;
 }
-html[data-rora-text-scale] .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-body {
-  overflow-y: auto;
-}
 html[data-rora-text-scale] .main-dock-badge {
   height: auto;
   min-height: 17px;
@@ -37234,5 +37301,11 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-mobile-title-copy p {
     calc(1.62rem / var(--rora-text-scale, 1)),
     calc(100cqi / var(--main-mobile-title-ems, 1) / var(--rora-text-scale, 1))
   );
+}
+/* The Aesthetics script title in Overview's chips keeps room past its line
+   box as the text grows (the default rule gives 7 px). */
+html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy strong.verse-font-aesthetics {
+  padding-block: calc(7px * var(--rora-text-scale, 1));
+  margin-block: calc(-7px * var(--rora-text-scale, 1));
 }
 /* ── end of Larger text ── */

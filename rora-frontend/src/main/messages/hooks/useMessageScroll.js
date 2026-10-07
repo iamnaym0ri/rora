@@ -24,7 +24,10 @@ const SETTLE_MS = 2000;
  * - The same holds when the list itself gets shorter or taller (the keyboard,
  *   a reply bar, a draft growing to more lines).
  * - `awayFromBottom` turns on once the reader is more than about a screen up;
- *   `jumpToBottom` takes them straight back.
+ *   `jumpToBottom` takes them back with one smooth scroll however far up they
+ *   are, all the way to the latest message (owner, W-A), at once under Reduce
+ *   Motion. While it runs, the button stays away and no older page is asked
+ *   for.
  * - Coming back to a conversation (Back from a profile opened in it) puts the
  *   view where it was: `restoreRef` holds `{ key, fromBottom, anchor }` once.
  *   The anchor's message (readingAnchor.js) goes back where it sat and is held
@@ -52,6 +55,8 @@ export default function useMessageScroll({
 }) {
   const bottomRef = useRef(null);
   const atBottomRef = useRef(true);
+  // A jump to the bottom under way (jumpToBottom), until it ends or the reader takes over.
+  const jumpRef = useRef(null);
   const settleUntilRef = useRef(0);
   // The distance from the bottom held while settling: 0 is the bottom itself.
   const holdFromBottomRef = useRef(0);
@@ -127,9 +132,43 @@ export default function useMessageScroll({
   const jumpToBottom = useCallback(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
-    scroller.scrollTop = scroller.scrollHeight;
-    atBottomRef.current = true;
     setAwayFromBottom(false);
+    const reduceMotion = typeof window.matchMedia === "function"
+      && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      scroller.scrollTop = scroller.scrollHeight;
+      atBottomRef.current = true;
+      return;
+    }
+    const jump = { done: false };
+    jumpRef.current = jump;
+    let timer = 0;
+    const stop = () => {
+      jump.done = true;
+      window.clearTimeout(timer);
+      scroller.removeEventListener("scrollend", finish);
+      scroller.removeEventListener("touchstart", abandon);
+      scroller.removeEventListener("wheel", abandon);
+      if (jumpRef.current === jump) jumpRef.current = null;
+    };
+    // Pictures settling on the way can make the list taller than when the
+    // scroll began: the end of the scroll checks, and goes on to the bottom.
+    function finish() {
+      if (jump.done) return;
+      stop();
+      if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 2) scroller.scrollTop = scroller.scrollHeight;
+      atBottomRef.current = true;
+    }
+    // The reader taking the list mid-way keeps it where they take it.
+    function abandon() {
+      if (!jump.done) stop();
+    }
+    // `scrollend` where the engine has it; a long scroll is over well within this.
+    timer = window.setTimeout(finish, 1500);
+    scroller.addEventListener("scrollend", finish);
+    scroller.addEventListener("touchstart", abandon, { passive: true });
+    scroller.addEventListener("wheel", abandon, { passive: true });
+    scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
   }, [scrollerRef]);
 
   useLayoutEffect(() => {
@@ -224,8 +263,10 @@ export default function useMessageScroll({
           : (atBottomRef.current ? 0 : Math.abs(distance - holdFromBottomRef.current));
         if (drift > 24) settleUntilRef.current = 0;
       }
-      setAwayFromBottom(distance > Math.max(320, scroller.clientHeight * 0.6));
-      if (shouldLoadOlder({
+      // On the way down after the button, it stays away and nothing older loads.
+      const jumping = Boolean(jumpRef.current && !jumpRef.current.done);
+      setAwayFromBottom(!jumping && distance > Math.max(320, scroller.clientHeight * 0.6));
+      if (!jumping && shouldLoadOlder({
         canLoadOlder: canLoadOlderRef.current,
         asking: Boolean(olderAskRef.current),
         settling: performance.now() < settleUntilRef.current,

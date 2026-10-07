@@ -41,6 +41,17 @@ export function isImageMime(type) {
   return String(type || "").toLowerCase().startsWith("image/");
 }
 
+// A video attachment plays in the conversation (owner, W-M: "an actual video on
+// the chat instead of a file"), through ProtectedVideo like every uploaded video.
+export function isVideoMime(type) {
+  return String(type || "").toLowerCase().startsWith("video/");
+}
+
+export function isVideoUrl(url) {
+  const value = String(url || "").toLowerCase();
+  return /\.(mp4|m4v|mov|webm)(\?|$)/.test(value);
+}
+
 export function attachmentNameFromUrl(url, fallback = "attachment") {
   const raw = String(url || "").trim();
   if (!raw) return fallback;

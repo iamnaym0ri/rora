@@ -3,7 +3,7 @@ import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecyc
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { useReliableAction } from '../../platform/useReliableAction.js';
 import { useDismissLayer } from '../../platform/useDismissLayer.js';
-import { recoveryOwner } from '../../platform/browserRecovery.js';
+import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Ban, ChevronDown, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";
 import toast from "react-hot-toast";
@@ -33,6 +33,8 @@ import {
   lookIntoVerseFontClass,
   isImageMime,
   isImageUrl,
+  isVideoMime,
+  isVideoUrl,
   makeComposerDraft,
   messageMedia,
   normalizeMessageMeta,
@@ -77,11 +79,20 @@ import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
+import { buildDeepLinkOrigin, deepLinkDestinationState, rememberDeepLinkOrigin } from "../utils/deepLinkReturn.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js";
 import { conversationMemory } from "./lib/conversationMemory.js";
 import { readReadingAnchor } from "./lib/readingAnchor.js";
+import { newestShown, withoutSendCopies } from "./lib/sendCopies.js";
+import { createUnsentSends, liveSendRows, unsentEntry, unsentMeta, unsentPayload, unsentRow } from "./lib/unsentSends.js";
+import { announceMessagesRead } from "./useMessagesUnread.js";
+// DM pictures are server-minted media: the phone apps' origin is not same-site with the API, whose
+// media answer `Cross-Origin-Resource-Policy: same-site`, so a plain <img> was refused there ("Image
+// unavailable", W-A on the A16). ProtectedImage is the same <img> on the web and the credentialed fetch in the app.
+import ProtectedImage from "../../components/media/ProtectedImage.jsx";
+import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -92,6 +103,9 @@ const BG_POLL_MS = 60000;
 // list on the `messages.unread` doorbell, and every reconnect resyncs both. The
 // polls remain only as a floor against a silently dropped stream (PERF-2).
 const REALTIME_FLOOR_POLL_MS = 60000;
+// DMs that stopped "Not sent", kept per account and conversation past this
+// screen and a restart until retried or deleted (unsentSends.js).
+const unsentSends = createUnsentSends(recoveryStore);
 
 function isGifAttachment(item) {
   return String(item?.type || "").toLowerCase() === "gif";
@@ -437,13 +451,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // rereadOpenConversation, for effects declared before it.
   const rereadOpenConversationRef = useRef(null);
   // The DM send queue (see sendMainMessage): the message being delivered
-  // heads it, and stopped ones wait in failedSendsRef for a tap. A pending or
-  // stopped row whose send is in neither is left over (it settled while
-  // another conversation was open, or before Messages was left), and a full
-  // load does not keep it next to the server's copy.
+  // heads it, and stopped ones wait in failedSendsRef for a tap or a delete.
+  // A pending or stopped row whose send is in neither is left over (it
+  // settled while another conversation was open, or before Messages was
+  // left), and a full load does not keep it next to the server's copy. Each
+  // job carries its row, which its conversation gets back whenever its rows
+  // are replaced (liveSendRows); one stopped "Not sent" is also kept past this
+  // screen (unsentSends, adopted by adoptUnsentSendsRef).
   const sendQueueRef = useRef([]);
   const sendWorkerRef = useRef(false);
   const failedSendsRef = useRef(new Map());
+  const adoptUnsentSendsRef = useRef(null);
   // reconcileSends, for loadThread declared before it; and which of our own
   // messages the open conversation's loads have shown so far.
   const reconcileSendsRef = useRef(null);
@@ -637,7 +655,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (phoneNestedSheetTimerRef.current) window.clearTimeout(phoneNestedSheetTimerRef.current);
   }, []);
 
-  const openProfileFromConversation = useCallback((userId, username = "") => {
+  // The conversation as it is now (which one, every loaded page by memory, and
+  // the message being read), written into this Messages history entry before
+  // leaving it for a profile, a shared Verse post or a Verse preview, so each of
+  // them comes back to it rather than to the list (8B W-A: a shared Verse link
+  // opened from a DM came back without the conversation or its place).
+  const rememberConversationReturn = useCallback(() => {
     const returnToken = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const previousState = location.state && typeof location.state === "object" ? location.state : {};
     const path = `${location.pathname || "/main/messages"}${location.search || ""}${location.hash || ""}`;
@@ -664,12 +687,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // round 2). Already applied here, so it restores only after a remount.
     restoredThreadIntentRef.current = returnToken;
     navigate(path, { replace: true, state });
+    return { path, state };
+  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, navigate, phoneThreadOpen, selectedThreadId]);
+
+  const openProfileFromConversation = useCallback((userId, username = "") => {
+    const { path, state } = rememberConversationReturn();
     const returnTo = { section: "messages", path, state };
     // The thread already names the person: open by username, which the
     // profile's own resolve authorizes, without the pullUser round trip.
     if (username && openProfileByUsername(username, { returnTo })) return Promise.resolve(true);
     return openProfileForUser(userId, { returnTo });
-  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, navigate, openProfileByUsername, openProfileForUser, phoneThreadOpen, selectedThreadId]);
+  }, [openProfileByUsername, openProfileForUser, rememberConversationReturn]);
   const {
     roomStatus,
     participants: roomParticipants,
@@ -875,11 +903,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
             ? mergeById([...nextMessages, ...prev])
             // A full reload keeps this conversation's messages still on their
             // way (or not sent), which the server cannot know about yet, and
-            // what a since load that started after it brought.
+            // what a since load that started after it brought. Those whose
+            // rows went while another conversation was open come back from
+            // their jobs (owner, 6 Oct: a message that did not go vanished).
             : mergeById([
                 ...keptOlder,
                 ...nextMessages,
                 ...threadLoadOrderRef.current.keepAfterFull(load, prev.filter((row) => !row.pending && !row.failed), nextMessages.map((row) => row.id)),
+                ...liveSendRows([...sendQueueRef.current, ...failedSendsRef.current.values()], threadId),
                 ...prev.filter((row) => (row.pending || row.failed) && String(row.threadId) === String(threadId) && sendLive(row)),
               ])
       ));
@@ -1018,6 +1049,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           ...(target.verseId ? { verseId: target.verseId } : {}),
         });
       }
+      announceMessagesRead();
       setLookInto((prev) => prev.map((summary) => {
         const sameVerse = target.verseId
           ? String(summary.verseId || "") === String(target.verseId)
@@ -1220,6 +1252,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   useLayoutEffect(() => {
     rememberedThreadRef.current = null;
     if (activeMode !== "main" || !selectedThreadId) return;
+    // Its messages kept "Not sent" from an earlier visit or session.
+    adoptUnsentSendsRef.current?.(selectedThreadId);
     if (loadedThreadRef.current === String(selectedThreadId)) return;
     const memory = conversationMemory.conversation(user?.id, selectedThreadId);
     const remembered = memory?.rows;
@@ -1231,7 +1265,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       return;
     }
     rememberedThreadRef.current = String(selectedThreadId);
-    setMessages(remembered);
+    // Memory keeps the server's rows only: its sends on their way or stopped
+    // come back with them, in the same render, so they are not taken for new
+    // messages of ours (useMessageScroll would pull the view down to them).
+    setMessages(mergeById([...remembered, ...liveSendRows([...sendQueueRef.current, ...failedSendsRef.current.values()], selectedThreadId)]));
     if (memory.paging) {
       // Back whole: `messages` holds this conversation as its loads left it,
       // so the load below rereads all of it, "Load older" asks from where the
@@ -1257,6 +1294,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, pagination]);
+  // A send's row as last shown travels with its job (liveSendRows): what a
+  // row came to show here (its place after a post, its stop) goes with it.
+  useEffect(() => {
+    const jobs = [...sendQueueRef.current, ...failedSendsRef.current.values()];
+    if (jobs.length === 0) return;
+    for (const row of messages) {
+      if (!row?.pending && !row?.failed) continue;
+      for (const job of jobs) if (String(job.optimisticId) === String(row.id)) job.row = row;
+    }
+  }, [messages]);
   useEffect(() => {
     if (!loadingThreads && threads.length) conversationMemory.rememberThreads(user?.id, threads);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1309,10 +1356,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const field = composerInputRef.current;
     if (field && Number.isInteger(savedDraft.selection)) field.setSelectionRange(savedDraft.selection, savedDraft.selection);
   }, [draftScope]); // eslint-disable-line react-hooks/exhaustive-deps
-  const activeMessageCount = activeMode === "main" ? messages.length : lookIntoMessages.length;
+  // The conversation as shown: a send's server copy is not shown beside its
+  // pending row, which stands for it until the send is settled by ID (W-A on
+  // the A16: a lost or late answer showed both for about 0.9 s; sendCopies.js).
+  const shownMessages = useMemo(() => withoutSendCopies(messages, user?.id), [messages, user?.id]);
+  const activeMessageCount = activeMode === "main" ? shownMessages.length : lookIntoMessages.length;
   const activeThreadLoading = activeMode === "main" ? loadingThread : loadingLookIntoThread;
   const chatBodyRef = useRef(null);
-  const lastActiveMessage = activeMode === "main" ? messages[messages.length - 1] : lookIntoMessages[lookIntoMessages.length - 1];
+  const lastActiveMessage = activeMode === "main" ? shownMessages[shownMessages.length - 1] : lookIntoMessages[lookIntoMessages.length - 1];
   // loadOlderMessages is defined further down (it needs the composer's state);
   // the hook reaches it through this ref.
   const loadOlderRef = useRef(null);
@@ -1381,8 +1432,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       // server says this read moved the mark (`changed`). Otherwise it may
       // have been an edit or a delete: reread (ownReadEcho.js).
       if (ownReadEchoRef.current.settle(threadKey, res?.data?.changed === true)) void rereadOpenConversationRef.current?.("main", threadKey);
-      // Its notification goes at once and the iPhone badge follows.
+      // Its notification goes at once and the iPhone badge follows; so does
+      // the Messages badge, which no doorbell would update for our own read.
       void conversationRead(threadKey);
+      announceMessagesRead();
       setThreads((prev) => {
         let changed = false;
         const next = prev.map((row) => {
@@ -1897,11 +1950,20 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (Number.isFinite(Number(verseId)) && Number(verseId) > 0) {
       routeState.verseId = Number(verseId);
     }
+    // Back from the Verse returns here through its Main deep-link origin
+    // (verseNav returnToDeepLinkOrigin), carrying this conversation's snapshot.
+    const conversation = rememberConversationReturn();
+    const origin = rememberDeepLinkOrigin(buildDeepLinkOrigin({
+      pathname: location.pathname,
+      search: location.search,
+      hash: location.hash,
+      state: conversation.state,
+    }));
     const exactPath = resolveSharedVerseContentPath(sharedContent || {});
     navigate(exactPath || `/verse/${encodeURIComponent(verseKey)}/feed?focusPostId=${encodeURIComponent(targetPostId)}`, {
-      state: Object.keys(routeState).length ? routeState : undefined,
+      state: deepLinkDestinationState(origin, Object.keys(routeState).length ? routeState : null),
     });
-  }, [navigate]);
+  }, [location.hash, location.pathname, location.search, navigate, rememberConversationReturn]);
 
   const joinVerseForSharedPost = useCallback(async (verseType) => {
     const verseKey = normalizeVerseKey(verseType);
@@ -1991,8 +2053,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     });
 
     const search = postKind === "post" ? `?post=${encodeURIComponent(postId)}` : "";
-    await openProfileForUser(ownerUserId, search ? { search } : undefined);
-  }, [openProfileForUser, pushInboxFocusIntent]);
+    // The profile's Back returns to this conversation, as from its header name.
+    const { path, state } = rememberConversationReturn();
+    await openProfileForUser(ownerUserId, { ...(search ? { search } : {}), returnTo: { section: "messages", path, state } });
+  }, [openProfileForUser, pushInboxFocusIntent, rememberConversationReturn]);
 
   const handleSharedPostOpen = useCallback(async (sharedContent) => {
     if (String(sharedContent?.contentType || "").trim().toLowerCase() === "verse") {
@@ -2006,7 +2070,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         toast.error("Could not open this Verse preview.");
         return;
       }
-      navigate(buildVersePreviewPath(slug));
+      // The preview's Back returns to an in-app origin with its state
+      // (resolveVersePreviewReturn): this conversation, as it was.
+      const conversation = rememberConversationReturn();
+      navigate(buildVersePreviewPath(slug), {
+        state: { versePreviewOrigin: { kind: "messages", path: conversation.path, state: conversation.state } },
+      });
       return;
     }
     const postId = resolveSharedPostId(sharedContent);
@@ -2027,7 +2096,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
 
     await deepLinkToMainPost(sharedContent);
-  }, [deepLinkToMainPost, navigate]);
+  }, [deepLinkToMainPost, navigate, rememberConversationReturn]);
 
   const confirmSharedPostDeepLink = useCallback(async ({ joinFirst = false } = {}) => {
     if (!sharedPostDeepLinkPrompt || sharedPostDeepLinkBusy) return;
@@ -2458,6 +2527,29 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     loadOlderRef.current = loadOlderMessages;
   }, [loadOlderMessages]);
 
+  // Where a photo taken in this DM goes back to if Android ends the app while
+  // the camera is open (8B, Galaxy A16; NativeFileInput, captureRestore.js):
+  // the conversation's own link, and the snapshot the way back from a profile
+  // carries, so a phone reopens the conversation at its place, not the list.
+  const cameraReturnPlace = useCallback(() => {
+    const scroller = chatBodyRef.current;
+    return {
+      path: `/main/messages?threadId=${encodeURIComponent(selectedThreadId)}`,
+      state: {
+        messageThreadReturn: {
+          token: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          mode: "main",
+          threadId: selectedThreadId,
+          instanceKey: "",
+          phoneThreadOpen: isPhone ? phoneThreadOpen : false,
+          scrollFromBottom: scroller ? Math.max(0, Math.round(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight)) : 0,
+          scrollAnchor: readReadingAnchor(scroller),
+        },
+      },
+    };
+  }, [isPhone, phoneThreadOpen, selectedThreadId]);
+  const cameraReturn = activeMode === "main" && selectedThreadId ? { scope: draftScope, place: cameraReturnPlace } : null;
+
   const onPickComposerFiles = useCallback((event) => {
     const picked = Array.from(event.target.files || []);
     if (!picked.length) return;
@@ -2689,11 +2781,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // An earlier message of this conversation still holds its journal slot.
     // One of this session's, stopped unconfirmed: retry it under its own
     // operation and settle its row. One left by an earlier session: finish it
-    // quietly and let the thread show the outcome. Either way, once.
+    // quietly and let the thread show the outcome. Either way, once. One that
+    // stopped "Not sent" is never posted again by itself (owner, 6 Oct): it
+    // keeps the slot until its sender retries or deletes it.
     const resolveHeldSlot = async () => {
       const held = [...failedSendsRef.current.values()].find((other) => (
         other.recovering && other !== job && String(other.threadId) === String(job.threadId)
       ));
+      if (held?.refused) return;
       try {
         // retry() checks the operation first and answers with its committed
         // result when the server already has it.
@@ -2710,6 +2805,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       if (sameThread()) void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });
     };
+    // A new submission about to be posted: nothing its conversation shows now
+    // can be its server copy, so its row may stand for a newer one until it
+    // settles (sendCopies.js). Not while that conversation has not loaded here.
+    const markPosted = () => {
+      if (loadedThreadRef.current !== String(job.threadId)) return;
+      setMessages((prev) => (prev.some((row) => String(row.id) === String(job.optimisticId))
+        ? prev.map((row) => (String(row.id) === String(job.optimisticId) ? { ...row, postedAfter: newestShown(prev, job.threadId) } : row))
+        : prev));
+    };
     // A new message is submitted once; every later try, and any try of a
     // message whose operation is already in the journal, retries that
     // operation, which checks it first and posts again under the same ID only
@@ -2724,6 +2828,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     Object.assign(job, { started: true, peeking: false, arrivalSeen: false, confirmed: false, wake: null });
     for (let attempt = 0; ; attempt += 1) {
       if (!job.owned()) return;
+      if (!sameOperation) markPosted();
       try {
         result = sameOperation
           ? await job.actions.retry(job.files.map((draft) => draft.file))
@@ -2733,6 +2838,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         if (!job.owned()) return;
         const decision = sendFailureDecision(error, attempt);
         if (decision.action === "abandon") return;
+        if (decision.action === "gone") {
+          // Another run of this operation (Messages left mid-send) settled or
+          // released it: the server's copy, or that run's kept "Not sent" row,
+          // shows what happened. This row stood for nothing more.
+          setMessages((prev) => prev.filter((row) => String(row.id) !== String(job.optimisticId)));
+          if (sameThread()) {
+            adoptUnsentSendsRef.current?.(job.threadId);
+            void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });
+          }
+          return;
+        }
         if (decision.action === "committed") {
           // It went through but is no longer visible to its sender: the
           // thread reload shows what is.
@@ -2766,16 +2882,27 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         await pause(decision.delayMs);
       }
     }
+    // The journal's row for this message, read before it may be released.
+    const saved = stopped && stopped.outcome !== "blocked" ? job.actions.saved?.() : null;
     // True once the journal no longer holds this message: it was confirmed,
     // or the server refused its very first POST.
     const released = stopped?.outcome === "blocked" ? true : job.actions.clear();
     if (stopped) {
+      // Released, the server holds nothing of it: it stands for no copy.
+      const stop = { pending: false, failed: true, failLabel: stoppedSendLabel(stopped.outcome, stopped.reason), ...(released ? { postedAfter: null } : {}) };
+      // "Not sent" (refused, or held back behind an earlier message): never
+      // posted again by itself, and kept past this screen and a restart until
+      // its sender retries or deletes it (owner, 6 Oct; unsentSends.js).
+      const refused = stopped.outcome === "refused" || stopped.outcome === "blocked";
+      const op = released ? null : saved?.id || null;
       // A later try reuses the operation while the journal holds it, so the
       // message can never arrive twice; once released it is a new submission.
-      failedSendsRef.current.set(String(job.optimisticId), { ...job, recovering: !released });
+      const failed = { ...job, recovering: !released, refused, op, row: job.row && { ...job.row, ...stop } };
+      failedSendsRef.current.set(String(job.optimisticId), failed);
+      if (refused && job.owned()) unsentSends.keep(user?.id, job.threadId, unsentEntry(failed, { outcome: stopped.outcome, reason: stopped.reason, op }));
       setMessages((prev) => prev.map((row) => (
         String(row.id) === String(job.optimisticId)
-          ? { ...row, pending: false, failed: true, failLabel: stoppedSendLabel(stopped.outcome, stopped.reason) }
+          ? { ...row, ...stop }
           : row
       )));
       // The reason is on the row itself; the website also says it in a toast.
@@ -2796,7 +2923,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (sameThread()) void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });
     }
     void refreshThreads({ silent: true });
-  }, [loadThread, refreshThreads, settleSentMessage]);
+  }, [loadThread, refreshThreads, settleSentMessage, user?.id]);
 
   const drainSendQueue = useCallback(async () => {
     if (sendWorkerRef.current) return;
@@ -2841,8 +2968,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         settleSentMessage(job.optimisticId, payload);
         if (failedSendsRef.current.get(String(job.optimisticId)) === job) {
           // Stopped unconfirmed: its own try finds it now and frees the journal.
+          // Its row is the server's copy now, and it is kept "Not sent" no more.
           failedSendsRef.current.delete(String(job.optimisticId));
-          sendQueueRef.current.push({ ...job, started: false, owned: recoveryOwner(user?.id) });
+          sendQueueRef.current.push({ ...job, started: false, owned: recoveryOwner(user?.id), row: null });
+          if (job.refused) unsentSends.drop(user?.id, job.threadId, job.optimisticId);
           void drainSendQueue();
         } else if (job.wake) {
           job.wake();
@@ -2872,6 +3001,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         retry: reliableMessage.retry,
         cancel: reliableMessage.cancel,
         clear: reliableMessage.clear,
+        saved: reliableMessage.saved,
+        discard: reliableMessage.discard,
       },
     });
     void drainSendQueue();
@@ -2904,7 +3035,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         previewUrl: gif.previewUrl || null,
       }] : []),
     ];
-    setMessages((prev) => [...prev, {
+    const row = {
       id: optimisticId,
       threadId: selectedThreadId,
       senderId: user.id,
@@ -2919,7 +3050,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           replyToSnippet: activeReply?.snippet || null,
         } : {}),
       },
-    }]);
+    };
+    setMessages((prev) => [...prev, row]);
 
     let payload;
     if (pendingFiles.length > 0 || gif) {
@@ -2938,31 +3070,81 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setSavedDraft((old) => (old.text.trim() === body ? { text: "", reply: null, files: [], selection: 0, gifHint: false } : old));
     setComposerFiles((old) => (old === pendingFiles ? [] : old));
     setSelectedGif((old) => (old === selectedGif ? null : old));
-    enqueueMainMessage({ optimisticId, threadId: selectedThreadId, payload, files: pendingFiles });
+    enqueueMainMessage({ optimisticId, threadId: selectedThreadId, payload, files: pendingFiles, row });
   }, [enqueueMainMessage, setSavedDraft, composerCanSendMedia, composerFiles, composerReply, composerText, selectedGif, selectedThreadId, user?.id]);
 
   // A tap on a stopped message: tried again under its own operation while the
-  // journal still holds it, as a new submission once it was released.
+  // journal still holds it, as a new submission once it was released (a new
+  // one is in the journal before it is posted, so it is kept "Not sent" no
+  // more). One whose files did not survive a restart has no tap.
   const retryFailedMainMessage = useCallback((message) => {
     const job = failedSendsRef.current.get(String(message.id));
-    if (!job) return;
+    if (!job || job.final) return;
     failedSendsRef.current.delete(String(message.id));
+    if (job.refused) unsentSends.drop(user?.id, job.threadId, message.id);
+    const retried = { pending: true, failed: false, failLabel: null, createdAt: new Date().toISOString() };
     setMessages((prev) => prev.map((row) => (
-      String(row.id) === String(message.id) ? { ...row, pending: true, failed: false, failLabel: null, createdAt: new Date().toISOString() } : row
+      String(row.id) === String(message.id) ? { ...row, ...retried } : row
     )));
-    sendQueueRef.current.push({ ...job, owned: recoveryOwner(user?.id) });
+    sendQueueRef.current.push({ ...job, owned: recoveryOwner(user?.id), row: job.row && { ...job.row, ...retried } });
     void drainSendQueue();
   }, [drainSendQueue, user?.id]);
 
+  // Deleting a stopped message (owner, 6 Oct: it stays until its sender
+  // retries or deletes it). Nothing is sent. One whose operation the journal
+  // still holds has it dropped there, so it is never resumed; it may have
+  // reached the server after all, so its conversation is reread and such a
+  // copy shows as sent. Not while a request of it is in flight: its answer
+  // would bring the operation back, so the row stays.
+  const deleteFailedMainMessage = useCallback((message) => {
+    const id = String(message.id);
+    const job = failedSendsRef.current.get(id);
+    setDeleteConfirmMessageId(null);
+    const holds = Boolean(job?.recovering && job.op) && job.actions.saved?.()?.id === job.op;
+    if (holds && !job.actions.clear() && !job.actions.discard?.()) return;
+    failedSendsRef.current.delete(id);
+    unsentSends.drop(user?.id, job?.threadId ?? message.threadId, id);
+    (job?.files || []).forEach(revokeComposerDraft);
+    setMessages((prev) => prev.filter((row) => String(row.id) !== id));
+    if (job?.recovering && String(job.threadId) === String(selectedThreadIdRef.current)) {
+      void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });
+    }
+  }, [loadThread, user?.id]);
+
+  // Messages of the open conversation kept "Not sent" from an earlier visit or
+  // session (unsentSends.js): each gets its row back and a job for its tap or
+  // delete, once. One whose operation the journal still holds is recovering,
+  // so the leftover send below leaves it alone and a tap retries it under that
+  // operation. One whose operation is gone, or whose files did not survive, is
+  // final: it can be read and deleted, never sent as it stands.
+  adoptUnsentSendsRef.current = (threadId) => {
+    if (!user?.id || threadId == null || String(threadId) !== String(selectedThreadId)) return;
+    const live = [...sendQueueRef.current, ...failedSendsRef.current.values()];
+    const slot = reliableMessage.saved();
+    for (const entry of unsentSends.list(user.id, threadId)) {
+      if (live.some((job) => String(job.optimisticId) === entry.id || (entry.op && job.op === entry.op))) continue;
+      const recovering = Boolean(entry.op) && slot?.id === entry.op;
+      const gone = Boolean(entry.op) && !recovering;
+      failedSendsRef.current.set(entry.id, {
+        optimisticId: entry.id, threadId, payload: unsentPayload(entry), files: [],
+        recovering, refused: true, op: entry.op, final: gone || entry.files.length > 0,
+        owned: recoveryOwner(user.id),
+        actions: { submit: reliableMessage.submit, check: reliableMessage.check, peek: reliableMessage.peek, retry: reliableMessage.retry, cancel: reliableMessage.cancel, clear: reliableMessage.clear, saved: reliableMessage.saved, discard: reliableMessage.discard },
+        row: unsentRow(entry, user.id, { retry: !gone }),
+      });
+    }
+  };
+
   // A submission left in this conversation's journal by an earlier session
-  // (the app closed mid-send): shown pending and finished in the background,
-  // or shown "Not sent" if the server had refused it.
+  // (the app closed mid-send, or Messages was left): shown pending and
+  // finished in the background, or kept "Not sent" if the server had refused
+  // it. Its files did not survive: they show by name.
   const leftoverSend = activeMode === "main" ? reliableMessage.pending : null;
   useEffect(() => {
     if (!leftoverSend || !selectedThreadId || !user?.id) return;
     if (sendWorkerRef.current || sendQueueRef.current.length > 0) return;
-    // This session already shows that message, stopped unconfirmed: its row
-    // and its tap own the operation.
+    // This session already shows that message, stopped unconfirmed or kept
+    // "Not sent": its row and its tap own the operation.
     if ([...failedSendsRef.current.values()].some((job) => job.recovering && String(job.threadId) === String(selectedThreadId))) return;
     if (leftoverSend.state === "confirmed") {
       reliableMessage.clear();
@@ -2971,32 +3153,36 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const fields = Array.isArray(leftoverSend.snapshot?.fields)
       ? Object.fromEntries(leftoverSend.snapshot.fields)
       : leftoverSend.snapshot?.fields || {};
-    const text = String(fields.text || "").trim();
     const optimisticId = `tmp_saved_${leftoverSend.id}`;
-    const failed = leftoverSend.state === "failed";
-    setMessages((prev) => (prev.some((row) => String(row.id) === optimisticId) ? prev : [...prev, {
+    const entry = unsentEntry(
+      { optimisticId, threadId: selectedThreadId, payload: fields, files: leftoverSend.snapshot?.files },
+      { reason: leftoverSend.message || null },
+    );
+    if (leftoverSend.state === "failed") {
+      // The server refused it outright: kept "Not sent", and a tap sends it
+      // again as new.
+      unsentSends.keep(user.id, selectedThreadId, { ...entry, createdAt: new Date(leftoverSend.at || Date.now()).toISOString() });
+      reliableMessage.clear();
+      adoptUnsentSendsRef.current?.(selectedThreadId);
+      const kept = failedSendsRef.current.get(optimisticId)?.row;
+      if (kept) setMessages((prev) => (prev.some((row) => String(row.id) === optimisticId) ? prev : [...prev, kept]));
+      return;
+    }
+    const row = {
       id: optimisticId,
       threadId: selectedThreadId,
       senderId: user.id,
-      body: text || "[attachment]",
+      body: entry.text.trim() || "[attachment]",
       createdAt: new Date(leftoverSend.at || Date.now()).toISOString(),
-      pending: !failed,
-      failed,
-      meta: {},
-    }]));
-    const payload = { threadId: selectedThreadId, text, ...(fields.replyToMessageId ? { replyToMessageId: fields.replyToMessageId } : {}) };
-    const actions = { submit: reliableMessage.submit, check: reliableMessage.check, peek: reliableMessage.peek, retry: reliableMessage.retry, cancel: reliableMessage.cancel, clear: reliableMessage.clear };
-    if (failed) {
-      // The server refused it outright: a tap sends it again as new.
-      reliableMessage.clear();
-      failedSendsRef.current.set(optimisticId, { optimisticId, threadId: selectedThreadId, payload, files: [], recovering: false, actions });
-      setMessages((prev) => prev.map((row) => (String(row.id) === optimisticId ? { ...row, failLabel: stoppedSendLabel("refused", leftoverSend.message || null) } : row)));
-      return;
-    }
+      pending: true,
+      meta: unsentMeta(entry),
+    };
+    setMessages((prev) => (prev.some((shown) => String(shown.id) === optimisticId) ? prev : [...prev, row]));
+    // Its files by name only: a try of it asks for them again (attachment_reselect).
     sendQueueRef.current.unshift({
-      optimisticId, threadId: selectedThreadId, payload, files: [], recovering: true,
+      optimisticId, threadId: selectedThreadId, payload: unsentPayload(entry), files: entry.files, recovering: true, op: leftoverSend.id, row,
       owned: recoveryOwner(user.id),
-      actions,
+      actions: { submit: reliableMessage.submit, check: reliableMessage.check, peek: reliableMessage.peek, retry: reliableMessage.retry, cancel: reliableMessage.cancel, clear: reliableMessage.clear, saved: reliableMessage.saved, discard: reliableMessage.discard },
     });
     void drainSendQueue();
     // Once per leftover submission and conversation.
@@ -4274,7 +4460,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       ? (() => {
                         let prevDateKey = "";
                         let previousMessage = null;
-                        return messages.map((message) => {
+                        return shownMessages.map((message) => {
                           const mine = String(message.senderId) === String(user?.id);
                           const senderProfile = selectedParticipantProfiles.get(String(message.senderId)) || null;
                           const media = messageMedia(message);
@@ -4345,7 +4531,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 canReply={!message.pending && !message.failed}
                                 canForward={!message.pending && !message.failed}
                                 canEdit={Boolean(editableText && !isEditing)}
-                                canDelete={mine && !message.pending && !message.failed}
+                                // A stopped message can be deleted from here (it was never
+                                // sent, or its outcome is unknown); a sent one is unsent.
+                                canDelete={mine && !message.pending}
                                 messageText={hideBody ? "" : message.body}
                                 attachments={media}
                                 reportSubject={mine || message.pending || message.failed ? null : {
@@ -4357,7 +4545,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 onReport={openReportSubject}
                                 confirmingDelete={isDeleteConfirming}
                                 busy={isMutating}
-                                deleteLabel="Unsend for everyone"
+                                deleteLabel={message.failed ? "Delete message" : "Unsend for everyone"}
                                 onForward={() => openForwardMainMessage(message)}
                                 onReply={() => startReplyToMainMessage(message)}
                                 onEdit={() => startEditingMainMessage(message)}
@@ -4367,7 +4555,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   cancelEditingMainMessage();
                                   setDeleteConfirmMessageId(String(message.id));
                                 }}
-                                onConfirmDelete={() => void unsendMainMessage(message)}
+                                onConfirmDelete={() => (message.failed ? deleteFailedMainMessage(message) : void unsendMainMessage(message))}
                                 onCancelDelete={() => setDeleteConfirmMessageId(null)}
                               >
                                 {grouped ? (
@@ -4400,10 +4588,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 )}
                                 <div className="main-chat-row-body">
                                   {grouped ? (
-                                    message.editedAt || messageMeta.forwarded ? (
+                                    messageMeta.forwarded ? (
                                       <div className="main-chat-row-meta is-grouped">
-                                        {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
-                                        {messageMeta.forwarded ? <span className="main-chat-row-edited">Forwarded</span> : null}
+                                        <span className="main-chat-row-edited">Forwarded</span>
                                       </div>
                                     ) : null
                                   ) : (
@@ -4424,7 +4611,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       </button>
                                     )}
                                     <span className="main-chat-row-time">{formatMessageTime(message.createdAt)}</span>
-                                    {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                                     {messageMeta.forwarded ? <span className="main-chat-row-edited">Forwarded</span> : null}
                                   </div>
                                   )}
@@ -4454,10 +4640,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       aria-label="Edit message"
                                     />
                                     <div className="main-chat-inline-edit-actions">
-                                      <button type="submit" disabled={isMutating || !String(messageEditDraft || "").trim()}>
+                                      <button type="submit" className="main-chat-inline-edit-save" disabled={isMutating || !String(messageEditDraft || "").trim()}>
                                         {isMutating ? "Saving..." : "Save edit"}
                                       </button>
-                                      <button type="button" onClick={cancelEditingMainMessage} disabled={isMutating}>Cancel</button>
+                                      <button type="button" className="main-chat-inline-edit-cancel" onClick={cancelEditingMainMessage} disabled={isMutating}>Cancel</button>
                                     </div>
                                   </form>
                                 ) : messageMeta.type === "shared_content" && messageMeta.sharedContent ? (
@@ -4524,8 +4710,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                           if (imageLike && item?.url) {
                                             return (
                                               <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer(item)}>
-                                                <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+                                                <ProtectedImage src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
                                               </button>
+                                            );
+                                          }
+                                          if (item?.url && (isVideoMime(item?.type) || isVideoUrl(item?.url))) {
+                                            return (
+                                              <div key={key} className="main-chat-attachment-video">
+                                                <ProtectedVideo src={item.url} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
+                                              </div>
                                             );
                                           }
                                           if (item?.url) {
@@ -4548,9 +4741,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     {message.body && !hideBody ? (
                                       <p className={`main-chat-text${isEmojiOnlyMessage(message.body) ? " is-emoji-only" : ""}`}>
                                         {linkifyMessage(message.body)}
+                                        {/* At the end of the words, not on a line of its own above them (owner, W-A). */}
+                                        {message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
                                       </p>
-                                    ) : null}
-                                    {message.failed ? (
+                                    ) : message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
+                                    {message.failed && message.failRetry === false ? (
+                                      // Kept to read and delete: it cannot be sent as it stands.
+                                      <span className="main-chat-row-failed is-final">{message.failLabel}</span>
+                                    ) : message.failed ? (
                                       <button
                                         type="button"
                                         className="main-chat-row-failed"
@@ -4659,18 +4857,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   </span>
                                 )}
                                 <div className="main-chat-row-body">
-                                  {grouped ? (
-                                    message.editedAt ? (
-                                      <div className="main-chat-row-meta is-grouped">
-                                        <span className="main-chat-row-edited">(edited)</span>
-                                      </div>
-                                    ) : null
-                                  ) : (
+                                  {grouped ? null : (
                                   <div className="main-chat-row-meta">
                                     <span className="main-chat-row-name">{displayName}</span>
                                     {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
                                     <span className="main-chat-row-time">{formatMessageTime(message.createdAt)}</span>
-                                    {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                                   </div>
                                   )}
                                 {replyId ? (
@@ -4685,7 +4876,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 {isEditing ? (
                                   <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); void saveLookIntoMessageEdit(message); }}>
                                     <textarea aria-label="Edit message" value={messageEditDraft} onChange={(event) => setMessageEditDraft(event.target.value)} rows={2} maxLength={5000} autoFocus />
-                                    <div className="main-chat-inline-edit-actions"><button type="submit" disabled={isMutating || !messageEditDraft.trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" onClick={cancelEditingMainMessage}>Cancel</button></div>
+                                    <div className="main-chat-inline-edit-actions"><button type="submit" className="main-chat-inline-edit-save" disabled={isMutating || !messageEditDraft.trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" className="main-chat-inline-edit-cancel" onClick={cancelEditingMainMessage}>Cancel</button></div>
                                   </form>
                                 ) : <>
                                 {media.length > 0 ? (
@@ -4696,8 +4887,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       if (imageLike && item?.url) {
                                         return (
                                           <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer(item)}>
-                                            <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+                                            <ProtectedImage src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
                                           </button>
+                                        );
+                                      }
+                                      if (item?.url && (isVideoMime(item?.type) || isVideoUrl(item?.url))) {
+                                        return (
+                                          <div key={key} className="main-chat-attachment-video">
+                                            <ProtectedVideo src={item.url} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
+                                          </div>
                                         );
                                       }
                                       if (item?.url) {
@@ -4720,8 +4918,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 {message.text && !hideBody ? (
                                   <p className={`main-chat-text${isEmojiOnlyMessage(message.text) ? " is-emoji-only" : ""}`}>
                                     {linkifyMessage(message.text)}
+                                    {message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
                                   </p>
-                                ) : null}
+                                ) : message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
                                 </>}
                                 </div>
                               </MessageRow>
@@ -4731,14 +4930,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       })()
                   )}
                   <div ref={bottomRef} />
-                  {awayFromBottom ? (
-                    <div className="main-chat-jump-dock">
-                      <button type="button" className="main-chat-jump" onClick={jumpToBottom} aria-label="Jump to the latest message">
-                        <ChevronDown size={20} aria-hidden="true" />
-                      </button>
-                    </div>
-                  ) : null}
                 </div>
+                {/* Over the bottom of the list, centred on the whole conversation:
+                    outside the list, whose scrollbar takes width on Android. */}
+                {awayFromBottom ? (
+                  <div className="main-chat-jump-dock">
+                    <button type="button" className="main-chat-jump" onClick={jumpToBottom} aria-label="Jump to the latest message">
+                      <ChevronDown size={20} aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : null}
 
                 <MessageComposer
                   activeMode={activeMode}
@@ -4761,6 +4962,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   fileInputRef={fileInputRef}
                   composerInputRef={composerInputRef}
                   onPickComposerFiles={onPickComposerFiles}
+                  cameraReturn={cameraReturn}
                   attachmentAccept={attachmentAccept(composerUsesSingleNativeMedia ? "channelHub" : "chat")}
                   onRemoveComposerFile={removeComposerFile}
                   composerFiles={composerFiles}
@@ -4977,7 +5179,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           >
             <ChevronLeft size={19} />
           </button>
-          <img src={imageViewer.url} alt={imageViewer.name || "attachment"} referrerPolicy="no-referrer" />
+          <ProtectedImage src={imageViewer.url} alt={imageViewer.name || "attachment"} referrerPolicy="no-referrer" />
         </div>
       ) : null}
 

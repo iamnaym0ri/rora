@@ -6,7 +6,7 @@ import NativeSelectMenu from './NativeSelectMenu.jsx';
 import { openingCommitted } from './appOpening.js';
 import { exportNativeAttachment, finishDeviceTransfer } from './deviceTransfers.js';
 import { initializeNativeFiles } from './nativeFiles.js';
-import { cleanupNativeCaptures } from './devicePicker.js';
+import { captureRestore, cleanupNativeCaptures } from './devicePicker.js';
 import { protectedAttachmentUrl } from './attachmentTransfer.js';
 import { apiOrigin } from './nativeMedia.js';
 import { setMediaActive } from "./mediaLifecycle.js";
@@ -67,6 +67,20 @@ const pushBinding = () => {
 // keeps it up.
 let launchHoldUntil = 0;
 
+// Android can end Rora while its camera is in front and start it again with
+// the photo (8B, Galaxy A16). Capacitor keeps that result until the first
+// appRestoredResult listener is added and gives it to that one only. The
+// bridge's own, added and removed with each mount, deleted the photo. This
+// one is added as the app loads, before anything renders, and kept for the
+// app's life (captureRestore.js decides what the photo is for). While the
+// photo may be going back to its conversation, the start route stays covered,
+// as for a notification tap.
+if (isNativeTrial()) {
+  void App.addListener('appRestoredResult', event => {
+    if (captureRestore.receive(event)) launchHoldUntil = Math.max(launchHoldUntil, Date.now() + 6_000);
+  }).catch(() => {});
+}
+
 // Marks the document as the installed app before the first render (this module
 // loads with main.jsx), so app-only presentation can be styled under
 // html[data-rora-app] without changing the website.
@@ -85,6 +99,7 @@ export default function NativePlatformBridge() {
   const [launchHold, setLaunchHold] = useState(() => Date.now() < launchHoldUntil);
   const launchHoldTimer = useRef(null);
   const replayHeldTaps = useRef(null);
+  const restoreCapture = useRef(null);
   const routeWatchers = useRef(new Set());
   useEffect(() => { current.current = { auth, navigate }; });
   // The app's first screen is up: unless a start screen is still being drawn
@@ -95,7 +110,8 @@ export default function NativePlatformBridge() {
   useEffect(() => {
     if (!isNativeTrial()) return undefined;
     void initializeNativeFiles().catch(() => toast.error('Temporary file storage is unavailable.'));
-    void cleanupNativeCaptures().catch(() => toast.error('Temporary photo cleanup will retry on next launch.'));
+    // Not while a photo may still go back to its conversation: its file is the camera's.
+    if (!captureRestore.restoring()) void cleanupNativeCaptures().catch(() => toast.error('Temporary photo cleanup will retry on next launch.'));
     let stopped = false;
     const handles = [];
     // Bounded: a slow or failed resolution falls back to the ordinary screen.
@@ -251,7 +267,23 @@ export default function NativePlatformBridge() {
       for (const tap of held) await deliverTap(tap);
       releaseHold();
     };
-    void add(App.addListener('appRestoredResult', () => { void cleanupNativeCaptures().catch(() => {}); }));
+    // A photo taken before Android ended the app, once the session has an
+    // answer (captureRestore.js): its conversation opens under the cover,
+    // which lifts once it is shown; or at once, when the photo is not for it.
+    restoreCapture.current = async account => {
+      const outcome = await captureRestore.settle({
+        account,
+        open: async (path, state) => {
+          const safe = parseInternalDestination(path, trialSiteOrigin());
+          if (!safe || stopped) return false;
+          const shown = shownAt(safe);
+          current.current.navigate(safe, { replace: true, state });
+          await shown;
+          return true;
+        },
+      });
+      if (outcome) releaseHold();
+    };
     void add(App.addListener('appUrlOpen', ({ url }) => { void receiveUrl(url); }));
     void App.getLaunchUrl().then(result => { if (!stopped && result?.url) void receiveUrl(result.url); }).catch(() => {});
     void add(App.addListener('appStateChange', ({ isActive }) => {
@@ -308,6 +340,8 @@ export default function NativePlatformBridge() {
       stopped = true;
       clearTimeout(launchHoldTimer.current);
       replayHeldTaps.current = null;
+      restoreCapture.current = null;
+      void captureRestore.settle(null);
       releaseTapBoundary();
       releaseRecovery();
       recovery.dispose();
@@ -329,6 +363,12 @@ export default function NativePlatformBridge() {
     if (!isNativeTrial() || auth.loading || !auth.user?.id) return;
     void replayHeldTaps.current?.();
   }, [auth.loading, auth.user?.id]);
+  // The same moment for a photo the camera returned to a restarted app. An
+  // unreachable backend has not said whose session this is yet: it waits.
+  useEffect(() => {
+    if (!isNativeTrial() || auth.loading || (!auth.user?.id && auth.accountState?.retryable)) return;
+    void restoreCapture.current?.(auth.user?.id ?? null);
+  }, [auth.loading, auth.user?.id, auth.accountState?.retryable]);
   // Each committed route, to a notification tap waiting for its destination
   // (shownAt above).
   useEffect(() => { for (const watch of [...routeWatchers.current]) watch(location); }, [location]);

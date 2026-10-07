@@ -55,5 +55,9 @@ export function useReliableAction(scope, kind, endpoint, accountId) {
     peek: () => actions.peek(account, scope),
     cancel: () => actions.cancel(account, scope),
     clear: () => actions.clear(account, scope),
+    // For a surface that keeps a stopped submission past this render
+    // (MessagesSection): the journal's row now, and deleting it unsent.
+    saved: () => actions.get(account, scope),
+    discard: () => actions.discard(account, scope),
   };
 }
