@@ -2,7 +2,7 @@
 
 **Status: C6 INTEGRATED, ready for Android's review. The release preflight passes once one prepared merge is used.**
 - Nothing is deployed and no migration is applied.
-- The video credential is not yet available, so the live video check is still to do. It is one command once the key exists.
+- **Video Intelligence is verified live** (§3, added after the owner's credential handoff): a harmless clip was analysed through the worker's adapter, completed, and was released. The credential is not configured on Railway; that happens in the release window.
 
 Earlier reports:
 - `docs/reports/media-safety-release-readiness-2026-10-07.md` (concise);
@@ -65,38 +65,58 @@ Earlier reports:
 | Production migrations (driver `plan`, read-only) | All 15 pending; no duplicate open child-safety case; bucket `rora-media` = `image/*,video/mp4,video/webm` |
 | Production code | API and dispatcher `256b58db`; worker active build `1941fe5e`; unchanged |
 | Deployment automation | Railway: 0 deploy triggers on `rora`, `push dispatcher`, `adorable-analysis`. Vercel: guards on `main` and on every pushed branch |
-| Video credential | Not present: `~/.config/rora-secrets/` is empty, and `RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_JSON` is unset on `adorable-analysis` |
+| Video credential | Validated and tested live (§3). Kept only in the server's private secrets folder (owner-only, outside every Git worktree). `RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_JSON` remains unset on `adorable-analysis` until the window |
 | Server branch vs `main` | `main` has 14 commits this branch lacks, reached through a different history; its server code is byte-identical to this branch's base |
 
 **Release blocker found and resolved.** Production deploys from `main`, so the release needs this branch merged into `main`. A rehearsal merge (scratch worktree, nothing pushed) reported 23 conflicts. Worse, it silently auto-merged `backend-logic/roraArch/contracts/messageCursor.js` with a duplicate `export function beforeMessageCursor`. That is a `SyntaxError`, so the API would not have booted.
 
 Every conflicting server file in `main` equals this branch's base, so the correct resolution is this branch's version throughout. The prepared merge **`origin/server/media-safety-release`** has parents `main` and this branch's head. Its tree is **identical** to the tested server branch. The procedure, the trap and the two checks are in RELEASE-PACKAGE §4a; step 0 of §4 fast-forwards `main` to it in the window.
 
-## 3. Video Intelligence: ready for the key
+## 3. Video Intelligence: verified live (owner credential, 2026-10-07)
 
-`embed-worker/tools/verify_video_setup.py` has a new **`--adapter`** mode.
-- It screens one benign synthetic 3-second clip through the worker's own path: `assess_object` → `VideoIntelligenceAdapter.screen` (submit, persist, poll) → mapping `sfw-2026-10-06.1` → `decide_subject`.
-- It prints the decision and never a secret.
-- Proofs against the fake Google:
-  - a benign clip is released after exactly one submit;
-  - an explicit one is **not** released;
-  - with no credential it exits 1 and submits nothing.
-- Worker proofs: 14/14.
+**Credential handling.**
+- The owner placed the service-account key at `backend-logic/videoIntelligence.json` in the main checkout. There it was untracked, **not** ignored by `.gitignore`, and readable by any local user.
+- It was moved, not copied, to the server's private secrets folder with owner-only permissions (`600`). The copy was checked byte-identical by hash before the original was removed.
+- It was never committed (no commit on any ref has touched the path), and no worktree holds a copy.
+- Its contents were never printed. Each output below was scanned for every key field before it was saved.
 
-**Once the key exists**, put it on this server as the configuration card says, then run:
+**Validation (no annotate call).**
+- A `service_account` in project `project-4a46ffd6-fff3-469e-8c0`, account domain `project-4a46ffd6-fff3-469e-8c0.iam.gserviceaccount.com`. The project matches.
+- An OAuth token was minted through the worker's own loader in 197 ms.
 
-```
-RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_FILE=$HOME/.config/rora-secrets/video-intelligence-sa.json \
-  python3 -I embed-worker/tools/verify_video_setup.py --adapter
-```
+**A harmless video through the new adapter** (`verify_video_setup.py --adapter`): a synthetic 3-second Motion-JPEG clip of drawn gradients (26,150 bytes) went through `assess_object` → `VideoIntelligenceAdapter.screen` → mapping `sfw-2026-10-06.1` → `decide_subject`.
 
-Expected output: `decision: release` and `result: OK`. In the window, the same command runs where the worker runs.
+| | Run 1 | Run 2 |
+|---|---|---|
+| Video check | completed | completed |
+| Outcome / reason codes | pass / none | pass / none |
+| Coverage | complete | complete: 3 frames over 3,000 ms, largest gap 828 ms |
+| Submits / polls | 1 / 2 | 1 / 1 |
+| Token mint | not timed | 197 ms |
+| Submit (POST `videos:annotate`) | not timed | 560 ms |
+| Google's own processing (operation start → finish) | not timed | **5,199 ms** |
+| Submit → result seen by the worker | not timed | 5,388 ms |
+| **Whole check, first call to decision** | **11.3 s** | **6.2 s** |
+| Decision | `release` | `release` |
+
+Run 1 needed a second poll at the worker's 5 s cadence, which is why it took 11.3 s; run 2 completed on the first poll. Evidence: `evidence/video-intelligence/live-adapter-check-2026-10-07.txt` in the owner folder, with `SHA256SUMS`.
+
+**Tool (`ca0b987c`, `c1d349b3`).** `--adapter` mode, now with the timing breakdown above; Google's processing time comes from one extra, unbilled read of the finished operation. Proofs against the fake Google pass 6/6: a benign clip is released after one submit, an explicit clip is not released, and with no credential the tool exits 1 and submits nothing.
+
+**In the release window:** `backend-logic/scripts/setVideoIntelligenceCredential.mjs`.
+- It is a dry run by default. `--confirm adorable-analysis` sets `RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_JSON` on `adorable-analysis` only, with `skipDeploys`.
+- It reads the key file in-process and never prints it. It refuses anything that isn't Rora's service-account key, and refuses while `GOOGLE_VIDEO_INTELLIGENCE_API_KEY` is set.
+- Afterwards it reads the variable back and reports only whether it matches.
+- Dry run against production today: the variable is unset, `GOOGLE_VIDEO_INTELLIGENCE_API_KEY` is unset, and nothing changed. Key-check test: 2/2.
+
+This handoff does **not** start the release window. Nothing was configured on Railway and nothing was deployed.
 
 ## 4. Commits
 
 **Server branch `server/media-safety-implementation`:**
 - `2a43ae39`, `7fea6109`: driver, package. From the previous round.
-- `ca0b987c`: video `--adapter` check.
+- `ca0b987c`, `c1d349b3`: video `--adapter` check and its timing breakdown.
+- The credential helper and the live result, in the documents commit after them.
 - Then the documents commit that carries this report.
 
 **Client:**
