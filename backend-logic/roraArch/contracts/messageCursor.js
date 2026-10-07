@@ -21,6 +21,15 @@
 // the comparison it always had: `created_at > ts`.
 
 const TIMESTAMP = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}(?::?\d{2})?)$/;
+// DELIVERY ORDER (media safety, contract §3.2). A message held for media
+// screening has no `visible_at` until it is released, and release stamps it
+// after everything already visible in its conversation; `created_at` is never
+// rewritten. So "newer than what I have" (since-mode) is (visible_at, id), and
+// a held row (NULL) is never returned by it. A client-built
+// `<created_at>|<id>` cursor still works: for every row that was never held,
+// visible_at = created_at. History paging (before-mode) stays on (created_at, id).
+const ORDER_COLUMNS = new Set(["created_at", "visible_at"]);
+
 const ID_SHAPES = Object.freeze({
   bigint: /^[1-9]\d{0,18}$/,
   uuid: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
@@ -39,14 +48,15 @@ export function parseMessageCursor(cursor) {
  * (created_at, id) order. The caller orders by created_at, then id.
  * `id` names the table's id type: "bigint" (main_messages) or "uuid" (dm_messages).
  */
-export function afterMessageCursor(query, cursor, { id = "bigint" } = {}) {
+export function afterMessageCursor(query, cursor, { id = "bigint", column = "created_at" } = {}) {
   const ts = String(cursor?.ts ?? "");
   const rowId = String(cursor?.id ?? "");
   const shape = ID_SHAPES[id];
   if (!shape) throw new Error(`unknown message id type: ${id}`);
-  if (!TIMESTAMP.test(ts) || !shape.test(rowId)) return query.gt("created_at", ts);
+  if (!ORDER_COLUMNS.has(column)) throw new Error(`unknown message order column: ${column}`);
+  if (!TIMESTAMP.test(ts) || !shape.test(rowId)) return query.gt(column, ts);
   // Both values are validated above, so neither can carry PostgREST syntax.
-  return query.or(`created_at.gt."${ts}",and(created_at.eq."${ts}",id.gt.${rowId})`);
+  return query.or(`${column}.gt."${ts}",and(${column}.eq."${ts}",id.gt.${rowId})`);
 }
 
 /**

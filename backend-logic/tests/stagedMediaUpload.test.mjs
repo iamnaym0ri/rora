@@ -30,13 +30,14 @@ function fixture() {
 const args = {file,bucket:'rora-media',folder:'shell/posts/7',ownerId:7};
 test('registration failure cannot report success or upload untracked bytes',async()=>{
   const {client,state,counts}=fixture();state.failReserve=true;
-  await assert.rejects(stageMediaUpload(args,client),e=>e.code==='media_upload_incomplete');
+  // Typed (media safety §4.1): a registry failure is transient and retryable.
+  await assert.rejects(stageMediaUpload(args,client),e=>e.code==='media_upload_transient'&&e.status===503);
   assert.deepEqual(counts(),{uploads:0,registrations:0});
   state.failReserve=false;await stageMediaUpload(args,client);assert.deepEqual(counts(),{uploads:1,registrations:1});
 });
 test('lost storage response verifies exact bytes; failed completion retries one object',async()=>{
   const {client,state,counts}=fixture();state.lostResponse=true;state.failFinish=true;
-  await assert.rejects(stageMediaUpload(args,client),e=>e.code==='media_upload_incomplete');
+  await assert.rejects(stageMediaUpload(args,client),e=>e.code==='media_upload_transient'&&e.status===503);
   state.failFinish=false;
   const result=await stageMediaUpload(args,client);assert.equal(result.mediaId,'object');assert.equal(counts().registrations,1);
   const before=counts().uploads;await stageMediaUpload(args,client);assert.equal(counts().uploads,before);
@@ -44,7 +45,8 @@ test('lost storage response verifies exact bytes; failed completion retries one 
 test('conflicting preexisting bytes are never overwritten or published',async()=>{
   const {client}=fixture();await stageMediaUpload(args,client);
   client.rpc=async()=>({data:{id:'stage',status:'reserved',object_key:'same'}});
-  await assert.rejects(stageMediaUpload({...args,file:{...file,buffer:otherPng}},client),e=>e.code==='media_upload_incomplete');
+  // The key already holds other bytes: a permanent conflict (409), not a retry.
+  await assert.rejects(stageMediaUpload({...args,file:{...file,buffer:otherPng}},client),e=>e.code==='media_upload_key_conflict'&&e.status===409);
 });
 test('cleanup stays retryable when removal fails',async()=>{
   const calls=[];const db={rpc:async(name)=>{calls.push(name);return {data:[{id:'stage',bucket:'rora-media',object_key:'pending'}]};}};

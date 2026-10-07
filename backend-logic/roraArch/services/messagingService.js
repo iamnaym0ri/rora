@@ -1,4 +1,4 @@
-import { requestOperation, readOperationResult, operationError } from "../reliability/operationIdentity.js";
+import { requestOperation, readOperationResult, operationError, operationTombstoned } from "../reliability/operationIdentity.js";
 import { refreshSharedPostMessages, sharedPostId, accessiblePostReference } from "./mainPostAccess.js";
 import { requireMediaPurgeCheckpoint, runMediaRemovalTask, removeFencedMediaObject } from '../../mediaArch/mediaInvalidation.js';
 import * as messagingModel from "../models/messagingModel.js";
@@ -23,6 +23,29 @@ import {
   projectMediaDeep,
   projectMediaItem,
 } from "../../mediaArch/mediaProjection.js";
+import {
+  ADMISSION_SUBJECTS,
+  admissionObjectFromUpload,
+  assertMediaAdmissionReady,
+  buildMediaAdmission,
+  initialOwnerAdmissionView,
+  logAdmission,
+  ownerAdmissionView,
+  withOwnerAdmission,
+} from "../../shared/mediaAdmission.js";
+import {
+  classifyCommitError,
+  classifyPrecommitError,
+  isTypedMediaError,
+  mediaError,
+  sendMediaError,
+  toTypedMediaError,
+} from "../../shared/mediaErrors.js";
+import { fetchAllowlistedGif } from "../../shared/externalMediaImport.js";
+import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
+import { admitSlotMedia, latestAdmission } from "../models/mediaAdmissionModel.js";
+import { mediaClassForMime } from "../../shared/mediaClasses.js";
+import { noteMediaAdmissionPending } from "./mediaReleaseDrainer.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -59,15 +82,40 @@ export function projectMainMessageForResponse(message) {
   const attachments = Array.isArray(message.attachments)
     ? message.attachments.map(projectMainAttachmentForResponse)
     : message.attachments;
-  const meta = message.meta && typeof message.meta === "object" && !Array.isArray(message.meta)
-    ? {
-        ...message.meta,
-        ...(Array.isArray(message.meta.attachments)
-          ? { attachments: message.meta.attachments.map(projectMainAttachmentForResponse) }
-          : {}),
-      }
-    : message.meta;
+  let meta = message.meta;
+  if (meta && typeof meta === "object" && !Array.isArray(meta)) {
+    // The admission description (digests, object ids, policy) is for the
+    // database and the worker. Nobody's client receives it; the owner gets
+    // the additive `_moderation.admission` view instead.
+    const { mediaAdmission: _admission, ...visibleMeta } = meta;
+    meta = {
+      ...visibleMeta,
+      ...(Array.isArray(visibleMeta.attachments)
+        ? { attachments: visibleMeta.attachments.map(projectMainAttachmentForResponse) }
+        : {}),
+    };
+  }
   return projectMediaDeep({ ...message, attachments, meta });
+}
+
+/**
+ * The sender's view of their own message: the read filter's owner view (held →
+ * under_review_notice, removed → removed_notice) plus the additive admission
+ * state. Null when even the owner may not see it (deleted, contact boundary).
+ */
+export async function ownerMainMessageView(userId, message) {
+  if (!message) return null;
+  const [visible] = await filterMainMessages([message], userId);
+  if (!visible) return null;
+  let admission = null;
+  try {
+    admission = await latestAdmission(ADMISSION_SUBJECTS.MAIN_DM_MESSAGE, message.id);
+  } catch (error) {
+    logger.warn({ err: error, context: "messaging.ownerView.admission" }, "Admission state unavailable for the owner view");
+  }
+  const held = message.visibleAt === null || message.visible_at === null;
+  const view = ownerAdmissionView(admission) || (held ? initialOwnerAdmissionView(message.meta?.mediaAdmission, message.createdAt || message.created_at) : null);
+  return projectMainMessageForResponse(withOwnerAdmission(visible, view, { held }));
 }
 
 function projectMainThreadForResponse(thread) {
@@ -172,25 +220,56 @@ function attachmentNameFromUrl(url, fallback = "attachment") {
   }
 }
 
-async function uploadMainAttachmentWithFallback({ req, file, folder, requestKey }) {
+async function uploadMainAttachmentWithFallback({ req, file, folder, requestKey, ownerId = null, extra = null }) {
   if (!file) return null;
   const folderSafe = safeFolderPath(folder, "main/messages");
 
   try {
-    const uploaded = await uploadToBucket({ file, folder: folderSafe, requestKey });
+    const uploaded = await uploadToBucket({ file, folder: folderSafe, requestKey, ownerId });
     return {
-      name: file.originalname || "attachment",
-      type: file.mimetype || "application/octet-stream",
-      size: Number(file.size) || null,
-      url: uploaded?.publicUrl || null,
-      storageProvider: "supabase",
-      storageBucket: process.env.SUPABASE_MEDIA_BUCKET || "rora-media",
-      storageObjectKey: uploaded?.objectKey || null,
+      attachment: {
+        name: file.originalname || "attachment",
+        type: file.mimetype || "application/octet-stream",
+        size: Number(file.size) || null,
+        ...(extra || {}),
+        url: uploaded?.publicUrl || null,
+        storageProvider: "supabase",
+        storageBucket: process.env.SUPABASE_MEDIA_BUCKET || "rora-media",
+        storageObjectKey: uploaded?.objectKey || null,
+      },
+      object: admissionObjectFromUpload(uploaded),
     };
   } catch (bucketErr) {
-    logger.warn({ err: bucketErr, context: "messaging.uploadAttachment" }, "Protected attachment upload failed");
-    throw bucketErr;
+    const typed = toTypedMediaError(bucketErr);
+    // The storage provider's refusal is logged as numbers only (no message,
+    // key or URL): status and statusCode are what tell a MIME refusal apart.
+    logger.warn({ err: bucketErr, context: "messaging.uploadAttachment", outcome: typed?.code || "untyped",
+      storageStatus: typed?.storageStatus ?? null, storageStatusCode: typed?.storageStatusCode ?? null }, "Protected attachment upload failed");
+    throw typed || bucketErr;
   }
+}
+
+/**
+ * Stage a message's media for admission: uploaded files and an allowlisted
+ * provider GIF, each as a private staged object. Returns the attachments for
+ * the message and the admission objects (digest, MIME, class, size).
+ */
+async function stageMessageMedia({ req, files = [], gif = null, folder, operation, ownerId }) {
+  const staged = await Promise.all(files.map((file, index) => uploadMainAttachmentWithFallback({
+    req, file, folder, ownerId, requestKey: operation ? `${operation.id}:${index}` : undefined,
+  })));
+  if (gif) {
+    const fetched = await fetchAllowlistedGif({ url: gif.url, provider: gif.provider });
+    staged.push(await uploadMainAttachmentWithFallback({
+      req, file: fetched, folder, ownerId,
+      requestKey: operation ? `${operation.id}:gif` : undefined,
+      // The provider's identity stays for attribution; its URLs do not: the
+      // recipient loads the screened copy only.
+      extra: { type: "gif", provider: gif.provider, providerId: gif.providerId, width: gif.width ?? null, height: gif.height ?? null },
+    }));
+  }
+  const usable = staged.filter(Boolean);
+  return { attachments: usable.map((entry) => entry.attachment), objects: usable.map((entry) => entry.object) };
 }
 
 function ownedMainMessagePrefix(threadId, userId) {
@@ -243,57 +322,71 @@ async function deleteOwnedMainAttachments(message, authority) {
   );
 }
 
-async function cloneMainAttachmentForForward(attachment, { req, sourceThreadId, sourceUserId, targetThreadId, targetUserId }) {
-  if (!attachment || typeof attachment !== "object") return attachment;
+// The bytes of a source attachment, read from where the source message keeps
+// them. Only objects under the source sender's own message prefix qualify; a
+// URL-only attachment has no bytes Rora holds and is answered `null`.
+async function readForwardSourceBytes(attachment, { sourceThreadId, sourceUserId }) {
   const provider = sanitizeText(attachment.storageProvider).toLowerCase();
   const objectKey = sanitizeText(attachment.storageObjectKey);
-  // External GIFs and historical URL-only attachments are references. The
-  // deletion path deliberately never claims them, so retaining their URL is
-  // both safe and durable relative to the source message.
-  if (!provider || !objectKey) return { ...attachment };
-
+  if (!provider || !objectKey) return null;
   const expectedSourcePrefix = ownedMainMessagePrefix(sourceThreadId, sourceUserId);
-  const destinationPrefix = ownedMainMessagePrefix(targetThreadId, targetUserId);
-  const originalName = sanitizePathChunk(attachment.name || attachmentNameFromUrl(attachment.url), "attachment");
-  const destinationName = `${crypto.randomUUID()}-${originalName}`;
-
   if (provider === "supabase") {
     const bucket = sanitizeText(attachment.storageBucket);
     const expectedBucket = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
-    if (bucket !== expectedBucket || !objectKey.startsWith(expectedSourcePrefix)) return { ...attachment };
-    const destinationKey = `${destinationPrefix}${destinationName}`;
-    const { error } = await supabase.storage.from(bucket).copy(objectKey, destinationKey);
-    if (error) throw error;
-    const { data } = supabase.storage.from(bucket).getPublicUrl(destinationKey);
-    return {
-      ...attachment,
-      url: data?.publicUrl || attachment.url || null,
-      storageProvider: "supabase",
-      storageBucket: bucket,
-      storageObjectKey: destinationKey,
-    };
+    if (bucket !== expectedBucket || !objectKey.startsWith(expectedSourcePrefix)) return null;
+    let downloaded;
+    try {
+      downloaded = await supabase.storage.from(bucket).download(objectKey);
+    } catch (cause) {
+      throw mediaError("media_upload_transient", { cause, reason: "forward_source_unavailable" });
+    }
+    if (downloaded.error || !downloaded.data) throw mediaError("media_upload_transient", { cause: downloaded.error, reason: "forward_source_unavailable" });
+    return Buffer.from(await downloaded.data.arrayBuffer());
   }
-
   if (provider === "local") {
     const expectedRelativePrefix = path.posix.join("uploads", "main-messages", expectedSourcePrefix);
-    if (!objectKey.startsWith(expectedRelativePrefix)) return { ...attachment };
+    if (!objectKey.startsWith(expectedRelativePrefix)) return null;
     const uploadRoot = path.resolve(__dirname, "..", "..", "uploads", "main-messages");
     const sourceAbsolute = path.resolve(__dirname, "..", "..", objectKey);
-    if (!sourceAbsolute.startsWith(`${uploadRoot}${path.sep}`)) return { ...attachment };
-    const destinationRelative = path.posix.join("uploads", "main-messages", destinationPrefix, destinationName);
-    const destinationAbsolute = path.resolve(__dirname, "..", "..", destinationRelative);
-    if (!destinationAbsolute.startsWith(`${uploadRoot}${path.sep}`)) return { ...attachment };
-    await fs.mkdir(path.dirname(destinationAbsolute), { recursive: true });
-    await fs.copyFile(sourceAbsolute, destinationAbsolute);
-    return {
-      ...attachment,
-      url: `${publicOriginFromReq(req)}/${destinationRelative}`,
-      storageProvider: "local",
-      storageObjectKey: destinationRelative,
-    };
+    if (!sourceAbsolute.startsWith(`${uploadRoot}${path.sep}`)) return null;
+    return fs.readFile(sourceAbsolute);
   }
+  return null;
+}
 
-  return { ...attachment };
+function sniffGifMime(bytes) {
+  if (bytes.length >= 6 && /^GIF8[79]a$/.test(bytes.toString("ascii", 0, 6))) return "image/gif";
+  if (bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return "image/webp";
+  return null;
+}
+
+/**
+ * A forwarded attachment is a NEW private object owned by the forwarder and
+ * admitted like any new upload (M04.6): no copy of the source object, no
+ * borrowed assessment. Prior results are reused only by the worker, and only
+ * for identical bytes, the same owner and the same policy (contract §3.8).
+ * An external URL with no screened copy is refused (external_media_unverified);
+ * a provider GIF is fetched again from its allowlisted host.
+ */
+async function restageForwardAttachment(attachment, { req, sourceThreadId, sourceUserId, folder, userId, ordinal }) {
+  if (!attachment || typeof attachment !== "object") return null;
+  const isGif = String(attachment.type || "").toLowerCase() === "gif";
+  const bytes = await readForwardSourceBytes(attachment, { sourceThreadId, sourceUserId });
+  if (!bytes) {
+    if (!isGif) throw mediaError("external_media_unverified");
+    const fetched = await fetchAllowlistedGif({ url: attachment.url, provider: attachment.provider });
+    return uploadMainAttachmentWithFallback({
+      req, file: fetched, folder, ownerId: userId, requestKey: `forward:${crypto.randomUUID()}:${ordinal}`,
+      extra: { type: "gif", provider: attachment.provider || null, providerId: attachment.providerId || null, width: attachment.width ?? null, height: attachment.height ?? null },
+    });
+  }
+  const mimetype = isGif ? sniffGifMime(bytes) : String(attachment.type || "");
+  if (!mimetype) throw mediaError("unsupported_media_type");
+  const file = { buffer: bytes, mimetype, originalname: sanitizePathChunk(attachment.name || attachmentNameFromUrl(attachment.url), "attachment"), size: bytes.length };
+  return uploadMainAttachmentWithFallback({
+    req, file, folder, ownerId: userId, requestKey: `forward:${crypto.randomUUID()}:${ordinal}`,
+    extra: isGif ? { type: "gif", provider: attachment.provider || null, providerId: attachment.providerId || null, width: attachment.width ?? null, height: attachment.height ?? null } : null,
+  });
 }
 
 async function enrichThreadsWithUsers(userId, threads = []) {
@@ -712,7 +805,9 @@ export async function sendMessage(req, res) {
 
   const uploadedFiles = Array.isArray(req.files) ? req.files : [];
   const text = sanitizeText(req.body.text || req.body.body);
-  const baseMeta = canonicalizeMediaDeep(parseMetaField(req.body.meta));
+  // Media and its admission description are built by the server only: a
+  // client-supplied `attachments` or `mediaAdmission` never reaches the row.
+  const { mediaAdmission: _clientAdmission, attachments: _clientAttachments, ...baseMeta } = canonicalizeMediaDeep(parseMetaField(req.body.meta));
   const replyToMessageId = sanitizeText(
     req.body.replyToMessageId || req.body.replyToId || baseMeta.replyToMessageId
   ) || null;
@@ -730,8 +825,19 @@ export async function sendMessage(req, res) {
     return res.status(400).json({ message: "Message text, attachments, or gif are required" });
   }
 
+  const hasMedia = uploadedFiles.length > 0 || Boolean(gifAttachment);
+  // Where a failure happened decides what the client may conclude from it:
+  //   precheck → before the receipt check (never "definite");
+  //   prepare  → after the receipt check, before any insert (refusals are
+  //              definite, transient failures retry under the same key);
+  //   commit   → the insert itself (a DB answer is definite, a lost answer is
+  //              outcome_unknown);
+  //   committed → the row exists; any later failure is outcome_unknown.
+  let phase = "precheck";
+  let operation = null;
+  let stagedObjects = [];
   try {
-    const operation = await requestOperation(req, userId, 'main_message');
+    operation = await requestOperation(req, userId, 'main_message');
     let resolvedThreadId = threadId;
 
     if (!resolvedThreadId) {
@@ -802,41 +908,62 @@ export async function sendMessage(req, res) {
     const previous = await readOperationResult(operation);
     if (previous) {
       const current = await messagingModel.findMessageForParticipant({ userId, threadId: previous.thread_id, messageId: previous.id });
-      if (!current) return res.status(410).json({ code: 'operation_committed_unavailable', committed: true });
-      return res.status(201).json({ message: 'Message sent', threadId: previous.thread_id, payload: projectMainMessageForResponse(current) });
+      const view = current ? await ownerMainMessageView(userId, current) : null;
+      if (!view) return res.status(410).json({ code: 'operation_committed_unavailable', committed: true });
+      return res.status(201).json({ message: 'Message sent', threadId: previous.thread_id, payload: view });
     }
+    phase = "prepare";
+    if (await operationTombstoned(operation)) throw mediaError("operation_cancelled");
     if (replyToMessageId && !await messagingModel.findMessageForParticipant({ userId, threadId: resolvedThreadId, messageId: replyToMessageId })) {
       return res.status(404).json({ code: 'reply_unavailable', message: 'The reply target is no longer available.' });
     }
 
     let attachments = [];
-    if (uploadedFiles.length > 0) {
+    let mediaAdmission = null;
+    if (hasMedia) {
+      // Fail closed before any byte is stored: `refuse_new`, or a schema that
+      // cannot hold media privately, refuses media; text is unaffected.
+      const mode = await assertMediaAdmissionReady({ surface: "main_dm" });
       const folder = `main/messages/${sanitizePathChunk(resolvedThreadId, "thread")}/${sanitizePathChunk(userId, "user")}`;
-      const uploaded = await Promise.all(
-        uploadedFiles.map((file, index) => uploadMainAttachmentWithFallback({ req, file, folder, requestKey: operation ? `${operation.id}:${index}` : undefined }))
-      );
-      attachments = uploaded.filter(Boolean);
-    }
-
-    // Append GIF metadata (max 1 gif per message)
-    if (gifAttachment) {
-      attachments.push(gifAttachment);
+      const staged = await stageMessageMedia({ req, files: uploadedFiles, gif: gifAttachment, folder, operation, ownerId: Number(userId) });
+      attachments = staged.attachments;
+      stagedObjects = staged.objects;
+      mediaAdmission = buildMediaAdmission({ objects: staged.objects, mode, submittedAt: deliveryStartedAt });
     }
 
     const outgoingMeta = {
       ...baseMeta,
       ...(attachments.length ? { attachments } : {}),
       ...(replyToMessageId ? { replyToMessageId } : {}),
+      ...(mediaAdmission ? { mediaAdmission } : {}),
     };
     const outgoingBody = text || "[attachment]";
+    const held = Boolean(mediaAdmission);
 
+    phase = "commit";
     const message = await messagingModel.addMessage({
       threadId: resolvedThreadId,
       senderUserId: userId,
       body: outgoingBody,
       meta: outgoingMeta,
       operation,
+      held,
     });
+    phase = "committed";
+
+    if (!message.operationReplayed && held) {
+      // The database must have held it (visible_at NULL). If it did not, this
+      // schema does not enforce admission: withdraw the message and refuse,
+      // rather than leave media visible before screening.
+      if (Object.prototype.hasOwnProperty.call(message, "visible_at") && message.visible_at !== null) {
+        logger.error({ context: "media.admission.not_enforced", messageId: message.id }, "Database did not hold a media message; withdrawing it");
+        await messagingModel.mutateOwnedMessage({ messageId: message.id, threadId: resolvedThreadId, senderUserId: userId, operation: "delete" })
+          .then(() => deleteOwnedMainAttachments({ attachments }, { threadId: resolvedThreadId, userId }))
+          .catch((error) => logger.error({ err: error, context: "media.admission.not_enforced" }, "Withdrawing an unheld media message failed"));
+        logAdmission({ surface: "main_dm", operationId: operation?.id, objects: stagedObjects, outcome: "admission_not_enforced", held: false });
+        return sendMediaError(res, mediaError("media_uploads_paused", { reason: "admission_not_enforced" }));
+      }
+    }
 
     if (!message.operationReplayed) {
     // ── Write-time moderation for DM ──
@@ -858,6 +985,13 @@ export async function sendMessage(req, res) {
       logger.warn({ err, context: "messaging.sendMessage.markRead", threadId: resolvedThreadId }, "Sender read marker after delivery failed");
     }
 
+    if (held) {
+      // No recipient effect until release: the outbox drainer reopens seats,
+      // rings badges and announces the message once, after the checks pass.
+      requestMediaWorkerDispatch();
+      noteMediaAdmissionPending();
+      logAdmission({ surface: "main_dm", operationId: operation?.id, objects: stagedObjects, outcome: "admitted", held: true });
+    } else {
     // A message arriving in a thread someone had CLOSED brings it back to
     // their rail with the full history. Without this the closer would never
     // learn they had been written to and the sender would be talking into a
@@ -889,27 +1023,63 @@ export async function sendMessage(req, res) {
         { err, context: "messaging.sendMessage.signal", threadId: resolvedThreadId },
         "Unread signal fan-out failed"
       ));
+    }
 
+    }
+    const createdAt = message.created_at || message.createdAt || null;
+    const payload = {
+      id: message.id,
+      threadId: message.thread_id || message.threadId,
+      senderId: Number(message.sender_id || message.senderId),
+      body: message.body || "",
+      meta: message.meta || outgoingMeta,
+      attachments: message.attachments || (outgoingMeta.attachments || null),
+      createdAt,
+      editedAt: message.edited_at || message.editedAt || null,
+      visibleAt: held ? (message.visible_at ?? null) : messagingModel.visibleAtOf(message),
+    };
+    let ownerView = null;
+    if (held) {
+      try {
+        ownerView = ownerAdmissionView(await latestAdmission(ADMISSION_SUBJECTS.MAIN_DM_MESSAGE, message.id));
+      } catch (error) {
+        logger.warn({ err: error, context: "messaging.sendMessage.admissionView" }, "Admission state unavailable for the send response");
+      }
     }
     return res.status(201).json({
       message: "Message sent",
       threadId: resolvedThreadId,
-      payload: projectMainMessageForResponse({
-        id: message.id,
-        threadId: message.thread_id || message.threadId,
-        senderId: Number(message.sender_id || message.senderId),
-        body: message.body || "",
-        meta: message.meta || outgoingMeta,
-        attachments: message.attachments || (outgoingMeta.attachments || null),
-        createdAt: message.created_at || message.createdAt || null,
-        editedAt: message.edited_at || message.editedAt || null,
-      }),
+      payload: projectMainMessageForResponse(held
+        ? withOwnerAdmission(payload, ownerView || initialOwnerAdmissionView(message.meta?.mediaAdmission || mediaAdmission, createdAt), { held: true })
+        : payload),
     });
   } catch (error) {
     const operationFailure = operationError(error);
     if (operationFailure) return res.status(operationFailure.status).json(operationFailure.body);
     const refusal = databaseRefusal(error);
     if (refusal) return res.status(refusal.status).json(refusal.body);
+    if (hasMedia && phase !== "precheck") {
+      const typed = toTypedMediaError(error);
+      logAdmission({ surface: "main_dm", operationId: operation?.id, objects: stagedObjects.length ? stagedObjects : uploadedFiles,
+        outcome: typed?.code || (phase === "commit" ? "commit_failed" : "failed"), held: false,
+        storageStatus: typed?.storageStatus, storageStatusCode: typed?.storageStatusCode, source: typed?.source, reason: typed?.reason });
+    }
+    if (phase === "commit") {
+      const { outcome, typed } = isTypedMediaError(error) ? { outcome: "definite", typed: error } : classifyCommitError(error);
+      if (typed) {
+        if (outcome === "unknown") logger.warn({ err: error, context: "messaging.sendMessage" }, "Send outcome unknown; the client reconciles");
+        return sendMediaError(res, typed);
+      }
+    } else if (phase === "committed") {
+      logger.error({ err: error, context: "messaging.sendMessage" }, "Failure after the message committed");
+      return sendMediaError(res, mediaError("outcome_unknown"));
+    } else {
+      const typed = toTypedMediaError(error) || classifyPrecommitError(error);
+      if (typed) {
+        if (!toTypedMediaError(error)) logger.warn({ err: error, context: "messaging.sendMessage" }, "Send dependency unavailable before commit");
+        return sendMediaError(res, typed, { afterReceiptBeforeInsert: phase === "prepare" });
+      }
+    }
     logger.error({ err: error, context: "messaging.sendMessage" }, "Failed to send message");
     return res.status(500).json({ message: "Failed to send message" });
   }
@@ -923,6 +1093,9 @@ export async function forwardMessage(req, res) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
+  let phase = "prepare";
+  let targetThreadId = req.body.targetThreadId || null;
+  let attachments = [];
   try {
     const source = await messagingModel.findMessageForParticipant({
       userId,
@@ -930,8 +1103,13 @@ export async function forwardMessage(req, res) {
       messageId,
     });
     if (!source) return res.status(404).json({ message: "Message not found" });
+    // Only what the forwarder can fully see may be forwarded: a held, removed
+    // or quarantined source — the forwarder's own included — is not found.
+    const [visibleSource] = await filterMainMessages([source], userId);
+    if (!visibleSource || source.visibleAt === null || visibleSource._moderation?.viewerVisibility !== "full") {
+      return res.status(404).json({ message: "Message not found" });
+    }
 
-    let targetThreadId = req.body.targetThreadId || null;
     const postId = sharedPostId(source);
     if (postId && !(await accessiblePostReference(postId, userId))) return res.status(404).json({ message: 'Content not found' });
     const recipientIds = targetThreadId
@@ -972,25 +1150,30 @@ export async function forwardMessage(req, res) {
     delete sourceMeta.replyToId;
     delete sourceMeta.replyToName;
     delete sourceMeta.replyToSnippet;
+    // The source's admission belongs to the source; the copy gets its own.
+    delete sourceMeta.mediaAdmission;
+    delete sourceMeta.attachments;
     const sourceAttachments = Array.isArray(source.attachments) ? source.attachments : [];
-    const attachments = [];
-    try {
-      for (const attachment of sourceAttachments) {
-        attachments.push(await cloneMainAttachmentForForward(attachment, {
-          req,
-          sourceThreadId: source.threadId,
-          sourceUserId: source.senderId,
-          targetThreadId,
-          targetUserId: userId,
-        }));
+    let mediaAdmission = null;
+    const objects = [];
+    if (sourceAttachments.length) {
+      const mode = await assertMediaAdmissionReady({ surface: "main_dm" });
+      const folder = `main/messages/${sanitizePathChunk(targetThreadId, "thread")}/${sanitizePathChunk(userId, "user")}`;
+      for (const [ordinal, attachment] of sourceAttachments.entries()) {
+        const staged = await restageForwardAttachment(attachment, {
+          req, sourceThreadId: source.threadId, sourceUserId: source.senderId, folder, userId, ordinal,
+        });
+        if (!staged) continue;
+        attachments.push(staged.attachment);
+        objects.push(staged.object);
       }
-    } catch (cloneError) {
-      await deleteOwnedMainAttachments({ attachments }, { threadId: targetThreadId, userId });
-      throw cloneError;
+      if (objects.length) mediaAdmission = buildMediaAdmission({ objects, mode });
     }
+    const held = Boolean(mediaAdmission);
     const forwardedMeta = {
       ...sourceMeta,
       ...(attachments.length ? { attachments } : {}),
+      ...(mediaAdmission ? { mediaAdmission } : {}),
       forwarded: true,
       forwardedFrom: {
         messageId: String(source.id),
@@ -999,51 +1182,79 @@ export async function forwardMessage(req, res) {
       },
     };
 
-    let forwarded;
-    try {
-      forwarded = await messagingModel.addMessage({
-        threadId: targetThreadId,
-        senderUserId: userId,
-        body: String(source.body || "").trim() || "[attachment]",
-        meta: forwardedMeta,
-      });
-    } catch (writeError) {
-      await deleteOwnedMainAttachments({ attachments }, { threadId: targetThreadId, userId });
-      throw writeError;
+    phase = "commit";
+    // On failure the staged objects keep their durable expiry; fenced cleanup removes them.
+    const forwarded = await messagingModel.addMessage({
+      threadId: targetThreadId,
+      senderUserId: userId,
+      body: String(source.body || "").trim() || "[attachment]",
+      meta: forwardedMeta,
+      held,
+    });
+    phase = "committed";
+    if (held && Object.prototype.hasOwnProperty.call(forwarded, "visible_at") && forwarded.visible_at !== null) {
+      logger.error({ context: "media.admission.not_enforced", messageId: forwarded.id }, "Database did not hold a forwarded media message; withdrawing it");
+      await messagingModel.mutateOwnedMessage({ messageId: forwarded.id, threadId: targetThreadId, senderUserId: userId, operation: "delete" })
+        .catch((error) => logger.error({ err: error, context: "media.admission.not_enforced" }, "Withdrawing an unheld media message failed"));
+      return sendMediaError(res, mediaError("media_uploads_paused", { reason: "admission_not_enforced" }));
     }
     // The forwarded message's insert already rang the target thread.
-    await messagingModel.markThreadRead({ threadId: targetThreadId, userId, announce: false });
+    await messagingModel.markThreadRead({ threadId: targetThreadId, userId, announce: false })
+      .catch((error) => logger.warn({ err: error, context: "messaging.forwardMessage.markRead" }, "Forwarder read marker failed"));
 
     moderateMainDm({ ...forwarded, sender_id: userId }).catch((error) => logger.error(
       { err: error, context: "messaging.forwardMessage.moderation", messageId: forwarded.id },
       "Moderation hook failed after forwarding message"
     ));
-    messageSignalModel
-      .directRecipients(targetThreadId, userId)
-      .then((recipientUserIds) => messageSignalModel.signalUnread({
-        recipientUserIds,
-        source: messageSignalModel.SIGNAL_SOURCES.DIRECT,
-        threadId: targetThreadId,
-      }))
-      .catch((error) => logger.error(
-        { err: error, context: "messaging.forwardMessage.signal", threadId: targetThreadId },
-        "Forward unread signal fan-out failed"
-      ));
+    if (held) {
+      requestMediaWorkerDispatch();
+      noteMediaAdmissionPending();
+      logAdmission({ surface: "main_dm_forward", objects, outcome: "admitted", held: true });
+    } else {
+      messageSignalModel
+        .directRecipients(targetThreadId, userId)
+        .then((recipientUserIds) => messageSignalModel.signalUnread({
+          recipientUserIds,
+          source: messageSignalModel.SIGNAL_SOURCES.DIRECT,
+          threadId: targetThreadId,
+        }))
+        .catch((error) => logger.error(
+          { err: error, context: "messaging.forwardMessage.signal", threadId: targetThreadId },
+          "Forward unread signal fan-out failed"
+        ));
+    }
 
+    const createdAt = forwarded.created_at || forwarded.createdAt || null;
+    const payload = {
+      id: forwarded.id,
+      threadId: forwarded.thread_id || forwarded.threadId,
+      senderId: Number(forwarded.sender_id || forwarded.senderId),
+      body: forwarded.body || "",
+      meta: forwarded.meta || forwardedMeta,
+      attachments: forwarded.attachments || attachments,
+      createdAt,
+      visibleAt: held ? (forwarded.visible_at ?? null) : messagingModel.visibleAtOf(forwarded),
+    };
     return res.status(201).json({
       message: "Message forwarded",
       threadId: targetThreadId,
-      payload: projectMainMessageForResponse({
-        id: forwarded.id,
-        threadId: forwarded.thread_id || forwarded.threadId,
-        senderId: Number(forwarded.sender_id || forwarded.senderId),
-        body: forwarded.body || "",
-        meta: forwarded.meta || forwardedMeta,
-        attachments: forwarded.attachments || attachments,
-        createdAt: forwarded.created_at || forwarded.createdAt || null,
-      }),
+      payload: projectMainMessageForResponse(held
+        ? withOwnerAdmission(payload, initialOwnerAdmissionView(forwarded.meta?.mediaAdmission || mediaAdmission, createdAt), { held: true })
+        : payload),
     });
   } catch (error) {
+    const refusal = databaseRefusal(error);
+    if (refusal) return res.status(refusal.status).json(refusal.body);
+    if (phase === "commit") {
+      const { typed } = isTypedMediaError(error) ? { typed: error } : classifyCommitError(error);
+      if (typed) return sendMediaError(res, typed);
+    } else if (phase === "committed") {
+      logger.error({ err: error, context: "messaging.forwardMessage" }, "Failure after the forward committed");
+      return sendMediaError(res, mediaError("outcome_unknown"));
+    } else {
+      const typed = toTypedMediaError(error) || classifyPrecommitError(error);
+      if (typed) return sendMediaError(res, typed);
+    }
     logger.error({ err: error, context: "messaging.forwardMessage", sourceThreadId, messageId }, "Failed to forward message");
     return res.status(500).json({ message: "Failed to forward message" });
   }
@@ -1068,10 +1279,12 @@ async function mutateMessage(req, res, operation) {
     return res.status(400).json({ message: "Invalid messageId" });
   }
 
+  let phase = "prepare";
   try {
     const membership = await messagingModel.getThreadForUser(userId, threadId, { limit: 1 });
     if (!membership) return res.status(404).json({ message: "Message not found" });
 
+    phase = "commit";
     const mutation = await messagingModel.mutateOwnedMessage({
       messageId,
       threadId,
@@ -1080,6 +1293,7 @@ async function mutateMessage(req, res, operation) {
       body: operation === "edit" ? req.body.body : null,
     });
 
+    phase = "committed";
     if (mutation.outcome === "not_found") {
       return res.status(404).json({ message: "Message not found" });
     }
@@ -1117,6 +1331,16 @@ async function mutateMessage(req, res, operation) {
   } catch (error) {
     const refusal = databaseRefusal(error);
     if (refusal) return res.status(refusal.status).json(refusal.body);
+    // Typed answers (contract §4.1): a dependency failure before the mutation
+    // is retryable; a lost answer from the mutation itself is outcome_unknown
+    // (an edit or delete may have applied — the client rereads the thread).
+    const typed = phase === "prepare" ? classifyPrecommitError(error)
+      : phase === "commit" ? classifyCommitError(error).typed
+        : mediaError("outcome_unknown");
+    if (typed) {
+      logger.warn({ err: error, context: `messaging.${operation}Message`, outcome: typed.code }, `Could not ${operation} message`);
+      return sendMediaError(res, typed);
+    }
     logger.error(
       { err: error, context: `messaging.${operation}Message`, messageId, threadId },
       `Failed to ${operation} message`
@@ -1332,11 +1556,41 @@ export async function reopenThread(req, res) {
  * is unambiguously owned by the group rather than by whoever happened to
  * create it.
  */
-async function uploadGroupAvatar({ req, file, threadId }) {
+async function uploadGroupAvatar({ req, file, threadId, userId }) {
   if (!file) return null;
+  // D-001: the object is owned by the member who uploads it (the folder names
+  // the group, which `uploadToBucket` cannot infer an owner from — that was the
+  // media_owner_required failure). Still images only; the parser refuses the rest.
+  if (mediaClassForMime(file.mimetype) !== "image") throw mediaError("unsupported_media_type");
+  const mode = await assertMediaAdmissionReady({ surface: "slot" });
   const folder = `main/groups/${sanitizePathChunk(threadId, "thread")}`;
-  const uploaded = await uploadMainAttachmentWithFallback({ req, file, folder });
-  return uploaded?.url || null;
+  const staged = await uploadMainAttachmentWithFallback({ req, file, folder, ownerId: Number(userId) });
+  const admission = buildMediaAdmission({ objects: [staged.object], mode });
+  // The live avatar keeps its last cleared value; release installs this one.
+  const row = await admitSlotMedia({
+    subjectType: ADMISSION_SUBJECTS.MAIN_GROUP_AVATAR,
+    subjectId: String(threadId),
+    ownerUserId: Number(userId),
+    admission,
+    pendingTarget: groupAvatarTarget(threadId, staged.attachment.url),
+  });
+  requestMediaWorkerDispatch();
+  noteMediaAdmissionPending();
+  logAdmission({ surface: "group_avatar", objects: [staged.object], outcome: "admitted", held: true });
+  return ownerAdmissionView(row) || initialOwnerAdmissionView(admission, row?.admitted_at || null);
+}
+
+/** What the release path installs for a group avatar (contract §3.4 pending_target). */
+// media_safety_install_slot_v1: table main_message_threads, key.id, `path`
+// inside `meta` (the installer requires the owner to hold an open seat).
+export function groupAvatarTarget(threadId, url) {
+  return {
+    surface: "main_group_avatar",
+    table: "main_message_threads",
+    key: { id: Number(threadId) },
+    path: ["avatarUrl"],
+    value: url,
+  };
 }
 
 function shapeGroupMeta(existingMeta, { description, avatarUrl } = {}) {
@@ -1451,28 +1705,25 @@ export async function createGroup(req, res) {
       roleByUserId: { [String(userId)]: GROUP_ROLES.OWNER },
     });
 
+    let avatar = null;
     if (req.file) {
       try {
-        const avatarUrl = await uploadGroupAvatar({ req, file: req.file, threadId: thread.id });
-        if (avatarUrl) {
-          const current = await messagingModel.getThreadRow(thread.id);
-          await messagingModel.updateThread({
-            threadId: thread.id,
-            meta: shapeGroupMeta(current?.meta, { avatarUrl }),
-          });
-        }
+        avatar = await uploadGroupAvatar({ req, file: req.file, threadId: thread.id, userId });
       } catch (avatarError) {
         // A picture that fails to store must not destroy a group that already
         // exists and already has its members in it.
+        const typed = toTypedMediaError(avatarError);
+        avatar = { admission: { state: "refused", since: null, reasonCode: typed?.code || "avatar_unavailable" } };
         logger.warn(
-          { err: avatarError, context: "messaging.createGroup.avatar", threadId: thread.id },
+          { err: avatarError, context: "messaging.createGroup.avatar", threadId: thread.id, outcome: typed?.code || "untyped" },
           "Group avatar upload failed; group created without one"
         );
       }
     }
 
     const detail = await shapeGroupDetail(userId, thread.id);
-    return res.status(201).json({ message: "Group created", thread: detail, threadId: thread.id });
+    // `avatar` (additive, creator only): the pending picture's admission state.
+    return res.status(201).json({ message: "Group created", thread: detail, threadId: thread.id, ...(avatar ? { avatar } : {}) });
   } catch (error) {
     logger.error({ err: error, context: "messaging.createGroup" }, "Failed to create group");
     return res.status(500).json({ message: "Could not create the group" });
@@ -1510,21 +1761,23 @@ export async function updateGroup(req, res) {
       patch.title = title;
     }
 
-    let avatarUrl;
-    if (req.file) {
-      avatarUrl = await uploadGroupAvatar({ req, file: req.file, threadId });
-    }
-    if (req.body?.description !== undefined || avatarUrl) {
+    if (req.body?.description !== undefined) {
       patch.meta = shapeGroupMeta(thread.meta, {
         description: req.body?.description,
-        avatarUrl,
       });
     }
 
+    // Name and description first: an avatar that cannot be admitted must not
+    // lose them (the typed refusal below is then about the picture only).
     await messagingModel.updateThread({ threadId, ...patch });
+    let avatar = null;
+    if (req.file) {
+      avatar = await uploadGroupAvatar({ req, file: req.file, threadId, userId });
+    }
     const detail = await shapeGroupDetail(userId, threadId);
-    return res.status(200).json({ message: "Group updated", thread: detail });
+    return res.status(200).json({ message: "Group updated", thread: detail, ...(avatar ? { avatar } : {}) });
   } catch (error) {
+    if (sendMediaError(res, toTypedMediaError(error) || classifyPrecommitError(error))) return undefined;
     logger.error({ err: error, context: "messaging.updateGroup" }, "Failed to update group");
     return res.status(500).json({ message: "Could not update the group" });
   }

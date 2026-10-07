@@ -27,6 +27,16 @@ import { logger } from "../shared/logger.js";
 import { MEDIA_CLASS } from "../mediaArch/mediaContract.js";
 import { ALERT_RUN_GAP_MS, genericConversationText, newMessagesPhrase } from "./pushContract.js";
 import { checked } from "./pushEligibility.js";
+import { columnAvailableOr } from "../shared/schemaCapabilities.js";
+import { deliveredBetween, orderByDelivery } from "../roraArch/contracts/deliveryOrder.js";
+
+// Unread and alert runs follow DELIVERY order (visible_at, media safety §3.2):
+// a message held for screening is nobody's unread, and one released after a
+// hold counts from its release. Without the column (old schema) every message
+// is delivered at creation, so created_at is the same answer.
+async function deliveryColumn(db) {
+  return (await columnAvailableOr("main_messages", "visible_at", false, { db })) ? "visible_at" : "created_at";
+}
 
 export const DM_EVENT_TYPE = "direct_message_received";
 const RUN_SCAN_LIMIT = 200;
@@ -64,9 +74,11 @@ export async function conversationUnread({ userId, threadId, db = supabase }) {
   const seat = await checked(db.from("main_message_participants").select("last_read_at")
     .eq("thread_id", threadId).eq("user_id", userId).maybeSingle());
   if (!seat) return 0;
+  const delivered = await deliveryColumn(db);
   let query = db.from("main_messages").select("id", { count: "exact", head: true })
     .eq("thread_id", threadId).neq("sender_id", userId);
-  if (seat.last_read_at) query = query.gt("created_at", seat.last_read_at);
+  if (delivered === "visible_at") query = deliveredBetween(query, { table: "main_messages", after: seat.last_read_at || null });
+  else if (seat.last_read_at) query = query.gt("created_at", seat.last_read_at);
   const { count, error } = await query;
   if (error) throw error;
   return Number(count || 0);
@@ -158,21 +170,26 @@ export async function alertDecision({ delivery, event, installationId, db = supa
   const seat = await checked(db.from("main_message_participants").select("last_read_at")
     .eq("thread_id", threadId).eq("user_id", userId).maybeSingle());
 
-  let query = db.from("main_messages").select("id, created_at")
-    .eq("thread_id", threadId).neq("sender_id", userId)
-    .lte("created_at", event.created_at)
-    .order("created_at", { ascending: false }).order("id", { ascending: false })
-    .limit(RUN_SCAN_LIMIT);
-  // Reading the conversation ends the run: nothing at or before the read mark
-  // belongs to it.
-  if (seat?.last_read_at) query = query.gt("created_at", seat.last_read_at);
-  const messages = await checked(query);
+  // The DM inbox event's created_at is the message's delivery time. Reading
+  // the conversation ends the run: nothing at or before the read mark belongs to it.
+  const delivered = await deliveryColumn(db);
+  let query = db.from("main_messages").select(delivered === "visible_at" ? "id, created_at, visible_at" : "id, created_at")
+    .eq("thread_id", threadId).neq("sender_id", userId);
+  query = delivered === "visible_at"
+    ? orderByDelivery(deliveredBetween(query, { table: "main_messages", after: seat?.last_read_at || null, upTo: event.created_at }), { ascending: false })
+    : (() => {
+      let legacy = query.lte("created_at", event.created_at)
+        .order("created_at", { ascending: false }).order("id", { ascending: false });
+      if (seat?.last_read_at) legacy = legacy.gt("created_at", seat.last_read_at);
+      return legacy;
+    })();
+  const messages = await checked(query.limit(RUN_SCAN_LIMIT));
 
   const run = [];
   let previous = timeMs(event.created_at);
   for (const message of messages || []) {
     if (String(message.id) === String(event.target_id)) continue;
-    const at = timeMs(message.created_at);
+    const at = timeMs(message.visible_at || message.created_at);
     if (previous - at >= ALERT_RUN_GAP_MS) break;
     run.push(String(message.id));
     previous = at;

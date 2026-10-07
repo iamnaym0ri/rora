@@ -3,6 +3,7 @@ import { roraApiUrl } from "../mediaArch/mediaReference.js";
 import { stageMediaUpload } from "./stagedMediaUpload.js";
 import { uploadOperatorMedia } from "./operatorMediaUpload.js";
 import { supabaseAdmin } from "./supabaseAdmin.js";
+import { mediaError } from "./mediaErrors.js";
 
 const BUCKET = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
 
@@ -20,20 +21,33 @@ export async function uploadToBucket({ file, folder = "posts", ownerId = null, i
   // Only the existing server-side source importer supplies this flag. Ordinary
   // account upload routes never read it from a request or infer it from a role.
   if (independent) return uploadOperatorMedia({ file, bucket: BUCKET, folder, ownerId: owner });
-  const { mediaId, objectKey } = await stageMediaUpload({
+  const staged = await stageMediaUpload({
     file, bucket: BUCKET, folder, ownerId: owner, requestKey,
     audience: folder.startsWith("users/") ? "profile" : "owner",
   });
+  const { mediaId, objectKey } = staged;
 
   const projected = projectStorageObject({ bucket: BUCKET, objectKey });
   if (projected) {
-    const { error } = await supabaseAdmin.rpc('register_media_upload_alias_v1', { p_object: mediaId, p_owner: owner, p_url: projected });
-    if (error) throw Object.assign(new Error('Could not finalize the image URL. Please retry.'), { code: 'media_upload_incomplete', status: 503 });
+    let aliasError = null;
+    try {
+      ({ error: aliasError } = await supabaseAdmin.rpc('register_media_upload_alias_v1', { p_object: mediaId, p_owner: owner, p_url: projected }));
+    } catch (cause) {
+      aliasError = cause;
+    }
+    // Retrying the same request key reuses the stored stage and object.
+    if (aliasError) throw mediaError('media_upload_transient', { cause: aliasError, reason: 'alias_registration_failed' });
   }
   return {
     publicUrl: projected || roraApiUrl(`/media/owned/${mediaId}`) || `/media/owned/${mediaId}`,
     bucket: BUCKET,
     mediaId,
     objectKey,
+    // Admission evidence (additive): the digest of the exact stored bytes, the
+    // normalized MIME, the size and the media class from shared/mediaClasses.js.
+    sha256: staged.sha256,
+    mime: staged.mime,
+    bytes: staged.bytes,
+    mediaClass: staged.mediaClass,
   };
 }

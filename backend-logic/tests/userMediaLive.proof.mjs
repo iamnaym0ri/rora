@@ -23,7 +23,7 @@ try{
  for(const [index,red] of [160,224].entries()){
   const bytes=png(red),file={buffer:bytes,size:bytes.length,mimetype:'image/png',originalname:'synthetic.png',roraUploadAttempt:crypto.randomUUID()};
   const args={file,bucket:'rora-media',folder:`users/${fixture.userId}/pfp`,ownerId:fixture.userId,audience:'profile'};
-  if(index===0){await assert.rejects(stageMediaUpload(args,{storage:supabaseAdmin.storage,rpc:async()=>({error:new Error('injected registration failure')})}),e=>e.code==='media_upload_incomplete');report.checks.push('injected registration rejection returned an error before any upload');}
+  if(index===0){await assert.rejects(stageMediaUpload(args,{storage:supabaseAdmin.storage,rpc:async()=>({error:new Error('injected registration failure')})}),e=>e.code==='media_upload_transient');report.checks.push('injected registration rejection returned an error before any upload');}
   const object=await uploadToBucket(args);const again=await uploadToBucket(args);assert.equal(object.mediaId,again.mediaId);
   fixture.media ||= [];fixture.media.push(object);fs.writeFileSync('/tmp/rora-user-media-live-fixture.json',JSON.stringify(fixture),{mode:0o600});
   await db.query('UPDATE user_profiles SET profile_picture=$1 WHERE user_id=$2',[object.publicUrl,fixture.userId]);

@@ -19,12 +19,22 @@ export const sendLookIntoMessageSchema = z.object({
     z.number().int().positive(),
     z.string().min(1),
   ]).optional().nullable(),
-  gif: z.object({
+  // `provider`/`providerId` are what the shared client sends and what
+  // parseAndValidateGif requires; the object schema used to strip them, so
+  // every Look Into GIF was refused as invalid_gif.
+  // Multipart sends the GIF as a JSON string (the shared client appends
+  // JSON.stringify(gif)); JSON bodies send the object. parseAndValidateGif
+  // accepts both.
+  gif: z.union([z.string().max(4000), z.object({
+    type: z.string().max(20).optional(),
+    provider: z.string().max(20).optional(),
+    providerId: z.string().max(100).optional(),
+    previewUrl: z.string().max(2000).optional().nullable(),
     id: z.string().max(100).optional(),
     url: z.string().max(2000),
     preview: z.string().max(2000).optional(),
     width: z.number().int().positive().optional(),
     height: z.number().int().positive().optional(),
     title: z.string().max(500).optional(),
-  }).optional().nullable(),
+  })]).optional().nullable(),
 });

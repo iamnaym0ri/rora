@@ -20,7 +20,17 @@ import { getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { resolveProfilePicture } from "../contracts/profileDefaults.js";
 import * as settingsModel from "../models/settingsModel.js";
 import bcrypt from "bcrypt";
-import { uploadToBucket } from "../../shared/mediaUpload.js";
+import { assertMediaAdmissionReady } from "../../shared/mediaAdmission.js";
+import { classifyPrecommitError, sendMediaError, toTypedMediaError } from "../../shared/mediaErrors.js";
+import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
+import {
+  PROFILE_SLOTS,
+  admitProfileSlotFile,
+  pendingProfileView,
+  profileSlotState,
+  resolveProfileUrlInput,
+} from "./profileMediaAdmission.js";
+import { noteMediaAdmissionPending } from "./mediaReleaseDrainer.js";
 import { emitUpdatedProfile } from "./friendActivityService.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { moderateUserProfile } from "../../moderationArch/moderationHooks.js";
@@ -473,38 +483,55 @@ export async function updateProfile(req, res) {
     return res.status(404).json({ message: "Profile not found.", code: "profile_not_found" });
   }
 
-  let pfpUrl = profile.profile_picture;
-  let bannerUrl = profile.banner_picture;
-  let backgroundUrl = profile.background_image;
-
-  if (bodyHasField(req.body, "pfpUrl")) {
-    pfpUrl = trimOrNull(req.body.pfpUrl);
+  // Media safety M04.4: new pictures wait in a pending admission slot; the live
+  // fields keep their last cleared values. URL inputs cannot bypass admission.
+  const files = {
+    pfp: req.files?.pfp?.[0],
+    banner: req.files?.banner?.[0],
+    background: req.files?.background?.[0],
+  };
+  const current = {
+    pfp: profile.profile_picture,
+    banner: profile.banner_picture,
+    background: profile.background_image,
+  };
+  const live = { ...current };
+  const pendingViews = {};
+  try {
+    const hasFiles = Object.values(files).some(Boolean);
+    const urlInputs = Object.entries(PROFILE_SLOTS).filter(([name, slot]) => !files[name] && bodyHasField(req.body, slot.urlField));
+    const slotState = hasFiles || urlInputs.length
+      ? await profileSlotState(authedUserId)
+      : { pending: {}, released: [] };
+    for (const [name, slot] of urlInputs) {
+      const resolved = resolveProfileUrlInput({
+        input: req.body[slot.urlField],
+        current: current[name],
+        pendingValue: slotState.pending[name]?.pending_target?.value || null,
+      });
+      live[name] = resolved.value;
+    }
+    if (hasFiles) {
+      const mode = await assertMediaAdmissionReady({ surface: "slot" });
+      for (const name of Object.keys(PROFILE_SLOTS)) {
+        if (!files[name]) continue;
+        const admitted = await admitProfileSlotFile({ userId: authedUserId, slotName: name, file: files[name], mode });
+        pendingViews[name] = admitted.view;
+      }
+      requestMediaWorkerDispatch();
+      noteMediaAdmissionPending();
+    }
+    for (const [name, row] of Object.entries(slotState.pending)) {
+      if (!pendingViews[name]) Object.assign(pendingViews, pendingProfileView({ [name]: row }));
+    }
+  } catch (error) {
+    const typed = toTypedMediaError(error) || classifyPrecommitError(error);
+    if (typed && sendMediaError(res, typed)) return undefined;
+    throw error;
   }
-  if (bodyHasField(req.body, "bannerUrl")) {
-    bannerUrl = trimOrNull(req.body.bannerUrl);
-  }
-  if (bodyHasField(req.body, "backgroundUrl")) {
-    backgroundUrl = trimOrNull(req.body.backgroundUrl);
-  }
-
-  const pfpFile = req.files?.pfp?.[0];
-  const bannerFile = req.files?.banner?.[0];
-  const backgroundFile = req.files?.background?.[0];
-
-  if (pfpFile) {
-    const up = await uploadToBucket({ file: pfpFile, folder: `users/${authedUserId}/pfp` });
-    pfpUrl = up.publicUrl;
-  }
-
-  if (bannerFile) {
-    const up = await uploadToBucket({ file: bannerFile, folder: `users/${authedUserId}/banner` });
-    bannerUrl = up.publicUrl;
-  }
-
-  if (backgroundFile) {
-    const up = await uploadToBucket({ file: backgroundFile, folder: `users/${authedUserId}/background` });
-    backgroundUrl = up.publicUrl;
-  }
+  const pfpUrl = live.pfp;
+  const bannerUrl = live.banner;
+  const backgroundUrl = live.background;
 
   const updateBio = bio ? bio : profile.bio;
 
@@ -522,25 +549,35 @@ export async function updateProfile(req, res) {
     backgroundImage: backgroundUrl,
   };
 
-  // Fire-and-forget: moderation check on profile content
+  // Fire-and-forget: moderation check on profile content. Pending pictures are
+  // named for the moderation hook; the live fields hold only cleared values.
   moderateUserProfile({
     userId: authedUserId,
     textPayload: [req.session.user.username, updateBio].filter(Boolean).join(" "),
     mediaPayload: [pfpUrl, bannerUrl, backgroundUrl].filter(Boolean),
-    metadataSnapshot: { bio: updateBio, pfp: pfpUrl, banner: bannerUrl, background: backgroundUrl },
+    metadataSnapshot: {
+      bio: updateBio, pfp: pfpUrl, banner: bannerUrl, background: backgroundUrl,
+      ...(Object.keys(pendingViews).length ? { pendingMediaSlots: Object.keys(pendingViews) } : {}),
+    },
   }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
-  // Fire-and-forget: fan-out profile update to friends
+  // Fire-and-forget: fan-out profile update to friends — live changes only; a
+  // pending picture is announced by the release outbox drainer.
   const changedFields = [];
-  if (pfpFile || pfpUrl !== profile.profile_picture) changedFields.push("pfp");
-  if (bannerFile || bannerUrl !== profile.banner_picture) changedFields.push("banner");
-  if (backgroundFile || backgroundUrl !== profile.background_image) changedFields.push("background");
+  if (pfpUrl !== profile.profile_picture) changedFields.push("pfp");
+  if (bannerUrl !== profile.banner_picture) changedFields.push("banner");
+  if (backgroundUrl !== profile.background_image) changedFields.push("background");
   if (bio && bio !== profile.bio) changedFields.push("bio");
   if (changedFields.length > 0) {
     emitUpdatedProfile(authedUserId, changedFields);
   }
 
-  return res.status(200).json({ message: "Profile Succesfully Updated✨", succesful: true });
+  return res.status(200).json({
+    message: "Profile Succesfully Updated✨",
+    succesful: true,
+    // Additive, owner-only: pictures waiting for screening.
+    ...(Object.keys(pendingViews).length ? { pendingMedia: pendingViews } : {}),
+  });
 }
 
 const USERNAME_COOLDOWN_DAYS = 7;

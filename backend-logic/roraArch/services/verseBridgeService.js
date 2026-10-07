@@ -75,6 +75,16 @@ export async function replyToVerseDm(req, res) {
     if (!content && !mediaUrl) {
       return res.status(400).json({ error: "content or mediaUrl is required" });
     }
+    // Media safety (contract §1): a caller-supplied media URL is unverified
+    // external media and never bypasses admission. No client sends one here;
+    // media goes through Look Into send, which stages and admits it.
+    if (mediaUrl) {
+      return res.status(400).json({
+        code: "external_media_unverified",
+        message: "This media link can't be sent. Upload the file instead.",
+        error: "This media link can't be sent. Upload the file instead.",
+      });
+    }
 
     // Capability check
     if (!isCapable(verseKey, "verse.messaging.reply")) {

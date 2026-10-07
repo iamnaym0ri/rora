@@ -97,6 +97,15 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "push_deliveries",                 columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "push_installations",              columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "client_operation_receipts", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  // Media safety (2026-10-06): a cancelled-submission tombstone is the
+  // receipt's twin — client retry bookkeeping, gone with the account.
+  { table: "client_operation_tombstones", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  // Provider screening results cached per owner for reuse of identical bytes
+  // (contract §3.8). Owner-scoped by design (part of the primary key, NOT
+  // NULL), so it cannot be detached: the cache goes with the account, like
+  // moderation_media_jobs. Restricted child-safety evidence is preserved by
+  // its own case/hold tables, not by this cache.
+  { table: "media_screening_results", columns: ["owner_user_id"], disposition: DISPOSITION.PURGE },
   { table: "main_message_notification_jobs", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "message_unread_signals",          columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "friends",                         columns: ["user_id", "friend_id"], disposition: DISPOSITION.PURGE },
@@ -187,6 +196,10 @@ export const DELETION_MANIFEST = Object.freeze([
   // moderation record — and an appeal or report filed BY someone else would
   // lose its subject.
   { table: "moderation_subject_state",        columns: ["owner_user_id"],     disposition: DISPOSITION.ANONYMISE },
+  // The media admission ledger is the same record for media (which checks
+  // ran, who decided, what was released or refused): detached, not deleted,
+  // exactly like the subject state it accompanies (2026-10-06).
+  { table: "media_admissions",                columns: ["owner_user_id"],     disposition: DISPOSITION.ANONYMISE },
   { table: "verse_moderation_actions",        columns: ["actor_user_id"],     disposition: DISPOSITION.ANONYMISE },
   { table: "verse_moderation_reports",        columns: ["reporter_user_id"],  disposition: DISPOSITION.ANONYMISE },
   // Reports they filed ABOUT other people. The subject's safety record must
