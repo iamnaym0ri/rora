@@ -3223,7 +3223,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!selectedThreadId || !user?.id || activeMode !== "main") return;
     adoptUnsentSendsRef.current?.(selectedThreadId);
     const keptOps = new Set(unsentSends.list(user.id, selectedThreadId).map((entry) => entry.op).filter(Boolean));
-    for (const { scope, row } of savedSubmissions) {
+    for (const { scope, row: seen } of savedSubmissions) {
+      // The journal as it is now, not as this render saw it: a send that was
+      // answered or moved on since (its job already gone from the queue) must
+      // not come back as a leftover (8B C6: a re-picked send was answered
+      // before this ran, and its stopped row returned beside the message).
+      const row = mainSubmissions.forScope(scope).get();
+      if (!row || row.state !== seen.state || row.attempts !== seen.attempts) continue;
       // A job of this session owns it already (or is being saved), or it is
       // kept "Not sent".
       const owned = (job) => job.actions?.scope === scope;
