@@ -1,0 +1,177 @@
+{
+  "batch": "RORA-C7-20261008",
+  "ranAt": "2026-10-08T21:34:20.076Z",
+  "passed": 20,
+  "environment": "Loopback ephemeral HTTP server; production multer and admission-class builder; no credentials or external dispatch.",
+  "limit": "Real multipart parser boundary and class-policy proof, not full auth/controller/database or physical picker acceptance. Direct service mocks can bypass the parser; they do not describe a supported DM file type.",
+  "checks": [
+    {
+      "route": "/rora/main/messages/send",
+      "mime": "text/plain",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "serviceReached": false,
+      "pass": true
+    },
+    {
+      "route": "/rora/main/messages/send",
+      "mime": "application/pdf",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "serviceReached": false,
+      "pass": true
+    },
+    {
+      "route": "/rora/main/messages/send",
+      "mime": "audio/wav",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "serviceReached": false,
+      "pass": true
+    },
+    {
+      "route": "/rora/main/messages/send",
+      "mime": "image/png",
+      "status": 200,
+      "positiveControl": true,
+      "pass": true
+    },
+    {
+      "route": "/rora/main/messages/look-into/send",
+      "mime": "text/plain",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "serviceReached": false,
+      "pass": true
+    },
+    {
+      "route": "/rora/main/messages/look-into/send",
+      "mime": "application/pdf",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "serviceReached": false,
+      "pass": true
+    },
+    {
+      "route": "/rora/main/messages/look-into/send",
+      "mime": "audio/wav",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "serviceReached": false,
+      "pass": true
+    },
+    {
+      "route": "/rora/main/messages/look-into/send",
+      "mime": "image/png",
+      "status": 200,
+      "positiveControl": true,
+      "pass": true
+    },
+    {
+      "route": "/verses/dm/message",
+      "mime": "text/plain",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "serviceReached": false,
+      "pass": true
+    },
+    {
+      "route": "/verses/dm/message",
+      "mime": "application/pdf",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "serviceReached": false,
+      "pass": true
+    },
+    {
+      "route": "/verses/dm/message",
+      "mime": "audio/wav",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "serviceReached": false,
+      "pass": true
+    },
+    {
+      "route": "/verses/dm/message",
+      "mime": "image/png",
+      "status": 200,
+      "positiveControl": true,
+      "pass": true
+    },
+    {
+      "route": "/verses/chat/send",
+      "mime": "text/plain",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "serviceReached": false,
+      "pass": true
+    },
+    {
+      "route": "/verses/chat/send",
+      "mime": "application/pdf",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "serviceReached": false,
+      "pass": true
+    },
+    {
+      "route": "/verses/chat/send",
+      "mime": "audio/wav",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "serviceReached": false,
+      "pass": true
+    },
+    {
+      "route": "/verses/chat/send",
+      "mime": "image/png",
+      "status": 200,
+      "positiveControl": true,
+      "pass": true
+    },
+    {
+      "route": "/local/resources",
+      "mime": "text/plain",
+      "status": 200,
+      "hold": {
+        "stage": "human",
+        "reason": "unsupported_media_class"
+      },
+      "requiredCapabilities": [],
+      "pass": true
+    },
+    {
+      "route": "/local/resources",
+      "mime": "application/pdf",
+      "status": 200,
+      "hold": {
+        "stage": "human",
+        "reason": "unsupported_media_class"
+      },
+      "requiredCapabilities": [],
+      "pass": true
+    },
+    {
+      "route": "/local/channel-hub",
+      "mime": "text/plain",
+      "status": 200,
+      "hold": {
+        "stage": "human",
+        "reason": "unsupported_media_class"
+      },
+      "requiredCapabilities": [],
+      "pass": true
+    },
+    {
+      "route": "/local/channel-hub",
+      "mime": "application/pdf",
+      "status": 200,
+      "hold": {
+        "stage": "human",
+        "reason": "unsupported_media_class"
+      },
+      "requiredCapabilities": [],
+      "pass": true
+    }
+  ]
+}

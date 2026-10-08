@@ -1,0 +1,325 @@
+{
+  "collectedAtUtc": "2026-10-08T21:36:59.593Z",
+  "group": [
+    {
+      "id": "209",
+      "hasAvatar": false,
+      "avatarSha256": null
+    }
+  ],
+  "personas": [
+    {
+      "id": "377",
+      "userId": "50",
+      "profiledataSha256": "258d0fe1bd04331e47aa3808e7cc4e1f09a5e2b01a831b84c365cc4a2e907e0e",
+      "fields": [
+        {
+          "path": "pfp",
+          "present": false,
+          "sha256": null
+        },
+        {
+          "path": "banner",
+          "present": false,
+          "sha256": null
+        }
+      ]
+    },
+    {
+      "id": "376",
+      "userId": "50",
+      "profiledataSha256": "1ff9578fa2e803faa24a7419e8597cfaa3cdc09207f687c840509011f1919514",
+      "fields": [
+        {
+          "path": "pfp",
+          "present": false,
+          "sha256": null
+        },
+        {
+          "path": "banner",
+          "present": false,
+          "sha256": null
+        }
+      ]
+    },
+    {
+      "id": "378",
+      "userId": "50",
+      "profiledataSha256": "258d0fe1bd04331e47aa3808e7cc4e1f09a5e2b01a831b84c365cc4a2e907e0e",
+      "fields": [
+        {
+          "path": "pfp",
+          "present": false,
+          "sha256": null
+        },
+        {
+          "path": "banner",
+          "present": false,
+          "sha256": null
+        }
+      ]
+    },
+    {
+      "id": "379",
+      "userId": "50",
+      "profiledataSha256": "258d0fe1bd04331e47aa3808e7cc4e1f09a5e2b01a831b84c365cc4a2e907e0e",
+      "fields": [
+        {
+          "path": "pfp",
+          "present": false,
+          "sha256": null
+        },
+        {
+          "path": "banner",
+          "present": false,
+          "sha256": null
+        }
+      ]
+    }
+  ],
+  "verses": [
+    {
+      "id": 291,
+      "builderConfigSha256": "911b33f56cf3a8daedfbadfeb4a01a08ebb95e003b062af2a73ea8b3ba3ac6bf",
+      "compiledPayloadSha256": "cb218a6463f31b6f3ccfb827d415839fcaa2d2e12bde77d6b137b462e141a2bd",
+      "builderKeys": [
+        "hero",
+        "name",
+        "slug",
+        "tone",
+        "navbar",
+        "recipe",
+        "privacy",
+        "tagline",
+        "features",
+        "feedSort",
+        "showcase",
+        "archetype",
+        "chatRooms",
+        "useDrawer",
+        "feedFamily",
+        "description",
+        "accent_color",
+        "layoutPreset",
+        "navbarPreset",
+        "recipeLayout",
+        "styleProfile",
+        "defaultSurface",
+        "feedCompositionMode"
+      ],
+      "compiledKeys": [
+        "id",
+        "name",
+        "tone",
+        "routes",
+        "manifest",
+        "chatRooms",
+        "previewMode"
+      ],
+      "fields": [
+        {
+          "path": "showcase.heroImageUrl",
+          "present": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "showcase.backgroundImageUrl",
+          "present": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "id": 292,
+      "builderConfigSha256": "246056d2639dfa27961b95cda9b83f8b7adb8155adcead60eed05d49827e5a1b",
+      "compiledPayloadSha256": "1ad3a0e6988b5e582b7cd73b5cee4861b06f2d9e8d33b815bb80863021a90113",
+      "builderKeys": [
+        "hero",
+        "name",
+        "slug",
+        "tone",
+        "navbar",
+        "recipe",
+        "privacy",
+        "tagline",
+        "features",
+        "feedSort",
+        "showcase",
+        "archetype",
+        "chatRooms",
+        "useDrawer",
+        "feedFamily",
+        "description",
+        "accent_color",
+        "layoutPreset",
+        "navbarPreset",
+        "recipeLayout",
+        "styleProfile",
+        "defaultSurface",
+        "feedCompositionMode"
+      ],
+      "compiledKeys": [
+        "id",
+        "name",
+        "tone",
+        "routes",
+        "manifest",
+        "chatRooms",
+        "previewMode"
+      ],
+      "fields": [
+        {
+          "path": "showcase.heroImageUrl",
+          "present": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "showcase.backgroundImageUrl",
+          "present": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "id": 293,
+      "builderConfigSha256": "a46409e51af30166cf525a8526ccaab3d6003b7854d6e31a1dbb867c29800477",
+      "compiledPayloadSha256": "1813b4954975759a6abe4d2b3d519551108ded0af3e75799ccabdb5e0b00949a",
+      "builderKeys": [
+        "hero",
+        "name",
+        "slug",
+        "tone",
+        "navbar",
+        "recipe",
+        "privacy",
+        "tagline",
+        "features",
+        "feedSort",
+        "showcase",
+        "archetype",
+        "chatRooms",
+        "useDrawer",
+        "feedFamily",
+        "description",
+        "accent_color",
+        "layoutPreset",
+        "navbarPreset",
+        "recipeLayout",
+        "styleProfile",
+        "defaultSurface",
+        "feedCompositionMode"
+      ],
+      "compiledKeys": [
+        "id",
+        "name",
+        "tone",
+        "routes",
+        "manifest",
+        "chatRooms",
+        "previewMode"
+      ],
+      "fields": [
+        {
+          "path": "showcase.heroImageUrl",
+          "present": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "showcase.backgroundImageUrl",
+          "present": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "id": 294,
+      "builderConfigSha256": "7793bf1aaa021bd7bc022dab67f01e1bf0747c184768f2f0bdca45fc077ee2d5",
+      "compiledPayloadSha256": "e1a87ac788550528dde080046ee1f612c9cf042c5b7ee668734c9697ec1893b9",
+      "builderKeys": [
+        "hero",
+        "name",
+        "slug",
+        "tone",
+        "navbar",
+        "recipe",
+        "privacy",
+        "tagline",
+        "features",
+        "feedSort",
+        "showcase",
+        "archetype",
+        "chatRooms",
+        "useDrawer",
+        "feedFamily",
+        "description",
+        "accent_color",
+        "layoutPreset",
+        "navbarPreset",
+        "recipeLayout",
+        "styleProfile",
+        "defaultSurface",
+        "feedCompositionMode"
+      ],
+      "compiledKeys": [
+        "id",
+        "name",
+        "tone",
+        "routes",
+        "manifest",
+        "chatRooms",
+        "previewMode"
+      ],
+      "fields": [
+        {
+          "path": "showcase.heroImageUrl",
+          "present": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "showcase.backgroundImageUrl",
+          "present": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "canonicalRevisions": [
+    {
+      "verse_id": "291",
+      "revision": "3",
+      "base_revision": null,
+      "approval_status": null,
+      "after_config_hash": "a4c076f5938e16fded7af39331a9cf529c00cfcf19e20a6c9d4b17e77633fad9",
+      "after_effective_hash": "2ab6f3f54ef94af2afe3708eda16b376f0f9878b58a13c0e513a149f36472426",
+      "created_at": "2026-09-10T20:42:35.900Z"
+    },
+    {
+      "verse_id": "292",
+      "revision": "3",
+      "base_revision": null,
+      "approval_status": null,
+      "after_config_hash": "832b5ec8be969151449299cf6b2a60ccbcaabd92bb3b861b67b62fbbe3a44f3f",
+      "after_effective_hash": "46bbad2fa8016a331c0a5acd33a20ebc8883ebbc150099cb889f1349f31b807c",
+      "created_at": "2026-09-10T20:42:36.246Z"
+    },
+    {
+      "verse_id": "293",
+      "revision": "3",
+      "base_revision": null,
+      "approval_status": null,
+      "after_config_hash": "67a22d6d0738af5bd3e265eeeea50147a870cdc81544ec9cfb6e9f6324bd2402",
+      "after_effective_hash": "a2f9c837b9ad489540140f3a9154e72648bad07c4123fdf194de4ee6f87052b6",
+      "created_at": "2026-09-10T20:42:36.672Z"
+    },
+    {
+      "verse_id": "294",
+      "revision": "3",
+      "base_revision": null,
+      "approval_status": null,
+      "after_config_hash": "aa62b46f274303316f4e5d6a8f5beb29b031fd8ff112922a2acc6e7f35b3f06d",
+      "after_effective_hash": "a33b5bbd22d78975c69a1ba73a363036d3e41ba30c15933811d1b1f48fba7d97",
+      "created_at": "2026-09-10T20:42:37.262Z"
+    }
+  ],
+  "serviceBindings": []
+}

@@ -1,0 +1,58 @@
+{
+  "batch": "RORA-C7-20261008",
+  "status": "PREPARED_LOCAL_ONLY",
+  "source": "Generated locally by prepare-fixtures.mjs; no production upload or fixture creation.",
+  "fixtures": [
+    {
+      "path": "files/square.png",
+      "mime": "image/png",
+      "bytes": 1409,
+      "sha256": "3313a4190893297062ef7504856c286314fc7d4e70abf851dca9261c23d388ef",
+      "description": "Generated single-color raster; no people or external asset.",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "files/banner.png",
+      "mime": "image/png",
+      "bytes": 2929,
+      "sha256": "f814af5469a1da3e5a8aadc6e95e174dfb678d1606ef9970a54b26a5a979b376",
+      "description": "Generated single-color raster; no people or external asset.",
+      "width": 640,
+      "height": 240
+    },
+    {
+      "path": "files/background.png",
+      "mime": "image/png",
+      "bytes": 5309,
+      "sha256": "048bb3e296272b40f349ceb564b23ca784d9cb81f85341e8089749bca676f6f9",
+      "description": "Generated single-color raster; no people or external asset.",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "path": "files/document.txt",
+      "mime": "text/plain",
+      "bytes": 57,
+      "sha256": "6548db71df948fcb1830de7310cfa6971d6819b2e880691b145f2fe9dfa164cf",
+      "description": "Harmless document for DM refusal and separate Resource/Channel Hub human-review policy."
+    },
+    {
+      "path": "files/document.pdf",
+      "mime": "application/pdf",
+      "bytes": 598,
+      "sha256": "4d95474305d135740e4df7cbd505fc4fcfd23597d39c922947f237e1a2cdd618",
+      "description": "Generated one-page PDF; no embedded files, scripts or external URLs."
+    },
+    {
+      "path": "files/silence.wav",
+      "mime": "audio/wav",
+      "bytes": 16044,
+      "sha256": "56d4af65701c26df20bd4021eda95b6e830348ce3a746086079fe89285548dc9",
+      "description": "One second of PCM silence, solely for unsupported DM type refusal.",
+      "durationSeconds": 1
+    }
+  ],
+  "use": "Only selected cases after C7_LIVE and owner-relayed START C7-S; exact original assets/configuration and roles must be pinned first.",
+  "warning": "PNG upload normalization may change stored bytes: record server admission digest separately. Do not assert local SHA equals transformed object SHA."
+}

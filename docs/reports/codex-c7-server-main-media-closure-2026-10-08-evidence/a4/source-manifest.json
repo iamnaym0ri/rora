@@ -1,0 +1,55 @@
+{
+  "acceptedFmw2Source": "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
+  "baselineRuntimeAndExistingProofs": {
+    "backend-logic/moderationArch/moderation/repository.js": "ce8c5c4def35580d63cfc8b7486aa622988ec77b424237d26d31416faa1e1139",
+    "backend-logic/moderationArch/moderation/readFilter.js": "9acc79c9356a39d17310f805f77ad534482323f8fa2acff9b8f0504d8294e6f3",
+    "backend-logic/roraArch/services/messagingService.js": "dd81e7a2e6feaad79424ab5b784898ea915091664c56166560b6c0ad8baf6b23",
+    "backend-logic/tests/mediaSafetyDecisions.pgproof.mjs": "c62968e035a2d6348cfd1a74d646ea9e461b8c33652faaef60121508e1446a54",
+    "backend-logic/tests/helpers/mediaSafetySchema.mjs": "30686a5a413995630aa68ad4227df6a29b66277d19af7ee5ebf46cad27c67883",
+    "backend-logic/tests/helpers/mediaSafetySchemaFixtures.mjs": "daf471e1003495ec74dfcaa2bd6af2cb30e0d3aaf98b2bbc8762cb61ceca10e2"
+  },
+  "newTests": [
+    "backend-logic/tests/c7A4ApiCases.mjs"
+  ],
+  "extendedTests": [
+    "backend-logic/tests/msgMediaSafetyApi.rehearsal.mjs"
+  ],
+  "databaseEnvironment": "disposable schema-only restore; synthetic rows only",
+  "productionDatabaseAccess": false,
+  "productionMigrationOrConfigChange": false,
+  "productionDeploy": false,
+  "providerCalls": 0,
+  "pushDispatches": 0,
+  "phoneObservations": "not run; coordinated window pending",
+  "finalTestedWorkingTreeSha256": {
+    "backend-logic/moderationArch/moderation/repository.js": "fb4b930effa79630735d3aee338ca5279d9492a956c2405281a88f0b56061a57",
+    "backend-logic/moderationArch/moderation/readFilter.js": "ea245a2662caea469afea71ca65ac6e58f38306017379cad575c88144ca1cd93",
+    "backend-logic/roraArch/services/messagingService.js": "dd81e7a2e6feaad79424ab5b784898ea915091664c56166560b6c0ad8baf6b23",
+    "backend-logic/tests/msgMediaSafetyApi.rehearsal.mjs": "96bde9aa99a984a5a58073da75d4309792ea912665d970124b38b2ade3d474c3",
+    "backend-logic/tests/c7A4ApiCases.mjs": "0c47f32cb6ee0c00b89400644e132c989d762bd9f527f1d1253368631157b40d"
+  },
+  "finalRun": {
+    "at": "2026-10-08T21:43:35.105Z",
+    "passed": 24,
+    "failed": 0,
+    "result": "PASS",
+    "ms": 14280
+  },
+  "checkedAt": "2026-10-08T21:44:44.612795+00:00",
+  "checks": {
+    "nodeCheckBothTestFiles": "PASS",
+    "gitDiffCheck": "PASS"
+  },
+  "receiptSha256": {
+    "decisions.json": "d28418e0dcc96d8ab1e3cb1934b396571f1b162af5b878b3de5305ce283b3f3b",
+    "api-cases-pre-ledger-fix.json": "24f996d5d0cc95fd632fa586d297966d3c0d33a3084928efff2c3c1c4c57500e",
+    "api-cases-first-run.json": "2c5f5bf0a082b1cb886957afb1754e8816ba2e900cdab4bf20390f853dd61961",
+    "api-cases-baseline.json": "c3115b6a6c46b954b8bb6c2d53b800d03c1852a3e057fde9d22826fc609532c1",
+    "api-cases.json": "8c5e6cf5876000e496ee87f1650a539fea19a350db9866f2ad5df5545ad0fc04"
+  },
+  "cleanupRemoved": {
+    "rora-ms-msg-api-786607-mv02cpu6": true,
+    "rora-ms-msg-api-786607-mv02cpu6-rest": true,
+    "rora-ms-msg-api-786607-mv02cpu6 (network)": true
+  }
+}

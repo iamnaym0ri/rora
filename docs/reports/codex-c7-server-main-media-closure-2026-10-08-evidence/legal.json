@@ -1,0 +1,14 @@
+{
+  "checkedAtUtc": "2026-10-08T21:46:06.630Z",
+  "sourceBindings": 306,
+  "mismatches": [],
+  "activationAllowed": false,
+  "effectiveDate": null,
+  "integrityPassed": true,
+  "nodeTest": {
+    "command": "node --test backend-logic/tests/legalArtifactGuard.test.mjs",
+    "passed": 2,
+    "failed": 0
+  },
+  "earlierRunnerDiagnostic": "legal-guard-wrong-runner.json: vitest was mistakenly invoked on node:test file; zero tests discovered; corrected node --test run passed2/2"
+}

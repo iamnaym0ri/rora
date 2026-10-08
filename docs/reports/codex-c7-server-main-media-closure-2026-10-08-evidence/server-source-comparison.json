@@ -1,0 +1,71 @@
+{
+  "testedServerSource": "cbac8e1b28b888930687a1b87c811b4bb328695f",
+  "productionBaseline": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+  "preservedFmw2": "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
+  "isReleaseCandidate": false,
+  "reason": "C7_CLIENT_READY missing; no combined R assembled",
+  "completeNameStatusAgainstProduction": [
+    "M\tbackend-logic/moderationArch/moderation/readFilter.js",
+    "M\tbackend-logic/moderationArch/moderation/repository.js",
+    "M\tbackend-logic/roraArch/services/messagingService.js",
+    "A\tbackend-logic/tests/c7A4ApiCases.mjs",
+    "A\tbackend-logic/tests/c7AdmissionReadState.test.mjs",
+    "A\tbackend-logic/tests/modMediaAdmissionReadProjection.test.mjs",
+    "M\tbackend-logic/tests/modMediaSafetyReadFilter.test.mjs",
+    "M\tbackend-logic/tests/moderationSuppressionFailClosed.test.mjs",
+    "M\tbackend-logic/tests/msgMediaSafetyApi.rehearsal.mjs",
+    "M\tbackend-logic/tests/msgMediaSafetySend.test.mjs",
+    "A\tdocs/reports/f-mw2-admission-read-fix-2026-10-08-evidence/legal.json",
+    "A\tdocs/reports/f-mw2-admission-read-fix-2026-10-08-evidence/live-read-projection.json",
+    "A\tdocs/reports/f-mw2-admission-read-fix-2026-10-08-evidence/vitest.json",
+    "A\tdocs/reports/f-mw2-admission-read-fix-2026-10-08.md",
+    "M\tshared/legal/release.json"
+  ],
+  "rootTrees": [
+    {
+      "path": "backend-logic",
+      "production": "a5c9180c40ea558fcc4e5e8c49bbc2a3cabc3c21",
+      "preparedServer": "36f6708168a0db4d30efe244b509b4270cf6865b"
+    },
+    {
+      "path": "rora-frontend",
+      "production": "5d15d5dcdb84f12c8ed79f97d783a2f46964ef4e",
+      "preparedServer": "5d15d5dcdb84f12c8ed79f97d783a2f46964ef4e"
+    },
+    {
+      "path": "embed-worker",
+      "production": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "preparedServer": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+    },
+    {
+      "path": "shared/legal",
+      "production": "d25afcdf70a04fc847767eb83b63760157deef20",
+      "preparedServer": "f634d331091b737ac94b8dff3c462b483926f431"
+    },
+    {
+      "path": "rora-admin-portal",
+      "production": "f80fcfd4092df847dc4043d3b407140672392b72",
+      "preparedServer": "f80fcfd4092df847dc4043d3b407140672392b72"
+    },
+    {
+      "path": "rora-landing",
+      "production": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "preparedServer": "b7f56922943a0b00888009b39ae9ddee55f7d80e"
+    },
+    {
+      "path": "rora-waitlist",
+      "production": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "preparedServer": "fa1f440d3863830151daaa5ab0713c968c1fbd18"
+    }
+  ],
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "legalBindings": 306,
+  "migrationsAdded": [],
+  "productionConfigChanges": [],
+  "deploymentHeld": true,
+  "mainHeld": true
+}

@@ -1,0 +1,56 @@
+{
+  "runtimeFix": "C7 ledger owner read reconciliation",
+  "preservedParent": "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
+  "scope": [
+    "backend-logic/moderationArch/moderation/readFilter.js",
+    "backend-logic/moderationArch/moderation/repository.js",
+    "backend-logic/tests/c7AdmissionReadState.test.mjs",
+    "backend-logic/tests/modMediaAdmissionReadProjection.test.mjs",
+    "backend-logic/tests/modMediaSafetyReadFilter.test.mjs"
+  ],
+  "checks": [
+    {
+      "path": "backend-logic/moderationArch/moderation/readFilter.js",
+      "nodeCheck": "pass",
+      "sha256": "ea245a2662caea469afea71ca65ac6e58f38306017379cad575c88144ca1cd93"
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/repository.js",
+      "nodeCheck": "pass",
+      "sha256": "fb4b930effa79630735d3aee338ca5279d9492a956c2405281a88f0b56061a57"
+    },
+    {
+      "path": "backend-logic/tests/c7AdmissionReadState.test.mjs",
+      "nodeCheck": "pass",
+      "sha256": "12f21dc1d535fc4d6687c5faabb186417852dd0f530a66ef6e11210ffd2a2ce8"
+    },
+    {
+      "path": "backend-logic/tests/modMediaAdmissionReadProjection.test.mjs",
+      "nodeCheck": "pass",
+      "sha256": "f39f80405b7d12357c5188b6c5ffcb848b3806e373f6543c62f924471d29f831"
+    },
+    {
+      "path": "backend-logic/tests/modMediaSafetyReadFilter.test.mjs",
+      "nodeCheck": "pass",
+      "sha256": "78fe87c5f0948f89c64288ff2af751739915bb0bb4079c644536eb5668735467"
+    }
+  ],
+  "tests": {
+    "read-state-baseline.json": {
+      "numTotalTests": 19,
+      "numPassedTests": 3,
+      "numFailedTests": 16
+    },
+    "read-state-fixed.json": {
+      "numTotalTests": 113,
+      "numPassedTests": 113,
+      "numFailedTests": 0
+    }
+  },
+  "diffCheck": "pass",
+  "environment": "Vitest synthetic database; no network or production credentials",
+  "migrations": 0,
+  "productionChanges": false,
+  "deployHeld": true,
+  "additionalEvidence": "api-cases-baseline.json / api-cases.json owned by A4 helper"
+}

@@ -1,0 +1,3172 @@
+{
+  "schema": "rora-c7-readonly-evidence/1",
+  "source": "production PostgreSQL; metadata-only explicit projections",
+  "collectedAtUtc": "2026-10-08T21:34:31.256Z",
+  "queries": {
+    "clock": [
+      {
+        "collected_at": "2026-10-08T21:34:30.970Z",
+        "transaction_read_only": "on"
+      }
+    ],
+    "a1": [
+      {
+        "user_id": "28",
+        "kind": "main_message",
+        "operation_prefix": "779e7900",
+        "cancelled_at": "2026-10-08T00:29:12.023Z",
+        "reason": "client_cancelled",
+        "message_count": "0",
+        "receipt_count": "0"
+      }
+    ],
+    "messages": [
+      {
+        "id": "287",
+        "thread_id": "210",
+        "sender_id": "30",
+        "created_at": "2026-10-07T23:09:27.859Z",
+        "visible_at": "2026-10-07T23:09:32.663Z",
+        "operation_prefix": "b325a857",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "288",
+        "thread_id": "210",
+        "sender_id": "30",
+        "created_at": "2026-10-07T23:11:00.915Z",
+        "visible_at": "2026-10-07T23:11:20.213Z",
+        "operation_prefix": "e1e18f88",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "290",
+        "thread_id": "210",
+        "sender_id": "30",
+        "created_at": "2026-10-07T23:13:36.694Z",
+        "visible_at": "2026-10-07T23:13:55.121Z",
+        "operation_prefix": "0ab2ff3c",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "291",
+        "thread_id": "210",
+        "sender_id": "30",
+        "created_at": "2026-10-07T23:18:32.588Z",
+        "visible_at": "2026-10-07T23:18:34.938Z",
+        "operation_prefix": "50264961",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "292",
+        "thread_id": "210",
+        "sender_id": "30",
+        "created_at": "2026-10-07T23:20:10.608Z",
+        "visible_at": "2026-10-07T23:20:13.595Z",
+        "operation_prefix": "f9e24df7",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "295",
+        "thread_id": "210",
+        "sender_id": "30",
+        "created_at": "2026-10-07T23:43:35.145Z",
+        "visible_at": "2026-10-07T23:43:39.401Z",
+        "operation_prefix": "277f41c2",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "296",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T01:28:27.534Z",
+        "visible_at": "2026-10-08T01:28:43.130Z",
+        "operation_prefix": "bddad781",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "297",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T01:36:38.631Z",
+        "visible_at": "2026-10-08T01:36:41.478Z",
+        "operation_prefix": "88a87288",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "298",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T02:28:58.858Z",
+        "visible_at": "2026-10-08T02:29:10.514Z",
+        "operation_prefix": "ab23f986",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "300",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T02:31:31.460Z",
+        "visible_at": "2026-10-08T02:31:53.472Z",
+        "operation_prefix": "383e4cb0",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "301",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T02:44:11.873Z",
+        "visible_at": "2026-10-08T02:44:16.029Z",
+        "operation_prefix": "e53c5e46",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "302",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T03:16:04.075Z",
+        "visible_at": "2026-10-08T03:16:07.955Z",
+        "operation_prefix": "77fa19ca",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "303",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T03:30:03.978Z",
+        "visible_at": "2026-10-08T03:30:08.336Z",
+        "operation_prefix": "f8575137",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "304",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T03:44:09.035Z",
+        "visible_at": "2026-10-08T03:44:13.501Z",
+        "operation_prefix": "c378d9aa",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "305",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T04:05:28.128Z",
+        "visible_at": "2026-10-08T04:05:52.311Z",
+        "operation_prefix": "de56f886",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "307",
+        "thread_id": "2",
+        "sender_id": "30",
+        "created_at": "2026-10-08T04:34:46.338Z",
+        "visible_at": "2026-10-08T04:34:51.367Z",
+        "operation_prefix": "8466e45a",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "308",
+        "thread_id": "2",
+        "sender_id": "30",
+        "created_at": "2026-10-08T04:36:08.958Z",
+        "visible_at": "2026-10-08T04:36:32.763Z",
+        "operation_prefix": "edd35cdc",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "309",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T05:51:30.433Z",
+        "visible_at": "2026-10-08T05:51:34.488Z",
+        "operation_prefix": "337c7e89",
+        "same_operation_rows": "1"
+      }
+    ],
+    "admissions": [
+      {
+        "admission_id": "dbe16474-8784-4433-92c0-d8294c9495cf",
+        "subject_type": "main_dm_message",
+        "subject_id": "287",
+        "owner_user_id": "30",
+        "revision": "80a0e14d6461683e061b2b1aaf041b74a37651f4a56097b39fcb117fac713013",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-07T23:09:27.896Z",
+        "decided_at": "2026-10-07T23:09:32.655Z",
+        "released_at": "2026-10-07T23:09:32.663Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 261,
+          "claimedAt": "2026-10-07T23:09:30.676966Z",
+          "enqueuedAt": "2026-10-07T23:09:27.896989+00:00",
+          "normalizeMs": 25,
+          "workerBootAt": "2026-10-07T23:09:29.506706Z",
+          "providerWaitMs": null,
+          "providerSubmitMs": 380
+        },
+        "objects": [
+          {
+            "mime": "image/jpeg",
+            "bytes": 77878,
+            "class": "image",
+            "digest_prefix": "f37be17c40a8"
+          }
+        ],
+        "capabilities": {
+          "suitability.image": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "image",
+              "complete": true,
+              "framesTotal": 1,
+              "framesScreened": 1,
+              "providerImages": 1,
+              "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+            },
+            "provider": "google.vision",
+            "startedAt": "2026-10-07T23:09:31.799215Z",
+            "completedAt": "2026-10-07T23:09:32.489380Z",
+            "reasonCodes": []
+          },
+          "child_safety.priority": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.content_safety_api",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          },
+          "child_safety.known_image": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "microsoft.photodna",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "13379bd7-2ec0-40fc-804e-20f659ff1a4b",
+        "subject_type": "main_dm_message",
+        "subject_id": "288",
+        "owner_user_id": "30",
+        "revision": "5fcea7a18662a49462172a5640415b2284d72726b72106d357703414365a4e36",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-07T23:11:00.953Z",
+        "decided_at": "2026-10-07T23:11:20.210Z",
+        "released_at": "2026-10-07T23:11:20.213Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 210,
+          "claimedAt": "2026-10-07T23:11:02.021555Z",
+          "enqueuedAt": "2026-10-07T23:11:00.95329+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-07T23:09:29.506706Z",
+          "providerWaitMs": 15399,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/mp4",
+            "bytes": 346789,
+            "class": "video",
+            "digest_prefix": "7c1d56da0689"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 6,
+              "complete": true,
+              "maxGapMs": 1147,
+              "shortfall": null,
+              "durationMs": 6481,
+              "lastOffsetMs": 5453,
+              "segmentEndMs": 6520,
+              "firstOffsetMs": 289,
+              "durationSource": "mp4_mvhd",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-07T23:11:03.114749Z",
+            "completedAt": "2026-10-07T23:11:20.045571Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "ecd2aeab-f8ae-4705-8d50-4b686435cb08",
+        "subject_type": "main_dm_message",
+        "subject_id": "290",
+        "owner_user_id": "30",
+        "revision": "6cf457fd32dfa86027fc9fad9cb2700997e3d0bd389385ec4b1fd9919ba10c95",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-07T23:13:36.727Z",
+        "decided_at": "2026-10-07T23:13:55.111Z",
+        "released_at": "2026-10-07T23:13:55.121Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 187,
+          "claimedAt": "2026-10-07T23:13:37.753239Z",
+          "enqueuedAt": "2026-10-07T23:13:36.727593+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-07T23:09:29.506706Z",
+          "providerWaitMs": 15306,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/webm",
+            "bytes": 177992,
+            "class": "video",
+            "digest_prefix": "9dc0f6d83a6e"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 5,
+              "complete": true,
+              "maxGapMs": 1169,
+              "shortfall": null,
+              "durationMs": 6000,
+              "lastOffsetMs": 5511,
+              "segmentEndMs": 5958,
+              "firstOffsetMs": 947,
+              "durationSource": "webm_info_duration",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-07T23:13:38.753891Z",
+            "completedAt": "2026-10-07T23:13:54.936157Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "795a7619-ae40-4511-8e47-cde5c28618d8",
+        "subject_type": "main_dm_message",
+        "subject_id": "291",
+        "owner_user_id": "30",
+        "revision": "80a0e14d6461683e061b2b1aaf041b74a37651f4a56097b39fcb117fac713013",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-07T23:18:32.627Z",
+        "decided_at": "2026-10-07T23:18:34.931Z",
+        "released_at": "2026-10-07T23:18:34.938Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 159,
+          "claimedAt": "2026-10-07T23:18:33.666711Z",
+          "enqueuedAt": "2026-10-07T23:18:32.627642+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-07T23:09:29.506706Z",
+          "providerWaitMs": null,
+          "providerSubmitMs": 0
+        },
+        "objects": [
+          {
+            "mime": "image/jpeg",
+            "bytes": 77878,
+            "class": "image",
+            "digest_prefix": "f37be17c40a8"
+          }
+        ],
+        "capabilities": {
+          "suitability.image": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "image",
+              "complete": true,
+              "framesTotal": 1,
+              "framesScreened": 1,
+              "providerImages": 1,
+              "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+            },
+            "provider": "google.vision",
+            "startedAt": "2026-10-07T23:18:34.627661Z",
+            "completedAt": "2026-10-07T23:18:34.767960Z",
+            "reasonCodes": []
+          },
+          "child_safety.priority": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.content_safety_api",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          },
+          "child_safety.known_image": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "microsoft.photodna",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "1fd861b5-c0ea-4b27-97d1-b17907167ece",
+        "subject_type": "main_dm_message",
+        "subject_id": "292",
+        "owner_user_id": "30",
+        "revision": "6d59a6be24ef8398c25dc09f41f5e0be9086e2347e0875371cc23513164db562",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-07T23:20:10.644Z",
+        "decided_at": "2026-10-07T23:20:13.592Z",
+        "released_at": "2026-10-07T23:20:13.595Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 162,
+          "claimedAt": "2026-10-07T23:20:11.712751Z",
+          "enqueuedAt": "2026-10-07T23:20:10.644437+00:00",
+          "normalizeMs": 18,
+          "workerBootAt": "2026-10-07T23:09:29.506706Z",
+          "providerWaitMs": null,
+          "providerSubmitMs": 349
+        },
+        "objects": [
+          {
+            "mime": "image/jpeg",
+            "bytes": 119185,
+            "class": "image",
+            "digest_prefix": "aea03646ad92"
+          }
+        ],
+        "capabilities": {
+          "suitability.image": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "image",
+              "complete": true,
+              "framesTotal": 1,
+              "framesScreened": 1,
+              "providerImages": 1,
+              "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+            },
+            "provider": "google.vision",
+            "startedAt": "2026-10-07T23:20:12.745746Z",
+            "completedAt": "2026-10-07T23:20:13.424363Z",
+            "reasonCodes": []
+          },
+          "child_safety.priority": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.content_safety_api",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          },
+          "child_safety.known_image": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "microsoft.photodna",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "5678ad8a-1e36-43da-9dae-fa81fa8aaba4",
+        "subject_type": "main_dm_message",
+        "subject_id": "295",
+        "owner_user_id": "30",
+        "revision": "6cf457fd32dfa86027fc9fad9cb2700997e3d0bd389385ec4b1fd9919ba10c95",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-07T23:43:35.177Z",
+        "decided_at": "2026-10-07T23:43:39.394Z",
+        "released_at": "2026-10-07T23:43:39.401Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 285,
+          "claimedAt": "2026-10-07T23:43:37.984317Z",
+          "enqueuedAt": "2026-10-07T23:43:35.177742+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-07T23:43:36.802139Z",
+          "providerWaitMs": 0,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/webm",
+            "bytes": 177992,
+            "class": "video",
+            "digest_prefix": "9dc0f6d83a6e"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 5,
+              "complete": true,
+              "maxGapMs": 1169,
+              "shortfall": null,
+              "durationMs": 6000,
+              "lastOffsetMs": 5511,
+              "segmentEndMs": 5958,
+              "firstOffsetMs": 947,
+              "durationSource": "webm_info_duration",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-07T23:43:39.088337Z",
+            "completedAt": "2026-10-07T23:43:39.227521Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "c2e5e0b5-cf23-4c86-898d-689188a4caa3",
+        "subject_type": "main_dm_message",
+        "subject_id": "296",
+        "owner_user_id": "28",
+        "revision": "ec2566924775977524bff312ddb684d7da39a3b096221bfc6de9d6fbe33a6af2",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-08T01:28:27.569Z",
+        "decided_at": "2026-10-08T01:28:43.122Z",
+        "released_at": "2026-10-08T01:28:43.130Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 336,
+          "claimedAt": "2026-10-08T01:28:30.557992Z",
+          "enqueuedAt": "2026-10-08T01:28:27.569817+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T01:28:29.342339Z",
+          "providerWaitMs": 9531,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/quicktime",
+            "bytes": 674398,
+            "class": "video",
+            "digest_prefix": "60f95dd4e2b1"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 6,
+              "complete": true,
+              "maxGapMs": 1143,
+              "shortfall": null,
+              "durationMs": 6416,
+              "lastOffsetMs": 5884,
+              "segmentEndMs": 6375,
+              "firstOffsetMs": 783,
+              "durationSource": "mp4_mvhd",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-08T01:28:31.720841Z",
+            "completedAt": "2026-10-08T01:28:42.956095Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "1f36df69-b702-481f-8845-2280cbd4aca9",
+        "subject_type": "main_dm_message",
+        "subject_id": "297",
+        "owner_user_id": "28",
+        "revision": "71bf33ec8d2b95d7873ea84700f6056261b7ea6b62ea7a57551666ed8f082bc5",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-08T01:36:38.655Z",
+        "decided_at": "2026-10-08T01:36:41.470Z",
+        "released_at": "2026-10-08T01:36:41.478Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 136,
+          "claimedAt": "2026-10-08T01:36:39.737156Z",
+          "enqueuedAt": "2026-10-08T01:36:38.655392+00:00",
+          "normalizeMs": 14,
+          "workerBootAt": "2026-10-08T01:28:29.342339Z",
+          "providerWaitMs": null,
+          "providerSubmitMs": 196
+        },
+        "objects": [
+          {
+            "mime": "image/jpeg",
+            "bytes": 56517,
+            "class": "image",
+            "digest_prefix": "36182f8d8c15"
+          }
+        ],
+        "capabilities": {
+          "suitability.image": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "image",
+              "complete": true,
+              "framesTotal": 1,
+              "framesScreened": 1,
+              "providerImages": 1,
+              "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+            },
+            "provider": "google.vision",
+            "startedAt": "2026-10-08T01:36:40.786714Z",
+            "completedAt": "2026-10-08T01:36:41.305242Z",
+            "reasonCodes": []
+          },
+          "child_safety.priority": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.content_safety_api",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          },
+          "child_safety.known_image": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "microsoft.photodna",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "f8ee8d2a-bf5d-4bcc-83d0-f63bd94a6c0e",
+        "subject_type": "main_dm_message",
+        "subject_id": "298",
+        "owner_user_id": "28",
+        "revision": "78a1a00c89b771b1dfe58d0120451493b742392b806e246ea2b2d879fecc8858",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-08T02:28:58.898Z",
+        "decided_at": "2026-10-08T02:29:10.504Z",
+        "released_at": "2026-10-08T02:29:10.514Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 319,
+          "claimedAt": "2026-10-08T02:29:01.876497Z",
+          "enqueuedAt": "2026-10-08T02:28:58.898011+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T02:29:00.634096Z",
+          "providerWaitMs": 5552,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/quicktime",
+            "bytes": 638058,
+            "class": "video",
+            "digest_prefix": "8462712b0ebf"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 6,
+              "complete": true,
+              "maxGapMs": 1060,
+              "shortfall": null,
+              "durationMs": 5958,
+              "lastOffsetMs": 5734,
+              "segmentEndMs": 5917,
+              "firstOffsetMs": 900,
+              "durationSource": "mp4_mvhd",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-08T02:29:03.093652Z",
+            "completedAt": "2026-10-08T02:29:10.335952Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "702e1ec5-69bd-401a-bd73-ce932209974a",
+        "subject_type": "main_dm_message",
+        "subject_id": "300",
+        "owner_user_id": "28",
+        "revision": "823252e08ba03bb03a7c84cd6bba7bae5605457a5fb12af085c82b144f12be67",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-08T02:31:31.492Z",
+        "decided_at": "2026-10-08T02:31:53.461Z",
+        "released_at": "2026-10-08T02:31:53.472Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 390,
+          "claimedAt": "2026-10-08T02:31:32.533425Z",
+          "enqueuedAt": "2026-10-08T02:31:31.492025+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T02:29:00.634096Z",
+          "providerWaitMs": 9527,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/mp4",
+            "bytes": 9414263,
+            "class": "video",
+            "digest_prefix": "5bbac1d5703c"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 16,
+              "complete": true,
+              "maxGapMs": 1198,
+              "shortfall": null,
+              "durationMs": 16066,
+              "lastOffsetMs": 15461,
+              "segmentEndMs": 16099,
+              "firstOffsetMs": 181,
+              "durationSource": "mp4_mvhd",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-08T02:31:33.748088Z",
+            "completedAt": "2026-10-08T02:31:53.288733Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "831803cf-2ac6-4ef9-88ab-f164f99ed0b8",
+        "subject_type": "main_dm_message",
+        "subject_id": "301",
+        "owner_user_id": "28",
+        "revision": "ec2566924775977524bff312ddb684d7da39a3b096221bfc6de9d6fbe33a6af2",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-08T02:44:11.906Z",
+        "decided_at": "2026-10-08T02:44:16.019Z",
+        "released_at": "2026-10-08T02:44:16.029Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 289,
+          "claimedAt": "2026-10-08T02:44:14.591045Z",
+          "enqueuedAt": "2026-10-08T02:44:11.906746+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T02:44:13.449571Z",
+          "providerWaitMs": 0,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/quicktime",
+            "bytes": 674398,
+            "class": "video",
+            "digest_prefix": "60f95dd4e2b1"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 6,
+              "complete": true,
+              "maxGapMs": 1143,
+              "shortfall": null,
+              "durationMs": 6416,
+              "lastOffsetMs": 5884,
+              "segmentEndMs": 6375,
+              "firstOffsetMs": 783,
+              "durationSource": "mp4_mvhd",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-08T02:44:15.703051Z",
+            "completedAt": "2026-10-08T02:44:15.850814Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "21900841-11ee-4fed-9acd-2ed69bbe20e0",
+        "subject_type": "main_dm_message",
+        "subject_id": "302",
+        "owner_user_id": "28",
+        "revision": "823252e08ba03bb03a7c84cd6bba7bae5605457a5fb12af085c82b144f12be67",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-08T03:16:04.114Z",
+        "decided_at": "2026-10-08T03:16:07.944Z",
+        "released_at": "2026-10-08T03:16:07.955Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 442,
+          "claimedAt": "2026-10-08T03:16:06.356326Z",
+          "enqueuedAt": "2026-10-08T03:16:04.114066+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T03:16:05.319248Z",
+          "providerWaitMs": 0,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/mp4",
+            "bytes": 9414263,
+            "class": "video",
+            "digest_prefix": "5bbac1d5703c"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 16,
+              "complete": true,
+              "maxGapMs": 1198,
+              "shortfall": null,
+              "durationMs": 16066,
+              "lastOffsetMs": 15461,
+              "segmentEndMs": 16099,
+              "firstOffsetMs": 181,
+              "durationSource": "mp4_mvhd",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-08T03:16:07.633819Z",
+            "completedAt": "2026-10-08T03:16:07.776502Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "92335014-00d7-45de-8e71-9949fe142d57",
+        "subject_type": "main_dm_message",
+        "subject_id": "303",
+        "owner_user_id": "28",
+        "revision": "823252e08ba03bb03a7c84cd6bba7bae5605457a5fb12af085c82b144f12be67",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-08T03:30:04.015Z",
+        "decided_at": "2026-10-08T03:30:08.328Z",
+        "released_at": "2026-10-08T03:30:08.336Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 522,
+          "claimedAt": "2026-10-08T03:30:06.587651Z",
+          "enqueuedAt": "2026-10-08T03:30:04.015632+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T03:30:05.531730Z",
+          "providerWaitMs": 0,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/mp4",
+            "bytes": 9414263,
+            "class": "video",
+            "digest_prefix": "5bbac1d5703c"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 16,
+              "complete": true,
+              "maxGapMs": 1198,
+              "shortfall": null,
+              "durationMs": 16066,
+              "lastOffsetMs": 15461,
+              "segmentEndMs": 16099,
+              "firstOffsetMs": 181,
+              "durationSource": "mp4_mvhd",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-08T03:30:08.006083Z",
+            "completedAt": "2026-10-08T03:30:08.156655Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "e73bfb0a-ec5d-478d-a562-41d5b86e42af",
+        "subject_type": "main_dm_message",
+        "subject_id": "304",
+        "owner_user_id": "28",
+        "revision": "823252e08ba03bb03a7c84cd6bba7bae5605457a5fb12af085c82b144f12be67",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-08T03:44:09.070Z",
+        "decided_at": "2026-10-08T03:44:13.493Z",
+        "released_at": "2026-10-08T03:44:13.501Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 479,
+          "claimedAt": "2026-10-08T03:44:11.825102Z",
+          "enqueuedAt": "2026-10-08T03:44:09.070087+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T03:44:10.672070Z",
+          "providerWaitMs": 0,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/mp4",
+            "bytes": 9414263,
+            "class": "video",
+            "digest_prefix": "5bbac1d5703c"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 16,
+              "complete": true,
+              "maxGapMs": 1198,
+              "shortfall": null,
+              "durationMs": 16066,
+              "lastOffsetMs": 15461,
+              "segmentEndMs": 16099,
+              "firstOffsetMs": 181,
+              "durationSource": "mp4_mvhd",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-08T03:44:13.185795Z",
+            "completedAt": "2026-10-08T03:44:13.327271Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "bc7e3f7e-d708-49f2-a3db-de68a37c39c7",
+        "subject_type": "main_dm_message",
+        "subject_id": "305",
+        "owner_user_id": "28",
+        "revision": "e7243ea13c73df7a63ccf795c4c4d8c0aab92ffbb611b1b6bf263f287fb72938",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-08T04:05:28.168Z",
+        "decided_at": "2026-10-08T04:05:52.300Z",
+        "released_at": "2026-10-08T04:05:52.311Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 484,
+          "claimedAt": "2026-10-08T04:05:30.886855Z",
+          "enqueuedAt": "2026-10-08T04:05:28.16864+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T04:05:29.726303Z",
+          "providerWaitMs": 8179,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/mp4",
+            "bytes": 9414345,
+            "class": "video",
+            "digest_prefix": "67a294b4584a"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 17,
+              "complete": true,
+              "maxGapMs": 1191,
+              "shortfall": null,
+              "durationMs": 16066,
+              "lastOffsetMs": 15775,
+              "segmentEndMs": 16099,
+              "firstOffsetMs": 68,
+              "durationSource": "mp4_mvhd",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-08T04:05:32.198425Z",
+            "completedAt": "2026-10-08T04:05:52.125117Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "fceeb315-7e06-44a7-9f89-f4f49dc472e8",
+        "subject_type": "main_dm_message",
+        "subject_id": "307",
+        "owner_user_id": "30",
+        "revision": "69babf63245e462f003a68034e7f9808d750400c9816bcd3c36b21f1053f23d1",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-08T04:34:46.371Z",
+        "decided_at": "2026-10-08T04:34:51.355Z",
+        "released_at": "2026-10-08T04:34:51.367Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 309,
+          "claimedAt": "2026-10-08T04:34:49.087071Z",
+          "enqueuedAt": "2026-10-08T04:34:46.37129+00:00",
+          "normalizeMs": 49,
+          "workerBootAt": "2026-10-08T04:34:47.929580Z",
+          "providerWaitMs": null,
+          "providerSubmitMs": 590
+        },
+        "objects": [
+          {
+            "mime": "image/jpeg",
+            "bytes": 527887,
+            "class": "image",
+            "digest_prefix": "5f41b7c889bc"
+          }
+        ],
+        "capabilities": {
+          "suitability.image": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "image",
+              "complete": true,
+              "framesTotal": 1,
+              "framesScreened": 1,
+              "providerImages": 1,
+              "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+            },
+            "provider": "google.vision",
+            "startedAt": "2026-10-08T04:34:50.262316Z",
+            "completedAt": "2026-10-08T04:34:51.186118Z",
+            "reasonCodes": []
+          },
+          "child_safety.priority": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.content_safety_api",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          },
+          "child_safety.known_image": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "microsoft.photodna",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "bd9ee082-b718-4e2d-ab80-e97f2ddf9ebf",
+        "subject_type": "main_dm_message",
+        "subject_id": "308",
+        "owner_user_id": "30",
+        "revision": "685aa09d17d9c58fa3bb8dab737e8441495fb1a9ae8aae854e73b102d2fa9227",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-08T04:36:08.990Z",
+        "decided_at": "2026-10-08T04:36:32.752Z",
+        "released_at": "2026-10-08T04:36:32.763Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 428,
+          "claimedAt": "2026-10-08T04:36:10.063520Z",
+          "enqueuedAt": "2026-10-08T04:36:08.990605+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T04:34:47.929580Z",
+          "providerWaitMs": 6824,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/mp4",
+            "bytes": 11635410,
+            "class": "video",
+            "digest_prefix": "89e7d0369f08"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 5,
+              "complete": true,
+              "maxGapMs": 1093,
+              "shortfall": null,
+              "durationMs": 5241,
+              "lastOffsetMs": 4383,
+              "segmentEndMs": 5208,
+              "firstOffsetMs": 520,
+              "durationSource": "mp4_mvhd",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-08T04:36:11.318837Z",
+            "completedAt": "2026-10-08T04:36:32.577642Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      },
+      {
+        "admission_id": "1bc34761-9cde-4af5-b757-5d0c7a86ef29",
+        "subject_type": "main_dm_message",
+        "subject_id": "309",
+        "owner_user_id": "28",
+        "revision": "e7243ea13c73df7a63ccf795c4c4d8c0aab92ffbb611b1b6bf263f287fb72938",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-08T05:51:30.470Z",
+        "decided_at": "2026-10-08T05:51:34.476Z",
+        "released_at": "2026-10-08T05:51:34.488Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 433,
+          "claimedAt": "2026-10-08T05:51:32.818059Z",
+          "enqueuedAt": "2026-10-08T05:51:30.47006+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T05:51:31.757655Z",
+          "providerWaitMs": 0,
+          "providerSubmitMs": null
+        },
+        "objects": [
+          {
+            "mime": "video/mp4",
+            "bytes": 9414345,
+            "class": "video",
+            "digest_prefix": "67a294b4584a"
+          }
+        ],
+        "capabilities": {
+          "suitability.video": {
+            "model": "builtin/stable",
+            "status": "completed",
+            "attempt": 1,
+            "outcome": "pass",
+            "coverage": {
+              "kind": "provider_frames",
+              "frames": 17,
+              "complete": true,
+              "maxGapMs": 1191,
+              "shortfall": null,
+              "durationMs": 16066,
+              "lastOffsetMs": 15775,
+              "segmentEndMs": 16099,
+              "firstOffsetMs": 68,
+              "durationSource": "mp4_mvhd",
+              "segmentStartMs": 0,
+              "durationUnknown": false
+            },
+            "provider": "google.videointelligence",
+            "startedAt": "2026-10-08T05:51:34.153456Z",
+            "completedAt": "2026-10-08T05:51:34.302980Z",
+            "reasonCodes": []
+          },
+          "child_safety.known_video": {
+            "model": null,
+            "reason": "not_activated_by_policy",
+            "status": "unavailable_not_required",
+            "attempt": 1,
+            "outcome": null,
+            "coverage": null,
+            "provider": "google.csai_match",
+            "startedAt": null,
+            "completedAt": null,
+            "reasonCodes": []
+          }
+        }
+      }
+    ],
+    "jobs": [
+      {
+        "id": "29",
+        "subject_id": "287",
+        "admission_id": "dbe16474-8784-4433-92c0-d8294c9495cf",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-07T23:09:30.662Z",
+        "available_at": "2026-10-07T23:09:27.884Z",
+        "created_at": "2026-10-07T23:09:27.884Z",
+        "updated_at": "2026-10-07T23:09:32.621Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 261,
+          "claimedAt": "2026-10-07T23:09:30.676966Z",
+          "enqueuedAt": "2026-10-07T23:09:27.896989+00:00",
+          "normalizeMs": 25,
+          "workerBootAt": "2026-10-07T23:09:29.506706Z",
+          "providerWaitMs": null,
+          "providerSubmitMs": 380
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "30",
+        "subject_id": "287",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-07T23:09:32.989Z",
+        "available_at": "2026-10-07T23:09:28.280Z",
+        "created_at": "2026-10-07T23:09:28.280Z",
+        "updated_at": "2026-10-07T23:09:33.519Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "31",
+        "subject_id": "288",
+        "admission_id": "13379bd7-2ec0-40fc-804e-20f659ff1a4b",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-07T23:11:02.011Z",
+        "available_at": "2026-10-07T23:11:00.937Z",
+        "created_at": "2026-10-07T23:11:00.937Z",
+        "updated_at": "2026-10-07T23:11:20.180Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 210,
+          "claimedAt": "2026-10-07T23:11:02.021555Z",
+          "enqueuedAt": "2026-10-07T23:11:00.95329+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-07T23:09:29.506706Z",
+          "providerWaitMs": 15399,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "32",
+        "subject_id": "288",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-07T23:11:20.530Z",
+        "available_at": "2026-10-07T23:11:01.349Z",
+        "created_at": "2026-10-07T23:11:01.349Z",
+        "updated_at": "2026-10-07T23:11:21.061Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "33",
+        "subject_id": "290",
+        "admission_id": "ecd2aeab-f8ae-4705-8d50-4b686435cb08",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-07T23:13:37.739Z",
+        "available_at": "2026-10-07T23:13:36.716Z",
+        "created_at": "2026-10-07T23:13:36.716Z",
+        "updated_at": "2026-10-07T23:13:55.071Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 187,
+          "claimedAt": "2026-10-07T23:13:37.753239Z",
+          "enqueuedAt": "2026-10-07T23:13:36.727593+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-07T23:09:29.506706Z",
+          "providerWaitMs": 15306,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "34",
+        "subject_id": "290",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-07T23:13:55.457Z",
+        "available_at": "2026-10-07T23:13:37.077Z",
+        "created_at": "2026-10-07T23:13:37.077Z",
+        "updated_at": "2026-10-07T23:13:55.989Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "35",
+        "subject_id": "291",
+        "admission_id": "795a7619-ae40-4511-8e47-cde5c28618d8",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-07T23:18:33.650Z",
+        "available_at": "2026-10-07T23:18:32.609Z",
+        "created_at": "2026-10-07T23:18:32.609Z",
+        "updated_at": "2026-10-07T23:18:34.897Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 159,
+          "claimedAt": "2026-10-07T23:18:33.666711Z",
+          "enqueuedAt": "2026-10-07T23:18:32.627642+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-07T23:09:29.506706Z",
+          "providerWaitMs": null,
+          "providerSubmitMs": 0
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "36",
+        "subject_id": "291",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-07T23:18:35.290Z",
+        "available_at": "2026-10-07T23:18:33.028Z",
+        "created_at": "2026-10-07T23:18:33.028Z",
+        "updated_at": "2026-10-07T23:18:35.822Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "37",
+        "subject_id": "292",
+        "admission_id": "1fd861b5-c0ea-4b27-97d1-b17907167ece",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-07T23:20:11.702Z",
+        "available_at": "2026-10-07T23:20:10.630Z",
+        "created_at": "2026-10-07T23:20:10.630Z",
+        "updated_at": "2026-10-07T23:20:13.562Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 162,
+          "claimedAt": "2026-10-07T23:20:11.712751Z",
+          "enqueuedAt": "2026-10-07T23:20:10.644437+00:00",
+          "normalizeMs": 18,
+          "workerBootAt": "2026-10-07T23:09:29.506706Z",
+          "providerWaitMs": null,
+          "providerSubmitMs": 349
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "38",
+        "subject_id": "292",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-07T23:20:13.924Z",
+        "available_at": "2026-10-07T23:20:10.975Z",
+        "created_at": "2026-10-07T23:20:10.975Z",
+        "updated_at": "2026-10-07T23:20:14.458Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "39",
+        "subject_id": "295",
+        "admission_id": "5678ad8a-1e36-43da-9dae-fa81fa8aaba4",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-07T23:43:37.970Z",
+        "available_at": "2026-10-07T23:43:35.166Z",
+        "created_at": "2026-10-07T23:43:35.166Z",
+        "updated_at": "2026-10-07T23:43:39.358Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 285,
+          "claimedAt": "2026-10-07T23:43:37.984317Z",
+          "enqueuedAt": "2026-10-07T23:43:35.177742+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-07T23:43:36.802139Z",
+          "providerWaitMs": 0,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "40",
+        "subject_id": "295",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-07T23:43:39.732Z",
+        "available_at": "2026-10-07T23:43:35.526Z",
+        "created_at": "2026-10-07T23:43:35.526Z",
+        "updated_at": "2026-10-07T23:43:40.264Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "41",
+        "subject_id": "296",
+        "admission_id": "c2e5e0b5-cf23-4c86-898d-689188a4caa3",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T01:28:30.543Z",
+        "available_at": "2026-10-08T01:28:27.551Z",
+        "created_at": "2026-10-08T01:28:27.551Z",
+        "updated_at": "2026-10-08T01:28:43.087Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 336,
+          "claimedAt": "2026-10-08T01:28:30.557992Z",
+          "enqueuedAt": "2026-10-08T01:28:27.569817+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T01:28:29.342339Z",
+          "providerWaitMs": 9531,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "42",
+        "subject_id": "296",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T01:28:43.459Z",
+        "available_at": "2026-10-08T01:28:27.948Z",
+        "created_at": "2026-10-08T01:28:27.948Z",
+        "updated_at": "2026-10-08T01:28:43.989Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "43",
+        "subject_id": "297",
+        "admission_id": "1f36df69-b702-481f-8845-2280cbd4aca9",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T01:36:39.722Z",
+        "available_at": "2026-10-08T01:36:38.647Z",
+        "created_at": "2026-10-08T01:36:38.647Z",
+        "updated_at": "2026-10-08T01:36:41.436Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 136,
+          "claimedAt": "2026-10-08T01:36:39.737156Z",
+          "enqueuedAt": "2026-10-08T01:36:38.655392+00:00",
+          "normalizeMs": 14,
+          "workerBootAt": "2026-10-08T01:28:29.342339Z",
+          "providerWaitMs": null,
+          "providerSubmitMs": 196
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "44",
+        "subject_id": "297",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T01:36:41.803Z",
+        "available_at": "2026-10-08T01:36:39.025Z",
+        "created_at": "2026-10-08T01:36:39.025Z",
+        "updated_at": "2026-10-08T01:36:42.331Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "45",
+        "subject_id": "298",
+        "admission_id": "f8ee8d2a-bf5d-4bcc-83d0-f63bd94a6c0e",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T02:29:01.857Z",
+        "available_at": "2026-10-08T02:28:58.876Z",
+        "created_at": "2026-10-08T02:28:58.876Z",
+        "updated_at": "2026-10-08T02:29:10.468Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 319,
+          "claimedAt": "2026-10-08T02:29:01.876497Z",
+          "enqueuedAt": "2026-10-08T02:28:58.898011+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T02:29:00.634096Z",
+          "providerWaitMs": 5552,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "46",
+        "subject_id": "298",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T02:29:10.856Z",
+        "available_at": "2026-10-08T02:28:59.284Z",
+        "created_at": "2026-10-08T02:28:59.284Z",
+        "updated_at": "2026-10-08T02:29:11.427Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "47",
+        "subject_id": "300",
+        "admission_id": "702e1ec5-69bd-401a-bd73-ce932209974a",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T02:31:32.518Z",
+        "available_at": "2026-10-08T02:31:31.479Z",
+        "created_at": "2026-10-08T02:31:31.479Z",
+        "updated_at": "2026-10-08T02:31:53.424Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 390,
+          "claimedAt": "2026-10-08T02:31:32.533425Z",
+          "enqueuedAt": "2026-10-08T02:31:31.492025+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T02:29:00.634096Z",
+          "providerWaitMs": 9527,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "48",
+        "subject_id": "300",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T02:31:53.817Z",
+        "available_at": "2026-10-08T02:31:31.866Z",
+        "created_at": "2026-10-08T02:31:31.866Z",
+        "updated_at": "2026-10-08T02:31:54.392Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "49",
+        "subject_id": "301",
+        "admission_id": "831803cf-2ac6-4ef9-88ab-f164f99ed0b8",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T02:44:14.580Z",
+        "available_at": "2026-10-08T02:44:11.895Z",
+        "created_at": "2026-10-08T02:44:11.895Z",
+        "updated_at": "2026-10-08T02:44:15.982Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 289,
+          "claimedAt": "2026-10-08T02:44:14.591045Z",
+          "enqueuedAt": "2026-10-08T02:44:11.906746+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T02:44:13.449571Z",
+          "providerWaitMs": 0,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "50",
+        "subject_id": "301",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T02:44:16.369Z",
+        "available_at": "2026-10-08T02:44:12.269Z",
+        "created_at": "2026-10-08T02:44:12.269Z",
+        "updated_at": "2026-10-08T02:44:16.904Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "51",
+        "subject_id": "302",
+        "admission_id": "21900841-11ee-4fed-9acd-2ed69bbe20e0",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T03:16:06.341Z",
+        "available_at": "2026-10-08T03:16:04.096Z",
+        "created_at": "2026-10-08T03:16:04.096Z",
+        "updated_at": "2026-10-08T03:16:07.907Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 442,
+          "claimedAt": "2026-10-08T03:16:06.356326Z",
+          "enqueuedAt": "2026-10-08T03:16:04.114066+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T03:16:05.319248Z",
+          "providerWaitMs": 0,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "52",
+        "subject_id": "302",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T03:16:08.291Z",
+        "available_at": "2026-10-08T03:16:04.478Z",
+        "created_at": "2026-10-08T03:16:04.478Z",
+        "updated_at": "2026-10-08T03:16:08.837Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "53",
+        "subject_id": "303",
+        "admission_id": "92335014-00d7-45de-8e71-9949fe142d57",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T03:30:06.573Z",
+        "available_at": "2026-10-08T03:30:04.000Z",
+        "created_at": "2026-10-08T03:30:04.000Z",
+        "updated_at": "2026-10-08T03:30:08.294Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 522,
+          "claimedAt": "2026-10-08T03:30:06.587651Z",
+          "enqueuedAt": "2026-10-08T03:30:04.015632+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T03:30:05.531730Z",
+          "providerWaitMs": 0,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "54",
+        "subject_id": "303",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T03:30:08.674Z",
+        "available_at": "2026-10-08T03:30:04.402Z",
+        "created_at": "2026-10-08T03:30:04.402Z",
+        "updated_at": "2026-10-08T03:30:09.211Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "55",
+        "subject_id": "304",
+        "admission_id": "e73bfb0a-ec5d-478d-a562-41d5b86e42af",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T03:44:11.808Z",
+        "available_at": "2026-10-08T03:44:09.057Z",
+        "created_at": "2026-10-08T03:44:09.057Z",
+        "updated_at": "2026-10-08T03:44:13.458Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 479,
+          "claimedAt": "2026-10-08T03:44:11.825102Z",
+          "enqueuedAt": "2026-10-08T03:44:09.070087+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T03:44:10.672070Z",
+          "providerWaitMs": 0,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "56",
+        "subject_id": "304",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T03:44:13.834Z",
+        "available_at": "2026-10-08T03:44:09.437Z",
+        "created_at": "2026-10-08T03:44:09.437Z",
+        "updated_at": "2026-10-08T03:44:14.376Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "57",
+        "subject_id": "305",
+        "admission_id": "bc7e3f7e-d708-49f2-a3db-de68a37c39c7",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T04:05:30.872Z",
+        "available_at": "2026-10-08T04:05:28.150Z",
+        "created_at": "2026-10-08T04:05:28.150Z",
+        "updated_at": "2026-10-08T04:05:52.259Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 484,
+          "claimedAt": "2026-10-08T04:05:30.886855Z",
+          "enqueuedAt": "2026-10-08T04:05:28.16864+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T04:05:29.726303Z",
+          "providerWaitMs": 8179,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "58",
+        "subject_id": "305",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T04:05:52.645Z",
+        "available_at": "2026-10-08T04:05:28.579Z",
+        "created_at": "2026-10-08T04:05:28.579Z",
+        "updated_at": "2026-10-08T04:05:53.184Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "59",
+        "subject_id": "307",
+        "admission_id": "fceeb315-7e06-44a7-9f89-f4f49dc472e8",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T04:34:49.070Z",
+        "available_at": "2026-10-08T04:34:46.359Z",
+        "created_at": "2026-10-08T04:34:46.359Z",
+        "updated_at": "2026-10-08T04:34:51.318Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 309,
+          "claimedAt": "2026-10-08T04:34:49.087071Z",
+          "enqueuedAt": "2026-10-08T04:34:46.37129+00:00",
+          "normalizeMs": 49,
+          "workerBootAt": "2026-10-08T04:34:47.929580Z",
+          "providerWaitMs": null,
+          "providerSubmitMs": 590
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "60",
+        "subject_id": "307",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T04:34:51.708Z",
+        "available_at": "2026-10-08T04:34:46.750Z",
+        "created_at": "2026-10-08T04:34:46.750Z",
+        "updated_at": "2026-10-08T04:34:52.249Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "61",
+        "subject_id": "308",
+        "admission_id": "bd9ee082-b718-4e2d-ab80-e97f2ddf9ebf",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T04:36:10.053Z",
+        "available_at": "2026-10-08T04:36:08.978Z",
+        "created_at": "2026-10-08T04:36:08.978Z",
+        "updated_at": "2026-10-08T04:36:32.714Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 428,
+          "claimedAt": "2026-10-08T04:36:10.063520Z",
+          "enqueuedAt": "2026-10-08T04:36:08.990605+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T04:34:47.929580Z",
+          "providerWaitMs": 6824,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "62",
+        "subject_id": "308",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T04:36:33.102Z",
+        "available_at": "2026-10-08T04:36:09.384Z",
+        "created_at": "2026-10-08T04:36:09.384Z",
+        "updated_at": "2026-10-08T04:36:33.664Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      },
+      {
+        "id": "63",
+        "subject_id": "309",
+        "admission_id": "1bc34761-9cde-4af5-b757-5d0c7a86ef29",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T05:51:32.802Z",
+        "available_at": "2026-10-08T05:51:30.454Z",
+        "created_at": "2026-10-08T05:51:30.454Z",
+        "updated_at": "2026-10-08T05:51:34.438Z",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 433,
+          "claimedAt": "2026-10-08T05:51:32.818059Z",
+          "enqueuedAt": "2026-10-08T05:51:30.47006+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-08T05:51:31.757655Z",
+          "providerWaitMs": 0,
+          "providerSubmitMs": null
+        },
+        "outcome": "released",
+        "action": null,
+        "reason": null
+      },
+      {
+        "id": "64",
+        "subject_id": "309",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-08T05:51:34.833Z",
+        "available_at": "2026-10-08T05:51:30.950Z",
+        "created_at": "2026-10-08T05:51:30.950Z",
+        "updated_at": "2026-10-08T05:51:35.389Z",
+        "timings": null,
+        "outcome": null,
+        "action": "skipped",
+        "reason": "covered_by_admission"
+      }
+    ],
+    "screening": [
+      {
+        "subject_id": "287",
+        "capability": "suitability.image",
+        "provider": "google.vision",
+        "model": "builtin/stable",
+        "owner_user_id": "30",
+        "status": "completed",
+        "digest_prefix": "f37be17c40a8",
+        "submitted_at": "2026-10-07T23:09:32.480Z",
+        "completed_at": "2026-10-07T23:09:32.480Z",
+        "created_at": "2026-10-07T23:09:32.480Z",
+        "updated_at": "2026-10-07T23:09:32.480Z",
+        "coverage": {
+          "kind": "image",
+          "complete": true,
+          "framesTotal": 1,
+          "framesScreened": 1,
+          "providerImages": 1,
+          "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+        }
+      },
+      {
+        "subject_id": "288",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "30",
+        "status": "completed",
+        "digest_prefix": "7c1d56da0689",
+        "submitted_at": "2026-10-07T23:11:04.645Z",
+        "completed_at": "2026-10-07T23:11:20.036Z",
+        "created_at": "2026-10-07T23:11:03.559Z",
+        "updated_at": "2026-10-07T23:11:20.037Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 6,
+          "complete": true,
+          "maxGapMs": 1147,
+          "shortfall": null,
+          "durationMs": 6481,
+          "lastOffsetMs": 5453,
+          "segmentEndMs": 6520,
+          "firstOffsetMs": 289,
+          "durationSource": "mp4_mvhd",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      },
+      {
+        "subject_id": "290",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "30",
+        "status": "completed",
+        "digest_prefix": "9dc0f6d83a6e",
+        "submitted_at": "2026-10-07T23:13:39.629Z",
+        "completed_at": "2026-10-07T23:13:54.927Z",
+        "created_at": "2026-10-07T23:13:39.024Z",
+        "updated_at": "2026-10-07T23:13:54.927Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 5,
+          "complete": true,
+          "maxGapMs": 1169,
+          "shortfall": null,
+          "durationMs": 6000,
+          "lastOffsetMs": 5511,
+          "segmentEndMs": 5958,
+          "firstOffsetMs": 947,
+          "durationSource": "webm_info_duration",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      },
+      {
+        "subject_id": "291",
+        "capability": "suitability.image",
+        "provider": "google.vision",
+        "model": "builtin/stable",
+        "owner_user_id": "30",
+        "status": "completed",
+        "digest_prefix": "f37be17c40a8",
+        "submitted_at": "2026-10-07T23:09:32.480Z",
+        "completed_at": "2026-10-07T23:09:32.480Z",
+        "created_at": "2026-10-07T23:09:32.480Z",
+        "updated_at": "2026-10-07T23:09:32.480Z",
+        "coverage": {
+          "kind": "image",
+          "complete": true,
+          "framesTotal": 1,
+          "framesScreened": 1,
+          "providerImages": 1,
+          "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+        }
+      },
+      {
+        "subject_id": "292",
+        "capability": "suitability.image",
+        "provider": "google.vision",
+        "model": "builtin/stable",
+        "owner_user_id": "30",
+        "status": "completed",
+        "digest_prefix": "aea03646ad92",
+        "submitted_at": "2026-10-07T23:20:13.415Z",
+        "completed_at": "2026-10-07T23:20:13.415Z",
+        "created_at": "2026-10-07T23:20:13.416Z",
+        "updated_at": "2026-10-07T23:20:13.416Z",
+        "coverage": {
+          "kind": "image",
+          "complete": true,
+          "framesTotal": 1,
+          "framesScreened": 1,
+          "providerImages": 1,
+          "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+        }
+      },
+      {
+        "subject_id": "295",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "30",
+        "status": "completed",
+        "digest_prefix": "9dc0f6d83a6e",
+        "submitted_at": "2026-10-07T23:13:39.629Z",
+        "completed_at": "2026-10-07T23:13:54.927Z",
+        "created_at": "2026-10-07T23:13:39.024Z",
+        "updated_at": "2026-10-07T23:13:54.927Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 5,
+          "complete": true,
+          "maxGapMs": 1169,
+          "shortfall": null,
+          "durationMs": 6000,
+          "lastOffsetMs": 5511,
+          "segmentEndMs": 5958,
+          "firstOffsetMs": 947,
+          "durationSource": "webm_info_duration",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      },
+      {
+        "subject_id": "296",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "28",
+        "status": "completed",
+        "digest_prefix": "60f95dd4e2b1",
+        "submitted_at": "2026-10-08T01:28:33.424Z",
+        "completed_at": "2026-10-08T01:28:42.945Z",
+        "created_at": "2026-10-08T01:28:32.164Z",
+        "updated_at": "2026-10-08T01:28:42.946Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 6,
+          "complete": true,
+          "maxGapMs": 1143,
+          "shortfall": null,
+          "durationMs": 6416,
+          "lastOffsetMs": 5884,
+          "segmentEndMs": 6375,
+          "firstOffsetMs": 783,
+          "durationSource": "mp4_mvhd",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      },
+      {
+        "subject_id": "297",
+        "capability": "suitability.image",
+        "provider": "google.vision",
+        "model": "builtin/stable",
+        "owner_user_id": "28",
+        "status": "completed",
+        "digest_prefix": "36182f8d8c15",
+        "submitted_at": "2026-10-08T01:36:41.295Z",
+        "completed_at": "2026-10-08T01:36:41.295Z",
+        "created_at": "2026-10-08T01:36:41.295Z",
+        "updated_at": "2026-10-08T01:36:41.295Z",
+        "coverage": {
+          "kind": "image",
+          "complete": true,
+          "framesTotal": 1,
+          "framesScreened": 1,
+          "providerImages": 1,
+          "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+        }
+      },
+      {
+        "subject_id": "298",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "28",
+        "status": "completed",
+        "digest_prefix": "8462712b0ebf",
+        "submitted_at": "2026-10-08T02:29:04.783Z",
+        "completed_at": "2026-10-08T02:29:10.326Z",
+        "created_at": "2026-10-08T02:29:03.546Z",
+        "updated_at": "2026-10-08T02:29:10.326Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 6,
+          "complete": true,
+          "maxGapMs": 1060,
+          "shortfall": null,
+          "durationMs": 5958,
+          "lastOffsetMs": 5734,
+          "segmentEndMs": 5917,
+          "firstOffsetMs": 900,
+          "durationSource": "mp4_mvhd",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      },
+      {
+        "subject_id": "300",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "28",
+        "status": "completed",
+        "digest_prefix": "5bbac1d5703c",
+        "submitted_at": "2026-10-08T02:31:43.760Z",
+        "completed_at": "2026-10-08T02:31:53.275Z",
+        "created_at": "2026-10-08T02:31:34.047Z",
+        "updated_at": "2026-10-08T02:31:53.276Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 16,
+          "complete": true,
+          "maxGapMs": 1198,
+          "shortfall": null,
+          "durationMs": 16066,
+          "lastOffsetMs": 15461,
+          "segmentEndMs": 16099,
+          "firstOffsetMs": 181,
+          "durationSource": "mp4_mvhd",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      },
+      {
+        "subject_id": "301",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "28",
+        "status": "completed",
+        "digest_prefix": "60f95dd4e2b1",
+        "submitted_at": "2026-10-08T01:28:33.424Z",
+        "completed_at": "2026-10-08T01:28:42.945Z",
+        "created_at": "2026-10-08T01:28:32.164Z",
+        "updated_at": "2026-10-08T01:28:42.946Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 6,
+          "complete": true,
+          "maxGapMs": 1143,
+          "shortfall": null,
+          "durationMs": 6416,
+          "lastOffsetMs": 5884,
+          "segmentEndMs": 6375,
+          "firstOffsetMs": 783,
+          "durationSource": "mp4_mvhd",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      },
+      {
+        "subject_id": "302",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "28",
+        "status": "completed",
+        "digest_prefix": "5bbac1d5703c",
+        "submitted_at": "2026-10-08T02:31:43.760Z",
+        "completed_at": "2026-10-08T02:31:53.275Z",
+        "created_at": "2026-10-08T02:31:34.047Z",
+        "updated_at": "2026-10-08T02:31:53.276Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 16,
+          "complete": true,
+          "maxGapMs": 1198,
+          "shortfall": null,
+          "durationMs": 16066,
+          "lastOffsetMs": 15461,
+          "segmentEndMs": 16099,
+          "firstOffsetMs": 181,
+          "durationSource": "mp4_mvhd",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      },
+      {
+        "subject_id": "303",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "28",
+        "status": "completed",
+        "digest_prefix": "5bbac1d5703c",
+        "submitted_at": "2026-10-08T02:31:43.760Z",
+        "completed_at": "2026-10-08T02:31:53.275Z",
+        "created_at": "2026-10-08T02:31:34.047Z",
+        "updated_at": "2026-10-08T02:31:53.276Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 16,
+          "complete": true,
+          "maxGapMs": 1198,
+          "shortfall": null,
+          "durationMs": 16066,
+          "lastOffsetMs": 15461,
+          "segmentEndMs": 16099,
+          "firstOffsetMs": 181,
+          "durationSource": "mp4_mvhd",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      },
+      {
+        "subject_id": "304",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "28",
+        "status": "completed",
+        "digest_prefix": "5bbac1d5703c",
+        "submitted_at": "2026-10-08T02:31:43.760Z",
+        "completed_at": "2026-10-08T02:31:53.275Z",
+        "created_at": "2026-10-08T02:31:34.047Z",
+        "updated_at": "2026-10-08T02:31:53.276Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 16,
+          "complete": true,
+          "maxGapMs": 1198,
+          "shortfall": null,
+          "durationMs": 16066,
+          "lastOffsetMs": 15461,
+          "segmentEndMs": 16099,
+          "firstOffsetMs": 181,
+          "durationSource": "mp4_mvhd",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      },
+      {
+        "subject_id": "305",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "28",
+        "status": "completed",
+        "digest_prefix": "67a294b4584a",
+        "submitted_at": "2026-10-08T04:05:43.945Z",
+        "completed_at": "2026-10-08T04:05:52.115Z",
+        "created_at": "2026-10-08T04:05:32.665Z",
+        "updated_at": "2026-10-08T04:05:52.116Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 17,
+          "complete": true,
+          "maxGapMs": 1191,
+          "shortfall": null,
+          "durationMs": 16066,
+          "lastOffsetMs": 15775,
+          "segmentEndMs": 16099,
+          "firstOffsetMs": 68,
+          "durationSource": "mp4_mvhd",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      },
+      {
+        "subject_id": "307",
+        "capability": "suitability.image",
+        "provider": "google.vision",
+        "model": "builtin/stable",
+        "owner_user_id": "30",
+        "status": "completed",
+        "digest_prefix": "5f41b7c889bc",
+        "submitted_at": "2026-10-08T04:34:51.176Z",
+        "completed_at": "2026-10-08T04:34:51.176Z",
+        "created_at": "2026-10-08T04:34:51.177Z",
+        "updated_at": "2026-10-08T04:34:51.177Z",
+        "coverage": {
+          "kind": "image",
+          "complete": true,
+          "framesTotal": 1,
+          "framesScreened": 1,
+          "providerImages": 1,
+          "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+        }
+      },
+      {
+        "subject_id": "308",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "30",
+        "status": "completed",
+        "digest_prefix": "89e7d0369f08",
+        "submitted_at": "2026-10-08T04:36:25.752Z",
+        "completed_at": "2026-10-08T04:36:32.568Z",
+        "created_at": "2026-10-08T04:36:11.809Z",
+        "updated_at": "2026-10-08T04:36:32.569Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 5,
+          "complete": true,
+          "maxGapMs": 1093,
+          "shortfall": null,
+          "durationMs": 5241,
+          "lastOffsetMs": 4383,
+          "segmentEndMs": 5208,
+          "firstOffsetMs": 520,
+          "durationSource": "mp4_mvhd",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      },
+      {
+        "subject_id": "309",
+        "capability": "suitability.video",
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "owner_user_id": "28",
+        "status": "completed",
+        "digest_prefix": "67a294b4584a",
+        "submitted_at": "2026-10-08T04:05:43.945Z",
+        "completed_at": "2026-10-08T04:05:52.115Z",
+        "created_at": "2026-10-08T04:05:32.665Z",
+        "updated_at": "2026-10-08T04:05:52.116Z",
+        "coverage": {
+          "kind": "provider_frames",
+          "frames": 17,
+          "complete": true,
+          "maxGapMs": 1191,
+          "shortfall": null,
+          "durationMs": 16066,
+          "lastOffsetMs": 15775,
+          "segmentEndMs": 16099,
+          "firstOffsetMs": 68,
+          "durationSource": "mp4_mvhd",
+          "segmentStartMs": 0,
+          "durationUnknown": false
+        }
+      }
+    ],
+    "outbox": [
+      {
+        "id": "3",
+        "admission_id": "dbe16474-8784-4433-92c0-d8294c9495cf",
+        "subject_id": "287",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-07T23:09:32.680Z",
+        "available_at": "2026-10-07T23:09:32.680Z",
+        "attempts": 1,
+        "done_at": "2026-10-07T23:09:33.498Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "4",
+        "admission_id": "13379bd7-2ec0-40fc-804e-20f659ff1a4b",
+        "subject_id": "288",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-07T23:11:20.221Z",
+        "available_at": "2026-10-07T23:11:20.221Z",
+        "attempts": 1,
+        "done_at": "2026-10-07T23:11:20.975Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "5",
+        "admission_id": "ecd2aeab-f8ae-4705-8d50-4b686435cb08",
+        "subject_id": "290",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-07T23:13:55.144Z",
+        "available_at": "2026-10-07T23:13:55.144Z",
+        "attempts": 1,
+        "done_at": "2026-10-07T23:13:55.699Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "6",
+        "admission_id": "795a7619-ae40-4511-8e47-cde5c28618d8",
+        "subject_id": "291",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-07T23:18:34.954Z",
+        "available_at": "2026-10-07T23:18:34.954Z",
+        "attempts": 1,
+        "done_at": "2026-10-07T23:18:36.145Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "7",
+        "admission_id": "1fd861b5-c0ea-4b27-97d1-b17907167ece",
+        "subject_id": "292",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-07T23:20:13.605Z",
+        "available_at": "2026-10-07T23:20:13.605Z",
+        "attempts": 1,
+        "done_at": "2026-10-07T23:20:14.169Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "8",
+        "admission_id": "5678ad8a-1e36-43da-9dae-fa81fa8aaba4",
+        "subject_id": "295",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-07T23:43:39.419Z",
+        "available_at": "2026-10-07T23:43:39.419Z",
+        "attempts": 1,
+        "done_at": "2026-10-07T23:43:40.770Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "9",
+        "admission_id": "c2e5e0b5-cf23-4c86-898d-689188a4caa3",
+        "subject_id": "296",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-08T01:28:43.150Z",
+        "available_at": "2026-10-08T01:28:43.150Z",
+        "attempts": 1,
+        "done_at": "2026-10-08T01:28:44.486Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "10",
+        "admission_id": "1f36df69-b702-481f-8845-2280cbd4aca9",
+        "subject_id": "297",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-08T01:36:41.495Z",
+        "available_at": "2026-10-08T01:36:41.495Z",
+        "attempts": 1,
+        "done_at": "2026-10-08T01:36:42.212Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "11",
+        "admission_id": "f8ee8d2a-bf5d-4bcc-83d0-f63bd94a6c0e",
+        "subject_id": "298",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-08T02:29:10.539Z",
+        "available_at": "2026-10-08T02:29:10.539Z",
+        "attempts": 1,
+        "done_at": "2026-10-08T02:29:11.689Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "12",
+        "admission_id": "702e1ec5-69bd-401a-bd73-ce932209974a",
+        "subject_id": "300",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-08T02:31:53.497Z",
+        "available_at": "2026-10-08T02:31:53.497Z",
+        "attempts": 1,
+        "done_at": "2026-10-08T02:31:54.698Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "13",
+        "admission_id": "831803cf-2ac6-4ef9-88ab-f164f99ed0b8",
+        "subject_id": "301",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-08T02:44:16.053Z",
+        "available_at": "2026-10-08T02:44:16.053Z",
+        "attempts": 1,
+        "done_at": "2026-10-08T02:44:16.494Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "14",
+        "admission_id": "21900841-11ee-4fed-9acd-2ed69bbe20e0",
+        "subject_id": "302",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-08T03:16:07.977Z",
+        "available_at": "2026-10-08T03:16:07.977Z",
+        "attempts": 1,
+        "done_at": "2026-10-08T03:16:08.755Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "15",
+        "admission_id": "92335014-00d7-45de-8e71-9949fe142d57",
+        "subject_id": "303",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-08T03:30:08.358Z",
+        "available_at": "2026-10-08T03:30:08.358Z",
+        "attempts": 1,
+        "done_at": "2026-10-08T03:30:09.618Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "16",
+        "admission_id": "e73bfb0a-ec5d-478d-a562-41d5b86e42af",
+        "subject_id": "304",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-08T03:44:13.519Z",
+        "available_at": "2026-10-08T03:44:13.519Z",
+        "attempts": 1,
+        "done_at": "2026-10-08T03:44:14.643Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "17",
+        "admission_id": "bc7e3f7e-d708-49f2-a3db-de68a37c39c7",
+        "subject_id": "305",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-08T04:05:52.330Z",
+        "available_at": "2026-10-08T04:05:52.330Z",
+        "attempts": 1,
+        "done_at": "2026-10-08T04:05:53.377Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "18",
+        "admission_id": "fceeb315-7e06-44a7-9f89-f4f49dc472e8",
+        "subject_id": "307",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-08T04:34:51.395Z",
+        "available_at": "2026-10-08T04:34:51.395Z",
+        "attempts": 1,
+        "done_at": "2026-10-08T04:34:51.976Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "19",
+        "admission_id": "bd9ee082-b718-4e2d-ab80-e97f2ddf9ebf",
+        "subject_id": "308",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-08T04:36:32.791Z",
+        "available_at": "2026-10-08T04:36:32.791Z",
+        "attempts": 1,
+        "done_at": "2026-10-08T04:36:33.173Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      },
+      {
+        "id": "20",
+        "admission_id": "1bc34761-9cde-4af5-b757-5d0c7a86ef29",
+        "subject_id": "309",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-08T05:51:34.509Z",
+        "available_at": "2026-10-08T05:51:34.509Z",
+        "attempts": 1,
+        "done_at": "2026-10-08T05:51:35.076Z",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      }
+    ],
+    "a7_inbox": [
+      {
+        "id": "1912",
+        "user_id": 28,
+        "actor_id": 30,
+        "event_type": "direct_message_received",
+        "status": "read",
+        "target_type": "main_message",
+        "target_id": "307",
+        "idempotency_key": "dm:307:28",
+        "created_at": "2026-10-08T04:34:51.367Z",
+        "read_at": null,
+        "resolved_at": null
+      },
+      {
+        "id": "1913",
+        "user_id": 28,
+        "actor_id": 30,
+        "event_type": "direct_message_received",
+        "status": "read",
+        "target_type": "main_message",
+        "target_id": "308",
+        "idempotency_key": "dm:308:28",
+        "created_at": "2026-10-08T04:36:32.763Z",
+        "read_at": null,
+        "resolved_at": null
+      }
+    ],
+    "a7_push": [
+      {
+        "id": "179",
+        "event_id": "1912",
+        "user_id": "28",
+        "category": "directMessages",
+        "state": "accepted",
+        "attempts": 1,
+        "created_at": "2026-10-08T04:34:52.613Z",
+        "accepted_at": "2026-10-08T04:34:54.341Z",
+        "terminal_at": "2026-10-08T04:34:54.341Z",
+        "updated_at": "2026-10-08T04:34:54.341Z",
+        "terminal_reason": "accepted",
+        "last_error_code": null,
+        "outcome_uncertain": false,
+        "has_provider_receipt": true,
+        "platform": "ios",
+        "provider": "apns",
+        "environment": "development",
+        "protocol": 2
+      },
+      {
+        "id": "180",
+        "event_id": "1913",
+        "user_id": "28",
+        "category": "directMessages",
+        "state": "accepted",
+        "attempts": 1,
+        "created_at": "2026-10-08T04:36:33.792Z",
+        "accepted_at": "2026-10-08T04:36:34.990Z",
+        "terminal_at": "2026-10-08T04:36:34.990Z",
+        "updated_at": "2026-10-08T04:36:34.990Z",
+        "terminal_reason": "accepted",
+        "last_error_code": null,
+        "outcome_uncertain": false,
+        "has_provider_receipt": true,
+        "platform": "ios",
+        "provider": "apns",
+        "environment": "development",
+        "protocol": 2
+      }
+    ],
+    "a7_jobs": [
+      {
+        "message_id": "307",
+        "user_id": "30",
+        "created_at": "2026-10-08T04:34:51.318Z",
+        "expires_at": "2026-10-08T08:34:51.318Z",
+        "state": "done",
+        "attempts": 1,
+        "next_attempt_at": "2026-10-08T04:35:32.578Z",
+        "last_error_code": null
+      },
+      {
+        "message_id": "308",
+        "user_id": "30",
+        "created_at": "2026-10-08T04:36:32.714Z",
+        "expires_at": "2026-10-08T08:36:32.714Z",
+        "state": "done",
+        "attempts": 1,
+        "next_attempt_at": "2026-10-08T04:37:13.754Z",
+        "last_error_code": null
+      }
+    ],
+    "android_a7_messages": [],
+    "android_a7_receipts": [],
+    "android_a7_admissions": [],
+    "known_extra_sends": [
+      {
+        "id": "302",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T03:16:04.075Z",
+        "operation_prefix": "77fa19ca",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "303",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T03:30:03.978Z",
+        "operation_prefix": "f8575137",
+        "same_operation_rows": "1"
+      },
+      {
+        "id": "304",
+        "thread_id": "2",
+        "sender_id": "28",
+        "created_at": "2026-10-08T03:44:09.035Z",
+        "operation_prefix": "c378d9aa",
+        "same_operation_rows": "1"
+      }
+    ],
+    "fixture_accounts": [
+      {
+        "id": 50,
+        "is_minor": false,
+        "age_band": "35_44",
+        "has_profile_picture": false,
+        "has_banner_picture": false,
+        "has_background": false,
+        "attached_installations": "0"
+      },
+      {
+        "id": 64,
+        "is_minor": false,
+        "age_band": "35_44",
+        "has_profile_picture": false,
+        "has_banner_picture": false,
+        "has_background": false,
+        "attached_installations": "0"
+      }
+    ],
+    "fixture_group": [
+      {
+        "thread_id": "208",
+        "user_id": "50",
+        "role": "member",
+        "closed_at": null
+      },
+      {
+        "thread_id": "208",
+        "user_id": "64",
+        "role": "member",
+        "closed_at": null
+      },
+      {
+        "thread_id": "209",
+        "user_id": "28",
+        "role": "member",
+        "closed_at": null
+      },
+      {
+        "thread_id": "209",
+        "user_id": "30",
+        "role": "owner",
+        "closed_at": null
+      },
+      {
+        "thread_id": "209",
+        "user_id": "54",
+        "role": "member",
+        "closed_at": null
+      }
+    ],
+    "fixture_verses": [
+      {
+        "id": 291,
+        "verse_id": 291,
+        "owner_user_id": "50",
+        "status": "active",
+        "visibility": "invite_only",
+        "is_predefined": false,
+        "template_key": "aesthetic_club",
+        "members": [
+          {
+            "id": 376,
+            "purged": false,
+            "user_id": 50,
+            "deactivated": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "029c3bd7-2a56-47cd-9973-25a0e94f9daa",
+            "status": "active",
+            "recipe_key": "reader",
+            "variant_key": "research_archive"
+          }
+        ]
+      },
+      {
+        "id": 292,
+        "verse_id": 292,
+        "owner_user_id": "50",
+        "status": "active",
+        "visibility": "invite_only",
+        "is_predefined": false,
+        "template_key": "aesthetic_club",
+        "members": [
+          {
+            "id": 377,
+            "purged": false,
+            "user_id": 50,
+            "deactivated": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "c64d0098-cdcd-428a-ba8a-49fc0cc6e72e",
+            "status": "active",
+            "recipe_key": "showcase_wall",
+            "variant_key": "artist_portfolio"
+          }
+        ]
+      },
+      {
+        "id": 293,
+        "verse_id": 293,
+        "owner_user_id": "50",
+        "status": "active",
+        "visibility": "invite_only",
+        "is_predefined": false,
+        "template_key": "aesthetic_club",
+        "members": [
+          {
+            "id": 378,
+            "purged": false,
+            "user_id": 50,
+            "deactivated": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "8578e5b3-de88-4003-946c-3460fe3db81b",
+            "status": "active",
+            "recipe_key": "channel_hub",
+            "variant_key": "public_community"
+          }
+        ]
+      },
+      {
+        "id": 294,
+        "verse_id": 294,
+        "owner_user_id": "50",
+        "status": "active",
+        "visibility": "invite_only",
+        "is_predefined": false,
+        "template_key": "aesthetic_club",
+        "members": [
+          {
+            "id": 379,
+            "purged": false,
+            "user_id": 50,
+            "deactivated": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "29c8bb2c-cc95-4e60-9fba-db0bdfbafb27",
+            "status": "active",
+            "recipe_key": "channel_hub",
+            "variant_key": "public_community"
+          }
+        ]
+      }
+    ],
+    "fixture_boards": []
+  }
+}

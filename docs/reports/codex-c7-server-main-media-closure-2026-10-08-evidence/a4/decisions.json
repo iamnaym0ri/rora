@@ -1,0 +1,252 @@
+{
+ "proof": "decisions",
+ "at": "2026-10-08T21:32:14.715Z",
+ "image": "public.ecr.aws/supabase/postgres:17.6.1.165",
+ "checks": [
+  {
+   "label": "claim fencing: another worker, an old attempt or a job of another admission cannot apply",
+   "pass": true,
+   "ms": 62,
+   "evidence": {
+    "fenced": "claim_lost"
+   }
+  },
+  {
+   "label": "policy must be active and named by the result; digests must match the admitted bytes",
+   "pass": true,
+   "ms": 16,
+   "evidence": {
+    "policy": "refused",
+    "digest": "refused",
+    "revision": "refused"
+   }
+  },
+  {
+   "label": "unscreened is never clean: pending -> retry (job available later), failed/missing -> hold, incomplete coverage -> hold",
+   "pass": true,
+   "ms": 61,
+   "evidence": {
+    "pending": "retry_scheduled",
+    "failed": "required_capability_unavailable",
+    "partial": "coverage_incomplete"
+   }
+  },
+  {
+   "label": "provider still working: 20 consecutive poll-retries leave the job claimable and unescalated; real failures keep the 8-attempt cap",
+   "pass": true,
+   "ms": 79,
+   "evidence": {
+    "polls": 20,
+    "attemptsAfterPolls": 0,
+    "escalatedAtAttempt": 8
+   }
+  },
+  {
+   "label": "decision.retryAfterSeconds accepts decimals (5.0 -> 5 s, 7.4 -> 8 s) and clamps to [5, 3600]",
+   "pass": true,
+   "ms": 91,
+   "evidence": {
+    "2": 5,
+    "5.0": 5,
+    "7.4": 8,
+    "99999.5": 3600,
+    "\"12.5\"": 13,
+    "\"soon\"": 60
+   }
+  },
+  {
+   "label": "service failures: fail_job backs off, then holds for a person (screening_unavailable) -- never released, never refused",
+   "pass": true,
+   "ms": 22,
+   "evidence": {
+    "state": "awaiting_review",
+    "hold_reason": "screening_unavailable"
+   }
+  },
+  {
+   "label": "a general classifier never produces a child-safety code: dropped, item held for a person, no case",
+   "pass": true,
+   "ms": 19,
+   "evidence": {
+    "codes": [
+     "adult_policy_violation",
+     "awaiting_human_review"
+    ],
+    "anomaly": "restricted_code_without_specialist"
+   }
+  },
+  {
+   "label": "human decisions are authoritative for their revision: a stale worker result cannot change them",
+   "pass": true,
+   "ms": 31,
+   "evidence": {
+    "worker": "admission_awaiting_review",
+    "human": "released",
+    "audit": 2
+   }
+  },
+  {
+   "label": "a worker never acts over a person's decision on the subject (actioned_by or humanClearedAt) or a human decision for the revision",
+   "pass": true,
+   "ms": 29,
+   "evidence": {
+    "actionedBy": "human_decision_preserved",
+    "humanClearedAt": "human_decision_preserved"
+   }
+  },
+  {
+   "label": "human decisions need a live session of an active privileged account",
+   "pass": true,
+   "ms": 17,
+   "evidence": {
+    "refused": 4
+   }
+  },
+  {
+   "label": "restricted-code guard: a moderator cannot clear; admin/root only through the restricted path; the worker changes nothing",
+   "pass": true,
+   "ms": 53,
+   "evidence": {
+    "mod": "refused",
+    "adminRestrictedPath": "released",
+    "openCase": "refused without restricted path"
+   }
+  },
+  {
+   "label": "decide_reviewed_post_v1: clear of a post with an open admission goes through the release path; restricted posts refused for every tier",
+   "pass": true,
+   "ms": 38,
+   "evidence": {
+    "routed": {
+     "state": "released",
+     "via": "decide_reviewed_post_v1"
+    },
+    "restricted": "refused (admin, mod)",
+    "unchanged": "visible"
+   }
+  },
+  {
+   "label": "API-shaped slot inserts succeed as service_role (PostgREST); forged inserts are refused (RMS02)",
+   "pass": true,
+   "ms": 41,
+   "evidence": {
+    "inserted": "0f2b0010-120f-4ad2-9369-c8a2034874ed",
+    "refused": {
+     "released": "RMS02",
+     "humanDecision": "RMS02",
+     "otherOwnersProfile": "RMS02",
+     "subjectNotKey": "RMS02",
+     "unlistedColumn": "RMS02",
+     "unlistedTable": "RMS02",
+     "slotWithoutTarget": "RMS02",
+     "messageSubject": "RMS02"
+    }
+   }
+  },
+  {
+   "label": "slot release: a profile picture waits in pending_target; release installs it; an older upload never overwrites a newer one",
+   "pass": true,
+   "ms": 35,
+   "evidence": {
+    "installed": "/media/owned/newer",
+    "supersede": true
+   }
+  },
+  {
+   "label": "one subject per slot: '<key>:<slot>' ids; the suffix must name the target's field; a banner never supersedes a pending profile picture",
+   "pass": true,
+   "ms": 32,
+   "evidence": {
+    "picture": "9301:profile_picture",
+    "banner": "9301:banner_picture",
+    "installed": {
+     "profile_picture": "/media/owned/pic",
+     "banner_picture": "/media/owned/banner"
+    }
+   }
+  },
+  {
+   "label": "Verse visual '<verseId>:hero' (path showcase.hero): installed into builder_config; a canonical Verse is left to the canonical writer (no VL018)",
+   "pass": true,
+   "ms": 43,
+   "evidence": {
+    "plain": {
+     "path": [
+      "showcase",
+      "hero"
+     ],
+     "table": "verses",
+     "installed": true,
+     "canonicalWriter": false,
+     "stagesPublished": 0
+    },
+    "canonical": {
+     "path": [
+      "showcase",
+      "hero"
+     ],
+     "table": "verses",
+     "installed": false,
+     "canonicalWriter": true,
+     "stagesPublished": 0
+    }
+   }
+  },
+  {
+   "label": "restricted slot admissions: a code in the admission itself (no state row, no case) blocks a moderator's clear; the restricted path records human_decision.restricted",
+   "pass": true,
+   "ms": 47,
+   "evidence": {
+    "workerHeld": "csam_match",
+    "modRefused": true,
+    "adminRestrictedPath": true,
+    "apiHeldRoot": "released"
+   }
+  },
+  {
+   "label": "group avatar slot (main_group_avatar): owner/admin seat only; release installs meta.avatarUrl and publishes the stage",
+   "pass": true,
+   "ms": 26,
+   "evidence": {
+    "installed": "/media/owned/266a1477-afcc-4278-bac1-48f455f6ebce",
+    "stage": "published"
+   }
+  },
+  {
+   "label": "upload stage lifetime: an open admission keeps its stage through an expired-claim pass; release publishes it; refusal returns it to cleanup",
+   "pass": true,
+   "ms": 25,
+   "evidence": {
+    "kept": "stored -> published",
+    "refused": "cleanup",
+    "unrelated": "cleanup"
+   }
+  }
+ ],
+ "restore": {
+  "errors": 0,
+  "catalog": {
+   "tables": 241,
+   "functions": 315,
+   "security_definer": 232,
+   "tables_with_acl": 236,
+   "storage_functions": 17,
+   "triggers": 165,
+   "policies": 163,
+   "rls_tables": 240,
+   "indexes": 779,
+   "storage_tables": 10
+  },
+  "expected": {
+   "tables": 241,
+   "functions": 315,
+   "triggers": 165,
+   "policies": 163,
+   "securityDefiner": 232
+  }
+ },
+ "passed": 19,
+ "failed": 0,
+ "result": "PASS",
+ "ms": 9208
+}

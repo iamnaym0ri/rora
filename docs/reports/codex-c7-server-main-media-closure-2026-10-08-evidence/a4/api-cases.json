@@ -1,0 +1,638 @@
+{
+ "proof": "msg-api",
+ "at": "2026-10-08T21:43:35.105Z",
+ "image": "public.ecr.aws/supabase/postgres:17.6.1.165",
+ "checks": [
+  {
+   "label": "C7 A4 isolation: internal Docker network, no published ports, external fetch refused before network",
+   "pass": true,
+   "ms": 90,
+   "evidence": {
+    "network": "rora-ms-msg-api-786607-mv02cpu6",
+    "containers": [
+     "rora-ms-msg-api-786607-mv02cpu6",
+     "rora-ms-msg-api-786607-mv02cpu6-rest"
+    ],
+    "internalNetwork": true,
+    "publishedPorts": 0,
+    "appGateway": "loopback ephemeral port",
+    "databaseRows": "synthetic only",
+    "externalFetchNegativeControl": "blocked",
+    "pushDispatcherStarted": false,
+    "providerStarted": false
+   }
+  },
+  {
+   "label": "text-only send: 201, delivered at creation (visible_at = created_at, microseconds), no envelope",
+   "pass": true,
+   "ms": 142,
+   "evidence": {
+    "id": 1,
+    "visibleAt": "2026-10-08T21:43:43.873+00:00"
+   }
+  },
+  {
+   "label": "media send: 201 numeric id (C5), held in the insert by the database, owner sees checking; no push job, no recipient unread",
+   "pass": true,
+   "ms": 259,
+   "evidence": {
+    "heldId": 2,
+    "admission": "6cdf9ecf-7ca3-4424-a0e6-7753d66ac77b",
+    "revision": "4468b4ac0d8f9256cade490fdf2f0066450de72059d8e173c490643a42b54ce0",
+    "origin": "api"
+   }
+  },
+  {
+   "label": "reads: the recipient never sees the held message (history or since); the sender sees it under review",
+   "pass": true,
+   "ms": 113,
+   "evidence": {
+    "recipientIds": [
+     1
+    ],
+    "senderSees": "under_review_notice"
+   }
+  },
+  {
+   "label": "GET /actions: the owner's held message is 200 committed with the admission state (not 410)",
+   "pass": true,
+   "ms": 67,
+   "evidence": null
+  },
+  {
+   "label": "cancel (cancel_client_operation_v1): unknown → cancelled; GET → 404 operation_cancelled; a later POST → 409 definite; the DB guard refuses the insert itself (RMS10)",
+   "pass": true,
+   "ms": 93,
+   "evidence": {
+    "guard": {
+     "code": "RMS10",
+     "message": "operation_cancelled"
+    }
+   }
+  },
+  {
+   "label": "audio: the bucket allowlist refuses it (typed 400 source:storage, definite); with audio allowed, the database holds it for a person",
+   "pass": true,
+   "ms": 119,
+   "evidence": {
+    "bucketAllowlist": [
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif",
+     "video/mp4",
+     "video/webm",
+     "video/quicktime"
+    ],
+    "refused": {
+     "code": "unsupported_media_type",
+     "message": "This file type can't be sent.",
+     "source": "storage",
+     "definite": true,
+     "operation": {
+      "state": "not_committed"
+     }
+    }
+   }
+  },
+  {
+   "label": "release (media_safety_release_v1) → the API's outbox drainer delivers once: seats, doorbell, inbox dm:<msg>:<seat>, unread signal; a second drain does nothing",
+   "pass": true,
+   "ms": 342,
+   "evidence": {
+    "outcome": "released",
+    "effects": [
+     "deliver",
+     "reopen_seats",
+     "signal_unread"
+    ],
+    "inboxKey": "dm:2:9302",
+    "visibleAt": "2026-10-08T21:43:44.602651+00:00"
+   }
+  },
+  {
+   "label": "after release: the recipient's since page delivers it once, nextSince is the database's visible_at string (microseconds), unread counts from release",
+   "pass": true,
+   "ms": 76,
+   "evidence": {
+    "nextSince": "2026-10-08T21:43:44.602651+00:00|2"
+   }
+  },
+  {
+   "label": "forward: a held source is not found; a released one is re-staged as the forwarder's object and admitted",
+   "pass": true,
+   "ms": 486,
+   "evidence": null
+  },
+  {
+   "label": "Look Into unread uses dm_thread_unread_counts_v1: a held Verse DM is nobody's unread",
+   "pass": true,
+   "ms": 62,
+   "evidence": null
+  },
+  {
+   "label": "profile picture: admitted into a pending slot (subject <userId>:profile_picture), live field unchanged, the owner sees it pending; release installs it and the drainer rings friends",
+   "pass": true,
+   "ms": 214,
+   "evidence": {
+    "admission": "265065c9-dac0-4449-b911-ed1742419cce",
+    "delivery": "slot",
+    "installed": "/media/owned/2ed5bca7-35e7-4818-aefa-bf26b8ab3ec6"
+   }
+  },
+  {
+   "label": "group avatar (D-001): owned by the creator, admitted (subject = thread id), meta.avatarUrl unset until release installs it",
+   "pass": true,
+   "ms": 170,
+   "evidence": {
+    "threadId": 1,
+    "installed": "/media/owned/47bf5883-778f-472f-82a7-db6c2b23e39e"
+   }
+  },
+  {
+   "label": "profile picture AND banner in one request: a banner never supersedes a pending picture; both install on release",
+   "pass": true,
+   "ms": 362,
+   "evidence": {
+    "subjects": [
+     "9302:profile_picture",
+     "9302:banner_picture"
+    ],
+    "installed": {
+     "profile_picture": "/media/owned/dda52ebb-e764-451b-8413-a9c8525355da",
+     "banner_picture": "/media/owned/ecd4ef64-557c-45c5-94da-7634575d5122"
+    }
+   }
+  },
+  {
+   "label": "account deletion census: every user column of the migrated schema is classified by the manifest",
+   "pass": true,
+   "ms": 12,
+   "evidence": {
+    "mediaSafetyTables": [
+     "client_operation_tombstones",
+     "media_admissions",
+     "media_screening_results"
+    ],
+    "wholeSchemaUnclassified": []
+   }
+  },
+  {
+   "label": "C7 A4 checking survives real thread/list/operation reads; held bytes and all delivery effects remain denied",
+   "pass": true,
+   "ms": 381,
+   "evidence": {
+    "messageId": 7,
+    "state": "checking",
+    "sendInitialState": "checking",
+    "observedStates": {
+     "ledger": "checking",
+     "thread": "checking",
+     "threadPreview": "checking",
+     "operation": "checking"
+    },
+    "ownerRailPreview": "absent (delivered messages only)",
+    "recipientHistory": "absent",
+    "recipientPreview": "absent",
+    "outsiderThread": 404,
+    "byteDenials": [
+     "recipient",
+     "outsider",
+     "anonymous"
+    ],
+    "effects": {
+     "outbox": 0,
+     "push": 0,
+     "inbox": 0,
+     "unread": 0
+    }
+   }
+  },
+  {
+   "label": "C7 A4 provider timeout: bounded failures become review, never refusal/release; all owner reads agree",
+   "pass": true,
+   "ms": 363,
+   "evidence": {
+    "messageId": 8,
+    "state": "awaiting_review",
+    "sendInitialState": "checking",
+    "observedStates": {
+     "ledger": "awaiting_review",
+     "thread": "awaiting_review",
+     "threadPreview": "awaiting_review",
+     "operation": "awaiting_review"
+    },
+    "ownerRailPreview": "absent (delivered messages only)",
+    "recipientHistory": "absent",
+    "recipientPreview": "absent",
+    "outsiderThread": 404,
+    "byteDenials": [
+     "recipient",
+     "outsider",
+     "anonymous"
+    ],
+    "effects": {
+     "outbox": 0,
+     "push": 0,
+     "inbox": 0,
+     "unread": 0
+    },
+    "attempts": 3,
+    "reason": "screening_unavailable"
+   }
+  },
+  {
+   "label": "C7 A4 provider error: actual decision function and owner API states; no recipient bytes or effects",
+   "pass": true,
+   "ms": 367,
+   "evidence": {
+    "messageId": 9,
+    "state": "awaiting_review",
+    "sendInitialState": "checking",
+    "observedStates": {
+     "ledger": "awaiting_review",
+     "thread": "awaiting_review",
+     "threadPreview": "awaiting_review",
+     "operation": "awaiting_review"
+    },
+    "ownerRailPreview": "absent (delivered messages only)",
+    "recipientHistory": "absent",
+    "recipientPreview": "absent",
+    "outsiderThread": 404,
+    "byteDenials": [
+     "recipient",
+     "outsider",
+     "anonymous"
+    ],
+    "effects": {
+     "outbox": 0,
+     "push": 0,
+     "inbox": 0,
+     "unread": 0
+    },
+    "reason": "required_capability_unavailable"
+   }
+  },
+  {
+   "label": "C7 A4 incomplete analysis: actual decision function and owner API states; no recipient bytes or effects",
+   "pass": true,
+   "ms": 364,
+   "evidence": {
+    "messageId": 10,
+    "state": "awaiting_review",
+    "sendInitialState": "checking",
+    "observedStates": {
+     "ledger": "awaiting_review",
+     "thread": "awaiting_review",
+     "threadPreview": "awaiting_review",
+     "operation": "awaiting_review"
+    },
+    "ownerRailPreview": "absent (delivered messages only)",
+    "recipientHistory": "absent",
+    "recipientPreview": "absent",
+    "outsiderThread": 404,
+    "byteDenials": [
+     "recipient",
+     "outsider",
+     "anonymous"
+    ],
+    "effects": {
+     "outbox": 0,
+     "push": 0,
+     "inbox": 0,
+     "unread": 0
+    },
+    "reason": "coverage_incomplete"
+   }
+  },
+  {
+   "label": "C7 A4 explicit review: actual decision function and owner API states; no recipient bytes or effects",
+   "pass": true,
+   "ms": 396,
+   "evidence": {
+    "messageId": 11,
+    "state": "awaiting_review",
+    "sendInitialState": "checking",
+    "observedStates": {
+     "ledger": "awaiting_review",
+     "thread": "awaiting_review",
+     "threadPreview": "awaiting_review",
+     "operation": "awaiting_review"
+    },
+    "ownerRailPreview": "absent (delivered messages only)",
+    "recipientHistory": "absent",
+    "recipientPreview": "absent",
+    "outsiderThread": 404,
+    "byteDenials": [
+     "recipient",
+     "outsider",
+     "anonymous"
+    ],
+    "effects": {
+     "outbox": 0,
+     "push": 0,
+     "inbox": 0,
+     "unread": 0
+    },
+    "reason": "awaiting_human_review"
+   }
+  },
+  {
+   "label": "C7 A4 explicit refusal: actual decision function and owner API states; no recipient bytes or effects",
+   "pass": true,
+   "ms": 326,
+   "evidence": {
+    "messageId": 12,
+    "state": "refused",
+    "sendInitialState": "checking",
+    "observedStates": {
+     "ledger": "refused",
+     "thread": "refused",
+     "threadPreview": "refused",
+     "operation": "refused"
+    },
+    "ownerRailPreview": "absent (delivered messages only)",
+    "recipientHistory": "empty removed shell",
+    "recipientPreview": "empty removed shell",
+    "outsiderThread": 404,
+    "byteDenials": [
+     "recipient",
+     "outsider",
+     "anonymous"
+    ],
+    "effects": {
+     "outbox": 0,
+     "push": 0,
+     "inbox": 0,
+     "unread": 0
+    },
+    "reason": "adult_policy_violation"
+   }
+  },
+  {
+   "label": "C7 A4 genuine synthetic reviewer hold wins over a racing completed worker result; API still shows review",
+   "pass": true,
+   "ms": 339,
+   "evidence": {
+    "messageId": 13,
+    "state": "awaiting_review",
+    "sendInitialState": "checking",
+    "observedStates": {
+     "ledger": "awaiting_review",
+     "thread": "awaiting_review",
+     "threadPreview": "awaiting_review",
+     "operation": "awaiting_review"
+    },
+    "ownerRailPreview": "absent (delivered messages only)",
+    "recipientHistory": "absent",
+    "recipientPreview": "absent",
+    "outsiderThread": 404,
+    "byteDenials": [
+     "recipient",
+     "outsider",
+     "anonymous"
+    ],
+    "effects": {
+     "outbox": 0,
+     "push": 0,
+     "inbox": 0,
+     "unread": 0
+    },
+    "lateWorker": "stale",
+    "reviewerIdentity": "synthetic live session in disposable database"
+   }
+  },
+  {
+   "label": "C7 A4 cancellation tombstone refuses a later media submission without a message or operation receipt",
+   "pass": true,
+   "ms": 30,
+   "evidence": {
+    "cancel": 200,
+    "lateMediaSend": 409,
+    "lookup": 404,
+    "state": "cancelled",
+    "newMessages": 0
+   }
+  },
+  {
+   "label": "C7 A4 no external dispatch: only the intentional negative control requested an external fetch",
+   "pass": true,
+   "ms": 0,
+   "evidence": {
+    "externalRequestsBlocked": 1,
+    "unexpectedExternalRequests": 0,
+    "externalRequestsSent": 0
+   }
+  }
+ ],
+ "restore": {
+  "errors": 0,
+  "catalog": {
+   "tables": 241,
+   "functions": 315,
+   "security_definer": 232,
+   "tables_with_acl": 236,
+   "storage_functions": 17,
+   "triggers": 165,
+   "policies": 163,
+   "rls_tables": 240,
+   "indexes": 779,
+   "storage_tables": 10
+  },
+  "expected": {
+   "tables": 241,
+   "functions": 315,
+   "triggers": 165,
+   "policies": 163,
+   "securityDefiner": 232
+  }
+ },
+ "c7A4ObservedStates": [
+  {
+   "messageId": 7,
+   "state": "checking",
+   "sendInitialState": "checking",
+   "observedStates": {
+    "ledger": "checking",
+    "thread": "checking",
+    "threadPreview": "checking",
+    "operation": "checking"
+   },
+   "ownerRailPreview": "absent (delivered messages only)",
+   "recipientHistory": "absent",
+   "recipientPreview": "absent",
+   "outsiderThread": 404,
+   "byteDenials": [
+    "recipient",
+    "outsider",
+    "anonymous"
+   ],
+   "effects": {
+    "outbox": 0,
+    "push": 0,
+    "inbox": 0,
+    "unread": 0
+   }
+  },
+  {
+   "messageId": 8,
+   "state": "awaiting_review",
+   "sendInitialState": "checking",
+   "observedStates": {
+    "ledger": "awaiting_review",
+    "thread": "awaiting_review",
+    "threadPreview": "awaiting_review",
+    "operation": "awaiting_review"
+   },
+   "ownerRailPreview": "absent (delivered messages only)",
+   "recipientHistory": "absent",
+   "recipientPreview": "absent",
+   "outsiderThread": 404,
+   "byteDenials": [
+    "recipient",
+    "outsider",
+    "anonymous"
+   ],
+   "effects": {
+    "outbox": 0,
+    "push": 0,
+    "inbox": 0,
+    "unread": 0
+   }
+  },
+  {
+   "messageId": 9,
+   "state": "awaiting_review",
+   "sendInitialState": "checking",
+   "observedStates": {
+    "ledger": "awaiting_review",
+    "thread": "awaiting_review",
+    "threadPreview": "awaiting_review",
+    "operation": "awaiting_review"
+   },
+   "ownerRailPreview": "absent (delivered messages only)",
+   "recipientHistory": "absent",
+   "recipientPreview": "absent",
+   "outsiderThread": 404,
+   "byteDenials": [
+    "recipient",
+    "outsider",
+    "anonymous"
+   ],
+   "effects": {
+    "outbox": 0,
+    "push": 0,
+    "inbox": 0,
+    "unread": 0
+   }
+  },
+  {
+   "messageId": 10,
+   "state": "awaiting_review",
+   "sendInitialState": "checking",
+   "observedStates": {
+    "ledger": "awaiting_review",
+    "thread": "awaiting_review",
+    "threadPreview": "awaiting_review",
+    "operation": "awaiting_review"
+   },
+   "ownerRailPreview": "absent (delivered messages only)",
+   "recipientHistory": "absent",
+   "recipientPreview": "absent",
+   "outsiderThread": 404,
+   "byteDenials": [
+    "recipient",
+    "outsider",
+    "anonymous"
+   ],
+   "effects": {
+    "outbox": 0,
+    "push": 0,
+    "inbox": 0,
+    "unread": 0
+   }
+  },
+  {
+   "messageId": 11,
+   "state": "awaiting_review",
+   "sendInitialState": "checking",
+   "observedStates": {
+    "ledger": "awaiting_review",
+    "thread": "awaiting_review",
+    "threadPreview": "awaiting_review",
+    "operation": "awaiting_review"
+   },
+   "ownerRailPreview": "absent (delivered messages only)",
+   "recipientHistory": "absent",
+   "recipientPreview": "absent",
+   "outsiderThread": 404,
+   "byteDenials": [
+    "recipient",
+    "outsider",
+    "anonymous"
+   ],
+   "effects": {
+    "outbox": 0,
+    "push": 0,
+    "inbox": 0,
+    "unread": 0
+   }
+  },
+  {
+   "messageId": 12,
+   "state": "refused",
+   "sendInitialState": "checking",
+   "observedStates": {
+    "ledger": "refused",
+    "thread": "refused",
+    "threadPreview": "refused",
+    "operation": "refused"
+   },
+   "ownerRailPreview": "absent (delivered messages only)",
+   "recipientHistory": "empty removed shell",
+   "recipientPreview": "empty removed shell",
+   "outsiderThread": 404,
+   "byteDenials": [
+    "recipient",
+    "outsider",
+    "anonymous"
+   ],
+   "effects": {
+    "outbox": 0,
+    "push": 0,
+    "inbox": 0,
+    "unread": 0
+   }
+  },
+  {
+   "messageId": 13,
+   "state": "awaiting_review",
+   "sendInitialState": "checking",
+   "observedStates": {
+    "ledger": "awaiting_review",
+    "thread": "awaiting_review",
+    "threadPreview": "awaiting_review",
+    "operation": "awaiting_review"
+   },
+   "ownerRailPreview": "absent (delivered messages only)",
+   "recipientHistory": "absent",
+   "recipientPreview": "absent",
+   "outsiderThread": 404,
+   "byteDenials": [
+    "recipient",
+    "outsider",
+    "anonymous"
+   ],
+   "effects": {
+    "outbox": 0,
+    "push": 0,
+    "inbox": 0,
+    "unread": 0
+   }
+  }
+ ],
+ "passed": 24,
+ "failed": 0,
+ "result": "PASS",
+ "ms": 14280
+}

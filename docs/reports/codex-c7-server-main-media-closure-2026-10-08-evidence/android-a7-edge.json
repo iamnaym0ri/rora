@@ -1,0 +1,41 @@
+{
+  "query": {
+    "from": "2026-10-07T23:43:00Z",
+    "until": "2026-10-08T01:12:30Z",
+    "path": "/rora/main/messages/send",
+    "limit": 100
+  },
+  "exitCode": 0,
+  "records": [
+    {
+      "timestamp": "2026-10-07T23:43:34.053290598Z",
+      "method": "OPTIONS",
+      "path": "/rora/main/messages/send",
+      "httpStatus": 204,
+      "totalDuration": 2,
+      "upstreamRqDuration": 1,
+      "rxBytes": 915,
+      "txBytes": 0
+    },
+    {
+      "timestamp": "2026-10-07T23:43:35.357428043Z",
+      "method": "POST",
+      "path": "/rora/main/messages/send",
+      "httpStatus": 201,
+      "totalDuration": 1027,
+      "upstreamRqDuration": 1027,
+      "rxBytes": 179962,
+      "txBytes": 1205
+    }
+  ],
+  "limitation": "Edge records have no authenticated account ID. Absence does not establish request never reached the edge.",
+  "testAccountMessagesInWindow": [
+    {
+      "id": "295",
+      "thread_id": "210",
+      "sender_id": "30",
+      "created_at": "2026-10-07T23:43:35.145Z",
+      "visible_at": "2026-10-07T23:43:39.401Z"
+    }
+  ]
+}

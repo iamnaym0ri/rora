@@ -1,0 +1,66 @@
+{
+  "batch": "RORA-C7-20261008",
+  "authority": "Owner instructions plus /home/iamnaym0ri/projects/rora/docs/parking.md, C7 execution brief",
+  "deploymentHeld": true,
+  "mainHeld": true,
+  "preservedFix": "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
+  "tasks": [
+    {
+      "id": "S1",
+      "state": "complete_carried_forward",
+      "work": "F-MW2 implementation, regression tests, production read-only projection proof and legal bindings"
+    },
+    {
+      "id": "S1-readstate-followup",
+      "state": "complete_tested_undeployed",
+      "source": "cbac8e1b28b888930687a1b87c811b4bb328695f",
+      "work": "A4 found stale checking after exhausted retry; batched ledger reconciliation,113unit and24API checks pass"
+    },
+    {
+      "id": "S2-A1",
+      "state": "preparation_complete",
+      "work": "Cancellation tombstone and zero message/receipt; reconcile with phone proof and retention/locking semantics"
+    },
+    {
+      "id": "S2-A7",
+      "state": "preparation_complete",
+      "work": "307/308 release/outbox/inbox/push and native evidence; classify Android absent send, preserve extra traffic302\u2013304"
+    },
+    {
+      "id": "S3-latency",
+      "state": "preparation_complete",
+      "work": "Derive same-database-clock stage durations, separate first analysis/reuse, identify limits"
+    },
+    {
+      "id": "S3-A4",
+      "state": "preparation_complete",
+      "work": "Disposable schema and real handler proof with simulated outcomes; no external dispatch"
+    },
+    {
+      "id": "S3-A9",
+      "state": "preparation_complete",
+      "work": "Harmless fixtures, canonical surface/restore matrix, MIME refusal proof and Verse inventory"
+    },
+    {
+      "id": "candidate_R",
+      "state": "awaiting_android_receipt",
+      "work": "Validate C7_CLIENT_READY and any iOS blocker, assemble/verify complete source and publish full-SHA server-candidate.json"
+    },
+    {
+      "id": "device_preflight",
+      "state": "not_started",
+      "work": "Both install/preflight receipts must match current R and revision"
+    },
+    {
+      "id": "release",
+      "state": "owner_hold",
+      "work": "Only after matching preflights, confirmed coordinated window, no active device window and exact combined operator approval if required"
+    },
+    {
+      "id": "live_acceptance",
+      "state": "not_started",
+      "work": "C7_LIVE then owner START C7-A/C7-I/C7-S, serialized device traffic"
+    }
+  ],
+  "updatedAtUtc": "2026-10-08T21:50:00.057339Z"
+}
