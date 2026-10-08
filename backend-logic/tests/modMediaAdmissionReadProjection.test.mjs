@@ -10,9 +10,16 @@ vi.mock("../shared/db.js", () => ({ supabase: { from(table) {
     select(value) { columns = value; return q; },
     eq(key, value) { predicates.push((row) => row[key] === value); return q; },
     in(key, values) { predicates.push((row) => values.includes(row[key])); return q; },
+    order() { return q; },
     then(resolve, reject) {
       h.reads.push({ table, columns });
-      const rows = table === "moderation_subject_state" ? h.rows : [];
+      const rows = table === "moderation_subject_state" ? h.rows
+        : table === "media_admissions" ? h.rows.filter((r) => r.metadata?.admission).map((r) => ({
+          id: r.metadata.admission.admissionId, revision: r.metadata.admission.revision,
+          subject_type: r.subject_type, subject_id: r.subject_id, owner_user_id: r.owner_user_id,
+          state: r.visibility_state === "visible" ? "released" : r.visibility_state === "removed" ? "refused" : r.metadata.admission.state,
+          admitted_at: r.created_at, hold_reason: r.reason_codes?.[0], human_decision: r.actioned_by ? { actor: r.actioned_by } : null,
+        })) : [];
       const data = rows.filter((row) => predicates.every((p) => p(row))).map((row) =>
         columns === "*" ? { ...row } : Object.fromEntries(columns.split(",").map((key) => [key.trim(), row[key.trim()]])));
       return Promise.resolve({ data, error: h.unavailable ? new Error("store unavailable") : null }).then(resolve, reject);
@@ -91,8 +98,8 @@ describe("message admission survives the database read projection", () => {
     expect(text._moderation.admission).toBeUndefined();
   });
 
-  it("a missing marker timestamp falls back to the persisted moderation timestamp", async () => {
-    h.rows = [state("main_dm_message", { metadata: { admission: { state: "checking" } } })];
+  it("a missing marker timestamp uses the matching ledger admission timestamp", async () => {
+    h.rows = [state("main_dm_message", { metadata: { admission: { state: "checking", admissionId: "internal-admission", revision: "internal-digest" } } })];
     const [own] = await filterContentList([message], { subjectType: "main_dm_message", viewerUserId: OWNER });
     expect(own._moderation.admission.since).toBe(SINCE);
   });

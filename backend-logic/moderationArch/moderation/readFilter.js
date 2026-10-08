@@ -15,6 +15,7 @@ import {filterContactContent} from '../../roraArch/services/contactBoundary.js';
 import * as repository from "./repository.js";
 import { holdStageOf } from "./publicationGate.js";
 import { filterLifecycleContent } from "../../roraArch/models/lifecycleVisibility.js";
+import { ownerAdmissionView } from "../../shared/mediaAdmission.js";
 import {
   VISIBILITY_STATES,
   DECISION_STATES,
@@ -23,6 +24,20 @@ import {
   isTierAtLeast,
   PRIVILEGE_TIERS,
 } from "../shared/contracts.js";
+
+// Private read context; never serialized into a response or written to the DB.
+const CURRENT_ADMISSION = Symbol("current admission");
+const MESSAGE_ADMISSIONS = new Set(["main_dm_message", "verse_dm_message", "verse_chat_message"]);
+
+async function reconcileOwnerAdmissions(modMap, subjectType, viewerUserId, viewerTier) {
+  if (!MESSAGE_ADMISSIONS.has(subjectType)) return;
+  const privileged = viewerTier && isTierAtLeast(viewerTier, PRIVILEGE_TIERS.MOD);
+  const states = new Map([...modMap].filter(([, state]) => state.metadata?.admission
+    && (privileged || Number(state.owner_user_id) === Number(viewerUserId))));
+  if (!states.size) return;
+  const rows = await repository.getMatchingMediaAdmissions(subjectType, states);
+  for (const [id, state] of states) modMap.set(id, { ...state, [CURRENT_ADMISSION]: rows.get(id) || null });
+}
 
 /**
  * Filter a list of content items by moderation state.
@@ -55,6 +70,7 @@ export async function filterContentList(items, {
     if (error?.code === "moderation_state_unavailable") return [];
     throw error;
   }
+  await reconcileOwnerAdmissions(modMap, subjectType, viewerUserId, viewerTier);
 
   // Batch check which items this viewer has already reported
   const reportedIds = await repository.getUserReportedSubjectIds(
@@ -96,7 +112,9 @@ export async function filterSingleItem(item, {
   if (!item || !(await filterLifecycleContent([item], subjectType, getIdFromItem)).length) return null;
   if ((!viewerTier || !isTierAtLeast(viewerTier, PRIVILEGE_TIERS.MOD)) && !(await filterContactContent([item], viewerUserId, subjectType, getIdFromItem)).length) return null;
   const sid = getIdFromItem(item);
-  const modState = await repository.getSubjectState(subjectType, sid);
+  const modMap = new Map([[sid, await repository.getSubjectState(subjectType, sid)]]);
+  if (modMap.get(sid)) await reconcileOwnerAdmissions(modMap, subjectType, viewerUserId, viewerTier);
+  const modState = modMap.get(sid);
   const alreadyReported = await repository.hasUserReported(viewerUserId, subjectType, sid);
 
   return annotateItem(item, modState, {
@@ -282,7 +300,9 @@ function addModerationFields(item, modState, { reportedByViewer, subjectType, vi
  * "Checking" is the automated stage (a scan that has not answered yet);
  * "awaiting review" is a person's queue. A post gate hold distinguishes them
  * by whether the worker could release it on its own (`holdStageOf`); a message
- * admission records its state in `metadata.admission` (contract §3.3).
+ * admission identifies its current ledger row in `metadata.admission` (§3.3).
+ * Its initial state marker can lag retry exhaustion, so message reads reconcile
+ * against that exact admission before exposing an owner status.
  * Returns null for content that was never admitted under a hold.
  */
 export function describeAdmission(modState) {
@@ -302,20 +322,35 @@ export function describeAdmission(modState) {
   if (visibility === VISIBILITY_STATES.REMOVED) state = "refused";
   else if (visibility === VISIBILITY_STATES.VISIBLE && decision !== DECISION_STATES.PENDING_REVIEW) state = "released";
   else if (visibility === VISIBILITY_STATES.QUARANTINED) state = "awaiting_review";
+  else if (modState.actioned_by) state = "awaiting_review";
   else if (admission?.state === "awaiting_review" || admission?.state === "checking") state = admission.state;
   else if (gate) state = holdStageOf(gate) === "automated" ? "checking" : "awaiting_review";
   else state = "awaiting_review";
 
   const reasonCode = state === "released" ? null
     : admission?.reasonCode || codes[0] || (Array.isArray(gate?.reasonCodes) ? gate.reasonCodes[0] : null) || null;
-  const stage = state === "checking" ? "automated"
+  const stage = modState.actioned_by ? "human" : state === "checking" ? "automated"
     : state === "refused" && !modState.actioned_by ? "automated"
       : state === "released" && !metadata.humanClearedAt && !modState.actioned_by ? "automated"
         : "human";
-  return {
+  const view = {
     admission: { state, since, ...(reasonCode ? { reasonCode } : {}) },
     review: { stage },
   };
+  if (!Object.hasOwn(modState, CURRENT_ADMISSION)) return view;
+  const current = ownerAdmissionView(modState[CURRENT_ADMISSION]);
+  // Moderation remains the authority for visibility and human decisions. A
+  // read straddling a release may omit status, never announce release early.
+  if (modState.actioned_by || metadata.humanClearedAt || visibility === VISIBILITY_STATES.QUARANTINED) {
+    return current?.admission.state === state
+      ? { admission: { ...current.admission, ...(reasonCode ? { reasonCode } : {}) }, review: { stage: "human" } }
+      : view;
+  }
+  if (!current) return null;
+  if (state === "released" || state === "refused" || current.admission.state === "released" || current.admission.state === "refused") {
+    return current.admission.state === state ? current : null;
+  }
+  return current;
 }
 
 /**

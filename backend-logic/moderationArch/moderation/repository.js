@@ -9,6 +9,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import { latestAdmissions } from "../../roraArch/models/mediaAdmissionModel.js";
 import {
   VISIBILITY_STATES,
   DECISION_STATES,
@@ -455,6 +456,29 @@ export async function getSubjectModerationMap(subjectType, subjectIds) {
     map.set(row.subject_id, row);
   }
   return map;
+}
+
+/** Current ledger rows matching the moderation marker, never another revision. */
+export async function getMatchingMediaAdmissions(subjectType, states) {
+  const eligible = [...states].filter(([, state]) =>
+    state.metadata?.admission?.admissionId && state.metadata?.admission?.revision);
+  const matched = new Map();
+  if (!eligible.length) return matched;
+  let rows;
+  try {
+    rows = await latestAdmissions(subjectType, eligible.map(([id]) => id));
+  } catch (error) {
+    logger.error({ err: error, context: "getMatchingMediaAdmissions" }, "Owner admission status is unavailable");
+    return matched; // Withhold status; never fall back to a stale checking marker.
+  }
+  for (const [id, state] of eligible) {
+    const row = rows.get(id);
+    const marker = state.metadata.admission;
+    if (row && row.subject_type === subjectType && String(row.subject_id) === id
+      && row.id === marker.admissionId && row.revision === marker.revision
+      && Number(row.owner_user_id) === Number(state.owner_user_id)) matched.set(id, row);
+  }
+  return matched;
 }
 
 // ─── Content Reports ────────────────────────────────────────────────

@@ -13,11 +13,21 @@
 //
 // Internal Docker network, no published ports, synthetic people only.
 import http from "node:http";
+import { existsSync } from "node:fs";
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import sharp from "sharp";
 import { openProof, assert } from "./helpers/mediaSafetySchemaProof.mjs";
 import * as F from "./helpers/mediaSafetySchemaFixtures.mjs";
+
+// C7 adds fault scenarios only when explicitly requested by this local proof.
+// Never let a production database or worker credential enter that run.
+const c7A4 = process.env.RORA_C7_A4 === "1";
+if (c7A4) {
+  assert.ok(!existsSync(".env"), "C7 A4 must run from a worktree without a .env file");
+  for (const key of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "EMBED_WORKER_URL", "EMBED_WORKER_TOKEN", "REDIS_URL"])
+    assert.ok(!process.env[key], `C7 A4 must start without ${key}`);
+}
 
 const docker = (args) => execFileSync("docker", args, { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -52,7 +62,9 @@ try {
     "-e", `PGRST_DB_URI=postgres://authenticator@${env.host}:5432/${DB}`, "-e", "PGRST_DB_SCHEMAS=public",
     "-e", "PGRST_DB_ANON_ROLE=anon", "-e", `PGRST_JWT_SECRET=${secret}`, "-e", "PGRST_DB_MAX_ROWS=1000", "postgrest/postgrest:v14.12"]);
   const restUrl = `http://${JSON.parse(docker(["inspect", rest]))[0].NetworkSettings.Networks[env.name].IPAddress}:3000`;
-  for (let i = 0; i < 80; i += 1) { try { if ((await fetch(`${restUrl}/`, { signal: AbortSignal.timeout(1500) })).status < 500) break; } catch { /* starting */ } await sleep(250); }
+  // The schema's OpenAPI root can take longer than the readiness timeout to
+  // render. An empty relation query tests readiness without generating it.
+  for (let i = 0; i < 80; i += 1) { try { if ((await fetch(`${restUrl}/rora?select=id&limit=0`, { signal: AbortSignal.timeout(1500) })).status < 500) break; } catch { /* starting */ } await sleep(250); }
 
   // ── Gateway stand-in: /rest/v1 → PostgREST, /storage/v1 → storage stand-in ──
   const blobs = new Map();
@@ -97,6 +109,28 @@ try {
     } catch (error) { res.writeHead(502); res.end(String(error.message)); }
   });
   await new Promise((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+
+  let blockedExternalFetches = 0;
+  if (c7A4) {
+    const allowedOrigins = new Set([new URL(restUrl).origin, `http://127.0.0.1:${proxy.address().port}`]);
+    const localFetch = globalThis.fetch;
+    globalThis.fetch = (input, ...args) => {
+      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      if (!allowedOrigins.has(url.origin)) {
+        blockedExternalFetches += 1;
+        return Promise.reject(new Error("C7 A4 external fetch forbidden"));
+      }
+      return localFetch(input, ...args);
+    };
+    await proof.check("C7 A4 isolation: internal Docker network, no published ports, external fetch refused before network", async () => {
+      const network = JSON.parse(docker(["network", "inspect", env.name]))[0];
+      assert.equal(network.Internal, true);
+      const containers = JSON.parse(docker(["inspect", env.name, rest]));
+      for (const container of containers) assert.deepEqual(container.HostConfig.PortBindings || {}, {});
+      await assert.rejects(fetch("https://example.invalid/c7-a4-negative-control"), /external fetch forbidden/);
+      return { network: env.name, containers: [env.name, rest], internalNetwork: true, publishedPorts: 0, appGateway: "loopback ephemeral port", databaseRows: "synthetic only", externalFetchNegativeControl: "blocked", pushDispatcherStarted: false, providerStarted: false };
+    });
+  }
 
   // ── The API, pointed at this database (no .env, no production) ──
   Object.assign(process.env, {
@@ -382,6 +416,14 @@ try {
     const whole = assertManifestCoversSchema(live);
     return { mediaSafetyTables: mediaSafety.map((t) => t.table), wholeSchemaUnclassified: whole.unclassified };
   });
+  if (c7A4) {
+    const { runC7A4ApiCases } = await import("./c7A4ApiCases.mjs");
+    await runC7A4ApiCases({ proof, admin, one, rows, messaging, operations, call, pngFile, A, B, C });
+    await proof.check("C7 A4 no external dispatch: only the intentional negative control requested an external fetch", async () => {
+      assert.equal(blockedExternalFetches, 1);
+      return { externalRequestsBlocked: 1, unexpectedExternalRequests: 0, externalRequestsSent: 0 };
+    });
+  }
 } finally {
   if (proxy) proxy.close();
   if (rest) { try { docker(["rm", "-f", rest]); } catch { /* gone */ } }

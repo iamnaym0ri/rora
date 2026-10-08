@@ -20,6 +20,10 @@ vi.mock("../roraArch/services/contactBoundary.js", () => ({ filterContactContent
 vi.mock("../roraArch/models/lifecycleVisibility.js", () => ({ filterLifecycleContent: async (items) => items }));
 vi.mock("../moderationArch/moderation/repository.js", () => ({
   getSubjectModerationMap: async (_type, ids) => new Map(ids.filter((id) => mocks.states.has(id)).map((id) => [id, mocks.states.get(id)])),
+  getMatchingMediaAdmissions: async (_type, states) => new Map([...states].map(([id, r]) => [id, {
+    state: r.visibility_state === "visible" ? "released" : r.visibility_state === "removed" ? "refused" : r.metadata.admission.state,
+    admitted_at: r.metadata.admission.heldAt, hold_reason: r.reason_codes?.[0], human_decision: r.actioned_by ? { actor: r.actioned_by } : null,
+  }])),
   getUserReportedSubjectIds: async () => new Set(),
   getSubjectState: async (_type, id) => mocks.states.get(String(id)) || null,
   hasUserReported: async () => false,
