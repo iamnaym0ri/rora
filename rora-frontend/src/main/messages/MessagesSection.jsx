@@ -3082,7 +3082,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     input.type = "file";
     input.multiple = true;
     input.accept = attachmentAccept("chat");
+    // In the document until the picker answers. iOS WebKit collected a detached
+    // input that nothing else held while the picker prepared a video, and the
+    // pick never arrived (8B C6, iPhone: 3 of 3 lost detached, 2 of 2 kept).
+    input.hidden = true;
+    document.body.appendChild(input);
+    input.addEventListener("cancel", () => input.remove(), { once: true });
     input.onchange = () => {
+      input.remove();
       const picked = [...(input.files || [])];
       if (!picked.length) return;
       failedSendsRef.current.delete(String(optimisticId));
