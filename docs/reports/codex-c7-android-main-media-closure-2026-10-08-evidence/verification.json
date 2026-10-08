@@ -1,0 +1,112 @@
+{
+  "schema": "rora-c7-client-verification/1",
+  "sourceSha": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "testedProductSourceSha": "d027602926cd4e0e378eb6b74635aa2eca6b71c9",
+  "productTreesEqualAfterHelperRepair": true,
+  "tests": {
+    "accountState": {
+      "skipped": 0,
+      "failed": 0,
+      "passed": 274
+    },
+    "mobile": {
+      "skipReason": "macOS/Xcode Swift: NSE payload/credentials, store interleavings, read byte limits",
+      "skipped": 3,
+      "failed": 0,
+      "passed": 203
+    },
+    "focusedSendRepickHistory": {
+      "passed": 72,
+      "failed": 0
+    },
+    "chromium": {
+      "config": "playwright.c7.config.ts",
+      "failed": 0,
+      "passed": 16
+    },
+    "legalGuard": {
+      "passed": 2,
+      "failed": 0
+    },
+    "legalBindings": {
+      "passed": 306,
+      "activationAllowed": false
+    },
+    "eslint": "pass: MessagesSection.jsx, historyBack.js, protect.jsx",
+    "buildHelper": {
+      "passed": 11,
+      "failed": 0
+    },
+    "mobileBuild": "pass, including Command Panel prebuild",
+    "privateDataPlaneBundle": {
+      "textAssets": 67,
+      "forbiddenFindings": 0,
+      "bytes": 7791722
+    },
+    "gradle": "clean assembleDebug: BUILD SUCCESSFUL"
+  },
+  "logs": [
+    {
+      "path": "account-state.log",
+      "sha256": "60301c1297a904634ef756199cfc0f4f0507103a2b7dde1dea973e6a8134662a",
+      "bytes": 25217
+    },
+    {
+      "path": "mobile.log",
+      "sha256": "29c3c0dc7ae5a2b811118e9eda9969366bec2d5948d3bbb5c46d1c70db5ff39c",
+      "bytes": 19563
+    },
+    {
+      "path": "combined-focused-initial.log",
+      "sha256": "bc52198bb801c10aed000cdabf7c0380167028a75a4261a5b637c37dcf83b555",
+      "bytes": 7699
+    },
+    {
+      "path": "legal-guard.log",
+      "sha256": "8bcf21896c0d3e79969f0ed0233995c58466805e4eec0d4282945fee8c7605fa",
+      "bytes": 345
+    },
+    {
+      "path": "eslint.log",
+      "sha256": "986624ef2ad926e19ed94e262fbd78600df6035f08f7df220249791f2b0b5700",
+      "bytes": 162
+    },
+    {
+      "path": "browser-final.log",
+      "sha256": "bc6637212012807cffbef90e646b18671d68c0adf18e02fbf1944f587de3712c",
+      "bytes": 3745
+    },
+    {
+      "path": "startup-negative.log",
+      "sha256": "4458b778fe907e4bb3a8fefade3075f935a81369d7c71e9c11f67c43befcc4fb",
+      "bytes": 2836
+    },
+    {
+      "path": "build-helper-final.log",
+      "sha256": "c44c616418b25f67817f3cb882d57661fe5a90159c6b1cf6a257fb9f305a6090",
+      "bytes": 1346
+    },
+    {
+      "path": "build-helper-run.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "guardAncestor": "80daac4b",
+  "guards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ],
+  "noInstall": true,
+  "noLiveWindow": true
+}

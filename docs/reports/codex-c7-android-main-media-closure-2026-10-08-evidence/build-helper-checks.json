@@ -1,0 +1,18 @@
+{
+  "passed": 11,
+  "checks": [
+    "build.ps1 parses",
+    "artifact.ps1 parses",
+    "install.ps1 parses",
+    "explicit clean source SHA accepted without building or installing",
+    "wrong source SHA rejected before build",
+    "nested source directory rejected",
+    "unchanged Capacitor settings accepted",
+    "changed Capacitor dependency rejected without overwriting it",
+    "changed Capacitor content rejected without overwriting it",
+    "uncommitted runtime source rejected",
+    "install rejects wrong source receipt before accessing device"
+  ],
+  "built": false,
+  "installed": false
+}

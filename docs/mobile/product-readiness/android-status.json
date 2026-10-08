@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "C7_ANDROID_ORIENTATION_COMPLETE: USB/CDP and installed pr-9 verified; four shared fixes present but not integrated; C7 candidate and acceptance pending; not ANDROID_MAIN_MEDIA_READY",
-  "updatedAtUtc": "2026-10-08T21:13:47.394405Z",
+  "trackState": "C7_CLIENT_READY: combined client published; exact server R and controlled device/live windows pending; not ANDROID_MAIN_MEDIA_READY",
+  "updatedAtUtc": "2026-10-08T21:50:34.6609998Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -493,5 +493,54 @@
     "supersedesHistoricalCurrentClaims": "Older candidate/codeTip/server/preflight/matchingSource/deploymentControl/peerObservation and mediaWindow fields describe their original checkpoints. Use this orientation and current C7 brief for present pins and sequencing.",
     "runtimeChangesThisCheckpoint": false,
     "testsThisCheckpoint": "Read-only device/artifact/guard/health checks and documentation validation; no product suites rerun."
+  },
+  "c7ClientReady": {
+    "sourceSha": "f489267a4a880f18618bd6e473f41e50339fa352",
+    "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+    "installed": "pr-9 remains; no interim install",
+    "tests": {
+      "accountState": {
+        "skipped": 0,
+        "failed": 0,
+        "passed": 274
+      },
+      "mobile": {
+        "skipReason": "macOS/Xcode Swift: NSE payload/credentials, store interleavings, read byte limits",
+        "skipped": 3,
+        "failed": 0,
+        "passed": 203
+      },
+      "focusedSendRepickHistory": {
+        "passed": 72,
+        "failed": 0
+      },
+      "chromium": {
+        "config": "playwright.c7.config.ts",
+        "failed": 0,
+        "passed": 16
+      },
+      "legalGuard": {
+        "passed": 2,
+        "failed": 0
+      },
+      "legalBindings": {
+        "passed": 306,
+        "activationAllowed": false
+      },
+      "eslint": "pass: MessagesSection.jsx, historyBack.js, protect.jsx",
+      "buildHelper": {
+        "passed": 11,
+        "failed": 0
+      },
+      "mobileBuild": "pass, including Command Panel prebuild",
+      "privateDataPlaneBundle": {
+        "textAssets": 67,
+        "forbiddenFindings": 0,
+        "bytes": 7791722
+      },
+      "gradle": "clean assembleDebug: BUILD SUCCESSFUL"
+    },
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-client-ready.json",
+    "remaining": "R validation/install, C7 live and START C7-A, Main/media cases"
   }
 }

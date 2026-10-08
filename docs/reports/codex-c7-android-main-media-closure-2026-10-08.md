@@ -1,6 +1,8 @@
 # C7 Android takeover and Main/media closure — 8 October 2026
 
-**Status: orientation complete; C7 integration and acceptance pending. Not ANDROID_MAIN_MEDIA_READY.**
+**Status: C7_CLIENT_READY. Combined client C verified and published with `android-client-ready.json`. Not ANDROID_MAIN_MEDIA_READY.**
+
+The sections below through “Sources read and verification limits” retain the earlier orientation checkpoint. The implementation receipt at the end supersedes its pending integration statements.
 
 Owner request for this turn: read the takeover brief and previous reports, establish USB debugging, and confirm understanding. This checkpoint completes that orientation. It does not certify the remaining implementation or device cases. Coordination batch: `RORA-C7-20261008`; run: `C7-ANDROID-ORIENTATION-20261008`.
 
@@ -102,3 +104,46 @@ Read the full current `docs/parking.md`, repo AGENTS.md (no applicable parent AG
 Concrete checks for this checkpoint: successful fetch/ref/worktree inspection; guard ancestry and three config values; public API 200/release SHA; ADB authorization/package metadata; installed APK hash and signature; packaged web manifest; live CDP connection/evaluation/cleanup; documentation JSON parsing, `git diff --check`, and before/after owner-file hashes. Product test suites were not rerun because this checkpoint changes no runtime code. Integration and device acceptance remain pending rather than marked fixed.
 
 Owner copy: `C:\Users\Joshua\Downloads\roraDev\2026-10-08-codex-c7-android\`.
+
+## C7 implementation receipt
+
+Source C: `f489267a4a880f18618bd6e473f41e50339fa352`. Frontend tree: `14320df2d48c44f0146a0b50c8f455eda3e13c1e`. Product source was tested at `d027602926cd4e0e378eb6b74635aa2eca6b71c9`; the final commit repairs only the build helper and its checks, with identical frontend/backend/shared trees.
+Integration worktree: `C:/rw/c7client`, branch `android/c7-client`; publication target remains `android/phase8b-device-testing`.
+
+### Fixed and verified
+
+| Item | Source and change | Verification |
+|---|---|---|
+| F-MW1 | Original `20bfa8ee84015f12acb9e9d12c5463cedadefbb4` retained through merge `6bc44fcf`; preparation scopes protect the interval between journal write and queue ownership, including fresh retries. | Replay contracts plus real Playwright Send clicks online and offline, one optimistic row, one accepted send and the same operation at settlement. |
+| Back hardening | Original `5099ed3117d63ce134b01a2e9e20557b58fcc37a` retained through the merge. Finite router index required; existing fallback preserved. | History contract and browser navigation/history/pagination cases. No injected router state. |
+| F-I1 | `8ad79de30ff0fc5acd12b31798cf8462e72c435c` mapped to `56f7d3628913eec0e0607893861afc0d0c9b6441`. File input stays attached until change/cancel, then is removed. | Re-pick attached-input contracts; real chooser tests retain the same operation for the same file and refuse a different file. iMac owns focused WebKit/phone verification of C. |
+| F-I2 | `36ccf3dad07e7d80cb36e7433255cd744fad42c1` mapped to `5ccc719f0240235c1ae0224c004bc6d3cf019723`. Recovery re-reads each journal row and skips absent/changed state or attempt count. | Live-journal replay and delivered re-pick tests. The overlap was manually resolved: this check precedes, and preserves, F-MW1's preparation-scope and existing queue/failed/kept ownership checks. |
+| Cold offline start | Confirmed before editing: reconnect made no new `/me` request because the listener covered only a quiet warm-session banner. `Protect` now includes the cold offline gate in the same coalesced retry path. | Negative browser reproduction retained. Active, banned and signed-out replies exercised after reconnect; no content displayed before the authoritative response, repeated online events coalesce. |
+| Build source/install coupling | `build.ps1` requires source root, exact full SHA, tag and artifact directory. Verifies clean runtime source and guards before/after build. Builds and signs locally, copies an immutable output and records APK/web provenance. `install.ps1` defaults to verification and requires explicit `-Install`; pins a serial, checks source receipt, artifact and existing signer, uses `install -r`, then re-reads installed bytes. | Eleven helper checks (including rejected wrong SHA, nested root, dirty runtime and wrong installation receipt) pass. No phone installation during client preparation. |
+
+Only three runtime client files differ from C6: `MessagesSection.jsx`, `protect.jsx`, `historyBack.js`. Android native, iOS/NSE, backend, shared legal source and policy text are unchanged. Operation-based reconciliation and admission labels retain their contracts. No server fix was merged into C.
+
+### Bounded residuals and audit corrections
+
+- **Shared-Verse return: not reproduced locally.** A real shared-card click, Verse confirmation and browser Back retain the exact message anchor, pixel offset, row count and scroll position in the 120-row fixture. No speculative scroll change was made. The historical 182-row A16 126 px result remains a native R recheck, not a claimed fix.
+- **Inbox swipe: local bounded check passed.** Real Chromium touch input traversed empty All, delayed first-load Unread, Requests, back through Unread/All and the first-section boundary. A late response did not move selection. The prior untraced device miss still merits one bounded R observation.
+- **Browser harness corrected.** An initial run connected to an unrelated process on port 4173 because the shared config reused any listener. C7 config uses a strict dedicated port and refuses reuse. Existing history tests also set `scrollTop` during an opening smooth scroll; real mouse wheel input now cancels that scroll, as a reader does. Playwright mock fulfill bypasses browser offline mode; the offline send fixture explicitly aborts its mocked transport until reconnection. Original logs remain in local evidence; these failures are not hidden product regressions.
+- **A7 zero-event files** were already committed at the starting Android head. They remain inconclusive; no accepted corresponding sender message means no push conclusion.
+- **Server F-MW2** report `e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3`, implementation `fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2`, was read. It is tested and undeployed. The current combined release protocol supersedes older standalone deployment wording in that report. No live label pass is claimed.
+- **iMac** documentation head `b3406d0285e609379c8b64f65da92d1d7592183c` was fetched at the integration boundary. Its preparation adds no runtime change or new candidate blocker. No rebuild is owed for that documentation update.
+
+### Tests and handoff
+
+Required source suites passed: account-state **274/274**, mobile **203 passed / 3 skipped**, focused send/re-pick/history **72/72**, legal guard **2/2**, actual legal source bindings **306/306** (activation remains false), scoped ESLint clean, Chromium **16/16**. The three mobile skips are Mac-only Swift checks, owned by iMac. Full build totals and artifact provenance are recorded in `android-client-ready.json` and adjacent verification evidence after completion.
+
+The first isolated build successfully assembled an APK, then its source check correctly refused a receipt because Capacitor had expanded the dependency junction into physical paths in `capacitor.settings.gradle`. The repaired helper proves each generated path resolves to the same directory as the committed path, verifies the entire remaining generated text, then uses the committed spelling before Gradle. Different targets or other content are rejected without overwriting them. All **11 helper checks** pass. The failed run is retained; it was never installed or published as a verified artifact. This repair changes build tooling only.
+
+Server candidate branch/receipt was absent at the integration-boundary remote check. The next device source is the server's receipted R, never this local verification APK. Validate full R/C, current revision, non-superseded status, frontend-tree equality and guards before building/installing. Revisions with changed runtime require new verification; an old installation receipt never approves changed source. Existing pr-9, signer and data remain preserved. Live message/account tests still require `C7_LIVE` and owner `START C7-A`.
+
+Final local build completed **2026-10-08T21:49:48Z**, source C above, tag `c7-client-verify-2`, using Node 24.11.1 / JDK 21.0.12.1. `build:mobile`, the private-data-plane assertion (67 text assets, zero findings), Capacitor sync and Gradle `clean assembleDebug` passed. Existing build warnings remain: large JS chunk, font stylesheet resolved at runtime, flatDir and Gradle deprecations. No dependency upgrade was made in this scope.
+
+- APK: `C:/rw/c7-artifacts/c7-client-verify-2/app-debug.apk`, **25,051,334 bytes**, SHA-256 **`230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8`**.
+- Package/version: `com.rorasocial.app`, `1.0.0 (2)`, debuggable; existing signer **`2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556`** verified.
+- APK and synced web manifests agree: **159 files**, **`027a2a4465dfd5ca573bc3ad01b8c0870cd31bc0d8703dd1d2f8ab2bb71b0ee7`**.
+- Provenance: adjacent `client-build.json`, `verification.json`, `legal-bindings.json`, `build-helper-checks.json`, and final test logs. No install command was issued.
+- All five preserved owner files retain their orientation hashes; the original C7, C6-return and accessibility worktrees remain clean. Guard ancestry and all three deployment settings verified. No production environment, migration or deployment change.

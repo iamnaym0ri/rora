@@ -1,0 +1,49 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config=playwright.c7.config.ts startup-reconnect.spec.ts --grep=respects active --workers=1 --reporter=line
+
+[1A[2K[WebServer] (node:25024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+
+
+[1A[2K(node:20468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K(node:20468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[1/1] tests\visual\startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active
+[1A[2K  1) tests\visual\startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m3[39m
+    Received: [31m2[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      25 |       for (let n = 0; n < 3; n += 1) window.dispatchEvent(new Event("online"));
+      26 |     });
+    > 27 |     await expect.poll(() => probes, { timeout: 5000 }).toBe(before + 1);
+         |     ^
+      28 |     await expect(page.locator(".main-shell")).toHaveCount(0);
+      29 |     release?.();
+      30 |     if (answer === "active") await expect(page.getByRole("button", { name: "Messages", exact: true })).toBeVisible();
+        at C:\rw\c7client\rora-frontend\tests\visual\startup-reconnect.spec.ts:27:5
+
+    Error Context: output\playwright\c7\startup-reconnect-cold-una-c0fe4-connect-and-respects-active\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\startup-reconnect-cold-una-c0fe4-connect-and-respects-active\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\startup-reconnect-cold-una-c0fe4-connect-and-respects-active\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K  1 failed
+    tests\visual\startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active 

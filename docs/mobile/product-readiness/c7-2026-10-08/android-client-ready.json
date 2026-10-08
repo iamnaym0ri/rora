@@ -1,0 +1,132 @@
+{
+  "schema": "rora-c7-android-client-ready/1",
+  "batch": "RORA-C7-20261008",
+  "status": "C7_CLIENT_READY",
+  "candidate_status": "current",
+  "client_revision": 1,
+  "superseded": false,
+  "supersedes": null,
+  "recorded_at_utc": "2026-10-08T21:50:34.6609998Z",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "client_sha": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "frontend_tree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "publish_branch": "android/phase8b-device-testing",
+  "source_and_receipt": "C is the tested source; a later documentation commit publishes this receipt. No circular self SHA.",
+  "included_fixes": [
+    {
+      "original_sha": "20bfa8ee84015f12acb9e9d12c5463cedadefbb4",
+      "included_sha": "20bfa8ee84015f12acb9e9d12c5463cedadefbb4",
+      "id": "F-MW1"
+    },
+    {
+      "original_sha": "5099ed3117d63ce134b01a2e9e20557b58fcc37a",
+      "included_sha": "5099ed3117d63ce134b01a2e9e20557b58fcc37a",
+      "id": "Back finite index"
+    },
+    {
+      "original_sha": "8ad79de30ff0fc5acd12b31798cf8462e72c435c",
+      "included_sha": "56f7d3628913eec0e0607893861afc0d0c9b6441",
+      "id": "F-I1"
+    },
+    {
+      "original_sha": "36ccf3dad07e7d80cb36e7433255cd744fad42c1",
+      "included_sha": "5ccc719f0240235c1ae0224c004bc6d3cf019723",
+      "id": "F-I2"
+    }
+  ],
+  "recovery_overlap": "Both preparingScopesRef ownership and live journal state/attempt guards retained; operation-based settlement unchanged.",
+  "additional_fix": {
+    "sha": "d027602926cd4e0e378eb6b74635aa2eca6b71c9",
+    "proof": "Pre-fix failure; active/banned/anonymous response gates and coalesced reconnect pass",
+    "id": "cold offline startup reconnect"
+  },
+  "tests": {
+    "accountState": {
+      "skipped": 0,
+      "failed": 0,
+      "passed": 274
+    },
+    "mobile": {
+      "skipReason": "macOS/Xcode Swift: NSE payload/credentials, store interleavings, read byte limits",
+      "skipped": 3,
+      "failed": 0,
+      "passed": 203
+    },
+    "focusedSendRepickHistory": {
+      "passed": 72,
+      "failed": 0
+    },
+    "chromium": {
+      "config": "playwright.c7.config.ts",
+      "failed": 0,
+      "passed": 16
+    },
+    "legalGuard": {
+      "passed": 2,
+      "failed": 0
+    },
+    "legalBindings": {
+      "passed": 306,
+      "activationAllowed": false
+    },
+    "eslint": "pass: MessagesSection.jsx, historyBack.js, protect.jsx",
+    "buildHelper": {
+      "passed": 11,
+      "failed": 0
+    },
+    "mobileBuild": "pass, including Command Panel prebuild",
+    "privateDataPlaneBundle": {
+      "textAssets": 67,
+      "forbiddenFindings": 0,
+      "bytes": 7791722
+    },
+    "gradle": "clean assembleDebug: BUILD SUCCESSFUL"
+  },
+  "guards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ],
+  "guard_ancestor_verified": "80daac4b",
+  "build": {
+    "purpose": "Local verification only; device installation must target receipted server R",
+    "web_manifest": "027a2a4465dfd5ca573bc3ad01b8c0870cd31bc0d8703dd1d2f8ab2bb71b0ee7",
+    "receipt": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/client-build.json",
+    "installed": false,
+    "apk_sha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8"
+  },
+  "installed_baseline": {
+    "source_sha": "301af7af1c93cc6fc9a152dbb9da6d00ee80245c",
+    "changed_this_batch": false,
+    "tag": "pr-9",
+    "apk_sha256": "d883440282962233bc5c802b70df10d7108f29085da9aa3eeea484bd6a0c873f",
+    "data_preserved": true,
+    "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
+  },
+  "residuals": [
+    "Historical A16 126px shared Verse return: not reproduced in local real-navigation fixture; recheck exact R on A16",
+    "Inbox empty/loading swipe local check passed; one bounded R device recheck remains",
+    "WebKit/iPhone combined-recovery checks belong to iMac",
+    "F-MW2 is tested on server, undeployed, and not merged into C"
+  ],
+  "server_candidate": {
+    "receipt_ref": "origin/server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+    "fmw2_report_sha": "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
+    "R": null,
+    "last_check": "Absent at integration-boundary ref inspection, 2026-10-08T21:41Z"
+  },
+  "ios_review_head": "b3406d0285e609379c8b64f65da92d1d7592183c",
+  "live_window": "none; requires C7_LIVE plus owner START C7-A",
+  "main_media_ready": false,
+  "report": "docs/reports/codex-c7-android-main-media-closure-2026-10-08.md",
+  "verification": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/verification.json"
+}

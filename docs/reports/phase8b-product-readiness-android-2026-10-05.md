@@ -598,3 +598,9 @@ C7 integration is next: local F-MW1/Back hardening plus iOS F-I1/F-I2. The iPhon
 old instructions to reinstall C6 or repeat A1 are superseded. No C7 server candidate receipt was available after fetch.
 The two zero-event Android A7 receipts are already tracked and remain inconclusive. No messages, installations or
 runtime changes were made during orientation; Main/media and beta readiness remain open.
+
+## 13. C7 client ready (8 Oct)
+
+Client C `f489267a4a880f18618bd6e473f41e50339fa352` integrates F-MW1, finite-index Back and both iOS recovery fixes; both overlapping protections survive. Cold offline startup retry is also fixed. The build helper now pins source/SHA and separates installation. Account-state 274/274, mobile 203 pass/3 Mac-only skips, focused contracts 72/72, Chromium 16/16, legal guard 2/2 and 306 bindings, scoped lint, 11 helper checks and the complete local APK build pass.
+
+Published handoff: `docs/mobile/product-readiness/c7-2026-10-08/android-client-ready.json`; detailed proof and bounded residuals are in the C7 report above. No interim installation or live window. pr-9 remains installed. The next dependency is server-candidate.json naming the combined R; actual phone and live acceptance remain open.
