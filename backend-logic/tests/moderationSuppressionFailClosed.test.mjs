@@ -15,6 +15,10 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock("../shared/db.js", () => ({ supabase: mocks.supabase }));
+// This suite exercises moderation-store failures after the independent
+// contact/lifecycle filters. Their RPCs are not part of FailedQuery.
+vi.mock("../roraArch/services/contactBoundary.js", () => ({ filterContactContent: async (items) => items }));
+vi.mock("../roraArch/models/lifecycleVisibility.js", () => ({ filterLifecycleContent: async (items) => items }));
 
 const repository = await import("../moderationArch/moderation/repository.js");
 const readFilter = await import("../moderationArch/moderation/readFilter.js");

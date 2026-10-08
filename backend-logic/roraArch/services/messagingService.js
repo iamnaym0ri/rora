@@ -594,11 +594,11 @@ export async function getThreads(req, res) {
     const previews = enriched.map((t) => t.lastMessage).filter(Boolean);
     if (previews.length > 0) {
       const filtered = await filterMainMessages(previews, userId);
-      const filteredIds = new Set(filtered.map((m) => m.id));
+      const filteredById = new Map(filtered.map((m) => [String(m.id), m]));
       for (const t of enriched) {
-        if (t.lastMessage && !filteredIds.has(t.lastMessage.id)) {
-          t.lastMessage = null;
-        }
+        // Keep both the visibility decision and the filtered projection:
+        // owner admission labels and removed-message redactions live here.
+        if (t.lastMessage) t.lastMessage = filteredById.get(String(t.lastMessage.id)) || null;
       }
     }
 
@@ -651,11 +651,18 @@ export async function getThread(req, res) {
     if (!payload) return res.status(404).json({ message: "Thread not found" });
 
     const [thread] = await enrichThreadsWithUsers(userId, [payload.thread]);
-    const filtered = await refreshSharedPostMessages(await filterMainMessages(payload.messages, userId), userId);
+    const messageIds = new Set(payload.messages.map((m) => String(m.id)));
+    // An older page may not contain the newest preview. Filter it in the
+    // same batch, but never add it to the page or change its cursor.
+    const candidates = thread.lastMessage && !messageIds.has(String(thread.lastMessage.id))
+      ? [...payload.messages, thread.lastMessage] : payload.messages;
+    const filtered = await refreshSharedPostMessages(await filterMainMessages(candidates, userId), userId);
+    const filteredById = new Map(filtered.map((m) => [String(m.id), m]));
+    if (thread.lastMessage) thread.lastMessage = filteredById.get(String(thread.lastMessage.id)) || null;
     return res.status(200).json({
       message: "Thread fetched",
       thread: projectMainThreadForResponse(thread),
-      messages: filtered.map(projectMainMessageForResponse),
+      messages: filtered.filter((m) => messageIds.has(String(m.id))).map(projectMainMessageForResponse),
       pagination: payload.pagination || {
         hasMore: false,
         nextBefore: null,

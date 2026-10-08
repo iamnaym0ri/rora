@@ -12,6 +12,7 @@ const h = vi.hoisted(() => {
       receipt: null, tombstoned: false, cancel: { state: "cancelled" },
       uploadError: null, insertError: null, insertVisibleAt: undefined, admissionRow: null, dbInserts: [], dbDeletes: [], dmInsertError: null, touchError: null, activities: [], verseSettings: {},
       ownerView: (message) => message, slotAdmissions: [], filterSource: null,
+      readPayload: null, readThreads: [],
     });
   };
   state.reset();
@@ -69,7 +70,7 @@ vi.mock("../roraArch/models/messageSignalModel.js", () => ({
 vi.mock("../moderationArch/moderationHooks.js", () => ({
   moderateMainDm: async () => { h.effects.push("moderateMainDm"); },
   moderateVerseDm: async () => { h.effects.push("moderateVerseDm"); },
-  filterMainMessages: async (rows) => rows.map((row) => h.ownerView(row)),
+  filterMainMessages: async (rows) => rows.map((row) => h.ownerView(row)).filter(Boolean),
   filterVerseDmMessages: async (rows) => rows,
 }));
 vi.mock("../shared/mediaWorkerDispatch.js", () => ({ requestMediaWorkerDispatch: () => { h.dispatched += 1; } }));
@@ -104,7 +105,9 @@ vi.mock("../roraArch/models/messagingModel.js", async (importOriginal) => {
   const real = await importOriginal();
   return {
     visibleAtOf: real.visibleAtOf,
-    getThreadForUser: async (userId, threadId) => ({ thread: { id: threadId, kind: Number(threadId) === 77 ? "group" : "dm", participants: [{ userId: 28 }, { userId: 30 }] }, messages: [] }),
+    getThreadForUser: async (userId, threadId) => h.readPayload || ({ thread: { id: threadId, kind: Number(threadId) === 77 ? "group" : "dm", participants: [{ userId: 28 }, { userId: 30 }] }, messages: [] }),
+    listThreadsForUser: async () => h.readThreads,
+    getBackendMode: async () => "db",
     findOrCreateDirectThread: async () => ({ id: 2 }),
     findMessageForParticipant: async ({ messageId }) => (h.filterSource && String(messageId) === String(h.filterSource.id) ? h.filterSource
       : { id: Number(messageId), threadId: 2, senderId: 28, body: "x", meta: {}, attachments: [], createdAt: "2026-10-06T10:00:00Z", visibleAt: null }),
@@ -133,9 +136,9 @@ const messaging = await import("../roraArch/services/messagingService.js");
 const operations = await import("../roraArch/reliability/operationService.js");
 
 const OP = "779e7900-0000-4000-8000-000000000001";
-function req({ body = {}, files = [], key = OP, params = {}, file = null } = {}) {
+function req({ body = {}, files = [], key = OP, params = {}, query = {}, file = null } = {}) {
   const headers = key ? { "idempotency-key": key } : {};
-  return { user: { id: 28 }, session: { user: { id: 28 } }, body, files, file, params, headers, get: (name) => headers[String(name).toLowerCase()] };
+  return { user: { id: 28 }, session: { user: { id: 28 } }, body, files, file, params, query, headers, get: (name) => headers[String(name).toLowerCase()] };
 }
 function res() {
   const out = { statusCode: 200, body: undefined, headers: {} };
@@ -153,6 +156,60 @@ beforeEach(() => {
   delete process.env.RORA_MEDIA_ADMISSION_MODE;
   caps.__setSchemaCapability(null);
   for (const key of Object.values(caps.CAPABILITY_KEYS)) caps.__setSchemaCapability(key, true);
+});
+
+describe("F-MW2 conversation read projections", () => {
+  const raw = { id: 288, senderId: 28, body: "synthetic", visibleAt: null, meta: { mediaAdmission: { revision: "internal-digest" } } };
+  const thread = { id: 2, kind: "dm", participants: [{ userId: 28 }, { userId: 30 }], lastMessage: raw };
+  beforeEach(() => {
+    h.readThreads = [thread];
+    h.readPayload = { thread, messages: [raw], pagination: { hasMore: false, nextBefore: null } };
+  });
+
+  for (const endpoint of ["getThreads", "getThread"]) {
+    it(`${endpoint} keeps the filtered preview's admission annotations`, async () => {
+      h.ownerView = (row) => ({ ...row, _moderation: { viewerVisibility: "under_review_notice",
+        admission: { state: "checking", since: "held-at" }, review: { stage: "automated" } } });
+      const r = res();
+      await messaging[endpoint](req({ params: { threadId: 2 } }), r);
+      expect(r.statusCode).toBe(200);
+      const preview = endpoint === "getThreads" ? r.body.threads[0].lastMessage : r.body.thread.lastMessage;
+      expect(preview._moderation.admission).toEqual({ state: "checking", since: "held-at" });
+      expect(preview.meta.mediaAdmission).toBeUndefined();
+      if (endpoint === "getThread") expect(r.body.messages[0]._moderation).toEqual(preview._moderation);
+    });
+
+    it(`${endpoint} omits a preview refused by the viewer's visibility filter`, async () => {
+      h.ownerView = () => null;
+      const r = res();
+      await messaging[endpoint](req({ params: { threadId: 2 } }), r);
+      expect(r.statusCode).toBe(200);
+      const preview = endpoint === "getThreads" ? r.body.threads[0].lastMessage : r.body.thread.lastMessage;
+      expect(preview).toBeNull();
+      if (endpoint === "getThread") expect(r.body.messages).toEqual([]);
+    });
+
+    it(`${endpoint} preserves a removed preview's redaction`, async () => {
+      h.ownerView = (row) => ({ ...row, body: "[This message has been removed]", _moderation: { viewerVisibility: "removed_notice" } });
+      const r = res();
+      await messaging[endpoint](req({ params: { threadId: 2 } }), r);
+      expect(r.statusCode).toBe(200);
+      const preview = endpoint === "getThreads" ? r.body.threads[0].lastMessage : r.body.thread.lastMessage;
+      expect(preview.body).toBe("[This message has been removed]");
+    });
+  }
+
+  it("an older page filters its newest preview without adding it to the page or changing cursors", async () => {
+    const old = { id: 200, senderId: 28, body: "older", visibleAt: "delivered" };
+    h.readPayload = { thread, messages: [old], pagination: { hasMore: true, nextBefore: "cursor" } };
+    h.ownerView = (row) => row.id === 288 ? null : row;
+    const r = res();
+    await messaging.getThread(req({ params: { threadId: 2 }, query: { before: "cursor" } }), r);
+    expect(r.statusCode).toBe(200);
+    expect(r.body.thread.lastMessage).toBeNull();
+    expect(r.body.messages.map((m) => m.id)).toEqual([200]);
+    expect(r.body.pagination).toEqual(h.readPayload.pagination);
+  });
 });
 
 describe("POST /messages/send", () => {

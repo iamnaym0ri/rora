@@ -436,9 +436,12 @@ export async function getSubjectModerationMap(subjectType, subjectIds) {
   if (!subjectIds || subjectIds.length === 0) return new Map();
 
   const ids = subjectIds.map(String);
+  // The read filter derives owner admission/review status from this marker
+  // and its decision actor/timestamps. Omitting them turns automatic checks
+  // into a generic review notice even though the database stored the state.
   const { data, error } = await supabase
     .from("moderation_subject_state")
-    .select("subject_id, visibility_state, decision_state, reason_codes, owner_user_id")
+    .select("subject_id, visibility_state, decision_state, reason_codes, owner_user_id, metadata, actioned_by, created_at, updated_at")
     .eq("subject_type", subjectType)
     .in("subject_id", ids);
 
