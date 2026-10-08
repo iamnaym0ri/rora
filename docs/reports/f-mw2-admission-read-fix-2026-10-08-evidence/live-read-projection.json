@@ -1,0 +1,62 @@
+{
+  "checkedAtUtc": "2026-10-08T21:19:02.945Z",
+  "mode": "read-only; existing test fixtures; no message content",
+  "rows": [
+    {
+      "subjectId": "278",
+      "found": true,
+      "visibility": "quarantined",
+      "hasStoredAdmission": false,
+      "originalProjectionAdmission": null,
+      "fixedProjectionAdmission": null
+    },
+    {
+      "subjectId": "287",
+      "found": true,
+      "visibility": "visible",
+      "hasStoredAdmission": true,
+      "originalProjectionAdmission": null,
+      "fixedProjectionAdmission": {
+        "admission": {
+          "state": "released",
+          "since": "2026-10-07T23:09:27.90609+00:00"
+        },
+        "review": {
+          "stage": "automated"
+        }
+      }
+    },
+    {
+      "subjectId": "288",
+      "found": true,
+      "visibility": "visible",
+      "hasStoredAdmission": true,
+      "originalProjectionAdmission": null,
+      "fixedProjectionAdmission": {
+        "admission": {
+          "state": "released",
+          "since": "2026-10-07T23:11:00.965381+00:00"
+        },
+        "review": {
+          "stage": "automated"
+        }
+      }
+    },
+    {
+      "subjectId": "290",
+      "found": true,
+      "visibility": "visible",
+      "hasStoredAdmission": true,
+      "originalProjectionAdmission": null,
+      "fixedProjectionAdmission": {
+        "admission": {
+          "state": "released",
+          "since": "2026-10-07T23:13:36.73603+00:00"
+        },
+        "review": {
+          "stage": "automated"
+        }
+      }
+    }
+  ]
+}
