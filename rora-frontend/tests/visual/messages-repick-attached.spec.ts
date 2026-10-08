@@ -102,3 +102,60 @@ test.describe("re-pick after a restart (C6 option A)", () => {
     expect(traffic.sends, "a different file never goes under the saved operation").toHaveLength(0);
   });
 });
+
+for (const offline of [false, true]) {
+  test(`a real Send click has one pending row ${offline ? "offline then reconnecting" : "while its response waits"}`, async ({ page, context }) => {
+    await mockAuthenticatedApi(page, { useDefaultTabletMessages: true });
+    const cue = `[8B test] C7 pointer ${offline ? "offline" : "online"}`;
+    const sent = { id: 99001, threadId: THREAD, senderId: ACCOUNT, body: cue, attachments: [], meta: {}, createdAt: new Date().toISOString() };
+    let accepted = 0;
+    let networkOffline = false;
+    let release: (() => void) | undefined;
+    let sentKey: string | null = null;
+    await page.route("**/rora/main/actions/main_message/*", route => networkOffline
+      ? route.abort("internetdisconnected")
+      : route.fulfill({ status: 404, json: { code: "operation_not_found" } }));
+    await page.route("**/rora/main/messages/send", async route => {
+      // Playwright fulfillment bypasses browser offline mode; the mock
+      // transport must refuse too, instead of pretending the server accepted.
+      if (networkOffline) return route.abort("internetdisconnected");
+      accepted += 1;
+      sentKey = route.request().headers()["idempotency-key"];
+      await new Promise<void>(resolve => { release = resolve; });
+      await route.fulfill({ status: 201, json: { payload: sent } });
+    });
+    await page.route(`**/rora/main/messages/threads/${THREAD}?**`, route => accepted
+      ? route.fulfill({ json: { messages: [sent], pagination: { hasMore: false, nextBefore: null } } })
+      : route.fallback());
+    await page.goto("/main/messages");
+    await page.locator(".main-thread-row").first().click();
+    await page.getByRole("textbox", { name: "Message", exact: true }).fill(cue);
+    await page.evaluate((text) => {
+      const state = window as unknown as { c7Counts: number[]; c7Observer: MutationObserver };
+      state.c7Counts = [];
+      state.c7Observer = new MutationObserver(() => state.c7Counts.push([...document.querySelectorAll("article.main-chat-row")].filter(row => row.textContent?.includes(text)).length));
+      state.c7Observer.observe(document.body, { childList: true, subtree: true });
+    }, cue);
+    if (offline) { networkOffline = true; await context.setOffline(true); }
+    await page.getByRole("button", { name: "Send message", exact: true }).click();
+    await expect(page.locator("article.main-chat-row").filter({ hasText: cue })).toHaveCount(1);
+    const savedOp = await page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem("rora.recovery.v1") || "{}");
+      return saved.rows?.find((row: { type: string; value?: { kind?: string } }) => row.type === "action" && row.value?.kind === "main_message")?.value?.id;
+    });
+    expect(savedOp).toBeTruthy();
+    await page.waitForTimeout(500);
+    if (offline) { expect(accepted).toBe(0); networkOffline = false; await context.setOffline(false); }
+    await expect.poll(() => accepted, { timeout: 15000 }).toBe(1);
+    expect(sentKey).toBe(savedOp);
+    release?.();
+    await expect(page.locator(`[data-message-id="${sent.id}"]`)).toBeVisible();
+    const maximum = await page.evaluate(() => {
+      const state = window as unknown as { c7Counts: number[]; c7Observer: MutationObserver };
+      state.c7Observer.disconnect();
+      return Math.max(...state.c7Counts);
+    });
+    expect(maximum, "no temporary saved-journal copy beside the active send").toBe(1);
+    expect(accepted).toBe(1);
+  });
+}

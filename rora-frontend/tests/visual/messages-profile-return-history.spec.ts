@@ -32,7 +32,7 @@ type Row = {
   senderId: number;
   body: string;
   attachments: never[];
-  meta: Record<string, never>;
+  meta: Record<string, unknown>;
   createdAt: string;
 };
 type ThreadServer = {
@@ -73,13 +73,17 @@ function newerThan(r: Row, cursor: { at: number; id: number | null }) {
   return at > cursor.at || (at === cursor.at && cursor.id != null && r.id > cursor.id);
 }
 
-async function mockLongThread(page: Page, { newestMine }: { newestMine: boolean }): Promise<ThreadServer> {
+async function mockLongThread(page: Page, { newestMine, sharedPost = false }: { newestMine: boolean; sharedPost?: boolean }): Promise<ThreadServer> {
   const server: ThreadServer = {
     rows: Array.from({ length: TOTAL }, (_, index) => row(index, index === TOTAL - 1 ? (newestMine ? SELF : PEER) : (index % 3 === 0 ? SELF : PEER))),
     requests: [],
     olderDelayMs: 0,
     failOlder: 0,
   };
+  if (sharedPost) server.rows[110].meta = { type: "shared_content", sharedContent: {
+    contentType: "post", contentId: "1380", verseType: "aesthetics", verseId: 501,
+    caption: "[8B test] shared navigation", ownerName: "Fixture", media: [],
+  } };
   await page.route("**/rora/realtime/**", (route) => route.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
   await page.route(`**/rora/main/messages/threads/${THREAD}?**`, async (route) => {
     const url = new URL(route.request().url());
@@ -157,11 +161,11 @@ async function readView(page: Page) {
   });
 }
 
-async function openLongConversation(page: Page, newestMine: boolean) {
+async function openLongConversation(page: Page, newestMine: boolean, sharedPost = false) {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockAuthenticatedApi(page, { useDefaultTabletMessages: true, usePinnedWorkbenchFixture: true });
   await mockPeerProfile(page);
-  const server = await mockLongThread(page, { newestMine });
+  const server = await mockLongThread(page, { newestMine, sharedPost });
   await page.goto("/main/messages");
   await waitForAppReady(page, ".main-messages-section.is-phone-messages");
   await page.locator(".main-thread-list .main-thread-row").first().click();
@@ -174,7 +178,7 @@ async function openLongConversation(page: Page, newestMine: boolean) {
   await expect(rows).toHaveCount(LOADED);
   // Parked mid-history, more than a screen below the top, where nothing older
   // is asked for.
-  await page.evaluate((top) => { (document.querySelector(".main-chat-body") as HTMLElement).scrollTop = top; }, PARKED);
+  await scrollConversation(page, PARKED);
   await page.waitForTimeout(400);
   await expect(rows).toHaveCount(LOADED);
   return server;
@@ -184,7 +188,16 @@ const PARKED = 2000;
 
 // The reader scrolling (or flinging) to the top of the list.
 async function scrollToTop(page: Page) {
-  await page.evaluate(() => { (document.querySelector(".main-chat-body") as HTMLElement).scrollTop = 0; });
+  await scrollConversation(page, 0);
+}
+
+async function scrollConversation(page: Page, top: number) {
+  const scroller = page.locator(".main-chat-body");
+  await scroller.hover();
+  const current = await scroller.evaluate((node) => node.scrollTop);
+  // A real wheel gesture cancels the opening smooth scroll, as a finger
+  // does. Assigning scrollTop alone never told the hook the reader took over.
+  await page.mouse.wheel(0, top - current);
 }
 
 async function profileRoundTrip(page: Page, server: ThreadServer, { arriveMeanwhile = 0 } = {}) {
@@ -271,6 +284,28 @@ async function openNewest(page: Page) {
 
 const olderRequests = (server: ThreadServer) => server.requests.filter((request) => request.before);
 
+test("a shared Verse post and browser Back keep the same reading position", async ({ page }) => {
+  await openLongConversation(page, false, true);
+  const card = page.locator('[data-message-id="5111"] .shared-post-card');
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const before = await readView(page);
+  const index = await page.evaluate(() => history.state.idx);
+  expect(Number.isFinite(index)).toBe(true);
+  await card.click();
+  await page.getByRole("button", { name: "Open post", exact: true }).click();
+  await expect(page).toHaveURL(/\/verse\/aesthetics/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/main\/messages/);
+  await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+  await page.waitForTimeout(2600);
+  const after = await readView(page);
+  expect(after.count).toBe(before.count);
+  expect(after.anchorId).toBe(before.anchorId);
+  expect(Math.abs(Number(after.anchorOffset) - Number(before.anchorOffset))).toBeLessThanOrEqual(1);
+  expect(Math.abs(after.scrollTop - before.scrollTop)).toBeLessThanOrEqual(1);
+});
+
 test.describe("Older messages load by themselves near the top", () => {
   test("no button; nearing the top loads the next page, and the message being read stays where it was", async ({ page }) => {
     const server = await openNewest(page);
@@ -279,7 +314,7 @@ test.describe("Older messages load by themselves near the top", () => {
     server.olderDelayMs = 700;
     // Within a screen of the top, not at it: the page is asked for before the
     // reader gets there.
-    await page.evaluate(() => { (document.querySelector(".main-chat-body") as HTMLElement).scrollTop = 300; });
+    await scrollConversation(page, 300);
     await expect(page.locator(".main-chat-older")).toHaveAttribute("data-older", "loading");
     await expect(page.locator(".main-chat-older")).toContainText("Loading older messages");
     const before = await readView(page);
@@ -329,7 +364,7 @@ test.describe("Older messages load by themselves near the top", () => {
     await expect(rows).toHaveCount(40);
     await expect(page.locator(".main-chat-body .main-empty-state")).toHaveCount(0);
     // Not asked again by scrolling alone after a failure.
-    await page.evaluate(() => { (document.querySelector(".main-chat-body") as HTMLElement).scrollTop = 200; });
+    await scrollConversation(page, 200);
     await scrollToTop(page);
     await page.waitForTimeout(600);
     expect(olderRequests(server)).toHaveLength(1);
