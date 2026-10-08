@@ -1,0 +1,17 @@
+{
+  "observedUtc": "2026-10-08T21:13:49.999011+00:00",
+  "usbVerified": true,
+  "connectionType": "USB",
+  "product": "iPhone12,1",
+  "os": "27.0",
+  "build": "24A437",
+  "initialUsbListEmpty": true,
+  "ownerConnectedCable": true,
+  "readOnlyWebInspectorSucceeded": true,
+  "sourceSha": "26100b227f8b1ced25993823843e98f6eefca54c",
+  "legalGuard": {
+    "pass": 2,
+    "fail": 0
+  },
+  "runtimeFilesChanged": false
+}

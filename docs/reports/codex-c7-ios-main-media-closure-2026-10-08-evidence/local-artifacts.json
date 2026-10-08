@@ -1,0 +1,40 @@
+{
+  "app": {
+    "bundleId": "com.rorasocial.app",
+    "binarySha256": "9e6e77d0914603154ffa0492fa8956ac594c672a0daab23e4b68cbe9aa5d64bd",
+    "entitlements": {
+      "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+      "aps-environment": "development",
+      "com.apple.developer.associated-domains": [
+        "applinks:app.rorasocial.com",
+        "applinks:rorasocial.com"
+      ],
+      "com.apple.developer.team-identifier": "9W8CN9V8NR",
+      "com.apple.developer.usernotifications.communication": true,
+      "get-task-allow": true,
+      "keychain-access-groups": [
+        "9W8CN9V8NR.com.rorasocial.app",
+        "9W8CN9V8NR.com.rorasocial.app.notifications"
+      ]
+    },
+    "signatureValid": true
+  },
+  "extension": {
+    "bundleId": "com.rorasocial.app.NotificationService",
+    "binarySha256": "2b1e57e327d2b3dfd85a773290e25f4c46a2d4e314e3d01215b9f0a3973d342b",
+    "entitlements": {
+      "application-identifier": "9W8CN9V8NR.com.rorasocial.app.NotificationService",
+      "com.apple.developer.team-identifier": "9W8CN9V8NR",
+      "get-task-allow": true,
+      "keychain-access-groups": [
+        "9W8CN9V8NR.com.rorasocial.app.notifications"
+      ]
+    },
+    "signatureValid": true
+  },
+  "webManifest": {
+    "files": 159,
+    "sha256": "fee541646fdd962fafc7930e93ea7e3ba7d58665fb5b3158fed4b37718806026"
+  },
+  "tier": "local preserved T2 artifact; device container and loaded entry verified separately"
+}

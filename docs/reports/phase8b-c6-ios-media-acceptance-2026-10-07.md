@@ -1,3 +1,5 @@
+> Current C7 continuation: [Codex C7 iOS report](codex-c7-ios-main-media-closure-2026-10-08.md). This C6 report is historical evidence.
+
 # Phase 8B C6 catch-up and media acceptance: iOS track (iMac / iPhone), 2026-10-07
 
 **Recipient:** the central coordinator, through the owner. **Brief:** `Rora-iMac-C6-Catch-Up-and-Media-Acceptance-2026-10-07.md`

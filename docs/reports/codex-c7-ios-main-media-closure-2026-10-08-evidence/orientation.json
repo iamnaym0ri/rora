@@ -1,0 +1,53 @@
+{
+  "observedUtc": "2026-10-08T21:08:19.095252+00:00",
+  "sourceSha": "26100b227f8b1ced25993823843e98f6eefca54c",
+  "frontendTree": "1e38222af677f5871fb73da2047156beb622d221",
+  "refs": {
+    "origin/main": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+    "origin/android/phase8b-device-testing": "14a5946512be98a7df7b8e62d61a9cf455e03b2b",
+    "origin/ios/phase-8b-device-testing": "26100b227f8b1ced25993823843e98f6eefca54c",
+    "origin/server/media-safety-implementation": "f68e6dfbbf9ff5a7b57f21c2c87408ed4601a87a",
+    "origin/server/c7-main-media-closure": "absent",
+    "backup/ios-p8b-pre-c6-2026-10-07": "92f0ad9d39137068c500a383f5382459610dfead"
+  },
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "https://api.rorasocial.com/health": {
+    "error": "HTTP Error 403: Forbidden"
+  },
+  "https://rorasocial.com/": {
+    "status": 200,
+    "serverDate": "Thu, 08 Oct 2026 21:09:01 GMT",
+    "entries": [
+      "/assets/index-Bal0YWJy.js"
+    ]
+  },
+  "https://app.rorasocial.com/": {
+    "status": 200,
+    "serverDate": "Thu, 08 Oct 2026 21:09:01 GMT",
+    "entries": [
+      "/assets/index-Bal0YWJy.js"
+    ]
+  },
+  "installedApps": [
+    {
+      "bundleIdentifier": "com.rorasocial.app",
+      "bundleVersion": "1",
+      "version": "1.0.0",
+      "name": "Rora",
+      "url": "file:///private/var/containers/Bundle/Application/42E164D3-6104-4B61-A65E-A2D599956BFC/App.app/"
+    }
+  ],
+  "legalBindings": {
+    "count": 306,
+    "mismatches": []
+  },
+  "healthCurlVerification": {
+    "status": "ok",
+    "deployedSha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+    "observedUtc": "2026-10-08T21:09:33Z"
+  }
+}

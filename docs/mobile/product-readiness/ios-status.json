@@ -2,14 +2,14 @@
   "schema": "rora-product-readiness-status/1",
   "track": "ios",
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
-  "stage": "2. Main (active): C6 media acceptance",
-  "trackState": "IOS_C6_MEDIA_ACCEPTANCE_PARTIAL: live on production ae721153 with the owner: A1 PASS, A2/A3/A5/A7 PASS on the phone, A6 PASS on T2; the re-pick defect (F-I1) and stale-row race (F-I2) fixed for Android (8ad79de3, 36ccf3da) and proven on the iPhone in test build T2 (installed); F-MW1/F-MW2 reproduced on iOS; A4/A8 server-led; A9 not run",
-  "updatedAtUtc": "2026-10-08T05:55:00Z",
+  "stage": "2. Main (active): C7 preparation; T2 preserved",
+  "trackState": "C7 orientation and local baseline verified; USB Web Inspector working; T2 retained. Android client-ready and server candidate/live receipts absent. Main/media acceptance remains partial; W-I/W-S/W-M and affected combined-code regressions not run.",
+  "updatedAtUtc": "2026-10-08T21:11:07.230230+00:00",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
     "sha": "eea19e8e9cf659d5642b5db2f75cfd9e3abfa6d8",
     "tree": "8df9c0568255a602c3b7ec07c4c7d018864c1100",
-    "what": "merge of the shared re-pick fixes 8ad79de3/36ccf3da (parent Android fd1aac72) into the iOS branch over 2340e6d1; non-docs = 301af7af + those two commits; the iPhone still runs 2340e6d1 (= 301af7af)",
+    "what": "Merge of F-I1/F-I2 over C6; non-docs = 301af7af + 8ad79de3 + 36ccf3da. iPhone runs T2 built from f52d048fb80a85535b8b6c3ec9c835a4e1bc8aff; container and loaded entry reverified 2026-10-08.",
     "tested": {
       "test:account-state": "271/271",
       "test:mobile": "205/205",
@@ -28,11 +28,11 @@
     "iosTextSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
     "iosBuildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc (parent 5124908aae2600d4367b008e860a20261a454e19, docs; the helper is in 698541d3, not in 5124908a)",
     "androidObserved": {
-      "branchTip": "e0fbfc97bef36d18186942dd1be58cceb5457f63 (docs over 301af7af)",
+      "branchTip": "14a5946512be98a7df7b8e62d61a9cf455e03b2b (fetched 2026-10-08; C7 client receipt absent)",
       "installed": "pr-9 = 301af7af on the A16 (Android report §10)"
     },
     "serverObserved": {
-      "release": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f on main and in /health (22:43:08Z)",
+      "release": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f in live /health on 2026-10-08; server/c7-main-media-closure absent",
       "receipt": "relayed by the owner: window 22:23-22:37Z, migrations 01-15 105/105, worker/API/dispatcher ae721153, website dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi (C6 client)"
     },
     "rejected": []
@@ -59,7 +59,7 @@
       "source": "2340e6d1",
       "App": "8ff9ba6543ea3aae31a79544f8d9e99399fc4a1bfd68de0b58a85ab07703749e",
       "NSE": "f04f93778e49edc9eb4da678ccd24d36a4812340f914fac836692d99b015d407",
-      "webManifest": "same as installed",
+      "webManifest": "Historical C6 archive matches C6 Debug, NOT installed T2; T2 has no Release archive.",
       "signing": "Apple Development (build proof)"
     }
   },
@@ -107,9 +107,9 @@
     }
   ],
   "testWindow": {
-    "active": "none (iPhone window closed 04:56Z; recorder removed)",
-    "next": "T2 device check of the fixes with the owner; then Android's next candidate on both phones",
-    "acknowledgement": "no automation running on the iPhone"
+    "active": "none",
+    "next": "Verify current server-candidate.json, build exact R, archive/install in place and publish ios-install.json; live tests only after C7_LIVE and owner cue.",
+    "acknowledgement": "Read-only preparation completed; no restart watcher or traffic collector armed."
   },
   "matchingSource": "NOT identical: iPhone T2 = 301af7af + 8ad79de3 + 36ccf3da (MessagesSection re-pick fixes, for Android); A16 pr-9 = 301af7af; website C6 client per the server's receipt",
   "fixtures": {
@@ -124,9 +124,10 @@
     ]
   },
   "nextRunnableWork": [
-    "consume Android's next integration-ready candidate (F-MW1, NaN Back, these fixes) on the iPhone",
-    "website playback of an iPhone MOV (owner)",
-    "A9 with agreed fixtures"
+    "On owner update/new phase, fetch the named refs once and verify current candidate revision; do not install an unreceipted client commit.",
+    "Build/archive exact R, preserve signing/data, publish C7_IOS_INSTALLED.",
+    "After C7_LIVE and START C7-I, execute combined recovery, F-MW2, W-I and W-M per refreshed runbook.",
+    "Support C7-A counterpart sends only on relayed watcher-ready cue; C7-S session/reviewer/A9 actions only under server lead."
   ],
   "deviceChecksOnC0": {
     "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c0-mcc0n1-results.json",
@@ -137,7 +138,7 @@
     "inboxV2Snapshot": "one dm row @mr.jj with actor and protected picture, unread 0; counts 2/0/2 = /push/badge 2",
     "dmHistoryRoundTrip": "FAIL as on B (Android A-3): 80 rows at 500 -> profile -> Back -> 40 rows at 0"
   },
-  "report": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07.md",
+  "report": "docs/reports/codex-c7-ios-main-media-closure-2026-10-08.md",
   "sharedChangesForAndroid": [
     {
       "what": "DM history loads by itself near the top; no 'Load older messages' button (owner request to the iPhone track, 2026-10-05 ~22:25Z: 'add auto pagination instead of a button ... make sure the android picks up on this change')",
@@ -202,13 +203,16 @@
     ]
   },
   "ownerActionsNeeded": [
-    "keep the iPhone on USB and unlocked for the iPhone window",
-    "in the window: re-pick the original video, camera/picker media, playback, Airplane Mode, push observation",
-    "discard the unsent 'Shared from Rora' compose in iOS Mail (from 5 Oct) if still present"
+    "USB connection verified; keep the iPhone connected and unlocked during inspection.",
+    "Relay candidate/live receipts and named START C7-I / C7-A / C7-S cues with watcher-ready acknowledgment.",
+    "In the scheduled window: physical picker/camera, real keyboard/swipes, VoiceOver/sound/lock-screen/call observations where tooling cannot prove them.",
+    "Separate MOV playback substep: website as mr.jj (30), DM 2 message 296 or 298; verify upright/audio/seek, then restore @rora (54).",
+    "A9: agree controlled fixture IDs and original assets/restore plan before profile/Verse asset replacements.",
+    "Discard the old unsent Shared from Rora Mail draft yourself if still present; agents do not open mailboxes."
   ],
-  "checkpoint": "IOS_C6_MEDIA_ACCEPTANCE_PARTIAL",
+  "checkpoint": "IOS_C7_ORIENTED_USB_VERIFIED_AWAITING_CANDIDATE",
   "preflight": {
-    "state": "IOS_PREFLIGHT_READY",
+    "state": "HISTORICAL_C5_PREFLIGHT_ONLY; current C7 preparation in c7Preparation",
     "verifiedUtc": "2026-10-06T03:21Z-03:23Z (C5); C4 preflight 02:26Z-02:42Z carried for unchanged items",
     "runbook": "Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md (coordinator)",
     "testBaseline": {
@@ -252,5 +256,29 @@
       "results": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07.md §5b",
       "fixes": "§5c"
     }
+  },
+  "c7Preparation": {
+    "observedUtc": "2026-10-08T21:11:07.230230+00:00",
+    "sourceSha": "26100b227f8b1ced25993823843e98f6eefca54c",
+    "report": "docs/reports/codex-c7-ios-main-media-closure-2026-10-08.md",
+    "evidence": "docs/reports/codex-c7-ios-main-media-closure-2026-10-08-evidence",
+    "usb": "iPhone11/iOS27.0 detected over USB; live Web Inspector evaluation succeeded",
+    "installedEntry": "index-D1Gs8-J5.js",
+    "account": 28,
+    "pendingActions": 0,
+    "tests": {
+      "accountState": 271,
+      "mobileIncludingSwift": 205,
+      "legalGuard": 2,
+      "legalBindings": 306,
+      "bindingMismatches": 0,
+      "repickChromium": 2,
+      "repickWebKit": 2
+    },
+    "missingReceipts": [
+      "origin/android/phase8b-device-testing:docs/mobile/product-readiness/c7-2026-10-08/android-client-ready.json",
+      "origin/server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+      "origin/server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-live.json"
+    ]
   }
 }

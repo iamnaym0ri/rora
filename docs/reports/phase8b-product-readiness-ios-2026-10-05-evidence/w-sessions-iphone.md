@@ -1,17 +1,21 @@
 # iPhone physical windows — runbook-corrected scripts (iOS track)
 
-Version 2.1, 2026-10-06 ~07:10Z: aligned to the coordinator's `Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md` and
-`Rora-Deployment-Control-and-C5-Test-Continuation-2026-10-06.md` (owner folder): browser cases that need the newer
-website are deferred and reported as `WEBSITE_CASES_PENDING`; W-A starts on "START W-A — defer website checks".
-Supersedes version 1 (git history). Order of the sitting: **W-A (Android leads; iMac paused) → W-I (iMac
-leads) → W-S (server leads; iPhone does only the requested local action) → W-M (Android segment → iPhone segment →
-shared call/report)**. One controller at a time; the server freezes deployments and correlates read-only.
+Version 3, C7 preparation, 2026-10-08. Current authority: owner C7 execution brief,
+batch `RORA-C7-20261008`. Earlier C5 sequencing is superseded; historical case numbering below is retained.
 
-**Target:** C5 `be3ba72d` as installed on the iPhone 03:21:33Z (iOS merge `a835b42fb66d14f1b943d2123ce10130244c438d`, non-docs
-identical; Debug, inspectable; App `2ec973ae…`, NSE `dea4ed70…`, web manifest `5ea81425…`; container `B16B54FB-…`).
-Server `256b58db` (or whatever SERVER_PREFLIGHT_READY names). Accounts: iPhone **28 `iamnaym0ri`**, A16 **30 `mr.jj`**
-(shown as "hack3r"); DM `dm:2` (thread 2). Cue text: `[8B test] <run> <nn> <word>`, sent by the owner on the A16, one
-at a time, only on the iMac's "go".
+**Installed now:** T2 (`f52d048f`, C6 + F-I1/F-I2), account 28. **Execution target:** the exact current
+R/revision in `server-candidate.json`, matching both phone install receipts and `server-live.json`.
+T2 preservation and local preparation do not authorize live traffic. `START C7-I` includes W-I and the iPhone
+W-M segment; `START C7-S` is server-led W-S/A4/A8/A9; `START C7-A` belongs to Android.
+No shared account traffic, recipient-thread reads or account switches in another lead's window except their
+owner-relayed cue. Before the first send record builds/backend, clocks, accounts/thread, backgrounded client,
+fixture/expected result and owner-relayed watcher-ready acknowledgment. Segments <=90 minutes; owner-armed
+restart watchers <=2 hours, cancelled on PAUSE/END. No timed-out action is automatically replayed.
+
+Accounts: iPhone **iamnaym0ri (28)**, Android **mr.jj (30)**, website normally **@rora (54)**.
+DM 2 is 28↔30; DM 210 is 30↔54; existing group 209 has all three. Do not create another group unnecessarily.
+Cue text uses `[8B test] C7I <case> <sequence>` (replace historical WI1 below). Never recreate old A1.
+Website DM 2 playback needs participant mr.jj, with website @rora restored afterwards, outside push measurements.
 
 **Evidence tiers kept apart:** owner sensory observation (sound, wake, what the screen showed); live server correlation
 ([Srv]: APNs attempt, `s`/`n`, display/avatar requests); extension device log (one line per push); app state through Web
@@ -21,7 +25,7 @@ Inspector (DOM/API, not finger taps); harness or fixture results (never relabell
 
 | Tag | Rule |
 | --- | --- |
-| R1 | **During W-A the iMac does not drive the iPhone, launch/terminate the app, run Web Inspector probes or send/read anything.** The owner operates the iPhone only for Android's numbered cues |
+| R1 | **During C7-A the iMac does not drive the iPhone, launch/terminate the app, run Web Inspector probes or send/read anything.** The owner operates the iPhone only for Android's numbered cues |
 | R2 | One cue at a time: the iMac says "go", the owner sends exactly that text, the iMac records the result before the next "go" |
 | R3 | The 10-minute re-alert wait is uninterrupted: no reads, logout, account change, inbox action or test send, nobody opens the conversation anywhere; no iMac probe of the thread; GET-only state probes are not run either (keep the app backgrounded) |
 | R4 | Privacy is never relaxed to pass: hidden previews show no name; a picture iOS draws anyway is OS behaviour (owner decision U3), recorded as such |
@@ -57,8 +61,8 @@ title = conversation ("hack3r"), body "sent you N new messages", the sender's pi
 Badge = `/push/badge` (messages + inbox), authoritative from the server; the extension re-sets the category from the
 current unread count.
 
-**W-I-0 preflight (iMac, owner 2 min).** Android `W_A_DONE` published and its automation stopped; [Srv] collector on
-`WI1` with the deployment hold. Close 28's conversation on every other client (website tabs closed). iMac: Q1, Q2 →
+**W-I-0 preflight (iMac, owner 2 min).** Current C7 install/live receipts verified and owner `START C7-I` received; Android automation stopped; [Srv] collector on
+`C7I` acknowledged through owner with the deployment hold. Close 28's conversation on every other client (website tabs closed). iMac: Q1, Q2 →
 B0 = `/push/badge.badge`, U0 = `dm:2.unread` (expect 0; if not, the owner opens the DM on the iPhone once, then closes
 it). Start both log captures. Owner reports, then sets: ringer on (no orange), Ringtone and Alerts ≈ 50 %, Focus off,
 Attention Aware noted (look away at alert moments), Show Previews global and Rora (expected "When Unlocked"), Rora:
@@ -80,7 +84,7 @@ owner presses Home, then locks (screen off).
 | — | **quiet period** until message 10 + 11:00 (R3) | phone locked, hands off | nothing happens; no probe | clock |
 | 8 | `[8B test] WI1 07 again` | nothing, locked | **re-alert: wake + sound** with 11 unread; "9+" | owner; [Srv] `s:1` and the gap ≥ 10 min |
 | 9 | `[8B test] WI1 08 hidden` | first: Show Previews → **Never** (note old values); lock; check locked **and** unlocked; then restore previews | quiet (< 10 min after 07); both locked and unlocked show only "Rora · You have 9+ new messages" — never a name; a picture iOS draws anyway = U3 | owner (screenshot optional) |
-| 10 | — | **DEFERRED — WEBSITE_CASE_PENDING** (addendum 2026-10-06 §5): read elsewhere needs the newer website; the public site is still C0, which is not substituted | — | recorded pending |
+| 10 | — | **C7 scheduled case:** normal website is @rora54 and cannot read DM2 for account28. Use a separately agreed authenticated account28 browser session for read-elsewhere; then restore @rora outside measurements. If that session is unavailable, record that exact dependency | — | recorded pending |
 | 10b | — | tap the delivered entry (**read here**) | lands in the conversation; read; badge B0; delivered 0 | Q1, Q2 |
 | 11 | `[8B test] WI1 09 after-read` | (iMac first routes to Feed) Home, lock | new run after the read: **sound**, "You have 1 new message"; badge B0+1 | owner; [Srv] `s:1`; Q2 unread 1, same `dm:2` id |
 | 12 | — | tap it | read here again: lands in the conversation; badge B0; delivered 0 | Q1, Q2 |
@@ -139,7 +143,7 @@ logout.
 | Item | Who | Steps | Expected | Evidence |
 | --- | --- | --- | --- | --- |
 | M1 VoiceOver | owner gestures; iMac DOM at the same time | VoiceOver on (owner); named message actions on a DM message; inbox rows, row actions and the six sections without swiping; Block/Report dialogs and focus; phone menu; Verse Command Panel launcher → Exit Verse | each control announced with its name and operable; focus enters and leaves dialogs; DOM-click proof (C4) carried, not relabelled | owner transcript; DOM |
-| M2 Pickers | owner | DM: choose **4 safe images** (e.g. 4 screenshots of Settings › General, nothing personal) → at most 3 staged with the "Up to 3" feedback; cancel a picker; camera deny then allow (Settings toggle); a PDF; HEIC original from Photos (record whether iOS hands JPEG or the HEIC notice shows) | 3 × 12 MiB, 14 MIME; truthful feedback; no personal media uploaded | composer DOM; owner |
+| M2 Pickers | owner | DM: choose **4 safe images** (e.g. 4 screenshots of Settings › General, nothing personal) → at most 3 staged with the "Up to 3" feedback; cancel a picker; camera deny then allow (Settings toggle); a PDF; HEIC original from Photos (record whether iOS hands JPEG or the HEIC notice shows) | 3 × 12 MiB; DM images/video only (JPEG/PNG/WebP/GIF/MP4/WebM/QuickTime); PDF/audio/text refused; truthful feedback; no personal media uploaded | composer DOM; owner |
 | M3 Video and share | owner | a received private video: play, seek, save/export; share › Copy Link / Email | plays/seeks; export works or an honest error; Email hands to Mail; discard only the test Mail drafts (incl. the unsent "Shared from Rora" one) | owner |
 | M4 Draft and queue durability | iMac + owner | a typed DM draft survives terminate/relaunch (W-I 20 carries it); a send in flight when the app is killed: record what the UI promised and what arrived | no lost accepted draft; no misleading "sent/queued" | DOM; A16 count |
 | M5 Keyboard, back, overlays | owner types; iMac reads `visualViewport` | DM field and comments sheet with the keyboard up; swipe-back from a profile; overlays over the dock | newest message and the field stay above the keyboard; back returns to the right place | DOM |
@@ -152,5 +156,18 @@ logout.
 
 Previews, Focus, ringer/volume, Attention Aware, Auto-Lock, Network Link Conditioner off, Airplane off + Wi-Fi on (Q7),
 VoiceOver off, camera/photos permissions as recorded, iPhone signed in as 28 with an active binding, A16 as 30, website
-test session logged out, test Mail drafts discarded. iMac writes UTC end, what changed and what was restored into
+restored to @rora (54), test Mail drafts discarded. iMac writes UTC end, what changed and what was restored into
 ios-status.json and the living report.
+
+## 6. C7 media prelude and closure gates
+
+Before W-I sends, prove merged F-MW1/F-I2 recovery on exact R: real taps online/offline, one pending row,
+mid-upload process death on the current container PID, same-operation re-pick, one server commit, empty journal,
+input removed. No diagnostic may retain file inputs. Re-exported different bytes stay refused; confirmed cancel
+then explicit new submission is the supported escape. Check F-MW2 after C7_LIVE: checking remains Checking media
+on reopen/reload; real review/refusal remain distinct; text remains usable. Preserve T2 proof309 as historical.
+
+Carry A7 photo307/quiet video308 as device evidence with server correlation still owed. Android-recipient A7
+requires its watcher-ready cue and confirmation of an accepted send first. Web MOV296/298 playback is a separate
+substep. A1 no-commit evidence, A4 isolated fault fixtures, A8 reviewer278 and A9 coverage are server-led dependencies.
+Do not label Main ready from local suites or media passes. See current report and its A9/Verse preparation ledger.
