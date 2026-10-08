@@ -41,6 +41,36 @@ function Get-RoraApk([string]$Path) {
   }
 }
 
+function Normalize-RoraCapacitorSettings([string]$Root) {
+  # Capacitor resolves dependency junctions to their physical location. Permit
+  # only that generated path spelling difference, proving each target equal.
+  # Any dependency/content change is rejected rather than restored blindly.
+  & node --input-type=module -e @'
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+const root = process.argv[1];
+const relative = 'rora-frontend/android/capacitor.settings.gradle';
+const file = path.join(root, relative);
+const expected = execFileSync('git', ['-C', root, 'show', `HEAD:${relative}`], { encoding: 'utf8' });
+const generated = fs.readFileSync(file, 'utf8');
+const paths = [...expected.matchAll(/new File\('([^']+)'\)/g)];
+let index = 0;
+const normalized = generated.replace(/new File\('([^']+)'\)/g, (whole, actual) => {
+  const wanted = paths[index++];
+  if (!wanted || fs.realpathSync.native(path.resolve(path.dirname(file), actual)) !== fs.realpathSync.native(path.resolve(path.dirname(file), wanted[1]))) {
+    throw new Error('Capacitor dependency target changed; review before building');
+  }
+  return wanted[0];
+});
+if (index !== paths.length || normalized.replaceAll('\r\n', '\n') !== expected.replaceAll('\r\n', '\n')) {
+  throw new Error('Capacitor generated content changed beyond equivalent dependency paths');
+}
+fs.writeFileSync(file, expected);
+'@ $Root
+  if ($LASTEXITCODE -ne 0) { throw 'Capacitor source equivalence check failed' }
+}
+
 function Get-RoraWebAssets([string]$Apk, [string]$SyncedRoot) {
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   $zip = [IO.Compression.ZipFile]::OpenRead($Apk)

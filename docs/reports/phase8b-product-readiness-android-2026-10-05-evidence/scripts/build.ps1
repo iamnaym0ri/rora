@@ -36,6 +36,8 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "Mobile build failed; see $output\build-mobile.log" }
   & npx.cmd cap sync android *> (Join-Path $output 'cap-sync.log')
   if ($LASTEXITCODE -ne 0) { throw "Capacitor sync failed; see $output\cap-sync.log" }
+  Normalize-RoraCapacitorSettings $source
+  Assert-RoraSource $source $ExpectedSha
   Push-Location android
   try {
     & .\gradlew.bat clean assembleDebug --console=plain *> (Join-Path $output 'gradle-debug.log')

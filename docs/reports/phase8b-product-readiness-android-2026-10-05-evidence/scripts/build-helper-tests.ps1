@@ -23,6 +23,23 @@ try {
   throw 'Non-root source accepted'
 } catch { if ($_.Exception.Message -ne 'SourceRoot must be the repository root') { throw } }
 $checks.Add('nested source directory rejected')
+Normalize-RoraCapacitorSettings $CleanSourceRoot
+$checks.Add('unchanged Capacitor settings accepted')
+$settings = Join-Path $CleanSourceRoot 'rora-frontend/android/capacitor.settings.gradle'
+$originalSettings = [IO.File]::ReadAllBytes($settings)
+try {
+  foreach ($kind in @('dependency', 'content')) {
+    $fixture = [Text.Encoding]::UTF8.GetString($originalSettings)
+    if ($kind -eq 'dependency') {
+      $fixture = $fixture.Replace('../node_modules/@capacitor/app/android', '../node_modules/@capacitor/camera/android')
+    } else { $fixture += "`n// unexpected generated change`n" }
+    [IO.File]::WriteAllText($settings, $fixture)
+    try { Normalize-RoraCapacitorSettings $CleanSourceRoot 2>$null; throw 'Changed settings accepted' }
+    catch { if ($_.Exception.Message -ne 'Capacitor source equivalence check failed') { throw } }
+    if ([IO.File]::ReadAllText($settings) -cne $fixture) { throw 'Rejected settings were silently overwritten' }
+    $checks.Add("changed Capacitor $kind rejected without overwriting it")
+  }
+} finally { [IO.File]::WriteAllBytes($settings, $originalSettings) }
 # This temporary file is created only in the explicitly supplied clean tree,
 # then removed by its exact path. Existing files are never overwritten.
 $probe = Join-Path $CleanSourceRoot ('rora-frontend/c7-build-guard-' + [guid]::NewGuid().ToString('N') + '.txt')
