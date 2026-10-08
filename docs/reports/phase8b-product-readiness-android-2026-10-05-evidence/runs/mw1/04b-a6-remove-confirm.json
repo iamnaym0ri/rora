@@ -1,0 +1,126 @@
+{
+ "case": "remove-confirm",
+ "started": "2026-10-07T23:17:34.327Z",
+ "cue": "[8B test] MW A6 remove 231457",
+ "steps": [
+  {
+   "at": "23:17:34.674Z",
+   "label": "menu before",
+   "items": [
+    "Copy text",
+    "Confirm delete",
+    "Cancel"
+   ]
+  },
+  {
+   "at": "23:17:34.834Z",
+   "label": "Confirm delete tapped"
+  },
+  {
+   "at": "23:17:34.863Z",
+   "label": "row",
+   "atMs": 179,
+   "rows": [
+    {
+     "id": "tmp_saved_40440cd3-8700-4f63-bd77-9071b12b5345",
+     "caption": "[8B test] MW A6 remove 231457",
+     "state": "failed",
+     "failLabel": "Pick the same file again to finish sending, or remove it.",
+     "media": "plain chip"
+    }
+   ]
+  },
+  {
+   "at": "23:17:35.686Z",
+   "label": "row",
+   "atMs": 1002,
+   "rows": []
+  },
+  {
+   "at": "23:17:36.517Z",
+   "label": "composer after removal",
+   "textIsCue": true,
+   "text": "[8B test] MW A6 remove 231457",
+   "files": 0
+  },
+  {
+   "at": "23:17:36.517Z",
+   "label": "cancel and status requests",
+   "requests": [
+    {
+     "kind": "cancel",
+     "at": "23:17:34.854Z",
+     "status": 200,
+     "op": "40440cd3",
+     "summary": {
+      "state": "cancelled",
+      "code": null,
+      "resultId": null
+     },
+     "answeredMs": 706
+    }
+   ]
+  },
+  {
+   "at": "23:17:37.252Z",
+   "label": "server copies (expected none)",
+   "copies": []
+  },
+  {
+   "at": "23:17:37.289Z",
+   "label": "composer cleared",
+   "text": ""
+  }
+ ],
+ "network": [
+  {
+   "kind": "cancel",
+   "method": "POST",
+   "path": "/rora/main/actions/main_message/40440cd3-8700-4f63-bd77-9071b12b5345/cancel",
+   "at": "23:17:34.854Z",
+   "op": "40440cd3",
+   "type": "XHR",
+   "status": 200,
+   "answeredMs": 706,
+   "serverDate": "Wed, 07 Oct 2026 23:17:37 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "21",
+   "doneMs": 710,
+   "bytes": 1586,
+   "summary": {
+    "state": "cancelled",
+    "code": null,
+    "resultId": null
+   }
+  },
+  {
+   "kind": "thread",
+   "method": "GET",
+   "path": "/rora/main/messages/threads/210",
+   "at": "23:17:35.563Z",
+   "type": "XHR",
+   "status": 200,
+   "answeredMs": 770,
+   "serverDate": "Wed, 07 Oct 2026 23:17:37 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 773,
+   "bytes": 2868,
+   "summary": []
+  },
+  {
+   "kind": "thread",
+   "method": "GET",
+   "path": "/rora/main/messages/threads/210",
+   "at": "23:17:36.529Z",
+   "type": "Fetch",
+   "status": 200,
+   "answeredMs": 719,
+   "serverDate": "Wed, 07 Oct 2026 23:17:38 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 722,
+   "bytes": 2033,
+   "summary": []
+  }
+ ],
+ "ended": "2026-10-07T23:17:37.289Z"
+}

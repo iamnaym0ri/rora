@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "pr-9 = C6 integration 301af7af installed on the A16 and checked against server 256b58db; ready for the production media tests (handoff A1-A9) once the media-safety backend is released and the iPhone runs the same commit; not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-07T21:34:06Z",
+  "trackState": "live media window on production ae721153 with the A16 on pr-9 = 301af7af: A2, A3, A5 (A16), A6 and reuse done; website recipient view and A16 push timing wait for the owner; F-MW2 (server) and F-MW1 (client, fix prepared locally) open; not MAIN_ANDROID_READY",
+  "updatedAtUtc": "2026-10-07T23:45:45Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -223,7 +223,7 @@
     "server": "0b8e67a0 (docs, 06:04:34Z): SERVER_PREFLIGHT_WAITING_DEPENDENCIES / STEP_0_INCOMPLETE; consumed Android 09512715 and iOS 6d861170; backend 256b58db deployed (API and dispatcher), mobileTestingReadiness READY_FOR_PHONE_ONLY_CASES; website still C0 (Vercel quota and access); recommends 'START W-A — defer website checks'"
   },
   "runbook": "Coordinated Main physical acceptance (docs/parking.md, 5 Oct 2026): Step 0 preflight",
-  "checkpoint": "C6_INTEGRATION_INSTALLED",
+  "checkpoint": "LIVE_MEDIA_WINDOW_ANDROID_CASES_DONE",
   "preflight": {
     "verifiedAtUtc": "2026-10-06T03:16:11.757Z",
     "testBaseline": {
@@ -421,5 +421,52 @@
       "runs/c6/swipes-trace-1300.json"
     ]
   },
-  "readinessForProductionMediaTests": "READY on Android (pr-9 = 301af7af) once the media-safety backend is released and the iPhone runs the same commit; still to run: W-M M1/M4 and the owner's visual check (owner), F-WM2a device test (this track)"
+  "readinessForProductionMediaTests": "READY on Android (pr-9 = 301af7af) once the media-safety backend is released and the iPhone runs the same commit; still to run: W-M M1/M4 and the owner's visual check (owner), F-WM2a device test (this track)",
+  "mediaWindow": {
+    "server": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f (/health deployedSha)",
+    "client": "A16 pr-9 = 301af7af (main's client differs only by a test file)",
+    "conversation": "210, mr.jj (30) -> @rora (54) on the website; created by contact search 23:07:10Z",
+    "window": {
+      "opened": "2026-10-07T23:07:06Z",
+      "androidCasesEnded": "2026-10-07T23:43:45Z"
+    },
+    "media": {
+      "jpeg": "86,239 B 92dd8d68...",
+      "webm": "177,992 B 9dc0f6d8...",
+      "mp4": "346,789 B 7c1d56da... (recorded on the A16, frames checked)",
+      "jpegOffline": "159,472 B 9ad3ab70..."
+    },
+    "results": {
+      "A2": "PASS 287: Sending... 2.2 s, Checking media... 4.3 s, shown 9.0 s; admission->visible 4.77 s",
+      "A3": "released automatically and playable: MP4 288 (19.26 s), WebM 290 (18.39 s); F-MW2 'Awaiting review' shown during the automatic check",
+      "A5": "PASS on the A16: play, seek, 206 + Content-Range, Save -> Export panel -> Android share sheet (closed); website side pending (owner)",
+      "A6": "PASS: text 289 during the check sent in 1.2 s; restart during check (290) one row, no resend; Remove (op 40440cd3) cancel 200, row gone, caption back, no copy; offline 292 one copy after reconnect",
+      "reuse": "photo 2.31 s vs 2.95-4.77 s new; WebM 4.26 s vs 18.39 s new",
+      "A7": "web recipient: server correlates; A16 recipient: pending owner sends (watcher runs/mw1/10-a7-push-watch.json)",
+      "A8": "pending authorized reviewer (278 quarantined / under_review_notice)"
+    },
+    "findings": {
+      "F-MW2": "server: conversation reads (getThread) omit _moderation.admission for the sender's held DM media; C6 falls back to under_review_notice = 'Awaiting review' (brief)",
+      "F-MW1": "client: real-tap text send briefly shows two pending rows (tmp_ + tmp_saved_); one server copy; fix 20bfa8ee on local android/c7-mw-fixes (not installed)",
+      "senderPickup": "release seen 1.6-2.2 s after visibleAt",
+      "clockSkew": "server ahead of the laptop by 1.56-2.13 s"
+    },
+    "c7Local": {
+      "branch": "android/c7-mw-fixes",
+      "commits": [
+        "20bfa8ee F-MW1",
+        "5099ed31 Back idx NaN"
+      ],
+      "checks": {
+        "contracts": "268/268",
+        "mobile": "203 pass, 3 skipped",
+        "legal": "2/2",
+        "buildMobile": "pass + bundle assertion"
+      },
+      "published": false,
+      "installed": false
+    },
+    "brief": "evidence/server-brief-media-window-2026-10-07.md",
+    "evidence": "evidence/runs/mw1/"
+  }
 }

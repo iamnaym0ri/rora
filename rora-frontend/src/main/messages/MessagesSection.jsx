@@ -3074,7 +3074,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     input.type = "file";
     input.multiple = true;
     input.accept = attachmentAccept("chat");
+    // In the document until the picker answers. iOS WebKit collected a detached
+    // input that nothing else held while the picker prepared a video, and the
+    // pick never arrived (8B C6, iPhone: 3 of 3 lost detached, 2 of 2 kept).
+    input.hidden = true;
+    document.body.appendChild(input);
+    input.addEventListener("cancel", () => input.remove(), { once: true });
     input.onchange = () => {
+      input.remove();
       const picked = [...(input.files || [])];
       if (!picked.length) return;
       failedSendsRef.current.delete(String(optimisticId));
@@ -3205,7 +3212,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!selectedThreadId || !user?.id || activeMode !== "main") return;
     adoptUnsentSendsRef.current?.(selectedThreadId);
     const keptOps = new Set(unsentSends.list(user.id, selectedThreadId).map((entry) => entry.op).filter(Boolean));
-    for (const { scope, row } of savedSubmissions) {
+    for (const { scope, row: seen } of savedSubmissions) {
+      // The journal as it is now, not as this render saw it: a send that was
+      // answered or moved on since (its job already gone from the queue) must
+      // not come back as a leftover (8B C6: a re-picked send was answered
+      // before this ran, and its stopped row returned beside the message).
+      const row = mainSubmissions.forScope(scope).get();
+      if (!row || row.state !== seen.state || row.attempts !== seen.attempts) continue;
       // A job of this session owns it already, or it is kept "Not sent".
       const owned = (job) => job.actions?.scope === scope;
       if (keptOps.has(String(row.id)) || sendQueuesRef.current.has(owned) || [...failedSendsRef.current.values()].some(owned)) continue;
