@@ -1,0 +1,19 @@
+{
+  "syntax": "pass",
+  "dryRun": {
+    "valid": true,
+    "minutes": 10,
+    "everyMs": 500,
+    "serial": "R5GL54K932P",
+    "deviceAccessed": false
+  },
+  "rejected": [
+    "--minutes=91",
+    "--minutes=0",
+    "--minutes=NaN",
+    "--every=10",
+    "--every=NaN"
+  ],
+  "createdOutput": false,
+  "watcherStarted": false
+}

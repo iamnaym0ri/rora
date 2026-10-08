@@ -122,7 +122,8 @@
     "receipt_ref": "origin/server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
     "fmw2_report_sha": "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
     "R": null,
-    "last_check": "Absent at integration-boundary ref inspection, 2026-10-08T21:41Z"
+    "last_check": "2026-10-08T21:54:23Z: server branch 3b67b05ef3e5eb3594b8e59f48c89601d169df59 has server-prepared.json only, candidate not assembled, R/C/revision null; server-candidate.json and server-live.json absent",
+    "prepared_server_source_sha": "cbac8e1b28b888930687a1b87c811b4bb328695f"
   },
   "ios_review_head": "b3406d0285e609379c8b64f65da92d1d7592183c",
   "live_window": "none; requires C7_LIVE plus owner START C7-A",

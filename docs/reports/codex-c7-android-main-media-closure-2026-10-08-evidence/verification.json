@@ -48,43 +48,43 @@
   "logs": [
     {
       "path": "account-state.log",
-      "sha256": "60301c1297a904634ef756199cfc0f4f0507103a2b7dde1dea973e6a8134662a",
-      "bytes": 25217
+      "sha256": "3e50e65bbf3a9ecbde90d95fe16e28bf43cfdaf0634efb30de82625caf5152d8",
+      "bytes": 24935
     },
     {
       "path": "mobile.log",
-      "sha256": "29c3c0dc7ae5a2b811118e9eda9969366bec2d5948d3bbb5c46d1c70db5ff39c",
-      "bytes": 19563
+      "sha256": "d1fe21da1efd9f44f997d0531ff7d3a7bf138292c666a79a8d2b2f41f9baf258",
+      "bytes": 19349
     },
     {
       "path": "combined-focused-initial.log",
-      "sha256": "bc52198bb801c10aed000cdabf7c0380167028a75a4261a5b637c37dcf83b555",
-      "bytes": 7699
+      "sha256": "2a4f82b58cd940a7db3fc82a859d27a2885b252cd34efa547ac851886df533c4",
+      "bytes": 7619
     },
     {
       "path": "legal-guard.log",
-      "sha256": "8bcf21896c0d3e79969f0ed0233995c58466805e4eec0d4282945fee8c7605fa",
-      "bytes": 345
+      "sha256": "307bcc0f0eea7c50c3459617bef29dc30f13125044ebc6586cb5fb9393deecdd",
+      "bytes": 335
     },
     {
       "path": "eslint.log",
-      "sha256": "986624ef2ad926e19ed94e262fbd78600df6035f08f7df220249791f2b0b5700",
-      "bytes": 162
+      "sha256": "2f18694e0c61b094f13ba175da793882e4f4b8ed45ff910cd9b1a156a722f00a",
+      "bytes": 160
     },
     {
       "path": "browser-final.log",
-      "sha256": "bc6637212012807cffbef90e646b18671d68c0adf18e02fbf1944f587de3712c",
-      "bytes": 3745
+      "sha256": "e914105e8d8cb11bff7ffd288629787a3e4bc8eab9e87d46c098add58ef43b89",
+      "bytes": 3716
     },
     {
       "path": "startup-negative.log",
-      "sha256": "4458b778fe907e4bb3a8fefade3075f935a81369d7c71e9c11f67c43befcc4fb",
-      "bytes": 2836
+      "sha256": "f133b8febe1cb730ff0a1c80f8fc066ed70cd01ecc8dffa9d7cf340d019a92b8",
+      "bytes": 2661
     },
     {
       "path": "build-helper-final.log",
-      "sha256": "c44c616418b25f67817f3cb882d57661fe5a90159c6b1cf6a257fb9f305a6090",
-      "bytes": 1346
+      "sha256": "2a09ac3312503f591d8b03f3a3d063f7065eceb527ee6327cc70a690fe032380",
+      "bytes": 1312
     },
     {
       "path": "build-helper-run.log",
@@ -108,5 +108,6 @@
     }
   ],
   "noInstall": true,
-  "noLiveWindow": true
+  "noLiveWindow": true,
+  "logNormalization": "Published logs use LF, no terminal escape sequences/trailing whitespace; SHA256 values describe those published bytes. Original capture bytes preserved locally under C:/rw/c7-artifacts/raw-client-logs."
 }

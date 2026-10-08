@@ -1,5 +1,17 @@
 # Verse + Command Panel inventory (prepared for stage 3, read-only survey)
 
+## C7 refresh — 8 October 2026
+
+Rechecked against client C `f489267a4a880f18618bd6e473f41e50339fa352`. This remains preparation, not Verse acceptance. The original source survey and line references below remain historical.
+
+- Diffed the surveyed `20480424` against C for Verse generation, hub/entry helpers, profile library/activity, renderer blocks, command providers, Verse shell/navigation/configs and backend Verse/moderation code. Only the Command Panel design-image pending UI and its helper changed in those application paths. It now distinguishes checking, human review and refusal and keeps the current live image while a replacement is screened (C6 media-safety contract). Include owner/non-owner old-asset visibility, post-release replacement and refusal recovery in later design-image acceptance; A9 fixtures remain server-coordinated.
+- C7 changes Main send recovery, finite-index Back and cold-start reconnect. The local shared-card → Verse → Back check preserves the reading anchor; the old A16 offset remains an exact-R native retest. Risk R1 below is historical, partly addressed by Back hardening, and not a claim of broad self-Verse navigation acceptance.
+- Supported Reader/Showcase/Channel Hub, Aesthetic, retired/scaffold outcomes, roles, layouts, Resources and Command Panel matrix remain applicable. Tests must include creator/owner, member/custom-role/moderator and outsider, both phones and website, plus cold entry/return and changed access. Creation/entry/content/roles are not inferred from Main-side cards.
+- No broad Verse creation, content mutation, asset replacement or permissions campaign was started. Begin that phase only after the coordinator's Main/media checkpoint. Preserve Main's retired post/Create entries and Settings logout.
+- Later evidence should name fixture/recipe/role/platform/source, expected vs actual outcome and cleanup/restore state, including text scaling and actual assistive technology. Existing R2–R10 remain findings or risks at their original evidence tier until tested; this refresh does not mark them fixed.
+
+---
+
 - **Source surveyed:** worktree `android/phase8b-device-testing`. Started at `32b75fb0`; HEAD moved to `20480424` during the survey. The only Verse-relevant source changes in `32b75fb0..20480424` were `selfVerseCommandLauncher.jsx` (bc1d372e), the Create-on-Main removals (7c71eb67 in `MainShell.jsx`, `OverviewSection.jsx` and `VersePreviewPage.jsx`) and `MessagesSection.jsx` line shifts. These are re-checked below. `backend-logic` did not change (it includes S-next `6b88d0c3`).
 - **Paths:** `FE` = `rora-frontend/src/`, `BE` = `backend-logic/`. Line numbers are at `20480424`.
 - **Evidence tiers:**

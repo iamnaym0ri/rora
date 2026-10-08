@@ -1,26 +1,26 @@
 npm notice run rora-frontend@0.0.0 npx
 npm notice run playwright test --config=playwright.c7.config.ts startup-reconnect.spec.ts --grep=respects active --workers=1 --reporter=line
 
-[1A[2K[WebServer] (node:25024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:25024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
 Running 1 test using 1 worker
 
 
 
-[1A[2K(node:20468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:20468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
-[1A[2K(node:20468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:20468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
-[1A[2K[1/1] tests\visual\startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active
-[1A[2K  1) tests\visual\startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active 
+[1/1] tests\visual\startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active
+  1) tests\visual\startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active
 
-    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+    Error: expect(received).toBe(expected) // Object.is equality
 
-    Expected: [32m3[39m
-    Received: [31m2[39m
+    Expected: 3
+    Received: 2
 
     Call Log:
     - Timeout 5000ms exceeded while waiting on the predicate
@@ -45,5 +45,5 @@ Running 1 test using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-[1A[2K  1 failed
-    tests\visual\startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active 
+  1 failed
+    tests\visual\startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active
