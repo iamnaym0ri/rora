@@ -86,7 +86,7 @@ Browser tests use the existing mocked authenticated API. They create no live tes
 | F-I1, F-I2 | Fixed and physically proven previously on T2; fresh local regressions pass | Android must integrate both intents with F-MW1; recheck exact R |
 | F-MW1 | Open on installed T2; Android local fix reported, unpublished | Real taps online/offline on combined R; one pending row and server copy |
 | Non-finite history Back | Android local hardening reported, unpublished | Inspect C/R and affected history checks; preserve iOS navigation |
-| F-MW2 | Open on current production per prior evidence | Server fix and live receipt; automatic check label survives reload |
+| F-MW2 | Server implementation `fd5c45e6`, tested receipt `e8eccd0c`; undeployed | Combined C7 live receipt, then phone proof that automatic check label survives reload |
 | A1 | Cancellation/caption restoration done; never recreate | Server post-cancellation no-commit correlation still owed; older pre-cancel no-commit statements do not close it |
 | A2/A3 | Prior functional phone passes | Changed combined-code cases only; stage timing uses measured clock offsets |
 | A4 | Not run on iPhone | Isolated server fixtures for review/refusal/failure; no production fault injection |
@@ -129,3 +129,27 @@ Carry forward legal publication, key rotation/backup, worker sleep/cost, O-WA4 M
 The adjacent evidence contains sanitized device state, local artifacts, orientation and local test logs, plus A9/Verse preparation. Status points here; the prior C6 report links here. Owner copy: `/Users/josh/Downloads/roraDev/2026-10-08-codex-c7-ios/`.
 
 Only the guarded iOS branch may receive this documentation. Source SHA above is the tested runtime source; the separate publication receipt names the docs commit, avoiding a self-hashing commit. No deployments, migrations, production environment changes, provider changes, store uploads, account switches or live message tests were performed.
+
+## Coordinator update: server repair prepared, C7 receipts still absent
+
+On the next owner update, fetched once and inspected `origin/server/f-mw2-admission-reads` at
+`e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3`. Its documentation names implementation `fd5c45e6`.
+Server evidence reports 93 affected tests, two legal guards and 306 matching source bindings; those are
+server results, not newly run iOS tests. F-MW2 remains **undeployed and not live-verified**.
+
+The corrected cause is a batched repository projection omitting existing admission metadata, actor and timestamps,
+plus conversation previews discarding filtered annotations/redactions. The metadata was already stored.
+No new schema, environment or native change is required by that server patch. The coordinator's combined-C7
+candidate/release gates supersede the standalone release suggestion in its historical server handoff.
+
+Android still publishes `14a5946512be98a7df7b8e62d61a9cf455e03b2b` without android-client-ready.json;
+the agreed server C7 control branch and server-candidate.json remain absent. No interim install or baseline
+rerun was made. T2 remains installed. U1 stays a physical cold-tap test gap; no speculative patch.
+
+Fixture planning is complete to the available information: the A9 matrix already records owners, automation,
+originals, visibility checks and restoration; the physical runbook covers window gates and consolidated human
+steps. Actual fixture IDs/originals and session/reviewer actions are external window inputs, not invented here.
+The runbook now explicitly requires diagnosing a cold-tap failure before selecting a repair and sanitizing older
+probe output before capture. Paused for C/R receipts with no watcher. On C, review overlapping recovery intents
+and run focused local/WebKit checks; on current R, verify/build/archive/install independently of Android's install.
+Docs-only changes do not trigger rebuilds; changed runtime requires fresh verification or documented equivalence.

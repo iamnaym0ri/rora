@@ -4,7 +4,7 @@
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
   "stage": "2. Main (active): C7 preparation; T2 preserved",
   "trackState": "C7 orientation and local baseline verified; USB Web Inspector working; T2 retained. Android client-ready and server candidate/live receipts absent. Main/media acceptance remains partial; W-I/W-S/W-M and affected combined-code regressions not run.",
-  "updatedAtUtc": "2026-10-08T21:11:07.230230+00:00",
+  "updatedAtUtc": "2026-10-08T21:29:09.975005+00:00",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
     "sha": "eea19e8e9cf659d5642b5db2f75cfd9e3abfa6d8",
@@ -33,7 +33,14 @@
     },
     "serverObserved": {
       "release": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f in live /health on 2026-10-08; server/c7-main-media-closure absent",
-      "receipt": "relayed by the owner: window 22:23-22:37Z, migrations 01-15 105/105, worker/API/dispatcher ae721153, website dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi (C6 client)"
+      "receipt": "relayed by the owner: window 22:23-22:37Z, migrations 01-15 105/105, worker/API/dispatcher ae721153, website dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi (C6 client)",
+      "fmw2": {
+        "state": "IMPLEMENTED_TESTED_UNDEPLOYED; live phone verification pending combined C7 release",
+        "reportSha": "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
+        "implementationSha": "fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2",
+        "report": "origin/server/f-mw2-admission-reads:docs/reports/f-mw2-admission-read-fix-2026-10-08.md",
+        "verification": "Server reports 93 affected tests and 2 legal guards passed; 306 bindings match. Not rerun by iOS."
+      }
     },
     "rejected": []
   },
@@ -279,6 +286,8 @@
       "origin/android/phase8b-device-testing:docs/mobile/product-readiness/c7-2026-10-08/android-client-ready.json",
       "origin/server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
       "origin/server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-live.json"
-    ]
+    ],
+    "lastReceiptCheckUtc": "2026-10-08T21:29:09.975005+00:00",
+    "remainingPreparation": "Independent runbook/fixture planning complete. Actual A9 originals/fixture IDs and reviewer/session actions remain consolidated window dependencies. No candidate available; paused without watchers."
   }
 }

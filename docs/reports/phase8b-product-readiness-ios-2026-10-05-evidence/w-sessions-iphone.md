@@ -36,6 +36,10 @@ Inspector (DOM/API, not finger taps); harness or fixture results (never relabell
 
 ## 1. Tools (iMac)
 
+Review older probes before reuse. Persist only sanitized IDs/prefixes, counts, states and timings; do not
+capture private notification/message text or full operation IDs. A no-page result is distinct from a queued
+script timeout; inspect result keys before any retry. The C6 sanitized launch probe is the default launch check.
+
 - Probes (`tooling/probes/`, run with `tooling/wi.py "$(cat <probe>)"`; Rora in front, phone unlocked):
   - `wi-q1-state.js` — path, owner account, `/push/badge`, delivered notifications (title/body/`n`/`s`/category).
   - `wi-q2-inbox.js` — inbox v2 rows (the `dm:2` row: unread, label, status, ack, identity, picture), counts, unread
@@ -78,7 +82,7 @@ owner presses Home, then locks (screen off).
 | 3 | — | tap the notification (app in background) | **warm tap** lands in the hack3r conversation; entry removed; read | iMac Q1: path thread 2, delivered 0, badge B0; Q2 unread 0 |
 | 4 | `[8B test] WI1 03 open` | stay in the conversation | **open-thread suppression**: no banner, no sound; message appears | owner; Q1 delivered 0 |
 | 5 | `[8B test] WI1 04 feed` | (iMac first routes Rora to `/main/feed`) | banner + sound (new run after the read) | owner; [Srv] `s:1` |
-| 6 | `[8B test] WI1 05 cold` | (iMac terminates Rora first) lock; then unlock and **tap** | quiet (< 10 min after 04): no sound, "2 new messages"; **cold tap** lands in the conversation (settles U1) | owner; Q1 path; Q2 unread 0. Lands elsewhere → U1 confirmed → iOS-native repair (forward `connectionOptions.notificationResponse`) |
+| 6 | `[8B test] WI1 05 cold` | (iMac terminates Rora first) lock; then unlock and **tap** | quiet (< 10 min after 04): no sound, "2 new messages"; **cold tap** lands in the conversation (settles U1) | owner; Q1 path; Q2 unread 0. Lands elsewhere → record failure, inspect routing/timing evidence and diagnose before choosing a repair; U1 is not yet a confirmed defect |
 | 7 | burst `[8B test] WI1 06 01` … `06 10` (ten quick sends; iMac first routes to Feed; owner Home + lock) | nothing | first sound, rest quiet; locked "You have 9+ new messages"; icon badge B0+10 | owner; NSE ×10; [Srv] |
 | 7b | — | unlock **without tapping**, open Rora (Feed), wait, Home, lock | — | iMac Q1, Q2 (`dm:2` unread 10, label "9+", one row, `dupIds 0`), `wi-inbox-ui` (one row "9+", name, picture). **Record the server time of message 10** |
 | — | **quiet period** until message 10 + 11:00 (R3) | phone locked, hands off | nothing happens; no probe | clock |
@@ -171,3 +175,6 @@ Carry A7 photo307/quiet video308 as device evidence with server correlation stil
 requires its watcher-ready cue and confirmation of an accepted send first. Web MOV296/298 playback is a separate
 substep. A1 no-commit evidence, A4 isolated fault fixtures, A8 reviewer278 and A9 coverage are server-led dependencies.
 Do not label Main ready from local suites or media passes. See current report and its A9/Verse preparation ledger.
+
+F-MW2 preparation update: server fix `fd5c45e6`, tested report `e8eccd0c`, is **not deployed**.
+Its local projection proof does not close the live label case. Execute only after the combined C7 live gate.
