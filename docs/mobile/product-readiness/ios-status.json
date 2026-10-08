@@ -3,8 +3,8 @@
   "track": "ios",
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
   "stage": "2. Main (active): C6 media acceptance",
-  "trackState": "IOS_C6_MEDIA_ACCEPTANCE_PARTIAL: iPhone on C6 301af7af (2340e6d1, installed 22:45:31Z); live on production ae721153 with the owner: A1 PASS, A2/A3/A5/A7 PASS on the phone, A6 PASS except the re-pick after a restart (F-I1, fixed for Android in 8ad79de3; F-I2 fixed in 36ccf3da); F-MW1 and F-MW2 reproduced on iOS; A4/A8 server-led; A9 not run",
-  "updatedAtUtc": "2026-10-08T05:25:00Z",
+  "trackState": "IOS_C6_MEDIA_ACCEPTANCE_PARTIAL: live on production ae721153 with the owner: A1 PASS, A2/A3/A5/A7 PASS on the phone, A6 PASS on T2; the re-pick defect (F-I1) and stale-row race (F-I2) fixed for Android (8ad79de3, 36ccf3da) and proven on the iPhone in test build T2 (installed); F-MW1/F-MW2 reproduced on iOS; A4/A8 server-led; A9 not run",
+  "updatedAtUtc": "2026-10-08T05:55:00Z",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
     "sha": "eea19e8e9cf659d5642b5db2f75cfd9e3abfa6d8",
@@ -19,9 +19,9 @@
     }
   },
   "integrationReadiness": {
-    "ready": false,
-    "scope": "two shared fixes for Android (8ad79de3, 36ccf3da on fd1aac72); not on the phone yet",
-    "deviceProof": "window results in the C6 report §5b; fixes proven in Chromium/WebKit and by the device harness (attached 2/2 vs detached 0/3)"
+    "ready": true,
+    "scope": "two shared fixes ready for Android's next candidate (8ad79de3, 36ccf3da on fd1aac72), proven in Chromium/WebKit and on the iPhone (T2)",
+    "deviceProof": "C6 report §5b-§5c"
   },
   "inputs": {
     "commonB": "6397f654d895604caede416f54693beeedb30b41",
@@ -46,13 +46,14 @@
   "installed": {
     "iphone": {
       "device": "iPhone 11 (iPhone12,1), iOS 27.0 (24A437), Developer Mode, paired, USB",
-      "build": "C6 Debug (inspectable) from 2340e6d1",
-      "installedUtc": "2026-10-07T22:45:31Z",
-      "bundleContainer": "99537821-4AB3-4E74-A245-F5B8F9416C76",
-      "App": "0b2d278251977151ec61540b61a1185f384e1edc1966232af4f74a00ffcb64a8",
-      "NSE": "2b1e57e327d2b3dfd85a773290e25f4c46a2d4e314e3d01215b9f0a3973d342b (unsigned = C5; re-signed only)",
-      "webManifest": "159 files 3f32878d2ccfdf575b35d49ded33d4dc9db5d13f019a72e5b99f88bc2f7d4d12",
-      "dataKept": true
+      "build": "T2 test build (Debug) from iOS f52d048f = C6 301af7af + 8ad79de3 + 36ccf3da",
+      "installedUtc": "2026-10-08T05:14:53Z",
+      "bundleContainer": "42E164D3-6104-4B61-A65E-A2D599956BFC",
+      "App": "9e6e77d0914603154ffa0492fa8956ac594c672a0daab23e4b68cbe9aa5d64bd",
+      "NSE": "2b1e57e327d2b3dfd85a773290e25f4c46a2d4e314e3d01215b9f0a3973d342b",
+      "webManifest": "159 files fee541646fdd962fafc7930e93ea7e3ba7d58665fb5b3158fed4b37718806026",
+      "dataKept": true,
+      "previous": "C6 2340e6d1 installed 2026-10-07T22:45:31Z (bundle 99537821-…)"
     },
     "releaseArchive": {
       "source": "2340e6d1",
@@ -110,7 +111,7 @@
     "next": "T2 device check of the fixes with the owner; then Android's next candidate on both phones",
     "acknowledgement": "no automation running on the iPhone"
   },
-  "matchingSource": "C6 on both phones: iPhone 2340e6d1 (non-docs = 301af7af, installed 22:45:31Z); A16 pr-9 = 301af7af (Android report §10); website C6 client per the server's release receipt",
+  "matchingSource": "NOT identical: iPhone T2 = 301af7af + 8ad79de3 + 36ccf3da (MessagesSection re-pick fixes, for Android); A16 pr-9 = 301af7af; website C6 client per the server's receipt",
   "fixtures": {
     "created": [
       "block relation 28->54 at 23:00:4xZ (profile UI)"
@@ -123,8 +124,7 @@
     ]
   },
   "nextRunnableWork": [
-    "T2 test build (C6 + 8ad79de3 + 36ccf3da) on the iPhone: restart during upload, re-pick without diagnostics",
-    "consume Android's next integration-ready candidate (F-MW1, NaN Back, these fixes)",
+    "consume Android's next integration-ready candidate (F-MW1, NaN Back, these fixes) on the iPhone",
     "website playback of an iPhone MOV (owner)",
     "A9 with agreed fixtures"
   ],
@@ -165,7 +165,8 @@
       "parent": "fd1aac72",
       "file": "rora-frontend/src/main/messages/MessagesSection.jsx (repickFilesFor) + src/main/contracts/repickAttached.test.mjs",
       "why": "on the iPhone the detached re-pick input was collected by iOS WebKit while the picker prepared a video; the pick never arrived (detached 3/3 lost, attached 2/2 delivered)",
-      "state": "for Android's next candidate"
+      "state": "for Android's next candidate",
+      "deviceProof": "PASS on the iPhone in T2 (2026-10-08 05:50Z)"
     },
     {
       "id": "F-I2",
@@ -173,7 +174,8 @@
       "parent": "8ad79de3",
       "file": "MessagesSection.jsx (saved-submission recovery effect) + src/main/contracts/savedSubmissionsLive.test.mjs + tests/visual/messages-repick-attached.spec.ts",
       "why": "a re-picked send answered before the recovery effect ran came back as a stopped row beside the delivered message (stale render snapshot); next to F-MW1 in the same effect",
-      "state": "for Android's next candidate; merge with its F-MW1 fix"
+      "state": "for Android's next candidate; merge with its F-MW1 fix",
+      "deviceProof": "PASS on the iPhone in T2 (2026-10-08 05:50Z)"
     }
   ],
   "ownerDecisionsObserved": [

@@ -1,7 +1,7 @@
 {
   "schema": "rora-ios-c6-receipt/1",
   "checkpoint": "IOS_C6_MEDIA_ACCEPTANCE_PARTIAL",
-  "writtenUtc": "2026-10-08T05:25Z",
+  "writtenUtc": "2026-10-08T05:55Z",
   "source": {
     "iosMerge": "2340e6d13d2eb68d3dbe0f519c780a6f262ed021",
     "tree": "1809d69a8ab1c59d6d5dd24d83aef03802d75f8e",
@@ -104,7 +104,7 @@
     "A3": "PASS: QuickTime 296/298/301 and MP4 300/302-305 admitted, held, released (new 11.6-24.2 s; same-user reuse 3.8-4.5 s); picker and camera both upload QuickTime H.264 480x360 +90 deg, AAC; F-MW2 seen on 298",
     "A4": "server-led (staging); not run here",
     "A5": "PASS on both phones: iPhone plays own MOV and A16 MP4 upright with sound, seek, Save; range 206 authorized / 404 anonymous; A16 plays iPhone MOV upright (owner); website playback pending",
-    "A6": "PASS for text during check, restart after send, restart during upload, offline (same operation resumed, one copy); FAIL for the re-pick on the shipped build (F-I1, fixed 8ad79de3, device check pending); F-MW1 duplicate rows seen",
+    "A6": "PASS on T2 (text during check, restart after send, restart during upload + re-pick under the same operation, offline); the shipped C6 re-pick loses the file (F-I1) until Android adopts 8ad79de3; F-MW1 duplicate rows seen",
     "A7": "PASS on the phone: one notification per message, none before the media was viewable; first alerts, second a quiet update by design; tap opens DM 2; server to correlate push times",
     "A8": "observe only; reviewer queue (server/owner)",
     "A9": "D-010 accept list PASS; uploads on other surfaces not run (agreed fixtures needed)"
@@ -115,7 +115,7 @@
     "O-3": "first archive path mistake corrected"
   },
   "noProductionAction": true,
-  "nextStep": "T2 test build with the fixes on the iPhone (owner ~10 min: restart during upload, re-pick without diagnostics); Android adopts 8ad79de3/36ccf3da in its next candidate; server: F-MW2, A7 timings, A1 confirmation",
+  "nextStep": "Android adopts 8ad79de3/36ccf3da (with its F-MW1 fix) in its next candidate; the iPhone consumes it; server: F-MW2, A7 timings, A1 confirmation; owner: website playback of an iPhone MOV, A9 fixtures",
   "window": {
     "utc": "2026-10-08T01:07Z-04:56Z",
     "conversation": "DM 2 (28<->30)",
@@ -144,6 +144,8 @@
     "parent": "fd1aac72 (Android head)",
     "publishedVia": "origin/ios/phase-8b-device-testing (merge eea19e8e)",
     "proof": "contracts 3/3 + 3/3 (each fails 2/3 on 301af7af); Playwright messages-repick-attached 2/2 Chromium, 2/2 WebKit with negative controls; test:account-state 271/271; test:mobile 205/205; legal 306/0, guard 2/2; device harness attached 2/2 vs detached 0/3",
-    "deviceBuild": "not yet installed (T2 next)"
-  }
+    "deviceBuild": "T2 (iOS f52d048f = C6 + 8ad79de3 + 36ccf3da), installed in place 2026-10-08T05:14:53Z-05:15:07Z, bundle 42E164D3-6104-4B61-A65E-A2D599956BFC, App 9e6e77d0914603154ffa0492fa8956ac594c672a0daab23e4b68cbe9aa5d64bd, NSE 2b1e57e327d2b3dfd85a773290e25f4c46a2d4e314e3d01215b9f0a3973d342b, index 48eeb007b703d323576e1253a6b3cd14f738d04a274c93154630a44d49515ef1, web manifest 159 files fee541646fdd962fafc7930e93ea7e3ba7d58665fb5b3158fed4b37718806026",
+    "deviceProof": "PASS 05:50Z: upload killed at 3 s (op 337c7e89), relaunch without instrumentation, single re-pick -> status 200 committed, message 309 (one copy), no stale row, journal empty, hidden input removed"
+  },
+  "installedNow": "T2 test build (C6 + 8ad79de3 + 36ccf3da); the A16 stays on pr-9 = 301af7af"
 }
