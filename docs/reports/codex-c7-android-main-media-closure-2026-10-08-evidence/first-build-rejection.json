@@ -1,0 +1,34 @@
+{
+  "schema": "rora-c7-build-rejection/1",
+  "sourceSha": "d027602926cd4e0e378eb6b74635aa2eca6b71c9",
+  "tag": "c7-client-verify",
+  "buildMobile": "passed",
+  "capSync": "passed",
+  "gradle": "BUILD SUCCESSFUL in 2m 25s, 287 actionable tasks",
+  "receiptIssued": false,
+  "installed": false,
+  "failedGate": "Assert-RoraSource after Gradle",
+  "error": "Runtime source is dirty; commit the intended candidate before building",
+  "changedFile": "rora-frontend/android/capacitor.settings.gradle",
+  "cause": "Capacitor expanded the shared node_modules junction into physical dependency paths; no application source difference",
+  "exceptionCapture": "Terminating PowerShell exception returned in tool output; build-helper-run.log itself is empty. Original build logs remain at the paths below.",
+  "logs": [
+    {
+      "path": "C:\\rw\\c7-artifacts\\c7-client-verify\\build-mobile.log",
+      "bytes": 10152,
+      "sha256": "78fc94b1ae5936dce638069b37f71ec35ff32b643d6d6ffcb8f32cfb549cdf4b"
+    },
+    {
+      "path": "C:\\rw\\c7-artifacts\\c7-client-verify\\cap-sync.log",
+      "bytes": 555,
+      "sha256": "ab51ca06da100f6fadc522f88ae05ff3b6cedc16d868cb6fabd781a13cd2cdf0"
+    },
+    {
+      "path": "C:\\rw\\c7-artifacts\\c7-client-verify\\gradle-debug.log",
+      "bytes": 21432,
+      "sha256": "36151045fb60cb6089ccc8fb349e3353ef702b710d58b6310cc6a61d4ba37b57"
+    }
+  ],
+  "repairedAt": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "verification": "Explicit realpath equivalence for every generated dependency plus exact remaining text; 11 helper checks and full second build pass"
+}
