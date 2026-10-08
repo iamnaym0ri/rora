@@ -465,6 +465,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const sendQueuesRef = useRef(null);
   if (!sendQueuesRef.current) sendQueuesRef.current = createSendQueues({ deliver: (job) => deliverJobRef.current?.(job) });
   const failedSendsRef = useRef(new Map());
+  // Submissions this screen is saving: their journal row is written before
+  // their job joins its queue, and a real tap renders inside its own event,
+  // in between. Such a row is this screen's own, never one left by an earlier
+  // session (8B media window F-MW1: a text showed twice for about a second).
+  const preparingScopesRef = useRef(new Set());
   const adoptUnsentSendsRef = useRef(null);
   // Every DM send of this mount still on its way, waiting out a retry, or stopped.
   const liveSendJobs = () => [...sendQueuesRef.current.jobs(), ...failedSendsRef.current.values()];
@@ -3050,11 +3055,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // be saved leaves the draft exactly as it was.
     const actions = mainSubmissions.forSubmission(optimisticId);
     preparingSendRef.current = true;
+    preparingScopesRef.current.add(actions.scope);
     try {
       await actions.prepare(payload);
     } catch (error) {
       setMessages((prev) => prev.filter((shown) => String(shown.id) !== String(optimisticId)));
       toast.error(error?.message || "This message couldn’t be saved to send. Your draft is kept.");
+      preparingScopesRef.current.delete(actions.scope);
       return;
     } finally {
       preparingSendRef.current = false;
@@ -3063,6 +3070,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setComposerFiles((old) => (old === pendingFiles ? [] : old));
     setSelectedGif((old) => (old === selectedGif ? null : old));
     enqueueMainMessage({ optimisticId, threadId: selectedThreadId, payload, files: pendingFiles, row, actions });
+    preparingScopesRef.current.delete(actions.scope);
   }, [enqueueMainMessage, mainSubmissions, setSavedDraft, composerCanSendMedia, composerFiles, composerReply, composerText, selectedGif, selectedThreadId, user?.id]);
 
   // After a restart the journal still has a message's words, but not its files
@@ -3106,10 +3114,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     let actions = job.actions;
     if (!sameOperation) {
       const fresh = mainSubmissions.forSubmission(`${message.id}_r${Date.now().toString(36)}`);
+      preparingScopesRef.current.add(fresh.scope);
       try {
         await fresh.prepare(job.payload);
       } catch (error) {
         toast.error(error?.message || "This message couldn’t be saved to send.");
+        preparingScopesRef.current.delete(fresh.scope);
         return;
       }
       actions = fresh;
@@ -3124,6 +3134,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       ...job, actions, recovering: sameOperation, started: false, attempt: 0,
       owned: recoveryOwner(user?.id), row: job.row && { ...job.row, ...retried },
     });
+    preparingScopesRef.current.delete(actions.scope);
   }, [mainSubmissions, repickFilesFor, user?.id]);
 
   // Deleting a stopped message: the one action for a message that did not go
@@ -3206,9 +3217,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     adoptUnsentSendsRef.current?.(selectedThreadId);
     const keptOps = new Set(unsentSends.list(user.id, selectedThreadId).map((entry) => entry.op).filter(Boolean));
     for (const { scope, row } of savedSubmissions) {
-      // A job of this session owns it already, or it is kept "Not sent".
+      // A job of this session owns it already (or is being saved), or it is
+      // kept "Not sent".
       const owned = (job) => job.actions?.scope === scope;
-      if (keptOps.has(String(row.id)) || sendQueuesRef.current.has(owned) || [...failedSendsRef.current.values()].some(owned)) continue;
+      if (keptOps.has(String(row.id)) || preparingScopesRef.current.has(scope) || sendQueuesRef.current.has(owned) || [...failedSendsRef.current.values()].some(owned)) continue;
       const actions = mainSubmissions.forScope(scope);
       if (row.state === "confirmed") {
         actions.clear();

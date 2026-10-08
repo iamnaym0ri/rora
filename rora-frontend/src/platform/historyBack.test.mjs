@@ -20,6 +20,13 @@ test("an entry without an index (a self-Verse's back guard) steps back instead o
   assert.equal(historyBackAction(null, 1), "minimize", "a first entry with nothing behind it");
 });
 
+test("an entry React Router numbered on top of one without an index (idx NaN) steps back too", () => {
+  // Measured on the A16 (7 Oct): an index-less entry, then a push, wrote idx NaN and Back minimized Rora.
+  assert.equal(historyBackAction({ usr: null, key: "n", idx: NaN }, 5), "back");
+  assert.equal(historyBackAction({ idx: Infinity }, 3), "back", "not a finite index: the browser's history decides");
+  assert.equal(historyBackAction({ idx: NaN }, 1), "minimize", "nothing behind it");
+});
+
 test("the bridge asks the helper", () => {
   const bridge = readFileSync(new URL("./NativePlatformBridge.jsx", import.meta.url), "utf8");
   assert.match(bridge, /if \(historyBackAction\(window\.history\.state, window\.history\.length\) === "back"\) current\.current\.navigate\(-1\);\s*else void App\.minimizeApp\(\);/);
