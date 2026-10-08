@@ -1,7 +1,7 @@
 {
   "schema": "rora-ios-c6-receipt/1",
   "checkpoint": "IOS_C6_READY_FOR_OWNER_WINDOW",
-  "writtenUtc": "2026-10-07T22:58Z",
+  "writtenUtc": "2026-10-08T00:31Z",
   "source": {
     "iosMerge": "2340e6d13d2eb68d3dbe0f519c780a6f262ed021",
     "tree": "1809d69a8ab1c59d6d5dd24d83aef03802d75f8e",
@@ -69,9 +69,23 @@
       "digestPrefix": "34c278783a3c"
     },
     "rowRewrittenUtc": "2026-10-07T22:52:23.714Z (by the app: hidden-thread status check; journal message = operation_not_found path)",
-    "removeTapped": false,
-    "thread2OnScreen": false,
-    "sentToThread2": false
+    "removeTapped": true,
+    "thread2OnScreen": true,
+    "sentToThread2": false,
+    "a1": {
+      "utc": "2026-10-08T00:29:07Z-00:29:14Z",
+      "statusBefore": "404 operation_not_found",
+      "cancel": "POST .../cancel 200 {state: cancelled} at 00:29:12.2Z",
+      "statusAfter": "404 operation_cancelled, state cancelled",
+      "rowLabel": "Pick the same file again to finish sending, or remove it.",
+      "after": "journal row removed; composer and draft:message:main:2 = the original 6-char caption (hash-equal); no /messages/send; newest message 283 unchanged",
+      "sideEffects": "POST /threads/2/read (DM 2 unread 7 -> 0), presence/realtime",
+      "evidence": [
+        "device/a1-remove.json",
+        "device/a1-after-state.json"
+      ],
+      "note": "sent while the phone was locked; ran when the page resumed at 00:29:06Z; result read back from the page"
+    }
   },
   "serverBaseline": {
     "observedHealth": "deployedSha ae7211531cbbd0205b60b13a9c6245eec07c8f5f at 22:43:08Z",
@@ -85,7 +99,7 @@
     "attachmentSheet": "owner window (iOS system chooser)"
   },
   "cases": {
-    "A1": "ready; iPhone window step 1",
+    "A1": "PASS live on the iPhone (server to confirm no message under 779e7900); re-pick = new submission in the window",
     "A2": "owner window",
     "A3": "owner window",
     "A4": "server-led staging; iPhone observes UI",
@@ -101,5 +115,5 @@
     "O-3": "first archive path mistake corrected"
   },
   "noProductionAction": true,
-  "nextStep": "iPhone window after Android's: A1 (Remove from this phone through the real cancel route), then the A1 re-pick as a new submission, A2/A3/A5/A6/A7/A9 with the owner"
+  "nextStep": "owner window: re-pick the original video in DM 2 as a new submission (A1/A3), then A2/A3/A5/A6/A7/A9"
 }

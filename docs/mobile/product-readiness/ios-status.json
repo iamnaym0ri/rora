@@ -3,8 +3,8 @@
   "track": "ios",
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
   "stage": "2. Main (active): C6 media acceptance",
-  "trackState": "IOS_C6_READY_FOR_OWNER_WINDOW: the iPhone runs the C6 app source 301af7af (iOS merge 2340e6d1, non-docs identical), installed in place 2026-10-07 22:45:31Z with data kept (account 28, binding record, stuck operation 779e7900 intact); server release ae721153 relayed; A1 and the paired media cases wait for the iPhone window after Android's",
-  "updatedAtUtc": "2026-10-07T22:58:00Z",
+  "trackState": "IOS_C6_READY_FOR_OWNER_WINDOW, A1 PASS: the iPhone runs C6 301af7af (iOS merge 2340e6d1, installed 22:45:31Z, data kept); 779e7900 cancelled through the real route at 00:29:12Z (200 cancelled, then 404 operation_cancelled), caption restored, nothing sent; the remaining A cases need the owner's hands",
+  "updatedAtUtc": "2026-10-08T00:31:00Z",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
     "sha": "2340e6d13d2eb68d3dbe0f519c780a6f262ed021",
@@ -106,7 +106,7 @@
     }
   ],
   "testWindow": {
-    "active": "Android's live media window (per the coordinator, ~22:55Z)",
+    "active": "iPhone A1 done 00:29Z; next: owner window for the re-pick and the media cases",
     "next": "iPhone window: A1, then A1 re-pick / A2 / A3 / A5 / A6 / A7 / A9 with the owner",
     "acknowledgement": "iOS does not open DM 2 or send while Android's window runs; nothing overlaps its message tests"
   },
@@ -216,7 +216,7 @@
   "c6": {
     "report": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07.md",
     "receipt": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07-evidence/receipt.json",
-    "stuckOperation": "779e7900: 6/6 unknown, text 6 chars, video/quicktime 548036 B digest 34c278783a3c; status on the released server = not found (22:52Z); Remove not tapped",
+    "stuckOperation": "A1 PASS 00:29Z: status 404 operation_not_found -> cancel 200 cancelled -> 404 operation_cancelled; caption back in the composer and draft; nothing sent (server to confirm no message under the id)",
     "deviceChecks": {
       "safeLaunch": "PASS",
       "dmAcceptListD010": "PASS"

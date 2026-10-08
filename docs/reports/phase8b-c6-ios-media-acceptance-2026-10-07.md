@@ -5,11 +5,13 @@
 `phase8b-c6-ios-media-acceptance-2026-10-07-evidence/` (`receipt.json`, `builds.json`, `device/`, `tooling/`). **Owner copy:**
 `/Users/josh/Downloads/roraDev/2026-10-07-c6-ios-catchup/`. **Living report:** updated in place.
 
-**Checkpoint (2026-10-07 22:58Z): `IOS_C6_READY_FOR_OWNER_WINDOW`.** The iPhone runs the C6 app source (`301af7af`) as
-iOS merge **`2340e6d1`**, installed in place at 22:45:31Z with its data kept (account 28 signed in, binding record and the
-stuck operation `779e7900…` intact). The server's release receipt (relayed by the owner after the 22:23–22:37Z window)
-establishes backend readiness. What remains is the iPhone's live window: A1 first, then the paired media cases, which
-need the owner's hands (pickers, camera, playback, Airplane Mode) and a slot that does not overlap Android's window.
+**Checkpoint (2026-10-08 00:31Z): `IOS_C6_READY_FOR_OWNER_WINDOW`, A1 PASS live.** The iPhone runs the C6 app source
+(`301af7af`) as iOS merge **`2340e6d1`**, installed in place at 22:45:31Z with its data kept (account 28 signed in, binding
+record and the stuck operation intact). The server's release receipt (relayed by the owner after the 22:23–22:37Z window;
+`docs/reports/media-safety-release-2026-10-07.md` at `f68e6dfb`) establishes backend readiness. **A1 ran on the owner's
+go at 00:29Z: `779e7900…` cancelled through the real route (200 `cancelled`, then 404 `operation_cancelled`), the
+six-character caption back in the composer and its draft, nothing sent** (§5a). The remaining cases need the owner's hands
+(pickers, camera, playback, Airplane Mode) and a slot that does not overlap Android's window.
 
 ## 1. Orientation (22:2xZ–22:40Z)
 
@@ -97,8 +99,30 @@ server about the operation (`GET /rora/main/actions/main_message/<op>`, read-onl
 released server holds neither a commit nor a cancellation under that id. State, attempts and snapshot unchanged; no
 read mark for thread 2 (unread still 7); nothing sent. See O-1.
 
-Not done (brief §9): thread 2 was never put on screen, Remove from this phone was not tapped, nothing was sent to
-thread 2, storage was not edited.
+Not done before the owner's go (brief §9): thread 2 was never put on screen, Remove from this phone was not tapped,
+nothing was sent to thread 2, storage was not edited.
+
+## 5a. A1 executed (2026-10-08 00:29Z, owner's go "Run A1 now")
+
+Probe `tooling/probes/a1-remove.js` (evidence `device/a1-remove.json`, `device/a1-after-state.json`). It refused to act
+unless the account was 28, the C5 row was present and the live status was still `operation_not_found`; it moved only
+through the app's own controls and recorded requests through a wrapper it removed (`instrumentationRestored: true`). It
+was sent at 00:28:21Z while the phone was locked; Web Inspector reported no answer, the page ran it when it resumed at
+00:29:06Z, and its stored result was read back at 00:29:53Z (nothing ran twice).
+
+| Step (UTC) | Observed |
+| --- | --- |
+| 00:29:07.8 before | row `779e7900…` 6/6 `unknown`, text 6 chars, `video/quicktime` 548,036 B `34c278783a3c`; DM 2 draft empty; **live status 404 `operation_not_found`** |
+| 00:29:08–10 open DM 2 | dock Messages → the DM 2 row (history `idx` 3, finite); one stopped row, label **"Pick the same file again to finish sending, or remove it."** (C6's label for a saved media submission whose file did not survive a restart; the handoff's "Not confirmed · Tap to retry" is what a send shows when it stops as unknown within the running session, `stoppedSendLabel`); 39 rows loaded, newest 283 |
+| 00:29:11.1 actions | the row's "Message actions": **Copy text, Remove from this phone** |
+| 00:29:11.5 confirm | "Confirm: Remove from this phone" |
+| 00:29:12.2 cancel | `POST /rora/main/actions/main_message/779e7900…/cancel` → **200 `{state: "cancelled"}`** |
+| 00:29:13.8 after | the row gone; journal row gone; **composer = the original caption (6 chars, SHA-256 equal), durable draft `draft:message:main:2` = the same**; no toast; no `/messages/send` request; newest message still 283 |
+| 00:29:14.2 status | **404 `operation_cancelled`, state `cancelled`** (tombstone: the old id can never commit) |
+
+Side effects: `POST /rora/main/messages/threads/2/read` (opening DM 2; Messages badge 7 → 0, `/push/badge` 9 → 2),
+presence and realtime subscriptions. The conversation was left at 00:30:35Z (list view, pane hidden); the caption waits
+in the DM 2 draft for the re-pick. **Server: please confirm no message was ever committed under `779e7900…`.**
 
 ## 6. iMac-alone device checks on C6 (no owner hands, nothing sent)
 
@@ -117,7 +141,7 @@ iPhone observation).
 
 | Case | Local | Old-server | Live backend | Phone | State |
 | --- | --- | --- | --- | --- | --- |
-| A1 stuck operation | C5 row is listed and cancellable in source; tests above | not exercised (would drop locally) | status = not found (journal message, 22:52Z) | row intact, 6/6 `unknown` | **ready; iPhone window step 1** |
+| A1 stuck operation | C5 row is listed and cancellable in source; tests above | not exercised (would drop locally) | status 404 `operation_not_found` → cancel 200 `cancelled` → 404 `operation_cancelled` | row removed, caption restored to composer and draft, nothing sent (00:29Z) | **PASS** (server to confirm no message under the id); the re-pick is a new submission in the window |
 | A2 image delivery | contracts | — | server smoke (no phones) | — | owner window (picker) + Android/web half |
 | A3 video ingestion (camera, picker, MOV) | QuickTime in `accept` | — | server smoke video | — | owner window; codec/container/orientation/duration to record |
 | A4 review/refusal/failure | labels in source/tests | — | server staging fault injection | — | server-led; iPhone observes UI only |
@@ -132,11 +156,7 @@ iPhone observation).
 Preconditions: Android's live window finished or paused by the coordinator; DM 2 not open on the website or the A16;
 no other agent sending as 28 or 30. Order:
 
-1. **A1** (iMac drives through Web Inspector, owner watches): sanitized before; open thread 2 through the app; the row's
-   label; its actions menu → **Remove from this phone**; capture the cancel answer (status/state only) and the after state
-   (journal row gone, 6-character text back in the composer, nothing sent); then the status route answers
-   `operation_cancelled`. Opening thread 2 marks its 7 unread messages read (ordinary behaviour). Server: confirm no message
-   under `779e7900…`.
+1. **A1: done** (§5a).
 2. **A3 with A1's re-pick:** the owner picks the original video again from Photos; the iMac records the picked file's
    type, size, digest prefix, container brand, codec, rotation and duration in the page before sending; the owner sends
    it as a **new** submission; labels ("Sending…" → "Checking media…" after 2.5 s → sent) and the A16's receipt with times.
@@ -158,4 +178,4 @@ no other agent sending as 28 or 30. Order:
 
 No production migration, deployment, Railway/Vercel action, environment variable, provider or credential change from
 this iMac; nothing pushed except `ios/phase-8b-device-testing` (guards present). APNs stays development; no TestFlight or
-store action. No message sent; Remove from this phone not tapped; the stuck operation and its journal preserved.
+store action. No message sent from the iPhone; the stuck operation was kept intact until the owner's go and then removed only through A1 (§5a).
