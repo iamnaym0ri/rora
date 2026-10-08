@@ -1,7 +1,7 @@
 {
   "schema": "rora-ios-c6-receipt/1",
-  "checkpoint": "IOS_C6_READY_FOR_OWNER_WINDOW",
-  "writtenUtc": "2026-10-08T00:31Z",
+  "checkpoint": "IOS_C6_MEDIA_ACCEPTANCE_PARTIAL",
+  "writtenUtc": "2026-10-08T05:25Z",
   "source": {
     "iosMerge": "2340e6d13d2eb68d3dbe0f519c780a6f262ed021",
     "tree": "1809d69a8ab1c59d6d5dd24d83aef03802d75f8e",
@@ -99,15 +99,15 @@
     "attachmentSheet": "owner window (iOS system chooser)"
   },
   "cases": {
-    "A1": "PASS live on the iPhone (server to confirm no message under 779e7900); re-pick = new submission in the window",
-    "A2": "owner window",
-    "A3": "owner window",
-    "A4": "server-led staging; iPhone observes UI",
-    "A5": "owner window",
-    "A6": "owner window",
-    "A7": "owner window",
-    "A8": "observe only",
-    "A9": "D-010 accept list PASS; uploads in owner window"
+    "A1": "PASS live (00:29Z): cancel 200 cancelled, then 404 operation_cancelled; caption restored; nothing sent; server to confirm no message under 779e7900",
+    "A2": "PASS: 297 iPhone->A16 (released 2.8 s after admission), 307 A16->iPhone (5.0 s); once each",
+    "A3": "PASS: QuickTime 296/298/301 and MP4 300/302-305 admitted, held, released (new 11.6-24.2 s; same-user reuse 3.8-4.5 s); picker and camera both upload QuickTime H.264 480x360 +90 deg, AAC; F-MW2 seen on 298",
+    "A4": "server-led (staging); not run here",
+    "A5": "PASS on both phones: iPhone plays own MOV and A16 MP4 upright with sound, seek, Save; range 206 authorized / 404 anonymous; A16 plays iPhone MOV upright (owner); website playback pending",
+    "A6": "PASS for text during check, restart after send, restart during upload, offline (same operation resumed, one copy); FAIL for the re-pick on the shipped build (F-I1, fixed 8ad79de3, device check pending); F-MW1 duplicate rows seen",
+    "A7": "PASS on the phone: one notification per message, none before the media was viewable; first alerts, second a quiet update by design; tap opens DM 2; server to correlate push times",
+    "A8": "observe only; reviewer queue (server/owner)",
+    "A9": "D-010 accept list PASS; uploads on other surfaces not run (agreed fixtures needed)"
   },
   "findings": {
     "O-1": "Messages list selects the newest thread behind the list; C6 saved-submission recovery runs a read-only status GET for it (shared code; observation)",
@@ -115,5 +115,35 @@
     "O-3": "first archive path mistake corrected"
   },
   "noProductionAction": true,
-  "nextStep": "owner window: re-pick the original video in DM 2 as a new submission (A1/A3), then A2/A3/A5/A6/A7/A9"
+  "nextStep": "T2 test build with the fixes on the iPhone (owner ~10 min: restart during upload, re-pick without diagnostics); Android adopts 8ad79de3/36ccf3da in its next candidate; server: F-MW2, A7 timings, A1 confirmation",
+  "window": {
+    "utc": "2026-10-08T01:07Z-04:56Z",
+    "conversation": "DM 2 (28<->30)",
+    "messages": {
+      "iphone": "296-306",
+      "a16": "307-308"
+    },
+    "recorder": "tooling/probes/win-arm.js (no message text), removed 04:56Z, natives restored",
+    "evidence": "device/window/",
+    "uploadShape": "QuickTime qt, avc1 480x360, rotation 90, mp4a, 4 mebx tracks (Photos and camera); JPEG re-encoded smaller; Photos MP4 kept",
+    "extraSendsFromTooling": [
+      "302",
+      "303",
+      "304 (owner's extra send)"
+    ]
+  },
+  "sharedFixes": {
+    "F-I1": {
+      "commit": "8ad79de3",
+      "what": "re-pick input stays in the document until the picker answers"
+    },
+    "F-I2": {
+      "commit": "36ccf3da",
+      "what": "recovery effect reads the journal live"
+    },
+    "parent": "fd1aac72 (Android head)",
+    "publishedVia": "origin/ios/phase-8b-device-testing (merge eea19e8e)",
+    "proof": "contracts 3/3 + 3/3 (each fails 2/3 on 301af7af); Playwright messages-repick-attached 2/2 Chromium, 2/2 WebKit with negative controls; test:account-state 271/271; test:mobile 205/205; legal 306/0, guard 2/2; device harness attached 2/2 vs detached 0/3",
+    "deviceBuild": "not yet installed (T2 next)"
+  }
 }

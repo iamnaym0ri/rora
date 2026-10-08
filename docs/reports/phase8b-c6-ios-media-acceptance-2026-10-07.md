@@ -5,13 +5,16 @@
 `phase8b-c6-ios-media-acceptance-2026-10-07-evidence/` (`receipt.json`, `builds.json`, `device/`, `tooling/`). **Owner copy:**
 `/Users/josh/Downloads/roraDev/2026-10-07-c6-ios-catchup/`. **Living report:** updated in place.
 
-**Checkpoint (2026-10-08 00:31Z): `IOS_C6_READY_FOR_OWNER_WINDOW`, A1 PASS live.** The iPhone runs the C6 app source
-(`301af7af`) as iOS merge **`2340e6d1`**, installed in place at 22:45:31Z with its data kept (account 28 signed in, binding
-record and the stuck operation intact). The server's release receipt (relayed by the owner after the 22:23–22:37Z window;
-`docs/reports/media-safety-release-2026-10-07.md` at `f68e6dfb`) establishes backend readiness. **A1 ran on the owner's
-go at 00:29Z: `779e7900…` cancelled through the real route (200 `cancelled`, then 404 `operation_cancelled`), the
-six-character caption back in the composer and its draft, nothing sent** (§5a). The remaining cases need the owner's hands
-(pickers, camera, playback, Airplane Mode) and a slot that does not overlap Android's window.
+**Checkpoint (2026-10-08 05:2xZ): `IOS_C6_MEDIA_ACCEPTANCE_PARTIAL`.** The iPhone runs the C6 app source (`301af7af`)
+as iOS merge **`2340e6d1`**, installed in place at 22:45:31Z with its data kept. The server's release receipt
+(`docs/reports/media-safety-release-2026-10-07.md` at `f68e6dfb`) establishes backend readiness. Live on the real iPhone
+against production `ae721153`: **A1 PASS** (`779e7900…` cancelled through the real route, caption restored, nothing sent;
+§5a); **A2, A3, A5, A6, A7 run with the owner** (§5b): photos and QuickTime/MP4 videos admitted, held, released once and
+playable; text never waits behind media; restart and offline lose nothing and duplicate nothing; one notification per
+message after release. Two **shared defects found and fixed** for Android on the iOS branch (`8ad79de3`, `36ccf3da`, §5c):
+the re-pick after a restart lost the picked file on the iPhone, and a delivered re-pick could come back as a stopped row.
+Remaining: device proof of those fixes in an installed build and Android's adoption; A4/A8 (server/reviewer); A9; the
+website's playback of iPhone video; server correlation of push timings.
 
 ## 1. Orientation (22:2xZ–22:40Z)
 
@@ -124,6 +127,66 @@ Side effects: `POST /rora/main/messages/threads/2/read` (opening DM 2; Messages 
 presence and realtime subscriptions. The conversation was left at 00:30:35Z (list view, pane hidden); the caption waits
 in the DM 2 draft for the re-pick. **Server: please confirm no message was ever committed under `779e7900…`.**
 
+## 5b. iPhone media window with the owner (2026-10-08 01:07Z–04:56Z, DM 2, iPhone 28 → A16 30 and back)
+
+Recorder `tooling/probes/win-arm.js` (requests with ids, admission fields and Idempotency-Key prefixes; row labels every
+250 ms; picked files inspected in the page; no message text), removed at 04:56Z with every patched function native again.
+Times are the iPhone's clock unless "server"; Android measured the server about 1.5–2 s ahead. Evidence:
+`device/window/`. Bodies of media-only messages are the client's 12-character `[attachment]`.
+
+**What the iPhone uploads.** The web view's picker hands over a **QuickTime (`qt  `) H.264 (`avc1`) 480×360 file with a 90°
+rotation matrix, AAC audio and four Apple metadata (`mebx`) tracks**, from Photos and from the camera alike (moov after
+mdat). No HEVC reaches the server from the iPhone, and the resolution is the picker's medium export, far below the
+camera's (a product limit to note, not a contract failure). Photos arrive as JPEG and are re-encoded smaller before upload
+(75,623 → 56,517 B). A Photos MP4 kept its container (9.4 MB).
+
+| Case | Message | Observed | Result |
+| --- | --- | --- | --- |
+| A1 re-pick → A3 MOV | 296 | caption + QuickTime 674,398 B (bytes differ from 6 Oct's 548,036 B pick, so "same file" cannot be shown by digest; a new submission either way); 201 `checking` in 1.9 s → "Sending…" → "Checking media…" at 2.5 s → released **15.6 s** after admission (server) → player at +19.6 s; iPhone 360×480 portrait, sound, seek, Save OK (owner); A16: arrived once, upright (owner) | **PASS** |
+| A2 photo | 297 | JPEG; 201 in 1.5 s; released **2.8 s** after admission; shown 6.1 s after the tap; "Checking media…" flashed (the client lags the server's clock, as on Android) | **PASS** |
+| A3 camera | 298 | QuickTime 638,058 B, 5.96 s, same shape as above; released **11.6 s** after admission; **"Awaiting review" shown 02:29:04–02:29:12 during the automatic check (Android's F-MW2, server: reads drop the sender's admission)**; A16: once, upright (owner) | **PASS**, F-MW2 reproduced |
+| A6 text during check | 299 | sent 9.7 s after the clip, while it was checked; 201 in 1.0 s, delivered at once; a second unsent row showed for <1 s (Android's F-MW1) | **PASS**, F-MW1 seen |
+| A6 restart after send | 300, 301 | Rora ended from the iMac 4.5 s / 4 s after release (my first attempt inside the check failed on a tooling error); relaunch: journal empty, each message once, nothing resent | **PASS** (restart after release) |
+| A6 restart during upload | (305) | Rora ended 3 s into a 9.4 MB upload (operation `de56f886`); relaunch: journal row `sending`, 1 attempt; DM 2: one stopped row "Pick the same file again to finish sending, or remove it."; status check 404 `operation_not_found` (never committed) | **PASS** up to the re-pick |
+| A6 re-pick | 305 | **first try: the picker opened, a video was chosen, nothing arrived (F-I1, §5c)**; with a diagnostic holding the input: change at 04:05:17, the same 9,414,345-byte file verified, **POST under the same Idempotency-Key `de56f886`** → 201 (305), released 24.2 s after admission, journal cleared, once on the server | **FAIL on the shipped build** (fixed, §5c) |
+| A6 offline | 306 | Airplane Mode: the send failed at the network (status 0) under operation `3f280dd7`, **two pending rows for the ~44 s offline (F-MW1, much more visible offline)**; reconnect: status 404 → POST under the same operation → 201 once (306) | **PASS** (no loss, no duplicate), F-MW1 seen |
+| Screening reuse (same user, identical bytes) | 301, 302 | QuickTime 674,398 B: new 15.6 s (296) → reuse **4.1 s** (301); MP4 9,414,263 B: new 22.0 s (300) → reuse **3.8 s** (302) and 4.3 s (303) | measured |
+| A5 range (iPhone) | 296, 308 | authorized `Range: bytes=0-1023` → **206**, 1,024 bytes, `video/quicktime` / `video/mp4`; anonymous → **404**; `Content-Range` not readable from the page (not exposed to cross-origin script; the server's smoke recorded it) | **PASS** |
+| A7 push to the iPhone (A16 sends, Rora in background) | 307, 308 | photo 307 (JPEG 527,887 B) released 5.0 s after admission: **one alert with banner**; video 308 (MP4 11.6 MB) released 23.8 s after admission: **one notification, no banner: a quiet update by design** (contract v2 runs: first of a run alerts, later ones in the same unread conversation within 10 minutes are `passive`, priority 5); both enriched with mr.jj's name; none before its media was viewable (owner); the tap opened DM 2 (warm, same process) | **PASS**; exact push times for the server to correlate |
+| A5 iPhone as recipient | 308 | 1080×1920 portrait, 5.24 s, sound and seek OK (owner); range 206 / anonymous 404 | **PASS** |
+
+Server copies: one each for 296–306 (the iPhone) and 307–308 (the A16); no duplicates; journal and unsent store empty at
+the end. Extra test sends caused by my tooling (302, 303 and the owner's 304, copies of the same test video) are labelled
+here so the server can ignore them.
+
+## 5c. Shared defects found in the window, fixed for Android (`8ad79de3`, `36ccf3da` on Android `fd1aac72`)
+
+**F-I1: the re-pick after a restart lost the picked file on the iPhone.** `repickFilesFor` created a detached
+`<input type=file>` held only by its own handler; iOS WebKit collected it while the picker prepared a video, so `change`
+never reached Rora and the row stayed "Pick the same file again…". Reproduced in the real app view with a temporary
+two-button harness (no network, removed): **detached 3 of 3 lost** (including the owner's first natural try), **attached 2 of
+2 delivered** (04:14–04:17Z, `device/window/repick-test-1.json`). Fix `8ad79de3`: the input is appended hidden before
+`click()` and removed on `change` or `cancel`.
+
+**F-I2: a delivered re-pick could come back as a stopped row.** The recovery effect used the render's journal snapshot;
+when the resumed send was answered before that effect ran, the job had left the queue and the journal, so the send counted
+as a leftover and its stopped row was added again beside the delivered message, for good (Chromium and WebKit with quick
+answers; on the iPhone the 10 s upload hid it). Fix `36ccf3da`: the effect reads each journal row live and leaves one that
+is gone or has moved on to the next render. Related to, but not the same as, Android's F-MW1 (a new send's row before its
+job is queued); both are in this effect.
+
+| Proof | Result |
+| --- | --- |
+| Contracts `repickAttached` 3/3, `savedSubmissionsLive` 3/3 | each fails 2/3 on `301af7af` |
+| Playwright `tests/visual/messages-repick-attached.spec.ts` | **2/2 Chromium, 2/2 WebKit**: input attached and hidden while the chooser is open; the same file resumes the **same** Idempotency-Key; the input leaves the document; no stale row; a different file is refused ("Attach the same files again to send this") and nothing is sent |
+| Negative controls | on `301af7af`: case 1 fails (input detached), both engines; with `8ad79de3` alone: case 1 fails on the stale row, both engines |
+| Suites on the fix | `test:account-state` 271/271, `test:mobile` 205/205, legal bindings 306/0, legal guard 2/2 |
+| Device | the attached shape delivered the pick 2/2 in the real app view; **an installed build with both commits is not yet on the iPhone** (next: T2 test build, restart during upload, re-pick without any diagnostic) |
+
+Publication: both commits are on `origin/ios/phase-8b-device-testing` (merge `eea19e8e`), each with Android `fd1aac72` as
+parent, so Android can take them as they are (`ios-status.json` `sharedChangesForAndroid`). Parity is not claimed until
+Android's next candidate carries them and both phones install it.
+
 ## 6. iMac-alone device checks on C6 (no owner hands, nothing sent)
 
 | Check | Result |
@@ -145,27 +208,28 @@ iPhone observation).
 | Case | Local | Old-server | Live backend | Phone | State |
 | --- | --- | --- | --- | --- | --- |
 | A1 stuck operation | C5 row is listed and cancellable in source; tests above | not exercised (would drop locally) | status 404 `operation_not_found` → cancel 200 `cancelled` → 404 `operation_cancelled` | row removed, caption restored to composer and draft, nothing sent (00:29Z) | **PASS** (server to confirm no message under the id); the re-pick is a new submission in the window |
-| A2 image delivery | contracts | — | server smoke (no phones) | — | owner window (picker) + Android/web half |
-| A3 video ingestion (camera, picker, MOV) | QuickTime in `accept` | — | server smoke video | — | owner window; codec/container/orientation/duration to record |
+| A2 image delivery | contracts | — | server smoke; 297 released 2.8 s, 307 5.0 s after admission | 297 iPhone → A16 and 307 A16 → iPhone, once each (§5b) | **PASS** |
+| A3 video ingestion (camera, picker, MOV) | QuickTime in `accept` | — | QuickTime admitted (296, 298, 301), MP4 (300, 302–305); released 11.6–24.2 s new, 3.8–4.5 s on same-user reuse | picker and camera both give QuickTime H.264 480×360 + 90° rotation, AAC; plays upright on iPhone and A16 (owner) | **PASS**; F-MW2 seen (server) |
 | A4 review/refusal/failure | labels in source/tests | — | server staging fault injection | — | server-led; iPhone observes UI only |
-| A5 playback and authorization | — | — | server smoke 200/206/404 | — | owner window (play, seek, save) + range fetch from the app |
-| A6 durable sends | queue/journal tests | — | — | — | owner window (Airplane Mode, restart) |
-| A7 side effects / push | — | — | server smoke: one inbox event | — | owner window, thread closed elsewhere, both clocks |
+| A5 playback and authorization | — | — | range 206 authorized, 404 anonymous (296, 308) | iPhone plays its own MOV and the A16's MP4 upright, sound, seek, Save (owner); A16 plays the iPhone's MOV upright (owner) | **PASS** on both phones; the website's playback of iPhone video still to check |
+| A6 durable sends | queue/journal tests; repick fix tests | — | same operation resumed after restart (`de56f886`) and after offline (`3f280dd7`) | text during check, restart after send, restart during upload, offline: nothing lost or duplicated; **re-pick lost the file (F-I1)**; F-MW1 duplicate rows | **PASS except the re-pick on the shipped build** (fixed on the branch, device check pending) |
+| A7 side effects / push | — | — | push times for 307/308 to be correlated by the server | one notification per message, none before the media was viewable; first alerts, second is a quiet update (design); tap opens DM 2 | **PASS on the phone**; server correlation pending |
 | A8 message 278 | — | — | reviewer queue | — | observe only (owner/server decide) |
-| A9 covered surfaces | DM accept list | — | — | **D-010 accept list PASS** | owner window for uploads (profile picture etc.) with restore |
+| A9 covered surfaces | DM accept list | — | — | **D-010 accept list PASS** | not run (needs agreed fixtures and restore for profile/banner/Verse surfaces) |
 
-## 8. The iPhone window (needs the owner; Android's window used DM 210, so DM 2 is free)
+## 8. What remains, and who acts
 
-Preconditions: DM 2 not open on the website or the A16; no other agent sending as 28 or 30. Runnable cues, tools and
-expectations: **`evidence/iphone-window-cues.md`** (recorder `win-arm.js` / `win-read.js` / `win-disarm.js`, picked-file
-inspector `win-media.js`, range fetch `win-range.js`; dry-run on the phone 00:39Z, parser checked on local QuickTime
-`avc1`/`hvc1` and MP4 `avc1` files).
-
-1. **A1: done** (§5a).
-2. **A1 re-pick → A3 MOV:** the original video picked again in DM 2 (the caption is waiting), inspected in the page, sent
-   as a **new** submission; labels and the A16's receipt with times.
-3. **A2** image; **A3** camera clip; **A6** text while a video is checking, restart, Airplane Mode; **A5** play/seek/save and
-   range fetch; **A7** with the iPhone in the background; **A9** only with an agreed fixture and restore.
+| Item | Needs | Next step |
+| --- | --- | --- |
+| Device proof of `8ad79de3` + `36ccf3da` | the owner (~10 min) | iMac builds and installs test build T2 (C6 + the two commits, labelled as a test build); restart during a large upload; re-pick with **no** diagnostic; then back to the shared candidate when Android publishes it |
+| Android adoption | Android | take `8ad79de3`, `36ccf3da` (parent `fd1aac72`) into the next candidate with its F-MW1 fix; the iPhone consumes that candidate (merge, build, install, recheck) |
+| F-MW2 | server | conversation reads keep the sender's `_moderation.admission` (Android's brief has code pointers) |
+| A7 timings | server | correlate push jobs for 307/308 with release (`visibleAt` 04:34:51.367Z, 04:36:32.764Z) and the iPhone's alert/quiet update |
+| A1 confirmation | server | no message ever committed under `779e7900…` |
+| A5 website | owner | play an iPhone MOV (296 or 298) on the website as mr.jj: orientation, seek |
+| A4, A8 | server / reviewer | staging fault injection; 278 through the held-media queue (iPhone observes only) |
+| A9 | owner + agreed fixtures | profile picture/banner, Verse persona, board cover etc. with restore |
+| Main carry-over | owner windows | iOS keyboard and VoiceOver, real inbox swipes; Android's 126 px return offset; Verse phase backlog |
 
 ## 9. Findings and carry-over
 
@@ -174,8 +238,11 @@ inspector `win-media.js`, range fetch `win-range.js`; dry-run on the phone 00:39
 | O-1 | On the phone, loading the Messages list selects the newest conversation behind the list (`refreshThreads`, unchanged since C5). C6's saved-submission recovery keys on that selection, not on the conversation being on screen, so it loads that thread and sends one read-only status GET per visit. Read marks and the native "conversation open" key are correctly gated on on-screen. Harmless today; it means A1's status is asked whenever Messages opens. Shared code (Android); not changed here | observation |
 | O-2 | My launch probe counted the tap journal's keys (2) instead of its rows (0); corrected in `tooling/probes/c6-launch.js`; the direct read showed `rows: []` | corrected |
 | O-3 | My first Release archive used a relative path, which xcodebuild resolved under `ios/App`; the helper's check then failed. Moved out unused, helper re-run with an absolute path | corrected |
-| F-MW2 (Android's window, server) | conversation reads drop the sender's `_moderation.admission`, so C6 shows "Awaiting review" during an automatic video check after a reload; expected on the iPhone too (same client and server) | server-owned; to be observed in the iPhone window |
-| F-MW1 (Android's window, shared client) | a real-tap text send shows a second pending row for ~1 s (the journal's `tmp_saved_<op>` beside `tmp_…`; the saved-submission recovery effect, cf. O-1); fix prepared on Android's local `android/c7-mw-fixes`, not published | to be observed on iOS real taps; parity once Android publishes C7 |
+| F-MW2 (Android's window, server) | conversation reads drop the sender's `_moderation.admission`, so C6 shows "Awaiting review" during an automatic video check | **reproduced on the iPhone** (298, 02:29:04–12Z); server-owned |
+| F-MW1 (Android's window, shared client) | a real-tap text send shows a second pending row (the journal's `tmp_saved_<op>` beside `tmp_…`) | **reproduced on the iPhone**: <1 s online (299), **the whole ~44 s offline** (306); Android's prepared fix (`android/c7-mw-fixes`, unpublished) |
+| F-I1 (iOS, shared client) | re-pick after a restart: the detached input is collected by iOS WebKit and the pick is lost | **fixed `8ad79de3`** (for Android); device check of an installed build pending |
+| F-I2 (shared client) | a delivered re-pick can come back as a stopped row (recovery effect's stale snapshot) | **fixed `36ccf3da`** (for Android); Chromium/WebKit proven |
+| P-1 (iOS product limit) | the web view's picker uploads 480×360 H.264 for every video (camera and Photos) | for the owner: a native picker/export setting would be needed for higher quality |
 | Carry | Android's 126 px return offset after a shared Verse link and the self-Verse `NaN` history hardening (Android's next batch, with F-MW1); iOS keyboard and VoiceOver, real inbox swipes (owner); Verse phase backlog | open |
 
 ## 10. Confirmations

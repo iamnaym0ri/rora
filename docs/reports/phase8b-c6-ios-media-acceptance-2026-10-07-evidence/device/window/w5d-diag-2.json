@@ -1,0 +1,1 @@
+{"at": "2026-10-08T04:06:16.946Z", "diag": [{"k": "click", "at": "2026-10-08T04:05:08.709Z", "connected": false, "multiple": true, "acceptTypes": 15, "hasOnchange": true}, {"k": "input", "at": "2026-10-08T04:05:17.469Z"}, {"k": "change", "at": "2026-10-08T04:05:17.502Z", "files": 1, "types": ["video/mp4"], "sizes": [9414345]}], "held": 1}

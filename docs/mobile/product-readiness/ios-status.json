@@ -3,25 +3,25 @@
   "track": "ios",
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
   "stage": "2. Main (active): C6 media acceptance",
-  "trackState": "IOS_C6_READY_FOR_OWNER_WINDOW, A1 PASS: the iPhone runs C6 301af7af (iOS merge 2340e6d1, installed 22:45:31Z, data kept); 779e7900 cancelled through the real route at 00:29:12Z (200 cancelled, then 404 operation_cancelled), caption restored, nothing sent; the remaining A cases need the owner's hands",
-  "updatedAtUtc": "2026-10-08T00:42:00Z",
+  "trackState": "IOS_C6_MEDIA_ACCEPTANCE_PARTIAL: iPhone on C6 301af7af (2340e6d1, installed 22:45:31Z); live on production ae721153 with the owner: A1 PASS, A2/A3/A5/A7 PASS on the phone, A6 PASS except the re-pick after a restart (F-I1, fixed for Android in 8ad79de3; F-I2 fixed in 36ccf3da); F-MW1 and F-MW2 reproduced on iOS; A4/A8 server-led; A9 not run",
+  "updatedAtUtc": "2026-10-08T05:25:00Z",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
-    "sha": "2340e6d13d2eb68d3dbe0f519c780a6f262ed021",
-    "tree": "1809d69a8ab1c59d6d5dd24d83aef03802d75f8e",
-    "what": "merge of Android e0fbfc97 (= C6 integration 301af7af + docs only) into the iOS branch; every non-docs file identical to 301af7af",
+    "sha": "eea19e8e9cf659d5642b5db2f75cfd9e3abfa6d8",
+    "tree": "8df9c0568255a602c3b7ec07c4c7d018864c1100",
+    "what": "merge of the shared re-pick fixes 8ad79de3/36ccf3da (parent Android fd1aac72) into the iOS branch over 2340e6d1; non-docs = 301af7af + those two commits; the iPhone still runs 2340e6d1 (= 301af7af)",
     "tested": {
+      "test:account-state": "271/271",
+      "test:mobile": "205/205",
       "legalBindings": "306, 0 mismatched",
       "legalGuard": "2/2",
-      "test:mobile": "205/205",
-      "test:account-state": "265/265",
-      "c6Contracts": "22/22"
+      "playwright": "messages-repick-attached 2/2 Chromium, 2/2 WebKit"
     }
   },
   "integrationReadiness": {
-    "ready": true,
-    "scope": "the iPhone runs 301af7af exactly; iOS has no unconsumed shared change",
-    "deviceProof": "C6 install receipt and iMac-alone checks (docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07-evidence/); A1-A9 live cases pending the iPhone window"
+    "ready": false,
+    "scope": "two shared fixes for Android (8ad79de3, 36ccf3da on fd1aac72); not on the phone yet",
+    "deviceProof": "window results in the C6 report §5b; fixes proven in Chromium/WebKit and by the device harness (attached 2/2 vs detached 0/3)"
   },
   "inputs": {
     "commonB": "6397f654d895604caede416f54693beeedb30b41",
@@ -106,9 +106,9 @@
     }
   ],
   "testWindow": {
-    "active": "iPhone A1 done 00:29Z; next: owner window for the re-pick and the media cases",
-    "next": "iPhone window: A1, then A1 re-pick / A2 / A3 / A5 / A6 / A7 / A9 with the owner",
-    "acknowledgement": "iOS does not open DM 2 or send while Android's window runs; nothing overlaps its message tests"
+    "active": "none (iPhone window closed 04:56Z; recorder removed)",
+    "next": "T2 device check of the fixes with the owner; then Android's next candidate on both phones",
+    "acknowledgement": "no automation running on the iPhone"
   },
   "matchingSource": "C6 on both phones: iPhone 2340e6d1 (non-docs = 301af7af, installed 22:45:31Z); A16 pr-9 = 301af7af (Android report §10); website C6 client per the server's release receipt",
   "fixtures": {
@@ -123,8 +123,10 @@
     ]
   },
   "nextRunnableWork": [
-    "owner iPhone window per iphone-window-cues.md (A1 re-pick/A3, A2, A3 camera, A6, A5, A7, A9 with an agreed fixture)",
-    "consume Android's next integration-ready candidate (C7: F-MW1, NaN Back hardening) when published"
+    "T2 test build (C6 + 8ad79de3 + 36ccf3da) on the iPhone: restart during upload, re-pick without diagnostics",
+    "consume Android's next integration-ready candidate (F-MW1, NaN Back, these fixes)",
+    "website playback of an iPhone MOV (owner)",
+    "A9 with agreed fixtures"
   ],
   "deviceChecksOnC0": {
     "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c0-mcc0n1-results.json",
@@ -156,6 +158,22 @@
       "deviceProof": "PASS on the iPhone (T1, iOS 27): open asks nothing; 300 px from the top -> note, 80 rows in 926 ms, message being read unmoved (194 at -5 px); page by page to the start (131), none asked after. evidence/device/t1-autoolder-results.json",
       "ownerRequestUtc": "2026-10-05T~22:25Z",
       "state": "consumed by Android in C4 21c6ba73; PASS on the iPhone on C4"
+    },
+    {
+      "id": "F-I1",
+      "commit": "8ad79de3",
+      "parent": "fd1aac72",
+      "file": "rora-frontend/src/main/messages/MessagesSection.jsx (repickFilesFor) + src/main/contracts/repickAttached.test.mjs",
+      "why": "on the iPhone the detached re-pick input was collected by iOS WebKit while the picker prepared a video; the pick never arrived (detached 3/3 lost, attached 2/2 delivered)",
+      "state": "for Android's next candidate"
+    },
+    {
+      "id": "F-I2",
+      "commit": "36ccf3da",
+      "parent": "8ad79de3",
+      "file": "MessagesSection.jsx (saved-submission recovery effect) + src/main/contracts/savedSubmissionsLive.test.mjs + tests/visual/messages-repick-attached.spec.ts",
+      "why": "a re-picked send answered before the recovery effect ran came back as a stopped row beside the delivered message (stale render snapshot); next to F-MW1 in the same effect",
+      "state": "for Android's next candidate; merge with its F-MW1 fix"
     }
   ],
   "ownerDecisionsObserved": [
@@ -186,7 +204,7 @@
     "in the window: re-pick the original video, camera/picker media, playback, Airplane Mode, push observation",
     "discard the unsent 'Shared from Rora' compose in iOS Mail (from 5 Oct) if still present"
   ],
-  "checkpoint": "IOS_C6_READY_FOR_OWNER_WINDOW",
+  "checkpoint": "IOS_C6_MEDIA_ACCEPTANCE_PARTIAL",
   "preflight": {
     "state": "IOS_PREFLIGHT_READY",
     "verifiedUtc": "2026-10-06T03:21Z-03:23Z (C5); C4 preflight 02:26Z-02:42Z carried for unchanged items",
@@ -226,6 +244,11 @@
       "O-1 Messages list selects the newest thread behind the list; C6's saved-submission recovery runs a read-only status GET for it (shared; observation)",
       "F-MW2 (server, Android's window) and F-MW1 (shared client, fix prepared on Android's local c7) to be observed on the iPhone"
     ],
-    "windowCues": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07-evidence/iphone-window-cues.md"
+    "windowCues": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07-evidence/iphone-window-cues.md",
+    "window": {
+      "utc": "2026-10-08T01:07Z-04:56Z",
+      "results": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07.md §5b",
+      "fixes": "§5c"
+    }
   }
 }
