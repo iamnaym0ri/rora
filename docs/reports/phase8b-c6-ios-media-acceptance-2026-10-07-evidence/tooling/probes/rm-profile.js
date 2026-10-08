@@ -1,0 +1,17 @@
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const more = document.querySelector('[aria-label="More profile actions"]');
+if (!more) return {reduce, error: 'no More profile actions button', path: location.pathname};
+more.click(); await sleep(60);
+const sheet = document.querySelector('.main-mobile-sheet');
+const cs = sheet && getComputedStyle(sheet);
+const opening = sheet ? {animationName: cs.animationName, animationDuration: cs.animationDuration, transition: cs.transitionProperty + ' ' + cs.transitionDuration, transform: cs.transform} : null;
+await sleep(500);
+const items = [...document.querySelectorAll('.main-mobile-sheet button')].map(b => (b.getAttribute('aria-label') || b.textContent).trim()).filter(Boolean);
+const cancel = [...document.querySelectorAll('.main-mobile-sheet button')].find(b => /cancel/i.test(b.textContent));
+if (cancel) cancel.click(); await sleep(40);
+const closing = document.querySelector('.main-mobile-sheet');
+const cc = closing && getComputedStyle(closing);
+const closingStyle = closing ? {className: closing.className.slice(0, 80), animationName: cc.animationName, transition: cc.transitionProperty + ' ' + cc.transitionDuration, transform: cc.transform} : 'gone';
+await sleep(600);
+return {reduce, opening, items, closingStyle, sheetAfter: !!document.querySelector('.main-mobile-sheet')};

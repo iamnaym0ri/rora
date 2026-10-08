@@ -1,0 +1,240 @@
+{
+  "probedUtc": "2026-10-08T00:33Z-00:36Z",
+  "method": "settings held through the accessibility-audit session (pymobiledevice3 developer accessibility settings set, process-scoped; the phone reverts when it ends); Web Inspector DOM probes; navigation by dock buttons only",
+  "default": {
+    "at": "2026-10-08T00:33:27.334Z",
+    "path": "/main/messages",
+    "inline": "",
+    "computed": "auto",
+    "attr": null,
+    "cssVar": "",
+    "probePx": 16,
+    "events": 0,
+    "lastEvent": null,
+    "reduce": false,
+    "docOverflowX": false
+  },
+  "xxxl": {
+    "state": {
+      "at": "2026-10-08T00:33:40.226Z",
+      "path": "/main/messages",
+      "inline": "135%",
+      "computed": "135%",
+      "attr": "1.35",
+      "cssVar": "1.35",
+      "probePx": 21.59375,
+      "events": 1,
+      "lastEvent": {
+        "t": "2026-10-08T00:33:31.984Z",
+        "detail": null
+      },
+      "reduce": false,
+      "docOverflowX": false
+    },
+    "tabs": {
+      "scale": "1.35",
+      "tabs": {
+        "Feed": {
+          "path": "/main/feed",
+          "docOverflowX": false,
+          "clipped": 0,
+          "sample": []
+        },
+        "Messages": {
+          "path": "/main/messages",
+          "docOverflowX": false,
+          "clipped": 0,
+          "sample": []
+        },
+        "Verse Hub": {
+          "path": "/main/verses",
+          "docOverflowX": false,
+          "clipped": 2,
+          "sample": [
+            "A visual-first lane for styl [span.]",
+            "A fandom-forward lane for an [span.]"
+          ]
+        },
+        "Overview": {
+          "path": "/main/overview",
+          "docOverflowX": false,
+          "clipped": 0,
+          "sample": []
+        },
+        "Profile": {
+          "path": "/profile/iamnaym0ri",
+          "docOverflowX": false,
+          "clipped": 0,
+          "sample": []
+        }
+      }
+    }
+  },
+  "ax3": {
+    "state": {
+      "at": "2026-10-08T00:34:34.307Z",
+      "path": "/profile/iamnaym0ri",
+      "inline": "200%",
+      "computed": "200%",
+      "attr": "2",
+      "cssVar": "2",
+      "probePx": 32,
+      "events": 3,
+      "lastEvent": {
+        "t": "2026-10-08T00:34:24.866Z",
+        "detail": null
+      },
+      "reduce": false,
+      "docOverflowX": false
+    },
+    "tabs": {
+      "scale": "2",
+      "tabs": {
+        "Feed": {
+          "path": "/main/feed",
+          "docOverflowX": false,
+          "clipped": 0,
+          "sample": []
+        },
+        "Messages": {
+          "path": "/main/messages",
+          "docOverflowX": false,
+          "clipped": 1,
+          "sample": [
+            "[8B test] C6 photo 210039 [p.]"
+          ]
+        },
+        "Verse Hub": {
+          "path": "/main/verses",
+          "docOverflowX": false,
+          "clipped": 2,
+          "sample": [
+            "A visual-first lane for styl [span.]",
+            "A fandom-forward lane for an [span.]"
+          ]
+        },
+        "Overview": {
+          "path": "/main/overview",
+          "docOverflowX": false,
+          "clipped": 0,
+          "sample": []
+        },
+        "Profile": {
+          "path": "/profile/iamnaym0ri",
+          "docOverflowX": false,
+          "clipped": 0,
+          "sample": []
+        }
+      }
+    }
+  },
+  "backToDefault": {
+    "at": "2026-10-08T00:35:20.027Z",
+    "path": "/profile/iamnaym0ri",
+    "inline": "",
+    "computed": "auto",
+    "attr": null,
+    "cssVar": "",
+    "probePx": 16,
+    "events": 4,
+    "lastEvent": {
+      "t": "2026-10-08T00:35:14.533Z",
+      "detail": null
+    },
+    "reduce": false,
+    "docOverflowX": false
+  },
+  "reduceMotionOff": {
+    "profileSheet": {
+      "reduce": false,
+      "opening": {
+        "animationName": "main-mobile-sheet-rise",
+        "animationDuration": "0.32s",
+        "transition": "transform, max-height 0.28s, 0.3s",
+        "transform": "matrix(1, 0, 0, 1, 0, 74.162361)"
+      },
+      "items": [
+        "Friends \u00b7 5",
+        "Account settings",
+        "Cancel"
+      ],
+      "closingStyle": {
+        "className": "main-mobile-sheet is-bottom is-swipeable is-closing",
+        "animationName": "none",
+        "transition": "transform 0.26s",
+        "transform": "matrix(1, 0, 0, 1, 0, 156.281433)"
+      },
+      "sheetAfter": false
+    },
+    "inbox": {
+      "at": "2026-10-08T00:35:57.157Z",
+      "path": "/profile/iamnaym0ri",
+      "reduce": false,
+      "opening": {
+        "cls": "main-inbox-overlay is-mobile-sheet is-visible",
+        "animation": "none 0s",
+        "transition": "height, opacity, transform, visibility 0.34s, 0.22s, 0.34s, 0s",
+        "transform": "matrix(1, 0, 0, 1, 0, -593)",
+        "opacity": "0"
+      },
+      "rowsSeen": 0,
+      "closing": {
+        "cls": "main-inbox-overlay is-mobile-sheet",
+        "animation": "none 0s",
+        "transition": "height, opacity, transform, visibility 0.34s, 0.22s, 0.34s, 0s",
+        "transform": "matrix(1, 0, 0, 1, 0, -121.51416)",
+        "opacity": "0.867225"
+      },
+      "visibleAfter": false
+    }
+  },
+  "reduceMotionOn": {
+    "profileSheet": {
+      "reduce": true,
+      "opening": {
+        "animationName": "main-reduced-motion-fade",
+        "animationDuration": "0.16s",
+        "transition": "none 0s",
+        "transform": "none"
+      },
+      "items": [
+        "Friends \u00b7 5",
+        "Account settings",
+        "Cancel"
+      ],
+      "closingStyle": {
+        "className": "main-mobile-sheet is-bottom is-swipeable is-closing",
+        "animationName": "none",
+        "transition": "opacity 0.16s",
+        "transform": "none"
+      },
+      "sheetAfter": false
+    },
+    "inbox": {
+      "at": "2026-10-08T00:36:22.756Z",
+      "path": "/profile/iamnaym0ri",
+      "reduce": true,
+      "opening": {
+        "cls": "main-inbox-overlay is-mobile-sheet",
+        "animation": "none 0s",
+        "transition": "opacity, visibility 0.16s, 0s",
+        "transform": "matrix(1, 0, 0, 1, 0, -593)",
+        "opacity": "0"
+      },
+      "rowsSeen": 13,
+      "closing": {
+        "cls": "main-inbox-overlay is-mobile-sheet",
+        "animation": "none 0s",
+        "transition": "opacity, visibility 0.16s, 0s",
+        "transform": "matrix(1, 0, 0, 1, 0, -601)",
+        "opacity": "0.788304"
+      },
+      "visibleAfter": false
+    }
+  },
+  "restored": "DYNAMIC_TYPE 0.2727 (Large), REDUCE_MOTION false; rora:text-scale listener removed; no __wi_ result left in the page",
+  "notes": [
+    "the AX3 Messages 'clipped' sample is a conversation-list preview line (a test message's text) ending in an ellipsis: single-line previews truncate by design",
+    "the two Verse Hub card descriptions are clamped at every size, 100 % included (design, as on C4)"
+  ]
+}

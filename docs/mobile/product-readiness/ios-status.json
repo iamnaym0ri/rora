@@ -4,7 +4,7 @@
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
   "stage": "2. Main (active): C6 media acceptance",
   "trackState": "IOS_C6_READY_FOR_OWNER_WINDOW, A1 PASS: the iPhone runs C6 301af7af (iOS merge 2340e6d1, installed 22:45:31Z, data kept); 779e7900 cancelled through the real route at 00:29:12Z (200 cancelled, then 404 operation_cancelled), caption restored, nothing sent; the remaining A cases need the owner's hands",
-  "updatedAtUtc": "2026-10-08T00:31:00Z",
+  "updatedAtUtc": "2026-10-08T00:42:00Z",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
     "sha": "2340e6d13d2eb68d3dbe0f519c780a6f262ed021",
@@ -123,9 +123,8 @@
     ]
   },
   "nextRunnableWork": [
-    "iPhone window after Android's (A1 first)",
-    "Dynamic Type / Reduce Motion re-run on C6 (iMac alone)",
-    "Android's 126 px return offset and self-Verse NaN hardening ride the next shared batch"
+    "owner iPhone window per iphone-window-cues.md (A1 re-pick/A3, A2, A3 camera, A6, A5, A7, A9 with an agreed fixture)",
+    "consume Android's next integration-ready candidate (C7: F-MW1, NaN Back hardening) when published"
   ],
   "deviceChecksOnC0": {
     "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c0-mcc0n1-results.json",
@@ -219,10 +218,14 @@
     "stuckOperation": "A1 PASS 00:29Z: status 404 operation_not_found -> cancel 200 cancelled -> 404 operation_cancelled; caption back in the composer and draft; nothing sent (server to confirm no message under the id)",
     "deviceChecks": {
       "safeLaunch": "PASS",
-      "dmAcceptListD010": "PASS"
+      "dmAcceptListD010": "PASS",
+      "textSize": "PASS on C6 (XXXL 135 %, AX3 200 %, back to default; no horizontal overflow; clipping as C4)",
+      "reduceMotion": "PASS on C6 (profile sheet and inbox overlay fade, no slide)"
     },
     "findings": [
-      "O-1 Messages list selects the newest thread behind the list; C6's saved-submission recovery runs a read-only status GET for it (shared; observation)"
-    ]
+      "O-1 Messages list selects the newest thread behind the list; C6's saved-submission recovery runs a read-only status GET for it (shared; observation)",
+      "F-MW2 (server, Android's window) and F-MW1 (shared client, fix prepared on Android's local c7) to be observed on the iPhone"
+    ],
+    "windowCues": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07-evidence/iphone-window-cues.md"
   }
 }

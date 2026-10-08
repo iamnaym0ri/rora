@@ -133,6 +133,9 @@ in the DM 2 draft for the re-pick. **Server: please confirm no message was ever 
 | Navigation indices | history `idx` 0 → 1 → 2 through dock and list buttons (no injected entries; the old probes' `pushState` was not used) |
 | Requests during that probe | GETs plus realtime subscriptions, presence heartbeats and `POST …/threads/209/read` (209 had 0 unread); temporary request wrapper removed (`instrumentationRestored: true`) |
 | Attachment sheet | **not iMac-testable on iOS**: C6 hands the tap to iOS's own Photo Library / Take Photo / Choose File menu (`NativeFileInput` `systemChooser`), which a script click cannot open; owner window |
+| Text size on C6 (00:33Z–00:35Z) | **PASS, unchanged from C4**: XXXL live 135 % (a 16 px probe draws 21.59 px, marker `1.35`, one `rora:text-scale` event); AX3 live 200 % (32 px, marker `2`); back to default with the marker removed; no horizontal overflow on any dock tab. Clipping: Feed, Overview, Profile clean at both sizes; Messages clean at 135 %, at 200 % one conversation-list preview line ends in an ellipsis (single-line previews truncate by design); the two Verse Hub card descriptions are clamped at every size (design) |
+| Reduce Motion on C6 | **PASS**: profile sheet `main-reduced-motion-fade` 0.16 s, no transform, closes with a 0.16 s fade; inbox overlay transitions opacity only (0.16 s), no slide. Off: the default rise (0.32 s, transform) and slide (0.34 s) are unchanged |
+| Restored | Dynamic Type Large (0.2727), Reduce Motion off; recorder listener and page variables removed (`evidence/device/c6-text-size-reduce-motion.json`) |
 
 ## 7. A1–A9 on the iPhone
 
@@ -151,19 +154,18 @@ iPhone observation).
 | A8 message 278 | — | — | reviewer queue | — | observe only (owner/server decide) |
 | A9 covered surfaces | DM accept list | — | — | **D-010 accept list PASS** | owner window for uploads (profile picture etc.) with restore |
 
-## 8. The iPhone window (needs a slot after Android's, and the owner)
+## 8. The iPhone window (needs the owner; Android's window used DM 210, so DM 2 is free)
 
-Preconditions: Android's live window finished or paused by the coordinator; DM 2 not open on the website or the A16;
-no other agent sending as 28 or 30. Order:
+Preconditions: DM 2 not open on the website or the A16; no other agent sending as 28 or 30. Runnable cues, tools and
+expectations: **`evidence/iphone-window-cues.md`** (recorder `win-arm.js` / `win-read.js` / `win-disarm.js`, picked-file
+inspector `win-media.js`, range fetch `win-range.js`; dry-run on the phone 00:39Z, parser checked on local QuickTime
+`avc1`/`hvc1` and MP4 `avc1` files).
 
 1. **A1: done** (§5a).
-2. **A3 with A1's re-pick:** the owner picks the original video again from Photos; the iMac records the picked file's
-   type, size, digest prefix, container brand, codec, rotation and duration in the page before sending; the owner sends
-   it as a **new** submission; labels ("Sending…" → "Checking media…" after 2.5 s → sent) and the A16's receipt with times.
-3. **A2** image each way; **A3** camera clip and picker video; **A6** text while a video is checking, Airplane Mode,
-   restart, reconnect; **A5** play/seek/save on the iPhone and a range fetch (200/206, `Content-Range`); **A7** with the
-   iPhone in the background and DM 2 closed elsewhere; **A9** profile picture/banner and the other surfaces with
-   restore.
+2. **A1 re-pick → A3 MOV:** the original video picked again in DM 2 (the caption is waiting), inspected in the page, sent
+   as a **new** submission; labels and the A16's receipt with times.
+3. **A2** image; **A3** camera clip; **A6** text while a video is checking, restart, Airplane Mode; **A5** play/seek/save and
+   range fetch; **A7** with the iPhone in the background; **A9** only with an agreed fixture and restore.
 
 ## 9. Findings and carry-over
 
@@ -172,7 +174,9 @@ no other agent sending as 28 or 30. Order:
 | O-1 | On the phone, loading the Messages list selects the newest conversation behind the list (`refreshThreads`, unchanged since C5). C6's saved-submission recovery keys on that selection, not on the conversation being on screen, so it loads that thread and sends one read-only status GET per visit. Read marks and the native "conversation open" key are correctly gated on on-screen. Harmless today; it means A1's status is asked whenever Messages opens. Shared code (Android); not changed here | observation |
 | O-2 | My launch probe counted the tap journal's keys (2) instead of its rows (0); corrected in `tooling/probes/c6-launch.js`; the direct read showed `rows: []` | corrected |
 | O-3 | My first Release archive used a relative path, which xcodebuild resolved under `ios/App`; the helper's check then failed. Moved out unused, helper re-run with an absolute path | corrected |
-| Carry | Android's 126 px return offset after a shared Verse link and the self-Verse `NaN` history hardening (next shared batch); iOS keyboard and VoiceOver, real inbox swipes, Dynamic Type/Reduce Motion re-run on C6; Verse phase backlog | open |
+| F-MW2 (Android's window, server) | conversation reads drop the sender's `_moderation.admission`, so C6 shows "Awaiting review" during an automatic video check after a reload; expected on the iPhone too (same client and server) | server-owned; to be observed in the iPhone window |
+| F-MW1 (Android's window, shared client) | a real-tap text send shows a second pending row for ~1 s (the journal's `tmp_saved_<op>` beside `tmp_…`; the saved-submission recovery effect, cf. O-1); fix prepared on Android's local `android/c7-mw-fixes`, not published | to be observed on iOS real taps; parity once Android publishes C7 |
+| Carry | Android's 126 px return offset after a shared Verse link and the self-Verse `NaN` history hardening (Android's next batch, with F-MW1); iOS keyboard and VoiceOver, real inbox swipes (owner); Verse phase backlog | open |
 
 ## 10. Confirmations
 
