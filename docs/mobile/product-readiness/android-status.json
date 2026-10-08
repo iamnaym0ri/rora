@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "live media window on production ae721153 with the A16 on pr-9 = 301af7af: A2, A3, A5 (A16), A6 and reuse done; website recipient view and A16 push timing wait for the owner; F-MW2 (server) and F-MW1 (client, fix prepared locally) open; not MAIN_ANDROID_READY",
-  "updatedAtUtc": "2026-10-07T23:45:45Z",
+  "trackState": "C7_ANDROID_ORIENTATION_COMPLETE: USB/CDP and installed pr-9 verified; four shared fixes present but not integrated; C7 candidate and acceptance pending; not ANDROID_MAIN_MEDIA_READY",
+  "updatedAtUtc": "2026-10-08T21:13:47.394405Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -205,17 +205,18 @@
     }
   ],
   "testWindow": {
-    "active": "none",
+    "active": "none in this session; no C7 START cue received",
     "done": {
       "W-A": "W_A_DONE 2026-10-06T16:38Z (run WA1, started 15:13:41Z on the owner's START W-A; website live, no case deferred)"
     },
-    "next": "W-I (iMac leads) on the owner's START W-I; Android pauses and installs nothing until the coordinator schedules C6",
+    "next": "After coherent client C, server R, matching device install receipts and C7_LIVE: owner START C7-A with watcher-ready acknowledgment. Current docs/parking.md supersedes old C5/C6 sequencing.",
     "evidence": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/wa1/ (38 files); report section 7"
   },
   "nextRunnableWork": [
-    "W-A per w-a-plan.md on the owner's START cue (full or scoped); W_A_DONE stops Android traffic and hands over to W-I",
-    "After W-A: publish C6, prepared locally and unpublished as a60312e6 = C5 + the shared-content return fix 8ca9fb88 + the default-size clipping repair (helper/clip-default, Overview subtitle wraps at its designed size per the A16 measurement 356fafa6); account-state 215/215, mobile 165 (3 skipped), legal 306, vite build PASS; then install on the A16 and retest; the iPhone consumes before parity",
-    "W-M Android segment with the owner: TalkBack, camera/photo/file chooser allow/deny/cancel, private video seek/save/export, one real call, Report with the server's moderator, menu/product checks, keyboard/back/overlays"
+    "Integrate local 20bfa8ee/5099ed31 and iOS 8ad79de3/36ccf3da, preserving both saved-submission protections; reproduce scoped offline-start and Back reading-position residuals.",
+    "Run focused contracts, account-state/mobile suites, Chromium behavior checks, legal guards and mobile build/bundle checks; publish coherent guarded C and android-client-ready.json.",
+    "Consume current server-candidate.json from origin/server/c7-main-media-closure, verify exact R/C trees, build and install R in place with existing debug signer, publish android-install.json.",
+    "After C7_LIVE and owner START C7-A: verified incoming-media A7, combined-client recovery, F-MW2 and affected Main/manual cases; preserve coordinated C7-I/C7-S boundaries."
   ],
   "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched",
   "peerObservation": {
@@ -223,7 +224,7 @@
     "server": "0b8e67a0 (docs, 06:04:34Z): SERVER_PREFLIGHT_WAITING_DEPENDENCIES / STEP_0_INCOMPLETE; consumed Android 09512715 and iOS 6d861170; backend 256b58db deployed (API and dispatcher), mobileTestingReadiness READY_FOR_PHONE_ONLY_CASES; website still C0 (Vercel quota and access); recommends 'START W-A — defer website checks'"
   },
   "runbook": "Coordinated Main physical acceptance (docs/parking.md, 5 Oct 2026): Step 0 preflight",
-  "checkpoint": "LIVE_MEDIA_WINDOW_ANDROID_CASES_DONE",
+  "checkpoint": "C7_ANDROID_ORIENTATION_COMPLETE",
   "preflight": {
     "verifiedAtUtc": "2026-10-06T03:16:11.757Z",
     "testBaseline": {
@@ -468,5 +469,29 @@
     },
     "brief": "evidence/server-brief-media-window-2026-10-07.md",
     "evidence": "evidence/runs/mw1/"
+  },
+  "c7Orientation": {
+    "report": "docs/reports/codex-c7-android-main-media-closure-2026-10-08.md",
+    "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/orientation.json",
+    "sourceHead": "14a5946512be98a7df7b8e62d61a9cf455e03b2b",
+    "publishedAndroidHead": "14a5946512be98a7df7b8e62d61a9cf455e03b2b",
+    "frontendTree": "762a3bc791f8f01efcd905dbff21f8a94b9b52e2",
+    "liveApiSha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+    "localC7Head": "5099ed3117d63ce134b01a2e9e20557b58fcc37a",
+    "iosPublishedHead": "26100b227f8b1ced25993823843e98f6eefca54c",
+    "candidateC": null,
+    "candidateR": null,
+    "serverC7ReceiptRefPresentAtFetch": false,
+    "installedApkSha256": "d883440282962233bc5c802b70df10d7108f29085da9aa3eeea484bd6a0c873f",
+    "installedSignerVerified": true,
+    "installedWebManifestSha256": "13d1fcb9ed4a7f49667199569d1925c73d67a754defe86e81e90eacd810d0786",
+    "usbAuthorized": true,
+    "webViewDebuggerConnected": true,
+    "accountSource": "30 mr.jj from prior receipt; not freshly read",
+    "sourceParity": "Not converged: Android pr-9 C6; iPhone T2 includes F-I1/F-I2 per ios-status; shared C7 integration pending.",
+    "a7Evidence": "Both zero-event watcher files already tracked; inconclusive because accepted incoming website message not established.",
+    "supersedesHistoricalCurrentClaims": "Older candidate/codeTip/server/preflight/matchingSource/deploymentControl/peerObservation and mediaWindow fields describe their original checkpoints. Use this orientation and current C7 brief for present pins and sequencing.",
+    "runtimeChangesThisCheckpoint": false,
+    "testsThisCheckpoint": "Read-only device/artifact/guard/health checks and documentation validation; no product suites rerun."
   }
 }

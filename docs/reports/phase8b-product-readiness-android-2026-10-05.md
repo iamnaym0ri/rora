@@ -5,7 +5,7 @@ Android Claude assignment (`docs/parking.md`, 5 Oct 2026, 14:52–14:54 Chicago)
 `phase8b-product-readiness-android-2026-10-05-evidence/`. **Status file:** `docs/mobile/product-readiness/android-status.json`.
 **Owner copy:** `C:\Users\Joshua\Downloads\roraDev\2026-10-05-phase8b-main-closure-android\`.
 
-**Status: LIVING REPORT, checkpoint 10 (7 Oct). Stage 2 (Main): the live media window is under way on production `ae721153` with the A16 on pr-9 = `301af7af` (§11). The Android-driven cases (A2, A3, A5, A6, and screening reuse) are done; the website and the A16's push measurements wait for the owner. Defects: F-MW2 (server: reads drop the sender's admission), F-MW1 (client: a brief duplicate row on a real tap; fix prepared). Not `MAIN_ANDROID_READY`. Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
+**Status: LIVING REPORT, checkpoint 12 (8 Oct). Codex takeover orientation complete; C7 integration and acceptance pending. A16 pr-9 APK/signer/assets and USB WebView debugging verified; API still `ae721153`. No device window active in this session. Current baseline and task list: [C7 report](codex-c7-android-main-media-closure-2026-10-08.md). Earlier sections preserve historical evidence; their sequencing is superseded by the current C7 brief. Not `MAIN_ANDROID_READY`. Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
 
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT. Tiers: *live* (real server, real app on the A16),
 *harness* (an answer injected through DevTools before the server; the case says which), *unit/contract* (node).
@@ -586,3 +586,15 @@ The server's clock ran 1.56–2.13 s ahead of the laptop. Timings, ids and opera
 
 Owner cleanups still open from earlier rounds: discard the unsent "Shared from Rora" compose in iOS Mail (iMac) and any
 "[8B test] share check" Gmail drafts on the A16.
+
+## 12. Codex takeover orientation (8 Oct)
+
+See [the C7 takeover and closure report](codex-c7-android-main-media-closure-2026-10-08.md) and its adjacent evidence.
+Read current Android/iPhone/server handoffs and contracts; fetched refs normally; preserved local C7 work and owner
+files. Independently verified installed pr-9 APK, debug signer and web assets, and connected to the running Rora WebView
+over USB for a harmless evaluation. Public API `/health` still reports `ae721153`.
+
+C7 integration is next: local F-MW1/Back hardening plus iOS F-I1/F-I2. The iPhone already runs T2 with its two fixes;
+old instructions to reinstall C6 or repeat A1 are superseded. No C7 server candidate receipt was available after fetch.
+The two zero-event Android A7 receipts are already tracked and remain inconclusive. No messages, installations or
+runtime changes were made during orientation; Main/media and beta readiness remain open.

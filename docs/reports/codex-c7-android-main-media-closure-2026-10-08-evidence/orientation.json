@@ -1,0 +1,161 @@
+{
+  "schema": "rora-c7-android-orientation/1",
+  "checkedAtUtc": "2026-10-08T21:09:56.7225931Z",
+  "runId": "C7-ANDROID-ORIENTATION-20261008",
+  "scope": "read-only takeover; no traffic window",
+  "git": {
+    "branch": "android/phase8b-device-testing",
+    "head": "14a5946512be98a7df7b8e62d61a9cf455e03b2b",
+    "publishedAndroid": "14a5946512be98a7df7b8e62d61a9cf455e03b2b",
+    "ios": "26100b227f8b1ced25993823843e98f6eefca54c",
+    "serverImplementation": "f68e6dfbbf9ff5a7b57f21c2c87408ed4601a87a",
+    "main": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+    "frontendTree": "762a3bc791f8f01efcd905dbff21f8a94b9b52e2",
+    "localC7": "5099ed3117d63ce134b01a2e9e20557b58fcc37a",
+    "serverC7ReceiptRefPresent": false,
+    "fetch": "normal git fetch origin succeeded; no DNS override",
+    "worktrees": [
+      "worktree C:/Users/Joshua/projects/rora-android-testing",
+      "HEAD 14a5946512be98a7df7b8e62d61a9cf455e03b2b",
+      "branch refs/heads/android/phase8b-device-testing",
+      "",
+      "worktree C:/rw/a11y",
+      "HEAD 756aff47ea4def95c9dfa95cf7588b97218c2e1b",
+      "branch refs/heads/a11y/round3-shared",
+      "",
+      "worktree C:/rw/c6ret",
+      "HEAD b9a6a3c2ff7e4124a8a56d49a68ab67a845aed40",
+      "branch refs/heads/android/c6-shared-return",
+      "",
+      "worktree C:/rw/c7mw",
+      "HEAD 5099ed3117d63ce134b01a2e9e20557b58fcc37a",
+      "branch refs/heads/android/c7-mw-fixes",
+      ""
+    ]
+  },
+  "guards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ],
+  "ownerFiles": [
+    {
+      "path": ".claude/settings.json",
+      "sha256": "11ae49e9e4f96f9476a71cf2eeab21046b9926e6a99a11297387d95aaae6c055"
+    },
+    {
+      "path": "docs/parking.md",
+      "sha256": "580529fddfa3e7c5460b0dcd3bc22d05002c923b253032d3aca0963df7b08a52"
+    },
+    {
+      "path": "docs/parking2.md",
+      "sha256": "e9388a16904a2fabf1178bd26ffd99847478fbebd58ed2f67222f6ec201a4d92"
+    },
+    {
+      "path": "docs/parking3.md",
+      "sha256": "b28c34d621520ff69cf6ba5165309b7967de2b7cd84c0f0248df663fc8840e1d"
+    },
+    {
+      "path": "docs/reports/phase8b-round3-status-and-gap-review-2026-10-04.md",
+      "sha256": "4ffd191dea4fbe0469f86a9378245b4dd7bbca075e30a467875dca93a41afa02"
+    }
+  ],
+  "device": {
+    "serial": "R5GL54K932P",
+    "adbState": "device",
+    "model": "SM-A166U",
+    "android": "16",
+    "api": 36,
+    "package": "com.rorasocial.app",
+    "activity": "com.rorasocial.trial.MainActivity",
+    "versionName": "1.0.0",
+    "versionCode": 2,
+    "debuggable": true,
+    "apkSha256": "d883440282962233bc5c802b70df10d7108f29085da9aa3eeea484bd6a0c873f",
+    "apkBytes": 25051202,
+    "apkSignatureVerified": true,
+    "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "reportedBuild": "pr-9",
+    "reportedSource": "301af7af1c93cc6fc9a152dbb9da6d00ee80245c",
+    "reportedAccount": 30,
+    "accountRechecked": false,
+    "appLaunched": false,
+    "appDataChanged": false,
+    "webAssets": {
+      "fileCount": 159,
+      "manifestSha256": "13d1fcb9ed4a7f49667199569d1925c73d67a754defe86e81e90eacd810d0786",
+      "ordinalManifestSha256": "ba1327cc8fa5e1d43827f4c8529433a45f9be86f61077e4dde5fbac9b49625b2",
+      "manifestAlgorithm": "Existing build.ps1 algorithm: PowerShell Sort-Object relative paths, path + space + lowercase SHA256, LF-joined with no trailing LF"
+    }
+  },
+  "toolchain": {
+    "ordinaryNode": "24.21.0",
+    "ordinaryJava": "Corretto 25 (resolved executable path)",
+    "isolatedNode": "v24.11.1",
+    "isolatedJavaHome": "C:\\Users\\Joshua\\AppData\\Local\\Programs\\rora-toolchain\\jdk-21.0.12.1+1",
+    "buildScriptAudit": "hardcodes main checkout and automatically installs; must adapt before building exact server R from another worktree"
+  },
+  "health": {
+    "startedAtUtc": "2026-10-08T21:08:45.3131193Z",
+    "endedAtUtc": "2026-10-08T21:08:45.7675614Z",
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+    "serverDate": "Thu, 08 Oct 2026 21:08:44 GMT",
+    "scope": "public API only; dispatcher, worker and website deployment states are prior report evidence"
+  },
+  "debugger": {
+    "checkedAtUtc": "2026-10-08T21:10:19.835Z",
+    "appForegrounded": false,
+    "threadRead": false,
+    "processId": 29007,
+    "roraWebViewFound": true,
+    "debuggerConnected": true,
+    "evaluation": {
+      "status": "answered",
+      "value": {
+        "arithmetic": 4,
+        "visibility": "visible"
+      }
+    },
+    "temporaryForwardRemoved": true
+  },
+  "verification": {
+    "atUtc": "2026-10-08T21:14:22.882304Z",
+    "ownerFilesUnchanged": [
+      {
+        "path": ".claude/settings.json",
+        "unchanged": true
+      },
+      {
+        "path": "docs/parking.md",
+        "unchanged": true
+      },
+      {
+        "path": "docs/parking2.md",
+        "unchanged": true
+      },
+      {
+        "path": "docs/parking3.md",
+        "unchanged": true
+      },
+      {
+        "path": "docs/reports/phase8b-round3-status-and-gap-review-2026-10-04.md",
+        "unchanged": true
+      }
+    ],
+    "localC7WorktreeStillClean": true,
+    "jsonAndReportLinks": "pass",
+    "gitDiffCheck": "pass",
+    "productSuitesRun": false
+  }
+}
