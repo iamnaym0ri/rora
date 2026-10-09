@@ -1,0 +1,9 @@
+# C7-A photo312 correlation handoff
+
+ACCEPTED_MESSAGE_FOUND: sender54 → recipient30, thread210; message312, operation prefix `7cd04a94`. All times2026-10-09 UTC. Operation acceptance receipt04:14:39.370641Z; admission04:14:39.394489Z; release/visibility04:14:44.581303Z; release effects complete04:14:45.057914Z; FCM acceptance04:14:51.048290Z. The message row was created04:14:39.350Z. Receipt creation is a database acceptance record, not an independently measured HTTP-ack/commit instant.
+
+The watch sampled checking with no visibility/outbox/inbox/push and unread0, followed by released, unread1 and one completed outbox23 with deliver/reopen_seats/signal_unread effects. One accepted operation/message, receipt, admission, release outbox, inbox event1917 and provider delivery182 are retained. FCM accepted in one attempt without suppression, delivery error or uncertain outcome. No notification-job row was observed; that is not a claim about an unsampled transient row. The second moderation job70 was skipped; it is not another delivery.
+
+Owner reports Android notification04:14:52.505Z, nominally1.456710seconds after recorded FCM acceptance. This is timing consistency, not calibrated device latency or independent native event-identity proof. Android should match the supplied message312/event1917/thread210 identifiers while leaving the notification untouched. No server notification action, send, account change or production mutation occurred. Provider acceptance is distinct from physical presentation and tap/visibility acceptance.
+
+JSON handoff: `photo-312-correlation.json`; saved metadata-only change snapshots: `photo-312-snapshots.jsonl`. The original30-minute watch continues to04:41:30.034Z unless PAUSE/END arrives; it has not been extended. Historical first-window no-accepted-send evidence is preserved separately. Full physical-device A7 acceptance remains pending.

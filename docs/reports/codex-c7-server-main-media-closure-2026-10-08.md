@@ -4,6 +4,10 @@
 
 The owner supplied the current execution brief in `/home/iamnaym0ri/projects/rora/docs/parking.md`; this supersedes the earlier Android parking content. The owner's initial deployment/main hold was maintained until both matching receipts and the explicit exact-release/window authorization arrived. iMac's coordinator update at full head `b3406d0285e609379c8b64f65da92d1d7592183c` was documentation only; T2 was retained during preparation and later replaced in place by the receipted R build. Independent preparation continued throughout the hold.
 
+## Current C7-A photo accepted
+
+**ACCEPTED_MESSAGE_FOUND:** message312, operation prefix `7cd04a94`,54→30/thread210. On2026-10-09 UTC, acceptance receipt04:14:39.370641Z, admission04:14:39.394489Z, release04:14:44.581303Z and FCM acceptance04:14:51.048290Z. One message/receipt/admission/outbox/inbox event1917/provider delivery182; unread0→1. No observed delivery error or suppression. Owner-reported Android notification04:14:52.505Z is consistent in timing; native identity/presentation still requires Android evidence. Notification untouched by server. JSON handoff: `…-evidence/c7-a/window-2/photo-312-correlation.json`; saved snapshots and detailed report beside it. Watch deadline remains04:41:30.034Z; no extension or production change.
+
 ## Current C7-A second watch
 
 **SERVER_WATCH_READY**, UTC **2026-10-09T04:11:30.034Z → 2026-10-09T04:41:30.034Z**, for owner-controlled54→30/thread210. Exact R revision1 is healthy; accounts, thread membership and current Android binding pass; process running and first READ ONLY snapshot successful, unread baseline0. The owner reports one harmless photo attached and unsent. This explicit fresh authorization follows the stopped first watch. No independent send or production change; stop on PAUSE/END/deadline with no automatic restart. Receipt: `docs/mobile/product-readiness/c7-2026-10-08/server-watch.json`; evidence: `…-evidence/c7-a/window-2/`. Acceptance, admission/release, inbox/unread and provider stages will be kept distinct from Android's native presentation evidence.

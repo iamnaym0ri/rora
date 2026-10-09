@@ -1,0 +1,141 @@
+{
+  "schema": "rora-c7-a-photo-correlation/1",
+  "status": "ACCEPTED_MESSAGE_FOUND",
+  "batch": "RORA-C7-20261008",
+  "window_sequence": 2,
+  "recorded_at_utc": "2026-10-09T04:21:24.350605Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "candidate_revision": 1,
+  "frontend_tree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "identity": {
+    "sender_account": 54,
+    "recipient_account": 30,
+    "thread_id": "210",
+    "message_id": "312",
+    "operation_prefix": "7cd04a94",
+    "media_kind": "photo, as reported by owner; content not inspected",
+    "inbox_event_id": "1917",
+    "push_delivery_id": "182",
+    "release_outbox_id": "23",
+    "android_installation_row_id": "1",
+    "attachment_revision": "21"
+  },
+  "utc_stages": {
+    "message_created_at": "2026-10-09T04:14:39.35Z",
+    "acceptance_receipt_created_at": "2026-10-09T04:14:39.370641Z",
+    "admitted_at": "2026-10-09T04:14:39.394489Z",
+    "decided_at": "2026-10-09T04:14:44.573536Z",
+    "released_at": "2026-10-09T04:14:44.581303Z",
+    "message_visible_at": "2026-10-09T04:14:44.581303Z",
+    "release_outbox_created_at": "2026-10-09T04:14:44.60072Z",
+    "release_effects_done_at": "2026-10-09T04:14:45.057914Z",
+    "inbox_logical_created_at": "2026-10-09T04:14:44.581303Z",
+    "push_queued_at": "2026-10-09T04:14:45.663599Z",
+    "fcm_accepted_at": "2026-10-09T04:14:51.04829Z",
+    "android_notification_recorded_at_owner_reported": "2026-10-09T04:14:52.505Z"
+  },
+  "timestamp_semantics": {
+    "acceptance_receipt_created_at": "Retained database operation-receipt timestamp; identifies accepted operation312. Not an independently measured HTTP response or database commit time.",
+    "inbox_logical_created_at": "Logical message release timestamp supplied to the inbox event, not physical insertion or notification-display time.",
+    "fcm_accepted_at": "Server-persisted provider acceptance; not by itself proof of Android display.",
+    "android_notification_recorded_at": "UTC observation supplied by owner; native artifact/event identity has not yet been independently reviewed by server."
+  },
+  "observed_states": {
+    "checking_snapshot_at": "2026-10-09T04:14:42.784503Z",
+    "checking_visible_at": null,
+    "checking_outbox_inbox_push_counts": [
+      0,
+      0,
+      0
+    ],
+    "checking_thread_unread": 0,
+    "released_state": "released",
+    "provider_state": "accepted",
+    "provider": "fcm",
+    "provider_attempts": 1,
+    "provider_receipt_present": true,
+    "outcome_uncertain": false,
+    "last_error_code": null,
+    "terminal_reason": "accepted",
+    "suppression_observed": false,
+    "delivery_error_observed": false
+  },
+  "retained_counts": {
+    "messages_for_operation": 1,
+    "operation_receipts": 1,
+    "admissions": 1,
+    "release_outbox_rows": 1,
+    "inbox_events": 1,
+    "push_deliveries": 1,
+    "notification_jobs_observed": 0
+  },
+  "release_effects": {
+    "names": [
+      "deliver",
+      "reopen_seats",
+      "signal_unread"
+    ],
+    "attempts": 1,
+    "done": true,
+    "error_present": false
+  },
+  "inbox_and_unread": {
+    "baseline_thread_unread": 0,
+    "after_release_thread_unread": 1,
+    "baseline_account_unread": 0,
+    "after_release_account_unread": 1,
+    "conversation": [
+      {
+        "thread_id": "210",
+        "event_count": 1,
+        "unread_count": 1,
+        "acknowledged": false,
+        "count_label": null
+      }
+    ],
+    "event_status": "read",
+    "event_read_at": null,
+    "event_resolved_at": null,
+    "note": "Event status read with read_at null does not establish recipient reading: canonical thread/account unread remains1 and conversation acknowledged isfalse. Do not infer a tap from the event label."
+  },
+  "android_handoff": {
+    "reported_notification_at_utc": "2026-10-09T04:14:52.505Z",
+    "match_assessment": "Timing is consistent with this sole observed54→30/thread210 message and its linked FCM acceptance. Native notification identity and presentation remain for Android to confirm.",
+    "nominal_reported_notification_minus_fcm_acceptance_ms": 1456.71,
+    "cross_clock_limit": "Arithmetic across independently reported clocks is not calibrated device-delivery latency.",
+    "requested_device_action": "Leave notification untouched while matching; no tap/dismiss/read action requested by server.",
+    "remaining_evidence": [
+      "Match native notification/event metadata to message312, inbox event1917 or thread210 as available.",
+      "Native presentation/content observation and later coordinator-authorized tap/route/recipient visibility evidence."
+    ]
+  },
+  "watch": {
+    "status_at_save": "SERVER_WATCH_READY",
+    "started_at_utc": "2026-10-09T04:11:30.034Z",
+    "deadline_utc": "2026-10-09T04:41:30.034Z",
+    "last_successful_poll_utc": "2026-10-09T04:21:18.959563Z",
+    "polls": 117,
+    "stop_on": [
+      "PAUSE",
+      "END",
+      "deadline"
+    ],
+    "automatic_restart": false
+  },
+  "evidence": {
+    "snapshots_path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/window-2/photo-312-snapshots.jsonl",
+    "snapshots_sha256": "e4c0dc1293351a6dfaf5a16d9ac6acd70621e7fbd231192c281a2341686b7514",
+    "changed_snapshots": 6,
+    "last_changed_snapshot_utc": "2026-10-09T04:14:52.444681Z",
+    "read_only": true,
+    "no_message_bodies_or_credentials": true
+  },
+  "server_actions": {
+    "independent_send": false,
+    "notification_open_tap_dismiss": false,
+    "account_changes": false,
+    "production_changes": false
+  },
+  "acceptance_status": "Server accepted/released/provider stages correlated; complete physical-device A7 acceptance remains pending."
+}

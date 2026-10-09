@@ -1,6 +1,6 @@
 {
   "schema": "rora-product-readiness-status/1",
-  "updatedAtUtc": "2026-10-09T04:12:28.119528+00:00",
+  "updatedAtUtc": "2026-10-09T04:21:24.350605Z",
   "track": "server",
   "stage": "Main/media C7 live; owner-authorized C7-A second read-only watch ready",
   "status": "C7_LIVE",
@@ -379,8 +379,8 @@
     },
     {
       "id": "A7_ANDROID",
-      "state": "WINDOW_2_WATCH_READY_ACCEPTANCE_PENDING",
-      "note": "Owner reports54→30/thread210 photo attached and unsent; fresh bounded watch armed. First capture remained inconclusive/no accepted send found; no physical acceptance claim."
+      "state": "MESSAGE_312_RELEASED_FCM_ACCEPTED_NATIVE_MATCH_PENDING",
+      "note": "54→30/thread210 operation7cd04a94 accepted/released; FCM04:14:51.048290Z and owner-reported Android notification04:14:52.505Z. Leave notification untouched while Android matches identity; full A7 pending."
     },
     {
       "id": "A8",
@@ -441,9 +441,11 @@
     "ownerAuthorizedFreshWindow": true,
     "automaticRestart": false,
     "serverSends": false,
-    "trafficStarted": false,
+    "trafficStarted": true,
     "serverOnlySmokeComplete": true,
-    "previousCorrelationReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-correlation.json"
+    "previousCorrelationReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-correlation.json",
+    "acceptedMessageId": "312",
+    "correlationReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-correlation.json"
   },
   "ownerInputs": {
     "reviewer": "Fresh ordinary privileged sign-in and exact authority/session verification for held278; historical saved root401, current not validated.",
