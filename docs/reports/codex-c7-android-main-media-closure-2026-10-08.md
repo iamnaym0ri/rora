@@ -224,3 +224,31 @@ Public API health at server Date **00:31:20Z** is **200 / ok**, dependencies hea
 Android's exact-R installation/preflight gate is satisfied independently of iMac installation and deployment. C remains pinned; no replacement candidate or runtime change is needed. Preserve this install until the coordinator's release and named window.
 
 Next: `C7_LIVE` plus owner `START C7-A`, then Android watcher readiness followed by a confirmed accepted **54→30 / thread 210** send before measuring release, delivery and presentation. Historical A1 and iPhone A7 server correlations remain closed. Combined recovery, live F-MW2 labels, scoped device navigation/startup/swipe residuals, camera return, actual export, accessibility/calls and the other coordinated Main/media cases remain pending. This receipt establishes installation readiness, not Main/media or beta readiness.
+
+## C7-A opened; first bounded A7 capture — 9 October, 02:26–02:36 UTC
+
+The owner explicitly supplied **START C7-A** and coordinator-verified **C7_LIVE revision 1**. This supersedes the earlier pending-release state. Entry and handoff-boundary fetches both identify server documentation head `5444be0d7e90c73eae5df18fc12ded1098f0d204`; its live receipt remains current, non-superseded, with exact R `b4642c052118e47f296f9373b494e0deb673d1ae`, C `f489267a4a880f18618bd6e473f41e50339fa352` and frontend tree `14320df2d48c44f0146a0b50c8f455eda3e13c1e`. API, dispatcher and website run R; the worker is the unchanged baseline.
+
+**Entry checks PASS:** fresh health 200/ok/R with healthy dependencies; installed pr-10 APK hash unchanged; native `/me` 200/account 30; notifications enabled; own profile with no conversation open. Session fingerprint and both draft-value hashes equal the accepted installation evidence. Clock samples, including one-second clock resolution, are recorded. No rebuild, installation or repeated completed baseline suite.
+
+**A7 collector operation PASS; delivery INCONCLUSIVE.** The native watcher sent Home and confirmed readiness at **02:26:34.020Z**, with Launcher topmost and zero baseline notification records. The owner received one instruction: website @rora/account 54 sends the agreed harmless photo to mr.jj/account 30/thread 210, keeping that recipient conversation closed elsewhere and leaving the A16 untouched. Accepted message ID, operation prefix and UTC acceptance/release correlation were requested through the owner/server observer.
+
+No confirmation or accepted identifier arrived during the bounded capture. The watcher stopped at **02:36:34.164Z**, deadline, **827 polls**, zero events. This does **not** establish a delivery failure or establish that no website send occurred. No accepted message/operation/time is invented. The photo cue has expired; no automatic restart or replay. First confirm whether the website already sent it. If accepted, correlate that existing message without repeating it; if unsent, use a fresh watcher-ready cue before sending.
+
+| C7-A case | Result at this handoff |
+|---|---|
+| Android A7 photo/video delivery, presentation and tap | **NOT RUN**; capture inconclusive without confirmed accepted 54→30 send |
+| Live checking/review labels after refresh | **NOT RUN** |
+| Combined real-tap send/recovery and text alongside pending media | **NOT RUN** |
+| Cold offline startup; Back/shared-Verse return; inbox swipe | **NOT RUN** |
+| Camera return, TalkBack, coordinated call, actual private-video export, edit UI/down button | **NOT RUN** |
+| Historical A1 and iPhone A7 | Closed proofs preserved; not repeated |
+| Privileged moderation, exact-session changes, A4/A8/A9 | **NOT RUN**, reserved for C7-S |
+
+The remaining phone actions were held at the requested first step to preserve A7's background-recipient condition. No runtime blocker was observed in the fresh checks. The genuine current dependency is the owner website send/acceptance correlation. Main/media and beta readiness remain open.
+
+**Scoped evidence-helper fix:** request paths in `mw-common.mjs` now redact full operation IDs, retaining the eight-character correlation prefix. Syntax and an in-memory operation/cancel-event check pass. This is tooling only, with no change to installed/live R. Two initial harness errors (Android `~~` package-path validation and one-level-too-high relative import) were corrected and verified; neither is a product defect.
+
+**Cleanup PASS:** collector exited; no ADB forwards remain; Launcher still topmost; Wi-Fi/mobile data remain enabled and airplane mode off, matching entry. No temporary setting was changed. Existing signer/account/data/install were retained. No Android-driven send, account switch, force-stop, call, camera or moderation action occurred. C7-A authorization remains recorded; the collector deadline is not an owner PAUSE/END.
+
+Receipt: `docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json`. Detailed ordered ledger and sanitized evidence: adjacent `c7-a-20261009/run.md`, `fresh-check.json`, `identity.json`, `server-live-snapshot.json`, `a7-native-watch.json`, `helper-check.json` and `checkpoint.json`.

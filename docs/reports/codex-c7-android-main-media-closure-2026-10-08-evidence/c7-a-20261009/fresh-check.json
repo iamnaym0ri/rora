@@ -1,0 +1,40 @@
+{
+  "atUtc": "2026-10-09T02:26:26.296Z",
+  "window": "C7-A",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "candidateRevision": 1,
+  "serverReceiptHead": "5444be0d7e90c73eae5df18fc12ded1098f0d204",
+  "liveReceiptChecks": "PASS",
+  "build": "pr-10",
+  "apkSha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "checks": {
+      "supabase": "healthy",
+      "sessionStore": "healthy",
+      "redis": "healthy"
+    }
+  },
+  "clocks": {
+    "healthRequestStartUtc": "2026-10-09T02:26:25.416Z",
+    "healthResponseUtc": "2026-10-09T02:26:25.898Z",
+    "serverDate": "Fri, 09 Oct 2026 02:26:25 GMT",
+    "serverDateResolutionMs": 1000,
+    "healthRoundTripMs": 482,
+    "deviceEpochSeconds": 1791512785,
+    "deviceRoundTripMs": 86,
+    "deviceClockResolutionMs": 1000,
+    "deviceOffsetEstimateMs": -1253
+  },
+  "settingsBefore": {
+    "wifiOn": "1",
+    "mobileData": "1",
+    "airplaneMode": "0"
+  },
+  "installationChanged": false,
+  "dataCleared": false,
+  "accountChanged": false
+}

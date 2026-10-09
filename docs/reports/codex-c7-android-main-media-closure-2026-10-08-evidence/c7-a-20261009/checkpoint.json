@@ -1,0 +1,109 @@
+{
+  "schema": "rora-c7-android-window/1",
+  "status": "C7_A_OWNER_ACTION_REQUIRED",
+  "window": "C7-A",
+  "atUtc": "2026-10-09T02:38:02.770Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "candidateRevision": 1,
+  "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "build": "pr-10",
+  "apkSha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "installReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+  "entryChecks": "PASS",
+  "installedSourceChanged": false,
+  "account": 30,
+  "accountChanged": false,
+  "dataPreserved": true,
+  "sessionAndDraftHashesUnchanged": true,
+  "watcher": {
+    "result": "PASS (collector operation only)",
+    "readyAt": "2026-10-09T02:26:34.020Z",
+    "endedAt": "2026-10-09T02:36:34.164Z",
+    "stopReason": "deadline",
+    "polls": 827,
+    "baselineRecords": 0,
+    "events": 0,
+    "active": false
+  },
+  "acceptedMessageId": null,
+  "operationPrefix": null,
+  "acceptedAtUtc": null,
+  "releasedAtUtc": null,
+  "notificationDeliveryVerdict": "INCONCLUSIVE: no accepted matching website send confirmed",
+  "cases": {
+    "A7 Android recipient photo/video": {
+      "result": "NOT RUN",
+      "reason": "Ordered execution remains at A7: owner website send/acceptance has not been confirmed."
+    },
+    "Live checking/review labels after refresh": {
+      "result": "NOT RUN",
+      "reason": "Ordered execution remains at A7: owner website send/acceptance has not been confirmed."
+    },
+    "Combined send/recovery and pending-media text": {
+      "result": "NOT RUN",
+      "reason": "Ordered execution remains at A7: owner website send/acceptance has not been confirmed."
+    },
+    "Offline cold startup": {
+      "result": "NOT RUN",
+      "reason": "Ordered execution remains at A7: owner website send/acceptance has not been confirmed."
+    },
+    "Back/shared Verse return": {
+      "result": "NOT RUN",
+      "reason": "Ordered execution remains at A7: owner website send/acceptance has not been confirmed."
+    },
+    "Inbox swipe": {
+      "result": "NOT RUN",
+      "reason": "Ordered execution remains at A7: owner website send/acceptance has not been confirmed."
+    },
+    "Camera/picker return": {
+      "result": "NOT RUN",
+      "reason": "Ordered execution remains at A7: owner website send/acceptance has not been confirmed."
+    },
+    "TalkBack": {
+      "result": "NOT RUN",
+      "reason": "Ordered execution remains at A7: owner website send/acceptance has not been confirmed."
+    },
+    "Coordinated call": {
+      "result": "NOT RUN",
+      "reason": "Ordered execution remains at A7: owner website send/acceptance has not been confirmed."
+    },
+    "Private video playback and actual export": {
+      "result": "NOT RUN",
+      "reason": "Ordered execution remains at A7: owner website send/acceptance has not been confirmed."
+    },
+    "Edit UI/down button": {
+      "result": "NOT RUN",
+      "reason": "Ordered execution remains at A7: owner website send/acceptance has not been confirmed."
+    }
+  },
+  "historicalA1AndIphoneA7": "closed proofs preserved; not repeated",
+  "serverLedA4A8A9": "NOT RUN: reserved for C7-S",
+  "cleanup": {
+    "settingsChanged": false,
+    "settingsAfter": {
+      "wifiOn": "1",
+      "mobileData": "1",
+      "airplaneMode": "0"
+    },
+    "settingsMatchEntry": true,
+    "taskAdbForwardsRemaining": 0,
+    "collectorStopped": true,
+    "appLeftBackground": true,
+    "topActivity": "com.sec.android.app.launcher/.activities.LauncherActivity"
+  },
+  "fixes": [
+    {
+      "scope": "evidence helper only",
+      "description": "Redact full operation IDs from request paths while retaining eight-character correlation prefix",
+      "verification": "syntax plus operation/cancel event checks passed",
+      "runtimeCandidateChanged": false
+    }
+  ],
+  "ownerDependency": "Confirm whether the website sent the photo. If already accepted, relay its ID/operation prefix and UTC acceptance/release times; do not repeat it. Otherwise obtain a fresh watcher-ready cue before owner website account 54 sends to account 30/thread 210. The expired first cue cannot authorize a new measured send.",
+  "readyMainMedia": false,
+  "betaReady": false,
+  "report": "docs/reports/codex-c7-android-main-media-closure-2026-10-08.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009/"
+}

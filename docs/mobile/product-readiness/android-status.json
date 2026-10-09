@@ -3,8 +3,9 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "C7_ANDROID_INSTALLED: pr-10 exact R revision1 verified; existing signer/session/drafts preserved; awaiting C7_LIVE and START C7-A; not ANDROID_MAIN_MEDIA_READY",
-  "updatedAtUtc": "2026-10-09T00:35:13.1163262Z",
+  "trackState": "C7_A_OWNER_ACTION_REQUIRED: live R revision1 verified, pr-10 retained; first bounded A7 watcher ended without confirmed accepted website send; delivery inconclusive, remaining ordered phone cases NOT RUN; not ANDROID_MAIN_MEDIA_READY",
+  "updatedAtUtc": "2026-10-09T02:36:34.164Z",
+  "c7WindowReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -140,7 +141,7 @@
     "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
   },
   "server": {
-    "deployedReported": "256b58db (server receipt 0b8e67a0: API and dispatcher SUCCESS, verified 02:59:43Z, live recheck 06:02:39Z); website still serves C0",
+    "deployedReported": "C7_LIVE revision1: R b4642c052118e47f296f9373b494e0deb673d1ae on API, dispatcher and main website; server-live.json at 5444be0d7e90c73eae5df18fc12ded1098f0d204; fresh Android health 200/R at 2026-10-09T02:26:25Z; worker unchanged",
     "contracts": {
       "notification": "r5, protocol 2, cohort 28,30, development APNs",
       "inbox": "docs/mobile/main-inbox-v2-contract-2026-10-05.md"

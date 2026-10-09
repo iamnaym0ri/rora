@@ -68,7 +68,9 @@ export class Device {
       const kind = classify(p.request.method, u.pathname);
       if (!kind) return;
       const h = Object.fromEntries(Object.entries(p.request.headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
-      const e = { kind, method: p.request.method, path: kind === 'media' ? '/media/v1/o/<object>' : u.pathname, at: new Date().toISOString().slice(11, 23) + 'Z', t: this.ms(),
+      const safePath = kind === 'media' ? '/media/v1/o/<object>'
+        : kind === 'operation' || kind === 'cancel' ? u.pathname.replace(/(\/actions\/[^/]+\/)[^/]+/, '$1<operation>') : u.pathname;
+      const e = { kind, method: p.request.method, path: safePath, at: new Date().toISOString().slice(11, 23) + 'Z', t: this.ms(),
         op: h['idempotency-key'] ? String(h['idempotency-key']).slice(0, 8) : (kind === 'operation' || kind === 'cancel' ? u.pathname.split('/')[5]?.slice(0, 8) : undefined),
         range: h.range || undefined, type: p.type || undefined };
       this.reqs.set(p.requestId, e);

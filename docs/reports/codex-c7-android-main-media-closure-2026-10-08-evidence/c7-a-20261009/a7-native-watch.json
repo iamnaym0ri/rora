@@ -1,0 +1,14 @@
+{
+ "started": "2026-10-09T02:26:33.480Z",
+ "window": "C7-A",
+ "serial": "R5GL54K932P",
+ "minutes": 10,
+ "everyMs": 500,
+ "readyAt": "2026-10-09T02:26:34.020Z",
+ "baseline": [],
+ "events": [],
+ "polls": 827,
+ "homeAt": "2026-10-09T02:26:33.710Z",
+ "stopReason": "deadline",
+ "ended": "2026-10-09T02:36:34.164Z"
+}
