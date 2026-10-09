@@ -1,8 +1,8 @@
 {
   "batch": "RORA-C7-20261008",
   "authority": "Owner instructions plus /home/iamnaym0ri/projects/rora/docs/parking.md, C7 execution brief",
-  "deploymentHeld": false,
-  "mainHeld": false,
+  "deploymentHeld": true,
+  "mainHeld": true,
   "preservedFix": "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
   "tasks": [
     {
@@ -70,12 +70,20 @@
     },
     {
       "id": "live_acceptance",
-      "state": "C7_A_WINDOW_2_SERVER_WATCH_READY",
-      "work": "Owner-authorized second30-minute watch for upcoming54→30/thread210 photo; observe only. First-window no-accepted-send correlation retained; physical acceptance pending.",
+      "state": "PHOTO_312_CLOSED_OTHER_CASES_EXPLICIT",
+      "work": "Incoming photo312 closed with server/native/owner/tap/decoded proof; do not repeat. Incoming video and remaining cases pending. Collectors exited.",
       "watchReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-watch.json",
       "correlationReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-correlation.json"
+    },
+    {
+      "id": "next_repair_preparation",
+      "state": "complete_waiting_final_client_and_ios_review",
+      "proposedClient": "304b9d1422a7702080cb77315198cd1f681a56d1",
+      "candidateAssembled": false,
+      "work": "Named Android operations correlated, durability server contracts documented, complete source/native/guard inventory and provisional changed-service scope published."
     }
   ],
-  "updatedAtUtc": "2026-10-09T04:12:28.119528+00:00",
-  "authorizedReleaseComplete": true
+  "updatedAtUtc": "2026-10-09T17:15:35.208186Z",
+  "authorizedReleaseComplete": true,
+  "holdScope": "Next repair only; completed R1 release remains live and valid."
 }

@@ -1,0 +1,233 @@
+{
+  "schema": "rora-c7-repair-prepared/1",
+  "status": "SERVER_REPAIR_BATCH_PREPARED_WAITING_FINAL_CLIENT_AND_IOS_REVIEW",
+  "batch": "RORA-C7-20261008",
+  "recorded_at_utc": "2026-10-09T17:15:35.208186Z",
+  "live_R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "live_C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "live_revision": 1,
+  "installed_source_changed": false,
+  "proposed_client_source": "304b9d1422a7702080cb77315198cd1f681a56d1",
+  "proposed_frontend_tree": "18912a892af9fc0433164c8a7371fbb54f845fdd",
+  "proposal_accepted_for_review": true,
+  "proposal_is_final": false,
+  "candidate_assembled": false,
+  "android_evidence_head": "3682e79aea832335e7915b05e526e90fc99258a0",
+  "ios_head_checked": "69f0a4371ac29754b86fefc414f4ec2be4656218",
+  "photo312": {
+    "status": "PASS_CLOSED_CARRY_FORWARD",
+    "message_id": 312,
+    "operation_prefix": "7cd04a94",
+    "inbox_event_id": 1917,
+    "native_first_seen_utc": "2026-10-09T04:14:52.505Z",
+    "native_identity_verified_at_utc": "2026-10-09T04:24:55.233Z",
+    "native_event_match": true,
+    "native_notification_records": 1,
+    "owner_visible_count": 1,
+    "owner_taps": 1,
+    "owner_observation": "Correct conversation and photo shown",
+    "tap_route": "/main/messages?threadId=210",
+    "decoded_image": {
+      "complete": true,
+      "width": 736,
+      "height": 736
+    },
+    "decoded_at_utc": "2026-10-09T04:25:46.852Z",
+    "tap_completed_at_utc": "2026-10-09T04:25:53.746Z",
+    "banner_sound_vibration": "NOT_SEPARATELY_CERTIFIED",
+    "repeat": false
+  },
+  "remaining_android_operations": [
+    {
+      "message_id": "313",
+      "operation_prefix": "5af85c66",
+      "sender": 30,
+      "recipient": 54,
+      "thread": 210,
+      "message_created_at_utc": "2026-10-09T04:36:53.199+00:00",
+      "acceptance_receipt_created_at_utc": "2026-10-09T04:36:53.21872+00:00",
+      "admitted_at_utc": null,
+      "released_at_utc": null,
+      "visible_at_utc": "2026-10-09T04:36:53.199+00:00",
+      "edited_at_utc": "2026-10-09T05:06:45.35191+00:00",
+      "message_count": 1,
+      "receipt_count": 1,
+      "fingerprint_matches": true,
+      "inbox_event_id": "1918"
+    },
+    {
+      "message_id": "314",
+      "operation_prefix": "43d93161",
+      "sender": 30,
+      "recipient": 54,
+      "thread": 210,
+      "message_created_at_utc": "2026-10-09T04:37:20.069+00:00",
+      "acceptance_receipt_created_at_utc": "2026-10-09T04:37:20.088558+00:00",
+      "admitted_at_utc": null,
+      "released_at_utc": null,
+      "visible_at_utc": "2026-10-09T04:37:20.069+00:00",
+      "edited_at_utc": null,
+      "message_count": 1,
+      "receipt_count": 1,
+      "fingerprint_matches": true,
+      "inbox_event_id": "1919"
+    },
+    {
+      "message_id": "315",
+      "operation_prefix": "7a348977",
+      "sender": 30,
+      "recipient": 54,
+      "thread": 210,
+      "message_created_at_utc": "2026-10-09T04:43:28.981+00:00",
+      "acceptance_receipt_created_at_utc": "2026-10-09T04:43:29.000825+00:00",
+      "admitted_at_utc": "2026-10-09T04:43:29.022843+00:00",
+      "released_at_utc": "2026-10-09T04:43:33.612605+00:00",
+      "visible_at_utc": "2026-10-09T04:43:33.612605+00:00",
+      "edited_at_utc": null,
+      "message_count": 1,
+      "receipt_count": 1,
+      "fingerprint_matches": true,
+      "inbox_event_id": "1921"
+    },
+    {
+      "message_id": "316",
+      "operation_prefix": "d01b9ddb",
+      "sender": 30,
+      "recipient": 54,
+      "thread": 210,
+      "message_created_at_utc": "2026-10-09T04:43:29.896+00:00",
+      "acceptance_receipt_created_at_utc": "2026-10-09T04:43:29.913908+00:00",
+      "admitted_at_utc": null,
+      "released_at_utc": null,
+      "visible_at_utc": "2026-10-09T04:43:29.896+00:00",
+      "edited_at_utc": null,
+      "message_count": 1,
+      "receipt_count": 1,
+      "fingerprint_matches": true,
+      "inbox_event_id": "1920"
+    },
+    {
+      "message_id": "317",
+      "operation_prefix": "457914af",
+      "sender": 30,
+      "recipient": 54,
+      "thread": 210,
+      "message_created_at_utc": "2026-10-09T04:48:09.411+00:00",
+      "acceptance_receipt_created_at_utc": "2026-10-09T04:48:09.429753+00:00",
+      "admitted_at_utc": "2026-10-09T04:48:09.440367+00:00",
+      "released_at_utc": "2026-10-09T04:48:11.988743+00:00",
+      "visible_at_utc": "2026-10-09T04:48:11.988743+00:00",
+      "edited_at_utc": null,
+      "message_count": 1,
+      "receipt_count": 1,
+      "fingerprint_matches": true,
+      "inbox_event_id": "1922"
+    },
+    {
+      "message_id": "318",
+      "operation_prefix": "20dcb1ce",
+      "sender": 30,
+      "recipient": 54,
+      "thread": 210,
+      "message_created_at_utc": "2026-10-09T04:57:51.851+00:00",
+      "acceptance_receipt_created_at_utc": "2026-10-09T04:57:51.870282+00:00",
+      "admitted_at_utc": "2026-10-09T04:57:51.882399+00:00",
+      "released_at_utc": "2026-10-09T04:57:55.689449+00:00",
+      "visible_at_utc": "2026-10-09T04:57:55.689449+00:00",
+      "edited_at_utc": null,
+      "message_count": 1,
+      "receipt_count": 1,
+      "fingerprint_matches": true,
+      "inbox_event_id": "1923"
+    }
+  ],
+  "failed_operation_0947aa67": {
+    "operation_prefix": "0947aa67",
+    "message_count": "0",
+    "receipt_count": "0",
+    "tombstone_count": "0",
+    "checked_at_utc": "2026-10-09T17:11:11.350217+00:00",
+    "assessment": "No retained server acceptance or cancellation found; device recorded unknown/attempts1. Does not prove whether a request was attempted or the native persistence-loss mechanism."
+  },
+  "comparison_20dcb1ce": {
+    "operation_prefix": "20dcb1ce",
+    "first_saved_at_utc": "2026-10-09T04:54:19.297Z",
+    "additional_wait_ms": 6000,
+    "saved_before_stop_at_utc": "2026-10-09T04:54:25.324Z",
+    "force_stop_at_utc": "2026-10-09T04:54:25.527Z",
+    "saved_state": "unknown",
+    "saved_attempts": 1,
+    "accepted_message": 318,
+    "completion_result": "PASS",
+    "after_completion_action_count": 0,
+    "interpretation": "Separate operation; survival plus same-operation completion is comparison evidence, not a reliable-delay correction or durability guarantee."
+  },
+  "server_idempotency_findings": {
+    "same_operation_scope": "Authenticated user + kind + full original UUID; prefixes are evidence labels only.",
+    "fingerprint": "Keyed request fingerprint covers canonical body/params and original uploaded-file descriptor/bytes. Changed data under an existing receipt conflicts; processed server image bytes are not the retry identity.",
+    "status_read": "GET /rora/main/actions/main_message/<full original UUID> resolves a committed result or a typed no-result/cancelled/unavailable state; it does not submit or replay. No authenticated operation API call was made in this support.",
+    "not_found_limit": "No committed receipt visible at that read; an in-flight request may still commit. Preserve original identity, do not infer safe fresh-ID send.",
+    "concurrency": "Live enabled BEFORE insert guard and AFTER receipt trigger share advisory locking with cancellation; receipt primary key(user_id,kind,operation_id) enforces one receipt and causes conflicting insert transaction rollback. No separate main_messages operation unique index was observed.",
+    "cancellation": "Wins before insert: tombstone prevents later commit. After accepted insert: committed result, not recall. No cancellation invoked.",
+    "retention": "Current API operation receipt expiry is30days; local recoveryTTL7days and send retry limit1day/6attempts are separate bounds. Do not use longer server retention as new automatic-retry authority.",
+    "client_acknowledgement": "Current save/prepare path is synchronous localStorage setItem plus key readback. This is not a native durable acknowledgement; server cannot prove why it vanished. Android leads mechanism/integration, iOS supplies review."
+  },
+  "preservation": {
+    "backend_fixes": [
+      "fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2",
+      "cbac8e1b28b888930687a1b87c811b4bb328695f"
+    ],
+    "current_backend_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+    "deployment_guards": {
+      "b4642c052118e47f296f9373b494e0deb673d1ae": {
+        "rora-frontend": false,
+        "rora-landing": false,
+        "rora-waitlist": false
+      },
+      "f489267a4a880f18618bd6e473f41e50339fa352": {
+        "rora-frontend": false,
+        "rora-landing": false,
+        "rora-waitlist": false
+      },
+      "304b9d1422a7702080cb77315198cd1f681a56d1": {
+        "rora-frontend": false,
+        "rora-landing": false,
+        "rora-waitlist": false
+      }
+    },
+    "historical_passes_carried": true,
+    "failing_and_long_wait_android_sources_hashed": true
+  },
+  "provisional_release_scope": {
+    "main_website": "Changed frontend requires coherent release after final repair/review and installation gates.",
+    "phone_builds": "Both devices need revised candidate builds and affected reruns.",
+    "API_dispatcher_worker_landing_waitlist": "No release for unchanged runtime trees. Final source differences decide; source receipt records retained service SHAs and matching runtime-tree hashes instead of pretending all deployed SHA labels change."
+  },
+  "gates": {
+    "final_android_durability_fix_source_and_evidence": "PENDING",
+    "ios_review_of_final_source": "PENDING",
+    "next_combined_candidate": "NOT_ASSEMBLED",
+    "fresh_device_install_and_affected_reruns": "REQUIRED_AFTER_NEW_CANDIDATE",
+    "coordinated_release_authorization": "NOT_REQUESTED_OR_GRANTED_FOR_NEW_CODE"
+  },
+  "remaining_cases": {
+    "incoming_video_54_to_30": "NOT_RUN; outgoing315 is a different direction/case",
+    "fresh_human_hold_review": "NOT_RUN; legacy278 observation is limited",
+    "camera_permission_TalkBack_actual_export_call": "OWNER_ACTIONS_REMAIN; group physical actions through owner",
+    "inbox_loading": "NOT_RUN separately",
+    "A9": "PREPARATION_ONLY; identities/originals/authority inputs unchanged"
+  },
+  "collectors": {
+    "active": false,
+    "window2_ended_at_utc": "2026-10-09T04:41:30.035Z",
+    "polls": 305,
+    "process_absent": true,
+    "database_connections": 0,
+    "restart": false
+  },
+  "source_or_production_changes": false,
+  "readyMainMedia": false,
+  "betaReady": false,
+  "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/repair-batch-2/",
+  "report": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/repair-batch-2/server-support.md"
+}

@@ -97,18 +97,19 @@
     "event_status": "read",
     "event_read_at": null,
     "event_resolved_at": null,
-    "note": "Event status read with read_at null does not establish recipient reading: canonical thread/account unread remains1 and conversation acknowledged isfalse. Do not infer a tap from the event label."
+    "note": "Event status read with read_at null does not establish recipient reading: canonical thread/account unread remains1 and conversation acknowledged isfalse. Do not infer a tap from the event label.",
+    "post_tap_observed_at_utc": "2026-10-09T04:25:46.720201Z",
+    "post_tap_thread_unread": 0,
+    "post_tap_account_unread": 0
   },
   "android_handoff": {
     "reported_notification_at_utc": "2026-10-09T04:14:52.505Z",
-    "match_assessment": "Timing is consistent with this sole observed54→30/thread210 message and its linked FCM acceptance. Native notification identity and presentation remain for Android to confirm.",
+    "match_assessment": "Published native metadata matches inbox event1917; owner saw one notification and tapped once; correct thread210 and736x736 photo decoded. Coordinator accepts incoming-photo case.",
     "nominal_reported_notification_minus_fcm_acceptance_ms": 1456.71,
     "cross_clock_limit": "Arithmetic across independently reported clocks is not calibrated device-delivery latency.",
-    "requested_device_action": "Leave notification untouched while matching; no tap/dismiss/read action requested by server.",
-    "remaining_evidence": [
-      "Match native notification/event metadata to message312, inbox event1917 or thread210 as available.",
-      "Native presentation/content observation and later coordinator-authorized tap/route/recipient visibility evidence."
-    ]
+    "requested_device_action": "None. Case closed; do not repeat send or tap.",
+    "remaining_evidence": [],
+    "banner_sound_vibration": "NOT_SEPARATELY_CERTIFIED"
   },
   "watch": {
     "status_at_save": "SERVER_WATCH_READY",
@@ -121,7 +122,11 @@
       "END",
       "deadline"
     ],
-    "automatic_restart": false
+    "automatic_restart": false,
+    "final_status": "STOPPED",
+    "ended_at_utc": "2026-10-09T04:41:30.035Z",
+    "final_polls": 305,
+    "restarted": false
   },
   "evidence": {
     "snapshots_path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/window-2/photo-312-snapshots.jsonl",
@@ -129,7 +134,9 @@
     "changed_snapshots": 6,
     "last_changed_snapshot_utc": "2026-10-09T04:14:52.444681Z",
     "read_only": true,
-    "no_message_bodies_or_credentials": true
+    "no_message_bodies_or_credentials": true,
+    "final_watch_snapshots_path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/window-2/watch-final-snapshots.jsonl",
+    "final_watch_snapshots_sha256": "ada82b119b71f30d068e49fbd5b920d378dfbe34fa78a84122a7a6d2204a9d00"
   },
   "server_actions": {
     "independent_send": false,
@@ -137,5 +144,34 @@
     "account_changes": false,
     "production_changes": false
   },
-  "acceptance_status": "Server accepted/released/provider stages correlated; complete physical-device A7 acceptance remains pending."
+  "acceptance_status": "Incoming-photo312 case closed with server, native identity, owner presentation, single tap, correct thread and decoded photo. Banner/sound/vibration uncertified; incoming video and other cases remain pending.",
+  "updated_at_utc": "2026-10-09T17:15:35.208186Z",
+  "photo_acceptance": "PASS_CLOSED_CARRY_FORWARD",
+  "native_reconciliation": {
+    "status": "PASS_CLOSED_CARRY_FORWARD",
+    "message_id": 312,
+    "operation_prefix": "7cd04a94",
+    "inbox_event_id": 1917,
+    "native_first_seen_utc": "2026-10-09T04:14:52.505Z",
+    "native_identity_verified_at_utc": "2026-10-09T04:24:55.233Z",
+    "native_event_match": true,
+    "native_notification_records": 1,
+    "owner_visible_count": 1,
+    "owner_taps": 1,
+    "owner_observation": "Correct conversation and photo shown",
+    "tap_route": "/main/messages?threadId=210",
+    "decoded_image": {
+      "complete": true,
+      "width": 736,
+      "height": 736
+    },
+    "decoded_at_utc": "2026-10-09T04:25:46.852Z",
+    "tap_completed_at_utc": "2026-10-09T04:25:53.746Z",
+    "banner_sound_vibration": "NOT_SEPARATELY_CERTIFIED",
+    "repeat": false
+  },
+  "native_evidence_source": {
+    "head": "3682e79aea832335e7915b05e526e90fc99258a0",
+    "provenance": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/repair-batch-2/android-reconciliation-input.json"
+  }
 }

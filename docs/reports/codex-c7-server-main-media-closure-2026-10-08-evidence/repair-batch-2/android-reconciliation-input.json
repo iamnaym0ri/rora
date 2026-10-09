@@ -1,0 +1,99 @@
+{
+  "schema": "rora-c7-android-reconciliation-input/1",
+  "read_at_utc": "2026-10-09T17:13:31.710876+00:00",
+  "android_head": "3682e79aea832335e7915b05e526e90fc99258a0",
+  "source_proposed": "304b9d1422a7702080cb77315198cd1f681a56d1",
+  "ios_head_checked": "69f0a4371ac29754b86fefc414f4ec2be4656218",
+  "sources": {
+    "docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json": {
+      "sha256": "fff20fc3ac6f48362d1769a998511412e15dbd9547020c7317c453fc104b3978",
+      "blob": "d153b6193f5007d0c6536af208eb77d2a935470a"
+    },
+    "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json": {
+      "sha256": "e0153faa011e6949862081b3ed1dc957bf8ef168c54c814296be518d749c89eb",
+      "blob": "ced54b7654cb0501177f89836ef0e221b61bf054"
+    },
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/photo-native-event-match.json": {
+      "sha256": "c2cb5477f18a8bea0f802d09229f3ed5c2693d58212366485e9fe2cf74a3421b",
+      "blob": "14808a2b03eef07c72b922ae84c1132c729cae4e"
+    },
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/photo-tap.json": {
+      "sha256": "e4db5e62904a6670b51b8dd8c16b088d7a0ec2deb6bf2632c27121caf314881d",
+      "blob": "63f8ebd75d17dc9970078b5d114e3c703663c52b"
+    },
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/run.md": {
+      "sha256": "8d712ed16da857e969753db43875f66a8f6aaa5d1fbc33fa384cc92c559046b2",
+      "blob": "47d9a512b2b8f17216cca28fcb0d636a9448512b"
+    },
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second.json": {
+      "sha256": "24eef32200c59961a82e5e1336c4f743cbe2a6c5103da935326b93979aa84018",
+      "blob": "debd2828b8070828d23afb2b497f4bba9b8c6079"
+    },
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second-outcome.json": {
+      "sha256": "3d9e750632eb6f63d7f910fbd1c402c6be178be26e3f97df1067c97c2e48e1af",
+      "blob": "d66065b981471aa5fb22c1662164bf93cd408002"
+    },
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-draft-state.json": {
+      "sha256": "3005bdbcf4b52934bf0c6e96f417b590699c664eeb4bd8a5ed2b3f9750969093",
+      "blob": "2bce337590ed42467831cfeca4acefa978a3ae55"
+    },
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-persistence-6s.json": {
+      "sha256": "a37eb1d7568119ce94a9da12af3f9d4e4c4340ff5c63c83d9c586008bf7e76d1",
+      "blob": "c039cac475f1dbd9ef315d25fd57cc84870c18f6"
+    },
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-complete-existing.json": {
+      "sha256": "e9a5374f04d281e0e8619d7fb1059af150078d0e0a95f52a4e37eb0c362e1027",
+      "blob": "51c4b281d67d2dea5f7e5c8f6a11001b3dc7dab2"
+    }
+  },
+  "photo": {
+    "status": "PASS_CLOSED_CARRY_FORWARD",
+    "message_id": 312,
+    "operation_prefix": "7cd04a94",
+    "inbox_event_id": 1917,
+    "native_first_seen_utc": "2026-10-09T04:14:52.505Z",
+    "native_identity_verified_at_utc": "2026-10-09T04:24:55.233Z",
+    "native_event_match": true,
+    "native_notification_records": 1,
+    "owner_visible_count": 1,
+    "owner_taps": 1,
+    "owner_observation": "Correct conversation and photo shown",
+    "tap_route": "/main/messages?threadId=210",
+    "decoded_image": {
+      "complete": true,
+      "width": 736,
+      "height": 736
+    },
+    "decoded_at_utc": "2026-10-09T04:25:46.852Z",
+    "tap_completed_at_utc": "2026-10-09T04:25:53.746Z",
+    "banner_sound_vibration": "NOT_SEPARATELY_CERTIFIED",
+    "repeat": false
+  },
+  "journal_failure": {
+    "operation_prefix": "0947aa67",
+    "device_saved_at_utc": "2026-10-09T04:50:08.893Z",
+    "device_force_stop_at_utc": "2026-10-09T04:50:09.116Z",
+    "saved_state": "unknown",
+    "saved_attempts": 1,
+    "caption_matches_before_stop": true,
+    "after_restart_action_count": 0,
+    "after_restart_server_copies_observed_by_android": 0,
+    "draft_caption_and_attachment_reminder_survived": true,
+    "mechanism": "UNRESOLVED; no inference that synchronous localStorage readback proves native durable commit."
+  },
+  "longer_wait_comparison": {
+    "operation_prefix": "20dcb1ce",
+    "first_saved_at_utc": "2026-10-09T04:54:19.297Z",
+    "additional_wait_ms": 6000,
+    "saved_before_stop_at_utc": "2026-10-09T04:54:25.324Z",
+    "force_stop_at_utc": "2026-10-09T04:54:25.527Z",
+    "saved_state": "unknown",
+    "saved_attempts": 1,
+    "accepted_message": 318,
+    "completion_result": "PASS",
+    "after_completion_action_count": 0,
+    "interpretation": "Separate operation; survival plus same-operation completion is comparison evidence, not a reliable-delay correction or durability guarantee."
+  },
+  "incoming_video": "NOT_RUN",
+  "raw_private_content_copied": false
+}

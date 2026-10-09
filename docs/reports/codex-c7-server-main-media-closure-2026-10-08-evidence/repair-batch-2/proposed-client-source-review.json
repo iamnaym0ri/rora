@@ -1,0 +1,2203 @@
+{
+  "schema": "rora-c7-next-client-source-review/1",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "proposed_client": "304b9d1422a7702080cb77315198cd1f681a56d1",
+  "frontend_tree": "18912a892af9fc0433164c8a7371fbb54f845fdd",
+  "review_status": "Four scoped fixes accepted by owner for review; not final client or release candidate",
+  "client_delta": [
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/edit-native.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/edit-native.png"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/edit-overlap-negative.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/offline-startup.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/reconnect-bounded-final.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/reconnect-bounded.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/reconnect-eslint.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/reconnect-focused.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/reconnect-negative.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-complete-existing.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-correction-eslint.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-correction-focused.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-correction-negative.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-draft-state.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-persistence-6s.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-second-outcome.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-second.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/startup-followup.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-back-isolation.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-back-trace.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-back.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-edit-eslint.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-edit-final.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-height-eslint.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-height-final.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-height-focused.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-height-negative-2.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-height-negative-3.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-height-negative.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-return-intent.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09.md"
+    },
+    {
+      "status": "M",
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx"
+    },
+    {
+      "status": "M",
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js"
+    },
+    {
+      "status": "M",
+      "path": "rora-frontend/src/pages/Components/protect.jsx"
+    },
+    {
+      "status": "M",
+      "path": "rora-frontend/tests/visual/messages-profile-return-history.spec.ts"
+    },
+    {
+      "status": "M",
+      "path": "rora-frontend/tests/visual/messages-repick-attached.spec.ts"
+    },
+    {
+      "status": "M",
+      "path": "rora-frontend/tests/visual/startup-reconnect.spec.ts"
+    }
+  ],
+  "complete_R_to_proposed_branch_delta": [
+    {
+      "status": "M",
+      "path": "backend-logic/middlewares/multer.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/appeals/appealService.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/moderationArch/childSafety/childSafetyReportingService.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/moderationArch/mediaSafety/heldMediaService.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/moderationArch/mediaSafety/humanAdmissionDecision.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/moderationArch/mediaSafety/mediaObjectResolver.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/moderation/asyncMediaReview.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/moderation/decisionService.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/moderation/publicationEditGate.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/moderation/publicationGate.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/moderation/publicationReview.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/moderation/readFilter.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/moderation/repository.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/moderation/subjectNormalizer.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/moderation/verseContentTier.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/moderationHooks.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/moderationArch/privilege/moderationDecisionGuard.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/privilege/privPortalRouteAllowlist.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/privilege/privilegeManagementService.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/privilege/privilegeRouter.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/privilege/reviewedPostService.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/privilege/subjectMediaReviewService.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/moderationArch/shared/contracts.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/priv-portal-dist/assets/index-7XV-J6AN.js"
+    },
+    {
+      "status": "A",
+      "path": "backend-logic/priv-portal-dist/assets/index-DSLw5pjr.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/priv-portal-dist/index.html"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/pushArch/dmNotificationProducer.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/pushArch/pushConversation.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/pushArch/pushEligibility.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/contracts/accountDeletion.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/roraArch/contracts/deliveryOrder.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/contracts/messageCursor.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/roraArch/contracts/verseDmActivity.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/mainController.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/models/mainContentModel.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/roraArch/models/mediaAdmissionModel.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/models/messagingModel.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/reliability/operationIdentity.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/reliability/operationService.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/schemas/sendLookIntoMessageSchema.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/services/identityService.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/services/inboxConversationService.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/roraArch/services/inboxFriendRequestAvailability.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/services/inboxService.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/services/lookIntoService.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/roraArch/services/mediaReleaseDrainer.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/services/messagingService.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/roraArch/services/profileMainPostsService.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/roraArch/services/profileMediaAdmission.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/services/savedContentService.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/roraArch/services/verseBridgeService.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/mainAcceptanceCorrelationReadonly.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/scripts/mainClosureSnapshot.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/mainContentDeleteMigration.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/mediaSafetyRelease.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/setVideoIntelligenceCredential.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_01_media_admissions.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_01_media_admissions.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_02_delivery_order.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_02_delivery_order.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_03_delivery_order_backfill.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_03_delivery_order_backfill.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_04_admission_holds.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_04_admission_holds.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_05_unread_visibility.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_05_unread_visibility.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_06_release_outbox.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_06_release_outbox.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_07_release.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_07_release.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_08_automated_decision.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_08_automated_decision.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_09_human_decisions.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_09_human_decisions.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_10_operation_cancellation.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_10_operation_cancellation.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_11_screening_results.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_11_screening_results.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_12_storage_quicktime.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_12_storage_quicktime.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_13_child_safety.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_13_child_safety.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_14_media_worker_role.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_14_media_worker_role.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_15_stage_lifetime.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_15_stage_lifetime.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/TRACK_B_2026-10-05_main_content_delete.rollback.sql"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/scripts/sql/TRACK_B_2026-10-05_main_content_delete.sql"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/server.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/shared/externalMediaImport.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/shared/mediaAdmission.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/shared/mediaClasses.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/shared/mediaErrors.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/shared/mediaUpload.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/shared/mediaWorkerDispatch.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/shared/schemaCapabilities.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/shared/stagedMediaUpload.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/shared/uploadBytes.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/c7A4ApiCases.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/c7AdmissionReadState.test.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/channelHubDockContracts.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/chatAttachmentLimits.test.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/confidence.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/fixtures/msgMediaSafety-api-rehearsal-receipt.json"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/fixtures/msgMediaSafety-storage-quicktime-proof.json"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/helpers/mediaSafetySchema.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/helpers/mediaSafetySchemaFixtures.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/helpers/mediaSafetySchemaProof.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/inboxConversations.pgproof.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/inboxFriendRequestAvailability.test.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/lookIntoSummaryConcurrency.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/mainAcceptanceCorrelationReadonly.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/mainAcceptanceProfileReport.pgproof.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/mainContentDelete.pgproof.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/mainDeleteAtomicReview.pgproof.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/mediaSafetyAdmission.pgproof.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/mediaSafetyCancellation.pgproof.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/mediaSafetyChildSafety.pgproof.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/mediaSafetyDecisions.pgproof.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/mediaSafetyMigrations.pgproof.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/mediaSafetyRelease.pgproof.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/mediaSafetyWorkerRole.pgproof.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/messageInternalSharing.contract.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/modMediaAdmissionReadProjection.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/modMediaSafetyChildSafetyReporting.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/modMediaSafetyDecisionGuard.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/modMediaSafetyHeldMedia.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/modMediaSafetyMatureRules.contract.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/modMediaSafetyNormalizer.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/modMediaSafetyPublicationGate.contract.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/modMediaSafetyReadFilter.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/modMediaSafetyVerse.pgproof.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/modMediaSafetyVerseSend.test.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/moderationSuppressionFailClosed.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/msgMediaSafetyApi.rehearsal.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/msgMediaSafetyDelivery.dockerproof.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/msgMediaSafetyPaging.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/msgMediaSafetyRelease.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/msgMediaSafetySend.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/msgMediaSafetyStorage.dockerproof.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/msgMediaSafetyUnits.test.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/privilegeListContracts.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/profileMainPosts.pgproof.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/publicationGate.contract.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/publicationGateEdits.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/tests/setVideoIntelligenceCredential.test.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/stagedMediaUpload.test.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/userMediaLive.proof.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/verseContentTier.contract.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/verseNativeVisualSettings.contract.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/tests/verseResourcePrivateStorageContract.mjs"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentHandler.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/channelHub/dock/dockModel.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/channelHub/send/reliableSendHandler.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/channelHub/send/reliableSendService.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/moderationService/moderationClassifier.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/recipes/readerRuntimeService.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/recipes/showcaseRoutes.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/recipes/showcaseRuntimeService.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/resourcePacks/resourcePackService.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/verseArch/resources/resourceMediaAdmission.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/resources/verseResourceModel.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/resources/verseResourcePermissions.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/resources/verseResourceService.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/verseArch/services/mediaReleaseEffects.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/verseArch/services/verseConfigMediaGuard.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/verseArch/services/verseProfileMediaAdmission.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/verseArch/services/verseSlotMediaAdmission.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/verseArch/shared/messageDeliveryOrder.js"
+    },
+    {
+      "status": "D",
+      "path": "backend-logic/verseArch/shared/verseMediaAdmission.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/verseModel.js"
+    },
+    {
+      "status": "M",
+      "path": "backend-logic/verseArch/verseService.js"
+    },
+    {
+      "status": "D",
+      "path": "docs/media-safety/CLIENT-CONTRACT-C6.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/media-safety/COVERAGE-MATRIX.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/media-safety/DEVICE-HANDOFF.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/media-safety/DISCLOSURE-DRAFT.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/media-safety/HISTORICAL-COVERAGE-INVENTORY.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/media-safety/IMPLEMENTATION-CONTRACTS.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/media-safety/RELEASE-PACKAGE.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/media-safety/WORKER-WAKE-AND-COST.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/media-safety/calibration/CALIBRATION.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/media-safety/calibration/calibration-results.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/media-safety/calibration/fixtures-pd-manifest.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/media-safety/calibration/run_calibration.py"
+    },
+    {
+      "status": "M",
+      "path": "docs/mobile/main-inbox-v2-contract-2026-10-05.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/mobile/main-profile-posts-contract-2026-10-05.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/server-prepared.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/mobile/product-readiness/main-physical-acceptance-ledger.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/mobile/product-readiness/server-dm-video-status.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/mobile/product-readiness/server-status.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/edit-native.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/edit-native.png"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/edit-overlap-negative.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/offline-startup.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/reconnect-bounded-final.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/reconnect-bounded.log"
+    },
+    {
+      "status": "R100",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/reconnect-eslint.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/reconnect-focused.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/reconnect-negative.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-complete-existing.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-correction-eslint.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-correction-focused.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-correction-negative.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-draft-state.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-persistence-6s.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-second-outcome.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/repick-second.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/startup-followup.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-back-isolation.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-back-trace.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-back.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-edit-eslint.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-edit-final.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-height-eslint.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-height-final.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-height-focused.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-height-negative-2.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-height-negative-3.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-height-negative.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/verse-return-intent.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/reports/codex-c7-reconnect-followup-2026-10-09.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a1-a7-additional.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a1-a7-correlation.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a4/README.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a4/api-cases-baseline.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a4/api-cases-first-run.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a4/api-cases-pre-ledger-fix.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a4/api-cases.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a4/decisions.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a4/read-state-baseline.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a4/read-state-fixed.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a4/read-state-iteration.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a4/read-state-summary.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a4/source-manifest.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a9-baselines.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a9/files/background.png"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a9/files/banner.png"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a9/files/document.pdf"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a9/files/document.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a9/files/silence.wav"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a9/files/square.png"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a9/fixture-manifest.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a9/prepare-fixtures.mjs"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a9/runbook.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a9/upload-boundaries.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a9/verify-upload-boundaries.mjs"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/android-a7-edge.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.c0-review.config.ts"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.product-readiness.config.ts"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.product-realtime.config.ts"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.step0-live.config.ts"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.step0.config.ts"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/src/main/contracts/c0MessagingIntegration.test.mjs"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/tests/visual/main-composer-c0.spec.ts"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/tests/visual/main-retirement-c4.spec.ts"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-test-mapping.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/collect-readonly.mjs"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/latency.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/latency.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/legal-guard-wrong-runner.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/legal.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/production-readback.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/read-only-correlation.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/server-source-comparison.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/tasks.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/f-mw2-admission-read-fix-2026-10-08-evidence/legal.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/f-mw2-admission-read-fix-2026-10-08-evidence/live-read-projection.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/f-mw2-admission-read-fix-2026-10-08-evidence/vitest.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/f-mw2-admission-read-fix-2026-10-08.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/media-safety-c6-integration-and-preflight-2026-10-07.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/media-safety-implementation-2026-10-07.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/media-safety-latency-review-2026-10-07.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/media-safety-release-readiness-2026-10-07.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-main-surfaces-review-2026-10-05-evidence/contracts.log"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-main-surfaces-review-2026-10-05-evidence/eslint-baseline.log"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-main-surfaces-review-2026-10-05-evidence/eslint.log"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-main-surfaces-review-2026-10-05-evidence/receipt.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-main-surfaces-review-2026-10-05.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-shared-review-2026-10-05-evidence/android-status-observed.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-shared-review-2026-10-05-evidence/browser-corrected.log"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-shared-review-2026-10-05-evidence/browser-idle-regression.log"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-shared-review-2026-10-05-evidence/browser.log"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-shared-review-2026-10-05-evidence/build.log"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-shared-review-2026-10-05-evidence/candidate-path-inventory.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-shared-review-2026-10-05-evidence/contracts.log"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-shared-review-2026-10-05-evidence/receipt.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-c0-shared-review-2026-10-05.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-deployment-control-2026-10-06-evidence/access-quota.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-deployment-control-2026-10-06-evidence/branch-controls.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-deployment-control-2026-10-06-evidence/quota-control-recheck-1421Z.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-deployment-control-2026-10-06-evidence/railway-after-handoff.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-deployment-control-2026-10-06-evidence/railway-control-recheck-1421Z.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-deployment-control-2026-10-06-evidence/trigger-map.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-deployment-control-2026-10-06-evidence/vercel-after-control.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-deployment-control-2026-10-06-evidence/vercel-history-summary.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-deployment-control-2026-10-06-evidence/vercel-projects-after.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-deployment-control-2026-10-06.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-dm-video-media-not-found-2026-10-06-evidence/backend-tests.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-dm-video-media-not-found-2026-10-06-evidence/inspection-sanitized.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-dm-video-media-not-found-2026-10-06-evidence/moderation-sanitized.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-dm-video-media-not-found-2026-10-06-evidence/provider-configuration.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-dm-video-media-not-found-2026-10-06-evidence/source-comparison.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-dm-video-media-not-found-2026-10-06-evidence/storage-byte-proof.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-dm-video-media-not-found-2026-10-06-evidence/worker-tests.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-dm-video-media-not-found-2026-10-06.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-historical-request-2026-10-06-evidence/authority-unit.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-historical-request-2026-10-06-evidence/cleanup.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-historical-request-2026-10-06-evidence/inbox-pg-initial-harness-failure.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-historical-request-2026-10-06-evidence/inbox-pg-initial-harness-failure.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-historical-request-2026-10-06-evidence/inbox-pg-readmark-assertion-failure.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-historical-request-2026-10-06-evidence/inbox-pg-readmark-assertion-failure.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-historical-request-2026-10-06-evidence/inbox-pg.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-historical-request-2026-10-06-evidence/inbox-pg.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-historical-request-2026-10-06-evidence/live-readonly.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-historical-request-2026-10-06-evidence/push-eligibility.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-historical-request-2026-10-06-evidence/receipt.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-historical-request-2026-10-06.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-main-i7-inbox-stall-correlation-2026-10-05.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-main-physical-preflight-server-2026-10-05-evidence/collector-preflight.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-main-physical-preflight-server-2026-10-05-evidence/collector-tests.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-main-physical-preflight-server-2026-10-05-evidence/i7-historical-log-correlation.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-main-physical-preflight-server-2026-10-05-evidence/i7-ios-published-observation.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-main-physical-preflight-server-2026-10-05-evidence/profile-collector-live-schema.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-main-physical-preflight-server-2026-10-05-evidence/receipt.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-main-physical-preflight-server-2026-10-05-evidence/root-session-preflight.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-main-physical-preflight-session-2026-10-05.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-main-profile-posts-server-2026-10-05-evidence/receipt.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-main-profile-posts-server-2026-10-05.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-c0-messaging-2026-10-05-evidence/receipt.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-c0-messaging-2026-10-05-evidence/selected-c0-blobs.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-c0-messaging-2026-10-05-evidence/source-audit.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-c0-messaging-2026-10-05-evidence/targeted-tests.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-c0-messaging-2026-10-05.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-delete-review-2026-10-05.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-inbox-contract-2026-10-05-evidence/current-schema-proof.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-inbox-contract-2026-10-05-evidence/current-schema-proof.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-inbox-contract-2026-10-05-evidence/delete-atomic-review.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-inbox-contract-2026-10-05-evidence/delete-atomic-review.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-inbox-contract-2026-10-05-evidence/delete-save-first-fix.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-inbox-contract-2026-10-05-evidence/delete-save-first-fix.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-inbox-contract-2026-10-05-evidence/delete-save-fixed.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-inbox-contract-2026-10-05-evidence/delete-save-fixed.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-inbox-contract-2026-10-05.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/affected-node.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/affected-vitest.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/b864faaa-expiry-review.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-auth-platform-review.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-auth-platform-review.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-browser-corrected.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-empty-state-corrected.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-final-runtime.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-github-deployment-statuses.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-hidden-page-corrected.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-integrated-account-state.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-integrated-browser.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-integrated-build.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-integrated-mobile.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-integrated-verification.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-legal-bindings.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-path-disposition.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-post-rollout.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-realtime-browser.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-reduced-motion.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c0-rollout-start.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c4-account-state-initial.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c4-account-state-repaired.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c4-integrated-build.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c4-mobile-initial.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c4-peer-receipts.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c4-production-browser-profile-corrected.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c4-production-browser.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c5-live-preflight.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/c5-phone-compatibility.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/correlation-inventory-receipt.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/correlation-tool.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/correlation-validation-audit.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/correlation-validation-burst.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/delete-baseline.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/delete-migration-preflight.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/delete-migration-production.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/delete-migration-rehearsal.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/delete-migration-verify.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/delete-pgproof.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/delete-pgproof.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/delete-save-integrated.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/delete-save-integrated.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/deployment-cadence-validation.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/final-peer-observation.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/fixture-cleanup.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/github-deployment-statuses.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/live-followup.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/live-main.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/live-web-readonly.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/operator-readonly.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/post-rollout.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/pre-rollout.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/private-cleanup.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/profile-posts-integrated.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/profile-posts-integrated.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/receipt.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/rollout-start.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-access-recheck.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-backend-integrated.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-before-rollout.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-browser-prepared-guard.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-build-manifest.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-collector-integrated.txt"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-event36-after-rollout.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-github-deployment-statuses.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-legal-bindings.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-post-rollout.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-public-website.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-receipt.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-rollout-start.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-root-reauthenticated.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-runtime-final.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/step0-vercel-access.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/vercel-quota-diagnosis.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/vercel-quota-recheck.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05-evidence/verse-inventory.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-product-readiness-server-2026-10-05.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-vercel-deployment-quota-2026-10-05.md"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-website-live-phone-test-handoff-2026-10-06-evidence/branch-guards.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-website-live-phone-test-handoff-2026-10-06-evidence/live-browser-checks.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-website-live-phone-test-handoff-2026-10-06-evidence/live-verification.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-website-live-phone-test-handoff-2026-10-06-evidence/preflight.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-website-live-phone-test-handoff-2026-10-06-evidence/railway-verification.json"
+    },
+    {
+      "status": "D",
+      "path": "docs/reports/phase8b-website-live-phone-test-handoff-2026-10-06.md"
+    },
+    {
+      "status": "M",
+      "path": "embed-worker/content_tier.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/google_credentials.py"
+    },
+    {
+      "status": "M",
+      "path": "embed-worker/legal_release.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/media_assessment.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/media_dispatch.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/media_policy.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/media_rendition.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/media_result.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/api_envelope.mjs"
+    },
+    {
+      "status": "M",
+      "path": "embed-worker/proofs/content_tier_contract.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/fixtures/real-encoder/frag.mp4"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/fixtures/real-encoder/mov_default.mov"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/fixtures/real-encoder/mp4_default.mp4"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/fixtures/real-encoder/mp4_faststart.mp4"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/fixtures/real-encoder/webm_piped.webm"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/fixtures/real-encoder/webm_seekable.webm"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/fixtures/real-encoder/webm_vp9.webm"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/google_credentials_contract.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/integration_real_migrations_pg.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/media_dispatch_pg.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/media_policy_contract.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/media_safety_db_launcher.mjs"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/proof_support.py"
+    },
+    {
+      "status": "M",
+      "path": "embed-worker/proofs/publication_edit_gate_pg.py"
+    },
+    {
+      "status": "M",
+      "path": "embed-worker/proofs/publication_pipeline_contract.py"
+    },
+    {
+      "status": "M",
+      "path": "embed-worker/proofs/publication_pipeline_pg.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/run_worker_proofs.py"
+    },
+    {
+      "status": "M",
+      "path": "embed-worker/proofs/safety_providers_contract.py"
+    },
+    {
+      "status": "M",
+      "path": "embed-worker/proofs/safety_unanswered_contract.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/specialist_and_result_contract.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/verify_tool_contract.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/video_adapter_contract.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/video_e2e_pg.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/proofs/vision_rendition_contract.py"
+    },
+    {
+      "status": "M",
+      "path": "embed-worker/requirements.txt"
+    },
+    {
+      "status": "M",
+      "path": "embed-worker/rora_embed_worker.py"
+    },
+    {
+      "status": "M",
+      "path": "embed-worker/safety_providers.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/screening_store.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/specialist_providers.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/tools/synthetic_media.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/tools/verify_video_setup.py"
+    },
+    {
+      "status": "D",
+      "path": "embed-worker/video_probe.py"
+    },
+    {
+      "status": "D",
+      "path": "rora-admin-portal/src/components/HeldMediaDecisionPanel.jsx"
+    },
+    {
+      "status": "D",
+      "path": "rora-admin-portal/src/components/HeldMediaList.jsx"
+    },
+    {
+      "status": "M",
+      "path": "rora-admin-portal/src/components/ModerationActionBar.jsx"
+    },
+    {
+      "status": "M",
+      "path": "rora-admin-portal/src/components/QueueActionPanel.jsx"
+    },
+    {
+      "status": "M",
+      "path": "rora-admin-portal/src/components/ReasonCodeField.jsx"
+    },
+    {
+      "status": "M",
+      "path": "rora-admin-portal/src/lib/constants.js"
+    },
+    {
+      "status": "M",
+      "path": "rora-admin-portal/src/lib/format.js"
+    },
+    {
+      "status": "D",
+      "path": "rora-admin-portal/src/lib/mediaSafety.js"
+    },
+    {
+      "status": "M",
+      "path": "rora-admin-portal/src/screens/ContentDetailScreen.jsx"
+    },
+    {
+      "status": "M",
+      "path": "rora-admin-portal/src/screens/QueueScreen.jsx"
+    },
+    {
+      "status": "M",
+      "path": "rora-admin-portal/src/screens/SafetyScreen.jsx"
+    },
+    {
+      "status": "M",
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx"
+    },
+    {
+      "status": "M",
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js"
+    },
+    {
+      "status": "M",
+      "path": "rora-frontend/src/pages/Components/protect.jsx"
+    },
+    {
+      "status": "M",
+      "path": "rora-frontend/tests/visual/messages-profile-return-history.spec.ts"
+    },
+    {
+      "status": "M",
+      "path": "rora-frontend/tests/visual/messages-repick-attached.spec.ts"
+    },
+    {
+      "status": "M",
+      "path": "rora-frontend/tests/visual/startup-reconnect.spec.ts"
+    },
+    {
+      "status": "M",
+      "path": "shared/legal/release.json"
+    }
+  ],
+  "trees": {
+    "backend-logic": {
+      "live_R": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "accepted_C": "f606b4a6a3f83de127804219c01ef373707e34e0",
+      "proposed_client": "f606b4a6a3f83de127804219c01ef373707e34e0"
+    },
+    "embed-worker": {
+      "live_R": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "accepted_C": "402af9ac1210e7e6961aadc4400951f0b61e4ce4",
+      "proposed_client": "402af9ac1210e7e6961aadc4400951f0b61e4ce4"
+    },
+    "rora-admin-portal": {
+      "live_R": "f80fcfd4092df847dc4043d3b407140672392b72",
+      "accepted_C": "1ee4361cc0c6374bba9ecfba77daa2b6cc69a7ad",
+      "proposed_client": "1ee4361cc0c6374bba9ecfba77daa2b6cc69a7ad"
+    },
+    "rora-frontend": {
+      "live_R": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+      "accepted_C": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+      "proposed_client": "18912a892af9fc0433164c8a7371fbb54f845fdd"
+    },
+    "rora-frontend/android": {
+      "live_R": "c6060db355ff8632c3f9fc8a0418a6ea342f3498",
+      "accepted_C": "c6060db355ff8632c3f9fc8a0418a6ea342f3498",
+      "proposed_client": "c6060db355ff8632c3f9fc8a0418a6ea342f3498"
+    },
+    "rora-frontend/ios": {
+      "live_R": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+      "accepted_C": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+      "proposed_client": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb"
+    },
+    "rora-landing": {
+      "live_R": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "accepted_C": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "proposed_client": "b7f56922943a0b00888009b39ae9ddee55f7d80e"
+    },
+    "rora-waitlist": {
+      "live_R": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "accepted_C": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "proposed_client": "fa1f440d3863830151daaa5ab0713c968c1fbd18"
+    },
+    "shared/legal": {
+      "live_R": "f634d331091b737ac94b8dff3c462b483926f431",
+      "accepted_C": "e05be9854babe2101123da43e3abc68e4f6430f8",
+      "proposed_client": "e05be9854babe2101123da43e3abc68e4f6430f8"
+    }
+  },
+  "guards": {
+    "b4642c052118e47f296f9373b494e0deb673d1ae": {
+      "rora-frontend": false,
+      "rora-landing": false,
+      "rora-waitlist": false
+    },
+    "f489267a4a880f18618bd6e473f41e50339fa352": {
+      "rora-frontend": false,
+      "rora-landing": false,
+      "rora-waitlist": false
+    },
+    "304b9d1422a7702080cb77315198cd1f681a56d1": {
+      "rora-frontend": false,
+      "rora-landing": false,
+      "rora-waitlist": false
+    }
+  },
+  "runtime_client_paths": [
+    "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+    "rora-frontend/src/pages/Components/protect.jsx"
+  ],
+  "native_changed": false,
+  "backend_changes_in_scoped_followup": false,
+  "assembled_candidate": false,
+  "backend_preservation": "Branch starts at C and lacks later R backend work. Future candidate must start at R and integrate approved frontend/native delta only, preserving both backend admission-state fixes. No wholesale branch replacement.",
+  "provisional_release_scope": {
+    "main_website": "Changed frontend requires coherent release after final repair/review and installation gates.",
+    "phone_builds": "Both devices need revised candidate builds and affected reruns.",
+    "API_dispatcher_worker_landing_waitlist": "No release for unchanged runtime trees. Final source differences decide; source receipt records retained service SHAs and matching runtime-tree hashes instead of pretending all deployed SHA labels change."
+  },
+  "waiting_for": [
+    "Android final durability correction/source and focused evidence",
+    "iOS review of final client source",
+    "revised combined candidate then fresh installation/affected-case receipts and coordinator release window"
+  ]
+}

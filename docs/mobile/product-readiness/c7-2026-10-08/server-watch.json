@@ -1,6 +1,6 @@
 {
   "schema": "rora-c7-server-watch/1",
-  "status": "SERVER_WATCH_READY",
+  "status": "STOPPED",
   "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
   "candidate_revision": 1,
   "sender": 54,
@@ -9,10 +9,12 @@
   "ios_idle_account": 28,
   "started_at_utc": "2026-10-09T04:11:30.034Z",
   "deadline_utc": "2026-10-09T04:41:30.034Z",
-  "last_successful_poll_utc": "2026-10-09T04:12:22.684687+00:00",
-  "polls": 9,
-  "stop_reason": null,
-  "message_ids": [],
+  "last_successful_poll_utc": "2026-10-09T04:41:28.21995+00:00",
+  "polls": 305,
+  "stop_reason": "deadline",
+  "message_ids": [
+    "312"
+  ],
   "baseline_written": true,
   "batch": "RORA-C7-20261008",
   "window_sequence": 2,
@@ -40,5 +42,10 @@
     "live collector process"
   ],
   "previous_window": "Closed; NO_ACCEPTED_SEND_FOUND through2026-10-09T02:59:22.710016Z. Prior server-correlation.json applies only to that first interval.",
-  "physical_device_acceptance": "PENDING"
+  "physical_device_acceptance": "Incoming photo312 PASS_CLOSED; other cases pending",
+  "closed_at_utc": "2026-10-09T04:41:30.035Z",
+  "process_absent": true,
+  "database_connections": 0,
+  "collector_restart": false,
+  "closure_evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/window-2/watch-final-status.json"
 }

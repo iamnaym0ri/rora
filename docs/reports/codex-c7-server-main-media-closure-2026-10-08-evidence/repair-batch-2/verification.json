@@ -1,0 +1,19 @@
+{
+  "recorded_at_utc": "2026-10-09T17:18:56.424446+00:00",
+  "refs_at_handoff": {
+    "origin/main": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "origin/android/c7-reconnect-fix": "304b9d1422a7702080cb77315198cd1f681a56d1",
+    "origin/android/phase8b-device-testing": "3682e79aea832335e7915b05e526e90fc99258a0",
+    "origin/ios/phase-8b-device-testing": "bde7137716032b1a723e02e9289eeebbed8f80f3"
+  },
+  "json_and_diff_checks": "PASS",
+  "native_photo_projection": "PASS; identity1917, single owner tap, correct210, decoded736x736",
+  "retained_operations": "PASS:313\u2013318 each one matching message/receipt;0947aa67 zero message/receipt/tombstone",
+  "operation_catalog": "PASS: receipt key, enabled operation triggers, advisory-lock guards present",
+  "source_scope": "PASS: three frontend runtime paths, native/backend/worker unchanged relative to C; full branch difference from R recorded",
+  "deployment_guards": "PASS: all three Vercel guards false in R/C/proposal; accepted Railway guard proof carried, no mutation",
+  "collector_closed": "PASS: process absent and database connections0",
+  "tests_carried": "Prior backend contract/concurrency, release and Android focused browser proofs retained; no repeat live sends or new test traffic",
+  "new_candidate": false,
+  "runtime_changes": false
+}

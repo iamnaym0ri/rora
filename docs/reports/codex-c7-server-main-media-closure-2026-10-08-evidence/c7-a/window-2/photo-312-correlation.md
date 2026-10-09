@@ -1,5 +1,7 @@
 # C7-A photo312 correlation handoff
 
+**CLOSED — incoming photo PASS, carry forward without replay.** Coordinator reconciliation and Android head `3682e79aea832335e7915b05e526e90fc99258a0` establish native event1917 identity, one owner-visible notification, one tap, correct thread210 and decoded736×736 photo at04:25:46.852Z. Banner/sound/vibration were not separately certified. The original server-only handoff below is retained as the earlier observation; the updated JSON includes the native proof. Collector stopped04:41:30.035Z after305 polls; no restart.
+
 ACCEPTED_MESSAGE_FOUND: sender54 → recipient30, thread210; message312, operation prefix `7cd04a94`. All times2026-10-09 UTC. Operation acceptance receipt04:14:39.370641Z; admission04:14:39.394489Z; release/visibility04:14:44.581303Z; release effects complete04:14:45.057914Z; FCM acceptance04:14:51.048290Z. The message row was created04:14:39.350Z. Receipt creation is a database acceptance record, not an independently measured HTTP-ack/commit instant.
 
 The watch sampled checking with no visibility/outbox/inbox/push and unread0, followed by released, unread1 and one completed outbox23 with deliver/reopen_seats/signal_unread effects. One accepted operation/message, receipt, admission, release outbox, inbox event1917 and provider delivery182 are retained. FCM accepted in one attempt without suppression, delivery error or uncertain outcome. No notification-job row was observed; that is not a claim about an unsampled transient row. The second moderation job70 was skipped; it is not another delivery.

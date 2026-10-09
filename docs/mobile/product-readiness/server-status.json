@@ -1,8 +1,8 @@
 {
   "schema": "rora-product-readiness-status/1",
-  "updatedAtUtc": "2026-10-09T04:21:24.350605Z",
+  "updatedAtUtc": "2026-10-09T17:15:35.208186Z",
   "track": "server",
-  "stage": "Main/media C7 live; owner-authorized C7-A second read-only watch ready",
+  "stage": "C7 live revision1; photo312 closed, next repair prepared awaiting final client/iOS review",
   "status": "C7_LIVE",
   "checkpoint": "C7_LIVE",
   "branch": "server/c7-main-media-closure",
@@ -35,7 +35,7 @@
     "clientSha": "f489267a4a880f18618bd6e473f41e50339fa352",
     "candidateRevision": 1,
     "state": "C7_LIVE",
-    "next": "Await owner-relayed named acceptance-window cue; no phone window started."
+    "next": "Final Android durability source/evidence and iOS review before a new combined candidate; current readiness/receipts apply to R1 only."
   },
   "actualDeployment": {
     "verifiedAtUtc": "2026-10-09T01:14:12.285Z",
@@ -348,7 +348,8 @@
     {
       "id": "F_MW2",
       "state": "LIVE_SERVER_PROJECTION_PASS_DEVICE_ACCEPTANCE_PENDING",
-      "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/media-smoke.json"
+      "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/media-smoke.json",
+      "note": "Deployed and server-smoke-tested; Android315 checking after refresh observed. Legacy278 review label is limited; fresh human-hold/reviewer acceptance remains pending."
     },
     {
       "id": "A1",
@@ -358,8 +359,8 @@
     },
     {
       "id": "A2_A3_A5_A6",
-      "state": "PRIOR_FUNCTIONAL_PASSES_COMBINED_R_PENDING",
-      "note": "Historical functional cases carried; server-only R image/video smoke passes. Phone combined-R recovery and website MOV participant case remain for named windows."
+      "state": "R1_VALID_PASSES_CARRIED_AFFECTED_REPAIR_CASES_PENDING",
+      "note": "313/314 online/offline text,315+316 pending media/text,317 controlled photo,318 same-operation workaround retained once. Abrupt-stop0947aa67 unresolved; four scoped frontend fixes await final repair/iOS review and affected new-build reruns."
     },
     {
       "id": "A4",
@@ -379,8 +380,8 @@
     },
     {
       "id": "A7_ANDROID",
-      "state": "MESSAGE_312_RELEASED_FCM_ACCEPTED_NATIVE_MATCH_PENDING",
-      "note": "54→30/thread210 operation7cd04a94 accepted/released; FCM04:14:51.048290Z and owner-reported Android notification04:14:52.505Z. Leave notification untouched while Android matches identity; full A7 pending."
+      "state": "PHOTO_PASS_CLOSED_VIDEO_NOT_RUN",
+      "note": "312/7cd04a94/event1917 native match, owner observation, one tap, correct210 and decoded photo; do not repeat. Banner/sound/vibration uncertified; incoming video pending."
     },
     {
       "id": "A8",
@@ -412,9 +413,9 @@
   "readyVerse": false,
   "serverPreflightReady": true,
   "deploymentControl": {
-    "deploymentHold": false,
-    "mainHold": false,
-    "reason": "Exact R revision1 owner-authorized release completed. No authority for additional source/config/service expansion or deployment.",
+    "deploymentHold": true,
+    "mainHold": true,
+    "reason": "R1 release complete. Next repair source is review-only; final client/iOS review, revised candidate/device receipts and coordinator release window still required.",
     "railwayServicesWithZeroTriggers": 12,
     "vercelGuards": {
       "rora-frontend": false,
@@ -423,18 +424,16 @@
     },
     "workerSleepApplication": true,
     "anticipatedTargets": [
-      "API",
-      "push dispatcher",
-      "main website"
+      "main website, provisionally; final runtime-tree diff decides"
     ],
     "workerRedeployRequired": false,
     "currentReleaseComplete": true,
     "activeChange": false
   },
   "testWindow": {
-    "active": "C7-A window2 read-only support",
+    "active": null,
     "windowSequence": 2,
-    "watcher": "SERVER_WATCH_READY",
+    "watcher": "STOPPED",
     "startedAtUtc": "2026-10-09T04:11:30.034Z",
     "deadlineUtc": "2026-10-09T04:41:30.034Z",
     "watchReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-watch.json",
@@ -445,7 +444,12 @@
     "serverOnlySmokeComplete": true,
     "previousCorrelationReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-correlation.json",
     "acceptedMessageId": "312",
-    "correlationReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-correlation.json"
+    "correlationReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-correlation.json",
+    "endedAtUtc": "2026-10-09T04:41:30.035Z",
+    "polls": 305,
+    "collectorRestarted": false,
+    "photo312": "PASS_CLOSED_CARRY_FORWARD",
+    "incomingVideo": "NOT_RUN"
   },
   "ownerInputs": {
     "reviewer": "Fresh ordinary privileged sign-in and exact authority/session verification for held278; historical saved root401, current not validated.",
@@ -453,11 +457,11 @@
     "a9": "Fresh effective originals/canonical revisions; controlled board, private Verse observer/member, writable Hub channel, enabled DM/chat context, disposable group or justified avatar deferral. No live case passed by preparation."
   },
   "nextRunnableWork": [
-    "Observe the owner-controlled54→30/thread210 photo during the published second watch; retain acceptance/admission/release/inbox/unread/provider metadata and correlate Android evidence.",
-    "Stop on PAUSE/END/deadline; no independent send, production change or automatic restart.",
-    "Carry A1/iPhone A7 and isolated A4 results; do not repeat historical sends.",
-    "Supply/verify A9 originals and fixture authority, fresh reviewer/session inputs for selected C7-S cases.",
-    "Main/media and Verse readiness remain gated on outstanding live/manual acceptance and restoration evidence."
+    "Carry photo312 and all valid unaffected proofs; no replay.",
+    "Android leads abrupt-stop durability mechanism and smallest correction; iMac reviews final source and iOS persistence through owner.",
+    "Wait for final client repair source/evidence and iOS review before combined candidate assembly from R.",
+    "Recalculate release scope from final runtime trees; no unchanged-service deployment. New device receipts and affected reruns required.",
+    "Group owner physical cases; incoming video, fresh human hold and A9 authority/original inputs remain explicit."
   ],
   "report": "docs/reports/codex-c7-server-main-media-closure-2026-10-08.md",
   "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/",
@@ -491,5 +495,11 @@
       "signerSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
       "apsEnvironment": "development"
     }
+  },
+  "nextRepair": {
+    "status": "SERVER_REPAIR_BATCH_PREPARED_WAITING_FINAL_CLIENT_AND_IOS_REVIEW",
+    "proposedClient": "304b9d1422a7702080cb77315198cd1f681a56d1",
+    "candidateAssembled": false,
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-repair-prepared.json"
   }
 }
