@@ -3,8 +3,8 @@
   "track": "ios",
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
   "stage": "2. Main (active): C7 preparation; T2 preserved",
-  "trackState": "C7 orientation and local baseline verified; USB Web Inspector working; T2 retained. Android client-ready and server candidate/live receipts absent. Main/media acceptance remains partial; W-I/W-S/W-M and affected combined-code regressions not run.",
-  "updatedAtUtc": "2026-10-08T21:29:09.975005+00:00",
+  "trackState": "Android C reviewed: recovery guards intact, 56 focused local checks including three Swift suites and 7 WebKit checks pass. T2 retained; waiting for current server-candidate.json. Historical A1 and iPhone A7 closed by server correlation; Android A7 inconclusive. Live acceptance still gated.",
+  "updatedAtUtc": "2026-10-09T00:10:38.993672+00:00",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
     "sha": "eea19e8e9cf659d5642b5db2f75cfd9e3abfa6d8",
@@ -20,7 +20,7 @@
   },
   "integrationReadiness": {
     "ready": true,
-    "scope": "two shared fixes ready for Android's next candidate (8ad79de3, 36ccf3da on fd1aac72), proven in Chromium/WebKit and on the iPhone (T2)",
+    "scope": "F-I1/F-I2 integrated in Android C f489267a; combined iOS review passed, awaiting server R for installation.",
     "deviceProof": "C6 report §5b-§5c"
   },
   "inputs": {
@@ -28,11 +28,13 @@
     "iosTextSize": "04ffe41f0274487fa8f3829746c8bdc9b32edff5",
     "iosBuildHelper": "698541d335a5f715cb8fa8445f2dd7423f58ccbc (parent 5124908aae2600d4367b008e860a20261a454e19, docs; the helper is in 698541d3, not in 5124908a)",
     "androidObserved": {
-      "branchTip": "14a5946512be98a7df7b8e62d61a9cf455e03b2b (fetched 2026-10-08; C7 client receipt absent)",
-      "installed": "pr-9 = 301af7af on the A16 (Android report §10)"
+      "branchTip": "8ecf8ffd54064883f20f510f358a992a05bf997a",
+      "installed": "pr-9 = 301af7af on the A16 (Android report §10)",
+      "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+      "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e"
     },
     "serverObserved": {
-      "release": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f in live /health on 2026-10-08; server/c7-main-media-closure absent",
+      "release": "Production ae721153 last health-verified during orientation; F-MW2/exhausted-retry correction undeployed per coordinator. C7 branch now 3b67b05ef3e5eb3594b8e59f48c89601d169df59 with preparation receipt only.",
       "receipt": "relayed by the owner: window 22:23-22:37Z, migrations 01-15 105/105, worker/API/dispatcher ae721153, website dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi (C6 client)",
       "fmw2": {
         "state": "IMPLEMENTED_TESTED_UNDEPLOYED; live phone verification pending combined C7 release",
@@ -118,7 +120,7 @@
     "next": "Verify current server-candidate.json, build exact R, archive/install in place and publish ios-install.json; live tests only after C7_LIVE and owner cue.",
     "acknowledgement": "Read-only preparation completed; no restart watcher or traffic collector armed."
   },
-  "matchingSource": "NOT identical: iPhone T2 = 301af7af + 8ad79de3 + 36ccf3da (MessagesSection re-pick fixes, for Android); A16 pr-9 = 301af7af; website C6 client per the server's receipt",
+  "matchingSource": "Installed phones still differ: iPhone T2, Android pr-9. Combined C f489267a is reviewed but NOT installed; awaiting R.",
   "fixtures": {
     "created": [
       "block relation 28->54 at 23:00:4xZ (profile UI)"
@@ -131,10 +133,9 @@
     ]
   },
   "nextRunnableWork": [
-    "On owner update/new phase, fetch the named refs once and verify current candidate revision; do not install an unreceipted client commit.",
-    "Build/archive exact R, preserve signing/data, publish C7_IOS_INSTALLED.",
-    "After C7_LIVE and START C7-I, execute combined recovery, F-MW2, W-I and W-M per refreshed runbook.",
-    "Support C7-A counterpart sends only on relayed watcher-ready cue; C7-S session/reviewer/A9 actions only under server lead."
+    "On current server-candidate.json, verify R/C/revision and included fixes; build/archive exact R and install in place without waiting for Android installation.",
+    "Publish ios-install.json after preserved account/data/identity/origin and artifact verification.",
+    "After C7_LIVE and named owner cue, execute physical combined recovery and remaining W-I/W-S/W-M/media cases."
   ],
   "deviceChecksOnC0": {
     "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c0-mcc0n1-results.json",
@@ -145,7 +146,7 @@
     "inboxV2Snapshot": "one dm row @mr.jj with actor and protected picture, unread 0; counts 2/0/2 = /push/badge 2",
     "dmHistoryRoundTrip": "FAIL as on B (Android A-3): 80 rows at 500 -> profile -> Back -> 40 rows at 0"
   },
-  "report": "docs/reports/codex-c7-ios-main-media-closure-2026-10-08.md",
+  "report": "docs/reports/codex-c7-ios-client-review-2026-10-08.md",
   "sharedChangesForAndroid": [
     {
       "what": "DM history loads by itself near the top; no 'Load older messages' button (owner request to the iPhone track, 2026-10-05 ~22:25Z: 'add auto pagination instead of a button ... make sure the android picks up on this change')",
@@ -173,7 +174,7 @@
       "parent": "fd1aac72",
       "file": "rora-frontend/src/main/messages/MessagesSection.jsx (repickFilesFor) + src/main/contracts/repickAttached.test.mjs",
       "why": "on the iPhone the detached re-pick input was collected by iOS WebKit while the picker prepared a video; the pick never arrived (detached 3/3 lost, attached 2/2 delivered)",
-      "state": "for Android's next candidate",
+      "state": "Integrated in C f489267a; iOS local/WebKit combined review passed, exact R device check pending",
       "deviceProof": "PASS on the iPhone in T2 (2026-10-08 05:50Z)"
     },
     {
@@ -182,7 +183,7 @@
       "parent": "8ad79de3",
       "file": "MessagesSection.jsx (saved-submission recovery effect) + src/main/contracts/savedSubmissionsLive.test.mjs + tests/visual/messages-repick-attached.spec.ts",
       "why": "a re-picked send answered before the recovery effect ran came back as a stopped row beside the delivered message (stale render snapshot); next to F-MW1 in the same effect",
-      "state": "for Android's next candidate; merge with its F-MW1 fix",
+      "state": "Integrated in C f489267a; iOS local/WebKit combined review passed, exact R device check pending",
       "deviceProof": "PASS on the iPhone in T2 (2026-10-08 05:50Z)"
     }
   ],
@@ -211,13 +212,13 @@
   },
   "ownerActionsNeeded": [
     "USB connection verified; keep the iPhone connected and unlocked during inspection.",
-    "Relay candidate/live receipts and named START C7-I / C7-A / C7-S cues with watcher-ready acknowledgment.",
+    "Relay server candidate/live receipts and named START C7-I / C7-A / C7-S cues with watcher-ready acknowledgment.",
     "In the scheduled window: physical picker/camera, real keyboard/swipes, VoiceOver/sound/lock-screen/call observations where tooling cannot prove them.",
     "Separate MOV playback substep: website as mr.jj (30), DM 2 message 296 or 298; verify upright/audio/seek, then restore @rora (54).",
-    "A9: agree controlled fixture IDs and original assets/restore plan before profile/Verse asset replacements.",
+    "A9: select authorized controlled fixtures and original assets/restore plan. iPhone28 cannot edit group209; its blank avatar has no supported blank restore, so use an approved disposable group or defer.",
     "Discard the old unsent Shared from Rora Mail draft yourself if still present; agents do not open mailboxes."
   ],
-  "checkpoint": "IOS_C7_ORIENTED_USB_VERIFIED_AWAITING_CANDIDATE",
+  "checkpoint": "C7_CLIENT_REVIEW_PASS_AWAITING_R",
   "preflight": {
     "state": "HISTORICAL_C5_PREFLIGHT_ONLY; current C7 preparation in c7Preparation",
     "verifiedUtc": "2026-10-06T03:21Z-03:23Z (C5); C4 preflight 02:26Z-02:42Z carried for unchanged items",
@@ -246,7 +247,7 @@
   "c6": {
     "report": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07.md",
     "receipt": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07-evidence/receipt.json",
-    "stuckOperation": "A1 PASS 00:29Z: status 404 operation_not_found -> cancel 200 cancelled -> 404 operation_cancelled; caption back in the composer and draft; nothing sent (server to confirm no message under the id)",
+    "stuckOperation": "PASS CLOSED: prior cancellation/caption restoration plus server C7 correlation proves tombstone, zero messages and zero receipts under original operation. Never replay.",
     "deviceChecks": {
       "safeLaunch": "PASS",
       "dmAcceptListD010": "PASS",
@@ -262,7 +263,8 @@
       "utc": "2026-10-08T01:07Z-04:56Z",
       "results": "docs/reports/phase8b-c6-ios-media-acceptance-2026-10-07.md §5b",
       "fixes": "§5c"
-    }
+    },
+    "historicalIphoneA7": "PASS CLOSED: 307/308 release/outbox/inbox/APNs correlation plus prior phone first-alert/quiet-update proof; exact display timestamp and historic unread trajectory not retained."
   },
   "c7Preparation": {
     "observedUtc": "2026-10-08T21:11:07.230230+00:00",
@@ -283,11 +285,72 @@
       "repickWebKit": 2
     },
     "missingReceipts": [
-      "origin/android/phase8b-device-testing:docs/mobile/product-readiness/c7-2026-10-08/android-client-ready.json",
       "origin/server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
-      "origin/server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-live.json"
+      "origin/server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-live.json (later live gate)"
     ],
-    "lastReceiptCheckUtc": "2026-10-08T21:29:09.975005+00:00",
-    "remainingPreparation": "Independent runbook/fixture planning complete. Actual A9 originals/fixture IDs and reviewer/session actions remain consolidated window dependencies. No candidate available; paused without watchers."
+    "lastReceiptCheckUtc": "2026-10-09T00:10:38.993672+00:00",
+    "remainingPreparation": "Independent preparation and focused C review complete. Actual A9 originals/authorized fixtures and session/reviewer actions remain consolidated window dependencies. R receipt absent; paused without watchers."
+  },
+  "c7ClientReview": {
+    "schema": "rora-c7-ios-client-review/1",
+    "status": "C7_CLIENT_REVIEW_PASS_AWAITING_R",
+    "batch": "RORA-C7-20261008",
+    "atUtc": "2026-10-09T00:10:38.993672+00:00",
+    "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+    "frontend_tree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+    "client_revision": 1,
+    "androidReceiptHead": "8ecf8ffd54064883f20f510f358a992a05bf997a",
+    "reviewWorktree": "/Users/josh/Projects/rora-ios-c7-review",
+    "runtimeEdits": false,
+    "installed": false,
+    "preservedInstall": "T2 f52d048fb80a85535b8b6c3ec9c835a4e1bc8aff",
+    "tests": {
+      "focusedNode": {
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "includesMacOnlySwiftSuites": 3
+      },
+      "webkit": {
+        "passed": 7,
+        "failed": 0,
+        "recoveryRepick": 4,
+        "coldOfflineStartup": 3
+      }
+    },
+    "reviewedProtections": [
+      "attached hidden input removed on change/cancel",
+      "live journal missing/state/attempt guards before recovery decisions",
+      "preparing scope ownership before prepare through enqueue on initial send and refusal retry",
+      "queue/failed/kept ownership retained",
+      "same-operation settlement and exact-file rejection unchanged",
+      "finite history index fallback",
+      "cold offline reconnect uses coalesced existing account-state gate; active/banned/anonymous responses authoritative"
+    ],
+    "blockers": [],
+    "historicalCorrelations": {
+      "A1": "PASS closed; tombstone and zero commits/receipts, never replay",
+      "iPhoneA7": "PASS closed; 307 first alert / 308 quiet update, server release-to-APNs correlation plus prior phone observation",
+      "androidA7": "INCONCLUSIVE"
+    },
+    "serverReceiptCheck": {
+      "ref": "origin/server/c7-main-media-closure",
+      "head": "3b67b05ef3e5eb3594b8e59f48c89601d169df59",
+      "available": "server-prepared.json",
+      "missing": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+      "R": null,
+      "candidate_revision": null
+    },
+    "liveWindow": "none; requires C7_LIVE plus named owner cue",
+    "logs": {
+      "focused-node.log": {
+        "sha256": "90729830371738cf4bac59a43f1ff0bf818172649e19b16eab91c934b36fa28a",
+        "bytes": 14085
+      },
+      "webkit.log": {
+        "sha256": "d643ed6935b00c45aced4073247c3b713254028e7f48bb0680a4b81280d1a998",
+        "bytes": 2024
+      }
+    }
   }
 }

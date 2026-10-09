@@ -1,0 +1,62 @@
+{
+  "schema": "rora-c7-ios-client-review/1",
+  "status": "C7_CLIENT_REVIEW_PASS_AWAITING_R",
+  "batch": "RORA-C7-20261008",
+  "atUtc": "2026-10-09T00:10:38.993672+00:00",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "frontend_tree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "client_revision": 1,
+  "androidReceiptHead": "8ecf8ffd54064883f20f510f358a992a05bf997a",
+  "reviewWorktree": "/Users/josh/Projects/rora-ios-c7-review",
+  "runtimeEdits": false,
+  "installed": false,
+  "preservedInstall": "T2 f52d048fb80a85535b8b6c3ec9c835a4e1bc8aff",
+  "tests": {
+    "focusedNode": {
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "includesMacOnlySwiftSuites": 3
+    },
+    "webkit": {
+      "passed": 7,
+      "failed": 0,
+      "recoveryRepick": 4,
+      "coldOfflineStartup": 3
+    }
+  },
+  "reviewedProtections": [
+    "attached hidden input removed on change/cancel",
+    "live journal missing/state/attempt guards before recovery decisions",
+    "preparing scope ownership before prepare through enqueue on initial send and refusal retry",
+    "queue/failed/kept ownership retained",
+    "same-operation settlement and exact-file rejection unchanged",
+    "finite history index fallback",
+    "cold offline reconnect uses coalesced existing account-state gate; active/banned/anonymous responses authoritative"
+  ],
+  "blockers": [],
+  "historicalCorrelations": {
+    "A1": "PASS closed; tombstone and zero commits/receipts, never replay",
+    "iPhoneA7": "PASS closed; 307 first alert / 308 quiet update, server release-to-APNs correlation plus prior phone observation",
+    "androidA7": "INCONCLUSIVE"
+  },
+  "serverReceiptCheck": {
+    "ref": "origin/server/c7-main-media-closure",
+    "head": "3b67b05ef3e5eb3594b8e59f48c89601d169df59",
+    "available": "server-prepared.json",
+    "missing": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+    "R": null,
+    "candidate_revision": null
+  },
+  "liveWindow": "none; requires C7_LIVE plus named owner cue",
+  "logs": {
+    "focused-node.log": {
+      "sha256": "90729830371738cf4bac59a43f1ff0bf818172649e19b16eab91c934b36fa28a",
+      "bytes": 14085
+    },
+    "webkit.log": {
+      "sha256": "d643ed6935b00c45aced4073247c3b713254028e7f48bb0680a4b81280d1a998",
+      "bytes": 2024
+    }
+  }
+}
