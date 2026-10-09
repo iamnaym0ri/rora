@@ -1,0 +1,43 @@
+[2m[WebServer] [22m(node:881282) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:881305) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:881305) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) (19.2s)
+
+
+  1) tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m2[39m
+    Received:    [31m7600[39m
+
+    Call Log:
+    - Timeout 2000ms exceeded while waiting on the predicate
+
+      389 |     // Keep observing through the hook's 1.5 s completion fallback. The default
+      390 |     // backoff can stop around 1.1 s when its next interval exceeds this bound.
+    > 391 |     await expect.poll(distance, { timeout: 2000, intervals: [50, 100, 200] }).toBeLessThanOrEqual(2);
+          |     ^
+      392 |     // Beyond the restoration hold, the explicit choice must still win.
+      393 |     await page.waitForTimeout(2100);
+      394 |     expect(await distance()).toBeLessThanOrEqual(2);
+        at /home/iamnaym0ri/projects/rora-c7-r2/rora-frontend/tests/visual/messages-profile-return-history.spec.ts:391:5
+
+    Error Context: output/playwright/c7-r2/messages-profile-return-hi-f60e9-tored-anchor-no-preference-/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-r2/messages-profile-return-hi-f60e9-tored-anchor-no-preference-/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-r2/messages-profile-return-hi-f60e9-tored-anchor-no-preference-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) 

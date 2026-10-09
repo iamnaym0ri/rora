@@ -1,0 +1,83 @@
+[2m[WebServer] [22m(node:874284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 36 tests using 1 worker
+
+(node:874336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:874336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/visual/messages-profile-return-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message theirs) (28.7s)
+  ✓   2 tests/visual/messages-profile-return-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message mine) (14.1s)
+  ✓   3 tests/visual/messages-profile-return-history.spec.ts:257:3 › Back from a DM participant's profile keeps the conversation › messages that arrived while the profile was open join below without moving the reader (14.1s)
+  ✓   4 tests/visual/messages-profile-return-history.spec.ts:287:1 › a shared Verse post and browser Back keep the same reading position (13.7s)
+  ✓   5 tests/visual/messages-profile-return-history.spec.ts:309:1 › Back keeps a partially visible reading row while its media height settles (15.0s)
+  ✘   6 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) (15.2s)
+(node:876847) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:876847) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (reduce) (13.5s)
+  ✓   8 tests/visual/messages-profile-return-history.spec.ts:393:1 › editing a history message keeps the jump button off its action buttons (11.0s)
+  ✓   9 tests/visual/messages-profile-return-history.spec.ts:411:3 › Older messages load by themselves near the top › no button; nearing the top loads the next page, and the message being read stays where it was (7.0s)
+  ✓  10 tests/visual/messages-profile-return-history.spec.ts:431:3 › Older messages load by themselves near the top › opening a conversation asks for nothing older until the reader scrolls (8.2s)
+  ✓  11 tests/visual/messages-profile-return-history.spec.ts:439:3 › Older messages load by themselves near the top › page by page to the start of the conversation, then nothing more is asked (10.6s)
+  ✓  12 tests/visual/messages-profile-return-history.spec.ts:458:3 › Older messages load by themselves near the top › a page that fails leaves the conversation on screen and offers Try again (9.2s)
+  ✓  13 tests/visual/messages-repick-attached.spec.ts:79:3 › re-pick after a restart (C6 option A) › the re-pick input waits in the document; the same file resumes the same operation (4.8s)
+  ✓  14 tests/visual/messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused, then the original resumes the same operation (6.0s)
+  ✓  15 tests/visual/messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row while its response waits (4.9s)
+  ✓  16 tests/visual/messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row offline then reconnecting (6.9s)
+  ✓  17 tests/visual/native-journal-durability.spec.ts:39:1 › imports the legacy draft, then restores the committed operation over stale localStorage (301ms)
+  ✓  18 tests/visual/native-journal-durability.spec.ts:56:1 › readback cannot release the prepare checkpoint or POST before transaction acknowledgement (185ms)
+  ✓  19 tests/visual/native-journal-durability.spec.ts:87:1 › an aborted native write refuses dispatch and retains the composer draft (151ms)
+  ✓  20 tests/visual/native-journal-durability.spec.ts:105:1 › account reset during a pending checkpoint cannot dispatch or resurrect previous work (215ms)
+  ✓  21 tests/visual/native-journal-durability.spec.ts:125:1 › an acknowledged empty journal prevents stale legacy data from resurrecting (287ms)
+  ✓  22 tests/visual/native-journal-durability.spec.ts:138:1 › unsupported strict durability leaves legacy data intact and refuses native saves (216ms)
+  ✓  23 tests/visual/native-journal-durability.spec.ts:155:1 › future-format legacy journal is preserved without a lossy import (121ms)
+  ✓  24 tests/visual/native-journal-durability.spec.ts:165:1 › quota failure cannot clear the draft or dispatch (131ms)
+  ✓  25 tests/visual/native-journal-durability.spec.ts:177:1 › a missing commit acknowledgement times out without sending; reopening retains the same committed ID (406ms)
+  ✓  26 tests/visual/native-journal-durability.spec.ts:197:3 › database open blocked preserves legacy and fails closed within its bound (149ms)
+  ✓  27 tests/visual/native-journal-durability.spec.ts:197:3 › database open silent preserves legacy and fails closed within its bound (167ms)
+  ✓  28 tests/visual/native-journal-durability.spec.ts:213:1 › serialized overlapping draft and action checkpoints cannot overwrite newer operations (273ms)
+  ✓  29 tests/visual/native-journal-durability.spec.ts:232:1 › native root gate mounts journal readers only after migration transaction completion (483ms)
+  ✓  30 tests/visual/startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active (9.7s)
+  ✓  31 tests/visual/startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects banned (10.8s)
+  ✓  32 tests/visual/startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects anonymous (10.7s)
+  ✓  33 tests/visual/startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects active (12.9s)
+  ✓  34 tests/visual/startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects banned (13.2s)
+  ✓  35 tests/visual/startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects anonymous (15.1s)
+  ✓  36 tests/visual/startup-reconnect.spec.ts:66:1 › an unreachable reconnect stops retrying within its bounded budget (11.6s)
+
+
+  1) tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m2[39m
+    Received:    [31m164[39m
+
+    Call Log:
+    - Timeout 2000ms exceeded while waiting on the predicate
+
+      384 |     await page.getByRole('button', { name: 'Jump to the latest message' }).click();
+      385 |     const distance = () => page.locator('.main-chat-body').evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
+    > 386 |     await expect.poll(distance, { timeout: 2000 }).toBeLessThanOrEqual(2);
+          |     ^
+      387 |     // Beyond the restoration hold, the explicit choice must still win.
+      388 |     await page.waitForTimeout(2100);
+      389 |     expect(await distance()).toBeLessThanOrEqual(2);
+        at /home/iamnaym0ri/projects/rora-c7-r2/rora-frontend/tests/visual/messages-profile-return-history.spec.ts:386:5
+
+    Error Context: output/playwright/c7-r2/messages-profile-return-hi-f60e9-tored-anchor-no-preference-/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-r2/messages-profile-return-hi-f60e9-tored-anchor-no-preference-/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-r2/messages-profile-return-hi-f60e9-tored-anchor-no-preference-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) 
+  35 passed (4.6m)
