@@ -1,0 +1,50 @@
+{
+  "schema": "rora-c7-a-retained-correlation/1",
+  "start_utc": "2026-10-09T02:15:42.289Z",
+  "checked_through_utc": "2026-10-09T02:59:22.710016+00:00",
+  "transaction_at_utc": "2026-10-09T02:59:22.624675+00:00",
+  "read_only": "on",
+  "scope": {
+    "sender": 54,
+    "recipient": 30,
+    "thread": 210,
+    "sender_wide_receipts_admissions_tombstones_for_orphan_detection": true
+  },
+  "android_capture": {
+    "start_utc": "2026-10-09T02:26:34.020Z",
+    "end_utc": "2026-10-09T02:36:34.164Z"
+  },
+  "messages": [],
+  "sender_receipts": [],
+  "sender_admissions": [],
+  "sender_tombstones": [],
+  "inbox": [],
+  "jobs": [],
+  "outbox": [],
+  "push": [],
+  "notification_jobs": [],
+  "unread": [
+    {
+      "thread_id": "210",
+      "unread_count": "0"
+    }
+  ],
+  "latest_thread": [
+    {
+      "id": "295",
+      "thread_id": "210",
+      "sender_id": "30",
+      "created_at": "2026-10-07T23:43:35.145+00:00",
+      "visible_at": "2026-10-07T23:43:39.401402+00:00",
+      "operation_prefix": "277f41c2"
+    }
+  ],
+  "old_collector_connections": [
+    {
+      "connection_count": "0"
+    }
+  ],
+  "all_queries_completed": true,
+  "truncated": false,
+  "production_mutations": false
+}

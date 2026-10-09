@@ -1,5 +1,7 @@
 # C7-A Android A7 server watch
 
+**CLOSED:** collector exited at2026-10-09T02:45:42.290Z. No restart. Subsequent one-shot retained correlation is `correlation.md`: NO_ACCEPTED_SEND_FOUND through2026-10-09T02:59:22.710016Z. The readiness cue below is historical and expired.
+
 SERVER WATCH READY as of 2026-10-09T02:16:56.582050+00:00. Start **2026-10-09T02:15:42.289Z**; automatic hard deadline **2026-10-09T02:45:42.289Z**. This is one 30-minute read-only collector, within the existing90-minute segment cap. No automatic restart. A dated readiness receipt is not proof of liveness beyond its deadline. PAUSE/END stops it; only an actual continuing test justifies a fresh bounded window.
 
 The owner requested this preparation and Android controls the acceptance send. Website @rora account54 → A16 mr.jj account30, thread210; iPhone account28 otherwise idle. Exact R `b4642c052118e47f296f9373b494e0deb673d1ae`, revision1 remains pinned. The current source preflight confirms the existing API/dispatcher deployment pointers, full source and main; the website serves the accepted entry asset. API health and named accounts/bindings are freshly checked. Release proofs, device artifact/source distinctions and disabled deployment guards carry from `server-live.json`; no release, configuration, moderation, session or account action occurred.

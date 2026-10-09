@@ -70,11 +70,12 @@
     },
     {
       "id": "live_acceptance",
-      "state": "C7_A_SERVER_WATCH_READY",
-      "work": "Android controls the owner-relayed send; server read-only30-minute watch armed for54→30/thread210. Physical acceptance pending.",
-      "watchReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-watch.json"
+      "state": "C7_A_NO_ACCEPTED_SEND_FOUND_NATIVE_INCONCLUSIVE",
+      "work": "First Android capture and server watch ended. Retained54→30/thread210 correlation through02:59:22.710016Z found no accepted message; physical acceptance pending, no restart.",
+      "watchReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-watch.json",
+      "correlationReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-correlation.json"
     }
   ],
-  "updatedAtUtc": "2026-10-09T02:16:56.582050+00:00",
+  "updatedAtUtc": "2026-10-09T03:01:47.153934+00:00",
   "authorizedReleaseComplete": true
 }

@@ -1,6 +1,6 @@
 {
   "schema": "rora-c7-server-watch/1",
-  "status": "SERVER_WATCH_READY",
+  "status": "STOPPED",
   "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
   "candidate_revision": 1,
   "sender": 54,
@@ -9,9 +9,9 @@
   "ios_idle_account": 28,
   "started_at_utc": "2026-10-09T02:15:42.289Z",
   "deadline_utc": "2026-10-09T02:45:42.289Z",
-  "last_successful_poll_utc": "2026-10-09T02:16:53.520351+00:00",
-  "polls": 12,
-  "stop_reason": null,
+  "last_successful_poll_utc": "2026-10-09T02:45:39.359256+00:00",
+  "polls": 283,
+  "stop_reason": "deadline",
   "message_ids": [],
   "baseline_written": true,
   "batch": "RORA-C7-20261008",
@@ -44,5 +44,10 @@
     "account/thread/current binding metadata",
     "read-only baseline inbox/unread counters"
   ],
-  "physical_device_acceptance": "PENDING"
+  "physical_device_acceptance": "PENDING",
+  "closed_at_utc": "2026-10-09T02:45:42.290Z",
+  "collector_exit_verified_at_utc": "2026-10-09T03:01:47.153934+00:00",
+  "collector_restart": false,
+  "correlation_status": "NO_ACCEPTED_SEND_FOUND",
+  "correlation_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-correlation.json"
 }

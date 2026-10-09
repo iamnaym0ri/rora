@@ -1,0 +1,19 @@
+{
+  "schema": "rora-c7-a-watch/1",
+  "status": "STOPPED",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "candidate_revision": 1,
+  "sender": 54,
+  "recipient": 30,
+  "thread": 210,
+  "ios_idle_account": 28,
+  "started_at_utc": "2026-10-09T02:15:42.289Z",
+  "deadline_utc": "2026-10-09T02:45:42.289Z",
+  "last_successful_poll_utc": "2026-10-09T02:45:39.359256+00:00",
+  "polls": 283,
+  "pid": 816809,
+  "stop_reason": "deadline",
+  "stop_file": "/tmp/rora-c7-a-watch-20261009-0216/STOP",
+  "ended_at_utc": "2026-10-09T02:45:42.290Z",
+  "message_count": 0
+}

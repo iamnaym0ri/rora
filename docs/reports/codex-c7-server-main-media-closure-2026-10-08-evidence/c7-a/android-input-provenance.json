@@ -1,0 +1,14 @@
+{
+  "receipt": {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json",
+    "sha256": "68396235a082f0494856bdfa6d8f8e170ca1f4975d008816c8d785051c07c116"
+  },
+  "run": {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009/run.md",
+    "sha256": "c3f867187c54cf8503db213b6c94e61fd9bd4ec467ae2e18a2321b90acb385a5"
+  },
+  "branch": "android/phase8b-device-testing",
+  "head": "b2be4ad157c0d5949b0dd3f3fb45776e2a914cce",
+  "read_at_utc": "2026-10-09T03:01:47.153934+00:00",
+  "raw_run_not_copied": "Source hash/path preserved; report contains a proposed caption, so correlation projects metadata only."
+}
