@@ -2824,6 +2824,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         break;
       } catch (error) {
         if (!job.owned()) return undefined;
+        // A rejected replacement still needs the original files. Keep Retry
+        // opening the picker instead of retrying the same rejected bytes.
+        if (error?.code === "attachment_reselect") job.needsFiles = true;
         const decision = sendFailureDecision(error, job.attempt);
         job.attempt += 1;
         if (decision.action === "abandon") return undefined;

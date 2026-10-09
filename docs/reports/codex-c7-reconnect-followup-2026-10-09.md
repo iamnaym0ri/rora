@@ -26,3 +26,17 @@ The proposed code is not installed on either phone or deployed. The coordinator 
 
 Evidence: `docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/`.
 Android live-window report: `C:/Users/Joshua/projects/rora-android-testing/docs/reports/codex-c7-android-main-media-closure-2026-10-08.md`.
+
+## Additional scoped repair: retry after selecting the wrong attachment
+
+On unchanged pr-10, operation **20dcb1ce** survived an offline restart and correctly requested the same JPEG. The attached picker remained in the document while open, preserving F-I1. Selecting a different controlled JPEG was correctly refused at **04:54:50.946Z**, with no accepted send. However, the failed job retained `needsFiles: false`, so its next Retry retried the rejected bytes and never reopened the picker. The new browser continuation reproduces this: the second file-chooser event times out before the patch.
+
+`MessagesSection.jsx` now restores `job.needsFiles = true` only for the existing `attachment_reselect` error. The failed job keeps its saved operation and caption, and Retry opens the attached input again. Both guards in the overlapping journal-recovery effect remain untouched. Four affected Chromium cases pass, including refusal followed by the original file under the same operation, attached input lifetime and online/offline row cardinality. Changed-file ESLint passes.
+
+On installed R, an explicit restart served as a workaround to reconstitute the saved job. Reselecting the original file then accepted **318**, operation **20dcb1ce**, at04:57:51.851Z, released04:57:55.689449Z, one copy and no remaining journal action. The original file descriptor remained JPEG86239bytes/SHA25692dd8d68ad4d6ec6171d804d88497f3aa52f43826e7eb0c03a80c545f27890bb; the server returned its processed JPEG77878bytes. The source patch itself is not installed and is not physically certified.
+
+### Separate unresolved persistence timing gap
+
+Operation0947aa67 was visible in `localStorage` at04:50:08.893Z, then the app was force-stopped04:50:09.116Z. After restart, there was no action row or server copy; its caption and attachment reminder were restored as a draft. A later case waited an additional six seconds before stopping, and its journal survived. These observations establish a timing-dependent durability gap under abrupt foreground force-stop. Asynchronous WebView storage persistence is a plausible cause, not yet a proved implementation diagnosis. A persistence design change would affect both native platforms and requires coordinated ownership; this patch does not claim to fix it. No native storage architecture or signing/install was changed.
+
+The helper initially filtered saved `body` instead of `text`, and another attempt clicked Messages before startup navigation existed. Their raw results and corrected continuations are retained in the Android live-window evidence. They are not additional product defects.
