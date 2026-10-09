@@ -1,8 +1,8 @@
 {
   "batch": "RORA-C7-20261008",
   "authority": "Owner instructions plus /home/iamnaym0ri/projects/rora/docs/parking.md, C7 execution brief",
-  "deploymentHeld": true,
-  "mainHeld": true,
+  "deploymentHeld": false,
+  "mainHeld": false,
   "preservedFix": "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
   "tasks": [
     {
@@ -51,19 +51,27 @@
     },
     {
       "id": "device_preflight",
-      "state": "awaiting_independent_matching_R_receipts",
+      "state": "complete_both_current_R1_receipts_verified",
       "work": "Both install/preflight receipts must match current R and revision"
     },
     {
       "id": "release",
-      "state": "owner_hold",
-      "work": "Only after matching preflights, confirmed coordinated window, no active device window and exact combined operator approval if required"
+      "state": "complete_C7_LIVE",
+      "work": "Only after matching preflights, confirmed coordinated window, no active device window and exact combined operator approval if required",
+      "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "scope": [
+        "API",
+        "dispatcher",
+        "main website"
+      ],
+      "rollbackUsed": false
     },
     {
       "id": "live_acceptance",
-      "state": "not_started",
-      "work": "C7_LIVE then owner START C7-A/C7-I/C7-S, serialized device traffic"
+      "state": "awaiting_owner_named_window",
+      "work": "C7_LIVE published; no phone window started. Await serialized owner START C7-A/C7-I/C7-S cues."
     }
   ],
-  "updatedAtUtc": "2026-10-09T00:17:16.222035Z"
+  "updatedAtUtc": "2026-10-09T01:21:26.838925Z",
+  "authorizedReleaseComplete": true
 }

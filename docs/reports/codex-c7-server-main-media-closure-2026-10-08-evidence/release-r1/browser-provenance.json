@@ -1,0 +1,44 @@
+{
+  "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "target": "https://rorasocial.com",
+  "scope": "Production website assets; case API responses mocked. Context guard refuses all unmocked API and non-static traffic; no real account/session/send.",
+  "files": [
+    {
+      "original": "rora-frontend/tests/visual/messages-repick-attached.spec.ts",
+      "sha256": "392f3f9560228ff107ae44d4bdb68f6af17fb0e06720889ca5d9634260631e35",
+      "test_logic_changed": false,
+      "adapter": "Only test fixture import is replaced to block unmocked API traffic"
+    },
+    {
+      "original": "rora-frontend/tests/visual/messages-profile-return-history.spec.ts",
+      "sha256": "1e6e0f0f81ab10b6395bdc9c44eb09d04fb4bb8daa527f5a938118b412a75da4",
+      "test_logic_changed": false,
+      "adapter": "Only test fixture import is replaced to block unmocked API traffic"
+    },
+    {
+      "original": "rora-frontend/tests/visual/startup-reconnect.spec.ts",
+      "sha256": "507b47d5965fe8995d485600543f8fa9e1ab30a2e7b1bcf4bce559be738687b2",
+      "test_logic_changed": false,
+      "adapter": "Only test fixture import is replaced to block unmocked API traffic"
+    },
+    {
+      "original": "rora-frontend/tests/visual/inbox-swipe-c7.spec.ts",
+      "sha256": "f5690e1f087f5cc7b394594368223941bcf4503b4f5167ae5eda7573b0345ab3",
+      "test_logic_changed": false,
+      "adapter": "Only test fixture import is replaced to block unmocked API traffic"
+    },
+    {
+      "original": "rora-frontend/tests/visual/helpers.ts",
+      "sha256": "72356409aa8a7b85b1fea946fb8647adbd56fb90c4278083eb425ce58e00ab8c",
+      "test_logic_changed": false,
+      "adapter": "verbatim"
+    }
+  ],
+  "inbox_coordinate_adapter": {
+    "reason": "CDP input bypasses actionability; live optimized assets expose the overlay 0.34s opening transition before its coordinates settle.",
+    "negative_control": "browser-live.log and browser-inbox-diagnostic.log; panel transform y=-158.426 with running animations at touch measurement",
+    "change": "Wait until panel/list CSS animations finish before calculating touch coordinates; all swipe distances, directions, pending-request controls and assertions unchanged.",
+    "runtime_changed": false,
+    "deployment_repeated": false
+  }
+}

@@ -1,0 +1,3 @@
+{"label":"image","status":"PASS","message_id":310,"admission_to_release_ms":4863}
+{"label":"video","status":"PASS","message_id":311,"admission_to_release_ms":11893}
+{"status":"PASS","sessionsRemoved":true,"cases":[{"label":"image","id":310,"status":"PASS"},{"label":"video","id":311,"status":"PASS"}]}

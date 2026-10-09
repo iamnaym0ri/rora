@@ -1,0 +1,251 @@
+{
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "candidate_revision": 1,
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/README.md",
+      "bytes": 2342,
+      "sha256": "be509c2996688312167679eea49f71804a4586bdfca50f7a4092aee6fa2f7b27"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/android-install.json",
+      "bytes": 5937,
+      "sha256": "f13e1f218f93302a0237c8f36796fe349294f9ec20f766301fa009a920d32713"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/authorization-and-receipts.json",
+      "bytes": 1550,
+      "sha256": "a005e1f9d05eeaf1a153cb9065196c2cdedfb1bd2827f15b9e6f9f2628dd6506"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-first-failure/error-context.md",
+      "bytes": 2858,
+      "sha256": "e1c7de71b8d8861f85f29f511807ba156718ae6cd14a866b0cbe6e0cf2805082"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-first-failure/inbox-diagnostic-source.ts.txt",
+      "bytes": 3389,
+      "sha256": "4bdd731f1a7ac9ad86bb4d9ae748c440841c05e373ef358a2f53cadb309258bf"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-first-failure/raw-logs.zip",
+      "bytes": 3134,
+      "sha256": "89d0da3cba7b1cb5d697a0f0f28896f6bbaa9c6af9e4c67cf839145fa8344fa6"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-first-failure/trace.zip",
+      "bytes": 624091,
+      "sha256": "7027bafa04eccb178834f2700be4bb358f3d16f64f84e38690d41be5bfd2d4eb"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-inbox-diagnostic.log",
+      "bytes": 3650,
+      "sha256": "70e9c792433602cf8359210ba5ca2c5c8ac9fdcb2aa47a0626425478deac4e87"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-inbox-final.log",
+      "bytes": 1724,
+      "sha256": "49742d410f886bd34d3a92034d520cfefff66d4616b6274607f030c62aa974bf"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-live.log",
+      "bytes": 7644,
+      "sha256": "b68cd9d409fd350747c807aa1b14fff3ff04e6379397797a02f7c3402f65ad3e"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-provenance.json",
+      "bytes": 2261,
+      "sha256": "8e76043be9dfa0f060a766a6c2107a500e531409656944afc4ea8b6a56806c10"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/.gitignore",
+      "bytes": 13,
+      "sha256": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/guarded-fixture.ts",
+      "bytes": 757,
+      "sha256": "c8df6ed5abd21ff103a6667ee6b25ba9d1f5e68c1619a0bfcf571efb35517ef0"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/helpers.ts",
+      "bytes": 41125,
+      "sha256": "72356409aa8a7b85b1fea946fb8647adbd56fb90c4278083eb425ce58e00ab8c"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/inbox-swipe-c7.spec.ts",
+      "bytes": 3141,
+      "sha256": "8f93fc3bb645ac11b60b1c7206834cfc9d06cf9dcd8192ef7683d1c756f7623b"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-profile-return-history.spec.ts",
+      "bytes": 19016,
+      "sha256": "d6850be1e7a87d5813788b5d0baf0780402a913ef9e7e593594849205bbebcd1"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-repick-attached.spec.ts",
+      "bytes": 9213,
+      "sha256": "a3e41ef4fb83492fa2088fdc8fe13dd36faf54bf5f7c93de2698abe4daa74a03"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/startup-reconnect.spec.ts",
+      "bytes": 2125,
+      "sha256": "eeea33630531acf68abd310a684a2a48daaa44c00930a165c9a469445af8e23e"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/collect-config-fingerprints.mjs",
+      "bytes": 3122,
+      "sha256": "194f2ba01ce9d189b77f8f4fc3d805ef7a6dc64d08267c7c34a0e955b13b8667"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/collect-production-after.mjs",
+      "bytes": 3870,
+      "sha256": "3c3bc9c0cf46eadfd97cd006ff26b0f4e8eb2c4f31b3f9ddde30731410dddceb"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/collect-production-before.mjs",
+      "bytes": 3277,
+      "sha256": "27acaa759cb602c22501e9ad4f58b50f9155060c822eb97c09ac35399e299e54"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/collect-vercel-after.mjs",
+      "bytes": 1543,
+      "sha256": "d5a5359c8d9f7a7cca440972379801cf0a7da900c2d952eaf07f74caca21236d"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/configuration-after.json",
+      "bytes": 6419,
+      "sha256": "ec5b852651933a1b85a268d44827a012a4e80b351b8d5186f9860f7895d87a2d"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/configuration-before.json",
+      "bytes": 6419,
+      "sha256": "128e26c0e989ec7ffe9813e9016c69c4c4687e1ff3f84aeb97019282b865388b"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/deploy-api.log",
+      "bytes": 356,
+      "sha256": "d3780d621936ffd89924f75e7810b2290787adc4d1b1b432864ea3f497625d37"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/deploy-dispatcher.log",
+      "bytes": 411,
+      "sha256": "9daa297f61dcc562c4a67ad2d1a752655120e8974f9d6581311f7ed2b58b50d8"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/deploy-exact-r.py",
+      "bytes": 2014,
+      "sha256": "08937cd3ccf648d766906dca1a3a90a4a61920b9656d50f239aefd8934cfcd40"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/deploy-website.log",
+      "bytes": 1614,
+      "sha256": "f1224e3924f1e06cae6f885159bb4dcce2349780b084cb7a7081903e74960dcd"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/deploy-website.mjs",
+      "bytes": 2403,
+      "sha256": "981c6fe682c04e4f1e8151afc9b1f7800588a883b3c0015e5b17a7669e88ab3c"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/device-parity.json",
+      "bytes": 1424,
+      "sha256": "7ac1fe7ba07a2e9c5669fe03970caaac055c4bab9c8a8fc1bac035dafc2d0cdc"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/final-ref-check.json",
+      "bytes": 430,
+      "sha256": "4cbfe37f0cbd745c110fd25d50ef77b5c48646766cdb5aab66c7baa0f5b9cc67"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/fixture-manifest.json",
+      "bytes": 740,
+      "sha256": "68c8a00159fa04da499927c7fb22d2db490ca8122f1f54320febc0b166e8fcaf"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/ios-install.json",
+      "bytes": 12407,
+      "sha256": "b93e44bb79211dd7ac15499fd70ea0963548b14e8303c87e04d23a7a42d4b722"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/media-smoke.json",
+      "bytes": 7031,
+      "sha256": "9c6220886a51289b18d25fb33394ab3958b63f6ac105958f08c9b1f3b02d60bf"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/media-smoke.log",
+      "bytes": 302,
+      "sha256": "abf640b49ab20f4c7faa347dc41d5c17e36e40097a994666d45fec75bcd8065a"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/media-smoke.mjs",
+      "bytes": 11409,
+      "sha256": "d281055ba3d4a6bc12080a0097333b4f2de39b3da8fa11d061a291a3c9c479ca"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/migration-verification.json",
+      "bytes": 20048,
+      "sha256": "9fc9d1d5d1330ef77b9e31765a1dcf195a6f6e23a9c9980156d91aa5941f7be0"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/migration-verification.log",
+      "bytes": 10190,
+      "sha256": "8365a1db9f9dfff0a6f07ff8ec6bd42391cd74d24268de751e75dc30f40c80e6"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/playwright.live.config.mjs",
+      "bytes": 367,
+      "sha256": "299a7c02421d33ffa35a4c68a2af881a8e0af727b67d9f03cc2571819ca97861"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/production-after.json",
+      "bytes": 11944,
+      "sha256": "1539db99410dd6d5d525e3c327f1119a532a3c45ac55d276731e355b07832fd3"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/production-before.json",
+      "bytes": 12308,
+      "sha256": "8b00668bfed7377d0716781e4fcce25a417a59809adbc72bf3043ddca2a6e0a5"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/release-plan.json",
+      "bytes": 2040,
+      "sha256": "eb80e6eb3342b811c7aa7bbf16ee998922a42cfc9a68600a2b972a458066f38e"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/runtime-log-summary.json",
+      "bytes": 732,
+      "sha256": "08d6a40f5f6de2eb509edcd8de68e8cae2086c6e5d85a2fdfd13f11882150486"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/vercel-after.json",
+      "bytes": 1109,
+      "sha256": "4c2511b0dd3a85071813d47cc12f084421af88465578cb9787c6895165d710f0"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/vercel-before.json",
+      "bytes": 14913,
+      "sha256": "8d0cff72a1c7f6570d9014d1e7ab04f12b6ae7de030f0295bcaf9fec5775beb1"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/verification-summary.json",
+      "bytes": 1201,
+      "sha256": "42fa6bebde2e9741d7623177e5b91c2774cdc51bf4ad2b8a753150b3ee7ba1cd"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/website-assets.json",
+      "bytes": 479,
+      "sha256": "b9d7b4632716201c8d9d43e7e1b9ec1ea8d09f47dfb2e323a466ca76e086798f"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/website-deployment.json",
+      "bytes": 628,
+      "sha256": "89e1cc4368b72dd2b031d39d8f9a1d3bb3caac320143a71b79ff9b3e5d0eb8b3"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/website-request.json",
+      "bytes": 313,
+      "sha256": "53d659f71816cb5c7f05f0108e955d29a3e5537526689f8488288663611194ab"
+    }
+  ]
+}

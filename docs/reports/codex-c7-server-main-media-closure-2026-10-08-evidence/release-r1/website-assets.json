@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-10-09T01:12:54.729Z",
+  "rows": [
+    {
+      "origin": "https://rorasocial.com",
+      "entry": "/assets/index-CmlulDSJ.js",
+      "bytes": 4198170,
+      "sha256": "91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"
+    },
+    {
+      "origin": "https://app.rorasocial.com",
+      "entry": "/assets/index-CmlulDSJ.js",
+      "bytes": 4198170,
+      "sha256": "91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"
+    }
+  ]
+}

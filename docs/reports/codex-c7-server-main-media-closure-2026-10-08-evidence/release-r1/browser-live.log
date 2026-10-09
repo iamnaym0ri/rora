@@ -1,0 +1,67 @@
+
+Running 16 tests using 1 worker
+
+(node:808953) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:808953) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/inbox-swipe-c7.spec.ts:23:5 › empty and first-load inbox sections remain swipeable without late-response navigation (8.0s)
+(node:809069) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:809069) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-profile-return-history.spec.ts:230:9 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message theirs) (7.7s)
+  ✓   3 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-profile-return-history.spec.ts:230:9 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message mine) (7.4s)
+  ✓   4 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-profile-return-history.spec.ts:257:7 › Back from a DM participant's profile keeps the conversation › messages that arrived while the profile was open join below without moving the reader (7.2s)
+  ✓   5 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-profile-return-history.spec.ts:287:5 › a shared Verse post and browser Back keep the same reading position (7.6s)
+  ✓   6 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-profile-return-history.spec.ts:310:7 › Older messages load by themselves near the top › no button; nearing the top loads the next page, and the message being read stays where it was (3.4s)
+  ✓   7 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-profile-return-history.spec.ts:330:7 › Older messages load by themselves near the top › opening a conversation asks for nothing older until the reader scrolls (4.9s)
+  ✓   8 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-profile-return-history.spec.ts:338:7 › Older messages load by themselves near the top › page by page to the start of the conversation, then nothing more is asked (4.6s)
+  ✓   9 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-profile-return-history.spec.ts:357:7 › Older messages load by themselves near the top › a page that fails leaves the conversation on screen and offers Try again (6.1s)
+  ✓  10 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-repick-attached.spec.ts:79:7 › re-pick after a restart (C6 option A) › the re-pick input waits in the document; the same file resumes the same operation (2.2s)
+  ✓  11 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-repick-attached.spec.ts:94:7 › re-pick after a restart (C6 option A) › a different file is refused and nothing is sent (3.0s)
+  ✓  12 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-repick-attached.spec.ts:107:7 › a real Send click has one pending row while its response waits (2.3s)
+  ✓  13 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/messages-repick-attached.spec.ts:107:7 › a real Send click has one pending row offline then reconnecting (4.2s)
+  ✓  14 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/startup-reconnect.spec.ts:7:7 › cold unavailable screen retries on reconnect and respects active (4.8s)
+  ✓  15 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/startup-reconnect.spec.ts:7:7 › cold unavailable screen retries on reconnect and respects banned (8.1s)
+  ✓  16 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/startup-reconnect.spec.ts:7:7 › cold unavailable screen retries on reconnect and respects anonymous (8.4s)
+
+
+  1) docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/inbox-swipe-c7.spec.ts:23:5 › empty and first-load inbox sections remain swipeable without late-response navigation
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('#main-inbox-tab-unread')
+    Expected: [32m"[7mtru[27me"[39m
+    Received: [31m"[7mfals[27me"[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('#main-inbox-tab-unread')[22m
+    [2m    9 × locator resolved to <button role="tab" type="button" tabindex="-1" aria-selected="false" class="main-inbox-tab" id="main-inbox-tab-unread" aria-controls="main-inbox-panel">…</button>[22m
+    [2m      - unexpected value "false"[22m
+
+
+      36 |   await expect(page.locator(".main-inbox-empty")).toContainText("You're caught up.");
+      37 |   await swipe(page, "left");
+    > 38 |   await expect(page.locator('#main-inbox-tab-unread')).toHaveAttribute("aria-selected", "true");
+         |                                                        ^
+      39 |   await expect(page.locator(".main-inbox-skeleton-list")).toBeVisible();
+      40 |   await swipe(page, "left");
+      41 |   await expect(page.locator('#main-inbox-tab-requests')).toHaveAttribute("aria-selected", "true");
+        at /home/iamnaym0ri/projects/rora-c7-closure/docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/inbox-swipe-c7.spec.ts:38:56
+
+    Error Context: ../../../../tmp/rora-c7-live-playwright/inbox-swipe-c7-empty-and-f-10f7d-ut-late-response-navigation/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/rora-c7-live-playwright/inbox-swipe-c7-empty-and-f-10f7d-ut-late-response-navigation/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/rora-c7-live-playwright/inbox-swipe-c7-empty-and-f-10f7d-ut-late-response-navigation/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/inbox-swipe-c7.spec.ts:23:5 › empty and first-load inbox sections remain swipeable without late-response navigation
+  15 passed (1.6m)

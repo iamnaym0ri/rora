@@ -1,0 +1,28 @@
+{
+  "sharedSourceParity": true,
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "frontend_tree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "artifactHashesMustMatchBetweenPlatforms": false,
+  "reason": "Android release-origin debug APK and iOS native-trial Debug/Release builds have intentional platform/profile/toolchain differences. Each device verifies its own installed artifact and preserved data against its exact-R build.",
+  "android": {
+    "receiptHead": "223c64e77252f77b69a471f54432257feb3a46f9",
+    "status": "C7_ANDROID_INSTALLED",
+    "preflight": "PASS",
+    "dataPreserved": true,
+    "build": "pr-10",
+    "apkSha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
+    "webManifestSha256": "027a2a4465dfd5ca573bc3ad01b8c0870cd31bc0d8703dd1d2f8ab2bb71b0ee7",
+    "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
+  },
+  "ios": {
+    "receiptHead": "69f0a4371ac29754b86fefc414f4ec2be4656218",
+    "status": "C7_IOS_INSTALLED",
+    "preflight": "PASS",
+    "dataPreserved": true,
+    "appBinarySha256": "a6252d46665d4a4b0c74c8144a268033dc5cde6f60baa99cbb415d305de66e85",
+    "webManifestSha256": "c3872537b10e231540c73718fea5433224b0b52710fa744528280ea46c69f4b3",
+    "signerSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "apsEnvironment": "development"
+  }
+}

@@ -1,0 +1,376 @@
+import { expect, test, type Page } from "./guarded-fixture";
+import { mockAuthenticatedApi, waitForAppReady } from "./helpers";
+
+// 8B Main closure (iPhone on common B 6397f654; the same shared code runs on
+// Android): with 120 messages loaded (two older pages) and the view parked
+// mid-history, the participant's profile and Back from it showed only the
+// newest 40, at scrollTop 0. The profile is its own route, so Messages
+// unmounts; coming back, every loaded page, the older history still to load
+// and the message being read must be where they were, with no "Loading" in
+// between.
+//
+// Older pages load by themselves as the reader nears the top (owner,
+// 2026-10-05: no "Load older" button; useMessageScroll, olderHistory.js). Run
+// it in WebKit too (--browser=webkit): WebKit has no scroll anchoring, so a
+// page landing above the reader moves them unless the app puts the message
+// being read back.
+//
+// The thread answers like the server (messagingModel.js getThreadFromDb):
+// newest page first, `nextBefore` = `<created_at>|<id>` while older history
+// remains, `since` returning what is newer than a composite cursor.
+
+const THREAD = "thread-main-1";
+const SELF = 1001;
+const PEER = 2002;
+const FIRST_ID = 5001;
+const TOTAL = 200;
+const LOADED = 120;
+
+type Row = {
+  id: number;
+  threadId: string;
+  senderId: number;
+  body: string;
+  attachments: never[];
+  meta: Record<string, unknown>;
+  createdAt: string;
+};
+type ThreadServer = {
+  rows: Row[];
+  requests: Array<{ limit: number; before: string | null; since: string | null }>;
+  // Older pages answer this much later (to look at the list while one loads),
+  // and the next `failOlder` of them fail.
+  olderDelayMs: number;
+  failOlder: number;
+};
+
+function row(index: number, senderId: number): Row {
+  const id = FIRST_ID + index;
+  // Bodies of different lengths, so rows differ in height.
+  const words = Array.from({ length: 3 + ((index * 7) % 23) }, (_, word) => `word${word}`).join(" ");
+  return {
+    id,
+    threadId: THREAD,
+    senderId,
+    body: `msg ${id} ${words}`,
+    attachments: [],
+    meta: {},
+    createdAt: new Date(Date.UTC(2026, 9, 5, 6, 0, 0) + index * 60_000).toISOString(),
+  };
+}
+
+const cursorOf = (r: Row) => `${r.createdAt}|${r.id}`;
+function parseCursor(cursor: string) {
+  const bar = cursor.lastIndexOf("|");
+  return bar < 0 ? { at: Date.parse(cursor), id: null } : { at: Date.parse(cursor.slice(0, bar)), id: Number(cursor.slice(bar + 1)) };
+}
+function olderThan(r: Row, cursor: { at: number; id: number | null }) {
+  const at = Date.parse(r.createdAt);
+  return at < cursor.at || (at === cursor.at && cursor.id != null && r.id < cursor.id);
+}
+function newerThan(r: Row, cursor: { at: number; id: number | null }) {
+  const at = Date.parse(r.createdAt);
+  return at > cursor.at || (at === cursor.at && cursor.id != null && r.id > cursor.id);
+}
+
+async function mockLongThread(page: Page, { newestMine, sharedPost = false }: { newestMine: boolean; sharedPost?: boolean }): Promise<ThreadServer> {
+  const server: ThreadServer = {
+    rows: Array.from({ length: TOTAL }, (_, index) => row(index, index === TOTAL - 1 ? (newestMine ? SELF : PEER) : (index % 3 === 0 ? SELF : PEER))),
+    requests: [],
+    olderDelayMs: 0,
+    failOlder: 0,
+  };
+  if (sharedPost) server.rows[110].meta = { type: "shared_content", sharedContent: {
+    contentType: "post", contentId: "1380", verseType: "aesthetics", verseId: 501,
+    caption: "[8B test] shared navigation", ownerName: "Fixture", media: [],
+  } };
+  await page.route("**/rora/realtime/**", (route) => route.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  await page.route(`**/rora/main/messages/threads/${THREAD}?**`, async (route) => {
+    const url = new URL(route.request().url());
+    const limit = Math.max(1, Math.min(Number(url.searchParams.get("limit")) || 60, 200));
+    const before = url.searchParams.get("before");
+    const since = url.searchParams.get("since");
+    server.requests.push({ limit, before, since });
+    const fulfill = (body: unknown) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+    if (since) {
+      const newer = server.rows.filter((r) => newerThan(r, parseCursor(since)));
+      const pageRows = newer.slice(0, limit);
+      const newest = pageRows[pageRows.length - 1];
+      return fulfill({ messages: pageRows, pagination: { hasMore: newer.length > limit, nextSince: newest ? cursorOf(newest) : null, limit } });
+    }
+    if (before && server.olderDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, server.olderDelayMs));
+    if (before && server.failOlder > 0) {
+      server.failOlder -= 1;
+      return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ message: "temporarily unavailable" }) });
+    }
+    const pool = before ? server.rows.filter((r) => olderThan(r, parseCursor(before))) : server.rows;
+    const newestFirst = [...pool].reverse();
+    const hasMore = newestFirst.length > limit;
+    const pageRows = newestFirst.slice(0, limit);
+    const oldest = pageRows[pageRows.length - 1];
+    return fulfill({ messages: pageRows.reverse(), pagination: { hasMore, nextBefore: hasMore && oldest ? cursorOf(oldest) : null, limit } });
+  });
+  return server;
+}
+
+async function mockPeerProfile(page: Page) {
+  await page.route("**/rora/main/pullUser", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ fUser: { id: PEER, username: "leahspikes", name: "leah spikes", canOpenProfile: true } }),
+  }));
+  await page.route("**/rora/main/profile/resolve/leahspikes", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ userId: PEER, canonicalUsername: "leahspikes", isPrivate: false }),
+  }));
+  await page.route(`**/rora/main/profile/${PEER}**`, (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      core: { userId: PEER, id: PEER, username: "leahspikes", name: "leah spikes", profileVisibility: "public" },
+      banner: {},
+      content: { items: [], hasMore: false, nextCursor: null },
+      savedContent: { items: [], hasMore: false, nextCursor: null },
+      verses: [],
+      socialCounts: { followers: 0, following: 0, friends: 0 },
+    }),
+  }));
+}
+
+// What is on screen, read the same way before and after (and on code from
+// before the fix): rows, the first loaded message, the scroll offset, and the
+// first message in view with where its top sits.
+async function readView(page: Page) {
+  return page.evaluate(() => {
+    const scroller = document.querySelector(".main-chat-body") as HTMLElement;
+    const top = scroller.getBoundingClientRect().top;
+    const rows = [...scroller.querySelectorAll("article.main-chat-row")];
+    const idOf = (node: Element | undefined) => (node?.querySelector(".main-chat-text")?.textContent || "").match(/msg (\d+)/)?.[1] || null;
+    const inView = rows.find((node) => node.getBoundingClientRect().bottom > top);
+    return {
+      count: rows.length,
+      firstId: idOf(rows[0]),
+      lastId: idOf(rows[rows.length - 1]),
+      scrollTop: Math.round(scroller.scrollTop),
+      anchorId: idOf(inView),
+      anchorOffset: inView ? Math.round(inView.getBoundingClientRect().top - top) : null,
+      older: scroller.querySelector(".main-chat-older")?.getAttribute("data-older") ?? null,
+      loadOlderButton: Boolean([...scroller.querySelectorAll("button")].find((node) => /load older/i.test(node.textContent || ""))),
+    };
+  });
+}
+
+async function openLongConversation(page: Page, newestMine: boolean, sharedPost = false) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockAuthenticatedApi(page, { useDefaultTabletMessages: true, usePinnedWorkbenchFixture: true });
+  await mockPeerProfile(page);
+  const server = await mockLongThread(page, { newestMine, sharedPost });
+  await page.goto("/main/messages");
+  await waitForAppReady(page, ".main-messages-section.is-phone-messages");
+  await page.locator(".main-thread-list .main-thread-row").first().click();
+  await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+  const rows = page.locator(".main-chat-body article.main-chat-row");
+  await expect(rows).toHaveCount(40);
+  await scrollToTop(page);
+  await expect(rows).toHaveCount(80);
+  await scrollToTop(page);
+  await expect(rows).toHaveCount(LOADED);
+  // Parked mid-history, more than a screen below the top, where nothing older
+  // is asked for.
+  await scrollConversation(page, PARKED);
+  await page.waitForTimeout(400);
+  await expect(rows).toHaveCount(LOADED);
+  return server;
+}
+
+const PARKED = 2000;
+
+// The reader scrolling (or flinging) to the top of the list.
+async function scrollToTop(page: Page) {
+  await scrollConversation(page, 0);
+}
+
+async function scrollConversation(page: Page, top: number) {
+  const scroller = page.locator(".main-chat-body");
+  await scroller.hover();
+  const current = await scroller.evaluate((node) => node.scrollTop);
+  // A real wheel gesture cancels the opening smooth scroll, as a finger
+  // does. Assigning scrollTop alone never told the hook the reader took over.
+  await page.mouse.wheel(0, top - current);
+}
+
+async function profileRoundTrip(page: Page, server: ThreadServer, { arriveMeanwhile = 0 } = {}) {
+  await page.locator(".main-chat-head-profile-link").click();
+  await expect(page).toHaveURL(/\/profile\/leahspikes/);
+  for (let index = 0; index < arriveMeanwhile; index += 1) server.rows.push(row(server.rows.length, PEER));
+  const requestsBefore = server.requests.length;
+  // Any "Loading" in the conversation from here on is recorded.
+  await page.evaluate(() => {
+    const flag = window as unknown as { __threadLoadingSeen: boolean };
+    flag.__threadLoadingSeen = false;
+    new MutationObserver(() => {
+      if (document.querySelector(".main-chat-body .main-empty-state")) flag.__threadLoadingSeen = true;
+    }).observe(document.body, { subtree: true, childList: true });
+  });
+  await page.getByRole("button", { name: "Back from profile" }).click();
+  await expect(page).toHaveURL(/\/main\/messages/);
+  await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+  // The quiet reread lands and the 2 s settle window passes.
+  await page.waitForTimeout(2600);
+  return {
+    view: await readView(page),
+    loadingSeen: await page.evaluate(() => (window as unknown as { __threadLoadingSeen: boolean }).__threadLoadingSeen),
+    rereads: server.requests.slice(requestsBefore).filter((request) => !request.before && !request.since),
+  };
+}
+
+test.describe("Back from a DM participant's profile keeps the conversation", () => {
+  for (const newestMine of [false, true]) {
+    test(`all ${LOADED} loaded messages, the older history still to load and the place being read come back (newest message ${newestMine ? "mine" : "theirs"})`, async ({ page }) => {
+      const server = await openLongConversation(page, newestMine);
+      const left = await readView(page);
+      expect(left.count).toBe(LOADED);
+      expect(left.scrollTop).toBe(PARKED);
+
+      const back = await profileRoundTrip(page, server);
+      expect.soft(back.view.count, "every loaded page is back").toBe(LOADED);
+      expect.soft(back.view.firstId, "the oldest loaded message is back").toBe(left.firstId);
+      expect.soft(back.view.anchorId, "the message being read is in view").toBe(left.anchorId);
+      expect.soft(Math.abs(Number(back.view.anchorOffset) - Number(left.anchorOffset)), "where it sat").toBeLessThanOrEqual(1);
+      expect.soft(Math.abs(back.view.scrollTop - left.scrollTop), `scrollTop ${left.scrollTop} -> ${back.view.scrollTop}`).toBeLessThanOrEqual(1);
+      expect.soft(back.view.older, "older history is still there to load").toBe("more");
+      expect.soft(back.view.loadOlderButton, "no Load older button").toBe(false);
+      expect.soft(back.loadingSeen, "no Loading for a conversation just seen").toBe(false);
+      expect.soft(back.rereads.map((request) => request.limit), "the refresh rereads everything shown").toEqual([LOADED]);
+      expect(test.info().errors).toHaveLength(0);
+
+      // Older history goes on from where the loaded history ended, with the
+      // server's own cursor.
+      const oldestLoaded = server.rows.find((r) => String(r.id) === left.firstId) as Row;
+      await scrollToTop(page);
+      await expect(page.locator(".main-chat-body article.main-chat-row")).toHaveCount(LOADED + 40);
+      expect(server.requests.filter((request) => request.before).at(-1)?.before).toBe(cursorOf(oldestLoaded));
+    });
+  }
+
+  test("messages that arrived while the profile was open join below without moving the reader", async ({ page }) => {
+    const server = await openLongConversation(page, false);
+    const left = await readView(page);
+    const back = await profileRoundTrip(page, server, { arriveMeanwhile: 3 });
+    expect.soft(back.view.count).toBe(LOADED + 3);
+    expect.soft(back.view.firstId).toBe(left.firstId);
+    expect.soft(back.view.lastId).toBe(String(FIRST_ID + TOTAL + 2));
+    expect.soft(back.view.anchorId).toBe(left.anchorId);
+    expect.soft(Math.abs(Number(back.view.anchorOffset) - Number(left.anchorOffset))).toBeLessThanOrEqual(1);
+    expect.soft(back.loadingSeen).toBe(false);
+    expect(test.info().errors).toHaveLength(0);
+  });
+});
+
+// Opens the long conversation on its newest 40, at the bottom.
+async function openNewest(page: Page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockAuthenticatedApi(page, { useDefaultTabletMessages: true, usePinnedWorkbenchFixture: true });
+  await mockPeerProfile(page);
+  const server = await mockLongThread(page, { newestMine: false });
+  await page.goto("/main/messages");
+  await waitForAppReady(page, ".main-messages-section.is-phone-messages");
+  await page.locator(".main-thread-list .main-thread-row").first().click();
+  await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+  await expect(page.locator(".main-chat-body article.main-chat-row")).toHaveCount(40);
+  return server;
+}
+
+const olderRequests = (server: ThreadServer) => server.requests.filter((request) => request.before);
+
+test("a shared Verse post and browser Back keep the same reading position", async ({ page }) => {
+  await openLongConversation(page, false, true);
+  const card = page.locator('[data-message-id="5111"] .shared-post-card');
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const before = await readView(page);
+  const index = await page.evaluate(() => history.state.idx);
+  expect(Number.isFinite(index)).toBe(true);
+  await card.click();
+  await page.getByRole("button", { name: "Open post", exact: true }).click();
+  await expect(page).toHaveURL(/\/verse\/aesthetics/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/main\/messages/);
+  await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+  await page.waitForTimeout(2600);
+  const after = await readView(page);
+  expect(after.count).toBe(before.count);
+  expect(after.anchorId).toBe(before.anchorId);
+  expect(Math.abs(Number(after.anchorOffset) - Number(before.anchorOffset))).toBeLessThanOrEqual(1);
+  expect(Math.abs(after.scrollTop - before.scrollTop)).toBeLessThanOrEqual(1);
+});
+
+test.describe("Older messages load by themselves near the top", () => {
+  test("no button; nearing the top loads the next page, and the message being read stays where it was", async ({ page }) => {
+    const server = await openNewest(page);
+    const rows = page.locator(".main-chat-body article.main-chat-row");
+    await expect(page.getByRole("button", { name: /load older/i })).toHaveCount(0);
+    server.olderDelayMs = 700;
+    // Within a screen of the top, not at it: the page is asked for before the
+    // reader gets there.
+    await scrollConversation(page, 300);
+    await expect(page.locator(".main-chat-older")).toHaveAttribute("data-older", "loading");
+    await expect(page.locator(".main-chat-older")).toContainText("Loading older messages");
+    const before = await readView(page);
+    expect(before.count).toBe(40);
+    await expect(rows).toHaveCount(80);
+    const after = await readView(page);
+    expect(after.anchorId, "the same message is in view").toBe(before.anchorId);
+    expect(Math.abs(Number(after.anchorOffset) - Number(before.anchorOffset)), `it sat at ${before.anchorOffset}, now ${after.anchorOffset}`).toBeLessThanOrEqual(1);
+    expect(after.scrollTop, "the view moved down by the page's height").toBeGreaterThan(before.scrollTop + 1000);
+    expect(olderRequests(server)).toHaveLength(1);
+  });
+
+  test("opening a conversation asks for nothing older until the reader scrolls", async ({ page }) => {
+    const server = await openNewest(page);
+    await page.waitForTimeout(2600);
+    expect(olderRequests(server)).toHaveLength(0);
+    const view = await readView(page);
+    expect(view.older).toBe("more");
+  });
+
+  test("page by page to the start of the conversation, then nothing more is asked", async ({ page }) => {
+    const server = await openNewest(page);
+    const rows = page.locator(".main-chat-body article.main-chat-row");
+    for (const count of [80, 120, 160, TOTAL]) {
+      await scrollToTop(page);
+      await expect(rows).toHaveCount(count);
+    }
+    const asked = olderRequests(server).length;
+    expect(asked).toBe(4);
+    // Each page from exactly where the loaded history ended.
+    expect(olderRequests(server).map((request) => request.before)).toEqual([160, 120, 80, 40].map((n) => cursorOf(server.rows[n])));
+    await scrollToTop(page);
+    await page.waitForTimeout(600);
+    expect(olderRequests(server)).toHaveLength(asked);
+    await expect(page.locator(".main-chat-older")).toHaveCount(0);
+    const view = await readView(page);
+    expect(view.firstId).toBe(String(FIRST_ID));
+  });
+
+  test("a page that fails leaves the conversation on screen and offers Try again", async ({ page }) => {
+    const server = await openNewest(page);
+    const rows = page.locator(".main-chat-body article.main-chat-row");
+    server.failOlder = 1;
+    await scrollToTop(page);
+    await expect(page.locator(".main-chat-older")).toHaveAttribute("data-older", "failed");
+    await expect(page.locator(".main-chat-older")).toContainText("Couldn’t load older messages.");
+    await expect(rows).toHaveCount(40);
+    await expect(page.locator(".main-chat-body .main-empty-state")).toHaveCount(0);
+    // Not asked again by scrolling alone after a failure.
+    await scrollConversation(page, 200);
+    await scrollToTop(page);
+    await page.waitForTimeout(600);
+    expect(olderRequests(server)).toHaveLength(1);
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(rows).toHaveCount(80);
+    expect(olderRequests(server)).toHaveLength(2);
+    await expect(page.locator(".main-chat-older")).toHaveAttribute("data-older", "more");
+  });
+});

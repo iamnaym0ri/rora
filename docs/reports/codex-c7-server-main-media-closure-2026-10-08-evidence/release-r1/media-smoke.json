@@ -1,0 +1,249 @@
+{
+  "batch": "RORA-C7-20261008",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "candidate_revision": 1,
+  "started_at": "2026-10-09T01:13:06.033Z",
+  "scope": {
+    "sender": 50,
+    "recipient": 64,
+    "thread": 208,
+    "livePhoneWindow": false
+  },
+  "cases": [
+    {
+      "label": "image",
+      "operation_prefix": "68e48c93",
+      "unread_before": 2,
+      "send_status": 201,
+      "message_id": 310,
+      "send_ms": 1431,
+      "sender_send_admission": "checking",
+      "held_before": {
+        "state": "checking",
+        "released_at": null
+      },
+      "held_after": {
+        "state": "checking",
+        "released_at": null
+      },
+      "sender_thread_admission": "checking",
+      "sender_thread_preview_admission": "checking",
+      "sender_rail": {
+        "status": 200,
+        "contains_held_preview": false,
+        "prior_preview_admission": "released",
+        "contract": "Rail previews include delivered messages only; held first deliveries do not reorder the rail."
+      },
+      "recipient_visible_while_held": false,
+      "held_media": {
+        "status": 404,
+        "type": "application/json; charset=utf-8",
+        "range": null,
+        "bytes": 38,
+        "sha256": "9adadbe4104e4784657aaa88344c742a56673ccc8864ea5e3567a99bb5db733a"
+      },
+      "held_range": {
+        "status": 404,
+        "type": "application/json; charset=utf-8",
+        "range": null,
+        "bytes": 38,
+        "sha256": "9adadbe4104e4784657aaa88344c742a56673ccc8864ea5e3567a99bb5db733a"
+      },
+      "held_anonymous": {
+        "status": 404,
+        "type": "application/json; charset=utf-8",
+        "range": null,
+        "bytes": 38,
+        "sha256": "9adadbe4104e4784657aaa88344c742a56673ccc8864ea5e3567a99bb5db733a"
+      },
+      "held_effects": {
+        "messages": 1,
+        "receipts": 1,
+        "outbox": 0,
+        "inbox": 0,
+        "notification_jobs": 0,
+        "visible_at": null,
+        "outbox_rows": []
+      },
+      "unread_while_held": 2,
+      "final_admission": {
+        "state": "released",
+        "action": "release",
+        "admitted_at": "2026-10-09T01:13:09.969Z",
+        "released_at": "2026-10-09T01:13:14.832Z"
+      },
+      "recipient_visible": true,
+      "recipient_admission_exposed": false,
+      "sender_final_admission": "released",
+      "sender_rail_final_admission": "released",
+      "released_media": {
+        "status": 200,
+        "type": "image/png",
+        "range": null,
+        "bytes": 2518,
+        "sha256": "a9561c5ccb6a0351ea038ca904c76826655936560d96d3515015e7f4397e3e77"
+      },
+      "released_anonymous": {
+        "status": 404,
+        "type": "application/json; charset=utf-8",
+        "range": null,
+        "bytes": 38,
+        "sha256": "9adadbe4104e4784657aaa88344c742a56673ccc8864ea5e3567a99bb5db733a"
+      },
+      "final_effects": {
+        "messages": 1,
+        "receipts": 1,
+        "outbox": 1,
+        "inbox": 1,
+        "notification_jobs": 1,
+        "visible_at": "2026-10-09T01:13:14.832Z",
+        "outbox_rows": [
+          {
+            "id": "21",
+            "done_at": "2026-10-09T01:13:15.543Z",
+            "attempts": 1,
+            "effect_names": [
+              "deliver",
+              "reopen_seats",
+              "signal_unread"
+            ]
+          }
+        ]
+      },
+      "unread_after": 3,
+      "admission_to_release_ms": 4863,
+      "status": "PASS"
+    },
+    {
+      "label": "video",
+      "operation_prefix": "7b453b52",
+      "unread_before": 3,
+      "send_status": 201,
+      "message_id": 311,
+      "send_ms": 1171,
+      "sender_send_admission": "checking",
+      "held_before": {
+        "state": "checking",
+        "released_at": null
+      },
+      "held_after": {
+        "state": "checking",
+        "released_at": null
+      },
+      "sender_thread_admission": "checking",
+      "sender_thread_preview_admission": "checking",
+      "sender_rail": {
+        "status": 200,
+        "contains_held_preview": false,
+        "prior_preview_admission": "released",
+        "contract": "Rail previews include delivered messages only; held first deliveries do not reorder the rail."
+      },
+      "recipient_visible_while_held": false,
+      "held_media": {
+        "status": 404,
+        "type": "application/json; charset=utf-8",
+        "range": null,
+        "bytes": 38,
+        "sha256": "9adadbe4104e4784657aaa88344c742a56673ccc8864ea5e3567a99bb5db733a"
+      },
+      "held_range": {
+        "status": 404,
+        "type": "application/json; charset=utf-8",
+        "range": null,
+        "bytes": 38,
+        "sha256": "9adadbe4104e4784657aaa88344c742a56673ccc8864ea5e3567a99bb5db733a"
+      },
+      "held_anonymous": {
+        "status": 404,
+        "type": "application/json; charset=utf-8",
+        "range": null,
+        "bytes": 38,
+        "sha256": "9adadbe4104e4784657aaa88344c742a56673ccc8864ea5e3567a99bb5db733a"
+      },
+      "held_effects": {
+        "messages": 1,
+        "receipts": 1,
+        "outbox": 0,
+        "inbox": 0,
+        "notification_jobs": 0,
+        "visible_at": null,
+        "outbox_rows": []
+      },
+      "unread_while_held": 3,
+      "final_admission": {
+        "state": "released",
+        "action": "release",
+        "admitted_at": "2026-10-09T01:13:18.247Z",
+        "released_at": "2026-10-09T01:13:30.140Z"
+      },
+      "recipient_visible": true,
+      "recipient_admission_exposed": false,
+      "sender_final_admission": "released",
+      "sender_rail_final_admission": "released",
+      "released_media": {
+        "status": 206,
+        "type": "video/mp4",
+        "range": "bytes 0-1023/12872",
+        "bytes": 1024,
+        "sha256": "9fa6290c388db70dff2402c0985aa119d3a1f3db798ce207889ecc82fc948f77"
+      },
+      "released_anonymous": {
+        "status": 404,
+        "type": "application/json; charset=utf-8",
+        "range": null,
+        "bytes": 38,
+        "sha256": "9adadbe4104e4784657aaa88344c742a56673ccc8864ea5e3567a99bb5db733a"
+      },
+      "final_effects": {
+        "messages": 1,
+        "receipts": 1,
+        "outbox": 1,
+        "inbox": 1,
+        "notification_jobs": 1,
+        "visible_at": "2026-10-09T01:13:30.140Z",
+        "outbox_rows": [
+          {
+            "id": "22",
+            "done_at": "2026-10-09T01:13:31.084Z",
+            "attempts": 1,
+            "effect_names": [
+              "deliver",
+              "reopen_seats",
+              "signal_unread"
+            ]
+          }
+        ]
+      },
+      "unread_after": 4,
+      "admission_to_release_ms": 11893,
+      "status": "PASS"
+    }
+  ],
+  "sessionsRemoved": true,
+  "fixtureAccounts": [
+    {
+      "id": 50,
+      "role": "user",
+      "is_minor": false,
+      "attached": 0
+    },
+    {
+      "id": 64,
+      "role": "user",
+      "is_minor": false,
+      "attached": 0
+    }
+  ],
+  "status": "PASS",
+  "session_cleanup": [
+    {
+      "user_id": 50,
+      "removed": true
+    },
+    {
+      "user_id": 64,
+      "removed": true
+    }
+  ],
+  "finished_at": "2026-10-09T01:13:34.098Z"
+}

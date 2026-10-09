@@ -1,0 +1,18 @@
+{
+  "fixtures": [
+    {
+      "name": "smoke.png",
+      "bytes": 2187,
+      "sha256": "abb0d4f5818be72a98ec0a21ac68f092b61a7b92df652d1d4085decd878e345e",
+      "description": "Generated solid-color raster, no people"
+    },
+    {
+      "name": "smoke.mp4",
+      "bytes": 12872,
+      "sha256": "d8ea4ec24fe1871f297fc80e7956efe2c6fd52d2250c4dc1e3f95a24f2333c02",
+      "description": "Existing generated ffmpeg testsrc: 4.2 seconds, 160x120,10fps; no people, no audio",
+      "original_sha256": "452cb3ca4139a5d67a1adb849d3ca49cebbf4051f17db9ffa09c6147373c16a3",
+      "container_note": "Added valid ISO-BMFF free box to existing synthetic clip; frames unchanged, new digest exercises first analysis rather than owner reuse."
+    }
+  ]
+}

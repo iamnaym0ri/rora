@@ -1,0 +1,73 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e4]:
+  - banner [ref=e5]:
+    - generic [ref=e6]:
+      - paragraph [ref=e9]: Rora.Joined
+      - generic [ref=e10]:
+        - button "Open Search your joined verses" [ref=e11] [cursor=pointer]:
+          - img [ref=e12]
+        - combobox [disabled]
+        - button "Open inbox" [expanded] [active] [ref=e15] [cursor=pointer]:
+          - img [ref=e16]
+        - button "Open menu" [ref=e19] [cursor=pointer]:
+          - img [ref=e20]
+  - button "Close inbox" [ref=e25] [cursor=pointer]
+  - complementary "Main inbox" [ref=e26]:
+    - generic [ref=e27]:
+      - generic [ref=e28]:
+        - generic [ref=e29]:
+          - heading "Inbox" [level=3] [ref=e30]
+          - paragraph [ref=e31]: Rora Main
+        - generic [ref=e32]:
+          - button "Mark all read" [disabled] [ref=e33] [cursor=pointer]
+          - button "Refresh inbox" [ref=e34] [cursor=pointer]:
+            - img [ref=e35]
+          - button "Close inbox" [ref=e40] [cursor=pointer]:
+            - img [ref=e41]
+      - tablist "Inbox filters" [ref=e45]:
+        - tab "All" [selected] [ref=e46] [cursor=pointer]
+        - tab "Unread 0" [ref=e47] [cursor=pointer]:
+          - text: Unread
+          - generic [ref=e48]: "0"
+        - tab "Requests" [ref=e49] [cursor=pointer]
+        - tab "Content" [ref=e50] [cursor=pointer]
+        - tab "Mentions" [ref=e51] [cursor=pointer]
+        - tab "Social" [ref=e52] [cursor=pointer]
+      - tabpanel "All" [ref=e53]:
+        - generic [ref=e54]:
+          - paragraph [ref=e55]: You're caught up.
+          - generic [ref=e56]: New activity will appear here.
+  - main [ref=e58]:
+    - generic [ref=e60]:
+      - tablist "Verse hub sections" [ref=e61]:
+        - tab "Joined" [selected] [ref=e62] [cursor=pointer]:
+          - img [ref=e63]
+          - generic [ref=e66]: Joined
+        - tab "Library" [ref=e67] [cursor=pointer]:
+          - img [ref=e68]
+          - generic [ref=e71]: Library
+        - tab "Owned" [ref=e72] [cursor=pointer]:
+          - img [ref=e73]
+          - generic [ref=e75]: Owned
+        - tab "Create" [ref=e76] [cursor=pointer]:
+          - img [ref=e77]
+          - generic [ref=e78]: Create
+      - generic [ref=e80]:
+        - strong [ref=e81]: You haven’t joined any verses yet.
+        - generic [ref=e82]: Discover verses to join — they’ll show up here for one-tap entry.
+        - button "Discover verses" [ref=e83] [cursor=pointer]
+  - navigation:
+    - generic [ref=e84]:
+      - button "Feed" [ref=e85] [cursor=pointer]:
+        - img [ref=e86]
+      - button "Messages" [ref=e88] [cursor=pointer]:
+        - img [ref=e89]
+      - button "Verse Hub" [ref=e91] [cursor=pointer]:
+        - img
+      - button "Overview" [ref=e92] [cursor=pointer]:
+        - img [ref=e93]
+      - button "Profile" [ref=e94] [cursor=pointer]:
+        - img [ref=e95]
+```

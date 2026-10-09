@@ -1,0 +1,33 @@
+{
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "candidate_revision": 1,
+  "status": "PASS",
+  "checks": {
+    "productionSourceHealth": "PASS",
+    "websiteAliasesAssets": "PASS",
+    "deployedBrowserUniqueCasesPassed": 16,
+    "browserInitialRun": {
+      "passed": 15,
+      "failed": 1,
+      "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-live.log"
+    },
+    "browserFailureResolution": {
+      "classification": "Harness coordinate timing during opening animation; no runtime failure",
+      "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-provenance.json",
+      "targetedRepeatPasses": 3,
+      "runtimeChanged": false,
+      "redeployed": false
+    },
+    "legalBindingsMatched": 306,
+    "existingMigrationsReadOnlyChecksPassed": 105,
+    "mediaSmoke": "PASS",
+    "temporarySmokeSessionsRemoved": true,
+    "boundedRuntimeLogErrors": 0,
+    "unchangedServiceConfigurations": "PASS",
+    "automaticDeploymentGuards": "PASS"
+  },
+  "source_changes_after_R": false,
+  "release_complete": true,
+  "phone_windows_started": false
+}

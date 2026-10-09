@@ -1,0 +1,33 @@
+{
+  "at_utc": "2026-10-09T01:04:21.246590+00:00",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "revision": 1,
+  "receipts": {
+    "android": {
+      "head": "223c64e77252f77b69a471f54432257feb3a46f9",
+      "preflight": "PASS",
+      "data_preserved": true,
+      "no_active_window": true
+    },
+    "ios": {
+      "head": "69f0a4371ac29754b86fefc414f4ec2be4656218",
+      "preflight": "PASS",
+      "data_preserved": true,
+      "no_active_window": true
+    }
+  },
+  "authorization": "Owner explicitly authorized exact R revision 1 combined API, dispatcher and main website release and coordinated window after final checks; prior hold lifted only for this scope.",
+  "main_expected_before": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+  "automatic_deploys_must_remain_disabled": true,
+  "phone_acceptance_windows": "NOT_STARTED",
+  "rollback": {
+    "source": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+    "api_deployment": "cbf30cc4-2b71-4c9e-b99b-6230747d9cb1",
+    "dispatcher_deployment": "9214ec71-dced-43c0-a05f-b1996d6551d8",
+    "website_deployment_carried": "dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi",
+    "website_entry_rechecked": "/assets/index-Bal0YWJy.js",
+    "scope": "Restore affected API/dispatcher/main website only; preserve admission safety, all 15 existing migrations and worker. Prior owner-label behavior returns on backend rollback."
+  },
+  "source_parity": "Full R/C/frontend tree match; platform artifacts are independently verified and need not have equal hashes."
+}

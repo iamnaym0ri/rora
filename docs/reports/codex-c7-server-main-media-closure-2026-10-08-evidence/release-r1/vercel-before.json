@@ -1,0 +1,285 @@
+{
+  "project": {
+    "id": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "name": "rora",
+    "accountId": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+    "rootDirectory": "rora-frontend",
+    "framework": "vite",
+    "buildCommand": null,
+    "installCommand": null,
+    "nodeVersion": "24.x",
+    "link": {
+      "type": "github",
+      "repo": "rora",
+      "repoId": 1120928789,
+      "org": "iamnaym0ri",
+      "repoOwnerId": 195627314,
+      "gitCredentialId": "cred_e152f55fb0664a9e70407719fa00aed2c582f936",
+      "productionBranch": "main",
+      "sourceless": true,
+      "createdAt": 1766810604370,
+      "updatedAt": 1766810604370,
+      "deployHooks": []
+    },
+    "targets": {
+      "production": {
+        "alias": [
+          "rorasocial.com",
+          "app.rorasocial.com",
+          "rora-iota.vercel.app",
+          "www.rorasocial.com",
+          "rora-joshua-nyamoris-projects.vercel.app",
+          "rora-git-main-joshua-nyamoris-projects.vercel.app"
+        ],
+        "aliasAssigned": 1791412351788,
+        "aliasError": null,
+        "automaticAliases": [
+          "rora-joshua-nyamoris-projects.vercel.app",
+          "rora-git-main-joshua-nyamoris-projects.vercel.app"
+        ],
+        "builds": [],
+        "createdAt": 1791412297820,
+        "createdIn": "sfo1",
+        "creator": {
+          "uid": "n4yPufyq7i9zdLnd6qVvV1wc",
+          "email": "joshuanyomi07@icloud.com",
+          "username": "iamnaym0ri",
+          "githubLogin": "iamnaym0ri"
+        },
+        "deploymentHostname": "rora-4ox9ph8j3-joshua-nyamoris-projects",
+        "forced": false,
+        "id": "dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi",
+        "meta": {
+          "githubCommitAuthorName": "iamnaym0ri",
+          "githubCommitAuthorEmail": "rora.socials77@gmail.com",
+          "githubCommitMessage": "merge: release candidate = media-safety server (a6c22217) + C6 website (server/c6-integration 301af7af)\n\nOne candidate for the coordinated window, so main, the API, the worker and the website\ncome from one commit.\n- Outside rora-frontend and docs: byte-identical to the tested server release a6c22217.\n- rora-frontend: byte-identical to 301af7af, the client the A16 runs as pr-9. It also keeps\n  eight server-only test/config files that C6 lacks (Playwright configs, C0/C4 visual specs,\n  c0MessagingIntegration contract test). No shipped source comes from the server side; the\n  server's C0 Main composer/delete tweaks are superseded by C6, where that surface is retired.\n- shared/legal/release.json: the server's bindings, with C6's hash for VerseGenerateFlow.jsx.\n  306 bindings verify.\n\nChecks on this tree:\n- test:account-state 269/269; test:mobile 202 + 3 skipped.\n- vite build + private-data-plane bundle assertion (0 findings); legal guard 2/2.\n- All three Vercel guards remain deploymentEnabled:false.\n\nCo-Authored-",
+          "githubCommitOrg": "iamnaym0ri",
+          "githubCommitRef": "main",
+          "githubCommitRepo": "rora",
+          "githubCommitSha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+          "githubDeployment": "1",
+          "githubOrg": "iamnaym0ri",
+          "githubRepo": "rora",
+          "githubRepoOwnerType": "User",
+          "githubCommitRepoId": "1120928789",
+          "githubRepoId": "1120928789",
+          "githubRepoVisibility": "private",
+          "githubHost": "github.com",
+          "githubCommitAuthorLogin": "iamnaym0ri",
+          "githubCommitVerification": "unverified",
+          "branchAlias": "rora-git-main-joshua-nyamoris-projects.vercel.app"
+        },
+        "name": "rora",
+        "plan": "hobby",
+        "private": true,
+        "readyState": "READY",
+        "readySubstate": "PROMOTED",
+        "target": "production",
+        "teamId": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+        "type": "LAMBDAS",
+        "url": "rora-4ox9ph8j3-joshua-nyamoris-projects.vercel.app",
+        "userId": "n4yPufyq7i9zdLnd6qVvV1wc",
+        "withCache": false,
+        "buildingAt": 1791412299681,
+        "readyAt": 1791412351449,
+        "previewCommentsEnabled": true,
+        "oidcTokenClaims": {
+          "sub": "owner:joshua-nyamoris-projects:project:rora:environment:production",
+          "iss": "https://oidc.vercel.com/joshua-nyamoris-projects",
+          "scope": "owner:joshua-nyamoris-projects:project:rora:environment:production",
+          "aud": "https://vercel.com/joshua-nyamoris-projects",
+          "owner": "joshua-nyamoris-projects",
+          "owner_id": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+          "project": "rora",
+          "project_id": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+          "environment": "production",
+          "plan": "hobby"
+        }
+      },
+      "preview": {
+        "alias": [
+          "rora-git-android-phase8b-device-9e0b47-joshua-nyamoris-projects.vercel.app"
+        ],
+        "aliasAssigned": 1791268764917,
+        "aliasError": null,
+        "automaticAliases": [
+          "rora-git-android-phase8b-device-9e0b47-joshua-nyamoris-projects.vercel.app"
+        ],
+        "builds": [],
+        "createdAt": 1791268698575,
+        "createdIn": "sfo1",
+        "creator": {
+          "uid": "n4yPufyq7i9zdLnd6qVvV1wc",
+          "email": "joshuanyomi07@icloud.com",
+          "username": "iamnaym0ri",
+          "githubLogin": "iamnaym0ri"
+        },
+        "deploymentHostname": "rora-6nz5ggf8r-joshua-nyamoris-projects",
+        "forced": false,
+        "id": "dpl_9W2bdd5PHwDn7eH3dkxftwkq73tR",
+        "meta": {
+          "githubCommitAuthorName": "iamnaym0ri",
+          "githubCommitAuthorEmail": "rora.socials77@gmail.com",
+          "githubCommitMessage": "docs(product-readiness): C6 prepared locally (unpublished): shared-content return + default-size clipping; Overview fixes simulated on the A16\n\nC6 preparation a60312e6 = C5 + 8ca9fb88 + helper/clip-default with one integrator change (356fafa6: the\nOverview subtitle wraps at its designed 8.8 px instead of shrinking to 7.1 px; measured on the A16 the\nrow and hero do not move). Suites 215/215 and 165 (3 skipped), legal 306, vite build PASS. Builds stay\nfrozen on C5; C6 is published after W_A_DONE. Evidence: scripts/overview-fit-sim.mjs (DOM-only\ninjection into the live page, removed after), runs/overview-fit-sim-pr-8.json.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "githubCommitOrg": "iamnaym0ri",
+          "githubCommitRef": "android/phase8b-device-testing",
+          "githubCommitRepo": "rora",
+          "githubCommitSha": "eb337382b185588a657068ab38467a0b3920b363",
+          "githubDeployment": "1",
+          "githubOrg": "iamnaym0ri",
+          "githubRepo": "rora",
+          "githubRepoOwnerType": "User",
+          "githubCommitRepoId": "1120928789",
+          "githubRepoId": "1120928789",
+          "githubRepoVisibility": "private",
+          "githubHost": "github.com",
+          "githubCommitAuthorLogin": "iamnaym0ri",
+          "githubCommitVerification": "unverified",
+          "repoPushedAt": "1791268694000",
+          "branchAlias": "rora-git-android-phase8b-device-9e0b47-joshua-nyamoris-projects.vercel.app"
+        },
+        "name": "rora",
+        "plan": "hobby",
+        "private": true,
+        "readyState": "READY",
+        "readySubstate": "STAGED",
+        "target": null,
+        "teamId": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+        "type": "LAMBDAS",
+        "url": "rora-6nz5ggf8r-joshua-nyamoris-projects.vercel.app",
+        "userId": "n4yPufyq7i9zdLnd6qVvV1wc",
+        "withCache": false,
+        "buildingAt": 1791268722900,
+        "readyAt": 1791268764711,
+        "previewCommentsEnabled": true,
+        "oidcTokenClaims": {
+          "sub": "owner:joshua-nyamoris-projects:project:rora:environment:preview",
+          "iss": "https://oidc.vercel.com/joshua-nyamoris-projects",
+          "scope": "owner:joshua-nyamoris-projects:project:rora:environment:preview",
+          "aud": "https://vercel.com/joshua-nyamoris-projects",
+          "owner": "joshua-nyamoris-projects",
+          "owner_id": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+          "project": "rora",
+          "project_id": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+          "environment": "preview",
+          "plan": "hobby"
+        }
+      }
+    },
+    "latestDeployments": [
+      {
+        "id": "dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi",
+        "readyState": "READY",
+        "target": "production",
+        "url": "rora-4ox9ph8j3-joshua-nyamoris-projects.vercel.app",
+        "meta": {
+          "githubCommitAuthorName": "iamnaym0ri",
+          "githubCommitAuthorEmail": "rora.socials77@gmail.com",
+          "githubCommitMessage": "merge: release candidate = media-safety server (a6c22217) + C6 website (server/c6-integration 301af7af)\n\nOne candidate for the coordinated window, so main, the API, the worker and the website\ncome from one commit.\n- Outside rora-frontend and docs: byte-identical to the tested server release a6c22217.\n- rora-frontend: byte-identical to 301af7af, the client the A16 runs as pr-9. It also keeps\n  eight server-only test/config files that C6 lacks (Playwright configs, C0/C4 visual specs,\n  c0MessagingIntegration contract test). No shipped source comes from the server side; the\n  server's C0 Main composer/delete tweaks are superseded by C6, where that surface is retired.\n- shared/legal/release.json: the server's bindings, with C6's hash for VerseGenerateFlow.jsx.\n  306 bindings verify.\n\nChecks on this tree:\n- test:account-state 269/269; test:mobile 202 + 3 skipped.\n- vite build + private-data-plane bundle assertion (0 findings); legal guard 2/2.\n- All three Vercel guards remain deploymentEnabled:false.\n\nCo-Authored-",
+          "githubCommitOrg": "iamnaym0ri",
+          "githubCommitRef": "main",
+          "githubCommitRepo": "rora",
+          "githubCommitSha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+          "githubDeployment": "1",
+          "githubOrg": "iamnaym0ri",
+          "githubRepo": "rora",
+          "githubRepoOwnerType": "User",
+          "githubCommitRepoId": "1120928789",
+          "githubRepoId": "1120928789",
+          "githubRepoVisibility": "private",
+          "githubHost": "github.com",
+          "githubCommitAuthorLogin": "iamnaym0ri",
+          "githubCommitVerification": "unverified",
+          "branchAlias": "rora-git-main-joshua-nyamoris-projects.vercel.app"
+        }
+      },
+      {
+        "id": "dpl_HEQbXXKpqdxCPSaQzULBv2x1eHiS",
+        "readyState": "READY",
+        "target": "production",
+        "url": "rora-2l6cvnk62-joshua-nyamoris-projects.vercel.app",
+        "meta": {
+          "reviewedSource": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+          "releaseReason": "Owner-authorized C5 website catch-up before physical acceptance; automatic deployment guards remain enabled",
+          "githubCommitAuthorName": "naym0ri",
+          "githubCommitAuthorEmail": "rora.socials77@gmail.com",
+          "githubCommitMessage": "fix(vercel): disable automatic releases for coordinated handoffs\n\nApply the coordinator's October 6 deployment-control addendum. Add git.deploymentEnabled=false in all three Vercel project roots while preserving existing headers and rewrites. Configuration only; application source, phone builds and backend deployment stay unchanged. Release batches require coordinator selection.",
+          "githubCommitOrg": "iamnaym0ri",
+          "githubCommitRef": "main",
+          "githubCommitRepo": "rora",
+          "githubCommitSha": "e913970e5d3b1c832f7a988f547eb0faa2b8b3f5",
+          "githubDeployment": "1",
+          "githubOrg": "iamnaym0ri",
+          "githubRepo": "rora",
+          "githubRepoOwnerType": "User",
+          "githubCommitRepoId": "1120928789",
+          "githubRepoId": "1120928789",
+          "githubRepoVisibility": "private",
+          "githubHost": "github.com",
+          "githubCommitAuthorLogin": "iamnaym0ri",
+          "githubCommitVerification": "unverified",
+          "branchAlias": "rora-git-main-joshua-nyamoris-projects.vercel.app"
+        }
+      }
+    ]
+  },
+  "deployment": {
+    "id": "dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi",
+    "readyState": "READY",
+    "url": "rora-4ox9ph8j3-joshua-nyamoris-projects.vercel.app",
+    "alias": [
+      "rorasocial.com",
+      "app.rorasocial.com",
+      "rora-iota.vercel.app",
+      "www.rorasocial.com",
+      "rora-joshua-nyamoris-projects.vercel.app",
+      "rora-git-main-joshua-nyamoris-projects.vercel.app"
+    ],
+    "target": "production",
+    "gitSource": {
+      "type": "github",
+      "repoId": 1120928789,
+      "ref": "main",
+      "sha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f"
+    },
+    "meta": {
+      "githubCommitAuthorName": "iamnaym0ri",
+      "githubCommitAuthorEmail": "rora.socials77@gmail.com",
+      "githubCommitMessage": "merge: release candidate = media-safety server (a6c22217) + C6 website (server/c6-integration 301af7af)\n\nOne candidate for the coordinated window, so main, the API, the worker and the website\ncome from one commit.\n- Outside rora-frontend and docs: byte-identical to the tested server release a6c22217.\n- rora-frontend: byte-identical to 301af7af, the client the A16 runs as pr-9. It also keeps\n  eight server-only test/config files that C6 lacks (Playwright configs, C0/C4 visual specs,\n  c0MessagingIntegration contract test). No shipped source comes from the server side; the\n  server's C0 Main composer/delete tweaks are superseded by C6, where that surface is retired.\n- shared/legal/release.json: the server's bindings, with C6's hash for VerseGenerateFlow.jsx.\n  306 bindings verify.\n\nChecks on this tree:\n- test:account-state 269/269; test:mobile 202 + 3 skipped.\n- vite build + private-data-plane bundle assertion (0 findings); legal guard 2/2.\n- All three Vercel guards remain deploymentEnabled:false.\n\nCo-Authored-",
+      "githubCommitOrg": "iamnaym0ri",
+      "githubCommitRef": "main",
+      "githubCommitRepo": "rora",
+      "githubCommitSha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+      "githubDeployment": "1",
+      "githubOrg": "iamnaym0ri",
+      "githubRepo": "rora",
+      "githubRepoOwnerType": "User",
+      "githubCommitRepoId": "1120928789",
+      "githubRepoId": "1120928789",
+      "githubRepoVisibility": "private",
+      "githubHost": "github.com",
+      "githubCommitAuthorLogin": "iamnaym0ri",
+      "githubCommitVerification": "unverified",
+      "branchAlias": "rora-git-main-joshua-nyamoris-projects.vercel.app"
+    },
+    "projectSettings": {
+      "buildCommand": null,
+      "devCommand": null,
+      "framework": "vite",
+      "commandForIgnoringBuildStep": "",
+      "installCommand": null,
+      "outputDirectory": null,
+      "speedInsights": {
+        "id": "43SwTWJzg1Jm97il8aSi15x4YGl",
+        "hasData": false,
+        "enabledAt": 1774337188022,
+        "disabledAt": 1789516800000
+      },
+      "webAnalytics": {
+        "id": "nbsUceWfcZ7F56jW0znckKWU3",
+        "enabledAt": 1774337177819
+      },
+      "nodeVersion": "24.x"
+    }
+  }
+}

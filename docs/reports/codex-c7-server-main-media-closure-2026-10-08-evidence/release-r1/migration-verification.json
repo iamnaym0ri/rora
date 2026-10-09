@@ -1,0 +1,643 @@
+{
+  "mode": "verify",
+  "startedAt": "2026-10-09T01:04:44.450Z",
+  "artifacts": {
+    "01_media_admissions": {
+      "sha256": "1b7f978282f274f2835e27c9d24be648e23cda00b4eefeebb1ba881d4e5a48e0",
+      "rollbackSha256": "1346289e2e5406b5760363a0fdfb0ec9dfb697a18300e9cd2d283b2ed599f8ef"
+    },
+    "02_delivery_order": {
+      "sha256": "a04438b18613416c5c70412fade3e0ce8c4f7f3dbef618314ccb80705efc4594",
+      "rollbackSha256": "287f6854f8e3e7f00cafae3b22730baa1bac0f6d4c56de7394931239f68709a8"
+    },
+    "03_delivery_order_backfill": {
+      "sha256": "0231f18ab7ff398901542ce3790389c70fd15be1e06ed0614cb6142aa243ed85",
+      "rollbackSha256": "850ccc37d1a93d1261b7a970634b9c124da11ee2255f253ab8ab95108306cc2b"
+    },
+    "04_admission_holds": {
+      "sha256": "a21373935a93c03da5d79e1958d6ad3b3116c323ff30e4f17b349d760c6894bc",
+      "rollbackSha256": "469363f20d790a8c93986027b72c03ea4e4e63d90079cb8bf1494ae679607a6f"
+    },
+    "05_unread_visibility": {
+      "sha256": "ef75a683e7cd455377534008773139a4e2a2bfebbc8892f62df3f70d0cc96d34",
+      "rollbackSha256": "a6eabd79bdc18e28a71f7a1b0e30997030aa440d914dfc6b7e36fe38b62055ad"
+    },
+    "06_release_outbox": {
+      "sha256": "4161fd3c0bb8d2829fc6d357a3aa280437d5a6793de6413a2e3f4c7e535a198f",
+      "rollbackSha256": "7dfcc8e6f083d8e7c034a7433f61c562bf881faecb161c61705805626a27f31c"
+    },
+    "07_release": {
+      "sha256": "b0a5d2bcadd95c05ef792c78d05c390e113809731d7bd00f7d3670500a652d62",
+      "rollbackSha256": "2a0041b56009cfcb06ddff7e286e957d4392b80ca14682d604be64ba6e993894"
+    },
+    "08_automated_decision": {
+      "sha256": "f11b9d1ecbc1a45616da66bda0f2696175563b5309e29455ac16acef522be288",
+      "rollbackSha256": "d21dd5eb1cee3b488262ce0455c3ce7d55ff5f73d09768dd10e059a83ef515cc"
+    },
+    "09_human_decisions": {
+      "sha256": "bd70d2ec9b846206ed2f9f201125babda06fa58c7d3d2ea5357d06c831d64352",
+      "rollbackSha256": "a8acee0003d142a8eb35f76c34e2d38e1ab526417f3a3ecf3d80efdfe89ec7d4"
+    },
+    "10_operation_cancellation": {
+      "sha256": "28faef68ce3e30d77a4b04f7129bd1e488cc71ff80408bf2e0df1d39ca02f796",
+      "rollbackSha256": "438f63deb41210ffba6e65fe1ac94436f3ce99d5c82f3b0be96bc2127b4ee02a"
+    },
+    "11_screening_results": {
+      "sha256": "f8755829a9d7a458adb60615623443cf036ec6c539647fca0f8ee091d2a5dc7f",
+      "rollbackSha256": "aefcdb1e6433842d96fc95c370736f25748cdfa3ad4cdea90b0a0365d09d9393"
+    },
+    "12_storage_quicktime": {
+      "sha256": "87577816aaf5739061811b171363fadb4c2798553c76f19bfbc3dbc08427185b",
+      "rollbackSha256": "c5ab014e0c411dd1eeb0cec8df92007b1ca13a681077bdeee2fb0d86c5804437"
+    },
+    "13_child_safety": {
+      "sha256": "d40c9b027bd11b18ca9a27d545c2fc814569f6e2b75ecea64f7291b9bfc6647f",
+      "rollbackSha256": "4a3f521f790bdefc7bc2ce30a742dccc137db0d6f383b7d2ef7ef4e01d1df077"
+    },
+    "14_media_worker_role": {
+      "sha256": "b74cc7283c2187cadc0c3e3b2dc81f8089f2f0b8f8d2f105a25ea6940064b536",
+      "rollbackSha256": "336140f2cf80556129efbfdceb83c93f70b6bb32a18b833c2c279f1fdd5d8a78"
+    },
+    "15_stage_lifetime": {
+      "sha256": "c75e82801f75469b3d4fd0824fc8886e031d92c87c2406dcf13cb90a0167e52f",
+      "rollbackSha256": "7b39dd647463d85039cf49c71078ba0dc4776c80d2aee803819df8de0d6590c1"
+    }
+  },
+  "steps": [],
+  "connection": {
+    "db": "postgres",
+    "user": "postgres"
+  },
+  "before": {
+    "01_media_admissions": true,
+    "02_delivery_order": true,
+    "03_delivery_order_backfill": true,
+    "04_admission_holds": true,
+    "05_unread_visibility": true,
+    "06_release_outbox": true,
+    "07_release": true,
+    "08_automated_decision": true,
+    "09_human_decisions": true,
+    "10_operation_cancellation": true,
+    "11_screening_results": true,
+    "12_storage_quicktime": true,
+    "13_child_safety": true,
+    "14_media_worker_role": true,
+    "15_stage_lifetime": true
+  },
+  "recordsBefore": {
+    "media_admissions": 20,
+    "release_outbox_undelivered": 0,
+    "operation_tombstones": 2,
+    "screening_pending_operations": 0,
+    "child_safety_report_submissions": 0,
+    "child_safety_case_provenance": 0,
+    "held_open": 0
+  },
+  "after": {
+    "01_media_admissions": true,
+    "02_delivery_order": true,
+    "03_delivery_order_backfill": true,
+    "04_admission_holds": true,
+    "05_unread_visibility": true,
+    "06_release_outbox": true,
+    "07_release": true,
+    "08_automated_decision": true,
+    "09_human_decisions": true,
+    "10_operation_cancellation": true,
+    "11_screening_results": true,
+    "12_storage_quicktime": true,
+    "13_child_safety": true,
+    "14_media_worker_role": true,
+    "15_stage_lifetime": true
+  },
+  "checks": [
+    {
+      "label": "01_media_admissions present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "02_delivery_order present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "03_delivery_order_backfill present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "04_admission_holds present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "05_unread_visibility present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "06_release_outbox present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "07_release present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "08_automated_decision present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "09_human_decisions present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "10_operation_cancellation present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "11_screening_results present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "12_storage_quicktime present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "13_child_safety present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "14_media_worker_role present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "15_stage_lifetime present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_admissions: RLS on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_admissions: anon and authenticated have no table privilege",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_admissions: service_role SELECT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_admissions: service_role cannot DELETE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_safety_release_outbox: RLS on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_safety_release_outbox: anon and authenticated have no table privilege",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_safety_release_outbox: service_role SELECT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_safety_release_outbox: service_role cannot DELETE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "client_operation_tombstones: RLS on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "client_operation_tombstones: anon and authenticated have no table privilege",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "client_operation_tombstones: service_role SELECT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "client_operation_tombstones: service_role cannot DELETE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_screening_results: RLS on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_screening_results: anon and authenticated have no table privilege",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_screening_results: service_role SELECT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_screening_results: service_role INSERT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_screening_results: service_role UPDATE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_screening_results: service_role cannot DELETE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "child_safety_report_submissions: RLS on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "child_safety_report_submissions: anon and authenticated have no table privilege",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "child_safety_report_submissions: service_role SELECT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "child_safety_report_submissions: service_role cannot DELETE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "media_safety_media_class_v1(text): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_required_capabilities_v1(text[]): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_restricted_codes_v1(): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_revision_v1(jsonb, text): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "dm_thread_unread_counts_v1(bigint, uuid[]): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_claim_release_outbox_v1(text, integer, integer): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_complete_release_outbox_v1(bigint, text): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_fail_release_outbox_v1(bigint, text, text, integer): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_record_release_effect_v1(bigint, text, text): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_release_v1(uuid, text, jsonb): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_admission_restricted_v1(uuid): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_restricted_subject_v1(text, text): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_active_policy_v1(): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_apply_automated_decision_v1(bigint, text, integer, uuid, text, uuid, jsonb): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_claim_jobs_v1(text, integer, text[]): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_fail_job_v1(bigint, text, integer, text, integer, integer): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_human_decision_v1(uuid, uuid, uuid, text, text, text[], boolean, text, text): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "cancel_client_operation_v1(bigint, text, uuid, text): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "prepare_child_safety_report_submission_v1(text, uuid, uuid, uuid, jsonb, text): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "transition_child_safety_report_submission_v1(uuid, text[], text, uuid, uuid, text, jsonb): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_worker_legal_documents_v1(): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "media_safety_record_worker_run_v1(text, text, timestamp with time zone, text, integer, integer, jsonb, text): present, service_role EXECUTE, no anon/authenticated",
+      "ok": true,
+      "detail": "present=true service=true anon=false authenticated=false"
+    },
+    {
+      "label": "no media-safety function is executable by anon or authenticated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "trigger main_messages.thread_commit_order enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger dm_messages.a_thread_commit_order enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger verse_chat_messages.a_thread_commit_order enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger main_messages.a_media_admission enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger main_messages.a_media_admission_record enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger dm_messages.a_media_admission enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger dm_messages.a_media_admission_record enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger verse_chat_messages.a_media_admission enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger verse_chat_messages.a_media_admission_record enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger channel_hub_message_attachments.a_media_admission_attachment enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger media_admissions.media_safety_admission_job enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger media_admissions.media_safety_admission_supersede enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger main_messages.a_client_operation_guard enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "trigger media_screening_results.media_screening_results_touch enabled",
+      "ok": true,
+      "detail": "O"
+    },
+    {
+      "label": "main_messages.visible_at timestamptz",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "dm_messages.visible_at timestamptz",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "verse_chat_messages.visible_at timestamptz",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "every unheld message has a delivery time (03)",
+      "ok": true,
+      "detail": "unfilled=0"
+    },
+    {
+      "label": "bucket rora-media accepts video/quicktime",
+      "ok": true,
+      "detail": "image/*,video/mp4,video/webm,video/quicktime"
+    },
+    {
+      "label": "child_safety_cases.origin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "child_safety_cases.resolved_by",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "child_safety_cases.acknowledged_by",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "child_safety_cases one-open-per-subject index",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "rora_media_worker: no login, no RLS bypass, no superuser/createrole/createdb",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "rora_media_worker EXECUTE media_safety_active_policy_v1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "rora_media_worker EXECUTE media_safety_claim_jobs_v1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "rora_media_worker EXECUTE media_safety_fail_job_v1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "rora_media_worker EXECUTE media_safety_apply_automated_decision_v1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "rora_media_worker EXECUTE media_safety_worker_legal_documents_v1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "rora_media_worker EXECUTE media_safety_record_worker_run_v1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "rora_media_worker has no direct read of media_admissions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "runtime read as service_role (SQL): SELECT media_admissions",
+      "ok": true,
+      "detail": "→ \"20\""
+    },
+    {
+      "label": "runtime read as service_role (SQL): SELECT media_safety_release_outbox",
+      "ok": true,
+      "detail": "→ \"20\""
+    },
+    {
+      "label": "runtime read as service_role (SQL): SELECT client_operation_tombstones",
+      "ok": true,
+      "detail": "→ \"2\""
+    },
+    {
+      "label": "runtime read as service_role (SQL): SELECT media_screening_results",
+      "ok": true,
+      "detail": "→ \"13\""
+    },
+    {
+      "label": "runtime read as service_role (SQL): SELECT child_safety_report_submissions",
+      "ok": true,
+      "detail": "→ \"0\""
+    },
+    {
+      "label": "runtime read as service_role (SQL): media_safety_active_policy_v1() mappingVersion",
+      "ok": true,
+      "detail": "→ null"
+    },
+    {
+      "label": "runtime read as service_role (SQL): dm_thread_unread_counts_v1(0, '{}')",
+      "ok": true,
+      "detail": "→ \"0\""
+    },
+    {
+      "label": "runtime read as service_role (SQL): media_safety_worker_legal_documents_v1()",
+      "ok": true,
+      "detail": "→ \"2\""
+    },
+    {
+      "label": "runtime read through PostgREST with the backend's key: GET media_admissions",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "label": "runtime read through PostgREST with the backend's key: GET media_safety_release_outbox",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "label": "runtime read through PostgREST with the backend's key: GET client_operation_tombstones",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "label": "runtime read through PostgREST with the backend's key: GET media_screening_results",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "label": "runtime read through PostgREST with the backend's key: GET child_safety_report_submissions",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "label": "runtime read through PostgREST with the backend's key: rpc media_safety_active_policy_v1",
+      "ok": true,
+      "detail": "HTTP 200"
+    }
+  ],
+  "finishedAt": "2026-10-09T01:04:56.868Z",
+  "exitCode": 0
+}

@@ -1,0 +1,48 @@
+
+Running 1 test using 1 worker
+
+(node:810471) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:810471) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SWIPE_GEOMETRY {"x":1,"y":-58.89111328125,"width":410,"height":152,"touchY":17.10888671875,"viewportHeight":915,"panelTransform":"matrix(1, 0, 0, 1, 0, -158.426)","targetInList":true,"activeAnimations":[{"state":"running","currentTime":49.908999965883716},{"state":"running","currentTime":49.908999965883716}]}
+  ✘  1 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/inbox-swipe-c7.spec.ts:32:5 › empty and first-load inbox sections remain swipeable without late-response navigation (6.9s)
+
+
+  1) docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/inbox-swipe-c7.spec.ts:32:5 › empty and first-load inbox sections remain swipeable without late-response navigation
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('#main-inbox-tab-unread')
+    Expected: [32m"[7mtru[27me"[39m
+    Received: [31m"[7mfals[27me"[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('#main-inbox-tab-unread')[22m
+    [2m    9 × locator resolved to <button role="tab" type="button" tabindex="-1" aria-selected="false" class="main-inbox-tab" id="main-inbox-tab-unread" aria-controls="main-inbox-panel">…</button>[22m
+    [2m      - unexpected value "false"[22m
+
+
+      45 |   await expect(page.locator(".main-inbox-empty")).toContainText("You're caught up.");
+      46 |   await swipe(page, "left");
+    > 47 |   await expect(page.locator('#main-inbox-tab-unread')).toHaveAttribute("aria-selected", "true");
+         |                                                        ^
+      48 |   await expect(page.locator(".main-inbox-skeleton-list")).toBeVisible();
+      49 |   await swipe(page, "left");
+      50 |   await expect(page.locator('#main-inbox-tab-requests')).toHaveAttribute("aria-selected", "true");
+        at /home/iamnaym0ri/projects/rora-c7-closure/docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/inbox-swipe-c7.spec.ts:47:56
+
+    Error Context: ../../../../tmp/rora-c7-live-playwright/inbox-swipe-c7-empty-and-f-10f7d-ut-late-response-navigation/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/rora-c7-live-playwright/inbox-swipe-c7-empty-and-f-10f7d-ut-late-response-navigation/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/rora-c7-live-playwright/inbox-swipe-c7-empty-and-f-10f7d-ut-late-response-navigation/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/inbox-swipe-c7.spec.ts:32:5 › empty and first-load inbox sections remain swipeable without late-response navigation

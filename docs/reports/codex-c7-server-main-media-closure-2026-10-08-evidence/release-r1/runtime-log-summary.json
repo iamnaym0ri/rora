@@ -1,0 +1,30 @@
+{
+  "at_utc": "2026-10-09T01:18:37.936015+00:00",
+  "scope": "Bounded runtime log review; messages and private fields omitted",
+  "services": [
+    {
+      "service": "api",
+      "lines": 150,
+      "levels": {
+        "info": 150
+      },
+      "error_count": 0,
+      "errors": [],
+      "first_at": "2026-10-09T01:12:58.761508299Z",
+      "last_at": "2026-10-09T01:17:50.231483695Z",
+      "process_messages_present": true
+    },
+    {
+      "service": "dispatcher",
+      "lines": 3,
+      "levels": {
+        "info": 3
+      },
+      "error_count": 0,
+      "errors": [],
+      "first_at": "2026-10-09T01:08:17.749693653Z",
+      "last_at": "2026-10-09T01:08:19.472977902Z",
+      "process_messages_present": true
+    }
+  ]
+}

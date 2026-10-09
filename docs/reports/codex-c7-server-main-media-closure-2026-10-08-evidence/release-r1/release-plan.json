@@ -1,0 +1,42 @@
+{
+  "at_utc": "2026-10-09T01:06:57.171415+00:00",
+  "batch": "RORA-C7-20261008",
+  "candidate_revision": 1,
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "targets": [
+    "Railway API rora",
+    "Railway push dispatcher",
+    "Vercel project rora"
+  ],
+  "changes": [
+    "main verified fast-forward to R",
+    "manual exact-source deployments for the three named targets"
+  ],
+  "migrations": [],
+  "configuration_changes": [],
+  "credential_changes": [],
+  "APNs_environment_changes": [],
+  "automatic_deployments": "remain disabled",
+  "no_phone_window": true,
+  "rollback": {
+    "source": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+    "api_deployment": "cbf30cc4-2b71-4c9e-b99b-6230747d9cb1",
+    "dispatcher_deployment": "9214ec71-dced-43c0-a05f-b1996d6551d8",
+    "website_deployment_carried": "dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi",
+    "website_entry_rechecked": "/assets/index-Bal0YWJy.js",
+    "scope": "Restore affected API/dispatcher/main website only; preserve admission safety, all 15 existing migrations and worker. Prior owner-label behavior returns on backend rollback."
+  },
+  "rollback_method": "If required, exact baseline commit redeploy on affected API/dispatcher; restore existing website production deployment. Preserve admission holds and all existing migrations. Do not deploy worker.",
+  "gates_passed": [
+    "both current installed/preflight receipts",
+    "owner exact-release authorization and window",
+    "full source/tree and native preservation",
+    "legal 306 and carried tests",
+    "migration verification read-only 105/105",
+    "production baseline and Vercel alias target",
+    "Railway 12 services zero triggers and Vercel guards false",
+    "phone-less adult smoke fixtures and thread membership"
+  ],
+  "smoke_scope": "One harmless photo and video, users 50/64, thread208; sender checking on send/thread/list, held access denial, release and authorized bytes/range, outsider denial, one effect set, remove temporary ordinary sessions."
+}

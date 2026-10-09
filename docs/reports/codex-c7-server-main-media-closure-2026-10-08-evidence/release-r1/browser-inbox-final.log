@@ -1,0 +1,20 @@
+
+Running 3 tests using 1 worker
+
+(node:810808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:810808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/inbox-swipe-c7.spec.ts:29:5 › empty and first-load inbox sections remain swipeable without late-response navigation (6.3s)
+(node:810903) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:810903) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/inbox-swipe-c7.spec.ts:29:5 › empty and first-load inbox sections remain swipeable without late-response navigation (6.3s)
+(node:811014) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:811014) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-specs/inbox-swipe-c7.spec.ts:29:5 › empty and first-load inbox sections remain swipeable without late-response navigation (6.2s)
+
+  3 passed (22.4s)
