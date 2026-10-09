@@ -1,0 +1,32 @@
+[2m[WebServer] [22m(node:84504) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 21 tests using 1 worker
+
+(node:84513) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84513) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [webkit] › tests/visual/messages-profile-return-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message theirs) (19.2s)
+  ✓   2 [webkit] › tests/visual/messages-profile-return-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message mine) (11.7s)
+  ✓   3 [webkit] › tests/visual/messages-profile-return-history.spec.ts:257:3 › Back from a DM participant's profile keeps the conversation › messages that arrived while the profile was open join below without moving the reader (11.0s)
+  ✓   4 [webkit] › tests/visual/messages-profile-return-history.spec.ts:287:1 › a shared Verse post and browser Back keep the same reading position (11.7s)
+  ✓   5 [webkit] › tests/visual/messages-profile-return-history.spec.ts:309:1 › Back keeps a partially visible reading row while its media height settles (12.7s)
+  ✓   6 [webkit] › tests/visual/messages-profile-return-history.spec.ts:372:1 › editing a history message keeps the jump button off its action buttons (8.0s)
+  ✓   7 [webkit] › tests/visual/messages-profile-return-history.spec.ts:390:3 › Older messages load by themselves near the top › no button; nearing the top loads the next page, and the message being read stays where it was (5.6s)
+  ✓   8 [webkit] › tests/visual/messages-profile-return-history.spec.ts:410:3 › Older messages load by themselves near the top › opening a conversation asks for nothing older until the reader scrolls (7.0s)
+  ✓   9 [webkit] › tests/visual/messages-profile-return-history.spec.ts:418:3 › Older messages load by themselves near the top › page by page to the start of the conversation, then nothing more is asked (7.6s)
+  ✓  10 [webkit] › tests/visual/messages-profile-return-history.spec.ts:437:3 › Older messages load by themselves near the top › a page that fails leaves the conversation on screen and offers Try again (8.2s)
+  ✓  11 [webkit] › tests/visual/messages-repick-attached.spec.ts:79:3 › re-pick after a restart (C6 option A) › the re-pick input waits in the document; the same file resumes the same operation (4.0s)
+  ✓  12 [webkit] › tests/visual/messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused, then the original resumes the same operation (5.4s)
+  ✓  13 [webkit] › tests/visual/messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row while its response waits (4.5s)
+  ✓  14 [webkit] › tests/visual/messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row offline then reconnecting (5.4s)
+  ✓  15 [webkit] › tests/visual/startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active (3.8s)
+  ✓  16 [webkit] › tests/visual/startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects banned (3.3s)
+  ✓  17 [webkit] › tests/visual/startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects anonymous (3.7s)
+  ✓  18 [webkit] › tests/visual/startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects active (8.5s)
+  ✓  19 [webkit] › tests/visual/startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects banned (8.5s)
+  ✓  20 [webkit] › tests/visual/startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects anonymous (8.4s)
+  ✓  21 [webkit] › tests/visual/startup-reconnect.spec.ts:66:1 › an unreachable reconnect stops retrying within its bounded budget (3.6s)
+
+  21 passed (2.8m)

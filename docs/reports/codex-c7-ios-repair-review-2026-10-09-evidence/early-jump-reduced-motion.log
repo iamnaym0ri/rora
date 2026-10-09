@@ -1,0 +1,49 @@
+[2m[WebServer] [22m(node:85314) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:85316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+EARLY_JUMP_RESULT {"count":120,"firstId":"5081","lastId":"5200","scrollTop":9960,"anchorId":"5193","anchorOffset":-31,"older":"more","loadOlderButton":false}
+EARLY_JUMP_DISTANCE [33m0[39m
+  ✓  1 [webkit] › tests/visual/c7-ios-early-jump.local.spec.ts:459:1 › owner review: early jump after Back releases restored anchor (16.2s)
+(node:85335) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85335) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+EARLY_JUMP_RESULT {"count":120,"firstId":"5081","lastId":"5200","scrollTop":2446,"anchorId":"5107","anchorOffset":-52,"older":"more","loadOlderButton":false}
+EARLY_JUMP_DISTANCE [33m7515[39m
+  ✘  2 [webkit] › tests/visual/c7-ios-early-jump.local.spec.ts:459:1 › owner review: early jump after Back releases restored anchor (12.5s)
+
+
+  1) [webkit] › tests/visual/c7-ios-early-jump.local.spec.ts:459:1 › owner review: early jump after Back releases restored anchor 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m2[39m
+    Received:    [31m7515[39m
+
+      474 |   const distance = await page.locator('.main-chat-body').evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
+      475 |   console.log('EARLY_JUMP_DISTANCE', distance);
+    > 476 |   expect(distance).toBeLessThanOrEqual(2);
+          |                    ^
+      477 | });
+      478 |
+        at /Users/josh/Projects/rora-ios-c7-repair-review/rora-frontend/tests/visual/c7-ios-early-jump.local.spec.ts:476:20
+
+    Error Context: output/playwright/c7/c7-ios-early-jump.local-ow-bde86-ck-releases-restored-anchor-webkit-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7/c7-ios-early-jump.local-ow-bde86-ck-releases-restored-anchor-webkit-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7/c7-ios-early-jump.local-ow-bde86-ck-releases-restored-anchor-webkit-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [webkit] › tests/visual/c7-ios-early-jump.local.spec.ts:459:1 › owner review: early jump after Back releases restored anchor 
+  1 passed (34.0s)

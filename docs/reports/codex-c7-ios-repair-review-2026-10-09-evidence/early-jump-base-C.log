@@ -1,0 +1,21 @@
+[2m[WebServer] [22m(node:85372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:85374) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85374) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+EARLY_JUMP_RESULT {"count":120,"firstId":"5081","lastId":"5200","scrollTop":9961,"anchorId":"5193","anchorOffset":-32,"older":"more","loadOlderButton":false}
+EARLY_JUMP_DISTANCE [33m0[39m
+  ✓  1 [webkit] › tests/visual/c7-ios-early-jump.local.spec.ts:459:1 › owner review: early jump after Back releases restored anchor (17.7s)
+(node:85391) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85391) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+EARLY_JUMP_RESULT {"count":120,"firstId":"5081","lastId":"5200","scrollTop":9961,"anchorId":"5193","anchorOffset":-32,"older":"more","loadOlderButton":false}
+EARLY_JUMP_DISTANCE [33m0[39m
+  ✓  2 [webkit] › tests/visual/c7-ios-early-jump.local.spec.ts:459:1 › owner review: early jump after Back releases restored anchor (12.0s)
+
+  2 passed (34.9s)
