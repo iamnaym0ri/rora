@@ -1,0 +1,43 @@
+{
+  "atUtc": "2026-10-09T05:14:27.012Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "build": "pr-10",
+  "dataCleared": false,
+  "installedSourceChanged": false,
+  "accountSwitched": false,
+  "before": {
+    "account": {
+      "status": 200,
+      "id": 30
+    },
+    "recovery": {
+      "rows": 2,
+      "drafts": 2,
+      "actions": 0,
+      "draftValuesSha256": "a31224c3d0f8e3ad72e46fce2b283019776fd3eba451f0ffaa8215f1a2d3e09a"
+    },
+    "entryPath": "/assets/index-iwvtDW51.js",
+    "hidden": false
+  },
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "sessionMatchesEntry": true,
+  "profileNavigation": true,
+  "routeBeforeHome": "/profile/mr.jj",
+  "homeAtUtc": "2026-10-09T05:14:28.824Z",
+  "hidden": true,
+  "topActivity": "com.sec.android.app.launcher/.activities.LauncherActivity",
+  "packageLastUpdateTime": "2026-10-08 19:31:01",
+  "settings": {
+    "wifi": "1",
+    "mobileData": "1",
+    "airplane": "0",
+    "zen": "0",
+    "fontScale": "1.0",
+    "touchExploration": "0"
+  },
+  "notificationKeys": [],
+  "result": "PASS",
+  "forwardsRemaining": "",
+  "finishedAtUtc": "2026-10-09T05:14:31.472Z"
+}

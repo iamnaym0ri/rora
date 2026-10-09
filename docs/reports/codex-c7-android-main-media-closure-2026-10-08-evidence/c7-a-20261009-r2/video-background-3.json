@@ -1,0 +1,20 @@
+{
+  "startedAtUtc": "2026-10-09T04:28:38.954Z",
+  "viewportBefore": {
+    "width": 384,
+    "height": 832,
+    "hidden": false
+  },
+  "backToList": true,
+  "conversationHeaderMountedBeforeHome": true,
+  "routeBeforeHome": {
+    "route": "/main/messages",
+    "queryThreadId": "210"
+  },
+  "homeAtUtc": "2026-10-09T04:28:39.951Z",
+  "hidden": false,
+  "topActivity": "com.sec.android.app.launcher/.activities.LauncherActivity",
+  "error": "Background state not confirmed",
+  "finishedAtUtc": "2026-10-09T04:28:40.387Z",
+  "forwardRemoved": true
+}

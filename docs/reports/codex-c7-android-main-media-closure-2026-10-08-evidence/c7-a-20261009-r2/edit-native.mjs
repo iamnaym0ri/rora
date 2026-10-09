@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';import {writeFileSync,existsSync} from 'node:fs';import {Device,adb,sleep} from '../../phase8b-product-readiness-android-2026-10-05-evidence/scripts/mw-common.mjs';
+const file=process.argv[2];assert.ok(file&&!existsSync(file));process.env.ANDROID_SERIAL='R5GL54K932P';assert.equal(adb('forward','--list').trim(),'');const out={startedAtUtc:new Date().toISOString(),R:'b4642c052118e47f296f9373b494e0deb673d1ae',revision:1,build:'pr-10',thread:210,message:313};const dev=new Device(out);dev.track.ids.add('313');
+const tap=async expr=>{await dev.ev(`(${expr})?.scrollIntoView({block:'center'})`);await sleep(250);const p=await dev.ev(`(()=>{const e=${expr};if(!e)return null;const r=e.getBoundingClientRect();return{x:Math.round((r.x+r.width/2)*devicePixelRatio),y:Math.round((r.y+r.height/2)*devicePixelRatio)}})()`);assert.ok(p);adb('shell','input','tap',String(p.x),String(p.y));};
+try{
+ await dev.connect();await dev.openThread(210);assert.ok(await dev.until(`document.querySelector('[data-message-id="313"] .main-chat-text')`,12000));
+ const row=`document.querySelector('[data-message-id="313"] .main-chat-row')`;
+ out.ownCueConfirmed=await dev.ev(`(${row})?.querySelector('.main-chat-text')?.textContent.trim()==='[8B test] C7-A online 043651'`);assert.equal(out.ownCueConfirmed,true);
+ await tap(`(${row}).querySelector('.main-chat-text')`);await sleep(400);await tap(`(${row}).querySelector('details.rora-msg-actions > summary')`);await sleep(350);
+ await tap(`[...(${row}).querySelectorAll('.rora-msg-actions-popover button')].find(b=>b.textContent.trim()==='Edit message')`);
+ assert.ok(await dev.until(`document.querySelector('.main-chat-inline-edit')`,5000));await sleep(700);
+ out.form=await dev.ev(`(()=>{const form=document.querySelector('.main-chat-inline-edit');const t=form.querySelector('textarea'),save=form.querySelector('.main-chat-inline-edit-save'),cancel=form.querySelector('.main-chat-inline-edit-cancel'),r=form.getBoundingClientRect();return{textareaFocused:document.activeElement===t,textareaBackground:getComputedStyle(t).backgroundColor,saveBackground:getComputedStyle(save).backgroundColor,cancelBackground:getComputedStyle(cancel).backgroundColor,saveLabel:save.textContent.trim(),cancelLabel:cancel.textContent.trim(),width:r.width,viewport:innerWidth,clip:{x:Math.max(0,r.x),y:Math.max(0,r.y),width:Math.min(r.width,innerWidth-r.x),height:Math.min(r.height,innerHeight-r.y),scale:1}}})()`);
+ assert.equal(out.form.textareaFocused,true);
+ const shot=await dev.s.send('Page.captureScreenshot',{format:'png',clip:out.form.clip,captureBeyondViewport:false});
+ if(shot.result?.data){out.screenshot=file.replace(/\.json$/,'.png');writeFileSync(out.screenshot,Buffer.from(shot.result.data,'base64'));}
+ adb('shell','input','keyevent','123');adb('shell','input','text','%sverified');await sleep(300);
+ assert.equal(await dev.ev(`document.querySelector('.main-chat-inline-edit textarea')?.value`),'[8B test] C7-A online 043651 verified');
+ out.saveTapAtUtc=new Date().toISOString();await tap(`document.querySelector('.main-chat-inline-edit-save')`);
+ assert.ok(await dev.until(`!document.querySelector('.main-chat-inline-edit')`,10000));
+ out.after=await dev.ev(`(()=>{const r=${row};return{editedInline:Boolean(r?.querySelector('.main-chat-text .main-chat-row-edited.is-inline')),expectedText:r?.querySelector('.main-chat-text')?.textContent?.includes('[8B test] C7-A online 043651 verified')}})()`);
+ out.server=await dev.ev(`fetch('https://api.rorasocial.com/rora/main/messages/threads/210?limit=20',{credentials:'include'}).then(r=>r.json()).then(j=>{const m=j.messages?.find(x=>Number(x.id)===313);return{id:m?.id,expectedText:m?.body==='[8B test] C7-A online 043651 verified',editedAt:m?.editedAt}})`);assert.equal(out.server.expectedText,true);assert.equal(out.after.editedInline,true);out.result='PASS';
+}catch(error){out.result='INCOMPLETE_OR_FAIL';out.error=error.code==='ERR_ASSERTION'?'Scenario assertion failed; inspect evidence':'Interrupted; private details omitted';process.exitCode=1;}
+finally{out.network=dev.net.map(({t,...e})=>e);dev.close();adb('forward','--remove','tcp:9222');out.finishedAtUtc=new Date().toISOString();out.forwardRemoved=true;writeFileSync(file,JSON.stringify(out,null,2)+'\n');}process.stdout.write(JSON.stringify({result:out.result,form:out.form,after:out.after,server:out.server,error:out.error||null})+'\n');

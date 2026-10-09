@@ -1,0 +1,54 @@
+{
+  "startedAtUtc": "2026-10-09T04:47:47.586Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "build": "pr-10",
+  "thread": 210,
+  "settingsBefore": {
+    "wifi": "1",
+    "data": "1"
+  },
+  "steps": [],
+  "fixture": {
+    "result": "attached",
+    "tile": "Photo taken on Oct 7, 2026 5:57 PM",
+    "confirm": "Done",
+    "files": 1
+  },
+  "cue": "[8B test] C7-A repick 044758",
+  "savedBeforeRestart": [],
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "Assertion failed; inspect steps and existing operation before continuing",
+  "settingsAfter": {
+    "wifi": "1",
+    "data": "1"
+  },
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "04:47:49.387Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 864,
+      "serverDate": "Fri, 09 Oct 2026 04:47:49 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 865,
+      "bytes": 1052
+    },
+    {
+      "kind": "send",
+      "method": "POST",
+      "path": "/rora/main/messages/send",
+      "at": "04:48:00.139Z",
+      "op": "457914af",
+      "type": "XHR",
+      "failed": "net::ERR_INTERNET_DISCONNECTED",
+      "failedMs": 27
+    }
+  ],
+  "finishedAtUtc": "2026-10-09T04:48:01.029Z",
+  "forwardRemoved": true
+}

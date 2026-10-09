@@ -1,0 +1,19 @@
+{
+  "startedAtUtc": "2026-10-09T04:38:00.725Z",
+  "viewportBefore": {
+    "width": 384,
+    "height": 832,
+    "hidden": false
+  },
+  "backToList": true,
+  "conversationHeaderMountedBeforeHome": true,
+  "routeBeforeHome": {
+    "route": "/main/messages",
+    "queryThreadId": null
+  },
+  "homeAtUtc": "2026-10-09T04:38:01.716Z",
+  "hidden": true,
+  "topActivity": "com.sec.android.app.launcher/.activities.LauncherActivity",
+  "finishedAtUtc": "2026-10-09T04:38:02.428Z",
+  "forwardRemoved": true
+}

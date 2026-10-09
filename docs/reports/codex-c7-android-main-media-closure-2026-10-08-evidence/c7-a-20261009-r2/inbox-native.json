@@ -1,0 +1,180 @@
+{
+  "startedAtUtc": "2026-10-09T04:34:10.297Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "build": "pr-10",
+  "steps": [
+    {
+      "label": "opened",
+      "atUtc": "2026-10-09T04:34:13.896Z",
+      "open": true,
+      "tabs": [
+        {
+          "label": "All",
+          "selected": true
+        },
+        {
+          "label": "Unread0",
+          "selected": false
+        },
+        {
+          "label": "Requests",
+          "selected": false
+        },
+        {
+          "label": "Content",
+          "selected": false
+        },
+        {
+          "label": "Mentions",
+          "selected": false
+        },
+        {
+          "label": "Social",
+          "selected": false
+        }
+      ],
+      "rows": 0,
+      "loading": false,
+      "rect": {
+        "x": 0.7111111283302307,
+        "y": 134.71112060546875,
+        "w": 382.5777893066406,
+        "h": 412,
+        "d": 2.8125
+      }
+    },
+    {
+      "label": "inspect section 0",
+      "atUtc": "2026-10-09T04:34:14.700Z",
+      "open": true,
+      "tabs": [
+        {
+          "label": "All",
+          "selected": true
+        },
+        {
+          "label": "Unread0",
+          "selected": false
+        },
+        {
+          "label": "Requests",
+          "selected": false
+        },
+        {
+          "label": "Content",
+          "selected": false
+        },
+        {
+          "label": "Mentions",
+          "selected": false
+        },
+        {
+          "label": "Social",
+          "selected": false
+        }
+      ],
+      "rows": 0,
+      "loading": false,
+      "rect": {
+        "x": 0.7111111283302307,
+        "y": 134.71112060546875,
+        "w": 382.5777893066406,
+        "h": 412,
+        "d": 2.8125
+      }
+    },
+    {
+      "label": "real swipe from empty section",
+      "atUtc": "2026-10-09T04:34:16.287Z",
+      "open": true,
+      "tabs": [
+        {
+          "label": "All",
+          "selected": false
+        },
+        {
+          "label": "Unread0",
+          "selected": true
+        },
+        {
+          "label": "Requests",
+          "selected": false
+        },
+        {
+          "label": "Content",
+          "selected": false
+        },
+        {
+          "label": "Mentions",
+          "selected": false
+        },
+        {
+          "label": "Social",
+          "selected": false
+        }
+      ],
+      "rows": 0,
+      "loading": false,
+      "rect": {
+        "x": 0.7111111283302307,
+        "y": 134.71112060546875,
+        "w": 382.5777893066406,
+        "h": 412,
+        "d": 2.8125
+      }
+    },
+    {
+      "label": "hardware Back",
+      "atUtc": "2026-10-09T04:34:17.046Z",
+      "open": false,
+      "tabs": [],
+      "rows": 0,
+      "loading": false,
+      "rect": null
+    }
+  ],
+  "expectedSection": "Unread0",
+  "afterBack": {
+    "open": false,
+    "tabs": [],
+    "rows": 0,
+    "loading": false,
+    "rect": null
+  },
+  "inboxPosts": [],
+  "result": "PASS",
+  "appHiddenAfter": false,
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "at": "04:34:12.295Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 567,
+      "serverDate": "Fri, 09 Oct 2026 04:34:12 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 569,
+      "bytes": 2442
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "04:34:13.066Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 1376,
+      "serverDate": "Fri, 09 Oct 2026 04:34:14 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "104954",
+      "acceptRanges": "bytes",
+      "doneMs": 1376,
+      "bytes": 463
+    }
+  ],
+  "finishedAtUtc": "2026-10-09T04:34:17.757Z",
+  "forwardRemoved": true
+}

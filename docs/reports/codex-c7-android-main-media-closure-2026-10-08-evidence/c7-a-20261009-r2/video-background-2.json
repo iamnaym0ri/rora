@@ -1,0 +1,13 @@
+{
+  "startedAtUtc": "2026-10-09T04:27:52.012Z",
+  "viewportBefore": {
+    "width": 384,
+    "height": 832,
+    "hidden": false
+  },
+  "backToList": true,
+  "conversationOpenBeforeHome": true,
+  "error": "Background state not confirmed",
+  "finishedAtUtc": "2026-10-09T04:27:52.880Z",
+  "forwardRemoved": true
+}

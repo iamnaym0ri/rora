@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "C7_A_ACTIVE_AWAITING_COMPOSER_READY: pr-10 / live R revision1 unchanged; safe background layout/accessibility/style checks pass within recorded limits; server found no retained accepted 54-to-30/thread210 send through 02:59:22Z; composer-ready response then BOTH watcher confirmations required before one explicit send cue; not ANDROID_MAIN_MEDIA_READY",
-  "updatedAtUtc": "2026-10-09T03:09:43.928Z",
+  "trackState": "C7-A awaits owner physical actions and revised candidate: photo312 A7 PASS; scoped checks recorded; four source fixes published, not installed; abrupt-stop journal durability unresolved. pr-10/R revision1 unchanged. Not Main/media or beta ready.",
+  "updatedAtUtc": "2026-10-09T05:22:13.840Z",
   "c7WindowReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
@@ -141,7 +141,7 @@
     "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
   },
   "server": {
-    "deployedReported": "C7_LIVE revision1: R b4642c052118e47f296f9373b494e0deb673d1ae on API, dispatcher and main website; server-live.json at 5444be0d7e90c73eae5df18fc12ded1098f0d204; fresh Android health 200/R at 2026-10-09T02:26:25Z; worker unchanged",
+    "deployedReported": "C7_LIVE revision1 exact R verified from current non-superseded receipt at 43304f70e7f547d16312eb2c91dcbb75b9e575bf; worker remains baseline. This boundary inspected receipts, not a repeated runtime health suite.",
     "contracts": {
       "notification": "r5, protocol 2, cohort 28,30, development APNs",
       "inbox": "docs/mobile/main-inbox-v2-contract-2026-10-05.md"
@@ -209,14 +209,45 @@
   ],
   "unresolvedFindings": [
     {
-      "id": "M-7b (shared, known gap, W-A step 7b)",
-      "state": "CONFIRMED on C5 at W-A 7b, worse than recorded: Back from a shared Verse post opened in a DM minimizes Rora (wm_task_moved 16:28:59.66Z). Fix prepared and unpublished: 8ca9fb88 in the local C6 preparation a60312e6; rerun 7b after install",
-      "repro": "runs/wa1/7b-shared-return.json; scripts/wa-shared-verse-return.mjs"
+      "id": "C7-A-RECONNECT",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "installedResult": "FAIL",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json"
     },
     {
-      "id": "A-6 (shared, default size)",
-      "state": "on the A16 (384 px, default size, C5): only Overview clips: the 'Aesthetics Verse' title cuts 5-6 px vertically and 'Live structure and content' ellipsizes by 20 px (runs/clip-scan-pr-8-default.json); in Chromium phone emulation at 360 px 'Edit profile' and 'Connections' also clip and Settings rows sit below the fold with no scroll. Repair ready in C6 (a60312e6, unpublished): simulated on the A16 by injecting the rules into the live page, both Overview cuts go to 0 with the row and hero unchanged (runs/overview-fit-sim-pr-8.json)",
-      "repro": "scripts/clip-scan.mjs, scripts/overview-fit-sim.mjs; helper report phase8b-default-size-clipping-2026-10-06.md"
+      "id": "C7-A-REPICK",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "installedResult": "FAIL",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json"
+    },
+    {
+      "id": "C7-A-VERSE-ANCHOR",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "installedResult": "FAIL",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json"
+    },
+    {
+      "id": "C7-A-EDIT-OVERLAP",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "installedResult": "FAIL",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json"
+    },
+    {
+      "id": "C7-A-JOURNAL-DURABILITY",
+      "resultOnR": "FAIL",
+      "state": "UNRESOLVED",
+      "operationPrefix": "0947aa67",
+      "savedAtUtc": "2026-10-09T04:50:08.893Z",
+      "forceStoppedAtUtc": "2026-10-09T04:50:09.116Z",
+      "observed": "Queued action absent after abrupt foreground force-stop; caption and attachment reminder survived as draft; no server copy",
+      "contrast": "New operation20dcb1ce survived an additional six-second wait and later accepted as318",
+      "diagnosis": "WebView persistence timing is plausible, not proved. Store uses synchronous localStorage setItem/readback without durable native acknowledgement. No broad persistence redesign claimed.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second-outcome.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-draft-state.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-persistence-6s.json"
+      ]
     },
     {
       "id": "A-5",
@@ -232,25 +263,21 @@
       "id": "S-2 (server/product follow-up)",
       "state": "existing Main tweets/posts stay stored and unreachable in the app after the owner's decision; the profile posts route r1 has no client",
       "repro": "account 30 has two of its own"
-    },
-    {
-      "id": "S-3 (server, website)",
-      "state": "the website still serves C0: the server built and tested the reviewed website source but the Vercel rollout is blocked (quota and access, server receipt 0b8e67a0); browser-dependent cases (W-A step 6) wait for it",
-      "repro": "server-status.json 0b8e67a0 (VERCEL_WEBSITE_ROLLOUT)"
     }
   ],
   "testWindow": {
-    "active": "none in this session; no C7 START cue received",
-    "done": {
+    "active": "C7-A authorized; collectors stopped; awaiting owner actions",
+    "noPauseOrEndReceived": true,
+    "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json",
+    "historical": {
       "W-A": "W_A_DONE 2026-10-06T16:38Z (run WA1, started 15:13:41Z on the owner's START W-A; website live, no case deferred)"
-    },
-    "next": "After coherent client C, server R, matching device install receipts and C7_LIVE: owner START C7-A with watcher-ready acknowledgment. Current docs/parking.md supersedes old C5/C6 sequencing.",
-    "evidence": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/wa1/ (38 files); report section 7"
+    }
   },
   "nextRunnableWork": [
-    "Await C7_LIVE and owner START C7-A; no unscheduled messages/account changes",
-    "A7: watcher readiness then accepted 54 to 30 message before measuring release/push",
-    "Run combined recovery, F-MW2 and remaining Android physical Main cases in the coordinated window"
+    "Owner readiness for unsent video, then both current watchers, explicit single-send cue and accepted ID",
+    "Grouped owner camera/permission, TalkBack, actual saved-file export and coordinated call checks",
+    "Coordinator review of published source fixes; resolve durability gap and explicitly revise C/R before affected physical reruns"
   ],
   "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched",
   "peerObservation": {
@@ -258,7 +285,7 @@
     "server": "0b8e67a0 (docs, 06:04:34Z): SERVER_PREFLIGHT_WAITING_DEPENDENCIES / STEP_0_INCOMPLETE; consumed Android 09512715 and iOS 6d861170; backend 256b58db deployed (API and dispatcher), mobileTestingReadiness READY_FOR_PHONE_ONLY_CASES; website still C0 (Vercel quota and access); recommends 'START W-A — defer website checks'"
   },
   "runbook": "Coordinated Main physical acceptance (docs/parking.md, 5 Oct 2026): Step 0 preflight",
-  "checkpoint": "C7_ANDROID_INSTALLED",
+  "checkpoint": "C7_A_AWAITING_OWNER_ACTIONS_AND_REVISED_CANDIDATE",
   "preflight": {
     "message_send_observed": false,
     "online": true,
@@ -286,27 +313,21 @@
     "app_push_lifecycle_post_observed": true
   },
   "githubConnectivity": "From 02:36Z the laptop cannot reach GitHub's 140.82.x front-ends (TCP timeouts on 443 and 22; DNS fine, other sites fine). Fetch/push work through GitHub's other front-end 20.205.243.166 with http.curloptResolve (TLS still verified for github.com). Not a credential problem.",
-  "matchingSource": "Android pr-10 is exact R b4642c052118e47f296f9373b494e0deb673d1ae, frontend equals C. iMac C review passed; its R installation is independently owned. Production API remains ae721153; no live parity claim.",
+  "matchingSource": "Installed Android pr-10 remains exact R b4642c052118e47f296f9373b494e0deb673d1ae, revision1/C f489267a4a880f18618bd6e473f41e50339fa352. Server C7_LIVE receipt current at 43304f70e7f547d16312eb2c91dcbb75b9e575bf. Proposed source 304b9d1422a7702080cb77315198cd1f681a56d1 is not installed or deployed.",
   "deploymentControl": {
-    "addendum": "coordinator, 6 October: deployment control and C5 test continuation (docs/parking.md)",
-    "branchGuard": "android/phase8b-device-testing has no git.deploymentEnabled:false guard (rora-frontend/vercel.json; landing/waitlist configs absent)",
-    "policy": "commits local; reports saved locally and in the roraDev owner copy; one coherent handoff from a guarded branch; no deploys, no main moves, no instructions to other tracks",
-    "pushesBeforeAddendum": [
-      "f63bd59b (~06:25Z, report-only)",
-      "eb337382 (~06:38Z, report-only)"
-    ],
-    "vercelEffectOfThosePushes": "not readable from this laptop (no GitHub CLI, no token extracted); left to the server's deployment-history review"
+    "branchGuard": "All three Vercel git.deploymentEnabled:false guards retained",
+    "policy": "Guarded branch publication only; no deployment, production environment change, main move or installation"
   },
   "wA": {
     "results": {
-      "0a": "recorded (fresh counts)",
-      "0b": "token captured, deleted after 5",
       "1": "PASS server-side (every operation confirmed, one message each, twins two, attachment, nothing lost); FAIL on screen F-WA1",
       "2": "PASS",
       "3": "PASS (in place, 0 POSTs, gestures); finding F-WA3",
       "4": "PASS; observation O-WA4",
       "5": "PASS",
       "6": "PASS (website read elsewhere)",
+      "0a": "recorded (fresh counts)",
+      "0b": "token captured, deleted after 5",
       "7a": "PASS; finding F-WA7a",
       "7b": "FAIL (known gap, worse): F-WA7b",
       "G": "PASS"
@@ -395,7 +416,7 @@
       "runs/c6/swipes-trace-1300.json"
     ]
   },
-  "readinessForProductionMediaTests": "READY on Android (pr-9 = 301af7af) once the media-safety backend is released and the iPhone runs the same commit; still to run: W-M M1/M4 and the owner's visual check (owner), F-WM2a device test (this track)",
+  "readinessForProductionMediaTests": "C7-A authorized on installed/live R; partial results in android-c7-a.json. New source fixes require revised candidate and affected physical reruns.",
   "mediaWindow": {
     "server": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f (/health deployedSha)",
     "client": "A16 pr-9 = 301af7af (main's client differs only by a test file)",
@@ -514,7 +535,7 @@
       "gradle": "clean assembleDebug: BUILD SUCCESSFUL"
     },
     "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-client-ready.json",
-    "remaining": "R validation/install, C7 live and START C7-A, Main/media cases"
+    "remaining": "Accepted C remains pinned. C7-A physical owner actions, new follow-up source review, durability resolution and revised candidate verification remain."
   },
   "historicalC6Candidate": {
     "id": "C6 integration",
@@ -550,7 +571,7 @@
     "a1": "server correlation now closed",
     "candidateReceipt": "Current R revision1 verified and installed; see android-install.json",
     "watcherStarted": false,
-    "a7Android": "inconclusive; new accepted 54 to 30 send required",
+    "a7Android": "Photo312 PASS; short-video recipient case remains owner dependent",
     "ownerCueSheet": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md"
   },
   "historicalInstalledBeforeC7": {
@@ -655,11 +676,77 @@
     "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r1",
     "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
     "preflight": "PASS",
-    "activeWindow": "none",
+    "activeWindow": "C7-A authorized; collectors stopped",
     "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
     "dataPreserved": true,
     "C": "f489267a4a880f18618bd6e473f41e50339fa352",
     "sessionPreserved": true,
     "candidateRevision": 1
+  },
+  "historicalBeforeC7AReconciliation": {
+    "unresolvedFindings": [
+      {
+        "id": "M-7b (shared, known gap, W-A step 7b)",
+        "state": "CONFIRMED on C5 at W-A 7b, worse than recorded: Back from a shared Verse post opened in a DM minimizes Rora (wm_task_moved 16:28:59.66Z). Fix prepared and unpublished: 8ca9fb88 in the local C6 preparation a60312e6; rerun 7b after install",
+        "repro": "runs/wa1/7b-shared-return.json; scripts/wa-shared-verse-return.mjs"
+      },
+      {
+        "id": "A-6 (shared, default size)",
+        "state": "on the A16 (384 px, default size, C5): only Overview clips: the 'Aesthetics Verse' title cuts 5-6 px vertically and 'Live structure and content' ellipsizes by 20 px (runs/clip-scan-pr-8-default.json); in Chromium phone emulation at 360 px 'Edit profile' and 'Connections' also clip and Settings rows sit below the fold with no scroll. Repair ready in C6 (a60312e6, unpublished): simulated on the A16 by injecting the rules into the live page, both Overview cuts go to 0 with the row and hero unchanged (runs/overview-fit-sim-pr-8.json)",
+        "repro": "scripts/clip-scan.mjs, scripts/overview-fit-sim.mjs; helper report phase8b-default-size-clipping-2026-10-06.md"
+      },
+      {
+        "id": "A-5",
+        "state": "dormant Main composer still asks with window.confirm('Discard this draft?'); unreachable since 7c71eb67 (no entry point); kept for a later removal of the whole composer",
+        "repro": "n/a (no entry point)"
+      },
+      {
+        "id": "V-1 (Verse stage, product call)",
+        "state": "the Verse 'seal' lets Showcase's own history entries through, so the second Back from a Showcase Verse returns to the Verse Hub (same as an iPhone swipe back). Before ff8380da Android Back minimized the app instead. Whether Back may return to the origin or must stay sealed is for the Verse stage",
+        "repro": "runs/verse-back-pr-6.json"
+      },
+      {
+        "id": "S-2 (server/product follow-up)",
+        "state": "existing Main tweets/posts stay stored and unreachable in the app after the owner's decision; the profile posts route r1 has no client",
+        "repro": "account 30 has two of its own"
+      },
+      {
+        "id": "S-3 (server, website)",
+        "state": "the website still serves C0: the server built and tested the reviewed website source but the Vercel rollout is blocked (quota and access, server receipt 0b8e67a0); browser-dependent cases (W-A step 6) wait for it",
+        "repro": "server-status.json 0b8e67a0 (VERCEL_WEBSITE_ROLLOUT)"
+      }
+    ],
+    "testWindow": {
+      "active": "none in this session; no C7 START cue received",
+      "done": {
+        "W-A": "W_A_DONE 2026-10-06T16:38Z (run WA1, started 15:13:41Z on the owner's START W-A; website live, no case deferred)"
+      },
+      "next": "After coherent client C, server R, matching device install receipts and C7_LIVE: owner START C7-A with watcher-ready acknowledgment. Current docs/parking.md supersedes old C5/C6 sequencing.",
+      "evidence": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/wa1/ (38 files); report section 7"
+    },
+    "nextRunnableWork": [
+      "Await C7_LIVE and owner START C7-A; no unscheduled messages/account changes",
+      "A7: watcher readiness then accepted 54 to 30 message before measuring release/push",
+      "Run combined recovery, F-MW2 and remaining Android physical Main cases in the coordinated window"
+    ],
+    "checkpoint": "C7_ANDROID_INSTALLED",
+    "matchingSource": "Android pr-10 is exact R b4642c052118e47f296f9373b494e0deb673d1ae, frontend equals C. iMac C review passed; its R installation is independently owned. Production API remains ae721153; no live parity claim.",
+    "deploymentControl": {
+      "addendum": "coordinator, 6 October: deployment control and C5 test continuation (docs/parking.md)",
+      "branchGuard": "android/phase8b-device-testing has no git.deploymentEnabled:false guard (rora-frontend/vercel.json; landing/waitlist configs absent)",
+      "policy": "commits local; reports saved locally and in the roraDev owner copy; one coherent handoff from a guarded branch; no deploys, no main moves, no instructions to other tracks",
+      "pushesBeforeAddendum": [
+        "f63bd59b (~06:25Z, report-only)",
+        "eb337382 (~06:38Z, report-only)"
+      ],
+      "vercelEffectOfThosePushes": "not readable from this laptop (no GitHub CLI, no token extracted); left to the server's deployment-history review"
+    },
+    "readinessForProductionMediaTests": "READY on Android (pr-9 = 301af7af) once the media-safety backend is released and the iPhone runs the same commit; still to run: W-M M1/M4 and the owner's visual check (owner), F-WM2a device test (this track)"
+  },
+  "c7Followup": {
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json",
+    "sourceSha": "304b9d1422a7702080cb77315198cd1f681a56d1",
+    "frontendTree": "18912a892af9fc0433164c8a7371fbb54f845fdd",
+    "installed": false
   }
 }

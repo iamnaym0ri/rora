@@ -1,0 +1,41 @@
+{
+  "atUtc": "2026-10-09T04:57:14.025Z",
+  "state": {
+    "route": "/profile/mr.jj",
+    "queryThreadId": null,
+    "hidden": false,
+    "online": true,
+    "ready": "complete",
+    "rootChildren": 1,
+    "unavailable": false,
+    "dockLabels": [
+      "Feed",
+      "Messages",
+      "Verse Hub",
+      "Overview",
+      "Profile"
+    ],
+    "threadKeys": [],
+    "selected": [],
+    "search": null,
+    "center": null,
+    "rowCount": 0,
+    "failedRows": 0,
+    "journal": [
+      {
+        "account": 30,
+        "op": "20dcb1ce",
+        "state": "unknown",
+        "attempts": 1,
+        "files": [
+          {
+            "type": "image/jpeg",
+            "size": 86239,
+            "digest": "92dd8d68ad4d6ec6171d804d88497f3aa52f43826e7eb0c03a80c545f27890bb"
+          }
+        ]
+      }
+    ]
+  },
+  "forwardRemoved": true
+}

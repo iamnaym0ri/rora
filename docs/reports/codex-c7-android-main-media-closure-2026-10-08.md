@@ -272,4 +272,122 @@ One server fetch at the completed inspection boundary reached **`78461e2a0e8bed3
 
 **Current dependency:** the owner was asked to prepare the website as @rora54 with mr.jj/thread210 and one harmless photo **without sending**, then reply exactly **“At the composer, ready.”** If a later send already exists, correlate it instead. After composer readiness, arrange fresh bounded server and Android watchers through the owner. Require **both** ready before **“Send the photo once now.”** Establish accepted ID/time immediately, or diagnose the send. No watcher was restarted during this continuation. No general reauthorization is needed for remaining C7-A cases.
 
-Current receipt is `android-c7-a.json`, status **C7_A_ACTIVE_AWAITING_COMPOSER_READY**. Details and immutable original capture are in adjacent `c7-a-20261009/`; the owner packet has the updated report and receipt. No runtime fix or replacement candidate is proposed from these checks.
+## C7-A continuation: photo acceptance and independent device cases — 9 October UTC
+
+The preceding photo dependency is resolved. Owner supplied composer readiness and server watcher readiness04:11:30.034–04:41:30.034Z. Native watcher ready04:13:48.125Z; one explicit photo send cue followed. Installed **pr-10 / R b4642c052118e47f296f9373b494e0deb673d1ae / revision1** remains unchanged, with accepted C and frontend tree unchanged. No rebuild, install, account switch or production change occurred.
+
+**A7 photo PASS:** accepted message **312**, sender54→recipient30/thread210, operation prefix **7cd04a94**, inbox event **1917**. Server acceptance-receipt creation04:14:39.370641Z; released04:14:44.581303Z; one FCM attempt accepted04:14:51.048290Z. Native notification first observed04:14:52.505Z, with expected event1917 matched in native extras without serializing notification text. Owner saw one Rora notification and, after one tap, confirmed the correct conversation and photo. The tap observer recorded thread210 and a decoded736×736 image by04:25:46.852Z. Banner, sound and vibration were not separately reported. Cross-device clocks were not calibrated for latency certification.
+
+The watcher ended at its own deadline **04:33:47.936Z**,1641 successful polls, one new notification and its tap removal. This did not end C7-A. At the result boundary, one fetch identified server docs head **43304f70e7f547d16312eb2c91dcbb75b9e575bf**; live R/C/tree/revision remain current and non-superseded. Its published photo correlation matches the owner-provided JSON in `docs/parking.md`. That owner file is preserved.
+
+| Case | Result on installed R |
+|---|---|
+| Android recipient photo A7 | **PASS**,312/event1917/native presentation/tap/image |
+| Android recipient short video A7 | **NOT RUN**, owner prepared-unsent video response pending; original server deadline has passed, so both watchers must be current before a cue |
+| Real-tap online text | **PASS**,313/op5af85c66, created04:36:53.199Z; one row and one server copy |
+| Real-tap offline text, reconnect | **PASS**,314/op43d93161, created04:37:20.069Z; one row and one server copy; network restored |
+| Text alongside pending media | **PASS**,315 video/op7a348977 and316 text/opd01b9ddb; one row/copy each; text accepted while video was checking |
+| Checking label after refresh | **PASS**, thread GET04:43:30.515Z retained `checking`; UI “Checking media…”04:43:31.595Z; release04:43:33.612605Z and ready media04:43:35.846Z |
+| True human-review label | **NOT RUN yet**; no privileged moderation action taken |
+| Empty inbox native swipe and Back | **PASS**, All→Unread with real swipe; Back closes overlay; zero inbox writes |
+| Cold offline launch | **PASS** unavailable screen without sign-out |
+| Automatic reconnect from that cold screen | **FAIL**, remained unavailable30 seconds after online; foreground recovered account30 without manual Retry |
+| Attachment restart/re-pick | **IN PROGRESS**, evidence and harness interruptions preserved; see below |
+| Remaining Back/Verse, edit/down, playback/export and physical cases | **NOT RUN at this checkpoint**, continuing within C7-A |
+
+### Reconnect fix prepared separately
+
+Isolated guarded branch **android/c7-reconnect-fix** starts at accepted C. Runtime follow-up commit **7bfe9a49847c4446a9a671d3a91b59442e507cde** adds at most three delayed retries after an online event, retaining the existing coalesced `/me` authority, restriction/sign-out handling and offline/unmount cleanup. Browser negative proof failed before the patch; six focused active/banned/anonymous cases and the bounded four-attempt failure case pass afterward. Changed-file ESLint passes. Evidence docs head `bbb6fa65` adds logs only. No phone or production received this code; it requires coordinator integration into a revised candidate and affected physical verification.
+
+Report: `C:/rw/c7reconnect/docs/reports/codex-c7-reconnect-followup-2026-10-09.md`.
+
+### Recovery investigation, without inventing acceptance
+
+The first capture helper looked for snapshot `body`, but saved submissions use `text`. It aborted before restart and restored connectivity; the existing operation **457914af** then accepted **317** at04:48:09.411Z, released04:48:11.988743Z. Its server copy was identified before another case. This is an additional controlled Android test photo, not an A7 resend and not restart proof.
+
+A fresh operation **0947aa67** with cue `[8B test] C7-A repick 045007` was recorded in the offline journal at04:50:08.893Z, with original JPEG86239 bytes and SHA25692dd8d68ad4d6ec6171d804d88497f3aa52f43826e7eb0c03a80c545f27890bb. Force-stop occurred04:50:09.116Z. After restart, neither a pending journal row nor a server copy remained. **The caption and attachment reminder did survive as a draft.** This is loss of queued recovery state, not demonstrated loss of the caption. A bounded longer save-to-stop interval is being checked to isolate persistence timing. No app data was cleared. Helper interruptions are retained and are not marked product failures by themselves.
+
+Detailed ordered log and sanitized device evidence: `docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/`. Receipt `android-c7-a.json` records the active checkpoint; C7-A is not ended and Main/media or beta readiness is not claimed.
+
+The sections above are chronological checkpoints. The reconciliation below supersedes their pending-case and current-status statements; their original observations and failed/inconclusive captures remain preserved.
+
+## C7-A reconciled handoff — 9 October 2026 UTC
+
+**Status: C7_A_AWAITING_OWNER_ACTIONS_AND_REVISED_CANDIDATE.** C7-A remains authorized; no owner PAUSE/END was received. Independent scoped checks are recorded below. No collector remains active and no further send cue has been given. Main/media and beta readiness are **not established**.
+
+### Exact installed and proposed sources
+
+| Identity | Value |
+|---|---|
+| Installed/live R, revision1 | `b4642c052118e47f296f9373b494e0deb673d1ae` |
+| Accepted C | `f489267a4a880f18618bd6e473f41e50339fa352` |
+| Installed frontend tree | `14320df2d48c44f0146a0b50c8f455eda3e13c1e` |
+| Android artifact | pr-10; APK SHA256 `230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8` |
+| Preserved signer | `2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556` |
+| Proposed follow-up source S | `304b9d1422a7702080cb77315198cd1f681a56d1` on guarded `android/c7-reconnect-fix` |
+| Proposed frontend tree | `18912a892af9fc0433164c8a7371fbb54f845fdd` |
+
+S starts at accepted C and contains four scoped fixes. It is **not installed, deployed, or certified as a replacement C/R**. Both protections in the overlapping recovery effect remain unchanged. The main Android publication branch retains its collector/docs work; all existing worktrees and owner edits are preserved.
+
+One fetch at this handoff boundary still identifies server documentation head `43304f70e7f547d16312eb2c91dcbb75b9e575bf`. Candidate/live receipts remain current, non-superseded, revision1 with the full R/C/tree above. The tested R frontend tree was independently compared. This was a receipt check, not a repeat health or baseline suite. The prior server watcher deadline04:41:30.034Z has elapsed; that startup receipt is not current watcher readiness. See `c7-a-20261009-r2/handoff-boundary.json` for the check time.
+
+### Results on unchanged pr-10
+
+| Case | Result | Evidence and practical limit |
+|---|---|---|
+| A7 incoming photo | **PASS** |312/op7cd04a94/event1917; accepted receipt04:14:39.370641Z, released04:14:44.581303Z, FCM accepted04:14:51.048290Z, native firstSeen04:14:52.505Z. Owner saw one notification and tapped once; correct thread/photo decoded04:25:46.852Z. Banner/sound/vibration not separately reported; no clock-calibrated latency claim. |
+| A7 incoming short video | **NOT RUN** | Owner prepared-unsent response pending; renew both watcher readiness records before one explicit send cue. Do not repeat photo312. |
+| Online/offline real-tap text | **PASS** |313/op5af85c66 at04:36:53.199Z;314/op43d93161 at04:37:20.069Z. One row and server copy per operation. |
+| Text alongside pending media | **PASS** |315 video/op7a348977 at04:43:28.981Z;316 text/opd01b9ddb at04:43:29.896Z. Text accepted while video checked; one row/copy each. |
+| Checking label after refresh | **PASS** |315 thread GET04:43:30.515Z retains checking; visible label04:43:31.595Z; released04:43:33.612605Z and ready04:43:35.846Z. |
+| Existing review label | **PASS within observed scope** |278 displays “Awaiting review” after conversation load. It is a legacy quarantined/under_review_notice row with admission:null; fresh human-hold transitions and reviewer outcomes remain C7-S. |
+| Cold offline launch | **PASS** | Unavailable screen without login or sign-out. |
+| Automatic reconnect | **FAIL** | Screen remains unavailable30s after online; foreground recovers account30, without Retry. Source fix tested; physical correction not yet verified. |
+| Wrong-file refusal and retry | **FAIL overall** | Different file correctly refused without acceptance; next Retry fails to reopen picker. Source fix tested. Attached-input lifetime protection passed. |
+| Same operation recovery workaround | **PASS** | Restart reconstituted20dcb1ce; original file accepted as318 at04:57:51.851Z, released04:57:55.689449Z, one copy, zero final actions. This does not certify the uninstalled fix. |
+| Abrupt-stop journal durability | **FAIL / unresolved** |0947aa67 disappeared from queued recovery after rapid force-stop; caption and attachment reminder survived as draft, no server copy. Longer-wait case survived. |
+| Shared Verse/Back route and loaded history | **PASS** | Correct thread2 and196 loaded rows; no fabricated navigation history. |
+| Shared Verse/Back reading position | **FAIL** |126px drift: anchor22/−275 to23/−81. Late row height growth traced; source fix tested. Older-history setup used programmatic pagination before actual card tap and hardware Back. |
+| Empty inbox swipe/Back | **PASS** | Native All→Unread swipe; hardware Back closes overlay; zero inbox writes. Loading-state swipe not separately run. |
+| Down button | **PASS** |40px wide, centered at192px in384px viewport; real tap reaches within0.6px of bottom. |
+| Inline edit function | **PASS** | Real text entry and Save on own313; edited marker and server editedAt05:06:45.351910Z. |
+| Inline edit layout | **FAIL** | Screenshot shows floating down arrow overlapping Cancel with keyboard open. `edit-native.json` PASS covers functional save, not this visual defect. Source fix tested. |
+| Private video315 playback/seek | **PASS** |6.48s,720×1560, advancing time/seek,206 and valid Content-Range. |
+| Export panel to Android chooser | **PASS** | Chooser opened then closed with Back; no external recipient selected. |
+| Actual exported file existence/opening | **NOT RUN** | Owner action required. Chooser cancellation is not export proof. |
+| Physical camera/process-death return and permission variants | **NOT RUN** | Owner and harmless subject needed; picker reselection above does not substitute for these cases. |
+| Actual TalkBack focus/speech/activation | **NOT RUN** | Earlier accessible-name metadata passed; physical behavior remains owner dependent. |
+| Coordinated iPhone call answer/audio/end | **NOT RUN** | Counterpart requested only through owner; no call initiated. |
+| Historical A1/iPhone A7 | **Preserved** | Closed evidence not repeated. |
+| A4/A8/A9, privileged moderation and session changes | **NOT RUN** | Reserved for separately cued C7-S. |
+
+### Recovery evidence and harness limits
+
+The initial recovery helper filtered `body` instead of the saved `text` field and stopped before restart. Its operation457914af completed as317 at04:48:09.411Z, release04:48:11.988743Z, exactly one copy. That is a controlled Android photo, not an A7 replay or successful restart proof. A second helper later tried Messages before startup navigation existed. Both interruptions and corrected continuations remain in the evidence; neither alone is an additional product defect.
+
+For unresolved operation0947aa67, the journal read at04:50:08.893Z contained the action, original JPEG86239bytes and its hash. Force-stop followed at04:50:09.116Z. After restart the queued action and server copy were absent, while the caption/reminder draft remained. The explicitly identified synthetic draft was cleared before the next independent case. New operation20dcb1ce stayed visible through an additional six-second interval, survived restart, refused the wrong file04:54:50.946Z and eventually completed as318 using the original file after the restart workaround. The server's processed JPEG is77878bytes; that is not a mismatch with the86239byte original descriptor.
+
+The store currently uses synchronous `localStorage.setItem` plus readback; it has no native durable-write acknowledgement. WebView persistence timing is a plausible explanation for the abrupt-stop gap, not a fully proved root cause. No broad storage redesign or arbitrary delay is presented as a fix. This shared/native recovery issue remains open for coordinated resolution; the four source fixes below do not close it.
+
+### Published fixes and verification
+
+| Fix | Source change | Verification |
+|---|---|---|
+| C7-A-RECONNECT | Bounded sequential retries after online, preserving authoritative account states and cleanup | Negative reproduction; six active/banned/anonymous reconnect cases plus one bounded-failure case PASS; ESLint PASS |
+| C7-A-REPICK | Set needsFiles again on attachment_reselect, so Retry reopens attached picker for same saved operation | Negative reproduction; four affected picker/cardinality cases PASS; ESLint PASS |
+| C7-A-VERSE-ANCHOR | Retain saved anchor through existing2s media layout settling; temporary row ResizeObserver; real gesture takeover | Negative reproduction; six focused history cases PASS. Final remount-timed late-height regression passes twice, including wheel takeover; ESLint PASS |
+| C7-A-EDIT-OVERLAP | Hide jump control during inline edit and restore afterward | Native screenshot; regression fails before fix, passes after at reduced viewport; ESLint PASS |
+
+These are focused checks across separate runs, not a repeated baseline suite or phone build. Early Verse test fixtures either raced route settlement or missed the partial-row geometry. One driver-timed run remained flaky; the final fixture schedules growth from actual DOM remount within the bounded settling interval. Those logs remain distinguishable from the passing final evidence. Versioned test-log copies normalize trailing whitespace only.
+
+Full source report and evidence are on `android/c7-reconnect-fix` under `docs/reports/codex-c7-reconnect-followup-2026-10-09*`, local worktree `C:/rw/c7reconnect`. Machine handoff `android-followup.json` names full source S/tree and unresolved durability. Coordinator integration/revision, focused iMac/WebKit review and affected physical reruns remain. No old install receipt certifies S; accepted C and `android-install.json` remain unchanged.
+
+### Cleanup and remaining owner actions
+
+Native watcher ended04:33:47.936Z after1641 polls, two events (appearance/removal). Tap observer completed. Final cleanup **05:14:27.012–05:14:31.472Z PASS**: account30 `/me`200; session fingerprint identical; installed entry/lastUpdateTime unchanged; two draft rows and zero action rows; own profile then Home, WebView hidden/Launcher topmost; no task ADB forwards or native Rora notifications. Wi-Fi1, mobile data1, airplane0, DND0, font scale1.0 and touch exploration0. No remaining task collector process.
+
+Final draft-value hash `a31224c3d0f8e3ad72e46fce2b283019776fd3eba451f0ffaa8215f1a2d3e09a` differs from entry `9f9d99a0774a089fbe783bda1910f6c5fdba0ef3e129e3727a942a721cc9844d` following authorized composer cases. Do not claim draft hashes unchanged. No app data clear, uninstall, account switch, new installation, signer change, production change or backend modification occurred.
+
+The outstanding owner request groups website video readiness, A16/harmless-camera-subject readiness and iPhone counterpart availability. Next actions stay within the existing authorization: prepared **unsent** video, fresh server/native watchers through owner, one send cue, accepted ID/time, then notification observation/tap; grouped camera/permission, TalkBack, actual saved-file export and call observations. No extra general coordinator permission is needed for those cases. Revised source installation still requires an explicitly agreed replacement candidate. Until those dependencies and recovery findings close, no Main/media-ready or beta-ready claim is made.
+
+Current receipts: `docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json`, `android-followup.json` and `docs/mobile/product-readiness/android-status.json`. Ordered original and continuation evidence is preserved under the adjacent `c7-a-20261009/` and `c7-a-20261009-r2/` folders.

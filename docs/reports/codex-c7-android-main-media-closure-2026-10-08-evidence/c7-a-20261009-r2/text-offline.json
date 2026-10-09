@@ -1,0 +1,237 @@
+{
+  "startedAtUtc": "2026-10-09T04:37:02.138Z",
+  "mode": "offline",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "build": "pr-10",
+  "thread": 210,
+  "settingsBefore": {
+    "wifi": "1",
+    "data": "1"
+  },
+  "opened": "already open",
+  "composerBefore": {
+    "length": 0,
+    "files": 0
+  },
+  "cue": "[8B test] C7-A offline 043702",
+  "offlineAtUtc": "2026-10-09T04:37:03.140Z",
+  "tapAtUtc": "2026-10-09T04:37:03.140Z",
+  "offlineRows": [
+    {
+      "ms": 2,
+      "atUtc": "2026-10-09T04:37:02.491Z",
+      "rows": []
+    },
+    {
+      "ms": 999,
+      "atUtc": "2026-10-09T04:37:03.488Z",
+      "rows": [
+        {
+          "state": "pending",
+          "serverId": null,
+          "label": null
+        }
+      ]
+    }
+  ],
+  "reconnectAtUtc": "2026-10-09T04:37:07.439Z",
+  "timeline": [
+    {
+      "ms": 2,
+      "atUtc": "2026-10-09T04:37:02.491Z",
+      "rows": []
+    },
+    {
+      "ms": 999,
+      "atUtc": "2026-10-09T04:37:03.488Z",
+      "rows": [
+        {
+          "state": "pending",
+          "serverId": null,
+          "label": null
+        }
+      ]
+    },
+    {
+      "ms": 17837,
+      "atUtc": "2026-10-09T04:37:20.326Z",
+      "rows": [
+        {
+          "state": "sent",
+          "serverId": null,
+          "label": null
+        }
+      ]
+    }
+  ],
+  "maxRowsAtOnce": 1,
+  "serverCopies": {
+    "status": 200,
+    "serverDate": null,
+    "messages": [
+      {
+        "id": 314,
+        "createdAt": "2026-10-09T04:37:20.069+00:00",
+        "visibleAt": "2026-10-09T04:37:20.069+00:00",
+        "attachmentCount": 0
+      }
+    ]
+  },
+  "result": "PASS",
+  "network": [
+    {
+      "kind": "send",
+      "method": "POST",
+      "path": "/rora/main/messages/send",
+      "at": "04:37:03.809Z",
+      "op": "43d93161",
+      "type": "XHR",
+      "failed": "net::ERR_INTERNET_DISCONNECTED",
+      "failedMs": 14
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "04:37:03.970Z",
+      "type": "XHR",
+      "failed": "net::ERR_INTERNET_DISCONNECTED",
+      "failedMs": 14
+    },
+    {
+      "kind": "operation",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/<operation>",
+      "at": "04:37:05.327Z",
+      "op": "43d93161",
+      "type": "XHR",
+      "failed": "net::ERR_INTERNET_DISCONNECTED",
+      "failedMs": 27
+    },
+    {
+      "kind": "operation",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/<operation>",
+      "at": "04:37:08.362Z",
+      "op": "43d93161",
+      "type": "XHR",
+      "failed": "net::ERR_CONNECTION_ABORTED",
+      "failedMs": 4412
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "04:37:08.460Z",
+      "type": "XHR",
+      "failed": "net::ERR_CONNECTION_ABORTED",
+      "failedMs": 4312
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "04:37:12.959Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 841,
+      "serverDate": "Fri, 09 Oct 2026 04:37:13 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 843,
+      "bytes": 2143,
+      "summary": []
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "04:37:17.463Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 754,
+      "serverDate": "Fri, 09 Oct 2026 04:37:17 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 757,
+      "bytes": 2080,
+      "summary": []
+    },
+    {
+      "kind": "operation",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/<operation>",
+      "at": "04:37:18.783Z",
+      "op": "43d93161",
+      "type": "XHR",
+      "status": 404,
+      "answeredMs": 915,
+      "serverDate": "Fri, 09 Oct 2026 04:37:19 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "30",
+      "doneMs": 918,
+      "bytes": 1509,
+      "summary": {
+        "state": null,
+        "code": "operation_not_found",
+        "resultId": null
+      }
+    },
+    {
+      "kind": "send",
+      "method": "POST",
+      "path": "/rora/main/messages/send",
+      "at": "04:37:19.700Z",
+      "op": "43d93161",
+      "type": "XHR",
+      "status": 201,
+      "answeredMs": 838,
+      "serverDate": "Fri, 09 Oct 2026 04:37:20 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 839,
+      "bytes": 2579,
+      "summary": {
+        "id": 314,
+        "createdAt": "2026-10-09T04:37:20.069+00:00",
+        "visibleAt": "2026-10-09T04:37:20.069+00:00",
+        "attachments": []
+      }
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "04:37:21.604Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 802,
+      "serverDate": "Fri, 09 Oct 2026 04:37:22 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 804,
+      "bytes": 3766,
+      "summary": [
+        {
+          "id": 314,
+          "createdAt": "2026-10-09T04:37:20.069+00:00",
+          "visibleAt": "2026-10-09T04:37:20.069+00:00",
+          "admission": null,
+          "moderationState": "visible",
+          "viewerVisibility": "full",
+          "attachments": []
+        }
+      ]
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "04:37:21.958Z",
+      "type": "XHR"
+    }
+  ],
+  "settingsAfter": {
+    "wifi": "1",
+    "data": "1"
+  },
+  "finishedAtUtc": "2026-10-09T04:37:22.689Z",
+  "forwardRemoved": true
+}

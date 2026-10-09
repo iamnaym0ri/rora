@@ -1,0 +1,24 @@
+{
+  "atUtc": "2026-10-09T04:17:05.553Z",
+  "records": [
+    {
+      "key": "0|com.rorasocial.app|2|d5d1c5dd4bc28f7181c6bc08074fa8f7|10315",
+      "channel": "rora_notifications",
+      "when": "1791519291321",
+      "roraExtras": {
+        "e": null,
+        "a": null,
+        "n": null,
+        "quiet": "false"
+      },
+      "importance": null,
+      "intercept": null
+    }
+  ],
+  "topActivity": "com.sec.android.app.launcher/.activities.LauncherActivity",
+  "deviceEpochSeconds": 1791519425,
+  "clockRequestStartUtc": "2026-10-09T04:17:05.891Z",
+  "clockResponseUtc": "2026-10-09T04:17:05.994Z",
+  "deviceClockResolutionMs": 1000,
+  "inspectionOnly": true
+}

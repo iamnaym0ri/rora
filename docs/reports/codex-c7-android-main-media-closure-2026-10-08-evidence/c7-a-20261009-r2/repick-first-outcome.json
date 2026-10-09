@@ -1,0 +1,26 @@
+{
+  "atUtc": "2026-10-09T04:49:00.991Z",
+  "cue": "[8B test] C7-A repick 044758",
+  "journal": [],
+  "copies": [
+    {
+      "id": 317,
+      "createdAt": "2026-10-09T04:48:09.411+00:00",
+      "visibleAt": "2026-10-09T04:48:11.988743+00:00",
+      "admission": {
+        "state": "released",
+        "since": "2026-10-09T04:48:11.988743+00:00",
+        "reasonCode": null
+      },
+      "moderationState": "visible",
+      "viewerVisibility": "full",
+      "attachments": [
+        {
+          "type": "image/jpeg",
+          "size": 77878
+        }
+      ]
+    }
+  ],
+  "forwardRemoved": true
+}

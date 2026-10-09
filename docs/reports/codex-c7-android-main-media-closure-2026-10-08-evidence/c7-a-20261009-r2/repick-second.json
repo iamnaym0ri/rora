@@ -1,0 +1,126 @@
+{
+  "startedAtUtc": "2026-10-09T04:49:56.083Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "build": "pr-10",
+  "thread": 210,
+  "settingsBefore": {
+    "wifi": "1",
+    "data": "1"
+  },
+  "steps": [
+    {
+      "label": "queued offline before restart",
+      "atUtc": "2026-10-09T04:50:08.893Z",
+      "rows": [
+        {
+          "state": "pending",
+          "label": null,
+          "imageDecoded": false
+        }
+      ],
+      "journal": [
+        {
+          "op": "0947aa67",
+          "state": "unknown",
+          "attempts": 1,
+          "files": [
+            {
+              "type": "image/jpeg",
+              "size": 86239,
+              "digest": "92dd8d68ad4d6ec6171d804d88497f3aa52f43826e7eb0c03a80c545f27890bb"
+            }
+          ],
+          "captionMatches": true
+        }
+      ]
+    }
+  ],
+  "fixture": {
+    "result": "attached",
+    "tile": "Photo taken on Oct 7, 2026 5:57 PM",
+    "confirm": "Done",
+    "files": 1
+  },
+  "cue": "[8B test] C7-A repick 045007",
+  "savedBeforeRestart": [
+    {
+      "op": "0947aa67",
+      "state": "unknown",
+      "attempts": 1,
+      "files": [
+        {
+          "type": "image/jpeg",
+          "size": 86239,
+          "digest": "92dd8d68ad4d6ec6171d804d88497f3aa52f43826e7eb0c03a80c545f27890bb"
+        }
+      ],
+      "captionMatches": true
+    }
+  ],
+  "forceStopAtUtc": "2026-10-09T04:50:09.116Z",
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "Assertion failed; inspect steps and existing operation before continuing",
+  "settingsAfter": {
+    "wifi": "1",
+    "data": "1"
+  },
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "at": "04:50:07.413Z",
+      "type": "XHR",
+      "failed": "net::ERR_INTERNET_DISCONNECTED",
+      "failedMs": 289
+    },
+    {
+      "kind": "send",
+      "method": "POST",
+      "path": "/rora/main/messages/send",
+      "at": "04:50:08.371Z",
+      "op": "0947aa67",
+      "type": "XHR",
+      "failed": "net::ERR_INTERNET_DISCONNECTED",
+      "failedMs": 56
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "at": "04:50:23.086Z",
+      "type": "XHR"
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "04:50:23.087Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 99,
+      "serverDate": "Fri, 09 Oct 2026 04:50:22 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 99,
+      "bytes": 420
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "04:50:23.092Z",
+      "type": "XHR"
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "04:50:23.125Z",
+      "type": "XHR"
+    }
+  ],
+  "finishedAtUtc": "2026-10-09T04:50:23.629Z",
+  "forwardRemoved": true
+}

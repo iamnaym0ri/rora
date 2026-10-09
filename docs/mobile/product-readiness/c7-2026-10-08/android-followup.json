@@ -1,0 +1,89 @@
+{
+  "schema": "rora-c7-android-followup/1",
+  "status": "SCOPED_SOURCE_FIXES_PUBLISHED_REVIEW_REQUIRED",
+  "atUtc": "2026-10-09T05:22:13.840Z",
+  "baseR": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "baseC": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "installedCandidateRevision": 1,
+  "sourceSha": "304b9d1422a7702080cb77315198cd1f681a56d1",
+  "frontendTree": "18912a892af9fc0433164c8a7371fbb54f845fdd",
+  "sourceBranch": "android/c7-reconnect-fix",
+  "sourceWorktree": "C:/rw/c7reconnect",
+  "sourceClean": true,
+  "deploymentGuards": "All three git.deploymentEnabled false; guard ancestor80daac4b present",
+  "installed": false,
+  "deployed": false,
+  "acceptedCSuperseded": false,
+  "replacementCandidateReady": false,
+  "fixes": [
+    {
+      "id": "C7-A-RECONNECT",
+      "resultOnR": "FAIL",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "detail": "Bounded sequential reconnect retries after Android online precedes API reachability",
+      "files": [
+        "src/pages/Components/protect.jsx"
+      ],
+      "verification": "Negative reproduction; six reconnect authority cases plus one bounded failure case; ESLint PASS"
+    },
+    {
+      "id": "C7-A-REPICK",
+      "resultOnR": "FAIL",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "detail": "Retry reopens attached picker after a mismatched replacement file; saved operation retained",
+      "files": [
+        "src/main/messages/MessagesSection.jsx"
+      ],
+      "verification": "Negative reproduction; four affected picker/cardinality cases; ESLint PASS"
+    },
+    {
+      "id": "C7-A-VERSE-ANCHOR",
+      "resultOnR": "FAIL",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "detail": "Retain reading anchor during bounded media layout settling; real reader input takes over",
+      "files": [
+        "src/main/messages/hooks/useMessageScroll.js"
+      ],
+      "verification": "Negative reproduction; six focused history cases; final remount-timed regression twice including wheel takeover; ESLint PASS"
+    },
+    {
+      "id": "C7-A-EDIT-OVERLAP",
+      "resultOnR": "FAIL",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "detail": "Hide floating down button while inline edit controls are active",
+      "files": [
+        "src/main/messages/MessagesSection.jsx"
+      ],
+      "verification": "Native screenshot; negative browser regression then PASS at reduced viewport; ESLint PASS"
+    }
+  ],
+  "overlappingRecoveryEffectChanged": false,
+  "unresolved": [
+    {
+      "id": "C7-A-JOURNAL-DURABILITY",
+      "resultOnR": "FAIL",
+      "state": "UNRESOLVED",
+      "operationPrefix": "0947aa67",
+      "savedAtUtc": "2026-10-09T04:50:08.893Z",
+      "forceStoppedAtUtc": "2026-10-09T04:50:09.116Z",
+      "observed": "Queued action absent after abrupt foreground force-stop; caption and attachment reminder survived as draft; no server copy",
+      "contrast": "New operation20dcb1ce survived an additional six-second wait and later accepted as318",
+      "diagnosis": "WebView persistence timing is plausible, not proved. Store uses synchronous localStorage setItem/readback without durable native acknowledgement. No broad persistence redesign claimed.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second-outcome.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-draft-state.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-persistence-6s.json"
+      ]
+    }
+  ],
+  "remaining": [
+    "Coordinator review/integration into explicitly revised C/R",
+    "Focused iMac/WebKit review of shared changes",
+    "Affected physical reruns only after agreed replacement installation",
+    "Resolve abrupt-stop journal durability before recovery closure"
+  ],
+  "report": "docs/reports/codex-c7-reconnect-followup-2026-10-09.md",
+  "reportWorktree": "C:/rw/c7reconnect",
+  "evidence": "docs/reports/codex-c7-reconnect-followup-2026-10-09-evidence/"
+}

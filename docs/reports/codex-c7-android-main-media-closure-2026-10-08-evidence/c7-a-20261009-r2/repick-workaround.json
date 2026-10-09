@@ -1,0 +1,153 @@
+{
+  "startedAtUtc": "2026-10-09T04:56:12.607Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "build": "pr-10",
+  "thread": 210,
+  "settingsBefore": {
+    "wifi": "1",
+    "data": "1"
+  },
+  "steps": [],
+  "cue": "[8B test] C7-A repick 045417",
+  "savedBeforeRestart": [
+    {
+      "op": "20dcb1ce",
+      "state": "unknown",
+      "attempts": 1,
+      "files": [
+        {
+          "type": "image/jpeg",
+          "size": 86239,
+          "digest": "92dd8d68ad4d6ec6171d804d88497f3aa52f43826e7eb0c03a80c545f27890bb"
+        }
+      ],
+      "captionMatches": true
+    }
+  ],
+  "resumedEvidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-persistence-6s.json",
+  "workaroundRestartAtUtc": "2026-10-09T04:56:16.232Z",
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "Assertion failed; inspect steps and existing operation before continuing",
+  "settingsAfter": {
+    "wifi": "1",
+    "data": "1"
+  },
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "at": "04:56:18.693Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 500,
+      "serverDate": "Fri, 09 Oct 2026 04:56:18 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 503,
+      "bytes": 1325
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "04:56:18.693Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 263,
+      "serverDate": "Fri, 09 Oct 2026 04:56:18 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 263,
+      "bytes": 747
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "04:56:18.740Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 551,
+      "serverDate": "Fri, 09 Oct 2026 04:56:19 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 552,
+      "bytes": 744
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "04:56:20.819Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 429,
+      "serverDate": "Fri, 09 Oct 2026 04:56:21 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "25315",
+      "acceptRanges": "bytes",
+      "doneMs": 431,
+      "bytes": 26365
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "04:56:20.820Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 575,
+      "serverDate": "Fri, 09 Oct 2026 04:56:21 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "60474",
+      "acceptRanges": "bytes",
+      "doneMs": 576,
+      "bytes": 61580
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "04:56:20.820Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 814,
+      "serverDate": "Fri, 09 Oct 2026 04:56:21 GMT",
+      "contentType": "image/png",
+      "contentLength": "7837",
+      "acceptRanges": "bytes",
+      "doneMs": 815,
+      "bytes": 8388
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "04:56:20.820Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 526,
+      "serverDate": "Fri, 09 Oct 2026 04:56:21 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "56098",
+      "acceptRanges": "bytes",
+      "doneMs": 526,
+      "bytes": 567
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "04:56:20.821Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 428,
+      "serverDate": "Fri, 09 Oct 2026 04:56:21 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 428,
+      "bytes": 689
+    }
+  ],
+  "finishedAtUtc": "2026-10-09T04:56:42.119Z",
+  "forwardRemoved": true
+}

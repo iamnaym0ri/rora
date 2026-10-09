@@ -1,0 +1,28 @@
+{
+  "startedAtUtc": "2026-10-09T04:15:39.195Z",
+  "window": "C7-A",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "build": "pr-10",
+  "ownerReportedWebsiteAccepted": true,
+  "scope": {
+    "sender": 54,
+    "recipient": 30,
+    "thread": 210,
+    "since": "2026-10-09T04:11:30.034Z"
+  },
+  "pageBefore": {
+    "route": "/profile/mr.jj",
+    "hidden": true,
+    "conversationOpen": false
+  },
+  "pageAfter": {
+    "route": "/profile/mr.jj",
+    "hidden": true,
+    "conversationOpen": false
+  },
+  "topActivity": "com.sec.android.app.launcher/.activities.LauncherActivity",
+  "readCreditPosted": false,
+  "forwardRemoved": true,
+  "finishedAtUtc": "2026-10-09T04:16:09.918Z"
+}

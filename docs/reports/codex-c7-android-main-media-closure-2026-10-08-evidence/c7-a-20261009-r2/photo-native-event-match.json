@@ -1,0 +1,13 @@
+{
+  "atUtc": "2026-10-09T04:24:55.233Z",
+  "messageId": 312,
+  "expectedInboxEventId": 1917,
+  "records": [
+    {
+      "key": "0|com.rorasocial.app|2|d5d1c5dd4bc28f7181c6bc08074fa8f7|10315",
+      "expectedInboxEventMatches": true,
+      "eventFieldPresent": true
+    }
+  ],
+  "notificationActionPerformed": false
+}

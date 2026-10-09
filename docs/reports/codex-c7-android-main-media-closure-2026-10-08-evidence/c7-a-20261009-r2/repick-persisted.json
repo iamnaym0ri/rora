@@ -1,0 +1,21 @@
+{
+  "startedAtUtc": "2026-10-09T04:53:00.040Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "build": "pr-10",
+  "thread": 210,
+  "settingsBefore": {
+    "wifi": "1",
+    "data": "1"
+  },
+  "steps": [],
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "Assertion failed; inspect steps and existing operation before continuing",
+  "settingsAfter": {
+    "wifi": "1",
+    "data": "1"
+  },
+  "network": [],
+  "finishedAtUtc": "2026-10-09T04:53:01.718Z",
+  "forwardRemoved": true
+}

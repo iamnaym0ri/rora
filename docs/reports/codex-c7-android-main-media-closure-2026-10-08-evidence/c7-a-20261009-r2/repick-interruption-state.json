@@ -1,0 +1,48 @@
+{
+  "atUtc": "2026-10-09T04:51:54.055Z",
+  "state": {
+    "route": "/main/messages",
+    "queryThreadId": null,
+    "hidden": false,
+    "online": true,
+    "ready": "complete",
+    "rootChildren": 1,
+    "unavailable": false,
+    "dockLabels": [
+      "Feed",
+      "Messages",
+      "Verse Hub",
+      "Overview",
+      "Profile"
+    ],
+    "threadKeys": [
+      "210",
+      "2",
+      "209",
+      "66"
+    ],
+    "selected": [
+      "210"
+    ],
+    "search": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "display": "block",
+      "visibility": "visible"
+    },
+    "center": {
+      "x": 0,
+      "y": 36,
+      "w": 384,
+      "h": 796,
+      "display": "flex",
+      "visibility": "visible"
+    },
+    "rowCount": 16,
+    "failedRows": 0,
+    "journal": []
+  },
+  "forwardRemoved": true
+}

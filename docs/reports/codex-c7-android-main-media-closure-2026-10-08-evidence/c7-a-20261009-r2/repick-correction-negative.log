@@ -1,0 +1,40 @@
+[WebServer] (node:28724) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests\visual\messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused and nothing is sent (23.1s)
+
+
+  1) tests\visual\messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused and nothing is sent
+
+    TimeoutError: page.waitForEvent: Timeout 8000ms exceeded while waiting for event "filechooser"
+    =========================== logs ===========================
+    waiting for event "filechooser"
+    ============================================================
+
+      101 |     await page.waitForTimeout(1_000);
+      102 |     expect(traffic.sends, "a different file never goes under the saved operation").toHaveLength(0);
+    > 103 |     const correctedChooserPromise = page.waitForEvent("filechooser", { timeout: 8000 });
+          |                                          ^
+      104 |     await page.getByRole("button", { name: /Attach the same files again to send this/ }).click();
+      105 |     const correctedChooser = await correctedChooserPromise;
+      106 |     expect(await correctedChooser.element().evaluate(node => node.isConnected)).toBe(true);
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\messages-repick-attached.spec.ts:103:42
+
+    Error Context: output\playwright\c7\messages-repick-attached-r-2e886-refused-and-nothing-is-sent\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\messages-repick-attached-r-2e886-refused-and-nothing-is-sent\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\messages-repick-attached-r-2e886-refused-and-nothing-is-sent\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused and nothing is sent
