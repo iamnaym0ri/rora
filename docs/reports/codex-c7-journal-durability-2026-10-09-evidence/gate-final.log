@@ -1,0 +1,14 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config=playwright.c7.config.ts --workers=1 tests/visual/native-journal-durability.spec.ts --grep native root gate
+[WebServer] (node:11616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:23336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests\visual\native-journal-durability.spec.ts:232:1 › native root gate mounts journal readers only after migration transaction completion (10.8s)
+
+  1 passed (15.0s)

@@ -1,0 +1,47 @@
+[WebServer] (node:28232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:3412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests\visual\messages-profile-return-history.spec.ts:309:1 › Back keeps a partially visible reading row while its media height settles (27.2s)
+
+
+  1) tests\visual\messages-profile-return-history.spec.ts:309:1 › Back keeps a partially visible reading row while its media height settles
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.main-messaging-core')
+    Expected: [32m"thread"[39m
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-messaging-core')[22m
+
+
+      331 |   await expect(page).toHaveURL(/\/verse\/aesthetics/);
+      332 |   await page.goBack();
+    > 333 |   await expect(page.locator('.main-messaging-core')).toHaveAttribute('data-phone-view', 'thread');
+          |                                                      ^
+      334 |   await expect(page.locator('[data-message-id="5110"]')).toBeAttached();
+      335 |   await page.waitForTimeout(250);
+      336 |   await page.evaluate(grow);
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\messages-profile-return-history.spec.ts:333:54
+
+    Error Context: output\playwright\c7\messages-profile-return-hi-e0892-le-its-media-height-settles\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\messages-profile-return-hi-e0892-le-its-media-height-settles\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\messages-profile-return-hi-e0892-le-its-media-height-settles\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\messages-profile-return-history.spec.ts:309:1 › Back keeps a partially visible reading row while its media height settles

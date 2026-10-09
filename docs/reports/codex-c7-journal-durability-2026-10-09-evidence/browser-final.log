@@ -1,0 +1,70 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config=playwright.c7.config.ts --workers=1 tests/visual/native-journal-durability.spec.ts tests/visual/messages-profile-return-history.spec.ts tests/visual/messages-repick-attached.spec.ts --grep early Jump|native|journal|commit|legacy|aborted|account reset|serialized|database open|quota|attachment|repick|re-pick|settles|editing a history
+[WebServer] (node:22992) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 21 tests using 1 worker
+
+(node:11472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] node:internal/fs/watchers:323
+[WebServer]     const error = new UVException({
+[WebServer]                   ^
+[WebServer]
+[WebServer] Error: EBUSY: resource busy or locked, watch 'C:\rw\c7reconnect\rora-frontend\output\c7-journal-crash\2026-10-09T17-41-12.679Z\nativeBeforeDispatch-1\GPUPersistentCache\DawnGraphiteCache\YIBAZ4MT7KE7MX3Q75MJZQROBDROKH2M\cache.db'
+[WebServer]     at FSWatcher.<computed> (node:internal/fs/watchers:323:19)
+[WebServer]     at Object.watch (node:fs:2608:36)
+[WebServer]     at createFsWatchInstance (file:///C:/Users/Joshua/projects/rora-android-testing/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:22195:17)
+[WebServer]     at setFsWatchListener (file:///C:/Users/Joshua/projects/rora-android-testing/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:22242:15)
+[WebServer]     at NodeFsHandler._watchWithNodeFs (file:///C:/Users/Joshua/projects/rora-android-testing/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:22397:14)
+[WebServer]     at NodeFsHandler._handleFile (file:///C:/Users/Joshua/projects/rora-android-testing/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:22461:23)
+[WebServer]     at NodeFsHandler._addToNodeFs (file:///C:/Users/Joshua/projects/rora-android-testing/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:22703:21)
+[WebServer] Emitted 'error' event on FSWatcher instance at:
+[WebServer]     at FSWatcher._handleError (file:///C:/Users/Joshua/projects/rora-android-testing/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:23896:10)
+[WebServer]     at NodeFsHandler._addToNodeFs (file:///C:/Users/Joshua/projects/rora-android-testing/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:22711:18) {
+[WebServer]   errno: -4082,
+[WebServer]   syscall: 'watch',
+[WebServer]   code: 'EBUSY',
+[WebServer]   path: 'C:\\rw\\c7reconnect\\rora-frontend\\output\\c7-journal-crash\\2026-10-09T17-41-12.679Z\\nativeBeforeDispatch-1\\GPUPersistentCache\\DawnGraphiteCache\\YIBAZ4MT7KE7MX3Q75MJZQROBDROKH2M\\cache.db',
+[WebServer]   filename: 'C:\\rw\\c7reconnect\\rora-frontend\\output\\c7-journal-crash\\2026-10-09T17-41-12.679Z\\nativeBeforeDispatch-1\\GPUPersistentCache\\DawnGraphiteCache\\YIBAZ4MT7KE7MX3Q75MJZQROBDROKH2M\\cache.db'
+[WebServer] }
+[WebServer]
+[WebServer] Node.js v24.21.0
+  ✓   1 tests\visual\messages-profile-return-history.spec.ts:309:1 › Back keeps a partially visible reading row while its media height settles (30.4s)
+  ✘   2 tests\visual\messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) (2.6s)
+(node:28320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   3 tests\visual\messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (reduce) (3.1s)
+(node:26996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   4 tests\visual\messages-profile-return-history.spec.ts:393:1 › editing a history message keeps the jump button off its action buttons (2.6s)
+(node:28416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   5 tests\visual\messages-repick-attached.spec.ts:79:3 › re-pick after a restart (C6 option A) › the re-pick input waits in the document; the same file resumes the same operation (2.4s)
+(node:21532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   6 tests\visual\messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused, then the original resumes the same operation (3.0s)
+(node:24588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   7 tests\visual\messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row while its response waits (2.6s)
+(node:26164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   8 tests\visual\messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row offline then reconnecting (2.5s)
+(node:28596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

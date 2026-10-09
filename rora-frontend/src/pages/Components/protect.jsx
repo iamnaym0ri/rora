@@ -58,9 +58,38 @@ export default function Protect({ children }) {
     const retryOnReconnect = quietOffline || decision.kind === GATE.OFFLINE;
     useEffect(() => {
         if (!retryOnReconnect) return undefined;
-        const retry = () => { void retryAccountState(); };
-        window.addEventListener("online", retry);
-        return () => window.removeEventListener("online", retry);
+        // Android can emit online before DNS/routing is ready. Give that
+        // reconnect a bounded tail of retries, using the existing coalesced
+        // authority check. A successful or restricted answer leaves this
+        // effect and cancels its timer; no account state is inferred here.
+        const delays = [2000, 5000, 10000];
+        let timer, remaining = 0, running = false, disposed = false;
+        const retry = async () => {
+            if (disposed || running || navigator.onLine === false) return;
+            running = true;
+            const user = await Promise.resolve().then(retryAccountState).catch(() => null);
+            running = false;
+            if (user) remaining = 0;
+            if (!disposed && remaining > 0 && navigator.onLine !== false) {
+                const delay = delays[delays.length - remaining];
+                remaining -= 1;
+                timer = window.setTimeout(retry, delay);
+            }
+        };
+        const reconnect = () => {
+            window.clearTimeout(timer);
+            remaining = delays.length;
+            void retry();
+        };
+        const offline = () => { window.clearTimeout(timer); remaining = 0; };
+        window.addEventListener("online", reconnect);
+        window.addEventListener("offline", offline);
+        return () => {
+            disposed = true;
+            offline();
+            window.removeEventListener("online", reconnect);
+            window.removeEventListener("offline", offline);
+        };
     }, [retryOnReconnect, retryAccountState]);
 
     if (decision.kind === GATE.LOADING) {

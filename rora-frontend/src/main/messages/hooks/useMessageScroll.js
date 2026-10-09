@@ -132,6 +132,12 @@ export default function useMessageScroll({
   const jumpToBottom = useCallback(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
+    // An explicit destination takes ownership from Back/older-page restore.
+    // Cancel before either motion path; late layout must not pull it back.
+    settleUntilRef.current = 0;
+    holdAnchorRef.current = null;
+    holdFromBottomRef.current = 0;
+    olderAskRef.current = null;
     setAwayFromBottom(false);
     const reduceMotion = typeof window.matchMedia === "function"
       && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -195,6 +201,8 @@ export default function useMessageScroll({
     holdFromBottomRef.current = 0;
     holdAnchorRef.current = null;
     jumpToBottom();
+    // Opening at the latest still follows pictures as they decode.
+    settleUntilRef.current = performance.now() + SETTLE_MS;
     // restoreRef is a ref and messageCount the count at that moment: read when
     // the conversation opens, not triggers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -219,6 +227,23 @@ export default function useMessageScroll({
     scroller.addEventListener("load", keepAtBottom, true);
     return () => scroller.removeEventListener("load", keepAtBottom, true);
   }, [scrollerRef, ready, conversationKey]);
+
+  // A restored media row can begin shorter than it was before the detour.
+  // Observe its late layout, including changes after React handles load:
+  // the scroller itself need not resize, and WebKit need not emit scroll.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    const remaining = settleUntilRef.current - performance.now();
+    if (!ready || !scroller || !holdAnchorRef.current || remaining <= 0 || typeof ResizeObserver !== "function") return undefined;
+    const observer = new ResizeObserver(() => {
+      if (performance.now() < settleUntilRef.current && holdAnchorRef.current) {
+        keepAnchor(scroller, holdAnchorRef.current);
+      }
+    });
+    scroller.querySelectorAll("[data-message-id]").forEach((row) => observer.observe(row));
+    const timer = window.setTimeout(() => observer.disconnect(), remaining);
+    return () => { window.clearTimeout(timer); observer.disconnect(); };
+  }, [scrollerRef, ready, conversationKey, messageCount, keepAnchor]);
 
   // An older page has landed above the reader: put back before paint, so
   // nothing is seen moving.
@@ -253,16 +278,13 @@ export default function useMessageScroll({
     let frame = 0;
     const read = () => {
       frame = 0;
+      // Chrome's own anchoring can move a partially hidden media row when
+      // its decoded height returns. That scroll is layout, not a reader gesture.
+      if (performance.now() < settleUntilRef.current && holdAnchorRef.current) {
+        keepAnchor(scroller, holdAnchorRef.current);
+      }
       const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
       atBottomRef.current = distance <= AT_BOTTOM_PX;
-      // The reader scrolled away from where the view is held: stop holding it.
-      if (performance.now() < settleUntilRef.current) {
-        const anchor = holdAnchorRef.current;
-        const drift = anchor
-          ? Math.abs((readingAnchorOffset(scroller, anchor) ?? Infinity) - anchor.offset)
-          : (atBottomRef.current ? 0 : Math.abs(distance - holdFromBottomRef.current));
-        if (drift > 24) settleUntilRef.current = 0;
-      }
       // On the way down after the button, it stays away and nothing older loads.
       const jumping = Boolean(jumpRef.current && !jumpRef.current.done);
       setAwayFromBottom(!jumping && distance > Math.max(320, scroller.clientHeight * 0.6));
@@ -275,6 +297,10 @@ export default function useMessageScroll({
       })) loadOlder();
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(read); };
+    const takeOver = () => { settleUntilRef.current = 0; holdAnchorRef.current = null; };
+    const onKeyDown = (event) => {
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) takeOver();
+    };
     // A list that changes height scrolls nothing by itself: without this, the
     // keyboard opening on the iPhone hid the latest messages under the composer.
     let height = scroller.clientHeight;
@@ -287,12 +313,20 @@ export default function useMessageScroll({
     const resizes = typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null;
     resizes?.observe(scroller);
     scroller.addEventListener("scroll", onScroll, { passive: true });
+    scroller.addEventListener("touchstart", takeOver, { passive: true });
+    scroller.addEventListener("pointerdown", takeOver, { passive: true });
+    scroller.addEventListener("wheel", takeOver, { passive: true });
+    scroller.addEventListener("keydown", onKeyDown);
     return () => {
       resizes?.disconnect();
       scroller.removeEventListener("scroll", onScroll);
+      scroller.removeEventListener("touchstart", takeOver);
+      scroller.removeEventListener("pointerdown", takeOver);
+      scroller.removeEventListener("wheel", takeOver);
+      scroller.removeEventListener("keydown", onKeyDown);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [scrollerRef, ready, conversationKey, loadOlder]);
+  }, [scrollerRef, ready, conversationKey, loadOlder, keepAnchor]);
 
   return { bottomRef, awayFromBottom, jumpToBottom, loadOlder };
 }

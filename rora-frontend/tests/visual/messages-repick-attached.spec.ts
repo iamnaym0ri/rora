@@ -91,7 +91,7 @@ test.describe("re-pick after a restart (C6 option A)", () => {
     await expect(page.getByText(REPICK_LABEL)).toHaveCount(0);
   });
 
-  test("a different file is refused and nothing is sent", async ({ page }) => {
+  test("a different file is refused, then the original resumes the same operation", async ({ page }) => {
     const traffic = await openSavedRow(page);
     const chooserPromise = page.waitForEvent("filechooser");
     await page.getByRole("button", { name: REPICK_LABEL }).click();
@@ -100,6 +100,14 @@ test.describe("re-pick after a restart (C6 option A)", () => {
     await expect(page.getByText(/Attach the same files again to send this/)).toBeVisible({ timeout: 10_000 });
     await page.waitForTimeout(1_000);
     expect(traffic.sends, "a different file never goes under the saved operation").toHaveLength(0);
+    const correctedChooserPromise = page.waitForEvent("filechooser", { timeout: 8000 });
+    await page.getByRole("button", { name: /Attach the same files again to send this/ }).click();
+    const correctedChooser = await correctedChooserPromise;
+    expect(await correctedChooser.element().evaluate(node => node.isConnected)).toBe(true);
+    await correctedChooser.setFiles(SAVED_FILE);
+    await expect.poll(() => traffic.sends.length, { timeout: 10000 }).toBe(1);
+    expect(traffic.sends[0].key).toBe(OPERATION);
+    await expect(page.getByText(REPICK_LABEL)).toHaveCount(0);
   });
 });
 

@@ -1,0 +1,16 @@
+vite v6.4.3 building for production...
+
+(!) outDir C:\rw\c7reconnect\.codex\c7-journal-build is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+transforming...
+✓ 2715 modules transformed.
+✗ Build failed in 52.02s
+error during build:
+ENOTDIR: not a directory, mkdir 'C:\rw\c7reconnect\.codex\c7-journal-build'
+    at Object.mkdirSync (node:fs:1410:26)
+    at copyDir (file:///C:/Users/Joshua/projects/rora-android-testing/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:6860:15)
+    at prepareOutDir (file:///C:/Users/Joshua/projects/rora-android-testing/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:46421:7)
+    at buildEnvironment (file:///C:/Users/Joshua/projects/rora-android-testing/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:46367:7)
+    at async Object.defaultBuildApp [as buildApp] (file:///C:/Users/Joshua/projects/rora-android-testing/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:46843:5)
+    at async CAC.<anonymous> (file:///C:/Users/Joshua/projects/rora-android-testing/rora-frontend/node_modules/vite/dist/node/cli.js:863:7)

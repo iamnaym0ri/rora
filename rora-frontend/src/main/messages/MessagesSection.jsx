@@ -2824,6 +2824,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         break;
       } catch (error) {
         if (!job.owned()) return undefined;
+        // A rejected replacement still needs the original files. Keep Retry
+        // opening the picker instead of retrying the same rejected bytes.
+        if (error?.code === "attachment_reselect") job.needsFiles = true;
         const decision = sendFailureDecision(error, job.attempt);
         job.attempt += 1;
         if (decision.action === "abandon") return undefined;
@@ -5066,7 +5069,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                 </div>
                 {/* Over the bottom of the list, centred on the whole conversation:
                     outside the list, whose scrollbar takes width on Android. */}
-                {awayFromBottom ? (
+                {awayFromBottom && !editingMessageId ? (
                   <div className="main-chat-jump-dock">
                     <button type="button" className="main-chat-jump" onClick={jumpToBottom} aria-label="Jump to the latest message">
                       <ChevronDown size={20} aria-hidden="true" />

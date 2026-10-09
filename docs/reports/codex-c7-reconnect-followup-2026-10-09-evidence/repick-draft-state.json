@@ -1,0 +1,28 @@
+{
+  "atUtc": "2026-10-09T04:53:23.132Z",
+  "state": {
+    "composer": {
+      "length": 28,
+      "ownTestCue": "[8B test] C7-A repick 045007"
+    },
+    "composerFiles": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "text": {
+          "length": 0,
+          "ownTestCue": null
+        },
+        "files": 0
+      },
+      {
+        "account": 30,
+        "text": {
+          "length": 28,
+          "ownTestCue": "[8B test] C7-A repick 045007"
+        },
+        "files": 1
+      }
+    ]
+  }
+}

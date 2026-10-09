@@ -1,0 +1,76 @@
+{
+  "startedAtUtc": "2026-10-09T17:13:43.016Z",
+  "scope": "Isolated Chromium, localhost, synthetic journal only",
+  "runRoot": "C:\\rw\\c7reconnect\\output\\c7-journal-crash\\2026-10-09T17-13-43.008Z",
+  "cases": [
+    {
+      "mode": "localStorage",
+      "iteration": 1,
+      "ack": {
+        "readback": 2
+      },
+      "acknowledgementMs": 16,
+      "ackToTerminationMs": 681,
+      "recoveredDraft": true,
+      "recoveredOperation": false
+    },
+    {
+      "mode": "localStorage",
+      "iteration": 2,
+      "ack": {
+        "readback": 2
+      },
+      "acknowledgementMs": 19,
+      "ackToTerminationMs": 565,
+      "recoveredDraft": true,
+      "recoveredOperation": false
+    },
+    {
+      "mode": "localStorage",
+      "iteration": 3,
+      "ack": {
+        "readback": 2
+      },
+      "acknowledgementMs": 14,
+      "ackToTerminationMs": 654,
+      "recoveredDraft": true,
+      "recoveredOperation": false
+    },
+    {
+      "mode": "strictIndexedDB",
+      "iteration": 1,
+      "ack": {
+        "durability": "strict"
+      },
+      "acknowledgementMs": 55,
+      "ackToTerminationMs": 552,
+      "recoveredDraft": true,
+      "recoveredOperation": true
+    },
+    {
+      "mode": "strictIndexedDB",
+      "iteration": 2,
+      "ack": {
+        "durability": "strict"
+      },
+      "acknowledgementMs": 37,
+      "ackToTerminationMs": 694,
+      "recoveredDraft": true,
+      "recoveredOperation": true
+    },
+    {
+      "mode": "strictIndexedDB",
+      "iteration": 3,
+      "ack": {
+        "durability": "strict"
+      },
+      "acknowledgementMs": 65,
+      "ackToTerminationMs": 570,
+      "recoveredDraft": true,
+      "recoveredOperation": true
+    }
+  ],
+  "browserVersion": "145.0.7632.6",
+  "result": "MECHANISM_REPRODUCED_STRICT_CONTROL_PASS",
+  "finishedAtUtc": "2026-10-09T17:14:15.211Z"
+}

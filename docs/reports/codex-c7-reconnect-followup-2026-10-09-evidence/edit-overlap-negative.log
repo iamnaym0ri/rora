@@ -1,0 +1,49 @@
+[WebServer] (node:28228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:28436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests\visual\messages-profile-return-history.spec.ts:350:1 › editing a history message keeps the jump button off its action buttons (23.3s)
+
+
+  1) tests\visual\messages-profile-return-history.spec.ts:350:1 › editing a history message keeps the jump button off its action buttons
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  getByRole('button', { name: 'Jump to the latest message' })
+    Expected: [32m0[39m
+    Received: [31m1[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveCount" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('button', { name: 'Jump to the latest message' })[22m
+    [2m    8 × locator resolved to 1 element[22m
+    [2m      - unexpected value "1"[22m
+
+
+      359 |   await expect(form.getByRole('textbox', { name: 'Edit message' })).toBeVisible();
+      360 |   await page.setViewportSize({ width: 390, height: 450 });
+    > 361 |   await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toHaveCount(0);
+          |                                                                                  ^
+      362 |   await form.getByRole('button', { name: 'Cancel', exact: true }).click();
+      363 |   await expect(form).toHaveCount(0);
+      364 |   await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toBeVisible();
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\messages-profile-return-history.spec.ts:361:82
+
+    Error Context: output\playwright\c7\messages-profile-return-hi-da247-tton-off-its-action-buttons\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\messages-profile-return-hi-da247-tton-off-its-action-buttons\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\messages-profile-return-hi-da247-tton-off-its-action-buttons\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\messages-profile-return-history.spec.ts:350:1 › editing a history message keeps the jump button off its action buttons

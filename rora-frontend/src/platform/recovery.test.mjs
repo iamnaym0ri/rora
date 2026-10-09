@@ -9,6 +9,31 @@ const memory = () => { const values = new Map(); return { getItem: key => values
 const missing = () => Object.assign(new Error('not committed'), { response: { status: 404, data: { code: 'operation_not_found' } } });
 const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
 
+test('removing a submission during its initial checkpoint prevents dispatch and late resurrection', async () => {
+  const checkpoint = deferred(), storage = memory();
+  const store = createRecoveryStore({ storage: { ...storage, flush: () => checkpoint.promise } });
+  const boundary = createSessionBoundary(); boundary.reset(1);
+  let posts = 0;
+  const actions = createReliableActions({ store, boundary, http: { post: async () => { posts++; return { data: {} }; } } });
+  const sending = actions.run(1, 'thread', { snapshot: { text: 'kept caption' }, kind: 'main_message', endpoint: '/send' });
+  const rejected = assert.rejects(sending, { code: 'operation_interrupted' });
+  const removing = actions.cancelOperation(1, 'thread');
+  checkpoint.resolve(true);
+  assert.deepEqual(await removing, { state: 'cancelled', snapshot: { text: 'kept caption' } });
+  await rejected;
+  assert.equal(posts, 0);
+  assert.equal(actions.get(1, 'thread'), null);
+});
+
+test('a failed deletion is never acknowledged as a saved cancellation', async () => {
+  const store = createRecoveryStore({ storage: memory() }), boundary = createSessionBoundary(); boundary.reset(1);
+  const actions = createReliableActions({ store, boundary, http: {} });
+  const original = actions.prepare(1, 'thread', { snapshot: { text: 'kept caption' }, kind: 'main_message', endpoint: '/send' });
+  store.remove = () => false;
+  await assert.rejects(actions.cancelOperation(1, 'thread'), { code: 'operation_storage_unavailable' });
+  assert.equal(actions.get(1, 'thread').id, original.id);
+});
+
 test('draft reload, bounded eviction, quota/corruption/future format, expiry and account reset', () => {
   const storage = memory(); let now = 1000;
   const store = createRecoveryStore({ storage, now: () => now, maxRows: 2 });
