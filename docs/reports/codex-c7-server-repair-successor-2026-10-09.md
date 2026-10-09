@@ -4,7 +4,9 @@
 
 The authoritative receipt is `docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json` on `server/c7-main-media-closure`. Both phones must build **R `1605270d40847ee95a9d9c869b7c0fa3496cd683`**, with actual combined frontend tree `21f1ab9f43597c8418f3456e8425e307145f4cd1`, and return revision-2 receipts. The documentation branch tip is later than tested R and is not the build pin. C's original frontend tree remains separately recorded; the only difference is the documented source-contract test.
 
-Main, production and installed/live R1 remain unchanged. API/dispatcher retain R1, worker retains its existing source, and no deployment, migration, configuration change, collector, account action or live send starts from this handoff. The next production scope is the main website only, subject to both current install/preflight receipts and coordinator release/window authorization. Physical acceptance follows separately coordinated windows.
+The coordinator has accepted revision2 and instructed both device leads to build/install/preflight exact R. Their owner-relayed reports are pending; R1 is the last verified installed baseline. Main and production remain R1. API/dispatcher retain R1 and the worker retains its existing source. No deployment, collector, independent send or moderation action is authorized by this update. Automatic deployments remain disabled.
+
+**Coordinator sequence:** both installations/preflight → affected physical checks against the compatible running backend → coordinator-selected website-only release outside device measurements → remaining Main/media closure. On receipt of the owner-relayed installation reports, verify both against the current candidate; report concrete mismatches immediately and proceed past matching receipts without a new preparation checkpoint. Website release still requires final currency/runtime comparison and explicit coordinator authorization. Collectors start only for a named coordinated live window. `coordinator-device-handoff.json` records the accepted sequence.
 
 ## Source identities and preservation
 
@@ -71,7 +73,7 @@ Fresh read-only production inspection at 2026-10-09T19:45:36Z and the associated
 
 For a failed authorized website release, restore the existing R1 website deployment/aliases, retaining all backend admission protection and migrations. Phone rollback is separate: preserve account/journal data; do not uninstall/clear storage or assume R1 reads the new IndexedDB journal. Source/tree equality and platform-specific artifact hashes are separate facts. Both future install receipts must name the actual combined R/tree/revision and their own build/artifact/signing identities.
 
-Candidate publication is not release authority. Both matching new install/preflight receipts, no active test window, final production-currency checks and explicit coordinator release/window authorization are required before deployment/main advancement. Affected physical acceptance remains pending for separately coordinated windows.
+Candidate publication is not release authority. Both matching new install/preflight receipts, no active test window, final production-currency checks and explicit coordinator release/window authorization are required before deployment/main advancement. Affected physical checks precede the website release, under named coordinated windows against the compatible running backend.
 
 ## Carried acceptance and exact next handoff
 

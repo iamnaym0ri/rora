@@ -1,0 +1,88 @@
+{
+  "schema": "rora-c7-coordinator-device-handoff/1",
+  "recorded_at_utc": "2026-10-09T20:57:56.332396+00:00",
+  "status": "CANDIDATE_ACCEPTED_DEVICE_INSTALLATION_HANDOFF",
+  "batch": "RORA-C7-20261008",
+  "candidate_revision": 2,
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "candidate_receipt_sha256": "58b35721a46d5765c0da5c86cb7c6a1911929e88f794c5564eab7d62713d1e25",
+  "candidate_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+  "authorization_source": "Explicit coordinator update in this conversation",
+  "device_leads_instructed": true,
+  "android_install_report": "AWAITING_OWNER_RELAY",
+  "ios_install_report": "AWAITING_OWNER_RELAY",
+  "verification_instruction": "On owner relay, verify both installation/preflight reports against current R/C/combined frontend/revision and data/signing/preflight evidence. Report concrete mismatches immediately; matching receipts require no new preparation checkpoint.",
+  "sequence": [
+    "Both installations and preflight",
+    "Affected physical checks against the compatible running backend in named coordinated windows",
+    "Coordinator-selected website-only release outside device measurements, after final currency/runtime comparison",
+    "Remaining Main/media closure"
+  ],
+  "current_authorization": {
+    "production_release": false,
+    "main_advancement": false,
+    "collectors": false,
+    "independent_sends": false,
+    "moderation_actions": false
+  },
+  "automatic_deployments_disabled": true,
+  "release_scope": "Main website only, subject to final currency/runtime comparison",
+  "retained_deployments": {
+    "API": {
+      "name": "rora",
+      "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "deploymentId": "68126557-d466-4e12-8f82-690704dead69",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "68126557-d466-4e12-8f82-690704dead69"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "combined_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false
+    },
+    "push dispatcher": {
+      "name": "push dispatcher",
+      "serviceId": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "deploymentId": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "4298cb76-8597-4866-b04a-c53ff9ffded6"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "combined_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false
+    },
+    "media worker": {
+      "name": "adorable-analysis",
+      "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "deploymentId": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+      "status": "SLEEPING",
+      "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+      "activeDeploymentIds": [
+        "c5a9faa0-9c95-45aa-b745-e8fbeb3be624"
+      ],
+      "runtime_root": "embed-worker",
+      "deployed_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "combined_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "runtime_tree_equal": true,
+      "release_required": false
+    }
+  },
+  "website_rollback": {
+    "deployment": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+    "status": "READY",
+    "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+  },
+  "collectors": "Retained tools only; start solely for a named coordinated live window",
+  "historical_acceptance": "Photo312 and unaffected passes carry forward without replay",
+  "report": "docs/reports/codex-c7-server-repair-successor-2026-10-09.md",
+  "owner_cue_sheet": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md"
+}
