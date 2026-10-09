@@ -1,0 +1,83 @@
+{
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "startedAtUtc": "2026-10-09T21:07:35.030Z",
+  "scope": "Isolated synthetic localhost; no phone or production access",
+  "profile": "C:\\Users\\Joshua\\AppData\\Local\\Temp\\rora-c7-r2-measurement-zXSg0g",
+  "browser": "145.0.7632.6",
+  "checkpoint": {
+    "record": {
+      "serial": 1,
+      "outcome": "complete",
+      "strict": true,
+      "gated": true,
+      "operationId": "synthetic-r2-measurement",
+      "account": 1,
+      "state": "pending",
+      "attempts": 0,
+      "snapshotSha256": "f36d30444acaf786543f9e6f75e46ed6768510f0b211f3462158811287e03345",
+      "putAt": {
+        "utc": "2026-10-09T21:07:35.980Z",
+        "epochMs": 1791580055982.7
+      },
+      "requestSuccessAt": {
+        "utc": "2026-10-09T21:07:35.983Z",
+        "epochMs": 1791580055983.6
+      },
+      "completedAt": {
+        "utc": "2026-10-09T21:07:35.985Z",
+        "epochMs": 1791580055985.4001
+      },
+      "emittedAt": {
+        "utc": "2026-10-09T21:07:35.985Z",
+        "epochMs": 1791580055985.4001
+      }
+    },
+    "controllerReceivedAtUtc": "2026-10-09T21:07:35.991Z",
+    "controllerEpochMs": 1791580055991
+  },
+  "termination": {
+    "requestAtUtc": "2026-10-09T21:07:35.992Z",
+    "exitAtUtc": "2026-10-09T21:07:36.284Z",
+    "elapsedMs": 341
+  },
+  "ackToStopRequestMs": 1,
+  "recovered": {
+    "id": "synthetic-r2-measurement",
+    "state": "pending",
+    "attempts": 0,
+    "snapshotSha256": "f36d30444acaf786543f9e6f75e46ed6768510f0b211f3462158811287e03345"
+  },
+  "abort": {
+    "flushed": false,
+    "observed": {
+      "serial": 1,
+      "outcome": "abort",
+      "strict": true,
+      "gated": false,
+      "operationId": "synthetic-r2-measurement",
+      "account": 1,
+      "state": "remove_pending",
+      "attempts": 0,
+      "snapshotSha256": "f36d30444acaf786543f9e6f75e46ed6768510f0b211f3462158811287e03345",
+      "putAt": {
+        "utc": "2026-10-09T21:07:37.024Z",
+        "epochMs": 1791580057024.9
+      },
+      "requestSuccessAt": {
+        "utc": "2026-10-09T21:07:37.025Z",
+        "epochMs": 1791580057025.3
+      },
+      "completedAt": {
+        "utc": "2026-10-09T21:07:37.025Z",
+        "epochMs": 1791580057025.7
+      },
+      "emittedAt": {
+        "utc": "2026-10-09T21:07:37.025Z",
+        "epochMs": 1791580057025.7
+      }
+    }
+  },
+  "posts": 0,
+  "result": "PASS",
+  "finishedAtUtc": "2026-10-09T21:07:37.306Z"
+}

@@ -1,0 +1,20 @@
+{
+  "atUtc": "2026-10-09T20:58:02.838519+00:00",
+  "serverReceiptHead": "36fddb50016f77c73b8b65f63dae1b9ff7d6a5c3",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "revision": 2,
+  "frontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "clientFrontendTree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
+  "iosReviewHead": "fa7ffa1ba6f0d05cfb294c2de3771b2703b07ca3",
+  "clientDifferences": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "applicationRuntimeMatchesC": true,
+  "acceptedBackendFixesRetained": true,
+  "deploymentGuardsFalse": true,
+  "initialBuildIdentifier": "pr-11",
+  "buildIdentifier": "pr-12",
+  "initialBuildOutcome": "pr-11 failed: missing ignored local google-services.json; no APK installed. Exact prior local configuration copied with matching hash. Successful retry uses new identifier pr-12.",
+  "finalBuildUpdatedAtUtc": "2026-10-09T21:15:28.207036+00:00"
+}

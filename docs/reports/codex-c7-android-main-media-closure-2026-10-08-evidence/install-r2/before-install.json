@@ -1,0 +1,22 @@
+{
+  "atUtc": "2026-10-09T20:58:14.773Z",
+  "serial": "R5GL54K932P",
+  "launchRequested": false,
+  "observations": [
+    {
+      "atUtc": "2026-10-09T20:58:16.785Z",
+      "method": "GET",
+      "kind": "me"
+    }
+  ],
+  "package": {
+    "userId": null,
+    "versionCode": "2 minSdk=24 targetSdk=36",
+    "versionName": "1.0.0",
+    "firstInstallTime": "2026-10-01 13:54:26",
+    "lastUpdateTime": "2026-10-08 19:31:01"
+  },
+  "pid": 30983,
+  "error": "CDP timeout: Runtime.evaluate",
+  "temporaryForwardRemoved": true
+}

@@ -1,0 +1,12 @@
+{
+  "observedAtUtc": "2026-10-09T21:11:54.2048873Z",
+  "requestedUrl": "https://api.rorasocial.com/health",
+  "httpStatus": 200,
+  "healthStatus": "ok",
+  "deployedSha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "checks": {
+    "supabase": "healthy",
+    "sessionStore": "healthy",
+    "redis": "healthy"
+  }
+}

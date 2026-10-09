@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "C7 repair source ready for final iOS review: native durability mechanism reproduced/corrected and early Jump fixed; six scoped fixes retained. pr-10/live R1 unchanged. Revised-device acceptance and remaining C7-A owner actions pending; not Main/media or beta ready.",
-  "updatedAtUtc": "2026-10-09T18:50:26.688889Z",
+  "trackState": "C7 R2 exact-source pr-12 installed in place; signer/account/session/two drafts preserved, durable journal migration and non-interfering preflight PASS. Revised physical acceptance remains pending; not Main/media or beta ready.",
+  "updatedAtUtc": "2026-10-09T21:15:28.207036+00:00",
   "c7WindowReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
@@ -29,58 +29,22 @@
     }
   ],
   "candidate": {
-    "revision": 1,
-    "sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
-    "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
-    "clientSha": "f489267a4a880f18618bd6e473f41e50339fa352",
+    "revision": 2,
+    "sha": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+    "frontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+    "clientSha": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+    "clientFrontendTree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
     "installed": true,
     "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
-    "id": "C7 revision 1"
+    "id": "C7 revision 2"
   },
   "codeTip": {
-    "tested": {
-      "accountState": {
-        "skipped": 0,
-        "failed": 0,
-        "passed": 274
-      },
-      "mobile": {
-        "skipReason": "macOS/Xcode Swift: NSE payload/credentials, store interleavings, read byte limits",
-        "skipped": 3,
-        "failed": 0,
-        "passed": 203
-      },
-      "focusedSendRepickHistory": {
-        "passed": 72,
-        "failed": 0
-      },
-      "chromium": {
-        "config": "playwright.c7.config.ts",
-        "failed": 0,
-        "passed": 16
-      },
-      "legalGuard": {
-        "passed": 2,
-        "failed": 0
-      },
-      "legalBindings": {
-        "passed": 306,
-        "activationAllowed": false
-      },
-      "eslint": "pass: MessagesSection.jsx, historyBack.js, protect.jsx",
-      "buildHelper": {
-        "passed": 11,
-        "failed": 0
-      },
-      "mobileBuild": "pass, including Command Panel prebuild",
-      "privateDataPlaneBundle": {
-        "textAssets": 67,
-        "forbiddenFindings": 0,
-        "bytes": 7791722
-      },
-      "gradle": "clean assembleDebug: BUILD SUCCESSFUL"
-    },
-    "sha": "f489267a4a880f18618bd6e473f41e50339fa352"
+    "sha": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+    "combinedSha": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+    "frontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+    "tests": "Prior focused source evidence and matching iMac PASS carried; exact-R build/preflight and isolated measurement proof this checkpoint",
+    "sourceReport": "docs/reports/codex-c7-delete-checkpoint-2026-10-09.md",
+    "installationReport": "docs/reports/codex-c7-android-r2-installation-2026-10-09.md"
   },
   "inputs": {
     "server": {
@@ -124,21 +88,23 @@
     "os": "Android 16 / API 36",
     "signer_matched_before_install": true,
     "installed_apk_pulled_and_hash_matched": true,
-    "apk_bytes": 25051334,
-    "installed_at_utc": "2026-10-09T00:31:05.282344Z",
+    "apk_bytes": 25054814,
+    "installed_at_utc": "2026-10-09T21:04:20.8765018Z",
     "device": "Samsung Galaxy A16 SM-A166U",
     "package": "com.rorasocial.app",
     "method": "adb -s R5GL54K932P install -r",
-    "manifest_verified_via": "Installed full APK byte hash equals the built APK; built APK manifest equals exact-R synced files",
-    "web_manifest_sha256": "027a2a4465dfd5ca573bc3ad01b8c0870cd31bc0d8703dd1d2f8ab2bb71b0ee7",
+    "manifest_verified_via": "Full installed APK equals built APK; all 159 packaged web files equal exact-R synced files",
+    "web_manifest_sha256": "9716e16b0ac2b0771bb7fbdd1c4d6736c530c49f0b2e6685d5431c49ddc432ad",
     "serial": "R5GL54K932P",
     "version_name": "1.0.0",
-    "app_data_cleared": false,
-    "apk_sha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
     "version_code": "2",
-    "previous_apk_sha256": "d883440282962233bc5c802b70df10d7108f29085da9aa3eeea484bd6a0c873f",
+    "app_data_cleared": false,
+    "apk_sha256": "2662c7b8ef3f7987fdd8ab810c8c43ec9ea2fe2005b1ec480d582800c4747173",
+    "previous_apk_sha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
     "debuggable": true,
-    "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
+    "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "build_identifier": "pr-12",
+    "source_sha": "1605270d40847ee95a9d9c869b7c0fa3496cd683"
   },
   "server": {
     "deployedReported": "C7_LIVE revision1 exact R verified from current non-superseded receipt at 43304f70e7f547d16312eb2c91dcbb75b9e575bf; worker remains baseline. This boundary inspected receipts, not a repeated runtime health suite.",
@@ -210,32 +176,39 @@
   "unresolvedFindings": [
     {
       "id": "C7-A-RECONNECT",
-      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
-      "installedResult": "FAIL",
-      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json"
+      "state": "FIX_INSTALLED_R2_PHYSICAL_ACCEPTANCE_PENDING",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json",
+      "historicalR1Result": "FAIL",
+      "revisedPhysicalAcceptance": "NOT_RUN",
+      "currentSourceSha": "caf423b2f4fd4d6ab202467500c793b26f311a9c"
     },
     {
       "id": "C7-A-REPICK",
-      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
-      "installedResult": "FAIL",
-      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json"
+      "state": "FIX_INSTALLED_R2_PHYSICAL_ACCEPTANCE_PENDING",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json",
+      "historicalR1Result": "FAIL",
+      "revisedPhysicalAcceptance": "NOT_RUN",
+      "currentSourceSha": "caf423b2f4fd4d6ab202467500c793b26f311a9c"
     },
     {
       "id": "C7-A-VERSE-ANCHOR",
-      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
-      "installedResult": "FAIL",
-      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json"
+      "state": "FIX_INSTALLED_R2_PHYSICAL_ACCEPTANCE_PENDING",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json",
+      "historicalR1Result": "FAIL",
+      "revisedPhysicalAcceptance": "NOT_RUN",
+      "currentSourceSha": "caf423b2f4fd4d6ab202467500c793b26f311a9c"
     },
     {
       "id": "C7-A-EDIT-OVERLAP",
-      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
-      "installedResult": "FAIL",
-      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json"
+      "state": "FIX_INSTALLED_R2_PHYSICAL_ACCEPTANCE_PENDING",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json",
+      "historicalR1Result": "FAIL",
+      "revisedPhysicalAcceptance": "NOT_RUN",
+      "currentSourceSha": "caf423b2f4fd4d6ab202467500c793b26f311a9c"
     },
     {
       "id": "C7-A-JOURNAL-DURABILITY",
-      "resultOnR": "FAIL",
-      "state": "FIXED_IN_SOURCE_REVISED_DEVICE_ACCEPTANCE_PENDING",
+      "state": "FIX_INSTALLED_R2_PHYSICAL_ACCEPTANCE_PENDING",
       "operationPrefix": "0947aa67",
       "savedAtUtc": "2026-10-09T04:50:08.893Z",
       "forceStoppedAtUtc": "2026-10-09T04:50:09.116Z",
@@ -251,7 +224,9 @@
       "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
       "verification": "A16 synthetic comparison;63 contracts;13 journal browser cases;4 final-source crash modes; strict acknowledgement before preparation/attempt dispatch and cancellation",
       "revisedPhysicalAcceptance": "NOT_RUN",
-      "report": "docs/reports/codex-c7-journal-durability-2026-10-09.md"
+      "report": "docs/reports/codex-c7-journal-durability-2026-10-09.md",
+      "historicalR1Result": "FAIL",
+      "currentSourceSha": "caf423b2f4fd4d6ab202467500c793b26f311a9c"
     },
     {
       "id": "A-5",
@@ -271,28 +246,38 @@
     {
       "id": "IOS-REVIEW-EARLY-JUMP",
       "resultOnProposal304b9d14": "FAIL",
-      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "state": "FIX_INSTALLED_R2_PHYSICAL_ACCEPTANCE_PENDING",
       "detail": "Explicit jump cancels restore hold and pending older-page restoration before either motion path",
       "verification": "Normal/reduced motion, late media anchor/wheel takeover PASS",
       "files": [
         "src/main/messages/hooks/useMessageScroll.js"
-      ]
+      ],
+      "revisedPhysicalAcceptance": "NOT_RUN",
+      "currentSourceSha": "caf423b2f4fd4d6ab202467500c793b26f311a9c"
+    },
+    {
+      "id": "IOS-REVIEW-DELETE-CHECKPOINT",
+      "state": "FIX_INSTALLED_R2_PHYSICAL_ACCEPTANCE_PENDING",
+      "sourceSha": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+      "sourceReview": "PASS at fa7ffa1ba6f0d05cfb294c2de3771b2703b07ca3",
+      "revisedPhysicalAcceptance": "NOT_RUN",
+      "report": "docs/reports/codex-c7-delete-checkpoint-2026-10-09.md"
     }
   ],
   "testWindow": {
-    "active": "C7-A authorized; collectors stopped; awaiting owner actions",
+    "active": "No revised-candidate live window started; phone installation/preflight scope completed",
     "noPauseOrEndReceived": true,
     "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/",
     "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json",
     "historical": {
       "W-A": "W_A_DONE 2026-10-06T16:38Z (run WA1, started 15:13:41Z on the owner's START W-A; website live, no case deferred)"
     },
-    "latestCoordinatorDirection": "Preparation only from this update; keep pr-10/R1; no incoming-video send or watcher start"
+    "latestCoordinatorDirection": "Install exact R2 now; prepare ten physical reruns in isolation; no message/account/fault/collector actions yet",
+    "receiptForInstalledBuild": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json"
   },
   "nextRunnableWork": [
-    "Receive final iMac findings through owner and address concrete issues in the same repair batch",
-    "Validate coordinator-agreed combined candidate before exact-R build/install",
-    "Execute prepared affected physical reruns with fresh receipts in applicable named window"
+    "Execute prepared affected reruns in the coordinated revised-candidate window",
+    "Keep Photo312 closed and preserve historical operation evidence; incoming video remains queued"
   ],
   "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched",
   "peerObservation": {
@@ -300,38 +285,42 @@
     "server": "0b8e67a0 (docs, 06:04:34Z): SERVER_PREFLIGHT_WAITING_DEPENDENCIES / STEP_0_INCOMPLETE; consumed Android 09512715 and iOS 6d861170; backend 256b58db deployed (API and dispatcher), mobileTestingReadiness READY_FOR_PHONE_ONLY_CASES; website still C0 (Vercel quota and access); recommends 'START W-A — defer website checks'"
   },
   "runbook": "Coordinated Main physical acceptance (docs/parking.md, 5 Oct 2026): Step 0 preflight",
-  "checkpoint": "C7_A_AWAITING_OWNER_ACTIONS_AND_REVISED_CANDIDATE",
+  "checkpoint": "C7_ANDROID_R2_INSTALLED_PREFLIGHT_PASS",
   "preflight": {
-    "message_send_observed": false,
-    "online": true,
-    "route": "/profile/mr.jj",
-    "android_launch_total_ms": 1303,
-    "loaded_entry_matches_apk": true,
-    "temporary_adb_forwards_removed": true,
-    "conversation_open": false,
-    "push_delivery_tested": false,
-    "entry_path": "/assets/index-iwvtDW51.js",
-    "loaded_entry_sha256": "175cee4e64232d43af591df0f87dfe71b96d9fd2213479818da33f72683c9337",
-    "thread_request_observed": false,
-    "me_http_status": 200,
     "status": "PASS",
-    "scripted_message_sends": 0,
-    "main_shell": true,
-    "verified_at_utc": "2026-10-09T00:33:22.2148516Z",
+    "verified_at_utc": "2026-10-09T21:04:41.030Z",
     "account_id": 30,
-    "moderation_actions": 0,
-    "cold_launch_status": "ok",
-    "binding_status_probe_invoked": false,
-    "account_switches": 0,
+    "me_http_status": 200,
+    "main_shell": true,
+    "route": "/profile/mr.jj",
+    "online": true,
     "native_platform": "android",
-    "notifications_enabled": true,
-    "app_push_lifecycle_post_observed": true
+    "conversation_open": false,
+    "cold_launch_status": "ok",
+    "android_launch_total_ms": 1314,
+    "entry_path": "/assets/index-B8u4Z57v.js",
+    "loaded_entry_sha256": "ff3a2910dd2b10e5e0ed7115cd7a58fe8dd664feb3f139f75c8ddbda3ea9501a",
+    "loaded_entry_matches_apk": true,
+    "message_send_observed": false,
+    "operation_request_observed": false,
+    "thread_request_observed": false,
+    "runtime_errors_observed": 0,
+    "scripted_message_sends": 0,
+    "account_switches": 0,
+    "moderation_actions": 0,
+    "push_delivery_tested": false,
+    "app_push_lifecycle_post_observed": true,
+    "temporary_adb_forwards_removed": true,
+    "phone_returned_home": true,
+    "observed_from_utc": "2026-10-09T21:04:34.141Z",
+    "initial_resource_count": 0,
+    "limits": "Bounded first-launch observation; ordinary lifecycle traffic occurred. Does not certify live message delivery or force-stop durability."
   },
   "githubConnectivity": "From 02:36Z the laptop cannot reach GitHub's 140.82.x front-ends (TCP timeouts on 443 and 22; DNS fine, other sites fine). Fetch/push work through GitHub's other front-end 20.205.243.166 with http.curloptResolve (TLS still verified for github.com). Not a credential problem.",
-  "matchingSource": "Installed pr-10 remains exact R b4642c052118e47f296f9373b494e0deb673d1ae, revision1. Server receipt checked at c3afd46576d9328c80721b7fe32091d66faf1eee. Repair source fbcc339470634ec16e63d8c65810fe6a70dbcc69 is published for review, not installed/deployed.",
+  "matchingSource": "Installed pr-12 is exact R2 1605270d40847ee95a9d9c869b7c0fa3496cd683; combined frontend 21f1ab9f43597c8418f3456e8425e307145f4cd1; application runtime equals reviewed C caf423b2f4fd4d6ab202467500c793b26f311a9c. Compatible backend remains R1; no R2 website release claimed.",
   "deploymentControl": {
     "branchGuard": "All three Vercel git.deploymentEnabled:false guards retained",
-    "policy": "Guarded branch publication only; no deployment, production environment change, main move or installation"
+    "policy": "Guarded documentation/preparation publication and expressly cued R2 data-preserving phone installation; no production environment change, deploy or main move"
   },
   "wA": {
     "results": {
@@ -431,7 +420,7 @@
       "runs/c6/swipes-trace-1300.json"
     ]
   },
-  "readinessForProductionMediaTests": "C7-A authorized on installed/live R; partial results in android-c7-a.json. New source fixes require revised candidate and affected physical reruns.",
+  "readinessForProductionMediaTests": "Android R2 installation/preflight PASS; fresh measurement methods prepared. Coordinated revised-window cue required before remaining live/physical tests.",
   "mediaWindow": {
     "server": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f (/health deployedSha)",
     "client": "A16 pr-9 = 301af7af (main's client differs only by a test file)",
@@ -550,7 +539,7 @@
       "gradle": "clean assembleDebug: BUILD SUCCESSFUL"
     },
     "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-client-ready.json",
-    "remaining": "Accepted C remains pinned. C7-A physical owner actions, new follow-up source review, durability resolution and revised candidate verification remain."
+    "remaining": "Historical original C receipt retained. Replacement C caf423b2 is reviewed and installed in R2; revised physical acceptance pending."
   },
   "historicalC6Candidate": {
     "id": "C6 integration",
@@ -584,11 +573,11 @@
     "adbForwards": "none at handoff",
     "serverPreparedHead": "3b67b05ef3e5eb3594b8e59f48c89601d169df59",
     "a1": "server correlation now closed",
-    "candidateReceipt": "Current R revision1 verified and installed; see android-install.json",
+    "candidateReceipt": "Current R2 verified and installed; android-install.json",
     "watcherStarted": false,
     "a7Android": "Photo312 PASS; short-video recipient case remains owner dependent",
     "ownerCueSheet": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md",
-    "remaining": "Final exact-source iOS review, revised candidate/installation and affected physical reruns. Continue remaining owner-dependent C7-A cases on unchanged R1 after fresh watchers."
+    "remaining": "Affected physical reruns and queued owner-dependent cases under coordinated window"
   },
   "historicalInstalledBeforeC7": {
     "a16": {
@@ -689,15 +678,17 @@
     "evidence": "runs/preflight-android-c5.json, runs/launch-pr-8.json"
   },
   "c7Installation": {
-    "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r1",
+    "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r2",
     "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
     "preflight": "PASS",
-    "activeWindow": "C7-A authorized; collectors stopped",
-    "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "activeWindow": "None started by this installation cue",
+    "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+    "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+    "frontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+    "build": "pr-12",
+    "candidateRevision": 2,
     "dataPreserved": true,
-    "C": "f489267a4a880f18618bd6e473f41e50339fa352",
-    "sessionPreserved": true,
-    "candidateRevision": 1
+    "sessionPreserved": true
   },
   "historicalBeforeC7AReconciliation": {
     "unresolvedFindings": [
@@ -760,14 +751,142 @@
     "readinessForProductionMediaTests": "READY on Android (pr-9 = 301af7af) once the media-safety backend is released and the iPhone runs the same commit; still to run: W-M M1/M4 and the owner's visual check (owner), F-WM2a device test (this track)"
   },
   "c7Followup": {
-    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json",
-    "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
-    "frontendTree": "0af69dc6af60398303c65d80261fd666a7bc848e",
-    "installed": false,
-    "documentationHead": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
-    "repairReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json",
-    "state": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json",
+    "sourceSha": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+    "frontendTree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
+    "combinedFrontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+    "installed": true,
+    "documentationHead": "5a9dc04bd54eb0c93da188fe1b0fdcfe5c8e0b8a",
+    "state": "R2_INSTALLED_PHYSICAL_ACCEPTANCE_PENDING",
+    "iosReview": "fa7ffa1ba6f0d05cfb294c2de3771b2703b07ca3",
     "rerunPlan": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-rerun-plan.json",
-    "preparationState": "PREPARED_NOT_EXECUTED"
+    "preparationState": "R2_INSTALLED_PREFLIGHT_PASS_MEASUREMENT_PREPARED"
+  },
+  "historicalR1Checkpoint": {
+    "candidate": {
+      "revision": 1,
+      "sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+      "clientSha": "f489267a4a880f18618bd6e473f41e50339fa352",
+      "installed": true,
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+      "id": "C7 revision 1"
+    },
+    "codeTip": {
+      "tested": {
+        "accountState": {
+          "skipped": 0,
+          "failed": 0,
+          "passed": 274
+        },
+        "mobile": {
+          "skipReason": "macOS/Xcode Swift: NSE payload/credentials, store interleavings, read byte limits",
+          "skipped": 3,
+          "failed": 0,
+          "passed": 203
+        },
+        "focusedSendRepickHistory": {
+          "passed": 72,
+          "failed": 0
+        },
+        "chromium": {
+          "config": "playwright.c7.config.ts",
+          "failed": 0,
+          "passed": 16
+        },
+        "legalGuard": {
+          "passed": 2,
+          "failed": 0
+        },
+        "legalBindings": {
+          "passed": 306,
+          "activationAllowed": false
+        },
+        "eslint": "pass: MessagesSection.jsx, historyBack.js, protect.jsx",
+        "buildHelper": {
+          "passed": 11,
+          "failed": 0
+        },
+        "mobileBuild": "pass, including Command Panel prebuild",
+        "privateDataPlaneBundle": {
+          "textAssets": 67,
+          "forbiddenFindings": 0,
+          "bytes": 7791722
+        },
+        "gradle": "clean assembleDebug: BUILD SUCCESSFUL"
+      },
+      "sha": "f489267a4a880f18618bd6e473f41e50339fa352"
+    },
+    "installed": {
+      "activity": "com.rorasocial.trial.MainActivity",
+      "uninstalled": false,
+      "web_files": 159,
+      "os": "Android 16 / API 36",
+      "signer_matched_before_install": true,
+      "installed_apk_pulled_and_hash_matched": true,
+      "apk_bytes": 25051334,
+      "installed_at_utc": "2026-10-09T00:31:05.282344Z",
+      "device": "Samsung Galaxy A16 SM-A166U",
+      "package": "com.rorasocial.app",
+      "method": "adb -s R5GL54K932P install -r",
+      "manifest_verified_via": "Installed full APK byte hash equals the built APK; built APK manifest equals exact-R synced files",
+      "web_manifest_sha256": "027a2a4465dfd5ca573bc3ad01b8c0870cd31bc0d8703dd1d2f8ab2bb71b0ee7",
+      "serial": "R5GL54K932P",
+      "version_name": "1.0.0",
+      "app_data_cleared": false,
+      "apk_sha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
+      "version_code": "2",
+      "previous_apk_sha256": "d883440282962233bc5c802b70df10d7108f29085da9aa3eeea484bd6a0c873f",
+      "debuggable": true,
+      "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
+    },
+    "preflight": {
+      "message_send_observed": false,
+      "online": true,
+      "route": "/profile/mr.jj",
+      "android_launch_total_ms": 1303,
+      "loaded_entry_matches_apk": true,
+      "temporary_adb_forwards_removed": true,
+      "conversation_open": false,
+      "push_delivery_tested": false,
+      "entry_path": "/assets/index-iwvtDW51.js",
+      "loaded_entry_sha256": "175cee4e64232d43af591df0f87dfe71b96d9fd2213479818da33f72683c9337",
+      "thread_request_observed": false,
+      "me_http_status": 200,
+      "status": "PASS",
+      "scripted_message_sends": 0,
+      "main_shell": true,
+      "verified_at_utc": "2026-10-09T00:33:22.2148516Z",
+      "account_id": 30,
+      "moderation_actions": 0,
+      "cold_launch_status": "ok",
+      "binding_status_probe_invoked": false,
+      "account_switches": 0,
+      "native_platform": "android",
+      "notifications_enabled": true,
+      "app_push_lifecycle_post_observed": true
+    },
+    "c7Followup": {
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json",
+      "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+      "frontendTree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+      "installed": false,
+      "documentationHead": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
+      "repairReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json",
+      "state": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW",
+      "rerunPlan": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-rerun-plan.json",
+      "preparationState": "PREPARED_NOT_EXECUTED"
+    },
+    "c7Installation": {
+      "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r1",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+      "preflight": "PASS",
+      "activeWindow": "C7-A authorized; collectors stopped",
+      "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "dataPreserved": true,
+      "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+      "sessionPreserved": true,
+      "candidateRevision": 1
+    }
   }
 }
