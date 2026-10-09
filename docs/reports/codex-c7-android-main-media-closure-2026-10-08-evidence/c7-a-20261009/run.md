@@ -49,3 +49,26 @@ The collector exited successfully at its deadline. Fresh final reads confirm Lau
 The owner-dependent first step is unresolved. Confirm whether the website photo was sent. If accepted, supply the existing ID/operation prefix and UTC acceptance/release evidence; **do not repeat that send**. If unsent, arm a fresh bounded watcher and give a new readiness cue before the photo. Short video follows separately. The remaining phone cases retain their prepared order and have not been represented as passes. The coordinator's C7-A authorization remains recorded; the watcher deadline does not mean the owner sent PAUSE or END.
 
 One handoff-boundary server fetch retained `5444be0d7e90c73eae5df18fc12ded1098f0d204`; current live receipt remains pinned revision 1. No polling loop. Machine-readable checkpoint is `docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json`.
+
+## Coordinator continuation — safe independent checks, 02:58–03:10 UTC
+
+C7-A **remains authorized**. The prior deadline ended that watcher only. The coordinator explicitly directed safe independent work while server correlation runs, with no thread-210 read, pending-notification clearance, account change or evidence disturbance. Original watcher and `checkpoint.json` are preserved; `independent-checkpoint.json` records this continuation and updates the published current receipt.
+
+### Completed without foregrounding Rora
+
+- **PASS — profile default layout:** actual installed WebView at 384×832 CSS pixels, device font scale 1.0, body width 384. Four stats, three activity-tab labels, two profile tabs and two action labels have zero horizontal text overflow.
+- **PASS — accessible names:** 30 rendered buttons and 34 accessibility-tree controls all have names. Main navigation/inbox/menu controls are focusable. These are metadata checks, **not** proof of TalkBack speech or physical double-tap activation. Touch exploration remains off and no setting was changed.
+- **PASS — installed CSS inspection:** black edit field; subtle green Save and red Cancel; inline edited marker; down button 40×40 with `left: calc(50% - 20px)` in its separate dock. Rules were read from the actual installed page, not inferred only from source. The edit form/down button were not mounted on the profile, so their foreground visual/action check is still **NOT RUN**.
+- **Geometry flags investigated:** header icons are fully inside their 40px buttons despite a 2px scroll-width difference; offscreen profile controls belong to the horizontal scroll track; the Verse Hub image deliberately scales inside its circular crop. No confirmed clipping defect was found. Full screen-reader behavior remains a separate owner action.
+
+The installed app's foreground callback reconciles native notifications, so it was left on Home. A guarded, background-only attempt to reach an old controlled row in **thread 2** did not find that thread entry while the app was hidden. It ended without opening any conversation, edit, or message content. Own profile was restored through normal UI navigation; draft values are unchanged. This is an inspection limitation, **not** a product failure. Request guards were present for thread 210 and all API writes; **zero guards triggered**, **zero thread-210 requests**, and **zero read requests**. No foreground, force-stop, account action, send, save or network-setting change.
+
+Evidence: `independent-ui.json`, `layout-detail.json`, `edit-ui-background.json`, and `independent-checkpoint.json`. Temporary CDP forwards were removed after each scoped inspection. At 03:09:43Z Launcher remained topmost, Rora notification keys were empty, and notification metadata across the read-only inspection was unchanged.
+
+### Published server correlation and precise next cue
+
+At this completed inspection boundary, one fetch advanced the agreed ref to **`78461e2a0e8bed39f22d27dadb0ef74ed4d971e4`**. Its validated `server-correlation.json` says **NO_ACCEPTED_SEND_FOUND** for sender54/recipient30/thread210 over **02:15:42.289–02:59:22.710016 UTC**, with R/C/tree/revision unchanged. Its server watcher stopped at 02:45:42.290Z; the process and database connections are absent. No restart or send occurred. Snapshots are saved here.
+
+The bounded result does not prove the owner never attempted a send and says nothing about a later accepted send. Such an existing message takes precedence and must never be duplicated. The owner was asked to prepare account54's website composer in thread210 with one harmless photo **without sending**, then respond exactly **“At the composer, ready.”** A later already-sent photo should instead be identified and correlated.
+
+After that response, arrange fresh bounded server and Android watchers **through the owner**. Only after **both** readiness confirmations say **“Send the photo once now.”** Immediately establish the accepted ID and UTC time, or diagnose the send itself. Short video and remaining C7-A cases follow without another general permission request. Camera, TalkBack, call and actual export owner actions remain one consolidated later block; C7-S retains privileged/session/A4/A8/A9 actions.

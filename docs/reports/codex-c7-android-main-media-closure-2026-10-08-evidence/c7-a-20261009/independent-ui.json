@@ -1,0 +1,964 @@
+{
+  "startedAtUtc": "2026-10-09T03:01:27.317Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "build": "pr-10",
+  "observations": [],
+  "topBefore": "com.sec.android.app.launcher/.activities.LauncherActivity",
+  "notificationsBefore": [],
+  "page": {
+    "route": "/profile/mr.jj",
+    "searchPresent": false,
+    "visibility": "hidden",
+    "hidden": true,
+    "native": true,
+    "conversationMounted": false,
+    "width": 384,
+    "height": 832,
+    "dpr": 2.8125,
+    "documentWidth": 384,
+    "bodyWidth": 384,
+    "reducedMotion": false,
+    "textScale": null,
+    "controls": [
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 244,
+          "y": 44,
+          "w": 40,
+          "h": 40
+        },
+        "horizontalOverflow": 2,
+        "withinViewportX": true
+      },
+      {
+        "control": "Open inbox",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 289,
+          "y": 44,
+          "w": 40,
+          "h": 40
+        },
+        "horizontalOverflow": 2,
+        "withinViewportX": true
+      },
+      {
+        "control": "Open menu",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 334,
+          "y": 44,
+          "w": 40,
+          "h": 40
+        },
+        "horizontalOverflow": 2,
+        "withinViewportX": true
+      },
+      {
+        "control": "Edit profile",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 121,
+          "y": 235.34445190429688,
+          "w": 105.43333435058594,
+          "h": 36
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 232.43333435058594,
+          "y": 235.34445190429688,
+          "w": 89.56666564941406,
+          "h": 36
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 328,
+          "y": 234.34445190429688,
+          "w": 38,
+          "h": 38
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 20.711111068725586,
+          "y": 291.0555725097656,
+          "w": 85.64444732666016,
+          "h": 53.25
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": "tab",
+        "bounds": {
+          "x": 20.711111068725586,
+          "y": 369.727783203125,
+          "w": 109.36111450195312,
+          "h": 31.644445419311523
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": "tab",
+        "bounds": {
+          "x": 136.0722198486328,
+          "y": 369.727783203125,
+          "w": 111.85556030273438,
+          "h": 31.644445419311523
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": "tab",
+        "bounds": {
+          "x": 253.9277801513672,
+          "y": 369.727783203125,
+          "w": 109.36111450195312,
+          "h": 31.644445419311523
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 685.1555786132812,
+          "y": 428.0833435058594,
+          "w": 28,
+          "h": 28
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": false
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 405.71112060546875,
+          "y": 505.39447021484375,
+          "w": 53.761112213134766,
+          "h": 24.35555648803711
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": false
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 1047.7333984375,
+          "y": 428.0833435058594,
+          "w": 28,
+          "h": 28
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": false
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 801.2888793945312,
+          "y": 473.3055725097656,
+          "w": 171.36111450195312,
+          "h": 15.288888931274414
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": false
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 801.2888793945312,
+          "y": 544.6611328125,
+          "w": 83.95000457763672,
+          "h": 21.288888931274414
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": false
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 801.2888793945312,
+          "y": 585.8833618164062,
+          "w": 171.36111450195312,
+          "h": 15.288888931274414
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": false
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 801.2888793945312,
+          "y": 657.2388916015625,
+          "w": 83.95000457763672,
+          "h": 21.288888931274414
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": false
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 801.2888793945312,
+          "y": 698.4611206054688,
+          "w": 171.36111450195312,
+          "h": 15.288888931274414
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": false
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 801.2888793945312,
+          "y": 769.8167114257812,
+          "w": 83.95000457763672,
+          "h": 21.288888931274414
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": false
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 801.2888793945312,
+          "y": 811.0388793945312,
+          "w": 171.36111450195312,
+          "h": 15.288888931274414
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": false
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 801.2888793945312,
+          "y": 882.3944702148438,
+          "w": 83.95000457763672,
+          "h": 21.288888931274414
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": false
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 758.5778198242188,
+          "y": 916.3944702148438,
+          "w": 109.5888900756836,
+          "h": 31.422222137451172
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": false
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 13.711111068725586,
+          "y": 665.79443359375,
+          "w": 176.7888946533203,
+          "h": 30
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 193.5,
+          "y": 665.79443359375,
+          "w": 176.7888946533203,
+          "h": 30
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "Feed",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 33.71111297607422,
+          "y": 728,
+          "w": 42,
+          "h": 42
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "Messages",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 101.35556030273438,
+          "y": 728,
+          "w": 42,
+          "h": 42
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 169,
+          "y": 726,
+          "w": 46,
+          "h": 46
+        },
+        "horizontalOverflow": 11,
+        "withinViewportX": true
+      },
+      {
+        "control": "Overview",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 240.6444549560547,
+          "y": 728,
+          "w": 42,
+          "h": 42
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 308.2889099121094,
+          "y": 728,
+          "w": 42,
+          "h": 42
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      },
+      {
+        "control": "other-control",
+        "named": true,
+        "disabled": false,
+        "tabIndex": 0,
+        "role": null,
+        "bounds": {
+          "x": 306,
+          "y": 660,
+          "w": 48,
+          "h": 48
+        },
+        "horizontalOverflow": 0,
+        "withinViewportX": true
+      }
+    ],
+    "layout": [
+      {
+        "selector": ".main-profile-count-row span",
+        "elements": [
+          {
+            "rect": {
+              "x": 23.711111068725586,
+              "y": 299.0555725097656,
+              "w": 78.93333435058594,
+              "h": 37.25
+            },
+            "overflowX": 0,
+            "fontSize": "8.5px",
+            "whiteSpace": "nowrap"
+          },
+          {
+            "rect": {
+              "x": 109.35556030273438,
+              "y": 299.0555725097656,
+              "w": 78.93333435058594,
+              "h": 37.25
+            },
+            "overflowX": 0,
+            "fontSize": "8.5px",
+            "whiteSpace": "nowrap"
+          },
+          {
+            "rect": {
+              "x": 195,
+              "y": 299.0555725097656,
+              "w": 78.93333435058594,
+              "h": 37.25
+            },
+            "overflowX": 0,
+            "fontSize": "8.5px",
+            "whiteSpace": "nowrap"
+          },
+          {
+            "rect": {
+              "x": 280.6444396972656,
+              "y": 299.0555725097656,
+              "w": 79.64444732666016,
+              "h": 37.25
+            },
+            "overflowX": 0,
+            "fontSize": "8.5px",
+            "whiteSpace": "nowrap"
+          }
+        ]
+      },
+      {
+        "selector": ".profile-activity-deck-tab-label",
+        "elements": [
+          {
+            "rect": {
+              "x": 65.4888916015625,
+              "y": 378.43890380859375,
+              "w": 34.80555725097656,
+              "h": 14.222222328186035
+            },
+            "overflowX": 0,
+            "fontSize": "11.52px",
+            "whiteSpace": "nowrap"
+          },
+          {
+            "rect": {
+              "x": 159.78334045410156,
+              "y": 378.43890380859375,
+              "w": 79.43333435058594,
+              "h": 14.222222328186035
+            },
+            "overflowX": 0,
+            "fontSize": "11.52px",
+            "whiteSpace": "nowrap"
+          },
+          {
+            "rect": {
+              "x": 293.16668701171875,
+              "y": 378.43890380859375,
+              "w": 45.877777099609375,
+              "h": 14.222222328186035
+            },
+            "overflowX": 0,
+            "fontSize": "11.52px",
+            "whiteSpace": "nowrap"
+          }
+        ]
+      },
+      {
+        "selector": ".main-profile-tabs button",
+        "elements": [
+          {
+            "rect": {
+              "x": 13.711111068725586,
+              "y": 665.79443359375,
+              "w": 176.7888946533203,
+              "h": 30
+            },
+            "overflowX": 0,
+            "fontSize": "11.52px",
+            "whiteSpace": "nowrap"
+          },
+          {
+            "rect": {
+              "x": 193.5,
+              "y": 665.79443359375,
+              "w": 176.7888946533203,
+              "h": 30
+            },
+            "overflowX": 0,
+            "fontSize": "11.52px",
+            "whiteSpace": "nowrap"
+          }
+        ]
+      },
+      {
+        "selector": ".main-profile-mobile-action span",
+        "elements": [
+          {
+            "rect": {
+              "x": 150.9499969482422,
+              "y": 246.23333740234375,
+              "w": 64.53333282470703,
+              "h": 14.222222328186035
+            },
+            "overflowX": 0,
+            "fontSize": "11.5px",
+            "whiteSpace": "normal"
+          },
+          {
+            "rect": {
+              "x": 269.9444580078125,
+              "y": 246.23333740234375,
+              "w": 33.5444450378418,
+              "h": 14.222222328186035
+            },
+            "overflowX": 0,
+            "fontSize": "11.5px",
+            "whiteSpace": "normal"
+          }
+        ]
+      }
+    ],
+    "installedRules": [
+      {
+        "selector": ".main-chat-row-edited",
+        "condition": null,
+        "style": "color: var(--rora-tonetype-becadc-a62); font-size: 0.7rem; font-style: italic;"
+      },
+      {
+        "selector": ".main-chat-row-edited.is-inline",
+        "condition": null,
+        "style": "margin-left: 5px; white-space: nowrap;"
+      },
+      {
+        "selector": ".main-chat-inline-edit",
+        "condition": null,
+        "style": "display: grid; gap: 8px; width: min(620px, 100%); margin-top: 7px;"
+      },
+      {
+        "selector": ".main-chat-inline-edit textarea",
+        "condition": null,
+        "style": "width: 100%; min-height: 66px; resize: vertical; border: 1px solid var(--rora-edge-a11); border-radius: 10px; background: var(--rora-tone-000000-a1); color: var(--rora-type-a95); padding: 10px 12px; font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; font-size: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; line-height: 1.45; outline: none;"
+      },
+      {
+        "selector": ".main-chat-inline-edit textarea:focus",
+        "condition": null,
+        "style": "border-color: var(--rora-edge-a28); box-shadow: none;"
+      },
+      {
+        "selector": ".main-chat-inline-edit-actions",
+        "condition": null,
+        "style": "display: flex; gap: 7px;"
+      },
+      {
+        "selector": ".main-chat-inline-edit-actions button",
+        "condition": null,
+        "style": "border: 1px solid var(--rora-edge-a11); border-radius: 999px; background: var(--rora-tone-000000-a1); color: var(--rora-tonetype-f2f7ff-a90); padding: 6px 11px; font-size: 0.74rem; cursor: pointer;"
+      },
+      {
+        "selector": ".main-chat-inline-edit-actions .main-chat-inline-edit-save",
+        "condition": null,
+        "style": "background: rgba(46, 204, 113, 0.12); border-color: rgba(110, 231, 160, 0.32); color: var(--rora-hue-d5ffe2-a1);"
+      },
+      {
+        "selector": ".main-chat-inline-edit-actions .main-chat-inline-edit-cancel",
+        "condition": null,
+        "style": "background: rgba(255, 77, 105, 0.1); border-color: rgba(255, 130, 145, 0.3); color: var(--rora-hue-ffa6ae-a82);"
+      },
+      {
+        "selector": ".main-chat-inline-edit-actions button:disabled",
+        "condition": null,
+        "style": "opacity: 0.5; cursor: default;"
+      },
+      {
+        "selector": ".main-chat-jump-dock",
+        "condition": null,
+        "style": "position: relative; flex: 0 0 auto; height: 0px; z-index: 40;"
+      },
+      {
+        "selector": ".main-chat-jump",
+        "condition": null,
+        "style": "position: absolute; left: calc(50% - 20px); bottom: 12px; width: 40px; height: 40px; min-width: 40px; padding: 0px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--rora-edge-a14); border-radius: 50%; background: rgba(0, 0, 0, 0.86); color: var(--rora-type-a94); box-shadow: rgba(0, 0, 0, 0.45) 0px 8px 20px; backdrop-filter: blur(12px); cursor: pointer; -webkit-tap-highlight-color: transparent; animation: 0.18s cubic-bezier(0.32, 0.72, 0, 1) 0s 1 normal both running main-chat-jump-in;"
+      },
+      {
+        "selector": ".main-chat-jump:active",
+        "condition": null,
+        "style": "transform: scale(0.94);"
+      },
+      {
+        "selector": ".main-shell-root.is-phone .main-composer-shell.is-mobile-sheet, .main-shell-root.is-phone .main-surface-modal-card, .main-share-sheet-card, .main-shell-root.is-phone .main-share-sheet-card, .rora-verse-runtime.is-phone .main-share-sheet-card, .main-settings-lifecycle-modal, .main-shell-root.is-phone .main-post-more-menu, .main-feed-post-overlay-shell, .main-chat-jump, .main-cockpit-viewer, .main-overflow-fullpanel, .main-verse-preview-railSlide, .main-verse-preview-railSlide.is-product-page, .main-shell-root.is-phone .main-overview-switch, .main-shell-root.is-phone .main-overview-switch.is-next, .main-shell-root.is-phone .main-overview-switch.is-prev, .main-shell-root.is-phone .main-overview-mobile-panel-surface-frame, .main-shell-root.is-phone .main-verses-mobile-stage, .main-verses-section.is-browse-transitioning .main-verse-hub-grid, .main-verses-section.is-browse-transitioning .main-myverses-panel, .main-verses-section.is-browse-transitioning .main-verse-library-shell, .main-verses-section.is-tab-transitioning .main-verse-hub-grid, .main-verses-section.is-tab-transitioning .main-myverses-panel, .main-profile-stream-shell.is-focused-posts .main-profile-post-focus-list",
+        "condition": "(prefers-reduced-motion: reduce)",
+        "style": "animation-name: main-reduced-motion-fade !important;"
+      }
+    ],
+    "skippedSheets": [],
+    "variables": {
+      "--rora-tone-000000-a1": "rgba(0, 0, 0, 1)",
+      "--rora-hue-d5ffe2-a1": "rgba(213, 255, 226, 1)",
+      "--rora-hue-ffa6ae-a82": "rgba(255, 166, 174, .82)",
+      "--rora-text-scale": ""
+    },
+    "editFormMounted": false,
+    "downButtonMounted": false
+  },
+  "accessibility": {
+    "totalNodes": 248,
+    "ignoredNodes": 64,
+    "controls": [
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "Open inbox",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "Open menu",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "Feed",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "Messages",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "Overview",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "Edit profile",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "tab",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "tab",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "tab",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "namePresent": true,
+        "control": "other-control",
+        "focusable": true,
+        "disabled": false
+      }
+    ]
+  },
+  "sessionHashes": [
+    "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95"
+  ],
+  "recoverySha256": "491fdf1849c7fb17fd0daa7f7faf26e081f810ae9ce9d02a3de1d38f1c3fc18d",
+  "osSettings": {
+    "fontScale": "1.0",
+    "touchExplorationEnabled": "0",
+    "animatorScale": "null"
+  },
+  "topAfter": "com.sec.android.app.launcher/.activities.LauncherActivity",
+  "notificationsAfter": [],
+  "notificationMetadataUnchanged": true,
+  "unresolvedThreadRequests": 0,
+  "readRequests": 0,
+  "limitations": [
+    "Background WebView inspection only; no actual TalkBack speech/activation or foreground visual acceptance.",
+    "Edit form/down button are not mounted on the current profile; installed CSS is inspected without opening any conversation."
+  ],
+  "temporaryForwardRemoved": true,
+  "finishedAtUtc": "2026-10-09T03:01:29.405Z"
+}

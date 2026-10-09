@@ -252,3 +252,24 @@ The remaining phone actions were held at the requested first step to preserve A7
 **Cleanup PASS:** collector exited; no ADB forwards remain; Launcher still topmost; Wi-Fi/mobile data remain enabled and airplane mode off, matching entry. No temporary setting was changed. Existing signer/account/data/install were retained. No Android-driven send, account switch, force-stop, call, camera or moderation action occurred. C7-A authorization remains recorded; the collector deadline is not an owner PAUSE/END.
 
 Receipt: `docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json`. Detailed ordered ledger and sanitized evidence: adjacent `c7-a-20261009/run.md`, `fresh-check.json`, `identity.json`, `server-live-snapshot.json`, `a7-native-watch.json`, `helper-check.json` and `checkpoint.json`.
+
+## C7-A continuation: independent checks and server correlation — 9 October, 03:10 UTC
+
+The coordinator clarified that **C7-A remains authorized** and the deadline ended only its capture. Safe independent work continued while protecting thread 210 and notification evidence. pr-10 / exact R revision1, signer, account30 and app data remain unchanged; no build, install, production change or baseline suite was repeated.
+
+| Independent check | Result and limit |
+|---|---|
+| Installed profile layout, default font scale1.0 / 384×832 | **PASS:** no body overflow; stats, tabs and action labels fit |
+| Accessible-name/focus metadata | **PASS:** all 30 rendered buttons and 34 accessibility-tree controls named; inspected navigation controls focusable. Physical TalkBack remains **NOT RUN** |
+| Installed edit/down-button CSS | **PASS:** black field, green Save, red Cancel, inline edited marker, 40px centered down-button rule. Actual foreground form and scroll action remain **NOT RUN** |
+| Flagged geometry triage | No confirmed defect: header icons fit; profile panels use a horizontal scroll track; Verse Hub artwork intentionally crops |
+| Background attempt to inspect old thread2 edit UI | **NOT RUN:** entry unavailable while hidden; no conversation opened. Profile restored, drafts unchanged; no product failure inferred |
+| Evidence preservation | **PASS:** zero thread210/read requests, zero prohibited requests attempted, no foreground or notification-clear action; temporary forwards removed |
+
+Foregrounding this app invokes native notification reconciliation. The A16 therefore stayed on Home throughout. Read-only native notification metadata was unchanged; final notification keys empty. No setting was changed, and current profile/session context was retained. The failed background inspection is recorded explicitly in `edit-ui-background.json`; it is not presented as an edit-flow pass. Other acceptance requiring foreground interaction remains deferred until A7 is resolved.
+
+One server fetch at the completed inspection boundary reached **`78461e2a0e8bed39f22d27dadb0ef74ed4d971e4`**. Its scoped correlation receipt, with matching full R/C/frontend tree/revision1, reports **NO_ACCEPTED_SEND_FOUND** for **54→30/thread210** from **02:15:42.289Z through 02:59:22.710016Z**. The server watcher ended at 02:45:42.290Z and has no remaining process/database connections. This is bounded retained-record evidence, not proof that no send was ever attempted or accepted later. Earlier inconclusive Android capture and historical A1/iPhone A7 proofs are preserved.
+
+**Current dependency:** the owner was asked to prepare the website as @rora54 with mr.jj/thread210 and one harmless photo **without sending**, then reply exactly **“At the composer, ready.”** If a later send already exists, correlate it instead. After composer readiness, arrange fresh bounded server and Android watchers through the owner. Require **both** ready before **“Send the photo once now.”** Establish accepted ID/time immediately, or diagnose the send. No watcher was restarted during this continuation. No general reauthorization is needed for remaining C7-A cases.
+
+Current receipt is `android-c7-a.json`, status **C7_A_ACTIVE_AWAITING_COMPOSER_READY**. Details and immutable original capture are in adjacent `c7-a-20261009/`; the owner packet has the updated report and receipt. No runtime fix or replacement candidate is proposed from these checks.

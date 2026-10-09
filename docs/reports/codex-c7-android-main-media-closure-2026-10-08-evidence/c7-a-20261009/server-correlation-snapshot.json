@@ -1,0 +1,83 @@
+{
+  "schema": "rora-c7-server-correlation/1",
+  "batch": "RORA-C7-20261008",
+  "status": "NO_ACCEPTED_SEND_FOUND",
+  "window": "C7-A",
+  "candidate_revision": 1,
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "frontend_tree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "recorded_at_utc": "2026-10-08T22:01:47.153934-05:00",
+  "scope": {
+    "sender": 54,
+    "recipient": 30,
+    "thread": 210,
+    "from_utc": "2026-10-09T02:15:42.289Z",
+    "through_utc": "2026-10-08T21:59:22.710016-05:00",
+    "read_only": true
+  },
+  "server_watch": {
+    "verified_at_utc": "2026-10-08T22:01:47.153934-05:00",
+    "process_absent": true,
+    "watch_database_connections": 0,
+    "status": "STOPPED",
+    "stop_reason": "deadline",
+    "ended_at_utc": "2026-10-09T02:45:42.29Z",
+    "last_successful_poll_utc": "2026-10-08T21:45:39.359256-05:00",
+    "successful_polls": 283,
+    "matching_messages_observed": 0,
+    "changed_snapshots": 1,
+    "saved_status_sha256": "cf1ba456d0296106c6813b0fa0f311687370b877b24d6147d425349563c6ff2e",
+    "saved_snapshots_sha256": "1402046105281d791e82599994fd3e202356c7a63bb2bb2d2b84debf6701e4a4",
+    "collector_restarted": false
+  },
+  "android": {
+    "head": "b2be4ad157c0d5949b0dd3f3fb45776e2a914cce",
+    "capture_start_utc": "2026-10-09T02:26:34.02Z",
+    "capture_end_utc": "2026-10-09T02:36:34.164Z",
+    "baseline_notifications": 0,
+    "new_events": 0,
+    "top_activity": "Launcher",
+    "accepted_message_id": null,
+    "operation_prefix": null,
+    "native_delivery_verdict": "INCONCLUSIVE; no confirmed matching accepted send"
+  },
+  "retained_counts": {
+    "messages": 0,
+    "sender_receipts": 0,
+    "sender_admissions": 0,
+    "sender_tombstones": 0,
+    "inbox": 0,
+    "jobs": 0,
+    "outbox": 0,
+    "push": 0,
+    "notification_jobs": 0
+  },
+  "matching_acceptance_during_android_capture": null,
+  "last_retained_thread_message": {
+    "id": "295",
+    "thread_id": "210",
+    "sender_id": "30",
+    "created_at": "2026-10-07T18:43:35.145-05:00",
+    "visible_at": "2026-10-07T18:43:39.401402-05:00",
+    "operation_prefix": "277f41c2"
+  },
+  "current_thread_unread": "0",
+  "attributable_suppression_or_delivery_errors": [],
+  "stage_correlation": "Not available: no accepted target message/operation identified. Absence of an attributable error is not a push success claim.",
+  "evidence_limits": [
+    "This is a bounded no-retained-accepted-send result, not proof that the owner never attempted a send.",
+    "An unsubmitted, rejected, rolled-back or subsequently deleted/purged attempt may lack these records; no website request/operation trace or acceptance receipt was supplied.",
+    "Live snapshots are sampled and change-only.283 successful polls with one unchanged snapshot do not prove observation of every transient database state.",
+    "No accepted operation exists in this evidence to attribute admission/release/provider/suppression/error stages. This is not a system-wide push-error audit or proof of successful phone presentation.",
+    "Only54→30/thread210 is the intended scope. Sender-wide receipt/admission/tombstone checks guard against orphan acceptance records; no such records were found. Activity before the start, after the snapshot, or on other identities/threads is not ruled out."
+  ],
+  "new_send": false,
+  "replay": false,
+  "collector_restart": false,
+  "production_mutations": false,
+  "readyMainMedia": false,
+  "betaReady": false,
+  "report": "docs/reports/codex-c7-server-main-media-closure-2026-10-08.md",
+  "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/"
+}

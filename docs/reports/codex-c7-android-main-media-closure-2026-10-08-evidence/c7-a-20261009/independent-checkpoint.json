@@ -1,0 +1,177 @@
+{
+  "schema": "rora-c7-android-window/1",
+  "status": "C7_A_ACTIVE_AWAITING_COMPOSER_READY",
+  "window": "C7-A",
+  "atUtc": "2026-10-09T03:09:43.927Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "candidateRevision": 1,
+  "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "build": "pr-10",
+  "apkSha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "installReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+  "entryChecks": "PASS",
+  "installedSourceChanged": false,
+  "account": 30,
+  "accountChanged": false,
+  "dataPreserved": true,
+  "sessionAndDraftHashesUnchanged": true,
+  "watcher": {
+    "result": "PASS (collector operation only)",
+    "readyAt": "2026-10-09T02:26:34.020Z",
+    "endedAt": "2026-10-09T02:36:34.164Z",
+    "stopReason": "deadline",
+    "polls": 827,
+    "baselineRecords": 0,
+    "events": 0,
+    "active": false
+  },
+  "acceptedMessageId": null,
+  "operationPrefix": null,
+  "acceptedAtUtc": null,
+  "releasedAtUtc": null,
+  "notificationDeliveryVerdict": "INCONCLUSIVE: no accepted matching website send confirmed",
+  "cases": {
+    "A7 Android recipient photo/video": {
+      "result": "NOT RUN",
+      "reason": "Actual foreground/message/physical acceptance deferred to avoid changing unresolved A7 read/notification state; safe independent metadata/layout checks are recorded separately."
+    },
+    "Live checking/review labels after refresh": {
+      "result": "NOT RUN",
+      "reason": "Actual foreground/message/physical acceptance deferred to avoid changing unresolved A7 read/notification state; safe independent metadata/layout checks are recorded separately."
+    },
+    "Combined send/recovery and pending-media text": {
+      "result": "NOT RUN",
+      "reason": "Actual foreground/message/physical acceptance deferred to avoid changing unresolved A7 read/notification state; safe independent metadata/layout checks are recorded separately."
+    },
+    "Offline cold startup": {
+      "result": "NOT RUN",
+      "reason": "Actual foreground/message/physical acceptance deferred to avoid changing unresolved A7 read/notification state; safe independent metadata/layout checks are recorded separately."
+    },
+    "Back/shared Verse return": {
+      "result": "NOT RUN",
+      "reason": "Actual foreground/message/physical acceptance deferred to avoid changing unresolved A7 read/notification state; safe independent metadata/layout checks are recorded separately."
+    },
+    "Inbox swipe": {
+      "result": "NOT RUN",
+      "reason": "Actual foreground/message/physical acceptance deferred to avoid changing unresolved A7 read/notification state; safe independent metadata/layout checks are recorded separately."
+    },
+    "Camera/picker return": {
+      "result": "NOT RUN",
+      "reason": "Actual foreground/message/physical acceptance deferred to avoid changing unresolved A7 read/notification state; safe independent metadata/layout checks are recorded separately."
+    },
+    "TalkBack": {
+      "result": "NOT RUN",
+      "reason": "Actual foreground/message/physical acceptance deferred to avoid changing unresolved A7 read/notification state; safe independent metadata/layout checks are recorded separately."
+    },
+    "Coordinated call": {
+      "result": "NOT RUN",
+      "reason": "Actual foreground/message/physical acceptance deferred to avoid changing unresolved A7 read/notification state; safe independent metadata/layout checks are recorded separately."
+    },
+    "Private video playback and actual export": {
+      "result": "NOT RUN",
+      "reason": "Actual foreground/message/physical acceptance deferred to avoid changing unresolved A7 read/notification state; safe independent metadata/layout checks are recorded separately."
+    },
+    "Edit UI/down button": {
+      "result": "NOT RUN",
+      "reason": "Actual foreground/message/physical acceptance deferred to avoid changing unresolved A7 read/notification state; safe independent metadata/layout checks are recorded separately."
+    }
+  },
+  "historicalA1AndIphoneA7": "closed proofs preserved; not repeated",
+  "serverLedA4A8A9": "NOT RUN: reserved for C7-S",
+  "cleanup": {
+    "settingsChanged": false,
+    "settingsAfter": {
+      "wifiOn": "1",
+      "mobileData": "1",
+      "airplaneMode": "0"
+    },
+    "settingsMatchEntry": true,
+    "taskAdbForwardsRemaining": 0,
+    "collectorStopped": true,
+    "appLeftBackground": true,
+    "topActivity": "com.sec.android.app.launcher/.activities.LauncherActivity",
+    "verifiedAtUtc": "2026-10-09T03:09:43.928Z",
+    "currentNotificationKeys": [],
+    "notificationMetadataUnchangedAcrossInspection": true,
+    "readRequestsDuringIndependentChecks": 0,
+    "thread210RequestsDuringIndependentChecks": 0,
+    "blockedProhibitedRequests": 0,
+    "profileRestored": true,
+    "draftHashesUnchanged": true,
+    "appForegrounded": false
+  },
+  "fixes": [
+    {
+      "scope": "evidence helper only",
+      "description": "Redact full operation IDs from request paths while retaining eight-character correlation prefix",
+      "verification": "syntax plus operation/cancel event checks passed",
+      "runtimeCandidateChanged": false
+    }
+  ],
+  "ownerDependency": "Owner was asked to prepare website account 54 with thread 210 and one harmless photo WITHOUT sending, then respond exactly \"At the composer, ready.\" Any existing later accepted send takes precedence; never duplicate it. Only after composer readiness arrange fresh server/Android watchers through owner. Require BOTH ready, then explicitly cue \"Send the photo once now.\" Establish accepted ID/time immediately or diagnose the send.",
+  "readyMainMedia": false,
+  "betaReady": false,
+  "report": "docs/reports/codex-c7-android-main-media-closure-2026-10-08.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009/",
+  "authorization": "C7-A remains authorized; prior watcher deadline ended only that capture. Owner explicitly authorized safe independent checks.",
+  "serverCorrelation": {
+    "receiptHead": "78461e2a0e8bed39f22d27dadb0ef74ed4d971e4",
+    "status": "NO_ACCEPTED_SEND_FOUND",
+    "fromUtc": "2026-10-09T02:15:42.289Z",
+    "throughUtc": "2026-10-08T21:59:22.710016-05:00",
+    "sender": 54,
+    "recipient": 30,
+    "thread": 210,
+    "acceptedMessageId": null,
+    "scopeLimit": "No retained accepted send found in this bounded interval; not proof the owner never tried, and not a claim about later sends."
+  },
+  "independentChecks": {
+    "profileDefaultLayout": {
+      "result": "PASS",
+      "viewport": [
+        384,
+        832
+      ],
+      "bodyWidth": 384,
+      "osFontScale": "1.0",
+      "clippedStatsTabsActionLabels": 0
+    },
+    "accessibleNames": {
+      "result": "PASS",
+      "renderedButtonsChecked": 30,
+      "accessibilityControlsChecked": 34,
+      "unnamed": 0,
+      "limitation": "Metadata only. Actual TalkBack activation/speech remains NOT RUN."
+    },
+    "installedEditAndDownStyles": {
+      "result": "PASS",
+      "editBackground": "rgba(0, 0, 0, 1)",
+      "saveBackground": "rgba(46, 204, 113, 0.12)",
+      "cancelBackground": "rgba(255, 77, 105, 0.1)",
+      "downWidthPx": 40,
+      "downLeft": "calc(50% - 20px)",
+      "limitation": "Installed CSS inspection. Actual form/down-button physical observation still NOT RUN."
+    },
+    "actualBackgroundEditAttempt": {
+      "result": "NOT RUN",
+      "reason": "Controlled old thread 2 row was unavailable while the app remained hidden. No conversation opened. Restored own profile.",
+      "productDefectConfirmed": false
+    },
+    "geometryTriage": {
+      "result": "PASS (no confirmed clipping defect)",
+      "findings": [
+        "Header icons fit their 40px controls; 2px scrollWidth difference is not icon clipping.",
+        "Offscreen profile panels are inside the intended horizontal scroll track.",
+        "Verse Hub image intentionally scales within a circular clipped button."
+      ]
+    }
+  },
+  "nextWindowActions": [
+    "Existing accepted-message correlation if one is relayed",
+    "Otherwise composer readiness, both watcher readiness confirmations, one explicit photo send cue",
+    "A7 native presentation/tap and short video separately",
+    "Continue remaining authorized C7-A cases without general reauthorization; consolidate physical owner actions"
+  ]
+}
