@@ -1,0 +1,42 @@
+[2m[WebServer] [22m(node:1880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:1882) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1882) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAILED_DELETE_WORKING_COPY {"error":{"code":"operation_storage_unavailable","message":"This message was not sent, but this device could not save its removal. Its saved information is still available here. Reopen Rora to finish cleanup."},"live":{"v":1,"id":"synthetic-operation","at":1791575216580,"attempts":0,"state":"remove_pending","kind":"main_message","endpoint":"/synthetic","snapshot":{"fields":{"text":"original intent"},"files":[{"digest":"original-digest"}]},"removal":"unattempted","message":"Removal is pending. Sending stays stopped."},"second":{"code":"operation_storage_unavailable","message":"This message was not sent, but this device could not save its removal. Its saved information is still available here. Reopen Rora to finish cleanup."},"draft":{"text":"","files":[]},"posts":0}
+FAILED_DELETE_REOPENED {"v":1,"id":"synthetic-operation","at":1791575216580,"attempts":0,"state":"pending","kind":"main_message","endpoint":"/synthetic","snapshot":{"fields":{"text":"original intent"},"files":[{"digest":"original-digest"}]}}
+  ✘  1 [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation (1.9s)
+
+
+  1) [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation 
+
+    TypeError: [2mexpect([22m[31mreceived[39m[2m).[22mtoHaveLength[2m([22m[32mexpected[39m[2m)[22m
+
+    [1mMatcher error[22m: [31mreceived[39m value must have a length property whose value must be a number
+
+    Received has type:  number
+    Received has value: [31m0[39m
+
+      288 |   expect(reopened.id).toBe(result.live.id);
+      289 |   expect(reopened.snapshot).toEqual(result.live.snapshot);
+    > 290 |   expect(result.posts).toHaveLength(0);
+          |                        ^
+      291 | });
+      292 |
+      293 | for(const fault of ['blocked','migration-abort']) test(`owner review: native gate ${fault} settles and draft failure has visible feedback`,async({page})=>{
+        at /Users/josh/Projects/rora-ios-c7-delete-review/rora-frontend/tests/visual/c7-ios-final-extra.local.spec.ts:290:24
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7/c7-ios-final-extra.local-o-18fda-tionable-original-operation-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7/c7-ios-final-extra.local-o-18fda-tionable-original-operation-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation 

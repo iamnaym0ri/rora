@@ -1,0 +1,14 @@
+[2m[WebServer] [22m(node:2012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2014) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2014) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAILED_DELETE_WORKING_COPY {"error":{"code":"operation_storage_unavailable","message":"This message was not sent, but this device could not save its removal. Its saved information is still available here. Reopen Rora to finish cleanup."},"live":{"v":1,"id":"synthetic-operation","at":1791575291090,"attempts":0,"state":"remove_pending","kind":"main_message","endpoint":"/synthetic","snapshot":{"fields":{"text":"original intent"},"files":[{"digest":"original-digest"}]},"removal":"unattempted","message":"Removal is pending. Sending stays stopped."},"second":{"code":"operation_storage_unavailable","message":"This message was not sent, but this device could not save its removal. Its saved information is still available here. Reopen Rora to finish cleanup."},"draft":{"text":"","files":[]},"posts":0}
+FAILED_DELETE_REOPENED {"v":1,"id":"synthetic-operation","at":1791575291090,"attempts":0,"state":"pending","kind":"main_message","endpoint":"/synthetic","snapshot":{"fields":{"text":"original intent"},"files":[{"digest":"original-digest"}]}}
+  ✓  1 [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation (1.7s)
+
+  1 passed (4.9s)

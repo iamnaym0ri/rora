@@ -1,0 +1,460 @@
+TAP version 13
+# Subtest: the Messages badge re-reads when this device reads a conversation
+ok 1 - the Messages badge re-reads when this device reads a conversation
+  ---
+  duration_ms: 1.213647
+  type: 'test'
+  ...
+# Subtest: (edited) ends the message's words, never a line of its own above them
+ok 2 - (edited) ends the message's words, never a line of its own above them
+  ---
+  duration_ms: 0.764884
+  type: 'test'
+  ...
+# Subtest: the edit is black; Save a subtle green, Cancel a subtle red
+ok 3 - the edit is black; Save a subtle green, Cancel a subtle red
+  ---
+  duration_ms: 1.113692
+  type: 'test'
+  ...
+# Subtest: the down button: one smooth scroll all the way down, centred
+ok 4 - the down button: one smooth scroll all the way down, centred
+  ---
+  duration_ms: 1.965198
+  type: 'test'
+  ...
+# Subtest: inbox: a section's scroll place waits for its own rows
+ok 5 - inbox: a section's scroll place waits for its own rows
+  ---
+  duration_ms: 0.272526
+  type: 'test'
+  ...
+# Subtest: DM pictures, their viewer and Look Into pictures go through ProtectedImage
+ok 6 - DM pictures, their viewer and Look Into pictures go through ProtectedImage
+  ---
+  duration_ms: 0.802752
+  type: 'test'
+  ...
+# Subtest: DM videos play in the conversation through ProtectedVideo, not as a file link
+ok 7 - DM videos play in the conversation through ProtectedVideo, not as a file link
+  ---
+  duration_ms: 0.811743
+  type: 'test'
+  ...
+# Subtest: the A16 case: a text refused with 413 stays through another conversation, Messages left and a restart, and is never posted by itself
+ok 8 - the A16 case: a text refused with 413 stays through another conversation, Messages left and a restart, and is never posted by itself
+  ---
+  duration_ms: 46.743976
+  type: 'test'
+  ...
+# Subtest: the owner's case: a refused video does not hold back the text after it, and both stay where they were sent
+ok 9 - the owner's case: a refused video does not hold back the text after it, and both stay where they were sent
+  ---
+  duration_ms: 4.67128
+  type: 'test'
+  ...
+# Subtest: a refusal the journal keeps (409) says Not sent after a restart, is never posted by itself, holds nothing back, and a delete cancels it
+ok 10 - a refusal the journal keeps (409) says Not sent after a restart, is never posted by itself, holds nothing back, and a delete cancels it
+  ---
+  duration_ms: 3.055827
+  type: 'test'
+  ...
+# Subtest: a stopped message whose outcome is unknown, removed from this phone: committed shows as sent, never "recalled"
+ok 11 - a stopped message whose outcome is unknown, removed from this phone: committed shows as sent, never "recalled"
+  ---
+  duration_ms: 2.221554
+  type: 'test'
+  ...
+# Subtest: a kept refusal retried by its tap goes under its own operation, so it can never arrive twice
+ok 12 - a kept refusal retried by its tap goes under its own operation, so it can never arrive twice
+  ---
+  duration_ms: 2.611301
+  type: 'test'
+  ...
+# Subtest: an unknown outcome stays visible, and after a restart it is checked and resumed once under the same operation
+ok 13 - an unknown outcome stays visible, and after a restart it is checked and resumed once under the same operation
+  ---
+  duration_ms: 1.517753
+  type: 'test'
+  ...
+# Subtest: an answer lost after the server stored it: the resume finds it by its operation and posts nothing
+ok 14 - an answer lost after the server stored it: the resume finds it by its operation and posts nothing
+  ---
+  duration_ms: 0.809171
+  type: 'test'
+  ...
+# Subtest: rows of sends still on their way or stopped come back whenever their conversation's rows are replaced
+ok 15 - rows of sends still on their way or stopped come back whenever their conversation's rows are replaced
+  ---
+  duration_ms: 2.565206
+  type: 'test'
+  ...
+# Subtest: another run of the same operation settled it (Messages left mid-send): this run's row stands for nothing, and the kept row shows once
+ok 16 - another run of the same operation settled it (Messages left mid-send): this run's row stands for nothing, and the kept row shows once
+  ---
+  duration_ms: 2.054294
+  type: 'test'
+  ...
+# Subtest: account boundaries: another account never reads a kept message, and a switch forgets it
+ok 17 - account boundaries: another account never reads a kept message, and a switch forgets it
+  ---
+  duration_ms: 1.107902
+  type: 'test'
+  ...
+# Subtest: a conversation keeps its latest stopped messages, one per operation
+ok 18 - a conversation keeps its latest stopped messages, one per operation
+  ---
+  duration_ms: 2.509896
+  type: 'test'
+  ...
+# Subtest: what is kept: words, reply, GIF and file names, and a GIF or text message is sent again as it was
+ok 19 - what is kept: words, reply, GIF and file names, and a GIF or text message is sent again as it was
+  ---
+  duration_ms: 1.939005
+  type: 'test'
+  ...
+# Subtest: a text sent by a real tap is one row while it is saved: the recovery effect leaves this screen's own new submission alone
+ok 20 - a text sent by a real tap is one row while it is saved: the recovery effect leaves this screen's own new submission alone
+  ---
+  duration_ms: 3.017481
+  type: 'test'
+  ...
+# Subtest: a kept refusal retried by a real tap is one row while its new submission is saved
+ok 21 - a kept refusal retried by a real tap is one row while its new submission is saved
+  ---
+  duration_ms: 1.066584
+  type: 'test'
+  ...
+# Subtest: a full load and a conversation coming back from memory both give back its sends' rows
+ok 22 - a full load and a conversation coming back from memory both give back its sends' rows
+  ---
+  duration_ms: 0.385123
+  type: 'test'
+  ...
+# Subtest: a stop reads the journal before releasing it, and keeps a Not sent message past the screen
+ok 23 - a stop reads the journal before releasing it, and keeps a Not sent message past the screen
+  ---
+  duration_ms: 0.186791
+  type: 'test'
+  ...
+# Subtest: a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone
+ok 24 - a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone
+  ---
+  duration_ms: 0.296769
+  type: 'test'
+  ...
+# Subtest: a run whose operation another run settled says nothing of its own
+ok 25 - a run whose operation another run settled says nothing of its own
+  ---
+  duration_ms: 0.147557
+  type: 'test'
+  ...
+# Subtest: a tap retries and forgets the kept copy; a row without its files has no tap
+ok 26 - a tap retries and forgets the kept copy; a row without its files has no tap
+  ---
+  duration_ms: 0.277634
+  type: 'test'
+  ...
+# Subtest: a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first
+ok 27 - a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first
+  ---
+  duration_ms: 0.483201
+  type: 'test'
+  ...
+# Subtest: a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused
+ok 28 - a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused
+  ---
+  duration_ms: 0.36011
+  type: 'test'
+  ...
+# Subtest: a load showing one of ours asks by operation ID, never by text
+ok 29 - a load showing one of ours asks by operation ID, never by text
+  ---
+  duration_ms: 1.150206
+  type: 'test'
+  ...
+# Subtest: only a send that has started (or waits to retry), or one stopped unconfirmed, is asked about
+ok 30 - only a send that has started (or waits to retry), or one stopped unconfirmed, is asked about
+  ---
+  duration_ms: 0.232538
+  type: 'test'
+  ...
+# Subtest: found committed: a waiting retry wakes, a hung request is let go, a stopped send finishes its journal
+ok 31 - found committed: a waiting retry wakes, a hung request is let go, a stopped send finishes its journal
+  ---
+  duration_ms: 1.177567
+  type: 'test'
+  ...
+# Subtest: the retry wait can be cut short, and a confirmed send retries once at once (the retry checks first)
+ok 32 - the retry wait can be cut short, and a confirmed send retries once at once (the retry checks first)
+  ---
+  duration_ms: 0.455465
+  type: 'test'
+  ...
+# Subtest: loads report our newly shown messages, and a full load keeps only live pending rows
+ok 33 - loads report our newly shown messages, and a full load keeps only live pending rows
+  ---
+  duration_ms: 0.234214
+  type: 'test'
+  ...
+# Subtest: every send's actions carry peek and cancel (one journal entry per submission)
+ok 34 - every send's actions carry peek and cancel (one journal entry per submission)
+  ---
+  duration_ms: 0.373436
+  type: 'test'
+  ...
+# Subtest: the composer is cleared only after the submission is saved; an unsaved one keeps the draft
+ok 35 - the composer is cleared only after the submission is saved; an unsaved one keeps the draft
+  ---
+  duration_ms: 0.314979
+  type: 'test'
+  ...
+# Subtest: prepare saves durably before any request; the first send makes no status check
+ok 36 - prepare saves durably before any request; the first send makes no status check
+  ---
+  duration_ms: 3.496368
+  type: 'test'
+  ...
+# Subtest: two submissions of one conversation are independent; a text is never "operation_pending" behind a media send
+ok 37 - two submissions of one conversation are independent; a text is never "operation_pending" behind a media send
+  ---
+  duration_ms: 1.098354
+  type: 'test'
+  ...
+# Subtest: the C5 one-slot row of a conversation is listed for recovery
+ok 38 - the C5 one-slot row of a conversation is listed for recovery
+  ---
+  duration_ms: 1.102594
+  type: 'test'
+  ...
+# Subtest: a typed refusal after the receipt check is final on a later attempt; without it a later 400 stays unknown
+ok 39 - a typed refusal after the receipt check is final on a later attempt; without it a later 400 stays unknown
+  ---
+  duration_ms: 2.441536
+  type: 'test'
+  ...
+# Subtest: a prepared submission refused on its first POST is released (C6 integration); a refused check after a lost answer never is
+ok 40 - a prepared submission refused on its first POST is released (C6 integration); a refused check after a lost answer never is
+  ---
+  duration_ms: 3.073966
+  type: 'test'
+  ...
+# Subtest: Remove from this phone on an API without the cancel route drops the row locally, as C6's delete did
+ok 41 - Remove from this phone on an API without the cancel route drops the row locally, as C6's delete did
+  ---
+  duration_ms: 1.241183
+  type: 'test'
+  ...
+# Subtest: a status check that finds the operation cancelled releases it and hands back its words
+ok 42 - a status check that finds the operation cancelled releases it and hands back its words
+  ---
+  duration_ms: 0.57791
+  type: 'test'
+  ...
+# Subtest: Remove from this phone: cancelled, committed (never "recalled") and no answer
+ok 43 - Remove from this phone: cancelled, committed (never "recalled") and no answer
+  ---
+  duration_ms: 1.902793
+  type: 'test'
+  ...
+# Subtest: typed server answers map to honest decisions
+ok 44 - typed server answers map to honest decisions
+  ---
+  duration_ms: 0.841676
+  type: 'test'
+  ...
+# Subtest: per-conversation queues: a failing media send waits off the queue; texts here and elsewhere go on
+ok 45 - per-conversation queues: a failing media send waits off the queue; texts here and elsewhere go on
+  ---
+  duration_ms: 11.094133
+  type: 'test'
+  ...
+# Subtest: a waiting send can be woken early (a load showed it committed)
+ok 46 - a waiting send can be woken early (a load showed it committed)
+  ---
+  duration_ms: 4.22414
+  type: 'test'
+  ...
+# Subtest: sender labels come from the server fields; a short check reads as ordinary sending
+ok 47 - sender labels come from the server fields; a short check reads as ordinary sending
+  ---
+  duration_ms: 0.428155
+  type: 'test'
+  ...
+# Subtest: the build declares the media-admission capability without breaking recipe declarations
+ok 48 - the build declares the media-admission capability without breaking recipe declarations
+  ---
+  duration_ms: 0.455217
+  type: 'test'
+  ...
+# Subtest: Verse design images: pending states and an honest upload notice
+ok 49 - Verse design images: pending states and an honest upload notice
+  ---
+  duration_ms: 1.133071
+  type: 'test'
+  ...
+# Subtest: OS links allow product destinations, strip credentials and never accept external routes
+ok 50 - OS links allow product destinations, strip credentials and never accept external routes
+  ---
+  duration_ms: 2.264302
+  type: 'test'
+  ...
+# Subtest: the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+ok 51 - the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+  ---
+  duration_ms: 0.690224
+  type: 'test'
+  ...
+# Subtest: OAuth return accepts only the exact callback and unambiguous one-use proof
+ok 52 - OAuth return accepts only the exact callback and unambiguous one-use proof
+  ---
+  duration_ms: 0.666863
+  type: 'test'
+  ...
+# Subtest: account change invalidates delayed work and clears every registered private resource
+ok 53 - account change invalidates delayed work and clears every registered private resource
+  ---
+  duration_ms: 0.409731
+  type: 'test'
+  ...
+# Subtest: leaving an account retires module caches through a fresh trusted document
+ok 54 - leaving an account retires module caches through a fresh trusted document
+  ---
+  duration_ms: 0.191893
+  type: 'test'
+  ...
+# Subtest: Android back dismisses nested surfaces before navigation and unregisters safely
+ok 55 - Android back dismisses nested surfaces before navigation and unregisters safely
+  ---
+  duration_ms: 1.453534
+  type: 'test'
+  ...
+# Subtest: the outreach preview link opens in the app, read-only
+ok 56 - the outreach preview link opens in the app, read-only
+  ---
+  duration_ms: 0.243918
+  type: 'test'
+  ...
+# Subtest: a preview link is rejected unless the token is exactly the agreed shape
+ok 57 - a preview link is rejected unless the token is exactly the agreed shape
+  ---
+  duration_ms: 0.26017
+  type: 'test'
+  ...
+# Subtest: the privilege portal path on the API host is never a deep-link target
+ok 58 - the privilege portal path on the API host is never a deep-link target
+  ---
+  duration_ms: 0.366279
+  type: 'test'
+  ...
+# Subtest: a preview link carries no consequential query state
+ok 59 - a preview link carries no consequential query state
+  ---
+  duration_ms: 0.550807
+  type: 'test'
+  ...
+# Subtest: a mail link goes to the phone; nothing else is widened
+ok 60 - a mail link goes to the phone; nothing else is widened
+  ---
+  duration_ms: 0.406143
+  type: 'test'
+  ...
+# Subtest: the native link handler lets a mail link through before refusing anything else
+ok 61 - the native link handler lets a mail link through before refusing anything else
+  ---
+  duration_ms: 3.719417
+  type: 'test'
+  ...
+# Subtest: removing a submission during its initial checkpoint prevents dispatch and late resurrection
+ok 62 - removing a submission during its initial checkpoint prevents dispatch and late resurrection
+  ---
+  duration_ms: 7.043313
+  type: 'test'
+  ...
+# Subtest: a failed deletion is never acknowledged as a saved cancellation
+ok 63 - a failed deletion is never acknowledged as a saved cancellation
+  ---
+  duration_ms: 1.678106
+  type: 'test'
+  ...
+# Subtest: draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+ok 64 - draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+  ---
+  duration_ms: 1.091408
+  type: 'test'
+  ...
+# Subtest: real journal survives committed/lost response; retry after restart resolves without another POST
+ok 65 - real journal survives committed/lost response; retry after restart resolves without another POST
+  ---
+  duration_ms: 0.782269
+  type: 'test'
+  ...
+# Subtest: cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+ok 66 - cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+  ---
+  duration_ms: 0.926022
+  type: 'test'
+  ...
+# Subtest: receipt access refusal after a lost response never makes the uncertain send clearable
+ok 67 - receipt access refusal after a lost response never makes the uncertain send clearable
+  ---
+  duration_ms: 1.218395
+  type: 'test'
+  ...
+# Subtest: peek asks the server by operation ID without the lock, a POST or a journal change
+ok 68 - peek asks the server by operation ID without the lock, a POST or a journal change
+  ---
+  duration_ms: 9.293733
+  type: 'test'
+  ...
+# Subtest: call leave/background closes tracks; late permission completion cannot reopen the old room
+ok 69 - call leave/background closes tracks; late permission completion cannot reopen the old room
+  ---
+  duration_ms: 0.553494
+  type: 'test'
+  ...
+# Subtest: Channel Hub deadline releases a hung send without automatic retry
+ok 70 - Channel Hub deadline releases a hung send without automatic retry
+  ---
+  duration_ms: 19.254312
+  type: 'test'
+  ...
+# Subtest: a first POST answered 413 or 415 is released: the server stored nothing, and no later run posts it
+ok 71 - a first POST answered 413 or 415 is released: the server stored nothing, and no later run posts it
+  ---
+  duration_ms: 5.516836
+  type: 'test'
+  ...
+# Subtest: the conversation slot is free after a released refusal: the next message goes at once
+ok 72 - the conversation slot is free after a released refusal: the next message goes at once
+  ---
+  duration_ms: 1.852639
+  type: 'test'
+  ...
+# Subtest: 409 and 410 on a first POST are kept: those answers come with a receipt under the operation
+ok 73 - 409 and 410 on a first POST are kept: those answers come with a receipt under the operation
+  ---
+  duration_ms: 2.147638
+  type: 'test'
+  ...
+# Subtest: a 413 after an unanswered try is kept: the earlier try may have been stored
+ok 74 - a 413 after an unanswered try is kept: the earlier try may have been stored
+  ---
+  duration_ms: 1.939976
+  type: 'test'
+  ...
+# Subtest: discard drops a kept operation without a request, never while one of it is in flight
+ok 75 - discard drops a kept operation without a request, never while one of it is in flight
+  ---
+  duration_ms: 4.883227
+  type: 'test'
+  ...
+1..75
+# tests 75
+# suites 0
+# pass 75
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 506.491918

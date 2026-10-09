@@ -1,0 +1,32 @@
+{
+  "method": "Authorized GitHub source patches reconstructed onto detached 304b9d14, staged index tree verified; HEAD is not claimed to be caf423b2. Local untracked test fixtures only.",
+  "source": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "frontendTree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
+  "runtimeDeltaFromBlockedReview": [
+    "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "rora-frontend/src/platform/recoveryStore.js",
+    "rora-frontend/src/platform/reliableActions.js"
+  ],
+  "sha256": {
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "0b34fa47d4ce3f01f42047c9f22a0693455d3f9ab23c0c00a0910c4f120a24b8",
+    "rora-frontend/src/platform/recoveryStore.js": "93ddf539dd2b1687ecbe67aac230d3ce822e74e5280cc9f2195c719c2bba3a0d",
+    "rora-frontend/src/platform/reliableActions.js": "1c4238f57a4831858f840ef3d4f15ef79faa74543623393948fa1f243cadcfad",
+    "rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs": "c2d0c57c926ed00f60e9fdd293e696787e8dc39e132068e1a08d0583a432bc27",
+    "rora-frontend/tests/visual/messages-profile-return-history.spec.ts": "6c39f9ae0029cf780e5d184b46c6eed061f9c503bc9901545288f8d6ef0c2ab5",
+    "rora-frontend/tests/visual/c7-delete-checkpoint.spec.ts": "a42dc51f0b4b2809dce72073eabbd9fbd31615990927e4695d3a3e37be031d82",
+    "rora-frontend/tests/visual/c7-delete-checkpoint-ui.spec.ts": "2e4b5bff4d91f6dbda636bd1593a0a57d0eafa37fdbbd6a22d9d9209704feef8"
+  },
+  "unchangedRuntimeCarryForward": [
+    "useMessageScroll.js",
+    "durableRecoveryStorage.js",
+    "RecoveryStorageGate.jsx",
+    "useDurableDraft.js",
+    "useReliableAction.js"
+  ],
+  "serverTestCorrections": "Already included; no second application",
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  }
+}

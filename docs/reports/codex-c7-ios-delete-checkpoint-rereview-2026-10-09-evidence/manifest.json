@@ -1,0 +1,10 @@
+{
+  "source-verification.json": "acb1186199248195b408336bbf40e5c64dd1d6a95d99443d4e4eb3894db84261",
+  "adapted-original-module.txt": "c764060a1534dced02e22db00a5e8a489791aacfd81e12129b3a17c8deb09dfd",
+  "targeted-webkit.txt": "7f4e94433e39d5cbe5452648dfd0186852e212e70832c2a7197c5a07cf6340ae",
+  "final-supplied-webkit.txt": "37ffc49d2edccb42e614a98feb21191b3c0c46a3fd7b469a44f11406c63a1db4",
+  "android-repair-source.json": "9fd4a900e369fe3b0e556bf8b3ec06e9f46ee1e892b6c09e02c1037c8f9d2419",
+  "adapted-original-module.spec.ts.txt": "0726651d8d1e8a7925a3e4721e455335d3abcd64c95670ab9bd8ff28551da7b3",
+  "contracts.txt": "0ed243c6715b96a3dce323646a60f3e54fa8f10dfe8fdaafe1bf0cb0bbc49f19",
+  "original-reproducers.txt": "bca60e77065f0601caa177ed1329e154096d22e9a8ad9d8029787d1a723ecfff"
+}

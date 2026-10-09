@@ -1,0 +1,38 @@
+[2m[WebServer] [22m(node:1373) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:1384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+DELETE_UI_FAILURE {"errors":[],"working":{"v":1,"rows":[{"account":1001,"key":"action:message:main:thread-main-1:tmp_seed","type":"action","at":1791575090966,"value":{"v":1,"id":"5a1c0d2e-1111-4222-8333-944455556666","at":1791575021947,"attempts":1,"state":"remove_pending","kind":"main_message","endpoint":"/rora/main/messages/send","snapshot":{"format":"form","fields":[["threadId","thread-main-1"],["text","[8B test] repick"]],"files":[{"field":"attachments","name":"clip.mp4","type":"video/mp4","size":50,"digest":"76b183f26bf87e48e5396defff8dae86927d036ca1b2e605b69774fb2a8acf78"}]},"message":"Removal is pending. Sending stays stopped.","removal":"requested"}}]},"feedback":true,"sends":[]}
+  ✓  1 [webkit] › tests/visual/c7-ios-final-delete-ui.local.spec.ts:172:1 › owner review: failed durable removal gives visible feedback and keeps recovery actionable (16.6s)
+  ✘  2 [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation (541ms)
+
+
+  1) [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation 
+
+    Error: page.evaluate: Error: This message was not sent, but this device could not save its removal. Its saved information is still available here. Reopen Rora to finish cleanup.
+
+      267 | test('owner review: failed cancellation checkpoint retains an actionable original operation', async ({ page }) => {
+      268 |   await openProbe(page); await initialize(page);
+    > 269 |   const result = await page.evaluate(async () => {
+          |                             ^
+      270 |     const w=window, {store,actions}=w.journal;
+      271 |     actions.prepare(1,'thread',{kind:'main_message',endpoint:'/synthetic',snapshot:{fields:{text:'original intent'},files:[{digest:'original-digest'}]}});
+      272 |     await actions.persist(1);
+        at /Users/josh/Projects/rora-ios-c7-delete-review/rora-frontend/tests/visual/c7-ios-final-extra.local.spec.ts:269:29
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7/c7-ios-final-extra.local-o-18fda-tionable-original-operation-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7/c7-ios-final-extra.local-o-18fda-tionable-original-operation-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation 
+  1 passed (23.0s)
