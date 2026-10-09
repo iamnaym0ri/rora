@@ -1,0 +1,18 @@
+test("owner review: early jump after Back releases restored anchor", async ({ page }) => {
+  await openLongConversation(page, false, true);
+  const card = page.locator('[data-message-id="5111"] .shared-post-card');
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await card.click();
+  await page.getByRole('button', { name: 'Open post', exact: true }).click();
+  await expect(page).toHaveURL(/\/verse\/aesthetics/);
+  await page.goBack();
+  await expect(page.locator('.main-messaging-core')).toHaveAttribute('data-phone-view', 'thread');
+  await page.getByRole('button', { name: 'Jump to the latest message' }).click();
+  await page.waitForTimeout(2600);
+  const view = await readView(page);
+  console.log('EARLY_JUMP_RESULT', JSON.stringify(view));
+  const distance = await page.locator('.main-chat-body').evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
+  console.log('EARLY_JUMP_DISTANCE', distance);
+  expect(distance).toBeLessThanOrEqual(2);
+});

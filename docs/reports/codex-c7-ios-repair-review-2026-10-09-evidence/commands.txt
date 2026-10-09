@@ -1,0 +1,13 @@
+Worktree: /Users/josh/Projects/rora-ios-c7-repair-review
+Source: 304b9d1422a7702080cb77315198cd1f681a56d1
+Working directory for test commands: rora-frontend
+Node: /Users/josh/.cache/rora-audit-toolchain/node-v22.23.3-darwin-x64/bin/node
+
+npx playwright test --config playwright.c7.config.ts --browser webkit --workers 1 tests/visual/startup-reconnect.spec.ts tests/visual/messages-repick-attached.spec.ts tests/visual/messages-profile-return-history.spec.ts
+
+node --test src/platform/recovery.test.mjs src/main/contracts/repickAttached.test.mjs src/main/contracts/savedSubmissionsLive.test.mjs src/main/contracts/failedSendsPersist.test.mjs src/main/contracts/sendCopies.test.mjs src/main/contracts/messagesSendReconcile.test.mjs
+
+Additional review harness: copy messages-profile-return-history.spec.ts to c7-ios-early-jump.local.spec.ts and append early-jump-case.txt. No runtime code changes.
+npx playwright test --config playwright.c7.config.ts --browser webkit --workers 1 tests/visual/c7-ios-early-jump.local.spec.ts --grep 'owner review'
+
+All APIs are mocked by the existing visual fixtures. No attached-phone control or production activity.

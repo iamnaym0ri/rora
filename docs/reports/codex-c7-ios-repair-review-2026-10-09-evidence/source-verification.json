@@ -1,0 +1,50 @@
+{
+  "recordedAtUtc": "2026-10-09T17:11:00.091228+00:00",
+  "source": "304b9d1422a7702080cb77315198cd1f681a56d1",
+  "frontendTree": "18912a892af9fc0433164c8a7371fbb54f845fdd",
+  "installedRUnchanged": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "runtimeChangedFromC": [
+    "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+    "rora-frontend/src/pages/Components/protect.jsx",
+    "rora-frontend/tests/visual/messages-profile-return-history.spec.ts",
+    "rora-frontend/tests/visual/messages-repick-attached.spec.ts",
+    "rora-frontend/tests/visual/startup-reconnect.spec.ts"
+  ],
+  "journalAndIOSDiffFromR": "",
+  "reviewedFiles": {
+    "rora-frontend/src/platform/browserRecovery.js": {
+      "blob": "a8b58ad7ca1c9a57542e281f0ff0e11a0afeaff6",
+      "sha256": "e01f9753a09d4c77ead8def0efd5ef3b0e875a487a4c7147d7ade613057055a6"
+    },
+    "rora-frontend/src/platform/recoveryStore.js": {
+      "blob": "6e93cdac2a14a3b106f7d5dfe6e3098d17fdf530",
+      "sha256": "5108ee0017b62530151d8baa7e81dc922f0e897952dd98bf0414410763c6b9f6"
+    },
+    "rora-frontend/src/platform/reliableActions.js": {
+      "blob": "9b66e09af0ea340622650c84449b56f95f6b3abd",
+      "sha256": "49dfc0297341c3da206fe8717d65128d9d3c4ed38c71486f60ec8dcfc9155638"
+    },
+    "rora-frontend/src/platform/useReliableAction.js": {
+      "blob": "541b38fd82ddeeca29f1db3bf883d266866f851b",
+      "sha256": "19cea4919f9544b9f2cc8d8f22eb4cc769b4c50b6b9db547df6ef40d3efbb109"
+    },
+    "rora-frontend/src/platform/useDurableDraft.js": {
+      "blob": "aace0a0f027288d046378dd2db146347d33b1088",
+      "sha256": "3035bb915b05d7c458c54d66895012c5b82c4737c5fe72911616a7291ce18d93"
+    },
+    "rora-frontend/ios/App/App/SceneDelegate.swift": {
+      "blob": "a0d9842c564cfad55ca3fc3b1ce5cfd507d4d758",
+      "sha256": "119bfd513237a2fabbba0cf4ed5456a2b0921f74dad6cfdcc11a1abb2ca70651"
+    },
+    "rora-frontend/ios/App/App/AppDelegate.swift": {
+      "blob": "d66a591a3d251a2a6642ae16f4a41fec5586be69",
+      "sha256": "5c503e4b594d664989032bbddaedb8d9c50b0f3cf2cbe578cf0255a718769fe7"
+    }
+  },
+  "deploymentGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  }
+}
