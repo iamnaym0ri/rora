@@ -1,0 +1,144 @@
+{
+  "schema": "rora-c7-integration-validation/1",
+  "recorded_at_utc": "2026-10-09T19:48:38.015958+00:00",
+  "status": "SERVER_CHECKS_PASS_AWAITING_MATCHING_IOS_REVIEW",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "build_and_browser_source": "b582cb6bd2cd0919a4bc2736e5cd779cd8468440",
+  "final_source_delta_tests_only": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "node": "v24.14.1",
+  "checks": [
+    {
+      "name": "affected removal/feedback, native storage and file reselection Chromium",
+      "passed": 32,
+      "failed": 0,
+      "removal_and_feedback_cases": 15,
+      "native_storage_and_root_gate_cases": 13,
+      "reselection_cases": 4,
+      "command": "playwright test --config=playwright.c7.config.ts --workers=1 tests/visual/c7-delete-checkpoint.spec.ts tests/visual/c7-delete-checkpoint-ui.spec.ts tests/visual/native-journal-durability.spec.ts tests/visual/messages-repick-attached.spec.ts",
+      "evidence": "browser.log"
+    },
+    {
+      "name": "actual production journal process termination/restart",
+      "passed": 4,
+      "failed": 0,
+      "command": "node scripts/mobile/journalCrashProbe.mjs <evidence.json> --actual --iterations=1",
+      "evidence": "actual-journal-crash.json",
+      "ack_to_termination_ms": [
+        31,
+        28,
+        30,
+        21
+      ],
+      "physical_acceptance_claimed": false
+    },
+    {
+      "name": "mobile contracts",
+      "command": "npm run test:mobile",
+      "passed": 205,
+      "failed": 0,
+      "skipped": 3,
+      "skip_reason": "macOS/Swift checks unavailable on Linux; native trees unchanged and prior iMac Swift proof carried",
+      "evidence": "mobile.log"
+    },
+    {
+      "name": "account contracts",
+      "command": "npm run test:account-state",
+      "passed": 274,
+      "failed": 0,
+      "evidence": "account-state-corrected.log",
+      "initial": {
+        "passed": 273,
+        "failed": 1,
+        "evidence": "account-state.log",
+        "resolution": "Updated savedSubmissionsLive source assertions for confirmed-without-removal and removal-marker cleanup. Application code unchanged."
+      }
+    },
+    {
+      "name": "affected runtime lint",
+      "status": "PASS",
+      "files": 3,
+      "evidence": "eslint.log"
+    },
+    {
+      "name": "JS/MJS syntax",
+      "status": "PASS",
+      "files": 13,
+      "additional_corrected_contract_checked": true,
+      "evidence": "syntax.json"
+    },
+    {
+      "name": "legal guard",
+      "passed": 2,
+      "failed": 0,
+      "evidence": "legal-test.log"
+    },
+    {
+      "name": "legal source bindings",
+      "matched": 306,
+      "mismatches": 0,
+      "activation_allowed": false,
+      "evidence": "source-comparison.json"
+    },
+    {
+      "name": "web build",
+      "command": "npm run build",
+      "status": "PASS",
+      "command_panel_checks": 18,
+      "freeze_checks": 9526,
+      "bundle_text_assets": 69,
+      "bundle_bytes": 7751452,
+      "forbidden_findings": 0,
+      "existing_large_chunk_warning": true,
+      "evidence": "web-build.log"
+    },
+    {
+      "name": "current production, deployment guards and rollback",
+      "status": "PASS",
+      "railway_services_unchanged": 12,
+      "railway_automatic_triggers": 0,
+      "vercel_pointers_and_both_website_asset_hashes_unchanged": true,
+      "evidence": [
+        "production-readback.json",
+        "vercel-readback.json"
+      ]
+    },
+    {
+      "name": "complete tree, backend/native preservation and server-test reconciliation",
+      "status": "PASS",
+      "evidence": "source-comparison.json"
+    }
+  ],
+  "carried_passes": [
+    {
+      "name": "R1 backend admission suite",
+      "passed": 113,
+      "evidence": "../candidate-r1/backend-vitest.json",
+      "basis": "Backend trees identical to actually deployed R1; no repeat needed."
+    },
+    {
+      "name": "C2 normal/reduced Jump final corrected harness",
+      "passed": 6,
+      "evidence": "../candidate-r2/early-jump-final.log",
+      "basis": "Scroll hook and both corrected test blobs identical in replacement. Negative control retained; actual Main removal paths retested separately."
+    },
+    {
+      "name": "other unaffected history/edit/reconnect checks",
+      "evidence": [
+        "../candidate-r2/browser.log",
+        "../candidate-r2/ios-final-blocked-review.json"
+      ],
+      "basis": "Carry only unaffected passes; old deletion blocker is subject to replacement-source review, not certified by old passes."
+    },
+    {
+      "name": "photo312, historical A1/iPhone A7, isolated A4 and R1 smoke",
+      "basis": "Valid completed case evidence carried; no replays, sends or collectors."
+    }
+  ],
+  "ios_review": "PENDING_OWNER_RELAY_FOR_EXACT_REPLACEMENT",
+  "production_changes": 0,
+  "collectors_started": 0,
+  "independent_sends": 0
+}

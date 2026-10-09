@@ -1,0 +1,3 @@
+{"checkedAtUtc":"2026-10-09T19:45:36.919Z","railwayZeroTriggerServices":12,"apiSha":"b4642c052118e47f296f9373b494e0deb673d1ae","websites":[{"url":"https://rorasocial.com","entry":["/assets/index-CmlulDSJ.js"]},{"url":"https://app.rorasocial.com","entry":["/assets/index-CmlulDSJ.js"]}]}
+All unrelated service deployment pointers unchanged.
+{"vercel_unchanged":true,"rollback_ready":true,"assets":[{"url":"https://rorasocial.com","entry":"/assets/index-CmlulDSJ.js","sha256":"91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"},{"url":"https://app.rorasocial.com","entry":"/assets/index-CmlulDSJ.js","sha256":"91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"}]}

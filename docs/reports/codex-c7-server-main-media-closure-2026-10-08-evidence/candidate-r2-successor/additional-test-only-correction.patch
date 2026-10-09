@@ -1,0 +1,9 @@
+diff --git a/rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs b/rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs
+index bd751f09..f1468970 100644
+--- a/rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs
++++ b/rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs
+@@ -39,2 +39,2 @@ test("the decisions after it still use the live row", () => {
+-  assert.match(effect, /if \(row\.state === "confirmed"\)/);
+-  assert.match(effect, /if \(row\.state === "remove_pending"\)/);
++  assert.match(effect, /if \(row\.state === "confirmed" && !row\.removal\)/);
++  assert.match(effect, /if \(row\.removal \|\| row\.state === "remove_pending"\)/);

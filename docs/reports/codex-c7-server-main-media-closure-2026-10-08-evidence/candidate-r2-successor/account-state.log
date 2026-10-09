@@ -1,0 +1,408 @@
+
+> rora-frontend@0.0.0 test:account-state
+> node --test src/main/contracts/*.test.mjs
+
+✔ the message actions trigger is hidden from sight, never from the accessibility tree (3.14483ms)
+✔ focus from a key or assistive technology reveals the trigger; focus after a tap does not (1.548521ms)
+✔ a message row carries no aria-selected and reads its message before its actions (0.49148ms)
+✔ an overlay gives focus back to what had it, while that is still there (0.660538ms)
+✔ when it has gone, focus falls back to the menu's trigger or the nearest surviving control (0.8155ms)
+✔ focus never goes back into a region another overlay has made inert, and nothing is invented (0.751616ms)
+✔ the message menu keeps focus on its own items and leaves a text field alone (1.076236ms)
+✔ the message menu is on the back stack and hands focus back before an item runs (0.339617ms)
+✔ a delete confirmation takes focus and says what it confirms; its visible text is unchanged (1.542222ms)
+✔ a tap on a control inside a clickable row belongs to that control, never to the row (4.36833ms)
+✔ a Verse chat row is not a button; its avatar opens the profile (3.828261ms)
+✔ the Feed's phone comments sheet is a dialog only while it is open (0.807302ms)
+✔ an unresolved probe renders a loading state, never content and never login (4.020114ms)
+✔ an active account renders the route with no banner (0.297427ms)
+✔ a COLD START that cannot reach the backend is an offline screen, not a sign-out (0.381507ms)
+✔ a WARM session that loses the backend keeps its screen and gets an inline retry (0.383006ms)
+✔ a 5xx and a 429 are both unavailable, not restrictions (1.26519ms)
+✔ no session redirects to sign-in and carries the destination (0.260336ms)
+✔ an expired session says so on the way to sign-in (0.338317ms)
+✔ a session that names a deleted account goes to sign-in, not to an offline screen (0.262536ms)
+✔ a pending OAuth intent redirects with the guard bucket and asks for the intent to be cleared (0.480283ms)
+✔ every named restriction becomes a restricted screen that keeps its code (0.637244ms)
+✔ a two-factor challenge or an unfinished signup is not protected content (0.395003ms)
+✔ an unreachable backend is not a logout (5.18423ms)
+✔ a connection that drops mid-session does not blank the screen (0.393003ms)
+✔ the server's own unavailable code maps to the same retryable state (0.248139ms)
+✔ only an actual 401 signs the account out (0.348615ms)
+✔ a 5xx or a rate limit is never mistaken for a sign-out (0.618949ms)
+✔ an unrecognised restriction is a restriction, not a logout (0.337218ms)
+✔ each restriction code keeps its own identity and payload (0.582558ms)
+✔ a pending challenge is never an authenticated session (0.216947ms)
+✔ an unfinished signup does not reach protected content (0.843194ms)
+✔ gates are read from the server's answer, in the order requireAuth applies them (0.902079ms)
+✔ an outstanding legal answer is not evidence that acceptance is missing (0.483182ms)
+✔ only a fully cleared account renders protected content (0.28573ms)
+✔ an unsettled probe reveals nothing (1.415253ms)
+✔ classifyAuthFailure separates transport from verdict (0.315422ms)
+✔ the client's lists are the server's, verbatim (reads multer.js, or the server's media table) (9.603346ms)
+✔ a DM takes the server's types and refuses the rest at the pick (2.250248ms)
+✔ a specific type decides; only a missing or generic one falls back to the extension (1.173413ms)
+✔ the server's spelling of the same formats (1.044944ms)
+✔ HEIC, empty and oversized files are left out with their own reason (0.739718ms)
+✔ the picker offers the surface's types and extensions, nothing wider (0.659039ms)
+✔ the composer's line says why each file was left out, in the surface's limits (0.487481ms)
+✔ the composer's picker takes the surface's list, not the old wide one (0.480782ms)
+✔ a pick is checked file by file against its surface, in place (no toast) (1.101231ms)
+✔ the frontend flag permits showing a provider; it never establishes readiness (1.75297ms)
+✔ an unresolved server answer offers only the providers live by default; Apple waits (0.439592ms)
+✔ a provider the server reports unavailable is withheld even when live by default (0.253237ms)
+✔ the projection is one boolean per known provider and ignores anything else (0.85689ms)
+✔ the Messages badge re-reads when this device reads a conversation (1.555719ms)
+✔ (edited) ends the message's words, never a line of its own above them (0.849792ms)
+✔ the edit is black; Save a subtle green, Cancel a subtle red (1.436547ms)
+✔ the down button: one smooth scroll all the way down, centred (1.980115ms)
+✔ inbox: a section's scroll place waits for its own rows (0.507876ms)
+✔ DM pictures, their viewer and Look Into pictures go through ProtectedImage (0.934971ms)
+✔ DM videos play in the conversation through ProtectedVideo, not as a file link (0.614749ms)
+✔ the launcher button opens the panel from its own click (1.840849ms)
+✔ a press is never opened twice: pointerup only ends a drag, keyboard uses the button's native click (0.404001ms)
+✔ only the click that follows a real drag is swallowed, briefly (0.382006ms)
+✔ the launcher keeps its accessible name and dialog semantics (0.514774ms)
+✔ the conversation open last comes back with every loaded page, its paging and its since cursor (2.821708ms)
+✔ a legacy timestamp cursor is kept as it came (cursors are opaque here) (0.437093ms)
+✔ opening another conversation leaves the previous one its newest page and no paging (1.532624ms)
+✔ only the server's rows are remembered; two identical messages stay two (1.002454ms)
+✔ another account never reads it, and remembering for another account forgets the first (0.77341ms)
+✔ a session reset (logout, account change, session end) forgets everything (2.103084ms)
+✔ memory is bounded: twelve conversations, the least recent out first (1.457743ms)
+✔ the reread after coming back covers what is shown and keeps every page (0.892081ms)
+✔ the anchor is the first message at least partly in view, with its offset (1.085034ms)
+✔ the scroll offset that puts the anchor back (0.424196ms)
+✔ the device defect: 80 loaded, parked at 500, back on the newest 40 lands at the top (2.48769ms)
+✔ back whole: the anchor puts the message being read exactly where it was (1.534024ms)
+✔ back whole with messages that arrived meanwhile: the anchor holds, a distance alone does not (0.644642ms)
+✔ an anchor message that left the list (unsent meanwhile) restores nothing (0.722323ms)
+✔ Messages keeps its memory in conversationMemory.js and no copy of its own (2.197161ms)
+✔ a conversation back whole holds its rows, its older cursor and its since cursor, and its load rereads them (0.550466ms)
+✔ the way to a profile carries the reading anchor, and the way back hands it to the scroll (1.746072ms)
+✔ the scroll restores by the anchor, holds it while settling, and only a new newest message of ours pulls down (0.452189ms)
+✔ Overview: the glance subtitle wraps at its own size instead of ending in an ellipsis (2.16267ms)
+✔ Overview: the Aesthetics script title gets room past its line box without moving anything (0.733421ms)
+✔ Profile: a button label takes a second line, and a deck tab is never narrower than its label (0.845292ms)
+✔ Settings: the phone index scrolls at every text size (0.964163ms)
+✔ a held edit is in review, never reported as saved or published (3.541732ms)
+✔ a held new post is in review in its own words, not called an edit (0.510175ms)
+✔ a 200 without review is visible; only the contract's status is held (1.729177ms)
+✔ a refusal by the rules keeps the draft and says what to do (0.652141ms)
+✔ a 422 for another reason is an ordinary failure, not a refusal by the rules (0.36641ms)
+✔ a re-save sends back exactly the stored caption (0.564961ms)
+✔ Reader words a refusal in its own copy table, never as a raw server line (0.523571ms)
+✔ phone composer: a held post or edit stays in place with its notice, and leaves only on Done or close (0.501177ms)
+✔ phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes (0.719624ms)
+✔ desktop composer: a held post or edit stays open with its notice; a refusal does not close (0.656139ms)
+✔ Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change (0.366111ms)
+✔ Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change (0.220646ms)
+✔ Atlas and Discovery Loop: a held post or edit is never announced as saved or posted (0.483482ms)
+✔ Atlas and Discovery Loop: a pin or feature re-save sends the stored caption, and says when it is held (0.357912ms)
+✔ Reader: a held work or edit says it is in review; only visible ones say Changes saved or Work published (0.782308ms)
+✔ Showcase: the runtime hands the composer the answer's review, not just the work (0.261236ms)
+✔ Showcase: a held work or edit is announced as in review, never as saved (0.246839ms)
+✔ Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change (0.44929ms)
+✔ the in-app rule holds: these surfaces raise no toasts of their own (0.57176ms)
+✔ the A16 case: a text refused with 413 stays through another conversation, Messages left and a restart, and is never posted by itself (45.281702ms)
+✔ the owner's case: a refused video does not hold back the text after it, and both stay where they were sent (7.819083ms)
+✔ a refusal the journal keeps (409) says Not sent after a restart, is never posted by itself, holds nothing back, and a delete cancels it (5.723397ms)
+✔ a stopped message whose outcome is unknown, removed from this phone: committed shows as sent, never "recalled" (3.480847ms)
+✔ a kept refusal retried by its tap goes under its own operation, so it can never arrive twice (3.093042ms)
+✔ an unknown outcome stays visible, and after a restart it is checked and resumed once under the same operation (2.874595ms)
+✔ an answer lost after the server stored it: the resume finds it by its operation and posts nothing (2.032002ms)
+✔ rows of sends still on their way or stopped come back whenever their conversation's rows are replaced (7.168943ms)
+✔ another run of the same operation settled it (Messages left mid-send): this run's row stands for nothing, and the kept row shows once (3.012661ms)
+✔ account boundaries: another account never reads a kept message, and a switch forgets it (3.544031ms)
+✔ a conversation keeps its latest stopped messages, one per operation (4.562582ms)
+✔ what is kept: words, reply, GIF and file names, and a GIF or text message is sent again as it was (0.832796ms)
+✔ a text sent by a real tap is one row while it is saved: the recovery effect leaves this screen's own new submission alone (1.219501ms)
+✔ a kept refusal retried by a real tap is one row while its new submission is saved (2.319431ms)
+✔ a full load and a conversation coming back from memory both give back its sends' rows (0.679533ms)
+✔ a stop reads the journal before releasing it, and keeps a Not sent message past the screen (0.346115ms)
+✔ a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone (0.48858ms)
+✔ a run whose operation another run settled says nothing of its own (0.246539ms)
+✔ a tap retries and forgets the kept copy; a row without its files has no tap (0.364211ms)
+✔ a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first (0.670136ms)
+✔ a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused (0.412299ms)
+✔ ack: actual closure refreshes expiry without fresh-token replay (4.542287ms)
+✔ read: actual closure refreshes expiry without fresh-token replay (1.157516ms)
+✔ read-all: actual closure refreshes expiry without fresh-token replay (0.850592ms)
+✔ dismiss: actual closure refreshes expiry without fresh-token replay (0.745117ms)
+✔ b864faaa hidden-message counterexample: unchanged visible rows/counts cannot cause replay (3.217912ms)
+✔ mixed snapshots keep their original tokens and stop after rejection (0.746817ms)
+✔ dismissal animation preserves the clicked snapshot when rows refresh while exiting (1.248794ms)
+✔ partial-batch expiry explains the first group succeeded without claiming nothing changed (1.130822ms)
+✔ account switch stops remaining groups and discards a late action result (2.876295ms)
+✔ batch dismissal captures displayed rows before its exit timer (1.565516ms)
+✔ a captured dismissal never starts after an account switch during its exit timer (1.42775ms)
+✔ batch expiry preserves selection for an explicit renewed action (1.710081ms)
+✔ v2: the list, its cursor and its filter go to /inbox/v2; the answer is checked against the account (3.031956ms)
+✔ v2: counts come from /inbox/v2/unread-count, for this account only (2.839304ms)
+✔ v2: actions carry the snapshot token and the row ids; Mark all read carries only the token (1.676989ms)
+✔ v2 errors reach the caller (an expired token is the hook's to renew, never retried here) (0.509075ms)
+✔ a server without v2 (404): the legacy routes, from the top, with their event-only meanings (1.732476ms)
+✔ an answer is never accepted without an account to check it against (0.353314ms)
+✔ a v2 answer for this account becomes rows, counts and the action token (3.091442ms)
+✔ an answer naming another account, or not v2, is dropped (late reply across an account switch) (0.542967ms)
+✔ counts are the server's (count is activity + messages, never a row count) (0.276432ms)
+✔ 1, 2 and 10 messages read as one row with 1, 2 and 9+ (1.328374ms)
+✔ a direct message names its authorized peer with their picture; no message text anywhere (0.659438ms)
+✔ a group names itself and its authorized senders, never crediting the last sender with every message (0.689631ms)
+✔ an unavailable identity says so, with the default avatar and no profile to open (0.61335ms)
+✔ the server's order: activity time to the microsecond, then activity id, newest first (1.052242ms)
+✔ pages and re-reads merge to one row per conversation, the newer answer winning and moving up (1.155216ms)
+✔ request actions keep the numeric event id; conversations have none (1.327474ms)
+✔ a tap acknowledges: an event is read, a conversation keeps its unread messages (1.629501ms)
+✔ explicit Mark read reads a conversation (to the message seen) and leaves requests actionable (1.342771ms)
+✔ an expired or rejected snapshot is recognised; other failures are not (0.401002ms)
+✔ every row keeps the snapshot it was shown from; an action is sent per snapshot, never under a newer one (0.522372ms)
+✔ server counterexample b864faaa-expiry-review: an expired Mark all read is never resent under a fresh snapshot (5.640117ms)
+✔ a legacy answer (no v2 on the server) keeps the same row ids, event-only (0.373408ms)
+✔ the hook: one account's answers, tokens and counts never reach another; late answers never replace the section shown (0.834995ms)
+✔ the shell: a tap acknowledges and navigates; the explicit button reads (3.039855ms)
+✔ left brings the next section, right the previous one, and the ends stop (2.73403ms)
+✔ a swipe never starts in the strips the back gestures own (0.405001ms)
+✔ the list follows the finger, and only a little past the first or last section (0.314123ms)
+✔ with Reduce Motion nothing slides, but a long swipe still changes section (1.147319ms)
+✔ a short slow swipe settles back; a long one or a flick changes section (0.636944ms)
+✔ swiping past either end changes nothing (0.390105ms)
+✔ the tabs answer arrow keys, Home and End without swiping (0.466185ms)
+✔ the overlay swipes through the shared sideways tracker and keeps the tabs as tabs (0.513674ms)
+✔ Reduce Motion: no slide in the script or the styles (0.804603ms)
+✔ the keys Reader, Showcase and Channel Hub Verses are stored with are supported by the app (2.807312ms)
+✔ creation-retired recipes stay unsupported in the app (0.385406ms)
+✔ the header this build sends is read by the server's own parser to the same verdicts (2.084189ms)
+✔ the web build declares nothing and supports everything (0.330219ms)
+✔ a bundled build supports exactly the families it shipped, by family or exact key (0.360612ms)
+✔ a Verse with no recipe key (predefined, legacy) is always supported (0.220546ms)
+✔ a server verdict wins over the build's own reading, and never widens mutations (0.268035ms)
+✔ a held Main create is in review, a plain 201 row is published (6.666167ms)
+✔ the composer checks for a hold before it says published (0.575759ms)
+✔ held: in place, Done focused, closing never asks to discard the saved post (0.347014ms)
+✔ only the author of a Main post is offered Delete (5.404175ms)
+✔ a Verse post or recipe work is never a Main post (0.279231ms)
+✔ a 200 removes it, by the Main route (1.370165ms)
+✔ a 404 after a lost answer is gone, not a failure (0.418097ms)
+✔ anything else keeps the post, with words to act on (1.283185ms)
+✔ no id, no request (0.389305ms)
+✔ the confirmation removes only after the server, and cannot be dismissed halfway (4.932891ms)
+✔ the composer offers Delete for the post it just created, and only that (0.722423ms)
+✔ publishing shows the post went out instead of closing at once; the app has no toast (0.789806ms)
+✔ while the confirmation is open, the composer leaves Escape and closing to it (0.581557ms)
+✔ a modal under another one leaves Tab and Escape to the top one (0.346915ms)
+✔ loadThread is where this file says it is (1.272488ms)
+✔ a superseded full load's answer is dropped (1.048543ms)
+✔ only the newest full load ends the conversation's loading state (1.614804ms)
+✔ a conversation opened with nothing remembered is loading from its first paint (0.290128ms)
+✔ a superseded full load shows no error over the newer one (1.42705ms)
+✔ a load showing one of ours asks by operation ID, never by text (3.396868ms)
+✔ only a send that has started (or waits to retry), or one stopped unconfirmed, is asked about (0.280731ms)
+✔ found committed: a waiting retry wakes, a hung request is let go, a stopped send finishes its journal (0.726022ms)
+✔ the retry wait can be cut short, and a confirmed send retries once at once (the retry checks first) (3.010062ms)
+✔ loads report our newly shown messages, and a full load keeps only live pending rows (0.504976ms)
+✔ every send's actions carry peek and cancel (one journal entry per submission) (0.777709ms)
+✔ the composer is cleared only after the submission is saved; an unsaved one keeps the draft (0.318722ms)
+✔ within about a screen of the top, the next older page is asked for (2.057796ms)
+✔ never twice at once, never while the view is held, never when there is nothing older (0.370709ms)
+✔ the message being read is put back only when it actually moved (1.827752ms)
+✔ no Load older button in a conversation (2.158571ms)
+✔ an older page that fails keeps the conversation on screen (2.181765ms)
+✔ the hook asks with the message being read remembered, and puts it back when the page lands (0.516573ms)
+✔ the phone menu offers no tweet or post composer (2.230853ms)
+✔ the phone menu has no Log out; signing out stays in Settings (7.430579ms)
+✔ no top-bar Create and no tablet pill opens the composer (0.785607ms)
+✔ a 403 consults the viewer's own block list, never the other person's (1.657394ms)
+✔ the blocked view says so and unblocks through the block dialog, then reloads (0.867388ms)
+✔ the phone sheet carries Block and Report on every other member's profile (1.605606ms)
+✔ signed in, every profile has the "…" that opens the sheet (0.442891ms)
+✔ "Delete posts" is offered only for Main posts, never over the Verse library (0.434994ms)
+✔ the reduced-motion block is at the end of main.css, after everything it overrides (4.04121ms)
+✔ every Main sheet fades in, settles at once and fades out (0.682432ms)
+✔ the rising, sliding and zooming entrances are covered (0.772211ms)
+✔ the phone comment sheet and inbox panel, which are not MobileBottomSheets, do not slide either (0.626546ms)
+✔ larger text: the labels that clipped wrap or fit, and nothing in the block truncates (0.460887ms)
+✔ no new rule can apply to the default presentation (2.308834ms)
+✔ the JavaScript that moves sheets and pages asks first (0.711126ms)
+✔ the re-pick input is in the document before the picker opens (1.496133ms)
+✔ it leaves the document once the picker answers, either way (0.393304ms)
+✔ what it offers and what a choice does are unchanged (0.477683ms)
+✔ each saved submission is read from the journal as it is now (1.075936ms)
+✔ one that is gone or has moved on since the render is left alone (0.181855ms)
+✖ the decisions after it still use the live row (2.992166ms)
+✔ a lost answer: the reread's copy is not shown beside the pending row, which keeps its place and state (5.056961ms)
+✔ a late answer: one row while it is held, after the check settles it, and after the answer lands (0.511575ms)
+✔ since loads and the stream add the copy after the pending row: still one row, in the pending row's place (0.429895ms)
+✔ twins (two operations, both answered) stay two at every step (0.392403ms)
+✔ twins with the first answer lost: the queued twin stands for nothing, and never hides the first (0.505176ms)
+✔ an attachment message: one row, and the row shown keeps its own attachment until the send settles (0.295128ms)
+✔ only a message of ours with the same words and reply, newer than the posting, stands in (0.332219ms)
+✔ nothing is dropped: a send refused outright stands for nothing, and one settled as another message shows both (0.432594ms)
+✔ a row stands in for one copy at most, oldest first; without a posting the list is as it is (0.402202ms)
+✔ what a send is posted after: the newest server row of its conversation, in the server's order (0.579158ms)
+✔ twins on their way at once (a text goes on while the first waits out a retry): a copy settled to its own send is never taken by the other (0.408799ms)
+✔ the conversation renders without send copies; its count and newest row are what it shows (0.532369ms)
+✔ a new submission is marked as it is posted, a retry of it keeps the mark, and a released stop clears it (0.417497ms)
+✔ settleSentMessage records the copy it settled, so no other send stands for it (0.104675ms)
+✔ settleSentMessage and the full reread are the state changes these cases replay (0.24464ms)
+✔ one snapshot step, shared by every way out of a conversation (1.820354ms)
+✔ a shared Verse post: the Verse's Main deep-link origin carries the conversation's snapshot (1.339472ms)
+✔ a shared Verse: the preview returns to this conversation with its snapshot (2.346824ms)
+✔ a shared Main post: the owner's profile returns to this conversation (0.485781ms)
+✔ a sideways swipe on the list is followed to its release (unchanged) (4.383625ms)
+✔ the section's rows landing under the finger mid-swipe no longer lose it (0.792606ms)
+✔ rows landing before the direction is known still leave a sideways swipe (0.355812ms)
+✔ a vertical start is still let go, rows landing or not, and nothing stays attached (0.444091ms)
+✔ each event is handled once, and where it always was while its element is on the page (0.654139ms)
+✔ a touch is followed only while it lasts (0.470585ms)
+✔ a touch that may not start a swipe is never followed (0.457288ms)
+✔ a second finger or a cancelled touch after the rows landed settles the list back (0.883184ms)
+✔ swipe-back never goes back from a page that has already left (1.164914ms)
+✔ every subject type the client can report is one the API accepts (1.174812ms)
+✔ the reporter's Verse subaccount survives validation (0.20465ms)
+✔ content can be reported, not only the person who posted it (0.198351ms)
+✔ the report vocabulary keeps a child-safety reason, and it escalates (0.181555ms)
+✔ the two pages both stores require are public routes (0.284331ms)
+✔ the gates let someone reach those pages mid-deletion or mid-policy-change (0.171058ms)
+✔ the deletion page offers a route that does not send you back to the app (16.27931ms)
+✔ the child safety page prohibits CSAE by name and points at an in-app report (19.784551ms)
+✔ a since answer with fewer new rows leaves older history and its cursor alone (1.067438ms)
+✔ an empty since answer changes nothing (1.076337ms)
+✔ a since answer that says more newer rows wait does not invent older history either (0.20595ms)
+✔ full and older answers own older history (0.735519ms)
+✔ where Load older asks from (0.16536ms)
+✔ an opening load is one page; a reread covers what the view shows, up to the server's cap (0.148363ms)
+✔ a reread that cannot reach back keeps the older rows shown, oldest first (0.664737ms)
+✔ a reread that covers everything keeps nothing extra; one row on an equal instant is ordered by id (0.177757ms)
+✔ loadThread merges paging through pagingAfter only, and keeps the older state when it kept older rows (0.341316ms)
+✔ a full load asks for fullLoadLimit; an older page that lost its cursor is dropped; a reread keeps older rows (0.290729ms)
+ℹ tests 274
+ℹ suites 0
+ℹ pass 273
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 768.715554
+
+✖ failing tests:
+
+test at src/main/contracts/savedSubmissionsLive.test.mjs:38:1
+✖ the decisions after it still use the live row (2.992166ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /if \(row\.state === "confirmed"\)/. Input:
+  
+  'const savedSubmissionsKey = savedSubmissions.map(({ scope, row }) => `${scope}=${row.state}`).join("|");\n' +
+    '  useEffect(() => {\n' +
+    '    if (!selectedThreadId || !user?.id || activeMode !== "main") return;\n' +
+    '    adoptUnsentSendsRef.current?.(selectedThreadId);\n' +
+    '    const keptOps = new Set(unsentSends.list(user.id, selectedThreadId).map((entry) => entry.op).filter(Boolean));\n' +
+    '    for (const { scope, row: seen } of savedSubmissions) {\n' +
+    '      // The journal as it is now, not as this render saw it: a send that was\n' +
+    '      // answered or moved on since (its job already gone from the queue) must\n' +
+    '      // not come back as a leftover (8B C6: a re-picked send was answered\n' +
+    '      // before this ran, and its stopped row returned beside the message).\n' +
+    '      const row = mainSubmissions.forScope(scope).get();\n' +
+    '      if (!row || row.state !== seen.state || row.attempts !== seen.attempts) continue;\n' +
+    '      // A job of this session owns it already (or is being saved), or it is\n' +
+    '      // kept "Not sent".\n' +
+    '      const owned = (job) => job.actions?.scope === scope;\n' +
+    '      if (keptOps.has(String(row.id)) || preparingScopesRef.current.has(scope) || sendQueuesRef.current.has(owned) || [...failedSendsRef.current.values()].some(owned)) continue;\n' +
+    '      const actions = mainSubmissions.forScope(scope);\n' +
+    '      if (row.state === "confirmed" && !row.removal) {\n' +
+    '        actions.clear();\n' +
+    '        continue;\n' +
+    '      }\n' +
+    '      const fields = Array.isArray(row.snapshot?.fields)\n' +
+    '        ? Object.fromEntries(row.snapshot.fields)\n' +
+    '        : row.snapshot?.fields || {};\n' +
+    '      const optimisticId = `tmp_saved_${row.id}`;\n' +
+    '      const entry = unsentEntry(\n' +
+    '        { optimisticId, threadId: selectedThreadId, payload: fields, files: row.snapshot?.files },\n' +
+    '        { reason: row.message || null },\n' +
+    '      );\n' +
+    '      if (row.removal || row.state === "remove_pending") {\n' +
+    '        if (row.removal === "committed") {\n' +
+    '          // The server already accepted it. Recover cleanup without creating\n' +
+    '          // another failed-message copy or enabling Send on this operation.\n' +
+    '          const owned = recoveryOwner(user.id);\n' +
+    '          void actions.remove().then(() => {\n' +
+    '            if (owned()) void loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: true });\n' +
+    '          }).catch(error => { if (owned()) toast.error(error?.message || "Could not finish local cleanup."); });\n' +
+    '          continue;\n' +
+    '        }\n' +
+    '        const shown = { id: optimisticId, threadId: selectedThreadId, senderId: user.id,\n' +
+    '          body: entry.text.trim() || "[attachment]", createdAt: new Date(row.at || Date.now()).toISOString(),\n' +
+    '          pending: false, failed: true, failUnknown: true, failRetry: false,\n' +
+    '          failLabel: row.message || "Removal is pending. Sending stays stopped.", meta: unsentMeta(entry) };\n' +
+    '        failedSendsRef.current.set(optimisticId, { optimisticId, threadId: selectedThreadId,\n' +
+    '          payload: unsentPayload(entry), files: [], recovering: true, final: true, op: row.id,\n' +
+    '          row: shown, owned: recoveryOwner(user.id), actions });\n' +
+    '        setMessages(prev => prev.some(item => String(item.id) === optimisticId) ? prev : [...prev, shown]);\n' +
+    '        // This handler catches persistence errors and retains a visible,\n' +
+    '        // removable row. Both existing recovery ownership guards stay above.\n' +
+    '        void deleteFailedMainMessage(shown);\n' +
+    '        continue;\n' +
+    '      }\n' +
+    '      if (row.state === "failed") {\n' +
+    '        // The server refused it outright: kept "Not sent", and a tap sends it\n' +
+    '        // again as new.\n' +
+    '        unsentSends.keep(user.id, selectedThreadId, { ...entry, createdAt: new Date(row.at || Date.now()).toISOString() });\n' +
+    '        actions.clear();\n' +
+    '        adoptUnsentSendsRef.current?.(selectedThreadId);\n' +
+    '        const kept = failedSendsRef.current.get(optimisticId)?.row;\n' +
+    '        if (kept) setMessages((prev) => (prev.some((shown) => String(shown.id) === optimisticId) ? prev : [...prev, kept]));\n' +
+    '        continue;\n' +
+    '      }\n' +
+    '      const needsFiles = entry.files.length > 0;\n' +
+    '      const shown = {\n' +
+    '        id: optimisticId,\n' +
+    '        threadId: selectedThreadId,\n' +
+    '        senderId: user.id,\n' +
+    '        body: entry.text.trim() || "[attachment]",\n' +
+    '        createdAt: new Date(row.at || Date.now()).toISOString(),\n' +
+    '        pending: !needsFiles,\n' +
+    '        failed: needsFiles,\n' +
+    '        failUnknown: needsFiles,\n' +
+    '        failLabel: needsFiles ? "Pick the same file again to finish sending, or remove it." : null,\n' +
+    '        meta: unsentMeta(entry),\n' +
+    '      };\n' +
+    '      setMessages((prev) => (prev.some((item) => String(item.id) === optimisticId) ? prev : [...prev, shown]));\n' +
+    '      const payload = unsentPayload(entry);\n' +
+    '      if (needsFiles) {\n' +
+    '        failedSendsRef.current.set(optimisticId, { optimisticId, threadId: selectedThreadId, payload, files: [], recovering: true, needsFiles: true, op: row.id, row: shown, owned: recoveryOwner(user.id), actions });\n' +
+    '        // Sent before the restart: whether the server has it is worth one look.\n' +
+    '        if (row.attempts > 0) {\n' +
+    '          void actions.check().then((settled) => {\n' +
+    '            if (!settled?.data) return;\n' +
+    '            failedSendsRef.current.delete(optimisticId);\n' +
+    '            setMessages((prev) => prev.filter((item) => String(item.id) !== optimisticId));\n' +
+    '            actions.clear();\n' +
+    '            void loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: true });\n' +
+    '          }).catch(() => { /* still unknown: the row keeps its choice */ });\n' +
+    '        }\n' +
+    '        continue;\n' +
+    '      }\n' +
+    '      sendQueuesRef.current.enqueue({\n' +
+    '        optimisticId, threadId: selectedThreadId, payload, files: [], recovering: true, op: row.id, row: shown,\n' +
+    '        owned: recoveryOwner(user.id),\n' +
+    '        actions,\n' +
+    '      }, { front: true });\n' +
+    '    }\n' +
+    '    // Once per saved submission state and conversation.\n' +
+    '    // eslint-disable-next-line react-hooks/exhaustive-deps\n' +
+    '  '
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-c7-r2/rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs:39:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'const savedSubmissionsKey = savedSubmissions.map(({ scope, row }) => `${scope}=${row.state}`).join("|");\n  useEffect(() => {\n    if (!selectedThreadId || !user?.id || activeMode !== "main") return;\n    adoptUnsentSendsRef.current?.(selectedThreadId);\n    const keptOps = new Set(unsentSends.list(user.id, selectedThreadId).map((entry) => entry.op).filter(Boolean));\n    for (const { scope, row: seen } of savedSubmissions) {\n      // The journal as it is now, not as this render saw it: a send that was\n      // answered or moved on since (its job already gone from the queue) must\n      // not come back as a leftover (8B C6: a re-picked send was answered\n      // before this ran, and its stopped row returned beside the message).\n      const row = mainSubmissions.forScope(scope).get();\n      if (!row || row.state !== seen.state || row.attempts !== seen.attempts) continue;\n      // A job of this session owns it already (or is being saved), or it is\n      // kept "Not sent".\n      const owned = (job) => job.actions?.scope === scope;\n      if (keptOps.has(String(row.id)) || preparingScopesRef.current.has(scope) || sendQueuesRef.current.has(owned) || [...failedSendsRef.current.values()].some(owned)) continue;\n      const actions = mainSubmissions.forScope(scope);\n      if (row.state === "confirmed" && !row.removal) {\n        actions.clear();\n        continue;\n      }\n      const fields = Array.isArray(row.snapshot?.fields)\n        ? Object.fromEntries(row.snapshot.fields)\n        : row.snapshot?.fields || {};\n      const optimisticId = `tmp_saved_${row.id}`;\n      const entry = unsentEntry(\n        { optimisticId, threadId: selectedThreadId, payload: fields, files: row.snapshot?.files },\n        { reason: row.message || null },\n      );\n      if (row.removal || row.state === "remove_pending") {\n        if (row.removal === "committed") {\n          // The server already accepted it. Recover cleanup without creating\n          // another failed-message copy or enabling Send on this operation.\n          const owned = recoveryOwner(user.id);\n          void actions.remove().then(() => {\n            if (owned()) void loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: true });\n          }).catch(error => { if (owned()) toast.error(error?.message || "Could not finish local cleanup."); });\n          continue;\n        }\n        const shown = { id: optimisticId, threadId: selectedThreadId, senderId: user.id,\n          body: entry.text.trim() || "[attachment]", createdAt: new Date(row.at || Date.now()).toISOString(),\n          pending: false, failed: true, failUnknown: true, failRetry: false,\n          failLabel: row.message || "Removal is pending. Sending stays stopped.", meta: unsentMeta(entry) };\n        failedSendsRef.current.set(optimisticId, { optimisticId, threadId: selectedThreadId,\n          payload: unsentPayload(entry), files: [], recovering: true, final: true, op: row.id,\n          row: shown, owned: recoveryOwner(user.id), actions });\n        setMessages(prev => prev.some(item => String(item.id) === optimisticId) ? prev : [...prev, shown]);\n        // This handler catches persistence errors and retains a visible,\n        // removable row. Both existing recovery ownership guards stay above.\n        void deleteFailedMainMessage(shown);\n        continue;\n      }\n      if (row.state === "failed") {\n        // The server refused it outright: kept "Not sent", and a tap sends it\n        // again as new.\n        unsentSends.keep(user.id, selectedThreadId, { ...entry, createdAt: new Date(row.at || Date.now()).toISOString() });\n        actions.clear();\n        adoptUnsentSendsRef.current?.(selectedThreadId);\n        const kept = failedSendsRef.current.get(optimisticId)?.row;\n        if (kept) setMessages((prev) => (prev.some((shown) => String(shown.id) === optimisticId) ? prev : [...prev, kept]));\n        continue;\n      }\n      const needsFiles = entry.files.length > 0;\n      const shown = {\n        id: optimisticId,\n        threadId: selectedThreadId,\n        senderId: user.id,\n        body: entry.text.trim() || "[attachment]",\n        createdAt: new Date(row.at || Date.now()).toISOString(),\n        pending: !needsFiles,\n        failed: needsFiles,\n        failUnknown: needsFiles,\n        failLabel: needsFiles ? "Pick the same file again to finish sending, or remove it." : null,\n        meta: unsentMeta(entry),\n      };\n      setMessages((prev) => (prev.some((item) => String(item.id) === optimisticId) ? prev : [...prev, shown]));\n      const payload = unsentPayload(entry);\n      if (needsFiles) {\n        failedSendsRef.current.set(optimisticId, { optimisticId, threadId: selectedThreadId, payload, files: [], recovering: true, needsFiles: true, op: row.id, row: shown, owned: recoveryOwner(user.id), actions });\n        // Sent before the restart: whether the server has it is worth one look.\n        if (row.attempts > 0) {\n          void actions.check().then((settled) => {\n            if (!settled?.data) return;\n            failedSendsRef.current.delete(optimisticId);\n            setMessages((prev) => prev.filter((item) => String(item.id) !== optimisticId));\n            actions.clear();\n            void loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: true });\n          }).catch(() => { /* still unknown: the row keeps its choice */ });\n        }\n        continue;\n      }\n      sendQueuesRef.current.enqueue({\n        optimisticId, threadId: selectedThreadId, payload, files: [], recovering: true, op: row.id, row: shown,\n        owned: recoveryOwner(user.id),\n        actions,\n      }, { front: true });\n    }\n    // Once per saved submission state and conversation.\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  ',
+    expected: /if \(row\.state === "confirmed"\)/,
+    operator: 'match',
+    diff: 'simple'
+  }

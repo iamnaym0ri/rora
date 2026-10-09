@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "files": [
+    "rora-frontend/scripts/mobile/journalCrashProbe.mjs",
+    "rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs",
+    "rora-frontend/src/main/contracts/failedSendsPersist.test.mjs",
+    "rora-frontend/src/main/contracts/messagesSendReconcile.test.mjs",
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+    "rora-frontend/src/platform/browserRecovery.js",
+    "rora-frontend/src/platform/durableRecoveryStorage.js",
+    "rora-frontend/src/platform/mediaAdmissionClient.test.mjs",
+    "rora-frontend/src/platform/recovery.test.mjs",
+    "rora-frontend/src/platform/recoveryStore.js",
+    "rora-frontend/src/platform/reliableActions.js",
+    "rora-frontend/src/platform/useDurableDraft.js",
+    "rora-frontend/src/platform/useReliableAction.js"
+  ],
+  "jsx_and_ts": "Validated by lint/build/browser compiler"
+}

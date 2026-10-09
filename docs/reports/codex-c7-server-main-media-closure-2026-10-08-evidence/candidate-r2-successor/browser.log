@@ -1,0 +1,43 @@
+[2m[WebServer] [22m(node:886604) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 32 tests using 1 worker
+
+(node:886836) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:886836) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/visual/c7-delete-checkpoint-ui.spec.ts:107:1 › peer Main reproducer: failed first checkpoint is caught and repeated confirmation stays actionable (13.8s)
+  ✓   2 tests/visual/c7-delete-checkpoint-ui.spec.ts:128:3 › Main removal shows truthful cancelled feedback without dispatch or unhandled rejection (10.2s)
+  ✓   3 tests/visual/c7-delete-checkpoint-ui.spec.ts:128:3 › Main removal shows truthful committed feedback without dispatch or unhandled rejection (4.9s)
+  ✓   4 tests/visual/c7-delete-checkpoint-ui.spec.ts:128:3 › Main removal shows truthful unknown feedback without dispatch or unhandled rejection (5.2s)
+  ✓   5 tests/visual/c7-delete-checkpoint.spec.ts:102:3 › real delete abort retains unattempted operation and repeated removal never reports none (343ms)
+  ✓   6 tests/visual/c7-delete-checkpoint.spec.ts:102:3 › real delete abort retains cancelled operation and repeated removal never reports none (289ms)
+  ✓   7 tests/visual/c7-delete-checkpoint.spec.ts:102:3 › real delete abort retains committed operation and repeated removal never reports none (302ms)
+  ✓   8 tests/visual/c7-delete-checkpoint.spec.ts:141:3 › aborted intent checkpoint preserves identity and orders server cancellation (262ms)
+  ✓   9 tests/visual/c7-delete-checkpoint.spec.ts:141:3 › aborted terminal checkpoint preserves identity and orders server cancellation (226ms)
+  ✓  10 tests/visual/c7-delete-checkpoint.spec.ts:157:1 › unknown server cancellation remains actionable and never dispatches a send (205ms)
+  ✓  11 tests/visual/c7-delete-checkpoint.spec.ts:170:1 › deletion timeout retains the snapshot; late completion reconciles on reopen without resurrection (505ms)
+  ✓  12 tests/visual/c7-delete-checkpoint.spec.ts:185:1 › concurrent removals share ownership and newer draft writes cannot resurrect the retained row (219ms)
+  ✓  13 tests/visual/c7-delete-checkpoint.spec.ts:208:1 › account reset while delete acknowledgement waits clears the retained operation and rejects the old owner (203ms)
+  ✓  14 tests/visual/c7-delete-checkpoint.spec.ts:230:1 › cancellation during the attempt checkpoint aborts dispatch before POST and durably removes the same operation (258ms)
+  ✓  15 tests/visual/c7-delete-checkpoint.spec.ts:247:1 › late cancelled status cannot recreate a removed operation or change a newer draft (260ms)
+  ✓  16 tests/visual/messages-repick-attached.spec.ts:79:3 › re-pick after a restart (C6 option A) › the re-pick input waits in the document; the same file resumes the same operation (4.7s)
+  ✓  17 tests/visual/messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused, then the original resumes the same operation (6.0s)
+  ✓  18 tests/visual/messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row while its response waits (5.0s)
+  ✓  19 tests/visual/messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row offline then reconnecting (6.9s)
+  ✓  20 tests/visual/native-journal-durability.spec.ts:39:1 › imports the legacy draft, then restores the committed operation over stale localStorage (228ms)
+  ✓  21 tests/visual/native-journal-durability.spec.ts:56:1 › readback cannot release the prepare checkpoint or POST before transaction acknowledgement (172ms)
+  ✓  22 tests/visual/native-journal-durability.spec.ts:87:1 › an aborted native write refuses dispatch and retains the composer draft (126ms)
+  ✓  23 tests/visual/native-journal-durability.spec.ts:105:1 › account reset during a pending checkpoint cannot dispatch or resurrect previous work (222ms)
+  ✓  24 tests/visual/native-journal-durability.spec.ts:125:1 › an acknowledged empty journal prevents stale legacy data from resurrecting (224ms)
+  ✓  25 tests/visual/native-journal-durability.spec.ts:138:1 › unsupported strict durability leaves legacy data intact and refuses native saves (125ms)
+  ✓  26 tests/visual/native-journal-durability.spec.ts:155:1 › future-format legacy journal is preserved without a lossy import (116ms)
+  ✓  27 tests/visual/native-journal-durability.spec.ts:165:1 › quota failure cannot clear the draft or dispatch (189ms)
+  ✓  28 tests/visual/native-journal-durability.spec.ts:177:1 › a missing commit acknowledgement times out without sending; reopening retains the same committed ID (350ms)
+  ✓  29 tests/visual/native-journal-durability.spec.ts:197:3 › database open blocked preserves legacy and fails closed within its bound (113ms)
+  ✓  30 tests/visual/native-journal-durability.spec.ts:197:3 › database open silent preserves legacy and fails closed within its bound (179ms)
+  ✓  31 tests/visual/native-journal-durability.spec.ts:213:1 › serialized overlapping draft and action checkpoints cannot overwrite newer operations (222ms)
+  ✓  32 tests/visual/native-journal-durability.spec.ts:232:1 › native root gate mounts journal readers only after migration transaction completion (472ms)
+
+  32 passed (1.1m)
