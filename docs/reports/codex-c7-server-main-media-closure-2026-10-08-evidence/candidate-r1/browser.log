@@ -1,0 +1,27 @@
+[2m[WebServer] [22m(node:799831) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 16 tests using 1 worker
+
+(node:799856) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:799856) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/visual/inbox-swipe-c7.spec.ts:23:1 › empty and first-load inbox sections remain swipeable without late-response navigation (15.0s)
+  ✓   2 tests/visual/messages-profile-return-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message theirs) (13.8s)
+  ✓   3 tests/visual/messages-profile-return-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message mine) (15.5s)
+  ✓   4 tests/visual/messages-profile-return-history.spec.ts:257:3 › Back from a DM participant's profile keeps the conversation › messages that arrived while the profile was open join below without moving the reader (12.6s)
+  ✓   5 tests/visual/messages-profile-return-history.spec.ts:287:1 › a shared Verse post and browser Back keep the same reading position (14.9s)
+  ✓   6 tests/visual/messages-profile-return-history.spec.ts:310:3 › Older messages load by themselves near the top › no button; nearing the top loads the next page, and the message being read stays where it was (7.0s)
+  ✓   7 tests/visual/messages-profile-return-history.spec.ts:330:3 › Older messages load by themselves near the top › opening a conversation asks for nothing older until the reader scrolls (8.0s)
+  ✓   8 tests/visual/messages-profile-return-history.spec.ts:338:3 › Older messages load by themselves near the top › page by page to the start of the conversation, then nothing more is asked (10.8s)
+  ✓   9 tests/visual/messages-profile-return-history.spec.ts:357:3 › Older messages load by themselves near the top › a page that fails leaves the conversation on screen and offers Try again (8.9s)
+  ✓  10 tests/visual/messages-repick-attached.spec.ts:79:3 › re-pick after a restart (C6 option A) › the re-pick input waits in the document; the same file resumes the same operation (5.0s)
+  ✓  11 tests/visual/messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused and nothing is sent (5.7s)
+  ✓  12 tests/visual/messages-repick-attached.spec.ts:107:3 › a real Send click has one pending row while its response waits (5.0s)
+  ✓  13 tests/visual/messages-repick-attached.spec.ts:107:3 › a real Send click has one pending row offline then reconnecting (7.0s)
+  ✓  14 tests/visual/startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active (9.1s)
+  ✓  15 tests/visual/startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects banned (9.3s)
+  ✓  16 tests/visual/startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects anonymous (10.2s)
+
+  16 passed (2.7m)

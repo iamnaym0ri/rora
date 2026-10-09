@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "files": [
+    "backend-logic/moderationArch/moderation/readFilter.js",
+    "backend-logic/moderationArch/moderation/repository.js",
+    "backend-logic/roraArch/services/messagingService.js",
+    "backend-logic/tests/c7A4ApiCases.mjs",
+    "backend-logic/tests/c7AdmissionReadState.test.mjs",
+    "backend-logic/tests/modMediaAdmissionReadProjection.test.mjs",
+    "backend-logic/tests/modMediaSafetyReadFilter.test.mjs",
+    "backend-logic/tests/moderationSuppressionFailClosed.test.mjs",
+    "backend-logic/tests/msgMediaSafetyApi.rehearsal.mjs",
+    "backend-logic/tests/msgMediaSafetySend.test.mjs",
+    "backend-logic/roraArch/contracts/messageCursor.js",
+    "backend-logic/server.js",
+    "rora-frontend/src/platform/historyBack.js"
+  ]
+}

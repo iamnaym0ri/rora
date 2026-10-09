@@ -1,40 +1,43 @@
 {
   "schema": "rora-product-readiness-status/1",
-  "updatedAtUtc": "2026-10-08T21:50:00.057339Z",
+  "updatedAtUtc": "2026-10-09T00:17:16.222035Z",
   "track": "server",
-  "stage": "Main/media C7 preparation",
-  "status": "SERVER_C7_PREPARED",
-  "checkpoint": "SERVER_C7_PREPARED",
+  "stage": "Main/media C7 candidate published for independent device installation",
+  "status": "C7_RELEASE_CANDIDATE_READY",
+  "checkpoint": "C7_RELEASE_CANDIDATE_READY",
   "branch": "server/c7-main-media-closure",
-  "testedCodeSha": "cbac8e1b28b888930687a1b87c811b4bb328695f",
+  "testedCodeSha": "b4642c052118e47f296f9373b494e0deb673d1ae",
   "codeTip": {
-    "sha": "cbac8e1b28b888930687a1b87c811b4bb328695f",
-    "meaning": "Prepared server source; not combined candidate R. Receipt is a following docs-only commit."
+    "sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "meaning": "Tested combined candidate R; receipt is a following documentation-only commit."
   },
   "inputs": {
     "productionBaseline": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
     "preservedFmw2EvidenceHead": "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
     "fmw2Implementation": "fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2",
     "c7ReadStateFollowup": "cbac8e1b28b888930687a1b87c811b4bb328695f",
-    "androidHead": "14a5946512be98a7df7b8e62d61a9cf455e03b2b",
-    "iosDocumentationHead": "b3406d0285e609379c8b64f65da92d1d7592183c",
+    "androidHead": "8ecf8ffd54064883f20f510f358a992a05bf997a",
+    "iosDocumentationHead": "6ff3a74c1217a945960568fc4feef88331aaeabb",
     "iosInstalledSource": "f52d048fb80a85535b8b6c3ec9c835a4e1bc8aff",
-    "androidClientReadyReceipt": "ABSENT",
-    "iosCandidateBlockerReceipt": "ABSENT",
+    "androidClientReadyReceipt": "VERIFIED_C7_CLIENT_READY",
+    "iosCandidateBlockerReceipt": "ABSENT; exact C review PASS with no blockers",
     "androidInstallReceipt": "ABSENT",
-    "iosInstallReceipt": "ABSENT"
+    "iosInstallReceipt": "ABSENT",
+    "clientSource": "f489267a4a880f18618bd6e473f41e50339fa352",
+    "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+    "iosClientReview": "C7_CLIENT_REVIEW_PASS_AWAITING_R"
   },
   "integrationReadiness": {
     "serverPrepared": true,
-    "combinedCandidateReady": false,
-    "candidateSha": null,
-    "clientSha": null,
-    "candidateRevision": null,
-    "state": "AWAITING_C7_CLIENT_READY",
-    "next": "Validate Android C and any iOS blocker, assemble reviewed R, publish server-candidate.json with full SHAs."
+    "combinedCandidateReady": true,
+    "candidateSha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "clientSha": "f489267a4a880f18618bd6e473f41e50339fa352",
+    "candidateRevision": 1,
+    "state": "C7_RELEASE_CANDIDATE_READY",
+    "next": "Both phones may independently build/install R and publish matching revision-1 receipts. Deployment/main remain held."
   },
   "actualDeployment": {
-    "verifiedAtUtc": "2026-10-08T21:45:24.190Z",
+    "verifiedAtUtc": "2026-10-09T00:13:35.412Z",
     "source": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
     "services": [
       {
@@ -43,7 +46,6 @@
         "deploymentId": "9214ec71-dced-43c0-a05f-b1996d6551d8",
         "status": "SUCCESS",
         "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
-        "createdAt": "2026-10-07T22:28:48.230Z",
         "activeDeploymentIds": [
           "9214ec71-dced-43c0-a05f-b1996d6551d8"
         ]
@@ -54,7 +56,6 @@
         "deploymentId": "cbf30cc4-2b71-4c9e-b99b-6230747d9cb1",
         "status": "SUCCESS",
         "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
-        "createdAt": "2026-10-07T22:28:48.198Z",
         "activeDeploymentIds": [
           "cbf30cc4-2b71-4c9e-b99b-6230747d9cb1"
         ]
@@ -65,7 +66,6 @@
         "deploymentId": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
         "status": "SLEEPING",
         "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
-        "createdAt": "2026-10-07T22:25:16.229Z",
         "activeDeploymentIds": [
           "c5a9faa0-9c95-45aa-b745-e8fbeb3be624"
         ]
@@ -91,19 +91,173 @@
         "phase3Maintenance": false,
         "canonicalBuilderConfigFrozenByDb": true,
         "legacyRuntimeLaneAvailable": true
+      },
+      "workers": {
+        "essential.legal_expired_records": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:11:59.936Z",
+          "lastSucceededAt": "2026-10-09T00:12:00.011Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 772,
+          "successRuns": 772
+        },
+        "essential.signup_eligibility": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:12:00.047Z",
+          "lastSucceededAt": "2026-10-09T00:12:00.110Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 772,
+          "successRuns": 772
+        },
+        "essential.reviewed_admin_records": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:12:00.143Z",
+          "lastSucceededAt": "2026-10-09T00:12:00.204Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 772,
+          "successRuns": 772
+        },
+        "essential.closed_rights_records": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:12:00.236Z",
+          "lastSucceededAt": "2026-10-09T00:12:00.295Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 772,
+          "successRuns": 772
+        },
+        "essential.audience_snapshots": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:12:00.327Z",
+          "lastSucceededAt": "2026-10-09T00:12:00.388Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 772,
+          "successRuns": 772
+        },
+        "essential.safety_media_holds": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:12:00.417Z",
+          "lastSucceededAt": "2026-10-09T00:12:00.474Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 772,
+          "successRuns": 772
+        },
+        "essential.account_deletion": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:12:00.505Z",
+          "lastSucceededAt": "2026-10-09T00:12:00.595Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 772,
+          "successRuns": 772
+        },
+        "essential.blocked_calls": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:12:00.626Z",
+          "lastSucceededAt": "2026-10-09T00:12:00.690Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 772,
+          "successRuns": 772
+        },
+        "essential.learning_cleanup": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:12:00.721Z",
+          "lastSucceededAt": "2026-10-09T00:12:00.783Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 772,
+          "successRuns": 772
+        },
+        "essential.action_receipts": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:12:00.814Z",
+          "lastSucceededAt": "2026-10-09T00:12:00.872Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 772,
+          "successRuns": 772
+        },
+        "essential.push_retention": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:12:00.903Z",
+          "lastSucceededAt": "2026-10-09T00:12:00.991Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 772,
+          "successRuns": 772
+        },
+        "essential.moderation_media": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:12:01.020Z",
+          "lastSucceededAt": "2026-10-09T00:12:01.079Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 772,
+          "successRuns": 772
+        },
+        "poller": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-09T00:13:31.088Z",
+          "lastSucceededAt": "2026-10-09T00:13:31.179Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 3087,
+          "successRuns": 3086
+        },
+        "drift": {
+          "status": "ok",
+          "lastStartedAt": "2026-10-08T23:59:59.400Z",
+          "lastSucceededAt": "2026-10-09T00:00:03.944Z",
+          "scanned": 68,
+          "alertCount": 0,
+          "processed": null,
+          "halted": false,
+          "totalRuns": 102,
+          "successRuns": 102
+        }
       }
     },
     "websites": [
       {
         "url": "https://rorasocial.com",
-        "readSuccessful": true,
         "entry": [
           "/assets/index-Bal0YWJy.js"
         ]
       },
       {
         "url": "https://app.rorasocial.com",
-        "readSuccessful": true,
         "entry": [
           "/assets/index-Bal0YWJy.js"
         ]
@@ -119,9 +273,13 @@
     "acceptedFmw2Preserved": true,
     "newRuntimeScope": [
       "backend-logic/moderationArch/moderation/readFilter.js",
-      "backend-logic/moderationArch/moderation/repository.js"
+      "backend-logic/moderationArch/moderation/repository.js",
+      "backend-logic/roraArch/services/messagingService.js",
+      "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "rora-frontend/src/pages/Components/protect.jsx",
+      "rora-frontend/src/platform/historyBack.js"
     ],
-    "newRuntimeReason": "Retry exhaustion leaves stale checking marker; batch-match current ledger for owner reads."
+    "newRuntimeReason": "Both tested backend admission-state fixes plus exact C shared client fixes; runtime trees verified."
   },
   "verification": {
     "focusedUnitPassed": 113,
@@ -134,7 +292,9 @@
     "negativeControlsRetained": true,
     "nodeSyntax": "PASS",
     "diffCheck": "PASS",
-    "environment": "Node24.14.1 local; disposable Supabase17.6.1.165/PostgREST14.12, schema-only restore and synthetic rows. No external dispatch."
+    "environment": "Node24.14.1 local; disposable Supabase17.6.1.165/PostgREST14.12, schema-only restore and synthetic rows. No external dispatch.",
+    "candidate": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/validation.json",
+    "carriedForward": "Isolated A4, A9 boundaries, A1/iPhone A7 evidence were not rerun."
   },
   "caseLedger": [
     {
@@ -167,7 +327,7 @@
     {
       "id": "A7_ANDROID",
       "state": "INCONCLUSIVE_NO_INTENDED_SEND",
-      "note": "295 is30\u219254; no54\u219230 accepted send in retained window"
+      "note": "295 is30→54; no54→30 accepted send in retained window"
     },
     {
       "id": "A8",
@@ -234,13 +394,13 @@
     "a9": "Fresh effective originals/canonical revisions; controlled board, private Verse observer/member, writable Hub channel, enabled DM/chat context, disposable group or justified avatar deferral. No live case passed by preparation."
   },
   "nextRunnableWork": [
-    "On C7_CLIENT_READY, inspect complete C diff and merge intents; assemble/verify R on server branch.",
-    "Publish server-candidate.json; either phone independently builds/installs, both receipts must match R/revision.",
-    "Confirm coordinated window and no active device measurement; present exact combined approval if required.",
-    "Only following complete approved release and bounded server-only smoke publish C7_LIVE; await serialized owner cues."
+    "Each phone independently builds/installs exact R revision 1 and publishes its receipt.",
+    "Verify both current receipts, coordinate release window, and prepare one exact combined operator approval if still required.",
+    "After complete approved API/dispatcher/main-website release and bounded server-only smoke, publish C7_LIVE; await serialized owner cues."
   ],
   "report": "docs/reports/codex-c7-server-main-media-closure-2026-10-08.md",
   "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/",
   "ownerCopy": "/mnt/c/Users/roras/Downloads/roraDev/2026-10-08-codex-c7-server/",
-  "historicalStatus": "Previous C5 status remains in repository history; current C7 fields supersede its live-source/window claims."
+  "historicalStatus": "Previous C5 status remains in repository history; current C7 fields supersede its live-source/window claims.",
+  "candidateValidationReady": true
 }

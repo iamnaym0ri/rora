@@ -1,0 +1,424 @@
+{
+  "checkedAtUtc": "2026-10-09T00:13:35.412Z",
+  "readOnly": true,
+  "services": [
+    {
+      "name": "rora-tail-gateway",
+      "serviceId": "6d403f48-740f-43b0-a4ac-68fc5a8bde28",
+      "deploymentId": "2d0fe012-7235-4e6c-a0bb-dd4f47e2b812",
+      "status": "SUCCESS",
+      "commit": null,
+      "activeDeploymentIds": [
+        "2d0fe012-7235-4e6c-a0bb-dd4f47e2b812"
+      ]
+    },
+    {
+      "name": "rora-tail-pg",
+      "serviceId": "6215a07a-009c-43d1-b433-46413f67cb18",
+      "deploymentId": "715c064b-f309-49a1-90cc-92c5bf448613",
+      "status": "SUCCESS",
+      "commit": null,
+      "activeDeploymentIds": [
+        "715c064b-f309-49a1-90cc-92c5bf448613"
+      ]
+    },
+    {
+      "name": "Redis",
+      "serviceId": "7ed61081-a7d9-4ab4-bf4c-880285068281",
+      "deploymentId": "6cdd774c-4df2-43be-91ad-703aabd7b684",
+      "status": "SUCCESS",
+      "commit": null,
+      "activeDeploymentIds": [
+        "6cdd774c-4df2-43be-91ad-703aabd7b684"
+      ]
+    },
+    {
+      "name": "push dispatcher",
+      "serviceId": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "deploymentId": "9214ec71-dced-43c0-a05f-b1996d6551d8",
+      "status": "SUCCESS",
+      "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+      "activeDeploymentIds": [
+        "9214ec71-dced-43c0-a05f-b1996d6551d8"
+      ]
+    },
+    {
+      "name": "rora",
+      "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "deploymentId": "cbf30cc4-2b71-4c9e-b99b-6230747d9cb1",
+      "status": "SUCCESS",
+      "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+      "activeDeploymentIds": [
+        "cbf30cc4-2b71-4c9e-b99b-6230747d9cb1"
+      ]
+    },
+    {
+      "name": "function-bun",
+      "serviceId": "8f56d2df-c9f4-4d6c-a6ca-9bd9477b3496",
+      "deploymentId": "c15b5dff-c1ee-4448-b52b-9b86fd371e6d",
+      "status": "SLEEPING",
+      "commit": null,
+      "activeDeploymentIds": [
+        "c15b5dff-c1ee-4448-b52b-9b86fd371e6d"
+      ]
+    },
+    {
+      "name": "builder",
+      "serviceId": "86116cb2-35ff-4192-a6cc-d988384dd828",
+      "deploymentId": "56210975-4eda-4169-b65b-4b17db2e6651",
+      "status": "SUCCESS",
+      "commit": "e1b3056779c72d454beda2fb86cad57730cff371",
+      "activeDeploymentIds": [
+        "56210975-4eda-4169-b65b-4b17db2e6651"
+      ]
+    },
+    {
+      "name": "verse rec worker",
+      "serviceId": "26a2ef99-1d85-41e3-abd9-410055bc19cc",
+      "deploymentId": "af429663-a7ce-4e89-8306-9ec85ac377c2",
+      "status": "SUCCESS",
+      "commit": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+      "activeDeploymentIds": [
+        "af429663-a7ce-4e89-8306-9ec85ac377c2"
+      ]
+    },
+    {
+      "name": "growth daily",
+      "serviceId": "b1c49293-4a96-461d-9755-ab97016872aa",
+      "deploymentId": "fdbe9986-60e7-49bd-be91-110df5129f54",
+      "status": "SUCCESS",
+      "commit": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+      "activeDeploymentIds": [
+        "fdbe9986-60e7-49bd-be91-110df5129f54"
+      ]
+    },
+    {
+      "name": "audience daily",
+      "serviceId": "d781f166-00c8-4316-aa08-3db476e1557d",
+      "deploymentId": "ccb26812-e72f-4c45-8269-bfaa411ffb54",
+      "status": "FAILED",
+      "commit": "4fc7df4341654c78a2b336ce7a2770b28d92acd3",
+      "activeDeploymentIds": []
+    },
+    {
+      "name": "scrapper",
+      "serviceId": "20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38",
+      "deploymentId": "26cadcfc-2aa1-480a-872e-3ce11cd278b7",
+      "status": "SUCCESS",
+      "commit": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1",
+      "activeDeploymentIds": [
+        "26cadcfc-2aa1-480a-872e-3ce11cd278b7"
+      ]
+    },
+    {
+      "name": "adorable-analysis",
+      "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "deploymentId": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+      "status": "SLEEPING",
+      "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+      "activeDeploymentIds": [
+        "c5a9faa0-9c95-45aa-b745-e8fbeb3be624"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "name": "rora-tail-gateway",
+      "serviceId": "6d403f48-740f-43b0-a4ac-68fc5a8bde28",
+      "triggerCount": 0,
+      "sleepApplication": false,
+      "cronSchedule": null
+    },
+    {
+      "name": "rora-tail-pg",
+      "serviceId": "6215a07a-009c-43d1-b433-46413f67cb18",
+      "triggerCount": 0,
+      "sleepApplication": false,
+      "cronSchedule": null
+    },
+    {
+      "name": "Redis",
+      "serviceId": "7ed61081-a7d9-4ab4-bf4c-880285068281",
+      "triggerCount": 0,
+      "sleepApplication": false,
+      "cronSchedule": null
+    },
+    {
+      "name": "push dispatcher",
+      "serviceId": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "triggerCount": 0,
+      "sleepApplication": false,
+      "cronSchedule": null
+    },
+    {
+      "name": "rora",
+      "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "triggerCount": 0,
+      "sleepApplication": false,
+      "cronSchedule": null
+    },
+    {
+      "name": "function-bun",
+      "serviceId": "8f56d2df-c9f4-4d6c-a6ca-9bd9477b3496",
+      "triggerCount": 0,
+      "sleepApplication": true,
+      "cronSchedule": null
+    },
+    {
+      "name": "builder",
+      "serviceId": "86116cb2-35ff-4192-a6cc-d988384dd828",
+      "triggerCount": 0,
+      "sleepApplication": false,
+      "cronSchedule": "0 0 * * 1"
+    },
+    {
+      "name": "verse rec worker",
+      "serviceId": "26a2ef99-1d85-41e3-abd9-410055bc19cc",
+      "triggerCount": 0,
+      "sleepApplication": false,
+      "cronSchedule": "0 0 * * *"
+    },
+    {
+      "name": "growth daily",
+      "serviceId": "b1c49293-4a96-461d-9755-ab97016872aa",
+      "triggerCount": 0,
+      "sleepApplication": false,
+      "cronSchedule": "50 23 * * *"
+    },
+    {
+      "name": "audience daily",
+      "serviceId": "d781f166-00c8-4316-aa08-3db476e1557d",
+      "triggerCount": 0,
+      "sleepApplication": false,
+      "cronSchedule": null
+    },
+    {
+      "name": "scrapper",
+      "serviceId": "20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38",
+      "triggerCount": 0,
+      "sleepApplication": false,
+      "cronSchedule": "0 0 * * *"
+    },
+    {
+      "name": "adorable-analysis",
+      "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "triggerCount": 0,
+      "sleepApplication": true,
+      "cronSchedule": null
+    }
+  ],
+  "health": {
+    "status": "ok",
+    "checks": {
+      "supabase": "healthy",
+      "sessionStore": "healthy",
+      "redis": "healthy"
+    },
+    "version": "ae7211531cbb",
+    "deployedSha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+    "variantLayer": {
+      "routesEnabled": true,
+      "idFirstEnabled": true,
+      "authorityAwareWriters": true,
+      "canonicalProviderEnabled": true,
+      "realtimeInvalidationEnabled": true,
+      "eventPollerEnabled": true,
+      "driftJobEnabled": true,
+      "phase3Maintenance": false,
+      "canonicalBuilderConfigFrozenByDb": true,
+      "legacyRuntimeLaneAvailable": true
+    },
+    "workers": {
+      "essential.legal_expired_records": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:11:59.936Z",
+        "lastSucceededAt": "2026-10-09T00:12:00.011Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 772,
+        "successRuns": 772
+      },
+      "essential.signup_eligibility": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:12:00.047Z",
+        "lastSucceededAt": "2026-10-09T00:12:00.110Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 772,
+        "successRuns": 772
+      },
+      "essential.reviewed_admin_records": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:12:00.143Z",
+        "lastSucceededAt": "2026-10-09T00:12:00.204Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 772,
+        "successRuns": 772
+      },
+      "essential.closed_rights_records": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:12:00.236Z",
+        "lastSucceededAt": "2026-10-09T00:12:00.295Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 772,
+        "successRuns": 772
+      },
+      "essential.audience_snapshots": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:12:00.327Z",
+        "lastSucceededAt": "2026-10-09T00:12:00.388Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 772,
+        "successRuns": 772
+      },
+      "essential.safety_media_holds": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:12:00.417Z",
+        "lastSucceededAt": "2026-10-09T00:12:00.474Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 772,
+        "successRuns": 772
+      },
+      "essential.account_deletion": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:12:00.505Z",
+        "lastSucceededAt": "2026-10-09T00:12:00.595Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 772,
+        "successRuns": 772
+      },
+      "essential.blocked_calls": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:12:00.626Z",
+        "lastSucceededAt": "2026-10-09T00:12:00.690Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 772,
+        "successRuns": 772
+      },
+      "essential.learning_cleanup": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:12:00.721Z",
+        "lastSucceededAt": "2026-10-09T00:12:00.783Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 772,
+        "successRuns": 772
+      },
+      "essential.action_receipts": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:12:00.814Z",
+        "lastSucceededAt": "2026-10-09T00:12:00.872Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 772,
+        "successRuns": 772
+      },
+      "essential.push_retention": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:12:00.903Z",
+        "lastSucceededAt": "2026-10-09T00:12:00.991Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 772,
+        "successRuns": 772
+      },
+      "essential.moderation_media": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:12:01.020Z",
+        "lastSucceededAt": "2026-10-09T00:12:01.079Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 772,
+        "successRuns": 772
+      },
+      "poller": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T00:13:31.088Z",
+        "lastSucceededAt": "2026-10-09T00:13:31.179Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3087,
+        "successRuns": 3086
+      },
+      "drift": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-08T23:59:59.400Z",
+        "lastSucceededAt": "2026-10-09T00:00:03.944Z",
+        "scanned": 68,
+        "alertCount": 0,
+        "processed": null,
+        "halted": false,
+        "totalRuns": 102,
+        "successRuns": 102
+      }
+    }
+  },
+  "websites": [
+    {
+      "url": "https://rorasocial.com",
+      "entry": [
+        "/assets/index-Bal0YWJy.js"
+      ]
+    },
+    {
+      "url": "https://app.rorasocial.com",
+      "entry": [
+        "/assets/index-Bal0YWJy.js"
+      ]
+    }
+  ],
+  "guards": {
+    "origin/main": {
+      "rora-frontend": false,
+      "rora-landing": false,
+      "rora-waitlist": false
+    },
+    "origin/android/phase8b-device-testing": {
+      "rora-frontend": false,
+      "rora-landing": false,
+      "rora-waitlist": false
+    },
+    "origin/ios/phase-8b-device-testing": {
+      "rora-frontend": false,
+      "rora-landing": false,
+      "rora-waitlist": false
+    },
+    "workingCandidate": {
+      "rora-frontend": false,
+      "rora-landing": false,
+      "rora-waitlist": false
+    }
+  }
+}

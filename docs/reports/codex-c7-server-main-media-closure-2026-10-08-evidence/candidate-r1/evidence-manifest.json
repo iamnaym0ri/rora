@@ -1,0 +1,127 @@
+{
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "candidate_revision": 1,
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/account-state.log",
+      "bytes": 25543,
+      "sha256": "33f8a40db83aab49ca4ea74def21f455636bf113643a610ab09e0cfadfabf57a"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/android-client-ready.json",
+      "bytes": 5009,
+      "sha256": "ebd4aa1d4d4a37c7bd73f28979deccf0fb6cbcb1b7718b1b11cbbf9ae8a6e374"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/backend-vitest.json",
+      "bytes": 41637,
+      "sha256": "a26223fef2d5100d0f9c50fc30ba91f8f3082bbbb7c0844c04e3183123d396f2"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/browser.log",
+      "bytes": 3499,
+      "sha256": "1e026d001ddf84f18172846a079004d84fc36c162eda699a58973eeac7c57bad"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/client-review.md",
+      "bytes": 7654,
+      "sha256": "4367a28b84b0ae7342b7628147d6a2df94d49fd8a04cecf82d8539ea2d70f468"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/eslint.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/ios-client-review.json",
+      "bytes": 2295,
+      "sha256": "4884af962713ab31bc5cc4a07fcd3cda1f5ad96a45b50db217892726794356fb"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/legal-test.log",
+      "bytes": 338,
+      "sha256": "b6f13fe82d37826b0e57ab933db151c7599a6c16fb1cc8da4f7db4eda27db927"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/legal.json",
+      "bytes": 39934,
+      "sha256": "ca6697914f2ebbcad1855c116cf2c387b1b82be70b8d4d8382a068613cdbde1b"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/mobile.log",
+      "bytes": 19814,
+      "sha256": "ec3e85a022951027211d7c041c1a69f523d824360df7cafd1d2791106f9036f6"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.c0-review.config.ts",
+      "bytes": 470,
+      "sha256": "b1be5487a5c444c81c66ef22a49329d9fc5fd7001d4a6af86c13f3af68ae75dc"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.product-readiness.config.ts",
+      "bytes": 1207,
+      "sha256": "f0beb219c64024fcb8fb012171caebd0ce5edfc9a31310eb2920ce3a433af626"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.product-realtime.config.ts",
+      "bytes": 757,
+      "sha256": "e591b41c71490f3901b2e5b8832c84b5093b2adac4258a249d0a8c96e8ef3f55"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.step0-live.config.ts",
+      "bytes": 438,
+      "sha256": "fa1e6220b75fdc60975252ab09ba98178f34597352c5d5706f3869605c2ccb9d"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.step0.config.ts",
+      "bytes": 630,
+      "sha256": "570de762f827db8118962be4b54f7e7c0db465d756de8b9e96cb9ff6b5c5e73c"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/src/main/contracts/c0MessagingIntegration.test.mjs",
+      "bytes": 6048,
+      "sha256": "017d23b39d39308e2f9d4c57f90709f893fb3b2efdff2ecfa49ce3f822d8db25"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/tests/visual/main-composer-c0.spec.ts",
+      "bytes": 5168,
+      "sha256": "edacbbeebb65e58f700f3e95791e044a2b24e83df11b238ad3e59a3566dafd6e"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/tests/visual/main-retirement-c4.spec.ts",
+      "bytes": 7159,
+      "sha256": "7d5d1cb3025388ab8b35ccebea4bb7650746a922c91d925e238d458cd879b8e3"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-test-mapping.json",
+      "bytes": 3192,
+      "sha256": "27a44163111f0c90195ab38d659def2c665d6082b1a14df9202ea8e4a7f10f46"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/production-readback.json",
+      "bytes": 12308,
+      "sha256": "3da9865994d699126229f5a8a7af5341a5e790f510e7461bcdcffeae700229aa"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/source-comparison.json",
+      "bytes": 96750,
+      "sha256": "4238ac7d1dd8f1dd9cc1cb006f95479f187373c0e713cd4da4dc1b0e5eac6e97"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/syntax.json",
+      "bytes": 770,
+      "sha256": "52e0a586518cd8e986612360f75e83d4b104f8d41d6907ddb0aa2733f462bca0"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/validation.json",
+      "bytes": 4416,
+      "sha256": "03d0001d81ca792b3ad21827588569f40a2a667ebc6144b0fa96f1cd07a4ddc9"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/web-build.log",
+      "bytes": 9248,
+      "sha256": "4e4c7bd72af80dbcbb9c205a1b0c078583a88faeb1490f841f1a8dc2f48341e8"
+    }
+  ]
+}

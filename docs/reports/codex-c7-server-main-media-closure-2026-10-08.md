@@ -1,8 +1,20 @@
 # C7 server Main/media closure preparation — 2026-10-08
 
-**SERVER_C7_PREPARED. Deployment and main remain held.** A1 and iPhone A7 server correlation, latency attribution, isolated A4 coverage and A9 fixture preparation are complete. Android A7 still needs its intended accepted website send. Android's `C7_CLIENT_READY` is absent, so combined R and `server-candidate.json` are not yet issued. No phone source parity, live A4/A8/A9 acceptance, Main completion, Verse readiness or beta readiness is claimed.
+**C7_RELEASE_CANDIDATE_READY — revision 1. Deployment and main remain held.** Tested combined R is `b4642c052118e47f296f9373b494e0deb673d1ae`; exact client C is `f489267a4a880f18618bd6e473f41e50339fa352`. Both phones can independently build/install R now. Both matching install/preflight receipts and the coordinator-confirmed release window remain required. A1/iPhone A7 correlation, latency attribution and isolated A4 results are carried forward without repeated sends. A9 remains prepared, with live acceptance and owner inputs outstanding.
 
 The owner supplied the current execution brief in `/home/iamnaym0ri/projects/rora/docs/parking.md`; this supersedes the earlier Android parking content. The owner's explicit deployment/main hold and matching-device/window gates remain authoritative. iMac's coordinator update at full head `b3406d0285e609379c8b64f65da92d1d7592183c` is documentation only; T2 stays installed. Independent preparation continued throughout the hold.
+
+## Current combined candidate R
+
+Candidate receipt: `docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json`. R is `b4642c052118e47f296f9373b494e0deb673d1ae`, frontend tree `14320df2d48c44f0146a0b50c8f455eda3e13c1e`. The following documentation commit publishes the receipt and does not change tested runtime. R preserves production `ae7211531cbbd0205b60b13a9c6245eec07c8f5f`, F-MW2 `fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2` and exhausted-retry correction `cbac8e1b28b888930687a1b87c811b4bb328695f`, and merges tested C `f489267a4a880f18618bd6e473f41e50339fa352`. All four agreed client intents plus C's scoped cold-offline recovery remain intact. Android's observed docs/collector head is `8ecf8ffd54064883f20f510f358a992a05bf997a`; it is not substituted for C. iMac's exact-C review at `6ff3a74c1217a945960568fc4feef88331aaeabb` has no blockers, 56 focused passes including all three Swift checks, and 7 mocked WebKit passes. Physical acceptance remains pending.
+
+The entire `rora-frontend/` tree equals C. Eight production-only historical frontend test/config files are preserved byte-for-byte outside the frontend under `candidate-r1/preserved-server-only-frontend-tests/`, with original paths and SHA-256 values in `preserved-test-mapping.json`; replay requires restoring their original paths in an isolated historical worktree. No application/native file was removed by this reconciliation. Backend and shared trees exactly equal the tested server source. All other non-documentation roots equal production; Android/iOS native trees, dependency manifests, Capacitor config and Git workflow guards are unchanged. `candidate-r1/source-comparison.json` lists every path difference against production, C and the prepared server, every root entry, ancestry, native hashes and the two existing backend legal fingerprints. All 306 bindings match without any additional legal change or activation.
+
+Fresh candidate checks: **113 backend, 274 account-state, 203 mobile and 16 Chromium cases passed**, plus 2 legal guards, 306 bindings, affected ESLint and 13 Node syntax checks. Three Linux Swift skips are explicit; the independent iMac review above supplies the exact-C Mac result. Production web build passed, including Command Panel 18 contract and 9,526 freeze checks; bundle scan found zero forbidden entries in 69 text assets. Existing large-bundle advisory is recorded. `candidate-r1/validation.json` gives commands, source identity and evidence paths. No tests used production credentials. Browser requests were mocked.
+
+Fresh read-only production/guard check `2026-10-09T00:13:35.412Z`: API/dispatcher/worker retain `ae7211531cbbd0205b60b13a9c6245eec07c8f5f` and their existing deployment IDs. API health is good; both website aliases retain `/assets/index-Bal0YWJy.js`. All 12 Railway services have zero Git deployment triggers; all three Vercel Git deployment guards are false on main/client/iOS/candidate. Deployment and main were not changed.
+
+**Next handoff:** the owner relays this R/revision to both phone tracks; neither installation waits for the other. Require both current matching receipts, then confirm the coordinated window and present one exact combined API/dispatcher/main-website release if the operator rule still requires approval. Worker, landing and waitlist are unchanged and need no release. A9 identities/originals, reviewer authority and session actions remain listed in the consolidated owner cue sheet and do not block candidate publication.
 
 ## Sources and preserved work
 
@@ -11,10 +23,10 @@ The owner supplied the current execution brief in `/home/iamnaym0ri/projects/ror
 | Production/main baseline | `ae7211531cbbd0205b60b13a9c6245eec07c8f5f` |
 | Accepted F-MW2 implementation | `fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2` |
 | Preserved F-MW2 branch/evidence | `e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3`, `server/f-mw2-admission-reads` |
-| Tested C7 server source/branch head before this docs receipt | `cbac8e1b28b888930687a1b87c811b4bb328695f`, `server/c7-main-media-closure` |
+| Tested C7 backend correction source | `cbac8e1b28b888930687a1b87c811b4bb328695f`, `server/c7-main-media-closure` |
 | Existing C6 shared source | `301af7af1c93cc6fc9a152dbb9da6d00ee80245c` |
-| Android published head, last bounded fetch | `14a5946512be98a7df7b8e62d61a9cf455e03b2b`; C7 ready/install receipts absent |
-| iOS published docs head | `b3406d0285e609379c8b64f65da92d1d7592183c`; C7 blocker/install receipts absent |
+| Android published docs/collector head | `8ecf8ffd54064883f20f510f358a992a05bf997a`; ready receipt verified; R installation pending |
+| iOS published review head | `6ff3a74c1217a945960568fc4feef88331aaeabb`; exact C review passes; no blocker; R installation pending |
 | iPhone T2 installed source, carried device report | `f52d048fb80a85535b8b6c3ec9c835a4e1bc8aff` |
 
 The new worktree is `/home/iamnaym0ri/projects/rora-c7-closure`. It began at freshly fetched production main and fast-forwarded to the preserved accepted F-MW2 history. The original dirty checkout, owner parking files, implementation worktree, F-MW2 branch and its committed evidence were preserved. No resets, force pushes, main advancement, migrations, production data mutations, provider calls, environment changes or deployments occurred.
@@ -33,7 +45,7 @@ Tests use a private schema-only dump and disposable Supabase/PostgREST, never th
 
 | Case | State | Evidence / remaining work |
 |---|---|---|
-| F-MW2 | Fixed/tested, undeployed | Accepted fix preserved; additional exhausted-retry read-state fix verified; combined R/live label check pending. |
+| F-MW2 | Fixed/tested, undeployed | Accepted fix preserved; additional exhausted-retry read-state fix verified; combined R verified; live label check pending. |
 | A1 old iPhone operation | PASS, server correlation closed | Prefix779e7900 has tombstone00:29:12.023Z, zero message/receipt; enabled serialized cancellation/commit guards and30-day receipt retention. Carry phone caption restoration/no-send proof; do not repeat. |
 | A2/A3/A5/A6 | Existing functional proofs carried; combined cases pending | Phone image/video/reuse/access/recovery observations remain; T2 uninstrumented309 is valid. Combined-client regressions and website MOV playback still require windows. |
 | A7 iPhone307/308 | PASS, server correlation closed; native evidence carried | One release outbox/inbox/push each; APNs accepted after release at04:34:54.341/04:36:34.990Z; phone reports banner then quiet update and warm tap. Acceptance is not substituted for display evidence. |
@@ -66,7 +78,7 @@ Exact remaining human/session inputs and next cues are consolidated in`…-evide
 
 ## Production and release gates
 
-Fresh Railway/API/web readback **2026-10-08T21:45:24Z**:
+Retained preparation Railway/API/web readback **2026-10-08T21:45:24Z** (fresh candidate readback is above):
 
 | Service | Actual deployment | Source / state |
 |---|---|---|
@@ -77,9 +89,9 @@ Fresh Railway/API/web readback **2026-10-08T21:45:24Z**:
 
 All12Railway services have zero deployment triggers; all three Vercel Git guards remain false on main, Android, iOS and prepared server source. Existing notification protocol2/development cohort28/30, worker settings and legal activation remain unchanged. All306legal source bindings match; legal guard2/2. Only the bound readFilter fingerprint was refreshed for the new follow-up (repository is not among the306bound files); no legal prose or publication activation changed.
 
-`server-source-comparison.json` records every changed path against production and full root trees. Runtime changes are confined to the accepted messaging/read projection plus the new repository/readFilter reconciliation and legal source fingerprints. Frontend/native, worker, admin portal, landing and waitlist trees equal production. Tests and evidence account for the remaining source diff. This prepared source is **not R**.
+The retained pre-client `server-source-comparison.json` records every changed path against production and full root trees. Runtime changes are confined to the accepted messaging/read projection plus the new repository/readFilter reconciliation and legal source fingerprints. Frontend/native, worker, admin portal, landing and waitlist trees equal production. Tests and evidence account for the remaining source diff. That receipt describes the earlier prepared server source; current R is separately verified in `candidate-r1/source-comparison.json`.
 
-On Android's full-SHA `C7_CLIENT_READY`, verify the four fix intents and overlapping recovery semantics, any iOS candidate blocker, complete history/tree differences, frontend tree equality to C, all other intended roots/native assets/guards, node syntax (including the historical messageCursor duplicate-export risk), relevant tests and final306legal bindings. Assemble R on this server branch, preserving reviewed history or explicit change mappings; record tested source before a docs-only receipt commit. Publish`docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json` with full R/C/production SHAs and candidate revision.
+Candidate assembly and the final source/legal/guard checks are now complete, as recorded above; the earlier wait for Android C is superseded.
 
 Either phone may then install/preflight independently. **Both receipts must match the current R/revision**, data preservation must be recorded, the coordinated release window must be confirmed and no device window may be active. The owner hold remains; if the repository operator rule still applies then, present the exact combined release once for approval. Expected affected targets are API, dispatcher and main website; worker source is unchanged and does not require deployment. No landing/waitlist/unrelated release or migrations/config expansion.
 
@@ -87,10 +99,10 @@ Rollback preserves admission holds: retain the current production commit/deploym
 
 ## Verification and artifacts
 
-Fresh:113/113focused unit tests;19/19isolated decisions;24/24isolated API;20/20A9HTTP/class-policy checks;2/2legal guards;306/306bindings; changed JS/MJS syntax; diff check; metadata-only database correlation; Railway/web/guard readback; fixture hashes/file types; evidence secret-pattern scan. Node24.14.1 ran local proofs (production package declares Node22); disposable Supabase17.6.1.165 and PostgREST14.12 restore the private schema without production rows. Existing F-MW2 and Oct7 migration/worker/provider proofs are carried rather than relabeled as new executions.
+Retained preparation results:113/113focused unit tests;19/19isolated decisions;24/24isolated API;20/20A9HTTP/class-policy checks;2/2legal guards;306/306bindings; changed JS/MJS syntax; diff check; metadata-only database correlation; Railway/web/guard readback; fixture hashes/file types; evidence secret-pattern scan. Node24.14.1 ran local proofs (production package declares Node22); disposable Supabase17.6.1.165 and PostgREST14.12 restore the private schema without production rows. Existing F-MW2 and Oct7 migration/worker/provider proofs are carried rather than relabeled as new executions.
 
 The initial Vitest invocation of the Node-test legal guard discovered zero tests; the corrected`node --test` invocation passed2/2. The diagnostic remains separately named. A4 harness-development receipts and the genuine pre-fix failure are retained with labels; final passing receipts identify tested file hashes. No remaining local test failure is hidden.
 
-Repo evidence:`docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/`. Status:`docs/mobile/product-readiness/server-status.json`. Prepared control receipt:`docs/mobile/product-readiness/c7-2026-10-08/server-prepared.json`. Owner copy:`/mnt/c/Users/roras/Downloads/roraDev/2026-10-08-codex-c7-server/`.
+Repo evidence:`docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/`. Status:`docs/mobile/product-readiness/server-status.json`. Historical prepared control receipt:`docs/mobile/product-readiness/c7-2026-10-08/server-prepared.json`. Owner copy:`/mnt/c/Users/roras/Downloads/roraDev/2026-10-08-codex-c7-server/`.
 
-**Next exact dependency:** Android publishes`C7_CLIENT_READY`; no device traffic cue is requested yet. Main/media readiness remains false. Post-test video-key rotation, disclosure publication, upload-key backup, worker sleep/cost choice, O-WA4, specialist applications and media quality/HEIC limitations remain explicit owner decisions.
+**Next exact dependency:** both phones publish matching revision-1 installation/preflight receipts for R, then the coordinator confirms the release window. No live device traffic cue is requested yet. Main/media readiness remains false. Post-test video-key rotation, disclosure publication, upload-key backup, worker sleep/cost choice, O-WA4, specialist applications and media quality/HEIC limitations remain explicit owner decisions.

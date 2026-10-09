@@ -1,0 +1,112 @@
+{
+  "schema": "rora-c7-candidate-validation/1",
+  "checked_at_utc": "2026-10-09T00:17:16.222035Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "candidate_revision": 1,
+  "frontend_tree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "checks": [
+    {
+      "name": "backend admission regression",
+      "cwd": "backend-logic",
+      "command": "env -u DATABASE_URL REDIS_URL= SUPABASE_URL=http://tests.invalid SUPABASE_SERVICE_ROLE_KEY=synthetic-no-network ./node_modules/.bin/vitest run tests/c7AdmissionReadState.test.mjs tests/modMediaAdmissionReadProjection.test.mjs tests/msgMediaSafetySend.test.mjs tests/modMediaSafetyReadFilter.test.mjs tests/moderationSuppressionFailClosed.test.mjs tests/msgMediaSafetyPaging.test.mjs tests/modMediaSafetyVerseSend.test.mjs tests/modMediaSafetyHeldMedia.test.mjs --reporter=json",
+      "passed": 113,
+      "failed": 0,
+      "evidence": "backend-vitest.json"
+    },
+    {
+      "name": "account state",
+      "cwd": "rora-frontend",
+      "command": "npm run test:account-state",
+      "passed": 274,
+      "failed": 0,
+      "evidence": "account-state.log"
+    },
+    {
+      "name": "mobile",
+      "cwd": "rora-frontend",
+      "command": "npm run test:mobile",
+      "passed": 203,
+      "failed": 0,
+      "skipped": 3,
+      "skip_reason": "macOS/Xcode Swift checks; exact C review from iMac separately records all three passing",
+      "evidence": "mobile.log"
+    },
+    {
+      "name": "Chromium affected browser cases",
+      "cwd": "rora-frontend",
+      "command": "./node_modules/.bin/playwright test --config=playwright.c7.config.ts --workers=1 tests/visual/messages-repick-attached.spec.ts tests/visual/messages-profile-return-history.spec.ts tests/visual/startup-reconnect.spec.ts tests/visual/inbox-swipe-c7.spec.ts",
+      "passed": 16,
+      "failed": 0,
+      "evidence": "browser.log"
+    },
+    {
+      "name": "legal guard",
+      "cwd": ".",
+      "command": "node --test backend-logic/tests/legalArtifactGuard.test.mjs",
+      "passed": 2,
+      "failed": 0,
+      "evidence": "legal-test.log"
+    },
+    {
+      "name": "affected ESLint",
+      "cwd": ".",
+      "command": "./rora-frontend/node_modules/.bin/eslint rora-frontend/src/main/messages/MessagesSection.jsx rora-frontend/src/platform/historyBack.js rora-frontend/src/pages/Components/protect.jsx",
+      "status": "PASS",
+      "evidence": "eslint.log"
+    },
+    {
+      "name": "production web build",
+      "cwd": "rora-frontend",
+      "command": "npm run build",
+      "status": "PASS",
+      "evidence": "web-build.log",
+      "command_panel_contract_passed": 18,
+      "command_panel_freeze_passed": 9526,
+      "bundle_text_assets": 69,
+      "bundle_bytes": 7744439,
+      "forbidden_findings": 0,
+      "warning": "Existing large-chunk advisory; build exits zero"
+    },
+    {
+      "name": "merged JS syntax",
+      "status": "PASS",
+      "files": 13,
+      "evidence": "syntax.json"
+    },
+    {
+      "name": "complete legal source bindings",
+      "status": "PASS",
+      "matched": 306,
+      "activation_allowed": false,
+      "evidence": "legal.json"
+    },
+    {
+      "name": "git diff --check",
+      "status": "PASS"
+    }
+  ],
+  "environment": {
+    "node": "v24.14.1",
+    "production_node": "22 declared by backend package",
+    "tests": "Local synthetic/mocked tests; no production credentials used. Browser API routes mocked. Native installation/live acceptance pending.",
+    "dependency_reuse": "Ignored node_modules symlinks reused installed dependency sets with unchanged package/lock trees; no generated native changes."
+  },
+  "ios_review": {
+    "head": "6ff3a74c1217a945960568fc4feef88331aaeabb",
+    "status": "C7_CLIENT_REVIEW_PASS_AWAITING_R",
+    "focused_passed": 56,
+    "swift_suites_passed": 3,
+    "webkit_passed": 7,
+    "installed_R": false
+  },
+  "carried_not_rerun": {
+    "A1_and_iPhone_A7": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/a1-a7-correlation.md",
+    "isolated_A4_api": 24,
+    "isolated_A4_decisions": 19,
+    "A9_boundary_checks": 20,
+    "A9_live_cases": "NOT_RUN"
+  },
+  "source_comparison": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/source-comparison.json",
+  "production_readback": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/production-readback.json"
+}

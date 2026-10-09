@@ -24,7 +24,7 @@
     {
       "id": "S2-A7",
       "state": "preparation_complete",
-      "work": "307/308 release/outbox/inbox/push and native evidence; classify Android absent send, preserve extra traffic302\u2013304"
+      "work": "307/308 release/outbox/inbox/push and native evidence; classify Android absent send, preserve extra traffic302–304"
     },
     {
       "id": "S3-latency",
@@ -43,12 +43,15 @@
     },
     {
       "id": "candidate_R",
-      "state": "awaiting_android_receipt",
-      "work": "Validate C7_CLIENT_READY and any iOS blocker, assemble/verify complete source and publish full-SHA server-candidate.json"
+      "state": "complete_validated_published",
+      "work": "Validate C7_CLIENT_READY and any iOS blocker, assemble/verify complete source and publish full-SHA server-candidate.json",
+      "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "client": "f489267a4a880f18618bd6e473f41e50339fa352",
+      "candidateRevision": 1
     },
     {
       "id": "device_preflight",
-      "state": "not_started",
+      "state": "awaiting_independent_matching_R_receipts",
       "work": "Both install/preflight receipts must match current R and revision"
     },
     {
@@ -62,5 +65,5 @@
       "work": "C7_LIVE then owner START C7-A/C7-I/C7-S, serialized device traffic"
     }
   ],
-  "updatedAtUtc": "2026-10-08T21:50:00.057339Z"
+  "updatedAtUtc": "2026-10-09T00:17:16.222035Z"
 }
