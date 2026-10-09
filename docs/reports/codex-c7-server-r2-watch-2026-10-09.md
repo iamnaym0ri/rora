@@ -11,3 +11,13 @@ Verification: syntax passed; complete repeatable-read READ ONLY snapshot succeed
 Owner relay should provide case ID, fresh operation prefix/message ID if accepted, and UTC action/capture boundaries. Photo312 and historical operations remain carried without replay. No independent sends, moderation, fault injection or phone action occurred. Readiness is not acceptance; correlate actual fresh cases as identifiers arrive.
 
 Control: `docs/mobile/product-readiness/c7-2026-10-08/server-watch.json`. Evidence: `docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1`. Private live output: `/tmp/rora-c7-a-r2-20261009T213614Z`; PID929830; stop file `/tmp/rora-c7-a-r2-20261009T213614Z/STOP`. That private status records final stop even after this publication; do not interpret this dated readiness receipt as an extension beyond its deadline.
+
+## R-PREP message319 / operation534e3158
+
+ACCEPTANCE_CARDINALITY_PASS at `2026-10-09T21:44:46.794911+00:00`. An exact full-operation-ID read for account30 matches one accepted message319 in thread210, one receipt whose request fingerprint matches the message, and zero tombstones. Created `2026-10-09T21:42:41.366+00:00`; receipt `2026-10-09T21:42:41.392521+00:00`; admitted `2026-10-09T21:42:41.405722+00:00`; released/visible `2026-10-09T21:42:45.930897+00:00`. These match the owner-relayed Android response timestamps. The gated preparation recovery and force-stop21:41:12.249–21:41:12.462 UTC remain Android's physical evidence.
+
+One admission released without a hold reason; one first-delivery outbox27 completed `2026-10-09T21:42:47.013696+00:00` in one attempt without error, with deliver/reopen-seats/signal-unread effect names. One inbox event1924 targets319 for account54. The admission-linked moderation job77 completed; secondary job78 was skipped, not a second delivery. Recipient54 has no attached active native installation; no provider-delivery row is recorded. No native notification success or failure is claimed for this outgoing case.
+
+The JSON preserves baseline/after inbox and unread metadata, exact server rows, snapshot evidence and limitations. No fixture was sent or replayed, no production state changed, and the existing collector deadline remains `2026-10-09T22:06:14.468Z`.
+
+Case handoff: `docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message319-correlation.json`.
