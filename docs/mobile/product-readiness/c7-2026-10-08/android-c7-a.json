@@ -95,19 +95,23 @@
       "abruptStopDurability": {
         "id": "C7-A-JOURNAL-DURABILITY",
         "resultOnR": "FAIL",
-        "state": "UNRESOLVED",
+        "state": "FIXED_IN_SOURCE_REVISED_DEVICE_ACCEPTANCE_PENDING",
         "operationPrefix": "0947aa67",
         "savedAtUtc": "2026-10-09T04:50:08.893Z",
         "forceStoppedAtUtc": "2026-10-09T04:50:09.116Z",
         "observed": "Queued action absent after abrupt foreground force-stop; caption and attachment reminder survived as draft; no server copy",
         "contrast": "New operation20dcb1ce survived an additional six-second wait and later accepted as318",
-        "diagnosis": "WebView persistence timing is plausible, not proved. Store uses synchronous localStorage setItem/readback without durable native acknowledgement. No broad persistence redesign claimed.",
+        "diagnosis": "Native localStorage readback preceded disk persistence. A16 force-stop186ms after acknowledgement lost synthetic localStorage update while strict IndexedDB completion preserved the matched update.",
         "evidence": [
           "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second.json",
           "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second-outcome.json",
           "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-draft-state.json",
           "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-persistence-6s.json"
-        ]
+        ],
+        "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+        "verification": "A16 synthetic comparison;63 contracts;13 journal browser cases;4 final-source crash modes; strict acknowledgement before preparation/attempt dispatch and cancellation",
+        "revisedPhysicalAcceptance": "NOT_RUN",
+        "report": "docs/reports/codex-c7-journal-durability-2026-10-09.md"
       },
       "additionalControlledPhoto": {
         "message": 317,
@@ -244,12 +248,6 @@
   },
   "fixes": [
     {
-      "scope": "evidence helper only",
-      "description": "Redact full operation IDs from request paths while retaining eight-character correlation prefix",
-      "verification": "syntax plus operation/cancel event checks passed",
-      "runtimeCandidateChanged": false
-    },
-    {
       "id": "C7-A-RECONNECT",
       "resultOnR": "FAIL",
       "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
@@ -288,9 +286,40 @@
         "src/main/messages/MessagesSection.jsx"
       ],
       "verification": "Native screenshot; negative browser regression then PASS at reduced viewport; ESLint PASS"
+    },
+    {
+      "id": "C7-A-JOURNAL-DURABILITY",
+      "resultOnR": "FAIL",
+      "state": "FIXED_IN_SOURCE_REVISED_DEVICE_ACCEPTANCE_PENDING",
+      "operationPrefix": "0947aa67",
+      "savedAtUtc": "2026-10-09T04:50:08.893Z",
+      "forceStoppedAtUtc": "2026-10-09T04:50:09.116Z",
+      "observed": "Queued action absent after abrupt foreground force-stop; caption and attachment reminder survived as draft; no server copy",
+      "contrast": "New operation20dcb1ce survived an additional six-second wait and later accepted as318",
+      "diagnosis": "Native localStorage readback preceded disk persistence. A16 force-stop186ms after acknowledgement lost synthetic localStorage update while strict IndexedDB completion preserved the matched update.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second-outcome.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-draft-state.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-persistence-6s.json"
+      ],
+      "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+      "verification": "A16 synthetic comparison;63 contracts;13 journal browser cases;4 final-source crash modes; strict acknowledgement before preparation/attempt dispatch and cancellation",
+      "revisedPhysicalAcceptance": "NOT_RUN",
+      "report": "docs/reports/codex-c7-journal-durability-2026-10-09.md"
+    },
+    {
+      "id": "IOS-REVIEW-EARLY-JUMP",
+      "resultOnProposal304b9d14": "FAIL",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "detail": "Explicit jump cancels restore hold and pending older-page restoration before either motion path",
+      "verification": "Normal/reduced motion, late media anchor/wheel takeover PASS",
+      "files": [
+        "src/main/messages/hooks/useMessageScroll.js"
+      ]
     }
   ],
-  "ownerDependency": "Prepared unsent website video plus renewed server/native watcher readiness; A16 owner physical camera/TalkBack/export actions; iPhone counterpart for call through owner. No new send cue issued.",
+  "ownerDependency": "Owner confirms A16, harmless camera subject, iPhone counterpart and unsent website video ready. Fresh server watcher-ready relay pending before Android watcher and single video-send cue; then grouped physical checks. No general permission required.",
   "readyMainMedia": false,
   "betaReady": false,
   "report": "docs/reports/codex-c7-android-main-media-closure-2026-10-08.md",
@@ -350,9 +379,9 @@
     }
   },
   "nextWindowActions": [
-    "Owner readiness for unsent video, then both current watchers, explicit single-send cue and accepted ID",
-    "Grouped owner camera/permission, TalkBack, actual saved-file export and coordinated call checks",
-    "Coordinator review of published source fixes; resolve durability gap and explicitly revise C/R before affected physical reruns"
+    "Fresh server/native watchers, explicit one-video-send cue and accepted ID/time",
+    "Grouped camera/permission, TalkBack, actual saved-file export and coordinated call",
+    "Final iOS review and explicitly revised R before affected repair reruns"
   ],
   "acceptanceTimestampMeaning": "Retained operation receipt creation; not independently measured HTTP response or database commit time",
   "photo": {
@@ -385,11 +414,14 @@
   },
   "followupReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json",
   "sourceFollowup": {
-    "sourceSha": "304b9d1422a7702080cb77315198cd1f681a56d1",
-    "frontendTree": "18912a892af9fc0433164c8a7371fbb54f845fdd",
+    "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+    "frontendTree": "0af69dc6af60398303c65d80261fd666a7bc848e",
     "branch": "android/c7-reconnect-fix",
     "installed": false,
-    "replacementCandidateReady": false
+    "replacementCandidateReady": false,
+    "documentationHead": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json"
   },
-  "handoffBoundary": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/handoff-boundary.json"
+  "handoffBoundary": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/handoff-boundary.json",
+  "repairUpdatedAtUtc": "2026-10-09T17:54:37.636629Z"
 }

@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "C7-A awaits owner physical actions and revised candidate: photo312 A7 PASS; scoped checks recorded; four source fixes published, not installed; abrupt-stop journal durability unresolved. pr-10/R revision1 unchanged. Not Main/media or beta ready.",
-  "updatedAtUtc": "2026-10-09T05:22:13.840Z",
+  "trackState": "C7 repair source ready for final iOS review: native durability mechanism reproduced/corrected and early Jump fixed; six scoped fixes retained. pr-10/live R1 unchanged. Revised-device acceptance and remaining C7-A owner actions pending; not Main/media or beta ready.",
+  "updatedAtUtc": "2026-10-09T17:54:37.636629Z",
   "c7WindowReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
@@ -235,19 +235,23 @@
     {
       "id": "C7-A-JOURNAL-DURABILITY",
       "resultOnR": "FAIL",
-      "state": "UNRESOLVED",
+      "state": "FIXED_IN_SOURCE_REVISED_DEVICE_ACCEPTANCE_PENDING",
       "operationPrefix": "0947aa67",
       "savedAtUtc": "2026-10-09T04:50:08.893Z",
       "forceStoppedAtUtc": "2026-10-09T04:50:09.116Z",
       "observed": "Queued action absent after abrupt foreground force-stop; caption and attachment reminder survived as draft; no server copy",
       "contrast": "New operation20dcb1ce survived an additional six-second wait and later accepted as318",
-      "diagnosis": "WebView persistence timing is plausible, not proved. Store uses synchronous localStorage setItem/readback without durable native acknowledgement. No broad persistence redesign claimed.",
+      "diagnosis": "Native localStorage readback preceded disk persistence. A16 force-stop186ms after acknowledgement lost synthetic localStorage update while strict IndexedDB completion preserved the matched update.",
       "evidence": [
         "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second.json",
         "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second-outcome.json",
         "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-draft-state.json",
         "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-persistence-6s.json"
-      ]
+      ],
+      "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+      "verification": "A16 synthetic comparison;63 contracts;13 journal browser cases;4 final-source crash modes; strict acknowledgement before preparation/attempt dispatch and cancellation",
+      "revisedPhysicalAcceptance": "NOT_RUN",
+      "report": "docs/reports/codex-c7-journal-durability-2026-10-09.md"
     },
     {
       "id": "A-5",
@@ -263,6 +267,16 @@
       "id": "S-2 (server/product follow-up)",
       "state": "existing Main tweets/posts stay stored and unreachable in the app after the owner's decision; the profile posts route r1 has no client",
       "repro": "account 30 has two of its own"
+    },
+    {
+      "id": "IOS-REVIEW-EARLY-JUMP",
+      "resultOnProposal304b9d14": "FAIL",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "detail": "Explicit jump cancels restore hold and pending older-page restoration before either motion path",
+      "verification": "Normal/reduced motion, late media anchor/wheel takeover PASS",
+      "files": [
+        "src/main/messages/hooks/useMessageScroll.js"
+      ]
     }
   ],
   "testWindow": {
@@ -275,9 +289,9 @@
     }
   },
   "nextRunnableWork": [
-    "Owner readiness for unsent video, then both current watchers, explicit single-send cue and accepted ID",
-    "Grouped owner camera/permission, TalkBack, actual saved-file export and coordinated call checks",
-    "Coordinator review of published source fixes; resolve durability gap and explicitly revise C/R before affected physical reruns"
+    "Fresh server/native watchers, explicit one-video-send cue and accepted ID/time",
+    "Grouped camera/permission, TalkBack, actual saved-file export and coordinated call",
+    "Final iOS review and explicitly revised R before affected repair reruns"
   ],
   "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched",
   "peerObservation": {
@@ -313,7 +327,7 @@
     "app_push_lifecycle_post_observed": true
   },
   "githubConnectivity": "From 02:36Z the laptop cannot reach GitHub's 140.82.x front-ends (TCP timeouts on 443 and 22; DNS fine, other sites fine). Fetch/push work through GitHub's other front-end 20.205.243.166 with http.curloptResolve (TLS still verified for github.com). Not a credential problem.",
-  "matchingSource": "Installed Android pr-10 remains exact R b4642c052118e47f296f9373b494e0deb673d1ae, revision1/C f489267a4a880f18618bd6e473f41e50339fa352. Server C7_LIVE receipt current at 43304f70e7f547d16312eb2c91dcbb75b9e575bf. Proposed source 304b9d1422a7702080cb77315198cd1f681a56d1 is not installed or deployed.",
+  "matchingSource": "Installed pr-10 remains exact R b4642c052118e47f296f9373b494e0deb673d1ae, revision1. Server receipt checked at c3afd46576d9328c80721b7fe32091d66faf1eee. Repair source fbcc339470634ec16e63d8c65810fe6a70dbcc69 is published for review, not installed/deployed.",
   "deploymentControl": {
     "branchGuard": "All three Vercel git.deploymentEnabled:false guards retained",
     "policy": "Guarded branch publication only; no deployment, production environment change, main move or installation"
@@ -572,7 +586,8 @@
     "candidateReceipt": "Current R revision1 verified and installed; see android-install.json",
     "watcherStarted": false,
     "a7Android": "Photo312 PASS; short-video recipient case remains owner dependent",
-    "ownerCueSheet": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md"
+    "ownerCueSheet": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md",
+    "remaining": "Final exact-source iOS review, revised candidate/installation and affected physical reruns. Continue remaining owner-dependent C7-A cases on unchanged R1 after fresh watchers."
   },
   "historicalInstalledBeforeC7": {
     "a16": {
@@ -745,8 +760,11 @@
   },
   "c7Followup": {
     "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json",
-    "sourceSha": "304b9d1422a7702080cb77315198cd1f681a56d1",
-    "frontendTree": "18912a892af9fc0433164c8a7371fbb54f845fdd",
-    "installed": false
+    "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+    "frontendTree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+    "installed": false,
+    "documentationHead": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
+    "repairReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json",
+    "state": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW"
   }
 }
