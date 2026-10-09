@@ -1,8 +1,12 @@
 # C7 server Main/media closure preparation — 2026-10-08
 
-**C7_LIVE — revision 1.** Exact tested R `b4642c052118e47f296f9373b494e0deb673d1ae` is live on the API, push dispatcher and main website; main points to R. Both installed/preflight receipts match R/C/frontend tree and preserve device data. The owner explicitly authorized this combined release and window. All required final checks and the scoped harmless media smoke passed. No phone acceptance window has started. Main/media, Verse and beta readiness remain unclaimed.
+**C7_LIVE — revision 1.** Exact tested R `b4642c052118e47f296f9373b494e0deb673d1ae` is live on the API, push dispatcher and main website; main points to R. Both installed/preflight receipts match R/C/frontend tree and preserve device data. The owner explicitly authorized this combined release and window. All required final checks and the scoped harmless media smoke passed. The owner has now requested C7-A support preparation for Android-controlled account54→30/thread210. The bounded read-only watch and current cue are recorded in `…-evidence/c7-a/`; the server does not initiate the controlled send. Main/media, Verse and beta readiness remain unclaimed.
 
 The owner supplied the current execution brief in `/home/iamnaym0ri/projects/rora/docs/parking.md`; this supersedes the earlier Android parking content. The owner's initial deployment/main hold was maintained until both matching receipts and the explicit exact-release/window authorization arrived. iMac's coordinator update at full head `b3406d0285e609379c8b64f65da92d1d7592183c` was documentation only; T2 was retained during preparation and later replaced in place by the receipted R build. Independent preparation continued throughout the hold.
+
+## Current C7-A support
+
+SERVER WATCH READY: **2026-10-09T02:15:42.289Z → 2026-10-09T02:45:42.289Z**, one bounded30-minute read-only collector with a hard deadline, no automatic restart and stop on PAUSE/END. Android controls the owner-relayed54→30/thread210 send; iPhone28 stays idle. Fresh source/health/account/binding checks pass; both thread and account30 unread baseline are0. No server send or production mutation. Receipt: `docs/mobile/product-readiness/c7-2026-10-08/server-watch.json`; procedure/baseline in `…-evidence/c7-a/`. Acceptance, admission/release, outbox/inbox/unread and provider stages will be correlated to the supplied UTC/message/operation and Android's native evidence. Physical-device acceptance remains pending.
 
 ## Completed coordinated release
 
@@ -79,11 +83,11 @@ Tests use a private schema-only dump and disposable Supabase/PostgREST, never th
 
 | Case | State | Evidence / remaining work |
 |---|---|---|
-| F-MW2 | Fixed/tested, undeployed | Accepted fix preserved; additional exhausted-retry read-state fix verified; combined R verified; live label check pending. |
+| F-MW2 | Deployed and smoke-tested; physical-device acceptance pending | Both accepted fixes are live in revision1 R. Image310/video311 proved checking/release projections and exactly-once server effects; physical-device observations remain for the coordinated acceptance windows. |
 | A1 old iPhone operation | PASS, server correlation closed | Prefix779e7900 has tombstone00:29:12.023Z, zero message/receipt; enabled serialized cancellation/commit guards and30-day receipt retention. Carry phone caption restoration/no-send proof; do not repeat. |
 | A2/A3/A5/A6 | Existing functional proofs carried; combined cases pending | Phone image/video/reuse/access/recovery observations remain; T2 uninstrumented309 is valid. Combined-client regressions and website MOV playback still require windows. |
 | A7 iPhone307/308 | PASS, server correlation closed; native evidence carried | One release outbox/inbox/push each; APNs accepted after release at04:34:54.341/04:36:34.990Z; phone reports banner then quiet update and warm tap. Acceptance is not substituted for display evidence. |
-| A7 Android recipient | INCONCLUSIVE, C7-A required | Account54 has no retained message/receipt/admission in bounded window. The retained send295 is30→54/thread210, opposite direction. First identify54→30 accepted message before another watch. |
+| A7 Android recipient | Historical window INCONCLUSIVE; C7-A watch armed | No54→30 accepted send in the historical window;295 is the reverse direction. Current bounded read-only watch awaits the owner-relayed controlled send and Android evidence. |
 | A4 | PASS isolated; live UI observations NOT RUN |19decisions +24API checks; negative controls retained. No live provider fault injection. |
 | A8 held278 | NOT RUN / owner reviewer action | Fresh authorized reviewer/session and real Held-media decision, then recipient evidence; never auto-clear. |
 | A9 | PREPARED; live acceptance NOT RUN | Six harmless hashed fixtures;20HTTP parser/class-policy checks; surface/authority/restore matrix, adult candidates and baseline hashes. Missing controlled board/group/member/channel context and effective originals are explicit. |
@@ -127,7 +131,7 @@ The retained pre-client `server-source-comparison.json` records every changed pa
 
 Candidate assembly and the final source/legal/guard checks are now complete, as recorded above; the earlier wait for Android C is superseded.
 
-Both independent installation/preflight receipts now match R/revision, and the owner-authorized coordinated release is complete. The held preparation gates below are retained for context; no active device window or additional change is authorized.
+Both independent installation/preflight receipts now match R/revision, and the owner-authorized coordinated release is complete. The held preparation gates below are retained for context. Current C7-A read-only support is authorized above; no additional production change is authorized.
 
 Rollback preserves admission holds: retain the current production commit/deployments/C6 website as known baseline; any rollback to them restores the old owner-label behavior but keeps private admission/screening. Never roll back to publish-first or remove the15migrations. Following an approved release, the brief's bounded50/64/thread208 smoke and health/source/asset checks precede`C7_LIVE`. Live windows then require owner`START C7-A`, `START C7-I`, `START C7-S`, one at a time.
 
@@ -139,4 +143,4 @@ The initial Vitest invocation of the Node-test legal guard discovered zero tests
 
 Repo evidence:`docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/`. Status:`docs/mobile/product-readiness/server-status.json`. Historical prepared control receipt:`docs/mobile/product-readiness/c7-2026-10-08/server-prepared.json`. Owner copy:`/mnt/c/Users/roras/Downloads/roraDev/2026-10-08-codex-c7-server/`.
 
-**Next exact dependency:** the owner relays the chosen serialized acceptance-window cue. Both installation receipts and the exact coordinated release are complete; no phone acceptance has started. Main/media readiness remains false. Post-test video-key rotation, disclosure publication, upload-key backup, worker sleep/cost choice, O-WA4, specialist applications and media quality/HEIC limitations remain explicit owner decisions.
+**Next exact dependency:** the owner relays the controlled Android A7 send identifiers and native UTC report within the published bounded watch. Both installation receipts and the exact coordinated release are complete; C7-A support is armed and physical acceptance remains pending. Main/media readiness remains false. Post-test video-key rotation, disclosure publication, upload-key backup, worker sleep/cost choice, O-WA4, specialist applications and media quality/HEIC limitations remain explicit owner decisions.

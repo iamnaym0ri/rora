@@ -7,14 +7,16 @@
   "tasks": [
     {
       "id": "S1",
-      "state": "complete_carried_forward",
-      "work": "F-MW2 implementation, regression tests, production read-only projection proof and legal bindings"
+      "state": "deployed_smoke_tested_device_acceptance_pending",
+      "work": "F-MW2 implementation, regression tests, production read-only projection proof and legal bindings",
+      "deployedSource": "b4642c052118e47f296f9373b494e0deb673d1ae"
     },
     {
       "id": "S1-readstate-followup",
-      "state": "complete_tested_undeployed",
+      "state": "deployed_smoke_tested_device_acceptance_pending",
       "source": "cbac8e1b28b888930687a1b87c811b4bb328695f",
-      "work": "A4 found stale checking after exhausted retry; batched ledger reconciliation,113unit and24API checks pass"
+      "work": "A4 found stale checking after exhausted retry; batched ledger reconciliation,113unit and24API checks pass",
+      "deployedSource": "b4642c052118e47f296f9373b494e0deb673d1ae"
     },
     {
       "id": "S2-A1",
@@ -68,10 +70,11 @@
     },
     {
       "id": "live_acceptance",
-      "state": "awaiting_owner_named_window",
-      "work": "C7_LIVE published; no phone window started. Await serialized owner START C7-A/C7-I/C7-S cues."
+      "state": "C7_A_SERVER_WATCH_READY",
+      "work": "Android controls the owner-relayed send; server read-only30-minute watch armed for54→30/thread210. Physical acceptance pending.",
+      "watchReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-watch.json"
     }
   ],
-  "updatedAtUtc": "2026-10-09T01:21:26.838925Z",
+  "updatedAtUtc": "2026-10-09T02:16:56.582050+00:00",
   "authorizedReleaseComplete": true
 }

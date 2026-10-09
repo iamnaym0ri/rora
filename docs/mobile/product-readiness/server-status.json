@@ -1,8 +1,8 @@
 {
   "schema": "rora-product-readiness-status/1",
-  "updatedAtUtc": "2026-10-09T01:21:26.838925Z",
+  "updatedAtUtc": "2026-10-09T02:16:56.582050+00:00",
   "track": "server",
-  "stage": "Main/media C7 live; awaiting named owner acceptance window",
+  "stage": "Main/media C7 live; Android-controlled C7-A read-only support ready",
   "status": "C7_LIVE",
   "checkpoint": "C7_LIVE",
   "branch": "server/c7-main-media-closure",
@@ -379,8 +379,8 @@
     },
     {
       "id": "A7_ANDROID",
-      "state": "INCONCLUSIVE_NO_INTENDED_SEND",
-      "note": "295 is30→54; no54→30 accepted send in retained window"
+      "state": "C7_A_WATCH_READY_ACCEPTANCE_PENDING",
+      "note": "Historical295 is30→54; no54→30 accepted send in the retained historical window. Current bounded watch awaits owner-relayed controlled send and native report."
     },
     {
       "id": "A8",
@@ -432,8 +432,8 @@
     "activeChange": false
   },
   "testWindow": {
-    "active": null,
-    "watcher": "STOPPED",
+    "active": "C7-A support; Android controls send",
+    "watcher": "SERVER_WATCH_READY",
     "reservedCues": [
       "START C7-A",
       "START C7-I",
@@ -442,7 +442,12 @@
     "trafficStarted": false,
     "bothPhoneReceiptsRequired": true,
     "independentPhonePreflightAllowed": true,
-    "serverOnlySmokeComplete": true
+    "serverOnlySmokeComplete": true,
+    "startedAtUtc": "2026-10-09T02:15:42.289Z",
+    "deadlineUtc": "2026-10-09T02:45:42.289Z",
+    "watchReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-watch.json",
+    "automaticRestart": false,
+    "serverSends": false
   },
   "ownerInputs": {
     "reviewer": "Fresh ordinary privileged sign-in and exact authority/session verification for held278; historical saved root401, current not validated.",
@@ -450,7 +455,8 @@
     "a9": "Fresh effective originals/canonical revisions; controlled board, private Verse observer/member, writable Hub channel, enabled DM/chat context, disposable group or justified avatar deferral. No live case passed by preparation."
   },
   "nextRunnableWork": [
-    "Owner selects and relays START C7-A, START C7-I or START C7-S with exact device/account roles; windows remain serialized.",
+    "Owner-relayed Android A7 controlled send54→30/thread210 within bounded watch; correlate accepted message/operation and native UTC report.",
+    "Stop on PAUSE/END/deadline; no automatic restart or independent traffic.",
     "Carry A1/iPhone A7 and isolated A4 results; do not repeat historical sends.",
     "Supply/verify A9 originals and fixture authority, fresh reviewer/session inputs for selected C7-S cases.",
     "Main/media and Verse readiness remain gated on outstanding live/manual acceptance and restoration evidence."

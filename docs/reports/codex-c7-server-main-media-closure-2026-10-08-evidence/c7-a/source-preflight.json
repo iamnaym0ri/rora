@@ -1,0 +1,41 @@
+{
+  "at_utc": "2026-10-09T02:15:02.874Z",
+  "read_only": true,
+  "passed": true,
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "main": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "services": [
+    {
+      "name": "api",
+      "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "deployment": "68126557-d466-4e12-8f82-690704dead69",
+      "state": "SUCCESS",
+      "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "active": [
+        {
+          "id": "68126557-d466-4e12-8f82-690704dead69",
+          "status": "SUCCESS"
+        }
+      ]
+    },
+    {
+      "name": "dispatcher",
+      "id": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "deployment": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+      "state": "SUCCESS",
+      "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "active": [
+        {
+          "id": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+          "status": "SUCCESS"
+        }
+      ]
+    }
+  ],
+  "website": {
+    "origin": "https://rorasocial.com",
+    "status": 200,
+    "entry": "/assets/index-CmlulDSJ.js"
+  },
+  "carried_release_proofs": "../release-r1/production-after.json; unchanged configuration and automatic-deployment guards remain the accepted release proof; no mutation performed"
+}

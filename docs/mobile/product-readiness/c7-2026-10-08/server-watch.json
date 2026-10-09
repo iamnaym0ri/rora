@@ -1,0 +1,48 @@
+{
+  "schema": "rora-c7-server-watch/1",
+  "status": "SERVER_WATCH_READY",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "candidate_revision": 1,
+  "sender": 54,
+  "recipient": 30,
+  "thread": 210,
+  "ios_idle_account": 28,
+  "started_at_utc": "2026-10-09T02:15:42.289Z",
+  "deadline_utc": "2026-10-09T02:45:42.289Z",
+  "last_successful_poll_utc": "2026-10-09T02:16:53.520351+00:00",
+  "polls": 12,
+  "stop_reason": null,
+  "message_ids": [],
+  "baseline_written": true,
+  "batch": "RORA-C7-20261008",
+  "recorded_at_utc": "2026-10-09T02:16:56.582050+00:00",
+  "controller": "Android via owner only",
+  "controlled_send_started_by_server": false,
+  "production_mutations": false,
+  "source_configuration_fixed": true,
+  "auto_restart": false,
+  "stop_on": [
+    "PAUSE",
+    "END",
+    "deadline",
+    "collector_error"
+  ],
+  "native_presentation": "pending Android report; provider acceptance alone is not display proof",
+  "identifiers_needed": [
+    "accepted message ID or operation prefix",
+    "UTC send/acceptance time",
+    "media type and agreed fixture",
+    "A16 background/lock state and native observation UTC"
+  ],
+  "snapshot_interval": "5s idle wait; 1s wait for90s after observing a new accepted message; read-only queries add execution time",
+  "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/",
+  "release_proofs_carried": "docs/mobile/product-readiness/c7-2026-10-08/server-live.json",
+  "fresh_checks": [
+    "API full source/health",
+    "active API and dispatcher deployment pointers/source",
+    "website entry asset path",
+    "account/thread/current binding metadata",
+    "read-only baseline inbox/unread counters"
+  ],
+  "physical_device_acceptance": "PENDING"
+}
