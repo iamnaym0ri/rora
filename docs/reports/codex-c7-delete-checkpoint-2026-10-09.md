@@ -2,6 +2,8 @@
 
 ## Disposition and handoff
 
+Replacement source: `caf423b2f4fd4d6ab202467500c793b26f311a9c`. Complete frontend tree: `c43f4b6af183179ccd8f2703d412b3c85bf73e14`.
+
 **IOS-REVIEW-DELETE-CHECKPOINT corrected in source; ready for matching iMac re-review. Physical acceptance remains NOT RUN.** The replacement source and complete frontend tree are pinned in `docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json` on guarded `android/c7-reconnect-fix`. This explicitly supersedes proposal **fbcc339470634ec16e63d8c65810fe6a70dbcc69** / frontend **0af69dc6af60398303c65d80261fd666a7bc848e** for review and integration. The later documentation head is not another runtime candidate.
 
 Installed/live **R b4642c052118e47f296f9373b494e0deb673d1ae, revision1, Android pr-10** remains unchanged. No APK build, installation, phone command, collector, account change, message send, production configuration, database migration or deployment occurred in this work. Compilation and all browser traffic were local verification with synthetic fixtures. Original0947aa67 and comparison20dcb1ce evidence remains intact; neither operation was replayed. Photo312 / operation7cd04a94 / event1917 remains PASS CLOSED; banner/sound/vibration were not separately certified.
