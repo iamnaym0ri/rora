@@ -1,0 +1,62 @@
+{
+  "schema": "rora-c7-delete-checkpoint-verification/1",
+  "recordedAtUtc": "2026-10-09T19:29:36.384732Z",
+  "sourceParent": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
+  "supersedesSource": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "changedRuntimeFiles": [
+    "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "rora-frontend/src/platform/recoveryStore.js",
+    "rora-frontend/src/platform/reliableActions.js"
+  ],
+  "fileSha256": {
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "0b34fa47d4ce3f01f42047c9f22a0693455d3f9ab23c0c00a0910c4f120a24b8",
+    "rora-frontend/src/platform/recoveryStore.js": "93ddf539dd2b1687ecbe67aac230d3ce822e74e5280cc9f2195c719c2bba3a0d",
+    "rora-frontend/src/platform/reliableActions.js": "1c4238f57a4831858f840ef3d4f15ef79faa74543623393948fa1f243cadcfad",
+    "rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs": "c2d0c57c926ed00f60e9fdd293e696787e8dc39e132068e1a08d0583a432bc27",
+    "rora-frontend/tests/visual/messages-profile-return-history.spec.ts": "6c39f9ae0029cf780e5d184b46c6eed061f9c503bc9901545288f8d6ef0c2ab5",
+    "rora-frontend/tests/visual/c7-delete-checkpoint.spec.ts": "a42dc51f0b4b2809dce72073eabbd9fbd31615990927e4695d3a3e37be031d82",
+    "rora-frontend/tests/visual/c7-delete-checkpoint-ui.spec.ts": "2e4b5bff4d91f6dbda636bd1593a0a57d0eafa37fdbbd6a22d9d9209704feef8"
+  },
+  "serverHead": "a518b75b29afeea7e2f56b373005fdd0dc20d0c6",
+  "iosReviewHead": "fa1f9e0565640b711dda1ddeac8d63794415ce7b",
+  "serverTestCorrectionsMatch": [
+    "rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs",
+    "rora-frontend/tests/visual/messages-profile-return-history.spec.ts"
+  ],
+  "testPatchReconstructionFrontendTree": "888b371d552dd08a32bcb7e0ef94b8750ffe4a79",
+  "comparisonMethod": "Exact fbcc plus supplied test patch in separate Git index; resulting frontend matches server reported tree; current two test blobs match.",
+  "importedBlockedCombinedSource": false,
+  "priorCombinedRuntimeEquivalentTo": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "priorDeletionClaimCorrected": "Earlier failed-delete stub missed transaction failure after working deletion; real-module and Main reproducers reproduced failure. Superseded evidence retained.",
+  "tests": {
+    "finalDeletionBrowser": 15,
+    "finalContracts": 87,
+    "affectedRegressions": 12,
+    "productionModuleCrash": 4,
+    "finalLint": "PASS",
+    "finalBundledCompile": "PASS",
+    "legalBindings": 306,
+    "bindingChanges": 0
+  },
+  "carriedWithinThisRepair": "12 affected browser and four crash passes precede final guards for late cancelled-status and failed lookup of known acceptance; those paths are covered by the final15-case suite and do not affect the carried cases.",
+  "deploymentGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "guardAncestor": "80daac4bee052472961800b9bd7f2dbb31b59d03",
+  "guardAncestorPresent": true,
+  "backendNativeSharedModified": false,
+  "bothRecoveryProtectionsPreserved": true,
+  "earlyJumpHookChanged": false,
+  "installedR": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "installedBuild": "pr-10",
+  "deviceCommands": 0,
+  "liveSends": 0,
+  "collectors": 0,
+  "deployments": 0,
+  "installations": 0,
+  "iosReplacementReview": "PENDING",
+  "revisedPhysicalAcceptance": "NOT_RUN",
+  "betaReady": false
+}

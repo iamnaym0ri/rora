@@ -1,0 +1,2 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/platform/recoveryStore.js src/platform/reliableActions.js src/main/messages/MessagesSection.jsx

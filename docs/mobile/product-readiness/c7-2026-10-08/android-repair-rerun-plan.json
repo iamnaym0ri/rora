@@ -1,10 +1,10 @@
 {
   "schema": "rora-c7-android-repair-rerun-plan/1",
   "status": "PREPARED_NOT_EXECUTED",
-  "recordedAtUtc": "2026-10-09T18:50:26.688889Z",
-  "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
-  "frontendTree": "0af69dc6af60398303c65d80261fd666a7bc848e",
-  "sourceDocumentationHead": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
+  "recordedAtUtc": "2026-10-09T19:31:08.453405Z",
+  "sourceSha": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "frontendTree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
+  "sourceDocumentationHead": null,
   "installedBaseline": {
     "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
     "C": "f489267a4a880f18618bd6e473f41e50339fa352",
@@ -16,7 +16,7 @@
   },
   "nextCandidate": null,
   "nextBuildIdentifier": null,
-  "coordinatorDirection": "Preserve pr-10/R1 and source; final iMac review and server integration ongoing; next installation uses agreed combined candidate; this update starts no incoming-video send or watcher",
+  "coordinatorDirection": "Deletion correction completed locally; matching final iMac re-review then agreed combined R required. Keep pr-10/R1; no test window, watcher, send or install starts from publication.",
   "cases": [
     {
       "id": "R-MIG",
@@ -44,9 +44,18 @@
     },
     {
       "id": "R-REMOVE",
-      "case": "acknowledged removal and cancellation during checkpoint",
+      "case": "acknowledged removal; failed/repeated removal and truthful UI; timeout/late completion; cancellation and stale callbacks during checkpoints",
       "status": "NOT_RUN",
-      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+      "requires": "agreed combined candidate, fresh install receipt, applicable named test window",
+      "subcases": [
+        "unattempted / cancelled / committed / unknown remain distinct",
+        "retain same snapshot and operation after failed removal; repeated action cannot return none",
+        "late commit reconciled against IDB on reopen; no stale legacy resurrection",
+        "pending checkpoints and late status cannot dispatch or resurrect; newer draft unaffected",
+        "account-generation boundary checks reserved for applicable C7-S scope",
+        "visible feedback through actual confirmation path; removal remains available and Send disabled",
+        "acknowledged deletion survives restart; existing composer-restoration behavior"
+      ]
     },
     {
       "id": "R-OWN",
@@ -105,17 +114,19 @@
   "testsRun": 0,
   "buildsRun": 0,
   "installationsRun": 0,
-  "sourceModified": false,
-  "evidenceHashesVerified": 27,
+  "sourceModified": true,
+  "evidenceHashesVerified": 28,
   "planCaseCountVerified": 10,
   "remainingDependencies": [
-    "final iMac source review through owner",
+    "matching final iMac review of replacement source through owner",
     "coordinator-agreed combined candidate",
     "measurement seam for any precisely timed physical boundary",
     "applicable execution cue"
   ],
   "report": "docs/reports/codex-c7-android-repair-rerun-plan-2026-10-09.md",
-  "sourceReport": "docs/reports/codex-c7-journal-durability-2026-10-09.md",
+  "sourceReport": "docs/reports/codex-c7-delete-checkpoint-2026-10-09.md",
   "readyMainMedia": false,
-  "betaReady": false
+  "betaReady": false,
+  "supersedesPreparedSource": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "sourceModifiedNote": "Replacement correction published; this receipt records physical preparation only. All device cases remain NOT_RUN."
 }

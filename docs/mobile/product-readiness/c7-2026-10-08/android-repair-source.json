@@ -1,12 +1,12 @@
 {
   "schema": "rora-c7-android-repair-source/1",
   "status": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW",
-  "recordedAtUtc": "2026-10-09T17:52:10.505Z",
-  "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
-  "frontendTree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+  "recordedAtUtc": "2026-10-09T19:31:08.453405Z",
+  "sourceSha": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "frontendTree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
   "sourceBranch": "android/c7-reconnect-fix",
   "sourceWorktree": "C:/rw/c7reconnect",
-  "supersedesProposal": "304b9d1422a7702080cb77315198cd1f681a56d1",
+  "supersedesProposal": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
   "supersedesInstalledCandidate": false,
   "acceptedC": "f489267a4a880f18618bd6e473f41e50339fa352",
   "installedR": "b4642c052118e47f296f9373b494e0deb673d1ae",
@@ -23,15 +23,15 @@
     "C7-A-VERSE-ANCHOR",
     "C7-A-EDIT-OVERLAP",
     "IOS-REVIEW-EARLY-JUMP",
-    "C7-A-JOURNAL-DURABILITY"
+    "C7-A-JOURNAL-DURABILITY",
+    "IOS-REVIEW-DELETE-CHECKPOINT"
   ],
   "checks": {
-    "contracts": 63,
-    "storageBrowser": 12,
-    "nativeRootGate": 1,
-    "affectedUi": 8,
-    "productionModuleCrashFinal": 4,
-    "earlierCrashRepetitions": 12
+    "finalDeletionBrowser": 15,
+    "finalContracts": 87,
+    "affectedRegressionsCarriedAcrossFinalCancellationGuards": 12,
+    "productionModuleCrashCarriedAcrossFinalCancellationGuards": 4,
+    "priorUnchangedScopeEvidence": "Prior report and exact-source iMac review retained; no claim of replacement WebKit/physical acceptance."
   },
   "lint": "PASS",
   "bundledFrontendCompile": "PASS",
@@ -50,15 +50,15 @@
     "message": 318
   },
   "historicalPhoto312": "PASS_CLOSED_DO_NOT_REPEAT",
-  "serverSupportHead": "c3afd46576d9328c80721b7fe32091d66faf1eee",
+  "serverSupportHead": "a518b75b29afeea7e2f56b373005fdd0dc20d0c6",
   "iosFeasibilityHead": "2a5bd02e7070075d809d640e968745e513a08b6c",
-  "iosFinalSourceReview": "PENDING",
+  "iosFinalSourceReview": "PENDING_REPLACEMENT_SOURCE",
   "revisedPhysicalAcceptance": "NOT_RUN",
-  "candidateAssembly": "SERVER_AFTER_FINAL_IOS_REVIEW",
+  "candidateAssembly": "SERVER_AFTER_MATCHING_IOS_REVIEW",
   "affectedReruns": [
     "native startup/legacy migration/hydration/account-boundary checkpoint",
     "immediate-stop preparation/attempt recovery with exact ID and original-file reselection",
-    "lost-response receipt reconciliation and acknowledged deletion/cancel during checkpoint",
+    "lost-response original-ID reconciliation; failed/repeated removal, timeout/late completion, cancellation during checkpoints, known cancelled/accepted/unknown feedback, account boundaries and acknowledged deletion across restart",
     "Main send/recovery ownership and text alongside pending media",
     "cold offline startup/transient reconnect",
     "Back/Verse late media anchoring and immediate Jump in both motion modes",
@@ -81,6 +81,19 @@
   "liveVideoSendCueGiven": false,
   "readyMainMedia": false,
   "betaReady": false,
-  "report": "docs/reports/codex-c7-journal-durability-2026-10-09.md",
-  "evidence": "docs/reports/codex-c7-journal-durability-2026-10-09-evidence/"
+  "report": "docs/reports/codex-c7-delete-checkpoint-2026-10-09.md",
+  "evidence": "docs/reports/codex-c7-delete-checkpoint-2026-10-09-evidence/",
+  "runtimeSrcTree": "d75313c76fea0e38e01787626ef27e98b16ec016",
+  "supersessionReason": "IOS-REVIEW-DELETE-CHECKPOINT correction and exact server test-only patch; old source is blocked for candidate assembly.",
+  "priorProposalHistory": [
+    "304b9d1422a7702080cb77315198cd1f681a56d1"
+  ],
+  "iosBlockedParentReviewHead": "fa1f9e0565640b711dda1ddeac8d63794415ce7b",
+  "actualCombinedCandidateFrontendTree": null,
+  "treeIdentityNote": "This is the full replacement client frontend tree. No combined R is published for it yet; eventual receipts must name the actual combined tree. Old combined tree888b371d was runtime-equivalent to fbcc3394 with two test corrections; both corrections are now in this client.",
+  "serverTestPatchReconstructedFrontendTree": "888b371d552dd08a32bcb7e0ef94b8750ffe4a79",
+  "previousReport": "docs/reports/codex-c7-journal-durability-2026-10-09.md",
+  "deviceCommandsRun": 0,
+  "phoneInstallationChanged": false,
+  "productionChanged": false
 }

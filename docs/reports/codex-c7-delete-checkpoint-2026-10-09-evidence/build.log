@@ -1,0 +1,95 @@
+vite v6.4.3 building for production...
+
+(!) outDir C:\Users\Joshua\AppData\Local\Temp\rora-c7-delete-compile-20261009 is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+transforming...
+✓ 2715 modules transformed.
+rendering chunks...
+computing gzip size...
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/index.html                                          1.45 kB │ gzip:     0.78 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/1-C5gXzlRd.png                               7.16 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/star-Dh0mySMb.png                            7.84 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/RoraSM-BKTRAio9.png                         30.78 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/car-DCNFT12X.jpg                           162.07 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/tech-BLBHJ_L3.jpg                          170.07 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/anime-DMRHfVvd.jpg                         190.95 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/grunge-As8XaJ4t.jpg                        231.30 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/messages-pOMm6UA2.png                      413.90 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/feed-msBbOH2-.png                          630.89 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/overview-BaVPC4ei.png                      635.67 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/tech-mdw9DoQN.gif                          648.63 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/grunge2-BOlfyOsP.gif                     1,269.66 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/profile-D4f79lfP.png                     1,472.38 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/verses-6fkRDvQJ.png                      1,631.91 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/anime2-BSVLngeF.gif                      2,141.94 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/car-Cg51ve8s.gif                         2,148.65 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/DesignStudioRuntime-s-_s0vOR.css            46.71 kB │ gzip:     8.68 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/index-Bx3bArvk.css                       2,269.70 kB │ gzip:   347.10 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/inherit.reset.v1-DsxXADiu.js                 0.10 kB │ gzip:     0.11 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/typography.weight.v1-e8LuF--o.js             0.15 kB │ gzip:     0.14 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/typography.family.v1-qOsjs2Vn.js             0.16 kB │ gzip:     0.15 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/shadow.preset.v1-CWAk7UlY.js                 0.18 kB │ gzip:     0.16 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/resource.image.v1-m2xg7Uii.js                0.18 kB │ gzip:     0.16 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/enum.select.v1-CC1SkJcW.js                   0.26 kB │ gzip:     0.20 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/color.solid.v1-CWqdpo_-.js                   0.26 kB │ gzip:     0.20 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/length.range.v1-Dhe1wkUV.js                  0.26 kB │ gzip:     0.20 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/number.range.v1-Ce6ach6c.js                  0.26 kB │ gzip:     0.20 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/radius.range.v1-Dv9bImph.js                  0.26 kB │ gzip:     0.20 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/boolean.toggle.v1-l2qrnVYF.js                0.26 kB │ gzip:     0.20 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/color.palette.v1-DSbVWxeG.js                 0.26 kB │ gzip:     0.20 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/enum.segmented.v1-Ct97mbSe.js                0.26 kB │ gzip:     0.20 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/spacing.range.v1-Iq9V1Idn.js                 0.26 kB │ gzip:     0.20 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/seriesPreview-DoXrh71K.js                    0.27 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/artistPreview-CoUnC_6m.js                    0.27 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/composerPreview-B08hyosI.js                  0.27 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/homeRailPreview-Dy0brHD9.js                  0.28 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/workPlatePreview-B6_FILtP.js                 0.28 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/compositionPreview-sJTm1pU-.js               0.28 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/wallCanvasPreview-B7RIuuFR.js                0.28 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/compositionSurfacePreview-CrzxpUkA.js        0.28 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/railSectionsPreview-CDYGjnk9.js              0.28 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/worksHeadingPreview-fPaaOYVP.js              0.28 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/showcaseShellPreview-Cw4okbiW.js             0.29 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/verseIdentityPreview-BdcQVAJk.js             0.29 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/workDiscussionPreview-C2hhGAsy.js            0.29 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/studioMaterialsPreview-C7WHGKFA.js           0.29 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/featuringHeadingPreview-dIZqowce.js          0.29 kB │ gzip:     0.22 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/workDetailStoryPreview-qyz6V-na.js           0.29 kB │ gzip:     0.23 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/readerShellPreview-DGr7ijJy.js               0.30 kB │ gzip:     0.23 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/floorPreview-DkXUEb_6.js                     0.30 kB │ gzip:     0.23 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/stagePreview-D60ULi5j.js                     0.30 kB │ gzip:     0.23 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/composerPreview-BMmjib8a.js                  0.30 kB │ gzip:     0.23 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/compositionPreview-DaI90_r4.js               0.30 kB │ gzip:     0.23 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/verseShellPreview-BEyFfORZ.js                0.31 kB │ gzip:     0.23 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/domainMastPreview-CAUidayI.js                0.31 kB │ gzip:     0.23 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/channelNodePreview-DsEryq56.js               0.31 kB │ gzip:     0.23 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/contextPanePreview-Doy8_rh7.js               0.31 kB │ gzip:     0.24 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/profileOverlayPreview-8pOstQXy.js            0.31 kB │ gzip:     0.24 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/readerMastPreview-BRM0dGvW.js                0.39 kB │ gzip:     0.29 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/readerTopicRailPreview-IcBDKhcM.js           0.39 kB │ gzip:     0.29 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/readerDiscussionPreview-4ddbNpRl.js          0.39 kB │ gzip:     0.29 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/readerCuratorPreview-9kRTDs21.js             0.40 kB │ gzip:     0.30 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/readerFeaturedPreview-Y3fX5NF4.js            0.40 kB │ gzip:     0.30 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/readerWorksPreview-CmQ6XahG.js               0.41 kB │ gzip:     0.30 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/readerIdentityPreview-DuJNWYDx.js            0.50 kB │ gzip:     0.34 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/rangeControls-D42QhS50.js                    0.69 kB │ gzip:     0.36 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/readerCompositionPreview-Bofu-ulE.js         0.78 kB │ gzip:     0.44 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/enumControls-CmP8rgSn.js                     0.98 kB │ gzip:     0.46 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/colorControls-DtnYUlm7.js                    1.53 kB │ gzip:     0.83 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/typographyControls-DjwvyfEY.js               1.68 kB │ gzip:     0.87 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/controlPrimitives-BaL9IUH6.js                3.15 kB │ gzip:     1.36 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/showcasePreviewPrimitives-DMIObTHH.js        5.22 kB │ gzip:     1.77 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/paint.surface.v1-VMZCtxXm.js                 6.45 kB │ gzip:     2.64 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/channelHubPreviewPrimitives-DVwwmaXY.js      8.32 kB │ gzip:     2.50 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/readerPreviewPrimitives-CtbtDE5p.js         12.02 kB │ gzip:     3.55 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/DraftPreviewRoute-BA9PqmoU.js               15.30 kB │ gzip:     5.46 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/DesignStudioRuntime-Bv1YDpKP.js            209.21 kB │ gzip:    59.57 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/vendor-CuGBtBo0.js                         892.37 kB │ gzip:   250.71 kB
+../../../Users/Joshua/AppData/Local/Temp/rora-c7-delete-compile-20261009/assets/index-D9Ciwsad.js                        4,251.68 kB │ gzip: 1,148.97 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 37.40s

@@ -1,3 +1,21 @@
+# C7 Android repair: replacement-source rerun update
+
+**PREPARED — NOT EXECUTED.** Replacement source `caf423b2f4fd4d6ab202467500c793b26f311a9c`, full frontend `c43f4b6af183179ccd8f2703d412b3c85bf73e14`, supersedes `fbcc339470634ec16e63d8c65810fe6a70dbcc69`. IOS-REVIEW-DELETE-CHECKPOINT is corrected locally; matching iMac re-review and the agreed combined candidate remain required. pr-10/R1 is unchanged. No physical checks, watcher, send or installation starts from this publication.
+
+Current correction report: `C:/rw/c7reconnect/docs/reports/codex-c7-delete-checkpoint-2026-10-09.md`. Current source receipt: `docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json`. The JSON plan now names the replacement. The original preparation below is retained as history; its fbcc3394 identity is superseded.
+
+## R-REMOVE expansion
+
+Alongside acknowledged deletion/restart, cover failed/repeated removal and truthful Main confirmation feedback; preserve original operation/snapshot; distinguish unattempted, server-cancelled, accepted and unknown outcomes; block Send while cleanup is pending. Exercise timeout/late completion, newer draft writes, cancellation during checkpoints and late status responses without resurrection. A committed server result must remain committed if a subsequent lookup fails. Account-generation transitions remain in their authorized C7-S scope.
+
+Use a safe isolated native-origin fault seam if available; never corrupt actual private data or fill phone storage. Unobservable boundaries stay NOT RUN. Existing local real-transaction/Main tests are evidence, not physical certification. Group owner file/keyboard/motion/error-observation actions when the named window starts.
+
+All ten prepared cases remain NOT RUN. Incoming video remains on hold; photo312 stays closed; historical0947aa67/20dcb1ce are never replayed.
+
+---
+
+## Original preparation record (superseded source identity)
+
 # C7 Android repair: affected physical rerun preparation
 
 **PREPARED — NOT EXECUTED.** Coordinator received repair source and routed it for final iMac review; server is preparing integration. This update authorizes preparation, not an installation, watcher or incoming-video send. No device command, build, baseline suite, production action or test traffic was run for this preparation.
