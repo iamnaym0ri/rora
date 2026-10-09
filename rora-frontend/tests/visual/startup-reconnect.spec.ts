@@ -36,3 +36,55 @@ for (const answer of ["active", "banned", "anonymous"] as const) {
     expect(probes).toBe(before + 1);
   });
 }
+
+// Android reports online before the new network can necessarily reach /me.
+// One failed first reconnect must not strand the cold unavailable screen.
+for (const answer of ["active", "banned", "anonymous"] as const) {
+  test(`reconnect tolerates a transient first probe and respects ${answer}`, async ({ page }) => {
+    await mockAuthenticatedApi(page);
+    let reconnect = false;
+    let attempts = 0;
+    await page.route("**/rora/main/me", async (route) => {
+      if (!reconnect || ++attempts === 1) return route.abort("internetdisconnected");
+      if (answer === "banned") return route.fulfill({ status: 403, json: { code: "account_banned" } });
+      if (answer === "anonymous") return route.fulfill({ status: 401, json: { code: "not_authenticated" } });
+      return route.fulfill({ json: { user: { id: 1001, username: "visual_user", display_name: "Visual User" } } });
+    });
+    await page.goto("/main/verses");
+    await expect(page.getByRole("heading", { name: "Rora can’t be reached", exact: true })).toBeVisible();
+    reconnect = true;
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await expect.poll(() => attempts, { timeout: 8000 }).toBe(2);
+    if (answer === "active") await expect(page.getByRole("button", { name: "Messages", exact: true })).toBeVisible();
+    if (answer === "banned") await expect(page.getByRole("heading", { name: "This account is permanently closed" })).toBeVisible();
+    if (answer === "anonymous") await expect(page).toHaveURL(/\/login/);
+    await page.waitForTimeout(2500);
+    expect(attempts).toBe(2);
+  });
+}
+
+test("an unreachable reconnect stops retrying within its bounded budget", async ({ page }) => {
+  await mockAuthenticatedApi(page);
+  await page.clock.install();
+  let reconnect = false;
+  let attempts = 0;
+  await page.route("**/rora/main/me", async route => {
+    if (reconnect) attempts += 1;
+    return route.abort("internetdisconnected");
+  });
+  await page.goto("/main/verses");
+  await expect(page.getByRole("heading", { name: "Rora can’t be reached", exact: true })).toBeVisible();
+  reconnect = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect.poll(() => attempts).toBe(1);
+  for (const [advance, count] of [[2100, 2], [5100, 3], [10100, 4]]) {
+    // Let each aborted request settle before advancing its next backoff.
+    await page.waitForTimeout(100);
+    await page.clock.fastForward(advance);
+    await expect.poll(() => attempts).toBe(count);
+  }
+  await page.clock.fastForward(60000);
+  expect(attempts).toBe(4);
+  await expect(page.getByRole("heading", { name: "Rora can’t be reached", exact: true })).toBeVisible();
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+});
