@@ -1,0 +1,46 @@
+{
+  "reason": "Full frontend tree equals tested C; eight server-only historical test/config sources are preserved verbatim outside that tree. Restore their original locations in an isolated historical test worktree if replaying them.",
+  "sourceProduction": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+  "files": [
+    {
+      "original": "rora-frontend/playwright.c0-review.config.ts",
+      "preserved": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.c0-review.config.ts",
+      "sha256": "b1be5487a5c444c81c66ef22a49329d9fc5fd7001d4a6af86c13f3af68ae75dc"
+    },
+    {
+      "original": "rora-frontend/playwright.product-readiness.config.ts",
+      "preserved": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.product-readiness.config.ts",
+      "sha256": "f0beb219c64024fcb8fb012171caebd0ce5edfc9a31310eb2920ce3a433af626"
+    },
+    {
+      "original": "rora-frontend/playwright.product-realtime.config.ts",
+      "preserved": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.product-realtime.config.ts",
+      "sha256": "e591b41c71490f3901b2e5b8832c84b5093b2adac4258a249d0a8c96e8ef3f55"
+    },
+    {
+      "original": "rora-frontend/playwright.step0-live.config.ts",
+      "preserved": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.step0-live.config.ts",
+      "sha256": "fa1e6220b75fdc60975252ab09ba98178f34597352c5d5706f3869605c2ccb9d"
+    },
+    {
+      "original": "rora-frontend/playwright.step0.config.ts",
+      "preserved": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/playwright.step0.config.ts",
+      "sha256": "570de762f827db8118962be4b54f7e7c0db465d756de8b9e96cb9ff6b5c5e73c"
+    },
+    {
+      "original": "rora-frontend/src/main/contracts/c0MessagingIntegration.test.mjs",
+      "preserved": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/src/main/contracts/c0MessagingIntegration.test.mjs",
+      "sha256": "017d23b39d39308e2f9d4c57f90709f893fb3b2efdff2ecfa49ce3f822d8db25"
+    },
+    {
+      "original": "rora-frontend/tests/visual/main-composer-c0.spec.ts",
+      "preserved": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/tests/visual/main-composer-c0.spec.ts",
+      "sha256": "edacbbeebb65e58f700f3e95791e044a2b24e83df11b238ad3e59a3566dafd6e"
+    },
+    {
+      "original": "rora-frontend/tests/visual/main-retirement-c4.spec.ts",
+      "preserved": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r1/preserved-server-only-frontend-tests/rora-frontend/tests/visual/main-retirement-c4.spec.ts",
+      "sha256": "7d5d1cb3025388ab8b35ccebea4bb7650746a922c91d925e238d458cd879b8e3"
+    }
+  ]
+}

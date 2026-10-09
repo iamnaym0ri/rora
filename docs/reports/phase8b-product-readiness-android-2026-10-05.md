@@ -5,7 +5,7 @@ Android Claude assignment (`docs/parking.md`, 5 Oct 2026, 14:52–14:54 Chicago)
 `phase8b-product-readiness-android-2026-10-05-evidence/`. **Status file:** `docs/mobile/product-readiness/android-status.json`.
 **Owner copy:** `C:\Users\Joshua\Downloads\roraDev\2026-10-05-phase8b-main-closure-android\`.
 
-**Status: LIVING REPORT, checkpoint 8 (7 Oct). Stage 2 (Main): W-A done; C6 published for the coordinated integration as `0bed06c2` (§8), not installed; W-M Android segment under way on C5 (§9). Not `MAIN_ANDROID_READY`. Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
+**Status: LIVING REPORT, checkpoint 12 (8 Oct). Codex takeover orientation complete; C7 integration and acceptance pending. A16 pr-9 APK/signer/assets and USB WebView debugging verified; API still `ae721153`. No device window active in this session. Current baseline and task list: [C7 report](codex-c7-android-main-media-closure-2026-10-08.md). Earlier sections preserve historical evidence; their sequencing is superseded by the current C7 brief. Not `MAIN_ANDROID_READY`. Checkpoint 2 was written at 22:24Z, not "22:30Z" as its header said.**
 
 Statuses: PASS, FAIL, NOT RUN, DEPENDENCY HOLD, PLATFORM LIMIT. Tiers: *live* (real server, real app on the A16),
 *harness* (an answer injected through DevTools before the server; the case says which), *unit/contract* (node).
@@ -397,7 +397,7 @@ held; an expired token substituted).
 | 5 natural expiry | **PASS** | token 3,290 s old: one POST, 409, the app re-read by itself and said in place "Your inbox was out of date, so nothing was dismissed. It's up to date now."; the renewed Dismiss went under the current snapshot, 200 |
 | 6 read elsewhere (website) | **PASS** | the A16 untouched (Feed, inbox closed, conversation never on screen, 0 POSTs): Messages 1 (16:16:38Z), 2 (16:16:46Z), cleared 16:17:48Z, about a second after the owner read the conversation as mr.jj on the website (`index-u7rCeL4Q.js`); server `dm:2` read, Messages 0 |
 | 7a peer changes, conversation open | **PASS; F-WA7a** | P1 (269) appeared 16:21:09Z, its edit 16:22:10Z, its deletion 16:25:06Z, P2 (270) 16:26:48Z, each in place without reopening; the loaded history (108–110 rows) never collapsed; the reader at the bottom followed. **F-WA7a:** after the open conversation read P2 (server 0 by 16:27:21Z), the A16's Messages badge said "1 unread" until the app's own refresh at 16:28:10Z (~80 s) |
-| 7b shared Verse link, then Back | **FAIL (known gap, confirmed worse): F-WA7b** | from conversation 2 (172 rows, reading message 22) the shared card (message 23) opened `/verse/aesthetics/feed?focusPostId=1380` ("Open post"); the first hardware Back **minimized Rora** (`wm_task_moved` 16:28:59.66Z, launcher resumed); Rora was brought back to the front afterwards (same process, no restart) |
+| 7b shared Verse link, then Back | **FAIL (known gap, confirmed worse): F-WA7b** | from conversation 2 (172 rows, reading message 22) the shared card (message 23) opened `/verse/aesthetics/feed?focusPostId=1380` ("Open post"); the first hardware Back **minimized Rora** (`wm_task_moved` 16:28:59.66Z, launcher resumed); Rora was brought back to the front afterwards (same process, no restart). *7 Oct correction: the minimizing came from the harness's history entry without an index (§10); the gap that stands on C5 is Back without the conversation or its place* |
 | G two-sender group | **PASS** | group 209 `[8B test] WA1 G` (28, 30, 54): one row "@iamnaym0ri and @rora · 2 new messages", unread 2, both senders, badges 2/2, 0 POSTs. Setup: the A16's create sheet missed @iamnaym0ri's row at the moment of picking and the script created the group with @rora only (script now stops on a missing pick); @iamnaym0ri was added through the app's own flow (Conversation details › Group details › Invite more friends › Add, 200). A raw invite request without the app's CSRF header was refused 403 and changed nothing |
 | end | `W_A_DONE` 16:38Z | conversations closed on the A16 (Feed); no Android automation after this; accounts as before |
 
@@ -410,7 +410,7 @@ held; an expired token substituted).
   page when the rows land). Fix prepared (`helper/inbox-swipe` `cfce9716`, report `1c82265a`; reproduced in headless
   Chrome; 224/224). To review, then the phone check the report describes (cold start, fresh sections).
 - **F-WA7a** the Messages badge stays stale up to ~80 s after the open conversation reads a new message. Open.
-- **F-WA7b** Back from a shared Verse post opened in a DM exits Rora. Fix prepared (`8ca9fb88`, in `a60312e6`); rerun 7b.
+- **F-WA7b** Back from a shared Verse post opened in a DM exits Rora. Fix prepared (`8ca9fb88`, in `a60312e6`); rerun 7b. *7 Oct: the exit came from the harness (§10); fixed on pr-9, with the view 126 px off.*
 - **Owner request (during 7a):** DM edit UI: the "edited" badge at the end of the message text (not on its own line
   above, which also shifted the A16's view by 22 px on the edit); the edit UI black (no blue tint); Cancel a subtle
   red, Save a subtle green.
@@ -475,5 +475,126 @@ operation rule when `0001` restructures the queue; reconcile C6's "Delete messag
 Briefs: `phase8b-product-readiness-android-2026-10-05-evidence/imac-brief-iphone-send-failure-2026-10-06.md`,
 `phase8b-product-readiness-android-2026-10-05-evidence/server-brief-dm-video-media-not-found-2026-10-06.md`.
 
+## 10. C6 integration installed on the A16 (7 Oct): pr-9 = `301af7af1c93cc6fc9a152dbb9da6d00ee80245c`
+
+**Source.** `origin/server/c6-integration` `301af7af` = the server's media-safety client (`server/c6-media-admission`
+`fd6aad99`) merged into our published C6 (`490eeb24`). Reviewed here before taking it: its three overlap answers (F-WA1
+settles by operation id, with `settledSendIdsRef` for several sends in flight; Delete message and Remove from this
+phone are one action; the sender's held media shows the server's state, a bare 404 never "review") and the fixes it
+made during the integration. `android/phase8b-device-testing` was fast-forwarded to it (`490eeb24..301af7af`, nothing
+else); all three `vercel.json` keep `git.deploymentEnabled: false`. Re-run on this tree after the install:
+`test:account-state` 265/265, `test:mobile` 202 pass (3 Mac-only skipped), C6's contract files 22/22
+(`c6MessagesPolish` 7, `sharedContentReturn` 4, `defaultTextFit` 4, `messagesSendReconcile` 7), legal guard 2/2; the
+APK's `build:mobile` ran `vite build` and the private-data-plane bundle assertion.
+
+**Build pr-9.** APK SHA-256 `d883440282962233bc5c802b70df10d7108f29085da9aa3eeea484bd6a0c873f`, 25,051,202 B, laptop debug signer `2883ac87…1556`, 1.0.0 (2), installed in place
+(app data kept) 7 Oct 20:57:06Z; installed APK = built; web assets 159, digest `13d1fcb9…0786` = synced; cold start 1.22
+s, account 30, registration 200 protocol 2 with display credential, tag `1a9835e1`, binding active
+(`runs/c6/launch-pr-9.json`).
+
+**Checks on the A16 against the current server (`256b58db`, before the media-safety release):**
+
+| Area | Result |
+|---|---|
+| Composer | Attachment sheet: Take photo / Choose photos or videos / Choose files; the DM accept list is images and video only (server D-010: JPEG, PNG, WebP, GIF, MP4, WebM, QuickTime) |
+| Pending media | A test photo: pending at 0.45 s → sent at 1.99 s → shown 96×96 (ProtectedImage) at 2.9 s; one server copy (283). Earlier DM pictures 237, 251 and 274 are now **shown** (C5: "Image unavailable"). Held video 278: **"Awaiting review"**, with no player, picture or link (`runs/c6/media-display.json`, `photo-send.json`) |
+| Text sending | Answer cut (`rst`) and late answer: pending → sent with **never two copies** (C5 doubled for 0.9 s), one server copy each (279, 280); deliberate twins stay two (281, 282) (`runs/c6/1-*.json`) |
+| Recovery | A refused send (413 at the request stage): "Not sent · File too large. Tap to try again", kept as an `unsent:` row (no queued action) through another conversation, leaving Messages, and a restart; **never sent by itself**, no server copy. Delete message, then Confirm delete in the same menu, removes it and its row; nothing sent (`runs/c6/recovery-refused.json`) |
+| F-WA7b shared Verse link, then Back | From a cold start through the app's own navigation: one Back returns to the conversation with the same 182 rows, Rora in front (`7b-shared-return-clean.json`). Residual: the view comes back 126 px further down (scrollTop 3508 → 3634) |
+| F-WA3 inbox swipes at 1.3 s | Two cold-start runs: 39 of 40 section swipes landed, every first visit included (C5 lost 2 of 6), and 8 of 8 swipes past either end stayed put (no wrap); an edge start was ignored, a slow short drag settled back, a vertical swipe scrolled within the section, every tab tap selected, 0 inbox POSTs. The one miss (returning to Mentions, first run, untraced) did not recur in a traced rerun of 30 swipes (`swipes-trace-1300.json`: every touch started inside the list and received 3–10 moves, and no list was replaced under a finger). Cause not established; kept as a watch item |
+
+**Harness correction (7 Oct).** In W-A 7b on C5 (§7: "the first hardware Back minimized Rora") and in the first try on
+pr-9 (`runs/c6/7b-shared-return.json`), the minimizing came from this harness. It reached the conversation with
+`history.pushState({}, …)`, an entry with no React Router index. React Router's next push then wrote `idx: NaN`, and
+`historyBackAction` treats a numeric index that is not above 0 as the start of history (`NaN > 0` is false), so Back
+minimized Rora. The C5 gap itself (Back lands without the conversation or its place) stands; on pr-9 the clean run
+shows it fixed. The script now navigates through the app.
+
+Product hardening for the next batch: treat a non-finite index like no index (`Number.isFinite`). The app needs this
+too: the self-Verse back guard (`verseNav.jsx`) pushes an entry without an index, so a later push there carries NaN.
+
+**Incident (owner action).** During the delete test, a long-press on the test message's text started Android's text
+selection, and a tap then hit the selection toolbar's email shortcut. That opened Gmail compose on the phone's
+Google account, with the word "refused" (from the test cue) in the body and no recipient. Nothing was sent. The compose
+screen was closed; Gmail may have kept it as a draft, so please delete it if present.
+
+**Readiness for the production media tests (handoff A1–A9).** The A16 runs the integration candidate, and its client
+behaviour holds against the current server. It is ready once the server releases the media-safety backend and the
+iPhone runs the same commit.
+
+Still to run on pr-9:
+- with the owner: W-M M1 (TalkBack) and M4 (a call), and the visual check of the edit UI and the down button;
+- by this track: the camera-restore device test (F-WM2a).
+
+## 11. Live media window, Android side (7 Oct): production `ae721153`, A16 pr-9 = `301af7af`
+
+**Gate.** The server released media safety (`ae721153`: server = tested `a6c22217`, website client = `301af7af`) and the
+coordinator opened the window. The A16 checks:
+- The live API's `/health` reports `deployedSha` `ae7211531cbb…`.
+- `main`'s client source differs from the A16's `301af7af` only by a new test file.
+- The A16's binding is active and phone notifications are on.
+
+**Setup.**
+- **Conversation:** a new DM **210**, mr.jj (30) → @rora (54), whose side is the website. It was started with Rora's
+  own contact search (23:07:10Z).
+- **Test media,** made for the window and benign, recorded by digest only:
+  - JPEG 86,239 B (`92dd8d68…`);
+  - WebM 177,992 B (`9dc0f6d8…`; VP8, 6 s test pattern);
+  - MP4 346,789 B (`7c1d56da…`), recorded on the A16 (H.264, 6.5 s). Its frames were checked first: the test pattern,
+    the player and status-bar icons only;
+  - a second JPEG for the offline case, 159,472 B (`9ad3ab70…`).
+- **Driving:** every case was driven through Rora's own UI with real taps (`scripts/mw-case.mjs`, `mw-common.mjs`).
+- **Window:** opened 23:07:06Z; the Android-driven cases ended 23:43:45Z.
+
+| Case | Result |
+|---|---|
+| A2 photo | **PASS.** 287: pending → "Sending…" (2.2 s) → "Checking media…" (4.3 s) → shown 1600×1200 (9.0 s); one server copy; admission → visible 4.77 s |
+| A3 video (picker) | **Released automatically; plays.** MP4 288: 19.3 s admission → visible, playable 25.1 s after the tap. WebM 290: 18.4 s, playable at 22.2 s. **Defect F-MW2 (server):** the sender saw "Awaiting review" during the automatic check (288: 6.6–23.3 s), because conversation reads drop `_moderation.admission` (brief §1) |
+| A5 playback (the A16) | **PASS.** 288 and 290 play from a real tap; a seek to 60% fires `seeked` and plays on; the API answers 206 with `Content-Range`. Save opens Rora's Export panel, which downloads the file; "Share or save a copy" opens Android's share sheet, closed with nothing saved. The recipient side on the website is the owner's check |
+| A6 text while media is checked | **PASS.** 289 was sent 3.9 s after the MP4, while the MP4 was checked; sent in 1.2 s, never waiting for the video |
+| A6 restart | **PASS.** Rora was stopped and relaunched while 290 was checked: one row, nothing resent, released and playable |
+| A6 Remove | **PASS.** A media send held on the phone before it left (its POST never reached the server), then Rora restarted. The row said "Pick the same file again to finish sending, or remove it." Remove from this phone → Confirm delete: cancel 200 `cancelled`, the row gone, the caption back in the composer, no server copy |
+| A6 offline and reconnect | **PASS.** 292 stayed pending, never "sent", through 11 s offline. After reconnecting it was sent once under the same operation, released after 2.95 s and shown |
+| Screening reuse (same user, identical file) | Photo 2.31 s (new: 2.95–4.77 s); WebM 4.26 s (new: 18.39 s) |
+| A7 | @rora on the website as recipient: the server correlates its records (ids in the brief). The A16 as recipient: waits for the owner's sends from the website (the A16's push watcher is running) |
+| A8 (278) | Waits for an authorized reviewer (held-media queue). 278 still reads `quarantined` / `under_review_notice` |
+
+The sender saw each release 1.6–2.2 s after the server's `visibleAt`, so even a 2.3 s check flashed "Checking media…".
+The server's clock ran 1.56–2.13 s ahead of the laptop. Timings, ids and operations for the server are in
+`phase8b-product-readiness-android-2026-10-05-evidence/server-brief-media-window-2026-10-07.md`.
+
+**F-MW1, a client defect: prepared, not installed.**
+- **Seen:** a text sent by a real tap showed two pending rows for about a second, the pending row (`tmp_…`) and the
+  journal's copy (`tmp_saved_<op>`). The server stored one copy. A/B: 293 by a script click showed one row; 294 by a
+  real tap showed two.
+- **Cause:** `sendMainMessage` writes the submission's journal row (`prepare`) before its job joins the queue. A real tap
+  renders inside its own event, in between, so the saved-submission recovery effect took the screen's own new
+  submission for one left by an earlier session. The retry of a kept refusal had the same gap. The earlier pr-9 send
+  cases pressed Send with a script click and could not see it.
+- **Fix:** on local `android/c7-mw-fixes` `20bfa8ee`, together with `5099ed31`, the planned hardening of Back against
+  `idx: NaN`.
+  - Contract tests 268/268, including replay tests that fail without the fix; mobile 203 passed, 3 skipped; legal guard
+    2/2; mobile build and bundle assertion pass.
+  - Not published or installed until the next coordinated batch.
+
+**Still to do with the owner.**
+1. On the website as @rora: open the conversation from mr.jj; its photos show and videos 288, 290 and 295 play (A5,
+   recipient side).
+2. With the A16 in the background: send a photo, then a short video, from the website to mr.jj. The watcher records the
+   pushes (none before release, exactly one each after) (A7 on a phone).
+3. Then the A16 opens the received media (A5, Android recipient side).
+
 Owner cleanups still open from earlier rounds: discard the unsent "Shared from Rora" compose in iOS Mail (iMac) and any
 "[8B test] share check" Gmail drafts on the A16.
+
+## 12. Codex takeover orientation (8 Oct)
+
+See [the C7 takeover and closure report](codex-c7-android-main-media-closure-2026-10-08.md) and its adjacent evidence.
+Read current Android/iPhone/server handoffs and contracts; fetched refs normally; preserved local C7 work and owner
+files. Independently verified installed pr-9 APK, debug signer and web assets, and connected to the running Rora WebView
+over USB for a harmless evaluation. Public API `/health` still reports `ae721153`.
+
+C7 integration is next: local F-MW1/Back hardening plus iOS F-I1/F-I2. The iPhone already runs T2 with its two fixes;
+old instructions to reinstall C6 or repeat A1 are superseded. No C7 server candidate receipt was available after fetch.
+The two zero-event Android A7 receipts are already tracked and remain inconclusive. No messages, installations or
+runtime changes were made during orientation; Main/media and beta readiness remain open.

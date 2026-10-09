@@ -53,12 +53,15 @@ export default function Protect({ children }) {
 
     const offlineBanner = decision.banner === "offline";
     const quietOffline = offlineBanner && serverNoticesHidden();
+    // Cold-start failures have no warm-session banner. Reuse the same
+    // coalesced /me retry on reconnect; its answer still owns every gate.
+    const retryOnReconnect = quietOffline || decision.kind === GATE.OFFLINE;
     useEffect(() => {
-        if (!quietOffline) return undefined;
+        if (!retryOnReconnect) return undefined;
         const retry = () => { void retryAccountState(); };
         window.addEventListener("online", retry);
         return () => window.removeEventListener("online", retry);
-    }, [quietOffline, retryAccountState]);
+    }, [retryOnReconnect, retryAccountState]);
 
     if (decision.kind === GATE.LOADING) {
         return <LoadingState fullScreen />;

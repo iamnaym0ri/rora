@@ -157,6 +157,8 @@ function messages(app) {
   const { journal, unsent, account } = app;
   const queue = [];
   const failedSends = new Map();
+  // preparingScopesRef: submissions this screen is saving (row written, job not queued yet).
+  const preparing = new Set();
   let rows = [];
   let selected = null;
   let retries = 0;
@@ -274,7 +276,7 @@ function messages(app) {
     let queued = false;
     for (const { scope, row: left } of saved(threadId)) {
       const owned = (job) => job.actions?.scope === scope;
-      if (keptOps.has(String(left.id)) || queue.some(owned) || [...failedSends.values()].some(owned)) continue;
+      if (keptOps.has(String(left.id)) || preparing.has(scope) || queue.some(owned) || [...failedSends.values()].some(owned)) continue;
       const actions = handle(scope);
       if (left.state === "confirmed") { actions.clear(); continue; }
       const fields = Array.isArray(left.snapshot?.fields) ? Object.fromEntries(left.snapshot.fields) : left.snapshot?.fields || {};
@@ -314,8 +316,12 @@ function messages(app) {
       show(mergeById([...server, ...liveSendRows(jobs(), threadId)]));
       return leftover(threadId);
     },
-    /** sendMainMessage (saved first, then the composer is cleared), then its queue. */
-    async send(threadId, text, files = [], { giveUpAfter = null } = {}) {
+    /**
+     * sendMainMessage (saved first, then the composer is cleared), then its queue.
+     * `whileSaving` runs between the journal's new row and the job joining its
+     * queue: where a real tap renders, inside its own event (F-MW1).
+     */
+    async send(threadId, text, files = [], { giveUpAfter = null, whileSaving = null } = {}) {
       const optimisticId = `tmp_${++typed}`;
       const row = {
         id: optimisticId, threadId, senderId: account, body: text || "[attachment]", createdAt: new Date(Date.now() + typed).toISOString(), pending: true,
@@ -330,26 +336,32 @@ function messages(app) {
         files.forEach((d) => payload.append("attachments", d.file, d.name));
       }
       const actions = forSubmission(threadId, optimisticId);
+      preparing.add(actions.scope);
       await actions.prepare(payload);
+      if (whileSaving) await whileSaving({ leftover: () => leftover(threadId), rows: () => rows });
       queue.push({ optimisticId, threadId, payload, files, row, actions, giveUpAfter });
+      preparing.delete(actions.scope);
       await drain();
       return optimisticId;
     },
     /** retryFailedMainMessage: the row's tap. */
-    async tap(id) {
+    async tap(id, { whileSaving = null } = {}) {
       const job = failedSends.get(String(id));
       if (!job || job.final) return false;
       const sameOperation = Boolean(job.recovering && job.actions);
       let actions = job.actions;
       if (!sameOperation) {
         actions = forSubmission(job.threadId, `${id}_r${++retries}`);
+        preparing.add(actions.scope);
         await actions.prepare(job.payload);
+        if (whileSaving) await whileSaving({ leftover: () => leftover(job.threadId), rows: () => rows });
       }
       failedSends.delete(String(id));
       if (job.refused) unsent.drop(account, job.threadId, id);
       const retried = { pending: true, failed: false, failUnknown: false, failLabel: null, createdAt: new Date().toISOString() };
       show(rows.map((row) => (row.id === id ? { ...row, ...retried } : row)));
       queue.push({ ...job, actions, recovering: sameOperation, attempt: 0, row: job.row && { ...job.row, ...retried } });
+      preparing.delete(actions.scope);
       await drain();
       return true;
     },
@@ -722,6 +734,52 @@ test("what is kept: words, reply, GIF and file names, and a GIF or text message 
   assert.equal(gone.failRetry, false);
 });
 
+// F-MW1 (8B media window, A16 on 301af7af, runs/mw1/09-f-mw1-dup-ab.json): a text
+// sent by a real tap showed two pending rows for about a second ("tmp_…" and
+// the journal's "tmp_saved_…"); the same text sent by a script click showed
+// one. A real tap renders inside its own event: the journal's new row is
+// written (prepare) and the recovery effect runs before the job is queued, so
+// the effect took this screen's own new submission for one left by an earlier
+// session. The server stored one copy either way.
+test("a text sent by a real tap is one row while it is saved: the recovery effect leaves this screen's own new submission alone", async () => {
+  const device = phone();
+  const screen = messages(device.launch());
+  await screen.open(THREAD, HISTORY);
+  const text = "[8B test] MW dup tap 232746";
+  const whileSaving = [];
+  await screen.send(THREAD, text, [], {
+    whileSaving: async ({ leftover, rows }) => {
+      await leftover();
+      whileSaving.push(rows().filter((row) => row.body === text).map((row) => String(row.id).replace(/\d+$/, "N")));
+    },
+  });
+  assert.deepEqual(whileSaving, [["tmp_N"]], "one row, never a tmp_saved_ copy beside it");
+  assert.deepEqual(states(screen, text), ["sent"]);
+  assert.equal(device.server.posts.length, 1);
+  assert.equal(device.server.copies(text).length, 1);
+  assert.deepEqual(device.keys(), []);
+});
+
+test("a kept refusal retried by a real tap is one row while its new submission is saved", async () => {
+  const device = phone();
+  const screen = messages(device.launch());
+  await screen.open(THREAD, HISTORY);
+  device.server.refuse(() => answered(413, { message: "File too large" }));
+  await screen.send(THREAD, CUE);
+  assert.deepEqual(states(screen, CUE), [REFUSED]);
+  device.server.refuse(null);
+  const whileSaving = [];
+  assert.equal(await screen.tap(idOf(screen, CUE), {
+    whileSaving: async ({ leftover, rows }) => {
+      await leftover();
+      whileSaving.push(rows().filter((row) => row.body === CUE).length);
+    },
+  }), true);
+  assert.deepEqual(whileSaving, [1]);
+  assert.deepEqual(states(screen, CUE), ["sent"]);
+  assert.equal(device.server.copies(CUE).length, 1);
+});
+
 // ── The wiring lives inside the component; these stop a later edit quietly
 // undoing it. ────────────────────────────────────────────────────────────────
 
@@ -764,7 +822,7 @@ test("a Not sent message is never posted by itself: there is no slot to free, an
   assert.doesNotMatch(section, /resolveHeldSlot/);
   assert.match(deliver, /if \(decision\.action === "stop" \|\| decision\.action === "slot-taken"\) \{/);
   assert.match(leftover, /const keptOps = new Set\(unsentSends\.list\(user\.id, selectedThreadId\)\.map\(\(entry\) => entry\.op\)\.filter\(Boolean\)\);/);
-  assert.match(leftover, /if \(keptOps\.has\(String\(row\.id\)\) \|\| sendQueuesRef\.current\.has\(owned\) \|\| \[\.\.\.failedSendsRef\.current\.values\(\)\]\.some\(owned\)\) continue;/);
+  assert.match(leftover, /if \(keptOps\.has\(String\(row\.id\)\) \|\| preparingScopesRef\.current\.has\(scope\) \|\| sendQueuesRef\.current\.has\(owned\) \|\| \[\.\.\.failedSendsRef\.current\.values\(\)\]\.some\(owned\)\) continue;/);
   assert.match(adopt, /const recovering = Boolean\(scope\);/);
   assert.match(adopt, /recovering, refused: true, op: entry\.op, final: gone \|\| entry\.files\.length > 0,/);
   assert.match(leftover, /if \(row\.state === "failed"\) \{[\s\S]*?unsentSends\.keep\(user\.id, selectedThreadId,[\s\S]*?actions\.clear\(\);\s*adoptUnsentSendsRef\.current\?\.\(selectedThreadId\);/);
@@ -792,4 +850,12 @@ test("a stopped message is deleted by one action: nothing is sent, and one the j
   assert.doesNotMatch(remove, /submit|retry\(|axios/, "deleting never sends");
   // There is no second action for the same thing.
   assert.doesNotMatch(section, /removeFailedMainMessage/);
+});
+
+test("a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused", () => {
+  const sendBlock = between("const sendMainMessage = useCallback(async () => {", "// After a restart the journal still has a message's words");
+  assert.match(sendBlock, /preparingScopesRef\.current\.add\(actions\.scope\);\s*try \{\s*await actions\.prepare\(payload\);\s*\} catch \(error\) \{[^}]*?toast\.error\([^\n]*\n\s*preparingScopesRef\.current\.delete\(actions\.scope\);\s*return;/);
+  assert.match(sendBlock, /enqueueMainMessage\(\{ optimisticId, threadId: selectedThreadId, payload, files: pendingFiles, row, actions \}\);\s*preparingScopesRef\.current\.delete\(actions\.scope\);/);
+  assert.match(retry, /preparingScopesRef\.current\.add\(fresh\.scope\);\s*try \{\s*await fresh\.prepare\(job\.payload\);\s*\} catch \(error\) \{\s*toast\.error\([^\n]*\n\s*preparingScopesRef\.current\.delete\(fresh\.scope\);\s*return;/);
+  assert.match(retry, /owned: recoveryOwner\(user\?\.id\), row: job\.row && \{ \.\.\.job\.row, \.\.\.retried \},\s*\}\);\s*preparingScopesRef\.current\.delete\(actions\.scope\);/);
 });

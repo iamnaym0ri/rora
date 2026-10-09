@@ -1,0 +1,493 @@
+{
+ "case": "video",
+ "started": "2026-10-07T23:10:47.124Z",
+ "options": {
+  "thread": "210",
+  "tile": "Video.*5:58",
+  "text-during": "3500"
+ },
+ "steps": [
+  {
+   "at": "23:10:47.527Z",
+   "label": "conversation",
+   "open": "already open"
+  },
+  {
+   "at": "23:10:56.995Z",
+   "label": "chosen in the photo picker",
+   "result": "attached",
+   "tile": "Video taken on Oct 7, 2026 5:58 PM with duration 00:06",
+   "confirm": "Done",
+   "files": 1
+  },
+  {
+   "at": "23:10:57.421Z",
+   "label": "send tapped",
+   "cue": "[8B test] MW A3 video 231056"
+  },
+  {
+   "at": "23:11:01.364Z",
+   "label": "A6 text sent while the media is checked",
+   "cue": "[8B test] MW A3 video 231056 text",
+   "msAfterMediaTap": 3935
+  },
+  {
+   "at": "23:11:01.405Z",
+   "label": "row",
+   "atMs": 4130,
+   "rows": [
+    {
+     "id": "288",
+     "caption": "[8B test] MW A3 video 231056",
+     "state": "sent",
+     "status": "Sending…",
+     "media": "plain chip"
+    },
+    {
+     "id": "tmp_1791414662854_4dyrmc",
+     "caption": "[8B test] MW A3 video 231056 text",
+     "state": "pending",
+     "media": "none"
+    },
+    {
+     "id": "tmp_saved_e3838807-f163-4169-a0ab-b804e2f2fc3a",
+     "caption": "[8B test] MW A3 video 231056 text",
+     "state": "pending",
+     "media": "none"
+    }
+   ]
+  },
+  {
+   "at": "23:11:02.080Z",
+   "label": "row",
+   "atMs": 4805,
+   "rows": [
+    {
+     "id": "288",
+     "caption": "[8B test] MW A3 video 231056",
+     "state": "sent",
+     "status": "Checking media…",
+     "media": "plain chip"
+    },
+    {
+     "id": "tmp_1791414662854_4dyrmc",
+     "caption": "[8B test] MW A3 video 231056 text",
+     "state": "pending",
+     "media": "none"
+    },
+    {
+     "id": "tmp_saved_e3838807-f163-4169-a0ab-b804e2f2fc3a",
+     "caption": "[8B test] MW A3 video 231056 text",
+     "state": "pending",
+     "media": "none"
+    }
+   ]
+  },
+  {
+   "at": "23:11:02.400Z",
+   "label": "row",
+   "atMs": 5125,
+   "rows": [
+    {
+     "id": "288",
+     "caption": "[8B test] MW A3 video 231056",
+     "state": "sent",
+     "status": "Checking media…",
+     "media": "plain chip"
+    },
+    {
+     "id": "289",
+     "caption": "[8B test] MW A3 video 231056 text",
+     "state": "sent",
+     "media": "none"
+    }
+   ]
+  },
+  {
+   "at": "23:11:03.861Z",
+   "label": "row",
+   "atMs": 6586,
+   "rows": [
+    {
+     "id": "288",
+     "caption": "[8B test] MW A3 video 231056",
+     "state": "sent",
+     "status": "Awaiting review",
+     "media": "plain chip"
+    },
+    {
+     "id": "289",
+     "caption": "[8B test] MW A3 video 231056 text",
+     "state": "sent",
+     "media": "none"
+    }
+   ]
+  },
+  {
+   "at": "23:11:20.544Z",
+   "label": "row",
+   "atMs": 23269,
+   "rows": [
+    {
+     "id": "288",
+     "caption": "[8B test] MW A3 video 231056",
+     "state": "sent",
+     "media": "video ready rs0"
+    },
+    {
+     "id": "289",
+     "caption": "[8B test] MW A3 video 231056 text",
+     "state": "sent",
+     "media": "none"
+    }
+   ]
+  },
+  {
+   "at": "23:11:22.333Z",
+   "label": "row",
+   "atMs": 25058,
+   "rows": [
+    {
+     "id": "288",
+     "caption": "[8B test] MW A3 video 231056",
+     "state": "sent",
+     "media": "video ready rs4 6.5s"
+    },
+    {
+     "id": "289",
+     "caption": "[8B test] MW A3 video 231056 text",
+     "state": "sent",
+     "media": "none"
+    }
+   ]
+  },
+  {
+   "at": "23:11:24.822Z",
+   "label": "server copies (expected one each)",
+   "media": [
+    {
+     "id": 288,
+     "createdAt": "2026-10-07T23:11:00.915+00:00",
+     "visibleAt": "2026-10-07T23:11:20.213956+00:00",
+     "admission": null,
+     "moderationState": "visible",
+     "viewerVisibility": "full",
+     "attachments": [
+      {
+       "type": "video/mp4",
+       "size": 346789
+      }
+     ]
+    },
+    {
+     "id": 289,
+     "createdAt": "2026-10-07T23:11:03.53+00:00",
+     "visibleAt": "2026-10-07T23:11:03.53+00:00",
+     "admission": null,
+     "moderationState": "visible",
+     "viewerVisibility": "full",
+     "attachments": []
+    }
+   ],
+   "text": [
+    {
+     "id": 289,
+     "createdAt": "2026-10-07T23:11:03.53+00:00",
+     "visibleAt": "2026-10-07T23:11:03.53+00:00",
+     "admission": null,
+     "moderationState": "visible",
+     "viewerVisibility": "full",
+     "attachments": []
+    }
+   ]
+  }
+ ],
+ "cue": "[8B test] MW A3 video 231056",
+ "sendTapAt": "2026-10-07T23:10:57.421Z",
+ "settledAt": "2026-10-07T23:11:22.333Z",
+ "network": [
+  {
+   "kind": "post",
+   "method": "POST",
+   "path": "/rora/main/push/installations",
+   "at": "23:10:57.436Z",
+   "type": "XHR",
+   "status": 200,
+   "answeredMs": 501,
+   "serverDate": "Wed, 07 Oct 2026 23:10:59 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 507,
+   "bytes": 1930
+  },
+  {
+   "kind": "send",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "at": "23:10:57.731Z",
+   "op": "e1e18f88",
+   "type": "XHR",
+   "status": 201,
+   "answeredMs": 1997,
+   "serverDate": "Wed, 07 Oct 2026 23:11:01 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 1999,
+   "bytes": 1302,
+   "summary": {
+    "id": 288,
+    "createdAt": "2026-10-07T23:11:00.915+00:00",
+    "visibleAt": null,
+    "admission": {
+     "state": "checking",
+     "since": "2026-10-07T23:11:00.95329+00:00",
+     "reasonCode": null
+    },
+    "moderationState": "soft_hidden",
+    "viewerVisibility": "under_review_notice",
+    "attachments": [
+     {
+      "type": "video/mp4",
+      "size": 346789
+     }
+    ]
+   }
+  },
+  {
+   "kind": "send",
+   "method": "POST",
+   "path": "/rora/main/messages/send",
+   "at": "23:11:01.401Z",
+   "op": "e3838807",
+   "type": "XHR",
+   "status": 201,
+   "answeredMs": 931,
+   "serverDate": "Wed, 07 Oct 2026 23:11:03 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 933,
+   "bytes": 863,
+   "summary": {
+    "id": 289,
+    "createdAt": "2026-10-07T23:11:03.53+00:00",
+    "visibleAt": "2026-10-07T23:11:03.53+00:00",
+    "attachments": []
+   }
+  },
+  {
+   "kind": "thread",
+   "method": "GET",
+   "path": "/rora/main/messages/threads/210",
+   "at": "23:11:02.317Z",
+   "type": "XHR",
+   "status": 200,
+   "answeredMs": 694,
+   "serverDate": "Wed, 07 Oct 2026 23:11:04 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 696,
+   "bytes": 2385,
+   "summary": [
+    {
+     "id": 288,
+     "createdAt": "2026-10-07T23:11:00.915+00:00",
+     "visibleAt": null,
+     "admission": null,
+     "moderationState": "soft_hidden",
+     "viewerVisibility": "under_review_notice",
+     "attachments": [
+      {
+       "type": "video/mp4",
+       "size": 346789
+      }
+     ]
+    },
+    {
+     "id": 289,
+     "createdAt": "2026-10-07T23:11:03.53+00:00",
+     "visibleAt": "2026-10-07T23:11:03.53+00:00",
+     "admission": null,
+     "moderationState": "visible",
+     "viewerVisibility": "full",
+     "attachments": []
+    }
+   ]
+  },
+  {
+   "kind": "thread",
+   "method": "GET",
+   "path": "/rora/main/messages/threads/210",
+   "at": "23:11:02.333Z",
+   "type": "XHR",
+   "status": 200,
+   "answeredMs": 1352,
+   "serverDate": "Wed, 07 Oct 2026 23:11:05 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 1383,
+   "bytes": 1917,
+   "summary": [
+    {
+     "id": 288,
+     "createdAt": "2026-10-07T23:11:00.915+00:00",
+     "visibleAt": null,
+     "admission": null,
+     "moderationState": "soft_hidden",
+     "viewerVisibility": "under_review_notice",
+     "attachments": [
+      {
+       "type": "video/mp4",
+       "size": 346789
+      }
+     ]
+    },
+    {
+     "id": 289,
+     "createdAt": "2026-10-07T23:11:03.53+00:00",
+     "visibleAt": "2026-10-07T23:11:03.53+00:00",
+     "admission": null,
+     "moderationState": "visible",
+     "viewerVisibility": "full",
+     "attachments": []
+    }
+   ]
+  },
+  {
+   "kind": "thread",
+   "method": "GET",
+   "path": "/rora/main/messages/threads/210",
+   "at": "23:11:19.494Z",
+   "type": "XHR",
+   "status": 200,
+   "answeredMs": 932,
+   "serverDate": "Wed, 07 Oct 2026 23:11:21 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 935,
+   "bytes": 1945,
+   "summary": [
+    {
+     "id": 288,
+     "createdAt": "2026-10-07T23:11:00.915+00:00",
+     "visibleAt": "2026-10-07T23:11:20.213956+00:00",
+     "admission": null,
+     "moderationState": "visible",
+     "viewerVisibility": "full",
+     "attachments": [
+      {
+       "type": "video/mp4",
+       "size": 346789
+      }
+     ]
+    },
+    {
+     "id": 289,
+     "createdAt": "2026-10-07T23:11:03.53+00:00",
+     "visibleAt": "2026-10-07T23:11:03.53+00:00",
+     "admission": null,
+     "moderationState": "visible",
+     "viewerVisibility": "full",
+     "attachments": []
+    }
+   ]
+  },
+  {
+   "kind": "media",
+   "method": "GET",
+   "path": "/media/v1/o/<object>",
+   "at": "23:11:20.581Z",
+   "range": "bytes=0-",
+   "type": "Media",
+   "status": 206,
+   "answeredMs": 734,
+   "serverDate": "Wed, 07 Oct 2026 23:11:22 GMT",
+   "contentType": "video/mp4",
+   "contentRange": "bytes 0-346788/346789",
+   "contentLength": "346789",
+   "failed": "net::ERR_ABORTED",
+   "canceled": true,
+   "failedMs": 808
+  },
+  {
+   "kind": "media",
+   "method": "GET",
+   "path": "/media/v1/o/<object>",
+   "at": "23:11:21.386Z",
+   "range": "bytes=327680-",
+   "type": "Media",
+   "status": 206,
+   "answeredMs": 778,
+   "serverDate": "Wed, 07 Oct 2026 23:11:23 GMT",
+   "contentType": "video/mp4",
+   "contentRange": "bytes 327680-346788/346789",
+   "contentLength": "19109",
+   "acceptRanges": "bytes",
+   "doneMs": 780,
+   "bytes": 19761
+  },
+  {
+   "kind": "media",
+   "method": "GET",
+   "path": "/media/v1/o/<object>",
+   "at": "23:11:22.188Z",
+   "range": "bytes=65536-",
+   "type": "Media",
+   "failed": "net::ERR_ABORTED",
+   "canceled": true,
+   "failedMs": 2
+  },
+  {
+   "kind": "thread",
+   "method": "GET",
+   "path": "/rora/main/messages/threads/210",
+   "at": "23:11:23.348Z",
+   "type": "Fetch",
+   "status": 200,
+   "answeredMs": 762,
+   "serverDate": "Wed, 07 Oct 2026 23:11:25 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 765,
+   "bytes": 2602,
+   "summary": [
+    {
+     "id": 288,
+     "createdAt": "2026-10-07T23:11:00.915+00:00",
+     "visibleAt": "2026-10-07T23:11:20.213956+00:00",
+     "admission": null,
+     "moderationState": "visible",
+     "viewerVisibility": "full",
+     "attachments": [
+      {
+       "type": "video/mp4",
+       "size": 346789
+      }
+     ]
+    },
+    {
+     "id": 289,
+     "createdAt": "2026-10-07T23:11:03.53+00:00",
+     "visibleAt": "2026-10-07T23:11:03.53+00:00",
+     "admission": null,
+     "moderationState": "visible",
+     "viewerVisibility": "full",
+     "attachments": []
+    }
+   ]
+  },
+  {
+   "kind": "thread",
+   "method": "GET",
+   "path": "/rora/main/messages/threads/210",
+   "at": "23:11:24.127Z",
+   "type": "Fetch",
+   "status": 200,
+   "answeredMs": 636,
+   "serverDate": "Wed, 07 Oct 2026 23:11:26 GMT",
+   "contentType": "application/json; charset=utf-8",
+   "doneMs": 694,
+   "bytes": 1824
+  },
+  {
+   "kind": "thread",
+   "method": "GET",
+   "path": "/rora/main/messages/threads/210",
+   "at": "23:11:24.661Z",
+   "type": "XHR"
+  }
+ ],
+ "ended": "2026-10-07T23:11:24.827Z"
+}
