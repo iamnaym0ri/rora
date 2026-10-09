@@ -1,0 +1,180 @@
+{
+  "recorded_at_utc": "2026-10-09T19:04:09.518034+00:00",
+  "status": "INDEPENDENT_CHECKS_RETAINED_CLIENT_BLOCKED_BY_IOS_DELETE_CHECKPOINT",
+  "integration_source": "8419ecc2be9cd72ad112a5598f36f5961ac88bd9",
+  "application_runtime_source": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "initial_clean_merge_build_source": "3e0d087bc4017c31cd645f9d801f65af5dec97a0",
+  "later_changes_tests_only": true,
+  "checks": [
+    {
+      "name": "mobile contracts",
+      "command": "npm run test:mobile",
+      "cwd": "rora-frontend",
+      "passed": 205,
+      "failed": 0,
+      "skipped": 3,
+      "skip_reason": "macOS Swift checks unavailable on Linux; exact-C final iMac review required",
+      "evidence": "mobile.log"
+    },
+    {
+      "name": "account contracts",
+      "command": "npm run test:account-state",
+      "cwd": "rora-frontend",
+      "passed": 274,
+      "failed": 0,
+      "evidence": "account-state-corrected.log",
+      "initial_result": {
+        "passed": 273,
+        "failed": 1,
+        "evidence": "account-state.log",
+        "resolution": "Stale source assertion updated for accepted edit exclusion"
+      }
+    },
+    {
+      "name": "legal guard",
+      "command": "node --test backend-logic/tests/legalArtifactGuard.test.mjs",
+      "passed": 2,
+      "failed": 0,
+      "evidence": "legal-test.log"
+    },
+    {
+      "name": "legal fingerprint integrity",
+      "matched": 306,
+      "mismatches": 0,
+      "activation_allowed": false,
+      "evidence": "source-comparison.json"
+    },
+    {
+      "name": "affected ESLint",
+      "status": "PASS",
+      "files": 12,
+      "evidence": "eslint.log"
+    },
+    {
+      "name": "JS/MJS syntax",
+      "status": "PASS",
+      "files": 9,
+      "evidence": "syntax.json"
+    },
+    {
+      "name": "affected Chromium initial selection",
+      "command": "playwright test --config=playwright.c7.config.ts --workers=1 tests/visual/native-journal-durability.spec.ts tests/visual/messages-repick-attached.spec.ts tests/visual/messages-profile-return-history.spec.ts tests/visual/startup-reconnect.spec.ts",
+      "passed": 35,
+      "failed": 1,
+      "evidence": "browser.log",
+      "failure": "Early-jump default poll stopped before completion fallback; repaired test only."
+    },
+    {
+      "name": "bounded early-jump final repetitions",
+      "command": "playwright test --config=playwright.c7.config.ts --workers=1 tests/visual/messages-profile-return-history.spec.ts --grep 'early Jump' --repeat-each=3",
+      "passed": 6,
+      "failed": 0,
+      "normal_motion_passed": 3,
+      "reduced_motion_passed": 3,
+      "evidence": "early-jump-final.log",
+      "intermediate_run": {
+        "passed": 5,
+        "failed": 1,
+        "evidence": "early-jump-corrected.log",
+        "failure": "Back fired before canonical post destination mounted; failed before jump precondition."
+      },
+      "final_unique_affected_browser_cases_with_passing_evidence": 36,
+      "threshold_unchanged_px": 2,
+      "jump_deadline_unchanged_ms": 2000,
+      "post_settle_observation_ms": 2100
+    },
+    {
+      "name": "actual journal abrupt-process-termination cases",
+      "command": "node scripts/mobile/journalCrashProbe.mjs <evidence.json> --actual --iterations=1",
+      "passed": 4,
+      "failed": 0,
+      "evidence": "actual-journal-crash.json",
+      "physical_acceptance_claimed": false
+    },
+    {
+      "name": "production frontend build",
+      "command": "npm run build",
+      "status": "PASS",
+      "command_panel_contract_passed": 18,
+      "freeze_checks_passed": 9526,
+      "bundle_text_assets": 69,
+      "bundle_bytes": 7746913,
+      "forbidden_findings": 0,
+      "evidence": "web-build.log",
+      "warning": "Existing large-chunk advisory",
+      "source": "3e0d087bc4017c31cd645f9d801f65af5dec97a0",
+      "runtime_inputs_equal_final_source": true
+    },
+    {
+      "name": "read-only production currency and rollback",
+      "status": "PASS",
+      "railway_services_unchanged": 12,
+      "automatic_triggers": 0,
+      "vercel_deployment_pointers_unchanged": true,
+      "website_entry_hashes_match_R1": true,
+      "evidence": [
+        "production-readback.json",
+        "vercel-readback.json",
+        "release-scope-and-rollback.json"
+      ],
+      "initial_vercel_403_resolved_by_existing_cli_authenticated_read": true
+    },
+    {
+      "name": "complete tree/guard/native/backend preservation",
+      "status": "PASS",
+      "evidence": "source-comparison.json"
+    },
+    {
+      "name": "early-jump regression negative control",
+      "status": "EXPECTED_FAILURE",
+      "prior_hook_source": "304b9d1422a7702080cb77315198cd1f681a56d1",
+      "other_runtime_source": "8419ecc2be9cd72ad112a5598f36f5961ac88bd9",
+      "corrected_test_source": "8419ecc2be9cd72ad112a5598f36f5961ac88bd9",
+      "observed_distance_px": 7600,
+      "limit_px": 2,
+      "result": "Corrected harness still rejects the original early-jump defect. Working hook restored to prepared source.",
+      "evidence": [
+        "early-jump-negative-control.json",
+        "early-jump-negative-control.log",
+        "early-jump-negative-control-trace.zip"
+      ]
+    }
+  ],
+  "carried_backend_regression": {
+    "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "passed": 113,
+    "not_rerun": true,
+    "reason": "Backend runtime and native service trees unchanged; exact hashes recorded.",
+    "evidence": "../candidate-r1/backend-vitest.json"
+  },
+  "no_live_sends": true,
+  "collectors_started": 0,
+  "production_changes": 0,
+  "main_advanced": false,
+  "candidate_ready": false,
+  "ios_final_review": {
+    "owner_relay_received": true,
+    "review_sha": "fa1f9e0565640b711dda1ddeac8d63794415ce7b",
+    "status": "BLOCKED",
+    "reviewed_source": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+    "frontend_tree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+    "blockers": [
+      {
+        "id": "IOS-REVIEW-DELETE-CHECKPOINT",
+        "owner": "Android via coordinator",
+        "source": [
+          "rora-frontend/src/platform/reliableActions.js:32",
+          "rora-frontend/src/platform/reliableActions.js:143",
+          "rora-frontend/src/main/messages/MessagesSection.jsx:3159"
+        ],
+        "reproducer": "Strict deletion transaction abort after working-copy removal; live operation null, next remove none, original pending operation restored from IndexedDB after reopen. Main UI unhandled rejection/no feedback.",
+        "http_message_sends": 0
+      }
+    ],
+    "snapshot": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/ios-final-blocked-review.json",
+    "closed_local_findings": [
+      "IOS-REVIEW-EARLY-JUMP"
+    ],
+    "physical_ios_proof": "PENDING"
+  }
+}

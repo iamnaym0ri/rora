@@ -1,0 +1,57 @@
+{
+  "checked_at_utc": "2026-10-09T18:57:15.605Z",
+  "read_only": true,
+  "projects": [
+    {
+      "name": "rora",
+      "id": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+      "rootDirectory": "rora-frontend",
+      "production": {
+        "id": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+        "createdAt": 1791508175208,
+        "readyState": "READY",
+        "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+      }
+    },
+    {
+      "name": "rora-landing-page",
+      "id": "prj_8S4ELbZqjsTkOpL9S1gDLmtrMkA5",
+      "rootDirectory": "rora-landing",
+      "production": {
+        "id": "dpl_A8g1sENtyP8cy4mX4J8xj5dHaZX2",
+        "createdAt": 1791237330462,
+        "readyState": "READY",
+        "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+      }
+    },
+    {
+      "name": "rora-waitlist",
+      "id": "prj_IGIU03GjYxdsStlsnzaRfM8A6x1N",
+      "rootDirectory": "rora-waitlist",
+      "production": {
+        "id": "dpl_8kfbzERU3aFdz3uZWK9HM4uy5HfF",
+        "createdAt": 1791237330405,
+        "readyState": "READY",
+        "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "url": "https://rorasocial.com",
+      "entry": "/assets/index-CmlulDSJ.js",
+      "sha256": "91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"
+    },
+    {
+      "url": "https://app.rorasocial.com",
+      "entry": "/assets/index-CmlulDSJ.js",
+      "sha256": "91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"
+    }
+  ],
+  "website_rollback": {
+    "deployment": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+    "status": "READY",
+    "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+  },
+  "production_unchanged": true
+}

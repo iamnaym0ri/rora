@@ -1,0 +1,29 @@
+diff --git a/rora-frontend/playwright.c7.config.ts b/rora-frontend/playwright.c7.config.ts
+index f22a7c61..33397035 100644
+--- a/rora-frontend/playwright.c7.config.ts
++++ b/rora-frontend/playwright.c7.config.ts
+@@ -1,16 +1,14 @@
+-import { defineConfig } from "@playwright/test";
+-import base from "./playwright.config";
+-
+-// Never reuse a server from another worktree (or a forwarded device port).
++import { defineConfig } from '@playwright/test';
++import base from './playwright.config';
+ export default defineConfig({
+   ...base,
+-  timeout: 60_000,
+-  outputDir: "output/playwright/c7",
+-  use: { ...base.use, baseURL: "http://127.0.0.1:4187" },
++  timeout: 60000,
++  outputDir: 'output/playwright/c7-r2',
++  use: { ...base.use, baseURL: 'http://127.0.0.1:4188' },
+   webServer: {
+-    command: "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4187 --strictPort",
+-    url: "http://127.0.0.1:4187",
++    command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4188 --strictPort',
++    url: 'http://127.0.0.1:4188',
+     reuseExistingServer: false,
+-    timeout: 120_000,
++    timeout: 120000,
+   },
+ });

@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "files": [
+    {
+      "path": "rora-frontend/scripts/mobile/journalCrashProbe.mjs",
+      "exit_code": 0
+    },
+    {
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "exit_code": 0
+    },
+    {
+      "path": "rora-frontend/src/platform/browserRecovery.js",
+      "exit_code": 0
+    },
+    {
+      "path": "rora-frontend/src/platform/durableRecoveryStorage.js",
+      "exit_code": 0
+    },
+    {
+      "path": "rora-frontend/src/platform/recovery.test.mjs",
+      "exit_code": 0
+    },
+    {
+      "path": "rora-frontend/src/platform/recoveryStore.js",
+      "exit_code": 0
+    },
+    {
+      "path": "rora-frontend/src/platform/reliableActions.js",
+      "exit_code": 0
+    },
+    {
+      "path": "rora-frontend/src/platform/useDurableDraft.js",
+      "exit_code": 0
+    },
+    {
+      "path": "rora-frontend/src/platform/useReliableAction.js",
+      "exit_code": 0
+    }
+  ],
+  "jsx_ts": "Covered by ESLint, browser tests and production build"
+}

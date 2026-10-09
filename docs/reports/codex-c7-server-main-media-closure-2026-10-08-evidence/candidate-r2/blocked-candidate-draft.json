@@ -1,0 +1,203 @@
+{
+  "schema": "rora-c7-server-candidate/1",
+  "batch": "RORA-C7-20261008",
+  "status": "BLOCKED_CLIENT_DELETE_CHECKPOINT_DO_NOT_INSTALL",
+  "candidate_status": "blocked_unpublished_draft",
+  "candidate_revision": 2,
+  "publish_branch": "server/c7-main-media-closure",
+  "R": "8419ecc2be9cd72ad112a5598f36f5961ac88bd9",
+  "C": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "r_sha": "8419ecc2be9cd72ad112a5598f36f5961ac88bd9",
+  "c_sha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "server_sha": "8419ecc2be9cd72ad112a5598f36f5961ac88bd9",
+  "client_sha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "frontend_tree": "888b371d552dd08a32bcb7e0ef94b8750ffe4a79",
+  "client_frontend_tree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+  "candidate_tree": "31cfa68eda7175580b447430a708dd7e357cc1e0",
+  "production_baseline_sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "initial_merge_source": "3e0d087bc4017c31cd645f9d801f65af5dec97a0",
+  "merge_parents": [
+    "c3afd46576d9328c80721b7fe32091d66faf1eee",
+    "fbcc339470634ec16e63d8c65810fe6a70dbcc69"
+  ],
+  "test_only_correction_commits": [
+    "956a039ba6107c9ea244b24533b369c7fd259c70",
+    "c71e1626c84ab8ecc9b093533f3d2c777a6c64a4",
+    "8419ecc2be9cd72ad112a5598f36f5961ac88bd9"
+  ],
+  "source_and_receipt": "R is tested combined source; candidate receipt must be a later documentation-only commit. C2 application runtime is exact, with two test-only corrections in R. Both phones must receipt R frontend_tree, while original C2 frontend identity is separately recorded.",
+  "frontend_test_only_differences": [
+    "rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs",
+    "rora-frontend/tests/visual/messages-profile-return-history.spec.ts"
+  ],
+  "accepted_fmw2_implementation_sha": "fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2",
+  "preserved_fmw2_evidence_sha": "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
+  "exhausted_retry_correction_sha": "cbac8e1b28b888930687a1b87c811b4bb328695f",
+  "android_receipt": {
+    "publication_sha": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
+    "snapshot": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/android-repair-source.json"
+  },
+  "ios_review": {
+    "owner_relay_received": true,
+    "review_sha": "fa1f9e0565640b711dda1ddeac8d63794415ce7b",
+    "status": "BLOCKED",
+    "reviewed_source": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+    "frontend_tree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+    "blockers": [
+      {
+        "id": "IOS-REVIEW-DELETE-CHECKPOINT",
+        "owner": "Android via coordinator",
+        "source": [
+          "rora-frontend/src/platform/reliableActions.js:32",
+          "rora-frontend/src/platform/reliableActions.js:143",
+          "rora-frontend/src/main/messages/MessagesSection.jsx:3159"
+        ],
+        "reproducer": "Strict deletion transaction abort after working-copy removal; live operation null, next remove none, original pending operation restored from IndexedDB after reopen. Main UI unhandled rejection/no feedback.",
+        "http_message_sends": 0
+      }
+    ],
+    "snapshot": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/ios-final-blocked-review.json",
+    "closed_local_findings": [
+      "IOS-REVIEW-EARLY-JUMP"
+    ],
+    "physical_ios_proof": "PENDING"
+  },
+  "included_client_fixes": [
+    "C7-A-RECONNECT",
+    "C7-A-REPICK",
+    "C7-A-VERSE-ANCHOR",
+    "C7-A-EDIT-OVERLAP",
+    "IOS-REVIEW-EARLY-JUMP",
+    "C7-A-JOURNAL-DURABILITY"
+  ],
+  "validation_evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/validation.json",
+  "tree_comparison": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/source-comparison.json",
+  "affected_services": [
+    "main website"
+  ],
+  "new_phone_builds": [
+    "Android",
+    "iOS"
+  ],
+  "retained_deployments": {
+    "API": {
+      "name": "rora",
+      "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "deploymentId": "68126557-d466-4e12-8f82-690704dead69",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "68126557-d466-4e12-8f82-690704dead69"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "candidate_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false
+    },
+    "push dispatcher": {
+      "name": "push dispatcher",
+      "serviceId": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "deploymentId": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "4298cb76-8597-4866-b04a-c53ff9ffded6"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "candidate_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false
+    },
+    "media worker": {
+      "name": "adorable-analysis",
+      "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "deploymentId": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+      "status": "SLEEPING",
+      "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+      "activeDeploymentIds": [
+        "c5a9faa0-9c95-45aa-b745-e8fbeb3be624"
+      ],
+      "runtime_root": "embed-worker",
+      "deployed_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "candidate_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "runtime_tree_equal": true,
+      "release_required": false
+    }
+  },
+  "legal_bindings": {
+    "matched": 306,
+    "mismatches": [],
+    "changed_bindings_from_R1": [
+      "rora-frontend/src/Auth.jsx",
+      "rora-frontend/src/main.jsx"
+    ],
+    "other_metadata_equal_R1": true,
+    "activation_allowed": false
+  },
+  "guards": {
+    "railway_services": 12,
+    "railway_trigger_count": 0,
+    "vercel_git_deployment_enabled": false
+  },
+  "deployment_held": true,
+  "main_held": true,
+  "main_advanced": false,
+  "deployments_triggered": 0,
+  "migrations": [],
+  "production_configuration_changes": [],
+  "device_receipts": {
+    "android-install.json": "PENDING_NEW_R_REVISION_2",
+    "ios-install.json": "PENDING_NEW_R_REVISION_2"
+  },
+  "release_requires": [
+    "Corrected Android source and matching final iMac PASS through owner; blocked fbcc source cannot be published ready",
+    "both fresh candidate revision2 install/preflight receipts and affected physical reruns",
+    "owner-confirmed release scope and coordinated window; no active device window",
+    "fresh production currency/source/guards/rollback readback before any release"
+  ],
+  "rollback": {
+    "website": {
+      "deployment": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+      "status": "READY",
+      "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+    },
+    "website_assets": [
+      {
+        "url": "https://rorasocial.com",
+        "entry": "/assets/index-CmlulDSJ.js",
+        "sha256": "91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"
+      },
+      {
+        "url": "https://app.rorasocial.com",
+        "entry": "/assets/index-CmlulDSJ.js",
+        "sha256": "91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"
+      }
+    ],
+    "scope": "Restore main website aliases to existing R1 deployment dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6 if the authorized website release fails; retain API/dispatcher R1, worker ae7211531cbbd0205b60b13a9c6245eec07c8f5f, admission protection and all existing migrations. No speculative repeated deployment.",
+    "native_limit": "No phone change performed. A revised phone build must preserve account/journal data; do not uninstall, clear storage or assume an older build reads the new strict IndexedDB journal. Coordinate any rollback/reconciliation through the owner."
+  },
+  "carried_case_passes": [
+    "photo312",
+    "A1/iPhone A7 correlations",
+    "isolated A4",
+    "R1 release and media smoke"
+  ],
+  "report": "docs/reports/codex-c7-server-repair-integration-2026-10-09.md",
+  "owner_cue_sheet": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md",
+  "not_claimed": [
+    "candidate publication",
+    "new phone installation",
+    "new production release",
+    "physical journal acceptance",
+    "incoming video",
+    "A9 completion",
+    "beta readiness"
+  ],
+  "source_eligible_for_candidate": false,
+  "required_next_inputs": [
+    "Corrected Android client source/tree and receipt resolving IOS-REVIEW-DELETE-CHECKPOINT and Main error feedback",
+    "Matching final iMac PASS on that corrected source, relayed through owner"
+  ]
+}
