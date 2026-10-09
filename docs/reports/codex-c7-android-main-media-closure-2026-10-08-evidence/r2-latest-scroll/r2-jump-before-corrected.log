@@ -1,0 +1,87 @@
+
+[1A[2K[WebServer] (node:27224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+
+
+[1A[2K(node:26552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K(node:26552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[1/2] tests\visual\messages-profile-return-history.spec.ts:399:3 › explicit Jump follows post-load row growth until user takeover (no-preference)
+[1A[2K  1) tests\visual\messages-profile-return-history.spec.ts:399:3 › explicit Jump follows post-load row growth until user takeover (no-preference) 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m2[39m
+    Received:    [31m126[39m
+
+    Call Log:
+    - Timeout 1000ms exceeded while waiting on the predicate
+
+      425 |     };
+      426 |     await page.evaluate(grow);
+    > 427 |     await expect.poll(distance, { timeout: 1000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+          |     ^
+      428 |     await page.locator('.main-chat-body').hover();
+      429 |     await page.mouse.wheel(0, -220);
+      430 |     await page.waitForTimeout(250);
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\messages-profile-return-history.spec.ts:427:5
+
+    Error Context: output\playwright\c7\messages-profile-return-hi-31010-ser-takeover-no-preference-\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\messages-profile-return-hi-31010-ser-takeover-no-preference-\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\messages-profile-return-hi-31010-ser-takeover-no-preference-\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+[1A[2K(node:21752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K(node:21752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2/2] tests\visual\messages-profile-return-history.spec.ts:399:3 › explicit Jump follows post-load row growth until user takeover (reduce)
+[1A[2K  2) tests\visual\messages-profile-return-history.spec.ts:399:3 › explicit Jump follows post-load row growth until user takeover (reduce) 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m2[39m
+    Received:    [31m126[39m
+
+    Call Log:
+    - Timeout 1000ms exceeded while waiting on the predicate
+
+      425 |     };
+      426 |     await page.evaluate(grow);
+    > 427 |     await expect.poll(distance, { timeout: 1000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+          |     ^
+      428 |     await page.locator('.main-chat-body').hover();
+      429 |     await page.mouse.wheel(0, -220);
+      430 |     await page.waitForTimeout(250);
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\messages-profile-return-history.spec.ts:427:5
+
+    Error Context: output\playwright\c7\messages-profile-return-hi-96872-until-user-takeover-reduce-\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\messages-profile-return-hi-96872-until-user-takeover-reduce-\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\messages-profile-return-hi-96872-until-user-takeover-reduce-\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K  2 failed
+    tests\visual\messages-profile-return-history.spec.ts:399:3 › explicit Jump follows post-load row growth until user takeover (no-preference) 
+    tests\visual\messages-profile-return-history.spec.ts:399:3 › explicit Jump follows post-load row growth until user takeover (reduce) 

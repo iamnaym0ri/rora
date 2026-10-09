@@ -1,0 +1,672 @@
+{
+  "startedAtUtc": "2026-10-09T21:51:36.543Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "revision": 2,
+  "build": "pr-12",
+  "thread": 2,
+  "sharedMessage": 23,
+  "steps": [
+    {
+      "label": "before shared-card tap",
+      "atUtc": "2026-10-09T21:51:41.573Z",
+      "route": "/main/messages",
+      "thread": "2",
+      "rows": 196,
+      "anchor": {
+        "id": "22",
+        "offset": -275
+      },
+      "scrollTop": 3509
+    },
+    {
+      "label": "after card tap, before dialog choice",
+      "atUtc": "2026-10-09T21:51:42.232Z",
+      "route": "/main/messages",
+      "thread": "2",
+      "rows": 196,
+      "anchor": {
+        "id": "22",
+        "offset": -275
+      },
+      "scrollTop": 3509
+    },
+    {
+      "label": "shared Verse destination",
+      "atUtc": "2026-10-09T21:51:43.182Z",
+      "route": "/verse/aesthetics",
+      "thread": null,
+      "rows": 0,
+      "anchor": null,
+      "scrollTop": null
+    },
+    {
+      "label": "after one hardware Back",
+      "atUtc": "2026-10-09T21:51:47.149Z",
+      "route": "/main/messages",
+      "thread": "2",
+      "rows": 196,
+      "anchor": {
+        "id": "307",
+        "offset": -177
+      },
+      "scrollTop": 15237
+    }
+  ],
+  "reducedMotion": false,
+  "existingReview": {
+    "message": 278,
+    "present": true,
+    "label": "Awaiting review"
+  },
+  "cardFound": true,
+  "afterCardTap": {
+    "label": "after card tap, before dialog choice",
+    "atUtc": "2026-10-09T21:51:42.232Z",
+    "route": "/main/messages",
+    "thread": "2",
+    "rows": 196,
+    "anchor": {
+      "id": "22",
+      "offset": -275
+    },
+    "scrollTop": 3509
+  },
+  "prompt": true,
+  "backAtUtc": "2026-10-09T21:51:43.183Z",
+  "earlyJump": {
+    "atUtc": "2026-10-09T21:51:42.880Z",
+    "before": 9612.111083984375
+  },
+  "jumpSamples": [
+    {
+      "ms": 173.80000007152557,
+      "distance": 9612.111083984375
+    },
+    {
+      "ms": 266.60000002384186,
+      "distance": 9612.111083984375
+    },
+    {
+      "ms": 344.89999997615814,
+      "distance": 9447.622314453125
+    },
+    {
+      "ms": 394.8000000715256,
+      "distance": 8759.2666015625
+    },
+    {
+      "ms": 495.5,
+      "distance": 8022.111328125
+    },
+    {
+      "ms": 595.8999999761581,
+      "distance": 6900.33349609375
+    },
+    {
+      "ms": 614,
+      "distance": 4321.4892578125
+    },
+    {
+      "ms": 643,
+      "distance": 2861.22265625
+    },
+    {
+      "ms": 665.3000000715256,
+      "distance": 2453.755859375
+    },
+    {
+      "ms": 683.3999999761581,
+      "distance": 2264.244140625
+    },
+    {
+      "ms": 757.2000000476837,
+      "distance": 1227.4443359375
+    },
+    {
+      "ms": 761.5,
+      "distance": 1227.4443359375
+    },
+    {
+      "ms": 793.6000000238419,
+      "distance": 805.044921875
+    },
+    {
+      "ms": 801.3999999761581,
+      "distance": 805.044921875
+    },
+    {
+      "ms": 821.6000000238419,
+      "distance": 805.044921875
+    },
+    {
+      "ms": 841.1000000238419,
+      "distance": 805.044921875
+    },
+    {
+      "ms": 913.7000000476837,
+      "distance": 805.044921875
+    },
+    {
+      "ms": 1007.1000000238419,
+      "distance": 634.3779296875
+    },
+    {
+      "ms": 1021.2000000476837,
+      "distance": -0.2890625
+    },
+    {
+      "ms": 1041.1000000238419,
+      "distance": -0.2890625
+    },
+    {
+      "ms": 1061.2000000476837,
+      "distance": -0.2890625
+    },
+    {
+      "ms": 1082.2000000476837,
+      "distance": -0.2890625
+    },
+    {
+      "ms": 1150,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1211.6000000238419,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1314.8999999761581,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1335.3999999761581,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1341.8000000715256,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1362.5,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1389.3999999761581,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1420,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1452.1000000238419,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1471.1000000238419,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1481.2000000476837,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1502.2000000476837,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1522.6000000238419,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1541.3000000715256,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1564.1000000238419,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1600.5,
+      "distance": 0.64453125
+    },
+    {
+      "ms": 1673.8000000715256,
+      "distance": 0.578125
+    },
+    {
+      "ms": 1687,
+      "distance": 0.578125
+    },
+    {
+      "ms": 1777.8000000715256,
+      "distance": 0.578125
+    },
+    {
+      "ms": 1782.2000000476837,
+      "distance": 0.578125
+    },
+    {
+      "ms": 1803.1000000238419,
+      "distance": 0.578125
+    },
+    {
+      "ms": 1821.5,
+      "distance": 0.578125
+    },
+    {
+      "ms": 1843.8000000715256,
+      "distance": 0.578125
+    },
+    {
+      "ms": 1899.3000000715256,
+      "distance": 0.1552734375
+    },
+    {
+      "ms": 1916.5,
+      "distance": 0.1552734375
+    },
+    {
+      "ms": 1921.3000000715256,
+      "distance": 0.1552734375
+    },
+    {
+      "ms": 1941.5,
+      "distance": 0.1552734375
+    },
+    {
+      "ms": 1962.3999999761581,
+      "distance": 0.1552734375
+    },
+    {
+      "ms": 1981.2000000476837,
+      "distance": 0.1552734375
+    },
+    {
+      "ms": 2006.6000000238419,
+      "distance": 0.1552734375
+    },
+    {
+      "ms": 2025.8000000715256,
+      "distance": 0.1552734375
+    },
+    {
+      "ms": 2042.3999999761581,
+      "distance": 0.1552734375
+    },
+    {
+      "ms": 2062.600000023842,
+      "distance": 0.1552734375
+    },
+    {
+      "ms": 2081.600000023842,
+      "distance": 0.1552734375
+    },
+    {
+      "ms": 2222.5,
+      "distance": 0.0888671875
+    },
+    {
+      "ms": 2261.3000000715256,
+      "distance": 0.0888671875
+    },
+    {
+      "ms": 2282.100000023842,
+      "distance": 0.0888671875
+    },
+    {
+      "ms": 2301.100000023842,
+      "distance": 0.0888671875
+    },
+    {
+      "ms": 2322.100000023842,
+      "distance": 0.0888671875
+    },
+    {
+      "ms": 2341.8000000715256,
+      "distance": 0.0888671875
+    },
+    {
+      "ms": 2361.8000000715256,
+      "distance": 0.0888671875
+    },
+    {
+      "ms": 2394.399999976158,
+      "distance": 0.0888671875
+    },
+    {
+      "ms": 2441.100000023842,
+      "distance": 0.0224609375
+    },
+    {
+      "ms": 2477.2000000476837,
+      "distance": 0.0224609375
+    },
+    {
+      "ms": 2488.2000000476837,
+      "distance": 0.0224609375
+    },
+    {
+      "ms": 2506.3000000715256,
+      "distance": 0.0224609375
+    },
+    {
+      "ms": 2521.2000000476837,
+      "distance": 0.0224609375
+    },
+    {
+      "ms": 2541.100000023842,
+      "distance": 0.0224609375
+    },
+    {
+      "ms": 2561.2000000476837,
+      "distance": 0.0224609375
+    },
+    {
+      "ms": 2596.7000000476837,
+      "distance": 0.0224609375
+    },
+    {
+      "ms": 2604.8000000715256,
+      "distance": 0.0224609375
+    }
+  ],
+  "jumpResult": true,
+  "result": "PASS",
+  "verdict": {
+    "backInConversation": true,
+    "sameRows": true,
+    "sameAnchor": false,
+    "anchorDelta": null
+  },
+  "downButton": null,
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/verses/event",
+      "at": "21:51:42.444Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 929,
+      "serverDate": "Fri, 09 Oct 2026 21:51:41 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 929,
+      "bytes": 836
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "21:51:42.865Z",
+      "type": "XHR",
+      "status": 409,
+      "answeredMs": 507,
+      "serverDate": "Fri, 09 Oct 2026 21:51:41 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "40",
+      "doneMs": 507,
+      "bytes": 577
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/verses/enter/1",
+      "at": "21:51:43.373Z",
+      "type": "XHR",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 558
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "21:51:43.866Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 703,
+      "serverDate": "Fri, 09 Oct 2026 21:51:43 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 703,
+      "bytes": 547
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "at": "21:51:43.866Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 1649,
+      "serverDate": "Fri, 09 Oct 2026 21:51:43 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 1734,
+      "bytes": 11911,
+      "summary": [
+        {
+          "id": 278,
+          "createdAt": "2026-10-06T18:10:33.296+00:00",
+          "visibleAt": "2026-10-06T18:10:33.296+00:00",
+          "admission": null,
+          "moderationState": "quarantined",
+          "viewerVisibility": "under_review_notice",
+          "attachments": [
+            {
+              "type": "video/webm",
+              "size": 4351895
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:51:44.098Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1247,
+      "serverDate": "Fri, 09 Oct 2026 21:51:43 GMT",
+      "contentType": "video/quicktime",
+      "contentRange": "bytes 0-638057/638058",
+      "contentLength": "638058",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1376
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:51:44.099Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1141,
+      "serverDate": "Fri, 09 Oct 2026 21:51:43 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-9414262/9414263",
+      "contentLength": "9414263",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1230
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:51:44.101Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1440,
+      "serverDate": "Fri, 09 Oct 2026 21:51:43 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-9414262/9414263",
+      "contentLength": "9414263",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1664
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:51:44.101Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1439,
+      "serverDate": "Fri, 09 Oct 2026 21:51:43 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-9414262/9414263",
+      "contentLength": "9414263",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1944
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:51:44.101Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1440,
+      "serverDate": "Fri, 09 Oct 2026 21:51:44 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-9414262/9414263",
+      "contentLength": "9414263",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 2275
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:51:44.101Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1497,
+      "serverDate": "Fri, 09 Oct 2026 21:51:44 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-9414344/9414345",
+      "contentLength": "9414345",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 2646
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:51:44.102Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1241,
+      "serverDate": "Fri, 09 Oct 2026 21:51:43 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-9414344/9414345",
+      "contentLength": "9414345",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 3032
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:51:44.427Z",
+      "range": "bytes=11599872-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1132,
+      "serverDate": "Fri, 09 Oct 2026 21:51:44 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 11599872-11635409/11635410",
+      "contentLength": "35538",
+      "acceptRanges": "bytes"
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "21:51:44.574Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 667,
+      "serverDate": "Fri, 09 Oct 2026 21:51:43 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 668,
+      "bytes": 1121
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "at": "21:51:44.768Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 1992,
+      "serverDate": "Fri, 09 Oct 2026 21:51:45 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 2200,
+      "bytes": 11855,
+      "summary": [
+        {
+          "id": 278,
+          "createdAt": "2026-10-06T18:10:33.296+00:00",
+          "visibleAt": "2026-10-06T18:10:33.296+00:00",
+          "admission": null,
+          "moderationState": "quarantined",
+          "viewerVisibility": "under_review_notice",
+          "attachments": [
+            {
+              "type": "video/webm",
+              "size": 4351895
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:51:45.473Z",
+      "range": "bytes=622592-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1052,
+      "serverDate": "Fri, 09 Oct 2026 21:51:45 GMT",
+      "contentType": "video/quicktime",
+      "contentRange": "bytes 622592-638057/638058",
+      "contentLength": "15466",
+      "acceptRanges": "bytes"
+    },
+    {
+      "kind": "read",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/read",
+      "at": "21:51:47.107Z",
+      "type": "XHR"
+    }
+  ],
+  "finishedAtUtc": "2026-10-09T21:51:47.256Z",
+  "forwardRemoved": true
+}
