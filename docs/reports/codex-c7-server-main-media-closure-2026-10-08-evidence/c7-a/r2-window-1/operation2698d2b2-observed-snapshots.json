@@ -1,0 +1,67 @@
+[
+  {
+    "observed_at_utc": "2026-10-09T21:45:10.779773+00:00",
+    "tombstones": [
+      {
+        "user_id": "30",
+        "kind": "main_message",
+        "operation_prefix": "2698d2b2",
+        "cancelled_at": "2026-10-09T21:45:10.436486+00:00"
+      }
+    ],
+    "matching_messages": [],
+    "matching_receipts": []
+  },
+  {
+    "observed_at_utc": "2026-10-09T21:46:54.91481+00:00",
+    "tombstones": [
+      {
+        "user_id": "30",
+        "kind": "main_message",
+        "operation_prefix": "2698d2b2",
+        "cancelled_at": "2026-10-09T21:45:10.436486+00:00"
+      }
+    ],
+    "matching_messages": [],
+    "matching_receipts": []
+  },
+  {
+    "observed_at_utc": "2026-10-09T21:47:32.504779+00:00",
+    "tombstones": [
+      {
+        "user_id": "30",
+        "kind": "main_message",
+        "operation_prefix": "2698d2b2",
+        "cancelled_at": "2026-10-09T21:45:10.436486+00:00"
+      }
+    ],
+    "matching_messages": [],
+    "matching_receipts": []
+  },
+  {
+    "observed_at_utc": "2026-10-09T21:47:34.979952+00:00",
+    "tombstones": [
+      {
+        "user_id": "30",
+        "kind": "main_message",
+        "operation_prefix": "2698d2b2",
+        "cancelled_at": "2026-10-09T21:45:10.436486+00:00"
+      }
+    ],
+    "matching_messages": [],
+    "matching_receipts": []
+  },
+  {
+    "observed_at_utc": "2026-10-09T21:50:52.960612+00:00",
+    "tombstones": [
+      {
+        "user_id": "30",
+        "kind": "main_message",
+        "operation_prefix": "2698d2b2",
+        "cancelled_at": "2026-10-09T21:45:10.436486+00:00"
+      }
+    ],
+    "matching_messages": [],
+    "matching_receipts": []
+  }
+]

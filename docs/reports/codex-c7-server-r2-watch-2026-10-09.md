@@ -21,3 +21,23 @@ One admission released without a hold reason; one first-delivery outbox27 comple
 The JSON preserves baseline/after inbox and unread metadata, exact server rows, snapshot evidence and limitations. No fixture was sent or replayed, no production state changed, and the existing collector deadline remains `2026-10-09T22:06:14.468Z`.
 
 Case handoff: `docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message319-correlation.json`.
+
+## R-ATTEMPT/R-REMOVE operation2698d2b2
+
+CANCELLATION_WITH_NO_ACCEPTANCE_CONFIRMED at `2026-10-09T21:50:01.780115+00:00`. Exact full account30/main_message operation has **one cancellation tombstone at `2026-10-09T21:45:10.436486+00:00`**, **zero accepted messages** and **zero receipts**. The bounded collector first observed it `2026-10-09T21:45:10.779773+00:00` and retained the same cancellation timestamp in subsequent changed snapshots. This matches the owner's approximate21:45:11 cue. Persisted attempts=1 is not an accepted message. No message POST, local deletion abort and repeated truthful feedback remain Android observations; server records do not certify local deletion durability. Thread210 attribution comes from the relayed case because tombstones have no thread column.
+
+Case handoff: `docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/operation2698d2b2-correlation.json`.
+
+## R-REPLY message320 / operation73c885e3
+
+ACCEPTANCE_CARDINALITY_PASS at `2026-10-09T21:50:01.909792+00:00`. Exact full operation matches **one message320**, **one matching receipt**, **zero tombstones**, thread210/account30→54. Created/visible `2026-10-09T21:46:49.927+00:00`; receipt `2026-10-09T21:46:49.953721+00:00`; request fingerprints match. One inbox event1925 targets320. No media admission/outbox row is recorded for this message. Client-only response drop at21:46:51.615, successful original-ID receipt lookup, one send request and one UI row are owner-relayed Android evidence; server independently confirms retained acceptance/cardinality. No resend.
+
+Case handoff: `docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message320-correlation.json`. Collector deadline remains `2026-10-09T22:06:14.468Z`; no restart, production mutation or independent send.
+
+## R-OWN video321 and concurrent text322
+
+CARDINALITY_ADMISSION_PASS. Owner prefixes58ba8c2f/message321 anddb37a665/message322 each resolved uniquely to a private full operation ID for account30/thread210. Exact counts at21:52:48 UTC found one accepted message, one fingerprint-matching receipt and zero tombstones for each. Video321 created21:47:30.321; receipt21:47:30.348100; admitted21:47:30.366672; released/visible21:47:32.876911. Text322 created/visible21:47:31.380; receipt21:47:31.407327.
+
+At the saved21:47:32.504779 snapshot, video321 was checking with visible_at null, no video inbox event and no release outbox; concurrent text322 was already visible with event1926. After release, one video outbox28 completed21:47:33.897435 in one attempt without error, and one inbox event1927 was present. This independently correlates admission ordering and concurrent text acceptance. Android owns the one-row-per-message and Checking-after-refresh UI evidence. This outgoing video does not close the separate incoming-video case. No replay/send or production action.
+
+Case handoff: `docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message321-322-correlation.json`.

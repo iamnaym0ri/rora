@@ -1,0 +1,25 @@
+{
+  "schema": "rora-c7-r2-cancellation-correlation/1",
+  "checked_at_utc": "2026-10-09T21:50:01.780115+00:00",
+  "read_only": "on",
+  "user_id": 30,
+  "operation_prefix": "2698d2b2",
+  "full_operation_id_matched": true,
+  "counts": {
+    "message_count": "0",
+    "receipt_count": "0",
+    "tombstone_count": "1"
+  },
+  "tombstones": [
+    {
+      "user_id": "30",
+      "kind": "main_message",
+      "operation_prefix": "2698d2b2",
+      "cancelled_at": "2026-10-09T21:45:10.436486+00:00"
+    }
+  ],
+  "messages": [],
+  "receipts": [],
+  "production_mutations": false,
+  "evidence_limit": "Retained cancellation and acceptance records as of check. Tombstones have no thread column; named case attribution is owner-relayed. Absence of accepted rows does not prove no HTTP request was attempted or certify local deletion."
+}

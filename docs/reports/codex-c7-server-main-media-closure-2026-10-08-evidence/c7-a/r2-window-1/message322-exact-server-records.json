@@ -1,0 +1,74 @@
+{
+  "schema": "rora-c7-r2-operation-correlation/1",
+  "checked_at_utc": "2026-10-09T21:52:48.29527+00:00",
+  "read_only": "on",
+  "user_id": 30,
+  "thread": 210,
+  "operation_prefix": "db37a665",
+  "full_operation_id_matched": true,
+  "input_identity": "Unique owner prefix plus message/account/thread; full operation ID resolved privately before exact counts",
+  "expected_message_id": "322",
+  "counts": {
+    "message_count": "1",
+    "receipt_count": "1",
+    "tombstone_count": "0"
+  },
+  "messages": [
+    {
+      "id": "322",
+      "thread_id": "210",
+      "sender_id": "30",
+      "created_at": "2026-10-09T21:47:31.38+00:00",
+      "visible_at": "2026-10-09T21:47:31.38+00:00",
+      "operation_prefix": "db37a665"
+    }
+  ],
+  "receipts": [
+    {
+      "user_id": "30",
+      "kind": "main_message",
+      "operation_prefix": "db37a665",
+      "result_id": "322",
+      "created_at": "2026-10-09T21:47:31.407327+00:00",
+      "message_receipt_fingerprint_matches": true
+    }
+  ],
+  "admissions": [],
+  "outbox": [],
+  "inbox": [
+    {
+      "id": "1926",
+      "user_id": 54,
+      "actor_id": 30,
+      "event_type": "direct_message_received",
+      "status": "read",
+      "target_id": "322",
+      "created_at": "2026-10-09T21:47:31.38+00:00",
+      "read_at": null,
+      "resolved_at": null
+    }
+  ],
+  "push": [],
+  "participants": [
+    {
+      "user_id": "30",
+      "closed_at": null
+    },
+    {
+      "user_id": "54",
+      "closed_at": null
+    }
+  ],
+  "native_binding_counts": [
+    {
+      "user_id": 30,
+      "attached_native_installations": "1"
+    },
+    {
+      "user_id": 54,
+      "attached_native_installations": "0"
+    }
+  ],
+  "production_mutations": false,
+  "evidence_limit": "Retained database acceptance/cardinality, not HTTP attempt count or native presentation. Client checkpoint/recovery evidence belongs to Android."
+}

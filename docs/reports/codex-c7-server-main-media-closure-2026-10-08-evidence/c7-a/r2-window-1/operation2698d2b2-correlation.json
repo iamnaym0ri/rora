@@ -1,0 +1,52 @@
+{
+  "schema": "rora-c7-r2-case-correlation/1",
+  "batch": "RORA-C7-20261008",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "candidate_revision": 2,
+  "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "productionR": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "account": 30,
+  "recipient": 54,
+  "thread": 210,
+  "full_operation_id_matched": true,
+  "independent_sends": 0,
+  "production_mutations": false,
+  "collector_deadline_utc": "2026-10-09T22:06:14.468Z",
+  "collector_restarted": false,
+  "cases": [
+    "R-ATTEMPT",
+    "R-REMOVE"
+  ],
+  "status": "CANCELLATION_WITH_NO_ACCEPTANCE_CONFIRMED",
+  "checked_at_utc": "2026-10-09T21:50:01.780115+00:00",
+  "operation_prefix": "2698d2b2",
+  "message_id": null,
+  "server_cancelled_at_utc": "2026-10-09T21:45:10.436486+00:00",
+  "first_observed_tombstone_at_utc": "2026-10-09T21:45:10.779773+00:00",
+  "cardinality": {
+    "accepted_messages": 0,
+    "operation_receipts": 0,
+    "cancellation_tombstones": 1
+  },
+  "owner_relay": {
+    "strict_checkpoint": "sending",
+    "persisted_attempts": 1,
+    "host_force_stop_requested_utc": "2026-10-09T21:43:48.843Z",
+    "host_force_stop_returned_utc": "2026-10-09T21:43:48.975Z",
+    "message_post_observed": false,
+    "removal_approximate_utc": "2026-10-09T21:45:11Z",
+    "local_deletion": "Intentionally aborted; repeated removal retained truthful feedback",
+    "authority": "Android observations relayed by owner"
+  },
+  "limits": [
+    "Server confirms retained cancellation and no accepted message/receipt for the exact account/operation as of check",
+    "No POST, local deletion abort and repeated truthful UI feedback are Android evidence, not proved by database absence",
+    "Tombstone has no thread column; thread210 attribution comes from the named owner-relayed case",
+    "Persisted attempts=1 does not establish an HTTP request or accepted message"
+  ],
+  "evidence": {
+    "server_records": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/operation2698d2b2-exact-server-records.json",
+    "snapshots": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/operation2698d2b2-observed-snapshots.json"
+  }
+}

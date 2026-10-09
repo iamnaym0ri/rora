@@ -1,0 +1,62 @@
+{
+  "schema": "rora-c7-r2-case-correlation/1",
+  "batch": "RORA-C7-20261008",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "candidate_revision": 2,
+  "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "productionR": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "account": 30,
+  "recipient": 54,
+  "thread": 210,
+  "full_operation_id_matched": true,
+  "independent_sends": 0,
+  "production_mutations": false,
+  "collector_deadline_utc": "2026-10-09T22:06:14.468Z",
+  "collector_restarted": false,
+  "case": "R-REPLY",
+  "status": "ACCEPTANCE_CARDINALITY_PASS",
+  "checked_at_utc": "2026-10-09T21:50:01.909792+00:00",
+  "operation_prefix": "73c885e3",
+  "message_id": 320,
+  "server_stages_utc": {
+    "message_created_at": "2026-10-09T21:46:49.927+00:00",
+    "operation_receipt_at": "2026-10-09T21:46:49.953721+00:00",
+    "visible_at": "2026-10-09T21:46:49.927+00:00",
+    "first_observed_snapshot_at": "2026-10-09T21:46:54.91481+00:00"
+  },
+  "cardinality": {
+    "accepted_messages_for_exact_account_operation": 1,
+    "operation_receipts": 1,
+    "cancellation_tombstones": 0,
+    "message_receipt_request_fingerprint_matches": true,
+    "inbox_event_count": 1,
+    "inbox_event_ids": [
+      "1925"
+    ]
+  },
+  "media_admission_records": 0,
+  "media_release_outbox_records": 0,
+  "owner_relay": {
+    "successful_response_dropped_on_client_at_utc": "2026-10-09T21:46:51.615Z",
+    "drop_scope": "This operation successful response only",
+    "receipt_lookup": "Successful, original operation",
+    "send_requests_observed": 1,
+    "ui_rows_observed": 1,
+    "authority": "Android observations relayed by owner"
+  },
+  "provider": {
+    "delivery_rows": 0,
+    "recipient_attached_native_installations": 0,
+    "native_display_claimed": false
+  },
+  "limits": [
+    "Server confirms one retained acceptance and matching receipt for the exact original operation as of check",
+    "Client response drop, number of send requests, successful client lookup and UI row count remain Android evidence",
+    "No resend or fresh fixture was used to test idempotency"
+  ],
+  "evidence": {
+    "server_records": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message320-exact-server-records.json",
+    "snapshots": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message320-observed-snapshots.json"
+  }
+}

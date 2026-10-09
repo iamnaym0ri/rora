@@ -4,9 +4,10 @@ import { writeFileSync } from 'node:fs';
 import { databaseTimestampParser } from '../../../../backend-logic/scripts/mainAcceptanceCorrelationReadonly.mjs';
 const require = createRequire(new URL('../../../../backend-logic/package.json', import.meta.url));
 const { Client } = require('pg');
-const [operation, userArg, messageArg, output] = process.argv.slice(2);
+let [operation, userArg, messageArg, output] = process.argv.slice(2);
+const prefixInput = /^[0-9a-f]{8}$/.test(operation ?? '');
 const user = Number(userArg);
-if (!/^[0-9a-f-]{36}$/.test(operation ?? '') || ![30,54].includes(user)
+if (!(prefixInput || /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(operation ?? '')) || ![30,54].includes(user)
   || !/^\d+$/.test(messageArg ?? '') || !output?.startsWith('/tmp/rora-c7-a-')) throw new Error('scope_invalid');
 const client = new Client({ connectionString: process.env.DATABASE_URL,
   application_name: 'rora_c7_r2_operation_one_shot_readonly', connectionTimeoutMillis: 10000,
@@ -17,6 +18,12 @@ try {
   await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL timezone='UTC'; SET LOCAL statement_timeout='12s'; SET LOCAL lock_timeout='2s'");
   const q = async (name, sql, args=[]) => { stage=name; return (await client.query(sql,args)).rows; };
   const clock = (await q('clock', "SELECT clock_timestamp() AS checked_at_utc,current_setting('transaction_read_only') AS read_only"))[0];
+  if (prefixInput) {
+    const resolved = await q('resolve_prefix', `SELECT id,thread_id,client_operation_id FROM main_messages
+      WHERE sender_id=$1 AND left(client_operation_id::text,8)=$2 ORDER BY id LIMIT 21`, [user,operation]);
+    if (resolved.length!==1 || String(resolved[0].id)!==messageArg || String(resolved[0].thread_id)!=='210') throw new Error('ambiguous_operation_prefix');
+    operation=resolved[0].client_operation_id;
+  }
   const counts = (await q('counts', `SELECT
     (SELECT count(*) FROM main_messages WHERE sender_id=$1 AND client_operation_id=$2::uuid) AS message_count,
     (SELECT count(*) FROM client_operation_receipts WHERE user_id=$1 AND kind='main_message' AND operation_id=$2::uuid) AS receipt_count,
@@ -46,6 +53,7 @@ try {
   await client.query('ROLLBACK');
   const result = { schema:'rora-c7-r2-operation-correlation/1', ...clock,
     user_id:user, thread:210, operation_prefix:operation.slice(0,8), full_operation_id_matched:true,
+    input_identity:prefixInput ? 'Unique owner prefix plus message/account/thread; full operation ID resolved privately before exact counts' : 'Owner full operation ID',
     expected_message_id:messageArg, counts,messages,receipts,admissions,outbox,inbox,push,participants,
     native_binding_counts:bindingCounts,production_mutations:false,
     evidence_limit:'Retained database acceptance/cardinality, not HTTP attempt count or native presentation. Client checkpoint/recovery evidence belongs to Android.' };

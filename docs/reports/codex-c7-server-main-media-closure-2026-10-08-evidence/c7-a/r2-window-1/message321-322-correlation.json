@@ -1,0 +1,151 @@
+{
+  "schema": "rora-c7-r2-case-correlation/1",
+  "case": "R-OWN",
+  "status": "CARDINALITY_ADMISSION_PASS",
+  "batch": "RORA-C7-20261008",
+  "candidate_revision": 2,
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "productionR": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "account": 30,
+  "recipient": 54,
+  "thread": 210,
+  "operations": [
+    {
+      "message_id": 321,
+      "operation_prefix": "58ba8c2f",
+      "input_identity": "Unique owner prefix plus message/account/thread; full operation ID resolved privately before exact counts",
+      "full_operation_id_matched": true,
+      "checked_at_utc": "2026-10-09T21:52:48.317809+00:00",
+      "server_stages_utc": {
+        "message_created_at": "2026-10-09T21:47:30.321+00:00",
+        "operation_receipt_at": "2026-10-09T21:47:30.3481+00:00",
+        "visible_at": "2026-10-09T21:47:32.876911+00:00"
+      },
+      "cardinality": {
+        "accepted_messages": 1,
+        "operation_receipts": 1,
+        "cancellation_tombstones": 0,
+        "message_receipt_request_fingerprint_matches": true,
+        "admission_rows": 1,
+        "first_delivery_outbox_rows": 1,
+        "inbox_event_count": 1
+      },
+      "admissions": [
+        {
+          "admission_id": "a26d5eaf-299d-4748-85d5-438f1ca0a7dc",
+          "subject_id": "321",
+          "state": "released",
+          "hold_reason": null,
+          "admitted_at": "2026-10-09T21:47:30.366672+00:00",
+          "decided_at": "2026-10-09T21:47:32.87281+00:00",
+          "released_at": "2026-10-09T21:47:32.876911+00:00"
+        }
+      ],
+      "outbox": [
+        {
+          "id": "28",
+          "subject_id": "321",
+          "delivery": "first_delivery",
+          "attempts": 1,
+          "created_at": "2026-10-09T21:47:32.894959+00:00",
+          "done_at": "2026-10-09T21:47:33.897435+00:00",
+          "effect_names": [
+            "deliver",
+            "reopen_seats",
+            "signal_unread"
+          ],
+          "has_error": false
+        }
+      ],
+      "inbox": [
+        {
+          "id": "1927",
+          "user_id": 54,
+          "actor_id": 30,
+          "event_type": "direct_message_received",
+          "status": "read",
+          "target_id": "321",
+          "created_at": "2026-10-09T21:47:32.876911+00:00",
+          "read_at": null,
+          "resolved_at": null
+        }
+      ],
+      "provider_delivery_rows": 0,
+      "recipient_attached_native_installations": 0,
+      "server_records": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message321-exact-server-records.json"
+    },
+    {
+      "message_id": 322,
+      "operation_prefix": "db37a665",
+      "input_identity": "Unique owner prefix plus message/account/thread; full operation ID resolved privately before exact counts",
+      "full_operation_id_matched": true,
+      "checked_at_utc": "2026-10-09T21:52:48.29527+00:00",
+      "server_stages_utc": {
+        "message_created_at": "2026-10-09T21:47:31.38+00:00",
+        "operation_receipt_at": "2026-10-09T21:47:31.407327+00:00",
+        "visible_at": "2026-10-09T21:47:31.38+00:00"
+      },
+      "cardinality": {
+        "accepted_messages": 1,
+        "operation_receipts": 1,
+        "cancellation_tombstones": 0,
+        "message_receipt_request_fingerprint_matches": true,
+        "admission_rows": 0,
+        "first_delivery_outbox_rows": 0,
+        "inbox_event_count": 1
+      },
+      "admissions": [],
+      "outbox": [],
+      "inbox": [
+        {
+          "id": "1926",
+          "user_id": 54,
+          "actor_id": 30,
+          "event_type": "direct_message_received",
+          "status": "read",
+          "target_id": "322",
+          "created_at": "2026-10-09T21:47:31.38+00:00",
+          "read_at": null,
+          "resolved_at": null
+        }
+      ],
+      "provider_delivery_rows": 0,
+      "recipient_attached_native_installations": 0,
+      "server_records": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message322-exact-server-records.json"
+    }
+  ],
+  "observed_gate": {
+    "at_utc": "2026-10-09T21:47:32.504779+00:00",
+    "video321_admission": "checking",
+    "video321_visible_at": null,
+    "video321_inbox_event_present": false,
+    "video321_release_outbox_present": false,
+    "text322_visible": true,
+    "text322_inbox_event": 1926,
+    "next_release_snapshot_at_utc": "2026-10-09T21:47:34.979952+00:00",
+    "video321_release_outbox": 28,
+    "video321_inbox_event": 1927
+  },
+  "owner_relay": {
+    "video_type": "video",
+    "concurrent_message_type": "text",
+    "ui_rows_per_message": 1,
+    "checking_media_after_refresh_observed": true,
+    "authority": "Owner-relayed Android evidence; UI state is not inferred solely from database"
+  },
+  "limits": [
+    "Exact retained per-operation cardinality as of listed checks, not HTTP request count",
+    "Server observed Checking/invisible video while concurrent text was visible, then released video; no media-access endpoint test was performed in this correlation",
+    "One UI row per message and post-refresh Checking label remain Android evidence",
+    "No native-display proof or incoming-video acceptance is claimed for this outgoing video case"
+  ],
+  "collector": {
+    "deadline_utc": "2026-10-09T22:06:14.468Z",
+    "restart": false
+  },
+  "production_mutations": false,
+  "independent_sends": 0,
+  "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message321-322-observed-snapshots.json"
+}

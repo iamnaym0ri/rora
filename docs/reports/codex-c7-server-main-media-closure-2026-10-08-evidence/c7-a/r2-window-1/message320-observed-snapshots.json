@@ -1,0 +1,158 @@
+[
+  {
+    "observed_at_utc": "2026-10-09T21:46:54.91481+00:00",
+    "read_only": "on",
+    "messages": [
+      {
+        "id": "320",
+        "thread_id": "210",
+        "sender_id": "30",
+        "created_at": "2026-10-09T21:46:49.927+00:00",
+        "visible_at": "2026-10-09T21:46:49.927+00:00",
+        "operation_prefix": "73c885e3",
+        "same_operation_rows": "1"
+      }
+    ],
+    "receipts": [
+      {
+        "user_id": "30",
+        "kind": "main_message",
+        "operation_prefix": "73c885e3",
+        "result_id": "320",
+        "created_at": "2026-10-09T21:46:49.953721+00:00"
+      }
+    ],
+    "tombstones": [],
+    "inbox": [
+      {
+        "id": "1925",
+        "user_id": 54,
+        "actor_id": 30,
+        "event_type": "direct_message_received",
+        "status": "read",
+        "target_type": "main_message",
+        "target_id": "320",
+        "created_at": "2026-10-09T21:46:49.927+00:00",
+        "read_at": null,
+        "resolved_at": null
+      }
+    ]
+  },
+  {
+    "observed_at_utc": "2026-10-09T21:47:32.504779+00:00",
+    "read_only": "on",
+    "messages": [
+      {
+        "id": "320",
+        "thread_id": "210",
+        "sender_id": "30",
+        "created_at": "2026-10-09T21:46:49.927+00:00",
+        "visible_at": "2026-10-09T21:46:49.927+00:00",
+        "operation_prefix": "73c885e3",
+        "same_operation_rows": "1"
+      }
+    ],
+    "receipts": [
+      {
+        "user_id": "30",
+        "kind": "main_message",
+        "operation_prefix": "73c885e3",
+        "result_id": "320",
+        "created_at": "2026-10-09T21:46:49.953721+00:00"
+      }
+    ],
+    "tombstones": [],
+    "inbox": [
+      {
+        "id": "1925",
+        "user_id": 54,
+        "actor_id": 30,
+        "event_type": "direct_message_received",
+        "status": "read",
+        "target_type": "main_message",
+        "target_id": "320",
+        "created_at": "2026-10-09T21:46:49.927+00:00",
+        "read_at": null,
+        "resolved_at": null
+      }
+    ]
+  },
+  {
+    "observed_at_utc": "2026-10-09T21:47:34.979952+00:00",
+    "read_only": "on",
+    "messages": [
+      {
+        "id": "320",
+        "thread_id": "210",
+        "sender_id": "30",
+        "created_at": "2026-10-09T21:46:49.927+00:00",
+        "visible_at": "2026-10-09T21:46:49.927+00:00",
+        "operation_prefix": "73c885e3",
+        "same_operation_rows": "1"
+      }
+    ],
+    "receipts": [
+      {
+        "user_id": "30",
+        "kind": "main_message",
+        "operation_prefix": "73c885e3",
+        "result_id": "320",
+        "created_at": "2026-10-09T21:46:49.953721+00:00"
+      }
+    ],
+    "tombstones": [],
+    "inbox": [
+      {
+        "id": "1925",
+        "user_id": 54,
+        "actor_id": 30,
+        "event_type": "direct_message_received",
+        "status": "read",
+        "target_type": "main_message",
+        "target_id": "320",
+        "created_at": "2026-10-09T21:46:49.927+00:00",
+        "read_at": null,
+        "resolved_at": null
+      }
+    ]
+  },
+  {
+    "observed_at_utc": "2026-10-09T21:50:52.960612+00:00",
+    "read_only": "on",
+    "messages": [
+      {
+        "id": "320",
+        "thread_id": "210",
+        "sender_id": "30",
+        "created_at": "2026-10-09T21:46:49.927+00:00",
+        "visible_at": "2026-10-09T21:46:49.927+00:00",
+        "operation_prefix": "73c885e3",
+        "same_operation_rows": "1"
+      }
+    ],
+    "receipts": [
+      {
+        "user_id": "30",
+        "kind": "main_message",
+        "operation_prefix": "73c885e3",
+        "result_id": "320",
+        "created_at": "2026-10-09T21:46:49.953721+00:00"
+      }
+    ],
+    "tombstones": [],
+    "inbox": [
+      {
+        "id": "1925",
+        "user_id": 54,
+        "actor_id": 30,
+        "event_type": "direct_message_received",
+        "status": "read",
+        "target_type": "main_message",
+        "target_id": "320",
+        "created_at": "2026-10-09T21:46:49.927+00:00",
+        "read_at": null,
+        "resolved_at": null
+      }
+    ]
+  }
+]
