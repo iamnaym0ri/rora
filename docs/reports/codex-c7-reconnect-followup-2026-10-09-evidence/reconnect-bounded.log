@@ -10,7 +10,7 @@ Running 1 test using 1 worker
   ✘  1 tests\visual\startup-reconnect.spec.ts:66:1 › an unreachable reconnect stops retrying within its bounded budget (1.1m)
 
 
-  1) tests\visual\startup-reconnect.spec.ts:66:1 › an unreachable reconnect stops retrying within its bounded budget 
+  1) tests\visual\startup-reconnect.spec.ts:66:1 › an unreachable reconnect stops retrying within its bounded budget
 
     [31mTest timeout of 60000ms exceeded.[39m
 
@@ -25,4 +25,4 @@ Running 1 test using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    tests\visual\startup-reconnect.spec.ts:66:1 › an unreachable reconnect stops retrying within its bounded budget 
+    tests\visual\startup-reconnect.spec.ts:66:1 › an unreachable reconnect stops retrying within its bounded budget

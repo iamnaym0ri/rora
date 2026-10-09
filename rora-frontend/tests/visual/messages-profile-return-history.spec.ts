@@ -306,6 +306,86 @@ test("a shared Verse post and browser Back keep the same reading position", asyn
   expect(Math.abs(after.scrollTop - before.scrollTop)).toBeLessThanOrEqual(1);
 });
 
+test("Back keeps a partially visible reading row while its media height settles", async ({ page }) => {
+  await openLongConversation(page, false, true);
+  // Model the native case: a partially visible media row loses its decoded
+  // height on remount, then regains 126px as its content becomes ready.
+  const grow = () => {
+    const body = document.querySelector('.main-chat-body') as HTMLElement;
+    const row = body.querySelector('[data-message-id="5110"] .main-chat-row-body') as HTMLElement;
+    const placeholder = document.createElement('div');
+    placeholder.style.height = '126px';
+    placeholder.dataset.testMediaHeight = 'true';
+    row.appendChild(placeholder);
+  };
+  await page.evaluate(grow);
+  await page.evaluate(() => {
+    const body = document.querySelector('.main-chat-body') as HTMLElement;
+    const row = body.querySelector('[data-message-id="5110"]') as HTMLElement;
+    // Without its media, this row is entirely above the view on remount.
+    // Chrome then anchors to the following row until the media height returns.
+    const hiddenOffset = row.getBoundingClientRect().height - 126 + 60;
+    body.scrollTop += row.getBoundingClientRect().top - body.getBoundingClientRect().top + hiddenOffset;
+  });
+  await page.waitForTimeout(500);
+  const before = await readView(page);
+  expect(before.anchorId).toBe('5110');
+  await page.locator('[data-message-id="5111"] .shared-post-card').click();
+  await page.getByRole('button', { name: 'Open post', exact: true }).click();
+  await expect(page).toHaveURL(/\/verse\/aesthetics/);
+  await page.waitForTimeout(700);
+  // Schedule from the actual remount, rather than from test-driver polling:
+  // the resize must happen inside the app's bounded two-second settle window.
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const row = document.querySelector('[data-message-id="5110"] .main-chat-row-body');
+      if (!row) return;
+      observer.disconnect();
+      window.setTimeout(() => {
+        const placeholder = document.createElement('div');
+        placeholder.style.height = '126px';
+        placeholder.dataset.testMediaHeight = 'true';
+        row.appendChild(placeholder);
+      }, 250);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+  await page.goBack();
+  await expect(page).toHaveURL(/\/main\/messages/);
+  await expect(page.locator('.main-messaging-core')).toHaveAttribute('data-phone-view', 'thread', { timeout: 15000 });
+  await expect(page.locator('[data-message-id="5110"]')).toBeAttached();
+  await expect(page.locator('[data-test-media-height]')).toHaveCount(1);
+  await page.waitForTimeout(700);
+  const after = await readView(page);
+  expect(after.count).toBe(before.count);
+  expect(after.anchorId).toBe(before.anchorId);
+  expect(Math.abs(Number(after.anchorOffset) - Number(before.anchorOffset))).toBeLessThanOrEqual(1);
+  await page.locator('.main-chat-body').hover();
+  await page.mouse.wheel(0, 180);
+  await page.waitForTimeout(250);
+  const moved = await readView(page);
+  expect(moved.scrollTop).toBeGreaterThan(after.scrollTop + 100);
+  await page.waitForTimeout(1200);
+  expect(Math.abs((await readView(page)).scrollTop - moved.scrollTop)).toBeLessThanOrEqual(1);
+});
+
+test("editing a history message keeps the jump button off its action buttons", async ({ page }) => {
+  await openLongConversation(page, false);
+  const ownRow = page.locator('[data-message-id="5109"] .main-chat-row');
+  await ownRow.scrollIntoViewIfNeeded();
+  await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toBeVisible();
+  await ownRow.locator('.main-chat-text').click();
+  await ownRow.locator('details.rora-msg-actions > summary').click();
+  await ownRow.getByRole('menuitem', { name: 'Edit message', exact: true }).click();
+  const form = page.locator('.main-chat-inline-edit');
+  await expect(form.getByRole('textbox', { name: 'Edit message' })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 450 });
+  await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toHaveCount(0);
+  await form.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(form).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toBeVisible();
+});
+
 test.describe("Older messages load by themselves near the top", () => {
   test("no button; nearing the top loads the next page, and the message being read stays where it was", async ({ page }) => {
     const server = await openNewest(page);

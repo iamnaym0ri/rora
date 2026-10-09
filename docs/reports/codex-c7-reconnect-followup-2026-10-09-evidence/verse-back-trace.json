@@ -1,0 +1,557 @@
+{
+  "startedAtUtc": "2026-10-09T05:02:45.313Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "build": "pr-10",
+  "thread": 2,
+  "sharedMessage": 23,
+  "steps": [
+    {
+      "label": "before shared-card tap",
+      "atUtc": "2026-10-09T05:02:49.639Z",
+      "route": "/main/messages",
+      "thread": "2",
+      "rows": 196,
+      "anchor": {
+        "id": "22",
+        "offset": -275
+      },
+      "scrollTop": 3509
+    },
+    {
+      "label": "after card tap, before dialog choice",
+      "atUtc": "2026-10-09T05:02:50.302Z",
+      "route": "/main/messages",
+      "thread": "2",
+      "rows": 196,
+      "anchor": {
+        "id": "22",
+        "offset": -275
+      },
+      "scrollTop": 3509
+    },
+    {
+      "label": "shared Verse destination",
+      "atUtc": "2026-10-09T05:02:51.998Z",
+      "route": "/verse/aesthetics",
+      "thread": null,
+      "rows": 0,
+      "anchor": null,
+      "scrollTop": null
+    },
+    {
+      "label": "after one hardware Back",
+      "atUtc": "2026-10-09T05:02:54.011Z",
+      "route": "/main/messages",
+      "thread": "2",
+      "rows": 196,
+      "anchor": {
+        "id": "23",
+        "offset": -81
+      },
+      "scrollTop": 3635
+    }
+  ],
+  "existingReview": {
+    "message": 278,
+    "present": true,
+    "label": "Awaiting review"
+  },
+  "cardFound": true,
+  "afterCardTap": {
+    "label": "after card tap, before dialog choice",
+    "atUtc": "2026-10-09T05:02:50.302Z",
+    "route": "/main/messages",
+    "thread": "2",
+    "rows": 196,
+    "anchor": {
+      "id": "22",
+      "offset": -275
+    },
+    "scrollTop": 3509
+  },
+  "prompt": true,
+  "verdict": {
+    "backInConversation": true,
+    "sameRows": true,
+    "sameAnchor": false,
+    "anchorDelta": null
+  },
+  "scrollTrace": [
+    {
+      "kind": "set before",
+      "ms": 398024,
+      "value": 0,
+      "scrollTop": 0,
+      "height": 622,
+      "scrollHeight": 12052,
+      "anchor22": {
+        "top": 2348.861083984375,
+        "height": 184.69444274902344
+      }
+    },
+    {
+      "kind": "set after",
+      "ms": 398024,
+      "value": 0,
+      "scrollTop": 0,
+      "height": 622,
+      "scrollHeight": 12052,
+      "anchor22": {
+        "top": 2348.861083984375,
+        "height": 184.69444274902344
+      }
+    },
+    {
+      "kind": "set before",
+      "ms": 398025,
+      "value": 2624,
+      "scrollTop": 0,
+      "height": 622,
+      "scrollHeight": 12052,
+      "anchor22": {
+        "top": 2348.861083984375,
+        "height": 184.69444274902344
+      }
+    },
+    {
+      "kind": "set after",
+      "ms": 398025,
+      "value": 2624,
+      "scrollTop": 2624,
+      "height": 622,
+      "scrollHeight": 12052,
+      "anchor22": {
+        "top": -275.13890075683594,
+        "height": 184.69444274902344
+      }
+    },
+    {
+      "kind": "scroll event",
+      "ms": 398231,
+      "value": null,
+      "scrollTop": 3431.111083984375,
+      "height": 622,
+      "scrollHeight": 13539,
+      "anchor22": {
+        "top": -400.9888916015625,
+        "height": 310.66668701171875
+      }
+    },
+    {
+      "kind": "scroll event",
+      "ms": 398327,
+      "value": null,
+      "scrollTop": 3431.111083984375,
+      "height": 622,
+      "scrollHeight": 13539,
+      "anchor22": {
+        "top": -400.9888916015625,
+        "height": 310.66668701171875
+      }
+    },
+    {
+      "kind": "scroll event",
+      "ms": 398902,
+      "value": null,
+      "scrollTop": 3635.199951171875,
+      "height": 622,
+      "scrollHeight": 13743,
+      "anchor22": {
+        "top": -401.16668701171875,
+        "height": 310.66668701171875
+      }
+    }
+  ],
+  "result": "FAIL",
+  "downButton": {
+    "width": 40,
+    "center": 192,
+    "viewport": 384,
+    "label": "Jump to the latest message"
+  },
+  "afterDown": {
+    "distanceFromBottom": 0.533203125,
+    "buttonVisible": false
+  },
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/verses/event",
+      "at": "05:02:50.543Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 866,
+      "serverDate": "Fri, 09 Oct 2026 05:02:51 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 867,
+      "bytes": 989
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "at": "05:02:50.558Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 597,
+      "serverDate": "Fri, 09 Oct 2026 05:02:50 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 598,
+      "bytes": 1208,
+      "summary": []
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "05:02:50.977Z",
+      "type": "XHR",
+      "status": 409,
+      "answeredMs": 350,
+      "serverDate": "Fri, 09 Oct 2026 05:02:51 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "40",
+      "doneMs": 354,
+      "bytes": 691
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/verses/enter/1",
+      "at": "05:02:51.310Z",
+      "type": "XHR",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1635
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "05:02:52.882Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 547,
+      "serverDate": "Fri, 09 Oct 2026 05:02:53 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 547,
+      "bytes": 965
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "at": "05:02:52.882Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 1489,
+      "serverDate": "Fri, 09 Oct 2026 05:02:54 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 1553,
+      "bytes": 12145,
+      "summary": [
+        {
+          "id": 278,
+          "createdAt": "2026-10-06T18:10:33.296+00:00",
+          "visibleAt": "2026-10-06T18:10:33.296+00:00",
+          "admission": null,
+          "moderationState": "quarantined",
+          "viewerVisibility": "under_review_notice",
+          "attachments": [
+            {
+              "type": "video/webm",
+              "size": 4351895
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:52.953Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1398,
+      "serverDate": "Fri, 09 Oct 2026 05:02:54 GMT",
+      "contentType": "video/quicktime",
+      "contentRange": "bytes 0-674397/674398",
+      "contentLength": "674398",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1483
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:52.954Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1480,
+      "serverDate": "Fri, 09 Oct 2026 05:02:54 GMT",
+      "contentType": "video/quicktime",
+      "contentRange": "bytes 0-638057/638058",
+      "contentLength": "638058",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1483
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:52.958Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1223,
+      "serverDate": "Fri, 09 Oct 2026 05:02:53 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-9414262/9414263",
+      "contentLength": "9414263",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1477
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:52.959Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1389,
+      "serverDate": "Fri, 09 Oct 2026 05:02:54 GMT",
+      "contentType": "video/quicktime",
+      "contentRange": "bytes 0-674397/674398",
+      "contentLength": "674398",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1477
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:52.969Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1381,
+      "serverDate": "Fri, 09 Oct 2026 05:02:54 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-9414262/9414263",
+      "contentLength": "9414263",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1558
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:52.974Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1459,
+      "serverDate": "Fri, 09 Oct 2026 05:02:54 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-9414262/9414263",
+      "contentLength": "9414263",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1659
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:52.976Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1207,
+      "serverDate": "Fri, 09 Oct 2026 05:02:53 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-9414262/9414263",
+      "contentLength": "9414263",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1460
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:52.976Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1461,
+      "serverDate": "Fri, 09 Oct 2026 05:02:54 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-9414344/9414345",
+      "contentLength": "9414345",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 2046
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:52.976Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1005,
+      "serverDate": "Fri, 09 Oct 2026 05:02:53 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-11635409/11635410",
+      "contentLength": "11635410",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1009
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:53.060Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1291,
+      "serverDate": "Fri, 09 Oct 2026 05:02:54 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-9414344/9414345",
+      "contentLength": "9414345",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 2007
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "05:02:53.427Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 534,
+      "serverDate": "Fri, 09 Oct 2026 05:02:53 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 535,
+      "bytes": 670
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "at": "05:02:53.764Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 1671,
+      "serverDate": "Fri, 09 Oct 2026 05:02:55 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 1671,
+      "bytes": 12163
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:53.984Z",
+      "range": "bytes=11599872-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 863,
+      "serverDate": "Fri, 09 Oct 2026 05:02:54 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 11599872-11635409/11635410",
+      "contentLength": "35538",
+      "acceptRanges": "bytes",
+      "doneMs": 998,
+      "bytes": 36484
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:54.435Z",
+      "range": "bytes=655360-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 999,
+      "serverDate": "Fri, 09 Oct 2026 05:02:55 GMT",
+      "contentType": "video/quicktime",
+      "contentRange": "bytes 655360-674397/674398",
+      "contentLength": "19038",
+      "acceptRanges": "bytes",
+      "doneMs": 1000,
+      "bytes": 19538
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:54.436Z",
+      "range": "bytes=655360-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 996,
+      "serverDate": "Fri, 09 Oct 2026 05:02:55 GMT",
+      "contentType": "video/quicktime",
+      "contentRange": "bytes 655360-674397/674398",
+      "contentLength": "19038",
+      "acceptRanges": "bytes",
+      "doneMs": 997,
+      "bytes": 19945
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:54.436Z",
+      "range": "bytes=622592-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 967,
+      "serverDate": "Fri, 09 Oct 2026 05:02:55 GMT",
+      "contentType": "video/quicktime",
+      "contentRange": "bytes 622592-638057/638058",
+      "contentLength": "15466",
+      "acceptRanges": "bytes",
+      "doneMs": 997,
+      "bytes": 16012
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "05:02:55.021Z",
+      "range": "bytes=32768-",
+      "type": "Media"
+    }
+  ],
+  "finishedAtUtc": "2026-10-09T05:02:55.486Z",
+  "forwardRemoved": true
+}

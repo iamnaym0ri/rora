@@ -1,0 +1,17 @@
+[WebServer] (node:30376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:29396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests\visual\messages-profile-return-history.spec.ts:287:1 › a shared Verse post and browser Back keep the same reading position (24.8s)
+  ✓  2 tests\visual\messages-profile-return-history.spec.ts:309:1 › Back keeps a partially visible reading row while its media height settles (13.3s)
+  ✓  3 tests\visual\messages-profile-return-history.spec.ts:351:3 › Older messages load by themselves near the top › no button; nearing the top loads the next page, and the message being read stays where it was (6.3s)
+  ✓  4 tests\visual\messages-profile-return-history.spec.ts:371:3 › Older messages load by themselves near the top › opening a conversation asks for nothing older until the reader scrolls (7.4s)
+  ✓  5 tests\visual\messages-profile-return-history.spec.ts:379:3 › Older messages load by themselves near the top › page by page to the start of the conversation, then nothing more is asked (10.3s)
+  ✓  6 tests\visual\messages-profile-return-history.spec.ts:398:3 › Older messages load by themselves near the top › a page that fails leaves the conversation on screen and offers Try again (8.3s)
+
+  6 passed (1.2m)

@@ -1,4 +1,4 @@
-# C7 Android reconnect follow-up
+# C7 Android client follow-up fixes
 
 ## Confirmed defect on the installed candidate
 
@@ -40,3 +40,21 @@ On installed R, an explicit restart served as a workaround to reconstitute the s
 Operation0947aa67 was visible in `localStorage` at04:50:08.893Z, then the app was force-stopped04:50:09.116Z. After restart, there was no action row or server copy; its caption and attachment reminder were restored as a draft. A later case waited an additional six seconds before stopping, and its journal survived. These observations establish a timing-dependent durability gap under abrupt foreground force-stop. Asynchronous WebView storage persistence is a plausible cause, not yet a proved implementation diagnosis. A persistence design change would affect both native platforms and requires coordinated ownership; this patch does not claim to fix it. No native storage architecture or signing/install was changed.
 
 The helper initially filtered saved `body` instead of `text`, and another attempt clicked Messages before startup navigation existed. Their raw results and corrected continuations are retained in the Android live-window evidence. They are not additional product defects.
+
+## Reading-position repair after a shared Verse detour
+
+Native R returned to thread2 and retained all196 loaded messages, but moved the view126px: anchor22/offset−275 became anchor23/offset−81. Repeating the scoped case captured the same shift. The router's saved intent was correct (22/−275). A forwarding-only scroll probe recorded restoration to−275, then row22 growing from184.69px to310.67px. Chrome anchored the following row, moved the view, and the hook mistook that layout scroll for the reader taking over.
+
+`useMessageScroll` now holds the saved anchor through its existing bounded two-second settling period, including row size changes. A temporary ResizeObserver observes the restored rows and disconnects at the deadline. Touch, pointer, wheel and scrolling keys give control back to the reader. The existing load/scroll paths also keep the anchor; no route or history entry is fabricated.
+
+**Verification:** six focused history cases pass (shared Verse/Back, late media height, and four older-history cases). The final late-height fixture schedules its resize from actual DOM remount so driver polling cannot put it outside the settling period; two repetitions pass, including a real wheel gesture that takes over without being pulled back. The negative fixture with the row wholly above the view until its height returns failed before the fix. Earlier fixture variants either raced Verse route settlement or did not reproduce that partial-row geometry; they are retained separately. A subsequent driver-timed run was flaky, motivating the remount-timed fixture. Changed-file ESLint passes. This code has not been installed; physical Android and focused WebKit verification remain for the revised candidate.
+
+## Edit form and down-button overlap
+
+Real Android input edited own test message313 and saved it successfully at05:06:45.351910Z. The captured form has a black field, green Save and red Cancel, but its floating down button overlaps Cancel while the keyboard is open (`edit-native.png`). The native down button separately passed:40px wide, centered at192px in a384px viewport, one tap to within0.6px of the bottom.
+
+`MessagesSection` now hides the floating jump control while an inline message edit is active, restoring it after editing ends. A browser regression failed before this change and passes afterward: with a reduced viewport, the edit controls remain free of the jump button, Cancel works, and the jump button returns. No message editing API or text contract changed. Native verification of the layout correction remains pending a revised R.
+
+## Handoff limits
+
+Four scoped source fixes are prepared on this branch. The separate abrupt-stop journal durability gap is **unresolved** and is not hidden by the successful longer-wait recovery. No replacement C/R is certified by this report, and the accepted client/install receipts remain pinned to the original C/R. The coordinator needs these diffs and the persistence evidence for the next candidate decision. C7-A physical owner actions remain on the unchanged installed baseline.

@@ -10,7 +10,7 @@ Running 1 test using 1 worker
   ✘  1 tests\visual\messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused and nothing is sent (23.1s)
 
 
-  1) tests\visual\messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused and nothing is sent 
+  1) tests\visual\messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused and nothing is sent
 
     TimeoutError: page.waitForEvent: Timeout 8000ms exceeded while waiting for event "filechooser"
     =========================== logs ===========================
@@ -37,4 +37,4 @@ Running 1 test using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    tests\visual\messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused and nothing is sent 
+    tests\visual\messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused and nothing is sent

@@ -5069,7 +5069,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                 </div>
                 {/* Over the bottom of the list, centred on the whole conversation:
                     outside the list, whose scrollbar takes width on Android. */}
-                {awayFromBottom ? (
+                {awayFromBottom && !editingMessageId ? (
                   <div className="main-chat-jump-dock">
                     <button type="button" className="main-chat-jump" onClick={jumpToBottom} aria-label="Jump to the latest message">
                       <ChevronDown size={20} aria-hidden="true" />

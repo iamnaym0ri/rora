@@ -1,0 +1,16 @@
+{
+  "atUtc": "2026-10-09T05:01:45.292Z",
+  "history": {
+    "route": "/main/messages",
+    "index": 3,
+    "returnIntent": {
+      "threadId": 2,
+      "phoneThreadOpen": true,
+      "scrollFromBottom": 12618,
+      "scrollAnchor": {
+        "messageId": "22",
+        "offset": -275
+      }
+    }
+  }
+}

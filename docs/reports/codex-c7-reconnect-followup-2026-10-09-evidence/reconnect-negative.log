@@ -10,7 +10,7 @@ Running 1 test using 1 worker
   ✘  1 tests\visual\startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects active (46.1s)
 
 
-  1) tests\visual\startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects active 
+  1) tests\visual\startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects active
 
     Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
 
@@ -40,4 +40,4 @@ Running 1 test using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    tests\visual\startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects active 
+    tests\visual\startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects active
