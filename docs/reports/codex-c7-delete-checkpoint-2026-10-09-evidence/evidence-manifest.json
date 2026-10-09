@@ -1,0 +1,33 @@
+{
+  "schema": "rora-evidence-sha256/1",
+  "files": {
+    "actual-journal-crash.json": "676006fcb55291dee78cacc58e67cf8033d3815d70d5d871df46a07aac916fca",
+    "actual-journal-crash.log": "1022ee5a09ed117ef41905d1df12a6e295f3b99483fbb71ce3ff356f8aef85a8",
+    "affected-regressions.log": "add16e4c50ad5979965f7a6eb25bfdae9c5baa9f41663aef81d96bbc459fbe2e",
+    "before.log": "c073ea0a89b77b015266a0d47a3161ba837903de7fe7abaaf0a72b0d291166b5",
+    "build-release.log": "a2e4d8d7b13c9d733aea125ce18b23927c310d8f353039aef72736d35c41d0c7",
+    "build.log": "70dba85d8ad3b391cc7825e31ba03d3cb7fb2bd9651d4009017e0bd56adc41ee",
+    "c7-ios-final-delete-ui.local.spec.ts.txt": "24e43a96c9d5fc12a33e493d739f695c0ae8697f62fddae93bad2c78ba96a21b",
+    "c7-ios-final-extra.local.spec.ts.txt": "5b0612b391c0984e1b989d1b40cbef15a310c1115a3d84784e998fae37861003",
+    "contracts-corrected.log": "083119d1f5914daeef6f7aea6a5b44a88c81c42d6fa777d28727767f220538ba",
+    "contracts-final.log": "6eb12cc0e6340df4f470eb559444834df27bc3983e50caa18c41d33998c9c3ad",
+    "contracts-first.log": "6f82865d6ccd391424c4f8f7ab3c3ae2783851823c57f2c4fbd7d627e5a6e87e",
+    "contracts-pass.log": "19886fdca2f5ac7eb39589860140f41d2e7dc2ee0f472d7cf1bb3ce0ccaad670",
+    "contracts-release.log": "860ba1c774644512a8b286eb8a39b718a291a1794676bb38eeb366facdc31fdc",
+    "eslint-final.log": "a353a658213858d2ab1fc792ecfec76e9472faa25d508446bc2b7744c7e2adef",
+    "eslint-release.log": "a353a658213858d2ab1fc792ecfec76e9472faa25d508446bc2b7744c7e2adef",
+    "eslint.log": "fed7fc3d39b7f4dba89e151bfbba1b069af72e7a7857ca85b8f81e358c734ca8",
+    "focused-final.log": "038520f752f75d7e898c0ee4353149b4d1034e2d0c565e0e0b3f24b716878d75",
+    "focused-first.log": "e317c587a7917e96e5710dc044ddd6ab547947db2cb52ca26cb40efb0d8b278c",
+    "focused-release.log": "b9c53c27addf39cce63a440416898480fb431fcad87dddda7de51b7711f8ec76",
+    "ios-review.txt": "21643abd718767aee4c9efe75390b2be23d2dca907da97babfe60bd617f689f1",
+    "legal-bindings.json": "7c92746608da1de0abc56a798909707daac47e3c54ef7bb8e557698356f5cbb5",
+    "review-receipt.json": "69d34df0750f906a3ae8fe80771b793eeca6ca8f5a2bbec97b61ed9a2fc60794",
+    "server-candidate.json": "f91b6c0a0c032aa3c1da64e6635250b419d81a1b741ebf549a236d330d479598",
+    "server-client-test-only-corrections.patch": "09447f0f516dd2156fc19b038ec2407991b7115b2517971778ef26ef2e1f16d5",
+    "server-live.json": "8e41130aa24c42281459989b671f374b05407811b19831dfeb4b7e0a70ad2e21",
+    "server-review.txt": "3275f2195cd277ac90b6f816e76f7f83e1141e415cdea305c9caaa54720e775b",
+    "superseded-android-repair-source.json": "72937d7188339314add20150164581255cfc87bbf7f24a1c76ad751fadbdee72",
+    "verification.json": "45033f8172791598ebff4dd9969855d43e57e2f67d52d1a0d168466742d6e861"
+  }
+}

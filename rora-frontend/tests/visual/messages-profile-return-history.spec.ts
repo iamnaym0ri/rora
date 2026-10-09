@@ -378,12 +378,17 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await page.waitForTimeout(400);
     await card.click();
     await page.getByRole('button', { name: 'Open post', exact: true }).click();
-    await expect(page).toHaveURL(/\/verse\/aesthetics/);
+    // The shared-link entry URL first resolves to the post route. Back from
+    // that mounted destination, then jump immediately on the restored thread.
+    await expect(page).toHaveURL(/\/verse\/aesthetics\/feed\/item\?postId=1380/);
+    await expect(page.getByRole('button', { name: 'Close post', exact: true })).toBeVisible();
     await page.goBack();
     await expect(page.locator('.main-messaging-core')).toHaveAttribute('data-phone-view', 'thread');
     await page.getByRole('button', { name: 'Jump to the latest message' }).click();
     const distance = () => page.locator('.main-chat-body').evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
-    await expect.poll(distance, { timeout: 2000 }).toBeLessThanOrEqual(2);
+    // Keep observing through the hook's 1.5 s completion fallback. The default
+    // backoff can stop around 1.1 s when its next interval exceeds this bound.
+    await expect.poll(distance, { timeout: 2000, intervals: [50, 100, 200] }).toBeLessThanOrEqual(2);
     // Beyond the restoration hold, the explicit choice must still win.
     await page.waitForTimeout(2100);
     expect(await distance()).toBeLessThanOrEqual(2);

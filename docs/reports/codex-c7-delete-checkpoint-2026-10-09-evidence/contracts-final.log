@@ -1,0 +1,230 @@
+✔ the Messages badge re-reads when this device reads a conversation (1.9118ms)
+✔ (edited) ends the message's words, never a line of its own above them (0.9681ms)
+✔ the edit is black; Save a subtle green, Cancel a subtle red (1.3383ms)
+✔ the down button: one smooth scroll all the way down, centred (4.5319ms)
+✔ inbox: a section's scroll place waits for its own rows (0.7342ms)
+✔ DM pictures, their viewer and Look Into pictures go through ProtectedImage (0.9554ms)
+✔ DM videos play in the conversation through ProtectedVideo, not as a file link (0.6997ms)
+✔ the A16 case: a text refused with 413 stays through another conversation, Messages left and a restart, and is never posted by itself (71.0244ms)
+✔ the owner's case: a refused video does not hold back the text after it, and both stay where they were sent (6.186ms)
+✔ a refusal the journal keeps (409) says Not sent after a restart, is never posted by itself, holds nothing back, and a delete cancels it (6.2954ms)
+✔ a stopped message whose outcome is unknown, removed from this phone: committed shows as sent, never "recalled" (3.152ms)
+✔ a kept refusal retried by its tap goes under its own operation, so it can never arrive twice (4.12ms)
+✔ an unknown outcome stays visible, and after a restart it is checked and resumed once under the same operation (2.8011ms)
+✔ an answer lost after the server stored it: the resume finds it by its operation and posts nothing (0.8166ms)
+✔ rows of sends still on their way or stopped come back whenever their conversation's rows are replaced (2.3507ms)
+✔ another run of the same operation settled it (Messages left mid-send): this run's row stands for nothing, and the kept row shows once (1.8248ms)
+✔ account boundaries: another account never reads a kept message, and a switch forgets it (1.9533ms)
+✔ a conversation keeps its latest stopped messages, one per operation (4.1932ms)
+✔ what is kept: words, reply, GIF and file names, and a GIF or text message is sent again as it was (0.7429ms)
+✔ a text sent by a real tap is one row while it is saved: the recovery effect leaves this screen's own new submission alone (0.9792ms)
+✔ a kept refusal retried by a real tap is one row while its new submission is saved (1.3438ms)
+✔ a full load and a conversation coming back from memory both give back its sends' rows (0.5212ms)
+✔ a stop reads the journal before releasing it, and keeps a Not sent message past the screen (0.2092ms)
+✖ a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone (1.8898ms)
+✔ a run whose operation another run settled says nothing of its own (0.2888ms)
+✔ a tap retries and forgets the kept copy; a row without its files has no tap (0.4174ms)
+✖ a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first (1.045ms)
+✔ a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused (0.3441ms)
+✔ prepare saves durably before any request; the first send makes no status check (13.7081ms)
+✔ two submissions of one conversation are independent; a text is never "operation_pending" behind a media send (1.8377ms)
+✔ the C5 one-slot row of a conversation is listed for recovery (1.6186ms)
+✔ a typed refusal after the receipt check is final on a later attempt; without it a later 400 stays unknown (4.2081ms)
+✔ a prepared submission refused on its first POST is released (C6 integration); a refused check after a lost answer never is (4.5026ms)
+✔ Remove from this phone on an API without the cancel route drops the row locally, as C6's delete did (2.0824ms)
+✔ a status check that finds the operation cancelled releases it and hands back its words (0.8753ms)
+✔ Remove from this phone: cancelled, committed (never "recalled") and no answer (3.2285ms)
+✔ typed server answers map to honest decisions (1.9488ms)
+✔ per-conversation queues: a failing media send waits off the queue; texts here and elsewhere go on (30.6398ms)
+✔ a waiting send can be woken early (a load showed it committed) (13.2079ms)
+✔ sender labels come from the server fields; a short check reads as ordinary sending (0.6736ms)
+✔ the build declares the media-admission capability without breaking recipe declarations (0.508ms)
+✔ Verse design images: pending states and an honest upload notice (2.2104ms)
+✔ OS links allow product destinations, strip credentials and never accept external routes (5.3726ms)
+✔ the associated app host routes like the website; no other host, scheme or malformed origin is accepted (1.8596ms)
+✔ OAuth return accepts only the exact callback and unambiguous one-use proof (1.6784ms)
+✔ account change invalidates delayed work and clears every registered private resource (0.5341ms)
+✔ leaving an account retires module caches through a fresh trusted document (0.2825ms)
+✔ Android back dismisses nested surfaces before navigation and unregisters safely (1.5421ms)
+✔ the outreach preview link opens in the app, read-only (0.4332ms)
+✔ a preview link is rejected unless the token is exactly the agreed shape (0.5233ms)
+✔ the privilege portal path on the API host is never a deep-link target (3.0326ms)
+✔ a preview link carries no consequential query state (0.9623ms)
+✔ a mail link goes to the phone; nothing else is widened (0.6086ms)
+✔ the native link handler lets a mail link through before refusing anything else (2.8347ms)
+✔ removing a submission during its initial checkpoint prevents dispatch and late resurrection (13.5618ms)
+✔ a failed deletion is never acknowledged as a saved cancellation (1.0044ms)
+✔ draft reload, bounded eviction, quota/corruption/future format, expiry and account reset (1.5871ms)
+✔ real journal survives committed/lost response; retry after restart resolves without another POST (1.2572ms)
+✔ cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds (2.3832ms)
+✔ receipt access refusal after a lost response never makes the uncertain send clearable (1.6985ms)
+✔ peek asks the server by operation ID without the lock, a POST or a journal change (19.1302ms)
+✔ call leave/background closes tracks; late permission completion cannot reopen the old room (1.0178ms)
+✔ Channel Hub deadline releases a hung send without automatic retry (29.8414ms)
+✔ no answer is an unknown outcome, retried under the same operation until the budget runs out (3.8816ms)
+✔ a server that cannot say is unknown, not a refusal (0.6974ms)
+✔ a refusal is never retried automatically, on the first attempt or a later one (0.5576ms)
+✔ the journal and the queue agree: every status the journal releases is a refusal, and only 409/410 are refusals it keeps (0.3479ms)
+✔ a 413 says why: the server's words, or the status's when a proxy answers without them (0.4998ms)
+✔ known refusal codes are worded for people (0.2622ms)
+✔ a committed answer settles, whatever its status (0.2528ms)
+✔ 401 stops: retrying cannot help until the person signs in (0.2188ms)
+✔ 429 waits longer, a bounded number of times, then stops saying why (0.6769ms)
+✔ journal states: another account drops the job, a held slot is resolved first, an exhausted operation is not called unsent (0.5837ms)
+✔ the row never claims an unknown message was not sent (0.4635ms)
+✔ a row that cannot be sent as it stands offers no tap (0.2645ms)
+✔ a first POST answered 413 or 415 is released: the server stored nothing, and no later run posts it (7.9855ms)
+✔ the conversation slot is free after a released refusal: the next message goes at once (2.3298ms)
+✔ 409 and 410 on a first POST are kept: those answers come with a receipt under the operation (1.5739ms)
+✔ a 413 after an unanswered try is kept: the earlier try may have been stored (2.4981ms)
+✔ discard drops a kept operation without a request, never while one of it is in flight (6.4086ms)
+ℹ tests 80
+ℹ suites 0
+ℹ pass 78
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 286.3974
+
+✖ failing tests:
+
+test at src\main\contracts\failedSendsPersist.test.mjs:819:1
+✖ a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone (1.8898ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /recovering, refused: true, op: entry\.op, final: gone \|\| entry\.files\.length > 0,/. Input:
+
+  'adoptUnsentSendsRef.current = (threadId) => {\n' +
+    '    if (!user?.id || threadId == null || String(threadId) !== String(selectedThreadId)) return;\n' +
+    '    const live = liveSendJobs();\n' +
+    "    // This conversation's saved submissions, by operation.\n" +
+    '    const savedScopes = new Map(mainSubmissions.saved.map(({ scope, row }) => [String(row.id), scope]));\n' +
+    '    for (const entry of unsentSends.list(user.id, threadId)) {\n' +
+    '      if (live.some((job) => String(job.optimisticId) === entry.id || (entry.op && job.op === entry.op))) continue;\n' +
+    '      const scope = entry.op ? savedScopes.get(String(entry.op)) : null;\n' +
+    '      const recovering = Boolean(scope);\n' +
+    '      const gone = Boolean(entry.op) && !recovering;\n' +
+    '      const actions = recovering ? mainSubmissions.forScope(scope) : null;\n' +
+    '      const saved = actions?.get();\n' +
+    '      const removing = saved?.removal || saved?.state === "remove_pending";\n' +
+    '      const shown = unsentRow(entry, user.id, { retry: !gone && !removing });\n' +
+    '      if (removing) Object.assign(shown, { failRetry: false, failUnknown: true, failLabel: saved.message || "Removal is pending. Sending stays stopped." });\n' +
+    '      failedSendsRef.current.set(entry.id, {\n' +
+    '        optimisticId: entry.id, threadId, payload: unsentPayload(entry), files: [],\n' +
+    '        recovering, refused: true, op: entry.op, final: Boolean(removing) || gone || entry.files.length > 0,\n' +
+    '        owned: recoveryOwner(user.id),\n' +
+    '        actions,\n' +
+    '        row: shown,\n' +
+    '      });\n' +
+    '    }\n' +
+    '  };\n' +
+    '\n' +
+    "  // Submissions left in this conversation's journal by an earlier session (the\n" +
+    "  // app closed mid-send, or Messages was left), including C5's one slot per\n" +
+    '  // conversation: shown pending and finished in the background, kept "Not\n' +
+    '  // sent" if the server had refused them, or asking for their files again when\n' +
+    '  // they had any. A message kept "Not sent" is never posted by itself.\n' +
+    '  '
+
+      at TestContext.<anonymous> (file:///C:/rw/c7reconnect/rora-frontend/src/main/contracts/failedSendsPersist.test.mjs:827:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `adoptUnsentSendsRef.current = (threadId) => {\n    if (!user?.id || threadId == null || String(threadId) !== String(selectedThreadId)) return;\n    const live = liveSendJobs();\n    // This conversation's saved submissions, by operation.\n    const savedScopes = new Map(mainSubmissions.saved.map(({ scope, row }) => [String(row.id), scope]));\n    for (const entry of unsentSends.list(user.id, threadId)) {\n      if (live.some((job) => String(job.optimisticId) === entry.id || (entry.op && job.op === entry.op))) continue;\n      const scope = entry.op ? savedScopes.get(String(entry.op)) : null;\n      const recovering = Boolean(scope);\n      const gone = Boolean(entry.op) && !recovering;\n      const actions = recovering ? mainSubmissions.forScope(scope) : null;\n      const saved = actions?.get();\n      const removing = saved?.removal || saved?.state === "remove_pending";\n      const shown = unsentRow(entry, user.id, { retry: !gone && !removing });\n      if (removing) Object.assign(shown, { failRetry: false, failUnknown: true, failLabel: saved.message || "Removal is pending. Sending stays stopped." });\n      failedSendsRef.current.set(entry.id, {\n        optimisticId: entry.id, threadId, payload: unsentPayload(entry), files: [],\n        recovering, refused: true, op: entry.op, final: Boolean(removing) || gone || entry.files.length > 0,\n        owned: recoveryOwner(user.id),\n        actions,\n        row: shown,\n      });\n    }\n  };\n\n  // Submissions left in this conversation's journal by an earlier session (the\n  // app closed mid-send, or Messages was left), including C5's one slot per\n  // conversation: shown pending and finished in the background, kept "Not\n  // sent" if the server had refused them, or asking for their files again when\n  // they had any. A message kept "Not sent" is never posted by itself.\n  `,
+    expected: /recovering, refused: true, op: entry\.op, final: gone \|\| entry\.files\.length > 0,/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\failedSendsPersist.test.mjs:843:1
+✖ a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first (1.045ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const outcome = await job\.actions\.remove\(\);/. Input:
+
+  'const deleteFailedMainMessage = useCallback(async (message) => {\n' +
+    '    const id = String(message.id);\n' +
+    '    const job = failedSendsRef.current.get(id);\n' +
+    '    const owned = job?.owned || recoveryOwner(user?.id);\n' +
+    '    if (!owned()) return;\n' +
+    '    setDeleteConfirmMessageId(null);\n' +
+    '    const forget = () => {\n' +
+    '      failedSendsRef.current.delete(id);\n' +
+    '      unsentSends.drop(user?.id, job?.threadId ?? message.threadId, id);\n' +
+    '      (job?.files || []).forEach(revokeComposerDraft);\n' +
+    '    };\n' +
+    '    const dropRow = () => setMessages((prev) => prev.filter((row) => String(row.id) !== id));\n' +
+    '    const retainRemoval = feedback => {\n' +
+    '      const kept = { ...message, pending: false, failed: true, failUnknown: true, failRetry: false, failLabel: feedback };\n' +
+    '      Object.assign(job, { final: true, needsFiles: false, row: kept });\n' +
+    '      setMessages(prev => prev.map(row => String(row.id) === id ? kept : row));\n' +
+    '    };\n' +
+    '    if (!job?.recovering || typeof job.actions?.remove !== "function") {\n' +
+    '      forget();\n' +
+    '      dropRow();\n' +
+    '      return;\n' +
+    '    }\n' +
+    '    let outcome;\n' +
+    '    try {\n' +
+    '      outcome = await job.actions.remove();\n' +
+    '    } catch (error) {\n' +
+    '      if (!owned()) return;\n' +
+    '      const feedback = error?.message || "Could not finish removing this message. Its saved information is still available here.";\n' +
+    '      if (error?.removalState === "committed" && error?.result) {\n' +
+    '        const payload = toMainMessage(error.result?.payload || error.result || {});\n' +
+    '        if (payload?.id) { forget(); settleSentMessage(id, payload); }\n' +
+    '      } else {\n' +
+    '        // Keep the same action and snapshot, with removal still available.\n' +
+    '        // A failed cleanup must never turn its row into a Send retry.\n' +
+    '        retainRemoval(feedback);\n' +
+    '      }\n' +
+    '      toast.error(feedback);\n' +
+    '      return;\n' +
+    '    }\n' +
+    '    if (!owned()) return;\n' +
+    '    if (outcome?.state === "remove_pending") {\n' +
+    '      const feedback = "Rora has not confirmed removal yet. Sending stays stopped; use Remove from this phone to try again.";\n' +
+    '      retainRemoval(feedback);\n' +
+    '      toast.error(feedback);\n' +
+    '      return;\n' +
+    '    }\n' +
+    '    forget();\n' +
+    '    if (outcome?.state === "committed") {\n' +
+    '      const payload = toMainMessage(outcome.result?.payload || outcome.result || {});\n' +
+    '      if (payload?.id) settleSentMessage(id, payload);\n' +
+    '      else dropRow();\n' +
+    '      toast("This message had already been sent.");\n' +
+    '    } else {\n' +
+    '      dropRow();\n' +
+    '      if (outcome?.state === "cancelled") restoreRemovedText(job, outcome.snapshot);\n' +
+    '      else if (outcome?.state !== "none") toast("Removed from this phone. If Rora already received it, it will still appear.");\n' +
+    '    }\n' +
+    '    if (String(job.threadId) === String(selectedThreadIdRef.current)) {\n' +
+    '      void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });\n' +
+    '    }\n' +
+    '  }, [loadThread, restoreRemovedText, settleSentMessage, user?.id]);\n' +
+    '\n' +
+    '  // Messages of the open conversation kept "Not sent" from an earlier visit or\n' +
+    '  // session (unsentSends.js): each gets its row back and a job for its tap or\n' +
+    '  // delete, once. One whose operation the journal still holds is recovering,\n' +
+    '  // so the saved-submission recovery below leaves it alone and a tap retries\n' +
+    '  // it under that operation. One whose operation is gone, or whose files did\n' +
+    '  // not survive, is final: it can be read and deleted, never sent as it stands.\n' +
+    '  '
+
+      at TestContext.<anonymous> (file:///C:/rw/c7reconnect/rora-frontend/src/main/contracts/failedSendsPersist.test.mjs:848:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'const deleteFailedMainMessage = useCallback(async (message) => {\n    const id = String(message.id);\n    const job = failedSendsRef.current.get(id);\n    const owned = job?.owned || recoveryOwner(user?.id);\n    if (!owned()) return;\n    setDeleteConfirmMessageId(null);\n    const forget = () => {\n      failedSendsRef.current.delete(id);\n      unsentSends.drop(user?.id, job?.threadId ?? message.threadId, id);\n      (job?.files || []).forEach(revokeComposerDraft);\n    };\n    const dropRow = () => setMessages((prev) => prev.filter((row) => String(row.id) !== id));\n    const retainRemoval = feedback => {\n      const kept = { ...message, pending: false, failed: true, failUnknown: true, failRetry: false, failLabel: feedback };\n      Object.assign(job, { final: true, needsFiles: false, row: kept });\n      setMessages(prev => prev.map(row => String(row.id) === id ? kept : row));\n    };\n    if (!job?.recovering || typeof job.actions?.remove !== "function") {\n      forget();\n      dropRow();\n      return;\n    }\n    let outcome;\n    try {\n      outcome = await job.actions.remove();\n    } catch (error) {\n      if (!owned()) return;\n      const feedback = error?.message || "Could not finish removing this message. Its saved information is still available here.";\n      if (error?.removalState === "committed" && error?.result) {\n        const payload = toMainMessage(error.result?.payload || error.result || {});\n        if (payload?.id) { forget(); settleSentMessage(id, payload); }\n      } else {\n        // Keep the same action and snapshot, with removal still available.\n        // A failed cleanup must never turn its row into a Send retry.\n        retainRemoval(feedback);\n      }\n      toast.error(feedback);\n      return;\n    }\n    if (!owned()) return;\n    if (outcome?.state === "remove_pending") {\n      const feedback = "Rora has not confirmed removal yet. Sending stays stopped; use Remove from this phone to try again.";\n      retainRemoval(feedback);\n      toast.error(feedback);\n      return;\n    }\n    forget();\n    if (outcome?.state === "committed") {\n      const payload = toMainMessage(outcome.result?.payload || outcome.result || {});\n      if (payload?.id) settleSentMessage(id, payload);\n      else dropRow();\n      toast("This message had already been sent.");\n    } else {\n      dropRow();\n      if (outcome?.state === "cancelled") restoreRemovedText(job, outcome.snapshot);\n      else if (outcome?.state !== "none") toast("Removed from this phone. If Rora already received it, it will still appear.");\n    }\n    if (String(job.threadId) === String(selectedThreadIdRef.current)) {\n      void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });\n    }\n  }, [loadThread, restoreRemovedText, settleSentMessage, user?.id]);\n\n  // Messages of the open conversation kept "Not sent" from an earlier visit or\n  // session (unsentSends.js): each gets its row back and a job for its tap or\n  // delete, once. One whose operation the journal still holds is recovering,\n  // so the saved-submission recovery below leaves it alone and a tap retries\n  // it under that operation. One whose operation is gone, or whose files did\n  // not survive, is final: it can be read and deleted, never sent as it stands.\n  ',
+    expected: /const outcome = await job\.actions\.remove\(\);/,
+    operator: 'match',
+    diff: 'simple'
+  }

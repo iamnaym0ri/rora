@@ -80,8 +80,8 @@ test("the down button: one smooth scroll all the way down, centred", () => {
   assert.match(button, /left: calc\(50% - 20px\);/, "centred by half its 40 px");
   assert.match(button, /width: 40px;/);
   assert.doesNotMatch(button, /right: \d/, "one edge only: a left + right pair stretches it under `.main-shell-root button`");
-  // Outside the list (after its closing tag), so its centre is the conversation's, not the list's minus its scrollbar.
-  assert.match(section, /<div ref=\{bottomRef\} \/>\s*<\/div>\s*\{\/\*[^]*?\*\/\}\s*\{awayFromBottom \? \(\s*<div className="main-chat-jump-dock">/);
+  // Outside the list, centred on the conversation; C7 hides it while editing so it cannot cover the edit field.
+  assert.match(section, /<div ref=\{bottomRef\} \/>\s*<\/div>\s*\{\/\*[^]*?\*\/\}\s*\{awayFromBottom && !editingMessageId \? \(\s*<div className="main-chat-jump-dock">/);
   assert.match(rule(".main-chat-jump-dock"), /position: relative;/);
 });
 

@@ -77,7 +77,8 @@ test("every send's actions carry peek and cancel (one journal entry per submissi
   // C5's one-slot row). Every handle carries peek and cancel.
   assert.match(sendMain, /const actions = mainSubmissions\.forSubmission\(optimisticId\);/);
   assert.match(section, /const actions = mainSubmissions\.forScope\(scope\);/);
-  assert.match(section, /actions: recovering \? mainSubmissions\.forScope\(scope\) : null,/);
+  assert.match(section, /const actions = recovering \? mainSubmissions\.forScope\(scope\) : null;/);
+  assert.match(section, /owned: recoveryOwner\(user\.id\),\s*actions,\s*row: shown,/);
   assert.match(reliableHook, /peek: \(\) => actions\.peek\(account, scope\),\s*cancel: \(\) => actions\.cancel\(account, scope\),/);
 });
 

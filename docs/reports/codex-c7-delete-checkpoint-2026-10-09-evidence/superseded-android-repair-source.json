@@ -1,0 +1,86 @@
+{
+  "schema": "rora-c7-android-repair-source/1",
+  "status": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW",
+  "recordedAtUtc": "2026-10-09T17:52:10.505Z",
+  "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "frontendTree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+  "sourceBranch": "android/c7-reconnect-fix",
+  "sourceWorktree": "C:/rw/c7reconnect",
+  "supersedesProposal": "304b9d1422a7702080cb77315198cd1f681a56d1",
+  "supersedesInstalledCandidate": false,
+  "acceptedC": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "installedR": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "installedRevision": 1,
+  "installedBuild": "pr-10",
+  "installedFrontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "installed": false,
+  "deployed": false,
+  "backendModified": false,
+  "nativeInterfaceAdded": false,
+  "sourceFixes": [
+    "C7-A-RECONNECT",
+    "C7-A-REPICK",
+    "C7-A-VERSE-ANCHOR",
+    "C7-A-EDIT-OVERLAP",
+    "IOS-REVIEW-EARLY-JUMP",
+    "C7-A-JOURNAL-DURABILITY"
+  ],
+  "checks": {
+    "contracts": 63,
+    "storageBrowser": 12,
+    "nativeRootGate": 1,
+    "affectedUi": 8,
+    "productionModuleCrashFinal": 4,
+    "earlierCrashRepetitions": 12
+  },
+  "lint": "PASS",
+  "bundledFrontendCompile": "PASS",
+  "legalBindingsMatched": 306,
+  "deploymentGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "guardAncestorPresent": true,
+  "bothRecoveryProtectionsPreserved": true,
+  "mechanism": "Native localStorage readback preceded disk persistence. A16 force-stop186ms after acknowledgement lost synthetic localStorage update while strict IndexedDB completion preserved the matched update.",
+  "originalFailingOperation": "0947aa67",
+  "successfulLongerWaitComparison": {
+    "operation": "20dcb1ce",
+    "message": 318
+  },
+  "historicalPhoto312": "PASS_CLOSED_DO_NOT_REPEAT",
+  "serverSupportHead": "c3afd46576d9328c80721b7fe32091d66faf1eee",
+  "iosFeasibilityHead": "2a5bd02e7070075d809d640e968745e513a08b6c",
+  "iosFinalSourceReview": "PENDING",
+  "revisedPhysicalAcceptance": "NOT_RUN",
+  "candidateAssembly": "SERVER_AFTER_FINAL_IOS_REVIEW",
+  "affectedReruns": [
+    "native startup/legacy migration/hydration/account-boundary checkpoint",
+    "immediate-stop preparation/attempt recovery with exact ID and original-file reselection",
+    "lost-response receipt reconciliation and acknowledged deletion/cancel during checkpoint",
+    "Main send/recovery ownership and text alongside pending media",
+    "cold offline startup/transient reconnect",
+    "Back/Verse late media anchoring and immediate Jump in both motion modes",
+    "edit/down button with physical keyboard"
+  ],
+  "scopeLimits": [
+    "Native-only persistence adapter; website durability unchanged",
+    "Channel Hub separate synchronous dispatch controller not converted or certified",
+    "No power-loss or eviction guarantee",
+    "Physical app-origin iOS and revised Android checks pending"
+  ],
+  "remainingPhysical": [
+    "incoming video54to30 with fresh watchers",
+    "camera/permission/process-death return",
+    "TalkBack",
+    "actual exported-file save/open",
+    "coordinated iPhone call"
+  ],
+  "activeCollectors": 0,
+  "liveVideoSendCueGiven": false,
+  "readyMainMedia": false,
+  "betaReady": false,
+  "report": "docs/reports/codex-c7-journal-durability-2026-10-09.md",
+  "evidence": "docs/reports/codex-c7-journal-durability-2026-10-09-evidence/"
+}

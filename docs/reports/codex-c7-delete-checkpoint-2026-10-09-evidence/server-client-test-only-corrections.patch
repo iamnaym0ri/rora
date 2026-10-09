@@ -1,0 +1,24 @@
+diff --git a/rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs b/rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs
+index f34fba4a..e7091dd7 100644
+--- a/rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs
++++ b/rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs
+@@ -83,2 +83,2 @@ test("the down button: one smooth scroll all the way down, centred", () => {
+-  // Outside the list (after its closing tag), so its centre is the conversation's, not the list's minus its scrollbar.
+-  assert.match(section, /<div ref=\{bottomRef\} \/>\s*<\/div>\s*\{\/\*[^]*?\*\/\}\s*\{awayFromBottom \? \(\s*<div className="main-chat-jump-dock">/);
++  // Outside the list, centred on the conversation; C7 hides it while editing so it cannot cover the edit field.
++  assert.match(section, /<div ref=\{bottomRef\} \/>\s*<\/div>\s*\{\/\*[^]*?\*\/\}\s*\{awayFromBottom && !editingMessageId \? \(\s*<div className="main-chat-jump-dock">/);
+diff --git a/rora-frontend/tests/visual/messages-profile-return-history.spec.ts b/rora-frontend/tests/visual/messages-profile-return-history.spec.ts
+index 3315cf73..4f041913 100644
+--- a/rora-frontend/tests/visual/messages-profile-return-history.spec.ts
++++ b/rora-frontend/tests/visual/messages-profile-return-history.spec.ts
+@@ -381 +381,4 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
+-    await expect(page).toHaveURL(/\/verse\/aesthetics/);
++    // The shared-link entry URL first resolves to the post route. Back from
++    // that mounted destination, then jump immediately on the restored thread.
++    await expect(page).toHaveURL(/\/verse\/aesthetics\/feed\/item\?postId=1380/);
++    await expect(page.getByRole('button', { name: 'Close post', exact: true })).toBeVisible();
+@@ -386 +389,3 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
+-    await expect.poll(distance, { timeout: 2000 }).toBeLessThanOrEqual(2);
++    // Keep observing through the hook's 1.5 s completion fallback. The default
++    // backoff can stop around 1.1 s when its next interval exceeds this bound.
++    await expect.poll(distance, { timeout: 2000, intervals: [50, 100, 200] }).toBeLessThanOrEqual(2);

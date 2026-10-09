@@ -29,7 +29,7 @@ test('a failed deletion is never acknowledged as a saved cancellation', async ()
   const store = createRecoveryStore({ storage: memory() }), boundary = createSessionBoundary(); boundary.reset(1);
   const actions = createReliableActions({ store, boundary, http: {} });
   const original = actions.prepare(1, 'thread', { snapshot: { text: 'kept caption' }, kind: 'main_message', endpoint: '/send' });
-  store.remove = () => false;
+  store.removeAndFlush = async () => false;
   await assert.rejects(actions.cancelOperation(1, 'thread'), { code: 'operation_storage_unavailable' });
   assert.equal(actions.get(1, 'thread').id, original.id);
 });

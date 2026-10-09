@@ -1,0 +1,25 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config=playwright.c7.config.ts --workers=1 tests/visual/messages-profile-return-history.spec.ts tests/visual/messages-repick-attached.spec.ts tests/visual/native-journal-durability.spec.ts --grep early Jump|partially visible|editing a history|re-pick|different file|real Send|readback cannot|an aborted native|serialized overlapping|account reset
+[WebServer] (node:26536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:25024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests\visual\messages-profile-return-history.spec.ts:309:1 › Back keeps a partially visible reading row while its media height settles (28.8s)
+  ✓   2 tests\visual\messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) (13.3s)
+  ✓   3 tests\visual\messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (reduce) (12.8s)
+  ✓   4 tests\visual\messages-profile-return-history.spec.ts:398:1 › editing a history message keeps the jump button off its action buttons (8.0s)
+  ✓   5 tests\visual\messages-repick-attached.spec.ts:79:3 › re-pick after a restart (C6 option A) › the re-pick input waits in the document; the same file resumes the same operation (4.0s)
+  ✓   6 tests\visual\messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused, then the original resumes the same operation (5.1s)
+  ✓   7 tests\visual\messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row while its response waits (4.5s)
+  ✓   8 tests\visual\messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row offline then reconnecting (6.2s)
+  ✓   9 tests\visual\native-journal-durability.spec.ts:56:1 › readback cannot release the prepare checkpoint or POST before transaction acknowledgement (274ms)
+  ✓  10 tests\visual\native-journal-durability.spec.ts:87:1 › an aborted native write refuses dispatch and retains the composer draft (162ms)
+  ✓  11 tests\visual\native-journal-durability.spec.ts:105:1 › account reset during a pending checkpoint cannot dispatch or resurrect previous work (264ms)
+  ✓  12 tests\visual\native-journal-durability.spec.ts:213:1 › serialized overlapping draft and action checkpoints cannot overwrite newer operations (299ms)
+
+  12 passed (1.5m)
