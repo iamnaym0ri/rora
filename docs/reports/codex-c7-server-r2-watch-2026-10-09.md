@@ -71,4 +71,3 @@ Verified **one accepted message, one fingerprint-matching receipt, zero cancella
 Android should match **event1928/message323** against the native notification key/payload. The supplied timestamps follow provider acceptance, but exact native identity/presentation remains Android evidence. The same-key update does not establish a second server send; one delivery/attempt is recorded. Owner tap, correct-thread navigation and video playback are not certified by this server correlation. **No repeat send.**
 
 The collector stopped automatically at **22:06:14.469 UTC**, its original deadline, after352 successful polls; its process is absent and no restart occurred. The subsequent exact lookup was the owner-requested one-shot read of retained records, not an extension.
-
