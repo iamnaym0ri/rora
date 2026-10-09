@@ -1,0 +1,11 @@
+{
+  "node": "v24.14.1",
+  "browser": "145.0.7632.6",
+  "platform": "Linux x86_64",
+  "test_traffic": "Localhost and mocked browser API / isolated synthetic receipt store only; no production sends, sessions or moderation actions.",
+  "build_source": "3e0d087bc4017c31cd645f9d801f65af5dec97a0",
+  "final_integration_source": "8419ecc2be9cd72ad112a5598f36f5961ac88bd9",
+  "build_runtime_inputs_unchanged": true,
+  "platform_artifact_parity_claimed": false,
+  "mac_swift_checks": "3 skipped on Linux; final exact-C iMac review remains required"
+}

@@ -1,0 +1,118 @@
+{
+  "recorded_at_utc": "2026-10-09T19:00:51.830635+00:00",
+  "release_authorized": false,
+  "integration_source": "8419ecc2be9cd72ad112a5598f36f5961ac88bd9",
+  "client_source": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "candidate_revision_proposed": 2,
+  "production_change_targets": [
+    "Vercel main rora website"
+  ],
+  "new_build_targets": [
+    "Android",
+    "iOS"
+  ],
+  "retained_deployments": {
+    "API": {
+      "name": "rora",
+      "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "deploymentId": "68126557-d466-4e12-8f82-690704dead69",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "68126557-d466-4e12-8f82-690704dead69"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "candidate_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false
+    },
+    "push dispatcher": {
+      "name": "push dispatcher",
+      "serviceId": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "deploymentId": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "4298cb76-8597-4866-b04a-c53ff9ffded6"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "candidate_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false
+    },
+    "media worker": {
+      "name": "adorable-analysis",
+      "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "deploymentId": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+      "status": "SLEEPING",
+      "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+      "activeDeploymentIds": [
+        "c5a9faa0-9c95-45aa-b745-e8fbeb3be624"
+      ],
+      "runtime_root": "embed-worker",
+      "deployed_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "candidate_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "runtime_tree_equal": true,
+      "release_required": false
+    }
+  },
+  "unchanged_no_release": [
+    "API",
+    "push dispatcher",
+    "media worker",
+    "landing",
+    "waitlist",
+    "admin portal",
+    "all other services"
+  ],
+  "website_current_and_rollback": {
+    "deployment": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+    "status": "READY",
+    "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+  },
+  "website_asset_current_and_rollback": [
+    {
+      "url": "https://rorasocial.com",
+      "entry": "/assets/index-CmlulDSJ.js",
+      "sha256": "91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"
+    },
+    {
+      "url": "https://app.rorasocial.com",
+      "entry": "/assets/index-CmlulDSJ.js",
+      "sha256": "91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"
+    }
+  ],
+  "rollback_plan": "Restore main website aliases to existing R1 deployment dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6 if the authorized website release fails; retain API/dispatcher R1, worker ae7211531cbbd0205b60b13a9c6245eec07c8f5f, admission protection and all existing migrations. No speculative repeated deployment.",
+  "native_rollback_limit": "No phone change performed. A revised phone build must preserve account/journal data; do not uninstall, clear storage or assume an older build reads the new strict IndexedDB journal. Coordinate any rollback/reconciliation through the owner.",
+  "source_parity_vs_artifacts": "Candidate frontend tree identifies combined source; C identifies Android runtime source before two test-only corrections. Website/Android/iOS artifact hashes depend on platform/build configuration and are recorded separately. Unchanged backend SHA labels stay at actually deployed sources.",
+  "deployment_guards": {
+    "railway_services": 12,
+    "railway_trigger_count": 0,
+    "vercel_git_deployment_enabled": false
+  },
+  "legal_source_bindings": {
+    "matched": 306,
+    "mismatches": [],
+    "changed_bindings_from_R1": [
+      "rora-frontend/src/Auth.jsx",
+      "rora-frontend/src/main.jsx"
+    ],
+    "other_metadata_equal_R1": true,
+    "activation_allowed": false
+  },
+  "migrations": [],
+  "production_configuration_changes": [],
+  "APNs_environment_changes": [],
+  "deployments_triggered": 0,
+  "main_advanced": false,
+  "release_gates": [
+    "Corrected Android source resolving deletion checkpoint/UI feedback and owner-relayed matching final iMac PASS before ready candidate publication",
+    "both fresh candidate revision2 install/preflight receipts and affected physical reruns",
+    "owner-confirmed release scope and coordinated window; no active device window",
+    "fresh production currency/source/guards/rollback readback before any release"
+  ],
+  "candidate_status": "BLOCKED_UNPUBLISHED",
+  "scope_requires_corrected_source_diff": true
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "rora-c7-ios-repair-review/1",
+  "recorded_at_utc": "2026-10-09T18:56:43.082109+00:00",
+  "status": "BLOCKED",
+  "reviewed_source": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "frontend_tree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+  "documentation_head": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
+  "supersedes_review_source": "304b9d1422a7702080cb77315198cd1f681a56d1",
+  "installed_R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "installed_revision": 1,
+  "installation_unchanged": true,
+  "physical_ios_proof": "PENDING",
+  "live_tests_performed": false,
+  "shared_runtime_edited": false,
+  "checks": {
+    "contracts_passed": 63,
+    "supplied_webkit_passed": 36,
+    "additional_gate_feedback_passed": 2,
+    "failed_delete_checkpoint": "REPRODUCED",
+    "main_delete_error_feedback": "UNHANDLED_REJECTION_NO_VISIBLE_FEEDBACK"
+  },
+  "closed_local_findings": [
+    "IOS-REVIEW-EARLY-JUMP"
+  ],
+  "blockers": [
+    {
+      "id": "IOS-REVIEW-DELETE-CHECKPOINT",
+      "owner": "Android via coordinator",
+      "source": [
+        "rora-frontend/src/platform/reliableActions.js:32",
+        "rora-frontend/src/platform/reliableActions.js:143",
+        "rora-frontend/src/main/messages/MessagesSection.jsx:3159"
+      ],
+      "reproducer": "Strict deletion transaction abort after working-copy removal; live operation null, next remove none, original pending operation restored from IndexedDB after reopen. Main UI unhandled rejection/no feedback.",
+      "http_message_sends": 0
+    }
+  ],
+  "scope_limits": [
+    "Desktop WebKit is not physical iPhone proof",
+    "Website durability unchanged",
+    "Channel Hub synchronous dispatch not certified",
+    "Broader Verse durability later acceptance"
+  ],
+  "report": "docs/reports/codex-c7-ios-final-repair-review-2026-10-09.md",
+  "evidence": "docs/reports/codex-c7-ios-final-repair-review-2026-10-09-evidence",
+  "candidate_assembly_ready": false
+}

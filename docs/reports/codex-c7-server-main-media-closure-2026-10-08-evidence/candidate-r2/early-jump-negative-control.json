@@ -1,0 +1,8 @@
+{
+  "checked_at_utc": "2026-10-09T19:03:23.187385+00:00",
+  "scope": "Corrected test with prior accepted-for-review hook only; localhost mocks",
+  "prior_hook_source": "304b9d1422a7702080cb77315198cd1f681a56d1",
+  "other_runtime_source": "8419ecc2be9cd72ad112a5598f36f5961ac88bd9",
+  "exit_code": 1,
+  "result": "EXPECTED_FAILURE"
+}

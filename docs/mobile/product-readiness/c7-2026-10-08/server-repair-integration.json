@@ -1,0 +1,141 @@
+{
+  "schema": "rora-c7-server-integration/1",
+  "batch": "RORA-C7-20261008",
+  "status": "SERVER_INTEGRATION_PRESERVED_CLIENT_DELETE_CHECKPOINT_BLOCKED",
+  "recorded_at_utc": "2026-10-09T19:06:10.574820+00:00",
+  "current_live_R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "current_live_revision": 1,
+  "proposed_candidate_revision": 2,
+  "prepared_R": "8419ecc2be9cd72ad112a5598f36f5961ac88bd9",
+  "prepared_tree": "31cfa68eda7175580b447430a708dd7e357cc1e0",
+  "prepared_frontend_tree": "888b371d552dd08a32bcb7e0ef94b8750ffe4a79",
+  "C": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "client_frontend_tree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+  "android_receipt_docs_sha": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
+  "preparation_branch": "server/c7-repair-r2",
+  "eventual_publish_branch": "server/c7-main-media-closure",
+  "frontend_application_runtime_exact_C": true,
+  "frontend_test_only_differences": [
+    "rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs",
+    "rora-frontend/tests/visual/messages-profile-return-history.spec.ts"
+  ],
+  "test_only_patch": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/client-test-only-corrections.patch",
+  "backend_fixes_preserved": [
+    "fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2",
+    "cbac8e1b28b888930687a1b87c811b4bb328695f",
+    "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3"
+  ],
+  "native_project_trees_preserved": true,
+  "ios_final_review": {
+    "owner_relay_received": true,
+    "review_sha": "fa1f9e0565640b711dda1ddeac8d63794415ce7b",
+    "status": "BLOCKED",
+    "reviewed_source": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+    "frontend_tree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+    "blockers": [
+      {
+        "id": "IOS-REVIEW-DELETE-CHECKPOINT",
+        "owner": "Android via coordinator",
+        "source": [
+          "rora-frontend/src/platform/reliableActions.js:32",
+          "rora-frontend/src/platform/reliableActions.js:143",
+          "rora-frontend/src/main/messages/MessagesSection.jsx:3159"
+        ],
+        "reproducer": "Strict deletion transaction abort after working-copy removal; live operation null, next remove none, original pending operation restored from IndexedDB after reopen. Main UI unhandled rejection/no feedback.",
+        "http_message_sends": 0
+      }
+    ],
+    "snapshot": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/ios-final-blocked-review.json",
+    "closed_local_findings": [
+      "IOS-REVIEW-EARLY-JUMP"
+    ],
+    "physical_ios_proof": "PENDING"
+  },
+  "candidate_ready_published": false,
+  "candidate_installation_cue_given": false,
+  "source_and_receipt": "prepared_R identifies tested source. This receipt belongs to a later documentation-only commit. Current server-candidate.json and server-live.json still name R1 until the required owner review handoff.",
+  "source_comparison": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/source-comparison.json",
+  "validation": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/validation.json",
+  "release_scope_and_rollback": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/release-scope-and-rollback.json",
+  "release_targets": [
+    "Vercel main rora website"
+  ],
+  "new_phone_builds": [
+    "Android",
+    "iOS"
+  ],
+  "retained_deployments": {
+    "API": {
+      "name": "rora",
+      "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "deploymentId": "68126557-d466-4e12-8f82-690704dead69",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "68126557-d466-4e12-8f82-690704dead69"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "candidate_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false
+    },
+    "push dispatcher": {
+      "name": "push dispatcher",
+      "serviceId": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "deploymentId": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "4298cb76-8597-4866-b04a-c53ff9ffded6"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "candidate_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false
+    },
+    "media worker": {
+      "name": "adorable-analysis",
+      "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "deploymentId": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+      "status": "SLEEPING",
+      "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+      "activeDeploymentIds": [
+        "c5a9faa0-9c95-45aa-b745-e8fbeb3be624"
+      ],
+      "runtime_root": "embed-worker",
+      "deployed_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "candidate_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "runtime_tree_equal": true,
+      "release_required": false
+    }
+  },
+  "website_rollback": {
+    "deployment": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+    "status": "READY",
+    "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+  },
+  "next_action_after_owner_review": "Integrate corrected client into preserved R1 server lineage; retain applicable tests/passes, validate changed removal/feedback and complete source/legal/guard diff, then publish next ready candidate directly. Do not freeze or publish this blocked source as ready.",
+  "deployment_held": true,
+  "main_held": true,
+  "automatic_deployments_disabled": true,
+  "collectors_started": 0,
+  "new_sends": 0,
+  "deployments_triggered": 0,
+  "migrations": [],
+  "configuration_changes": [],
+  "photo312": "PASS_CLOSED_CARRY_FORWARD_DO_NOT_REPEAT",
+  "incoming_video_54_to_30": "NOT_RUN",
+  "A9": "FIXTURE_PREPARATION_ONLY_OWNER_IDENTITIES_ORIGINALS_AUTHORITY_REMAIN",
+  "report": "docs/reports/codex-c7-server-repair-integration-2026-10-09.md",
+  "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/",
+  "prepared_R_label": "Blocked integration comparison source only; not frozen or eligible for installation",
+  "source_eligible_for_candidate": false,
+  "required_next_inputs": [
+    "Corrected Android client source/tree and receipt resolving IOS-REVIEW-DELETE-CHECKPOINT and Main error feedback",
+    "Matching final iMac PASS on that corrected source, relayed through owner"
+  ],
+  "test_corrections_port_forward": true,
+  "release_scope_provisional_until_corrected_diff": true
+}

@@ -1,0 +1,105 @@
+{
+  "status": "INITIAL_TEST_OBSERVATION_ENDED_BEFORE_HOOK_FALLBACK",
+  "observation_ms": 1097.858,
+  "configured_timeout_ms": 2000,
+  "hook_completion_fallback_ms": 1500,
+  "last_distance_px": 164,
+  "events": [
+    {
+      "type": "before",
+      "callId": "expect@157",
+      "startTime": 105882.166,
+      "title": "Expect \"poll toBeLessThanOrEqual\"",
+      "params": {
+        "expected": "2"
+      }
+    },
+    {
+      "type": "before",
+      "callId": "expect@159",
+      "startTime": 105949.599,
+      "title": "Expect \"toBeLessThanOrEqual\"",
+      "params": {
+        "expected": "2"
+      }
+    },
+    {
+      "type": "after",
+      "callId": "expect@159",
+      "endTime": 105951.704,
+      "error": {
+        "name": "",
+        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m7538\u001b[39m",
+        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m7538\u001b[39m\n    at /home/iamnaym0ri/projects/rora-c7-r2/rora-frontend/tests/visual/messages-profile-return-history.spec.ts:386:5"
+      }
+    },
+    {
+      "type": "before",
+      "callId": "expect@161",
+      "startTime": 106109.011,
+      "title": "Expect \"toBeLessThanOrEqual\"",
+      "params": {
+        "expected": "2"
+      }
+    },
+    {
+      "type": "after",
+      "callId": "expect@161",
+      "endTime": 106109.424,
+      "error": {
+        "name": "",
+        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m6645\u001b[39m",
+        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m6645\u001b[39m\n    at /home/iamnaym0ri/projects/rora-c7-r2/rora-frontend/tests/visual/messages-profile-return-history.spec.ts:386:5"
+      }
+    },
+    {
+      "type": "before",
+      "callId": "expect@163",
+      "startTime": 106424.459,
+      "title": "Expect \"toBeLessThanOrEqual\"",
+      "params": {
+        "expected": "2"
+      }
+    },
+    {
+      "type": "after",
+      "callId": "expect@163",
+      "endTime": 106424.87,
+      "error": {
+        "name": "",
+        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m2044\u001b[39m",
+        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m2044\u001b[39m\n    at /home/iamnaym0ri/projects/rora-c7-r2/rora-frontend/tests/visual/messages-profile-return-history.spec.ts:386:5"
+      }
+    },
+    {
+      "type": "before",
+      "callId": "expect@165",
+      "startTime": 106979.418,
+      "title": "Expect \"toBeLessThanOrEqual\"",
+      "params": {
+        "expected": "2"
+      }
+    },
+    {
+      "type": "after",
+      "callId": "expect@165",
+      "endTime": 106979.66,
+      "error": {
+        "name": "",
+        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m164\u001b[39m",
+        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m164\u001b[39m\n    at /home/iamnaym0ri/projects/rora-c7-r2/rora-frontend/tests/visual/messages-profile-return-history.spec.ts:386:5"
+      }
+    },
+    {
+      "type": "after",
+      "callId": "expect@157",
+      "endTime": 106980.024,
+      "error": {
+        "name": "",
+        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m164\u001b[39m\n\nCall Log:\n- Timeout 2000ms exceeded while waiting on the predicate",
+        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m164\u001b[39m\n\nCall Log:\n- Timeout 2000ms exceeded while waiting on the predicate\n    at /home/iamnaym0ri/projects/rora-c7-r2/rora-frontend/tests/visual/messages-profile-return-history.spec.ts:386:5"
+      }
+    }
+  ],
+  "correction": "Keep original 2000 ms acceptance bound; cap poll intervals at 200 ms; retain post-settle assertion."
+}

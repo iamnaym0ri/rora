@@ -1,0 +1,46 @@
+{
+  "status": "FAILED_BEFORE_JUMP_PRECONDITION",
+  "explanation": "Back was issued from transient focusPostId entry URL before the canonical post destination mounted; trace remained at feed/item. Final fixture waits for canonical URL and visible Close post, with no added time delay; Jump remains immediate upon thread restoration.",
+  "events": [
+    {
+      "timestamp": 77953.839,
+      "frameUrl": "http://127.0.0.1:4188/main/messages",
+      "snapshotName": "input@call@214"
+    },
+    {
+      "timestamp": 78164.304,
+      "frameUrl": "http://127.0.0.1:4188/verse/aesthetics?focusPostId=1380",
+      "snapshotName": "after@call@214"
+    },
+    {
+      "timestamp": 78186.127,
+      "frameUrl": "http://127.0.0.1:4188/verse/aesthetics?focusPostId=1380",
+      "snapshotName": "before@call@218"
+    },
+    {
+      "timestamp": 78211.95,
+      "frameUrl": "http://127.0.0.1:4188/verse/aesthetics?focusPostId=1380",
+      "snapshotName": "after@call@218"
+    },
+    {
+      "timestamp": 78222.287,
+      "frameUrl": "http://127.0.0.1:4188/verse/aesthetics?focusPostId=1380",
+      "snapshotName": "before@call@220"
+    },
+    {
+      "timestamp": 78384.076,
+      "frameUrl": "http://127.0.0.1:4188/verse/aesthetics/feed/item?postId=1380",
+      "snapshotName": "after@call@220"
+    },
+    {
+      "timestamp": 78412.472,
+      "frameUrl": "http://127.0.0.1:4188/verse/aesthetics/feed/item?postId=1380",
+      "snapshotName": "before@call@242"
+    },
+    {
+      "timestamp": 83426.201,
+      "frameUrl": "http://127.0.0.1:4188/verse/aesthetics/feed/item?postId=1380",
+      "snapshotName": "after@call@242"
+    }
+  ]
+}
