@@ -604,3 +604,9 @@ runtime changes were made during orientation; Main/media and beta readiness rema
 Client C `f489267a4a880f18618bd6e473f41e50339fa352` integrates F-MW1, finite-index Back and both iOS recovery fixes; both overlapping protections survive. Cold offline startup retry is also fixed. The build helper now pins source/SHA and separates installation. Account-state 274/274, mobile 203 pass/3 Mac-only skips, focused contracts 72/72, Chromium 16/16, legal guard 2/2 and 306 bindings, scoped lint, 11 helper checks and the complete local APK build pass.
 
 Published handoff: `docs/mobile/product-readiness/c7-2026-10-08/android-client-ready.json`; detailed proof and bounded residuals are in the C7 report above. No interim installation or live window. pr-9 remains installed. The next dependency is server-candidate.json naming the combined R; actual phone and live acceptance remain open.
+
+## 14. Exact C7 R installed (9 Oct, 00:31Z)
+
+**C7_ANDROID_INSTALLED**: revision 1, R `b4642c052118e47f296f9373b494e0deb673d1ae`, unchanged client C `f489267a4a880f18618bd6e473f41e50339fa352`. Built pr-10 in isolated `C:/rw/c7r1`, installed with the existing debug signer using `adb install -r`, and verified installed APK bytes and loaded web entry. Cold launch, account 30, same session fingerprint, both draft hashes and notification-enabled state pass; no open conversation remains. No uninstall, clear, test send or live window.
+
+Current handoff is `docs/mobile/product-readiness/c7-2026-10-08/android-install.json`; exact artifacts and preflight proof are in the C7 report's `install-r1/` evidence. Production still reports `ae721153`; live F-MW2 and physical acceptance await C7_LIVE and the owner cue. This supersedes §13's pending-install state without claiming Main/media readiness.

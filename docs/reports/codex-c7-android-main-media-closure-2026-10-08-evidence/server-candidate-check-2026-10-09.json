@@ -1,0 +1,27 @@
+{
+  "checkedAtUtc": "2026-10-09T00:05:56Z",
+  "ref": "origin/server/c7-main-media-closure",
+  "head": "3b67b05ef3e5eb3594b8e59f48c89601d169df59",
+  "candidateReceiptPresent": false,
+  "availableStatus": "SERVER_C7_PREPARED",
+  "R": null,
+  "candidateRevision": null,
+  "pinnedC": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "buildRun": false,
+  "installed": false,
+  "liveWindow": false,
+  "dependency": "Current C7_RELEASE_CANDIDATE_READY server-candidate.json naming full R/C and revision",
+  "coordinatorFollowup": {
+    "availableStatus": "SERVER_C7_PREPARED",
+    "candidateRevision": null,
+    "buildRun": false,
+    "R": null,
+    "candidateReceiptPresent": false,
+    "installed": false,
+    "serverHead": "3b67b05ef3e5eb3594b8e59f48c89601d169df59",
+    "checkedAtUtc": "2026-10-09T00:16:02Z",
+    "iosReview": "Coordinator confirms exact C passed focused recovery, offline-startup, WebKit and Mac Swift checks; no shared/native changes or blocker",
+    "sourceChanged": false
+  }
+}

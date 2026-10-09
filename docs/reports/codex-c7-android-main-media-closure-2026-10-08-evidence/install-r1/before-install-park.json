@@ -1,0 +1,60 @@
+{
+  "atUtc": "2026-10-09T00:29:04.679Z",
+  "serial": "R5GL54K932P",
+  "launchRequested": false,
+  "observations": [
+    {
+      "atUtc": "2026-10-09T00:29:05.541Z",
+      "method": "GET",
+      "kind": "me"
+    }
+  ],
+  "package": {
+    "userId": null,
+    "versionCode": "2 minSdk=24 targetSdk=36",
+    "versionName": "1.0.0",
+    "firstInstallTime": "2026-10-01 13:54:26",
+    "lastUpdateTime": "2026-10-07 15:57:06"
+  },
+  "pid": 29007,
+  "page": {
+    "route": "/main/messages",
+    "documentReady": "complete",
+    "visibility": "visible",
+    "mainShell": true,
+    "conversationOpen": true,
+    "native": true,
+    "platform": "android",
+    "online": true,
+    "account": {
+      "status": 200,
+      "id": 30
+    },
+    "notifications": {
+      "enabled": true,
+      "setUpBefore": true
+    },
+    "recovery": {
+      "rows": 2,
+      "draftRows": 2,
+      "draftValuesSha256": "9f9d99a0774a089fbe783bda1910f6c5fdba0ef3e129e3727a942a721cc9844d",
+      "actionStates": {}
+    },
+    "entryPath": "/assets/index-DSR9Lv-t.js",
+    "entrySha256": "25b4861fa0396736e2a749fa0fa274253fd42fdc3fe2b18ed50cb6ac25a34e2b"
+  },
+  "session": {
+    "count": 1,
+    "fingerprints": [
+      {
+        "domain": "api.rorasocial.com",
+        "path": "/",
+        "httpOnly": true,
+        "secure": true,
+        "sha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95"
+      }
+    ]
+  },
+  "error": "Verses dock control unavailable; do not navigate by injected history",
+  "temporaryForwardRemoved": true
+}

@@ -3,8 +3,8 @@
   "track": "android",
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
-  "trackState": "C7_CLIENT_READY: combined client published; exact server R and controlled device/live windows pending; not ANDROID_MAIN_MEDIA_READY",
-  "updatedAtUtc": "2026-10-08T21:55:35.3153813Z",
+  "trackState": "C7_ANDROID_INSTALLED: pr-10 exact R revision1 verified; existing signer/session/drafts preserved; awaiting C7_LIVE and START C7-A; not ANDROID_MAIN_MEDIA_READY",
+  "updatedAtUtc": "2026-10-09T00:35:13.1163262Z",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
     {
@@ -28,53 +28,13 @@
     }
   ],
   "candidate": {
-    "id": "C7_CLIENT_READY",
-    "sha": "f489267a4a880f18618bd6e473f41e50339fa352",
+    "revision": 1,
+    "sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
     "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
-    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-client-ready.json",
-    "installed": false,
-    "checks": {
-      "accountState": {
-        "skipped": 0,
-        "failed": 0,
-        "passed": 274
-      },
-      "mobile": {
-        "skipReason": "macOS/Xcode Swift: NSE payload/credentials, store interleavings, read byte limits",
-        "skipped": 3,
-        "failed": 0,
-        "passed": 203
-      },
-      "focusedSendRepickHistory": {
-        "passed": 72,
-        "failed": 0
-      },
-      "chromium": {
-        "config": "playwright.c7.config.ts",
-        "failed": 0,
-        "passed": 16
-      },
-      "legalGuard": {
-        "passed": 2,
-        "failed": 0
-      },
-      "legalBindings": {
-        "passed": 306,
-        "activationAllowed": false
-      },
-      "eslint": "pass: MessagesSection.jsx, historyBack.js, protect.jsx",
-      "buildHelper": {
-        "passed": 11,
-        "failed": 0
-      },
-      "mobileBuild": "pass, including Command Panel prebuild",
-      "privateDataPlaneBundle": {
-        "textAssets": 67,
-        "forbiddenFindings": 0,
-        "bytes": 7791722
-      },
-      "gradle": "clean assembleDebug: BUILD SUCCESSFUL"
-    }
+    "clientSha": "f489267a4a880f18618bd6e473f41e50339fa352",
+    "installed": true,
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+    "id": "C7 revision 1"
   },
   "codeTip": {
     "tested": {
@@ -157,21 +117,27 @@
     "docs/reports/phase8b-product-readiness-android-2026-10-05*"
   ],
   "installed": {
-    "a16": {
-      "device": "Galaxy A16 SM-A166U, Android 16 (384 x 832 dp, dpr 2.8125)",
-      "build": "pr-9",
-      "appSource": "301af7af1c93cc6fc9a152dbb9da6d00ee80245c",
-      "apkSha256": "d883440282962233bc5c802b70df10d7108f29085da9aa3eeea484bd6a0c873f",
-      "apkBytes": 25051202,
-      "webAssets": "159 files, digest 13d1fcb9...0786, APK = synced",
-      "signer": "laptop debug signer 2883ac87...1556",
-      "version": "1.0.0 (2)",
-      "installedAtUtc": "2026-10-07T20:57:06Z",
-      "dataKept": true,
-      "account": "mr.jj (30)",
-      "pushBinding": "active, protocol 2, display credential, tag 1a9835e1"
-    },
-    "iphone": "not reported by this track; see ios-status.json"
+    "activity": "com.rorasocial.trial.MainActivity",
+    "uninstalled": false,
+    "web_files": 159,
+    "os": "Android 16 / API 36",
+    "signer_matched_before_install": true,
+    "installed_apk_pulled_and_hash_matched": true,
+    "apk_bytes": 25051334,
+    "installed_at_utc": "2026-10-09T00:31:05.282344Z",
+    "device": "Samsung Galaxy A16 SM-A166U",
+    "package": "com.rorasocial.app",
+    "method": "adb -s R5GL54K932P install -r",
+    "manifest_verified_via": "Installed full APK byte hash equals the built APK; built APK manifest equals exact-R synced files",
+    "web_manifest_sha256": "027a2a4465dfd5ca573bc3ad01b8c0870cd31bc0d8703dd1d2f8ab2bb71b0ee7",
+    "serial": "R5GL54K932P",
+    "version_name": "1.0.0",
+    "app_data_cleared": false,
+    "apk_sha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
+    "version_code": "2",
+    "previous_apk_sha256": "d883440282962233bc5c802b70df10d7108f29085da9aa3eeea484bd6a0c873f",
+    "debuggable": true,
+    "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
   },
   "server": {
     "deployedReported": "256b58db (server receipt 0b8e67a0: API and dispatcher SUCCESS, verified 02:59:43Z, live recheck 06:02:39Z); website still serves C0",
@@ -281,10 +247,9 @@
     "evidence": "docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/runs/wa1/ (38 files); report section 7"
   },
   "nextRunnableWork": [
-    "Integrate local 20bfa8ee/5099ed31 and iOS 8ad79de3/36ccf3da, preserving both saved-submission protections; reproduce scoped offline-start and Back reading-position residuals.",
-    "Run focused contracts, account-state/mobile suites, Chromium behavior checks, legal guards and mobile build/bundle checks; publish coherent guarded C and android-client-ready.json.",
-    "Consume current server-candidate.json from origin/server/c7-main-media-closure, verify exact R/C trees, build and install R in place with existing debug signer, publish android-install.json.",
-    "After C7_LIVE and owner START C7-A: verified incoming-media A7, combined-client recovery, F-MW2 and affected Main/manual cases; preserve coordinated C7-I/C7-S boundaries."
+    "Await C7_LIVE and owner START C7-A; no unscheduled messages/account changes",
+    "A7: watcher readiness then accepted 54 to 30 message before measuring release/push",
+    "Run combined recovery, F-MW2 and remaining Android physical Main cases in the coordinated window"
   ],
   "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched",
   "peerObservation": {
@@ -292,96 +257,35 @@
     "server": "0b8e67a0 (docs, 06:04:34Z): SERVER_PREFLIGHT_WAITING_DEPENDENCIES / STEP_0_INCOMPLETE; consumed Android 09512715 and iOS 6d861170; backend 256b58db deployed (API and dispatcher), mobileTestingReadiness READY_FOR_PHONE_ONLY_CASES; website still C0 (Vercel quota and access); recommends 'START W-A — defer website checks'"
   },
   "runbook": "Coordinated Main physical acceptance (docs/parking.md, 5 Oct 2026): Step 0 preflight",
-  "checkpoint": "C7_ANDROID_ORIENTATION_COMPLETE",
+  "checkpoint": "C7_ANDROID_INSTALLED",
   "preflight": {
-    "verifiedAtUtc": "2026-10-06T03:16:11.757Z",
-    "testBaseline": {
-      "app": "C5 be3ba72de6b59665fafd4b3652d68412eba85fdc",
-      "server": "API/dispatcher 256b58db (reported 02:59Z); server preflight still waiting (website rollout and root session)"
-    },
-    "install": {
-      "apkSha256": "2353389d240c091c569c7779bcdc4646ccb760adadd4d11bd4014cfd7cf41eea (pr-8 = C5, installed and matched)",
-      "bytes": 25041102,
-      "version": "1.0.0 (2)",
-      "lastUpdate": "2026-10-06T03:15:39Z",
-      "signer": "laptop debug signer 2883ac87...1556 (no release-signing switch)"
-    },
-    "account": {
-      "id": 30,
-      "username": "mr.jj"
-    },
-    "push": {
-      "binding": "active",
-      "protocol": 2,
-      "displayCredentialStored": true,
-      "attachmentTagPrefix": "1a9835e1",
-      "phoneNotifications": {
-        "enabled": true,
-        "setUpBefore": true
-      }
-    },
-    "phone": {
-      "network": "online (Wi-Fi, active default network)",
-      "doNotDisturb": "off (zen_mode 0)",
-      "permissions": {
-        "POST_NOTIFICATIONS": "granted",
-        "CAMERA": "not granted (one-time grant from J2 lapsed, as expected)",
-        "RECORD_AUDIO": "not granted (the W-M call will ask)"
-      },
-      "webview": "Chrome/153.0.8010.36"
-    },
-    "leftovers": {
-      "recoveryStoreRows": [
-        {
-          "key": "draft:message:main:2",
-          "kind": null,
-          "account": 30,
-          "ageMin": 266,
-          "state": null,
-          "draft": {
-            "hasText": false,
-            "files": 0
-          }
-        }
-      ],
-      "unsentSubmissions": 0,
-      "note": "one empty DM draft row (no text, no files); no action rows, so no unsent fixture retry",
-      "harness": "adb: DevTools forward tcp:9222 only (the W-A driver's channel), no reverse ports, no stored test credentials"
-    },
-    "baselines": {
-      "inboxCounts": {
-        "activity": 3,
-        "messages": 0,
-        "count": 3
-      },
-      "dm2": {
-        "unreadCount": 0,
-        "countLabel": "0",
-        "status": "read",
-        "acknowledged": false,
-        "activityId": "1813",
-        "title": "@iamnaym0ri",
-        "identity": "available"
-      },
-      "messagesUnread": {
-        "direct": 0,
-        "lookInto": 0,
-        "total": 0
-      },
-      "thread2NewestMessageId": 228,
-      "inboxRows": 7,
-      "note": "activity 4 -> 3 since 02:29Z with no A16 action: the server's 02:59Z deploy made the impossible old request event:36 (sender gone) status \"unavailable\"; the app shows \"This friend request is currently unavailable.\" with Dismiss only (runs/inbox-open-pr-8.json)"
-    },
-    "evidence": "runs/preflight-android-c5.json, runs/launch-pr-8.json"
+    "message_send_observed": false,
+    "online": true,
+    "route": "/profile/mr.jj",
+    "android_launch_total_ms": 1303,
+    "loaded_entry_matches_apk": true,
+    "temporary_adb_forwards_removed": true,
+    "conversation_open": false,
+    "push_delivery_tested": false,
+    "entry_path": "/assets/index-iwvtDW51.js",
+    "loaded_entry_sha256": "175cee4e64232d43af591df0f87dfe71b96d9fd2213479818da33f72683c9337",
+    "thread_request_observed": false,
+    "me_http_status": 200,
+    "status": "PASS",
+    "scripted_message_sends": 0,
+    "main_shell": true,
+    "verified_at_utc": "2026-10-09T00:33:22.2148516Z",
+    "account_id": 30,
+    "moderation_actions": 0,
+    "cold_launch_status": "ok",
+    "binding_status_probe_invoked": false,
+    "account_switches": 0,
+    "native_platform": "android",
+    "notifications_enabled": true,
+    "app_push_lifecycle_post_observed": true
   },
   "githubConnectivity": "From 02:36Z the laptop cannot reach GitHub's 140.82.x front-ends (TCP timeouts on 443 and 22; DNS fine, other sites fine). Fetch/push work through GitHub's other front-end 20.205.243.166 with http.curloptResolve (TLS still verified for github.com). Not a credential problem.",
-  "matchingSource": {
-    "state": "C5 on both phones (each from its own receipt)",
-    "a16": "pr-8 = be3ba72de6b59665fafd4b3652d68412eba85fdc, APK 2353389d..., installed 2026-10-06T03:15:39Z (this track)",
-    "iphone": "C5 via iOS merge a835b42f (0 non-docs files differ from be3ba72d, checked here), installed 2026-10-06T03:21:33Z (ios-status.json 6d861170, IOS_PREFLIGHT_READY)",
-    "server": "API/dispatcher 256b58db; STEP_0_INCOMPLETE at 06:04Z (website rollout dependency only); website still the C0 subset",
-    "checkedAtUtc": "2026-10-06T06:12:56Z"
-  },
+  "matchingSource": "Android pr-10 is exact R b4642c052118e47f296f9373b494e0deb673d1ae, frontend equals C. iMac C review passed; its R installation is independently owned. Production API remains ae721153; no live parity claim.",
   "deploymentControl": {
     "addendum": "coordinator, 6 October: deployment control and C5 test continuation (docs/parking.md)",
     "branchGuard": "android/phase8b-device-testing has no git.deploymentEnabled:false guard (rora-frontend/vercel.json; landing/waitlist configs absent)",
@@ -565,7 +469,7 @@
   "c7ClientReady": {
     "sourceSha": "f489267a4a880f18618bd6e473f41e50339fa352",
     "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
-    "installed": "pr-9 remains; no interim install",
+    "installed": "Shared C is included in independently built/installed exact R revision1; verification APK was not used as install source.",
     "tests": {
       "accountState": {
         "skipped": 0,
@@ -643,9 +547,118 @@
     "adbForwards": "none at handoff",
     "serverPreparedHead": "3b67b05ef3e5eb3594b8e59f48c89601d169df59",
     "a1": "server correlation now closed",
-    "candidateReceipt": "absent at 2026-10-08T21:54:23Z",
+    "candidateReceipt": "Current R revision1 verified and installed; see android-install.json",
     "watcherStarted": false,
     "a7Android": "inconclusive; new accepted 54 to 30 send required",
     "ownerCueSheet": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md"
+  },
+  "historicalInstalledBeforeC7": {
+    "a16": {
+      "device": "Galaxy A16 SM-A166U, Android 16 (384 x 832 dp, dpr 2.8125)",
+      "build": "pr-9",
+      "appSource": "301af7af1c93cc6fc9a152dbb9da6d00ee80245c",
+      "apkSha256": "d883440282962233bc5c802b70df10d7108f29085da9aa3eeea484bd6a0c873f",
+      "apkBytes": 25051202,
+      "webAssets": "159 files, digest 13d1fcb9...0786, APK = synced",
+      "signer": "laptop debug signer 2883ac87...1556",
+      "version": "1.0.0 (2)",
+      "installedAtUtc": "2026-10-07T20:57:06Z",
+      "dataKept": true,
+      "account": "mr.jj (30)",
+      "pushBinding": "active, protocol 2, display credential, tag 1a9835e1"
+    },
+    "iphone": "not reported by this track; see ios-status.json"
+  },
+  "historicalPreflightBeforeC7": {
+    "verifiedAtUtc": "2026-10-06T03:16:11.757Z",
+    "testBaseline": {
+      "app": "C5 be3ba72de6b59665fafd4b3652d68412eba85fdc",
+      "server": "API/dispatcher 256b58db (reported 02:59Z); server preflight still waiting (website rollout and root session)"
+    },
+    "install": {
+      "apkSha256": "2353389d240c091c569c7779bcdc4646ccb760adadd4d11bd4014cfd7cf41eea (pr-8 = C5, installed and matched)",
+      "bytes": 25041102,
+      "version": "1.0.0 (2)",
+      "lastUpdate": "2026-10-06T03:15:39Z",
+      "signer": "laptop debug signer 2883ac87...1556 (no release-signing switch)"
+    },
+    "account": {
+      "id": 30,
+      "username": "mr.jj"
+    },
+    "push": {
+      "binding": "active",
+      "protocol": 2,
+      "displayCredentialStored": true,
+      "attachmentTagPrefix": "1a9835e1",
+      "phoneNotifications": {
+        "enabled": true,
+        "setUpBefore": true
+      }
+    },
+    "phone": {
+      "network": "online (Wi-Fi, active default network)",
+      "doNotDisturb": "off (zen_mode 0)",
+      "permissions": {
+        "POST_NOTIFICATIONS": "granted",
+        "CAMERA": "not granted (one-time grant from J2 lapsed, as expected)",
+        "RECORD_AUDIO": "not granted (the W-M call will ask)"
+      },
+      "webview": "Chrome/153.0.8010.36"
+    },
+    "leftovers": {
+      "recoveryStoreRows": [
+        {
+          "key": "draft:message:main:2",
+          "kind": null,
+          "account": 30,
+          "ageMin": 266,
+          "state": null,
+          "draft": {
+            "hasText": false,
+            "files": 0
+          }
+        }
+      ],
+      "unsentSubmissions": 0,
+      "note": "one empty DM draft row (no text, no files); no action rows, so no unsent fixture retry",
+      "harness": "adb: DevTools forward tcp:9222 only (the W-A driver's channel), no reverse ports, no stored test credentials"
+    },
+    "baselines": {
+      "inboxCounts": {
+        "activity": 3,
+        "messages": 0,
+        "count": 3
+      },
+      "dm2": {
+        "unreadCount": 0,
+        "countLabel": "0",
+        "status": "read",
+        "acknowledged": false,
+        "activityId": "1813",
+        "title": "@iamnaym0ri",
+        "identity": "available"
+      },
+      "messagesUnread": {
+        "direct": 0,
+        "lookInto": 0,
+        "total": 0
+      },
+      "thread2NewestMessageId": 228,
+      "inboxRows": 7,
+      "note": "activity 4 -> 3 since 02:29Z with no A16 action: the server's 02:59Z deploy made the impossible old request event:36 (sender gone) status \"unavailable\"; the app shows \"This friend request is currently unavailable.\" with Dismiss only (runs/inbox-open-pr-8.json)"
+    },
+    "evidence": "runs/preflight-android-c5.json, runs/launch-pr-8.json"
+  },
+  "c7Installation": {
+    "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r1",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+    "preflight": "PASS",
+    "activeWindow": "none",
+    "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "dataPreserved": true,
+    "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+    "sessionPreserved": true,
+    "candidateRevision": 1
   }
 }

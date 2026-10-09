@@ -1,0 +1,10 @@
+{
+  "checkedAtUtc": "2026-10-09T00:30:37.0215908Z",
+  "refHead": "64b98f8d1aaa9bc59257a5473eb38c6aae56f2b5",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "revision": 1,
+  "status": "C7_RELEASE_CANDIDATE_READY",
+  "superseded": false,
+  "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e"
+}

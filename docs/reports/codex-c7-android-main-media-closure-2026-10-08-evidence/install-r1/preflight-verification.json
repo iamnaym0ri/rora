@@ -1,0 +1,53 @@
+{
+  "verifiedAtUtc": "2026-10-09T00:33:22.2148516Z",
+  "passed": true,
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "installedApkEqualsBuilt": true,
+  "loadedEntryEqualsApk": true,
+  "loadedEntryPath": "/assets/index-iwvtDW51.js",
+  "loadedEntrySha256": "175cee4e64232d43af591df0f87dfe71b96d9fd2213479818da33f72683c9337",
+  "sessionCookieFingerprintMatched": true,
+  "accountBefore": 30,
+  "accountAfter": 30,
+  "firstInstallTimePreserved": true,
+  "draftRowsPreserved": 2,
+  "draftValuesHashMatched": true,
+  "unresolvedSubmissionStates": {},
+  "launch": {
+    "Status": "ok",
+    "LaunchState": "COLD",
+    "TotalTime": "1303",
+    "WaitTime": "1327"
+  },
+  "route": "/profile/mr.jj",
+  "conversationOpen": false,
+  "notificationsEnabled": true,
+  "bindingStatusProbeInvoked": false,
+  "messageSendObserved": false,
+  "threadRequestObserved": false,
+  "temporaryForwardsRemoved": true,
+  "exactRWorktreeClean": true,
+  "buildLogs": [
+    {
+      "sha256": "c005b09dba5179fbf73b6537a23ada0bbc55a19806f56986cf5863328d15df11",
+      "path": "C:\\rw\\c7-artifacts\\pr-10\\build-mobile.log",
+      "bytes": 10151,
+      "publishedFile": "build-mobile.log",
+      "publishedSha256": "96bf59729f502384a987ec31e9718f1da753f8cfb41c5d440fef449c20a47700"
+    },
+    {
+      "sha256": "ad7ba198e62412d082885353b4cb86358602bbb6e165bc9bfe3a9b3212c4472f",
+      "path": "C:\\rw\\c7-artifacts\\pr-10\\cap-sync.log",
+      "bytes": 555,
+      "publishedFile": "cap-sync.log",
+      "publishedSha256": "d56685c0cd6f6ae73954464d2de503a61769a373ab7d063258d415075aa225c7"
+    },
+    {
+      "sha256": "4fa925f55e4d7093ebe4dc3e80e79838401b156077013d6587592ce58bfcd571",
+      "path": "C:\\rw\\c7-artifacts\\pr-10\\gradle-debug.log",
+      "bytes": 20927,
+      "publishedFile": "gradle-debug.log",
+      "publishedSha256": "17eaa685a6c9a19b47f87ce31528a926ea1eb89c7776e9d916b820119da60d12"
+    }
+  ]
+}

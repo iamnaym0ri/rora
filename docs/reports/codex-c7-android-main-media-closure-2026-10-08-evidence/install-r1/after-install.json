@@ -1,0 +1,317 @@
+{
+  "atUtc": "2026-10-09T00:31:33.922Z",
+  "serial": "R5GL54K932P",
+  "launchRequested": true,
+  "observations": [
+    {
+      "atUtc": "2026-10-09T00:31:37.757Z",
+      "method": "GET",
+      "kind": "me"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:37.759Z",
+      "method": "OPTIONS",
+      "kind": "me"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:39.447Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:39.448Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:39.448Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:39.452Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:40.247Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:40.249Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:40.264Z",
+      "method": "GET",
+      "kind": "me"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:40.627Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:40.628Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.041Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.041Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.042Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.042Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.043Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.044Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.045Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.045Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.045Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.045Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.046Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.046Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.060Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.070Z",
+      "method": "POST",
+      "kind": "push-lifecycle"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.071Z",
+      "method": "POST",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.072Z",
+      "method": "OPTIONS",
+      "kind": "push-lifecycle"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.074Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.620Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.620Z",
+      "method": "POST",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.631Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.798Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.915Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:41.917Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.164Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.165Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.166Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.166Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.167Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.167Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.167Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.168Z",
+      "method": "POST",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.169Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.169Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.169Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.966Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.974Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.974Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.974Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:43.974Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-09T00:31:44.435Z",
+      "method": "GET",
+      "kind": "me"
+    }
+  ],
+  "package": {
+    "userId": null,
+    "versionCode": "2 minSdk=24 targetSdk=36",
+    "versionName": "1.0.0",
+    "firstInstallTime": "2026-10-01 13:54:26",
+    "lastUpdateTime": "2026-10-08 19:31:01"
+  },
+  "launch": {
+    "Status": "ok",
+    "LaunchState": "COLD",
+    "TotalTime": "1303",
+    "WaitTime": "1327"
+  },
+  "pid": 29750,
+  "page": {
+    "route": "/profile/mr.jj",
+    "documentReady": "complete",
+    "visibility": "visible",
+    "mainShell": true,
+    "conversationOpen": false,
+    "native": true,
+    "platform": "android",
+    "online": true,
+    "account": {
+      "status": 200,
+      "id": 30
+    },
+    "notifications": {
+      "enabled": true,
+      "setUpBefore": true
+    },
+    "recovery": {
+      "rows": 2,
+      "draftRows": 2,
+      "draftValuesSha256": "9f9d99a0774a089fbe783bda1910f6c5fdba0ef3e129e3727a942a721cc9844d",
+      "actionStates": {}
+    },
+    "entryPath": "/assets/index-iwvtDW51.js",
+    "entrySha256": "175cee4e64232d43af591df0f87dfe71b96d9fd2213479818da33f72683c9337"
+  },
+  "session": {
+    "count": 1,
+    "fingerprints": [
+      {
+        "domain": "api.rorasocial.com",
+        "path": "/",
+        "httpOnly": true,
+        "secure": true,
+        "sha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95"
+      }
+    ]
+  },
+  "messageSendObserved": false,
+  "finishedAtUtc": "2026-10-09T00:31:44.785Z",
+  "temporaryForwardRemoved": true
+}

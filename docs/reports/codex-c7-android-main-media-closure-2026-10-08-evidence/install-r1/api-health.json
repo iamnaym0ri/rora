@@ -1,0 +1,13 @@
+{
+  "observedServerDateUtc": "2026-10-09T00:31:20Z",
+  "url": "https://api.rorasocial.com/health",
+  "httpStatus": 200,
+  "status": "ok",
+  "deployedSha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+  "checks": {
+    "redis": "healthy",
+    "supabase": "healthy",
+    "sessionStore": "healthy"
+  },
+  "scope": "Public API health only; no claim of C7 deployment or F-MW2 live acceptance"
+}

@@ -1,6 +1,6 @@
 # C7 Android takeover and Main/media closure — 8 October 2026
 
-**Status: C7_CLIENT_READY. Combined client C verified and published with `android-client-ready.json`. Not ANDROID_MAIN_MEDIA_READY.**
+**Status: C7_ANDROID_INSTALLED. Exact R revision 1 built, installed in place and preflight passed; `android-install.json` is the current Android handoff. C remains pinned. Not ANDROID_MAIN_MEDIA_READY.**
 
 The sections below through “Sources read and verification limits” retain the earlier orientation checkpoint. The implementation receipt at the end supersedes its pending integration statements.
 
@@ -163,3 +163,64 @@ The initial client receipt was published at `5e8071dc915855af7c50b0af9423fe82ab9
 Read the server's preparation, correlation and A9 runbook. Its additional exhausted-screening read-state repair is `cbac8e1b28b888930687a1b87c811b4bb328695f` (113 unit, 19 isolated decision, 24 API and 20 parser/boundary checks per that track); it remains undeployed and is not merged into C. **A1 server correlation is now closed**: cancellation tombstone, zero message/receipt and serialized commit guards. **iPhone A7 server correlation is now closed**, with one release/inbox/push each and APNs acceptance after release; historical native presentation evidence remains separate. Android A7 remains inconclusive until an accepted 54→30 send. Group 209 has no supported empty-avatar restoration route, so it is excluded from A9 avatar replacement; controlled board/member/channel/group contexts and current reviewer authority remain server-window inputs.
 
 **Remaining external dependency:** the server must publish current `C7_RELEASE_CANDIDATE_READY` with full R/C and revision. Android can then independently build/install/preflight exact R in place and publish `android-install.json`. It does not need a deployment to install. Live F-MW2/message/account acceptance subsequently requires the combined release receipt and owner `START C7-A`. No Main/media or beta-ready status is claimed.
+
+### Coordinator-requested candidate check — 9 October, 00:05:56 UTC
+
+Fetched the agreed server ref once after the coordinator accepted C. Head remains 3b67b05ef3e5eb3594b8e59f48c89601d169df59. Only SERVER_C7_PREPARED is available; server-candidate.json is absent and R/revision are null. C remains pinned unchanged. No rebuild, installation, repeated preparation, account action or live window. The sole next dependency is the current C7_RELEASE_CANDIDATE_READY receipt. Evidence: server-candidate-check-2026-10-09.json beside this report. This read-only checkpoint is recorded locally; no additional publication or polling.
+
+### iMac review accepted; bounded R check — 9 October, 00:16:02 UTC
+
+The coordinator confirms exact C passed iMac recovery, offline-startup, WebKit and Mac Swift checks, with no shared/native change or blocker. C remains pinned. One fresh fetch of the agreed server ref still returns 3b67b05ef3e5eb3594b8e59f48c89601d169df59 and only SERVER_C7_PREPARED; server-candidate.json remains absent, R/revision null. No reintegration, repeat build, installation or live window. The sole dependency remains current R. Existing candidate-check evidence records this follow-up; no polling loop or additional publication.
+
+## Exact R revision 1 installed — 9 October 2026
+
+**C7_ANDROID_INSTALLED.** Receipt: `docs/mobile/product-readiness/c7-2026-10-08/android-install.json`. Evidence: adjacent `install-r1/` directory. This section supersedes the earlier absent-R and pr-9 installation checkpoints; their observations are retained as history.
+
+| Identity | Verified value |
+|---|---|
+| Candidate revision/status | **1**, current, non-superseded, `C7_RELEASE_CANDIDATE_READY` |
+| Tested/build source R | **`b4642c052118e47f296f9373b494e0deb673d1ae`** |
+| Shared client C | **`f489267a4a880f18618bd6e473f41e50339fa352`**, unchanged |
+| Frontend tree | **`14320df2d48c44f0146a0b50c8f455eda3e13c1e`**, R equals C |
+| Server receipt ref/head | `origin/server/c7-main-media-closure`, `64b98f8d1aaa9bc59257a5473eb38c6aae56f2b5` |
+| Android publication base | `8ecf8ffd54064883f20f510f358a992a05bf997a`; this install receipt is a later documentation/tooling commit |
+| Build worktree/tag | `C:/rw/c7r1`, detached exact R; **pr-10**, `C:/rw/c7-artifacts/pr-10/` |
+
+### Source and build proof
+
+The receipt was fetched and validated at entry, before installation (00:30:37Z), and at the publication boundary (00:33:54Z). R/C/revision/tree/status remained identical. The later server branch tip changes documentation only; it was not used as build source. R contains accepted F-MW2 (`e8eccd0c`, implementation `fd5c45e6`), the exhausted-retry correction `cbac8e1b28b888930687a1b87c811b4bb328695f`, all four client fix commits and guard ancestor `80daac4b`. R's backend and shared trees equal the tested server source. All three Vercel Git guards remain false.
+
+Used the repaired build helper with explicit source root, full expected R, pr-10 tag and artifact directory. Existing dependency junctions and ignored Google-services configuration were used without modifying runtime source. Build began **00:25:41Z**, completed **00:29:23Z**. Node **24.11.1**, JDK **21.0.12.1**, build number **2**. Command Panel **18/18** and freeze **9526/9526**, mobile Vite build, bundle exposure check (**67 text assets / 7,791,722 bytes / zero findings**), Capacitor sync and Gradle `clean assembleDebug` all passed. Gradle: **287 actionable tasks, 284 executed, 3 up-to-date**. Exact-R worktree remains clean. Existing large-chunk/font/Gradle advisories remain, with no new runtime blocker.
+
+No completed client suite was repeated. Exact C already has Android and iMac verification, and the server receipt records its merged-R tests. No backend fix was independently integrated into C; the Android publication lane retains its later collectors/docs.
+
+### In-place installation and byte verification
+
+First ran `install.ps1` in verification-only mode. It pulled the existing pr-9 APK, verified its signature and SHA `d883440282962233bc5c802b70df10d7108f29085da9aa3eeea484bd6a0c873f`, and confirmed the target has the same signer. The explicit installation then used only `adb -s R5GL54K932P install -r`, completing **00:31:05Z**. No uninstall, data clear or signing change.
+
+- Installed package **com.rorasocial.app**, activity **com.rorasocial.trial.MainActivity**, version **1.0.0 (2)**, debuggable, Galaxy A16 **SM-A166U / Android 16 / API 36**.
+- APK **25,051,334 bytes**, SHA-256 **`230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8`**.
+- Existing signer **`2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556`** matched before installation. The installed APK was pulled again and its full hash matched the built artifact.
+- Web manifest **159 files**, **`027a2a4465dfd5ca573bc3ad01b8c0870cd31bc0d8703dd1d2f8ab2bb71b0ee7`**, equals exact-R synced web assets. Installed full-APK byte equality establishes the same packaged manifest.
+- This freshly built pr-10 APK happens to equal the earlier C verification APK byte for byte because the frontend/native tree and build profile match. It was independently rebuilt from R; the earlier verification artifact was not substituted. `build-receipt.json` and build-log hashes record the exact source and execution.
+
+### Authorized preflight results
+
+Before installation, the existing app was open in a conversation. Direct probes read only `/me`, local asset/recovery metadata and audited notification-enabled state. Existing **account 30**, one secure HttpOnly session-cookie fingerprint, and **two draft values** were recorded as hashes; no credentials, draft text, message bodies or full operation IDs were exported. There were no action rows in the recovery journal. Normal UI Back and Verse Hub navigation closed the already-open conversation before installing. An initial parking selector used an incorrect accessible label and did no navigation; it was corrected using the actual source's stable dock attribute. That harness failure is retained and was not a product defect.
+
+Cold launch after installation returned **Status ok / LaunchState COLD / TotalTime 1303 ms**. This Android activity timing is not a claim of fully rendered-screen latency. At **00:31:44Z**, the native Android WebView showed a complete, visible Main shell at the account's own profile, online, `/me` **200/account 30**, and no open conversation.
+
+- The session-cookie fingerprint is identical before/after: **session retained without login or account switch**.
+- First installation time is unchanged; **both draft values and their hashes match**. No saved recovery action rows appeared.
+- Loaded module `/assets/index-iwvtDW51.js` hashes to **`175cee4e64232d43af591df0f87dfe71b96d9fd2213479818da33f72683c9337`**, independently matched to that entry inside the APK.
+- Notifications are enabled. A startup push-lifecycle POST was observed; its registration outcome and push delivery acceptance are not asserted by this preflight. Both Android and iOS binding-status probes can mutate state; the Android preflight deliberately did not invoke one.
+- No scripted thread/inbox fetch, test send, account switch or moderation action. No message-send or individual thread request was observed during the bounded post-launch capture. Normal application startup/navigation traffic occurred; this is not a claim of network silence.
+- Temporary CDP sockets/ADB forwards were removed; the final forward listing is empty. No live collector or device window was started.
+
+Public API health at server Date **00:31:20Z** is **200 / ok**, dependencies healthy, deployed SHA **`ae7211531cbbd0205b60b13a9c6245eec07c8f5f`**. R is installed locally; **C7 is not claimed deployed and F-MW2 live acceptance is NOT RUN**.
+
+### Handoff and remaining acceptance
+
+Android's exact-R installation/preflight gate is satisfied independently of iMac installation and deployment. C remains pinned; no replacement candidate or runtime change is needed. Preserve this install until the coordinator's release and named window.
+
+Next: `C7_LIVE` plus owner `START C7-A`, then Android watcher readiness followed by a confirmed accepted **54→30 / thread 210** send before measuring release, delivery and presentation. Historical A1 and iPhone A7 server correlations remain closed. Combined recovery, live F-MW2 labels, scoped device navigation/startup/swipe residuals, camera return, actual export, accessibility/calls and the other coordinated Main/media cases remain pending. This receipt establishes installation readiness, not Main/media or beta readiness.
