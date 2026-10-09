@@ -1,0 +1,43 @@
+{
+  "atUtc": "2026-10-09T17:50:40.329Z",
+  "status": "FOCUSED_SOURCE_CHECKS_PASS",
+  "baseProposal": "304b9d1422a7702080cb77315198cd1f681a56d1",
+  "sourceFileSha256": {
+    "rora-frontend/src/platform/durableRecoveryStorage.js": "0c20ba66472dd1e4a1531fd8e7d2fbd3664154b62907d91d66657d460c06f50c",
+    "rora-frontend/src/platform/RecoveryStorageGate.jsx": "01a491e6ad4d73b09c2a62acfb993f7260da6333a88865b4bd0538bbbd756348",
+    "rora-frontend/src/platform/browserRecovery.js": "1d9ff5e666935c0e6ddb24677a36923684bd8675bbc7cefe1b40237da8be7ce7",
+    "rora-frontend/src/platform/recoveryStore.js": "bdd24969f5cc8ebc0de694323be73096aff0a0021d9875bc31101be39f3baabb",
+    "rora-frontend/src/platform/reliableActions.js": "d77a908d6749a27a42cf84bbce289bbb547511f94029c9af95234d6edba71ad9",
+    "rora-frontend/src/platform/useReliableAction.js": "e80d6e4668a89e94d0ce225d3f5caf9445b95e1b9855da8d904ef0ca1267a51e",
+    "rora-frontend/src/platform/useDurableDraft.js": "edc5c467a66d72f0c3119e6303df14794f854c0b1c29cebd33506df9e99e2c94",
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js": "f38de1296a01b1335b236a79da4a24e3cbb550b8a53837607ddde83699104b9c",
+    "rora-frontend/src/Auth.jsx": "da73f0c5b6df1b13a6e786e7d5c643e1bf2bdcfa634497c7d545d0ca13062157",
+    "rora-frontend/src/main.jsx": "5a5fec10c94c06ebc24ab56b330ecdc6e85816ed9612324127b814de73530cd1"
+  },
+  "tests": {
+    "contracts": 63,
+    "storageBrowser": 12,
+    "nativeRootGate": 1,
+    "affectedUi": 8,
+    "productionModuleCrashFinal": 4,
+    "earlierCrashRepetitions": 12
+  },
+  "lint": "PASS",
+  "bundledFrontendBuild": "PASS",
+  "apkBuilt": false,
+  "installed": false,
+  "deployed": false,
+  "legal": {
+    "bindingsMatched": 306,
+    "activationAllowed": false,
+    "effectiveDate": null
+  },
+  "deploymentGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "guardAncestorPresent": true,
+  "physicalRepairAcceptance": "NOT_RUN",
+  "iosFinalSourceReview": "PENDING"
+}

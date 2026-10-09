@@ -1,0 +1,100 @@
+{
+  "startedAtUtc": "2026-10-09T04:36:29.636Z",
+  "states": [
+    {
+      "label": "before foreground",
+      "atUtc": "2026-10-09T04:36:30.070Z",
+      "hidden": true,
+      "online": true,
+      "route": "/app",
+      "shell": false,
+      "unavailable": true
+    },
+    {
+      "label": "after foreground",
+      "atUtc": "2026-10-09T04:36:32.729Z",
+      "hidden": false,
+      "online": true,
+      "route": "/app",
+      "shell": false,
+      "unavailable": false
+    },
+    {
+      "label": "after independent reachable check",
+      "atUtc": "2026-10-09T04:36:33.181Z",
+      "hidden": false,
+      "online": true,
+      "route": "/app",
+      "shell": false,
+      "unavailable": false
+    },
+    {
+      "label": "after normal Retry",
+      "atUtc": "2026-10-09T04:36:36.373Z",
+      "hidden": false,
+      "online": true,
+      "route": "/profile/mr.jj",
+      "shell": false,
+      "unavailable": false
+    }
+  ],
+  "network": [
+    {
+      "atUtc": "2026-10-09T04:36:30.284Z",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "atUtc": "2026-10-09T04:36:30.287Z",
+      "method": "OPTIONS",
+      "status": 204
+    },
+    {
+      "atUtc": "2026-10-09T04:36:32.743Z",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "atUtc": "2026-10-09T04:36:33.221Z",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "atUtc": "2026-10-09T04:36:33.987Z",
+      "method": "OPTIONS",
+      "status": 204
+    },
+    {
+      "atUtc": "2026-10-09T04:36:33.990Z",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "atUtc": "2026-10-09T04:36:34.418Z",
+      "method": "GET",
+      "status": 200
+    }
+  ],
+  "afterForeground": {
+    "hidden": false,
+    "online": true,
+    "route": "/app",
+    "shell": false,
+    "unavailable": false
+  },
+  "readOnlyMe": {
+    "status": 200,
+    "id": 30
+  },
+  "retryTappedAtUtc": "2026-10-09T04:36:33.181Z",
+  "retryTapped": false,
+  "final": {
+    "hidden": false,
+    "online": true,
+    "route": "/profile/mr.jj",
+    "shell": false,
+    "unavailable": false
+  },
+  "forwardRemoved": true,
+  "finishedAtUtc": "2026-10-09T04:36:36.409Z"
+}

@@ -2824,6 +2824,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         break;
       } catch (error) {
         if (!job.owned()) return undefined;
+        // A rejected replacement still needs the original files. Keep Retry
+        // opening the picker instead of retrying the same rejected bytes.
+        if (error?.code === "attachment_reselect") job.needsFiles = true;
         const decision = sendFailureDecision(error, job.attempt);
         job.attempt += 1;
         if (decision.action === "abandon") return undefined;
@@ -3113,6 +3116,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const retryFailedMainMessage = useCallback(async (message) => {
     const job = failedSendsRef.current.get(String(message.id));
     if (!job || job.final) return;
+    if (job.actions?.get()?.removal || job.actions?.get()?.state === "remove_pending") {
+      toast.error("Removal is pending. Use Remove from this phone to finish cleanup.");
+      return;
+    }
     if (job.needsFiles) {
       repickFilesFor(job, message.id);
       return;
@@ -3151,11 +3158,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // journal still holds (its outcome unknown) is cancelled on the server
   // first, so it can never arrive later: cancelled, its words go back to an
   // empty composer; already committed, its row becomes the real message (never
-  // "recalled"); no answer, it goes from this phone, the journal asks again
-  // later, and its conversation is reread so a copy that did arrive shows.
+  // "recalled"); no answer or failed local cleanup, it stays removable with
+  // its original snapshot and Send disabled until cleanup can be resolved.
   const deleteFailedMainMessage = useCallback(async (message) => {
     const id = String(message.id);
     const job = failedSendsRef.current.get(id);
+    const owned = job?.owned || recoveryOwner(user?.id);
+    if (!owned()) return;
     setDeleteConfirmMessageId(null);
     const forget = () => {
       failedSendsRef.current.delete(id);
@@ -3163,18 +3172,45 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       (job?.files || []).forEach(revokeComposerDraft);
     };
     const dropRow = () => setMessages((prev) => prev.filter((row) => String(row.id) !== id));
+    const retainRemoval = feedback => {
+      const kept = { ...message, pending: false, failed: true, failUnknown: true, failRetry: false, failLabel: feedback };
+      Object.assign(job, { final: true, needsFiles: false, row: kept });
+      setMessages(prev => prev.map(row => String(row.id) === id ? kept : row));
+    };
     if (!job?.recovering || typeof job.actions?.remove !== "function") {
       forget();
       dropRow();
       return;
     }
-    const outcome = await job.actions.remove();
+    let outcome;
+    try {
+      outcome = await job.actions.remove();
+    } catch (error) {
+      if (!owned()) return;
+      const feedback = error?.message || "Could not finish removing this message. Its saved information is still available here.";
+      if (error?.removalState === "committed" && error?.result) {
+        const payload = toMainMessage(error.result?.payload || error.result || {});
+        if (payload?.id) { forget(); settleSentMessage(id, payload); }
+      } else {
+        // Keep the same action and snapshot, with removal still available.
+        // A failed cleanup must never turn its row into a Send retry.
+        retainRemoval(feedback);
+      }
+      toast.error(feedback);
+      return;
+    }
+    if (!owned()) return;
+    if (outcome?.state === "remove_pending") {
+      const feedback = "Rora has not confirmed removal yet. Sending stays stopped; use Remove from this phone to try again.";
+      retainRemoval(feedback);
+      toast.error(feedback);
+      return;
+    }
     forget();
     if (outcome?.state === "committed") {
       const payload = toMainMessage(outcome.result?.payload || outcome.result || {});
       if (payload?.id) settleSentMessage(id, payload);
       else dropRow();
-      job.actions.clear();
       toast("This message had already been sent.");
     } else {
       dropRow();
@@ -3202,12 +3238,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       const scope = entry.op ? savedScopes.get(String(entry.op)) : null;
       const recovering = Boolean(scope);
       const gone = Boolean(entry.op) && !recovering;
+      const actions = recovering ? mainSubmissions.forScope(scope) : null;
+      const saved = actions?.get();
+      const removing = saved?.removal || saved?.state === "remove_pending";
+      const shown = unsentRow(entry, user.id, { retry: !gone && !removing });
+      if (removing) Object.assign(shown, { failRetry: false, failUnknown: true, failLabel: saved.message || "Removal is pending. Sending stays stopped." });
       failedSendsRef.current.set(entry.id, {
         optimisticId: entry.id, threadId, payload: unsentPayload(entry), files: [],
-        recovering, refused: true, op: entry.op, final: gone || entry.files.length > 0,
+        recovering, refused: true, op: entry.op, final: Boolean(removing) || gone || entry.files.length > 0,
         owned: recoveryOwner(user.id),
-        actions: recovering ? mainSubmissions.forScope(scope) : null,
-        row: unsentRow(entry, user.id, { retry: !gone }),
+        actions,
+        row: shown,
       });
     }
   };
@@ -3235,13 +3276,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       const owned = (job) => job.actions?.scope === scope;
       if (keptOps.has(String(row.id)) || preparingScopesRef.current.has(scope) || sendQueuesRef.current.has(owned) || [...failedSendsRef.current.values()].some(owned)) continue;
       const actions = mainSubmissions.forScope(scope);
-      if (row.state === "confirmed") {
+      if (row.state === "confirmed" && !row.removal) {
         actions.clear();
-        continue;
-      }
-      if (row.state === "remove_pending") {
-        // Removed from this phone without an answer: ask again, quietly.
-        void actions.remove();
         continue;
       }
       const fields = Array.isArray(row.snapshot?.fields)
@@ -3252,6 +3288,29 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         { optimisticId, threadId: selectedThreadId, payload: fields, files: row.snapshot?.files },
         { reason: row.message || null },
       );
+      if (row.removal || row.state === "remove_pending") {
+        if (row.removal === "committed") {
+          // The server already accepted it. Recover cleanup without creating
+          // another failed-message copy or enabling Send on this operation.
+          const owned = recoveryOwner(user.id);
+          void actions.remove().then(() => {
+            if (owned()) void loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: true });
+          }).catch(error => { if (owned()) toast.error(error?.message || "Could not finish local cleanup."); });
+          continue;
+        }
+        const shown = { id: optimisticId, threadId: selectedThreadId, senderId: user.id,
+          body: entry.text.trim() || "[attachment]", createdAt: new Date(row.at || Date.now()).toISOString(),
+          pending: false, failed: true, failUnknown: true, failRetry: false,
+          failLabel: row.message || "Removal is pending. Sending stays stopped.", meta: unsentMeta(entry) };
+        failedSendsRef.current.set(optimisticId, { optimisticId, threadId: selectedThreadId,
+          payload: unsentPayload(entry), files: [], recovering: true, final: true, op: row.id,
+          row: shown, owned: recoveryOwner(user.id), actions });
+        setMessages(prev => prev.some(item => String(item.id) === optimisticId) ? prev : [...prev, shown]);
+        // This handler catches persistence errors and retains a visible,
+        // removable row. Both existing recovery ownership guards stay above.
+        void deleteFailedMainMessage(shown);
+        continue;
+      }
       if (row.state === "failed") {
         // The server refused it outright: kept "Not sent", and a tap sends it
         // again as new.
@@ -5066,7 +5125,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                 </div>
                 {/* Over the bottom of the list, centred on the whole conversation:
                     outside the list, whose scrollbar takes width on Android. */}
-                {awayFromBottom ? (
+                {awayFromBottom && !editingMessageId ? (
                   <div className="main-chat-jump-dock">
                     <button type="button" className="main-chat-jump" onClick={jumpToBottom} aria-label="Jump to the latest message">
                       <ChevronDown size={20} aria-hidden="true" />

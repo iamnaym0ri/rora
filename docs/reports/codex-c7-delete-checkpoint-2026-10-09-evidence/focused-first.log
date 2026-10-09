@@ -1,0 +1,175 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config=playwright.c7.config.ts --workers=1 tests/visual/c7-delete-checkpoint.spec.ts tests/visual/c7-delete-checkpoint-ui.spec.ts
+[WebServer] (node:28364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 1 worker
+
+(node:16772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests\visual\c7-delete-checkpoint-ui.spec.ts:107:1 › peer Main reproducer: failed first checkpoint is caught and repeated confirmation stays actionable (18.3s)
+  ✓   2 tests\visual\c7-delete-checkpoint-ui.spec.ts:128:3 › Main removal shows truthful cancelled feedback without dispatch or unhandled rejection (7.8s)
+  ✓   3 tests\visual\c7-delete-checkpoint-ui.spec.ts:128:3 › Main removal shows truthful committed feedback without dispatch or unhandled rejection (3.8s)
+  ✓   4 tests\visual\c7-delete-checkpoint-ui.spec.ts:128:3 › Main removal shows truthful unknown feedback without dispatch or unhandled rejection (4.4s)
+  ✓   5 tests\visual\c7-delete-checkpoint.spec.ts:93:3 › real delete abort retains unattempted operation and repeated removal never reports none (389ms)
+  ✓   6 tests\visual\c7-delete-checkpoint.spec.ts:93:3 › real delete abort retains cancelled operation and repeated removal never reports none (588ms)
+  ✓   7 tests\visual\c7-delete-checkpoint.spec.ts:93:3 › real delete abort retains committed operation and repeated removal never reports none (382ms)
+  ✓   8 tests\visual\c7-delete-checkpoint.spec.ts:127:3 › aborted intent checkpoint preserves identity and orders server cancellation (343ms)
+  ✓   9 tests\visual\c7-delete-checkpoint.spec.ts:127:3 › aborted terminal checkpoint preserves identity and orders server cancellation (315ms)
+  ✓  10 tests\visual\c7-delete-checkpoint.spec.ts:143:1 › unknown server cancellation remains actionable and never dispatches a send (250ms)
+  ✘  11 tests\visual\c7-delete-checkpoint.spec.ts:156:1 › deletion timeout retains the snapshot; late completion reconciles on reopen without resurrection (546ms)
+(node:25244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  12 tests\visual\c7-delete-checkpoint.spec.ts:171:1 › concurrent removals share ownership and newer draft writes cannot resurrect the retained row (497ms)
+(node:3212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  13 tests\visual\c7-delete-checkpoint.spec.ts:194:1 › account reset while delete acknowledgement waits clears the retained operation and rejects the old owner (491ms)
+(node:21596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  14 tests\visual\c7-delete-checkpoint.spec.ts:216:1 › cancellation during the attempt checkpoint aborts dispatch before POST and durably removes the same operation (350ms)
+
+
+  1) tests\visual\c7-delete-checkpoint.spec.ts:156:1 › deletion timeout retains the snapshot; late completion reconciles on reopen without resurrection
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m"operation_storage_unavailable"[39m
+    Received: [31mundefined[39m
+
+      157 |   await openProbe(page); await initialize(page, true, 250); const original = await prepare(page);
+      158 |   await fault(page, 'deletion', 'hold');
+    > 159 |   expect((await removeResult(page)).code).toBe('operation_storage_unavailable');
+          |                                           ^
+      160 |   expect((await removeResult(page)).code).toBe('operation_storage_unavailable');
+      161 |   expect(await page.evaluate(() => (window as any).journal.actions.get(1, 'thread')))
+      162 |     .toMatchObject({ id: original.id, snapshot: original.snapshot });
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\c7-delete-checkpoint.spec.ts:159:43
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\c7-delete-checkpoint-delet-c5358-reopen-without-resurrection\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\c7-delete-checkpoint-delet-c5358-reopen-without-resurrection\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\c7-delete-checkpoint.spec.ts:171:1 › concurrent removals share ownership and newer draft writes cannot resurrect the retained row
+
+    Error: page.evaluate: TypeError: Cannot read properties of null (reading 'id')
+        at eval (eval at evaluate (:290:30), <anonymous>:11:19)
+        at UtilityScript.evaluate (<anonymous>:292:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at eval (eval at evaluate (:290:30), <anonymous>:11:19)
+        at UtilityScript.evaluate (<anonymous>:292:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\c7-delete-checkpoint.spec.ts:180:21
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\c7-delete-checkpoint-concu-2e633--resurrect-the-retained-row\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\c7-delete-checkpoint-concu-2e633--resurrect-the-retained-row\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\c7-delete-checkpoint.spec.ts:194:1 › account reset while delete acknowledgement waits clears the retained operation and rejects the old owner
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 14[39m
+
+    [33m@@ -1,7 +1,20 @@[39m
+    [2m  Object {[22m
+    [32m-   "code": "account_changed",[39m
+    [31m+   "code": Object {[39m
+    [31m+     "snapshot": Object {[39m
+    [31m+       "fields": Object {[39m
+    [31m+         "text": "synthetic caption",[39m
+    [31m+       },[39m
+    [31m+       "files": Array [[39m
+    [31m+         Object {[39m
+    [31m+           "digest": "synthetic-digest",[39m
+    [31m+           "name": "fixture.jpg",[39m
+    [31m+         },[39m
+    [31m+       ],[39m
+    [31m+     },[39m
+    [31m+     "state": "cancelled",[39m
+    [31m+   },[39m
+    [2m    "draft": Object {[22m
+    [2m      "text": "new account",[22m
+    [2m    },[22m
+    [2m    "old": null,[22m
+    [2m    "posts": 0,[22m
+
+      204 |     const code = await w.removed; await store.flush();
+      205 |     return { code, old: actions.get(1, 'thread'), draft: store.get(2, 'draft:new'), posts: w.posts };
+    > 206 |   })).toEqual({ code: 'account_changed', old: null, draft: { text: 'new account' }, posts: 0 });
+          |       ^
+      207 |   await openProbe(page);
+      208 |   expect(await page.evaluate(async () => {
+      209 |     const m = (window as any).journalModules;
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\c7-delete-checkpoint.spec.ts:206:7
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\c7-delete-checkpoint-accou-e9116-n-and-rejects-the-old-owner\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\c7-delete-checkpoint-accou-e9116-n-and-rejects-the-old-owner\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests\visual\c7-delete-checkpoint.spec.ts:216:1 › cancellation during the attempt checkpoint aborts dispatch before POST and durably removes the same operation
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoMatchObject[2m([22m[32mexpected[39m[2m)[22m
+
+    [32m- Expected  - 2[39m
+    [31m+ Received  + 6[39m
+
+    [2m  Object {[22m
+    [2m    "cancels": 1,[22m
+    [32m-   "code": "operation_interrupted",[39m
+    [32m-   "posts": 0,[39m
+    [31m+   "code": Object {[39m
+    [31m+     "data": Object {[39m
+    [31m+       "id": "synthetic-result",[39m
+    [31m+     },[39m
+    [31m+   },[39m
+    [31m+   "posts": 1,[39m
+    [2m    "removed": Object {[22m
+    [2m      "state": "cancelled",[22m
+    [2m    },[22m
+    [2m    "row": null,[22m
+    [2m  }[22m
+
+      233 |     w.acks.shift()();
+      234 |     return { code: await w.sending, removed: await removal, posts: w.posts, cancels: w.cancels, row: w.journal.actions.get(1, 'thread') };
+    > 235 |   })).toMatchObject({ code: 'operation_interrupted', removed: { state: 'cancelled' }, posts: 0, cancels: 1, row: null });
+          |       ^
+      236 |   await openProbe(page); await initialize(page, false);
+      237 |   expect(await page.evaluate(() => (window as any).journal.actions.get(1, 'thread'))).toBeNull();
+      238 | });
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\c7-delete-checkpoint.spec.ts:235:7
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\c7-delete-checkpoint-cance-1525d--removes-the-same-operation\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\c7-delete-checkpoint-cance-1525d--removes-the-same-operation\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    tests\visual\c7-delete-checkpoint.spec.ts:156:1 › deletion timeout retains the snapshot; late completion reconciles on reopen without resurrection
+    tests\visual\c7-delete-checkpoint.spec.ts:171:1 › concurrent removals share ownership and newer draft writes cannot resurrect the retained row
+    tests\visual\c7-delete-checkpoint.spec.ts:194:1 › account reset while delete acknowledgement waits clears the retained operation and rejects the old owner
+    tests\visual\c7-delete-checkpoint.spec.ts:216:1 › cancellation during the attempt checkpoint aborts dispatch before POST and durably removes the same operation
+  10 passed (48.2s)

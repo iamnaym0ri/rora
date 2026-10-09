@@ -13,6 +13,8 @@ export const DEFINITE_REFUSALS = Object.freeze([400, 403, 404, 413, 415, 422]);
 const problem = (message, code) => Object.assign(new Error(message), { code, response: { data: { message, code } } });
 export function createReliableActions({ store, boundary, http, now = Date.now, uuid = () => crypto.randomUUID(), buildBody = value => value, notify = () => {} }) {
   const flights = new Map();
+  const removals = new Map();
+  const removalResults = new Map();
   const keyFor = scope => `action:${scope}`;
   const get = (account, scope) => {
     const row = store.get(account, keyFor(scope));
@@ -20,12 +22,24 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       ? { ...row, state: 'unknown', message: 'This submission was interrupted. Check its outcome or retry the saved submission.' } : row;
   };
   const current = (account, version) => boundary.current(version) && String(boundary.account()) === String(account);
+  const persist = async (account, version = boundary.capture()) => {
+    if (store.flush && !await store.flush()) throw problem('This device cannot save the submission safely. Keep this screen open or copy your text before reopening Rora.', 'operation_storage_unavailable');
+    if (!current(account, version)) throw problem('The active account changed.', 'account_changed');
+  };
   const save = (account, scope, row, version) => {
     if (!current(account, version)) throw problem('The active account changed.', 'account_changed');
     if (!store.put(account, keyFor(scope), row, 'action')) throw problem('This device cannot save the submission safely. Copy your text and free storage before trying again.', 'operation_storage_unavailable');
     notify();
   };
-  boundary.onReset(() => { for (const flight of flights.values()) flight.abort(); flights.clear(); notify(); });
+  const removeSaved = async (account, scope, version) => {
+    const removed = store.removeAndFlush
+      ? await store.removeAndFlush(account, keyFor(scope))
+      : store.remove(account, keyFor(scope)) && (await persist(account, version), true);
+    if (!current(account, version)) throw problem('The active account changed.', 'account_changed');
+    if (!removed) throw problem('This device cannot save the removal safely.', 'operation_storage_unavailable');
+    notify();
+  };
+  boundary.onReset(() => { for (const flight of flights.values()) flight.abort(); flights.clear(); removals.clear(); removalResults.clear(); notify(); });
   async function run(account, scope, { snapshot, endpoint, kind, files, checkOnly = false } = {}) {
     const version = boundary.capture(), flightKey = `${account}:${scope}`;
     if (!current(account, version)) throw problem('Sign in again before sending.', 'account_changed');
@@ -37,6 +51,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       save(account, scope, row, version); // Intent must be durable before POST.
     }
     if (!row || row.v !== 1) throw problem('No compatible saved submission was found.', 'operation_format');
+    if (row.removal || row.state === 'remove_pending') throw problem('Removal is pending. Finish removing this saved submission before sending anything under it.', 'operation_removal_pending');
     const controller = new AbortController();
     flights.set(flightKey, controller);
     const timer = setTimeout(() => controller.abort(), 30000);
@@ -47,18 +62,25 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
     // POST. Never true for a check's answer.
     let firstPost = false;
     try {
+      await persist(account, version);
+      guard();
       if (row.attempts > 0) {
         try {
           const resolved = await http.get(`/rora/main/actions/${row.kind}/${row.id}`, { signal: controller.signal });
           guard();
           row = { ...row, state: 'confirmed', message: 'Submission confirmed.' };
           save(account, scope, row, version);
+          await persist(account, version);
           return { data: resolved.data.result, reconciled: true };
         } catch (error) {
+          guard();
           if (error?.response?.status === 404 && error?.response?.data?.code === 'operation_cancelled') {
             // Cancelled on the server (a tombstone): it can never commit, so the
             // saved submission is released and its text handed back.
-            store.remove(account, keyFor(scope)); notify();
+            save(account, scope, { ...row, state: 'remove_pending', removal: 'cancelled', message: 'Rora cancelled this submission. Finish removing it from this device.' }, version);
+            await persist(account, version);
+            guard();
+            await removeSaved(account, scope, version);
             return { cancelled: true, snapshot: row.snapshot };
           }
           if (error?.response?.status !== 404 || error?.response?.data?.code !== 'operation_not_found') throw error;
@@ -66,6 +88,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
           if (checkOnly) {
             row = { ...row, state: 'unknown', message: 'No committed result is visible yet. Retry uses the same submission ID.' };
             save(account, scope, row, version);
+            await persist(account, version);
             return null;
           }
         }
@@ -76,13 +99,19 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       guard();
       row = { ...row, attempts: row.attempts + 1, state: 'sending', message: 'Sending…' };
       save(account, scope, row, version);
+      await persist(account, version);
+      guard();
       firstPost = row.attempts === 1;
       const response = await http.post(row.endpoint, body, { signal: controller.signal, headers: { 'Idempotency-Key': row.id } });
       guard();
       save(account, scope, { ...row, state: 'confirmed', message: 'Submission confirmed.' }, version);
+      await persist(account, version);
       return response;
     } catch (error) {
-      if (current(account, version)) {
+      // Cancellation owns the journal transition. A late aborted flight must
+      // not recreate its deleted row (or overwrite a server cancellation).
+      const liveRow = store.get(account, keyFor(scope));
+      if (current(account, version) && liveRow?.id === row.id && !liveRow.removal && !['confirmed', 'remove_pending'].includes(liveRow.state)) {
         const committed = error?.response?.data?.committed === true;
         // A later receipt/access refusal cannot disprove an earlier commit.
         // Only an explicit rejection of this first POST is safely clearable.
@@ -98,6 +127,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
           : definite ? (error?.response?.data?.message || error?.response?.data?.error || 'The server refused this submission. Your draft is preserved.')
           : 'The outcome is unknown. Check or retry this saved submission; a new send could duplicate it.';
         save(account, scope, { ...row, state: committed ? 'confirmed' : definite ? 'failed' : 'unknown', message }, version);
+        await persist(account, version);
       }
       throw error;
     } finally {
@@ -105,9 +135,8 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       if (flights.get(flightKey) === controller) flights.delete(flightKey);
     }
   }
-  // Saves a new submission durably without sending it. The composer may be
-  // cleared only after this returns: a submission that cannot be saved keeps
-  // its text in the draft.
+  // Stage without sending. The caller must await persist() before clearing
+  // the composer; run() independently checkpoints the attempt before POST.
   function prepare(account, scope, { snapshot, kind, endpoint }) {
     const version = boundary.capture();
     if (!current(account, version)) throw problem('Sign in again before sending.', 'account_changed');
@@ -118,35 +147,69 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
   }
   // "Remove from this phone": asks the server to cancel the operation first.
   // Cancelled (or never sent): the row is released and its saved text handed
-  // back. Committed: the row is confirmed with the server's result, never
-  // described as recalled. No answer: the row is hidden locally
-  // (remove_pending) and resolved on the next check.
-  async function cancelOperation(account, scope) {
+  // back. Committed: the server's result is returned, never described as
+  // recalled. No answer or failed cleanup: the original row stays actionable
+  // with Send disabled. Only an acknowledged deletion releases it.
+  const removalProblem = (row, result) => {
+    const detail = row.removal === 'cancelled' ? 'Rora cancelled this message, but this device could not save its removal. It will not be sent again.'
+      : row.removal === 'committed' ? 'This message was already sent, but this device could not save its local cleanup.'
+      : row.removal === 'unattempted' ? 'This message was not sent, but this device could not save its removal.'
+      : 'Could not finish removing this message. Sending stays stopped.';
+    return Object.assign(problem(`${detail} Its saved information is still available here. Reopen Rora to finish cleanup.`, 'operation_storage_unavailable'), { removalState: row.removal, result });
+  };
+  async function performRemoval(account, scope) {
     const version = boundary.capture(), row = get(account, scope);
     if (!current(account, version) || !row || row.v !== 1) return { state: 'none' };
-    if (!row.attempts) { store.remove(account, keyFor(scope)); notify(); return { state: 'cancelled', snapshot: row.snapshot }; }
     flights.get(`${account}:${scope}`)?.abort();
+    const cached = removalResults.get(`${account}:${scope}`);
+    let removing = row, result = cached?.id === row.id ? cached.result : undefined;
     try {
-      const response = await http.post(`/rora/main/actions/${row.kind}/${row.id}/cancel`, {});
-      if (!current(account, version)) return { state: 'none' };
-      if (response?.data?.state === 'committed') {
-        save(account, scope, { ...row, state: 'confirmed', message: 'Submission confirmed.' }, version);
-        return { state: 'committed', result: response.data.result };
+      if (!row.removal) {
+        removing = { ...row, state: 'remove_pending', removal: row.attempts ? 'requested' : 'unattempted', message: 'Removal is pending. Sending stays stopped.' };
+        save(account, scope, removing, version);
       }
-      store.remove(account, keyFor(scope)); notify();
+      // Persist the no-send intent before contacting the server. A restart
+      // after server cancellation must never treat this as an unsent draft.
+      await persist(account, version);
+      if (['requested', 'unknown'].includes(removing.removal) || (removing.removal === 'committed' && !result)) {
+        let outcome;
+        try {
+          const response = await http.post(`/rora/main/actions/${row.kind}/${row.id}/cancel`, {});
+          if (!current(account, version)) throw problem('The active account changed.', 'account_changed');
+          outcome = response?.data?.state === 'committed' ? 'committed' : 'cancelled';
+          result = response?.data?.result;
+        } catch (error) {
+          if (!current(account, version)) throw error;
+          // A lost lookup cannot undo an already established acceptance.
+          if (removing.removal === 'committed') throw error;
+          outcome = error?.response?.status === 404 && error?.response?.data?.code !== 'operation_not_found' ? 'discarded' : 'unknown';
+        }
+        removing = { ...removing, removal: outcome, state: outcome === 'committed' ? 'confirmed' : 'remove_pending',
+          message: outcome === 'committed' ? 'This message was already sent. Local cleanup is pending.'
+            : outcome === 'cancelled' ? 'Rora cancelled this message. Local cleanup is pending.'
+            : 'Removal is pending. Sending stays stopped.' };
+        if (result) removalResults.set(`${account}:${scope}`, { id: row.id, result });
+        save(account, scope, removing, version);
+        await persist(account, version);
+      }
+      if (removing.removal === 'unknown') return { state: 'remove_pending' };
+      await removeSaved(account, scope, version);
+      removalResults.delete(`${account}:${scope}`);
+      if (removing.removal === 'committed') return { state: 'committed', result };
+      if (removing.removal === 'discarded') return { state: 'discarded' };
       return { state: 'cancelled', snapshot: row.snapshot };
-    } catch (error) {
-      if (!current(account, version)) return { state: 'none' };
-      // An API without operation cancellation (before the media-safety
-      // release) has no such route: there is nothing to ask, so the row is
-      // dropped here as C6's delete did, and a copy that did arrive shows.
-      if (error?.response?.status === 404 && error?.response?.data?.code !== 'operation_not_found') {
-        store.remove(account, keyFor(scope)); notify();
-        return { state: 'discarded' };
-      }
-      save(account, scope, { ...row, state: 'remove_pending', message: 'Removed from this phone. If Rora already received it, it will still appear.' }, version);
-      return { state: 'remove_pending' };
+    } catch {
+      if (!current(account, version)) throw problem('The active account changed.', 'account_changed');
+      notify();
+      throw removalProblem(removing, result);
     }
+  }
+  function cancelOperation(account, scope) {
+    const key = `${account}:${scope}`;
+    if (removals.has(key)) return removals.get(key);
+    const pending = performRemoval(account, scope).finally(() => { if (removals.get(key) === pending) removals.delete(key); });
+    removals.set(key, pending);
+    return pending;
   }
   // Whether the server has this scope's submission, asked by its operation ID:
   // read-only, so it neither waits for nor disturbs a request in flight, and it
@@ -174,10 +237,11 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       .filter(item => item.row && item.row.v === 1);
   }
   return {
-    get, run, peek, prepare, cancelOperation, list,
+    get, run, peek, prepare, persist, cancelOperation, list,
     cancel(account, scope) { flights.get(`${account}:${scope}`)?.abort(); },
     clear(account, scope) {
       const row = get(account, scope);
+      if (row?.removal || removals.has(`${account}:${scope}`)) return false;
       if (!row || ['confirmed', 'failed'].includes(row.state) || row.state === 'pending' && row.attempts === 0) {
         store.remove(account, keyFor(scope)); notify(); return true;
       }
@@ -188,7 +252,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
     // may still have committed; then the server's copy is what shows. Refused
     // while a request of it is in flight, whose answer would write it back.
     discard(account, scope) {
-      if (flights.has(`${account}:${scope}`)) return false;
+      if (flights.has(`${account}:${scope}`) || removals.has(`${account}:${scope}`) || get(account, scope)?.removal) return false;
       store.remove(account, keyFor(scope)); notify(); return true;
     },
   };

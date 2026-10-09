@@ -1,0 +1,84 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config=playwright.c7.config.ts --workers=1 tests/visual/c7-delete-checkpoint.spec.ts tests/visual/c7-delete-checkpoint-ui.spec.ts --grep owner review: failed
+[WebServer] (node:25688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:19744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+DELETE_UI_FAILURE {"errors":["This device cannot save the submission safely. Copy your text and free storage before trying again."],"working":{"v":1,"rows":[]},"feedback":false,"sends":[]}
+  ✘  1 tests\visual\c7-delete-checkpoint-ui.spec.ts:172:1 › owner review: failed durable removal gives visible feedback and keeps recovery actionable (28.1s)
+(node:11616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAILED_DELETE_WORKING_COPY {"error":{"code":"operation_storage_unavailable","message":"This device cannot save the submission safely. Your draft is kept. Free storage before trying again."},"live":null,"second":{"state":"none"},"draft":{"text":"","files":[]},"posts":0}
+FAILED_DELETE_REOPENED {"v":1,"id":"synthetic-operation","at":1791572995420,"attempts":0,"state":"pending","kind":"main_message","endpoint":"/synthetic","snapshot":{"fields":{"text":"original intent"},"files":[{"digest":"original-digest"}]}}
+  ✘  2 tests\visual\c7-delete-checkpoint.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation (604ms)
+
+
+  1) tests\visual\c7-delete-checkpoint-ui.spec.ts:172:1 › owner review: failed durable removal gives visible feedback and keeps recovery actionable
+
+    Error: Deletion failure must be handled rather than an unhandled promise rejection
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "This device cannot save the submission safely. Copy your text and free storage before trying again.",[39m
+    [31m+ ][39m
+
+      185 |  const result=await page.evaluate(()=>({working:JSON.parse(localStorage.getItem('rora.recovery.v1')),text:document.body.innerText}));
+      186 |  console.log('DELETE_UI_FAILURE',JSON.stringify({errors,working:result.working,feedback:/cannot save|couldn.t.*remov|could not.*remov|storage.*unavailable/i.test(result.text),sends:traffic.sends}));
+    > 187 |  expect(errors,'Deletion failure must be handled rather than an unhandled promise rejection').toEqual([]);
+          |                                                                                               ^
+      188 |  expect(result.text).toMatch(/cannot save|couldn.t.*remov|could not.*remov|storage.*unavailable/i);
+      189 | });
+      190 |
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\c7-delete-checkpoint-ui.spec.ts:187:95
+
+    Error Context: output\playwright\c7\c7-delete-checkpoint-ui-ow-178ce-d-keeps-recovery-actionable\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\c7-delete-checkpoint-ui-ow-178ce-d-keeps-recovery-actionable\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\c7-delete-checkpoint-ui-ow-178ce-d-keeps-recovery-actionable\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\c7-delete-checkpoint.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation
+
+    Error: Failed durable removal must not turn the original operation into none
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m"synthetic-operation"[39m
+    Received: [31mundefined[39m
+
+      283 |   const reopened=await page.evaluate(()=>window.journal.actions.get(1,'thread'));
+      284 |   console.log('FAILED_DELETE_REOPENED',JSON.stringify(reopened));
+    > 285 |   expect(result.live?.id,'Failed durable removal must not turn the original operation into none').toBe('synthetic-operation');
+          |                                                                                                   ^
+      286 | });
+      287 |
+      288 | for(const fault of ['blocked','migration-abort']) test(`owner review: native gate ${fault} settles and draft failure has visible feedback`,async({page})=>{
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\c7-delete-checkpoint.spec.ts:285:99
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\c7-delete-checkpoint-owner-998f2-tionable-original-operation\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\c7-delete-checkpoint-owner-998f2-tionable-original-operation\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\visual\c7-delete-checkpoint-ui.spec.ts:172:1 › owner review: failed durable removal gives visible feedback and keeps recovery actionable
+    tests\visual\c7-delete-checkpoint.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation

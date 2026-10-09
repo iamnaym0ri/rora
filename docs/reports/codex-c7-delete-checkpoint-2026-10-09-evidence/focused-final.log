@@ -1,0 +1,27 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config=playwright.c7.config.ts --workers=1 tests/visual/c7-delete-checkpoint.spec.ts tests/visual/c7-delete-checkpoint-ui.spec.ts
+[WebServer] (node:28224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 1 worker
+
+(node:27408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests\visual\c7-delete-checkpoint-ui.spec.ts:107:1 › peer Main reproducer: failed first checkpoint is caught and repeated confirmation stays actionable (18.0s)
+  ✓   2 tests\visual\c7-delete-checkpoint-ui.spec.ts:128:3 › Main removal shows truthful cancelled feedback without dispatch or unhandled rejection (6.8s)
+  ✓   3 tests\visual\c7-delete-checkpoint-ui.spec.ts:128:3 › Main removal shows truthful committed feedback without dispatch or unhandled rejection (3.7s)
+  ✓   4 tests\visual\c7-delete-checkpoint-ui.spec.ts:128:3 › Main removal shows truthful unknown feedback without dispatch or unhandled rejection (3.9s)
+  ✓   5 tests\visual\c7-delete-checkpoint.spec.ts:101:3 › real delete abort retains unattempted operation and repeated removal never reports none (353ms)
+  ✓   6 tests\visual\c7-delete-checkpoint.spec.ts:101:3 › real delete abort retains cancelled operation and repeated removal never reports none (350ms)
+  ✓   7 tests\visual\c7-delete-checkpoint.spec.ts:101:3 › real delete abort retains committed operation and repeated removal never reports none (334ms)
+  ✓   8 tests\visual\c7-delete-checkpoint.spec.ts:135:3 › aborted intent checkpoint preserves identity and orders server cancellation (259ms)
+  ✓   9 tests\visual\c7-delete-checkpoint.spec.ts:135:3 › aborted terminal checkpoint preserves identity and orders server cancellation (247ms)
+  ✓  10 tests\visual\c7-delete-checkpoint.spec.ts:151:1 › unknown server cancellation remains actionable and never dispatches a send (245ms)
+  ✓  11 tests\visual\c7-delete-checkpoint.spec.ts:164:1 › deletion timeout retains the snapshot; late completion reconciles on reopen without resurrection (521ms)
+  ✓  12 tests\visual\c7-delete-checkpoint.spec.ts:179:1 › concurrent removals share ownership and newer draft writes cannot resurrect the retained row (287ms)
+  ✓  13 tests\visual\c7-delete-checkpoint.spec.ts:202:1 › account reset while delete acknowledgement waits clears the retained operation and rejects the old owner (241ms)
+  ✓  14 tests\visual\c7-delete-checkpoint.spec.ts:224:1 › cancellation during the attempt checkpoint aborts dispatch before POST and durably removes the same operation (250ms)
+
+  14 passed (39.4s)

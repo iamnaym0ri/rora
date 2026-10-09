@@ -1,0 +1,58 @@
+{
+  "startedAtUtc": "2026-10-09T17:29:03.349Z",
+  "scope": "Isolated Chromium, localhost, synthetic journal only",
+  "runRoot": "C:\\rw\\c7reconnect\\rora-frontend\\output\\c7-journal-crash\\2026-10-09T17-29-03.341Z",
+  "cases": [
+    {
+      "mode": "nativeLostReply",
+      "iteration": 1,
+      "ackToTerminationMs": 415,
+      "sameOperation": true,
+      "descriptorRetained": true,
+      "draftPreserved": true,
+      "draftTextLength": 0,
+      "actionAbsent": false,
+      "reconciled": true,
+      "confirmed": true,
+      "postCountBeforeRestart": 1,
+      "postCount": 1,
+      "acceptedCopies": 1,
+      "result": "PASS"
+    },
+    {
+      "mode": "nativeLostReply",
+      "iteration": 2,
+      "ackToTerminationMs": 265,
+      "sameOperation": true,
+      "descriptorRetained": true,
+      "draftPreserved": true,
+      "draftTextLength": 0,
+      "actionAbsent": false,
+      "reconciled": true,
+      "confirmed": true,
+      "postCountBeforeRestart": 1,
+      "postCount": 1,
+      "acceptedCopies": 1,
+      "result": "PASS"
+    },
+    {
+      "mode": "nativeLostReply",
+      "iteration": 3,
+      "ackToTerminationMs": 292,
+      "sameOperation": true,
+      "descriptorRetained": true,
+      "draftPreserved": true,
+      "draftTextLength": 0,
+      "actionAbsent": false,
+      "reconciled": true,
+      "confirmed": true,
+      "postCountBeforeRestart": 1,
+      "postCount": 1,
+      "acceptedCopies": 1,
+      "result": "PASS"
+    }
+  ],
+  "browserVersion": "145.0.7632.6",
+  "result": "ACTUAL_JOURNAL_CRASH_CASES_PASS",
+  "finishedAtUtc": "2026-10-09T17:29:17.326Z"
+}

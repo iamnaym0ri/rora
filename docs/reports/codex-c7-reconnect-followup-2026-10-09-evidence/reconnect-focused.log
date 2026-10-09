@@ -1,0 +1,17 @@
+[WebServer] (node:30196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:8320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests\visual\startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects active (19.7s)
+  ✓  2 tests\visual\startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects banned (19.8s)
+  ✓  3 tests\visual\startup-reconnect.spec.ts:7:3 › cold unavailable screen retries on reconnect and respects anonymous (14.5s)
+  ✓  4 tests\visual\startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects active (14.5s)
+  ✓  5 tests\visual\startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects banned (18.7s)
+  ✓  6 tests\visual\startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects anonymous (18.2s)
+
+  6 passed (1.8m)

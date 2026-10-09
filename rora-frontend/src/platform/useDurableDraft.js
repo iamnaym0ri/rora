@@ -26,8 +26,14 @@ export function useDurableDraft(scope, initial, { accountId, encode = identity, 
     const updated = { account, key, value };
     entryRef.current = updated;
     setEntry(updated);
-    if (account && key && !recoveryStore.put(account, key, encode(value))) setNotice('This draft cannot be saved on this device. Keep this screen open or copy your text.');
-    else setNotice('');
+    const unavailable = 'This draft cannot be saved on this device. Keep this screen open or copy your text.';
+    if (account && key && !recoveryStore.put(account, key, encode(value))) setNotice(unavailable);
+    else {
+      setNotice('');
+      if (account && key) void recoveryStore.flush().then(saved => {
+        if (!saved && liveRef.current?.() && entryRef.current.account === account && entryRef.current.key === key) setNotice(unavailable);
+      });
+    }
   }, [account, key, encode]);
   const discard = useCallback(() => {
     if (!liveRef.current?.() || entryRef.current.key !== key || entryRef.current.account !== account) return;

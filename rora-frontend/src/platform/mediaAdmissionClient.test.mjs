@@ -154,7 +154,7 @@ test('Remove from this phone: cancelled, committed (never "recalled") and no ans
     await assert.rejects(actions.run(1, 's', {}));
     const removed = await actions.cancelOperation(1, 's');
     if (outcome === 'cancelled') { assert.equal(removed.state, 'cancelled'); assert.equal(actions.get(1, 's'), null); }
-    if (outcome === 'committed') { assert.equal(removed.state, 'committed'); assert.equal(removed.result.id, 55); assert.equal(actions.get(1, 's').state, 'confirmed'); }
+    if (outcome === 'committed') { assert.equal(removed.state, 'committed'); assert.equal(removed.result.id, 55); assert.equal(actions.get(1, 's'), null); }
     if (outcome === 'offline') { assert.equal(removed.state, 'remove_pending'); assert.equal(actions.get(1, 's').state, 'remove_pending'); }
   }
   // Never sent at all: removed locally without asking.

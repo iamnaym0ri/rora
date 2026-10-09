@@ -1,0 +1,20 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config=playwright.c7.config.ts --workers=1 tests/visual/native-journal-durability.spec.ts
+[WebServer] (node:7140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:26776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests\visual\native-journal-durability.spec.ts:39:1 › imports the legacy draft, then restores the committed operation over stale localStorage (8.4s)
+  ✓  2 tests\visual\native-journal-durability.spec.ts:56:1 › readback cannot release the prepare checkpoint or POST before transaction acknowledgement (1.5s)
+  ✓  3 tests\visual\native-journal-durability.spec.ts:83:1 › an aborted native write refuses dispatch and retains the composer draft (1.4s)
+  ✓  4 tests\visual\native-journal-durability.spec.ts:101:1 › account reset during a pending checkpoint cannot dispatch or resurrect previous work (973ms)
+  ✓  5 tests\visual\native-journal-durability.spec.ts:121:1 › an acknowledged empty journal prevents stale legacy data from resurrecting (1.9s)
+  ✓  6 tests\visual\native-journal-durability.spec.ts:134:1 › unsupported strict durability leaves legacy data intact and refuses native saves (628ms)
+  ✓  7 tests\visual\native-journal-durability.spec.ts:151:1 › future-format legacy journal is preserved without a lossy import (1.5s)
+
+  7 passed (23.7s)

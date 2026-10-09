@@ -1,0 +1,404 @@
+{
+  "schema": "rora-c7-server-live/1",
+  "batch": "RORA-C7-20261008",
+  "status": "C7_LIVE",
+  "candidate_status": "current",
+  "candidate_revision": 1,
+  "superseded": false,
+  "supersedes": null,
+  "recorded_at_utc": "2026-10-09T01:21:26.838925Z",
+  "publish_branch": "server/c7-main-media-closure",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "r_sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "c_sha": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "frontend_tree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "candidate_tree": "07fe593a999b2867a0dabdadf2ffbd128863cc29",
+  "main_sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "tested_source_sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "source_and_receipt": "Production and both installed apps use exact tested R. This receipt is a later docs-only server-branch commit; main stays at R. Worker remains on the unchanged production baseline.",
+  "authorization": "Owner explicitly approved this exact combined release and coordinated window after receipt/final checks; executed once for this scope.",
+  "release_started_at_utc": "2026-10-09T01:06:57.171415+00:00",
+  "release_completed_at_utc": "2026-10-09T01:21:26.838925Z",
+  "no_active_change": true,
+  "main_fast_forward": {
+    "from": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+    "to": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "verified": true,
+    "force": false
+  },
+  "deployments": {
+    "api": {
+      "name": "rora",
+      "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "deploymentId": "68126557-d466-4e12-8f82-690704dead69",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "68126557-d466-4e12-8f82-690704dead69"
+      ]
+    },
+    "push_dispatcher": {
+      "name": "push dispatcher",
+      "serviceId": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "deploymentId": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "4298cb76-8597-4866-b04a-c53ff9ffded6"
+      ]
+    },
+    "website": {
+      "at_utc": "2026-10-09T01:10:52.487Z",
+      "deploymentId": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+      "state": "READY",
+      "url": "rora-n8hsbplur-joshua-nyamoris-projects.vercel.app",
+      "aliases": [
+        "rorasocial.com",
+        "app.rorasocial.com",
+        "rora-iota.vercel.app",
+        "www.rorasocial.com",
+        "rora-joshua-nyamoris-projects.vercel.app",
+        "rora-git-main-joshua-nyamoris-projects.vercel.app"
+      ],
+      "gitSource": {
+        "type": "github",
+        "repoId": 1120928789,
+        "ref": "main",
+        "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+      },
+      "sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "target": "production"
+    },
+    "worker_unchanged": {
+      "name": "adorable-analysis",
+      "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "deploymentId": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+      "status": "SUCCESS",
+      "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+      "activeDeploymentIds": [
+        "c5a9faa0-9c95-45aa-b745-e8fbeb3be624"
+      ]
+    }
+  },
+  "health": {
+    "status": "ok",
+    "checks": {
+      "supabase": "healthy",
+      "sessionStore": "healthy",
+      "redis": "healthy"
+    },
+    "version": "b4642c052118",
+    "deployedSha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "variantLayer": {
+      "routesEnabled": true,
+      "idFirstEnabled": true,
+      "authorityAwareWriters": true,
+      "canonicalProviderEnabled": true,
+      "realtimeInvalidationEnabled": true,
+      "eventPollerEnabled": true,
+      "driftJobEnabled": true,
+      "phase3Maintenance": false,
+      "canonicalBuilderConfigFrozenByDb": true,
+      "legacyRuntimeLaneAvailable": true
+    },
+    "workers": {
+      "poller": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:14:05.030Z",
+        "lastSucceededAt": "2026-10-09T01:14:05.148Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 11,
+        "successRuns": 11
+      },
+      "essential.legal_expired_records": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:13:34.958Z",
+        "lastSucceededAt": "2026-10-09T01:13:35.032Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3,
+        "successRuns": 3
+      },
+      "essential.signup_eligibility": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:13:35.060Z",
+        "lastSucceededAt": "2026-10-09T01:13:35.122Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3,
+        "successRuns": 3
+      },
+      "essential.reviewed_admin_records": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:13:35.152Z",
+        "lastSucceededAt": "2026-10-09T01:13:35.221Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3,
+        "successRuns": 3
+      },
+      "essential.closed_rights_records": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:13:35.274Z",
+        "lastSucceededAt": "2026-10-09T01:13:35.384Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3,
+        "successRuns": 3
+      },
+      "essential.audience_snapshots": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:13:35.437Z",
+        "lastSucceededAt": "2026-10-09T01:13:35.517Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3,
+        "successRuns": 3
+      },
+      "essential.safety_media_holds": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:13:35.549Z",
+        "lastSucceededAt": "2026-10-09T01:13:35.653Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3,
+        "successRuns": 3
+      },
+      "essential.account_deletion": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:13:35.682Z",
+        "lastSucceededAt": "2026-10-09T01:13:35.773Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3,
+        "successRuns": 3
+      },
+      "essential.blocked_calls": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:13:35.803Z",
+        "lastSucceededAt": "2026-10-09T01:13:35.866Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3,
+        "successRuns": 3
+      },
+      "essential.learning_cleanup": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:13:35.895Z",
+        "lastSucceededAt": "2026-10-09T01:13:35.958Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3,
+        "successRuns": 3
+      },
+      "essential.action_receipts": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:13:35.988Z",
+        "lastSucceededAt": "2026-10-09T01:13:36.056Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3,
+        "successRuns": 3
+      },
+      "essential.push_retention": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:13:36.087Z",
+        "lastSucceededAt": "2026-10-09T01:13:36.179Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3,
+        "successRuns": 3
+      },
+      "essential.moderation_media": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-09T01:13:36.209Z",
+        "lastSucceededAt": "2026-10-09T01:13:36.268Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3,
+        "successRuns": 3
+      }
+    }
+  },
+  "website_assets": [
+    {
+      "origin": "https://rorasocial.com",
+      "entry": "/assets/index-CmlulDSJ.js",
+      "bytes": 4198170,
+      "sha256": "91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"
+    },
+    {
+      "origin": "https://app.rorasocial.com",
+      "entry": "/assets/index-CmlulDSJ.js",
+      "bytes": 4198170,
+      "sha256": "91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"
+    }
+  ],
+  "device_parity": {
+    "sharedSourceParity": true,
+    "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+    "frontend_tree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+    "artifactHashesMustMatchBetweenPlatforms": false,
+    "reason": "Android release-origin debug APK and iOS native-trial Debug/Release builds have intentional platform/profile/toolchain differences. Each device verifies its own installed artifact and preserved data against its exact-R build.",
+    "android": {
+      "receiptHead": "223c64e77252f77b69a471f54432257feb3a46f9",
+      "status": "C7_ANDROID_INSTALLED",
+      "preflight": "PASS",
+      "dataPreserved": true,
+      "build": "pr-10",
+      "apkSha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
+      "webManifestSha256": "027a2a4465dfd5ca573bc3ad01b8c0870cd31bc0d8703dd1d2f8ab2bb71b0ee7",
+      "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
+    },
+    "ios": {
+      "receiptHead": "69f0a4371ac29754b86fefc414f4ec2be4656218",
+      "status": "C7_IOS_INSTALLED",
+      "preflight": "PASS",
+      "dataPreserved": true,
+      "appBinarySha256": "a6252d46665d4a4b0c74c8144a268033dc5cde6f60baa99cbb415d305de66e85",
+      "webManifestSha256": "c3872537b10e231540c73718fea5433224b0b52710fa744528280ea46c69f4b3",
+      "signerSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+      "apsEnvironment": "development"
+    }
+  },
+  "validation": {
+    "productionSourceHealth": "PASS",
+    "websiteAliasesAssets": "PASS",
+    "deployedBrowserUniqueCasesPassed": 16,
+    "browserInitialRun": {
+      "passed": 15,
+      "failed": 1,
+      "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-live.log"
+    },
+    "browserFailureResolution": {
+      "classification": "Harness coordinate timing during opening animation; no runtime failure",
+      "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/browser-provenance.json",
+      "targetedRepeatPasses": 3,
+      "runtimeChanged": false,
+      "redeployed": false
+    },
+    "legalBindingsMatched": 306,
+    "existingMigrationsReadOnlyChecksPassed": 105,
+    "mediaSmoke": "PASS",
+    "temporarySmokeSessionsRemoved": true,
+    "boundedRuntimeLogErrors": 0,
+    "unchangedServiceConfigurations": "PASS",
+    "automaticDeploymentGuards": "PASS"
+  },
+  "media_smoke": {
+    "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/media-smoke.json",
+    "sender": 50,
+    "recipient": 64,
+    "thread": 208,
+    "no_attached_phones_verified_before_and_after": true,
+    "cases": [
+      {
+        "type": "image",
+        "message_id": 310,
+        "status": "PASS",
+        "admission_to_release_ms": 4863,
+        "sender_checking_send_thread_preview": true,
+        "held_recipient_history_and_bytes_denied": true,
+        "released_recipient_status": 200,
+        "outsider_status": 404,
+        "exactly_once_effects": true,
+        "unread_delta": 1
+      },
+      {
+        "type": "video",
+        "message_id": 311,
+        "status": "PASS",
+        "admission_to_release_ms": 11893,
+        "sender_checking_send_thread_preview": true,
+        "held_recipient_history_and_bytes_denied": true,
+        "released_recipient_status": 206,
+        "outsider_status": 404,
+        "exactly_once_effects": true,
+        "unread_delta": 1
+      }
+    ],
+    "rail_contract": "Fresh held media is excluded from delivered-only rail previews; prior released preview stays. After release the rail projects released. All assertions passed.",
+    "sessions_removed": true,
+    "phone_delivery_proof": false,
+    "historical_A1_A7_sends_repeated": false
+  },
+  "automatic_deployments": {
+    "railway_services_zero_triggers": 12,
+    "vercel_git_deployment_enabled": false,
+    "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/production-after.json"
+  },
+  "scope": {
+    "deployed": [
+      "API",
+      "push dispatcher",
+      "main rora website"
+    ],
+    "unchanged": [
+      "media worker",
+      "landing",
+      "waitlist",
+      "all unrelated services"
+    ],
+    "migrations_applied": [],
+    "production_configuration_changes": [],
+    "credential_rotations": [],
+    "APNs_environment_changes": [],
+    "source_repairs_after_R": [],
+    "deployment_attempts": {
+      "API": 1,
+      "push_dispatcher": 1,
+      "main_website": 1
+    },
+    "rollback_performed": false
+  },
+  "rollback_targets": {
+    "source": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+    "api_deployment": "cbf30cc4-2b71-4c9e-b99b-6230747d9cb1",
+    "dispatcher_deployment": "9214ec71-dced-43c0-a05f-b1996d6551d8",
+    "website_deployment_carried": "dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi",
+    "website_entry_rechecked": "/assets/index-Bal0YWJy.js",
+    "scope": "Restore affected API/dispatcher/main website only; preserve admission safety, all 15 existing migrations and worker. Prior owner-label behavior returns on backend rollback."
+  },
+  "test_window": {
+    "active": null,
+    "started_by_server": false,
+    "collectors_running": false,
+    "watchers_running": false,
+    "next": "Wait for owner-relayed START C7-A, START C7-I or START C7-S; one named acceptance window at a time."
+  },
+  "readyMainMedia": false,
+  "readyVerse": false,
+  "betaReady": false,
+  "remaining_owner_inputs": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md",
+  "report": "docs/reports/codex-c7-server-main-media-closure-2026-10-08.md",
+  "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/release-r1/"
+}

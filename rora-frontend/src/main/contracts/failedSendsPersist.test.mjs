@@ -824,7 +824,7 @@ test("a Not sent message is never posted by itself: there is no slot to free, an
   assert.match(leftover, /const keptOps = new Set\(unsentSends\.list\(user\.id, selectedThreadId\)\.map\(\(entry\) => entry\.op\)\.filter\(Boolean\)\);/);
   assert.match(leftover, /if \(keptOps\.has\(String\(row\.id\)\) \|\| preparingScopesRef\.current\.has\(scope\) \|\| sendQueuesRef\.current\.has\(owned\) \|\| \[\.\.\.failedSendsRef\.current\.values\(\)\]\.some\(owned\)\) continue;/);
   assert.match(adopt, /const recovering = Boolean\(scope\);/);
-  assert.match(adopt, /recovering, refused: true, op: entry\.op, final: gone \|\| entry\.files\.length > 0,/);
+  assert.match(adopt, /recovering, refused: true, op: entry\.op, final: Boolean\(removing\) \|\| gone \|\| entry\.files\.length > 0,/);
   assert.match(leftover, /if \(row\.state === "failed"\) \{[\s\S]*?unsentSends\.keep\(user\.id, selectedThreadId,[\s\S]*?actions\.clear\(\);\s*adoptUnsentSendsRef\.current\?\.\(selectedThreadId\);/);
   assert.match(leftover, /recovering: true, op: row\.id, row: shown,/);
 });
@@ -845,7 +845,7 @@ test("a stopped message is deleted by one action: nothing is sent, and one the j
   assert.match(section, /deleteLabel=\{message\.failed \? \(message\.failUnknown \? "Remove from this phone" : "Delete message"\) : "Unsend for everyone"\}/);
   assert.match(section, /onConfirmDelete=\{\(\) => \(message\.failed \? void deleteFailedMainMessage\(message\) : void unsendMainMessage\(message\)\)\}/);
   assert.match(remove, /if \(!job\?\.recovering \|\| typeof job\.actions\?\.remove !== "function"\) \{\s*forget\(\);\s*dropRow\(\);\s*return;\s*\}/);
-  assert.match(remove, /const outcome = await job\.actions\.remove\(\);/);
+  assert.match(remove, /try \{\s*outcome = await job\.actions\.remove\(\);\s*\} catch \(error\)/);
   assert.match(remove, /unsentSends\.drop\(user\?\.id, job\?\.threadId \?\? message\.threadId, id\);/);
   assert.doesNotMatch(remove, /submit|retry\(|axios/, "deleting never sends");
   // There is no second action for the same thing.
