@@ -1,6 +1,6 @@
 # C7-A R2 server correlations — Android relay handoff
 
-All four received relays (five operations) are correlated. Server evidence confirms the four accepted original operations each have one accepted message and one matching receipt; the cancelled operation has one tombstone and no accepted message or receipt. No resend, fixture, production change or collector restart was performed.
+**Four server-correlation relays (five operations) are complete; a fifth relay reports an open reduced-motion Jump failure.** Server evidence confirms the four accepted original operations each have one accepted message and one matching receipt; the cancelled operation has one tombstone and no accepted message or receipt. No resend, fixture, production change or collector restart was performed.
 
 Pinned R `1605270d40847ee95a9d9c869b7c0fa3496cd683`, C `caf423b2f4fd4d6ab202467500c793b26f311a9c`, combined frontend `21f1ab9f43597c8418f3456e8425e307145f4cd1`, revision2. Production remains compatible R1 `b4642c052118e47f296f9373b494e0deb673d1ae`. Every exact lookup used REPEATABLE READ READ ONLY with a full operation-ID/account match. For the R-OWN pair, each owner prefix resolved uniquely using the named message/account/thread before exact counts. Reports publish prefixes only, without bodies, credentials or raw request fingerprints.
 
@@ -26,8 +26,16 @@ Recipient54 has no active attached native installation in the exact checks; none
 
 The standalone `server-r2-relay-correlations.json` embeds all four case correlations and their source hashes. The owner download packet also includes each case JSON, exact sanitized server records, observed snapshot excerpts and the full watch report. `manifest.json` hashes the packet files; the zip contains that manifest. Client-native assertions and server facts are explicitly separated.
 
-The R-OWN pair is included as the next relay following R-REPLY. This packet covers all four relay messages received; remaining physical-case status stays with Android/coordinator.
+The R-OWN pair and the subsequent reduced-motion finding are included. This packet covers all five relay messages received; remaining physical-case status stays with Android/coordinator.
 
 The original collector is `SERVER_WATCH_READY` as of `2026-10-09T21:52:05.290062+00:00`, with unchanged hard deadline **2026-10-09T22:06:14.468Z**. Stops remain PAUSE, END, deadline or unreliable collection; no automatic restart or extension.
 
 Recorded 2026-10-09T21:52:06.827531+00:00. Control JSON: `docs/mobile/product-readiness/c7-2026-10-08/server-r2-relay-correlations.json`. Per-case evidence: `docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1`.
+
+## Open shared-client finding: R-JUMP reduced motion
+
+On unchanged Android pr-12/R2, normal-motion immediate Jump after Verse return passed. With reduced motion selected by a temporary WebView media-query override, Jump reached bottom and then ended **337.6px above bottom** as layout settled. This is a reported physical reduced-motion failure. **Android OS preference behavior is not certified** by the override.
+
+Android is preserving the failure and isolating the cause on its source track while continuing unaffected authorized cases. No replacement is installed or deployed. The coordinator relay has been returned through the owner. Existing server correlations and unaffected passes carry forward; this case stays open. Candidate/main/production remain unchanged and no release is authorized.
+
+Named Android evidence: `r2-window-1/jump-reduced-webview.json`. It is not yet present at the fetched Android publication `67569380f87623450e57d1c02f9084c91bf11df5`; the server records this as an owner-relayed finding, not an independently read/reproduced artifact. `jump-reduced-motion-owner-relay.json` is included in the packet with this limitation.

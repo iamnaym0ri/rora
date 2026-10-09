@@ -1,9 +1,9 @@
 {
   "schema": "rora-c7-r2-server-relay-handoff/1",
-  "recorded_at_utc": "2026-10-09T21:53:53.660542+00:00",
-  "status": "RECEIVED_RELAYS_CORRELATED",
-  "received_relay_count": 4,
-  "scope": "All four received relay messages: R-PREP, R-ATTEMPT/R-REMOVE, R-REPLY, and R-OWN video/text pair.",
+  "recorded_at_utc": "2026-10-09T21:55:50.794894+00:00",
+  "status": "SERVER_CORRELATIONS_COMPLETE_WITH_OPEN_CLIENT_FINDING",
+  "received_relay_count": 5,
+  "scope": "All five received relays: four server-correlation relays covering five operations, plus Android reduced-motion Jump failure.",
   "batch": "RORA-C7-20261008",
   "candidate_revision": 2,
   "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
@@ -524,5 +524,52 @@
     "Each exact query records its own as-of UTC; no speculative resend was performed"
   ],
   "report": "docs/reports/codex-c7-server-r2-relay-handoff-2026-10-09.md",
-  "operation_count": 5
+  "operation_count": 5,
+  "correlated_server_relay_count": 4,
+  "shared_client_finding_count": 1,
+  "shared_client_findings": [
+    {
+      "schema": "rora-c7-r2-shared-client-finding/1",
+      "finding_id": "R-JUMP-REDUCED-MOTION",
+      "status": "OPEN_ANDROID_INVESTIGATION",
+      "received_at_utc": "2026-10-09T21:55:50.794894+00:00",
+      "authority": "Owner-relayed Android result in this conversation; coordinator relay returned through owner",
+      "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+      "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+      "candidate_revision": 2,
+      "android_build": "pr-12",
+      "source_and_installation_unchanged": true,
+      "case": "R-JUMP",
+      "normal_motion": "PASS_REPORTED",
+      "reduced_motion": "FAIL_REPORTED",
+      "reduced_motion_observation": {
+        "initially_reached_bottom": true,
+        "final_distance_above_bottom_px": 337.6,
+        "trigger": "Immediate Jump after Verse return, as layout settled"
+      },
+      "test_configuration": {
+        "reduced_motion_method": "Temporary WebView media-query override",
+        "android_os_preference_behavior_certified": false
+      },
+      "reported_evidence": "r2-window-1/jump-reduced-webview.json",
+      "artifact_verification": {
+        "published_android_ref_checked": "67569380f87623450e57d1c02f9084c91bf11df5",
+        "artifact_present_in_published_ref": false,
+        "raw_artifact_read_by_server": false,
+        "limitation": "Android evidence is named by the owner relay but is not yet in the fetched published branch; no independent server reproduction or hash verification claimed."
+      },
+      "ownership": "Android source track preserves failure and isolates cause; shared-client changes coordinated through owner",
+      "unaffected_cases": "May continue within existing authorized window",
+      "replacement_installed": false,
+      "replacement_deployed": false,
+      "production_unchanged": true,
+      "coordinator_effect": "Reduced-motion R-JUMP physical acceptance remains open. Do not count the earlier source review or normal-motion pass as a reduced-motion physical pass. No candidate/source replacement or production release is authorized by this finding."
+    }
+  ],
+  "finding_sources": [
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/jump-reduced-motion-owner-relay.json",
+      "sha256": "acc5ed7f4a3072f03722e5585c341d8e39bb5c0382d2451cb2639db2fcf968e3"
+    }
+  ]
 }

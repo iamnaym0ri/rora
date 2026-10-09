@@ -41,3 +41,7 @@ CARDINALITY_ADMISSION_PASS. Owner prefixes58ba8c2f/message321 anddb37a665/messag
 At the saved21:47:32.504779 snapshot, video321 was checking with visible_at null, no video inbox event and no release outbox; concurrent text322 was already visible with event1926. After release, one video outbox28 completed21:47:33.897435 in one attempt without error, and one inbox event1927 was present. This independently correlates admission ordering and concurrent text acceptance. Android owns the one-row-per-message and Checking-after-refresh UI evidence. This outgoing video does not close the separate incoming-video case. No replay/send or production action.
 
 Case handoff: `docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message321-322-correlation.json`.
+
+## Owner-relayed R-JUMP reduced-motion finding
+
+Android pr-12/R2 unchanged: normal motion PASS reported; temporary WebView reduced-motion override FAIL reported, bottom reached then337.6px above bottom after layout settling. Android OS preference behavior remains uncertified. Android owns failure preservation and source-track isolation; unaffected cases continue within the existing window. No replacement installed/deployed. The owner has received the coordinator relay; physical R-JUMP reduced-motion remains open. Named raw artifact `r2-window-1/jump-reduced-webview.json` is not yet present on the fetched Android publication; server evidence is the owner relay only. See `r2-window-1/jump-reduced-motion-owner-relay.json` and the consolidated relay handoff report.

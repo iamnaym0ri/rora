@@ -116,5 +116,14 @@
     "auto_restart": false,
     "authority": "Owner START C7-A R2",
     "scope": "One bounded read-only observer; all existing production/account/send/moderation prohibitions retained"
-  }
+  },
+  "open_shared_client_findings": [
+    {
+      "finding_id": "R-JUMP-REDUCED-MOTION",
+      "status": "OPEN_ANDROID_INVESTIGATION",
+      "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/jump-reduced-motion-owner-relay.json",
+      "physical_acceptance_open": true,
+      "replacement_installed": false
+    }
+  ]
 }
