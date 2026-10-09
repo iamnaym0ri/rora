@@ -1,0 +1,12 @@
+{
+  "app": {
+    "sameCertificate": true,
+    "sameEntitlements": true,
+    "validSignature": true
+  },
+  "extension": {
+    "sameCertificate": true,
+    "sameEntitlements": true,
+    "validSignature": true
+  }
+}

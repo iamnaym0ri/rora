@@ -1,0 +1,10 @@
+{
+  "recordedAtUtc": "2026-10-09T21:01:02.131364+00:00",
+  "source": "appDataContainer com.rorasocial.app Library, before R2 installation and first launch",
+  "privateLocalPath": "/Users/josh/.cache/rora-ios-tooling/c7-r2-private/preupgrade-library",
+  "files": 25,
+  "bytes": 6841958,
+  "manifestSha256": "a73136269163c81313e504786180447444bc085716149a67608d9e11d9695512",
+  "rawDataPublished": false,
+  "keychain": "Not exported; existing signer and app identity retained"
+}

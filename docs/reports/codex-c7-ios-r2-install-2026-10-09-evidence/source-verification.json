@@ -1,0 +1,41 @@
+{
+  "recordedAtUtc": "2026-10-09T21:01:01.699082+00:00",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "candidate_revision": 2,
+  "root_tree": "9ffe1d1ccd66526c63b7827655d21800b6e2e5c5",
+  "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "tracked_entries": 12497,
+  "method": "Authorized GitHub recursive tree (not truncated), reused hash-addressed local blobs, fetched 71 missing UTF-8 blobs and 3 binary traces using authorized download links. Verified every fetched blob and every tree, reconstructed exact commit hash from API metadata, then detached worktree checkout. Complete R source, not frontend-only reconstruction. Parent history was not needed or claimed complete.",
+  "frontend_delta_from_C": [
+    "src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "runtime_equal_C": true,
+  "roots_equal_R1": {
+    "backend-logic": {
+      "R": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "R1": "36f6708168a0db4d30efe244b509b4270cf6865b"
+    },
+    "embed-worker": {
+      "R": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "R1": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+    },
+    "rora-frontend/ios": {
+      "R": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+      "R1": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb"
+    },
+    "rora-frontend/package-lock.json": {
+      "R": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "R1": "28b880479212fbea36f9420f21c3dacca65ea59c"
+    },
+    "rora-frontend/ios/rora-build.sh": {
+      "R": "5cbad22f91f0f30d153db9dfa2ffe2616c2d421a",
+      "R1": "5cbad22f91f0f30d153db9dfa2ffe2616c2d421a"
+    }
+  },
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  }
+}

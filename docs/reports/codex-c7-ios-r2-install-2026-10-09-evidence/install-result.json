@@ -1,0 +1,14 @@
+{
+  "mode": "devicectl in-place app install; no uninstall or data reset",
+  "result": "success",
+  "application": {
+    "bundleID": "com.rorasocial.app",
+    "databaseSequenceNumber": 3444,
+    "databaseUUID": "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+    "installationURL": "file:///private/var/containers/Bundle/Application/4748E15F-6294-45F6-ABF1-A90A360898B1/App.app/",
+    "launchServicesIdentifier": "unknown",
+    "options": {}
+  },
+  "firstLaunchUtc": "2026-10-09T21:03:33.049Z",
+  "normalRelaunchUtc": "2026-10-09T21:05:08.481Z"
+}
