@@ -369,6 +369,27 @@ test("Back keeps a partially visible reading row while its media height settles"
   expect(Math.abs((await readView(page)).scrollTop - moved.scrollTop)).toBeLessThanOrEqual(1);
 });
 
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`early Jump to latest releases the restored anchor (${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await openLongConversation(page, false, true);
+    const card = page.locator('[data-message-id="5111"] .shared-post-card');
+    await card.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    await card.click();
+    await page.getByRole('button', { name: 'Open post', exact: true }).click();
+    await expect(page).toHaveURL(/\/verse\/aesthetics/);
+    await page.goBack();
+    await expect(page.locator('.main-messaging-core')).toHaveAttribute('data-phone-view', 'thread');
+    await page.getByRole('button', { name: 'Jump to the latest message' }).click();
+    const distance = () => page.locator('.main-chat-body').evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
+    await expect.poll(distance, { timeout: 2000 }).toBeLessThanOrEqual(2);
+    // Beyond the restoration hold, the explicit choice must still win.
+    await page.waitForTimeout(2100);
+    expect(await distance()).toBeLessThanOrEqual(2);
+  });
+}
+
 test("editing a history message keeps the jump button off its action buttons", async ({ page }) => {
   await openLongConversation(page, false);
   const ownRow = page.locator('[data-message-id="5109"] .main-chat-row');

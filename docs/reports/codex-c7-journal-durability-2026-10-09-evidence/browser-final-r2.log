@@ -1,0 +1,68 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config=playwright.c7.config.ts --workers=1 tests/visual/native-journal-durability.spec.ts tests/visual/messages-profile-return-history.spec.ts tests/visual/messages-repick-attached.spec.ts --grep early Jump|native|journal|commit|legacy|aborted|account reset|serialized|database open|quota|attachment|repick|re-pick|settles|editing a history
+[WebServer] (node:27660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 21 tests using 1 worker
+
+(node:5268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests\visual\messages-profile-return-history.spec.ts:309:1 › Back keeps a partially visible reading row while its media height settles (25.6s)
+  ✓   2 tests\visual\messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) (12.6s)
+  ✓   3 tests\visual\messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (reduce) (15.9s)
+  ✓   4 tests\visual\messages-profile-return-history.spec.ts:393:1 › editing a history message keeps the jump button off its action buttons (12.6s)
+  ✓   5 tests\visual\messages-repick-attached.spec.ts:79:3 › re-pick after a restart (C6 option A) › the re-pick input waits in the document; the same file resumes the same operation (5.1s)
+  ✓   6 tests\visual\messages-repick-attached.spec.ts:94:3 › re-pick after a restart (C6 option A) › a different file is refused, then the original resumes the same operation (5.6s)
+  ✓   7 tests\visual\messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row while its response waits (4.2s)
+  ✓   8 tests\visual\messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row offline then reconnecting (6.4s)
+  ✓   9 tests\visual\native-journal-durability.spec.ts:39:1 › imports the legacy draft, then restores the committed operation over stale localStorage (356ms)
+  ✓  10 tests\visual\native-journal-durability.spec.ts:56:1 › readback cannot release the prepare checkpoint or POST before transaction acknowledgement (251ms)
+  ✓  11 tests\visual\native-journal-durability.spec.ts:87:1 › an aborted native write refuses dispatch and retains the composer draft (173ms)
+  ✓  12 tests\visual\native-journal-durability.spec.ts:105:1 › account reset during a pending checkpoint cannot dispatch or resurrect previous work (256ms)
+  ✓  13 tests\visual\native-journal-durability.spec.ts:125:1 › an acknowledged empty journal prevents stale legacy data from resurrecting (365ms)
+  ✓  14 tests\visual\native-journal-durability.spec.ts:138:1 › unsupported strict durability leaves legacy data intact and refuses native saves (186ms)
+  ✓  15 tests\visual\native-journal-durability.spec.ts:155:1 › future-format legacy journal is preserved without a lossy import (174ms)
+  ✓  16 tests\visual\native-journal-durability.spec.ts:165:1 › quota failure cannot clear the draft or dispatch (197ms)
+  ✓  17 tests\visual\native-journal-durability.spec.ts:177:1 › a missing commit acknowledgement times out without sending; reopening retains the same committed ID (363ms)
+  ✓  18 tests\visual\native-journal-durability.spec.ts:197:3 › database open blocked preserves legacy and fails closed within its bound (188ms)
+  ✓  19 tests\visual\native-journal-durability.spec.ts:197:3 › database open silent preserves legacy and fails closed within its bound (219ms)
+  ✓  20 tests\visual\native-journal-durability.spec.ts:213:1 › serialized overlapping draft and action checkpoints cannot overwrite newer operations (290ms)
+  ✘  21 tests\visual\native-journal-durability.spec.ts:232:1 › native root gate mounts journal readers only after migration transaction completion (5.6s)
+
+
+  1) tests\visual\native-journal-durability.spec.ts:232:1 › native root gate mounts journal readers only after migration transaction completion
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Opening Rora')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Opening Rora')[22m
+
+
+      254 |   await page.goto('/__native_gate');
+      255 |   await page.waitForFunction(() => Boolean((window as any).releaseMigration));
+    > 256 |   await expect(page.getByText('Opening Rora')).toBeVisible();
+          |                                                ^
+      257 |   await expect(page.getByText('Journal readers mounted')).toHaveCount(0);
+      258 |   await page.evaluate(() => (window as any).releaseMigration());
+      259 |   await expect(page.getByText('Journal readers mounted')).toBeVisible();
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\native-journal-durability.spec.ts:256:48
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\native-journal-durability--4af57-tion-transaction-completion\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\native-journal-durability--4af57-tion-transaction-completion\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\native-journal-durability.spec.ts:232:1 › native root gate mounts journal readers only after migration transaction completion
+  20 passed (1.7m)

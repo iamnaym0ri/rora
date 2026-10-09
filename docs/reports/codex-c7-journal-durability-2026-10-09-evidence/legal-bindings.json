@@ -1,0 +1,20 @@
+{
+  "atUtc": "2026-10-09T17:34:31.524Z",
+  "result": "PASS",
+  "changes": [
+    {
+      "source": "rora-frontend/src/Auth.jsx",
+      "before": "645f1cc907680c0a635939edd19e6fee430d6209317e587b2a766adb4fe2c703",
+      "after": "da73f0c5b6df1b13a6e786e7d5c643e1bf2bdcfa634497c7d545d0ca13062157"
+    },
+    {
+      "source": "rora-frontend/src/main.jsx",
+      "before": "81c5c836eb0d3c11d0eb5f84e4f1d5bad07440dab5a1c9d9eabec7ecb784d8ef",
+      "after": "5a5fec10c94c06ebc24ab56b330ecdc6e85816ed9612324127b814de73530cd1"
+    }
+  ],
+  "bindingsChecked": 306,
+  "activationAllowed": false,
+  "effectiveDate": null,
+  "policyTextChanged": false
+}

@@ -16,6 +16,7 @@ import LoadingState from "./components/LoadingState.jsx";
 import './platform/accountRequests.js';
 import { isNativeTrial } from './platform/native.js';
 import { nativeSessionBoundary, accountDocumentDestination } from './platform/sessionBoundary.js';
+import { recoveryStore } from './platform/browserRecovery.js';
 import { cancelMobileOAuth } from './platform/mobileOAuth.js';
 import { ACCOUNT_STATUS, classifyAuthFailure, resolveAccountState } from './main/contracts/accountState.js';
 
@@ -134,7 +135,12 @@ export default function AuthProvider({ children }) {
             realtimeAccountIdRef.current = null;
             setUser(null);
             setLoading(true);
-            window.location.replace(nextDocument);
+            // The boundary cleared the previous account's working copy.
+            // Finish its disk checkpoint before dropping the native document.
+            const generation = nativeSessionBoundary.capture();
+            void recoveryStore.flush().finally(() => {
+                if (nativeSessionBoundary.current(generation)) window.location.replace(nextDocument);
+            });
             return;
         }
         if (!nextUser || typeof nextUser !== "object") {

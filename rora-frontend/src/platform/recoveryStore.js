@@ -39,6 +39,8 @@ export function createRecoveryStore({ storage, now = Date.now, maxBytes = 768 * 
     } catch { return false; }
   };
   return {
+    // Synchronous reads are a working copy, not a disk acknowledgement.
+    flush: () => storage?.flush ? storage.flush() : Promise.resolve(true),
     get(account, key) { return read().find(row => String(row.account) === String(account) && row.key === key)?.value ?? null; },
     // Every saved row of this account whose key starts with the prefix (oldest
     // first), so one conversation can hold several independent submissions.

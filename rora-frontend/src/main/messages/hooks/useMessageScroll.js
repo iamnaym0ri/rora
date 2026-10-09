@@ -132,6 +132,12 @@ export default function useMessageScroll({
   const jumpToBottom = useCallback(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
+    // An explicit destination takes ownership from Back/older-page restore.
+    // Cancel before either motion path; late layout must not pull it back.
+    settleUntilRef.current = 0;
+    holdAnchorRef.current = null;
+    holdFromBottomRef.current = 0;
+    olderAskRef.current = null;
     setAwayFromBottom(false);
     const reduceMotion = typeof window.matchMedia === "function"
       && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -195,6 +201,8 @@ export default function useMessageScroll({
     holdFromBottomRef.current = 0;
     holdAnchorRef.current = null;
     jumpToBottom();
+    // Opening at the latest still follows pictures as they decode.
+    settleUntilRef.current = performance.now() + SETTLE_MS;
     // restoreRef is a ref and messageCount the count at that moment: read when
     // the conversation opens, not triggers.
     // eslint-disable-next-line react-hooks/exhaustive-deps

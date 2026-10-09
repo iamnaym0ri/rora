@@ -76,6 +76,7 @@ export function submissionHandle(account, scope, kind, endpoint) {
       if (!nativeSessionBoundary.current(generation)) throw Object.assign(new Error('The active account changed.'), { code: 'account_changed' });
       const { liveFiles, ...saved } = snapshot;
       const row = actions.prepare(account, scope, { snapshot: saved, kind, endpoint });
+      await actions.persist(account, generation);
       return { row, liveFiles };
     },
     send: files => actions.run(account, scope, { files }),

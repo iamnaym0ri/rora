@@ -1,0 +1,54 @@
+{
+  "atUtc": "2026-10-09T17:33:53.398Z",
+  "scope": "Synthetic localStorage/strict IndexedDB comparison inside unchanged installed WebView; no sends",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "build": "pr-10",
+  "installedSourceChanged": false,
+  "keys": [
+    "c7-storage-probe-mv18vgja"
+  ],
+  "database": "c7-storage-probe-mv18vgja",
+  "notificationRecordsBefore": 0,
+  "webView": "com.google.android.webview, 153.0.8010.57",
+  "before": {
+    "journalSha256": "0ad28b2fb9d061124578b87ae3145e089523bfed1e247851dbf2826498a1abf4",
+    "actions": 0,
+    "drafts": 2,
+    "accounts": [
+      30
+    ],
+    "route": "/profile/mr.jj",
+    "entry": "/assets/index-iwvtDW51.js",
+    "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95"
+  },
+  "baselineObservedInSeparateProcess": true,
+  "beforeUpdateUtc": "2026-10-09T17:33:55.884Z",
+  "ack": {
+    "durability": "strict",
+    "localReadbackMatches": true
+  },
+  "ackAtUtc": "2026-10-09T17:33:55.893Z",
+  "stoppedAtUtc": "2026-10-09T17:33:56.079Z",
+  "recovered": {
+    "localPrior": true,
+    "localNew": false,
+    "strictNew": true
+  },
+  "after": {
+    "journalSha256": "0ad28b2fb9d061124578b87ae3145e089523bfed1e247851dbf2826498a1abf4",
+    "actions": 0,
+    "drafts": 2,
+    "accounts": [
+      30
+    ],
+    "route": "/profile/mr.jj",
+    "entry": "/assets/index-iwvtDW51.js",
+    "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95"
+  },
+  "result": "NATIVE_MECHANISM_REPRODUCED_STRICT_CONTROL_PASS",
+  "probeCleanup": true,
+  "hidden": true,
+  "forwardsRemaining": "",
+  "finishedAtUtc": "2026-10-09T17:34:03.694Z"
+}

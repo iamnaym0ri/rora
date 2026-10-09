@@ -1,0 +1,20 @@
+{
+  "atUtc": "2026-10-09T17:32:38.096Z",
+  "scope": "Synthetic localStorage/strict IndexedDB comparison inside unchanged installed WebView; no sends",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "build": "pr-10",
+  "installedSourceChanged": false,
+  "keys": [
+    "c7-storage-probe-mv18tufk"
+  ],
+  "database": "c7-storage-probe-mv18tufk",
+  "notificationRecordsBefore": 0,
+  "webView": "com.google.android.webview, 153.0.8010.57",
+  "result": "INCOMPLETE",
+  "error": "Probe interrupted; private details omitted",
+  "probeCleanup": false,
+  "hidden": null,
+  "forwardsRemaining": "",
+  "finishedAtUtc": "2026-10-09T17:32:41.387Z"
+}
