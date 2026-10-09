@@ -70,12 +70,12 @@
     },
     {
       "id": "live_acceptance",
-      "state": "C7_A_NO_ACCEPTED_SEND_FOUND_NATIVE_INCONCLUSIVE",
-      "work": "First Android capture and server watch ended. Retained54→30/thread210 correlation through02:59:22.710016Z found no accepted message; physical acceptance pending, no restart.",
+      "state": "C7_A_WINDOW_2_SERVER_WATCH_READY",
+      "work": "Owner-authorized second30-minute watch for upcoming54→30/thread210 photo; observe only. First-window no-accepted-send correlation retained; physical acceptance pending.",
       "watchReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-watch.json",
       "correlationReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-correlation.json"
     }
   ],
-  "updatedAtUtc": "2026-10-09T03:01:47.153934+00:00",
+  "updatedAtUtc": "2026-10-09T04:12:28.119528+00:00",
   "authorizedReleaseComplete": true
 }

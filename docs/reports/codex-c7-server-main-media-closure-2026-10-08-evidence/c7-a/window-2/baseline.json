@@ -1,0 +1,25 @@
+{
+  "observed_at_utc": "2026-10-09T04:11:31.760268+00:00",
+  "read_only": "on",
+  "messages": [],
+  "receipts": [],
+  "admissions": [],
+  "jobs": [],
+  "outbox": [],
+  "inbox": [],
+  "push": [],
+  "notification_jobs": [],
+  "unread": [
+    {
+      "thread_id": "210",
+      "unread_count": "0"
+    }
+  ],
+  "total": [
+    {
+      "unread_count": "0"
+    }
+  ],
+  "conversation": [],
+  "signals": []
+}

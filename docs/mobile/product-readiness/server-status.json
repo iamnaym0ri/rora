@@ -1,8 +1,8 @@
 {
   "schema": "rora-product-readiness-status/1",
-  "updatedAtUtc": "2026-10-09T03:01:47.153934+00:00",
+  "updatedAtUtc": "2026-10-09T04:12:28.119528+00:00",
   "track": "server",
-  "stage": "Main/media C7 live; first C7-A capture inconclusive, collectors stopped",
+  "stage": "Main/media C7 live; owner-authorized C7-A second read-only watch ready",
   "status": "C7_LIVE",
   "checkpoint": "C7_LIVE",
   "branch": "server/c7-main-media-closure",
@@ -379,8 +379,8 @@
     },
     {
       "id": "A7_ANDROID",
-      "state": "NO_ACCEPTED_SEND_FOUND_NATIVE_CAPTURE_INCONCLUSIVE",
-      "note": "No retained54→30/thread210 acceptance02:15:42.289Z–02:59:22.710016Z; Android capture02:26:34.020Z–02:36:34.164Z had zero events. Old collector exited; no push failure/success or physical acceptance inferred."
+      "state": "WINDOW_2_WATCH_READY_ACCEPTANCE_PENDING",
+      "note": "Owner reports54→30/thread210 photo attached and unsent; fresh bounded watch armed. First capture remained inconclusive/no accepted send found; no physical acceptance claim."
     },
     {
       "id": "A8",
@@ -432,28 +432,18 @@
     "activeChange": false
   },
   "testWindow": {
-    "active": null,
-    "watcher": "STOPPED",
-    "reservedCues": [
-      "START C7-A",
-      "START C7-I",
-      "START C7-S"
-    ],
-    "trafficStarted": false,
-    "bothPhoneReceiptsRequired": true,
-    "independentPhonePreflightAllowed": true,
-    "serverOnlySmokeComplete": true,
-    "startedAtUtc": "2026-10-09T02:15:42.289Z",
-    "deadlineUtc": "2026-10-09T02:45:42.289Z",
+    "active": "C7-A window2 read-only support",
+    "windowSequence": 2,
+    "watcher": "SERVER_WATCH_READY",
+    "startedAtUtc": "2026-10-09T04:11:30.034Z",
+    "deadlineUtc": "2026-10-09T04:41:30.034Z",
     "watchReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-watch.json",
+    "ownerAuthorizedFreshWindow": true,
     "automaticRestart": false,
     "serverSends": false,
-    "endedAtUtc": "2026-10-09T02:45:42.290Z",
-    "stopReason": "deadline",
-    "correlation": "NO_ACCEPTED_SEND_FOUND",
-    "correlationReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-correlation.json",
-    "checkedThroughUtc": "2026-10-09T02:59:22.710016+00:00",
-    "collectorRestarted": false
+    "trafficStarted": false,
+    "serverOnlySmokeComplete": true,
+    "previousCorrelationReceipt": "docs/mobile/product-readiness/c7-2026-10-08/server-correlation.json"
   },
   "ownerInputs": {
     "reviewer": "Fresh ordinary privileged sign-in and exact authority/session verification for held278; historical saved root401, current not validated.",
@@ -461,8 +451,8 @@
     "a9": "Fresh effective originals/canonical revisions; controlled board, private Verse observer/member, writable Hub channel, enabled DM/chat context, disposable group or justified avatar deferral. No live case passed by preparation."
   },
   "nextRunnableWork": [
-    "If owner reports an attempted send, correlate its existing sender-side UTC request/result or operation prefix; no replay or restart was requested.",
-    "Future measured acceptance requires fresh owner-coordinated bounded readiness; no active watch.",
+    "Observe the owner-controlled54→30/thread210 photo during the published second watch; retain acceptance/admission/release/inbox/unread/provider metadata and correlate Android evidence.",
+    "Stop on PAUSE/END/deadline; no independent send, production change or automatic restart.",
     "Carry A1/iPhone A7 and isolated A4 results; do not repeat historical sends.",
     "Supply/verify A9 originals and fixture authority, fresh reviewer/session inputs for selected C7-S cases.",
     "Main/media and Verse readiness remain gated on outstanding live/manual acceptance and restoration evidence."
