@@ -1,0 +1,10 @@
+{
+  "recordedAtUtc": "2026-10-09T22:11:03.224535+00:00",
+  "websiteResult": "Sent / accepted",
+  "notificationObservation": "Just says Rora sent you one new notification",
+  "tapObservation": "correct video, make sure to add auto scrolling to latest messages or check that it works",
+  "duplicateSend": false,
+  "earlierAmbiguity": "The previously visible website video was not treated as the incoming send. Owner confirmed the prepared attachment had not been sent before the explicit second cue.",
+  "bannerSoundVibration": "NOT_SEPARATELY_CERTIFIED",
+  "source": "Owner replies; exact reply receipt timestamps unavailable, recordedAtUtc is filing time"
+}

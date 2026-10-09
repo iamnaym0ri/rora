@@ -1,0 +1,61 @@
+{
+  "method": "Actual strict transaction complete observed; application callback gated before controller force-stop. Browser/host offset estimated from minimum-RTT sample. Command return plus absent PID is process termination evidence, not hardware power-loss proof.",
+  "cases": [
+    {
+      "case": "R-PREP",
+      "operationId": "534e3158-9da1-4f95-897e-438b301e9901",
+      "strict": true,
+      "gated": true,
+      "state": "pending",
+      "attempts": 0,
+      "clockBestSample": {
+        "sent": 1791582071679,
+        "browser": {
+          "date": 1791582070403,
+          "epoch": 1791582070404
+        },
+        "received": 1791582071682,
+        "rttMs": 3,
+        "offsetMs": -1277.5,
+        "uncertaintyMs": 1.5
+      },
+      "requestSuccessToCompleteMs": 24.3,
+      "completeToEmitMs": 0.2,
+      "clockAdjustedEmitToControllerMs": 5.4,
+      "controllerToStopRequestMs": 0.0,
+      "stopCommandDurationMs": 212.781,
+      "pidAbsent": true,
+      "snapshotRecovered": true,
+      "identityRecovered": true,
+      "source": "preparation-run.json"
+    },
+    {
+      "case": "R-ATTEMPT",
+      "operationId": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+      "strict": true,
+      "gated": true,
+      "state": "sending",
+      "attempts": 1,
+      "clockBestSample": {
+        "sent": 1791582228248,
+        "browser": {
+          "date": 1791582226975,
+          "epoch": 1791582226975.8
+        },
+        "received": 1791582228250,
+        "rttMs": 2,
+        "offsetMs": -1274,
+        "uncertaintyMs": 1
+      },
+      "requestSuccessToCompleteMs": 2,
+      "completeToEmitMs": 0,
+      "clockAdjustedEmitToControllerMs": 1,
+      "controllerToStopRequestMs": 0.0,
+      "stopCommandDurationMs": 131.959,
+      "pidAbsent": true,
+      "snapshotRecovered": true,
+      "identityRecovered": true,
+      "source": "attempt-run.json"
+    }
+  ]
+}

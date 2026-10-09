@@ -1,0 +1,4 @@
+Error: Project(s) "chromium" not found. Available projects: ""
+    at filterProjects (C:\Users\Joshua\projects\rora-android-testing\rora-frontend\node_modules\playwright\lib\runner\projectUtils.js:80:11)
+    at runTests (C:\Users\Joshua\projects\rora-android-testing\rora-frontend\node_modules\playwright\lib\program.js:208:42)
+    at i.<anonymous> (C:\Users\Joshua\projects\rora-android-testing\rora-frontend\node_modules\playwright\lib\program.js:70:7)

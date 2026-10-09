@@ -1,0 +1,36 @@
+{
+  "startedAtUtc": "2026-10-09T22:06:58.985Z",
+  "source": "read-only GET using existing account30 session",
+  "method": "GET",
+  "thread": 210,
+  "sender": 54,
+  "since": "2026-10-09T21:55:04.840Z",
+  "sessionHash": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "requestStartedAtUtc": "2026-10-09T22:06:59.411Z",
+  "status": 200,
+  "serverDate": "Fri, 09 Oct 2026 22:06:59 GMT",
+  "messages": [
+    {
+      "id": 323,
+      "threadId": 210,
+      "senderId": 54,
+      "createdAt": "2026-10-09T21:58:58.199+00:00",
+      "visibleAt": "2026-10-09T21:59:13.625176+00:00",
+      "admission": null,
+      "moderationState": "visible",
+      "viewerVisibility": "full",
+      "attachments": [
+        {
+          "type": "video/mp4",
+          "size": 346789
+        }
+      ]
+    }
+  ],
+  "requestCompletedAtUtc": "2026-10-09T22:07:00.495Z",
+  "readCreditPosted": false,
+  "sessionChanged": false,
+  "credentialsWritten": false,
+  "forwardRemoved": true,
+  "finishedAtUtc": "2026-10-09T22:07:00.536Z"
+}

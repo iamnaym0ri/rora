@@ -1,0 +1,27 @@
+{
+  "atUtc": "2026-10-09T22:14:09.056Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "revision": 2,
+  "build": "pr-12",
+  "case": "R-EDIT",
+  "message": 320,
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "The expression evaluated to a falsy value:\n\n  assert.ok(await dev.until(`document.querySelector('.main-chat-inline-edit textarea')`,5000))\n",
+  "network": [
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "22:14:12.136Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 647,
+      "serverDate": "Fri, 09 Oct 2026 22:14:11 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 650,
+      "bytes": 1783,
+      "summary": []
+    }
+  ],
+  "finishedAtUtc": "2026-10-09T22:14:16.628Z"
+}

@@ -1,0 +1,227 @@
+{
+  "startedAtUtc": "2026-10-09T21:46:49.476Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "revision": 2,
+  "build": "pr-12",
+  "case": "R-REPLY",
+  "cue": "[8B test] C7 R2 lost reply 214649",
+  "previousRemovalCleanup": {
+    "atUtc": "2026-10-09T21:46:49.843Z",
+    "durableAbsent": true,
+    "workingAbsent": true,
+    "composerSameFreshCancelledCaption": true,
+    "composerEmpty": false,
+    "files": 0,
+    "note": "Native startup automatically finished the server-cancelled local cleanup. No operation replay; deletion completion timestamp not instrumented."
+  },
+  "tapAtUtc": "2026-10-09T21:46:49.884Z",
+  "interception": {
+    "atUtc": "2026-10-09T21:46:51.615Z",
+    "status": 201,
+    "operationId": "73c885e3-c54b-4ef3-bc7b-3ad283ffe362",
+    "messageId": 320,
+    "createdAt": "2026-10-09T21:46:49.927+00:00",
+    "method": "CDP response-stage ConnectionClosed after real server response; no server fault"
+  },
+  "afterLost": [
+    {
+      "id": "tmp_1791582409095_una2um",
+      "caption": "[8B test] C7 R2 lost reply 214649",
+      "state": "pending",
+      "media": "none"
+    }
+  ],
+  "finalRows": [
+    {
+      "id": "320",
+      "caption": "[8B test] C7 R2 lost reply 214649",
+      "state": "sent",
+      "media": "none"
+    }
+  ],
+  "copies": [
+    {
+      "id": 320,
+      "createdAt": "2026-10-09T21:46:49.927+00:00",
+      "visibleAt": "2026-10-09T21:46:49.927+00:00",
+      "admission": null,
+      "moderationState": "visible",
+      "viewerVisibility": "full",
+      "attachments": []
+    }
+  ],
+  "sendRequests": [
+    {
+      "kind": "send",
+      "method": "POST",
+      "path": "/rora/main/messages/send",
+      "at": "21:46:50.566Z",
+      "t": 1089,
+      "op": "73c885e3",
+      "type": "XHR",
+      "failed": "net::ERR_CONNECTION_CLOSED",
+      "failedMs": 1074
+    }
+  ],
+  "lookups": [
+    {
+      "kind": "operation",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/<operation>",
+      "at": "21:46:52.583Z",
+      "t": 3106,
+      "op": "73c885e3",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 983,
+      "serverDate": "Fri, 09 Oct 2026 21:46:52 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 984,
+      "bytes": 1227,
+      "summary": {
+        "state": "committed",
+        "code": null,
+        "resultId": 320
+      }
+    },
+    {
+      "kind": "operation",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/<operation>",
+      "at": "21:46:53.167Z",
+      "t": 3690,
+      "op": "73c885e3",
+      "type": "XHR",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 401
+    },
+    {
+      "kind": "operation",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/<operation>",
+      "at": "21:46:53.602Z",
+      "t": 4125,
+      "op": "73c885e3",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 832,
+      "serverDate": "Fri, 09 Oct 2026 21:46:53 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 834,
+      "bytes": 1053,
+      "summary": {
+        "state": "committed",
+        "code": null,
+        "resultId": 320
+      }
+    }
+  ],
+  "result": "PASS",
+  "network": [
+    {
+      "kind": "send",
+      "method": "POST",
+      "path": "/rora/main/messages/send",
+      "at": "21:46:50.566Z",
+      "op": "73c885e3",
+      "type": "XHR",
+      "failed": "net::ERR_CONNECTION_CLOSED",
+      "failedMs": 1074
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "21:46:51.742Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 838,
+      "serverDate": "Fri, 09 Oct 2026 21:46:51 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 841,
+      "bytes": 3682,
+      "summary": [
+        {
+          "id": 320,
+          "createdAt": "2026-10-09T21:46:49.927+00:00",
+          "visibleAt": "2026-10-09T21:46:49.927+00:00",
+          "admission": null,
+          "moderationState": "visible",
+          "viewerVisibility": "full",
+          "attachments": []
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/<operation>",
+      "at": "21:46:52.583Z",
+      "op": "73c885e3",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 983,
+      "serverDate": "Fri, 09 Oct 2026 21:46:52 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 984,
+      "bytes": 1227,
+      "summary": {
+        "state": "committed",
+        "code": null,
+        "resultId": 320
+      }
+    },
+    {
+      "kind": "operation",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/<operation>",
+      "at": "21:46:53.167Z",
+      "op": "73c885e3",
+      "type": "XHR",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 401
+    },
+    {
+      "kind": "operation",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/<operation>",
+      "at": "21:46:53.602Z",
+      "op": "73c885e3",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 832,
+      "serverDate": "Fri, 09 Oct 2026 21:46:53 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 834,
+      "bytes": 1053,
+      "summary": {
+        "state": "committed",
+        "code": null,
+        "resultId": 320
+      }
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "21:46:54.392Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 772,
+      "serverDate": "Fri, 09 Oct 2026 21:46:53 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 801,
+      "bytes": 4384
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "21:46:54.978Z",
+      "type": "XHR"
+    }
+  ],
+  "finishedAtUtc": "2026-10-09T21:46:55.230Z"
+}

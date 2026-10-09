@@ -1,0 +1,20 @@
+{
+  "recordedAtUtc": "2026-10-09T22:11:03.213649+00:00",
+  "source": "Owner relay in this C7-A R2 conversation; not independently queried from server DB",
+  "messageId": 323,
+  "operationPrefix": "ef83ce92",
+  "inboxEventId": 1928,
+  "sender": 54,
+  "recipient": 30,
+  "thread": 210,
+  "createdAtUtc": "2026-10-09T21:58:58.199Z",
+  "receiptAtUtc": "2026-10-09T21:58:58.225567Z",
+  "visibleAtUtc": "2026-10-09T21:59:13.625176Z",
+  "fcmAcceptedAtUtc": "2026-10-09T21:59:20.973193Z",
+  "acceptedMessages": 1,
+  "matchingReceipts": 1,
+  "providerDeliveries": 1,
+  "collectorStoppedAtUtc": "2026-10-09T22:06:14.469Z",
+  "collectorStopReason": "deadline",
+  "restart": false
+}

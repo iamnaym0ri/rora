@@ -1,0 +1,39 @@
+{
+ "started": "2026-10-09T21:55:04.305Z",
+ "window": "C7-A",
+ "serial": "R5GL54K932P",
+ "minutes": 5,
+ "everyMs": 500,
+ "readyAt": "2026-10-09T21:55:04.840Z",
+ "baseline": [],
+ "events": [
+  {
+   "firstSeenAt": "2026-10-09T21:59:23.519Z",
+   "kind": "new",
+   "key": "0|com.rorasocial.app|2|d5d1c5dd4bc28f7181c6bc08074fa8f7|10315",
+   "channel": "rora_notifications",
+   "group": "0|com.rorasocial.app|2|d5d1c5dd4bc28f7181c6bc08074fa8f7|10315",
+   "times": {
+    "when": 1791583161514
+   },
+   "titleLength": 17,
+   "textLength": 18
+  },
+  {
+   "firstSeenAt": "2026-10-09T21:59:26.496Z",
+   "kind": "updated",
+   "key": "0|com.rorasocial.app|2|d5d1c5dd4bc28f7181c6bc08074fa8f7|10315",
+   "channel": "rora_notifications",
+   "group": "0|com.rorasocial.app|2|d5d1c5dd4bc28f7181c6bc08074fa8f7|10315",
+   "times": {
+    "when": 1791583164955
+   },
+   "titleLength": 17,
+   "textLength": 18
+  }
+ ],
+ "polls": 401,
+ "homeAt": "2026-10-09T21:55:04.457Z",
+ "stopReason": "deadline",
+ "ended": "2026-10-09T22:00:04.473Z"
+}

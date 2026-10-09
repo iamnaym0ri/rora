@@ -1,0 +1,116 @@
+{
+  "atUtc": "2026-10-09T21:45:10.331Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "revision": 2,
+  "build": "pr-12",
+  "case": "R-REMOVE",
+  "operationId": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+  "cue": "[8B test] C7 R2 sending 214337",
+  "steps": [
+    {
+      "atUtc": "2026-10-09T21:45:12.496Z",
+      "label": "Rora cancelled this message, but this device could not save its removal. It will not be sent again. Its saved information is still available here. Reopen Rora to finish cleanup.",
+      "working": null,
+      "durable": {
+        "id": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+        "state": "remove_pending",
+        "attempts": 1,
+        "removal": "cancelled",
+        "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8"
+      },
+      "rowPresent": true,
+      "retryButton": false,
+      "removeAvailable": true,
+      "instrument": [
+        {
+          "stage": "deletion put",
+          "utc": "2026-10-09T21:45:10.759Z"
+        },
+        {
+          "stage": "request success then abort",
+          "utc": "2026-10-09T21:45:10.760Z"
+        },
+        {
+          "stage": "transaction abort",
+          "utc": "2026-10-09T21:45:10.766Z"
+        }
+      ],
+      "unhandled": 0
+    }
+  ],
+  "before": {
+    "working": {
+      "id": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+      "state": "unknown",
+      "attempts": 1,
+      "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8"
+    },
+    "durable": {
+      "id": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+      "state": "unknown",
+      "attempts": 1,
+      "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8"
+    },
+    "rowPresent": true,
+    "label": "Pick the same file again to finish sending, or remove it.",
+    "retryButton": true,
+    "removeAvailable": true,
+    "instrument": [],
+    "unhandled": 0
+  },
+  "removeAtUtc": "2026-10-09T21:45:10.703Z",
+  "failed": {
+    "working": null,
+    "durable": {
+      "id": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+      "state": "remove_pending",
+      "attempts": 1,
+      "removal": "cancelled",
+      "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8"
+    },
+    "rowPresent": true,
+    "label": "Rora cancelled this message, but this device could not save its removal. It will not be sent again. Its saved information is still available here. Reopen Rora to finish cleanup.",
+    "retryButton": false,
+    "removeAvailable": true,
+    "instrument": [
+      {
+        "stage": "deletion put",
+        "utc": "2026-10-09T21:45:10.759Z"
+      },
+      {
+        "stage": "request success then abort",
+        "utc": "2026-10-09T21:45:10.760Z"
+      },
+      {
+        "stage": "transaction abort",
+        "utc": "2026-10-09T21:45:10.766Z"
+      }
+    ],
+    "unhandled": 0
+  },
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "Cannot read properties of null (reading 'id')",
+  "network": [
+    {
+      "kind": "cancel",
+      "method": "POST",
+      "path": "/rora/main/actions/main_message/<operation>/cancel",
+      "at": "21:45:11.248Z",
+      "op": "2698d2b2",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 748,
+      "serverDate": "Fri, 09 Oct 2026 21:45:10 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "21",
+      "doneMs": 751,
+      "bytes": 645,
+      "summary": {
+        "state": "cancelled",
+        "code": null,
+        "resultId": null
+      }
+    }
+  ],
+  "finishedAtUtc": "2026-10-09T21:45:12.537Z"
+}

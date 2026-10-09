@@ -1,0 +1,16 @@
+{
+  "startedAtUtc": "2026-10-09T21:52:08.934Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "revision": 2,
+  "build": "pr-12",
+  "thread": 2,
+  "sharedMessage": 23,
+  "steps": [],
+  "animationBefore": "null",
+  "reducedMotion": false,
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "Scenario assertion failed; inspect steps",
+  "network": [],
+  "finishedAtUtc": "2026-10-09T21:52:10.002Z",
+  "forwardRemoved": true
+}

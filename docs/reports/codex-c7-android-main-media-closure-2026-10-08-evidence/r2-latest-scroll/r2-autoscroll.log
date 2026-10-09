@@ -1,0 +1,17 @@
+
+[1A[2K[WebServer] (node:8152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+
+
+[1A[2K(node:29460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:29460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1A[2K[1/2] tests\visual\messages-profile-return-history.spec.ts:288:3 › automatic latest scrolling follows arrivals but preserves an older reader (no-preference)
+[1A[2K[2/2] tests\visual\messages-profile-return-history.spec.ts:288:3 › automatic latest scrolling follows arrivals but preserves an older reader (reduce)
+[1A[2K  2 passed (43.8s)

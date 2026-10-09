@@ -1,0 +1,217 @@
+{
+  "atUtc": "2026-10-09T21:45:39.090Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "revision": 2,
+  "build": "pr-12",
+  "case": "R-REMOVE",
+  "operationId": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+  "cue": "[8B test] C7 R2 sending 214337",
+  "steps": [
+    {
+      "atUtc": "2026-10-09T21:45:39.495Z",
+      "label": "Rora cancelled this message, but this device could not save its removal. It will not be sent again. Its saved information is still available here. Reopen Rora to finish cleanup.",
+      "working": null,
+      "durable": {
+        "id": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+        "state": "remove_pending",
+        "attempts": 1,
+        "removal": "cancelled",
+        "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8"
+      },
+      "rowPresent": true,
+      "retryButton": false,
+      "removeAvailable": true,
+      "instrument": [],
+      "unhandled": 0
+    },
+    {
+      "atUtc": "2026-10-09T21:45:40.442Z",
+      "label": "Rora cancelled this message, but this device could not save its removal. It will not be sent again. Its saved information is still available here. Reopen Rora to finish cleanup.",
+      "working": null,
+      "durable": {
+        "id": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+        "state": "remove_pending",
+        "attempts": 1,
+        "removal": "cancelled",
+        "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8"
+      },
+      "rowPresent": true,
+      "retryButton": false,
+      "removeAvailable": true,
+      "instrument": [],
+      "unhandled": 0
+    }
+  ],
+  "before": {
+    "working": null,
+    "durable": {
+      "id": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+      "state": "remove_pending",
+      "attempts": 1,
+      "removal": "cancelled",
+      "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8"
+    },
+    "rowPresent": true,
+    "label": "Rora cancelled this message, but this device could not save its removal. It will not be sent again. Its saved information is still available here. Reopen Rora to finish cleanup.",
+    "retryButton": false,
+    "removeAvailable": true,
+    "instrument": [],
+    "unhandled": 0
+  },
+  "failed": {
+    "working": null,
+    "durable": {
+      "id": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+      "state": "remove_pending",
+      "attempts": 1,
+      "removal": "cancelled",
+      "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8"
+    },
+    "rowPresent": true,
+    "label": "Rora cancelled this message, but this device could not save its removal. It will not be sent again. Its saved information is still available here. Reopen Rora to finish cleanup.",
+    "retryButton": false,
+    "removeAvailable": true,
+    "instrument": [],
+    "unhandled": 0
+  },
+  "repeated": {
+    "working": null,
+    "durable": {
+      "id": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+      "state": "remove_pending",
+      "attempts": 1,
+      "removal": "cancelled",
+      "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8"
+    },
+    "rowPresent": true,
+    "label": "Rora cancelled this message, but this device could not save its removal. It will not be sent again. Its saved information is still available here. Reopen Rora to finish cleanup.",
+    "retryButton": false,
+    "removeAvailable": true,
+    "instrument": [],
+    "unhandled": 0
+  },
+  "reopened": {
+    "working": null,
+    "durable": null,
+    "rowPresent": false,
+    "label": null,
+    "retryButton": false,
+    "removeAvailable": false,
+    "instrument": [],
+    "unhandled": 0
+  },
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "Cannot read properties of null (reading 'removal')",
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "at": "21:45:46.154Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 867,
+      "serverDate": "Fri, 09 Oct 2026 21:45:45 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 868,
+      "bytes": 996
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "21:45:46.155Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 682,
+      "serverDate": "Fri, 09 Oct 2026 21:45:45 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 707,
+      "bytes": 899
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "21:45:46.581Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 344,
+      "serverDate": "Fri, 09 Oct 2026 21:45:45 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 346,
+      "bytes": 1333
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "21:45:46.905Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 1048,
+      "serverDate": "Fri, 09 Oct 2026 21:45:46 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 1049,
+      "bytes": 710
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:45:47.508Z",
+      "type": "Fetch"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:45:47.509Z",
+      "type": "Fetch"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:45:47.510Z",
+      "type": "Image"
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "21:45:47.510Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 777,
+      "serverDate": "Fri, 09 Oct 2026 21:45:46 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 802,
+      "bytes": 3472,
+      "summary": []
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "21:45:47.526Z",
+      "type": "XHR"
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "21:45:47.954Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 482,
+      "serverDate": "Fri, 09 Oct 2026 21:45:47 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 483,
+      "bytes": 1256
+    }
+  ],
+  "finishedAtUtc": "2026-10-09T21:45:48.882Z"
+}

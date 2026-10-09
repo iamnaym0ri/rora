@@ -1,0 +1,315 @@
+{
+  "startedAtUtc": "2026-10-09T21:48:56.341Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "revision": 2,
+  "build": "pr-12",
+  "settingsBefore": {
+    "wifi": "1",
+    "data": "1"
+  },
+  "meProbes": [
+    {
+      "atUtc": "2026-10-09T21:49:01.245Z",
+      "method": "GET"
+    },
+    {
+      "atUtc": "2026-10-09T21:49:01.246Z",
+      "method": "OPTIONS"
+    },
+    {
+      "atUtc": "2026-10-09T21:49:01.990Z",
+      "method": "GET"
+    },
+    {
+      "atUtc": "2026-10-09T21:49:01.991Z",
+      "method": "OPTIONS"
+    },
+    {
+      "atUtc": "2026-10-09T21:49:09.729Z",
+      "method": "GET"
+    },
+    {
+      "atUtc": "2026-10-09T21:49:09.731Z",
+      "method": "OPTIONS"
+    },
+    {
+      "atUtc": "2026-10-09T21:49:11.344Z",
+      "method": "GET"
+    },
+    {
+      "atUtc": "2026-10-09T21:49:12.577Z",
+      "method": "GET"
+    }
+  ],
+  "states": [
+    {
+      "label": "offline startup",
+      "atUtc": "2026-10-09T21:49:00.884Z",
+      "online": false,
+      "hidden": false,
+      "route": "/",
+      "ready": "interactive",
+      "shell": false,
+      "unavailable": false,
+      "login": false
+    },
+    {
+      "label": "offline startup",
+      "atUtc": "2026-10-09T21:49:01.393Z",
+      "online": false,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:02.151Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:02.666Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:03.179Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:03.688Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:04.195Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:04.705Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:05.221Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:05.749Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:06.271Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:06.788Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:07.295Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:07.810Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:08.317Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:08.828Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:09.342Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:09.856Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:10.368Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": true,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:10.875Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": false,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:11.385Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": false,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:11.905Z",
+      "online": true,
+      "hidden": false,
+      "route": "/app",
+      "ready": "complete",
+      "shell": false,
+      "unavailable": false,
+      "login": false
+    },
+    {
+      "label": "reconnect",
+      "atUtc": "2026-10-09T21:49:12.517Z",
+      "online": true,
+      "hidden": false,
+      "route": "/profile/mr.jj",
+      "ready": "complete",
+      "shell": true,
+      "unavailable": false,
+      "login": false
+    }
+  ],
+  "sessionBefore": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "forceStopAtUtc": "2026-10-09T21:48:58.871Z",
+  "reconnectAtUtc": "2026-10-09T21:49:01.638Z",
+  "me": {
+    "status": 200,
+    "id": 30
+  },
+  "sessionAfter": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "result": "PASS",
+  "hiddenAfter": true,
+  "settingsAfter": {
+    "wifi": "1",
+    "data": "1"
+  },
+  "finishedAtUtc": "2026-10-09T21:49:14.530Z",
+  "forwardRemoved": true
+}

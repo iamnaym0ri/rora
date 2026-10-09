@@ -1,0 +1,434 @@
+{
+  "schema": "rora-c7-android-window/1",
+  "status": "C7_A_AWAITING_OWNER_ACTIONS_AND_REVISED_CANDIDATE",
+  "window": "C7-A",
+  "atUtc": "2026-10-09T05:22:13.840Z",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "candidateRevision": 1,
+  "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "build": "pr-10",
+  "apkSha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "installReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+  "entryChecks": "PASS",
+  "installedSourceChanged": false,
+  "account": 30,
+  "accountChanged": false,
+  "dataPreserved": true,
+  "watcher": {
+    "result": "PASS",
+    "readyAt": "2026-10-09T04:13:48.125Z",
+    "endedAt": "2026-10-09T04:33:47.936Z",
+    "stopReason": "deadline",
+    "polls": 1641,
+    "baselineRecords": 0,
+    "events": 2,
+    "active": false
+  },
+  "acceptedMessageId": 312,
+  "operationPrefix": "7cd04a94",
+  "acceptedAtUtc": "2026-10-09T04:14:39.370641Z",
+  "releasedAtUtc": "2026-10-09T04:14:44.581303Z",
+  "notificationDeliveryVerdict": "PASS for photo312: server event1917, one provider attempt, native event match, owner presentation and correct one-tap destination/photo",
+  "cases": {
+    "A7 Android recipient photo/video": {
+      "result": "PARTIAL",
+      "photo": "PASS",
+      "video": "NOT RUN: awaiting owner prepared, unsent video; require both current watchers before cue"
+    },
+    "Live checking/review labels after refresh": {
+      "result": "PASS_WITH_LIMIT",
+      "checkingMessage": 315,
+      "threadRefreshAtUtc": "2026-10-09T04:43:30.515Z",
+      "checkingLabelAtUtc": "2026-10-09T04:43:31.595Z",
+      "releasedAtUtc": "2026-10-09T04:43:33.612605Z",
+      "readyAtUtc": "2026-10-09T04:43:35.846Z",
+      "reviewLabel": "Existing message278 after conversation load: Awaiting review, quarantined/under_review_notice, admission:null",
+      "limitation": "Legacy quarantined row; fresh human-hold admission and privileged moderation decisions reserved for C7-S",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/media-text.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/verse-back-isolation.json"
+      ]
+    },
+    "Combined send/recovery and pending-media text": {
+      "result": "PARTIAL",
+      "onlineText": {
+        "result": "PASS",
+        "message": 313,
+        "operationPrefix": "5af85c66",
+        "createdAtUtc": "2026-10-09T04:36:53.199Z",
+        "maxRows": 1,
+        "serverCopies": 1
+      },
+      "offlineText": {
+        "result": "PASS",
+        "message": 314,
+        "operationPrefix": "43d93161",
+        "createdAtUtc": "2026-10-09T04:37:20.069Z",
+        "maxRows": 1,
+        "serverCopies": 1
+      },
+      "pendingMediaAndText": {
+        "result": "PASS",
+        "video": 315,
+        "videoOperationPrefix": "7a348977",
+        "videoCreatedAtUtc": "2026-10-09T04:43:28.981Z",
+        "text": 316,
+        "textOperationPrefix": "d01b9ddb",
+        "textCreatedAtUtc": "2026-10-09T04:43:29.896Z",
+        "maxRowsEach": 1,
+        "serverCopiesEach": 1
+      },
+      "repick": {
+        "result": "FAIL",
+        "sameFileAfterRestartWorkaround": "PASS:318,20dcb1ce, one copy, zero remaining actions",
+        "createdAtUtc": "2026-10-09T04:57:51.851Z",
+        "releasedAtUtc": "2026-10-09T04:57:55.689449Z",
+        "wrongFileRefused": true,
+        "retryReopensPicker": false,
+        "sourceFix": "C7-A-REPICK",
+        "attachmentInputStayedAttached": true,
+        "originalBytes": 86239,
+        "processedServerBytes": 77878
+      },
+      "abruptStopDurability": {
+        "id": "C7-A-JOURNAL-DURABILITY",
+        "resultOnR": "FAIL",
+        "state": "FIXED_IN_SOURCE_REVISED_DEVICE_ACCEPTANCE_PENDING",
+        "operationPrefix": "0947aa67",
+        "savedAtUtc": "2026-10-09T04:50:08.893Z",
+        "forceStoppedAtUtc": "2026-10-09T04:50:09.116Z",
+        "observed": "Queued action absent after abrupt foreground force-stop; caption and attachment reminder survived as draft; no server copy",
+        "contrast": "New operation20dcb1ce survived an additional six-second wait and later accepted as318",
+        "diagnosis": "Native localStorage readback preceded disk persistence. A16 force-stop186ms after acknowledgement lost synthetic localStorage update while strict IndexedDB completion preserved the matched update.",
+        "evidence": [
+          "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second.json",
+          "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second-outcome.json",
+          "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-draft-state.json",
+          "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-persistence-6s.json"
+        ],
+        "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+        "verification": "A16 synthetic comparison;63 contracts;13 journal browser cases;4 final-source crash modes; strict acknowledgement before preparation/attempt dispatch and cancellation",
+        "revisedPhysicalAcceptance": "NOT_RUN",
+        "report": "docs/reports/codex-c7-journal-durability-2026-10-09.md"
+      },
+      "additionalControlledPhoto": {
+        "message": 317,
+        "operationPrefix": "457914af",
+        "createdAtUtc": "2026-10-09T04:48:09.411Z",
+        "releasedAtUtc": "2026-10-09T04:48:11.988743Z",
+        "copies": 1,
+        "limitation": "Helper stopped before restart; not restart proof or A7 replay"
+      }
+    },
+    "Offline cold startup": {
+      "result": "FAIL",
+      "offlineScreen": "PASS: unavailable screen, no sign-out",
+      "automaticReconnect": "Remained unavailable for 30 seconds after online",
+      "foregroundRecovery": "PASS: account30 recovered after foreground; independent /me200, no retry button tapped",
+      "sourceFix": "C7-A-RECONNECT, 304b9d1422a7702080cb77315198cd1f681a56d1; tested source only, not installed",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/offline-startup.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/startup-followup.json"
+      ]
+    },
+    "Back/shared Verse return": {
+      "result": "FAIL",
+      "correctThreadAndLoadedHistory": "PASS: thread2,196 rows",
+      "before": {
+        "anchor": 22,
+        "offsetPx": -275
+      },
+      "after": {
+        "anchor": 23,
+        "offsetPx": -81
+      },
+      "driftPx": 126,
+      "causeObserved": "Restored row grows126px; browser anchors next row; saved navigation intent correct",
+      "sourceFix": "C7-A-VERSE-ANCHOR",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/verse-back-isolation.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/verse-return-intent.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/verse-back-trace.json"
+      ],
+      "limitation": "Older-history setup used programmatic pagination; actual shared-card tap and hardware Back; no history injection"
+    },
+    "Inbox swipe": {
+      "result": "PASS",
+      "scope": "Real native swipe from empty All to Unread; hardware Back closes overlay; zero inbox POSTs",
+      "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/inbox-native.json",
+      "loadingState": "NOT RUN separately"
+    },
+    "Camera/picker return": {
+      "result": "PARTIAL",
+      "pickerReselection": "Covered in controlled recovery case",
+      "physicalCameraCaptureAndReturn": "NOT RUN: owner action required",
+      "pickerPermissionDenyAllowCancel": "NOT RUN in this continuation"
+    },
+    "TalkBack": {
+      "result": "NOT RUN",
+      "reason": "Actual speech/focus/activation requires owner; accessible-name metadata previously PASS"
+    },
+    "Coordinated call": {
+      "result": "NOT RUN",
+      "reason": "Owner and iPhone counterpart required for answer/audio/end; arrange only through owner"
+    },
+    "Private video playback and actual export": {
+      "result": "PARTIAL",
+      "playback": "PASS:315,6.48s,720x1560; advances and seeks;206 with valid Content-Range",
+      "shareHandoff": "PASS: export panel to Android chooser, then Back",
+      "actualFileExport": "NOT RUN: owner must save, locate and open file",
+      "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/playback-315.json"
+    },
+    "Edit UI/down button": {
+      "result": "PARTIAL",
+      "editing": "PASS: real native entry/Save on own313; edited marker",
+      "editedAtUtc": "2026-10-09T05:06:45.351910Z",
+      "downButton": "PASS:40px, centered192/384, tap reaches bottom",
+      "editLayout": "FAIL: floating down arrow overlaps Cancel with keyboard open",
+      "sourceFix": "C7-A-EDIT-OVERLAP",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/edit-native.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/edit-native.png",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/verse-back-isolation.json"
+      ],
+      "helperResultLimit": "edit-native.json PASS covers functional save only; screenshot establishes layout FAIL"
+    }
+  },
+  "historicalA1AndIphoneA7": "closed proofs preserved; not repeated",
+  "serverLedA4A8A9": "NOT RUN: reserved for C7-S",
+  "cleanup": {
+    "atUtc": "2026-10-09T05:14:27.012Z",
+    "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "revision": 1,
+    "build": "pr-10",
+    "dataCleared": false,
+    "installedSourceChanged": false,
+    "accountSwitched": false,
+    "before": {
+      "account": {
+        "status": 200,
+        "id": 30
+      },
+      "recovery": {
+        "rows": 2,
+        "drafts": 2,
+        "actions": 0,
+        "draftValuesSha256": "a31224c3d0f8e3ad72e46fce2b283019776fd3eba451f0ffaa8215f1a2d3e09a"
+      },
+      "entryPath": "/assets/index-iwvtDW51.js",
+      "hidden": false
+    },
+    "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+    "sessionMatchesEntry": true,
+    "profileNavigation": true,
+    "routeBeforeHome": "/profile/mr.jj",
+    "homeAtUtc": "2026-10-09T05:14:28.824Z",
+    "hidden": true,
+    "topActivity": "com.sec.android.app.launcher/.activities.LauncherActivity",
+    "packageLastUpdateTime": "2026-10-08 19:31:01",
+    "settings": {
+      "wifi": "1",
+      "mobileData": "1",
+      "airplane": "0",
+      "zen": "0",
+      "fontScale": "1.0",
+      "touchExploration": "0"
+    },
+    "notificationKeys": [],
+    "result": "PASS",
+    "forwardsRemaining": "",
+    "finishedAtUtc": "2026-10-09T05:14:31.472Z",
+    "collectorStopped": true,
+    "nativeCollectorEndedAtUtc": "2026-10-09T04:33:47.936Z",
+    "temporarySettingsRestored": true,
+    "taskAdbForwardsRemaining": 0,
+    "appLeftBackground": true
+  },
+  "fixes": [
+    {
+      "id": "C7-A-RECONNECT",
+      "resultOnR": "FAIL",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "detail": "Bounded sequential reconnect retries after Android online precedes API reachability",
+      "files": [
+        "src/pages/Components/protect.jsx"
+      ],
+      "verification": "Negative reproduction; six reconnect authority cases plus one bounded failure case; ESLint PASS"
+    },
+    {
+      "id": "C7-A-REPICK",
+      "resultOnR": "FAIL",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "detail": "Retry reopens attached picker after a mismatched replacement file; saved operation retained",
+      "files": [
+        "src/main/messages/MessagesSection.jsx"
+      ],
+      "verification": "Negative reproduction; four affected picker/cardinality cases; ESLint PASS"
+    },
+    {
+      "id": "C7-A-VERSE-ANCHOR",
+      "resultOnR": "FAIL",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "detail": "Retain reading anchor during bounded media layout settling; real reader input takes over",
+      "files": [
+        "src/main/messages/hooks/useMessageScroll.js"
+      ],
+      "verification": "Negative reproduction; six focused history cases; final remount-timed regression twice including wheel takeover; ESLint PASS"
+    },
+    {
+      "id": "C7-A-EDIT-OVERLAP",
+      "resultOnR": "FAIL",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "detail": "Hide floating down button while inline edit controls are active",
+      "files": [
+        "src/main/messages/MessagesSection.jsx"
+      ],
+      "verification": "Native screenshot; negative browser regression then PASS at reduced viewport; ESLint PASS"
+    },
+    {
+      "id": "C7-A-JOURNAL-DURABILITY",
+      "resultOnR": "FAIL",
+      "state": "FIXED_IN_SOURCE_REVISED_DEVICE_ACCEPTANCE_PENDING",
+      "operationPrefix": "0947aa67",
+      "savedAtUtc": "2026-10-09T04:50:08.893Z",
+      "forceStoppedAtUtc": "2026-10-09T04:50:09.116Z",
+      "observed": "Queued action absent after abrupt foreground force-stop; caption and attachment reminder survived as draft; no server copy",
+      "contrast": "New operation20dcb1ce survived an additional six-second wait and later accepted as318",
+      "diagnosis": "Native localStorage readback preceded disk persistence. A16 force-stop186ms after acknowledgement lost synthetic localStorage update while strict IndexedDB completion preserved the matched update.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-second-outcome.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-draft-state.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/repick-persistence-6s.json"
+      ],
+      "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+      "verification": "A16 synthetic comparison;63 contracts;13 journal browser cases;4 final-source crash modes; strict acknowledgement before preparation/attempt dispatch and cancellation",
+      "revisedPhysicalAcceptance": "NOT_RUN",
+      "report": "docs/reports/codex-c7-journal-durability-2026-10-09.md"
+    },
+    {
+      "id": "IOS-REVIEW-EARLY-JUMP",
+      "resultOnProposal304b9d14": "FAIL",
+      "state": "FIXED_IN_SOURCE_NOT_INSTALLED",
+      "detail": "Explicit jump cancels restore hold and pending older-page restoration before either motion path",
+      "verification": "Normal/reduced motion, late media anchor/wheel takeover PASS",
+      "files": [
+        "src/main/messages/hooks/useMessageScroll.js"
+      ]
+    }
+  ],
+  "ownerDependency": "Owner confirms A16, harmless camera subject, iPhone counterpart and unsent website video ready. Fresh server watcher-ready relay pending before Android watcher and single video-send cue; then grouped physical checks. No general permission required.",
+  "readyMainMedia": false,
+  "betaReady": false,
+  "report": "docs/reports/codex-c7-android-main-media-closure-2026-10-08.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/",
+  "authorization": "START C7-A remains authorized; no owner PAUSE/END. Collectors ended; no automatic restart or send.",
+  "serverCorrelation": {
+    "receiptHead": "43304f70e7f547d16312eb2c91dcbb75b9e575bf",
+    "receipt": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/server-photo-312-correlation.json",
+    "status": "ACCEPTED_MESSAGE_FOUND",
+    "sender": 54,
+    "recipient": 30,
+    "thread": 210,
+    "message": 312,
+    "inboxEvent": 1917,
+    "operationPrefix": "7cd04a94",
+    "providerAcceptedAtUtc": "2026-10-09T04:14:51.048290Z"
+  },
+  "independentChecks": {
+    "profileDefaultLayout": {
+      "result": "PASS",
+      "viewport": [
+        384,
+        832
+      ],
+      "bodyWidth": 384,
+      "osFontScale": "1.0",
+      "clippedStatsTabsActionLabels": 0
+    },
+    "accessibleNames": {
+      "result": "PASS",
+      "renderedButtonsChecked": 30,
+      "accessibilityControlsChecked": 34,
+      "unnamed": 0,
+      "limitation": "Metadata only. Actual TalkBack activation/speech remains NOT RUN."
+    },
+    "installedEditAndDownStyles": {
+      "result": "PASS",
+      "editBackground": "rgba(0, 0, 0, 1)",
+      "saveBackground": "rgba(46, 204, 113, 0.12)",
+      "cancelBackground": "rgba(255, 77, 105, 0.1)",
+      "downWidthPx": 40,
+      "downLeft": "calc(50% - 20px)",
+      "limitation": "CSS inspection only; subsequent native capture found Cancel overlap. See Edit UI/down button case."
+    },
+    "actualBackgroundEditAttempt": {
+      "result": "NOT RUN",
+      "reason": "Controlled old thread 2 row was unavailable while the app remained hidden. No conversation opened. Restored own profile.",
+      "productDefectConfirmed": false
+    },
+    "geometryTriage": {
+      "result": "PASS (no confirmed clipping defect)",
+      "findings": [
+        "Header icons fit their 40px controls; 2px scrollWidth difference is not icon clipping.",
+        "Offscreen profile panels are inside the intended horizontal scroll track.",
+        "Verse Hub image intentionally scales within a circular clipped button."
+      ]
+    }
+  },
+  "nextWindowActions": [
+    "Fresh server/native watchers, explicit one-video-send cue and accepted ID/time",
+    "Grouped camera/permission, TalkBack, actual saved-file export and coordinated call",
+    "Final iOS review and explicitly revised R before affected repair reruns"
+  ],
+  "acceptanceTimestampMeaning": "Retained operation receipt creation; not independently measured HTTP response or database commit time",
+  "photo": {
+    "result": "PASS",
+    "nativeFirstSeenAtUtc": "2026-10-09T04:14:52.505Z",
+    "ownerVisibleCount": 1,
+    "ownerTapResult": "Correct conversation and photo shown",
+    "route": "/main/messages?threadId=210",
+    "decodedImage": [
+      736,
+      736
+    ],
+    "decodedAtUtc": "2026-10-09T04:25:46.852Z",
+    "tapFinishedAtUtc": "2026-10-09T04:25:53.746Z",
+    "acousticAndBannerObservation": "NOT REPORTED"
+  },
+  "previousEvidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009/",
+  "preservation": {
+    "sessionUnchanged": true,
+    "account": 30,
+    "accountChanged": false,
+    "dataCleared": false,
+    "installChanged": false,
+    "finalDrafts": 2,
+    "finalActions": 0,
+    "entryDraftHash": "9f9d99a0774a089fbe783bda1910f6c5fdba0ef3e129e3727a942a721cc9844d",
+    "finalDraftHash": "a31224c3d0f8e3ad72e46fce2b283019776fd3eba451f0ffaa8215f1a2d3e09a",
+    "draftHashUnchanged": false,
+    "explanation": "Authorized composer/recovery cases changed draft values. Only the explicitly identified synthetic test draft was cleared; no app data clear."
+  },
+  "followupReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-followup.json",
+  "sourceFollowup": {
+    "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+    "frontendTree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+    "branch": "android/c7-reconnect-fix",
+    "installed": false,
+    "replacementCandidateReady": false,
+    "documentationHead": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json"
+  },
+  "handoffBoundary": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/handoff-boundary.json",
+  "repairUpdatedAtUtc": "2026-10-09T17:54:37.636629Z",
+  "repairPreparation": {
+    "atUtc": "2026-10-09T18:50:26.688889Z",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-rerun-plan.json",
+    "executed": false,
+    "incomingVideo": "hold; no send or watcher started by this update",
+    "historicalPhoto312": "closed; no repeat"
+  }
+}

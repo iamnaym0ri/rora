@@ -1,0 +1,17 @@
+{
+  "atUtc": "2026-10-09T21:55:32.374Z",
+  "build": "pr-12",
+  "revision": 2,
+  "state": {
+    "hidden": true,
+    "route": "/main/messages",
+    "thread": null,
+    "conversationVisible": false,
+    "selectedThreads": [
+      "2"
+    ],
+    "motion": false
+  },
+  "home": true,
+  "animationScale": "null"
+}

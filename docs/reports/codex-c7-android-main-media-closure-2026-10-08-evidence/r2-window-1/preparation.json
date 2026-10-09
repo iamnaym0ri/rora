@@ -1,0 +1,17 @@
+{
+  "startedAtUtc": "2026-10-09T21:40:35.311Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "revision": 2,
+  "build": "pr-12",
+  "mode": "pending",
+  "case": "R-PREP",
+  "thread": 210,
+  "steps": [],
+  "checkpoints": [],
+  "cue": "[8B test] C7 R2 pending 214035",
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "{\"exceptionId\":1,\"text\":\"Uncaught (in promise) SyntaxError: Unexpected token '<', \\\"<!DOCTYPE \\\"... is not valid JSON\",\"lineNumber\":0,\"columnNumber\":0,\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: Unexpected token '<', \\\"<!DOCTYPE \\\"... is not v",
+  "network": [],
+  "finishedAtUtc": "2026-10-09T21:40:36.297Z"
+}

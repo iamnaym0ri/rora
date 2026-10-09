@@ -1,0 +1,42 @@
+{
+  "atUtc": "2026-10-09T22:09:40.332Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "revision": 2,
+  "build": "pr-12",
+  "case": "R-EDIT",
+  "message": 320,
+  "nativeKeyboardShown": true,
+  "layout": {
+    "focused": true,
+    "jumpVisible": false,
+    "saveLabel": "Save edit",
+    "cancelLabel": "Cancel",
+    "save": {
+      "x": 78,
+      "y": 452.9222412109375,
+      "w": 79.227783203125,
+      "h": 28.35555648803711
+    },
+    "cancel": {
+      "x": 164.227783203125,
+      "y": 452.9222412109375,
+      "w": 65.35556030273438,
+      "h": 28.35555648803711
+    },
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "offsetTop": 0
+    },
+    "clip": {
+      "x": 78,
+      "y": 377.1000061035156,
+      "width": 274.0444641113281,
+      "height": 104.17778015136719,
+      "scale": 1
+    }
+  },
+  "result": "AWAITING_OWNER_LAYOUT_OBSERVATION",
+  "network": [],
+  "finishedAtUtc": "2026-10-09T22:09:43.301Z"
+}

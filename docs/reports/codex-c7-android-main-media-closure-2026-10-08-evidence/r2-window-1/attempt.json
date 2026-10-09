@@ -1,0 +1,18 @@
+{
+  "startedAtUtc": "2026-10-09T21:43:11.114Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "revision": 2,
+  "build": "pr-12",
+  "mode": "sending",
+  "case": "R-ATTEMPT",
+  "thread": 210,
+  "steps": [],
+  "checkpoints": [],
+  "cue": "[8B test] C7 R2 sending 214311",
+  "before": [],
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "preserve draft\n\n30 !== 0\n",
+  "network": [],
+  "finishedAtUtc": "2026-10-09T21:43:11.949Z"
+}

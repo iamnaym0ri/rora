@@ -1,0 +1,134 @@
+{
+  "startedAtUtc": "2026-10-09T22:08:35.817Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "revision": 2,
+  "build": "pr-12",
+  "messageId": 323,
+  "threadId": 210,
+  "samples": [
+    {
+      "atUtc": "2026-10-09T22:08:37.378Z",
+      "state": "ready",
+      "readyState": 4,
+      "paused": false,
+      "time": 0,
+      "duration": 6.481733,
+      "width": 720,
+      "height": 1560,
+      "error": null
+    },
+    {
+      "atUtc": "2026-10-09T22:08:37.844Z",
+      "state": "ready",
+      "readyState": 3,
+      "paused": false,
+      "time": 0.347965,
+      "duration": 6.481733,
+      "width": 720,
+      "height": 1560,
+      "error": null
+    },
+    {
+      "atUtc": "2026-10-09T22:08:38.267Z",
+      "state": "ready",
+      "readyState": 3,
+      "paused": false,
+      "time": 0.769499,
+      "duration": 6.481733,
+      "width": 720,
+      "height": 1560,
+      "error": null
+    },
+    {
+      "atUtc": "2026-10-09T22:08:38.683Z",
+      "state": "ready",
+      "readyState": 4,
+      "paused": false,
+      "time": 1.181875,
+      "duration": 6.481733,
+      "width": 720,
+      "height": 1560,
+      "error": null
+    },
+    {
+      "atUtc": "2026-10-09T22:08:39.086Z",
+      "state": "ready",
+      "readyState": 4,
+      "paused": false,
+      "time": 1.592096,
+      "duration": 6.481733,
+      "width": 720,
+      "height": 1560,
+      "error": null
+    },
+    {
+      "atUtc": "2026-10-09T22:08:39.499Z",
+      "state": "ready",
+      "readyState": 4,
+      "paused": false,
+      "time": 2.000982,
+      "duration": 6.481733,
+      "width": 720,
+      "height": 1560,
+      "error": null
+    },
+    {
+      "atUtc": "2026-10-09T22:08:39.920Z",
+      "state": "ready",
+      "readyState": 4,
+      "paused": false,
+      "time": 2.422404,
+      "duration": 6.481733,
+      "width": 720,
+      "height": 1560,
+      "error": null
+    }
+  ],
+  "before": {
+    "state": "ready",
+    "readyState": 4,
+    "paused": true,
+    "time": 0,
+    "duration": 6.481733,
+    "width": 720,
+    "height": 1560,
+    "error": null
+  },
+  "playTapAtUtc": "2026-10-09T22:08:36.587Z",
+  "seek": {
+    "event": "seeked",
+    "target": 3.8890398,
+    "actual": 3.889039
+  },
+  "after": {
+    "state": "ready",
+    "readyState": 4,
+    "paused": true,
+    "time": 3.889039,
+    "duration": 6.481733,
+    "width": 720,
+    "height": 1560,
+    "error": null
+  },
+  "result": "PASS",
+  "network": [
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "22:08:36.856Z",
+      "range": "bytes=32768-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1504,
+      "serverDate": "Fri, 09 Oct 2026 22:08:36 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 32768-346788/346789",
+      "contentLength": "314021",
+      "acceptRanges": "bytes",
+      "doneMs": 1888,
+      "bytes": 315616
+    }
+  ],
+  "finishedAtUtc": "2026-10-09T22:08:40.964Z"
+}

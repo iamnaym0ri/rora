@@ -1,0 +1,508 @@
+{
+  "startedAtUtc": "2026-10-09T21:43:37.829Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "revision": 2,
+  "build": "pr-12",
+  "mode": "sending",
+  "case": "R-ATTEMPT",
+  "thread": 210,
+  "steps": [
+    {
+      "atUtc": "2026-10-09T21:43:48.264Z",
+      "label": "checkpoint armed",
+      "phase": "sending",
+      "strictCompleteGate": true
+    },
+    {
+      "atUtc": "2026-10-09T21:43:49.080Z",
+      "label": "strict checkpoint and force-stop",
+      "operationId": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+      "state": "sending",
+      "attempts": 1,
+      "complete": {
+        "utc": "2026-10-09T21:43:47.568Z",
+        "epochMs": 1791582227568
+      },
+      "stop": {
+        "requestAtUtc": "2026-10-09T21:43:48.843Z",
+        "requestMonotonicMs": 11064.973,
+        "returnAtUtc": "2026-10-09T21:43:48.975Z",
+        "returnMonotonicMs": 11196.9322,
+        "pidAbsent": true
+      }
+    },
+    {
+      "atUtc": "2026-10-09T21:43:57.832Z",
+      "label": "same original operation recovered",
+      "journal": [
+        {
+          "key": "action:message:main:210:tmp_1791582227285_nu41m8",
+          "id": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+          "state": "unknown",
+          "attempts": 1,
+          "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8"
+        }
+      ],
+      "rows": [
+        {
+          "id": "tmp_saved_2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+          "caption": "[8B test] C7 R2 sending 214337",
+          "state": "failed",
+          "failLabel": "Pick the same file again to finish sending, or remove it.",
+          "media": "plain chip"
+        }
+      ]
+    },
+    {
+      "atUtc": "2026-10-09T21:43:57.832Z",
+      "label": "original operation retained for removal case",
+      "operationId": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09"
+    }
+  ],
+  "checkpoints": [
+    {
+      "serial": 1,
+      "outcome": "complete",
+      "strict": true,
+      "gated": false,
+      "operationId": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+      "account": 30,
+      "state": "pending",
+      "attempts": 0,
+      "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8",
+      "putAt": {
+        "utc": "2026-10-09T21:43:47.414Z",
+        "epochMs": 1791582227414
+      },
+      "requestSuccessAt": {
+        "utc": "2026-10-09T21:43:47.433Z",
+        "epochMs": 1791582227433.9
+      },
+      "completedAt": {
+        "utc": "2026-10-09T21:43:47.443Z",
+        "epochMs": 1791582227443
+      },
+      "emittedAt": {
+        "utc": "2026-10-09T21:43:47.443Z",
+        "epochMs": 1791582227443.0999
+      },
+      "controllerReceivedAtUtc": "2026-10-09T21:43:48.729Z",
+      "controllerEpochMs": 1791582228729
+    },
+    {
+      "serial": 2,
+      "outcome": "complete",
+      "strict": true,
+      "gated": false,
+      "operationId": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+      "account": 30,
+      "state": "pending",
+      "attempts": 0,
+      "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8",
+      "putAt": {
+        "utc": "2026-10-09T21:43:47.445Z",
+        "epochMs": 1791582227445.0999
+      },
+      "requestSuccessAt": {
+        "utc": "2026-10-09T21:43:47.483Z",
+        "epochMs": 1791582227483.5
+      },
+      "completedAt": {
+        "utc": "2026-10-09T21:43:47.493Z",
+        "epochMs": 1791582227493.5999
+      },
+      "emittedAt": {
+        "utc": "2026-10-09T21:43:47.493Z",
+        "epochMs": 1791582227493.5999
+      },
+      "controllerReceivedAtUtc": "2026-10-09T21:43:48.772Z",
+      "controllerEpochMs": 1791582228772
+    },
+    {
+      "serial": 3,
+      "outcome": "complete",
+      "strict": true,
+      "gated": true,
+      "operationId": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+      "account": 30,
+      "state": "sending",
+      "attempts": 1,
+      "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8",
+      "putAt": {
+        "utc": "2026-10-09T21:43:47.557Z",
+        "epochMs": 1791582227557.4
+      },
+      "requestSuccessAt": {
+        "utc": "2026-10-09T21:43:47.566Z",
+        "epochMs": 1791582227566
+      },
+      "completedAt": {
+        "utc": "2026-10-09T21:43:47.568Z",
+        "epochMs": 1791582227568
+      },
+      "emittedAt": {
+        "utc": "2026-10-09T21:43:47.568Z",
+        "epochMs": 1791582227568
+      },
+      "controllerReceivedAtUtc": "2026-10-09T21:43:48.843Z",
+      "controllerEpochMs": 1791582228843
+    }
+  ],
+  "cue": "[8B test] C7 R2 sending 214337",
+  "before": [],
+  "fixture": {
+    "result": "attached",
+    "tile": "Photo taken on Oct 7, 2026 5:57 PM",
+    "confirm": "Done",
+    "files": 1
+  },
+  "clocks": [
+    {
+      "sent": 1791582228244,
+      "browser": {
+        "date": 1791582226973,
+        "epoch": 1791582226973
+      },
+      "received": 1791582228248,
+      "rttMs": 4,
+      "offsetMs": -1273,
+      "uncertaintyMs": 2
+    },
+    {
+      "sent": 1791582228248,
+      "browser": {
+        "date": 1791582226975,
+        "epoch": 1791582226975.8
+      },
+      "received": 1791582228250,
+      "rttMs": 2,
+      "offsetMs": -1274,
+      "uncertaintyMs": 1
+    },
+    {
+      "sent": 1791582228250,
+      "browser": {
+        "date": 1791582226978,
+        "epoch": 1791582226977.9
+      },
+      "received": 1791582228252,
+      "rttMs": 2,
+      "offsetMs": -1273,
+      "uncertaintyMs": 1
+    },
+    {
+      "sent": 1791582228252,
+      "browser": {
+        "date": 1791582226980,
+        "epoch": 1791582226980.8
+      },
+      "received": 1791582228255,
+      "rttMs": 3,
+      "offsetMs": -1273.5,
+      "uncertaintyMs": 1.5
+    },
+    {
+      "sent": 1791582228255,
+      "browser": {
+        "date": 1791582226983,
+        "epoch": 1791582226983.4
+      },
+      "received": 1791582228258,
+      "rttMs": 3,
+      "offsetMs": -1273.5,
+      "uncertaintyMs": 1.5
+    }
+  ],
+  "stop": {
+    "requestAtUtc": "2026-10-09T21:43:48.843Z",
+    "requestMonotonicMs": 11064.973,
+    "returnAtUtc": "2026-10-09T21:43:48.975Z",
+    "returnMonotonicMs": 11196.9322,
+    "pidAbsent": true
+  },
+  "operationId": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+  "relaunchAtUtc": "2026-10-09T21:43:49.232Z",
+  "recovered": [
+    {
+      "key": "action:message:main:210:tmp_1791582227285_nu41m8",
+      "id": "2698d2b2-cc89-4caa-b4f0-aeb9390d6f09",
+      "state": "unknown",
+      "attempts": 1,
+      "snapshotSha256": "3677b3de9b083514214588646b7b2c84f79695768372c8a160c2c48c2e4ff0d8"
+    }
+  ],
+  "result": "PASS_CHECKPOINT_RECOVERY",
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "at": "21:43:48.824Z",
+      "type": "XHR"
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "at": "21:43:54.751Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 830,
+      "serverDate": "Fri, 09 Oct 2026 21:43:54 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 831,
+      "bytes": 1178
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "21:43:54.752Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 728,
+      "serverDate": "Fri, 09 Oct 2026 21:43:54 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 729,
+      "bytes": 415
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "21:43:55.162Z",
+      "type": "XHR",
+      "status": 409,
+      "answeredMs": 489,
+      "serverDate": "Fri, 09 Oct 2026 21:43:54 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "40",
+      "doneMs": 490,
+      "bytes": 609
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "21:43:55.479Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 398,
+      "serverDate": "Fri, 09 Oct 2026 21:43:54 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 398,
+      "bytes": 416
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "21:43:55.857Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 360,
+      "serverDate": "Fri, 09 Oct 2026 21:43:54 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 360,
+      "bytes": 1122
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:56.470Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 715,
+      "serverDate": "Fri, 09 Oct 2026 21:43:55 GMT",
+      "contentType": "image/png",
+      "contentLength": "7837",
+      "acceptRanges": "bytes",
+      "doneMs": 715,
+      "bytes": 8772
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:56.471Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 644,
+      "serverDate": "Fri, 09 Oct 2026 21:43:55 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "60474",
+      "acceptRanges": "bytes",
+      "doneMs": 691,
+      "bytes": 61294
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:56.472Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 819,
+      "serverDate": "Fri, 09 Oct 2026 21:43:55 GMT",
+      "contentType": "image/png",
+      "contentLength": "7837",
+      "acceptRanges": "bytes",
+      "doneMs": 819,
+      "bytes": 376
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "21:43:56.472Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 803,
+      "serverDate": "Fri, 09 Oct 2026 21:43:55 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 853,
+      "bytes": 3514,
+      "summary": []
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "21:43:56.472Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 469,
+      "serverDate": "Fri, 09 Oct 2026 21:43:55 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 474,
+      "bytes": 883
+    },
+    {
+      "kind": "operation",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/<operation>",
+      "at": "21:43:56.473Z",
+      "op": "2698d2b2",
+      "type": "XHR",
+      "status": 404,
+      "answeredMs": 502,
+      "serverDate": "Fri, 09 Oct 2026 21:43:55 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "30",
+      "doneMs": 503,
+      "bytes": 485,
+      "summary": {
+        "state": null,
+        "code": "operation_not_found",
+        "resultId": null
+      }
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "21:43:57.324Z",
+      "type": "XHR"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:57.539Z",
+      "type": "Fetch"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:57.540Z",
+      "type": "Fetch"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:57.540Z",
+      "type": "Fetch"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:57.540Z",
+      "type": "Fetch"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:57.540Z",
+      "type": "Fetch"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:57.540Z",
+      "type": "Fetch"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:57.541Z",
+      "type": "Fetch"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:57.541Z",
+      "type": "Image"
+    },
+    {
+      "kind": "read",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/210/read",
+      "at": "21:43:57.541Z",
+      "type": "XHR"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:57.676Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:57.678Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:57.678Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "21:43:57.678Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    }
+  ],
+  "finishedAtUtc": "2026-10-09T21:43:57.939Z"
+}
