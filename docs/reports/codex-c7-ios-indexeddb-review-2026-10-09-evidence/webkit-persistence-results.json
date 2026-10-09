@@ -1,0 +1,127 @@
+{
+  "runtime": "Playwright desktop WebKit; not installed iOS WKWebView",
+  "cycles": [
+    {
+      "cycle": 1,
+      "ack": {
+        "mode": "write",
+        "id": "c7-synthetic-0",
+        "durability": "strict",
+        "invalidOptionRejected": true,
+        "events": [
+          "request-success",
+          "transaction-complete"
+        ],
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+        "acknowledgedAtUtc": "2026-10-09T17:24:00.919Z"
+      },
+      "kill": "SIGKILL isolated process group, no context.close",
+      "ackReceiptToKillMs": 0.03972900000004387,
+      "restored": {
+        "mode": "read",
+        "id": "c7-synthetic-0",
+        "durability": "strict",
+        "invalidOptionRejected": true,
+        "restored": {
+          "id": "c7-synthetic-0",
+          "account": "synthetic-only",
+          "state": "pending",
+          "attempts": 0,
+          "snapshot": {
+            "text": "disposable persistence probe",
+            "files": []
+          }
+        },
+        "exactMatch": true,
+        "abortedRecordAbsent": true,
+        "events": [
+          "request-success",
+          "transaction-abort"
+        ],
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
+      }
+    },
+    {
+      "cycle": 2,
+      "ack": {
+        "mode": "write",
+        "id": "c7-synthetic-1",
+        "durability": "strict",
+        "invalidOptionRejected": true,
+        "events": [
+          "request-success",
+          "transaction-complete"
+        ],
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+        "acknowledgedAtUtc": "2026-10-09T17:24:04.613Z"
+      },
+      "kill": "SIGKILL isolated process group, no context.close",
+      "ackReceiptToKillMs": 0.02815199999961493,
+      "restored": {
+        "mode": "read",
+        "id": "c7-synthetic-1",
+        "durability": "strict",
+        "invalidOptionRejected": true,
+        "restored": {
+          "id": "c7-synthetic-1",
+          "account": "synthetic-only",
+          "state": "pending",
+          "attempts": 0,
+          "snapshot": {
+            "text": "disposable persistence probe",
+            "files": []
+          }
+        },
+        "exactMatch": true,
+        "abortedRecordAbsent": true,
+        "events": [
+          "request-success",
+          "transaction-abort"
+        ],
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
+      }
+    },
+    {
+      "cycle": 3,
+      "ack": {
+        "mode": "write",
+        "id": "c7-synthetic-2",
+        "durability": "strict",
+        "invalidOptionRejected": true,
+        "events": [
+          "request-success",
+          "transaction-complete"
+        ],
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+        "acknowledgedAtUtc": "2026-10-09T17:24:08.305Z"
+      },
+      "kill": "SIGKILL isolated process group, no context.close",
+      "ackReceiptToKillMs": 0.03276099999993676,
+      "restored": {
+        "mode": "read",
+        "id": "c7-synthetic-2",
+        "durability": "strict",
+        "invalidOptionRejected": true,
+        "restored": {
+          "id": "c7-synthetic-2",
+          "account": "synthetic-only",
+          "state": "pending",
+          "attempts": 0,
+          "snapshot": {
+            "text": "disposable persistence probe",
+            "files": []
+          }
+        },
+        "exactMatch": true,
+        "abortedRecordAbsent": true,
+        "events": [
+          "request-success",
+          "transaction-abort"
+        ],
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
+      }
+    }
+  ],
+  "limitation": "Not power-loss, quota eviction, physical iOS force-stop or app-origin migration proof",
+  "profileDeleted": true
+}

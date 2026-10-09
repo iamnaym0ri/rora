@@ -1,0 +1,13 @@
+{
+  "recorded_at_utc": "2026-10-09T17:25:47.427079+00:00",
+  "status": "STRICT_IDB_WEBKIT_FEASIBILITY_PASS_PHYSICAL_IOS_PENDING",
+  "strict_commit_kill_reopen_passes": 3,
+  "request_success_then_abort_passes": 3,
+  "native_interface_required_by_current_evidence": false,
+  "installed_ios_tested": false,
+  "shared_source_changed": false,
+  "installed_R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "revision": 1,
+  "android_durability_issue_closed": false,
+  "report": "docs/reports/codex-c7-ios-indexeddb-review-2026-10-09.md"
+}
