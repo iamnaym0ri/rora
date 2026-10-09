@@ -1,0 +1,92 @@
+{
+  "at_utc": "2026-10-09T21:36:16.180Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "productionR": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "candidate_revision": 2,
+  "health": {
+    "status": "ok",
+    "checks": {
+      "supabase": "healthy",
+      "sessionStore": "healthy",
+      "redis": "healthy"
+    },
+    "deployedSha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+  },
+  "other_collectors": [
+    {
+      "count": "0"
+    }
+  ],
+  "accounts": [
+    {
+      "id": 28,
+      "username": "iamnaym0ri",
+      "is_minor": false,
+      "age_band": "18_24"
+    },
+    {
+      "id": 30,
+      "username": "mr.jj",
+      "is_minor": false,
+      "age_band": "18_24"
+    },
+    {
+      "id": 54,
+      "username": "rora",
+      "is_minor": false,
+      "age_band": "18_24"
+    }
+  ],
+  "participants": [
+    {
+      "thread_id": "210",
+      "user_id": "30",
+      "role": "member",
+      "closed_at": null
+    },
+    {
+      "thread_id": "210",
+      "user_id": "54",
+      "role": "member",
+      "closed_at": null
+    }
+  ],
+  "bindings": [
+    {
+      "id": "1",
+      "platform": "android",
+      "user_id": "30",
+      "provider": "fcm",
+      "environment": "development",
+      "protocol": 2,
+      "attachment_revision": "21",
+      "attached_at": "2026-10-05T17:43:41.235+00:00",
+      "detached_at": null,
+      "binding_confirmed_at": "2026-10-05T17:43:41.301+00:00",
+      "disabled_at": null,
+      "expires_at": "2027-01-07T21:04:37.264+00:00",
+      "last_seen_at": "2026-10-09T21:04:37.264+00:00"
+    },
+    {
+      "id": "2",
+      "platform": "ios",
+      "user_id": "28",
+      "provider": "apns",
+      "environment": "development",
+      "protocol": 2,
+      "attachment_revision": "19",
+      "attached_at": "2026-10-04T00:28:43.048+00:00",
+      "detached_at": null,
+      "binding_confirmed_at": "2026-10-04T04:14:24.860346+00:00",
+      "disabled_at": null,
+      "expires_at": "2027-01-07T21:05:07.46+00:00",
+      "last_seen_at": "2026-10-09T21:05:07.46+00:00"
+    }
+  ],
+  "baseline": [
+    {
+      "latest_thread_message_id": "318"
+    }
+  ]
+}

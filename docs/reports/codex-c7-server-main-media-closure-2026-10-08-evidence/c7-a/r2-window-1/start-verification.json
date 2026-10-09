@@ -1,0 +1,29 @@
+{
+  "checked_at_utc": "2026-10-09T21:37:10.744575+00:00",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "candidate_revision": 2,
+  "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "receipts": {
+    "android": "67569380f87623450e57d1c02f9084c91bf11df5",
+    "ios": "7bf9f958c053a9bca18401a2f7cd8ec4787d443d",
+    "identities_match": true,
+    "preflight": "PASS",
+    "receipt_bytes_unchanged_since_full_reconciliation": true
+  },
+  "backend_health": {
+    "status": "ok",
+    "checks": {
+      "supabase": "healthy",
+      "sessionStore": "healthy",
+      "redis": "healthy"
+    },
+    "deployedSha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+  },
+  "process_running": true,
+  "polls": 9,
+  "last_successful_poll_utc": "2026-10-09T21:37:08.159728+00:00",
+  "read_only": "on",
+  "syntax_check": "PASS",
+  "scope": "Fresh named accounts/thread only; retained source and completed installation proofs carried forward"
+}

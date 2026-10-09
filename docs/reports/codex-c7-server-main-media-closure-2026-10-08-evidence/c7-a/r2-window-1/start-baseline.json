@@ -1,0 +1,54 @@
+{
+  "observed_at_utc": "2026-10-09T21:36:16.119739+00:00",
+  "read_only": "on",
+  "messages": [],
+  "receipts": [],
+  "tombstones": [],
+  "admissions": [],
+  "jobs": [],
+  "outbox": [],
+  "inbox": [],
+  "push": [],
+  "notification_jobs": [],
+  "unread": [
+    {
+      "user_id": 30,
+      "thread_id": "210",
+      "unread_count": "0"
+    },
+    {
+      "user_id": 54,
+      "thread_id": "210",
+      "unread_count": "0"
+    }
+  ],
+  "total": [
+    {
+      "user_id": 30,
+      "unread_count": "0"
+    },
+    {
+      "user_id": 54,
+      "unread_count": "0"
+    }
+  ],
+  "conversation": [
+    {
+      "user_id": 30,
+      "thread_id": "210",
+      "event_count": 1,
+      "unread_count": 0,
+      "acknowledged": false,
+      "count_label": null
+    },
+    {
+      "user_id": 54,
+      "thread_id": "210",
+      "event_count": 16,
+      "unread_count": 0,
+      "acknowledged": false,
+      "count_label": null
+    }
+  ],
+  "signals": []
+}

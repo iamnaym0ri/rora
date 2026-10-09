@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-coordinator-device-handoff/1",
   "recorded_at_utc": "2026-10-09T20:57:56.332396+00:00",
-  "status": "MATCHED_INSTALLATIONS_AWAITING_NAMED_PHYSICAL_WINDOW",
+  "status": "C7_A_R2_READ_ONLY_WINDOW_ACTIVE",
   "batch": "RORA-C7-20261008",
   "candidate_revision": 2,
   "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
@@ -23,7 +23,7 @@
   "current_authorization": {
     "production_release": false,
     "main_advancement": false,
-    "collectors": false,
+    "collectors": true,
     "independent_sends": false,
     "moderation_actions": false,
     "account_changes": false,
@@ -105,8 +105,16 @@
     }
   },
   "installation_reconciliation": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/install-receipt-reconciliation.json",
-  "next_action": "Owner START C7-A R2: recheck candidate, backend health and named accounts/threads; start one bounded read-only collector for agreed cases and publish SERVER_WATCH_READY with UTC deadline. Stop on END, PAUSE, deadline or unreliable collection. No automatic restart or unannounced extension.",
+  "next_action": "Correlate fresh case identifiers through owner; stop on PAUSE/END/deadline/unreliable collection. Website release remains separately held.",
   "new_preparation_checkpoint": false,
   "live_receipt_note": "server-live.json intentionally records R1 production; R2 phones use that compatible unchanged backend. No R2 backend deployment or new live label is required.",
-  "excluded_branch_work": "Fable desktop/tablet Aesthetic Verse remains separate; no merge into pinned R2."
+  "excluded_branch_work": "Fable desktop/tablet Aesthetic Verse remains separate; no merge into pinned R2.",
+  "window": {
+    "name": "C7-A R2",
+    "start_utc": "2026-10-09T21:36:14.468Z",
+    "deadline_utc": "2026-10-09T22:06:14.468Z",
+    "auto_restart": false,
+    "authority": "Owner START C7-A R2",
+    "scope": "One bounded read-only observer; all existing production/account/send/moderation prohibitions retained"
+  }
 }

@@ -1,51 +1,101 @@
 {
   "schema": "rora-c7-server-watch/1",
-  "status": "STOPPED",
-  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
-  "candidate_revision": 1,
-  "sender": 54,
-  "recipient": 30,
+  "status": "SERVER_WATCH_READY",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "productionR": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "candidate_revision": 2,
+  "accounts": [
+    30,
+    54
+  ],
   "thread": 210,
   "ios_idle_account": 28,
-  "started_at_utc": "2026-10-09T04:11:30.034Z",
-  "deadline_utc": "2026-10-09T04:41:30.034Z",
-  "last_successful_poll_utc": "2026-10-09T04:41:28.21995+00:00",
-  "polls": 305,
-  "stop_reason": "deadline",
-  "message_ids": [
-    "312"
-  ],
+  "started_at_utc": "2026-10-09T21:36:14.468Z",
+  "deadline_utc": "2026-10-09T22:06:14.468Z",
+  "last_successful_poll_utc": "2026-10-09T21:37:08.159728+00:00",
+  "polls": 9,
+  "pid": 929830,
+  "stop_reason": null,
+  "stop_file": "/tmp/rora-c7-a-r2-20261009T213614Z/STOP",
+  "observed_at_utc": "2026-10-09T21:37:08.159728+00:00",
+  "message_ids": [],
   "baseline_written": true,
   "batch": "RORA-C7-20261008",
-  "window_sequence": 2,
-  "recorded_at_utc": "2026-10-09T04:12:28.119528+00:00",
-  "controller": "Android and website sender through owner only",
-  "authorization": "Owner at website composer54 with one harmless photo for30/thread210 explicitly requested a fresh30-minute read-only watch; photo not yet sent at that cue.",
-  "controlled_send_started_by_server": false,
+  "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "recorded_at_utc": "2026-10-09T21:37:10.744575+00:00",
+  "authorization": "Owner START C7-A R2; bounded read-only correlation for Android-led affected physical cases",
+  "duration_minutes": 30,
+  "window": "C7-A R2",
+  "window_sequence": "R2-1",
+  "controller": "Android through owner only",
   "production_mutations": false,
+  "deployments": 0,
+  "independent_sends": 0,
   "source_configuration_fixed": true,
   "auto_restart": false,
+  "automatic_extension": false,
   "stop_on": [
     "PAUSE",
     "END",
     "deadline",
-    "collector_error"
+    "collector_error",
+    "loss of reliable collection"
   ],
-  "native_presentation": "Android evidence required; provider acceptance is not presentation proof.",
-  "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/window-2/",
-  "collector_source": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/watch-readonly.mjs",
-  "collector_sha256": "b6cb37169843a43e010ec1af79f12011ce71ff408bbcf146593ca86e142f9366",
+  "receipt_checks": {
+    "android": "67569380f87623450e57d1c02f9084c91bf11df5",
+    "ios": "7bf9f958c053a9bca18401a2f7cd8ec4787d443d",
+    "identities_match": true,
+    "preflight": "PASS",
+    "receipt_bytes_unchanged_since_full_reconciliation": true
+  },
   "fresh_checks": [
-    "API health and exactR",
-    "account/thread/current binding metadata",
-    "successful read-only baseline",
-    "live collector process"
+    "current candidate and main refs",
+    "both current receipt identities and unchanged verified evidence",
+    "healthy compatible R1 API",
+    "accounts30/54 and open thread210 participants",
+    "current Android binding and idle iPhone account28 metadata",
+    "no other C7-A database collector",
+    "complete READ ONLY baseline and repeated successful snapshots",
+    "live process and recent successful poll"
   ],
-  "previous_window": "Closed; NO_ACCEPTED_SEND_FOUND through2026-10-09T02:59:22.710016Z. Prior server-correlation.json applies only to that first interval.",
-  "physical_device_acceptance": "Incoming photo312 PASS_CLOSED; other cases pending",
-  "closed_at_utc": "2026-10-09T04:41:30.035Z",
-  "process_absent": true,
-  "database_connections": 0,
-  "collector_restart": false,
-  "closure_evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/window-2/watch-final-status.json"
+  "scope": {
+    "thread": 210,
+    "account_ids": [
+      30,
+      54
+    ],
+    "directions": [
+      "30 to54",
+      "54 to30"
+    ],
+    "operation_kind": "main_message",
+    "fresh_messages_only": true,
+    "cancellations": "Fresh account30/54 tombstones; schema has no thread column, so owner operation prefix is required to attribute cancellation to the case",
+    "excluded_historical": [
+      "message312",
+      "operation0947aa67",
+      "operation20dcb1ce"
+    ],
+    "iphone_account28": "idle; no phone action"
+  },
+  "stages": [
+    "accepted message and original-operation receipt/cardinality",
+    "fresh cancellation tombstones",
+    "admission, hold, release and moderation timings",
+    "release outbox/effects",
+    "inbox/unread state",
+    "notification queue, provider acceptance, suppression and errors"
+  ],
+  "native_presentation": "Android evidence required; provider acceptance is not native presentation proof.",
+  "needed_from_owner": [
+    "case ID",
+    "fresh operation prefix and message ID if accepted",
+    "UTC action/capture boundaries"
+  ],
+  "collector_source": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/watch-r2-readonly.mjs",
+  "collector_sha256": "6eda7d5fd51aa3c57a3b7f21626474351fb6c92f1d9706fa0ceda9bd66971e06",
+  "private_live_directory": "/tmp/rora-c7-a-r2-20261009T213614Z",
+  "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1",
+  "status_snapshot_note": "Publication is a readiness snapshot; private status.json records ongoing polls and final stop. Hard deadline does not depend on another assistant turn."
 }
