@@ -284,6 +284,35 @@ async function openNewest(page: Page) {
 
 const olderRequests = (server: ThreadServer) => server.requests.filter((request) => request.before);
 
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`automatic latest scrolling follows arrivals but preserves an older reader (${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    const server = await openNewest(page);
+    const body = page.locator('.main-chat-body');
+    const distance = () => body.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    const latest = row(server.rows.length, PEER);
+    server.rows.push(latest);
+    await expect(page.locator(`[data-message-id="${latest.id}"]`)).toBeAttached({ timeout: 10000 });
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    // Late dimensions after arrival must keep the latest message in view.
+    await page.locator(`[data-message-id="${latest.id}"]`).evaluate(el => {
+      const media = document.createElement('div'); media.style.height = '180px'; el.appendChild(media);
+    });
+    await expect.poll(distance, { timeout: 1000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    await body.hover(); await page.mouse.wheel(0, -450);
+    await expect.poll(distance).toBeGreaterThan(300);
+    await page.waitForTimeout(250);
+    const older = await readView(page);
+    const next = row(server.rows.length, PEER); server.rows.push(next);
+    await expect(page.locator(`[data-message-id="${next.id}"]`)).toBeAttached({ timeout: 10000 });
+    const after = await readView(page);
+    expect(after.anchorId).toBe(older.anchorId);
+    expect(Math.abs(Number(after.anchorOffset) - Number(older.anchorOffset))).toBeLessThanOrEqual(1);
+    expect(Math.abs(after.scrollTop - older.scrollTop)).toBeLessThanOrEqual(1);
+  });
+}
+
 test("a shared Verse post and browser Back keep the same reading position", async ({ page }) => {
   await openLongConversation(page, false, true);
   const card = page.locator('[data-message-id="5111"] .shared-post-card');
@@ -392,6 +421,51 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     // Beyond the restoration hold, the explicit choice must still win.
     await page.waitForTimeout(2100);
     expect(await distance()).toBeLessThanOrEqual(2);
+  });
+}
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`explicit Jump follows post-load row growth until user takeover (${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await openLongConversation(page, false, true);
+    const card = page.locator('[data-message-id="5111"] .shared-post-card');
+    await card.scrollIntoViewIfNeeded();
+    await card.click();
+    await page.getByRole('button', { name: 'Open post', exact: true }).click();
+    await expect(page).toHaveURL(/\/verse\/aesthetics\/feed\/item\?postId=1380/);
+    await expect(page.getByRole('button', { name: 'Close post', exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('.main-messaging-core')).toHaveAttribute('data-phone-view', 'thread');
+    await page.getByRole('button', { name: 'Jump to the latest message' }).click();
+    const distance = () => page.locator('.main-chat-body').evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    // Protected media can finish its load handler before React changes the
+    // row's layout. A load listener alone sees the old scrollHeight.
+    const grow = () => {
+      const row = [...document.querySelectorAll('.main-chat-body [data-message-id]')].at(-1)!;
+      row.dispatchEvent(new Event('load'));
+      return new Promise<void>(resolve => requestAnimationFrame(() => {
+        const media = document.createElement('div');
+        media.style.height = '126px';
+        media.dataset.lateJumpMedia = 'true';
+        row.appendChild(media);
+        resolve();
+      }));
+    };
+    await page.evaluate(grow);
+    await expect.poll(distance, { timeout: 1000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    // Slow media may settle after the original restore interval has ended.
+    await page.waitForTimeout(2100);
+    await page.evaluate(grow);
+    await expect.poll(distance, { timeout: 1000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    await page.locator('.main-chat-body').hover();
+    await page.mouse.wheel(0, -220);
+    await page.waitForTimeout(250);
+    const top = await page.locator('.main-chat-body').evaluate(el => el.scrollTop);
+    expect(await distance()).toBeGreaterThan(100);
+    await page.evaluate(grow);
+    await page.waitForTimeout(250);
+    expect(Math.abs(await page.locator('.main-chat-body').evaluate(el => el.scrollTop) - top)).toBeLessThanOrEqual(1);
   });
 }
 
