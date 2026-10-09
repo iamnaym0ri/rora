@@ -1,0 +1,43 @@
+[WebServer] (node:12524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:6688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests\visual\startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects active (46.1s)
+
+
+  1) tests\visual\startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects active 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m2[39m
+    Received: [31m1[39m
+
+    Call Log:
+    - Timeout 8000ms exceeded while waiting on the predicate
+
+      55 |     reconnect = true;
+      56 |     await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    > 57 |     await expect.poll(() => attempts, { timeout: 8000 }).toBe(2);
+         |     ^
+      58 |     if (answer === "active") await expect(page.getByRole("button", { name: "Messages", exact: true })).toBeVisible();
+      59 |     if (answer === "banned") await expect(page.getByRole("heading", { name: "This account is permanently closed" })).toBeVisible();
+      60 |     if (answer === "anonymous") await expect(page).toHaveURL(/\/login/);
+        at C:\rw\c7reconnect\rora-frontend\tests\visual\startup-reconnect.spec.ts:57:5
+
+    Error Context: output\playwright\c7\startup-reconnect-reconnec-29bdd-t-probe-and-respects-active\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\startup-reconnect-reconnec-29bdd-t-probe-and-respects-active\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\startup-reconnect-reconnec-29bdd-t-probe-and-respects-active\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\startup-reconnect.spec.ts:43:3 › reconnect tolerates a transient first probe and respects active 

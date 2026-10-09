@@ -1,0 +1,28 @@
+[WebServer] (node:17944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:20468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests\visual\startup-reconnect.spec.ts:66:1 › an unreachable reconnect stops retrying within its bounded budget (1.1m)
+
+
+  1) tests\visual\startup-reconnect.spec.ts:66:1 › an unreachable reconnect stops retrying within its bounded budget 
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error Context: output\playwright\c7\startup-reconnect-an-unrea-114ff-g-within-its-bounded-budget\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\startup-reconnect-an-unrea-114ff-g-within-its-bounded-budget\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\startup-reconnect-an-unrea-114ff-g-within-its-bounded-budget\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\startup-reconnect.spec.ts:66:1 › an unreachable reconnect stops retrying within its bounded budget 
