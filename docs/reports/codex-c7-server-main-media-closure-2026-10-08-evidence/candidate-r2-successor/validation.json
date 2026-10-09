@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-integration-validation/1",
   "recorded_at_utc": "2026-10-09T19:48:38.015958+00:00",
-  "status": "SERVER_CHECKS_PASS_AWAITING_MATCHING_IOS_REVIEW",
+  "status": "SERVER_AND_IOS_CHECKS_PASS_OWNER_RELAY_PENDING",
   "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
   "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
   "build_and_browser_source": "b582cb6bd2cd0919a4bc2736e5cd779cd8468440",
@@ -137,7 +137,27 @@
       "basis": "Valid completed case evidence carried; no replays, sends or collectors."
     }
   ],
-  "ios_review": "PENDING_OWNER_RELAY_FOR_EXACT_REPLACEMENT",
+  "ios_review": {
+    "status": "PASS",
+    "review_sha": "fa7ffa1ba6f0d05cfb294c2de3771b2703b07ca3",
+    "reviewed_source": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+    "frontend_tree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
+    "blockers": [],
+    "source_hashes_verified": 7,
+    "owner_relay_received": false,
+    "owner_relay_status": "PENDING_AS_REQUIRED_BY_CURRENT_COORDINATOR_INSTRUCTION",
+    "physical_acceptance_pending": true,
+    "snapshot": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/ios-final-review.json",
+    "source_proof": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/ios-source-verification.json",
+    "checks": {
+      "final_source_webkit_supplied_passed": 15,
+      "original_main_reproducer": "PASS unchanged",
+      "adapted_original_module_reproducer": "PASS; second removal error caught, numeric counter assertion corrected; intermediate logs retained",
+      "contracts_passed": 75,
+      "failed_delete_checkpoint": "CLOSED_FOR_SOURCE_REVIEW",
+      "main_delete_error_feedback": "PASS"
+    }
+  },
   "production_changes": 0,
   "collectors_started": 0,
   "independent_sends": 0

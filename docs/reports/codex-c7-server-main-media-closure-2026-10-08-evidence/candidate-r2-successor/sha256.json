@@ -43,6 +43,18 @@
     "bytes": 24403,
     "sha256": "8f5b323f39805c32125adcf0393d096c1bca8e6b1dafc93ea8db6445ea766ddc"
   },
+  "ios-final-review.json": {
+    "bytes": 1721,
+    "sha256": "56b6a09f3414c51694be78702ac21e594e94ddf945e80430a25387a77f16b9b3"
+  },
+  "ios-final-review.md": {
+    "bytes": 7760,
+    "sha256": "1e25301a9604dbc7c66f5e573fd0aee6f2c81defb8eab36350f244b351dfe519"
+  },
+  "ios-source-verification.json": {
+    "bytes": 1793,
+    "sha256": "acb1186199248195b408336bbf40e5c64dd1d6a95d99443d4e4eb3894db84261"
+  },
   "legal-test.log": {
     "bytes": 335,
     "sha256": "75bfbac3787cb91fc64830baaaf5e6db7c0c708acde2a1c2a847176d7e3c025a"
@@ -60,16 +72,16 @@
     "sha256": "b7f8897ab4b0a2ce8cd97751ee49ce64e1342083a264e90b56c6d33b4299f09c"
   },
   "release-scope-and-rollback.json": {
-    "bytes": 4924,
-    "sha256": "d6d60907a5d7df7c046e6b224f6eb6c3388f8e875cde3cf36c40a45787e978d4"
+    "bytes": 4929,
+    "sha256": "3bb92c42f8190df8c4d28d3b369faba54dae6b0a3408874f721467f0f05a289d"
   },
   "server-candidate.pending.json": {
-    "bytes": 7929,
-    "sha256": "5c7d335012ec0cfcb6a6fce6b45d7e3c4dfb55cbfd4aeff1eecd2cbd63637729"
+    "bytes": 8759,
+    "sha256": "00d481ff1193f8fddfa9fa63862e21d1ebc3700b1dc399d986e28dcd72017bce"
   },
   "server-integration.pending.json": {
-    "bytes": 5093,
-    "sha256": "059a00a21e544ecb2203de11cfa86b2afd4eac001f7e3aab62def5f03dcf8ec2"
+    "bytes": 5923,
+    "sha256": "2e3bc0492a73703193d75b684adfdc2240c6c871211d50ec1c999d9ab99eafa2"
   },
   "source-comparison.json": {
     "bytes": 32723,
@@ -80,8 +92,8 @@
     "sha256": "91c4ff02366ad99334f915ca59a26818c95d950f8d17400f9eb745042697777e"
   },
   "validation.json": {
-    "bytes": 4865,
-    "sha256": "d493e8b2c34ff1424290959bc3e7887501b3e2b1a73212cc6874a5f26dd5b0ef"
+    "bytes": 5934,
+    "sha256": "824ccacee9bb3b9192ee9b5ba4a72941539068bbb10684881e95db8f961ab20a"
   },
   "vercel-readback.json": {
     "bytes": 1669,

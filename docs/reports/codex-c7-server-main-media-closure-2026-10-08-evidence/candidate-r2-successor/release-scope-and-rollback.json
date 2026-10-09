@@ -113,6 +113,6 @@
     "owner-confirmed release scope and coordinated window; no active device window",
     "fresh production currency/source/guards/rollback readback before any release"
   ],
-  "candidate_status": "AWAITING_MATCHING_IOS_PASS",
+  "candidate_status": "CHECKS_PASS_OWNER_RELAY_PENDING",
   "scope_requires_corrected_source_diff": false
 }

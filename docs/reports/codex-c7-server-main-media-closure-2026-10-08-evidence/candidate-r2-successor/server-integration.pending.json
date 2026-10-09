@@ -22,11 +22,25 @@
   "historical_comparison_not_candidate": "8419ecc2be9cd72ad112a5598f36f5961ac88bd9",
   "superseded_client": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
   "ios_final_review": {
+    "status": "PASS",
+    "review_sha": "fa7ffa1ba6f0d05cfb294c2de3771b2703b07ca3",
+    "reviewed_source": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+    "frontend_tree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
+    "blockers": [],
+    "source_hashes_verified": 7,
     "owner_relay_received": false,
-    "required_source": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
-    "status": "PENDING_TARGETED_REPLACEMENT_REVIEW",
-    "last_observed_head": "fa1f9e0565640b711dda1ddeac8d63794415ce7b",
-    "old_blocker_applies_to_superseded_client": true
+    "owner_relay_status": "PENDING_AS_REQUIRED_BY_CURRENT_COORDINATOR_INSTRUCTION",
+    "physical_acceptance_pending": true,
+    "snapshot": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/ios-final-review.json",
+    "source_proof": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/ios-source-verification.json",
+    "checks": {
+      "final_source_webkit_supplied_passed": 15,
+      "original_main_reproducer": "PASS unchanged",
+      "adapted_original_module_reproducer": "PASS; second removal error caught, numeric counter assertion corrected; intermediate logs retained",
+      "contracts_passed": 75,
+      "failed_delete_checkpoint": "CLOSED_FOR_SOURCE_REVIEW",
+      "main_delete_error_feedback": "PASS"
+    }
   },
   "candidate_ready_published": false,
   "candidate_installation_cue_given": false,
