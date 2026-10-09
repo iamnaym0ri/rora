@@ -1,0 +1,121 @@
+{
+  "schema": "rora-c7-android-repair-rerun-plan/1",
+  "status": "PREPARED_NOT_EXECUTED",
+  "recordedAtUtc": "2026-10-09T18:50:26.688889Z",
+  "sourceSha": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "frontendTree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+  "sourceDocumentationHead": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
+  "installedBaseline": {
+    "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+    "revision": 1,
+    "build": "pr-10",
+    "apkSha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
+    "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "basis": "Carried existing installation receipt; no fresh device attestation in this preparation"
+  },
+  "nextCandidate": null,
+  "nextBuildIdentifier": null,
+  "coordinatorDirection": "Preserve pr-10/R1 and source; final iMac review and server integration ongoing; next installation uses agreed combined candidate; this update starts no incoming-video send or watcher",
+  "cases": [
+    {
+      "id": "R-MIG",
+      "case": "native startup and migration",
+      "status": "NOT_RUN",
+      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+    },
+    {
+      "id": "R-PREP",
+      "case": "acknowledged preparation and abrupt stop",
+      "status": "NOT_RUN",
+      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+    },
+    {
+      "id": "R-ATTEMPT",
+      "case": "attempt/unknown recovery and original-file reselection",
+      "status": "NOT_RUN",
+      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+    },
+    {
+      "id": "R-REPLY",
+      "case": "committed lost response and receipt reconciliation",
+      "status": "NOT_RUN",
+      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+    },
+    {
+      "id": "R-REMOVE",
+      "case": "acknowledged removal and cancellation during checkpoint",
+      "status": "NOT_RUN",
+      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+    },
+    {
+      "id": "R-OWN",
+      "case": "send ownership and text alongside pending media",
+      "status": "NOT_RUN",
+      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+    },
+    {
+      "id": "R-COLD",
+      "case": "cold offline startup and transient reconnect",
+      "status": "NOT_RUN",
+      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+    },
+    {
+      "id": "R-BACK",
+      "case": "Back/Verse anchor and late media",
+      "status": "NOT_RUN",
+      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+    },
+    {
+      "id": "R-JUMP",
+      "case": "early Jump in normal and reduced motion",
+      "status": "NOT_RUN",
+      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+    },
+    {
+      "id": "R-EDIT",
+      "case": "physical keyboard edit/down-button layout",
+      "status": "NOT_RUN",
+      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+    }
+  ],
+  "entryGates": [
+    "owner-relayed final iMac review or scoped correction",
+    "current non-superseded combined candidate identities and tree verified",
+    "exact-R isolated build and separate data-preserving install",
+    "fresh installed-byte/preflight receipt",
+    "applicable named window before physical message tests"
+  ],
+  "noReplayOperations": [
+    "0947aa67",
+    "20dcb1ce"
+  ],
+  "photo312": "PASS_CLOSED_DO_NOT_REPEAT",
+  "incomingVideo": "HOLD_NO_SEND_OR_WATCHER_FROM_THIS_UPDATE",
+  "reservedForC7S": [
+    "A4",
+    "A8",
+    "A9",
+    "privileged moderation",
+    "exact-session/account changes"
+  ],
+  "ownerActionsGrouped": true,
+  "activeCollectors": 0,
+  "deviceCommandsRun": 0,
+  "testsRun": 0,
+  "buildsRun": 0,
+  "installationsRun": 0,
+  "sourceModified": false,
+  "evidenceHashesVerified": 27,
+  "planCaseCountVerified": 10,
+  "remainingDependencies": [
+    "final iMac source review through owner",
+    "coordinator-agreed combined candidate",
+    "measurement seam for any precisely timed physical boundary",
+    "applicable execution cue"
+  ],
+  "report": "docs/reports/codex-c7-android-repair-rerun-plan-2026-10-09.md",
+  "sourceReport": "docs/reports/codex-c7-journal-durability-2026-10-09.md",
+  "readyMainMedia": false,
+  "betaReady": false
+}

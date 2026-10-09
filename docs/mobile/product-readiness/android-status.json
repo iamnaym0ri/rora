@@ -4,7 +4,7 @@
   "role": "shared application integrator (shared JS/CSS, Android native, combined candidate)",
   "stage": "2. Main (active)",
   "trackState": "C7 repair source ready for final iOS review: native durability mechanism reproduced/corrected and early Jump fixed; six scoped fixes retained. pr-10/live R1 unchanged. Revised-device acceptance and remaining C7-A owner actions pending; not Main/media or beta ready.",
-  "updatedAtUtc": "2026-10-09T17:54:37.636629Z",
+  "updatedAtUtc": "2026-10-09T18:50:26.688889Z",
   "c7WindowReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json",
   "branch": "android/phase8b-device-testing",
   "ownerDecisions": [
@@ -286,12 +286,13 @@
     "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-c7-a.json",
     "historical": {
       "W-A": "W_A_DONE 2026-10-06T16:38Z (run WA1, started 15:13:41Z on the owner's START W-A; website live, no case deferred)"
-    }
+    },
+    "latestCoordinatorDirection": "Preparation only from this update; keep pr-10/R1; no incoming-video send or watcher start"
   },
   "nextRunnableWork": [
-    "Fresh server/native watchers, explicit one-video-send cue and accepted ID/time",
-    "Grouped camera/permission, TalkBack, actual saved-file export and coordinated call",
-    "Final iOS review and explicitly revised R before affected repair reruns"
+    "Receive final iMac findings through owner and address concrete issues in the same repair batch",
+    "Validate coordinator-agreed combined candidate before exact-R build/install",
+    "Execute prepared affected physical reruns with fresh receipts in applicable named window"
   ],
   "helpersCleanup": "helper worktrees C:/rw/posts, C:/rw/a11yfix, C:/rw/history removed after merge (node_modules junctions unlinked first); owner's C:/rw/a11y untouched",
   "peerObservation": {
@@ -765,6 +766,8 @@
     "installed": false,
     "documentationHead": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
     "repairReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json",
-    "state": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW"
+    "state": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW",
+    "rerunPlan": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-rerun-plan.json",
+    "preparationState": "PREPARED_NOT_EXECUTED"
   }
 }

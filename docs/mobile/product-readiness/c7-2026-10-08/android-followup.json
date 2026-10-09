@@ -107,5 +107,13 @@
   "evidence": "docs/reports/codex-c7-journal-durability-2026-10-09-evidence/",
   "sourceDocumentationHead": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
   "supersedesProposal": "304b9d1422a7702080cb77315198cd1f681a56d1",
-  "repairReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json"
+  "repairReceipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json",
+  "rerunPreparation": {
+    "status": "PREPARED_NOT_EXECUTED",
+    "atUtc": "2026-10-09T18:50:26.688889Z",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-rerun-plan.json",
+    "sourceUnchanged": true,
+    "nextInstallation": "coordinator-agreed combined candidate",
+    "incomingVideo": "hold; no send or watcher started by this update"
+  }
 }

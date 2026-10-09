@@ -423,5 +423,12 @@
     "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json"
   },
   "handoffBoundary": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/c7-a-20261009-r2/handoff-boundary.json",
-  "repairUpdatedAtUtc": "2026-10-09T17:54:37.636629Z"
+  "repairUpdatedAtUtc": "2026-10-09T17:54:37.636629Z",
+  "repairPreparation": {
+    "atUtc": "2026-10-09T18:50:26.688889Z",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-rerun-plan.json",
+    "executed": false,
+    "incomingVideo": "hold; no send or watcher started by this update",
+    "historicalPhoto312": "closed; no repeat"
+  }
 }
