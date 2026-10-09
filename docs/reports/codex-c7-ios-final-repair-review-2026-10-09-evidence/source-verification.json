@@ -1,0 +1,11 @@
+{
+  "exactSource": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "documentationHead": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
+  "frontendTree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+  "allTenPublishedRuntimeHashesMatch": true,
+  "acquisition": "SSH rejected both existing identities; GitHub connector commit patch applied to isolated304b9d14; exact frontend Git tree verified",
+  "worktreeHEAD": "304b9d1422a7702080cb77315198cd1f681a56d1",
+  "worktreeIndexIsReconstructedSource": true,
+  "noRuntimeReviewEdits": true,
+  "deploymentGuards": false
+}

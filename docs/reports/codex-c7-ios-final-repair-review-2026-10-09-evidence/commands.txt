@@ -1,0 +1,9 @@
+Source runtime reconstructed from pinned commit patch; frontend tree hash verified.
+Working directory: /Users/josh/Projects/rora-ios-c7-final-review/rora-frontend
+Node v22.23.3 from existing cached toolchain.
+
+npx playwright test --config playwright.c7.config.ts --browser webkit --workers 1 tests/visual/native-journal-durability.spec.ts tests/visual/messages-profile-return-history.spec.ts tests/visual/messages-repick-attached.spec.ts tests/visual/startup-reconnect.spec.ts
+
+node --test src/platform/recovery.test.mjs src/platform/mediaAdmissionClient.test.mjs src/platform/nativeBoundaries.test.mjs src/main/contracts/failedSendsPersist.test.mjs src/main/contracts/messagesSendReconcile.test.mjs
+
+Copy the two saved full .local.spec.ts.txt fixtures into tests/visual with .txt removed and extra config into frontend root as playwright.review-extra.local.ts. Run each with --config playwright.review-extra.local.ts --browser webkit --workers 1 --grep "owner review:". Runtime source remains unchanged.

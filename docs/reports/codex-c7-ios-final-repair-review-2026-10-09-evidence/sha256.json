@@ -1,0 +1,20 @@
+{
+  "source-verification.json": "66765fce1af1bb17cfa69a3002ce09ac24e6ada16dd7459e07ea14ea8f9fc10f",
+  "extra-initial-harness.txt": "ee9ec5e23e0f79a6cf8b3b1cac17671a56d5a0b545fda85de3703b83f5743c7e",
+  "android-report.md": "b7da443708ccd1051071f26bbb39c14fd527631b9818f6274b6b5fbb2431be96",
+  "delete-ui-pointer-harness.txt": "bf73f2b28fd83d00019817dd86c9559b57893daa13d67551420d01aff1f6bec1",
+  "source.patch": "0230867d67871252fb1b1a257a0ab64e80f889bb776d9efb092c3c986b1f5877",
+  "c7-ios-final-delete-ui.local.spec.ts.txt": "24e43a96c9d5fc12a33e493d739f695c0ae8697f62fddae93bad2c78ba96a21b",
+  "review-receipt.json": "69d34df0750f906a3ae8fe80771b793eeca6ca8f5a2bbec97b61ed9a2fc60794",
+  "android-repair-source.json": "72937d7188339314add20150164581255cfc87bbf7f24a1c76ad751fadbdee72",
+  "c7-ios-final-extra.local.spec.ts.txt": "5b0612b391c0984e1b989d1b40cbef15a310c1115a3d84784e998fae37861003",
+  "extra-cases.ts.txt": "aceaeabdbc4c999eb06b19799005355f56f11e80536afc2c4356d13bb8e56323",
+  "extra-webkit.txt": "d52ee98946059dbfceff558ea04b55b3f7d49609d6b6e27197db0858e104897d",
+  "contracts.txt": "2cbda6f0da4319f9ea134868035513f3c9a610297aee80d2dcf4708eb7e81a63",
+  "commands.txt": "ebe139aef833d1c557ce1da3c0250cbd218eb3f0c89d3d2a693e9dc1e1cd9dea",
+  "webkit.txt": "1b18930217d1217ee002f5a2091c493c1cba015457b0ef6f7a5bc83b1e04a3dc",
+  "delete-ui-case.ts.txt": "3b7797463f50c923541fbb3619da45f687d4d53dd7f88814f0a177ccbfd71011",
+  "delete-ui-webkit.txt": "98ea43ab292b4e1499bbbad2266ef9653e5f993dbf67bb85cc13712a3b340b20",
+  "playwright.review-extra.config.ts.txt": "2710b3840ad2d0d859347b79df2bdcea7dd5334f1c8c14b8c7dc288ab7ab6bde",
+  "delete-ui-trace.zip": "4f83cacb25cf59f6f1ec400ce0e5cb1c8f3ec39ce8b8086e12e1a93705ce46d2"
+}

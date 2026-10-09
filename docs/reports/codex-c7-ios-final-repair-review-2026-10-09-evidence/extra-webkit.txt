@@ -1,0 +1,49 @@
+[2m[WebServer] [22m(node:1978) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:1980) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1980) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAILED_DELETE_WORKING_COPY {"error":{"code":"operation_storage_unavailable","message":"This device cannot save the submission safely. Your draft is kept. Free storage before trying again."},"live":null,"second":{"state":"none"},"draft":{"text":"","files":[]},"posts":0}
+FAILED_DELETE_REOPENED {"v":1,"id":"synthetic-operation","at":1791571957683,"attempts":0,"state":"pending","kind":"main_message","endpoint":"/synthetic","snapshot":{"fields":{"text":"original intent"},"files":[{"digest":"original-digest"}]}}
+  ✘  1 [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation (3.0s)
+(node:1998) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1998) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:288:51 › owner review: native gate blocked settles and draft failure has visible feedback (3.2s)
+  ✓  3 [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:288:51 › owner review: native gate migration-abort settles and draft failure has visible feedback (659ms)
+
+
+  1) [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation 
+
+    Error: Failed durable removal must not turn the original operation into none
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m"synthetic-operation"[39m
+    Received: [31mundefined[39m
+
+      283 |   const reopened=await page.evaluate(()=>window.journal.actions.get(1,'thread'));
+      284 |   console.log('FAILED_DELETE_REOPENED',JSON.stringify(reopened));
+    > 285 |   expect(result.live?.id,'Failed durable removal must not turn the original operation into none').toBe('synthetic-operation');
+          |                                                                                                   ^
+      286 | });
+      287 |
+      288 | for(const fault of ['blocked','migration-abort']) test(`owner review: native gate ${fault} settles and draft failure has visible feedback`,async({page})=>{
+        at /Users/josh/Projects/rora-ios-c7-final-review/rora-frontend/tests/visual/c7-ios-final-extra.local.spec.ts:285:99
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-review-extra/c7-ios-final-extra.local-o-18fda-tionable-original-operation-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-review-extra/c7-ios-final-extra.local-o-18fda-tionable-original-operation-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation 
+  2 passed (13.6s)

@@ -1,0 +1,65 @@
+[2m[WebServer] [22m(node:2044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2046) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2046) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [webkit] › tests/visual/c7-ios-final-delete-ui.local.spec.ts:172:1 › owner review: failed durable removal gives visible feedback and keeps recovery actionable (1.0m)
+
+
+  1) [webkit] › tests/visual/c7-ios-final-delete-ui.local.spec.ts:172:1 › owner review: failed durable removal gives visible feedback and keeps recovery actionable 
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('.main-chat-row.is-failed').locator('details.rora-msg-actions > summary')[22m
+    [2m    - locator resolved to <summary aria-haspopup="menu" aria-controls="_r_5_" title="Message actions" aria-label="Message actions" class="rora-msg-actions-trigger">…</summary>[22m
+    [2m  - attempting click action[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="main-chat-row-meta">…</div> from <div class="main-chat-row-body">…</div> subtree intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m    - waiting 20ms[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is visible, enabled and stable[22m
+    [2m      - scrolling into view if needed[22m
+    [2m      - done scrolling[22m
+    [2m      - <div class="main-chat-row-meta">…</div> from <div class="main-chat-row-body">…</div> subtree intercepts pointer events[22m
+    [2m    - retrying click action[22m
+    [2m      - waiting 100ms[22m
+    [2m    93 × waiting for element to be visible, enabled and stable[22m
+    [2m       - element is visible, enabled and stable[22m
+    [2m       - scrolling into view if needed[22m
+    [2m       - done scrolling[22m
+    [2m       - <div class="main-chat-row-meta">…</div> from <div class="main-chat-row-body">…</div> subtree intercepts pointer events[22m
+    [2m     - retrying click action[22m
+    [2m       - waiting 500ms[22m
+
+
+      179 |  await page.evaluate(()=>{const original=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...args){const tx=original.apply(this,args);if(args[1]==='readwrite')queueMicrotask(()=>tx.abort());return tx;};});
+      180 |  const row=page.locator('.main-chat-row.is-failed');
+    > 181 |  await row.locator('details.rora-msg-actions > summary').click();
+          |                                                          ^
+      182 |  await page.getByRole('menuitem',{name:'Remove from this phone',exact:true}).click();
+      183 |  await page.getByRole('menuitem',{name:'Confirm: Remove from this phone',exact:true}).click();
+      184 |  await page.waitForTimeout(800);
+        at /Users/josh/Projects/rora-ios-c7-final-review/rora-frontend/tests/visual/c7-ios-final-delete-ui.local.spec.ts:181:58
+
+    Error Context: output/playwright/c7-review-extra/c7-ios-final-delete-ui.loc-51681-d-keeps-recovery-actionable-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-review-extra/c7-ios-final-delete-ui.loc-51681-d-keeps-recovery-actionable-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-review-extra/c7-ios-final-delete-ui.loc-51681-d-keeps-recovery-actionable-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [webkit] › tests/visual/c7-ios-final-delete-ui.local.spec.ts:172:1 › owner review: failed durable removal gives visible feedback and keeps recovery actionable 

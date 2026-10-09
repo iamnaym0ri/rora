@@ -1,0 +1,120 @@
+[2m[WebServer] [22m(node:1798) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:1804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAILED_DELETE_WORKING_COPY {"error":{"code":"operation_storage_unavailable","message":"This device cannot save the submission safely. Your draft is kept. Free storage before trying again."},"live":null,"second":{"state":"none"},"draft":{"text":"","files":[]},"posts":0}
+FAILED_DELETE_REOPENED {"v":1,"id":"synthetic-operation","at":1791571904610,"attempts":0,"state":"pending","kind":"main_message","endpoint":"/synthetic","snapshot":{"fields":{"text":"original intent"},"files":[{"digest":"original-digest"}]}}
+  ✘  1 [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation (2.9s)
+(node:1821) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1821) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:288:51 › owner review: native gate blocked settles and draft failure has visible feedback (10.0s)
+(node:1885) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1885) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:288:51 › owner review: native gate migration-abort settles and draft failure has visible feedback (6.4s)
+
+
+  1) [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation 
+
+    Error: Failed durable removal must not turn the original operation into none
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m"synthetic-operation"[39m
+    Received: [31mundefined[39m
+
+      283 |   const reopened=await page.evaluate(()=>window.journal.actions.get(1,'thread'));
+      284 |   console.log('FAILED_DELETE_REOPENED',JSON.stringify(reopened));
+    > 285 |   expect(result.live?.id,'Failed durable removal must not turn the original operation into none').toBe('synthetic-operation');
+          |                                                                                                   ^
+      286 | });
+      287 |
+      288 | for(const fault of ['blocked','migration-abort']) test(`owner review: native gate ${fault} settles and draft failure has visible feedback`,async({page})=>{
+        at /Users/josh/Projects/rora-ios-c7-final-review/rora-frontend/tests/visual/c7-ios-final-extra.local.spec.ts:285:99
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-review-extra/c7-ios-final-extra.local-o-18fda-tionable-original-operation-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-review-extra/c7-ios-final-extra.local-o-18fda-tionable-original-operation-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:288:51 › owner review: native gate blocked settles and draft failure has visible feedback 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('keep this caption')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('keep this caption')[22m
+
+
+      303 |   </script>`}));
+      304 |   await page.goto('/__gate_failure');await page.getByRole('button',{name:'Change draft'}).click();
+    > 305 |   await expect(page.getByText('keep this caption')).toBeVisible();
+          |                                                     ^
+      306 |   await expect(page.getByText('This draft cannot be saved on this device. Keep this screen open or copy your text.')).toBeVisible();
+      307 | });
+      308 |
+        at /Users/josh/Projects/rora-ios-c7-final-review/rora-frontend/tests/visual/c7-ios-final-extra.local.spec.ts:305:53
+
+    Error Context: output/playwright/c7-review-extra/c7-ios-final-extra.local-o-7c51c-ailure-has-visible-feedback-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-review-extra/c7-ios-final-extra.local-o-7c51c-ailure-has-visible-feedback-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-review-extra/c7-ios-final-extra.local-o-7c51c-ailure-has-visible-feedback-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:288:51 › owner review: native gate migration-abort settles and draft failure has visible feedback 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('keep this caption')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('keep this caption')[22m
+
+
+      303 |   </script>`}));
+      304 |   await page.goto('/__gate_failure');await page.getByRole('button',{name:'Change draft'}).click();
+    > 305 |   await expect(page.getByText('keep this caption')).toBeVisible();
+          |                                                     ^
+      306 |   await expect(page.getByText('This draft cannot be saved on this device. Keep this screen open or copy your text.')).toBeVisible();
+      307 | });
+      308 |
+        at /Users/josh/Projects/rora-ios-c7-final-review/rora-frontend/tests/visual/c7-ios-final-extra.local.spec.ts:305:53
+
+    Error Context: output/playwright/c7-review-extra/c7-ios-final-extra.local-o-06491-ailure-has-visible-feedback-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-review-extra/c7-ios-final-extra.local-o-06491-ailure-has-visible-feedback-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-review-extra/c7-ios-final-extra.local-o-06491-ailure-has-visible-feedback-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:267:1 › owner review: failed cancellation checkpoint retains an actionable original operation 
+    [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:288:51 › owner review: native gate blocked settles and draft failure has visible feedback 
+    [webkit] › tests/visual/c7-ios-final-extra.local.spec.ts:288:51 › owner review: native gate migration-abort settles and draft failure has visible feedback 

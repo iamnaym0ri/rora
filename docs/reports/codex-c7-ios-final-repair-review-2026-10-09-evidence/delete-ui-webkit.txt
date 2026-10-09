@@ -1,0 +1,48 @@
+[2m[WebServer] [22m(node:2103) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2105) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2105) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+DELETE_UI_FAILURE {"errors":["Error: This device cannot save the submission safely. Copy your text and free storage before trying again."],"working":{"v":1,"rows":[]},"feedback":false,"sends":[]}
+  ✘  1 [webkit] › tests/visual/c7-ios-final-delete-ui.local.spec.ts:172:1 › owner review: failed durable removal gives visible feedback and keeps recovery actionable (11.5s)
+
+
+  1) [webkit] › tests/visual/c7-ios-final-delete-ui.local.spec.ts:172:1 › owner review: failed durable removal gives visible feedback and keeps recovery actionable 
+
+    Error: Deletion failure must be handled rather than an unhandled promise rejection
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "Error: This device cannot save the submission safely. Copy your text and free storage before trying again.",[39m
+    [31m+ ][39m
+
+      185 |  const result=await page.evaluate(()=>({working:JSON.parse(localStorage.getItem('rora.recovery.v1')),text:document.body.innerText}));
+      186 |  console.log('DELETE_UI_FAILURE',JSON.stringify({errors,working:result.working,feedback:/cannot save|couldn.t.*remov|could not.*remov|storage.*unavailable/i.test(result.text),sends:traffic.sends}));
+    > 187 |  expect(errors,'Deletion failure must be handled rather than an unhandled promise rejection').toEqual([]);
+          |                                                                                               ^
+      188 |  expect(result.text).toMatch(/cannot save|couldn.t.*remov|could not.*remov|storage.*unavailable/i);
+      189 | });
+      190 |
+        at /Users/josh/Projects/rora-ios-c7-final-review/rora-frontend/tests/visual/c7-ios-final-delete-ui.local.spec.ts:187:95
+
+    Error Context: output/playwright/c7-review-extra/c7-ios-final-delete-ui.loc-51681-d-keeps-recovery-actionable-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-review-extra/c7-ios-final-delete-ui.loc-51681-d-keeps-recovery-actionable-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-review-extra/c7-ios-final-delete-ui.loc-51681-d-keeps-recovery-actionable-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [webkit] › tests/visual/c7-ios-final-delete-ui.local.spec.ts:172:1 › owner review: failed durable removal gives visible feedback and keeps recovery actionable 

@@ -1,59 +1,47 @@
 {
   "schema": "rora-c7-ios-repair-review/1",
-  "recorded_at_utc": "2026-10-09T17:15:26.890450+00:00",
-  "status": "REVIEW_BLOCKER_REQUIRES_ANDROID_TRIAGE",
-  "reviewed_source": "304b9d1422a7702080cb77315198cd1f681a56d1",
-  "frontend_tree": "18912a892af9fc0433164c8a7371fbb54f845fdd",
+  "recorded_at_utc": "2026-10-09T18:56:43.082109+00:00",
+  "status": "BLOCKED",
+  "reviewed_source": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "frontend_tree": "0af69dc6af60398303c65d80261fd666a7bc848e",
+  "documentation_head": "b217a27f0d0c2f400be68d08c7680a3fc1808e07",
+  "supersedes_review_source": "304b9d1422a7702080cb77315198cd1f681a56d1",
   "installed_R": "b4642c052118e47f296f9373b494e0deb673d1ae",
   "installed_revision": 1,
   "installation_unchanged": true,
+  "physical_ios_proof": "PENDING",
   "live_tests_performed": false,
   "shared_runtime_edited": false,
-  "existing_webkit_cases": {
-    "passed": 21,
-    "failed": 0
+  "checks": {
+    "contracts_passed": 63,
+    "supplied_webkit_passed": 36,
+    "additional_gate_feedback_passed": 2,
+    "failed_delete_checkpoint": "REPRODUCED",
+    "main_delete_error_feedback": "UNHANDLED_REJECTION_NO_VISIBLE_FEEDBACK"
   },
-  "recovery_contract_cases": {
-    "passed": 56,
-    "failed": 0
-  },
-  "new_finding": {
-    "id": "IOS-REVIEW-EARLY-JUMP",
-    "owner": "Android via coordinator",
-    "trigger": "Jump to latest immediately after Back to a restored older reading position",
-    "observed_distance_from_bottom_px": 7515,
-    "normal_motion_corrected_case": {
-      "passed": 0,
-      "failed": 1
-    },
-    "reduced_motion_repetitions": {
-      "passed": 1,
-      "failed": 1
-    },
-    "physical_reproduced": false,
-    "source_repair_made": false,
-    "accepted_C_normal_motion_comparison": {
-      "passed": 2,
-      "failed": 0,
-      "source": "f489267a4a880f18618bd6e473f41e50339fa352"
+  "closed_local_findings": [
+    "IOS-REVIEW-EARLY-JUMP"
+  ],
+  "blockers": [
+    {
+      "id": "IOS-REVIEW-DELETE-CHECKPOINT",
+      "owner": "Android via coordinator",
+      "source": [
+        "rora-frontend/src/platform/reliableActions.js:32",
+        "rora-frontend/src/platform/reliableActions.js:143",
+        "rora-frontend/src/main/messages/MessagesSection.jsx:3159"
+      ],
+      "reproducer": "Strict deletion transaction abort after working-copy removal; live operation null, next remove none, original pending operation restored from IndexedDB after reopen. Main UI unhandled rejection/no feedback.",
+      "http_message_sends": 0
     }
-  },
-  "journal_persistence": {
-    "state": "UNRESOLVED_ANDROID_LED",
-    "ios_path_same_as_R": true,
-    "native_commit_acknowledgement_present": false,
-    "ios_abrupt_stop_failure_reproduced": false,
-    "failing_android_operation": "0947aa67",
-    "comparison_operation": "20dcb1ce"
-  },
-  "carried_photo_case": {
-    "message": 312,
-    "operation_prefix": "7cd04a94",
-    "event": 1917,
-    "status": "PASS_PER_COORDINATOR_NATIVE_IDENTITY_TAP_THREAD_DECODE",
-    "banner_sound_vibration_certified": false
-  },
-  "incoming_video": "NOT_CERTIFIED_BY_THIS_REVIEW",
-  "next_candidate_authorized": false,
-  "report": "docs/reports/codex-c7-ios-repair-review-2026-10-09.md"
+  ],
+  "scope_limits": [
+    "Desktop WebKit is not physical iPhone proof",
+    "Website durability unchanged",
+    "Channel Hub synchronous dispatch not certified",
+    "Broader Verse durability later acceptance"
+  ],
+  "report": "docs/reports/codex-c7-ios-final-repair-review-2026-10-09.md",
+  "evidence": "docs/reports/codex-c7-ios-final-repair-review-2026-10-09-evidence",
+  "candidate_assembly_ready": false
 }
