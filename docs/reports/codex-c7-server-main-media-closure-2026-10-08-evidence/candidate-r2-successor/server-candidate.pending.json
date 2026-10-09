@@ -199,5 +199,7 @@
   "integration_merge_parents": [
     "a518b75b29afeea7e2f56b373005fdd0dc20d0c6",
     "caf423b2f4fd4d6ab202467500c793b26f311a9c"
-  ]
+  ],
+  "historical_preparation_snapshot": true,
+  "superseded_by_ready_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json"
 }

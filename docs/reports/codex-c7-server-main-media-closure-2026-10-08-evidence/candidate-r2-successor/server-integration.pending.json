@@ -120,5 +120,7 @@
   "incoming_video_54_to_30": "NOT_RUN",
   "A9": "PREPARATION_ONLY_OWNER_IDENTITIES_ORIGINALS_AUTHORITY_REMAIN",
   "report": "docs/reports/codex-c7-server-repair-successor-2026-10-09.md",
-  "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/"
+  "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/",
+  "historical_preparation_snapshot": true,
+  "superseded_by_ready_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json"
 }

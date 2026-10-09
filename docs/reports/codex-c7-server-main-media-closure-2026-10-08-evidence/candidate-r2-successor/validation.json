@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-integration-validation/1",
   "recorded_at_utc": "2026-10-09T19:48:38.015958+00:00",
-  "status": "SERVER_AND_IOS_CHECKS_PASS_OWNER_RELAY_PENDING",
+  "status": "PASS",
   "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
   "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
   "build_and_browser_source": "b582cb6bd2cd0919a4bc2736e5cd779cd8468440",
@@ -144,8 +144,8 @@
     "frontend_tree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
     "blockers": [],
     "source_hashes_verified": 7,
-    "owner_relay_received": false,
-    "owner_relay_status": "PENDING_AS_REQUIRED_BY_CURRENT_COORDINATOR_INSTRUCTION",
+    "owner_relay_received": true,
+    "owner_relay_status": "SATISFIED",
     "physical_acceptance_pending": true,
     "snapshot": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/ios-final-review.json",
     "source_proof": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/ios-source-verification.json",
@@ -156,9 +156,12 @@
       "contracts_passed": 75,
       "failed_delete_checkpoint": "CLOSED_FOR_SOURCE_REVIEW",
       "main_delete_error_feedback": "PASS"
-    }
+    },
+    "relay_recorded_at_utc": "2026-10-09T19:56:48.421677+00:00"
   },
   "production_changes": 0,
   "collectors_started": 0,
-  "independent_sends": 0
+  "independent_sends": 0,
+  "candidate_ready": true,
+  "publication_gate": "SATISFIED_BY_OWNER_RELAY"
 }

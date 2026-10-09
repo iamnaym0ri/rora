@@ -1,0 +1,16 @@
+{
+  "recorded_at_utc": "2026-10-09T19:56:48.421677+00:00",
+  "source": "Explicit coordinator injection in this conversation",
+  "reviewed_client": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "client_frontend_tree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
+  "ios_review_sha": "fa7ffa1ba6f0d05cfb294c2de3771b2703b07ca3",
+  "status": "MATCHING_FINAL_IOS_PASS_RELAYED",
+  "closed_findings": [
+    "IOS-REVIEW-DELETE-CHECKPOINT"
+  ],
+  "authorized_action": "Finish and publish ready revision-2 combined candidate on server/c7-main-media-closure",
+  "deployment_authorized": false,
+  "main_advancement_authorized": false,
+  "collector_or_live_send_authorized": false,
+  "physical_acceptance": "PENDING"
+}

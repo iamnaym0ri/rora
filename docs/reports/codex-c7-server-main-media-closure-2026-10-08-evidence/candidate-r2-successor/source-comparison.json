@@ -411,7 +411,7 @@
     "admin portal",
     "all other services"
   ],
-  "publication_gate": "Owner-relayed final iMac PASS for this exact replacement source; R1 remains current until publication",
+  "publication_gate": "SATISFIED_BY_MATCHING_IOS_PASS_AND_EXPLICIT_OWNER_RELAY",
   "initial_clean_merge_source": "b582cb6bd2cd0919a4bc2736e5cd779cd8468440",
   "initial_clean_merge_tree": "8501b8cf015a9d7a1d3ebed7c990a4ee9550fce2",
   "combined_src_tree": "07b8980bd807c08a1f555d025332af160a26fe51",
@@ -428,5 +428,7 @@
   "integration_merge_parents": [
     "a518b75b29afeea7e2f56b373005fdd0dc20d0c6",
     "caf423b2f4fd4d6ab202467500c793b26f311a9c"
-  ]
+  ],
+  "final_verified_at_utc": "2026-10-09T19:56:48.421677+00:00",
+  "evidence_hashes_verified_before_finalization": 26
 }

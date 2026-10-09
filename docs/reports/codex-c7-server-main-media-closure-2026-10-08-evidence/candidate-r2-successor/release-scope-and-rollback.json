@@ -108,11 +108,12 @@
   "deployments_triggered": 0,
   "main_advanced": false,
   "release_gates": [
-    "Owner-relayed matching final iMac PASS for caf423b2f4fd4d6ab202467500c793b26f311a9c before ready candidate publication",
-    "both fresh candidate revision2 install/preflight receipts and affected physical reruns",
-    "owner-confirmed release scope and coordinated window; no active device window",
-    "fresh production currency/source/guards/rollback readback before any release"
+    "both fresh revision-2 R/C/frontend-tree installation/preflight receipts with preserved data/signing",
+    "explicit coordinator authorization for the exact release and coordinated window; no active device test window",
+    "fresh production currency, source/configuration, deployment-guard and rollback checks before release",
+    "affected physical acceptance under separately coordinated windows; publication does not start them"
   ],
-  "candidate_status": "CHECKS_PASS_OWNER_RELAY_PENDING",
-  "scope_requires_corrected_source_diff": false
+  "candidate_status": "C7_RELEASE_CANDIDATE_READY",
+  "scope_requires_corrected_source_diff": false,
+  "candidate_publication_authorized": true
 }

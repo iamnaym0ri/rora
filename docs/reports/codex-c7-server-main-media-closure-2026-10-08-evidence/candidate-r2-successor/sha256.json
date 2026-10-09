@@ -35,6 +35,10 @@
     "bytes": 6539,
     "sha256": "c17596467c2582e3e119f2c2d16495aa1bdf706e4e9aa5b658a41602757b4f8b"
   },
+  "coordinator-review-relay.json": {
+    "bytes": 705,
+    "sha256": "3c16d6295b58176a40a94bff26353536f0a5cea9a97793c92ba15e01aa9f7950"
+  },
   "eslint.log": {
     "bytes": 0,
     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -42,6 +46,10 @@
   "full-diff-name-status.txt": {
     "bytes": 24403,
     "sha256": "8f5b323f39805c32125adcf0393d096c1bca8e6b1dafc93ea8db6445ea766ddc"
+  },
+  "historical-server-repair-prepared.json": {
+    "bytes": 12161,
+    "sha256": "9afd1eefb3c62f87951f37cb72c4ff06e2de1a78c9f12a7042f83835b4e909ef"
   },
   "ios-final-review.json": {
     "bytes": 1721,
@@ -72,28 +80,32 @@
     "sha256": "b7f8897ab4b0a2ce8cd97751ee49ce64e1342083a264e90b56c6d33b4299f09c"
   },
   "release-scope-and-rollback.json": {
-    "bytes": 4929,
-    "sha256": "3bb92c42f8190df8c4d28d3b369faba54dae6b0a3408874f721467f0f05a289d"
+    "bytes": 5017,
+    "sha256": "6d3b0492d2d615aedb26f7e40b5583709e494e8ef6729da106acb088d0876437"
+  },
+  "server-candidate.json": {
+    "bytes": 11726,
+    "sha256": "58b35721a46d5765c0da5c86cb7c6a1911929e88f794c5564eab7d62713d1e25"
   },
   "server-candidate.pending.json": {
-    "bytes": 8759,
-    "sha256": "00d481ff1193f8fddfa9fa63862e21d1ebc3700b1dc399d986e28dcd72017bce"
+    "bytes": 8904,
+    "sha256": "90195a3a17ce798f490c8301b95df2205bd10ebaa5990005226811caa3893602"
   },
   "server-integration.pending.json": {
-    "bytes": 5923,
-    "sha256": "2e3bc0492a73703193d75b684adfdc2240c6c871211d50ec1c999d9ab99eafa2"
+    "bytes": 6068,
+    "sha256": "352a3d25e279d33771bc47686ed91921fea8cbf8b92e0e1dac113b69bf4a46df"
   },
   "source-comparison.json": {
-    "bytes": 32723,
-    "sha256": "f2d3ad1d238291e2a8d51e13320bb462a7ffe9e274eaa35d366be3fb346e17cc"
+    "bytes": 32794,
+    "sha256": "ba22c288e9da0a1eeaaa45f5e47979a249f1ce77b8bd04efd77181ce991dc39c"
   },
   "syntax.json": {
     "bytes": 869,
     "sha256": "91c4ff02366ad99334f915ca59a26818c95d950f8d17400f9eb745042697777e"
   },
   "validation.json": {
-    "bytes": 5934,
-    "sha256": "824ccacee9bb3b9192ee9b5ba4a72941539068bbb10684881e95db8f961ab20a"
+    "bytes": 5988,
+    "sha256": "d78acd743864fdd164bee55b81a4ae78551fac94847840fec4347dde33fb579e"
   },
   "vercel-readback.json": {
     "bytes": 1669,
