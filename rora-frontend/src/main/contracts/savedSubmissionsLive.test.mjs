@@ -36,7 +36,7 @@ test("one that is gone or has moved on since the render is left alone", () => {
 });
 
 test("the decisions after it still use the live row", () => {
-  assert.match(effect, /if \(row\.state === "confirmed"\)/);
-  assert.match(effect, /if \(row\.state === "remove_pending"\)/);
+  assert.match(effect, /if \(row\.state === "confirmed" && !row\.removal\)/);
+  assert.match(effect, /if \(row\.removal \|\| row\.state === "remove_pending"\)/);
   assert.match(effect, /if \(row\.state === "failed"\)/);
 });
