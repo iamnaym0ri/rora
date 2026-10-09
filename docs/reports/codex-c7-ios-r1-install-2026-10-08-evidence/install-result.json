@@ -1,0 +1,11 @@
+{
+  "recordedAtUtc": "2026-10-09T00:33:56.729628+00:00",
+  "installWindowUtc": {
+    "start": "2026-10-09T00:29:44Z",
+    "completedBy": "2026-10-09T00:30:04Z"
+  },
+  "outcome": "success",
+  "bundleId": "com.rorasocial.app",
+  "installationURL": "file:///private/var/containers/Bundle/Application/D9F60C86-D4C0-48C8-8833-4224ACB222BC/App.app/",
+  "mode": "devicectl in-place install; no uninstall or app data deletion"
+}

@@ -1,0 +1,61 @@
+{
+  "atUtc": "2026-10-09T00:27:15.351739+00:00",
+  "generatedFile": "rora-frontend/ios/App/CapApp-SPM/Package.swift",
+  "reason": "cap sync resolves node_modules symlink to dependency cache path",
+  "onlyDependencyPathsChanged": true,
+  "allPathsResolveToSamePackages": {
+    "CapacitorApp": {
+      "sameResolvedDirectory": true,
+      "version": "8.1.1"
+    },
+    "CapacitorBrowser": {
+      "sameResolvedDirectory": true,
+      "version": "8.0.4"
+    },
+    "CapacitorCamera": {
+      "sameResolvedDirectory": true,
+      "version": "8.0.2"
+    },
+    "CapacitorFilesystem": {
+      "sameResolvedDirectory": true,
+      "version": "8.1.3"
+    },
+    "CapacitorPushNotifications": {
+      "sameResolvedDirectory": true,
+      "version": "8.1.2"
+    },
+    "CapacitorShare": {
+      "sameResolvedDirectory": true,
+      "version": "8.0.2"
+    }
+  },
+  "runtimeSourceEdited": false,
+  "otherRootsEqualProduction": [
+    ".claude",
+    ".codex",
+    ".devcontainer",
+    ".gitattributes",
+    ".github",
+    ".gitignore",
+    ".nvmrc",
+    ".playwright-cli",
+    ".secret-scanner-allowlist.json",
+    ".vscode",
+    "AGENTS.md",
+    "GEMINI.md",
+    "Rora Vault",
+    "aestheticBuilder",
+    "archives",
+    "embed-worker",
+    "infra",
+    "package-lock.json",
+    "package.json",
+    "parking3.md",
+    "rora-admin-portal",
+    "rora-landing",
+    "rora-waitlist",
+    "scripts",
+    "supabase",
+    "tools"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "atUtc": "2026-10-09T00:25:26.751243+00:00",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+  "candidate_revision": 1,
+  "receiptHead": "64b98f8d1aaa9bc59257a5473eb38c6aae56f2b5",
+  "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+  "candidateTree": "07fe593a999b2867a0dabdadf2ffbd128863cc29",
+  "backendAndSharedEqualPreparedServer": true,
+  "fixAncestorsVerified": [
+    "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+    "fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2",
+    "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
+    "cbac8e1b28b888930687a1b87c811b4bb328695f",
+    "f489267a4a880f18618bd6e473f41e50339fa352",
+    "20bfa8ee84015f12acb9e9d12c5463cedadefbb4",
+    "5099ed3117d63ce134b01a2e9e20557b58fcc37a",
+    "56f7d3628913eec0e0607893861afc0d0c9b6441",
+    "5ccc719f0240235c1ae0224c004bc6d3cf019723",
+    "d027602926cd4e0e378eb6b74635aa2eca6b71c9"
+  ],
+  "guards": false,
+  "legalBindings": 306,
+  "legalMismatches": 0,
+  "carryForwardReview": "56 local checks including three Swift suites and seven WebKit cases on exact same C/frontend tree; no rerun needed",
+  "buildHelperUnchanged": true
+}

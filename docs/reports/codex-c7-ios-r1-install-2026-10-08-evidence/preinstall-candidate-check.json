@@ -1,0 +1,10 @@
+{
+  "atUtc": "2026-10-09T00:29:31.882640+00:00",
+  "receiptHead": "64b98f8d1aaa9bc59257a5473eb38c6aae56f2b5",
+  "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "candidate_revision": 1,
+  "current": true,
+  "archiveWebEqualsDebug": true,
+  "archiveNoDebugDylibs": true,
+  "sameDevelopmentSigner": true
+}

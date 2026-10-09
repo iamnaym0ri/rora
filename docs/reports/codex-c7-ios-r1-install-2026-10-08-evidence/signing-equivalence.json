@@ -1,0 +1,15 @@
+{
+  "atUtc": "2026-10-09T00:29:04.467109+00:00",
+  "matchesT2": {
+    "app": {
+      "sameCertificate": true,
+      "sameEntitlements": true,
+      "sameBundleId": true
+    },
+    "extension": {
+      "sameCertificate": true,
+      "sameEntitlements": true,
+      "sameBundleId": true
+    }
+  }
+}

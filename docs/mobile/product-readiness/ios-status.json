@@ -2,14 +2,14 @@
   "schema": "rora-product-readiness-status/1",
   "track": "ios",
   "role": "iOS native, signing/build and iPhone evidence (not an integrator of shared code)",
-  "stage": "2. Main (active): C7 preparation; T2 preserved",
-  "trackState": "Android C reviewed: recovery guards intact, 56 focused local checks including three Swift suites and 7 WebKit checks pass. T2 retained; waiting for current server-candidate.json. Historical A1 and iPhone A7 closed by server correlation; Android A7 inconclusive. Live acceptance still gated.",
-  "updatedAtUtc": "2026-10-09T00:10:38.993672+00:00",
+  "stage": "2. Main (active): C7 R revision1 installed; live acceptance gated",
+  "trackState": "Exact R b4642c05 revision1 Debug installed in place, matching development-signed Release archive verified. Account28 and recovery/binding/tap storage preserved; 159 installed web assets match. Production remains ae721153; live window tests not run.",
+  "updatedAtUtc": "2026-10-09T00:35:29.205482+00:00",
   "branch": "ios/phase-8b-device-testing",
   "codeTip": {
     "sha": "eea19e8e9cf659d5642b5db2f75cfd9e3abfa6d8",
     "tree": "8df9c0568255a602c3b7ec07c4c7d018864c1100",
-    "what": "Merge of F-I1/F-I2 over C6; non-docs = 301af7af + 8ad79de3 + 36ccf3da. iPhone runs T2 built from f52d048fb80a85535b8b6c3ec9c835a4e1bc8aff; container and loaded entry reverified 2026-10-08.",
+    "what": "Report branch retains its historical runtime source; installed source is exact R b4642c052118e47f296f9373b494e0deb673d1ae built in isolated worktree. Use c7Install/ios-install.json for current installed provenance.",
     "tested": {
       "test:account-state": "271/271",
       "test:mobile": "205/205",
@@ -34,7 +34,7 @@
       "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e"
     },
     "serverObserved": {
-      "release": "Production ae721153 last health-verified during orientation; F-MW2/exhausted-retry correction undeployed per coordinator. C7 branch now 3b67b05ef3e5eb3594b8e59f48c89601d169df59 with preparation receipt only.",
+      "release": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f in live health at2026-10-09T00:30:04Z; C7 server fixes not live.",
       "receipt": "relayed by the owner: window 22:23-22:37Z, migrations 01-15 105/105, worker/API/dispatcher ae721153, website dpl_H1ZQw9r6Ko7zJHc9CN4foKKh89pi (C6 client)",
       "fmw2": {
         "state": "IMPLEMENTED_TESTED_UNDEPLOYED; live phone verification pending combined C7 release",
@@ -42,6 +42,12 @@
         "implementationSha": "fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2",
         "report": "origin/server/f-mw2-admission-reads:docs/reports/f-mw2-admission-read-fix-2026-10-08.md",
         "verification": "Server reports 93 affected tests and 2 legal guards passed; 306 bindings match. Not rerun by iOS."
+      },
+      "candidate": {
+        "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+        "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+        "candidate_revision": 1,
+        "receiptHead": "64b98f8d1aaa9bc59257a5473eb38c6aae56f2b5"
       }
     },
     "rejected": []
@@ -54,22 +60,36 @@
   ],
   "installed": {
     "iphone": {
-      "device": "iPhone 11 (iPhone12,1), iOS 27.0 (24A437), Developer Mode, paired, USB",
-      "build": "T2 test build (Debug) from iOS f52d048f = C6 301af7af + 8ad79de3 + 36ccf3da",
-      "installedUtc": "2026-10-08T05:14:53Z",
-      "bundleContainer": "42E164D3-6104-4B61-A65E-A2D599956BFC",
-      "App": "9e6e77d0914603154ffa0492fa8956ac594c672a0daab23e4b68cbe9aa5d64bd",
-      "NSE": "2b1e57e327d2b3dfd85a773290e25f4c46a2d4e314e3d01215b9f0a3973d342b",
-      "webManifest": "159 files fee541646fdd962fafc7930e93ea7e3ba7d58665fb5b3158fed4b37718806026",
+      "device": "iPhone11 (iPhone12,1), iOS27.0(24A437), USB",
+      "build": "C7 revision1 Debug",
+      "sourceSha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+      "frontendTree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+      "installedUtcWindow": {
+        "start": "2026-10-09T00:29:44Z",
+        "completedBy": "2026-10-09T00:30:04Z"
+      },
+      "bundleContainer": "D9F60C86-D4C0-48C8-8833-4224ACB222BC",
+      "App": "a6252d46665d4a4b0c74c8144a268033dc5cde6f60baa99cbb415d305de66e85",
+      "NSE": "6780996d92566865a35c4fb41b27425527b1026bb7af0669711e8a338a2f9a10",
+      "webManifest": {
+        "files": 159,
+        "sha256": "c3872537b10e231540c73718fea5433224b0b52710fa744528280ea46c69f4b3"
+      },
       "dataKept": true,
-      "previous": "C6 2340e6d1 installed 2026-10-07T22:45:31Z (bundle 99537821-…)"
+      "previous": "T2 f52d048f in container42E164D3-6104-4B61-A65E-A2D599956BFC; archived historical proof retained"
     },
     "releaseArchive": {
-      "source": "2340e6d1",
-      "App": "8ff9ba6543ea3aae31a79544f8d9e99399fc4a1bfd68de0b58a85ab07703749e",
-      "NSE": "f04f93778e49edc9eb4da678ccd24d36a4812340f914fac836692d99b015d407",
-      "webManifest": "Historical C6 archive matches C6 Debug, NOT installed T2; T2 has no Release archive.",
-      "signing": "Apple Development (build proof)"
+      "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "candidate_revision": 1,
+      "path": "/Users/josh/Projects/rora-ios-c7-r1/rora-frontend/ios/build/c7-r1-b4642c05-release.xcarchive",
+      "App": "24c387c1168679adbeb20038a94c4524efe3aaf73b736acfc0c38d9c52478ec1",
+      "NSE": "d28593079e5465d042ef66bc976075704698f36ee7f9a7b2fa522f587c558f4f",
+      "webManifest": {
+        "files": 159,
+        "sha256": "c3872537b10e231540c73718fea5433224b0b52710fa744528280ea46c69f4b3"
+      },
+      "signing": "Apple Development, same certificate as installed Debug; not distribution"
     }
   },
   "contracts": {
@@ -117,10 +137,10 @@
   ],
   "testWindow": {
     "active": "none",
-    "next": "Verify current server-candidate.json, build exact R, archive/install in place and publish ios-install.json; live tests only after C7_LIVE and owner cue.",
-    "acknowledgement": "Read-only preparation completed; no restart watcher or traffic collector armed."
+    "next": "After C7_LIVE and named owner cue, run physical combined-R recovery and remaining W-I/W-S/W-M/media cases.",
+    "acknowledgement": "No watcher or traffic collector; no live sends/account changes/moderation tests."
   },
-  "matchingSource": "Installed phones still differ: iPhone T2, Android pr-9. Combined C f489267a is reviewed but NOT installed; awaiting R.",
+  "matchingSource": "iPhone now exact R revision1 with frontend C; Android install status not claimed here. Website/backend still production ae721153. Cross-device installed parity requires Android receipt.",
   "fixtures": {
     "created": [
       "block relation 28->54 at 23:00:4xZ (profile UI)"
@@ -133,9 +153,8 @@
     ]
   },
   "nextRunnableWork": [
-    "On current server-candidate.json, verify R/C/revision and included fixes; build/archive exact R and install in place without waiting for Android installation.",
-    "Publish ios-install.json after preserved account/data/identity/origin and artifact verification.",
-    "After C7_LIVE and named owner cue, execute physical combined recovery and remaining W-I/W-S/W-M/media cases."
+    "Publish C7_IOS_INSTALLED receipt on guarded iOS branch.",
+    "After current C7_LIVE and named owner cue, execute physical recovery/F-MW2/W-I/W-M, or support server-led W-S/A4/A8/A9."
   ],
   "deviceChecksOnC0": {
     "evidence": "docs/reports/phase8b-product-readiness-ios-2026-10-05-evidence/device/c0-mcc0n1-results.json",
@@ -146,7 +165,7 @@
     "inboxV2Snapshot": "one dm row @mr.jj with actor and protected picture, unread 0; counts 2/0/2 = /push/badge 2",
     "dmHistoryRoundTrip": "FAIL as on B (Android A-3): 80 rows at 500 -> profile -> Back -> 40 rows at 0"
   },
-  "report": "docs/reports/codex-c7-ios-client-review-2026-10-08.md",
+  "report": "docs/reports/codex-c7-ios-r1-install-2026-10-08.md",
   "sharedChangesForAndroid": [
     {
       "what": "DM history loads by itself near the top; no 'Load older messages' button (owner request to the iPhone track, 2026-10-05 ~22:25Z: 'add auto pagination instead of a button ... make sure the android picks up on this change')",
@@ -212,15 +231,15 @@
   },
   "ownerActionsNeeded": [
     "USB connection verified; keep the iPhone connected and unlocked during inspection.",
-    "Relay server candidate/live receipts and named START C7-I / C7-A / C7-S cues with watcher-ready acknowledgment.",
+    "Relay current C7_LIVE receipt and named START C7-I / C7-A / C7-S cues with watcher-ready acknowledgment.",
     "In the scheduled window: physical picker/camera, real keyboard/swipes, VoiceOver/sound/lock-screen/call observations where tooling cannot prove them.",
     "Separate MOV playback substep: website as mr.jj (30), DM 2 message 296 or 298; verify upright/audio/seek, then restore @rora (54).",
     "A9: select authorized controlled fixtures and original assets/restore plan. iPhone28 cannot edit group209; its blank avatar has no supported blank restore, so use an approved disposable group or defer.",
     "Discard the old unsent Shared from Rora Mail draft yourself if still present; agents do not open mailboxes."
   ],
-  "checkpoint": "C7_CLIENT_REVIEW_PASS_AWAITING_R",
+  "checkpoint": "C7_IOS_INSTALLED",
   "preflight": {
-    "state": "HISTORICAL_C5_PREFLIGHT_ONLY; current C7 preparation in c7Preparation",
+    "state": "HISTORICAL_C5_ONLY; current authorized preflight in c7Install and ios-install.json",
     "verifiedUtc": "2026-10-06T03:21Z-03:23Z (C5); C4 preflight 02:26Z-02:42Z carried for unchanged items",
     "runbook": "Rora-Main-Physical-Acceptance-Runbook-2026-10-05.md (coordinator)",
     "testBaseline": {
@@ -285,11 +304,10 @@
       "repickWebKit": 2
     },
     "missingReceipts": [
-      "origin/server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
-      "origin/server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-live.json (later live gate)"
+      "origin/server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-live.json (required before live window)"
     ],
     "lastReceiptCheckUtc": "2026-10-09T00:10:38.993672+00:00",
-    "remainingPreparation": "Independent preparation and focused C review complete. Actual A9 originals/authorized fixtures and session/reviewer actions remain consolidated window dependencies. R receipt absent; paused without watchers."
+    "remainingPreparation": "Build/archive/install/preflight complete; live acceptance awaits server live receipt and owner cue."
   },
   "c7ClientReview": {
     "schema": "rora-c7-ios-client-review/1",
@@ -352,5 +370,14 @@
         "bytes": 2024
       }
     }
+  },
+  "c7Install": {
+    "status": "C7_IOS_INSTALLED",
+    "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "C": "f489267a4a880f18618bd6e473f41e50339fa352",
+    "candidate_revision": 1,
+    "frontend_tree": "14320df2d48c44f0146a0b50c8f455eda3e13c1e",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
+    "preflight": "PASS read-only; live acceptance not run"
   }
 }

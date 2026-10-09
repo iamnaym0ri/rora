@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-09T00:30:34.525030+00:00",
+  "installedApps": [
+    {
+      "bundleIdentifier": "com.rorasocial.app",
+      "bundleVersion": "1",
+      "version": "1.0.0",
+      "name": "Rora",
+      "url": "file:///private/var/containers/Bundle/Application/D9F60C86-D4C0-48C8-8833-4224ACB222BC/App.app/"
+    }
+  ]
+}
