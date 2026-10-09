@@ -383,7 +383,9 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect(page.locator('.main-messaging-core')).toHaveAttribute('data-phone-view', 'thread');
     await page.getByRole('button', { name: 'Jump to the latest message' }).click();
     const distance = () => page.locator('.main-chat-body').evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
-    await expect.poll(distance, { timeout: 2000 }).toBeLessThanOrEqual(2);
+    // Keep observing through the hook's 1.5 s completion fallback. The default
+    // backoff can stop around 1.1 s when its next interval exceeds this bound.
+    await expect.poll(distance, { timeout: 2000, intervals: [50, 100, 200] }).toBeLessThanOrEqual(2);
     // Beyond the restoration hold, the explicit choice must still win.
     await page.waitForTimeout(2100);
     expect(await distance()).toBeLessThanOrEqual(2);
