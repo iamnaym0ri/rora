@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-coordinator-device-handoff/1",
   "recorded_at_utc": "2026-10-09T20:57:56.332396+00:00",
-  "status": "C7_A_R2_READ_ONLY_WINDOW_ACTIVE",
+  "status": "C7_A_R2_OBSERVER_DEADLINE_REACHED",
   "batch": "RORA-C7-20261008",
   "candidate_revision": 2,
   "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
@@ -23,7 +23,7 @@
   "current_authorization": {
     "production_release": false,
     "main_advancement": false,
-    "collectors": true,
+    "collectors": false,
     "independent_sends": false,
     "moderation_actions": false,
     "account_changes": false,
@@ -105,7 +105,7 @@
     }
   },
   "installation_reconciliation": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/install-receipt-reconciliation.json",
-  "next_action": "Correlate fresh case identifiers through owner; stop on PAUSE/END/deadline/unreliable collection. Website release remains separately held.",
+  "next_action": "Relay incoming-video IDs to Android and await native correlation and shared-client investigation. No collector restart/extension without a new owner cue; production release remains held.",
   "new_preparation_checkpoint": false,
   "live_receipt_note": "server-live.json intentionally records R1 production; R2 phones use that compatible unchanged backend. No R2 backend deployment or new live label is required.",
   "excluded_branch_work": "Fable desktop/tablet Aesthetic Verse remains separate; no merge into pinned R2.",
@@ -115,7 +115,9 @@
     "deadline_utc": "2026-10-09T22:06:14.468Z",
     "auto_restart": false,
     "authority": "Owner START C7-A R2",
-    "scope": "One bounded read-only observer; all existing production/account/send/moderation prohibitions retained"
+    "scope": "One bounded read-only observer; all existing production/account/send/moderation prohibitions retained",
+    "collector_status": "STOPPED",
+    "ended_at_utc": "2026-10-09T22:06:14.469Z"
   },
   "open_shared_client_findings": [
     {

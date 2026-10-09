@@ -1,9 +1,9 @@
 {
   "schema": "rora-c7-r2-server-relay-handoff/1",
-  "recorded_at_utc": "2026-10-09T21:55:50.794894+00:00",
+  "recorded_at_utc": "2026-10-09T22:07:55.108527+00:00",
   "status": "SERVER_CORRELATIONS_COMPLETE_WITH_OPEN_CLIENT_FINDING",
-  "received_relay_count": 5,
-  "scope": "All five received relays: four server-correlation relays covering five operations, plus Android reduced-motion Jump failure.",
+  "received_relay_count": 6,
+  "scope": "All six owner relays, including incoming video323 and the open reduced-motion finding.",
   "batch": "RORA-C7-20261008",
   "candidate_revision": 2,
   "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
@@ -488,6 +488,82 @@
       "production_mutations": false,
       "independent_sends": 0,
       "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message321-322-observed-snapshots.json"
+    },
+    {
+      "schema": "rora-c7-r2-case-correlation/1",
+      "case": "INCOMING_VIDEO",
+      "status": "SERVER_ACCEPTANCE_RELEASE_PROVIDER_CORRELATED_NATIVE_MATCH_PENDING",
+      "checked_at_utc": "2026-10-09T22:06:22.125603+00:00",
+      "batch": "RORA-C7-20261008",
+      "candidate_revision": 2,
+      "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+      "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+      "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+      "sender": 54,
+      "recipient": 30,
+      "thread": 210,
+      "message_id": 323,
+      "operation_prefix": "ef83ce92",
+      "full_operation_id_matched": true,
+      "input_identity": "Unique owner prefix plus message/account/thread; full operation ID resolved privately before exact counts",
+      "inbox_event_id": 1928,
+      "server_stages_utc": {
+        "message_created_at": "2026-10-09T21:58:58.199+00:00",
+        "operation_receipt_at": "2026-10-09T21:58:58.225567+00:00",
+        "admitted_at": "2026-10-09T21:58:58.242426+00:00",
+        "decided_at": "2026-10-09T21:59:13.620212+00:00",
+        "released_visible_at": "2026-10-09T21:59:13.625176+00:00",
+        "delivery_outbox_completed_at": "2026-10-09T21:59:14.160396+00:00",
+        "provider_accepted_at": "2026-10-09T21:59:20.973193+00:00"
+      },
+      "cardinality": {
+        "accepted_messages": 1,
+        "matching_operation_receipts": 1,
+        "cancellation_tombstones": 0,
+        "admission_rows": 1,
+        "first_delivery_outbox_rows": 1,
+        "inbox_event_rows": 1,
+        "provider_delivery_rows": 1,
+        "provider_attempts": 1,
+        "message_receipt_request_fingerprint_matches": true
+      },
+      "delivery": {
+        "outbox_id": 29,
+        "outbox_error": false,
+        "provider": "fcm",
+        "provider_delivery_id": 183,
+        "provider_state": "accepted",
+        "provider_error_code": null,
+        "provider_outcome_uncertain": false,
+        "provider_receipt_present": true
+      },
+      "android_owner_relay": {
+        "owner_confirms_sent_accepted": true,
+        "notification_first_observed_utc": "2026-10-09T21:59:23.519Z",
+        "notification_updated_utc": "2026-10-09T21:59:26.496Z",
+        "same_notification_key_reported": true,
+        "exact_native_key_or_event_payload_received": false
+      },
+      "physical_acceptance": "Pending Android match of event1928/message323 to native key/payload and applicable owner/tap/correct-thread/video playback evidence. No replay requested.",
+      "limits": [
+        "Provider acceptance is separate from native presentation",
+        "Android supplied notification timestamps and same-key update; the server has not independently read the exact native payload/key",
+        "One provider delivery/attempt is recorded; no duplicate acceptance or second provider send is established by the same-key native update"
+      ],
+      "collector": {
+        "status": "STOPPED",
+        "reason": "deadline",
+        "ended_at_utc": "2026-10-09T22:06:14.469Z",
+        "polls": 352,
+        "process_absent": true,
+        "restart": false
+      },
+      "production_mutations": false,
+      "independent_sends": 0,
+      "evidence": {
+        "exact_records": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message323-exact-server-records.json",
+        "snapshots": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message323-observed-snapshots.json"
+      }
     }
   ],
   "case_sources": [
@@ -506,12 +582,19 @@
     {
       "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message321-322-correlation.json",
       "sha256": "7719a30717ca725898837afefdcaa9fc1d421607cab367ea440b66e17b4ba70f"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message323-correlation.json",
+      "sha256": "232fd6d0c2b8c42babb85b33901de48c49c42df27692808f34664fd4085a1468"
     }
   ],
   "collector": {
-    "status_as_of_publication": "SERVER_WATCH_READY",
-    "last_successful_poll_utc": "2026-10-09T21:53:49.784575+00:00",
+    "status": "STOPPED",
+    "ended_at_utc": "2026-10-09T22:06:14.469Z",
     "deadline_utc": "2026-10-09T22:06:14.468Z",
+    "last_successful_poll_utc": "2026-10-09T22:06:07.169964+00:00",
+    "polls": 352,
+    "process_absent": true,
     "auto_restart": false,
     "extension": false
   },
@@ -524,8 +607,8 @@
     "Each exact query records its own as-of UTC; no speculative resend was performed"
   ],
   "report": "docs/reports/codex-c7-server-r2-relay-handoff-2026-10-09.md",
-  "operation_count": 5,
-  "correlated_server_relay_count": 4,
+  "operation_count": 6,
+  "correlated_server_relay_count": 5,
   "shared_client_finding_count": 1,
   "shared_client_findings": [
     {

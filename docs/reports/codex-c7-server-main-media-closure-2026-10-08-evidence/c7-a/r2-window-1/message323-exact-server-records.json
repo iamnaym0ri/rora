@@ -1,0 +1,113 @@
+{
+  "schema": "rora-c7-r2-operation-correlation/1",
+  "checked_at_utc": "2026-10-09T22:06:22.125603+00:00",
+  "read_only": "on",
+  "user_id": 54,
+  "thread": 210,
+  "operation_prefix": "ef83ce92",
+  "full_operation_id_matched": true,
+  "input_identity": "Unique owner prefix plus message/account/thread; full operation ID resolved privately before exact counts",
+  "expected_message_id": "323",
+  "counts": {
+    "message_count": "1",
+    "receipt_count": "1",
+    "tombstone_count": "0"
+  },
+  "messages": [
+    {
+      "id": "323",
+      "thread_id": "210",
+      "sender_id": "54",
+      "created_at": "2026-10-09T21:58:58.199+00:00",
+      "visible_at": "2026-10-09T21:59:13.625176+00:00",
+      "operation_prefix": "ef83ce92"
+    }
+  ],
+  "receipts": [
+    {
+      "user_id": "54",
+      "kind": "main_message",
+      "operation_prefix": "ef83ce92",
+      "result_id": "323",
+      "created_at": "2026-10-09T21:58:58.225567+00:00",
+      "message_receipt_fingerprint_matches": true
+    }
+  ],
+  "admissions": [
+    {
+      "admission_id": "25afb67a-9123-48cd-84e2-b30e0a32ec38",
+      "subject_id": "323",
+      "state": "released",
+      "hold_reason": null,
+      "admitted_at": "2026-10-09T21:58:58.242426+00:00",
+      "decided_at": "2026-10-09T21:59:13.620212+00:00",
+      "released_at": "2026-10-09T21:59:13.625176+00:00"
+    }
+  ],
+  "outbox": [
+    {
+      "id": "29",
+      "subject_id": "323",
+      "delivery": "first_delivery",
+      "attempts": 1,
+      "created_at": "2026-10-09T21:59:13.645021+00:00",
+      "done_at": "2026-10-09T21:59:14.160396+00:00",
+      "effect_names": [
+        "deliver",
+        "reopen_seats",
+        "signal_unread"
+      ],
+      "has_error": false
+    }
+  ],
+  "inbox": [
+    {
+      "id": "1928",
+      "user_id": 30,
+      "actor_id": 54,
+      "event_type": "direct_message_received",
+      "status": "read",
+      "target_id": "323",
+      "created_at": "2026-10-09T21:59:13.625176+00:00",
+      "read_at": null,
+      "resolved_at": null
+    }
+  ],
+  "push": [
+    {
+      "id": "183",
+      "event_id": "1928",
+      "user_id": "30",
+      "state": "accepted",
+      "attempts": 1,
+      "accepted_at": "2026-10-09T21:59:20.973193+00:00",
+      "terminal_at": "2026-10-09T21:59:20.973193+00:00",
+      "terminal_reason": "accepted",
+      "last_error_code": null,
+      "outcome_uncertain": false,
+      "has_provider_receipt": true
+    }
+  ],
+  "participants": [
+    {
+      "user_id": "30",
+      "closed_at": null
+    },
+    {
+      "user_id": "54",
+      "closed_at": null
+    }
+  ],
+  "native_binding_counts": [
+    {
+      "user_id": 30,
+      "attached_native_installations": "1"
+    },
+    {
+      "user_id": 54,
+      "attached_native_installations": "0"
+    }
+  ],
+  "production_mutations": false,
+  "evidence_limit": "Retained database acceptance/cardinality, not HTTP attempt count or native presentation. Client checkpoint/recovery evidence belongs to Android."
+}

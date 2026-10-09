@@ -1,6 +1,6 @@
 {
-  "schema": "rora-c7-server-watch/1",
-  "status": "SERVER_WATCH_READY",
+  "schema": "rora-c7-a-watch/1",
+  "status": "STOPPED",
   "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
   "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
   "productionR": "b4642c052118e47f296f9373b494e0deb673d1ae",
@@ -13,13 +13,19 @@
   "ios_idle_account": 28,
   "started_at_utc": "2026-10-09T21:36:14.468Z",
   "deadline_utc": "2026-10-09T22:06:14.468Z",
-  "last_successful_poll_utc": "2026-10-09T21:37:08.159728+00:00",
-  "polls": 9,
+  "last_successful_poll_utc": "2026-10-09T22:06:07.169964+00:00",
+  "polls": 352,
   "pid": 929830,
-  "stop_reason": null,
+  "stop_reason": "deadline",
   "stop_file": "/tmp/rora-c7-a-r2-20261009T213614Z/STOP",
   "observed_at_utc": "2026-10-09T21:37:08.159728+00:00",
-  "message_ids": [],
+  "message_ids": [
+    "319",
+    "320",
+    "321",
+    "322",
+    "323"
+  ],
   "baseline_written": true,
   "batch": "RORA-C7-20261008",
   "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
@@ -97,5 +103,11 @@
   "collector_sha256": "6eda7d5fd51aa3c57a3b7f21626474351fb6c92f1d9706fa0ceda9bd66971e06",
   "private_live_directory": "/tmp/rora-c7-a-r2-20261009T213614Z",
   "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1",
-  "status_snapshot_note": "Publication is a readiness snapshot; private status.json records ongoing polls and final stop. Hard deadline does not depend on another assistant turn."
+  "status_snapshot_note": "Collector reached its original deadline and process exited. Retained one-shot correlation does not restart collection.",
+  "ended_at_utc": "2026-10-09T22:06:14.469Z",
+  "message_count": 5,
+  "closed_at_utc": "2026-10-09T22:06:14.469Z",
+  "process_absent": true,
+  "collector_restart": false,
+  "closure_evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/closure.json"
 }

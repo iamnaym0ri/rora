@@ -39,3 +39,30 @@ On unchanged Android pr-12/R2, normal-motion immediate Jump after Verse return p
 Android is preserving the failure and isolating the cause on its source track while continuing unaffected authorized cases. No replacement is installed or deployed. The coordinator relay has been returned through the owner. Existing server correlations and unaffected passes carry forward; this case stays open. Candidate/main/production remain unchanged and no release is authorized.
 
 Named Android evidence: `r2-window-1/jump-reduced-webview.json`. It is not yet present at the fetched Android publication `67569380f87623450e57d1c02f9084c91bf11df5`; the server records this as an owner-relayed finding, not an independently read/reproduced artifact. `jump-reduced-motion-owner-relay.json` is included in the packet with this limitation.
+
+
+## 6. Incoming video — operationef83ce92 / message323 / inbox event1928
+
+**Server acceptance, release and provider delivery correlated.** Exact retained-record check: **22:06:22.125603 UTC**, 2026-10-09. Website account54 → Android account30, thread210.
+
+| Identifier or stage | Result / UTC |
+| --- | --- |
+| Message | **323** |
+| Operation prefix | **ef83ce92**; unique message/account/thread mapping, full operation counted privately |
+| Inbox event | **1928** |
+| Message created | **21:58:58.199** |
+| Acceptance receipt | **21:58:58.225567** |
+| Media admitted | **21:58:58.242426** |
+| Admission decided | 21:59:13.620212 |
+| Released / visible | **21:59:13.625176** |
+| First-delivery outbox29 completed | 21:59:14.160396 |
+| FCM delivery183 accepted | **21:59:20.973193** |
+| Android notification first observed, owner relay | **21:59:23.519** |
+| Android update under the same key, owner relay | **21:59:26.496** |
+
+Verified **one accepted message, one fingerprint-matching receipt, zero cancellation tombstones, one first-delivery outbox, one inbox event and one provider delivery/attempt**. The outbox completed without error; FCM acceptance has a provider receipt, no error code and no uncertain outcome. Saved evidence first captured the video checking/invisible before release.
+
+Android should match **event1928/message323** against the native notification key/payload. The supplied timestamps follow provider acceptance, but exact native identity/presentation remains Android evidence. The same-key update does not establish a second server send; one delivery/attempt is recorded. Owner tap, correct-thread navigation and video playback are not certified by this server correlation. **No repeat send.**
+
+The collector stopped automatically at **22:06:14.469 UTC**, its original deadline, after352 successful polls; its process is absent and no restart occurred. The subsequent exact lookup was the owner-requested one-shot read of retained records, not an extension.
+

@@ -1,0 +1,564 @@
+[
+  {
+    "observed_at_utc": "2026-10-09T21:59:01.644669+00:00",
+    "read_only": "on",
+    "messages": [
+      {
+        "id": "323",
+        "thread_id": "210",
+        "sender_id": "54",
+        "created_at": "2026-10-09T21:58:58.199+00:00",
+        "visible_at": null,
+        "operation_prefix": "ef83ce92",
+        "same_operation_rows": "1"
+      }
+    ],
+    "receipts": [
+      {
+        "user_id": "54",
+        "kind": "main_message",
+        "operation_prefix": "ef83ce92",
+        "result_id": "323",
+        "created_at": "2026-10-09T21:58:58.225567+00:00"
+      }
+    ],
+    "admissions": [
+      {
+        "admission_id": "25afb67a-9123-48cd-84e2-b30e0a32ec38",
+        "subject_type": "main_dm_message",
+        "subject_id": "323",
+        "owner_user_id": "54",
+        "revision": "5fcea7a18662a49462172a5640415b2284d72726b72106d357703414365a4e36",
+        "state": "checking",
+        "hold_reason": null,
+        "admitted_at": "2026-10-09T21:58:58.242426+00:00",
+        "decided_at": null,
+        "released_at": null,
+        "timings": null
+      }
+    ],
+    "jobs": [
+      {
+        "id": "81",
+        "subject_id": "323",
+        "admission_id": "25afb67a-9123-48cd-84e2-b30e0a32ec38",
+        "status": "claimed",
+        "attempts": 1,
+        "claimed_at": "2026-10-09T21:59:01.23486+00:00",
+        "available_at": "2026-10-09T21:58:58.225567+00:00",
+        "created_at": "2026-10-09T21:58:58.225567+00:00",
+        "updated_at": "2026-10-09T21:59:01.23486+00:00",
+        "timings": null,
+        "outcome": null
+      },
+      {
+        "id": "82",
+        "subject_id": "323",
+        "admission_id": null,
+        "status": "pending",
+        "attempts": 0,
+        "claimed_at": null,
+        "available_at": "2026-10-09T21:58:58.657975+00:00",
+        "created_at": "2026-10-09T21:58:58.657975+00:00",
+        "updated_at": "2026-10-09T21:58:58.657975+00:00",
+        "timings": null,
+        "outcome": null
+      }
+    ],
+    "outbox": [],
+    "inbox": [],
+    "notification_jobs": [],
+    "push": [],
+    "recipient_unread": [
+      {
+        "user_id": 30,
+        "thread_id": "210",
+        "unread_count": "0"
+      }
+    ],
+    "recipient_conversation": [
+      {
+        "user_id": 30,
+        "thread_id": "210",
+        "event_count": 1,
+        "unread_count": 0,
+        "acknowledged": false,
+        "count_label": null
+      }
+    ]
+  },
+  {
+    "observed_at_utc": "2026-10-09T21:59:14.134515+00:00",
+    "read_only": "on",
+    "messages": [
+      {
+        "id": "323",
+        "thread_id": "210",
+        "sender_id": "54",
+        "created_at": "2026-10-09T21:58:58.199+00:00",
+        "visible_at": "2026-10-09T21:59:13.625176+00:00",
+        "operation_prefix": "ef83ce92",
+        "same_operation_rows": "1"
+      }
+    ],
+    "receipts": [
+      {
+        "user_id": "54",
+        "kind": "main_message",
+        "operation_prefix": "ef83ce92",
+        "result_id": "323",
+        "created_at": "2026-10-09T21:58:58.225567+00:00"
+      }
+    ],
+    "admissions": [
+      {
+        "admission_id": "25afb67a-9123-48cd-84e2-b30e0a32ec38",
+        "subject_type": "main_dm_message",
+        "subject_id": "323",
+        "owner_user_id": "54",
+        "revision": "5fcea7a18662a49462172a5640415b2284d72726b72106d357703414365a4e36",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-09T21:58:58.242426+00:00",
+        "decided_at": "2026-10-09T21:59:13.620212+00:00",
+        "released_at": "2026-10-09T21:59:13.625176+00:00",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 325,
+          "claimedAt": "2026-10-09T21:59:01.244936Z",
+          "enqueuedAt": "2026-10-09T21:58:58.242426+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-09T21:58:59.949744Z",
+          "providerWaitMs": 9570,
+          "providerSubmitMs": null
+        }
+      }
+    ],
+    "jobs": [
+      {
+        "id": "81",
+        "subject_id": "323",
+        "admission_id": "25afb67a-9123-48cd-84e2-b30e0a32ec38",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-09T21:59:01.23486+00:00",
+        "available_at": "2026-10-09T21:58:58.225567+00:00",
+        "created_at": "2026-10-09T21:58:58.225567+00:00",
+        "updated_at": "2026-10-09T21:59:13.586005+00:00",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 325,
+          "claimedAt": "2026-10-09T21:59:01.244936Z",
+          "enqueuedAt": "2026-10-09T21:58:58.242426+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-09T21:58:59.949744Z",
+          "providerWaitMs": 9570,
+          "providerSubmitMs": null
+        },
+        "outcome": "released"
+      },
+      {
+        "id": "82",
+        "subject_id": "323",
+        "admission_id": null,
+        "status": "claimed",
+        "attempts": 1,
+        "claimed_at": "2026-10-09T21:59:13.960602+00:00",
+        "available_at": "2026-10-09T21:58:58.657975+00:00",
+        "created_at": "2026-10-09T21:58:58.657975+00:00",
+        "updated_at": "2026-10-09T21:59:13.960602+00:00",
+        "timings": null,
+        "outcome": null
+      }
+    ],
+    "outbox": [
+      {
+        "id": "29",
+        "admission_id": "25afb67a-9123-48cd-84e2-b30e0a32ec38",
+        "subject_id": "323",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-09T21:59:13.645021+00:00",
+        "available_at": "2026-10-09T21:59:13.645021+00:00",
+        "attempts": 1,
+        "done_at": null,
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      }
+    ],
+    "inbox": [],
+    "notification_jobs": [
+      {
+        "message_id": "323",
+        "user_id": "54",
+        "created_at": "2026-10-09T21:59:13.586005+00:00",
+        "expires_at": "2026-10-10T01:59:13.586005+00:00",
+        "state": "processing",
+        "attempts": 1,
+        "next_attempt_at": "2026-10-09T21:59:13.586005+00:00",
+        "last_error_code": null
+      }
+    ],
+    "push": [],
+    "recipient_unread": [
+      {
+        "user_id": 30,
+        "thread_id": "210",
+        "unread_count": "1"
+      }
+    ],
+    "recipient_conversation": [
+      {
+        "user_id": 30,
+        "thread_id": "210",
+        "event_count": 1,
+        "unread_count": 1,
+        "acknowledged": false,
+        "count_label": null
+      }
+    ]
+  },
+  {
+    "observed_at_utc": "2026-10-09T21:59:16.594776+00:00",
+    "read_only": "on",
+    "messages": [
+      {
+        "id": "323",
+        "thread_id": "210",
+        "sender_id": "54",
+        "created_at": "2026-10-09T21:58:58.199+00:00",
+        "visible_at": "2026-10-09T21:59:13.625176+00:00",
+        "operation_prefix": "ef83ce92",
+        "same_operation_rows": "1"
+      }
+    ],
+    "receipts": [
+      {
+        "user_id": "54",
+        "kind": "main_message",
+        "operation_prefix": "ef83ce92",
+        "result_id": "323",
+        "created_at": "2026-10-09T21:58:58.225567+00:00"
+      }
+    ],
+    "admissions": [
+      {
+        "admission_id": "25afb67a-9123-48cd-84e2-b30e0a32ec38",
+        "subject_type": "main_dm_message",
+        "subject_id": "323",
+        "owner_user_id": "54",
+        "revision": "5fcea7a18662a49462172a5640415b2284d72726b72106d357703414365a4e36",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-09T21:58:58.242426+00:00",
+        "decided_at": "2026-10-09T21:59:13.620212+00:00",
+        "released_at": "2026-10-09T21:59:13.625176+00:00",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 325,
+          "claimedAt": "2026-10-09T21:59:01.244936Z",
+          "enqueuedAt": "2026-10-09T21:58:58.242426+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-09T21:58:59.949744Z",
+          "providerWaitMs": 9570,
+          "providerSubmitMs": null
+        }
+      }
+    ],
+    "jobs": [
+      {
+        "id": "81",
+        "subject_id": "323",
+        "admission_id": "25afb67a-9123-48cd-84e2-b30e0a32ec38",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-09T21:59:01.23486+00:00",
+        "available_at": "2026-10-09T21:58:58.225567+00:00",
+        "created_at": "2026-10-09T21:58:58.225567+00:00",
+        "updated_at": "2026-10-09T21:59:13.586005+00:00",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 325,
+          "claimedAt": "2026-10-09T21:59:01.244936Z",
+          "enqueuedAt": "2026-10-09T21:58:58.242426+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-09T21:58:59.949744Z",
+          "providerWaitMs": 9570,
+          "providerSubmitMs": null
+        },
+        "outcome": "released"
+      },
+      {
+        "id": "82",
+        "subject_id": "323",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-09T21:59:13.960602+00:00",
+        "available_at": "2026-10-09T21:58:58.657975+00:00",
+        "created_at": "2026-10-09T21:58:58.657975+00:00",
+        "updated_at": "2026-10-09T21:59:14.505989+00:00",
+        "timings": null,
+        "outcome": null
+      }
+    ],
+    "outbox": [
+      {
+        "id": "29",
+        "admission_id": "25afb67a-9123-48cd-84e2-b30e0a32ec38",
+        "subject_id": "323",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-09T21:59:13.645021+00:00",
+        "available_at": "2026-10-09T21:59:13.645021+00:00",
+        "attempts": 1,
+        "done_at": "2026-10-09T21:59:14.160396+00:00",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      }
+    ],
+    "inbox": [
+      {
+        "id": "1928",
+        "user_id": 30,
+        "actor_id": 54,
+        "event_type": "direct_message_received",
+        "status": "read",
+        "target_type": "main_message",
+        "target_id": "323",
+        "created_at": "2026-10-09T21:59:13.625176+00:00",
+        "read_at": null,
+        "resolved_at": null
+      }
+    ],
+    "notification_jobs": [
+      {
+        "message_id": "323",
+        "user_id": "54",
+        "created_at": "2026-10-09T21:59:13.586005+00:00",
+        "expires_at": "2026-10-10T01:59:13.586005+00:00",
+        "state": "done",
+        "attempts": 1,
+        "next_attempt_at": "2026-10-09T21:59:54.724781+00:00",
+        "last_error_code": null
+      }
+    ],
+    "push": [
+      {
+        "id": "183",
+        "event_id": "1928",
+        "user_id": "30",
+        "installation_row_id": "1",
+        "attachment_revision": "21",
+        "state": "queued",
+        "category": "directMessages",
+        "attempts": 0,
+        "outcome_uncertain": false,
+        "last_error_code": null,
+        "accepted_at": null,
+        "terminal_at": null,
+        "terminal_reason": null,
+        "created_at": "2026-10-09T21:59:14.792162+00:00",
+        "updated_at": "2026-10-09T21:59:14.792162+00:00",
+        "has_provider_receipt": false,
+        "platform": "android",
+        "provider": "fcm",
+        "environment": "development",
+        "protocol": 2
+      }
+    ],
+    "recipient_unread": [
+      {
+        "user_id": 30,
+        "thread_id": "210",
+        "unread_count": "1"
+      }
+    ],
+    "recipient_conversation": [
+      {
+        "user_id": 30,
+        "thread_id": "210",
+        "event_count": 2,
+        "unread_count": 1,
+        "acknowledged": false,
+        "count_label": null
+      }
+    ]
+  },
+  {
+    "observed_at_utc": "2026-10-09T21:59:21.619972+00:00",
+    "read_only": "on",
+    "messages": [
+      {
+        "id": "323",
+        "thread_id": "210",
+        "sender_id": "54",
+        "created_at": "2026-10-09T21:58:58.199+00:00",
+        "visible_at": "2026-10-09T21:59:13.625176+00:00",
+        "operation_prefix": "ef83ce92",
+        "same_operation_rows": "1"
+      }
+    ],
+    "receipts": [
+      {
+        "user_id": "54",
+        "kind": "main_message",
+        "operation_prefix": "ef83ce92",
+        "result_id": "323",
+        "created_at": "2026-10-09T21:58:58.225567+00:00"
+      }
+    ],
+    "admissions": [
+      {
+        "admission_id": "25afb67a-9123-48cd-84e2-b30e0a32ec38",
+        "subject_type": "main_dm_message",
+        "subject_id": "323",
+        "owner_user_id": "54",
+        "revision": "5fcea7a18662a49462172a5640415b2284d72726b72106d357703414365a4e36",
+        "state": "released",
+        "hold_reason": null,
+        "admitted_at": "2026-10-09T21:58:58.242426+00:00",
+        "decided_at": "2026-10-09T21:59:13.620212+00:00",
+        "released_at": "2026-10-09T21:59:13.625176+00:00",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 325,
+          "claimedAt": "2026-10-09T21:59:01.244936Z",
+          "enqueuedAt": "2026-10-09T21:58:58.242426+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-09T21:58:59.949744Z",
+          "providerWaitMs": 9570,
+          "providerSubmitMs": null
+        }
+      }
+    ],
+    "jobs": [
+      {
+        "id": "81",
+        "subject_id": "323",
+        "admission_id": "25afb67a-9123-48cd-84e2-b30e0a32ec38",
+        "status": "done",
+        "attempts": 1,
+        "claimed_at": "2026-10-09T21:59:01.23486+00:00",
+        "available_at": "2026-10-09T21:58:58.225567+00:00",
+        "created_at": "2026-10-09T21:58:58.225567+00:00",
+        "updated_at": "2026-10-09T21:59:13.586005+00:00",
+        "timings": {
+          "applyMs": null,
+          "fetchMs": 325,
+          "claimedAt": "2026-10-09T21:59:01.244936Z",
+          "enqueuedAt": "2026-10-09T21:58:58.242426+00:00",
+          "normalizeMs": 0,
+          "workerBootAt": "2026-10-09T21:58:59.949744Z",
+          "providerWaitMs": 9570,
+          "providerSubmitMs": null
+        },
+        "outcome": "released"
+      },
+      {
+        "id": "82",
+        "subject_id": "323",
+        "admission_id": null,
+        "status": "skipped",
+        "attempts": 1,
+        "claimed_at": "2026-10-09T21:59:13.960602+00:00",
+        "available_at": "2026-10-09T21:58:58.657975+00:00",
+        "created_at": "2026-10-09T21:58:58.657975+00:00",
+        "updated_at": "2026-10-09T21:59:14.505989+00:00",
+        "timings": null,
+        "outcome": null
+      }
+    ],
+    "outbox": [
+      {
+        "id": "29",
+        "admission_id": "25afb67a-9123-48cd-84e2-b30e0a32ec38",
+        "subject_id": "323",
+        "delivery": "first_delivery",
+        "created_at": "2026-10-09T21:59:13.645021+00:00",
+        "available_at": "2026-10-09T21:59:13.645021+00:00",
+        "attempts": 1,
+        "done_at": "2026-10-09T21:59:14.160396+00:00",
+        "effect_names": [
+          "deliver",
+          "reopen_seats",
+          "signal_unread"
+        ],
+        "has_error": false
+      }
+    ],
+    "inbox": [
+      {
+        "id": "1928",
+        "user_id": 30,
+        "actor_id": 54,
+        "event_type": "direct_message_received",
+        "status": "read",
+        "target_type": "main_message",
+        "target_id": "323",
+        "created_at": "2026-10-09T21:59:13.625176+00:00",
+        "read_at": null,
+        "resolved_at": null
+      }
+    ],
+    "notification_jobs": [
+      {
+        "message_id": "323",
+        "user_id": "54",
+        "created_at": "2026-10-09T21:59:13.586005+00:00",
+        "expires_at": "2026-10-10T01:59:13.586005+00:00",
+        "state": "done",
+        "attempts": 1,
+        "next_attempt_at": "2026-10-09T21:59:54.724781+00:00",
+        "last_error_code": null
+      }
+    ],
+    "push": [
+      {
+        "id": "183",
+        "event_id": "1928",
+        "user_id": "30",
+        "installation_row_id": "1",
+        "attachment_revision": "21",
+        "state": "accepted",
+        "category": "directMessages",
+        "attempts": 1,
+        "outcome_uncertain": false,
+        "last_error_code": null,
+        "accepted_at": "2026-10-09T21:59:20.973193+00:00",
+        "terminal_at": "2026-10-09T21:59:20.973193+00:00",
+        "terminal_reason": "accepted",
+        "created_at": "2026-10-09T21:59:14.792162+00:00",
+        "updated_at": "2026-10-09T21:59:20.973193+00:00",
+        "has_provider_receipt": true,
+        "platform": "android",
+        "provider": "fcm",
+        "environment": "development",
+        "protocol": 2
+      }
+    ],
+    "recipient_unread": [
+      {
+        "user_id": 30,
+        "thread_id": "210",
+        "unread_count": "1"
+      }
+    ],
+    "recipient_conversation": [
+      {
+        "user_id": 30,
+        "thread_id": "210",
+        "event_count": 2,
+        "unread_count": 1,
+        "acknowledged": false,
+        "count_label": null
+      }
+    ]
+  }
+]
