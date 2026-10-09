@@ -1,6 +1,6 @@
 # C7 server reconciliation and next repair preparation
 
-Incoming **photo312 is closed and carried forward**. R revision1 `b4642c052118e47f296f9373b494e0deb673d1ae` remains installed/live. Four fixes on proposed client `304b9d1422a7702080cb77315198cd1f681a56d1` are accepted for review and the next coherent batch; no new candidate, installation or deployment is authorized or assembled. Current Android evidence head: `3682e79aea832335e7915b05e526e90fc99258a0`. iOS review of the final durability repair remains a gate.
+Incoming **photo312 is closed and carried forward**. R revision1 `b4642c052118e47f296f9373b494e0deb673d1ae` remains installed/live. Four fixes on proposed client `304b9d1422a7702080cb77315198cd1f681a56d1` are accepted for review and the next coherent batch; no new candidate, installation or deployment is authorized or assembled. Current Android evidence head: `3682e79aea832335e7915b05e526e90fc99258a0`. iOS proposal review has now arrived with IOS-REVIEW-EARLY-JUMP; final corrected-source review remains a gate.
 
 ## Photo312 acceptance
 
@@ -40,6 +40,14 @@ Useful server contracts for the Android-led repair:
 
 `recoveryStore.put` currently returns after synchronous localStorage setItem plus a key/account readback. `reliableActions.prepare/save` rely on that synchronous result before composer clearing and POST. That readback is not a native durable-write acknowledgement. If the Android-led correction changes persistence to asynchronous native acknowledgement, all dependent save/dispatch/clear paths and account-generation guards must honor the completion boundary. The smallest correction and actual loss mechanism remain Android's investigation; iOS reviews its corresponding path. This server evidence alone does not distinguish storage flush loss, overwrite/reset or recovery filtering. No shared/native rewrite was made here.
 
+## iOS proposal review received at handoff
+
+Published iOS head `bde7137716032b1a723e02e9289eeebbed8f80f3` reviewed exact304b9d14/frontend18912a89 and preserved installed R1. Existing focused WebKit cases21/21 and recovery contract checks56/56 pass. An additional corrected **IOS-REVIEW-EARLY-JUMP** case fails: clicking Jump to latest immediately after Back to a restored older position leaves7,515px from bottom. Normal motion0/1; reduced-motion repetitions1/2. The identical normal-motion fixture on accepted C passed2/2. The first NaN harness assertion is retained separately and is not product evidence. All traffic was mocked; no physical reproduction or iOS source repair.
+
+The report attributes the interaction to restored-anchor settling competing with `jumpToBottom`: takeover listeners are on the scroller, but the jump dock is outside it and jump does not release the hold. **Owner relay to Android:** include explicit early-jump precedence, normal/reduced-motion regression and physical affected rerun in the same batch as durability. Preserve late-media anchoring and initial bottom settling. No server-side shared-code repair was made; Android owns the correction.
+
+The iOS persistence review corroborates shared localStorage without native journal commit acknowledgement, and asks the Android lead to distinguish lost persistence from later replacement/clear, serializing draft/action writes and guarding account-generation changes if an asynchronous native boundary is introduced. No actual iOS abrupt-stop failure is claimed. Receipt/hash provenance is preserved in `ios-repair-review-input.json` and `ios-input-provenance.json`. **Two client blockers remain; no candidate assembly yet.**
+
 ## Source and release preparation
 
 The proposed branch starts from accepted C, not current combined R. Its scoped diff contains exactly three frontend runtime files: `MessagesSection.jsx` (attachment-retry flag and edit jump-control visibility), `useMessageScroll.js` (bounded restored-anchor settling) and `protect.jsx` (bounded reconnect retries), plus three focused browser-test files and documentation. No native, backend, worker, admin, landing, waitlist or legal changes exist relative to C. Android's published negative/final checks are carried; iMac owns the requested independent WebKit review.
@@ -48,7 +56,7 @@ The whole branch differs substantially from R's newer backend/safety tree. A fut
 
 For the proposal as it stands, the production runtime change is the **main website frontend**, accompanied by revised phone builds. API, dispatcher, worker, landing and waitlist are unchanged and require no release. Recalculate against the final source: if backend trees remain equal, their actual deployed SHA may stay R while the new combined candidate has a later source SHA. Publish actual service SHA plus verified runtime-tree parity; do not falsely report that an unchanged service was redeployed at the new full SHA. Recheck source bindings and guards during final assembly.
 
-Assembly waits for Android's final durability repair source/evidence and iOS review. Then publish a new combined candidate with full SHAs, obtain new device installation/preflight and affected-case receipts, and return the exact changed-target release through the coordinator. R1 receipts certify R1 only. Affected reruns include reconnect authority/retry bounds, original-file identity/retry, abrupt-stop recovery at the actual persistence boundary, saved reading position/user takeover, edit controls with keyboard, and relevant platform integration. Photo312 and other unaffected valid passes carry forward; no historical send replay.
+Assembly waits for Android's final durability and early-jump corrections/source/evidence, then iOS review of that final source. Then publish a new combined candidate with full SHAs, obtain new device installation/preflight and affected-case receipts, and return the exact changed-target release through the coordinator. R1 receipts certify R1 only. Affected reruns include reconnect authority/retry bounds, original-file identity/retry, abrupt-stop recovery at the actual persistence boundary, saved reading position/user takeover, edit controls with keyboard, and relevant platform integration. Photo312 and other unaffected valid passes carry forward; no historical send replay.
 
 ## Remaining cases and limits
 

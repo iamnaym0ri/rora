@@ -77,13 +77,13 @@
     },
     {
       "id": "next_repair_preparation",
-      "state": "complete_waiting_final_client_and_ios_review",
+      "state": "complete_client_durability_and_early_jump_blockers_open",
       "proposedClient": "304b9d1422a7702080cb77315198cd1f681a56d1",
       "candidateAssembled": false,
-      "work": "Named Android operations correlated, durability server contracts documented, complete source/native/guard inventory and provisional changed-service scope published."
+      "work": "Server receipts/source guards prepared; iOS proposal review received with IOS-REVIEW-EARLY-JUMP. Android resolves both client blockers before final review/candidate assembly."
     }
   ],
-  "updatedAtUtc": "2026-10-09T17:15:35.208186Z",
+  "updatedAtUtc": "2026-10-09T17:20:19.271311Z",
   "authorizedReleaseComplete": true,
   "holdScope": "Next repair only; completed R1 release remains live and valid."
 }

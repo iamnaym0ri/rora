@@ -1,6 +1,6 @@
 {
   "schema": "rora-c7-repair-prepared/1",
-  "status": "SERVER_REPAIR_BATCH_PREPARED_WAITING_FINAL_CLIENT_AND_IOS_REVIEW",
+  "status": "SERVER_REPAIR_BATCH_PREPARED_CLIENT_BLOCKERS_OPEN",
   "batch": "RORA-C7-20261008",
   "recorded_at_utc": "2026-10-09T17:15:35.208186Z",
   "live_R": "b4642c052118e47f296f9373b494e0deb673d1ae",
@@ -13,7 +13,7 @@
   "proposal_is_final": false,
   "candidate_assembled": false,
   "android_evidence_head": "3682e79aea832335e7915b05e526e90fc99258a0",
-  "ios_head_checked": "69f0a4371ac29754b86fefc414f4ec2be4656218",
+  "ios_head_checked": "bde7137716032b1a723e02e9289eeebbed8f80f3",
   "photo312": {
     "status": "PASS_CLOSED_CARRY_FORWARD",
     "message_id": 312,
@@ -205,7 +205,7 @@
   },
   "gates": {
     "final_android_durability_fix_source_and_evidence": "PENDING",
-    "ios_review_of_final_source": "PENDING",
+    "ios_review_of_final_source": "PENDING after Android resolves IOS-REVIEW-EARLY-JUMP and journal durability; proposal review received with blocker",
     "next_combined_candidate": "NOT_ASSEMBLED",
     "fresh_device_install_and_affected_reruns": "REQUIRED_AFTER_NEW_CANDIDATE",
     "coordinated_release_authorization": "NOT_REQUESTED_OR_GRANTED_FOR_NEW_CODE"
@@ -229,5 +229,47 @@
   "readyMainMedia": false,
   "betaReady": false,
   "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/repair-batch-2/",
-  "report": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/repair-batch-2/server-support.md"
+  "report": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/repair-batch-2/server-support.md",
+  "updated_at_utc": "2026-10-09T17:20:19.271311Z",
+  "ios_proposal_review": {
+    "status": "REVIEW_BLOCKER_REQUIRES_ANDROID_TRIAGE",
+    "head": "bde7137716032b1a723e02e9289eeebbed8f80f3",
+    "reviewed_source": "304b9d1422a7702080cb77315198cd1f681a56d1",
+    "existing_webkit_passed": 21,
+    "recovery_contract_passed": 56,
+    "new_finding": {
+      "id": "IOS-REVIEW-EARLY-JUMP",
+      "owner": "Android via coordinator",
+      "trigger": "Jump to latest immediately after Back to a restored older reading position",
+      "observed_distance_from_bottom_px": 7515,
+      "normal_motion_corrected_case": {
+        "passed": 0,
+        "failed": 1
+      },
+      "reduced_motion_repetitions": {
+        "passed": 1,
+        "failed": 1
+      },
+      "physical_reproduced": false,
+      "source_repair_made": false,
+      "accepted_C_normal_motion_comparison": {
+        "passed": 2,
+        "failed": 0,
+        "source": "f489267a4a880f18618bd6e473f41e50339fa352"
+      }
+    },
+    "journal_persistence": {
+      "state": "UNRESOLVED_ANDROID_LED",
+      "ios_path_same_as_R": true,
+      "native_commit_acknowledgement_present": false,
+      "ios_abrupt_stop_failure_reproduced": false,
+      "failing_android_operation": "0947aa67",
+      "comparison_operation": "20dcb1ce"
+    },
+    "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/repair-batch-2/ios-repair-review-input.json"
+  },
+  "client_blockers": [
+    "C7-A-JOURNAL-DURABILITY:0947aa67 abrupt-stop action loss mechanism/correction unresolved",
+    "IOS-REVIEW-EARLY-JUMP: explicit jump during restored-anchor settling can be pulled back"
+  ]
 }

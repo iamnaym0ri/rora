@@ -1,6 +1,6 @@
 {
   "schema": "rora-product-readiness-status/1",
-  "updatedAtUtc": "2026-10-09T17:15:35.208186Z",
+  "updatedAtUtc": "2026-10-09T17:20:19.271311Z",
   "track": "server",
   "stage": "C7 live revision1; photo312 closed, next repair prepared awaiting final client/iOS review",
   "status": "C7_LIVE",
@@ -35,7 +35,7 @@
     "clientSha": "f489267a4a880f18618bd6e473f41e50339fa352",
     "candidateRevision": 1,
     "state": "C7_LIVE",
-    "next": "Final Android durability source/evidence and iOS review before a new combined candidate; current readiness/receipts apply to R1 only."
+    "next": "Android final durability and early-jump corrections/evidence, then iOS final-source review before a new combined candidate. R1 receipts remain specific to R1."
   },
   "actualDeployment": {
     "verifiedAtUtc": "2026-10-09T01:14:12.285Z",
@@ -458,7 +458,7 @@
   },
   "nextRunnableWork": [
     "Carry photo312 and all valid unaffected proofs; no replay.",
-    "Android leads abrupt-stop durability mechanism and smallest correction; iMac reviews final source and iOS persistence through owner.",
+    "Owner relays IOS-REVIEW-EARLY-JUMP to Android alongside abrupt-stop durability; Android leads corrections and iMac reviews final source.",
     "Wait for final client repair source/evidence and iOS review before combined candidate assembly from R.",
     "Recalculate release scope from final runtime trees; no unchanged-service deployment. New device receipts and affected reruns required.",
     "Group owner physical cases; incoming video, fresh human hold and A9 authority/original inputs remain explicit."
@@ -497,9 +497,14 @@
     }
   },
   "nextRepair": {
-    "status": "SERVER_REPAIR_BATCH_PREPARED_WAITING_FINAL_CLIENT_AND_IOS_REVIEW",
+    "status": "SERVER_REPAIR_BATCH_PREPARED_CLIENT_BLOCKERS_OPEN",
     "proposedClient": "304b9d1422a7702080cb77315198cd1f681a56d1",
     "candidateAssembled": false,
-    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-repair-prepared.json"
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-repair-prepared.json",
+    "iosReviewHead": "bde7137716032b1a723e02e9289eeebbed8f80f3",
+    "blockers": [
+      "C7-A-JOURNAL-DURABILITY",
+      "IOS-REVIEW-EARLY-JUMP"
+    ]
   }
 }

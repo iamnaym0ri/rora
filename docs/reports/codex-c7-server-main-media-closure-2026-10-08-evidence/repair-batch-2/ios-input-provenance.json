@@ -1,0 +1,13 @@
+{
+  "read_at_utc": "2026-10-09T17:20:19.271311Z",
+  "head": "bde7137716032b1a723e02e9289eeebbed8f80f3",
+  "receipt_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-repair-review.json",
+  "receipt_sha256": "88cefbf6180ceb7dddf63c25e95f9953a27af2c5d0591e0d8c8541485e23968c",
+  "report_path": "docs/reports/codex-c7-ios-repair-review-2026-10-09.md",
+  "report_sha256": "a6d8f5e234de60be72a2520843a288ecaad884af1a2448195fbcb7be042840f7",
+  "reviewed_source": "304b9d1422a7702080cb77315198cd1f681a56d1",
+  "status": "REVIEW_BLOCKER_REQUIRES_ANDROID_TRIAGE",
+  "physical_test": false,
+  "runtime_edited_by_ios": false,
+  "owner_route": "Relay IOS-REVIEW-EARLY-JUMP to Android; do not freeze final client until it and durability are resolved and final source reviewed."
+}
