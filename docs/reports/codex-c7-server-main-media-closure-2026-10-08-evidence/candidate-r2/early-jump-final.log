@@ -1,0 +1,25 @@
+[2m[WebServer] [22m(node:880193) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:880214) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:880214) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) (21.3s)
+  ✓  2 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (reduce) (13.4s)
+(node:880443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:880443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) (15.8s)
+  ✓  4 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (reduce) (13.4s)
+(node:880689) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:880689) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) (15.0s)
+  ✓  6 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (reduce) (14.5s)
+
+  6 passed (1.6m)

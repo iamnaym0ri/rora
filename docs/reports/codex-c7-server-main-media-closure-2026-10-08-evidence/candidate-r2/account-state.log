@@ -1,0 +1,511 @@
+
+> rora-frontend@0.0.0 test:account-state
+> node --test src/main/contracts/*.test.mjs
+
+✔ the message actions trigger is hidden from sight, never from the accessibility tree (3.780788ms)
+✔ focus from a key or assistive technology reveals the trigger; focus after a tap does not (1.291679ms)
+✔ a message row carries no aria-selected and reads its message before its actions (0.456645ms)
+✔ an overlay gives focus back to what had it, while that is still there (0.595068ms)
+✔ when it has gone, focus falls back to the menu's trigger or the nearest surviving control (0.862318ms)
+✔ focus never goes back into a region another overlay has made inert, and nothing is invented (0.559487ms)
+✔ the message menu keeps focus on its own items and leaves a text field alone (0.873812ms)
+✔ the message menu is on the back stack and hands focus back before an item runs (0.309028ms)
+✔ a delete confirmation takes focus and says what it confirms; its visible text is unchanged (1.829378ms)
+✔ a tap on a control inside a clickable row belongs to that control, never to the row (0.900997ms)
+✔ a Verse chat row is not a button; its avatar opens the profile (1.652177ms)
+✔ the Feed's phone comments sheet is a dialog only while it is open (0.914789ms)
+✔ an unresolved probe renders a loading state, never content and never login (10.575992ms)
+✔ an active account renders the route with no banner (0.332414ms)
+✔ a COLD START that cannot reach the backend is an offline screen, not a sign-out (0.612457ms)
+✔ a WARM session that loses the backend keeps its screen and gets an inline retry (0.263853ms)
+✔ a 5xx and a 429 are both unavailable, not restrictions (0.348805ms)
+✔ no session redirects to sign-in and carries the destination (0.274047ms)
+✔ an expired session says so on the way to sign-in (0.343208ms)
+✔ a session that names a deleted account goes to sign-in, not to an offline screen (0.265052ms)
+✔ a pending OAuth intent redirects with the guard bucket and asks for the intent to be cleared (0.677422ms)
+✔ every named restriction becomes a restricted screen that keeps its code (1.123573ms)
+✔ a two-factor challenge or an unfinished signup is not protected content (0.365796ms)
+✔ an unreachable backend is not a logout (4.739252ms)
+✔ a connection that drops mid-session does not blank the screen (0.504019ms)
+✔ the server's own unavailable code maps to the same retryable state (0.32242ms)
+✔ only an actual 401 signs the account out (0.283742ms)
+✔ a 5xx or a rate limit is never mistaken for a sign-out (0.688515ms)
+✔ an unrecognised restriction is a restriction, not a logout (0.360199ms)
+✔ each restriction code keeps its own identity and payload (0.557089ms)
+✔ a pending challenge is never an authenticated session (0.28604ms)
+✔ an unfinished signup does not reach protected content (0.724396ms)
+✔ gates are read from the server's answer, in the order requireAuth applies them (0.921785ms)
+✔ an outstanding legal answer is not evidence that acceptance is missing (2.712584ms)
+✔ only a fully cleared account renders protected content (0.276746ms)
+✔ an unsettled probe reveals nothing (1.287581ms)
+✔ classifyAuthFailure separates transport from verdict (0.242764ms)
+✔ the client's lists are the server's, verbatim (reads multer.js, or the server's media table) (12.767467ms)
+✔ a DM takes the server's types and refuses the rest at the pick (3.536525ms)
+✔ a specific type decides; only a missing or generic one falls back to the extension (1.259196ms)
+✔ the server's spelling of the same formats (0.399077ms)
+✔ HEIC, empty and oversized files are left out with their own reason (1.208025ms)
+✔ the picker offers the surface's types and extensions, nothing wider (0.906994ms)
+✔ the composer's line says why each file was left out, in the surface's limits (0.582575ms)
+✔ the composer's picker takes the surface's list, not the old wide one (0.492724ms)
+✔ a pick is checked file by file against its surface, in place (no toast) (0.850125ms)
+✔ the frontend flag permits showing a provider; it never establishes readiness (2.384068ms)
+✔ an unresolved server answer offers only the providers live by default; Apple waits (0.302831ms)
+✔ a provider the server reports unavailable is withheld even when live by default (0.271549ms)
+✔ the projection is one boolean per known provider and ignores anything else (0.473636ms)
+✔ the Messages badge re-reads when this device reads a conversation (2.651218ms)
+✔ (edited) ends the message's words, never a line of its own above them (0.946871ms)
+✔ the edit is black; Save a subtle green, Cancel a subtle red (1.436598ms)
+✖ the down button: one smooth scroll all the way down, centred (5.875518ms)
+✔ inbox: a section's scroll place waits for its own rows (0.361098ms)
+✔ DM pictures, their viewer and Look Into pictures go through ProtectedImage (1.053212ms)
+✔ DM videos play in the conversation through ProtectedVideo, not as a file link (0.673424ms)
+✔ the launcher button opens the panel from its own click (1.777207ms)
+✔ a press is never opened twice: pointerup only ends a drag, keyboard uses the button's native click (0.37539ms)
+✔ only the click that follows a real drag is swallowed, briefly (0.316224ms)
+✔ the launcher keeps its accessible name and dialog semantics (0.558688ms)
+✔ the conversation open last comes back with every loaded page, its paging and its since cursor (4.571446ms)
+✔ a legacy timestamp cursor is kept as it came (cursors are opaque here) (0.714201ms)
+✔ opening another conversation leaves the previous one its newest page and no paging (1.523749ms)
+✔ only the server's rows are remembered; two identical messages stay two (1.305571ms)
+✔ another account never reads it, and remembering for another account forgets the first (4.363362ms)
+✔ a session reset (logout, account change, session end) forgets everything (2.447433ms)
+✔ memory is bounded: twelve conversations, the least recent out first (2.103625ms)
+✔ the reread after coming back covers what is shown and keeps every page (4.141186ms)
+✔ the anchor is the first message at least partly in view, with its offset (1.783204ms)
+✔ the scroll offset that puts the anchor back (1.742127ms)
+✔ the device defect: 80 loaded, parked at 500, back on the newest 40 lands at the top (1.551633ms)
+✔ back whole: the anchor puts the message being read exactly where it was (4.893965ms)
+✔ back whole with messages that arrived meanwhile: the anchor holds, a distance alone does not (1.12827ms)
+✔ an anchor message that left the list (unsent meanwhile) restores nothing (0.547994ms)
+✔ Messages keeps its memory in conversationMemory.js and no copy of its own (0.659632ms)
+✔ a conversation back whole holds its rows, its older cursor and its since cursor, and its load rereads them (0.489426ms)
+✔ the way to a profile carries the reading anchor, and the way back hands it to the scroll (1.578518ms)
+✔ the scroll restores by the anchor, holds it while settling, and only a new newest message of ours pulls down (0.292037ms)
+✔ Overview: the glance subtitle wraps at its own size instead of ending in an ellipsis (2.413152ms)
+✔ Overview: the Aesthetics script title gets room past its line box without moving anything (0.764773ms)
+✔ Profile: a button label takes a second line, and a deck tab is never narrower than its label (0.958465ms)
+✔ Settings: the phone index scrolls at every text size (1.10868ms)
+✔ a held edit is in review, never reported as saved or published (2.360281ms)
+✔ a held new post is in review in its own words, not called an edit (0.593069ms)
+✔ a 200 without review is visible; only the contract's status is held (1.266393ms)
+✔ a refusal by the rules keeps the draft and says what to do (0.68032ms)
+✔ a 422 for another reason is an ordinary failure, not a refusal by the rules (0.367095ms)
+✔ a re-save sends back exactly the stored caption (0.333613ms)
+✔ Reader words a refusal in its own copy table, never as a raw server line (0.552791ms)
+✔ phone composer: a held post or edit stays in place with its notice, and leaves only on Done or close (0.671225ms)
+✔ phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes (0.460542ms)
+✔ desktop composer: a held post or edit stays open with its notice; a refusal does not close (0.656933ms)
+✔ Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change (0.39418ms)
+✔ Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change (0.324919ms)
+✔ Atlas and Discovery Loop: a held post or edit is never announced as saved or posted (0.456045ms)
+✔ Atlas and Discovery Loop: a pin or feature re-save sends the stored caption, and says when it is held (0.663029ms)
+✔ Reader: a held work or edit says it is in review; only visible ones say Changes saved or Work published (0.487028ms)
+✔ Showcase: the runtime hands the composer the answer's review, not just the work (0.967759ms)
+✔ Showcase: a held work or edit is announced as in review, never as saved (0.272248ms)
+✔ Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change (0.370293ms)
+✔ the in-app rule holds: these surfaces raise no toasts of their own (0.605462ms)
+✔ the A16 case: a text refused with 413 stays through another conversation, Messages left and a restart, and is never posted by itself (58.658129ms)
+✔ the owner's case: a refused video does not hold back the text after it, and both stay where they were sent (9.245634ms)
+✔ a refusal the journal keeps (409) says Not sent after a restart, is never posted by itself, holds nothing back, and a delete cancels it (2.874294ms)
+✔ a stopped message whose outcome is unknown, removed from this phone: committed shows as sent, never "recalled" (5.060073ms)
+✔ a kept refusal retried by its tap goes under its own operation, so it can never arrive twice (2.82832ms)
+✔ an unknown outcome stays visible, and after a restart it is checked and resumed once under the same operation (2.818926ms)
+✔ an answer lost after the server stored it: the resume finds it by its operation and posts nothing (3.16803ms)
+✔ rows of sends still on their way or stopped come back whenever their conversation's rows are replaced (10.397591ms)
+✔ another run of the same operation settled it (Messages left mid-send): this run's row stands for nothing, and the kept row shows once (3.113161ms)
+✔ account boundaries: another account never reads a kept message, and a switch forgets it (3.384009ms)
+✔ a conversation keeps its latest stopped messages, one per operation (3.374515ms)
+✔ what is kept: words, reply, GIF and file names, and a GIF or text message is sent again as it was (1.312067ms)
+✔ a text sent by a real tap is one row while it is saved: the recovery effect leaves this screen's own new submission alone (1.052112ms)
+✔ a kept refusal retried by a real tap is one row while its new submission is saved (1.283283ms)
+✔ a full load and a conversation coming back from memory both give back its sends' rows (1.05651ms)
+✔ a stop reads the journal before releasing it, and keeps a Not sent message past the screen (0.55409ms)
+✔ a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone (0.331115ms)
+✔ a run whose operation another run settled says nothing of its own (0.203086ms)
+✔ a tap retries and forgets the kept copy; a row without its files has no tap (0.298233ms)
+✔ a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first (0.445551ms)
+✔ a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused (0.41297ms)
+✔ ack: actual closure refreshes expiry without fresh-token replay (5.220184ms)
+✔ read: actual closure refreshes expiry without fresh-token replay (1.228314ms)
+✔ read-all: actual closure refreshes expiry without fresh-token replay (0.750981ms)
+✔ dismiss: actual closure refreshes expiry without fresh-token replay (0.817843ms)
+✔ b864faaa hidden-message counterexample: unchanged visible rows/counts cannot cause replay (0.826738ms)
+✔ mixed snapshots keep their original tokens and stop after rejection (2.748865ms)
+✔ dismissal animation preserves the clicked snapshot when rows refresh while exiting (1.444993ms)
+✔ partial-batch expiry explains the first group succeeded without claiming nothing changed (0.819243ms)
+✔ account switch stops remaining groups and discards a late action result (2.22036ms)
+✔ batch dismissal captures displayed rows before its exit timer (1.376431ms)
+✔ a captured dismissal never starts after an account switch during its exit timer (1.356742ms)
+✔ batch expiry preserves selection for an explicit renewed action (1.537441ms)
+✔ v2: the list, its cursor and its filter go to /inbox/v2; the answer is checked against the account (2.994028ms)
+✔ v2: counts come from /inbox/v2/unread-count, for this account only (1.542539ms)
+✔ v2: actions carry the snapshot token and the row ids; Mark all read carries only the token (1.627991ms)
+✔ v2 errors reach the caller (an expired token is the hook's to renew, never retried here) (0.539099ms)
+✔ a server without v2 (404): the legacy routes, from the top, with their event-only meanings (1.559029ms)
+✔ an answer is never accepted without an account to check it against (0.353202ms)
+✔ a v2 answer for this account becomes rows, counts and the action token (3.448973ms)
+✔ an answer naming another account, or not v2, is dropped (late reply across an account switch) (0.577977ms)
+✔ counts are the server's (count is activity + messages, never a row count) (0.444552ms)
+✔ 1, 2 and 10 messages read as one row with 1, 2 and 9+ (1.264394ms)
+✔ a direct message names its authorized peer with their picture; no message text anywhere (0.831536ms)
+✔ a group names itself and its authorized senders, never crediting the last sender with every message (0.50192ms)
+✔ an unavailable identity says so, with the default avatar and no profile to open (0.492125ms)
+✔ the server's order: activity time to the microsecond, then activity id, newest first (1.131967ms)
+✔ pages and re-reads merge to one row per conversation, the newer answer winning and moving up (1.011635ms)
+✔ request actions keep the numeric event id; conversations have none (4.20665ms)
+✔ a tap acknowledges: an event is read, a conversation keeps its unread messages (0.913489ms)
+✔ explicit Mark read reads a conversation (to the message seen) and leaves requests actionable (1.433899ms)
+✔ an expired or rejected snapshot is recognised; other failures are not (0.522908ms)
+✔ every row keeps the snapshot it was shown from; an action is sent per snapshot, never under a newer one (0.598266ms)
+✔ server counterexample b864faaa-expiry-review: an expired Mark all read is never resent under a fresh snapshot (3.940098ms)
+✔ a legacy answer (no v2 on the server) keeps the same row ids, event-only (0.44685ms)
+✔ the hook: one account's answers, tokens and counts never reach another; late answers never replace the section shown (0.980052ms)
+✔ the shell: a tap acknowledges and navigates; the explicit button reads (2.352786ms)
+✔ left brings the next section, right the previous one, and the ends stop (4.652101ms)
+✔ a swipe never starts in the strips the back gestures own (0.547494ms)
+✔ the list follows the finger, and only a little past the first or last section (0.39448ms)
+✔ with Reduce Motion nothing slides, but a long swipe still changes section (1.32466ms)
+✔ a short slow swipe settles back; a long one or a flick changes section (0.694412ms)
+✔ swiping past either end changes nothing (0.489826ms)
+✔ the tabs answer arrow keys, Home and End without swiping (0.580476ms)
+✔ the overlay swipes through the shared sideways tracker and keeps the tabs as tabs (0.530203ms)
+✔ Reduce Motion: no slide in the script or the styles (1.014034ms)
+✔ the keys Reader, Showcase and Channel Hub Verses are stored with are supported by the app (2.479115ms)
+✔ creation-retired recipes stay unsupported in the app (0.348005ms)
+✔ the header this build sends is read by the server's own parser to the same verdicts (1.558929ms)
+✔ the web build declares nothing and supports everything (0.405174ms)
+✔ a bundled build supports exactly the families it shipped, by family or exact key (0.365196ms)
+✔ a Verse with no recipe key (predefined, legacy) is always supported (0.331515ms)
+✔ a server verdict wins over the build's own reading, and never widens mutations (0.357301ms)
+✔ a held Main create is in review, a plain 201 row is published (1.453088ms)
+✔ the composer checks for a hold before it says published (1.566224ms)
+✔ held: in place, Done focused, closing never asks to discard the saved post (0.336612ms)
+✔ only the author of a Main post is offered Delete (2.091431ms)
+✔ a Verse post or recipe work is never a Main post (0.299532ms)
+✔ a 200 removes it, by the Main route (1.39682ms)
+✔ a 404 after a lost answer is gone, not a failure (0.482031ms)
+✔ anything else keeps the post, with words to act on (2.234852ms)
+✔ no id, no request (0.524706ms)
+✔ the confirmation removes only after the server, and cannot be dismissed halfway (0.674623ms)
+✔ the composer offers Delete for the post it just created, and only that (0.711203ms)
+✔ publishing shows the post went out instead of closing at once; the app has no toast (0.631946ms)
+✔ while the confirmation is open, the composer leaves Escape and closing to it (0.482031ms)
+✔ a modal under another one leaves Tab and Escape to the top one (0.355302ms)
+✔ loadThread is where this file says it is (1.422905ms)
+✔ a superseded full load's answer is dropped (0.354502ms)
+✔ only the newest full load ends the conversation's loading state (0.386285ms)
+✔ a conversation opened with nothing remembered is loading from its first paint (0.289838ms)
+✔ a superseded full load shows no error over the newer one (1.777607ms)
+✔ a load showing one of ours asks by operation ID, never by text (1.588613ms)
+✔ only a send that has started (or waits to retry), or one stopped unconfirmed, is asked about (0.301131ms)
+✔ found committed: a waiting retry wakes, a hung request is let go, a stopped send finishes its journal (0.524607ms)
+✔ the retry wait can be cut short, and a confirmed send retries once at once (the retry checks first) (3.304953ms)
+✔ loads report our newly shown messages, and a full load keeps only live pending rows (0.341009ms)
+✔ every send's actions carry peek and cancel (one journal entry per submission) (0.451648ms)
+✔ the composer is cleared only after the submission is saved; an unsaved one keeps the draft (0.359699ms)
+✔ within about a screen of the top, the next older page is asked for (1.448691ms)
+✔ never twice at once, never while the view is held, never when there is nothing older (0.323519ms)
+✔ the message being read is put back only when it actually moved (2.465723ms)
+✔ no Load older button in a conversation (9.978325ms)
+✔ an older page that fails keeps the conversation on screen (2.376572ms)
+✔ the hook asks with the message being read remembered, and puts it back when the page lands (0.569082ms)
+✔ the phone menu offers no tweet or post composer (1.296476ms)
+✔ the phone menu has no Log out; signing out stays in Settings (2.669909ms)
+✔ no top-bar Create and no tablet pill opens the composer (0.682919ms)
+✔ a 403 consults the viewer's own block list, never the other person's (1.743426ms)
+✔ the blocked view says so and unblocks through the block dialog, then reloads (1.460484ms)
+✔ the phone sheet carries Block and Report on every other member's profile (1.931021ms)
+✔ signed in, every profile has the "…" that opens the sheet (0.580776ms)
+✔ "Delete posts" is offered only for Main posts, never over the Verse library (0.5362ms)
+✔ the reduced-motion block is at the end of main.css, after everything it overrides (4.09891ms)
+✔ every Main sheet fades in, settles at once and fades out (0.574179ms)
+✔ the rising, sliding and zooming entrances are covered (0.377289ms)
+✔ the phone comment sheet and inbox panel, which are not MobileBottomSheets, do not slide either (0.471736ms)
+✔ larger text: the labels that clipped wrap or fit, and nothing in the block truncates (0.483929ms)
+✔ no new rule can apply to the default presentation (1.311967ms)
+✔ the JavaScript that moves sheets and pages asks first (0.69671ms)
+✔ the re-pick input is in the document before the picker opens (2.000282ms)
+✔ it leaves the document once the picker answers, either way (0.367295ms)
+✔ what it offers and what a choice does are unchanged (0.373191ms)
+✔ each saved submission is read from the journal as it is now (1.379829ms)
+✔ one that is gone or has moved on since the render is left alone (0.282543ms)
+✔ the decisions after it still use the live row (0.233969ms)
+✔ a lost answer: the reread's copy is not shown beside the pending row, which keeps its place and state (5.06567ms)
+✔ a late answer: one row while it is held, after the check settles it, and after the answer lands (0.545195ms)
+✔ since loads and the stream add the copy after the pending row: still one row, in the pending row's place (0.518011ms)
+✔ twins (two operations, both answered) stay two at every step (0.476533ms)
+✔ twins with the first answer lost: the queued twin stands for nothing, and never hides the first (1.500661ms)
+✔ an attachment message: one row, and the row shown keeps its own attachment until the send settles (0.550792ms)
+✔ only a message of ours with the same words and reply, newer than the posting, stands in (0.567882ms)
+✔ nothing is dropped: a send refused outright stands for nothing, and one settled as another message shows both (0.651636ms)
+✔ a row stands in for one copy at most, oldest first; without a posting the list is as it is (1.000441ms)
+✔ what a send is posted after: the newest server row of its conversation, in the server's order (0.931079ms)
+✔ twins on their way at once (a text goes on while the first waits out a retry): a copy settled to its own send is never taken by the other (0.692214ms)
+✔ the conversation renders without send copies; its count and newest row are what it shows (0.619454ms)
+✔ a new submission is marked as it is posted, a retry of it keeps the mark, and a released stop clears it (1.454688ms)
+✔ settleSentMessage records the copy it settled, so no other send stands for it (0.207784ms)
+✔ settleSentMessage and the full reread are the state changes these cases replay (0.320721ms)
+✔ one snapshot step, shared by every way out of a conversation (1.514054ms)
+✔ a shared Verse post: the Verse's Main deep-link origin carries the conversation's snapshot (1.264893ms)
+✔ a shared Verse: the preview returns to this conversation with its snapshot (3.13235ms)
+✔ a shared Main post: the owner's profile returns to this conversation (0.437555ms)
+✔ a sideways swipe on the list is followed to its release (unchanged) (4.110704ms)
+✔ the section's rows landing under the finger mid-swipe no longer lose it (0.723395ms)
+✔ rows landing before the direction is known still leave a sideways swipe (0.361598ms)
+✔ a vertical start is still let go, rows landing or not, and nothing stays attached (0.420565ms)
+✔ each event is handled once, and where it always was while its element is on the page (0.954367ms)
+✔ a touch is followed only while it lasts (0.476434ms)
+✔ a touch that may not start a swipe is never followed (0.372193ms)
+✔ a second finger or a cancelled touch after the rows landed settles the list back (0.42946ms)
+✔ swipe-back never goes back from a page that has already left (0.666328ms)
+✔ every subject type the client can report is one the API accepts (1.646381ms)
+✔ the reporter's Verse subaccount survives validation (0.433358ms)
+✔ content can be reported, not only the person who posted it (0.357001ms)
+✔ the report vocabulary keeps a child-safety reason, and it escalates (0.351703ms)
+✔ the two pages both stores require are public routes (0.470537ms)
+✔ the gates let someone reach those pages mid-deletion or mid-policy-change (0.311726ms)
+✔ the deletion page offers a route that does not send you back to the app (0.331515ms)
+✔ the child safety page prohibits CSAE by name and points at an in-app report (0.407273ms)
+✔ a since answer with fewer new rows leaves older history and its cursor alone (1.254704ms)
+✔ an empty since answer changes nothing (4.344988ms)
+✔ a since answer that says more newer rows wait does not invent older history either (0.258257ms)
+✔ full and older answers own older history (1.280489ms)
+✔ where Load older asks from (0.491727ms)
+✔ an opening load is one page; a reread covers what the view shows, up to the server's cap (0.327818ms)
+✔ a reread that cannot reach back keeps the older rows shown, oldest first (1.231316ms)
+✔ a reread that covers everything keeps nothing extra; one row on an equal instant is ordered by id (0.333315ms)
+✔ loadThread merges paging through pagingAfter only, and keeps the older state when it kept older rows (0.598968ms)
+✔ a full load asks for fullLoadLimit; an older page that lost its cursor is dropped; a reread keeps older rows (0.508518ms)
+ℹ tests 274
+ℹ suites 0
+ℹ pass 273
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 765.544333
+
+✖ failing tests:
+
+test at src/main/contracts/c6MessagesPolish.test.mjs:70:1
+✖ the down button: one smooth scroll all the way down, centred (5.875518ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /<div ref=\{bottomRef\} \/>\s*<\/div>\s*\{\/\*[^]*?\*\/\}\s*\{awayFromBottom \? \(\s*<div className="main-chat-jump-dock">/. Input:
+  
+  "import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';\n" +
+    "import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecycle.js';\n" +
+    "import { useDurableDraft } from '../../platform/useDurableDraft.js';\n" +
+    "import { useReliableSubmissions } from '../../platform/useReliableAction.js';\n" +
+    "import { createSendQueues } from './lib/sendQueues.js';\n" +
+    "import { admissionLabel, admissionLabelRefreshMs, admissionOf } from './lib/admissionState.js';\n" +
+    "import { useDismissLayer } from '../../platform/useDismissLayer.js';\n" +
+    "import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';\n" +
+    'import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";\n' +
+    'import { ArrowUpRight, Ban, ChevronDown, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";\n' +
+    'import toast from "react-hot-toast";\n' +
+    'import { useLocation, useNavigate } from "react-router";\n' +
+    'import axios from "../../axios.jsx";\n' +
+    'import { getVerseMeta, mergeVerseMetadata, resolveHeroAsset } from "../utils/verseVisuals.js";\n' +
+    'import { isComingSoonVerse } from "../utils/verseAvailability.js";\n' +
+    'import { useAuth } from "../../useAuth.js";\n' +
+    'import { useMain } from "../useMain.js";\n' +
+    'import { emitVerseEnter } from "../verses/verseEvents.js";\n' +
+    'import usePollingLoop from "./hooks/usePollingLoop.js";\n' +
+    'import { useSwipeBack } from "../mobile/swipeGestures.js";\n' +
+    'import useMessageScroll from "./hooks/useMessageScroll.js";\n' +
+    'import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";\n' +
+    'import { isNativeTrial } from "../../platform/native.js";\n' +
+    'import { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";\n' +
+    'import { createCoalescedRuns } from "../../platform/coalescedRuns.js";\n' +
+    'import { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownReadEcho.js";\n' +
+    'import { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";\n' +
+    'import { conversationRead, setActiveThread } from "../../platform/notificationBridge.js";\n' +
+    'import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";\n' +
+    'import { fullLoadLimit, olderBeyondReread, olderCursorAfter, PAGE_SIZE, pagingAfter } from "./lib/threadPaging.js";\n' +
+    'import { ATTACHMENT_RULES, attachmentAccept, attachmentNotice, checkAttachment } from "./lib/attachmentTypes.js";\n' +
+    'import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";\n' +
+    'import {\n' +
+    '  buildLookIntoRows,\n' +
+    '  lookIntoVerseFontClass,\n' +
+    '  isImageMime,\n' +
+    '  isImageUrl,\n' +
+    '  isVideoMime,\n' +
+    '  isVideoUrl,\n' +
+    '  makeComposerDraft,\n' +
+    '  messageMedia,\n' +
+    '  normalizeMessageMeta,\n' +
+    '  revokeComposerDraft,\n' +
+    '  threadAvatar,\n' +
+    '  toLookIntoMessage,\n' +
+    '  toMainMessage,\n' +
+    '  userLabel,\n' +
+    '} from "./lib/messageNormalize.js";\n' +
+    'import ThreadList from "./components/ThreadList.jsx";\n' +
+    'import LookIntoRail from "./components/LookIntoRail.jsx";\n' +
+    'import LookIntoNativeConversation from "./components/LookIntoNativeConversation.jsx";\n' +
+    'import MessageComposer from "./components/MessageComposer.jsx";\n' +
+    'import GifPickerModal from "./components/GifPickerModal.jsx";\n' +
+    'import CallBanner from "./components/CallBanner.jsx";\n' +
+    'import VcRoomOverlay from "./vc/VcRoomOverlay.jsx";\n' +
+    'import useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";\n' +
+    'import { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";\n' +
+    'import {\n' +
+    '  isNativeLookIntoTarget,\n' +
+    '  editLookIntoMessage,\n' +
+    '  deleteLookIntoMessage,\n' +
+    '  loadNativeLookIntoConversation,\n' +
+    '  LOOK_INTO_MEDIUM,\n' +
+    '  markNativeLookIntoRead,\n' +
+    '  sendNativeLookIntoReply,\n' +
+    '} from "./lib/lookIntoCommunication.js";\n' +
+    'import { useAttachmentAccess } from "../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";\n' +
+    'import LoadingState from "../../components/LoadingState.jsx";\n' +
+    'import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";\n' +
+    'import SharedPostCard from "./components/SharedPostCard.jsx";\n' +
+    'import SharedBoardCard from "./components/SharedBoardCard.jsx";\n' +
+    'import SharedPostDeepLinkPrompt from "./components/SharedPostDeepLinkPrompt.jsx";\n' +
+    'import JoinVerseModal from "./components/JoinVerseModal.jsx";\n' +
+    'import MessageRow from "../../components/threadActions/MessageRow.jsx";\n' +
+    'import ConversationMenu, { CloseDmConfirm } from "./components/ConversationMenu.jsx";\n' +
+    'import GroupCreateModal from "./components/GroupCreateModal.jsx";\n' +
+    'import GroupManageModal from "./components/GroupManageModal.jsx";\n' +
+    'import { useUserModeration } from "../moderation/userModerationContext.js";\n' +
+    'import { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";\n' +
+    'import ShareSheetModal from "../components/ShareSheetModal.jsx";\n' +
+    'import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";\n' +
+    'import useMobileViewport from "../mobile/useMobileViewport.js";\n' +
+    'import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";\n' +
+    'import { buildDeepLinkOrigin, deepLinkDestinationState, rememberDeepLinkOrigin } from "../utils/deepLinkReturn.js";\n' +
+    'import useBodyScrollLock from "../mobile/useBodyScrollLock.js";\n' +
+    'import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";\n' +
+    'import { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js";\n' +
+    'import { conversationMemory } from "./lib/conversationMemory.js";\n' +
+    'import { readReadingAnchor } from "./lib/readingAnchor.js";\n' +
+    'import { newestShown, withoutSendCopies } from "./lib/sendCopies.js";\n' +
+    'import { createUnsentSends, liveSendRows, unsentEntry, unsentMeta, unsentPayload, unsentRow } from "./lib/unsentSends.js";\n' +
+    'import { announceMessagesRead } from "./useMessagesUnread.js";\n' +
+    "// DM pictures are server-minted media: the phone apps' origin is not same-site with the API, whose\n" +
+    '// media answer `Cross-Origin-Resource-Policy: same-site`, so a plain <img> was refused there ("Image\n' +
+    '// unavailable", W-A on the A16). ProtectedImage is the same <img> on the web and the credentialed fetch in the app.\n' +
+    'import ProtectedImage from "../../components/media/ProtectedImage.jsx";\n' +
+    'import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";\n' +
+    '\n' +
+    'const COMPOSER_MIN_HEIGHT = 40;\n' +
+    'const COMPOSER_MAX_HEIGHT = 176;\n' +
+    'const ACTIVE_POLL_MS = 4500;\n' +
+    'const LIST_POLL_MS = 15000;\n' +
+    'const BG_POLL_MS = 60000;\n' +
+    '// While the gateway stream is open, the open thread arrives on its topic, the\n' +
+    '// list on the `messages.unread` doorbell, and every reconnect resyncs both. The\n' +
+    '// polls remain only as a floor against a silently dropped stream (PERF-2).\n' +
+    'const REALTIME_FLOOR_POLL_MS = 60000;\n' +
+    '// DMs that stopped "Not sent", kept per account and conversation past this\n' +
+    '// screen and a restart until retried or deleted (unsentSends.js).\n' +
+    'const unsentSends = createUnsentSends(recoveryStore);\n' +
+    '\n' +
+    'function isGifAttachment(item) {\n' +
+    '  return String(item?.type || "").toLowerCase() === "gif";\n' +
+    '}\n' +
+    '\n' +
+    '// A conversation named in the URL (a notification tap or a link) is the first\n' +
+    '// thing painted: the panel starts open and the thread starts loading on mount,\n' +
+    '// rather than the list showing until the thread list arrives (8B device test).\n' +
+    'function threadIdFromUrl() {\n' +
+    '  try {\n' +
+    '    const raw = new URLSearchParams(window.location.search).get("threadId");\n' +
+    '    return raw && /^\\d+$/.test(raw) ? Number(raw) : null;\n' +
+    '  } catch {\n' +
+    '    return null;\n' +
+    '  }\n' +
+    '}\n' +
+    '\n' +
+    '// Things in an open DM a swipe back must not start on: carousels that move\n' +
+    '// sideways themselves, and the composer. A message itself does not count: on\n' +
+    '// a phone its reply is a swipe LEFT (PHONE_REPLY_SWIPE), so a swipe right is\n' +
+    '// back from anywhere, as on every other screen. Both used to be a swipe right,\n' +
+    '// and one gesture ran both (a swipe back also armed a reply).\n' +
+    'const PHONE_THREAD_SWIPE_IGNORE = [\n' +
+    `  "[data-message-carousel='true']",\n` +
+    '  ".shared-post-card-media",\n' +
+    '  ".shared-post-overlay-media",\n' +
+    '  ".shared-post-carousel-btn",\n' +
+    '  ".main-message-composer",\n' +
+    '  ".main-chat-compose",\n' +
+    '].join(", ");\n' +
+    'const PHONE_REPLY_SWIPE = "left";\n' +
+    '\n' +
+    '// Discord-style runs on a phone (owner, 8B): a message from the same sender as\n' +
+    '// the one before it, on the same day and within this window, with no reply\n' +
+    "// quote and not opening the unread part, continues that message's group. It\n" +
+    '// shows only its text, aligned under the first message; tapping it shows its\n' +
+    '// time where the picture would be.\n' +
+    'const MESSAGE_GROUP_WINDOW_MS = 7 * 60 * 1000;\n' +
+    'function continuesMessageGroup(previous, message, { sender, replyTo, startsUnread = false }) {\n' +
+    '  if (!previous || startsUnread || replyTo(message)) return false;\n' +
+    '  if (String(sender(previous)) !== String(sender(message))) return false;\n' +
+    '  if (dateKeyFromIso(previous.createdAt) !== dateKeyFromIso(message.createdAt)) return false;\n' +
+    '  const gap = new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime();\n' +
+    '  return Number.isFinite(gap) && gap >= 0 && gap <= MESSAGE_GROUP_WINDOW_MS;\n' +
+    '}\n' +
+    '\n' +
+    'function isMessagePhoneSwipeExcludedTarget(target) {\n' +
+    '  const node = target instanceof Element ? target : null;\n' +
+    '  if (!node) return false;\n' +
+    '  return !!node.closest([\n' +
+    '    "button",\n' +
+    '    "a",\n' +
+    '    "input",\n' +
+    '    "textarea",\n' +
+    '    "select",\n' +
+    '    "option",\n' +
+    '    "label",\n' +
+    `    "[contenteditable='true']",\n` +
+    `    "[data-message-carousel='true']",\n` +
+    '    ".shared-post-card-media",\n' +
+    '    ".shared-post-overlay-media",\n' +
+    '    ".shared-post-carousel-btn",\n' +
+    '    ".main-chat-media-grid",\n' +
+    '    ".main-chat-media-item",\n' +
+    '    ".main-message-composer",\n' +
+    '    ".main-mobile-sheet",\n' +
+    '  ].join(", "));\n' +
+    '}\n' +
+    '\n' +
+    'function normalizeGifPayload(gif) {\n' +
+    '  if (!gif || typeof gif !== "object") return null;\n' +
+    '  const providerId = String(gif.providerId || gif.id || "").trim();\n' +
+    '  const url = String(gif.url || "").trim();\n' +
+    '  if (!providerId || !url) return null;\n' +
+    '  const width = Number(gif.width);\n' +
+    '  const height = Number(gif.height);\n' +
+    '  return {\n' +
+    '    type: "gif",\n' +
+    '    provider: "giphy",\n' +
+    '    providerId,\n' +
+    '    url,\n' +
+    '    previewUrl: gif.previewUrl || null,\n' +
+    '    width: Number.isFinite(width) && width > 0 ? width : null,\n' +
+    '    height: Number.isFinite(height) && height > 0 ? height : null,\n' +
+    '  };\n' +
+    '}\n' +
+    '\n' +
+    '\n' +
+    'function linkifyMessage(text) {\n' +
+    '  const source = String(text || "");\n' +
+    '  if (!source) return null;\n' +
+    '  const regex = /(https?:\\/\\/[^\\s]+)/g;\n' +
+    '  const'... 248031 more characters
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-c7-r2/rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs:84:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { nativeSessionBoundary } from \'../../platform/sessionBoundary.js\';\nimport { isMediaActive, observeMediaActivity } from \'../../platform/mediaLifecycle.js\';\nimport { useDurableDraft } from \'../../platform/useDurableDraft.js\';\nimport { useReliableSubmissions } from \'../../platform/useReliableAction.js\';\nimport { createSendQueues } from \'./lib/sendQueues.js\';\nimport { admissionLabel, admissionLabelRefreshMs, admissionOf } from \'./lib/admissionState.js\';\nimport { useDismissLayer } from \'../../platform/useDismissLayer.js\';\nimport { recoveryOwner, recoveryStore } from \'../../platform/browserRecovery.js\';\nimport { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";\nimport { ArrowUpRight, Ban, ChevronDown, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";\nimport toast from "react-hot-toast";\nimport { useLocation, useNavigate } from "react-router";\nimport axios from "../../axios.jsx";\nimport { getVerseMeta, mergeVerseMetadata, resolveHeroAsset } from "../utils/verseVisuals.js";\nimport { isComingSoonVerse } from "../utils/verseAvailability.js";\nimport { useAuth } from "../../useAuth.js";\nimport { useMain } from "../useMain.js";\nimport { emitVerseEnter } from "../verses/verseEvents.js";\nimport usePollingLoop from "./hooks/usePollingLoop.js";\nimport { useSwipeBack } from "../mobile/swipeGestures.js";\nimport useMessageScroll from "./hooks/useMessageScroll.js";\nimport { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";\nimport { isNativeTrial } from "../../platform/native.js";\nimport { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";\nimport { createCoalescedRuns } from "../../platform/coalescedRuns.js";\nimport { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownReadEcho.js";\nimport { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";\nimport { conversationRead, setActiveThread } from "../../platform/notificationBridge.js";\nimport { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";\nimport { fullLoadLimit, olderBeyondReread, olderCursorAfter, PAGE_SIZE, pagingAfter } from "./lib/threadPaging.js";\nimport { ATTACHMENT_RULES, attachmentAccept, attachmentNotice, checkAttachment } from "./lib/attachmentTypes.js";\nimport { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";\nimport {\n  buildLookIntoRows,\n  lookIntoVerseFontClass,\n  isImageMime,\n  isImageUrl,\n  isVideoMime,\n  isVideoUrl,\n  makeComposerDraft,\n  messageMedia,\n  normalizeMessageMeta,\n  revokeComposerDraft,\n  threadAvatar,\n  toLookIntoMessage,\n  toMainMessage,\n  userLabel,\n} from "./lib/messageNormalize.js";\nimport ThreadList from "./components/ThreadList.jsx";\nimport LookIntoRail from "./components/LookIntoRail.jsx";\nimport LookIntoNativeConversation from "./components/LookIntoNativeConversation.jsx";\nimport MessageComposer from "./components/MessageComposer.jsx";\nimport GifPickerModal from "./components/GifPickerModal.jsx";\nimport CallBanner from "./components/CallBanner.jsx";\nimport VcRoomOverlay from "./vc/VcRoomOverlay.jsx";\nimport useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";\nimport { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";\nimport {\n  isNativeLookIntoTarget,\n  editLookIntoMessage,\n  deleteLookIntoMessage,\n  loadNativeLookIntoConversation,\n  LOOK_INTO_MEDIUM,\n  markNativeLookIntoRead,\n  sendNativeLookIntoReply,\n} from "./lib/lookIntoCommunication.js";\nimport { useAttachmentAccess } from "../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";\nimport LoadingState from "../../components/LoadingState.jsx";\nimport SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";\nimport SharedPostCard from "./components/SharedPostCard.jsx";\nimport SharedBoardCard from "./components/SharedBoardCard.jsx";\nimport SharedPostDeepLinkPrompt from "./components/SharedPostDeepLinkPrompt.jsx";\nimport JoinVerseModal from "./components/JoinVerseModal.jsx";\nimport MessageRow from "../../components/threadActions/MessageRow.jsx";\nimport ConversationMenu, { CloseDmConfirm } from "./components/ConversationMenu.jsx";\nimport GroupCreateModal from "./components/GroupCreateModal.jsx";\nimport GroupManageModal from "./components/GroupManageModal.jsx";\nimport { useUserModeration } from "../moderation/userModerationContext.js";\nimport { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";\nimport ShareSheetModal from "../components/ShareSheetModal.jsx";\nimport { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";\nimport useMobileViewport from "../mobile/useMobileViewport.js";\nimport { buildVersePreviewPath } from "../utils/versePreviewRoute.js";\nimport { buildDeepLinkOrigin, deepLinkDestinationState, rememberDeepLinkOrigin } from "../utils/deepLinkReturn.js";\nimport useBodyScrollLock from "../mobile/useBodyScrollLock.js";\nimport { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";\nimport { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js";\nimport { conversationMemory } from "./lib/conversationMemory.js";\nimport { readReadingAnchor } from "./lib/readingAnchor.js";\nimport { newestShown, withoutSendCopies } from "./lib/sendCopies.js";\nimport { createUnsentSends, liveSendRows, unsentEntry, unsentMeta, unsentPayload, unsentRow } from "./lib/unsentSends.js";\nimport { announceMessagesRead } from "./useMessagesUnread.js";\n// DM pictures are server-minted media: the phone apps\' origin is not same-site with the API, whose\n// media answer `Cross-Origin-Resource-Policy: same-site`, so a plain <img> was refused there ("Image\n// unavailable", W-A on the A16). ProtectedImage is the same <img> on the web and the credentialed fetch in the app.\nimport ProtectedImage from "../../components/media/ProtectedImage.jsx";\nimport ProtectedVideo from "../../components/media/ProtectedVideo.jsx";\n\nconst COMPOSER_MIN_HEIGHT = 40;\nconst COMPOSER_MAX_HEIGHT = 176;\nconst ACTIVE_POLL_MS = 4500;\nconst LIST_POLL_MS = 15000;\nconst BG_POLL_MS = 60000;\n// While the gateway stream is open, the open thread arrives on its topic, the\n// list on the `messages.unread` doorbell, and every reconnect resyncs both. The\n// polls remain only as a floor against a silently dropped stream (PERF-2).\nconst REALTIME_FLOOR_POLL_MS = 60000;\n// DMs that stopped "Not sent", kept per account and conversation past this\n// screen and a restart until retried or deleted (unsentSends.js).\nconst unsentSends = createUnsentSends(recoveryStore);\n\nfunction isGifAttachment(item) {\n  return String(item?.type || "").toLowerCase() === "gif";\n}\n\n// A conversation named in the URL (a notification tap or a link) is the first\n// thing painted: the panel starts open and the thread starts loading on mount,\n// rather than the list showing until the thread list arrives (8B device test).\nfunction threadIdFromUrl() {\n  try {\n    const raw = new URLSearchParams(window.location.search).get("threadId");\n    return raw && /^\\d+$/.test(raw) ? Number(raw) : null;\n  } catch {\n    return null;\n  }\n}\n\n// Things in an open DM a swipe back must not start on: carousels that move\n// sideways themselves, and the composer. A message itself does not count: on\n// a phone its reply is a swipe LEFT (PHONE_REPLY_SWIPE), so a swipe right is\n// back from anywhere, as on every other screen. Both used to be a swipe right,\n// and one gesture ran both (a swipe back also armed a reply).\nconst PHONE_THREAD_SWIPE_IGNORE = [\n  "[data-message-carousel=\'true\']",\n  ".shared-post-card-media",\n  ".shared-post-overlay-media",\n  ".shared-post-carousel-btn",\n  ".main-message-composer",\n  ".main-chat-compose",\n].join(", ");\nconst PHONE_REPLY_SWIPE = "left";\n\n// Discord-style runs on a phone (owner, 8B): a message from the same sender as\n// the one before it, on the same day and within this window, with no reply\n// quote and not opening the unread part, continues that message\'s group. It\n// shows only its text, aligned under the first message; tapping it shows its\n// time where the picture would be.\nconst MESSAGE_GROUP_WINDOW_MS = 7 * 60 * 1000;\nfunction continuesMessageGroup(previous, message, { sender, replyTo, startsUnread = false }) {\n  if (!previous || startsUnread || replyTo(message)) return false;\n  if (String(sender(previous)) !== String(sender(message))) return false;\n  if (dateKeyFromIso(previous.createdAt) !== dateKeyFromIso(message.createdAt)) return false;\n  const gap = new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime();\n  return Number.isFinite(gap) && gap >= 0 && gap <= MESSAGE_GROUP_WINDOW_MS;\n}\n\nfunction isMessagePhoneSwipeExcludedTarget(target) {\n  const node = target instanceof Element ? target : null;\n  if (!node) return false;\n  return !!node.closest([\n    "button",\n    "a",\n    "input",\n    "textarea",\n    "select",\n    "option",\n    "label",\n    "[contenteditable=\'true\']",\n    "[data-message-carousel=\'true\']",\n    ".shared-post-card-media",\n    ".shared-post-overlay-media",\n    ".shared-post-carousel-btn",\n    ".main-chat-media-grid",\n    ".main-chat-media-item",\n    ".main-message-composer",\n    ".main-mobile-sheet",\n  ].join(", "));\n}\n\nfunction normalizeGifPayload(gif) {\n  if (!gif || typeof gif !== "object") return null;\n  const providerId = String(gif.providerId || gif.id || "").trim();\n  const url = String(gif.url || "").trim();\n  if (!providerId || !url) return null;\n  const width = Number(gif.width);\n  const height = Number(gif.height);\n  return {\n    type: "gif",\n    provider: "giphy",\n    providerId,\n    url,\n    previewUrl: gif.previewUrl || null,\n    width: Number.isFinite(width) && width > 0 ? width : null,\n    height: Number.isFinite(height) && height > 0 ? height : null,\n  };\n}\n\n\nfunction linkifyMessage(text) {\n  const source = String(text || "");\n  if (!source) return null;\n  const regex = /(https?:\\/\\/[^\\s]+)/g;\n  const'... 248031 more characters,
+    expected: /<div ref=\{bottomRef\} \/>\s*<\/div>\s*\{\/\*[^]*?\*\/\}\s*\{awayFromBottom \? \(\s*<div className="main-chat-jump-dock">/,
+    operator: 'match',
+    diff: 'simple'
+  }

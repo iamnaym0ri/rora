@@ -1,0 +1,12 @@
+{"checkedAtUtc":"2026-10-09T18:54:58.061Z","railwayZeroTriggerServices":12,"apiSha":"b4642c052118e47f296f9373b494e0deb673d1ae","websites":[{"url":"https://rorasocial.com","entry":["/assets/index-CmlulDSJ.js"]},{"url":"https://app.rorasocial.com","entry":["/assets/index-CmlulDSJ.js"]}]}
+All unrelated service deployment pointers unchanged.
+file:///home/iamnaym0ri/projects/rora-c7-r2/docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/collect-production-readonly.mjs:32
+const vget=async path=>{const r=await fetch('https://api.vercel.com'+path,{headers:{authorization:`Bearer ${token}`},signal:AbortSignal.timeout(30000)});if(!r.ok)throw new Error(`Vercel read ${r.status}`);return r.json();};
+                                                                                                                                                                        ^
+
+Error: Vercel read 403
+    at vget (file:///home/iamnaym0ri/projects/rora-c7-r2/docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/collect-production-readonly.mjs:32:169)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///home/iamnaym0ri/projects/rora-c7-r2/docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2/collect-production-readonly.mjs:33:10
+
+Node.js v24.14.1

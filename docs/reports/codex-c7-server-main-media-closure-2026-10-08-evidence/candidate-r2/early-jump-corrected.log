@@ -1,0 +1,65 @@
+[2m[WebServer] [22m(node:878986) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:879007) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:879007) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) (21.0s)
+  ✓  2 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (reduce) (13.3s)
+(node:879259) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:879259) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) (14.7s)
+  ✓  4 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (reduce) (13.3s)
+(node:879484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:879484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  5 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) (15.5s)
+(node:879643) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:879643) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  6 tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (reduce) (13.2s)
+
+
+  1) tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.main-messaging-core')
+    Expected: [32m"thread"[39m
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-messaging-core')[22m
+
+
+      381 |     await expect(page).toHaveURL(/\/verse\/aesthetics/);
+      382 |     await page.goBack();
+    > 383 |     await expect(page.locator('.main-messaging-core')).toHaveAttribute('data-phone-view', 'thread');
+          |                                                        ^
+      384 |     await page.getByRole('button', { name: 'Jump to the latest message' }).click();
+      385 |     const distance = () => page.locator('.main-chat-body').evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
+      386 |     // Keep observing through the hook's 1.5 s completion fallback. The default
+        at /home/iamnaym0ri/projects/rora-c7-r2/rora-frontend/tests/visual/messages-profile-return-history.spec.ts:383:56
+
+    Error Context: output/playwright/c7-r2/messages-profile-return-hi-f60e9-tored-anchor-no-preference--repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-r2/messages-profile-return-hi-f60e9-tored-anchor-no-preference--repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-r2/messages-profile-return-hi-f60e9-tored-anchor-no-preference--repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/visual/messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference) 
+  5 passed (1.6m)

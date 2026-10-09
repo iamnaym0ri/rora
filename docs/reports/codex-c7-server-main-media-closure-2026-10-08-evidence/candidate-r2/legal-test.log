@@ -1,0 +1,10 @@
+✔ source drift names the offending file; a reviewed fingerprint repairs the build without activating policies (19.446804ms)
+✔ missing sources and changed policy bodies still fail with specific diagnostics (9.344412ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.260307
