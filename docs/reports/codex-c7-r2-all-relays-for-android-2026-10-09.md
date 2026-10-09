@@ -1,5 +1,7 @@
 # C7-A R2 — all server reports for Android
 
+> **PAUSED BY OWNER at 2026-10-09T22:21:34.926075+00:00: coordinator unavailable. Development/testing and collector restarts are held. See `codex-c7-server-paused-coordinator-handoff-2026-10-09.md` for the complete resume handoff.**
+
 This document combines all six owner-relayed reports: R-PREP, R-ATTEMPT/R-REMOVE, R-REPLY, R-OWN, the reduced-motion R-JUMP finding, and incoming video323. All times below are **UTC on 2026-10-09**.
 
 ## Coordinator status — 2026-10-09, 22:07 UTC

@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-coordinator-device-handoff/1",
   "recorded_at_utc": "2026-10-09T20:57:56.332396+00:00",
-  "status": "C7_A_R2_OBSERVER_DEADLINE_REACHED",
+  "status": "PAUSED_BY_OWNER_COORDINATOR_UNAVAILABLE",
   "batch": "RORA-C7-20261008",
   "candidate_revision": 2,
   "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
@@ -27,7 +27,9 @@
     "independent_sends": false,
     "moderation_actions": false,
     "account_changes": false,
-    "production_fault_injection": false
+    "production_fault_injection": false,
+    "development": false,
+    "testing": false
   },
   "automatic_deployments_disabled": true,
   "release_scope": "Main website only, subject to final currency/runtime comparison",
@@ -105,7 +107,7 @@
     }
   },
   "installation_reconciliation": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/install-receipt-reconciliation.json",
-  "next_action": "Relay incoming-video IDs to Android and await native correlation and shared-client investigation. No collector restart/extension without a new owner cue; production release remains held.",
+  "next_action": "Remain paused. On explicit resume, deliver the pause handoff to coordinator, reconcile latest device status/finding evidence and follow the named scope. Do not restart collectors or release automatically.",
   "new_preparation_checkpoint": false,
   "live_receipt_note": "server-live.json intentionally records R1 production; R2 phones use that compatible unchanged backend. No R2 backend deployment or new live label is required.",
   "excluded_branch_work": "Fable desktop/tablet Aesthetic Verse remains separate; no merge into pinned R2.",
@@ -127,5 +129,26 @@
       "physical_acceptance_open": true,
       "replacement_installed": false
     }
-  ]
+  ],
+  "pause": {
+    "recorded_at_utc": "2026-10-09T22:21:34.926075+00:00",
+    "source": "Owner explicitly paused development and testing because coordinator is unavailable; owner says all agents received this instruction",
+    "scope": [
+      "development",
+      "testing",
+      "collectors",
+      "independent sends",
+      "deployments",
+      "main advancement",
+      "account changes",
+      "moderation",
+      "production fault injection"
+    ],
+    "collector_process_absent_confirmed": true,
+    "active_server_subagents": 0,
+    "previous_handoff_status": "C7_A_R2_OBSERVER_DEADLINE_REACHED",
+    "resume_requires": "Explicit owner/coordinator resume instruction and named scope/window; coordinator availability alone does not automatically restart work",
+    "documentation_only_action": "Save and publish the pause/resume Markdown handoff; no runtime work"
+  },
+  "pause_handoff": "docs/reports/codex-c7-server-paused-coordinator-handoff-2026-10-09.md"
 }
