@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-coordinator-device-handoff/1",
   "recorded_at_utc": "2026-10-09T20:57:56.332396+00:00",
-  "status": "CANDIDATE_ACCEPTED_DEVICE_INSTALLATION_HANDOFF",
+  "status": "MATCHED_INSTALLATIONS_AWAITING_NAMED_PHYSICAL_WINDOW",
   "batch": "RORA-C7-20261008",
   "candidate_revision": 2,
   "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
@@ -11,8 +11,8 @@
   "candidate_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
   "authorization_source": "Explicit coordinator update in this conversation",
   "device_leads_instructed": true,
-  "android_install_report": "AWAITING_OWNER_RELAY",
-  "ios_install_report": "AWAITING_OWNER_RELAY",
+  "android_install_report": "VERIFIED_MATCHING_REVISION_2_PR12",
+  "ios_install_report": "VERIFIED_MATCHING_REVISION_2",
   "verification_instruction": "On owner relay, verify both installation/preflight reports against current R/C/combined frontend/revision and data/signing/preflight evidence. Report concrete mismatches immediately; matching receipts require no new preparation checkpoint.",
   "sequence": [
     "Both installations and preflight",
@@ -25,7 +25,9 @@
     "main_advancement": false,
     "collectors": false,
     "independent_sends": false,
-    "moderation_actions": false
+    "moderation_actions": false,
+    "account_changes": false,
+    "production_fault_injection": false
   },
   "automatic_deployments_disabled": true,
   "release_scope": "Main website only, subject to final currency/runtime comparison",
@@ -84,5 +86,27 @@
   "collectors": "Retained tools only; start solely for a named coordinated live window",
   "historical_acceptance": "Photo312 and unaffected passes carry forward without replay",
   "report": "docs/reports/codex-c7-server-repair-successor-2026-10-09.md",
-  "owner_cue_sheet": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md"
+  "owner_cue_sheet": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md",
+  "reconciled_at_utc": "2026-10-09T21:32:50.093431+00:00",
+  "installation_receipts": {
+    "android": {
+      "publication_sha": "67569380f87623450e57d1c02f9084c91bf11df5",
+      "receipt_sha256": "ff02212f524fec1153312eb359728624f90677131c03357e3281df5428ab51f2",
+      "branch": "android/phase8b-device-testing",
+      "preflight": "PASS",
+      "data_preserved": true
+    },
+    "ios": {
+      "publication_sha": "7bf9f958c053a9bca18401a2f7cd8ec4787d443d",
+      "receipt_sha256": "6cc246d4514511ea10944f00da247c5b48c7ee2c6425d22bc6d716f21f67c380",
+      "branch": "ios/phase-8b-device-testing",
+      "preflight": "PASS",
+      "data_preserved": true
+    }
+  },
+  "installation_reconciliation": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/install-receipt-reconciliation.json",
+  "next_action": "Owner START C7-A R2: recheck candidate, backend health and named accounts/threads; start one bounded read-only collector for agreed cases and publish SERVER_WATCH_READY with UTC deadline. Stop on END, PAUSE, deadline or unreliable collection. No automatic restart or unannounced extension.",
+  "new_preparation_checkpoint": false,
+  "live_receipt_note": "server-live.json intentionally records R1 production; R2 phones use that compatible unchanged backend. No R2 backend deployment or new live label is required.",
+  "excluded_branch_work": "Fable desktop/tablet Aesthetic Verse remains separate; no merge into pinned R2."
 }
