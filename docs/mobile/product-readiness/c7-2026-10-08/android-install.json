@@ -2,23 +2,23 @@
   "schema": "rora-c7-android-install/1",
   "batch": "RORA-C7-20261008",
   "status": "C7_ANDROID_INSTALLED",
-  "candidate_status": "current",
-  "candidate_revision": 2,
+  "candidate_status": "current_at_installation",
+  "candidate_revision": 3,
   "superseded": false,
   "supersedes": {
-    "candidate_revision": 1,
-    "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
-    "build_identifier": "pr-10",
-    "scope": "Android installation only; R1 case proofs retained; no production deployment",
-    "preserved_receipt": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r2/prior-android-install-r1.json"
+    "candidate_revision": 2,
+    "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+    "build_identifier": "pr-12",
+    "scope": "Android installation only; historical R2 proofs preserved; no production deployment",
+    "preserved_receipt": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/prior-android-install-r2.json"
   },
-  "recorded_at_utc": "2026-10-09T21:15:28.207036+00:00",
-  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
-  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
-  "r_sha": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
-  "c_sha": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
-  "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
-  "client_frontend_tree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
+  "recorded_at_utc": "2026-10-10T20:06:13.881Z",
+  "R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "r_sha": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "c_sha": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+  "client_frontend_tree": "062c36c7120abf38165230e7d37dda5f8b33979a",
   "frontend_application_runtime_exact_C": true,
   "frontend_test_only_differences": [
     "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
@@ -26,60 +26,64 @@
   "candidate_receipt": {
     "path": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
     "ref": "origin/server/c7-main-media-closure",
-    "ref_head": "2ec252278a8603c36e5b7a2e6d8cdf9aa7b3c30b",
-    "verified_current_at_utc": "2026-10-09T21:15:28.207036+00:00"
+    "ref_head": "b20ed8e23143e324b07477f5d392404bf259756c",
+    "verified_current_at_utc": "2026-10-10T20:05:01.044Z"
   },
   "matching_ios_review": {
     "status": "PASS",
-    "review_sha": "fa7ffa1ba6f0d05cfb294c2de3771b2703b07ca3",
-    "reviewed_source": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
-    "frontend_tree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
+    "review_sha": "ceddff3639150dfc564ed0670f3e33d3bbaada7d",
+    "reviewed_source": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+    "frontend_tree": "062c36c7120abf38165230e7d37dda5f8b33979a",
     "blockers": [],
-    "source_hashes_verified": 7,
     "owner_relay_received": true,
     "owner_relay_status": "SATISFIED",
-    "physical_acceptance_pending": true,
-    "snapshot": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/ios-final-review.json",
-    "source_proof": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/ios-source-verification.json",
+    "snapshot": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/ios-review.json",
+    "source_proof": "docs/reports/codex-c7-server-r3-successor-2026-10-10-evidence/ios-source-verification.json",
+    "evidence_verification": "docs/reports/codex-c7-server-r3-successor-2026-10-10-evidence/ios-review-verification.json",
+    "published_manifest_files_reverified": 18,
+    "imac_local_negative_control_artifacts_not_rehashed": 5,
     "checks": {
-      "final_source_webkit_supplied_passed": 15,
-      "original_main_reproducer": "PASS unchanged",
-      "adapted_original_module_reproducer": "PASS; second removal error caught, numeric counter assertion corrected; intermediate logs retained",
-      "contracts_passed": 75,
-      "failed_delete_checkpoint": "CLOSED_FOR_SOURCE_REVIEW",
-      "main_delete_error_feedback": "PASS"
+      "original_reproducer_webkit_passed": 2,
+      "extended_takeover_webkit_passed": 2,
+      "history_interaction_webkit_passed": 19,
+      "keyboard_module_webkit_passed": 10,
+      "contracts_passed": 13,
+      "lint": "PASS",
+      "old_keyboard_control": "Expected FAIL494px against459px in both modes"
     },
-    "relay_recorded_at_utc": "2026-10-09T19:56:48.421677+00:00"
+    "checks_have_overlapping_coverage": true,
+    "physical_acceptance_pending": true
   },
   "publish_branch": "android/phase8b-device-testing",
-  "android_branch_head_before_receipt": "f9f1e9425abf055e0a1b5713411cb225415483ac",
   "build_worktree": {
-    "path": "C:/rw/c7r2",
-    "head": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+    "path": "C:/rw/c7r3",
+    "head": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+    "root_tree": "4b00bf0ef4ef032a66a74d42327afdd25c18cb46",
     "runtime_clean": true,
-    "detached": true
+    "detached": true,
+    "complete_checkout": true
   },
-  "source_and_receipt": "Built pinned R, not later documentation tip. Guarded Android publication contains preparation tools and evidence, not a replacement runtime. Build receipt installed:false describes the separate build phase; installation receipt below confirms actual install.",
-  "build_identifier": "pr-12",
+  "source_and_receipt": "Built exact combined R, not documentation tip or frontend reconstruction. Artifact and installed APK verified separately. Source-specific physical acceptance remains pending.",
+  "build_identifier": "pr-13",
   "build": {
     "schema": "rora-android-build/1",
-    "tag": "pr-12",
-    "builtAtUtc": "2026-10-09T21:01:39.3123570Z",
-    "sourceRoot": "C:\\rw\\c7r2",
-    "sourceSha": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
-    "frontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+    "tag": "pr-13",
+    "builtAtUtc": "2026-10-10T19:58:35.8117903Z",
+    "sourceRoot": "C:\\rw\\c7r3",
+    "sourceSha": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+    "frontendTree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
     "buildScriptSha256": "bc3064054f0ded518715847b705f11f3c6a8c3df0f7c1ca9b34542f24adc1e9b",
     "toolchain": {
-      "buildNumber": "2",
-      "node": "v24.11.1",
+      "profile": "release origins, debug APK",
       "javaHome": "C:\\Users\\Joshua\\AppData\\Local\\Programs\\rora-toolchain\\jdk-21.0.12.1+1",
-      "profile": "release origins, debug APK"
+      "node": "v24.11.1",
+      "buildNumber": "2"
     },
     "installed": false,
     "artifact": {
-      "path": "C:\\rw\\c7-artifacts\\pr-12\\app-debug.apk",
-      "sha256": "2662c7b8ef3f7987fdd8ab810c8c43ec9ea2fe2005b1ec480d582800c4747173",
-      "bytes": 25054814,
+      "path": "C:\\rw\\c7-artifacts\\pr-13\\app-debug.apk",
+      "sha256": "b7a3fcc5ab51819fbb6544946412df1a80706fc4310649b8fd48b9eaf5d04839",
+      "bytes": 25054906,
       "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
       "package": "com.rorasocial.app",
       "versionCode": "2",
@@ -88,37 +92,47 @@
     },
     "assets": {
       "apkFiles": 159,
+      "syncedDigest": "d8c83bc809206cf0278bae22f657cf36324d1cf8beb84acf2e5f5f5e2aff3997",
+      "apkDigest": "d8c83bc809206cf0278bae22f657cf36324d1cf8beb84acf2e5f5f5e2aff3997",
       "syncedFiles": 159,
-      "apkDigest": "9716e16b0ac2b0771bb7fbdd1c4d6736c530c49f0b2e6685d5431c49ddc432ad",
-      "apkMatchesSynced": true,
-      "syncedDigest": "9716e16b0ac2b0771bb7fbdd1c4d6736c530c49f0b2e6685d5431c49ddc432ad"
+      "apkMatchesSynced": true
     },
-    "finishedAtUtc": "2026-10-09T21:03:36.3077204Z"
+    "finishedAtUtc": "2026-10-10T20:02:00.9913496Z"
   },
   "installation": {
+    "sourceSha": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+    "serial": "R5GL54K932P",
+    "artifact": {
+      "path": "C:\\rw\\c7-artifacts\\pr-13\\app-debug.apk",
+      "sha256": "b7a3fcc5ab51819fbb6544946412df1a80706fc4310649b8fd48b9eaf5d04839",
+      "bytes": 25054906,
+      "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+      "package": "com.rorasocial.app",
+      "versionCode": "2",
+      "versionName": "1.0.0",
+      "debuggable": true
+    },
+    "previousApkSha256": "2662c7b8ef3f7987fdd8ab810c8c43ec9ea2fe2005b1ec480d582800c4747173",
+    "signerMatched": true,
+    "installed": true,
+    "installedAtUtc": "2026-10-10T20:02:55.1234754Z",
+    "dataPreservation": "adb install -r; no uninstall/data clear; session requires separate app preflight",
+    "installed_at_utc": "2026-10-10T20:02:55.1234754Z",
+    "source_sha": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+    "build_identifier": "pr-13",
+    "package": "com.rorasocial.app",
     "activity": "com.rorasocial.trial.MainActivity",
-    "uninstalled": false,
-    "web_files": 159,
+    "device": "Samsung Galaxy A16 SM-A166U",
     "os": "Android 16 / API 36",
+    "method": "adb -s R5GL54K932P install -r",
+    "uninstalled": false,
+    "app_data_cleared": false,
     "signer_matched_before_install": true,
     "installed_apk_pulled_and_hash_matched": true,
-    "apk_bytes": 25054814,
-    "installed_at_utc": "2026-10-09T21:04:20.8765018Z",
-    "device": "Samsung Galaxy A16 SM-A166U",
-    "package": "com.rorasocial.app",
-    "method": "adb -s R5GL54K932P install -r",
-    "manifest_verified_via": "Full installed APK equals built APK; all 159 packaged web files equal exact-R synced files",
-    "web_manifest_sha256": "9716e16b0ac2b0771bb7fbdd1c4d6736c530c49f0b2e6685d5431c49ddc432ad",
-    "serial": "R5GL54K932P",
-    "version_name": "1.0.0",
-    "version_code": "2",
-    "app_data_cleared": false,
-    "apk_sha256": "2662c7b8ef3f7987fdd8ab810c8c43ec9ea2fe2005b1ec480d582800c4747173",
-    "previous_apk_sha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
-    "debuggable": true,
+    "apk_sha256": "b7a3fcc5ab51819fbb6544946412df1a80706fc4310649b8fd48b9eaf5d04839",
     "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
-    "build_identifier": "pr-12",
-    "source_sha": "1605270d40847ee95a9d9c869b7c0fa3496cd683"
+    "web_manifest_sha256": "d8c83bc809206cf0278bae22f657cf36324d1cf8beb84acf2e5f5f5e2aff3997",
+    "web_files": 159
   },
   "data_preservation": {
     "preserved": true,
@@ -132,95 +146,72 @@
     "draft_rows_preserved": 2,
     "draft_values_hash_matched": true,
     "draft_values_sha256": "a31224c3d0f8e3ad72e46fce2b283019776fd3eba451f0ffaa8215f1a2d3e09a",
-    "journal_raw_sha256": "0ad28b2fb9d061124578b87ae3145e089523bfed1e247851dbf2826498a1abf4",
+    "journal_raw_sha256_before": "89ecbd71d19fe83b56fff4a988b6577a4872f00729b2fa33b83fff606091bec9",
+    "journal_raw_sha256_after": "89ecbd71d19fe83b56fff4a988b6577a4872f00729b2fa33b83fff606091bec9",
     "recovery_action_rows_before": 0,
     "recovery_action_rows_after": 0,
-    "evidence_before": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r2/before-foreground.json",
-    "evidence_after": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r2/after-install.json"
-  },
-  "migration": {
-    "status": "PASS_FOR_EXISTING_DATA",
-    "origin": "https://localhost",
-    "database": "rora.recovery.durable.v1",
-    "existed_before": false,
-    "current_record_present_after": true,
-    "committed_record_matches_legacy": true,
-    "draft_rows_migrated": 2,
-    "action_rows_migrated": 0,
-    "pending_operation_migration": "NOT_RUN_NO_EXISTING_ACTIONS",
-    "manufactured_pending_operation": false,
-    "transaction_completion_timestamp": "NOT_INSTRUMENTED",
-    "account_boundary": "NOT_RUN_RESERVED_C7_S"
+    "pending_action_migration": "NOT_APPLICABLE_NONE_EXISTED",
+    "evidence_before": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/before-install.json",
+    "evidence_after": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/after-install.json"
   },
   "preflight": {
     "status": "PASS",
-    "verified_at_utc": "2026-10-09T21:04:41.030Z",
-    "account_id": 30,
-    "me_http_status": 200,
-    "main_shell": true,
-    "route": "/profile/mr.jj",
-    "online": true,
-    "native_platform": "android",
-    "conversation_open": false,
-    "cold_launch_status": "ok",
-    "android_launch_total_ms": 1314,
-    "entry_path": "/assets/index-B8u4Z57v.js",
-    "loaded_entry_sha256": "ff3a2910dd2b10e5e0ed7115cd7a58fe8dd664feb3f139f75c8ddbda3ea9501a",
-    "loaded_entry_matches_apk": true,
-    "message_send_observed": false,
+    "account_retained": true,
+    "shell_loaded": true,
+    "strict_journal_hydrated": true,
+    "drafts_preserved": true,
+    "unexpected_recovery_send_observed": false,
     "operation_request_observed": false,
-    "thread_request_observed": false,
-    "runtime_errors_observed": 0,
-    "scripted_message_sends": 0,
-    "account_switches": 0,
-    "moderation_actions": 0,
-    "push_delivery_tested": false,
-    "app_push_lifecycle_post_observed": true,
-    "temporary_adb_forwards_removed": true,
-    "phone_returned_home": true,
-    "observed_from_utc": "2026-10-09T21:04:34.141Z",
-    "initial_resource_count": 0,
-    "limits": "Bounded first-launch observation; ordinary lifecycle traffic occurred. Does not certify live message delivery or force-stop durability."
+    "runtime_exceptions": 0,
+    "entry": {
+      "path": "/assets/index-C_F7ViRW.js",
+      "sha256": "2bd149e8dc478fb455dd82d922e5ac861dc5cd717a618483125ed7a736ca9899"
+    },
+    "temporary_instrumentation_removed": true,
+    "settings_restored": true,
+    "adb_forward_removed": true,
+    "phone_parked_home": true,
+    "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/preflight-verification.json"
   },
-  "production": {
-    "observedAtUtc": "2026-10-09T21:11:54.2048873Z",
-    "requestedUrl": "https://api.rorasocial.com/health",
-    "httpStatus": 200,
-    "healthStatus": "ok",
-    "deployedSha": "b4642c052118e47f296f9373b494e0deb673d1ae",
-    "checks": {
-      "supabase": "healthy",
-      "sessionStore": "healthy",
-      "redis": "healthy"
+  "independent_r2": {
+    "publication": "5d4f4f9a",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-independent-r2.json",
+    "results_do_not_certify_new_build": true
+  },
+  "open_findings": [
+    {
+      "id": "ANDROID-INBOX-LARGE-TEXT",
+      "status": "CONFIRMED_R2_INHERITED_R3; ISOLATED_SUCCESSOR_REPAIR_AUTHORIZED",
+      "source_unchanged_in_this_install": true
+    },
+    {
+      "id": "TALKBACK_PHYSICAL_USABILITY",
+      "status": "FAIL_PHYSICAL_CHECK; APP_VERSUS_DEVICE_CAUSE_UNRESOLVED"
     }
+  ],
+  "coordinator_injection": {
+    "installation_already_completed": true,
+    "instruction": "Hold installations not yet started; finish safely if already begun; repair in isolated successor of accepted eeaf",
+    "actual_installed_identity": "pr-13 / R3 1c07b7f12717f69f819e28ba425090dc850ded8e",
+    "no_modified_source_substituted": true
   },
-  "production_note": "Healthy compatible R1 API; unchanged backend tree. No deployment, R2 website/live acceptance or fresh F-MW2 acceptance claimed.",
-  "live_window": "NONE started by installation cue; revised physical execution awaits coordinator window",
-  "active_collectors": 0,
-  "phone_fault_injection": false,
-  "production_fault_injection": false,
-  "measurement_preparation": {
-    "status": "READY",
-    "guide": "docs/reports/codex-c7-android-r2-measurement-2026-10-09.md",
-    "proof": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r2/measurement-proof-final.json",
-    "scope": "Actual R2 modules on an isolated localhost page in desktop Chromium; external page requests blocked; no phone commands",
-    "physical_strict_ack_force_stop": "NOT_RUN"
+  "physical_acceptance": {
+    "status": "NOT_RUN_ON_R3",
+    "affected_reruns": [
+      "shared latest-on-open/arrival and manual re-entry through late growth, then renewed older-reading takeover in both motion modes",
+      "Back/Verse anchor restoration, immediate Jump and later stability, pagination and edit exclusion",
+      "bundled Android normal inline edit entry and full Save/Cancel visibility/reachability in Main DM, Look Into within MessagesSection, and LookIntoNativeConversation",
+      "Android keyboard-already-open/tighter-scroller transitions, Cancel/unchanged fixture, close cleanup and ordinary composer focus"
+    ],
+    "unrun_independent": [
+      "export destination/file opening",
+      "TalkBack isolation and real focus/speech/activation",
+      "camera/picker physical paths"
+    ],
+    "next_candidate_requires_new_install_receipt": true
   },
-  "carried_case_passes": [
-    "Photo312 / operation7cd04a94 / event1917, historical native notification and correct thread/photo tap",
-    "Historical A1 and iPhone A7 correlations"
-  ],
-  "no_replay_operations": [
-    "0947aa67",
-    "20dcb1ce"
-  ],
-  "remaining": [
-    "Ten affected physical cases: R-MIG actual existing-data subcase PASS; remaining portions and nine other cases await coordinated window",
-    "Incoming video and remaining physical camera/accessibility/call/export checks",
-    "A4/A8/A9 and privileged moderation/exact-session actions remain C7-S scope"
-  ],
-  "main_media_ready": false,
-  "beta_ready": false,
-  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r2",
-  "report": "docs/reports/codex-c7-android-r2-installation-2026-10-09.md"
+  "production_changes": false,
+  "live_window_started": false,
+  "report": "docs/reports/codex-c7-android-install-r3-2026-10-10.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3"
 }

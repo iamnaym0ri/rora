@@ -1,0 +1,40 @@
+{
+  "atUtc": "2026-10-10T20:03:34.085Z",
+  "status": "PASS",
+  "R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "revision": 3,
+  "frontendTree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+  "build": "pr-13",
+  "artifact": {
+    "path": "C:\\rw\\c7-artifacts\\pr-13\\app-debug.apk",
+    "sha256": "b7a3fcc5ab51819fbb6544946412df1a80706fc4310649b8fd48b9eaf5d04839",
+    "bytes": 25054906,
+    "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "package": "com.rorasocial.app",
+    "versionCode": "2",
+    "versionName": "1.0.0",
+    "debuggable": true
+  },
+  "installedAtUtc": "2026-10-10T20:02:55.1234754Z",
+  "account": 30,
+  "accountRetained": true,
+  "sessionHashMatched": true,
+  "firstInstallTimePreserved": true,
+  "draftRows": 2,
+  "draftMetadataExactMatch": true,
+  "draftValuesSha256": "a31224c3d0f8e3ad72e46fce2b283019776fd3eba451f0ffaa8215f1a2d3e09a",
+  "pendingActions": 0,
+  "hydration": "Existing strict journal available with same original draft rows",
+  "pendingActionMigration": "NOT_APPLICABLE_NONE_EXISTED",
+  "entry": {
+    "path": "/assets/index-C_F7ViRW.js",
+    "sha256": "2bd149e8dc478fb455dd82d922e5ac861dc5cd717a618483125ed7a736ca9899"
+  },
+  "earlyOrObservedSend": false,
+  "operationRequest": false,
+  "runtimeExceptions": 0,
+  "shellLoaded": true,
+  "settingsEvidence": "../independent-r2-20261010/safe-r3-boundary.json",
+  "physicalAcceptance": "NOT_RUN; next coordinated cue required"
+}

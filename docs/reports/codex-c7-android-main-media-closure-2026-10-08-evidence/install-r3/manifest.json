@@ -1,0 +1,125 @@
+{
+  "recorded_at_utc": "2026-10-10T20:06:13.907Z",
+  "files": [
+    {
+      "file": "after-install.json",
+      "sha256": "75772b69318993a56336b90461e26b6a69509c36b6e98b579de5737c419ac278",
+      "bytes": 9041
+    },
+    {
+      "file": "after-preflight-output.txt",
+      "sha256": "75772b69318993a56336b90461e26b6a69509c36b6e98b579de5737c419ac278",
+      "bytes": 9041
+    },
+    {
+      "file": "before-install.json",
+      "sha256": "6308aacd9b53c8aedcf534d0476cc9ff1b94534da076fb8dea9030891fd60c57",
+      "bytes": 5865
+    },
+    {
+      "file": "before-preflight-output.txt",
+      "sha256": "6308aacd9b53c8aedcf534d0476cc9ff1b94534da076fb8dea9030891fd60c57",
+      "bytes": 5865
+    },
+    {
+      "file": "build-mobile.log",
+      "sha256": "6d9b95e4ee2bff1c99e980c8b5a50cd0e5748c2c4c4fcf9a42061023af9b9c2f",
+      "bytes": 10151
+    },
+    {
+      "file": "build-output.txt",
+      "sha256": "bc0cf4c0892a353618fb14cb3e1738081093541eba3f708602f2ed0b0e68ba8f",
+      "bytes": 1316
+    },
+    {
+      "file": "build-receipt.json",
+      "sha256": "bc0cf4c0892a353618fb14cb3e1738081093541eba3f708602f2ed0b0e68ba8f",
+      "bytes": 1316
+    },
+    {
+      "file": "cap-sync.log",
+      "sha256": "dc7a363b6ca21e2cb9adc125dfb12e5a3bbe1674f0b577e48522f16d40abe45e",
+      "bytes": 555
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "c75ff2fd1b7baad0139a5a6222fde66cc95991d6b6650db338c50838d42fa95a",
+      "bytes": 2419
+    },
+    {
+      "file": "current-before-install.json",
+      "sha256": "ccffa80a67cf89b6d5aa9f38cc9f924a1da8f9b4a275a9c34a86d8f9898019a9",
+      "bytes": 728
+    },
+    {
+      "file": "current-before-publication.json",
+      "sha256": "93e774ecf851f84f666ee5acab4789e34290d29ad01143565d5c253bf8d91ac9",
+      "bytes": 2828
+    },
+    {
+      "file": "gradle-debug.log",
+      "sha256": "d3742186751669e7e6bdb22bc41916ada644b4ce209996f99e55fb021aad9dcd",
+      "bytes": 21239
+    },
+    {
+      "file": "immediate-before-install.json",
+      "sha256": "0250b9738afbc78c2d4383593fc2a4c084dce196313f71bdcae8efb45f29368e",
+      "bytes": 1591
+    },
+    {
+      "file": "install-output.json",
+      "sha256": "5f5b0dfb4c811ab20e7d2dc1e9877d2918d9464a861022d33b43a2884fb527a9",
+      "bytes": 787
+    },
+    {
+      "file": "install-receipt.json",
+      "sha256": "5f5b0dfb4c811ab20e7d2dc1e9877d2918d9464a861022d33b43a2884fb527a9",
+      "bytes": 787
+    },
+    {
+      "file": "preflight-verification.json",
+      "sha256": "a677a289253390a99e1bdac8331a5f90da78bf6971c13df4b48a7bdf4ea89731",
+      "bytes": 1508
+    },
+    {
+      "file": "preflight.mjs",
+      "sha256": "fbc79e766be4a512ecfb0ef36810da6d822de1284ea0d3e010a404017d6d3db2",
+      "bytes": 11173
+    },
+    {
+      "file": "prior-android-install-r2.json",
+      "sha256": "ff02212f524fec1153312eb359728624f90677131c03357e3281df5428ab51f2",
+      "bytes": 10298
+    },
+    {
+      "file": "server-candidate-at-publication.json",
+      "sha256": "ae1e2cb8cd40f030a92de7699e531ffee6ced7d82d2a12e5afe2dc80dc4b7c3b",
+      "bytes": 14460
+    },
+    {
+      "file": "server-candidate.json",
+      "sha256": "ae1e2cb8cd40f030a92de7699e531ffee6ced7d82d2a12e5afe2dc80dc4b7c3b",
+      "bytes": 14460
+    },
+    {
+      "file": "server-source-comparison.json",
+      "sha256": "a69f37374faf29d1bbfa95724c02421807ac06ef62f7aa8b525cd7aa2abb2aa2",
+      "bytes": 134637
+    },
+    {
+      "file": "server-validation.json",
+      "sha256": "0085d6ef2159eb2cf6fb341021756b15b0937b47d8a21f320e1478b04c3fbd37",
+      "bytes": 3799
+    },
+    {
+      "file": "signer-precheck.json",
+      "sha256": "163c10ceefc865a42845988e6279456269153e8fdcf2ecb750e5176f46af90d4",
+      "bytes": 628
+    },
+    {
+      "file": "source-verification.json",
+      "sha256": "167a1af025e1cd4204cfba0bd83e99d207c84019f90e81a44e9a184a2c3913ba",
+      "bytes": 2055
+    }
+  ]
+}
