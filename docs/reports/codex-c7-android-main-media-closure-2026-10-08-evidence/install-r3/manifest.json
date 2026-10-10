@@ -23,23 +23,23 @@
     },
     {
       "file": "build-mobile.log",
-      "sha256": "6d9b95e4ee2bff1c99e980c8b5a50cd0e5748c2c4c4fcf9a42061023af9b9c2f",
-      "bytes": 10151
+      "sha256": "c6d59b542c4bc36792d16c99f967c4440e7b952a5b63571549a4d65b4bc35c5c",
+      "bytes": 10025
     },
     {
       "file": "build-output.txt",
-      "sha256": "bc0cf4c0892a353618fb14cb3e1738081093541eba3f708602f2ed0b0e68ba8f",
-      "bytes": 1316
+      "sha256": "29f37962eec84acea10aa3745abc84d9ddb3b0fc258ea62a29fa5c1062ad7e3f",
+      "bytes": 1282
     },
     {
       "file": "build-receipt.json",
-      "sha256": "bc0cf4c0892a353618fb14cb3e1738081093541eba3f708602f2ed0b0e68ba8f",
-      "bytes": 1316
+      "sha256": "29f37962eec84acea10aa3745abc84d9ddb3b0fc258ea62a29fa5c1062ad7e3f",
+      "bytes": 1282
     },
     {
       "file": "cap-sync.log",
-      "sha256": "dc7a363b6ca21e2cb9adc125dfb12e5a3bbe1674f0b577e48522f16d40abe45e",
-      "bytes": 555
+      "sha256": "e49263499c929153f154721383739bbe2499a4610dfd18a798ce004ee0b04a9c",
+      "bytes": 542
     },
     {
       "file": "cleanup.json",
@@ -58,8 +58,8 @@
     },
     {
       "file": "gradle-debug.log",
-      "sha256": "d3742186751669e7e6bdb22bc41916ada644b4ce209996f99e55fb021aad9dcd",
-      "bytes": 21239
+      "sha256": "b1f86f1fb465ced3312f33490bd5cfc912598ffa1ffa713b670ed1c6c298fcfa",
+      "bytes": 20840
     },
     {
       "file": "immediate-before-install.json",
@@ -68,13 +68,13 @@
     },
     {
       "file": "install-output.json",
-      "sha256": "5f5b0dfb4c811ab20e7d2dc1e9877d2918d9464a861022d33b43a2884fb527a9",
-      "bytes": 787
+      "sha256": "1fa6afb0c5a007ad8fd02347ff7fbb9a07264c6f6544ef8aa9c8c2e665eec09a",
+      "bytes": 768
     },
     {
       "file": "install-receipt.json",
-      "sha256": "5f5b0dfb4c811ab20e7d2dc1e9877d2918d9464a861022d33b43a2884fb527a9",
-      "bytes": 787
+      "sha256": "1fa6afb0c5a007ad8fd02347ff7fbb9a07264c6f6544ef8aa9c8c2e665eec09a",
+      "bytes": 768
     },
     {
       "file": "preflight-verification.json",
@@ -113,13 +113,14 @@
     },
     {
       "file": "signer-precheck.json",
-      "sha256": "163c10ceefc865a42845988e6279456269153e8fdcf2ecb750e5176f46af90d4",
-      "bytes": 628
+      "sha256": "5ac1f618aadbb4003a16726dcc2adae5663f7b01d4fc5b0f0954b2c7c08d00c2",
+      "bytes": 611
     },
     {
       "file": "source-verification.json",
       "sha256": "167a1af025e1cd4204cfba0bd83e99d207c84019f90e81a44e9a184a2c3913ba",
       "bytes": 2055
     }
-  ]
+  ],
+  "hash_basis": "Published Git-index bytes; generated Windows text logs/receipts may use CRLF locally"
 }
