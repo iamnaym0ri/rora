@@ -1,0 +1,107 @@
+{
+  "atUtc": "2026-10-10T19:11:40.520Z",
+  "scope": "Read-only settled geometry of the same edit entry; no scroll or refocus",
+  "geometry": {
+    "editing": true,
+    "focused": true,
+    "cover": 358,
+    "keyboardTop": 474,
+    "body": {
+      "x": 0,
+      "y": 100,
+      "width": 384,
+      "height": 384,
+      "top": 100,
+      "right": 384,
+      "bottom": 484,
+      "left": 0
+    },
+    "form": {
+      "x": 78,
+      "y": 390.25555419921875,
+      "width": 274.0444641113281,
+      "height": 104.17778015136719,
+      "top": 390.25555419921875,
+      "right": 352.0444641113281,
+      "bottom": 494.43333435058594,
+      "left": 78
+    },
+    "save": {
+      "x": 78,
+      "y": 466.0777893066406,
+      "width": 79.227783203125,
+      "height": 28.35555648803711,
+      "top": 466.0777893066406,
+      "right": 157.227783203125,
+      "bottom": 494.43334579467773,
+      "left": 78
+    },
+    "cancel": {
+      "x": 164.227783203125,
+      "y": 466.0777893066406,
+      "width": 65.35556030273438,
+      "height": 28.35555648803711,
+      "top": 466.0777893066406,
+      "right": 229.58334350585938,
+      "bottom": 494.43334579467773,
+      "left": 164.227783203125
+    },
+    "bodyScrollTop": 3495.822265625,
+    "bodyPadding": "372px"
+  },
+  "accessibility": [
+    {
+      "selector": ".main-chat-inline-edit-save",
+      "nodes": [
+        {
+          "ignored": false,
+          "role": "button",
+          "name": "Save edit",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".main-chat-inline-edit-cancel",
+      "nodes": [
+        {
+          "ignored": false,
+          "role": "button",
+          "name": "Cancel",
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "false"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "keyboardShown": true
+}

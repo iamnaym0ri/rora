@@ -1,52 +1,75 @@
 {
   "schema": "rora-c7-android-repair-rerun-plan/1",
-  "status": "PREPARED_NOT_EXECUTED",
-  "recordedAtUtc": "2026-10-09T19:31:08.453405Z",
-  "sourceSha": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
-  "frontendTree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
+  "status": "R_EDIT_FAIL_SUCCESSOR_SOURCE_READY_FOR_REVIEW",
+  "recordedAtUtc": "2026-10-10T19:22:32.065639+00:00",
+  "sourceSha": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "frontendTree": "062c36c7120abf38165230e7d37dda5f8b33979a",
   "sourceDocumentationHead": null,
   "installedBaseline": {
-    "R": "b4642c052118e47f296f9373b494e0deb673d1ae",
-    "C": "f489267a4a880f18618bd6e473f41e50339fa352",
-    "revision": 1,
-    "build": "pr-10",
-    "apkSha256": "230d1254205e632bf208b43250e8f4bce3ade3024583fc8a40cf747a275ab4b8",
+    "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+    "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+    "revision": 2,
+    "frontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+    "build": "pr-12",
+    "apkSha256": "2662c7b8ef3f7987fdd8ab810c8c43ec9ea2fe2005b1ec480d582800c4747173",
     "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
-    "basis": "Carried existing installation receipt; no fresh device attestation in this preparation"
+    "basis": "Fresh exact-R build, installed-byte verification and actual native preflight; android-install.json"
   },
   "nextCandidate": null,
   "nextBuildIdentifier": null,
-  "coordinatorDirection": "Deletion correction completed locally; matching final iMac re-review then agreed combined R required. Keep pr-10/R1; no test window, watcher, send or install starts from publication.",
+  "coordinatorDirection": "Narrow R-EDIT clarification completed; successor review pending. pr-12 unchanged; no replacement installation/deployment or new traffic window.",
   "cases": [
     {
       "id": "R-MIG",
       "case": "native startup and migration",
-      "status": "NOT_RUN",
-      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+      "status": "PARTIAL",
+      "requires": "Explicit resume for outstanding work; preserve installed R2 and data",
+      "measurementMethod": "docs/reports/codex-c7-android-r2-measurement-2026-10-09.md (case R-MIG)",
+      "completed": "Native startup/hydration/account/session and 2 actual draft rows PASS",
+      "remaining": "Pending-action migration NOT_RUN: no existing actions; no fixture manufactured. Account boundaries reserved for C7-S.",
+      "passed": "Actual draft migration/startup/account/session; carried installation evidence",
+      "notRun": "Pending-action migration: none existed; account changes reserved C7-S"
     },
     {
       "id": "R-PREP",
       "case": "acknowledged preparation and abrupt stop",
-      "status": "NOT_RUN",
-      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+      "status": "PASS",
+      "requires": "Explicit resume for outstanding work; preserve installed R2 and data",
+      "measurementMethod": "docs/reports/codex-c7-android-r2-measurement-2026-10-09.md (case R-PREP)",
+      "scope": "Gated strict preparation completion, force-stop, original operation/snapshot, wrong/original file selection, one accepted copy319",
+      "evidence": [
+        "preparation-run.json",
+        "preparation-reselection.json",
+        "checkpoint-timing-analysis.json"
+      ]
     },
     {
       "id": "R-ATTEMPT",
       "case": "attempt/unknown recovery and original-file reselection",
-      "status": "NOT_RUN",
-      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+      "status": "PASS",
+      "requires": "Explicit resume for outstanding work; preserve installed R2 and data",
+      "measurementMethod": "docs/reports/codex-c7-android-r2-measurement-2026-10-09.md (case R-ATTEMPT)",
+      "scope": "Gated strict sending checkpoint before dispatch, attempt1, same-ID unknown recovery; post-dispatch kill NOT_RUN",
+      "evidence": [
+        "attempt-run.json"
+      ]
     },
     {
       "id": "R-REPLY",
       "case": "committed lost response and receipt reconciliation",
-      "status": "NOT_RUN",
-      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+      "status": "PASS",
+      "requires": "Explicit resume for outstanding work; preserve installed R2 and data",
+      "measurementMethod": "docs/reports/codex-c7-android-r2-measurement-2026-10-09.md (case R-REPLY)",
+      "scope": "Scoped successful-response loss, original receipt reconciliation, one POST/copy/UI row320",
+      "evidence": [
+        "lost-response.json"
+      ]
     },
     {
       "id": "R-REMOVE",
       "case": "acknowledged removal; failed/repeated removal and truthful UI; timeout/late completion; cancellation and stale callbacks during checkpoints",
-      "status": "NOT_RUN",
-      "requires": "agreed combined candidate, fresh install receipt, applicable named test window",
+      "status": "PARTIAL",
+      "requires": "Explicit resume for outstanding work; preserve installed R2 and data",
       "subcases": [
         "unattempted / cancelled / committed / unknown remain distinct",
         "retain same snapshot and operation after failed removal; repeated action cannot return none",
@@ -55,52 +78,124 @@
         "account-generation boundary checks reserved for applicable C7-S scope",
         "visible feedback through actual confirmation path; removal remains available and Send disabled",
         "acknowledged deletion survives restart; existing composer-restoration behavior"
+      ],
+      "measurementMethod": "docs/reports/codex-c7-android-r2-measurement-2026-10-09.md (case R-REMOVE)",
+      "passed": "Cancelled outcome; real deletion abort, repeated actual UI confirmation, actionable snapshot, no retry-send or unhandled rejection, cleanup on reopen, zero acceptance",
+      "notRun": "Exact deletion-complete/kill timing; timeout/late completion and other outcome variants physically; account boundaries C7-S",
+      "evidence": [
+        "removal.json",
+        "removal-resume.json",
+        "lost-response.json"
       ]
     },
     {
       "id": "R-OWN",
       "case": "send ownership and text alongside pending media",
-      "status": "NOT_RUN",
-      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+      "status": "PASS",
+      "requires": "Explicit resume for outstanding work; preserve installed R2 and data",
+      "measurementMethod": "docs/reports/codex-c7-android-r2-measurement-2026-10-09.md (case R-OWN)",
+      "scope": "Video321 and text322 alongside checking media; one accepted copy/row each; checking label after refresh",
+      "evidence": [
+        "media-text.json",
+        "owner-relayed-server-correlations.md"
+      ]
     },
     {
       "id": "R-COLD",
       "case": "cold offline startup and transient reconnect",
-      "status": "NOT_RUN",
-      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+      "status": "PASS",
+      "requires": "Explicit resume for outstanding work; preserve installed R2 and data",
+      "measurementMethod": "docs/reports/codex-c7-android-r2-measurement-2026-10-09.md (case R-COLD)",
+      "scope": "Offline cold startup to automatic reconnect without Retry/sign-out; unchanged session",
+      "evidence": [
+        "offline-startup-verified.json"
+      ]
     },
     {
       "id": "R-BACK",
       "case": "Back/Verse anchor and late media",
-      "status": "NOT_RUN",
-      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+      "status": "PARTIAL",
+      "requires": "Explicit resume for outstanding work; preserve installed R2 and data",
+      "measurementMethod": "docs/reports/codex-c7-android-r2-measurement-2026-10-09.md (case R-BACK)",
+      "passed": "Measured Verse Back restores196 rows and same anchor/offset, delta0",
+      "notRun": "Dedicated physical late-media timing/user takeover matrix; source coverage carried separately",
+      "evidence": [
+        "verse-back-run.json"
+      ]
     },
     {
       "id": "R-JUMP",
       "case": "early Jump in normal and reduced motion",
-      "status": "NOT_RUN",
-      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+      "status": "FAIL",
+      "requires": "Explicit resume for outstanding work; preserve installed R2 and data",
+      "measurementMethod": "docs/reports/codex-c7-android-r2-measurement-2026-10-09.md (case R-JUMP)",
+      "passed": "Normal motion on installed R2",
+      "failed": "Reduced-motion WebView override reached bottom then337.6px gap; repeat confirmed",
+      "notRun": "Actual Android OS reduced-motion preference selection",
+      "sourceFix": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+      "evidence": [
+        "jump-normal.json",
+        "jump-reduced-webview.json",
+        "jump-reduced-trace.json"
+      ],
+      "relatedReviewFinding": "IOS-REVIEW-LATEST-REENTRY locally corrected; final exact-source review pending"
     },
     {
       "id": "R-EDIT",
       "case": "physical keyboard edit/down-button layout",
-      "status": "NOT_RUN",
-      "requires": "agreed combined candidate, fresh install receipt, applicable named test window"
+      "status": "FAIL",
+      "scope": "One ordinary pr-12 edit entry; actual autofocus; no helper textarea scrolling/refocusing",
+      "failed": "Save/Cancel bottom494.43 behind keyboard top474 and chat bottom484; settled capture and owner confirm obstruction",
+      "ownerObservation": "Partly hidden or obstructed",
+      "passed": "Jump excluded; Cancel retained original text; session/two drafts preserved; no actions",
+      "sourceFix": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+      "sourceDisposition": "FOCUSED_SOURCE_PASS_PENDING_REVIEW_AND_REVISED_PHYSICAL",
+      "evidenceRoot": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r-edit-20261010",
+      "evidence": [
+        "entry-verified.json",
+        "settled-geometry.json",
+        "owner-observation.json",
+        "cancel.json",
+        "cleanup-verified.json",
+        "focused-verification.json"
+      ],
+      "priorAmbiguousEvidence": "Retained r2-window-1 captures; not overwritten",
+      "requires": "Matching revised candidate/install and named physical cue"
     }
   ],
   "entryGates": [
-    "owner-relayed final iMac review or scoped correction",
-    "current non-superseded combined candidate identities and tree verified",
-    "exact-R isolated build and separate data-preserving install",
-    "fresh installed-byte/preflight receipt",
-    "applicable named window before physical message tests"
+    {
+      "gate": "matching final iMac review",
+      "status": "PASS",
+      "head": "fa7ffa1ba6f0d05cfb294c2de3771b2703b07ca3"
+    },
+    {
+      "gate": "current R2 receipt and exact source/tree",
+      "status": "PASS"
+    },
+    {
+      "gate": "exact-R isolated build and data-preserving installation",
+      "status": "PASS"
+    },
+    {
+      "gate": "fresh installed-byte/preflight receipt",
+      "status": "PASS"
+    },
+    {
+      "gate": "measurement preparation",
+      "status": "PASS_ISOLATED_ONLY"
+    },
+    {
+      "gate": "applicable coordinated physical window",
+      "status": "OPENED_THEN_PAUSED_BY_OWNER"
+    }
   ],
   "noReplayOperations": [
     "0947aa67",
     "20dcb1ce"
   ],
   "photo312": "PASS_CLOSED_DO_NOT_REPEAT",
-  "incomingVideo": "HOLD_NO_SEND_OR_WATCHER_FROM_THIS_UPDATE",
+  "incomingVideo": "PASS_CLOSED_MESSAGE323_EVENT1928",
   "reservedForC7S": [
     "A4",
     "A8",
@@ -110,23 +205,31 @@
   ],
   "ownerActionsGrouped": true,
   "activeCollectors": 0,
-  "deviceCommandsRun": 0,
-  "testsRun": 0,
+  "deviceCommandsRun": "Authorized R2 cases and owner-PAUSE cleanup; see case report",
+  "testsRun": "Focused scrolling repair:16 browser cases,13 contracts, lint; preserved old-runtime red reproducer",
   "buildsRun": 0,
   "installationsRun": 0,
   "sourceModified": true,
-  "evidenceHashesVerified": 28,
+  "evidenceHashesVerified": null,
   "planCaseCountVerified": 10,
   "remainingDependencies": [
-    "matching final iMac review of replacement source through owner",
-    "coordinator-agreed combined candidate",
-    "measurement seam for any precisely timed physical boundary",
-    "applicable execution cue"
+    "Exact successor iMac review/coordinator candidate agreement",
+    "Affected physical reruns on agreed revised installation",
+    "Remaining explicitly unrun physical cases under their own cue"
   ],
-  "report": "docs/reports/codex-c7-android-repair-rerun-plan-2026-10-09.md",
-  "sourceReport": "docs/reports/codex-c7-delete-checkpoint-2026-10-09.md",
+  "report": "docs/reports/codex-c7-android-r2-window-2026-10-09.md",
+  "sourceReport": "docs/reports/codex-c7-android-r-edit-2026-10-10.md",
   "readyMainMedia": false,
   "betaReady": false,
   "supersedesPreparedSource": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
-  "sourceModifiedNote": "Replacement correction published; this receipt records physical preparation only. All device cases remain NOT_RUN."
+  "sourceModifiedNote": "Scoped Android keyboard correction plus iMac latest-reentry correction on isolated successor branch; original scrolling review branch and installed R2 preserved",
+  "successfulBuilds": 0,
+  "measurementGuide": "docs/reports/codex-c7-android-r2-measurement-2026-10-09.md",
+  "measurementProof": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r2/measurement-proof-final.json",
+  "nextCandidateNote": "Source repair published for review; no combined replacement candidate accepted",
+  "combinedFrontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "sourceBranch": "android/c7-edit-reveal",
+  "latestReport": "docs/reports/codex-c7-android-r-edit-2026-10-10.md",
+  "latestTestsRun": "10 unique module cases plus5 shared scroll/editor cases PASS; prior unrelated checks carried",
+  "pendingOwnerReditObservation": false
 }

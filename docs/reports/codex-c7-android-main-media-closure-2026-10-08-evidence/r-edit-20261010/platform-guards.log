@@ -1,0 +1,14 @@
+[WebServer] (node:1960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:25084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests\visual\native-keyboard-inline-edit.spec.ts:104:3 › iOS does not enter the Android native reveal path (469ms)
+  ✓  2 tests\visual\native-keyboard-inline-edit.spec.ts:104:3 › browser does not enter the Android native reveal path (346ms)
+  ✓  3 tests\visual\native-keyboard-inline-edit.spec.ts:104:3 › non-bundled Android does not enter the Android native reveal path (327ms)
+
+  3 passed (4.9s)

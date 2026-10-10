@@ -1,0 +1,185 @@
+{
+  "schema": "rora-c7-android-window/1",
+  "status": "C7_A_R2_NARROW_R_EDIT_COMPLETE",
+  "window": "C7-A R2",
+  "atUtc": "2026-10-10T19:22:32.065639+00:00",
+  "pauseReason": "Coordinator unavailable; owner requested pause and status readiness",
+  "automaticResume": false,
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "candidateRevision": 2,
+  "frontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "build": "pr-12",
+  "apkSha256": "2662c7b8ef3f7987fdd8ab810c8c43ec9ea2fe2005b1ec480d582800c4747173",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "installedSourceChanged": false,
+  "account": 30,
+  "accountChanged": false,
+  "dataPreserved": true,
+  "sessionPreserved": true,
+  "pendingActions": 0,
+  "cases": {
+    "R-MIG": {
+      "status": "PARTIAL",
+      "passed": "Actual draft migration/startup/account/session; carried installation evidence",
+      "notRun": "Pending-action migration: none existed; account changes reserved C7-S"
+    },
+    "R-PREP": {
+      "status": "PASS",
+      "scope": "Gated strict preparation completion, force-stop, original operation/snapshot, wrong/original file selection, one accepted copy319",
+      "evidence": [
+        "preparation-run.json",
+        "preparation-reselection.json",
+        "checkpoint-timing-analysis.json"
+      ]
+    },
+    "R-ATTEMPT": {
+      "status": "PASS",
+      "scope": "Gated strict sending checkpoint before dispatch, attempt1, same-ID unknown recovery; post-dispatch kill NOT_RUN",
+      "evidence": [
+        "attempt-run.json"
+      ]
+    },
+    "R-REPLY": {
+      "status": "PASS",
+      "scope": "Scoped successful-response loss, original receipt reconciliation, one POST/copy/UI row320",
+      "evidence": [
+        "lost-response.json"
+      ]
+    },
+    "R-REMOVE": {
+      "status": "PARTIAL",
+      "passed": "Cancelled outcome; real deletion abort, repeated actual UI confirmation, actionable snapshot, no retry-send or unhandled rejection, cleanup on reopen, zero acceptance",
+      "notRun": "Exact deletion-complete/kill timing; timeout/late completion and other outcome variants physically; account boundaries C7-S",
+      "evidence": [
+        "removal.json",
+        "removal-resume.json",
+        "lost-response.json"
+      ]
+    },
+    "R-OWN": {
+      "status": "PASS",
+      "scope": "Video321 and text322 alongside checking media; one accepted copy/row each; checking label after refresh",
+      "evidence": [
+        "media-text.json",
+        "owner-relayed-server-correlations.md"
+      ]
+    },
+    "R-COLD": {
+      "status": "PASS",
+      "scope": "Offline cold startup to automatic reconnect without Retry/sign-out; unchanged session",
+      "evidence": [
+        "offline-startup-verified.json"
+      ]
+    },
+    "R-BACK": {
+      "status": "PARTIAL",
+      "passed": "Measured Verse Back restores196 rows and same anchor/offset, delta0",
+      "notRun": "Dedicated physical late-media timing/user takeover matrix; source coverage carried separately",
+      "evidence": [
+        "verse-back-run.json"
+      ]
+    },
+    "R-JUMP": {
+      "status": "FAIL",
+      "passed": "Normal motion on installed R2",
+      "failed": "Reduced-motion WebView override reached bottom then337.6px gap; repeat confirmed",
+      "notRun": "Actual Android OS reduced-motion preference selection",
+      "sourceFix": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+      "evidence": [
+        "jump-normal.json",
+        "jump-reduced-webview.json",
+        "jump-reduced-trace.json"
+      ],
+      "relatedReviewFinding": "IOS-REVIEW-LATEST-REENTRY: local source correction awaiting iMac/revised physical"
+    },
+    "R-EDIT": {
+      "status": "FAIL",
+      "scope": "One ordinary pr-12 edit entry; actual autofocus; no helper textarea scrolling/refocusing",
+      "failed": "Save/Cancel bottom494.43 behind keyboard top474 and chat bottom484; settled capture and owner confirm obstruction",
+      "ownerObservation": "Partly hidden or obstructed",
+      "passed": "Jump excluded; Cancel retained original text; session/two drafts preserved; no actions",
+      "sourceFix": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+      "sourceDisposition": "FOCUSED_SOURCE_PASS_PENDING_REVIEW_AND_REVISED_PHYSICAL",
+      "evidenceRoot": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r-edit-20261010",
+      "evidence": [
+        "entry-verified.json",
+        "settled-geometry.json",
+        "owner-observation.json",
+        "cancel.json",
+        "cleanup-verified.json",
+        "focused-verification.json"
+      ],
+      "priorAmbiguousEvidence": "Retained r2-window-1 captures; not overwritten"
+    },
+    "Incoming-video": {
+      "status": "PASS",
+      "messageId": 323,
+      "operationPrefix": "ef83ce92",
+      "eventId": 1928,
+      "scope": "Native identity/presentation/tap/route/decoded playback/seek/206; one server message/receipt/provider delivery",
+      "evidence": [
+        "video-watch.json",
+        "video-notification-identity.json",
+        "video-server-owner-relay.json",
+        "video-owner-observations.json",
+        "video-tap.json",
+        "video-playback.json"
+      ],
+      "closedAcrossAndroidAndServer": true
+    },
+    "Incoming-photo312": {
+      "status": "PASS_CARRIED_CLOSED",
+      "repeated": false
+    },
+    "Camera": {
+      "status": "NOT_RUN"
+    },
+    "Accessibility": {
+      "status": "NOT_RUN"
+    },
+    "Counterpart-call": {
+      "status": "NOT_RUN"
+    },
+    "Destination-export": {
+      "status": "NOT_RUN"
+    },
+    "C7-S-privileged-account": {
+      "status": "NOT_RUN",
+      "scope": "Reserved for C7-S"
+    }
+  },
+  "serverCollector": {
+    "endedAtUtc": "2026-10-09T22:06:14.469Z",
+    "stopReason": "deadline",
+    "source": "owner relay",
+    "restart": false
+  },
+  "nativeCapture": {
+    "readyAtUtc": "2026-10-09T21:55:04.840Z",
+    "endedAtUtc": "2026-10-09T22:00:04.473Z",
+    "stopReason": "deadline"
+  },
+  "activeCollectors": 0,
+  "temporaryForwardRemoved": true,
+  "settingsRestored": true,
+  "sourceProposal": {
+    "sourceSha": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+    "frontendTree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+    "branch": "android/c7-edit-reveal",
+    "supersedesProposal": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+    "installed": false,
+    "deployed": false,
+    "iosReview": "PENDING_EXACT_SUCCESSOR"
+  },
+  "historicalOperationsReplayed": false,
+  "report": "docs/reports/codex-c7-android-r2-window-2026-10-09.md",
+  "pauseHandoff": "docs/reports/codex-c7-android-pause-handoff-2026-10-09.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r2-window-1",
+  "readyMainMedia": false,
+  "betaReady": false,
+  "otherPhysicalCasesResumed": false,
+  "narrowCue": "RESUME C7 scrolling-review support and R-EDIT clarification",
+  "latestReport": "docs/reports/codex-c7-android-r-edit-2026-10-10.md",
+  "ownerObservationPending": false
+}
