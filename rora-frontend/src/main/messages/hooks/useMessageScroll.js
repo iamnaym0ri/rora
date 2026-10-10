@@ -57,6 +57,9 @@ export default function useMessageScroll({
   const atBottomRef = useRef(true);
   // A jump to the bottom under way (jumpToBottom), until it ends or the reader takes over.
   const jumpRef = useRef(null);
+  // An explicit latest destination survives later media layout until the
+  // reader takes control. It never keeps an old reading anchor alive.
+  const followLatestRef = useRef(false);
   const settleUntilRef = useRef(0);
   // The distance from the bottom held while settling: 0 is the bottom itself.
   const holdFromBottomRef = useRef(0);
@@ -138,6 +141,7 @@ export default function useMessageScroll({
     holdAnchorRef.current = null;
     holdFromBottomRef.current = 0;
     olderAskRef.current = null;
+    followLatestRef.current = true;
     setAwayFromBottom(false);
     const reduceMotion = typeof window.matchMedia === "function"
       && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -179,6 +183,7 @@ export default function useMessageScroll({
 
   useLayoutEffect(() => {
     if (!ready) return;
+    followLatestRef.current = false;
     settleUntilRef.current = performance.now() + SETTLE_MS;
     // A page asked for in the conversation left behind lands nowhere here.
     olderAskRef.current = null;
@@ -233,16 +238,19 @@ export default function useMessageScroll({
   // the scroller itself need not resize, and WebKit need not emit scroll.
   useEffect(() => {
     const scroller = scrollerRef.current;
-    const remaining = settleUntilRef.current - performance.now();
-    if (!ready || !scroller || !holdAnchorRef.current || remaining <= 0 || typeof ResizeObserver !== "function") return undefined;
+    if (!ready || !scroller || typeof ResizeObserver !== "function") return undefined;
     const observer = new ResizeObserver(() => {
       if (performance.now() < settleUntilRef.current && holdAnchorRef.current) {
         keepAnchor(scroller, holdAnchorRef.current);
+      } else if (followLatestRef.current && !jumpRef.current) {
+        // A load event can precede React's final media dimensions. Follow the
+        // resulting row resize, including after the initial settle interval.
+        scroller.scrollTop = scroller.scrollHeight;
+        atBottomRef.current = true;
       }
     });
     scroller.querySelectorAll("[data-message-id]").forEach((row) => observer.observe(row));
-    const timer = window.setTimeout(() => observer.disconnect(), remaining);
-    return () => { window.clearTimeout(timer); observer.disconnect(); };
+    return () => observer.disconnect();
   }, [scrollerRef, ready, conversationKey, messageCount, keepAnchor]);
 
   // An older page has landed above the reader: put back before paint, so
@@ -268,6 +276,9 @@ export default function useMessageScroll({
     const scroller = scrollerRef.current;
     if (!scroller) return;
     if (atBottomRef.current || (lastMessageMine && newestChanged) || (performance.now() < settleUntilRef.current && holdFromBottomRef.current === 0)) {
+      // Automatic arrival scrolling resumes the latest destination after a
+      // reader manually returns to bottom. Keep following its late media too.
+      followLatestRef.current = true;
       scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
     }
   }, [messageCount, lastMessageKey, lastMessageMine, ready, scrollerRef]);
@@ -282,6 +293,8 @@ export default function useMessageScroll({
       // its decoded height returns. That scroll is layout, not a reader gesture.
       if (performance.now() < settleUntilRef.current && holdAnchorRef.current) {
         keepAnchor(scroller, holdAnchorRef.current);
+      } else if (followLatestRef.current && !jumpRef.current) {
+        scroller.scrollTop = scroller.scrollHeight;
       }
       const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
       atBottomRef.current = distance <= AT_BOTTOM_PX;
@@ -297,7 +310,11 @@ export default function useMessageScroll({
       })) loadOlder();
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(read); };
-    const takeOver = () => { settleUntilRef.current = 0; holdAnchorRef.current = null; };
+    const takeOver = () => {
+      settleUntilRef.current = 0;
+      holdAnchorRef.current = null;
+      followLatestRef.current = false;
+    };
     const onKeyDown = (event) => {
       if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) takeOver();
     };

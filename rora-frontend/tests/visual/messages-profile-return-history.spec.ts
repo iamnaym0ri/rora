@@ -284,6 +284,35 @@ async function openNewest(page: Page) {
 
 const olderRequests = (server: ThreadServer) => server.requests.filter((request) => request.before);
 
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`automatic latest scrolling follows arrivals but preserves an older reader (${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    const server = await openNewest(page);
+    const body = page.locator('.main-chat-body');
+    const distance = () => body.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    const latest = row(server.rows.length, PEER);
+    server.rows.push(latest);
+    await expect(page.locator(`[data-message-id="${latest.id}"]`)).toBeAttached({ timeout: 10000 });
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    // Late dimensions after arrival must keep the latest message in view.
+    await page.locator(`[data-message-id="${latest.id}"]`).evaluate(el => {
+      const media = document.createElement('div'); media.style.height = '180px'; el.appendChild(media);
+    });
+    await expect.poll(distance, { timeout: 1000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    await body.hover(); await page.mouse.wheel(0, -450);
+    await expect.poll(distance).toBeGreaterThan(300);
+    await page.waitForTimeout(250);
+    const older = await readView(page);
+    const next = row(server.rows.length, PEER); server.rows.push(next);
+    await expect(page.locator(`[data-message-id="${next.id}"]`)).toBeAttached({ timeout: 10000 });
+    const after = await readView(page);
+    expect(after.anchorId).toBe(older.anchorId);
+    expect(Math.abs(Number(after.anchorOffset) - Number(older.anchorOffset))).toBeLessThanOrEqual(1);
+    expect(Math.abs(after.scrollTop - older.scrollTop)).toBeLessThanOrEqual(1);
+  });
+}
+
 test("a shared Verse post and browser Back keep the same reading position", async ({ page }) => {
   await openLongConversation(page, false, true);
   const card = page.locator('[data-message-id="5111"] .shared-post-card');
@@ -395,6 +424,51 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
   });
 }
 
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`explicit Jump follows post-load row growth until user takeover (${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await openLongConversation(page, false, true);
+    const card = page.locator('[data-message-id="5111"] .shared-post-card');
+    await card.scrollIntoViewIfNeeded();
+    await card.click();
+    await page.getByRole('button', { name: 'Open post', exact: true }).click();
+    await expect(page).toHaveURL(/\/verse\/aesthetics\/feed\/item\?postId=1380/);
+    await expect(page.getByRole('button', { name: 'Close post', exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('.main-messaging-core')).toHaveAttribute('data-phone-view', 'thread');
+    await page.getByRole('button', { name: 'Jump to the latest message' }).click();
+    const distance = () => page.locator('.main-chat-body').evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    // Protected media can finish its load handler before React changes the
+    // row's layout. A load listener alone sees the old scrollHeight.
+    const grow = () => {
+      const row = [...document.querySelectorAll('.main-chat-body [data-message-id]')].at(-1)!;
+      row.dispatchEvent(new Event('load'));
+      return new Promise<void>(resolve => requestAnimationFrame(() => {
+        const media = document.createElement('div');
+        media.style.height = '126px';
+        media.dataset.lateJumpMedia = 'true';
+        row.appendChild(media);
+        resolve();
+      }));
+    };
+    await page.evaluate(grow);
+    await expect.poll(distance, { timeout: 1000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    // Slow media may settle after the original restore interval has ended.
+    await page.waitForTimeout(2100);
+    await page.evaluate(grow);
+    await expect.poll(distance, { timeout: 1000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    await page.locator('.main-chat-body').hover();
+    await page.mouse.wheel(0, -220);
+    await page.waitForTimeout(250);
+    const top = await page.locator('.main-chat-body').evaluate(el => el.scrollTop);
+    expect(await distance()).toBeGreaterThan(100);
+    await page.evaluate(grow);
+    await page.waitForTimeout(250);
+    expect(Math.abs(await page.locator('.main-chat-body').evaluate(el => el.scrollTop) - top)).toBeLessThanOrEqual(1);
+  });
+}
+
 test("editing a history message keeps the jump button off its action buttons", async ({ page }) => {
   await openLongConversation(page, false);
   const ownRow = page.locator('[data-message-id="5109"] .main-chat-row');
@@ -410,6 +484,98 @@ test("editing a history message keeps the jump button off its action buttons", a
   await form.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(form).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toBeVisible();
+});
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`manual return to latest resumes following incoming late layout (${reducedMotion})`, async ({ page }) => {
+    // IOS-REVIEW-LATEST-REENTRY, supplied independently at iOS352ac10f.
+    // Keep its real-wheel preconditions and original two-second/two-pixel bound.
+    await page.emulateMedia({ reducedMotion });
+    const server = await openNewest(page);
+    const body = page.locator('.main-chat-body');
+    const distance = () => body.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    await page.waitForTimeout(2100);
+    await body.hover();
+    await page.mouse.wheel(0, -450);
+    await expect.poll(distance).toBeGreaterThan(300);
+    await page.mouse.wheel(0, 10000);
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    const latest = row(server.rows.length, PEER);
+    server.rows.push(latest);
+    const latestRow = page.locator(`[data-message-id="${latest.id}"]`);
+    await expect(latestRow).toBeAttached({ timeout: 10000 });
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    await page.waitForTimeout(2100);
+    const grow = () => latestRow.evaluate(el => {
+      const media = document.createElement('div'); media.style.height = '180px'; el.appendChild(media);
+    });
+    await grow();
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    await page.waitForTimeout(1200);
+    expect(await distance()).toBeLessThanOrEqual(2);
+    // Resuming latest must not override a later deliberate older-reading gesture.
+    await body.hover();
+    await page.mouse.wheel(0, -450);
+    await expect.poll(distance).toBeGreaterThan(300);
+    await page.waitForTimeout(250);
+    const top = await body.evaluate(el => el.scrollTop);
+    await grow();
+    await page.waitForTimeout(250);
+    expect(Math.abs(await body.evaluate(el => el.scrollTop) - top)).toBeLessThanOrEqual(2);
+  });
+}
+
+test("Android inline editor reveal cooperates with history ownership and composer focus", async ({ page }) => {
+  // Only the native reports guard is forced for this desktop fixture. The
+  // actual keyboard module, React consumer, CSS and scrolling hook all run.
+  // Every application/API response still uses the local authenticated mocks.
+  await page.route('**/src/platform/nativeKeyboard.js', async route => {
+    const response = await route.fetch();
+    const body = await response.text();
+    const guard = /const reports = [^;]+;/;
+    expect(body).toMatch(guard);
+    await route.fulfill({ response, body: body.replace(guard, 'const reports = true;') });
+  });
+  await openLongConversation(page, false);
+  const ownRow = page.locator('[data-message-id="5109"] .main-chat-row');
+  const original = await ownRow.locator('.main-chat-text').textContent();
+  await ownRow.scrollIntoViewIfNeeded();
+  await ownRow.locator('.main-chat-text').click();
+  await ownRow.locator('details.rora-msg-actions > summary').click();
+  await ownRow.getByRole('menuitem', { name: 'Edit message', exact: true }).click();
+  const form = page.locator('.main-chat-inline-edit');
+  await expect(form.getByRole('textbox', { name: 'Edit message' })).toBeFocused();
+  const keyboard = async (cover: number) => page.evaluate(cover => {
+    window.dispatchEvent(new CustomEvent('rora:keyboard', { detail: { cover } }));
+  }, cover);
+  await keyboard(358);
+  const visible = () => form.evaluate(el => {
+    const body = document.querySelector('.main-chat-body')!;
+    const r = el.getBoundingClientRect(), br = body.getBoundingClientRect();
+    const buttons = [...el.querySelectorAll('button')];
+    return r.top >= br.top && r.bottom <= Math.min(br.bottom, innerHeight - 358) && buttons.every(button => {
+      const b = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+    });
+  });
+  await expect.poll(visible, { timeout: 2000 }).toBe(true);
+  await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toHaveCount(0);
+  const body = page.locator('.main-chat-body');
+  const afterReveal = await body.evaluate(el => el.scrollTop);
+  // Touch ownership from entering Edit must keep the latest-follow observer
+  // from pulling this older editor to the bottom during later row layout.
+  await page.locator('[data-message-id="5199"]').evaluate(el => { (el as HTMLElement).style.minHeight = '900px'; });
+  await page.waitForTimeout(700);
+  expect(Math.abs(await body.evaluate(el => el.scrollTop) - afterReveal)).toBeLessThanOrEqual(2);
+  expect(await visible()).toBe(true);
+  await form.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(form).toHaveCount(0);
+  await expect(ownRow.locator('.main-chat-text')).toHaveText(original!);
+  await page.locator('.main-chat-compose textarea').click();
+  await expect(page.locator('.main-chat-compose textarea')).toBeFocused();
+  await keyboard(0);
+  await expect.poll(() => body.evaluate(el => el.style.paddingBottom)).toBe('');
 });
 
 test.describe("Older messages load by themselves near the top", () => {

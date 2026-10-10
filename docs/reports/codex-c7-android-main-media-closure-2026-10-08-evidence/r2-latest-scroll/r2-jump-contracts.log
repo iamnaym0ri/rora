@@ -1,0 +1,21 @@
+✔ the Messages badge re-reads when this device reads a conversation (1.2407ms)
+✔ (edited) ends the message's words, never a line of its own above them (0.6253ms)
+✔ the edit is black; Save a subtle green, Cancel a subtle red (1.0804ms)
+✔ the down button: one smooth scroll all the way down, centred (2.0385ms)
+✔ inbox: a section's scroll place waits for its own rows (0.4782ms)
+✔ DM pictures, their viewer and Look Into pictures go through ProtectedImage (1.4381ms)
+✔ DM videos play in the conversation through ProtectedVideo, not as a file link (1.689ms)
+✔ within about a screen of the top, the next older page is asked for (2.5163ms)
+✔ never twice at once, never while the view is held, never when there is nothing older (0.1791ms)
+✔ the message being read is put back only when it actually moved (0.2607ms)
+✔ no Load older button in a conversation (2.2325ms)
+✔ an older page that fails keeps the conversation on screen (1.9754ms)
+✔ the hook asks with the message being read remembered, and puts it back when the page lands (0.985ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.5104

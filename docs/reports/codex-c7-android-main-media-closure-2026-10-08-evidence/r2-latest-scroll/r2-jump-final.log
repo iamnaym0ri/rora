@@ -1,0 +1,29 @@
+
+[1A[2K[WebServer] (node:26480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 1 worker
+
+
+[1A[2K(node:16240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+
+[1A[2K(node:16240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1A[2K[1/14] tests\visual\messages-profile-return-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message theirs)
+[1A[2K[2/14] tests\visual\messages-profile-return-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message mine)
+[1A[2K[3/14] tests\visual\messages-profile-return-history.spec.ts:257:3 › Back from a DM participant's profile keeps the conversation › messages that arrived while the profile was open join below without moving the reader
+[1A[2K[4/14] tests\visual\messages-profile-return-history.spec.ts:287:1 › a shared Verse post and browser Back keep the same reading position
+[1A[2K[5/14] tests\visual\messages-profile-return-history.spec.ts:309:1 › Back keeps a partially visible reading row while its media height settles
+[1A[2K[6/14] tests\visual\messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (no-preference)
+[1A[2K[7/14] tests\visual\messages-profile-return-history.spec.ts:373:3 › early Jump to latest releases the restored anchor (reduce)
+[1A[2K[8/14] tests\visual\messages-profile-return-history.spec.ts:399:3 › explicit Jump follows post-load row growth until user takeover (no-preference)
+[1A[2K[9/14] tests\visual\messages-profile-return-history.spec.ts:399:3 › explicit Jump follows post-load row growth until user takeover (reduce)
+[1A[2K[10/14] tests\visual\messages-profile-return-history.spec.ts:443:1 › editing a history message keeps the jump button off its action buttons
+[1A[2K[11/14] tests\visual\messages-profile-return-history.spec.ts:461:3 › Older messages load by themselves near the top › no button; nearing the top loads the next page, and the message being read stays where it was
+[1A[2K[12/14] tests\visual\messages-profile-return-history.spec.ts:481:3 › Older messages load by themselves near the top › opening a conversation asks for nothing older until the reader scrolls
+[1A[2K[13/14] tests\visual\messages-profile-return-history.spec.ts:489:3 › Older messages load by themselves near the top › page by page to the start of the conversation, then nothing more is asked
+[1A[2K[14/14] tests\visual\messages-profile-return-history.spec.ts:508:3 › Older messages load by themselves near the top › a page that fails leaves the conversation on screen and offers Try again
+[1A[2K  14 passed (3.1m)
