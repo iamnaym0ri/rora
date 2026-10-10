@@ -1,0 +1,253 @@
+{
+  "atUtc": "2026-10-10T19:56:52.656Z",
+  "ownerObservation": "Readable header; section buttons not all readable; owner suggested internal horizontal scrolling if enabled",
+  "case": "INCREASED_TEXT",
+  "result": "FAIL_INBOX_FILTER_REACHABILITY; header/menu/navigation subset separately recorded",
+  "mutations": [
+    {
+      "atUtc": "2026-10-10T19:56:58.905Z",
+      "method": "POST",
+      "path": "/rora/main/push/installations"
+    },
+    {
+      "atUtc": "2026-10-10T19:56:58.906Z",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    },
+    {
+      "atUtc": "2026-10-10T19:56:59.403Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    }
+  ],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "requestsSelected": "true",
+  "menu": {
+    "view": {
+      "width": 384,
+      "height": 832,
+      "scale": "1.5"
+    },
+    "rows": [
+      {
+        "label": "Settings",
+        "role": "BUTTON",
+        "rect": {
+          "x": 12.711111068725586,
+          "y": 449.98114013671875,
+          "width": 358.5777893066406,
+          "height": 48
+        },
+        "textRect": {
+          "x": 27.422222137451172,
+          "y": 458.8700256347656,
+          "width": 131.2888946533203,
+          "height": 30.22222900390625
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Verse Settings",
+        "role": "BUTTON",
+        "rect": {
+          "x": 12.711111068725586,
+          "y": 505.98114013671875,
+          "width": 358.5777893066406,
+          "height": 48
+        },
+        "textRect": {
+          "x": 27.422222137451172,
+          "y": 514.8699951171875,
+          "width": 206.46112060546875,
+          "height": 30.22222900390625
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Take the tour",
+        "role": "BUTTON",
+        "rect": {
+          "x": 12.711111068725586,
+          "y": 561.9811401367188,
+          "width": 358.5777893066406,
+          "height": 48
+        },
+        "textRect": {
+          "x": 27.422222137451172,
+          "y": 570.8699951171875,
+          "width": 187.4166717529297,
+          "height": 30.22222900390625
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Send feedback",
+        "role": "BUTTON",
+        "rect": {
+          "x": 12.711111068725586,
+          "y": 617.9811401367188,
+          "width": 358.5777893066406,
+          "height": 48
+        },
+        "textRect": {
+          "x": 27.422222137451172,
+          "y": 626.8699951171875,
+          "width": 211.60556030273438,
+          "height": 30.22222900390625
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Report a bug",
+        "role": "BUTTON",
+        "rect": {
+          "x": 12.711111068725586,
+          "y": 673.9811401367188,
+          "width": 358.5777893066406,
+          "height": 48
+        },
+        "textRect": {
+          "x": 27.422222137451172,
+          "y": 682.8699951171875,
+          "width": 185.4611053466797,
+          "height": 30.22222900390625
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Cancel",
+        "role": "BUTTON",
+        "rect": {
+          "x": 12.711111068725586,
+          "y": 729.9810791015625,
+          "width": 358.5777893066406,
+          "height": 48
+        },
+        "textRect": {
+          "x": 148.84445190429688,
+          "y": 738.8699951171875,
+          "width": 86.30555725097656,
+          "height": 30.22222900390625
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      }
+    ]
+  },
+  "menuClosed": true,
+  "restoredScale": null,
+  "settingsAfter": {
+    "enabled_accessibility_services": {
+      "space": "secure",
+      "value": "null"
+    },
+    "accessibility_enabled": {
+      "space": "secure",
+      "value": "0"
+    },
+    "font_scale": {
+      "space": "system",
+      "value": "1.0"
+    },
+    "tts_default_rate": {
+      "space": "secure",
+      "value": "null"
+    },
+    "animator_duration_scale": {
+      "space": "global",
+      "value": "null"
+    },
+    "transition_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "window_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "wifi_on": {
+      "space": "global",
+      "value": "1"
+    },
+    "mobile_data": {
+      "space": "global",
+      "value": "1"
+    }
+  },
+  "state": {
+    "route": "/profile/mr.jj",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "at": "19:56:58.905Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 527,
+      "serverDate": "Sat, 10 Oct 2026 19:56:58 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 527,
+      "bytes": 1802
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "19:56:58.906Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 479,
+      "serverDate": "Sat, 10 Oct 2026 19:56:57 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 480,
+      "bytes": 415
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "19:56:59.403Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 992,
+      "serverDate": "Sat, 10 Oct 2026 19:56:58 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 993,
+      "bytes": 494
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:57:00.593Z"
+}

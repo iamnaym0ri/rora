@@ -1,0 +1,87 @@
+{
+  "schema": "rora-c7-android-repair-source/1",
+  "status": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW",
+  "recordedAtUtc": "2026-10-10T19:22:32.065639+00:00",
+  "sourceSha": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "frontendTree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+  "sourceBranch": "android/c7-edit-reveal",
+  "sourceWorktree": "C:/rw/c7edit",
+  "extendsClientC": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "supersedesProposal": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "supersessionScope": "Proposed next client source only; coordinator adoption/final iMac review pending. Pinned scrolling review branch remains intact; installed R2 unchanged.",
+  "supersedesInstalledCandidate": false,
+  "installedR": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "installedC": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "installedRevision": 2,
+  "installedBuild": "pr-12",
+  "installedFrontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "installed": false,
+  "deployed": false,
+  "backendModified": false,
+  "nativeInterfaceAdded": false,
+  "newSourceFix": "C7-R2-EDIT-AND-LATEST-REENTRY",
+  "runtimeFiles": [
+    "rora-frontend/src/platform/nativeKeyboard.js",
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js"
+  ],
+  "checks": {
+    "keyboardOldRuntimeFailures": 2,
+    "keyboardUniqueModulePass": 10,
+    "latestReentryOldRuntimeFailures": 2,
+    "latestReentryAndAdjacentPass": 5,
+    "uniqueFocusedPass": 15,
+    "lint": "PASS",
+    "diffCheck": "PASS"
+  },
+  "carriedFixes": [
+    "C7-A-RECONNECT",
+    "C7-A-REPICK",
+    "C7-A-VERSE-ANCHOR",
+    "C7-A-EDIT-OVERLAP",
+    "IOS-REVIEW-EARLY-JUMP",
+    "C7-A-JOURNAL-DURABILITY",
+    "IOS-REVIEW-DELETE-CHECKPOINT",
+    "C7-R2-LATEST-LATE-LAYOUT"
+  ],
+  "deploymentGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "guardAncestorPresent": true,
+  "iosReview": "PENDING_EXACT_SUCCESSOR; prior8d7 blocked on latest reentry",
+  "revisedPhysicalAcceptance": "NOT_RUN",
+  "affectedReruns": [
+    "normal native edit/action visibility and Cancel; keyboard already open; composer and dismissal",
+    "Android Look Into edit/Cancel in both applicable renderers",
+    "manual leave/return/latest incoming arrival, late layout and renewed older-reader takeover in both motion modes",
+    "retain prior affected latest/open, Back/Verse, early Jump, older paging/edit exclusion matrix"
+  ],
+  "report": "docs/reports/codex-c7-android-r-edit-2026-10-10.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r-edit-20261010",
+  "candidateAssembly": "Coordinator/server after matching iMac review; preserve applicable server contract-test correction",
+  "historicalPhoto312": "PASS_CLOSED_DO_NOT_REPEAT",
+  "noReplayOperations": [
+    "0947aa67",
+    "20dcb1ce"
+  ],
+  "readyMainMedia": false,
+  "betaReady": false,
+  "carriedChecks": {
+    "source": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+    "affectedChromiumPass": 16,
+    "contractsPass": 13,
+    "iosSuppliedWebKitPass": 16,
+    "iosReviewHead": "352ac10f532c5cd61aaeb1fb4a9af327b7605aea",
+    "note": "Carry unaffected proof; old source blocked on latest reentry, locally corrected here, pending exact-source review"
+  },
+  "platformImpact": "Keyboard: bundled Android Main/Look Into inline editors only. Scrolling: shared Android/iOS/browser automatic-latest path.",
+  "pinnedPriorReviewSource": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "scrollingHookUnchanged": false,
+  "scrollingDelta": "3 added lines, one assignment in existing automatic-arrival branch",
+  "adoptedAsCombinedCandidate": false,
+  "newSourceFixes": [
+    "C7-R2-EDIT-KEYBOARD-ACTIONS",
+    "IOS-REVIEW-LATEST-REENTRY"
+  ]
+}
