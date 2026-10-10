@@ -486,6 +486,46 @@ test("editing a history message keeps the jump button off its action buttons", a
   await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toBeVisible();
 });
 
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`manual return to latest resumes following incoming late layout (${reducedMotion})`, async ({ page }) => {
+    // IOS-REVIEW-LATEST-REENTRY, supplied independently at iOS352ac10f.
+    // Keep its real-wheel preconditions and original two-second/two-pixel bound.
+    await page.emulateMedia({ reducedMotion });
+    const server = await openNewest(page);
+    const body = page.locator('.main-chat-body');
+    const distance = () => body.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    await page.waitForTimeout(2100);
+    await body.hover();
+    await page.mouse.wheel(0, -450);
+    await expect.poll(distance).toBeGreaterThan(300);
+    await page.mouse.wheel(0, 10000);
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    const latest = row(server.rows.length, PEER);
+    server.rows.push(latest);
+    const latestRow = page.locator(`[data-message-id="${latest.id}"]`);
+    await expect(latestRow).toBeAttached({ timeout: 10000 });
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    await page.waitForTimeout(2100);
+    const grow = () => latestRow.evaluate(el => {
+      const media = document.createElement('div'); media.style.height = '180px'; el.appendChild(media);
+    });
+    await grow();
+    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+    await page.waitForTimeout(1200);
+    expect(await distance()).toBeLessThanOrEqual(2);
+    // Resuming latest must not override a later deliberate older-reading gesture.
+    await body.hover();
+    await page.mouse.wheel(0, -450);
+    await expect.poll(distance).toBeGreaterThan(300);
+    await page.waitForTimeout(250);
+    const top = await body.evaluate(el => el.scrollTop);
+    await grow();
+    await page.waitForTimeout(250);
+    expect(Math.abs(await body.evaluate(el => el.scrollTop) - top)).toBeLessThanOrEqual(2);
+  });
+}
+
 test("Android inline editor reveal cooperates with history ownership and composer focus", async ({ page }) => {
   // Only the native reports guard is forced for this desktop fixture. The
   // actual keyboard module, React consumer, CSS and scrolling hook all run.

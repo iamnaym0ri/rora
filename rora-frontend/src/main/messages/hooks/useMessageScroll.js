@@ -276,6 +276,9 @@ export default function useMessageScroll({
     const scroller = scrollerRef.current;
     if (!scroller) return;
     if (atBottomRef.current || (lastMessageMine && newestChanged) || (performance.now() < settleUntilRef.current && holdFromBottomRef.current === 0)) {
+      // Automatic arrival scrolling resumes the latest destination after a
+      // reader manually returns to bottom. Keep following its late media too.
+      followLatestRef.current = true;
       scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
     }
   }, [messageCount, lastMessageKey, lastMessageMine, ready, scrollerRef]);
