@@ -486,6 +486,58 @@ test("editing a history message keeps the jump button off its action buttons", a
   await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toBeVisible();
 });
 
+test("Android inline editor reveal cooperates with history ownership and composer focus", async ({ page }) => {
+  // Only the native reports guard is forced for this desktop fixture. The
+  // actual keyboard module, React consumer, CSS and scrolling hook all run.
+  // Every application/API response still uses the local authenticated mocks.
+  await page.route('**/src/platform/nativeKeyboard.js', async route => {
+    const response = await route.fetch();
+    const body = await response.text();
+    const guard = /const reports = [^;]+;/;
+    expect(body).toMatch(guard);
+    await route.fulfill({ response, body: body.replace(guard, 'const reports = true;') });
+  });
+  await openLongConversation(page, false);
+  const ownRow = page.locator('[data-message-id="5109"] .main-chat-row');
+  const original = await ownRow.locator('.main-chat-text').textContent();
+  await ownRow.scrollIntoViewIfNeeded();
+  await ownRow.locator('.main-chat-text').click();
+  await ownRow.locator('details.rora-msg-actions > summary').click();
+  await ownRow.getByRole('menuitem', { name: 'Edit message', exact: true }).click();
+  const form = page.locator('.main-chat-inline-edit');
+  await expect(form.getByRole('textbox', { name: 'Edit message' })).toBeFocused();
+  const keyboard = async (cover: number) => page.evaluate(cover => {
+    window.dispatchEvent(new CustomEvent('rora:keyboard', { detail: { cover } }));
+  }, cover);
+  await keyboard(358);
+  const visible = () => form.evaluate(el => {
+    const body = document.querySelector('.main-chat-body')!;
+    const r = el.getBoundingClientRect(), br = body.getBoundingClientRect();
+    const buttons = [...el.querySelectorAll('button')];
+    return r.top >= br.top && r.bottom <= Math.min(br.bottom, innerHeight - 358) && buttons.every(button => {
+      const b = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+    });
+  });
+  await expect.poll(visible, { timeout: 2000 }).toBe(true);
+  await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toHaveCount(0);
+  const body = page.locator('.main-chat-body');
+  const afterReveal = await body.evaluate(el => el.scrollTop);
+  // Touch ownership from entering Edit must keep the latest-follow observer
+  // from pulling this older editor to the bottom during later row layout.
+  await page.locator('[data-message-id="5199"]').evaluate(el => { (el as HTMLElement).style.minHeight = '900px'; });
+  await page.waitForTimeout(700);
+  expect(Math.abs(await body.evaluate(el => el.scrollTop) - afterReveal)).toBeLessThanOrEqual(2);
+  expect(await visible()).toBe(true);
+  await form.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(form).toHaveCount(0);
+  await expect(ownRow.locator('.main-chat-text')).toHaveText(original!);
+  await page.locator('.main-chat-compose textarea').click();
+  await expect(page.locator('.main-chat-compose textarea')).toBeFocused();
+  await keyboard(0);
+  await expect.poll(() => body.evaluate(el => el.style.paddingBottom)).toBe('');
+});
+
 test.describe("Older messages load by themselves near the top", () => {
   test("no button; nearing the top loads the next page, and the message being read stays where it was", async ({ page }) => {
     const server = await openNewest(page);

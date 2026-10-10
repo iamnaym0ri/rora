@@ -6,13 +6,13 @@ import { expect, test, type Page } from "@playwright/test";
 const runtime = readFileSync(new URL("../../src/platform/nativeKeyboard.js", import.meta.url), "utf8")
   .replace('from "@capacitor/core"', 'from "./capacitor.js"');
 
-async function openFixture(page: Page, { bodyBottom = 484, fieldTop = 390, platform = "android", form = true, auth = false } = {}) {
+async function openFixture(page: Page, { bodyBottom = 484, fieldTop = 390, platform = "android", native = true, form = true, auth = false } = {}) {
   await page.setViewportSize({ width: 384, height: 832 });
   await page.route("**/__keyboard/**", route => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith("/runtime.js")) return route.fulfill({ contentType: "text/javascript", body: runtime });
     if (path.endsWith("/capacitor.js")) return route.fulfill({ contentType: "text/javascript", body: `export const Capacitor={getPlatform:()=>${JSON.stringify(platform)}};` });
-    if (path.endsWith("/native.js")) return route.fulfill({ contentType: "text/javascript", body: "export const isNativeTrial=()=>true;" });
+    if (path.endsWith("/native.js")) return route.fulfill({ contentType: "text/javascript", body: `export const isNativeTrial=()=>${native};` });
     return route.fulfill({ contentType: "text/html", body: `<!doctype html><style>
       *{box-sizing:border-box}body{margin:0}.scroller{position:absolute;top:100px;width:384px;height:${bodyBottom - 100}px;overflow-y:auto;padding-bottom:14px}
       .spacer{height:${fieldTop - 100}px}.tail{height:900px}form{margin:0 0 0 78px;width:274px}textarea{display:block;width:274px;height:68px;margin:0;padding:0;font-size:16px}
@@ -98,11 +98,15 @@ test("auth field shift still restores when the keyboard closes", async ({ page }
   await expect(page.locator(".auth-shell")).toHaveCSS("transform", "none");
 });
 
-test("iOS does not enter the Android native reveal path", async ({ page }) => {
-  await openFixture(page, { platform: "ios" });
-  await focusWithoutHarnessScroll(page);
-  await keyboard(page, 358);
-  await page.waitForTimeout(100);
-  expect(await page.locator(".scroller").evaluate(el => el.scrollTop)).toBe(0);
-  await expect(page.locator(".scroller")).toHaveCSS("padding-bottom", "14px");
-});
+for (const [label, platform, native] of [
+  ['iOS', 'ios', true], ['browser', 'web', false], ['non-bundled Android', 'android', false],
+] as const) {
+  test(`${label} does not enter the Android native reveal path`, async ({ page }) => {
+    await openFixture(page, { platform, native });
+    await focusWithoutHarnessScroll(page);
+    await keyboard(page, 358);
+    await page.waitForTimeout(100);
+    expect(await page.locator(".scroller").evaluate(el => el.scrollTop)).toBe(0);
+    await expect(page.locator(".scroller")).toHaveCSS("padding-bottom", "14px");
+  });
+}
