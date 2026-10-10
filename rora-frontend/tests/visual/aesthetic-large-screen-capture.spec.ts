@@ -406,14 +406,14 @@ test.describe("aesthetic large-screen capture matrix", () => {
 
   for (const vp of DESKTOP_VIEWPORTS) {
     test(`desktop ${vp.tag}`, async ({ page }, testInfo) => {
-      test.setTimeout(300_000);
+      test.setTimeout(Number(process.env.AES_CAPTURE_TIMEOUT_MS) || 300_000);
       await desktopMatrix(page, testInfo.project.name, vp);
     });
   }
 
   for (const vp of TABLET_VIEWPORTS) {
     test(`tablet ${vp.tag}`, async ({ browser }, testInfo) => {
-      test.setTimeout(300_000);
+      test.setTimeout(Number(process.env.AES_CAPTURE_TIMEOUT_MS) || 300_000);
       await tabletMatrix(browser, testInfo.project.name, vp);
     });
   }
