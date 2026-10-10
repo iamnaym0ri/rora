@@ -1,0 +1,162 @@
+[
+  {
+    "project": "chromium",
+    "group": "rotate",
+    "tag": "rotate-from-portrait",
+    "state": "0-portrait-feed",
+    "png": "protect--rotate-from-portrait--0-portrait-feed.png",
+    "dom": "protect--rotate-from-portrait--0-portrait-feed.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": true
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "390x844",
+      "screen": "390x844",
+      "maxTouchPoints": 1,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "chromium",
+    "group": "rotate",
+    "tag": "rotate-from-portrait",
+    "state": "1-landscape-feed",
+    "png": "protect--rotate-from-portrait--1-landscape-feed.png",
+    "dom": "protect--rotate-from-portrait--1-landscape-feed.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "844x390",
+      "screen": "844x390",
+      "maxTouchPoints": 1,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "chromium",
+    "group": "rotate",
+    "tag": "rotate-from-portrait",
+    "state": "2-landscape-explore",
+    "png": "protect--rotate-from-portrait--2-landscape-explore.png",
+    "dom": "protect--rotate-from-portrait--2-landscape-explore.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "844x390",
+      "screen": "844x390",
+      "maxTouchPoints": 1,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/explore"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "chromium",
+    "group": "rotate",
+    "tag": "rotate-from-portrait",
+    "state": "3-portrait-after",
+    "png": "protect--rotate-from-portrait--3-portrait-after.png",
+    "dom": "protect--rotate-from-portrait--3-portrait-after.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": true
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "390x844",
+      "screen": "390x844",
+      "maxTouchPoints": 1,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/explore"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "chromium",
+    "group": "rotate",
+    "tag": "rotate-from-portrait",
+    "state": "4-landscape-again",
+    "png": "protect--rotate-from-portrait--4-landscape-again.png",
+    "dom": "protect--rotate-from-portrait--4-landscape-again.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "844x390",
+      "screen": "844x390",
+      "maxTouchPoints": 1,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/explore"
+    },
+    "note": "",
+    "errors": []
+  }
+]

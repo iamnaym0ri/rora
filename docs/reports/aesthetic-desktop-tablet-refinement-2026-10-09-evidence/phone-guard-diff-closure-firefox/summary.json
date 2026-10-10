@@ -1,0 +1,453 @@
+{
+  "before": "<capture-dir>/r2/firefox",
+  "after": "<capture-dir>/branch/firefox",
+  "threshold": 0.1,
+  "pairs": 63,
+  "identical": 63,
+  "differs": 0,
+  "missing": 0,
+  "sizeMismatch": 0,
+  "rows": [
+    {
+      "file": "edge-phone-599x900--activity.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--boards.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--compose-visibility-sheet.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--compose.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--explore.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--feed-full.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--feed.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--messages-room.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--messages.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--post-focus.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--profile-boards.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--profile-full.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--profile.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--settings.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "edge-phone-599x900--tracker.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 2156400,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--activity.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--boards.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--compose-visibility-sheet.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--compose.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--explore.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--feed-full.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--feed.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--messages-room.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--messages.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--post-focus.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--profile-boards.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--profile-full.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--profile.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--settings.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-360x800--tracker.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1152000,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--activity.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--boards.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--compose-visibility-sheet.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--compose.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--explore.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--feed-full.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--feed.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--messages-room.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--messages.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--post-focus.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--profile-boards.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--profile-full.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--profile.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--settings.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-390x844--tracker.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--activity.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--boards.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--compose-visibility-sheet.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--compose.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--explore.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--feed-full.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--feed.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--messages-room.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--messages.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--post-focus.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--profile-boards.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--profile-full.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--profile.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--settings.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-430x932--tracker.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1603040,
+      "ratio": 0
+    },
+    {
+      "file": "phone-landscape-844x390--explore.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-landscape-844x390--feed.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    },
+    {
+      "file": "phone-landscape-844x390--messages.png",
+      "status": "identical",
+      "differing": 0,
+      "total": 1316640,
+      "ratio": 0
+    }
+  ]
+}

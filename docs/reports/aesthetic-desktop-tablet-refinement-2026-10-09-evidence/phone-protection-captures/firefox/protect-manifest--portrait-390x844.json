@@ -1,0 +1,290 @@
+[
+  {
+    "project": "firefox",
+    "group": "portrait",
+    "tag": "portrait-390x844",
+    "state": "feed",
+    "png": "protect--portrait-390x844--feed.png",
+    "dom": "protect--portrait-390x844--feed.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": true
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "390x844",
+      "screen": "390x844",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "portrait",
+    "tag": "portrait-390x844",
+    "state": "post-focus",
+    "png": "protect--portrait-390x844--post-focus.png",
+    "dom": "protect--portrait-390x844--post-focus.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": true
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "390x844",
+      "screen": "390x844",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed/item"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "portrait",
+    "tag": "portrait-390x844",
+    "state": "explore",
+    "png": "protect--portrait-390x844--explore.png",
+    "dom": "protect--portrait-390x844--explore.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": true
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "390x844",
+      "screen": "390x844",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/explore"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "portrait",
+    "tag": "portrait-390x844",
+    "state": "messages",
+    "png": "protect--portrait-390x844--messages.png",
+    "dom": "protect--portrait-390x844--messages.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": true
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "390x844",
+      "screen": "390x844",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/messages"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "portrait",
+    "tag": "portrait-390x844",
+    "state": "profile",
+    "png": "protect--portrait-390x844--profile.png",
+    "dom": "protect--portrait-390x844--profile.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": true
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "390x844",
+      "screen": "390x844",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/profile"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "portrait",
+    "tag": "portrait-390x844",
+    "state": "boards",
+    "png": "protect--portrait-390x844--boards.png",
+    "dom": "protect--portrait-390x844--boards.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": true
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "390x844",
+      "screen": "390x844",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/boards"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "portrait",
+    "tag": "portrait-390x844",
+    "state": "tracker",
+    "png": "protect--portrait-390x844--tracker.png",
+    "dom": "protect--portrait-390x844--tracker.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": true
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "390x844",
+      "screen": "390x844",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/tracker"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "portrait",
+    "tag": "portrait-390x844",
+    "state": "activity",
+    "png": "protect--portrait-390x844--activity.png",
+    "dom": "protect--portrait-390x844--activity.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": true
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "390x844",
+      "screen": "390x844",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/activity"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "portrait",
+    "tag": "portrait-390x844",
+    "state": "settings",
+    "png": "protect--portrait-390x844--settings.png",
+    "dom": "protect--portrait-390x844--settings.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": true
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "390x844",
+      "screen": "390x844",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/settings"
+    },
+    "note": "",
+    "errors": []
+  }
+]

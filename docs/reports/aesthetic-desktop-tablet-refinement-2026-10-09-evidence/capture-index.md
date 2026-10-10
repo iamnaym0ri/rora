@@ -2,6 +2,11 @@
 
 Fixtures, viewports, mock data and navigation steps are identical on both sides; only the source tree differs. `before` = baseline worktree at R2 `1605270d`; `after` = `fable/aesthetic-desktop-tablet-parity`. Phone rows are the protected-phone guard: they must be pixel-identical (see `phone-guard-diff/summary.json`).
 
+**Closure note (2026-10-10).** These pairs were captured at the reviewed head `65f696f5`.
+
+- **Desktop and tablet.** All 88 desktop and tablet "after" images are reproduced pixel-for-pixel by the closure source `1c37a9ed`, in Chromium and in Firefox (`large-screen-preservation/summary.json`).
+- **Phone landscape.** The `phone-landscape-844x390--feed` "after" images show the leak the coordinator review found (ledger L-31). They are kept as evidence of that original difference. At the closure source, a phone held in landscape is pixel-identical to the "before" images: see `phone-landscape-preservation.md` and `phone-guard-diff-closure-<browser>/summary.json`.
+
 | Viewport | Surface | Browser | before | after |
 |---|---|---|---|---|
 | desktop-1440x900 | feed | chromium | [png](captures/desktop-1440x900--feed/before-chromium.png) | [png](captures/desktop-1440x900--feed/after-chromium.png) |

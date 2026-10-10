@@ -2,8 +2,8 @@
   "schema": "rora-aesthetic-desktop-tablet-refinement/1",
   "workstream": "Aesthetic Verse presentation and interaction quality on desktop and tablet",
   "status": "AESTHETIC_DESKTOP_TABLET_UI_READY_FOR_COORDINATOR_REVIEW",
-  "recorded_at_utc": "2026-10-10T07:25:14Z",
-  "executor": "Fable (Claude Code session)",
+  "recorded_at_utc": "2026-10-10T22:04:58Z",
+  "executor": "Claude Code session (Claude Fable 5.1; the 2026-10-10 closure pass ran on Claude Opus 5.5 in the same session)",
   "branch": "fable/aesthetic-desktop-tablet-parity",
   "base": {
     "candidate": "R2",
@@ -11,22 +11,29 @@
     "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1"
   },
   "commits": {
-    "implementation": "a7f3192c",
-    "harness_and_tests": "52ef6145",
-    "legal_rerecord": "07c71d64",
-    "harness_firefox_pointer": "a8c1c633",
-    "harness_capture_steps": "ce513143",
-    "harness_capture_timeout": "ebdbc0c4",
-    "documentation_head": "8c025bfb22870a83d2d751b6f48391cd35601a69",
-    "frontend_tree_at_head": "a6dca563779d3e2854a19459f6d39dd8e1155290"
+    "implementation": "a7f3192ce997c036d77661718dc826a02ddff702",
+    "harness_and_tests": "52ef614570c9fa3a8b8c9bd46f5cb0de7cafe95a",
+    "legal_rerecord": "07c71d64acdfe3c09afa875d02c63f510c9ec011",
+    "harness_firefox_pointer": "a8c1c633ebfa28f22f482f45b23dd7455647687e",
+    "harness_capture_steps": "ce51314357c56e8b21d9c7d0cc4b4d3222f1fe58",
+    "harness_capture_timeout": "ebdbc0c473c31dcdc524f105b279b1ca66580174",
+    "reviewed_documentation_head": "8c025bfb22870a83d2d751b6f48391cd35601a69",
+    "reviewed_head": "65f696f5cfddb47efe7b8436e99fd0bc58d1e33b",
+    "closure_phone_landscape": "67c0c18165e46eecdc6144240570c11ba00af066",
+    "closure_l18_l19": "0ffcd220d34d6b4e22df68a775a4f0df36ca0c1b",
+    "closure_harness": "8a27ebc1365086680b8068dd98130c95f22c3442",
+    "closure_legal_rerecord": "1c37a9ed053d366d28723897a6038185245cf548"
   },
-  "push": "fast-forward only: git push origin fable/aesthetic-desktop-tablet-parity created the remote branch; origin tip verified equal to local HEAD (documentation head 8c025bfb plus the identity-recording commit) after the push; no deploy, the three vercel.json git.deploymentEnabled=false guards re-verified immediately before",
+  "push": "fast-forward only: git push origin fable/aesthetic-desktop-tablet-parity from 65f696f5cfddb47efe7b8436e99fd0bc58d1e33b to the publication head (the commit that adds this file), after re-verifying the three vercel.json git.deploymentEnabled=false guards; no force, no main merge, nothing deployed. Post-push verification (origin tip equals the publication head) is recorded in the completion message and the roraDev receipt.",
   "scope_hook": {
     "attribute": "data-aesthetic-large",
-    "values": ["desktop", "tablet"],
-    "condition": "normalizedVerseName === 'aesthetics' && !isVersePhone && canonicalVerseMode !== 'self-verse'",
+    "values": [
+      "desktop",
+      "tablet"
+    ],
+    "condition": "normalizedVerseName === 'aesthetics' && !isVersePhone && canonicalVerseMode !== 'self-verse' && !isAestheticPhoneSizedDevice()",
     "stylesheet": "rora-frontend/src/verses/aestheticLarge/verse-aesthetic-large.css",
-    "tablet_portal_scope": "body.is-aesthetic-tablet-ui .aest-tablet-*"
+    "tablet_portal_scope": "body[data-aesthetic-large=\"tablet\"] .aest-tablet-* (mirrored by AestheticLargeBodyScope)"
   },
   "changed_source_files": [
     "rora-frontend/src/verseNav.jsx",
@@ -35,6 +42,9 @@
     "rora-frontend/src/blocks/features/exploreBlock.jsx",
     "rora-frontend/src/blocks/features/grunge/AestheticProfile.jsx",
     "rora-frontend/src/verses/aestheticLarge/verse-aesthetic-large.css",
+    "rora-frontend/src/verses/aestheticLarge/aestheticLargeScreen.js",
+    "rora-frontend/src/verses/aestheticLarge/AestheticLargeBodyScope.jsx",
+    "rora-frontend/src/verses/aestheticLarge/AestheticLargeTabletLayers.jsx",
     "shared/legal/release.json"
   ],
   "protected_paths_unchanged": [
@@ -54,55 +64,124 @@
     "rora-frontend/package-lock.json",
     "backend-logic/**",
     "rora-frontend/android/**",
-    "rora-frontend/ios/**"
+    "rora-frontend/ios/**",
+    "rora-frontend/src/main/utils/useMobileViewport.js",
+    "rora-frontend/src/verseContext.js",
+    "rora-frontend/src/blocks/blockPayload.js",
+    "rora-frontend/src/blocks/features/feedBlock.jsx",
+    "rora-frontend/src/blocks/features/aestheticDiscovery.jsx"
   ],
   "gates": {
-    "phone_reference_understood": { "pass": true, "evidence": "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/phone-reference-atlas.md" },
-    "desktop_refined": { "pass": true, "evidence": ["aesthetic-desktop-tablet-refinement-2026-10-09-evidence/capture-index.md", "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/coverage-matrix.md"] },
-    "tablet_refined": { "pass": true, "evidence": ["aesthetic-desktop-tablet-refinement-2026-10-09-evidence/capture-index.md", "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/coverage-matrix.md"] },
-    "same_product_identity": { "pass": true, "evidence": "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/implementation-plan-and-mapping.md" },
-    "phone_unchanged": { "pass": true, "evidence": ["aesthetic-desktop-tablet-refinement-2026-10-09-evidence/source-preservation-audit.md", "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/phone-guard-diff-chromium/summary.json", "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/phone-guard-diff-firefox/summary.json"] },
-    "functional_boundaries_preserved": { "pass": true, "evidence": "commandPanelFreeze 9526/9526; no intent case body changed; routes, endpoints, permissions untouched" },
-    "usability_complete": { "pass": true, "evidence": "tests/visual/aesthetic-desktop-tablet-parity.spec.ts — Chromium 14/14, Firefox 14/14 (Escape + focus return, labelled controls, aria-pressed, roving dock, no horizontal overflow at 1100/1280/1920, post-focus column ≥260px at 1440 and 1280, tablet dock/drawer/rail portrait + landscape)" },
-    "isolation_complete": { "pass": true, "evidence": "stylesheet scope guard test PASS (every selector carries [data-aesthetic-large or body.is-aesthetic-tablet-ui .aest-tablet-; no !important); phase10b predefined seal PASS; channel-hub predefined smoke PASS; aesthetic-settings-layout PASS; joined-aesthetic-deep-link PASS; owner-control-room (self-verse) spec fails identically on untouched R2 before any screenshot (L-27), self-verse never carries the marker by construction" },
-    "quality_verified": { "pass": true, "evidence": "report §7: build PASS, freeze 9526/9526, legal integrity PASS, phase4 63 / phase5 44 contracts PASS, test:settings 15/15, test:account-state 274/0, parity 14/14 Chromium + 14/14 Firefox, 986 before/after captures reviewed, phone guard 60/60 identical in two browsers; WebKit not exercised (environment)" },
-    "handoff_reproducible": { "pass": true, "evidence": "report §1 (base, branch, commit identities), §4 (complete file list with mixed-source boundaries), §10 (conflict paths, smallest regression set, legal re-record recipe); harness + fixture committed so every check reruns from the branch alone" }
+    "phone_reference_understood": {
+      "pass": true,
+      "evidence": "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/phone-reference-atlas.md"
+    },
+    "desktop_refined": {
+      "pass": true,
+      "evidence": [
+        "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/capture-index.md",
+        "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/coverage-matrix.md"
+      ]
+    },
+    "tablet_refined": {
+      "pass": true,
+      "evidence": [
+        "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/capture-index.md",
+        "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/coverage-matrix.md"
+      ]
+    },
+    "same_product_identity": {
+      "pass": true,
+      "evidence": "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/implementation-plan-and-mapping.md"
+    },
+    "phone_unchanged": {
+      "pass": true,
+      "evidence": [
+        "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/phone-landscape-preservation.md",
+        "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/phone-protection-diff/summary.md",
+        "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/phone-guard-diff-closure-chromium/summary.json",
+        "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/phone-guard-diff-closure-firefox/summary.json",
+        "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/source-preservation-audit-closure.md"
+      ],
+      "note": "includes a phone held in landscape (closure, L-31)"
+    },
+    "functional_boundaries_preserved": {
+      "pass": true,
+      "evidence": "commandPanelFreeze 9526/9526; no intent case body changed; routes, endpoints, permissions untouched"
+    },
+    "usability_complete": {
+      "pass": true,
+      "evidence": "tests/visual/aesthetic-desktop-tablet-parity.spec.ts — Chromium 23/23, Firefox 22/22 + 1 skipped by design (original 14 + 9 closure tests: phone-landscape preservation x3, rotation, phone UA, keyboard-shortened tablet, touch-less <600 screen, L-19 drawer dialog, L-18 hide menu)"
+    },
+    "isolation_complete": {
+      "pass": true,
+      "evidence": "stylesheet scope guard PASS (every selector carries [data-aesthetic-large; body-level rules only as body[data-aesthetic-large=\"tablet\"] .aest-tablet-*; no is-aesthetic-tablet-ui; no !important); in-page stylesheet reach 0 in all 180 phone states, 273 on the target tablet control; self-verse body-scope leak fixed (L-34); phase10b predefined seal, channel-hub predefined smoke, aesthetic-settings-layout, joined-aesthetic-deep-link: 8/8 PASS"
+    },
+    "quality_verified": {
+      "pass": true,
+      "evidence": "report §7"
+    },
+    "handoff_reproducible": {
+      "pass": true,
+      "evidence": "report §1 (full SHAs), §4, §10, §12; …-evidence/webkit-review-handoff.md + scripts/aestheticWebkitReview.sh; harness and fixtures committed"
+    }
   },
   "tests": {
-    "parity_spec_chromium": "14/14 PASS",
-    "parity_spec_firefox": "14/14 PASS (after pinning Firefox pointer capabilities, L-28; 13/14 before)",
+    "parity_spec_chromium": "23/23 PASS (14 original + 9 closure)",
+    "parity_spec_firefox": "22 PASS + 1 skipped by design (keyboard-shortened tablet: Firefox has no screen emulation); an earlier run under load ~40 timed out on its first test before render and passed on rerun",
     "command_panel_freeze": "9526/9526 PASS; isolation 17 files clean; operations 18/18",
     "pipelineReconstructionPhase4": "63 PASS",
     "pipelineReconstructionPhase5Frontend": "44 PASS",
     "test_settings": "15/15 PASS",
     "test_account_state": "274 pass / 0 fail",
-    "accessibility_test": "0 fail",
-    "legal_artifact_integrity": "PASS (306 bindings) after re-recording verseNav.jsx",
-    "production_build": "PASS exit 0 (69 text assets, 7,891,803 bytes, 0 forbidden findings)",
-    "existing_aesthetic_specs": "aesthetic-settings-layout, joined-aesthetic-deep-link, phase10b-evidence, channel-hub: 8/8 PASS with one Vite server per worktree",
-    "eslint_changed_files": "3 errors, all pre-existing in exploreBlock.jsx (identical on R2); warnings unchanged at 8",
-    "git_diff_check": "clean"
+    "accessibility_test": "12 pass / 0 fail",
+    "legal_artifact_integrity": "PASS (306 bindings) after re-recording verseNav.jsx (cd35189e… -> 1c0c3a4b…) in 1c37a9ed",
+    "production_build": "PASS exit 0 at the source head (prebuild isolation clean, operations 18/18, freeze 9526/9526; legal integrity in buildStart; 69 text assets, 7,898,694 bytes, 0 forbidden findings)",
+    "existing_aesthetic_specs": "aesthetic-settings-layout, joined-aesthetic-deep-link, phase10b-evidence, channel-hub (predefined Aesthetic smoke): 8/8 PASS at low load; earlier attempts under load 25–134 timed out identically on R2 and the branch (L-30)",
+    "eslint_changed_files": "3 errors, all pre-existing in exploreBlock.jsx (identical on R2); 8 warnings, same as R2 for these files; 0 in new files",
+    "git_diff_check": "clean",
+    "phone_protection": "Chromium 93/93, Firefox 87/87 preserved",
+    "phone_guard_rerun": "Chromium 63/63, Firefox 63/63 pixel-identical",
+    "large_screen_preserved": "Chromium 44/44, Firefox 44/44 curated pairs pixel-identical"
   },
   "captures": {
-    "full_matrix_per_browser": { "before_r2": 246, "after_branch": 247 },
-    "browsers": ["chromium", "firefox"],
+    "full_matrix_per_browser": {
+      "before_r2": 246,
+      "after_branch": 247
+    },
+    "browsers": [
+      "chromium",
+      "firefox"
+    ],
     "total_images": 986,
     "curated_surface_pairs_in_evidence": 58,
     "curated_before_after_pairs_in_evidence": 116,
     "curated_images_in_evidence": 232,
     "extra_after_capture": "phone-landscape-844x390--profile (R2 crashes on it, L-01)",
-    "retaken": "whole desktop set (1280, 1440, 1920, 1100) and whole tablet set (768×1024, 820×1180, 1024×768, 1180×820, 1366×1024, 600×960, 1099×800), Chromium + Firefox, on both trees, after pinning Firefox pointer capabilities (L-28) and fixing six silently falling-back capture steps (L-29)"
+    "retaken": "whole desktop set (1280, 1440, 1920, 1100) and whole tablet set (768×1024, 820×1180, 1024×768, 1180×820, 1366×1024, 600×960, 1099×800), Chromium + Firefox, on both trees, after pinning Firefox pointer capabilities (L-28) and fixing six silently falling-back capture steps (L-29)",
+    "note_closure": "raw matrices of the reviewed head (986 images) were lost when the session scratchpad was cleared; curated pairs and the original phone-guard summaries were committed and are the comparison base; all closure phone comparisons were re-captured fresh on both trees"
   },
   "phone_guard_diff": {
-    "chromium": { "pairs": 64, "identical": 60, "differs": 3, "missing_before": 1 },
-    "firefox": { "pairs": 64, "identical": 60, "differs": 3, "missing_before": 1 },
+    "chromium": {
+      "pairs": 64,
+      "identical": 60,
+      "differs": 3,
+      "missing_before": 1
+    },
+    "firefox": {
+      "pairs": 64,
+      "identical": 60,
+      "differs": 3,
+      "missing_before": 1
+    },
     "portrait_phone_identical": "60/60 in each browser, 0 differing pixels",
     "differs": "phone-landscape-844x390 feed/explore/messages — 844px wide, already the tablet branch on R2 by the untouched classification",
     "missing_before": "phone-landscape-844x390 profile — untouched R2 tablet branch crashes on the profile (L-01)"
   },
   "environment_limits": [
-    "WebKit cannot launch in this WSL sandbox (missing libmanette-0.2, libenchant-2, libhyphen, libsecret-1, libwoff2dec, libGLESv2, libx264; no privilege to install). Chromium and Firefox were exercised; the WebKit project is configured and runs unchanged elsewhere.",
-    "Device emulation only: no physical iPad or phone was operated."
+    "WebKit cannot launch in this WSL sandbox (missing libmanette-0.2, libenchant-2, libhyphen, libsecret-1, libwoff2dec, libGLESv2, libx264; no privilege to install). Chromium and Firefox were exercised; …-evidence/webkit-review-handoff.md reproduces the evidence in WebKit.",
+    "Device emulation only: no physical iPad or phone was operated; the C7 phones were not operated.",
+    "Playwright's Firefox driver ignores the screen option, so the keyboard-shortened tablet test and three zoomed-viewport protection states are Chromium-only; real page zoom cannot be driven from Playwright."
   ],
   "baseline_failures_unchanged": [
     "backend-logic/tests/overviewActionIntegrity.contract.mjs: 6 passed / 1 FAILED on untouched R2 and on this branch",
@@ -119,12 +198,102 @@
     "production_data_mutated": false,
     "migrations": false,
     "dependencies_changed": false,
-    "vercel_git_deployment_enabled": false
+    "vercel_git_deployment_enabled": false,
+    "main_merge": false
   },
   "live_reads": [
     "verses.compiled_payload for verse_id 1 (SELECT only) → tests/visual/aesthetic-large-screen.fixture.json"
   ],
   "report": "docs/reports/aesthetic-desktop-tablet-refinement-2026-10-09.md",
   "evidence": "docs/reports/aesthetic-desktop-tablet-refinement-2026-10-09-evidence/",
-  "not_claimed": ["full Verse acceptance", "WebKit/Safari parity", "physical tablet acceptance", "beta readiness", "store readiness"]
+  "not_claimed": [
+    "full Verse acceptance",
+    "WebKit/Safari parity",
+    "physical tablet acceptance",
+    "beta readiness",
+    "store readiness",
+    "a fix for L-01/L-18/L-19 on a phone held in landscape"
+  ],
+  "closure": {
+    "trigger": "coordinator review 2026-10-10 — targeted phone-preservation closure",
+    "reviewed_head": "65f696f5cfddb47efe7b8436e99fd0bc58d1e33b",
+    "finding": "L-31: a phone held in landscape (600–1099px wide, routed to the tablet branch by the untouched classification) received the marker, the new dock, 92 body-level rules on R2 tablet chrome, the navbar/feed changes and the L-01 fix",
+    "fix": "target-only device predicate isAestheticPhoneSizedDevice() (phone user agent, or screen short side < 600 CSS px with touch) withholds data-aesthetic-large; every change gated on the marker; R2 dock restored byte-for-byte; body-level rules scoped to body[data-aesthetic-large=\"tablet\"] mirrored by AestheticLargeBodyScope; global classification, phone source and shared phone behaviour unchanged",
+    "protection_checks": {
+      "spec": "rora-frontend/tests/visual/aesthetic-phone-guard-protection.spec.ts + scripts/aestheticProtectionDiff.mjs",
+      "chromium": {
+        "states": 93,
+        "preserved": 93,
+        "pixels_identical": 93,
+        "dom_identical": 93,
+        "no_marker": 93,
+        "stylesheet_matches_zero": 93,
+        "same_step_notes": 93
+      },
+      "firefox": {
+        "states": 87,
+        "preserved": 87,
+        "pixels_identical": 87,
+        "dom_identical": 87,
+        "no_marker": 87,
+        "stylesheet_matches_zero": 87,
+        "same_step_notes": 87
+      },
+      "groups": [
+        "landscape 667x375/800x360/844x390/915x412/932x430 x 11 steps",
+        "rotate portrait<->landscape both directions",
+        "zoom outcomes (Chromium) and phone user agents",
+        "portrait DOM 390x844 and 599x900"
+      ],
+      "control_target_tablet": {
+        "chromium": {
+          "marker": "tablet/tablet",
+          "matched_elements": 273
+        },
+        "firefox": {
+          "marker": "tablet/tablet",
+          "matched_elements": 273
+        }
+      },
+      "page_errors": "only R2's profile crash (u.startsWith is not a function, L-01), identical on both trees at every landscape size",
+      "evidence": [
+        "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/phone-landscape-preservation.md",
+        "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/phone-protection-diff/summary.md",
+        "aesthetic-desktop-tablet-refinement-2026-10-09-evidence/phone-protection-captures/"
+      ]
+    },
+    "phone_guard_rerun": {
+      "chromium": "63/63 pixel-identical",
+      "firefox": "63/63 pixel-identical",
+      "landscape_profile": "no capture on either tree: R2 crash preserved (L-01)",
+      "evidence": [
+        "…-evidence/phone-guard-diff-closure-chromium/summary.json",
+        "…-evidence/phone-guard-diff-closure-firefox/summary.json"
+      ]
+    },
+    "original_differences_retained": [
+      "…-evidence/phone-guard-diff-chromium/",
+      "…-evidence/phone-guard-diff-firefox/",
+      "…-evidence/captures/phone-landscape-844x390--feed/"
+    ],
+    "large_screen_preserved": {
+      "chromium": "44/44 curated pairs pixel-identical",
+      "firefox": "44/44 curated pairs pixel-identical",
+      "evidence": "…-evidence/large-screen-preservation/summary.json"
+    },
+    "L-18_L-19": "reassessed against the dependency graph (single owner AestheticFeedBlock, isTabletFeed only, shared FeedBlock/AestheticDiscoveryBlock untouched); FIXED on the target tablet; R2 layers kept on a phone held in landscape and on a self-verse on the aesthetics slug (assigned to broader Verse work)",
+    "kept_on_protected_path": [
+      "L-01 profile crash on a phone held in landscape (live in production today)",
+      "L-18/L-19 on a phone held in landscape",
+      "L-33 R2 phone-landscape layout"
+    ],
+    "ambiguous_states": "L-32 — documented in phone-landscape-preservation.md §3",
+    "webkit_handoff": [
+      "…-evidence/webkit-review-handoff.md",
+      "rora-frontend/scripts/aestheticWebkitReview.sh"
+    ]
+  },
+  "source_head": "1c37a9ed053d366d28723897a6038185245cf548",
+  "frontend_tree_at_source_head": "17418ef8dfb86495a2dc2fb25cdf1c84068dba7f",
+  "publication_head": "the commit that adds this file (a docs-only child of source_head; frontend tree unchanged). Its full SHA is in the completion message and the roraDev receipt, and equals git rev-parse origin/fable/aesthetic-desktop-tablet-parity"
 }

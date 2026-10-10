@@ -1,0 +1,356 @@
+[
+  {
+    "project": "firefox",
+    "group": "landscape",
+    "tag": "landscape-915x412",
+    "state": "feed",
+    "png": "protect--landscape-915x412--feed.png",
+    "dom": "protect--landscape-915x412--feed.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "915x412",
+      "screen": "915x412",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "landscape",
+    "tag": "landscape-915x412",
+    "state": "discovery-open",
+    "png": "protect--landscape-915x412--discovery-open.png",
+    "dom": "protect--landscape-915x412--discovery-open.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "915x412",
+      "screen": "915x412",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "landscape",
+    "tag": "landscape-915x412",
+    "state": "discovery-after-escape",
+    "png": "protect--landscape-915x412--discovery-after-escape.png",
+    "dom": "protect--landscape-915x412--discovery-after-escape.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "915x412",
+      "screen": "915x412",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "landscape",
+    "tag": "landscape-915x412",
+    "state": "hide-menu",
+    "png": "protect--landscape-915x412--hide-menu.png",
+    "dom": "protect--landscape-915x412--hide-menu.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "915x412",
+      "screen": "915x412",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "landscape",
+    "tag": "landscape-915x412",
+    "state": "hide-menu-after-escape",
+    "png": "protect--landscape-915x412--hide-menu-after-escape.png",
+    "dom": "protect--landscape-915x412--hide-menu-after-escape.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "915x412",
+      "screen": "915x412",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "landscape",
+    "tag": "landscape-915x412",
+    "state": "tracker-rail",
+    "png": "protect--landscape-915x412--tracker-rail.png",
+    "dom": "protect--landscape-915x412--tracker-rail.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "915x412",
+      "screen": "915x412",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "landscape",
+    "tag": "landscape-915x412",
+    "state": "post-focus",
+    "png": "protect--landscape-915x412--post-focus.png",
+    "dom": "protect--landscape-915x412--post-focus.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "915x412",
+      "screen": "915x412",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "landscape",
+    "tag": "landscape-915x412",
+    "state": "dock-explore",
+    "png": "protect--landscape-915x412--dock-explore.png",
+    "dom": "protect--landscape-915x412--dock-explore.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "915x412",
+      "screen": "915x412",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/explore"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "landscape",
+    "tag": "landscape-915x412",
+    "state": "dock-messages",
+    "png": "protect--landscape-915x412--dock-messages.png",
+    "dom": "protect--landscape-915x412--dock-messages.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "915x412",
+      "screen": "915x412",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/messages"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "landscape",
+    "tag": "landscape-915x412",
+    "state": "dock-boards",
+    "png": "protect--landscape-915x412--dock-boards.png",
+    "dom": "protect--landscape-915x412--dock-boards.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "915x412",
+      "screen": "915x412",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/board"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "landscape",
+    "tag": "landscape-915x412",
+    "state": "dock-profile",
+    "png": "protect--landscape-915x412--dock-profile.png",
+    "dom": "protect--landscape-915x412--dock-profile.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "915x412",
+      "screen": "915x412",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/profile"
+    },
+    "note": "",
+    "errors": [
+      "pageerror: u.startsWith is not a function"
+    ]
+  }
+]

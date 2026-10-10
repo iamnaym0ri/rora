@@ -1,0 +1,66 @@
+[
+  {
+    "project": "chromium",
+    "group": "zoom",
+    "tag": "zoom-out-50-landscape-1688x780",
+    "state": "feed",
+    "png": "protect--zoom-out-50-landscape-1688x780--feed.png",
+    "dom": "protect--zoom-out-50-landscape-1688x780--feed.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "1688x780",
+      "screen": "390x844",
+      "maxTouchPoints": 1,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "chromium",
+    "group": "zoom",
+    "tag": "zoom-out-50-landscape-1688x780",
+    "state": "post-focus",
+    "png": "protect--zoom-out-50-landscape-1688x780--post-focus.png",
+    "dom": "protect--zoom-out-50-landscape-1688x780--post-focus.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": false,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "1688x780",
+      "screen": "390x844",
+      "maxTouchPoints": 1,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": false,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  }
+]

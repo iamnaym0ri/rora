@@ -1,0 +1,66 @@
+[
+  {
+    "project": "firefox",
+    "group": "zoom",
+    "tag": "iphone-ua-1024x768",
+    "state": "feed",
+    "png": "protect--iphone-ua-1024x768--feed.png",
+    "dom": "protect--iphone-ua-1024x768--feed.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "1024x768",
+      "screen": "1024x768",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": true,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  },
+  {
+    "project": "firefox",
+    "group": "zoom",
+    "tag": "iphone-ua-1024x768",
+    "state": "post-focus",
+    "png": "protect--iphone-ua-1024x768--post-focus.png",
+    "dom": "protect--iphone-ua-1024x768--post-focus.dom.html",
+    "marker": {
+      "root": null,
+      "body": null,
+      "tabletBodyClass": true,
+      "phoneRoot": false
+    },
+    "sheet": {
+      "present": true,
+      "rules": 634,
+      "matchedElements": 0,
+      "matchedRules": [],
+      "unparsed": []
+    },
+    "probe": {
+      "inner": "1024x768",
+      "screen": "1024x768",
+      "maxTouchPoints": 0,
+      "anyCoarse": true,
+      "fineHover": false,
+      "phoneUA": true,
+      "path": "/verse/aesthetics/feed"
+    },
+    "note": "",
+    "errors": []
+  }
+]

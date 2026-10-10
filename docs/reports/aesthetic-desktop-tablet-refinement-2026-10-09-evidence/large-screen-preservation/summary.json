@@ -1,0 +1,630 @@
+{
+  "curated": "/home/iamnaym0ri/projects/rora-aesthetic-parity/docs/reports/aesthetic-desktop-tablet-refinement-2026-10-09-evidence/captures",
+  "fresh": "<capture-dir>/branch",
+  "totals": {
+    "chromium": {
+      "identical": 44
+    },
+    "firefox": {
+      "identical": 44
+    }
+  },
+  "rows": [
+    {
+      "pair": "desktop-1280x800--feed",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1280x800--feed",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1280x800--post-focus",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1280x800--post-focus",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--activity-popover",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--activity-popover",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--chat-room",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--chat-room",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--composer-overlay",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--composer-overlay",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--explore",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--explore",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--feed",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--feed",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--feed-filter",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--feed-filter",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--feed-hide-mode",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--feed-hide-mode",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--feed-keyboard-focus",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--feed-keyboard-focus",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--feed-search",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--feed-search",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--messages-route",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--messages-route",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--post-focus",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--post-focus",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--private-messages",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--private-messages",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--profile",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--profile",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--profile-expanded",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--profile-expanded",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--settings",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--settings",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--settings-privacy",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--settings-privacy",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--tracker-overlay",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--tracker-overlay",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--user-overlay",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1440x900--user-overlay",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1920x1080--feed",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1920x1080--feed",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1920x1080--post-focus",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "desktop-1920x1080--post-focus",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "edge-desktop-1100x800--feed",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "edge-desktop-1100x800--feed",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "edge-tablet-1099x800--feed",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "edge-tablet-1099x800--feed",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "edge-tablet-600x960--feed",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "edge-tablet-600x960--feed",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-1024x768--feed",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-1024x768--feed",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-1024x768--messages",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-1024x768--messages",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-1180x820--feed",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-1180x820--feed",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-1180x820--post-focus",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-1180x820--post-focus",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-1180x820--profile",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-1180x820--profile",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-768x1024--feed",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-768x1024--feed",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--activity-popover",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--activity-popover",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--board",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--board",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--composer-overlay",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--composer-overlay",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--explore",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--explore",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--feed",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--feed",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--messages",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--messages",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--messages-room",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--messages-room",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--post-focus",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--post-focus",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--profile",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--profile",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--settings",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--settings",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--tracker-overlay",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--tracker-overlay",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--tracker-rail-open",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-820x1180--tracker-rail-open",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-touch-1366x1024--feed",
+      "browser": "chromium",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    },
+    {
+      "pair": "tablet-touch-1366x1024--feed",
+      "browser": "firefox",
+      "status": "identical",
+      "pixels": 0,
+      "ratio": 0
+    }
+  ]
+}
